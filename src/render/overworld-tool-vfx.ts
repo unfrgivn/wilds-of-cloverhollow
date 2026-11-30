@@ -3,7 +3,8 @@ import type { OverworldHealParticle } from "./overworld-affection-vfx";
 
 export type OverworldToolBurstKind =
   | "lantern-on" | "flute-play" | "lasso-snap" | "arcade-best" | "encore-win"
-  | "puzzle-reset" | "keepsake-found" | "heart-shared" | "party-join";
+  | "puzzle-reset" | "keepsake-found" | "heart-shared" | "party-join"
+  | "workbench-craft" | "decor-style";
 export const TOOL_BURST_TICKS = 32; const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
 export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly number[]>> = {
   "lantern-on": [0xc9b4f7, 0xffe478, 0x9fd8ff, 0xefe0ff],
@@ -15,6 +16,8 @@ export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly 
   "keepsake-found": [0xffe478, 0xd4b6fa, 0xffa8c8, 0x9be8be, 0xfff5c4],
   "heart-shared": [0xff9ec4, 0xffd084, 0xffb8cf, 0xffe97a, 0xffd8e8],
   "party-join": [0x9be8be, 0xffe478, 0xffa8c8, 0x8be2f7, 0xd4b6fa],
+  "workbench-craft": [0xffe478, 0x9be8be, 0xffc668, 0x8be2f7, 0xfff5c4],
+  "decor-style": [0xffa8c8, 0xffe478, 0xd4b6fa, 0xfff5c4, 0x9be8be],
 };
 export function isToolBurstKind(kind: string): kind is OverworldToolBurstKind {
   return Object.prototype.hasOwnProperty.call(TOOL_BURST_TINTS, kind);
@@ -67,6 +70,16 @@ const PROFILES: Readonly<Record<OverworldToolBurstKind, BurstProfile>> = {
     lanes: [[-56, -16, 30, -9, 0.74, 0], [56, -18, 32, 9, 0.74, 3], [-42, -68, 34, -6, 0.72, 1],
       [42, -70, 34, 6, 0.72, 4], [-24, -84, 36, -5, 0.74, 2, "heart"],
       [24, -86, 36, 5, 0.74, 1, "heart"]] },
+  "workbench-craft": {
+    glow: [6, 0, 0.92, 0.78, 0.22, 0.24, 0.28], ring: [12, 1, 1.02, 0.54, 0.86, 0.6, 0.8, 0.4],
+    lanes: [[-54, -16, 30, -9, 0.72, 0], [54, -18, 32, 9, 0.72, 2], [-38, -68, 34, -6, 0.7, 3],
+      [38, -70, 34, 6, 0.7, 4], [-22, -84, 34, -4, 0.7, 1, "heart"],
+      [22, -86, 34, 4, 0.7, 0, "heart"]] },
+  "decor-style": {
+    glow: [6, 1, 0.92, 0.78, 0.22, 0.24, 0.28], ring: [12, 0, 1.04, 0.56, 0.86, 0.6, 0.8, 0.4],
+    lanes: [[-54, -14, 28, -9, 0.72, 2], [54, -16, 30, 9, 0.72, 4], [-36, -66, 32, -6, 0.7, 1],
+      [36, -68, 32, 6, 0.7, 3], [-24, -84, 36, -5, 0.72, 0, "heart"],
+      [24, -86, 36, 5, 0.72, 2, "heart"]] },
 };
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const pushRing = (

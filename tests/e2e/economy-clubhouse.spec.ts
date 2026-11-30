@@ -494,4 +494,178 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
     await expect(page.locator("html")).toHaveAttribute("data-weather", "clear");
     expect(errors).toEqual([]);
   });
+
+  test(
+    "Clubhouse styling burst VFX and Wild Critter Field Scout & Bond plaque",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "clubhouse");
+
+      await patchState(
+        page,
+        (state) => ({
+          ...state,
+          coins: 120,
+          stickers: ["fountain-frog"],
+          calms: { frog: 3 },
+          decor: { swatch: "classic", unlockedSwatches: ["classic", "sunlit-meadow"] },
+        }),
+        { clubhouse_claimed: true, fridge_fixed: true, garden_planted: true },
+      );
+
+      // 1. Open Room Decor Picker, switch rug/bunting swatch, close -> decor-style burst VFX!
+      await tapKey(page, "ArrowDown", 1);
+      await page.keyboard.press("KeyB");
+      const picker = page.locator('[data-decor-picker="open"]');
+      await expect(picker).toBeVisible();
+      await picker.locator('[data-swatch-equip="sunlit-meadow"]').click();
+      await expect(picker.locator('[data-swatch="sunlit-meadow"] [data-swatch-state="equipped"]'))
+        .toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(picker).toBeHidden();
+      await step(page, 1);
+      await step(page, 7);
+
+      const burstInfo = await renderInfo(page);
+      expect(burstInfo.healBurst.active).toBe(true);
+      expect(burstInfo.healBurst.kind).toBe("decor-style");
+      expect(burstInfo.healBurst.particles).toBeGreaterThan(0);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m491-decor-style-burst-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 2. Open Journal NOTES & inspect Fizzy Frog (Old Friend!) -> Field Scout & Bond Plaque.
+      await tapKey(page, "KeyJ");
+      await expect(page.locator(".journal-book")).toBeVisible();
+      const frogSlot = page.locator(
+        '.journal-stickers .journal-slot[data-sticker="fountain-frog"]',
+      );
+      await frogSlot.scrollIntoViewIfNeeded();
+      await frogSlot.click();
+
+      const fieldNote = page.locator(".journal-field-note");
+      const extraPlaque = fieldNote.locator(".journal-field-extra-plaque");
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-critter/);
+      await expect(extraPlaque).toHaveClass(/is-complete/);
+      await expect(extraPlaque.locator(".journal-field-extra-eyebrow")).toHaveText(
+        "FIELD SCOUT · CRITTER BOND",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-title")).toHaveText(
+        "Old Friend Bond Reached!",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-badge")).toHaveText("★ Old Friend!");
+      await expect(extraPlaque.locator(".journal-field-extra-summary")).toContainText(
+        "Cloverhollow Plaza's fountain",
+      );
+      await expect(fieldNote.locator(".journal-blessing-plaque")).toBeHidden();
+
+      const desktopFit = await fieldNote.evaluate((card) => {
+        const plaque = card.querySelector(".journal-field-extra-plaque");
+        const cRect = card.getBoundingClientRect();
+        const pRect = plaque?.getBoundingClientRect();
+        return {
+          hOverflow: card.scrollWidth - card.clientWidth,
+          vOverflow: card.scrollHeight - card.clientHeight,
+          insideRight: pRect !== undefined && pRect.right <= cRect.right + 1,
+          insideBottom: pRect !== undefined && pRect.bottom <= cRect.bottom + 1,
+        };
+      });
+      expect(desktopFit.hOverflow).toBeLessThanOrEqual(1);
+      expect(desktopFit.vOverflow).toBeLessThanOrEqual(1);
+      expect(desktopFit.insideRight).toBe(true);
+      expect(desktopFit.insideBottom).toBe(true);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m491-field-note-critter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 3. Phone touch (874x402): verify Wild Critter Field Scout plaque fits with zero clipping.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "clubhouse");
+        await patchState(
+          phonePage,
+          (state) => ({ ...state, stickers: ["fountain-frog"], calms: { frog: 3 } }),
+          { clubhouse_claimed: true },
+        );
+        const menuBounds = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBounds === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBounds.x + menuBounds.width / 2,
+          menuBounds.y + menuBounds.height / 2,
+        );
+        await step(phonePage, 2);
+        await expect(phonePage.locator(".journal-book")).toBeVisible();
+        const phoneFrog = phonePage.locator(
+          '.journal-stickers .journal-slot[data-sticker="fountain-frog"]',
+        );
+        await phoneFrog.scrollIntoViewIfNeeded();
+        await phoneFrog.click();
+        const phoneCard = phonePage.locator(".journal-field-note");
+        const phonePlaque = phoneCard.locator(".journal-field-extra-plaque");
+        await expect(phonePlaque).toBeVisible();
+        await expect(phonePlaque).toHaveClass(/is-critter/);
+        await expect(phonePlaque).toHaveClass(/is-complete/);
+        const fit = await phoneCard.evaluate((card) => {
+          const plaque = card.querySelector(".journal-field-extra-plaque");
+          const cRect = card.getBoundingClientRect();
+          const pRect = plaque?.getBoundingClientRect();
+          return {
+            hOverflow: card.scrollWidth - card.clientWidth,
+            vOverflow: card.scrollHeight - card.clientHeight,
+            insideRight: pRect !== undefined && pRect.right <= cRect.right + 1,
+            insideBottom: pRect !== undefined && pRect.bottom <= cRect.bottom + 1,
+          };
+        });
+        expect(fit.hOverflow).toBeLessThanOrEqual(1);
+        expect(fit.vOverflow).toBeLessThanOrEqual(1);
+        expect(fit.insideRight).toBe(true);
+        expect(fit.insideBottom).toBe(true);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m491-field-note-critter-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

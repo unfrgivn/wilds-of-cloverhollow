@@ -89,6 +89,31 @@ export function resetPushablePointForTick(
     : world.areas[next.area]?.puzzles?.pushables?.find((p) => p.id === resetId);
   return def !== undefined ? { x: def.x, y: def.y } : { x: next.player.x, y: next.player.y };
 }
+export type ClubhouseActivitySnapshot = {
+  toolTiers: string; treats: string; blooms: string; decor: string;
+};
+const countSig = (m: Readonly<Record<string, number | undefined>> | undefined): string => m ===
+  undefined ? "" : Object.entries(m).filter((e): e is [string, number] => (e[1] ?? 0) > 0)
+  .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}:${v}`).join(",");
+/** Builds a lightweight immutable snapshot of workbench, garden-bloom & room-decor state. */
+export function snapshotClubhouseActivity(
+  s: Pick<State, "toolTiers" | "treats" | "garden" | "decor">,
+): ClubhouseActivitySnapshot {
+  const t = s.toolTiers; const d = s.decor;
+  return { toolTiers: `${t?.lantern ?? 1}|${t?.lasso ?? 1}|${t?.flute ?? 1}`,
+    treats: countSig(s.treats), blooms: countSig(s.garden?.blooms),
+    decor: [d?.swatch ?? "classic", d?.unlockedSwatches?.join(",") ?? "", d?.pedestals ? "1" : "0",
+      d?.bedroomSlots === undefined ? "auto" : d.bedroomSlots.join(","), d?.visitorOffset ?? 0,
+    ].join("|") };
+}
+/** Pure detector for Clubhouse Workbench crafting or Room Decor styling bursts on overlay close. */
+export function clubhouseCloseBurstKind(
+  before: ClubhouseActivitySnapshot, after: ClubhouseActivitySnapshot,
+): "workbench-craft" | "decor-style" | null {
+  if (before.toolTiers !== after.toolTiers || before.treats !== after.treats ||
+      before.blooms !== after.blooms) return "workbench-craft";
+  return before.decor !== after.decor ? "decor-style" : null;
+}
 /** Coordinates shell tick gating, credits return, level-up notices, and post-step side effects. */
 export function createTickEffects(deps: TickEffectsDeps) {
   const { world, qaEnabled, view, audioSync, gameSettings, minigameRecords, saveSession,
@@ -99,33 +124,33 @@ export function createTickEffects(deps: TickEffectsDeps) {
   let pendingArcadeBest = false; let endingSnapshot: State | null = null;
   let lastFinale: State["finale"] = null; let creditsTicks = 0;
   let titlePrevious: ActionFrame = blankInput(); let cancelDown = false;
+  let clubOpenSnap: ClubhouseActivitySnapshot | null = null;
+  let lastClubSnap: ClubhouseActivitySnapshot | null = null; let lastClubArea: string | null = null;
   const levelUpNotices: string[] = [];
   return {
     activeArcadeRecord: (): ArcadeRecordBadge | null => arcadeRec,
     hasLevelUpNotice: (): boolean => levelUpNotices.length > 0,
     currentLevelUpNotice: (): string | null => levelUpNotices[0] ?? null,
     consumeLevelUp: (edge: boolean): boolean => {
-      const ok = levelUpNotices.length > 0 && edge; if (ok) levelUpNotices.shift(); return ok;
-    },
+      const ok = levelUpNotices.length > 0 && edge; if (ok) levelUpNotices.shift(); return ok; },
     syncOverlayFrame: (f: ActionFrame): void => { titlePrevious = f; cancelDown = f.cancel; },
     resetCancelDown: (): void => { cancelDown = false; },
     resetTransient: (): void => { arcadeRec = null; pendingArcadeBest = false; fishStreak = 0;
-      levelUpNotices.length = 0; },
-    resetFinale: (): void => { endingSnapshot = null; creditsTicks = 0; lastFinale = null;
-      cancelDown = false; },
+      clubOpenSnap = null; lastClubSnap = null; lastClubArea = null; levelUpNotices.length = 0; },
+    resetFinale: (): void => {
+      endingSnapshot = null; creditsTicks = 0; lastFinale = null; cancelDown = false; },
     filterFrame: (frame: ActionFrame, battlePeekOpen: boolean): ActionFrame | null => {
       if (deps.stepQaMenu(frame, titlePrevious)) {
-        titlePrevious = frame; cancelDown = frame.cancel; return null;
-      }
+        titlePrevious = frame; cancelDown = frame.cancel; return null; }
       if (titleCtrl.mode() !== null) {
         titleCtrl.stepTick(frame, titlePrevious); titlePrevious = frame; cancelDown = frame.cancel;
-        if (titleCtrl.mode() === null) swallowFromFrame(frame); return null;
-      }
+        if (titleCtrl.mode() === null) swallowFromFrame(frame); return null; }
       if (discoveries.stepTick(frame)) return null;
       for (const button of swallowed) if (!frame[button]) swallowed.delete(button);
       const cancelEdge = frame.cancel && !cancelDown; cancelDown = frame.cancel;
       if (cancelEdge && handleCancelEdge(swallowed.has("cancel")) === "consume-tick") return null;
-      if (deps.isEncoreShrineOpen() || clubhouseHub.isAnyOpen()) return null;
+      if (clubhouseHub.isAnyOpen()) { clubOpenSnap ??= lastClubSnap; return null; }
+      if (deps.isEncoreShrineOpen()) return null;
       return { ...frame, confirm: frame.confirm && !swallowed.has("confirm"),
         cancel: frame.cancel && !swallowed.has("cancel"),
         menu: frame.menu && !swallowed.has("menu"),
@@ -144,6 +169,19 @@ export function createTickEffects(deps: TickEffectsDeps) {
         lightHaptic(); }
       if (!paused && !a.harnessStepping && state.tick !== previous.tick) saveSession.markDirty();
       const sameArea = state.area === previous.area;
+      let clubBurst: "workbench-craft" | "decor-style" | null = null;
+      if (!clubhouseHub.isAnyOpen()) {
+        const curSnap = snapshotClubhouseActivity(state);
+        if (clubOpenSnap !== null) {
+          clubBurst = state.battle === null && sameArea
+            ? clubhouseCloseBurstKind(clubOpenSnap, curSnap) : null;
+          clubOpenSnap = null;
+        } else if (lastClubSnap !== null && lastClubArea === state.area && state.battle === null &&
+          sameArea && (state.area === "clubhouse" || state.area === "bedroom") &&
+          lastClubSnap.decor !== snapshotClubhouseActivity(previous).decor)
+          clubBurst = "decor-style";
+        lastClubSnap = curSnap; lastClubArea = state.area;
+      }
       if (!sameArea) { navFollower.clear();
         audioSync.playAreaEntryBell(previous.area, state.area, !paused && !a.harnessStepping); }
       const sanctuaryPt = (id: string) =>
@@ -193,8 +231,10 @@ export function createTickEffects(deps: TickEffectsDeps) {
         if (e.type === "ending-save") { endingSnapshot = e.state;
           if (!deps.isQaRestricted()) void saveSession.saveState(e.state);
         } else if (e.type === "open-encore-shrine") deps.openEncoreShrine();
-        else if (e.type === "open-decor") clubhouseHub.decorPicker.open(e.room);
-        else if (e.type === "open-workbench") clubhouseHub.workbench.open(e.tab);
+        else if (e.type === "open-decor") { clubOpenSnap = snapshotClubhouseActivity(state);
+          clubhouseHub.decorPicker.open(e.room);
+        } else if (e.type === "open-workbench") { clubOpenSnap = snapshotClubhouseActivity(state);
+          clubhouseHub.workbench.open(e.tab); }
       }
       audioSync.emitTickFeedback(previous, state, arcade.goldenCooked);
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;
@@ -203,6 +243,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
         : null;
       const resetPt = burst === null ? resetPushablePointForTick(world, previous, state) : null;
       if (burst !== null) view.triggerHealBurst(burst);
+      else if (clubBurst !== null) view.triggerHealBurst(clubBurst);
       else if (previous.battle?.encore !== undefined && previous.battle.phase === "reward" &&
         state.battle === null) view.triggerHealBurst("encore-win");
       else if (resetPt !== null) view.triggerHealBurst("puzzle-reset", resetPt);

@@ -84,6 +84,14 @@ import {
   stripRichText,
 } from "../../../src/ui/rich-text";
 import {
+  MAX_PAUSE_BEATS as PARSER_MAX_PAUSE_BEATS,
+  isRichTextColor as parserIsRichTextColor,
+} from "../../../src/ui/rich-text-parser";
+import {
+  MAX_PAUSE_BEATS as TOKENS_MAX_PAUSE_BEATS,
+  isRichTextColor as tokensIsRichTextColor,
+} from "../../../src/ui/rich-text-tokens";
+import {
   RUNTIME_STORY_ASSET,
   bundledStoryChunks,
   verifyEntryStylesheets,
@@ -650,5 +658,19 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/sim-dialogue-open.ts"));
     expect(matchedSimDlgOpen?.name).toBe("core-engine");
+
+    expect(PARSER_MAX_PAUSE_BEATS).toBe(TOKENS_MAX_PAUSE_BEATS);
+    expect(parserIsRichTextColor).toBe(tokensIsRichTextColor);
+    const richParserSrc = readFileSync("src/ui/rich-text-parser.ts", "utf8");
+    const richTokensSrc = readFileSync("src/ui/rich-text-tokens.ts", "utf8");
+    expect(richParserSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(richTokensSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(richTokensSrc).not.toMatch(/from\s+["']\.\/rich-text-parser["']/);
+    expect(richTokensSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b|from\s+["']\.\/dom["']/);
+    expect(richParserSrc).toContain('from "./rich-text-tokens"');
+    const matchedRichTokens = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/rich-text-tokens.ts"));
+    expect(matchedRichTokens?.name).toBe("ui-overlays");
   });
 });

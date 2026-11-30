@@ -83,6 +83,8 @@ import {
   type Wild,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import * as playgroundMod from "../../../src/core/playground";
+import * as playgroundStartMod from "../../../src/core/playground-start";
 import * as puzzlesDefsMod from "../../../src/core/puzzles-defs";
 import * as puzzlesPrismMod from "../../../src/core/puzzles-prism";
 import {
@@ -2185,5 +2187,21 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
     expect(cssSrc).toContain("-webkit-touch-callout: none");
     expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+
+    expect(playgroundMod.clearPlaygroundState).toBe(playgroundStartMod.clearPlaygroundState);
+    expect(playgroundMod.targetPlaygroundProp).toBe(playgroundStartMod.targetPlaygroundProp);
+    expect(playgroundMod.startPlaygroundActivity).toBe(playgroundStartMod.startPlaygroundActivity);
+    expect(playgroundMod.tryPlaygroundConfirm).toBe(playgroundStartMod.tryPlaygroundConfirm);
+    expect(playgroundMod.trySeesawAutoBoard).toBe(playgroundStartMod.trySeesawAutoBoard);
+    const playgroundSrc = readFileSync("src/core/playground.ts", "utf8");
+    const playgroundStartSrc = readFileSync("src/core/playground-start.ts", "utf8");
+    expect(playgroundSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(playgroundStartSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(playgroundStartSrc).not.toMatch(/from\s+["']\.\/playground["']/);
+    expect(playgroundSrc).toContain('from "./playground-start"');
+    const matchedPlaygroundStart = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/playground-start.ts"));
+    expect(matchedPlaygroundStart?.name).toBe("core-engine");
   });
 });

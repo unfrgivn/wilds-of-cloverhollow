@@ -79,6 +79,8 @@ import {
   stepTreatMenu,
 } from "../../../src/core/battle-assists";
 import { treatTrayItems } from "../../../src/core/battle-view";
+import * as decorCore from "../../../src/core/decor";
+import * as decorSwatches from "../../../src/core/decor-swatches";
 import * as workbenchCore from "../../../src/core/workbench";
 import * as workbenchTiers from "../../../src/core/workbench-tiers";
 import {
@@ -1232,5 +1234,21 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/clubhouse-display-perches.ts"));
     expect(matchedPerches?.name).toBe("render-engine");
+
+    expect(decorCore.CLUBHOUSE_SWATCH_IDS).toBe(decorSwatches.CLUBHOUSE_SWATCH_IDS);
+    expect(decorCore.CLUBHOUSE_SWATCHES).toBe(decorSwatches.CLUBHOUSE_SWATCHES);
+    expect(decorCore.PLUSH_PEDESTAL_DEFAULT_PRICE).toBe(decorSwatches.PLUSH_PEDESTAL_DEFAULT_PRICE);
+    expect(decorCore.isClubhouseSwatchId).toBe(decorSwatches.isClubhouseSwatchId);
+    expect(decorCore.swatchPriceFor).toBe(decorSwatches.swatchPriceFor);
+    expect(decorCore.plushPedestalPrice).toBe(decorSwatches.plushPedestalPrice);
+    const decorCoreSrc = readFileSync("src/core/decor.ts", "utf8");
+    const decorSwatchesSrc = readFileSync("src/core/decor-swatches.ts", "utf8");
+    expect(decorCoreSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(decorSwatchesSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(decorSwatchesSrc).not.toMatch(/from\s+["']\.\/decor["']/);
+    const matchedSwatches = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/decor-swatches.ts"));
+    expect(matchedSwatches?.name).toBe("core-engine");
   });
 });

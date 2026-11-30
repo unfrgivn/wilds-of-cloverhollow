@@ -18,11 +18,12 @@ import { createSaveSession } from "./shell/save-storage";
 import { restoreBootSlot } from "./shell/save-slots";
 import { getCozyWeatherMode } from "./platform/weather-prefs";
 import { isReducedMotionActive } from "./platform/reduced-motion";
+import * as wayfinderPref from "./platform/wayfinder-pref";
 import { mountClubhouseHub } from "./ui/clubhouse-hub";
 import { travelEffectForMode } from "./render/travel-vignette";
 import { createDiscoveryController } from "./shell/discoveries";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
-import { createAskMaddieController } from "./ui/maddie-hint";
+import { createAskMaddieController } from "./ui/maddie-hint-controller";
 import { buildFluteWheelView } from "./ui/flute-wheel";
 import { canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode, createInputShortcuts,
   isBannerEligible, isOverworldFree, type OverlayGateContext } from "./shell/input-shortcuts";
@@ -61,7 +62,7 @@ const app = new Application(); let state: State; let paused = false; async funct
   const ribbonSync = createRibbonCelebrationSync(world, uiRoot, () => {
     playEffect("ribbon-earned"); haptics.trigger("celebrate");
     if (state.battle === null) view.triggerHealBurst("ribbon-earned"); });
-  const maddieWayfinder = createAskMaddieController({ world, uiRoot,
+  const maddieWayfinder = createAskMaddieController({ world, uiRoot, wayfinderPref,
     getState: () => state, view, lightHaptic, invalidate, playEffect: sound.playEffect,
     canSummon: () => isOverworldFree(overlayContext(), tickEffects.hasLevelUpNotice()) &&
       !photo.isActive() && state.transition === null && !areaLoader.isTravelVignetteActive() });

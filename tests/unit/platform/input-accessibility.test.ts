@@ -1545,6 +1545,25 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       .find((g) => g.test.test("/src/ui/postcard-icons.ts"));
     expect(matchedPostcardIcons?.name).toBe("ui-overlays");
 
+    const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
+    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
+    expect(creditsSrc).toContain("modalBracketDelta(event)");
+    expect(creditsSrc).toContain("event.repeat && unmodified &&");
+    expect(creditsSrc).toContain(
+      'event.key === "Backspace" || event.key === " " || event.key === "Enter"',
+    );
+    const creditsCloseIdx = creditsSrc.indexOf("closeHandler();");
+    expect(creditsCloseIdx).toBeGreaterThan(-1);
+    const creditsCloseWindow = creditsSrc.slice(
+      Math.max(0, creditsCloseIdx - 320),
+      creditsCloseIdx,
+    );
+    const creditsDismissRe = new RegExp(
+      'event\\.key === "Escape" \\|\\|\\s*\\(unmodified &&\\s*' +
+        '\\(event\\.key === "Enter" \\|\\|\\s*event\\.key === " "',
+    );
+    expect(creditsCloseWindow).toMatch(creditsDismissRe);
+
     expect(violations).toEqual([]);
   });
 });

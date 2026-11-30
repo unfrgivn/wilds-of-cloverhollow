@@ -138,17 +138,27 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
   chips.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const k = event.key;
+    const moveTo = (target: HTMLButtonElement | undefined): void => {
+      if (target === undefined) return;
+      event.preventDefault(); event.stopPropagation();
+      target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "nearest" });
+    };
+    if (k === "ArrowUp") {
+      const shelfBtns = root.closest(".journal-treasures-card")
+        ?.querySelectorAll<HTMLButtonElement>(".journal-treasures-shelf button");
+      const ready = shelfBtns === undefined ? [] : [...shelfBtns].filter((b) =>
+        !b.hidden && !b.disabled && b.getAttribute("aria-disabled") !== "true" &&
+        b.closest("[hidden]") === null);
+      moveTo(ready[ready.length - 1]); return;
+    }
     if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
     const list = [...chipButtons.values()].filter((btn) => !btn.hidden && !btn.disabled);
     if (list.length === 0) return;
     const active = event.target instanceof HTMLElement
       ? event.target.closest<HTMLButtonElement>(".journal-blessing-chip") : null;
     const idx = active === null ? -1 : list.indexOf(active);
-    const target = k === "Home" ? list[0] : k === "End" ? list[list.length - 1]
-      : list[cycleIndex(idx, list.length, k === "ArrowRight" ? 1 : -1)];
-    if (target === undefined) return;
-    event.preventDefault(); event.stopPropagation();
-    target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "nearest" });
+    moveTo(k === "Home" ? list[0] : k === "End" ? list[list.length - 1]
+      : list[cycleIndex(idx, list.length, k === "ArrowRight" ? 1 : -1)]);
   });
 
   return {
@@ -175,9 +185,8 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
       meterFill.style.width = `${pct}%`;
 
       activeEntries = activeBlessings;
-      if (selectedId !== null && !activeBlessings.some((e) => e.id === selectedId)) {
+      if (selectedId !== null && !activeBlessings.some((e) => e.id === selectedId))
         selectedId = null;
-      }
       if (ownedKey !== lastOwnedKey) {
         lastOwnedKey = ownedKey;
         chips.hidden = activeBlessings.length === 0;

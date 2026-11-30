@@ -21,6 +21,8 @@ import {
 import { combineInputFrames } from "../../../src/platform/gamepad";
 import { TouchInput } from "../../../src/platform/touch";
 import { critterFrameFacesRight } from "../../../src/render/animation";
+import * as battleStageLayers from "../../../src/render/battle-stage-layers";
+import * as battleStageRender from "../../../src/render/battle-stage-render";
 import {
   battleStageMood,
   classifySnackTheater,
@@ -731,5 +733,21 @@ describe("battle enemy facing", () => {
         );
       }
     }
+  });
+
+  it("re-exports battle-stage-layers helpers identically from battle-stage-render", () => {
+    expect(battleStageRender.createBattleUnderlayLayers).toBe(
+      battleStageLayers.createBattleUnderlayLayers,
+    );
+    expect(battleStageRender.createBattleShadowLayers).toBe(
+      battleStageLayers.createBattleShadowLayers,
+    );
+    expect(battleStageRender.syncBattleBackdropLayer).toBe(
+      battleStageLayers.syncBattleBackdropLayer,
+    );
+    expect(battleStageRender.syncBattleLightingLayers).toBe(
+      battleStageLayers.syncBattleLightingLayers,
+    );
+    expect(battleStageRender.paintFluteCameoActors).toBe(battleStageLayers.paintFluteCameoActors);
   });
 });

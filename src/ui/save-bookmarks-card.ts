@@ -235,8 +235,7 @@ export function updateCardDom(
   nodes.portraits.forEach((slotNode, idx) => {
     const portrait = entry.portraits[idx];
     if (portrait === undefined) { slotNode.wrap.hidden = true; return; }
-    slotNode.wrap.hidden = false;
-    setAttribute(slotNode.wrap, "data-member", portrait.id);
+    slotNode.wrap.hidden = false; setAttribute(slotNode.wrap, "data-member", portrait.id);
     setAttribute(slotNode.wrap, "title", portrait.name);
     setAttribute(slotNode.wrap, "aria-label", portrait.name);
     if (portrait.image !== null) {
@@ -251,6 +250,7 @@ export function updateCardDom(
   setText(nodes.gemsVal, `${s.gemCount}/${s.gemTotal}`);
   setText(nodes.ribbonsVal, `${s.ribbonCount}/${s.ribbonTotal}`);
   nodes.crownBanner.hidden = s.crown === "none";
-  const banner = s.crown === "legend" ? "16/16 Valley Legend" : "100% Valley Explorer";
+  const banner = s.crown === "legend"
+    ? `${s.ribbonTotal}/${s.ribbonTotal} Valley Legend` : "100% Valley Explorer";
   if (s.crown !== "none") setText(nodes.crownBannerText, banner);
 }

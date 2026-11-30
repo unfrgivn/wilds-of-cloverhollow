@@ -5,7 +5,9 @@ import {
 import {
   compassIcon, pinToggleIcon, resolveFullscreenInspectorContent, type FullscreenSelection,
 } from "./map-fullscreen-icons";
-import { formatFullscreenExploredChip, formatLandmarkPosition } from "./map-fullscreen-polish";
+import {
+  createInspectorExploreStatus, formatFullscreenExploredChip, formatLandmarkPosition,
+} from "./map-fullscreen-polish";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
@@ -134,10 +136,8 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   landmarksBtn.addEventListener("click", handlers.onToggleLandmarks);
 
   const exploredPill = element("span", "map-fs-explored-pill");
-  setAttribute(exploredPill, "role", "status");
-  setAttribute(exploredPill, "aria-live", "polite");
-  setAttribute(exploredPill, "aria-atomic", "true");
-  exploredPill.textContent = "Explored 0/54";
+  setAttribute(exploredPill, "role", "status"); setAttribute(exploredPill, "aria-live", "polite");
+  setAttribute(exploredPill, "aria-atomic", "true"); exploredPill.textContent = "Explored 0/54";
 
   toolbar.append(filterGroup, toolbarDivider, landmarksBtn, exploredPill);
   topLeft.append(storyPill, toolbar);
@@ -167,34 +167,32 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   tourGroup.setAttribute("role", "group");
   tourGroup.setAttribute("aria-label", "Tour revealed landmarks");
   const tourPrevBtn = element("button", "map-fs-tour-btn map-fs-tour-prev");
-  tourPrevBtn.type = "button";
-  tourPrevBtn.textContent = "‹";
+  tourPrevBtn.type = "button"; tourPrevBtn.textContent = "‹";
   setAttribute(tourPrevBtn, "aria-label", "Previous revealed landmark (Shift+P)");
   tourPrevBtn.addEventListener("click", () => handlers.onStepLandmark(-1));
   const tourPosNode = element("span", "map-fs-tour-pos");
   setAttribute(tourPosNode, "aria-live", "polite");
-  setAttribute(tourPosNode, "aria-atomic", "true");
-  tourPosNode.textContent = "0/0";
+  setAttribute(tourPosNode, "aria-atomic", "true"); tourPosNode.textContent = "0/0";
   const tourNextBtn = element("button", "map-fs-tour-btn map-fs-tour-next");
-  tourNextBtn.type = "button";
-  tourNextBtn.textContent = "›";
+  tourNextBtn.type = "button"; tourNextBtn.textContent = "›";
   setAttribute(tourNextBtn, "aria-label", "Next revealed landmark (P)");
   tourNextBtn.addEventListener("click", () => handlers.onStepLandmark(1));
   tourGroup.append(tourPrevBtn, tourPosNode, tourNextBtn);
   const inspectorToggleBtn = element("button", "map-fs-inspector-toggle");
-  inspectorToggleBtn.type = "button";
-  inspectorToggleBtn.textContent = "▾";
+  inspectorToggleBtn.type = "button"; inspectorToggleBtn.textContent = "▾";
   setAttribute(inspectorToggleBtn, "aria-expanded", "true");
   setAttribute(inspectorToggleBtn, "aria-label", "Collapse map inspector");
-  inspectorHead.append(eyebrowNode, statNode, tourGroup, inspectorToggleBtn, titleNode);
+  const exploreStatus = createInspectorExploreStatus();
+  const titleRow = element("div", "map-fs-title-row");
+  titleRow.append(titleNode, exploreStatus.badge);
+  inspectorHead.append(eyebrowNode, statNode, tourGroup, inspectorToggleBtn, titleRow);
 
   const inspectorBody = element("div", "map-fs-inspector-body");
   inspectorBody.setAttribute("aria-live", "polite");
   inspectorBody.setAttribute("aria-atomic", "true");
-  const summaryNode = element("p", "map-fs-inspector-summary");
-  summaryNode.hidden = true;
+  const summaryNode = element("p", "map-fs-inspector-summary"); summaryNode.hidden = true;
   const listNode = element("ul", "map-fs-inspector-list");
-  inspectorBody.append(summaryNode, listNode);
+  inspectorBody.append(summaryNode, exploreStatus.bar, listNode);
   inspector.append(inspectorHead, inspectorBody);
   inspectorWrap.append(inspector);
 
@@ -319,11 +317,26 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
       tourNextBtn.disabled = !content.hasRevealed;
       setText(tourPosNode, formatLandmarkPosition(params.landmarks, content.pickedLandmarkId));
 
+      const pickedLandmark = content.pickedLandmarkId === null
+        ? null : (params.landmarks.find((lm) => lm.id === content.pickedLandmarkId) ?? null);
+      const pickedLandId = pickedLandmark !== null || content.mode === "filter"
+        ? null
+        : params.selection?.kind === "land" && params.pins.get(params.selection.id)?.revealed
+          ? params.selection.id
+          : params.view.currentLand !== null && params.pins.get(params.view.currentLand)?.revealed
+            ? params.view.currentLand : null;
+      exploreStatus.sync({
+        mode: pickedLandmark !== null ? "landmark" : "land",
+        landId: pickedLandId, landmark: pickedLandmark,
+        landmarks: params.landmarks, visitedIds: getVisitedAreas(),
+      });
+
       setText(eyebrowNode, content.eyebrow);
       setAttribute(eyebrowNode, "data-mode", content.mode);
       setText(titleNode, content.title);
       setText(statNode, content.stat);
-      statNode.hidden = content.stat.length === 0;
+      statNode.hidden = content.stat.length === 0 ||
+        (pickedLandmark !== null && content.stat === "★ Here");
       summaryNode.hidden = content.summary.length === 0;
       if (content.summary.length > 0) setText(summaryNode, content.summary);
 

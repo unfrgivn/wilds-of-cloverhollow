@@ -92,6 +92,51 @@
   box-shadow: 0 0 0 3px #fffaf2, 0 0 0 6px #6b9e56, 0 4px 10px #47321f44;
   animation: map-fs-selected-pulse 1.8s ease-in-out infinite;
 }
+.map-fs-visit-badge[hidden],
+.map-fs-land-progress[hidden] { display: none; }
+.map-fs-title-row {
+  flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.map-fs-title-row .map-fs-inspector-title { flex: 1 1 auto; min-width: 0; }
+.map-fs-visit-badge {
+  display: inline-flex; align-items: center; padding: 1px 7px;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  font-size: 9.5px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.map-fs-visit-badge.is-here {
+  background: linear-gradient(180deg, #fff8ce 0%, #f6cf4f 100%); color: #4c3309;
+}
+.map-fs-visit-badge.is-visited { background: #dff3d6; border-color: #4f7d3e; color: #24421b; }
+.map-fs-visit-badge.is-unvisited { background: #f5eedb; border-color: #8c7559; color: #523b26; }
+.map-fs-visit-badge:focus-visible,
+.map-fs-land-progress-track:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.map-fs-land-progress {
+  display: flex; flex-direction: column; gap: 3px; padding: 5px 7px;
+  border: 1.5px solid #47321f38; border-radius: 10px; background: #f7f1e1;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.map-fs-land-progress.is-complete {
+  border-color: #c5911f; background: linear-gradient(180deg, #fff9dc 0%, #fce89a 100%);
+}
+.map-fs-land-progress-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  color: #3a572c; font-size: 10px; font-weight: 900; line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.map-fs-land-progress.is-complete .map-fs-land-progress-row { color: #54380a; }
+.map-fs-land-progress-track {
+  position: relative; height: 7px; border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px; background: #ebe1c8; overflow: hidden;
+}
+.map-fs-land-progress-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #68a354 0%, #9fd179 65%, #f0c94d 100%);
+  transition: width 180ms ease-out;
+}
+.map-fs-land-progress.is-complete .map-fs-land-progress-fill {
+  background: linear-gradient(90deg, #e5a922 0%, #f8d458 55%, #fff2a6 100%);
+}
 @keyframes map-fs-selected-pulse {
   0%, 100% { box-shadow: 0 0 0 3px #fffaf2, 0 0 0 6px #6b9e56, 0 4px 10px #47321f44; }
   50% { box-shadow: 0 0 0 3px #fffaf2, 0 0 0 8px #6b9e56bb, 0 4px 12px #47321f44; }
@@ -104,11 +149,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .map-fs-landmark.is-selected { animation: none; }
-  .map-fs-tour-btn { transition: none; }
+  .map-fs-tour-btn, .map-fs-land-progress-fill { transition: none; }
   .map-fs-tour-btn:not(:disabled):hover { transform: none; }
 }
 :root[data-reduced-motion="on"] .map-fs-landmark.is-selected { animation: none; }
-:root[data-reduced-motion="on"] .map-fs-tour-btn { transition: none; }
+:root[data-reduced-motion="on"] .map-fs-tour-btn,
+:root[data-reduced-motion="on"] .map-fs-land-progress-fill { transition: none; }
 :root[data-reduced-motion="on"] .map-fs-tour-btn:not(:disabled):hover { transform: none; }
 @media (max-height: 500px) {
   .portrait-medallion.map-fs-story-maddie { width: 22px; height: 22px; }
@@ -120,6 +166,13 @@
   }
   .map-fs-tour-btn { min-width: 22px; min-height: 22px; font-size: 12px; }
   .map-fs-tour-pos { min-width: 24px; font-size: 9.5px; }
+  .map-fs-visit-badge { padding: 1px 6px; font-size: 9px; }
+  .map-fs-land-progress { padding: 3px 6px; gap: 2px; border-radius: 8px; }
+  .map-fs-land-progress-row { font-size: 9.5px; }
+  .map-fs-land-progress-track { height: 6px; }
+}
+@media (forced-colors: active) {
+  .map-fs-land-progress-fill { background: Highlight; }
 }
 :root[data-touch="on"] .map-fs-kbd { display: none; }
 :root[data-touch="on"] .map-fs-tour-btn {

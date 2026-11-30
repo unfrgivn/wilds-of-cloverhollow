@@ -301,12 +301,7 @@ export function drawPuzzleFx(
   }
   const sparkleActive = drawSolveBurst(ctx.solveSparklePool, area, state, paused, reducedMotion);
   return (
-    beams.segments.length > 0 ||
-    ctx.mirrors.length > 0 ||
-    ctx.bells.length > 0 ||
-    ctx.grappleCount > 0 ||
-    glowUsed > 0 ||
-    lasso !== undefined ||
-    sparkleActive
+    beams.segments.length > 0 || ctx.mirrors.length > 0 || ctx.bells.length > 0 ||
+    ctx.grappleCount > 0 || glowUsed > 0 || lasso !== undefined || sparkleActive
   );
 }

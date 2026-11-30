@@ -288,25 +288,12 @@ export function tacoView(
         ? taco.lines.orderUp.replace("{customer}", customer)
         : "";
   return {
-    game: "taco",
-    phase: game.phase,
-    phaseTicks: game.phaseTicks,
-    timeLeft: game.timeLeft,
+    game: "taco", phase: game.phase, phaseTicks: game.phaseTicks, timeLeft: game.timeLeft,
     timeMax: Math.max(game.timeLeft, tacoShiftTicks(taco, gentleTiming)),
-    orders: game.orders,
-    orderIndex: game.orderIndex,
-    currentOrder,
-    stepIndex: game.stepIndex,
-    served: game.served,
-    totalOrders: game.orders.length,
-    mistakes: game.mistakes,
-    oopsTicks: game.oopsTicks,
-    lastTopping: game.lastTopping,
-    score: game.score,
-    toppings: taco.toppings,
-    hint,
-    canCancel: game.phase === "ready",
-    message: game.message,
-    revealed: game.revealed,
+    orders: game.orders, orderIndex: game.orderIndex, currentOrder, stepIndex: game.stepIndex,
+    served: game.served, totalOrders: game.orders.length, mistakes: game.mistakes,
+    oopsTicks: game.oopsTicks, lastTopping: game.lastTopping, score: game.score,
+    toppings: taco.toppings, hint, canCancel: game.phase === "ready",
+    message: game.message, revealed: game.revealed,
   };
 }

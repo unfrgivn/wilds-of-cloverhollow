@@ -2,16 +2,12 @@ import "./save-bookmarks.css";
 import type { ActionFrame } from "../core";
 import type { SlotIndex } from "../shell/save-slots";
 import { element, setText } from "./dom";
-import {
-  attrs, buildCardNodes, hiddenEl, iconSvg, saveBookmarkFeedbackEffect, saveBookmarksFooterHint,
-  updateCardDom, viewSignature, type CardAction, type CardNodes, type PromptState,
-  type SaveBookmarkCardView, type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait,
-  type SaveBookmarksView,
-} from "./save-bookmarks-card";
-export {
-  saveBookmarkFeedbackEffect, saveBookmarksFooterHint, type SaveBookmarkCardView,
-  type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait, type SaveBookmarksView,
-};
+import { attrs, buildCardNodes, hiddenEl, iconSvg, saveBookmarkFeedbackEffect,
+  saveBookmarksFooterHint, updateCardDom, viewSignature, type CardAction, type CardNodes,
+  type PromptState, type SaveBookmarkCardView, type SaveBookmarkFeedbackCue,
+  type SaveBookmarkPortrait, type SaveBookmarksView } from "./save-bookmarks-card";
+export { saveBookmarkFeedbackEffect, saveBookmarksFooterHint, type SaveBookmarkCardView,
+  type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait, type SaveBookmarksView };
 const BOOKMARK_SLOTS: readonly SlotIndex[] = [1, 2, 3];
 export type SaveBookmarksCallbacks = {
   onPlay: (slot: SlotIndex) => void; onStartFresh: (slot: SlotIndex) => void;
@@ -25,7 +21,6 @@ export type SaveBookmarksOverlay = {
   announce: (message: string) => void; handleKeydown: (event: KeyboardEvent) => boolean;
   stepGamepad: (frame: ActionFrame, previous: ActionFrame, bumperStep?: -1 | 0 | 1) => boolean;
 };
-
 type NavAction = "up" | "down" | "left" | "right" | "confirm" | "cancel";
 const stepSlot = (slot: SlotIndex, delta: -1 | 1): SlotIndex =>
   BOOKMARK_SLOTS[(BOOKMARK_SLOTS.indexOf(slot) + delta + 3) % 3] ?? 1;
@@ -33,14 +28,13 @@ const cardForSlot = (view: SaveBookmarksView, slot: SlotIndex): SaveBookmarkCard
   view.slots[slot - 1] ?? view.slots[0];
 export function createSaveBookmarks(
   root: HTMLElement, callbacks: SaveBookmarksCallbacks): SaveBookmarksOverlay {
-  let openFlag = false; let needsInitialFocus = false; let selectedSlot: SlotIndex = 1;
-  let prompt: PromptState = null; let triggerEl: HTMLElement | null = null;
-  let promptTriggerEl: HTMLElement | null = null; let lastView: SaveBookmarksView | null = null;
-  let lastSignature: string | null = null; let statusText = "";
+  let openFlag = false, needsInitialFocus = false, selectedSlot: SlotIndex = 1;
+  let prompt: PromptState = null, triggerEl: HTMLElement | null = null;
+  let promptTriggerEl: HTMLElement | null = null, lastView: SaveBookmarksView | null = null;
+  let lastSignature: string | null = null, statusText = "";
   const overlay = hiddenEl("section", "save-bookmarks-overlay", root);
-  attrs(overlay, {
-    role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title",
-  });
+  attrs(overlay, { role: "dialog", "aria-modal": "true",
+    "aria-labelledby": "save-bookmarks-title" });
   const card = element("div", "save-bookmarks-card", overlay); card.tabIndex = -1;
   const head = element("div", "save-bookmarks-head", card);
   const titleWrap = element("div", "save-bookmarks-title-wrap", head);

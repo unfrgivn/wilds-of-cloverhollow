@@ -1,26 +1,18 @@
-import {
-  POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame, type PostcardFrameId,
-} from "../platform/postcard-album";
+import { POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame,
+  type PostcardFrameId } from "../platform/postcard-album";
 import { stepPostcardStamp } from "../platform/postcard-stamps";
 import type { HudInputMode } from "../ui/hud-hints";
 import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalDigitIndex } from "../ui/journal-nav";
-import {
-  createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
+import { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
   type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
-  type ShortcutJournalControl,
-} from "./input-gamepad";
-import {
-  QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canDialogueDigitPick, canPhotoMode,
+  type ShortcutJournalControl } from "./input-gamepad";
+import { QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canDialogueDigitPick, canPhotoMode,
   isJournalShortcutActive, isOverworldFree, matchesClosest, photoKeyAction,
-  type OverlayGateContext, type ShortcutKeyEvent,
-} from "./overlay-gates";
-
+  type OverlayGateContext, type ShortcutKeyEvent } from "./overlay-gates";
 export * from "./overlay-gates";
-export {
-  createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
+export { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
   type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
-  type ShortcutJournalControl,
-};
+  type ShortcutJournalControl };
 export type ShortcutTimer = {
   now: () => number;
   set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
@@ -114,11 +106,16 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         return;
       }
     }
+    if (event.repeat && noMod && event.code === "Tab" && canBattlePeek(ctx) &&
+      (ctx.state.battle?.foes?.filter((f) => !f.soothed).length ?? 0) >= 2) {
+      event.preventDefault(); event.stopPropagation(); return;
+    }
     if (event.repeat) return;
     if (!noMod && event.code !== "Escape") return;
     if (journalActive && !deps.journal.hasOpenOverlay()) {
-      const pageDelta = event.code === "BracketLeft" || event.code === "PageUp" ? -1
-        : event.code === "BracketRight" || event.code === "PageDown" ? 1 : 0;
+      const pageDelta = (!event.shiftKey && event.code === "BracketLeft") || event.code === "PageUp"
+        ? -1
+        : (!event.shiftKey && event.code === "BracketRight") || event.code === "PageDown" ? 1 : 0;
       if (pageDelta !== 0) {
         event.preventDefault(); deps.journal.stepPage(pageDelta); deps.invalidate(); return;
       }
@@ -298,15 +295,12 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     host.addEventListener("keydown", handleKeydown);
     if (deps.qa !== undefined) {
       host.addEventListener("keydown", handleQaKeydown);
-      host.addEventListener("keyup", handleQaKeyup);
-      host.addEventListener("blur", handleQaBlur);
+      host.addEventListener("keyup", handleQaKeyup); host.addEventListener("blur", handleQaBlur);
     }
   };
-
   return {
-    inputMode: () => lastInputMode,
-    resetInputMode: () => { lastInputMode = "keyboard"; },
-    handleKeydown, handleQaKeydown, handleQaKeyup, handleQaBlur,
-    handleCancelEdge, pollGamepad, bind,
+    inputMode: () => lastInputMode, resetInputMode: () => { lastInputMode = "keyboard"; },
+    handleKeydown, handleQaKeydown, handleQaKeyup, handleQaBlur, handleCancelEdge, pollGamepad,
+    bind,
   };
 }

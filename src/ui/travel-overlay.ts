@@ -7,22 +7,18 @@ import { minigameWeatherIcon } from "./minigame-weather";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
 
 type ActiveWeatherKind = Exclude<CozyWeatherKind, "clear">;
-
 export type TravelPartyCastId = "fae" | "maddie" | "sue" | "jordan";
-
 const PARTY_CAST_ORDER: readonly TravelPartyCastId[] = ["fae", "maddie", "sue", "jordan"];
 const DEFAULT_PARTY_CAST: readonly TravelPartyCastId[] = ["fae"];
 const PARTY_CAST_NAMES: Readonly<Record<TravelPartyCastId, string>> = {
   fae: "Fae", maddie: "Maddie", sue: "Sue", jordan: "Jordan",
 };
-
 /** Projects live party member IDs into canonical portrait cast order (always Fae first). */
 export function travelPartyCastIds(partyIds?: readonly string[]): TravelPartyCastId[] {
   const present = new Set<string>(["fae"]);
   if (partyIds !== undefined) for (const id of partyIds) present.add(id);
   return PARTY_CAST_ORDER.filter((id) => present.has(id));
 }
-
 /** Formats a readable ARIA label for the travelling party portrait parade strip. */
 export function formatTravelPartyLabel(castIds: readonly TravelPartyCastId[]): string {
   const list = castIds.length > 0 ? castIds : DEFAULT_PARTY_CAST;
@@ -30,13 +26,11 @@ export function formatTravelPartyLabel(castIds: readonly TravelPartyCastId[]): s
   if (names.length === 1) return `Travelling with ${names[0]}`;
   return `Travelling with ${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
 }
-
 export type TravelOverlayView = {
   visible: boolean; spec: TravelVignetteSpec | null; opacity: number; scale: number;
   progressPct: number; bobY: number; tiltDeg: number; touchActive?: boolean;
   inputMode?: HudInputMode; weather?: CozyWeatherKind; partyIds?: readonly string[];
 };
-
 /** Adapts the Travel Vignette skip button label for touch, gamepad, and keyboard input. */
 export function travelSkipButtonLabel(
   options: { touchActive?: boolean; inputMode?: HudInputMode },

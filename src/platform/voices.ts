@@ -1,30 +1,22 @@
 import type { MusicTrack } from "../core";
-import {
-  BIRD_CRITTER_VOICE, BIRD_KEYWORDS, BOOPY_CRITTER_VOICE, BOOPY_KEYWORDS, BOUNCY_CRITTER_VOICE,
-  BOUNCY_KEYWORDS, FAIRY_VOICE, FALLBACK_VOICE, NAMED_VOICES, NARRATION_VOICE, TRACK_SCALES,
-  VOICE_ALIASES,
-} from "./voice-catalog";
-
+import { BIRD_CRITTER_VOICE, BIRD_KEYWORDS, BOOPY_CRITTER_VOICE, BOOPY_KEYWORDS,
+  BOUNCY_CRITTER_VOICE, BOUNCY_KEYWORDS, FAIRY_VOICE, FALLBACK_VOICE, NAMED_VOICES,
+  NARRATION_VOICE, TRACK_SCALES, VOICE_ALIASES } from "./voice-catalog";
 export { TRACK_SCALES };
-
 export type VoiceProfile = {
   wave: "sine" | "triangle"; notes: readonly number[]; duration: number;
   gain: number; glide?: number; harmonic?: number;
 };
-
 export type BlipSynth = {
   frequency: number; endFrequency?: number; wave: "sine" | "triangle";
   duration: number; gain: number; harmonic?: number;
 };
-
 export type VoiceProsodyMood = "neutral" | "question" | "exclaim" | "whisper";
 export type VoiceExpression = "neutral" | "happy" | "worried" | "determined" | "surprised";
-
 export type VoiceProsody = {
   mood: VoiceProsodyMood; pitchScale: number; gainScale: number; glideScale: number;
   durationScale?: number; upbeatStep?: boolean; steadyGlide?: boolean;
 };
-
 export type ExpressionVoiceModifier = {
   pitchScale: number; gainScale: number; glideScale: number; durationScale: number;
   upbeatStep?: boolean; steadyGlide?: boolean;

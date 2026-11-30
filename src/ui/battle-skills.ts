@@ -158,28 +158,20 @@ export function createSkillTray(
   onChoose: (index: number) => void,
 ): BattleSkillTray {
   const tray = element("div", "battle-skill-tray");
-  tray.setAttribute("role", "listbox");
-  tray.setAttribute("aria-label", "Character skills");
+  tray.setAttribute("role", "listbox"); tray.setAttribute("aria-label", "Character skills");
   tray.hidden = true;
   const title = element("div", "battle-skill-title");
-  title.setAttribute("aria-live", "polite");
-  title.setAttribute("aria-atomic", "true");
+  title.setAttribute("aria-live", "polite"); title.setAttribute("aria-atomic", "true");
   const medallionSlot = element("span", "battle-skill-medallion-slot");
-  medallionSlot.setAttribute("aria-hidden", "true");
-  medallionSlot.hidden = true;
+  medallionSlot.setAttribute("aria-hidden", "true"); medallionSlot.hidden = true;
   const titleText = element("span", "battle-skill-title-text");
-  titleText.textContent = "SKILLS & SPELLS";
-  title.append(medallionSlot, titleText);
+  titleText.textContent = "SKILLS & SPELLS"; title.append(medallionSlot, titleText);
   const list = element("div", "battle-skill-list");
   const detail = element("div", "battle-skill-detail");
-  setAttribute(detail, "id", "battle-skill-detail");
-  setAttribute(detail, "role", "status");
-  setAttribute(detail, "aria-live", "polite");
-  setAttribute(detail, "aria-atomic", "true");
-  detail.hidden = true;
-  setAttribute(tray, "aria-describedby", "battle-skill-detail");
-  tray.append(title, list, detail);
-  root.append(tray);
+  setAttribute(detail, "id", "battle-skill-detail"); setAttribute(detail, "role", "status");
+  setAttribute(detail, "aria-live", "polite"); setAttribute(detail, "aria-atomic", "true");
+  detail.hidden = true; setAttribute(tray, "aria-describedby", "battle-skill-detail");
+  tray.append(title, list, detail); root.append(tray);
 
   const buttons: SkillButton[] = [];
   let wasOpen = false;

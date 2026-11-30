@@ -12,27 +12,15 @@ export {
 } from "./journal-nav-keys";
 
 export type JournalNavHost = {
-  book: HTMLElement;
-  notesPage: HTMLElement;
-  stickersPage: HTMLElement;
-  optionsPage: HTMLElement;
-  soundPage: HTMLElement;
-  playPage: HTMLElement;
-  jukebox: HTMLElement;
-  mapRoot: HTMLElement;
+  book: HTMLElement; notesPage: HTMLElement; stickersPage: HTMLElement; optionsPage: HTMLElement;
+  soundPage: HTMLElement; playPage: HTMLElement; jukebox: HTMLElement; mapRoot: HTMLElement;
   sliderSteppers: ReadonlyMap<EventTarget, (direction: -1 | 1) => void>;
-  getPage: () => JournalNavPage;
-  setPage: (page: JournalNavPage) => void;
-  hasOpenOverlay: () => boolean;
-  handleOverlayKeydown: (event: KeyboardEvent) => boolean;
-  stepMapLandFocus: (delta: -1 | 1) => boolean;
-  focusCurrentLand?: () => boolean;
-  focusStoryObjectiveLand?: () => boolean;
-  openFullscreenMap?: () => boolean;
-  selectMapFilterByIndex?: (index: number) => boolean;
-  stepTrack: (delta: -1 | 1) => void;
-  resetJukebox?: () => boolean;
-  togglePins?: () => boolean;
+  getPage: () => JournalNavPage; setPage: (page: JournalNavPage) => void;
+  hasOpenOverlay: () => boolean; handleOverlayKeydown: (event: KeyboardEvent) => boolean;
+  stepMapLandFocus: (delta: -1 | 1) => boolean; focusCurrentLand?: () => boolean;
+  focusStoryObjectiveLand?: () => boolean; openFullscreenMap?: () => boolean;
+  selectMapFilterByIndex?: (index: number) => boolean; stepTrack: (delta: -1 | 1) => void;
+  resetJukebox?: () => boolean; togglePins?: () => boolean;
 };
 
 const navPages: readonly JournalNavPage[] = ["notes", "map", "options"];

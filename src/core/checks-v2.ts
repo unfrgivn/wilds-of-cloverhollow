@@ -1,30 +1,15 @@
-import type {
-  BeatResult, CheckSide, Grade, SpinSnagSpec, SpinSnagState,
-  WhackSlot, WhackSpec, WhackState, WhichOneSpec, WhichOneState,
-} from "./types";
-import {
-  checkHintV2, viewCheckV2, whichOneSlotsAfter, whichOneTargetSlot, type CheckV2State,
-} from "./checks-v2-view";
-
+import type { BeatResult, CheckSide, Grade, SpinSnagSpec, SpinSnagState, WhackSlot, WhackSpec,
+  WhackState, WhichOneSpec, WhichOneState } from "./types";
+import { checkHintV2, viewCheckV2, whichOneSlotsAfter, whichOneTargetSlot,
+  type CheckV2State } from "./checks-v2-view";
 export { checkHintV2, viewCheckV2, whichOneSlotsAfter, whichOneTargetSlot, type CheckV2State };
-
 export type CheckV2Spec = WhichOneSpec | WhackSpec | SpinSnagSpec;
-
 export type CheckV2Input = {
-  confirmEdge: boolean;
-  move?: { x: number; y: number };
-  previousMove?: { x: number; y: number };
-  choose?: number;
-  pointer?: { x: number; y: number };
+  confirmEdge: boolean; move?: { x: number; y: number }; previousMove?: { x: number; y: number };
+  choose?: number; pointer?: { x: number; y: number };
 };
-
 export const WHACK_SLOTS: readonly WhackSlot[] = ["up", "right", "down", "left", "middle"];
-
-const SWAP_PAIRS: readonly [number, number][] = [
-  [0, 1],
-  [1, 2],
-  [0, 2],
-];
+const SWAP_PAIRS: readonly [number, number][] = [[0, 1], [1, 2], [0, 2]];
 
 function gradeAimV2(delta: number, great: number, good: number): Grade {
   const absolute = Math.abs(delta);

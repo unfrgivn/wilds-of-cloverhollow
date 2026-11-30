@@ -141,34 +141,18 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
   const doc = root.ownerDocument;
   dismissBootLoader(doc);
   const wrap = doc.createElement("div");
-  wrap.className = "boot-error-wrap";
-  wrap.setAttribute("role", "alert");
+  wrap.className = "boot-error-wrap"; wrap.setAttribute("role", "alert");
   wrap.style.cssText = [
-    "display:flex",
-    "align-items:center",
-    "justify-content:center",
-    "width:100%",
-    "height:100%",
-    "padding:24px",
-    "box-sizing:border-box",
-    "background:#f8edcf",
-    "color:#47321f",
+    "display:flex", "align-items:center", "justify-content:center", "width:100%", "height:100%",
+    "padding:24px", "box-sizing:border-box", "background:#f8edcf", "color:#47321f",
     "font-family:'Fredoka','Nunito','Trebuchet MS',system-ui,sans-serif",
   ].join(";");
-
-  const card = doc.createElement("div");
-  card.className = "boot-error-card";
-  card.setAttribute("role", "alertdialog");
-  card.setAttribute("aria-modal", "true");
+  const card = doc.createElement("div"); card.className = "boot-error-card";
+  card.setAttribute("role", "alertdialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-labelledby", "boot-error-heading");
   card.style.cssText = [
-    "max-width:420px",
-    "width:100%",
-    "padding:24px 28px",
-    "background:#fff9eb",
-    "border:3px solid #47321f",
-    "border-radius:20px",
-    "box-shadow:0 6px 0 #47321f",
+    "max-width:420px", "width:100%", "padding:24px 28px", "background:#fff9eb",
+    "border:3px solid #47321f", "border-radius:20px", "box-shadow:0 6px 0 #47321f",
     "text-align:center",
   ].join(";");
 

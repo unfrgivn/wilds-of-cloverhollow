@@ -20,38 +20,28 @@ export type CampActionKind = "recover" | "snack" | "treat" | "rest-heal";
 /** Maps overworld camp and cozy rest-heal actions to bespoke warm acoustic foley. */
 export function campEffectForAction(action: CampActionKind): CompanionAudioEffect {
   switch (action) {
-    case "recover":
-      return "camp-recover";
+    case "recover": return "camp-recover";
     case "snack":
-    case "treat":
-      return "camp-snack";
-    case "rest-heal":
-      return "rest-heal";
+    case "treat": return "camp-snack";
+    case "rest-heal": return "rest-heal";
   }
 }
-
 function targetLabelFor(world: World, target: VitalTarget): string {
   if (target === "all") return "all";
   if (target === "fae") return "Fae";
   return world.party[target]?.name ?? target;
 }
-
 /** Projects Fae's persistent overworld Life, Energy, Magic, and level onto the top-left HUD. */
-export function buildOverworldVitalsView(params: {
-  world: World;
-  state: State;
-  overworldFree: boolean;
-}): OverworldVitalsView {
+export function buildOverworldVitalsView(
+  params: { world: World; state: State; overworldFree: boolean },
+): OverworldVitalsView {
   const { world, state, overworldFree } = params;
   return {
     visible: overworldFree && state.area !== "harness" && state.transition === null,
     level: levelForXp(world.levels, state.xp),
-    life: currentLife(world, state),
-    lifeMax: maxLife(world, state),
-    energy: currentEnergy(world, state),
-    energyMax: maxEnergy(world, state),
-    magic: currentMagic(world, state),
-    magicMax: maxMagic(world, state),
+    life: currentLife(world, state), lifeMax: maxLife(world, state),
+    energy: currentEnergy(world, state), energyMax: maxEnergy(world, state),
+    magic: currentMagic(world, state), magicMax: maxMagic(world, state),
   };
 }
 

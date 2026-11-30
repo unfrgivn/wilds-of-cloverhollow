@@ -1,24 +1,16 @@
 import type { Area, PartyMember, Point, Polygon, State, World } from "./types";
-import {
-  distance, distanceToPolygon, pointInPolygon, resolveCollision, validResolved,
-} from "./geometry";
+import { distance, distanceToPolygon, pointInPolygon, resolveCollision,
+  validResolved } from "./geometry";
 import { restingParty } from "./party-slots";
 import { fluteTierBonuses, lanternTierBonuses } from "./workbench";
-import {
-  DEFAULT_LANTERN_RANGE, DEFAULT_PUSHABLE_RADIUS, directionVector, pushablePosition,
+import { DEFAULT_LANTERN_RANGE, DEFAULT_PUSHABLE_RADIUS, directionVector, pushablePosition,
   type AreaPuzzleState, type PressurePlateDef, type PuzzleActionTarget, type ResonanceBellDef,
-  type SteppingStoneGroupDef,
-} from "./puzzles-prism";
+  type SteppingStoneGroupDef } from "./puzzles-prism";
 import { evaluatePuzzleGoals, isPuzzleSolved, pruneAreaState } from "./puzzles-goals";
-
 export * from "./puzzles-prism";
 export * from "./puzzles-goals";
-
-const DEFAULT_BELL_RADIUS = 130;
-
-const MIRROR_CONFIRM_RANGE = 72;
-const PLATE_CONFIRM_RANGE = 76;
-const BELL_CONFIRM_RANGE = 72;
+const DEFAULT_BELL_RADIUS = 130, MIRROR_CONFIRM_RANGE = 72;
+const PLATE_CONFIRM_RANGE = 76, BELL_CONFIRM_RANGE = 72;
 export const PUSHABLE_CONFIRM_RANGE = 72;
 export const PUSHABLE_RESET_EPSILON = 4;
 

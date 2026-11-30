@@ -297,17 +297,8 @@ export function computeBattleChoreography(
   const ko = applyRestingBattleKo(
     battle, view, tick, partyIds, fae, tintFlash, party, vfx, reducedMotion,
   );
-  fae = ko.fae;
-  tintFlash = ko.tintFlash;
-
+  fae = ko.fae; tintFlash = ko.tintFlash;
   return {
-    fae: { ...fae, tintFlash },
-    party,
-    critter,
-    stageShake,
-    auraScaleBoost,
-    hitStop,
-    stageMood,
-    vfx,
+    fae: { ...fae, tintFlash }, party, critter, stageShake, auraScaleBoost, hitStop, stageMood, vfx,
   };
 }

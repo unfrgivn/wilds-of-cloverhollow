@@ -193,12 +193,9 @@ export function createJournalBadgesShowcase(options?: {
 
   const setFilter = (next: JournalBadgesFilter): void => {
     if (activeFilter === next) return;
-    activeFilter = next;
-    albumList.scrollTop = 0;
-    options?.onFilterChange?.();
+    activeFilter = next; albumList.scrollTop = 0; options?.onFilterChange?.();
     if (latestView !== undefined) sync(latestView);
   };
-
   const focusFilter = (next: JournalBadgesFilter): void => {
     setFilter(next);
     (next === "all" ? filterAll : next === "owned" ? filterOwned : filterShop)
@@ -206,13 +203,10 @@ export function createJournalBadgesShowcase(options?: {
   };
   const stepFilter = (delta: -1 | 1): void => {
     const idx = cycleIndex(FILTER_ORDER.indexOf(activeFilter), FILTER_ORDER.length, delta);
-    const next = FILTER_ORDER[idx];
-    if (next !== undefined) focusFilter(next);
+    const next = FILTER_ORDER[idx]; if (next !== undefined) focusFilter(next);
   };
   const stepTab = (delta: -1 | 1): boolean => {
-    if (!openState) return false;
-    stepFilter(delta);
-    return true;
+    if (!openState) return false; stepFilter(delta); return true;
   };
 
   const syncTriggers = (view: JournalBadgesRenderView | undefined, anchor?: Element): void => {

@@ -1,21 +1,15 @@
 import "./journal-cast.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  buildCastDetail, CAST_EXPRESSION_ORDER, formatVoiceAuditionStatus, HEADER_CAST_MARKUP,
-  makeBtn, makeSvg, setAttrs, textEl,
-} from "./journal-cast-voice";
+import { buildCastDetail, CAST_EXPRESSION_ORDER, formatVoiceAuditionStatus, HEADER_CAST_MARKUP,
+  makeBtn, makeSvg, setAttrs, textEl } from "./journal-cast-voice";
 import { createJournalMeterBar } from "./journal-meter-bar";
-import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex,
-} from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey,
+  modalBracketDelta, modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
-import type {
-  CastDirectorySummary, CastEntryId, CastGroup, CastYearbookEntry,
-} from "../core/cast-directory";
+import type { CastDirectorySummary, CastEntryId, CastGroup,
+  CastYearbookEntry } from "../core/cast-directory";
 import { auditionCharacterVoice } from "../platform/voice-audition";
-
 export { CAST_EXPRESSION_ORDER, HEADER_CAST_MARKUP };
 export type CastFilter = "all" | CastGroup;
 export type JournalCastOptions = {

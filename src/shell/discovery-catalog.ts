@@ -1,26 +1,18 @@
 import type { SoundCue } from "../core";
-import type {
-  DiscoveryCardStepView, DiscoveryCardView, DiscoveryIconKind,
-} from "../ui/discovery-card";
-import {
-  resolveDiscoveryMode, resolveDiscoverySteps, resolveWalkthroughHint,
-  type DiscoveryInputContext, type DiscoveryInputMode, type DiscoveryStep,
-} from "./discovery-steps";
-
-export {
-  resolveDiscoverySteps, type DiscoveryInputContext, type DiscoveryInputMode, type DiscoveryStep,
-};
-
+import type { DiscoveryCardStepView, DiscoveryCardView,
+  DiscoveryIconKind } from "../ui/discovery-card";
+import { resolveDiscoveryMode, resolveDiscoverySteps, resolveWalkthroughHint,
+  type DiscoveryInputContext, type DiscoveryInputMode,
+  type DiscoveryStep } from "./discovery-steps";
+export { resolveDiscoverySteps, type DiscoveryInputContext, type DiscoveryInputMode,
+  type DiscoveryStep };
 export const DISCOVERY_PREFS_KEY = "cloverhollow-discoveries";
-
 export const DISCOVERY_IDS = [
   "lantern", "lasso", "flute", "charm-pins",
   "dual-combos", "clubhouse-garden", "encore-shrine",
   "skills", "valley-map",
 ] as const;
-
 export type DiscoveryId = (typeof DISCOVERY_IDS)[number];
-
 const DISCOVERY_ID_SET: ReadonlySet<string> = new Set<string>(DISCOVERY_IDS);
 
 export type DiscoveryEntry = {

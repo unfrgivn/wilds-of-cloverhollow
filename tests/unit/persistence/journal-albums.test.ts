@@ -1175,11 +1175,16 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const extraTs = readFileSync("src/ui/journal-field-note-extra.ts", "utf8");
     const extraCss = readFileSync("src/ui/journal-field-note-extra.css", "utf8");
     const dialogTs = readFileSync("src/ui/journal-field-note-dialog.ts", "utf8");
+    const fieldNoteTs = readFileSync("src/ui/journal-field-note.ts", "utf8");
     expect(extraTs).not.toContain("./journal-field-note-dialog");
     expect(extraTs).not.toContain('./journal"');
     expect(extraTs.trimEnd().split("\n").length).toBeLessThan(155);
     expect(extraCss.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(dialogTs).toContain("card: HTMLElement;");
+    expect(fieldNoteTs).toContain("modalBracketDelta(event)");
+    expect(fieldNoteTs).toContain("applyModalScrollKey([fieldDialog.card], key)");
+    expect(fieldNoteTs).toContain("!event.repeat && !event.shiftKey");
     expect(extraCss).toContain("-webkit-touch-callout: none");
     expect(extraCss).toContain("prefers-reduced-motion: reduce");
     expect(extraCss).toContain('data-reduced-motion="on"');

@@ -48,6 +48,32 @@ import {
   worldToScreen,
 } from "../../../src/render/camera";
 import {
+  extractInkCurrentTags as extractInkCurrentTagsDirectives,
+  MAX_CAMERA_ZOOM as MAX_CAMERA_ZOOM_DIRECTIVES,
+  MIN_CAMERA_ZOOM as MIN_CAMERA_ZOOM_DIRECTIVES,
+  parseCameraTags as parseCameraTagsDirectives,
+  resolveDialogueFocus as resolveDialogueFocusDirectives,
+} from "../../../src/render/camera-directives";
+import {
+  extractInkCurrentTags as extractInkCurrentTagsDirect,
+  MAX_CAMERA_ZOOM as MAX_CAMERA_ZOOM_DIRECT,
+  MIN_CAMERA_ZOOM as MIN_CAMERA_ZOOM_DIRECT,
+  parseCameraTags as parseCameraTagsDirect,
+  resolveDialogueFocus as resolveDialogueFocusDirect,
+} from "../../../src/render/camera-tags";
+import {
+  ENCORE_TROPHY_PERCH,
+  evaluateEncoreTrophySparkles,
+  evaluateSunberryMotes,
+  hasSunberryBloom,
+} from "../../../src/render/clubhouse-decor-math";
+import {
+  ENCORE_TROPHY_PERCH as ENCORE_TROPHY_PERCH_DIRECT,
+  evaluateEncoreTrophySparkles as evaluateEncoreTrophySparklesDirect,
+  evaluateSunberryMotes as evaluateSunberryMotesDirect,
+  hasSunberryBloom as hasSunberryBloomDirect,
+} from "../../../src/render/clubhouse-decor-glow";
+import {
   collectNpcEmoteEntries,
   evaluateOverworldEmotes,
   resolveDialoguePartner,
@@ -759,6 +785,34 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(evaluateAlpineBiomeAtmosphere("pass", 1600, 1000, 42, 7, [])?.length ?? 0)
         .toBeGreaterThan(0);
       expect(evaluateAlpineBiomeAtmosphere("cavern", 1600, 1000, 42, 7, [])).toBeNull();
+
+      expect(ENCORE_TROPHY_PERCH).toBe(ENCORE_TROPHY_PERCH_DIRECT);
+      expect(evaluateEncoreTrophySparkles).toBe(evaluateEncoreTrophySparklesDirect);
+      expect(hasSunberryBloom).toBe(hasSunberryBloomDirect);
+      expect(evaluateSunberryMotes).toBe(evaluateSunberryMotesDirect);
+      const decorMathSrc = readFileSync("src/render/clubhouse-decor-math.ts", "utf8");
+      const decorGlowSrc = readFileSync("src/render/clubhouse-decor-glow.ts", "utf8");
+      expect(decorGlowSrc).not.toContain("./clubhouse-decor-math");
+      expect(decorGlowSrc).not.toContain("pixi.js");
+      expect(decorGlowSrc.trimEnd().split("\n").length).toBeLessThan(160);
+      expect(decorMathSrc.trimEnd().split("\n").length).toBeLessThan(225);
+
+      expect(extractInkCurrentTags).toBe(extractInkCurrentTagsDirectives);
+      expect(extractInkCurrentTagsDirectives).toBe(extractInkCurrentTagsDirect);
+      expect(parseCameraTags).toBe(parseCameraTagsDirectives);
+      expect(parseCameraTagsDirectives).toBe(parseCameraTagsDirect);
+      expect(resolveDialogueFocus).toBe(resolveDialogueFocusDirectives);
+      expect(resolveDialogueFocusDirectives).toBe(resolveDialogueFocusDirect);
+      expect(MIN_CAMERA_ZOOM).toBe(MIN_CAMERA_ZOOM_DIRECTIVES);
+      expect(MIN_CAMERA_ZOOM_DIRECTIVES).toBe(MIN_CAMERA_ZOOM_DIRECT);
+      expect(MAX_CAMERA_ZOOM).toBe(MAX_CAMERA_ZOOM_DIRECTIVES);
+      expect(MAX_CAMERA_ZOOM_DIRECTIVES).toBe(MAX_CAMERA_ZOOM_DIRECT);
+      const cameraDirSrc = readFileSync("src/render/camera-directives.ts", "utf8");
+      const cameraTagsSrc = readFileSync("src/render/camera-tags.ts", "utf8");
+      expect(cameraTagsSrc).not.toContain("./camera-directives");
+      expect(cameraTagsSrc).not.toContain("pixi.js");
+      expect(cameraTagsSrc.trimEnd().split("\n").length).toBeLessThan(175);
+      expect(cameraDirSrc.trimEnd().split("\n").length).toBeLessThan(220);
     },
   );
 });

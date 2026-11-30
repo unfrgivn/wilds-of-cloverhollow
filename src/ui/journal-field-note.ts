@@ -11,7 +11,9 @@ import { createJournalGemsLedger } from "./journal-gems-ledger";
 import { createJournalHeartsAlbum } from "./journal-hearts";
 import { createJournalJukeboxAlbum } from "./journal-jukebox";
 import { createJournalPostcardsAlbum } from "./journal-postcards";
-import type { JournalNavDirection } from "./journal-nav";
+import {
+  applyModalScrollKey, modalBracketDelta, type JournalNavDirection,
+} from "./journal-nav";
 import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
   from "./journal-overlay-nav";
 import { createJournalRibbonsShowcase } from "./journal-ribbons";
@@ -289,18 +291,31 @@ export function createJournalFieldOverlays(options?: {
       if (inspectedItem === null) return false;
       const unmod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const { key, code } = event;
+      if (
+        event.repeat && unmod &&
+        (key === "Backspace" || code === "Backspace" ||
+          key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||
+          key === "Home" || key === "End")
+      ) {
+        event.preventDefault(); event.stopPropagation(); return true;
+      }
+      const bracket = modalBracketDelta(event);
       const delta: -1 | 1 | 0 =
-        key === "ArrowLeft" || (unmod && (key === "[" || code === "BracketLeft")) ? -1
-        : key === "ArrowRight" || (unmod && (key === "]" || code === "BracketRight")) ? 1 : 0;
+        bracket !== 0 ? bracket : key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
       if (isTreasuresDismissKey(event)) {
         event.preventDefault(); event.stopPropagation(); closeFieldNote();
       } else if (key === "Backspace" && unmod) {
         event.preventDefault(); event.stopPropagation(); closeFieldNote();
       } else if (!fieldBackdrop.hidden && delta !== 0) {
         event.preventDefault(); event.stopPropagation(); stepFieldNote(delta);
-      } else if (!fieldBackdrop.hidden && unmod && (key === "Home" || key === "End")) {
+      } else if (
+        !fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
+        (key === "Home" || key === "End")
+      ) {
         event.preventDefault(); event.stopPropagation();
         jumpFieldNote(key === "Home" ? "first" : "last");
+      } else if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key)) {
+        event.preventDefault(); event.stopPropagation();
       }
       return true;
     },

@@ -36,6 +36,16 @@ import {
   RESTORATION_ATLAS_URL,
 } from "../../../src/render/restoration";
 import {
+  advanceRestorationPulse,
+  RESTORATION_PETAL_COUNT,
+  RESTORATION_PULSE_TICKS,
+} from "../../../src/render/restoration-math";
+import {
+  advanceRestorationPulse as advanceRestorationPulseDirect,
+  RESTORATION_PETAL_COUNT as RESTORATION_PETAL_COUNT_DIRECT,
+  RESTORATION_PULSE_TICKS as RESTORATION_PULSE_TICKS_DIRECT,
+} from "../../../src/render/restoration-math-pulse";
+import {
   buildRestorationRingBands,
   isDecalLayerVisible,
   RESTORATION_ATLAS_ALIAS as RESTORATION_ATLAS_ALIAS_DIRECT,
@@ -935,6 +945,21 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/emote-textures-bubble.ts"));
       expect(matchedEmoteBubble?.name).toBe("render-engine");
+
+      expect(RESTORATION_PULSE_TICKS).toBe(RESTORATION_PULSE_TICKS_DIRECT);
+      expect(RESTORATION_PETAL_COUNT).toBe(RESTORATION_PETAL_COUNT_DIRECT);
+      expect(advanceRestorationPulse).toBe(advanceRestorationPulseDirect);
+      const restorationMathSrc = readFileSync("src/render/restoration-math.ts", "utf8");
+      const restorationPulseSrc = readFileSync("src/render/restoration-math-pulse.ts", "utf8");
+      expect(restorationMathSrc.trimEnd().split("\n").length).toBeLessThan(175);
+      expect(restorationPulseSrc.trimEnd().split("\n").length).toBeLessThan(175);
+      expect(restorationPulseSrc).not.toMatch(/from\s+["']\.\/restoration-math["']/);
+      expect(restorationPulseSrc).not.toContain("pixi.js");
+      expect(restorationPulseSrc).not.toMatch(/\b(?:document|window)\b/);
+      const matchedRestPulse = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/restoration-math-pulse.ts"));
+      expect(matchedRestPulse?.name).toBe("render-engine");
     },
   );
 });

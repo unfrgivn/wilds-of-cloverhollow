@@ -115,11 +115,11 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
         stepAndPing(); return;
       }
     }
-    if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
-      const peekDelta: -1 | 0 | 1 =
-        bumperStep !== 0 ? bumperStep : navStep === "right" ? 1 : navStep === "left" ? -1 : 0;
-      if (peekDelta !== 0) {
-        deps.stepBattleTarget?.(peekDelta); gamepad.clearTaps(); invalidate(); return;
+    if (canBattlePeek(ctx)) {
+      const peekDelta: -1 | 0 | 1 = bumperStep !== 0 ? bumperStep
+        : deps.getBattlePeekOpen() ? (navStep === "right" ? 1 : navStep === "left" ? -1 : 0) : 0;
+      if (peekDelta !== 0 && deps.stepBattleTarget?.(peekDelta) === true) {
+        gamepad.clearTaps(); invalidate(); return;
       }
     }
     if (deps.encoreShrine?.isOpen() === true) {

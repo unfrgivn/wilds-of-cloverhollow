@@ -1239,6 +1239,18 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain("`${weatherModeLabel(mode)} (${idx + 1})`");
     const workbenchChromeSrc = readFileSync("src/ui/workbench-chrome.ts", "utf8");
     expect(workbenchChromeSrc).toContain("btn.title = `${tab.label} (${idx + 1})`;");
+    const fluteWheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
+    expect(fluteWheelSrc).toContain('closeBtn.title = "Close Harmony Flute (Esc / B)";');
+    expect(fluteWheelSrc).toContain("btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)`;");
+    const journalOptionsSrc = readFileSync("src/ui/journal-options.ts", "utf8");
+    expect(journalOptionsSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');
+    expect(journalOptionsSrc).toContain('nextTrack.title = "Next track (] / →)";');
+    expect(journalOptionsSrc).toContain('nowPlaying.title = "Return to area music (Enter / R)";');
+    expect(journalOptionsSrc).toContain(
+      'jukeboxBrowsing ? "Return to area music (Enter / R)" : jukeboxLabel',
+    );
+    const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
+    expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
 
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
     expect(defeatUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);

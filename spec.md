@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 538 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 46/46 Non-Shrinking UI Entrances & 104-CSS Permanent A11y Floor Certification, Overworld Vitals HUD Button Shortcut Tooltip (`src/ui/overworld-vitals.ts`), & Three Pure Zero-Cycle Headroom Splits (`claw-view.ts`, `battle-command-rows.ts`, `restoration-geometry.ts`), Ending Credits OS-Modifier (`Cmd+Space`/`Ctrl+Enter`), `Shift`-Safe `[`/`]` (`modalBracketDelta`), & Repeat-Scroll Hardening + Three Pure Zero-Cycle Headroom Splits (`decor-swatches.ts`, `animation-poses.ts`, `maddie-hint-controller.ts`), Live Arcade Challenger Pace Pill (`src/ui/arcade-challenger.{ts,css}`, `104` CSS files guarded) Across All 4 Cloverhollow Arcade Cabinets Completing 7-of-7 Valley Minigames Live Expression-Reactive Watercolor Medallion & ARIA 1.2 Progressbar Craft, Taco Truck Topping Bowls & Boop-a-Mole Hole Buttons Zero-Churn Shortcut Tooltips + Historic 100% Global `<= 325`-Line `src/` Architecture Gate Across All 641 Non-`types.ts` Modules, Clubhouse Microwave Fae Expression-Reactive Taste-Tester Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Fae Medallion, Photo Mode 6-Control Shortcut Tooltips + 45/45 Non-Shrinking Entrances, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Bubblegum Bay Catch Book ARIA Progressbar, 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Tooltips + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 539 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Ask Maddie Living Companion Polish — Golden Butterfly-Dust Summon Burst VFX (`"wayfinder-ping"` in `src/render/overworld-tool-vfx.ts`), Expression-Reactive Maddie Medallion (`happy`/`determined`), Live Route Distance Badge (`.maddie-hint-stops`), & WCAG 2.2.1 Hover/Focus Auto-Dismiss Pause (`src/ui/maddie-hint-icons.ts`, `src/ui/maddie-hint.{ts,css}`, `src/ui/maddie-hint-controller.ts`), 46/46 Non-Shrinking UI Entrances & 104-CSS Permanent A11y Floor + Overworld Vitals Tooltip + claw-view/battle-command-rows/restoration-geometry Splits, Ending Credits OS-Modifier & Repeat-Scroll Hardening + decor-swatches/animation-poses/maddie-hint-controller Splits, Live Arcade Challenger Pace Pill Across All 4 Arcade Cabinets Completing 7-of-7 Valley Minigames Craft, Taco Truck & Boop-a-Mole Tooltips + Historic 100% Global `<= 325`-Line `src/` Architecture Gate Across All 641 Non-`types.ts` Modules, Clubhouse Microwave Fae Taste-Tester Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Fae Medallion, Photo Mode 6-Control Shortcut Tooltips, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Bubblegum Bay Catch Book ARIA Progressbar, 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Tooltips + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -10238,15 +10238,20 @@ trunks keep its two exits.
     `summon()` / `sync()` and hidden from desktop/touch Key Hints via
     `buildHudHintsView` whenever `state.playground?.active !== undefined`,
     Milestone 284 / Track E19AP) structured as a cozy horizontal row
-    pairing a left-hand circular smiling **Maddie** painted watercolor portrait
-    medallion (`.maddie-hint-portrait`, `38 px` desktop / `30 px` phone
-    `<= 500 px` height, `createPortraitMedallion("maddie", "happy")` with
-    `preloadPortraitMedallions()` on summon, Milestone 282) beside
+    pairing a left-hand circular expression-reactive **Maddie** painted watercolor portrait
+    medallion inside a zero-churn `.maddie-hint-portrait-slot` (`.maddie-hint-portrait`,
+    `38 px` desktop / `30 px` phone `<= 500 px` height, `createPortraitMedallion("maddie", expr)`
+    switching via pure `maddieHintPortraitExpression(routeNames, complete)` between `"determined"`
+    on multi-stop routes and `"happy"` when the goal is right here or complete, with
+    `preloadPortraitMedallions()` on summon, Milestones 282 & 537) beside
     `.maddie-hint-body` (golden butterfly badge, `MADDIE` speaker label,
-    warm gold `.maddie-hint-chapter` badge, interactive circular `×` dismiss
+    warm gold `.maddie-hint-chapter` badge, crisp route distance badge `.maddie-hint-stops`
+    powered by pure `formatMaddieRouteStopsBadge(routeNames, complete)` rendering pastel
+    sage-gold `N Stop(s)` or warm-gold `.is-here` `★ Right Here` / `★ All Done!`,
+    interactive circular `×` dismiss
     button `.maddie-hint-close` with `pointer-events: auto`, `24×24 px` desktop
     / `>= 44×44 px` touch hit-box under `:root[data-touch="on"]`, `aria-label="Dismiss Maddie hint"`,
-    and unmodified `Escape` instant dismissal via pure `isMaddieHintDismissKey`,
+    and unmodified `Escape`/`Backspace` instant dismissal via pure `isMaddieHintDismissKey`,
     Maddie's spoken `.maddie-hint-text`, structured `.maddie-hint-details` rows
     with a soft teal `WHERE` pill for route directions, a sky-lavender `ROUTE`
     multi-step breadcrumb row `.maddie-hint-route` powered by pure
@@ -10258,7 +10263,13 @@ trunks keep its two exits.
     `.maddie-hint-timer` / `.maddie-hint-timer-fill` hidden under both
     `prefers-reduced-motion: reduce` and `:root[data-reduced-motion="on"]`,
     stacked at `z-index: calc(var(--z-prompt) + 1)` cleanly above floating world
-    prompts, Milestone 396), and
+    prompts, Milestone 396; WCAG 2.2.1 hover (`mouseenter`/`mouseleave`) and keyboard
+    focus (`focusin`/`focusout`) auto-dismiss pause toggling `.is-paused` to suspend both
+    the timeout and `.maddie-hint-timer-fill` via `animation-play-state: paused`, plus
+    `@media (forced-colors: active)` parity, and an 8-sprite golden butterfly-dust
+    `"wayfinder-ping"` pooled watercolor burst in `src/render/overworld-tool-vfx.ts`
+    triggered around Maddie/Fae via `view.triggerHealBurst?.("wayfinder-ping", burstAnchor)`
+    with zero extra Pixi containers or idle draw calls, Milestone 537), and
     plays cheerful `"pet-cat"` + `"tool-sparkle"` foley with `"light"` haptic.
 - `data-journal="open"` hides all touch controls while the book is open.
 - The touch menu button is the JOURNAL sticker from the concept sheet: an open

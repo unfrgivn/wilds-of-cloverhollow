@@ -3,11 +3,13 @@ import { resolveStoryHint } from "../core/story-hint";
 import { resolveWayfinder } from "../core/wayfinder";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import type { GuidingButterflySummonMeta } from "../render/guiding-butterfly";
+import type { HealBurstKind } from "../render/overworld-heal-vfx";
 import { createMaddieHint, type MaddieHintControl } from "./maddie-hint";
 
 export type AskMaddieViewTarget = {
   summonGuidingButterfly: (origin: Point, target: Point, meta: GuidingButterflySummonMeta) => void;
   clearGuidingButterfly: () => void; isGuidingButterflyActive: () => boolean;
+  triggerHealBurst?: (kind: HealBurstKind, anchor?: Point) => void;
 };
 
 export type AskMaddieWayfinderPref = {
@@ -58,12 +60,15 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
       : { x: state.player.x, y: state.player.y - 60 };
     const hoverTarget: Point = result.complete
       ? origin : { x: result.nextPoint.x, y: result.nextPoint.y - 44 };
+    const burstAnchor: Point = maddie !== undefined
+      ? { x: maddie.x, y: maddie.y } : { x: state.player.x, y: state.player.y };
     deps.view.summonGuidingButterfly(origin, hoverTarget, {
       area: state.area, targetArea: result.targetArea, complete: result.complete,
     });
+    deps.view.triggerHealBurst?.("wayfinder-ping", burstAnchor);
     hint.show(storyHint.maddieLine, {
       chapter: storyHint.chapter, whereNext: storyHint.whereNext,
-      whatToDo: storyHint.whatToDo, routeNames: storyHint.routeNames,
+      whatToDo: storyHint.whatToDo, routeNames: storyHint.routeNames, complete: result.complete,
     });
     summonedArea = state.area;
     deps.playEffect("pet-cat"); deps.lightHaptic();

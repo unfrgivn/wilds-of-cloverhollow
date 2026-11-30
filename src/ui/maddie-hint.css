@@ -22,6 +22,7 @@
 }
 
 .maddie-hint-chapter[hidden],
+.maddie-hint-stops[hidden],
 .maddie-hint-details[hidden],
 .maddie-hint-row[hidden] {
   display: none;
@@ -51,7 +52,7 @@
   color: #47321f;
   font-family: var(--sticker-font);
   overflow: hidden;
-  pointer-events: none;
+  pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -64,6 +65,11 @@
 .maddie-hint.is-fading {
   opacity: 0;
   transform: translateX(-50%) translateY(-4px);
+}
+
+.maddie-hint-portrait-slot {
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
 .maddie-hint-portrait {
@@ -116,6 +122,27 @@
   line-height: 1.25;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.maddie-hint-stops {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1.5px solid #8eb57a;
+  border-radius: 999px;
+  background: #e9f6e0;
+  color: #2f5a27;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.maddie-hint-stops.is-here {
+  border-color: #c9972c;
+  background: #ffefb3;
+  color: #5c390c;
 }
 
 .maddie-hint-close {
@@ -306,6 +333,10 @@
   animation: maddie-hint-countdown var(--maddie-hint-duration, 5500ms) linear infinite;
 }
 
+.maddie-hint.is-paused .maddie-hint-timer-fill {
+  animation-play-state: paused;
+}
+
 @keyframes maddie-hint-countdown {
   0% {
     transform: scaleX(1);
@@ -331,6 +362,7 @@
 
 :root[data-touch="on"] .maddie-hint {
   top: calc(52px + var(--safe-top));
+  pointer-events: none;
 }
 
 @media (max-height: 500px) {
@@ -344,6 +376,7 @@
 
   :root[data-touch="on"] .maddie-hint {
     top: calc(52px + var(--safe-top));
+    pointer-events: none;
   }
 
   .maddie-hint-portrait {
@@ -351,7 +384,8 @@
     height: 30px;
   }
 
-  .maddie-hint-chapter {
+  .maddie-hint-chapter,
+  .maddie-hint-stops {
     padding: 0 5px;
     font-size: 8.5px;
   }
@@ -479,4 +513,38 @@
 
 :root[data-reduced-motion="on"] .maddie-hint-timer-fill.is-counting {
   animation: none;
+}
+
+@media (forced-colors: active) {
+  .maddie-hint {
+    border-color: CanvasText;
+    outline-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .maddie-hint-chapter,
+  .maddie-hint-stops,
+  .maddie-hint-tag,
+  .maddie-hint-hop,
+  .maddie-hint-close-glyph {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .maddie-hint-stops.is-here,
+  .maddie-hint-hop.is-dest {
+    border-color: Highlight;
+    color: Highlight;
+  }
+
+  .maddie-hint-close:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .maddie-hint-timer-fill {
+    background: Highlight;
+  }
 }

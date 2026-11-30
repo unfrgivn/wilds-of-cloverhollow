@@ -2592,5 +2592,21 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/postcard-frame-shapes.ts"));
     expect(matched?.name).toBe("ui-overlays");
+
+    // Milestone 582: zero-cycle map-fullscreen-inspector.ts headroom split in ui-overlays.
+    const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
+    const mapInspectorSrc = readFileSync("src/ui/map-fullscreen-inspector.ts", "utf8");
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(mapInspectorSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(mapInspectorSrc).not.toMatch(/from\s+["']\.\/map-fullscreen-hud["']/);
+    expect(mapHudSrc).toContain('from "./map-fullscreen-inspector"');
+    expect(mapInspectorSrc).toContain("createInspectorExploreStatus()");
+    expect(mapInspectorSrc).toContain('tourPrevBtn.type = "button";');
+    expect(mapInspectorSrc).toContain('tourNextBtn.type = "button";');
+    expect(mapInspectorSrc).toContain('inspectorToggleBtn.type = "button";');
+    const matchedMapInspector = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/map-fullscreen-inspector.ts"));
+    expect(matchedMapInspector?.name).toBe("ui-overlays");
   });
 });

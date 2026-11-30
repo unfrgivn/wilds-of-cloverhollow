@@ -1081,17 +1081,20 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       complete: true,
     });
     const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
+    const mapInspectorSrc = readFileSync("src/ui/map-fullscreen-inspector.ts", "utf8");
     const mapLayersSrc = readFileSync("src/ui/map-fullscreen-layers.ts", "utf8");
     const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
     const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
-    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(mapInspectorSrc.trimEnd().split("\n").length).toBeLessThan(130);
     expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThan(170);
     expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
     expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(160);
     expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
     expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(225);
     expect(mapHudSrc).toContain("map-fs-explored-pill");
-    expect(mapHudSrc).toContain("createInspectorExploreStatus");
+    expect(mapHudSrc).toContain("createFullscreenInspector");
+    expect(mapInspectorSrc).toContain("createInspectorExploreStatus");
     for (const tooltip of [
       'zoomOutBtn.title = "Zoom out (- / [)"',
       'zoomPctBtn.title = "Fit entire valley map (0 / R)"',

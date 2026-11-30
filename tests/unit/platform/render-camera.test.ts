@@ -984,6 +984,21 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/area-view-props.ts"));
       expect(matchedAreaViewProps?.name).toBe("render-engine");
+
+      // Milestone 582: zero-cycle vfx-textures-ambient.ts headroom split into render-engine.
+      const vfxTexturesSrc = readFileSync("src/render/vfx-textures.ts", "utf8");
+      const vfxAmbientSrc = readFileSync("src/render/vfx-textures-ambient.ts", "utf8");
+      expect(vfxTexturesSrc.trimEnd().split("\n").length).toBeLessThan(150);
+      expect(vfxAmbientSrc.trimEnd().split("\n").length).toBeLessThan(165);
+      expect(vfxAmbientSrc).not.toMatch(/from\s+["']\.\/vfx-textures["']/);
+      expect(vfxTexturesSrc).toContain('from "./vfx-textures-ambient"');
+      expect(vfxAmbientSrc).toContain("export function buildSunbeam(");
+      expect(vfxAmbientSrc).toContain("export function buildSunburst(");
+      expect(vfxAmbientSrc).toContain("export function buildPaperGrain(");
+      const matchedVfxAmbient = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/vfx-textures-ambient.ts"));
+      expect(matchedVfxAmbient?.name).toBe("render-engine");
     },
   );
 });

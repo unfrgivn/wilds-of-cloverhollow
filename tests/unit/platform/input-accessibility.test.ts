@@ -1286,7 +1286,17 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && (isModalDismissKey(event) || (noMod && code === "KeyF")))',
     );
+    expect(mapFullscreenSrc).toContain(
+      "if (!event.shiftKey && " +
+        "stepToolbarButtonFocus(hud.filterButtons, document.activeElement, key))",
+    );
+    expect(mapFullscreenSrc.indexOf("stepToolbarButtonFocus(hud.filterButtons")).toBeLessThan(
+      mapFullscreenSrc.indexOf("const panDir = mapPanDirectionForKey(code)"),
+    );
     expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
+    expect(mapHudSrc).toContain("filterButtons: readonly HTMLButtonElement[];");
+    expect(mapHudSrc).toContain("filterButtons: filterButtonList,");
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
     expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);

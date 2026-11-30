@@ -1,13 +1,13 @@
 import { element, setAttribute, setText } from "./dom";
-import { ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, atlasFilterIcon,
-  type JournalMapView } from "./journal-map-helpers";
-import { compassIcon, pinToggleIcon, resolveFullscreenInspectorContent,
-  type FullscreenSelection } from "./map-fullscreen-icons";
-import { createInspectorExploreStatus, formatFullscreenExploredChip,
-  formatLandmarkPosition } from "./map-fullscreen-polish";
+import { ATLAS_FILTER_SPECS, atlasFilterIcon, type JournalMapView } from "./journal-map-helpers";
+import { compassIcon, pinToggleIcon, type FullscreenSelection } from "./map-fullscreen-icons";
+import {
+  createFullscreenInspector,
+  type FullscreenInspectorSyncParams,
+} from "./map-fullscreen-inspector";
+import { formatFullscreenExploredChip } from "./map-fullscreen-polish";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
-import type { MapLandmark } from "../core/map-landmarks";
 import { getVisitedAreas } from "../platform/visited-areas";
 export { landmarkKindIcon, type FullscreenSelection } from "./map-fullscreen-icons";
 
@@ -34,6 +34,7 @@ export type FullscreenHudHandlers = {
 export type FullscreenHud = {
   topLeft: HTMLDivElement; topRight: HTMLDivElement; inspectorWrap: HTMLDivElement;
   controls: HTMLDivElement; closeBtn: HTMLButtonElement; landmarksBtn: HTMLButtonElement;
+  filterButtons: readonly HTMLButtonElement[];
   zoomPctBtn: HTMLButtonElement; zoomInBtn: HTMLButtonElement; zoomOutBtn: HTMLButtonElement;
   centerMeBtn: HTMLButtonElement; centerGoalBtn: HTMLButtonElement;
   inspectorToggleBtn: HTMLButtonElement; setCollapsed: (collapsed: boolean) => void;
@@ -42,10 +43,7 @@ export type FullscreenHud = {
     landmarksVisible: boolean; revealedLandmarks: number;
   }) => void;
   syncZoom: (zoom: number, minZoom: number, maxZoom: number, hasGoal: boolean) => void;
-  syncInspector: (params: {
-    view: JournalMapView; pins: ReadonlyMap<string, AtlasPinSummary>;
-    landmarks: readonly MapLandmark[]; activeFilter: AtlasFilter; selection: FullscreenSelection;
-  }) => void;
+  syncInspector: (params: FullscreenInspectorSyncParams) => void;
 };
 
 export function createFullscreenHud(handlers: FullscreenHudHandlers): FullscreenHud {
@@ -65,6 +63,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   const filterButtons = new Map<
     AtlasFilter, { btn: HTMLButtonElement; count: HTMLSpanElement | null; title: string }
   >();
+  const filterButtonList: HTMLButtonElement[] = [];
   ATLAS_FILTER_SPECS.forEach((spec, idx) => {
     const btn = element("button", "map-fs-pill-btn map-fs-filter-btn"); btn.type = "button";
     setAttribute(btn, "data-filter", spec.id);
@@ -80,6 +79,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
     btn.addEventListener("click", () => handlers.onSelectFilter(spec.id));
     filterGroup.append(btn);
     filterButtons.set(spec.id, { btn, count, title: spec.title });
+    filterButtonList.push(btn);
   });
 
   const toolbarDivider = element("span", "map-fs-divider");
@@ -113,59 +113,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   closeBtn.append(closeText, closeKey); closeBtn.addEventListener("click", handlers.onClose);
   topRight.append(closeBtn);
 
-  const inspectorWrap = element("div", "map-fs-hud map-fs-inspector-wrap");
-  const inspector = element("section", "map-fs-inspector");
-  inspector.setAttribute("aria-label", "Map selection details");
-  const inspectorHead = element("div", "map-fs-inspector-head");
-  const eyebrowNode = element("span", "map-fs-eyebrow");
-  const titleNode = element("span", "map-fs-inspector-title");
-  const statNode = element("span", "map-fs-inspector-stat");
-  const tourGroup = element("div", "map-fs-tour");
-  tourGroup.setAttribute("role", "group");
-  tourGroup.setAttribute("aria-label", "Tour revealed landmarks");
-  const tourPrevBtn = element("button", "map-fs-tour-btn map-fs-tour-prev");
-  tourPrevBtn.type = "button"; tourPrevBtn.textContent = "‹";
-  setAttribute(tourPrevBtn, "aria-label", "Previous revealed landmark (Shift+P)");
-  tourPrevBtn.addEventListener("click", () => handlers.onStepLandmark(-1));
-  const tourPosNode = element("span", "map-fs-tour-pos");
-  setAttribute(tourPosNode, "aria-live", "polite");
-  setAttribute(tourPosNode, "aria-atomic", "true"); tourPosNode.textContent = "0/0";
-  const tourNextBtn = element("button", "map-fs-tour-btn map-fs-tour-next");
-  tourNextBtn.type = "button"; tourNextBtn.textContent = "›";
-  setAttribute(tourNextBtn, "aria-label", "Next revealed landmark (P)");
-  tourNextBtn.addEventListener("click", () => handlers.onStepLandmark(1));
-  tourGroup.append(tourPrevBtn, tourPosNode, tourNextBtn);
-  const inspectorToggleBtn = element("button", "map-fs-inspector-toggle");
-  inspectorToggleBtn.type = "button"; inspectorToggleBtn.textContent = "▾";
-  setAttribute(inspectorToggleBtn, "aria-expanded", "true");
-  setAttribute(inspectorToggleBtn, "aria-label", "Collapse map inspector");
-  const exploreStatus = createInspectorExploreStatus();
-  const titleRow = element("div", "map-fs-title-row");
-  titleRow.append(titleNode, exploreStatus.badge);
-  inspectorHead.append(eyebrowNode, statNode, tourGroup, inspectorToggleBtn, titleRow);
-
-  const inspectorBody = element("div", "map-fs-inspector-body");
-  inspectorBody.setAttribute("aria-live", "polite");
-  inspectorBody.setAttribute("aria-atomic", "true");
-  const summaryNode = element("p", "map-fs-inspector-summary"); summaryNode.hidden = true;
-  const listNode = element("ul", "map-fs-inspector-list");
-  inspectorBody.append(summaryNode, exploreStatus.bar, listNode);
-  inspector.append(inspectorHead, inspectorBody);
-  inspectorWrap.append(inspector);
-
-  let collapsed = false;
-  const setCollapsed = (next: boolean): void => {
-    collapsed = next;
-    inspector.classList.toggle("is-collapsed", collapsed);
-    inspectorBody.hidden = collapsed;
-    setText(inspectorToggleBtn, collapsed ? "▴" : "▾");
-    setAttribute(inspectorToggleBtn, "aria-expanded", String(!collapsed));
-    setAttribute(
-      inspectorToggleBtn, "aria-label",
-      collapsed ? "Expand map inspector" : "Collapse map inspector",
-    );
-  };
-  inspectorToggleBtn.addEventListener("click", () => setCollapsed(!collapsed));
+  const inspector = createFullscreenInspector(handlers.onStepLandmark);
 
   const controls = element("div", "map-fs-hud map-fs-controls");
   controls.setAttribute("role", "group");
@@ -196,11 +144,12 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   centerGoalBtn.addEventListener("click", handlers.onCenterGoal);
   controls.append(zoomOutBtn, zoomPctBtn, zoomInBtn, centerMeBtn, centerGoalBtn);
 
-  let listSig = "", portraitsPreloaded = false;
+  let portraitsPreloaded = false;
   return {
-    topLeft, topRight, inspectorWrap, controls, closeBtn, landmarksBtn,
-    zoomPctBtn, zoomInBtn, zoomOutBtn, centerMeBtn, centerGoalBtn, inspectorToggleBtn,
-    setCollapsed,
+    topLeft, topRight, inspectorWrap: inspector.inspectorWrap, controls, closeBtn, landmarksBtn,
+    filterButtons: filterButtonList,
+    zoomPctBtn, zoomInBtn, zoomOutBtn, centerMeBtn, centerGoalBtn,
+    inspectorToggleBtn: inspector.inspectorToggleBtn, setCollapsed: inspector.setCollapsed,
     syncTop: ({ view, pins, activeFilter, landmarksVisible, revealedLandmarks }) => {
       if (!portraitsPreloaded) { portraitsPreloaded = true; void preloadPortraitMedallions(); }
       if (view.storySoFar !== undefined) {
@@ -238,48 +187,6 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
       zoomInBtn.disabled = zoom >= maxZoom - 0.005;
       centerGoalBtn.hidden = !hasGoal;
     },
-    syncInspector: (params) => {
-      const content = resolveFullscreenInspectorContent(params);
-      tourPrevBtn.disabled = !content.hasRevealed;
-      tourNextBtn.disabled = !content.hasRevealed;
-      setText(tourPosNode, formatLandmarkPosition(params.landmarks, content.pickedLandmarkId));
-
-      const pickedLandmark = content.pickedLandmarkId === null
-        ? null : (params.landmarks.find((lm) => lm.id === content.pickedLandmarkId) ?? null);
-      const pickedLandId = pickedLandmark !== null || content.mode === "filter"
-        ? null
-        : params.selection?.kind === "land" && params.pins.get(params.selection.id)?.revealed
-          ? params.selection.id
-          : params.view.currentLand !== null && params.pins.get(params.view.currentLand)?.revealed
-            ? params.view.currentLand : null;
-      exploreStatus.sync({
-        mode: pickedLandmark !== null ? "landmark" : "land",
-        landId: pickedLandId, landmark: pickedLandmark,
-        landmarks: params.landmarks, visitedIds: getVisitedAreas(),
-      });
-
-      setText(eyebrowNode, content.eyebrow);
-      setAttribute(eyebrowNode, "data-mode", content.mode);
-      setText(titleNode, content.title);
-      setText(statNode, content.stat);
-      statNode.hidden = content.stat.length === 0 ||
-        (pickedLandmark !== null && content.stat === "★ Here");
-      summaryNode.hidden = content.summary.length === 0;
-      if (content.summary.length > 0) setText(summaryNode, content.summary);
-
-      const nextSig = content.items.map((item) => `${item.kind}:${item.text}`).join("|");
-      if (nextSig !== listSig) {
-        listSig = nextSig;
-        listNode.replaceChildren(
-          ...content.items.slice(0, 5).map((item) => {
-            const li = element("li", "map-fs-inspector-item");
-            setAttribute(li, "data-kind", item.kind);
-            if (item.text.startsWith(STORY_OBJECTIVE_PREFIX)) li.classList.add("is-story");
-            li.textContent = item.text;
-            return li;
-          }),
-        );
-      }
-    },
+    syncInspector: inspector.sync,
   };
 }

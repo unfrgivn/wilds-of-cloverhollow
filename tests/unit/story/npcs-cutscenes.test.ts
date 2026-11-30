@@ -95,6 +95,20 @@ import {
 } from "../../../src/core/cutscene-steps";
 import { cutsceneCameraPoint } from "../../../src/render/camera";
 import {
+  CUTSCENE_LETTERBOX_MAX_PX as CUTSCENE_LETTERBOX_MAX_PX_MATH,
+  computeCutsceneBurstParticles as computeCutsceneBurstParticlesMath,
+  computeCutscenePoseTransform as computeCutscenePoseTransformMath,
+  computeLetterboxHeight as computeLetterboxHeightMath,
+  cutsceneEmoteTextureKey as cutsceneEmoteTextureKeyMath,
+} from "../../../src/render/cutscene-math";
+import {
+  CUTSCENE_LETTERBOX_MAX_PX as CUTSCENE_LETTERBOX_MAX_PX_FX,
+  computeCutsceneBurstParticles as computeCutsceneBurstParticlesFx,
+  computeCutscenePoseTransform as computeCutscenePoseTransformFx,
+  computeLetterboxHeight as computeLetterboxHeightFx,
+  cutsceneEmoteTextureKey as cutsceneEmoteTextureKeyFx,
+} from "../../../src/render/cutscene-math-fx";
+import {
   CUTSCENE_LETTERBOX_MAX_PX,
   computeCutsceneBurstParticles,
   computeCutscenePoseTransform,
@@ -897,5 +911,27 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       expect(chatterIconsSrc).toContain('setAttribute("aria-hidden", "true")');
       expect(chatterIconsSrc).not.toContain("<text");
       expect(chatterIconsSrc).not.toMatch(/svgElement\(\s*["']text["']/);
+
+      // Milestone 582: pure zero-cycle cutscene-math-fx.ts headroom split into render-engine.
+      const cutsceneMathFxGroup = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/render/cutscene-math-fx.ts"));
+      expect(cutsceneMathFxGroup?.name).toBe("render-engine");
+      expect(CUTSCENE_LETTERBOX_MAX_PX_MATH).toBe(CUTSCENE_LETTERBOX_MAX_PX_FX);
+      expect(CUTSCENE_LETTERBOX_MAX_PX).toBe(CUTSCENE_LETTERBOX_MAX_PX_FX);
+      expect(computeLetterboxHeightMath).toBe(computeLetterboxHeightFx);
+      expect(computeLetterboxHeight).toBe(computeLetterboxHeightFx);
+      expect(computeCutscenePoseTransformMath).toBe(computeCutscenePoseTransformFx);
+      expect(computeCutscenePoseTransform).toBe(computeCutscenePoseTransformFx);
+      expect(cutsceneEmoteTextureKeyMath).toBe(cutsceneEmoteTextureKeyFx);
+      expect(computeCutsceneBurstParticlesMath).toBe(computeCutsceneBurstParticlesFx);
+      expect(computeCutsceneBurstParticles).toBe(computeCutsceneBurstParticlesFx);
+      const cutsceneMathSrc = readFileSync("src/render/cutscene-math.ts", "utf8");
+      const cutsceneMathFxSrc = readFileSync("src/render/cutscene-math-fx.ts", "utf8");
+      expect(cutsceneMathSrc.trimEnd().split("\n").length).toBeLessThan(145);
+      expect(cutsceneMathFxSrc.trimEnd().split("\n").length).toBeLessThan(185);
+      expect(cutsceneMathFxSrc).not.toMatch(/from\s+["']\.\/cutscene-math["']/);
+      expect(cutsceneMathFxSrc).not.toContain("pixi.js");
+      expect(cutsceneMathFxSrc).not.toMatch(/\b(?:document|window)\b/);
     });
 });

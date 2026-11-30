@@ -1,10 +1,28 @@
+.battle-ally-target-tray .battle-ally-target-title {
+  top: -24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 6px;
+  -webkit-touch-callout: none;
+}
+@media (min-width: 1000px) { .battle-ally-target-tray { padding-top: 16px; } }
+.battle-ally-actor-slot {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+}
+.battle-ally-actor-slot[hidden],
+.battle-ally-avatar[hidden],
+.battle-ally-detail[hidden],
+.battle-ally-detail-tag[hidden] { display: none; }
+.battle-ally-actor-medallion { flex: 0 0 auto; }
+.battle-ally-title-text { display: inline-block; line-height: 1.2; }
+
 .battle-ally-target-item {
   align-items: center;
   gap: 8px;
   transition: transform 110ms ease-out, background-color 110ms ease-out;
   -webkit-touch-callout: none;
 }
-
 .battle-ally-avatar {
   display: inline-flex;
   align-items: center;
@@ -16,28 +34,53 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-
-.battle-ally-avatar[hidden] {
-  display: none;
-}
-
 .battle-ally-portrait,
-.battle-ally-portrait-stack {
-  flex: 0 0 auto;
+.battle-ally-portrait-stack { flex: 0 0 auto; }
+.battle-ally-portrait[data-expression="worried"] { background-color: #fde8e4; }
+.battle-ally-portrait-stack .portrait-medallion + .portrait-medallion { margin-left: -8px; }
+.battle-ally-target-item:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.battle-ally-target-item.is-revive-target:not([aria-selected="true"]):not(:disabled) {
+  background: #eef9f1;
+  box-shadow: inset 4px 0 0 #4f9e66, 0 3px 0 #b8d8c2;
+}
+.battle-ally-target-item.is-revive-target[aria-selected="true"] {
+  background: var(--sticker-green);
+  box-shadow: inset 4px 0 0 #3a8551, 0 4px 0 var(--sticker-ink);
 }
 
-.battle-ally-portrait[data-expression="worried"] {
-  background-color: #fde8e4;
+.battle-ally-detail {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-top: 1.5px dashed #47321f38;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #5b4027;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
-
-.battle-ally-portrait-stack .portrait-medallion + .portrait-medallion {
-  margin-left: -8px;
+.battle-ally-detail-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1.5px solid #47321f66;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
 }
-
-.battle-ally-target-item:focus-visible {
-  outline: 3px solid #6b9e56;
-  outline-offset: 2px;
-}
+.battle-ally-detail-tag.is-revive { border-color: #3f8c56; background: #dcf5e3; color: #215733; }
+.battle-ally-detail-tag.is-all { border-color: #c28e2b; background: #fff0c2; color: #5c3c09; }
+.battle-ally-detail-tag.is-low { border-color: #c45c6c; background: #fce2e6; color: #7a1f2d; }
+.battle-ally-detail-tag.is-ready { border-color: #5d8c4d; background: #e6f2de; color: #274f1e; }
+.battle-ally-detail-text { display: block; overflow-wrap: anywhere; }
 
 @media (hover: hover) and (pointer: fine) {
   .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover {
@@ -50,43 +93,47 @@
   .battle-ally-target-item.is-resting:not(:disabled):not([aria-selected="true"]):hover {
     background: #fdf0f3;
   }
+  .battle-ally-target-item.is-revive-target:not(:disabled):not([aria-selected="true"]):hover {
+    background: #e1f5e8;
+  }
 }
 
 @media (max-height: 500px) {
-  .battle-ally-target-item {
-    gap: 6px;
-    padding: 4px 8px;
+  .battle-ally-target-tray { padding: 12px 6px 6px; }
+  .battle-ally-target-tray .battle-ally-target-title {
+    display: inline-flex;
+    top: -18px;
+    left: 10px;
+    gap: 4px;
+    padding: 1px 8px 1px 4px;
+    font-size: 10.5px;
   }
-  .battle-ally-avatar {
-    min-width: 24px;
+  .battle-ally-actor-medallion { width: 18px; height: 18px; }
+  .battle-ally-target-tray .battle-treat-list {
+    max-height: calc(100vh - 216px - var(--safe-top) - var(--safe-bottom));
   }
-  .battle-ally-portrait {
-    width: 22px;
-    height: 22px;
-  }
-  .battle-ally-portrait-stack .portrait-medallion {
-    width: 18px;
-    height: 18px;
-  }
-  .battle-ally-portrait-stack .portrait-medallion + .portrait-medallion {
-    margin-left: -6px;
-  }
+  .battle-ally-detail { margin-top: 4px; padding: 4px 7px; font-size: 10px; line-height: 1.2; }
+  .battle-ally-detail-tag { font-size: 9.5px; padding: 1px 6px; }
+  .battle-ally-target-item { gap: 6px; padding: 4px 8px; }
+  .battle-ally-avatar { min-width: 24px; }
+  .battle-ally-portrait { width: 22px; height: 22px; }
+  .battle-ally-portrait-stack .portrait-medallion { width: 18px; height: 18px; }
+  .battle-ally-portrait-stack .portrait-medallion + .portrait-medallion { margin-left: -6px; }
+}
+
+:root[data-touch="on"] .battle-ally-target-item.is-revive-target[aria-selected="true"] {
+  background: #eef9f1;
+  box-shadow: inset 4px 0 0 #4f9e66, 0 3px 0 #b8d8c2;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .battle-ally-target-item {
-    transition: none;
-  }
+  .battle-ally-target-item { transition: none; }
   .battle-ally-target-item[aria-selected="true"],
-  .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover {
-    transform: none;
-  }
+  .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover { transform: none; }
 }
 
-:root[data-reduced-motion="on"] .battle-ally-target-item {
-  transition: none;
-}
-
+:root[data-reduced-motion="on"] .battle-ally-target-item { transition: none; }
 :root[data-reduced-motion="on"] .battle-ally-target-item[aria-selected="true"],
 :root[data-reduced-motion="on"]
   .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover {

@@ -62,6 +62,7 @@ import {
   type BattleCommand,
   type BattlePopupSnapshot,
 } from "../../../src/ui/battle";
+import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
 import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
 import { chunkGroups } from "../../../vite.config";
@@ -1059,6 +1060,160 @@ describe("Battle Treat Tray header medallion and live Selected-Treat Detail Foot
     const menuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
     expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(105);
     expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
+
+    expect(tsSrc).toContain('"aria-hidden", "true"');
+    expect(tsSrc).toContain('"aria-live", "polite"');
+    expect(tsSrc).toContain('"aria-atomic", "true"');
+    expect(tsSrc).toContain('createPortraitMedallion(castId, "happy"');
+
+    expect(cssSrc).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(cssSrc).toContain(":focus-visible");
+    expect(cssSrc).toContain("#6b9e56");
+    expect(cssSrc).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
+    expect(cssSrc).toContain("-webkit-touch-callout: none");
+    expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+  });
+});
+
+describe("Battle Ally-Target Tray header medallion and live Target Readiness Footer", () => {
+  it("projects describeSelectedAllyTarget across revive, all, low HP, ready, and back", () => {
+    expect(
+      describeSelectedAllyTarget({
+        id: "sue",
+        label: "Sue",
+        detail: "Resting · Revives (+4 HP, +2 EN, +2 MP)",
+        disabled: false,
+        selected: true,
+        resting: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "☕ Ready to Revive!",
+      tagKind: "revive",
+      text: "Brings Sue right back into the fight!",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "all",
+        label: "All Party",
+        detail: "+2 HP, +1 EN, +1 MP each",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "♥ Full Party",
+      tagKind: "all",
+      text: "Shares care with all active friends (+2 HP, +1 EN, +1 MP each).",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "all",
+        label: "All Party",
+        detail: "",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "♥ Full Party",
+      tagKind: "all",
+      text: "Shares care with every active friend!",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "maddie",
+        label: "Maddie",
+        detail: "HP 1/5 · +4 HP, +2 EN, +2 MP",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "! Low HP",
+      tagKind: "low",
+      text: "Maddie needs a boost (HP 1/5 · +4 HP, +2 EN, +2 MP).",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "maddie",
+        label: "Maddie",
+        detail: "HP 2/4 · +2 HP (2 MP)",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "! Low HP",
+      tagKind: "low",
+      text: "Maddie needs a boost (HP 2/4 · +2 HP (2 MP)).",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "fae",
+        label: "Fae",
+        detail: "HP 5/5 · +4 HP, +2 EN, +2 MP",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "♥ Ready",
+      tagKind: "ready",
+      text: "Helps Fae (HP 5/5 · +4 HP, +2 EN, +2 MP).",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "jordan",
+        label: "Jordan",
+        detail: "",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "♥ Ready",
+      tagKind: "ready",
+      text: "Helps Jordan.",
+    });
+
+    expect(
+      describeSelectedAllyTarget({
+        id: "back",
+        label: "Back",
+        detail: "",
+        disabled: false,
+        selected: true,
+      }),
+    ).toEqual({ visible: false, tag: null, tagKind: null, text: "" });
+
+    expect(describeSelectedAllyTarget(undefined)).toEqual({
+      visible: false,
+      tag: null,
+      tagKind: null,
+      text: "",
+    });
+  });
+
+  it("routes battle-ally-polish into ui-overlays and enforces CSS, a11y, and line gates", () => {
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-ally-polish.ts"));
+    expect(matched?.name).toBe("ui-overlays");
+
+    const tsSrc = readFileSync("src/ui/battle-ally-polish.ts", "utf8");
+    const cssSrc = readFileSync("src/ui/battle-ally-polish.css", "utf8");
+    const menuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(165);
     expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
 
     expect(tsSrc).toContain('"aria-hidden", "true"');

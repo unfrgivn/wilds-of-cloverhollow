@@ -95,24 +95,16 @@ export function stepPuzzleIntercept(
   const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
   if (lanternEdge && world.storyVariable(state.ink, "has_lantern") === true) {
     const toggled: State = {
-      ...state,
-      tick: state.tick + 1,
-      lantern: !state.lantern,
-      previousInput: { ...input },
+      ...state, tick: state.tick + 1, lantern: !state.lantern, previousInput: { ...input },
     };
     if (area.puzzles === undefined) return toggled;
     return toggled.lantern
       ? evaluatePuzzleGoals(world, area, toggled)
       : nudgeOutOfUnlitGaps(world, area, solidFor(toggled), toggled);
   }
-
   const fluteEdge = input.flute === true && state.previousInput.flute !== true;
   if (fluteEdge && world.storyVariable(state.ink, "has_flute") === true) {
-    const bell = nearbyResonanceBell(
-      area,
-      state.player,
-      fluteTierBonuses(state).bellRadiusScale,
-    );
+    const bell = nearbyResonanceBell(area, state.player, fluteTierBonuses(state).bellRadiusScale);
     return bell === undefined ? undefined : openFluteWheel(state, input, bell);
   }
 

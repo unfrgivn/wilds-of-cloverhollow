@@ -56,16 +56,8 @@ export function evaluateOutdoorAtmosphere(
     PLAZA_ARCHES.forEach(([ax, ay], i) => {
       const breathe = 0.2 + 0.025 * Math.sin(tick * 0.03 + i * 1.5);
       out.push({
-        layer: "emissive",
-        texture: "softGlow",
-        blend: "add",
-        x: ax,
-        y: ay - 16,
-        scaleX: 2.0,
-        scaleY: 1.55,
-        rotation: 0,
-        alpha: clamp01(breathe),
-        tint: 0xffd97d,
+        layer: "emissive", texture: "softGlow", blend: "add", x: ax, y: ay - 16,
+        scaleX: 2.0, scaleY: 1.55, rotation: 0, alpha: clamp01(breathe), tint: 0xffd97d,
       });
     });
     // 12 slow drifting pastel blossom petals / pollen motes inside the painted interior.

@@ -162,9 +162,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   };
   const hud = createFullscreenHud({
     onSelectFilter: setFilter, onToggleLandmarks: toggleLandmarks, onStepLandmark: stepLandmark,
-    onClose: close, onZoomIn: () => zoomCenter(MAP_ZOOM_STEP),
-    onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP), onFit: fitAll,
-    onCenterMe: centerOnFae, onCenterGoal: centerOnGoal,
+    onClose: close, onZoomIn: () => zoomCenter(MAP_ZOOM_STEP), onCenterMe: centerOnFae,
+    onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP), onFit: fitAll, onCenterGoal: centerOnGoal,
   });
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
   const renderWorld = (view: JournalMapView): void => {
@@ -180,12 +179,10 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (nextRoutesSig !== routesSig)
       { routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view); }
     const badged = view.lands.flatMap((land) => {
-      const pin = latestPins.get(land.id);
-      if (pin === undefined || !pin.revealed) return [];
+      const pin = latestPins.get(land.id); if (pin === undefined || !pin.revealed) return [];
       const flags = {
         hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
-        hasGarden: pin.gardenReady === true,
-        hasComplete: pin.stickersComplete || pin.landComplete,
+        hasGarden: pin.gardenReady === true, hasComplete: pin.stickersComplete || pin.landComplete,
       };
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
@@ -200,15 +197,14 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       `${lm.id}:${lm.isCurrent}:${lm.puzzlesSolved}/${lm.puzzlesTotal}:` +
       `${lm.hasActiveBoss}:${lm.hasUnfoundGem}`).join("|");
     if (nextLandmarksSig !== landmarksSig) {
-      landmarksSig = nextLandmarksSig;
-      renderFullscreenLandmarks(landmarksLayer, revealedLandmarks,
+      landmarksSig = nextLandmarksSig; renderFullscreenLandmarks(landmarksLayer, revealedLandmarks,
         gestures.shouldSuppressClick, selectLandmark);
     }
-    const hereLandmark = revealedLandmarks.find((lm) => lm.isCurrent);
-    const hereLand = view.lands.find((land) => land.id === view.currentLand);
-    const starAnchor = hereLandmark !== undefined
-      ? { x: hereLandmark.x, y: hereLandmark.y, landId: hereLandmark.landId }
-      : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
+    const hereLandmark = revealedLandmarks.find((lm) => lm.isCurrent),
+      hereLand = view.lands.find((land) => land.id === view.currentLand),
+      starAnchor = hereLandmark !== undefined
+        ? { x: hereLandmark.x, y: hereLandmark.y, landId: hereLandmark.landId }
+        : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
     star.hidden = starAnchor === null; setAttribute(star, "data-land", starAnchor?.landId ?? "");
     if (starAnchor !== null)
       { star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`; }

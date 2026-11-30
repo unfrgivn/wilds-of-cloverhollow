@@ -13,7 +13,6 @@ import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracke
   modalDigitIndex, stepGridCardIndex } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
-
 const SVG_NS = "http://www.w3.org/2000/svg";
 export type ChronicleTabId = ChronicleTabKind;
 export type JournalChronicleOptions = {
@@ -43,7 +42,6 @@ export const HEADER_CHRONICLE_MARKUP =
   'stroke-width="1.2" stroke-linejoin="round"/>' +
   '<path d="M 6.2 3.2 L 6.9 4.9 L 8.6 5.6 L 6.9 6.3 L 6.2 8 L 5.5 6.3 L 3.8 5.6 ' +
   'L 5.5 4.9 Z" fill="#ffe175" stroke="#47321f" stroke-width="0.9" stroke-linejoin="round"/>';
-
 function makeSvg(className: string, markup: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
@@ -58,7 +56,6 @@ function makeButton(className: string, ariaLabel: string, text = ""): HTMLButton
 }
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-
 function chronicleSignature(
   tab: ChronicleTabId, filterSig: string, s: StoryChronicleSummary,
 ): string {
@@ -84,8 +81,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(makeSvg("journal-chronicle-emblem", HEADER_CHRONICLE_MARKUP), title, countPill);
   const closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
-  closeBtn.title = "Close Valley Chronicle (Esc)";
-  head.append(closeBtn);
+  closeBtn.title = "Close Valley Chronicle (Esc)"; head.append(closeBtn);
   const storyBanner = createChronicleStoryBanner(); card.append(storyBanner.root);
   const tabBar = element("div", "journal-chronicle-tabs", card);
   setAttribute(tabBar, "role", "group"); setAttribute(tabBar, "aria-label", "Chronicle sections");
@@ -161,9 +157,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       bar.root.hidden = !show;
       if (!show && bar.root.parentNode === card) bar.root.remove();
     }
-    if (activeBar !== null && activeBar.root.parentNode !== card) {
+    if (activeBar !== null && activeBar.root.parentNode !== card)
       card.insertBefore(activeBar.root, grid);
-    }
     if (activeTab === "quests") questFilters.sync(summary.quests, questFilter);
     else if (activeTab === "clues") clueFilters.sync(summary.clues, clueFilter);
     else if (activeTab === "scenes") sceneFilters.sync(summary.scenes, sceneFilter);
@@ -228,7 +223,6 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
-
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
@@ -255,8 +249,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     const inPuzBar = pBtns.some((b) => b === activeEl);
     const barBtns = inPuzBar ? pBtns : tabBtns.map((item) => item.btn);
     const barIdx = barBtns.findIndex((btn) => btn === activeEl);
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const pLen = pBtns.length;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey, pLen = pBtns.length;
     if (pLen > 0) {
       const pIdx = pBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
       if ((key === "f" || key === "F") && !event.repeat && noMod) {
@@ -289,6 +282,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     }
     return true;
   };
-  const isOpen = (): boolean => openState;
-  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
+  return {
+    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
+    handleKeydown,
+  };
 }

@@ -268,24 +268,11 @@ export function scheduleInstrumentNote(
     breath.connect(breathFilter).connect(breathGain).connect(target);
     filter.connect(env).connect(target);
     osc1.onended = () => {
-      osc1.disconnect();
-      osc2.disconnect();
-      g2.disconnect();
-      lfo.disconnect();
-      vib.disconnect();
-      breath.disconnect();
-      breathFilter.disconnect();
-      breathGain.disconnect();
-      filter.disconnect();
-      env.disconnect();
+      for (const n of [osc1, osc2, g2, lfo, vib, breath, breathFilter, breathGain, filter, env])
+        n.disconnect();
     };
-    osc1.start(start);
-    osc2.start(start);
-    lfo.start(start);
-    breath.start(start);
-    osc1.stop(end + 0.02);
-    osc2.stop(end + 0.02);
-    lfo.stop(end + 0.02);
+    osc1.start(start); osc2.start(start); lfo.start(start); breath.start(start);
+    osc1.stop(end + 0.02); osc2.stop(end + 0.02); lfo.stop(end + 0.02);
     breath.stop(start + 0.11);
     return;
   }

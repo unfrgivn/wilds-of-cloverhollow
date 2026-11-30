@@ -190,33 +190,26 @@ function stepTick(
   const speedBonus = activeBlessingEffects(world, state).overworldSpeedBonus;
   const badgeSpeed = hasEquippedBadge(state, "swift-sneakers")
     ? badgeModifiers(world, state).walkSpeedMultiplier : 1;
-  const walkPerTick =
-    (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
+  const walkPerTick = (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
   const player = resolveOverworldMove(
     state.player, input.move, walkPerTick, solid, world.tunables.playerRadius,
   );
-  const displacementX = player.x - state.player.x, displacementY = player.y - state.player.y;
-  const displacement = Math.sqrt(displacementX * displacementX + displacementY * displacementY);
+  const dx = player.x - state.player.x, dy = player.y - state.player.y;
+  const displacement = Math.sqrt(dx * dx + dy * dy);
   const moved = stepWild(world, state, area, player, true);
   let facing = state.facing;
   if (Math.abs(input.move.x) >= Math.abs(input.move.y) && input.move.x !== 0)
     facing = input.move.x < 0 ? "left" : "right";
   else if (input.move.y !== 0) facing = input.move.y < 0 ? "up" : "down";
   const events: Event[] = [];
-  for (const button of ["confirm", "cancel", "menu"] as const) {
+  for (const button of ["confirm", "cancel", "menu"] as const)
     if (input[button] && !state.previousInput[button]) events.push({ type: "button", button });
-  }
   if (restHealEvent !== null) events.push(restHealEvent);
-  // The back-link rule (spec 6): after Fae arrives through a door, the way
-  // straight back to where she came from stays shut while she keeps holding
-  // the direction she arrived holding; letting go or turning opens it again.
   const backLink = state.backLink?.direction === moveDirection(input.move)
     ? state.backLink : undefined;
   const trigger = area.triggers.find((item) =>
     !pointInPolygon(state.player, item.polygon) &&
     pointInPolygon(player, item.polygon) && item.target.area !== backLink?.area);
-  // A door guarded by `requires` or post-boss `requiresAfterBoss` (spec 6):
-  // crossing in plays its knot instead of leaving until the variable is true.
   const locked = triggerLock(world, state, trigger);
   const door = locked === undefined ? trigger : undefined;
   const knock = locked === undefined ? undefined : {

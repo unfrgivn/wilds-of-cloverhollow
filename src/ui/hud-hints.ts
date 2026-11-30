@@ -81,27 +81,15 @@ export function isFacingPoint(origin: Point, facing: Direction, target: Point): 
  * critter), or inactive Talk.
  */
 export function resolveHudInteractHint(context: HudInteractContext): HudInteractHint {
-  if (context.hasInteractable) {
+  if (context.hasInteractable)
     return { canInteract: true, interactLabel: context.interactPrompt ?? "Talk" };
-  }
-  if (context.isResting) {
-    return { canInteract: true, interactLabel: "Stand" };
-  }
-  if (
-    context.pettableCompanion !== null &&
-    isFacingPoint(context.player, context.facing, context.pettableCompanion)
-  ) {
+  if (context.isResting) return { canInteract: true, interactLabel: "Stand" };
+  if (context.pettableCompanion !== null &&
+    isFacingPoint(context.player, context.facing, context.pettableCompanion))
     return { canInteract: true, interactLabel: "Pet" };
-  }
-  if (context.hasRestSpot) {
-    return { canInteract: true, interactLabel: "Rest" };
-  }
-  if (context.hasPebbleSkip === true) {
-    return { canInteract: true, interactLabel: "Skip" };
-  }
-  if (context.hasSanctuaryPet === true) {
-    return { canInteract: true, interactLabel: "Pet" };
-  }
+  if (context.hasRestSpot) return { canInteract: true, interactLabel: "Rest" };
+  if (context.hasPebbleSkip === true) return { canInteract: true, interactLabel: "Skip" };
+  if (context.hasSanctuaryPet === true) return { canInteract: true, interactLabel: "Pet" };
   return { canInteract: false, interactLabel: "Talk" };
 }
 

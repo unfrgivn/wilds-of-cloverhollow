@@ -156,13 +156,7 @@ export function computeBattleChoreography(
           battle.lastGrade !== null));
     if (impactful && battle.phaseTicks < 4) {
       hitStop = true;
-      critter = {
-        offsetX: 0,
-        offsetY: 0,
-        scaleX: 1.12,
-        scaleY: 0.88,
-        rotation: 0,
-      };
+      critter = { offsetX: 0, offsetY: 0, scaleX: 1.12, scaleY: 0.88, rotation: 0 };
       const decay = 1 - battle.phaseTicks / 4;
       if (!reducedMotion) {
         const dir = battle.phaseTicks % 2 === 0 ? 1 : -1;
@@ -173,27 +167,12 @@ export function computeBattleChoreography(
       }
       vfx.push(
         {
-          texture: "softGlow",
-          blend: "add",
-          anchor: "critter",
-          offsetX: 0,
-          offsetY: -8,
-          scaleX: 1.45,
-          scaleY: 1.45,
-          rotation: 0,
-          alpha: 0.52 * decay,
-          tint: 0xffe484,
+          texture: "softGlow", blend: "add", anchor: "critter", offsetX: 0, offsetY: -8,
+          scaleX: 1.45, scaleY: 1.45, rotation: 0, alpha: 0.52 * decay, tint: 0xffe484,
         },
         {
-          texture: "sparkle",
-          blend: "add",
-          anchor: "critter",
-          offsetX: 0,
-          offsetY: -8,
-          scaleX: 1.35,
-          scaleY: 1.35,
-          rotation: battle.phaseTicks * 0.25,
-          alpha: 0.98,
+          texture: "sparkle", blend: "add", anchor: "critter", offsetX: 0, offsetY: -8,
+          scaleX: 1.35, scaleY: 1.35, rotation: battle.phaseTicks * 0.25, alpha: 0.98,
           tint: 0xfff3a8,
         },
       );

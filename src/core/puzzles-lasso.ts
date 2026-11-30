@@ -47,28 +47,17 @@ function pickNearestLassoTarget<T>(
 }
 
 function makeLassoArc(
-  from: Point,
-  to: Point,
-  duration: number,
-  kind: LassoArcState["kind"],
-  targetId?: string,
+  from: Point, to: Point, duration: number, kind: LassoArcState["kind"], targetId?: string,
 ): LassoArcState {
   return {
-    from: { x: from.x, y: from.y },
-    to: { x: to.x, y: to.y },
-    tick: 0,
-    duration,
-    kind,
+    from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, tick: 0, duration, kind,
     ...(targetId === undefined ? {} : { targetId }),
   };
 }
 
 export function triggerLasso(
-  world: World,
-  area: Area,
-  solidForPushable: (excludeId?: string) => Area,
-  state: State,
-  input: State["previousInput"],
+  world: World, area: Area, solidForPushable: (excludeId?: string) => Area,
+  state: State, input: State["previousInput"],
 ): State {
   const base = frozenBase(state, input);
   const facing = directionVector(state.facing);

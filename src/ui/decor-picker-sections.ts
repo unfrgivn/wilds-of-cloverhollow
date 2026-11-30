@@ -1,20 +1,8 @@
 import {
-  activeClubhouseSwatch,
-  bedroomShelfCapacity,
-  CLUBHOUSE_SWATCH_IDS,
-  CLUBHOUSE_SWATCHES,
-  equipClubhouseSwatch,
-  hasPlushPedestals,
-  isSwatchUnlocked,
-  plushPedestalPrice,
-  resetBedroomShelfPrizes,
-  resolvedBedroomShelfPrizes,
-  swatchPriceFor,
-  toggleBedroomShelfPrize,
-  unlockClubhouseSwatch,
-  unlockPlushPedestals,
-  type ClubhouseSwatchId,
-  type State,
+  activeClubhouseSwatch, bedroomShelfCapacity, CLUBHOUSE_SWATCH_IDS, CLUBHOUSE_SWATCHES,
+  equipClubhouseSwatch, hasPlushPedestals, isSwatchUnlocked, plushPedestalPrice,
+  resetBedroomShelfPrizes, resolvedBedroomShelfPrizes, swatchPriceFor, toggleBedroomShelfPrize,
+  unlockClubhouseSwatch, unlockPlushPedestals, type ClubhouseSwatchId, type State,
 } from "../core";
 import type { DecorPickerRoom } from "./decor-picker-chrome";
 import { buildVisitorsSection, type DecorSectionContext } from "./decor-picker-visitors";

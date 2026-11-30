@@ -216,9 +216,8 @@ export function parseEncoreContent(
   field(record(value), file, "object");
   const baseCoins = integerIn(value, "baseCoins", 0, file, "baseCoins");
   const coinsPerStar = integerIn(value, "coinsPerStar", 0, file, "coinsPerStar");
-  const pureHeartFeelingBonus = integerIn(
-    value, "pureHeartFeelingBonus", 1, file, "pureHeartFeelingBonus",
-  );
+  const pureHeartFeelingBonus = integerIn(value, "pureHeartFeelingBonus", 1, file,
+    "pureHeartFeelingBonus");
   const rawModifiers = value.modifiers;
   field(array(rawModifiers) && rawModifiers.length === ENCORE_MODIFIER_IDS.length,
     file, "modifiers");
@@ -237,8 +236,7 @@ export function parseEncoreContent(
   field(array(rawBosses) && rawBosses.length > 0, file, "bosses");
   const seenBoss = new Set<string>(), seenTrophy = new Set<string>();
   const bosses: EncoreBossSpec[] = rawBosses.map((item, index) => {
-    const label = `bosses[${index}]`;
-    field(record(item), file, label);
+    const label = `bosses[${index}]`; field(record(item), file, label);
     const critterId = nonEmptyString(item, "critterId", file, `${label}.critterId`);
     field(critters[critterId] !== undefined, file, `${label}.critterId (unknown ${critterId})`);
     field(!seenBoss.has(critterId), file, `${label}.critterId (duplicate ${critterId})`);

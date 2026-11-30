@@ -174,28 +174,16 @@ export class GuidingButterflyRenderer {
     const nowMs =
       meta.nowMs ?? (typeof performance !== "undefined" ? performance.now() : Date.now());
     this.flight = {
-      origin: { x: origin.x, y: origin.y },
-      target: { x: target.x, y: target.y },
-      area: meta.area,
-      targetArea: meta.targetArea,
-      complete: meta.complete,
-      startMs: nowMs,
-      durationMs: meta.durationMs ?? GUIDING_BUTTERFLY_DURATION_MS,
+      origin: { x: origin.x, y: origin.y }, target: { x: target.x, y: target.y },
+      area: meta.area, targetArea: meta.targetArea, complete: meta.complete,
+      startMs: nowMs, durationMs: meta.durationMs ?? GUIDING_BUTTERFLY_DURATION_MS,
     };
-    this.latestSample = null;
-    this.hideTrail();
+    this.latestSample = null; this.hideTrail();
   }
-
   clear(): void {
-    this.flight = null;
-    this.latestSample = null;
-    this.hideTrail();
-    this.layer.visible = false;
+    this.flight = null; this.latestSample = null; this.hideTrail(); this.layer.visible = false;
   }
-
-  isActive(): boolean {
-    return this.flight !== null;
-  }
+  isActive(): boolean { return this.flight !== null; }
 
   update(nowMs: number, visible: boolean, reducedMotion: boolean): void {
     if (this.flight === null) {

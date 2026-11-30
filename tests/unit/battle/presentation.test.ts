@@ -123,8 +123,16 @@ import {
   resolveTogetherPartyCast,
 } from "../../../src/ui/battle-together-polish";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
-import { encoreBossJumpIndex } from "../../../src/ui/encore-shrine";
-import { encoreShelfPipTooltip } from "../../../src/ui/encore-shrine-detail";
+import {
+  encoreBossJumpIndex,
+  stepEncoreShelfPipFocus,
+} from "../../../src/ui/encore-shrine";
+import {
+  encoreShelfPipTooltip,
+  stepEncoreShelfPipFocus as stepEncoreShelfPipFocusDirect,
+  type ShelfPipFocusable,
+  type ShelfPipStrip,
+} from "../../../src/ui/encore-shrine-detail";
 import {
   ENCORE_ROSTER_FILTERS,
   encoreBossJumpIndex as encoreBossJumpIndexDirect,
@@ -2225,7 +2233,7 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
 
       const shrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
       const shrineCss = readFileSync("src/ui/encore-shrine.css", "utf8");
-      expect(shrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(298);
+      expect(shrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(290);
       expect(shrineSrc).toContain(
         "renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg, selectedId, jumpToBoss)",
       );
@@ -2243,5 +2251,49 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(shrineCss).toContain("@media (prefers-reduced-motion: reduce)");
       expect(shrineCss).toContain("@media (forced-colors: active)");
       expect(shrineCss).toContain("-webkit-touch-callout: none");
+
+      // Landmark Milestone 570: 16-Boss Clubhouse Shelf horizontal roving keyboard nav,
+      // rebuild focus-recovery, and Shift-safe [/] modifier cycling.
+      expect(stepEncoreShelfPipFocus).toBe(stepEncoreShelfPipFocusDirect);
+      const focusLog: { idx: number; opts?: FocusOptions }[] = [];
+      const shelfPipNodes: ShelfPipFocusable[] = Array.from({ length: 16 }, (_, idx) => ({
+        focus: (opts?: FocusOptions) => { focusLog.push({ idx, opts }); },
+      }));
+      const outsider: ShelfPipFocusable = { focus: () => { focusLog.push({ idx: -1 }); } };
+      const shelfStrip: ShelfPipStrip = {
+        contains: (node) => shelfPipNodes.some((pip) => pip === node),
+        querySelectorAll: (sel) => (sel === ".encore-shelf-pip" ? shelfPipNodes : []),
+      };
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[0], "ArrowRight")).toBe(true);
+      expect(focusLog.at(-1)).toEqual({ idx: 1, opts: { preventScroll: true } });
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[15], "ArrowRight")).toBe(true);
+      expect(focusLog.at(-1)).toEqual({ idx: 0, opts: { preventScroll: true } });
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[0], "ArrowLeft")).toBe(true);
+      expect(focusLog.at(-1)).toEqual({ idx: 15, opts: { preventScroll: true } });
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[3], "End")).toBe(true);
+      expect(focusLog.at(-1)).toEqual({ idx: 15, opts: { preventScroll: true } });
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[12], "Home")).toBe(true);
+      expect(focusLog.at(-1)).toEqual({ idx: 0, opts: { preventScroll: true } });
+      const beforeFallthrough = focusLog.length;
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[4], "ArrowDown")).toBe(false);
+      expect(stepEncoreShelfPipFocus(shelfStrip, shelfPipNodes[4], "ArrowUp")).toBe(false);
+      expect(stepEncoreShelfPipFocus(shelfStrip, null, "ArrowRight")).toBe(false);
+      expect(stepEncoreShelfPipFocus(shelfStrip, outsider, "ArrowRight")).toBe(false);
+      expect(focusLog).toHaveLength(beforeFallthrough);
+
+      const captureIdx = detailSrc.indexOf("const activePipId =");
+      const clearIdx = detailSrc.indexOf('shelfPips.innerHTML = "";');
+      const refocusIdx = detailSrc.indexOf("refocusPip?.focus({ preventScroll: true });");
+      expect(captureIdx).toBeGreaterThan(-1);
+      expect(clearIdx).toBeGreaterThan(captureIdx);
+      expect(refocusIdx).toBeGreaterThan(clearIdx);
+      expect(detailSrc).toContain('document.activeElement.getAttribute("data-shelf-boss")');
+      expect(detailSrc).toContain("if (activePipId !== null && boss.critterId === activePipId)");
+      expect(shrineSrc).toContain(
+        'if (!event.shiftKey && (code === "BracketLeft" || code === "BracketRight"))',
+      );
+      expect(shrineSrc).toContain(
+        "if (!event.shiftKey && stepEncoreShelfPipFocus(shelfPips, document.activeElement, code))",
+      );
     });
 });

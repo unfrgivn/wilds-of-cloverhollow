@@ -271,22 +271,15 @@ export function bindOverworldPointerSteer(
   options.canvas.addEventListener("contextmenu", onContextMenu);
 
   if (typeof window !== "undefined") {
-    window.addEventListener("blur", () => {
-      clearPhotoPointer();
-      release();
-    });
+    window.addEventListener("blur", () => { clearPhotoPointer(); release(); });
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
   }
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        clearPhotoPointer();
-        release();
-      }
+      if (document.hidden) { clearPhotoPointer(); release(); }
     });
   }
-
   return { sync, release, isActive };
 }

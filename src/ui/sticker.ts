@@ -2,25 +2,15 @@ import "./sticker.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import type { PortraitExpression, SpeakerAccent } from "./portraits";
 import {
-  createRichTextRenderer,
-  parseRichText,
-  resolveRichTextProgress,
-  type ParsedRichText,
+  createRichTextRenderer, parseRichText, resolveRichTextProgress, type ParsedRichText,
 } from "./rich-text";
 
 export type SpeakerSide = "left" | "right" | "center";
 
 export type DialogueView = {
-  speaker: string | null;
-  text: string;
-  subtitle?: string | null;
-  revealed: number;
-  choices: { text: string }[];
-  selected: number;
-  canAdvance: boolean;
-  portrait?: AtlasImage | null;
-  accent?: SpeakerAccent;
-  expression?: PortraitExpression;
+  speaker: string | null; text: string; subtitle?: string | null; revealed: number;
+  choices: { text: string }[]; selected: number; canAdvance: boolean;
+  portrait?: AtlasImage | null; accent?: SpeakerAccent; expression?: PortraitExpression;
   speakerSide?: SpeakerSide | null;
 };
 

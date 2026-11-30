@@ -225,16 +225,12 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   };
 
   const handleFrameEdges = (
-    frame: ActionFrame,
-    previous: ActionFrame,
-    source: "tick" | "pad",
+    frame: ActionFrame, previous: ActionFrame, source: "tick" | "pad",
   ): void => {
     const confirmEdge = frame.confirm && !previous.confirm;
     const cancelEdge = frame.cancel && !previous.cancel;
-    const rightEdge =
-      frame.move.x >= NAV_AXIS_THRESHOLD && previous.move.x < NAV_AXIS_THRESHOLD;
-    const leftEdge =
-      frame.move.x <= -NAV_AXIS_THRESHOLD && previous.move.x > -NAV_AXIS_THRESHOLD;
+    const rightEdge = frame.move.x >= NAV_AXIS_THRESHOLD && previous.move.x < NAV_AXIS_THRESHOLD;
+    const leftEdge = frame.move.x <= -NAV_AXIS_THRESHOLD && previous.move.x > -NAV_AXIS_THRESHOLD;
     if (cancelEdge) dismiss();
     else if (confirmEdge) primaryAction(source);
     else if (rightEdge) nextStep(source);

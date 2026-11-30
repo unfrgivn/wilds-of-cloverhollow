@@ -107,14 +107,10 @@ export function storyAssetUrl(baseUrl?: string): string {
 export async function fetchStoryJson(
   options?: { baseUrl?: string; fetcher?: StoryFetcher },
 ): Promise<Record<string, unknown>> {
-  const url = storyAssetUrl(options?.baseUrl);
-  const fetcher: StoryFetcher = options?.fetcher ?? fetch;
+  const url = storyAssetUrl(options?.baseUrl), fetcher: StoryFetcher = options?.fetcher ?? fetch;
   const response = await fetcher(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
-  }
-  const data: unknown = await response.json();
-  return parseStoryJson(data, url);
+  if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
+  const data: unknown = await response.json(); return parseStoryJson(data, url);
 }
 
 export function loadStoryFromDisk(): Record<string, unknown> {

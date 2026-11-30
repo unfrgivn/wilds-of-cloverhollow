@@ -14,13 +14,10 @@ export type AmbienceAccentSynth = {
  * area's continuous Web Audio ambience bed.
  */
 export function createAmbienceAccents(
-  context: AudioContext,
-  getPink: () => AudioBuffer,
+  context: AudioContext, getPink: () => AudioBuffer,
 ): AmbienceAccentSynth {
   const createAccentOutput = (
-    target: GainNode,
-    pan: number,
-    atTime: number,
+    target: GainNode, pan: number, atTime: number,
   ): { input: AudioNode; cleanup: () => void } => {
     if (pan === 0 || typeof context.createStereoPanner !== "function") {
       return { input: target, cleanup: () => {} };
@@ -28,12 +25,7 @@ export function createAmbienceAccents(
     const panner = context.createStereoPanner();
     panner.pan.setValueAtTime(pan, atTime);
     panner.connect(target);
-    return {
-      input: panner,
-      cleanup: () => {
-        panner.disconnect();
-      },
-    };
+    return { input: panner, cleanup: () => { panner.disconnect(); } };
   };
 
   const playBirdChirp = (target: GainNode, pan: number, peakGain = 0.11): void => {

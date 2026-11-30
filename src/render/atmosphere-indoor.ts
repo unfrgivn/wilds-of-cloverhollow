@@ -252,28 +252,12 @@ export function evaluateIndoorAtmosphere(
     const pinkPulse = 0.13 + 0.03 * Math.sin(tick * 0.04);
     const tealPulse = 0.13 + 0.03 * Math.sin(tick * 0.04 + 2.2);
     out.push({
-      layer: "over",
-      texture: "softGlow",
-      blend: "add",
-      x: 235,
-      y: 252,
-      scaleX: 2.15,
-      scaleY: 1.15,
-      rotation: -0.28,
-      alpha: clamp01(pinkPulse),
-      tint: 0xff7ac6,
+      layer: "over", texture: "softGlow", blend: "add", x: 235, y: 252,
+      scaleX: 2.15, scaleY: 1.15, rotation: -0.28, alpha: clamp01(pinkPulse), tint: 0xff7ac6,
     });
     out.push({
-      layer: "over",
-      texture: "softGlow",
-      blend: "add",
-      x: 925,
-      y: 225,
-      scaleX: 1.9,
-      scaleY: 1.05,
-      rotation: 0.26,
-      alpha: clamp01(tealPulse),
-      tint: 0x6be8de,
+      layer: "over", texture: "softGlow", blend: "add", x: 925, y: 225,
+      scaleX: 1.9, scaleY: 1.05, rotation: 0.26, alpha: clamp01(tealPulse), tint: 0x6be8de,
     });
     addFloatingMotes(out, seed + 700, width, height, tick, 6, ARCADE_MOTE_TINTS, {
       marginX: 180,

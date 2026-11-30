@@ -262,25 +262,14 @@ export function areaWithoutOverriddenCrossings(world: World, state: State, area:
 export function nudgeOutOfUnlitGaps(world: World, area: Area, solid: Area, state: State): State {
   const groups = area.puzzles?.steppingStones;
   if (groups === undefined || groups.length === 0) return state;
-  const radius = world.tunables.playerRadius;
-  const followRadius = world.tunables.follow.radius;
-
-  const overlapsUnlit = (point: Point, r: number): boolean =>
-    groups.some(
-      (group) =>
-        !isSteppingStoneGroupLit(world, state, group) &&
-        (pointInPolygon(point, group.gapPolygon) ||
-          distanceToPolygon(point, group.gapPolygon) < r),
-    );
-
-  let player = state.player;
-  let movedAny = false;
+  const radius = world.tunables.playerRadius, followRadius = world.tunables.follow.radius;
+  const overlapsUnlit = (point: Point, r: number): boolean => groups.some((group) =>
+    !isSteppingStoneGroupLit(world, state, group) &&
+      (pointInPolygon(point, group.gapPolygon) || distanceToPolygon(point, group.gapPolygon) < r));
+  let player = state.player, movedAny = false;
   if (overlapsUnlit(player, radius)) {
     const nudged = resolveCollision(player, solid, radius);
-    if (validResolved(nudged, solid, radius)) {
-      player = nudged;
-      movedAny = true;
-    }
+    if (validResolved(nudged, solid, radius)) { player = nudged; movedAny = true; }
   }
   const party = state.party.map((member) => {
     if (!overlapsUnlit(member, followRadius)) return member;

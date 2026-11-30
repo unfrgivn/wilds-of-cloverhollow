@@ -1,18 +1,11 @@
 import type { Battle, Critter, State, World } from "./types";
 
-export const ENCORE_MODIFIER_IDS = [
-  "brisk-breeze",
-  "windup-surge",
-  "pure-heart",
-] as const;
+export const ENCORE_MODIFIER_IDS = ["brisk-breeze", "windup-surge", "pure-heart"] as const;
 
 export type EncoreModifierId = (typeof ENCORE_MODIFIER_IDS)[number];
 
 export type EncoreModifierSpec = {
-  id: EncoreModifierId;
-  name: string;
-  shortLabel: string;
-  description: string;
+  id: EncoreModifierId; name: string; shortLabel: string; description: string;
 };
 
 export type EncoreBossSpec = {

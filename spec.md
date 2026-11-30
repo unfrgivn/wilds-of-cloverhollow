@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 497 + Phase D + PR #80/#81/#82 Complete: 14-of-14 Journal Modal Shared Keyboard Primitives Closure + Zero-Cycle journal-world-atlas-card & audio-cue-recipes-world Splits, Room Decor Cozy Style Mastery Progress Bar (`0..7` Milestones) & Clubhouse Visiting Friends Painted Watercolor Medallions + One-Tap Friend Invite Chips, Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter, Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure + decor-picker-chrome/battle-hud-icons Splits, 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts, Critterpedia Field Note Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate Across All 602 Modules + 100/100 CSS A11y + iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 498 + Phase D + PR #80/#81/#82 Complete: Magical Garden One-Tap `🌱 Plant All` + W3C ARIA 1.2 Planter Growth Progressbars & Workbench Tool Upgrades `EXPLORER GEAR MASTERY` Banner with Jordan Medallion, 14-of-14 Journal Modal Shared Keyboard Primitives Closure + journal-world-atlas-card/audio-cue-recipes-world Splits, Room Decor Cozy Style Mastery Progress Bar (`0..7` Milestones) & Clubhouse Visiting Friends Painted Watercolor Medallions + One-Tap Friend Invite Chips, Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter, Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure, 100% 73-of-73 Critterpedia Field Note Plaque Closure + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate + 100/100 CSS A11y + iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8523,6 +8523,27 @@ trunks keep its two exits.
     `@media (max-height: 500px)` phone fit, `@media (hover: hover) and (pointer: fine)`
     zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion parity, and
     `-webkit-touch-callout: none`.
+  - Magical Garden one-tap `🌱 Plant All`, ARIA 1.2 planter growth progressbars, and
+    Tool Upgrades `EXPLORER GEAR MASTERY` banner (Milestone 497): `src/ui/workbench-actions.ts`
+    & `src/ui/workbench-actions.css` export pure `countPlantableBeds(world, state)` and
+    round-robin `plantAllEmptyBeds(world, state)` (`plantSeed` in slot order across
+    available pouch seeds), prepending an explicit `type="button"` sprout-mint
+    `🌱 Plant All (N)` button (`.workbench-quick-btn.is-plant`, `data-wb-quick="plant-all"`,
+    `>= 44 px` touch height under `:root[data-touch="on"]`) inside `.workbench-quickbar`
+    whenever empty beds and owned seeds exist (hiding cleanly when none can be planted).
+    `src/ui/workbench-garden.ts` gives every planted bed's `.workbench-pips` container
+    W3C ARIA 1.2 `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
+    and `aria-label` semantics while marking decorative pip circles `aria-hidden="true"`.
+    `src/ui/workbench-intel.ts` & `src/ui/workbench-intel.css` export `ExplorerGearMastery`,
+    pure `evaluateExplorerGearMastery(world, state)` (`N/9` tiers across `TOOL_IDS` plus
+    `evaluatePuzzleLedger` count `N/37`), and `buildExplorerGearBanner(world, state)`
+    prepended above `.workbench-upgrade-grid` in `src/ui/workbench-panels.ts`: a warm
+    butter-sage `.workbench-gear-banner` (shifting to radiant gold `.is-complete` at `9/9`)
+    pairing Jordan's circular smiling painted watercolor medallion
+    (`createPortraitMedallion("jordan", "happy", { size: 32, className: "workbench-gear-jordan" })`,
+    `24 px` phone), `EXPLORER GEAR MASTERY` eyebrow, live `N/9 Tiers · P%` (or
+    `★ 9/9 All Tier-3 Mastered!`) pill, live `🧩 N/37 Puzzles` chip, and sleek emerald-to-gold
+    `role="progressbar"` meter (`.workbench-gear-meter`).
 
 ## 9. Journal and stickers
 - Experience is saved as XP for Fae and each party member. A member's level is

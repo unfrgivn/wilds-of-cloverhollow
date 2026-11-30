@@ -27,6 +27,9 @@
   transition: transform 110ms ease, filter 110ms ease;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
+.workbench-quick-btn.is-plant {
+  background: linear-gradient(180deg, #effdf1 0%, #d8f5d6 55%, #b2e6b8 100%);
+}
 .workbench-quick-btn.is-water {
   background: linear-gradient(180deg, #eefaff 0%, #dff4ff 55%, #bde8fc 100%);
 }

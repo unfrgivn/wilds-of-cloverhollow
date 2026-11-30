@@ -11,6 +11,8 @@ import {
   selectClubhouseVisitorState,
   visitorPortraitCast,
 } from "../../../src/ui/decor-picker-visitors";
+import { countPlantableBeds, plantAllEmptyBeds } from "../../../src/ui/workbench-actions";
+import { evaluateExplorerGearMastery } from "../../../src/ui/workbench-intel";
 import { chunkGroups } from "../../../vite.config";
 import { areaConnectionErrors, hiddenPositions } from "../../../src/content/area-checks";
 import {
@@ -967,5 +969,106 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/decor-picker-visitors.ts"));
     expect(matchedVisitors?.name).toBe("ui-overlays");
+  });
+
+  it("plants empty garden beds round-robin and evaluates Explorer Gear Mastery", () => {
+    const base = createState(world, fixtureOf("clubhouse"));
+    expect(countPlantableBeds(world, base)).toBe(0);
+    expect(plantAllEmptyBeds(world, base)).toEqual({ state: base, planted: 0 });
+
+    let pouch = addSeed(base, "sunberry", 2);
+    pouch = addSeed(pouch, "bubblegum-mint", 1);
+    pouch = addSeed(pouch, "snowdrop-clover", 1);
+    pouch = addSeed(pouch, "starlight-berry", 1);
+    expect(countPlantableBeds(world, pouch)).toBe(4);
+
+    const plantedAll = plantAllEmptyBeds(world, pouch);
+    expect(plantedAll.planted).toBe(4);
+    expect(gardenBeds(plantedAll.state).map((b) => b.seedId)).toEqual([
+      "sunberry",
+      "bubblegum-mint",
+      "snowdrop-clover",
+      "starlight-berry",
+    ]);
+    expect(seedCount(plantedAll.state, "sunberry")).toBe(1);
+    expect(countPlantableBeds(world, plantedAll.state)).toBe(0);
+    expect(plantAllEmptyBeds(world, plantedAll.state)).toEqual({
+      state: plantedAll.state,
+      planted: 0,
+    });
+
+    const twoSeeds = addSeed(base, "sunberry", 2);
+    expect(countPlantableBeds(world, twoSeeds)).toBe(2);
+    const partialPlant = plantAllEmptyBeds(world, twoSeeds);
+    expect(partialPlant.planted).toBe(2);
+    expect(gardenBeds(partialPlant.state).map((b) => b.seedId)).toEqual([
+      "sunberry",
+      "sunberry",
+      null,
+      null,
+    ]);
+
+    const baseGear = evaluateExplorerGearMastery(world, base);
+    expect(baseGear).toEqual({
+      tiersEarned: 3,
+      tiersTotal: 9,
+      percent: 33,
+      complete: false,
+      puzzlesSolved: 0,
+      puzzlesTotal: 37,
+    });
+
+    const maxGear = evaluateExplorerGearMastery(world, {
+      ...base,
+      toolTiers: { lantern: 3, lasso: 3, flute: 3 },
+    });
+    expect(maxGear).toEqual({
+      tiersEarned: 9,
+      tiersTotal: 9,
+      percent: 100,
+      complete: true,
+      puzzlesSolved: 0,
+      puzzlesTotal: 37,
+    });
+
+    const actionsSrc = readFileSync("src/ui/workbench-actions.ts", "utf8");
+    const actionsCss = readFileSync("src/ui/workbench-actions.css", "utf8");
+    const gardenSrc = readFileSync("src/ui/workbench-garden.ts", "utf8");
+    const intelSrc = readFileSync("src/ui/workbench-intel.ts", "utf8");
+    const intelCss = readFileSync("src/ui/workbench-intel.css", "utf8");
+    const panelsSrc = readFileSync("src/ui/workbench-panels.ts", "utf8");
+
+    for (const src of [actionsSrc, gardenSrc, intelSrc, panelsSrc]) {
+      expect(src.trimEnd().split("\n").length).toBeLessThanOrEqual(365);
+    }
+    expect(actionsCss.trimEnd().split("\n").length).toBeLessThan(95);
+    expect(intelCss.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(actionsSrc).not.toContain('./workbench"');
+    expect(intelSrc).not.toContain('./workbench"');
+    expect(intelSrc).not.toContain('./workbench-panels"');
+    expect(gardenSrc).toContain('role", "progressbar"');
+    expect(intelSrc).toContain('role", "progressbar"');
+    for (const css of [actionsCss, intelCss]) {
+      expect(css).toContain("@media (hover: hover) and (pointer: fine)");
+      expect(css).toContain(":focus-visible");
+      expect(css).toContain("#6b9e56");
+      expect(css).toContain("prefers-reduced-motion: reduce");
+      expect(css).toContain(':root[data-reduced-motion="on"]');
+      expect(css).toContain("-webkit-touch-callout: none");
+    }
+    expect(actionsCss.indexOf(':root[data-touch="on"]')).toBeGreaterThan(
+      actionsCss.indexOf("@media (max-height: 500px)"),
+    );
+    for (const file of [
+      "/src/ui/workbench-actions.ts",
+      "/src/ui/workbench-garden.ts",
+      "/src/ui/workbench-intel.ts",
+      "/src/ui/workbench-panels.ts",
+    ]) {
+      const matched = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test(file));
+      expect(matched?.name).toBe("ui-overlays");
+    }
   });
 });

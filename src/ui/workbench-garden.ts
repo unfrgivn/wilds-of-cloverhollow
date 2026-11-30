@@ -83,7 +83,7 @@ export function buildGardenPanel(
     dewPill.append(el("span", "workbench-dew-text", dewTxt), dewDropIcon());
     wrap.append(dewPill);
   }
-  const quickBar = buildGardenQuickBar(world, state, weatherMode, commit);
+  const quickBar = buildGardenQuickBar(world, state, weatherMode, commit, getState);
   if (quickBar !== null) wrap.append(quickBar);
   const grid = el("div", "workbench-bed-grid");
   const beds = gardenBeds(state); const garden = world.garden;
@@ -106,9 +106,19 @@ export function buildGardenPanel(
     const h = el("h3", "workbench-card-title", title);
     titleRow.append(h, el("span", badgeCls, STAGE_LABEL[stage])); head.append(titleRow);
     if (spec !== undefined) {
+      const clampedGrowth = Math.min(spec.calmsToBloom, bed.growth);
       const pips = el("div", "workbench-pips");
+      pips.setAttribute("role", "progressbar");
+      pips.setAttribute("aria-valuemin", "0");
+      pips.setAttribute("aria-valuemax", String(spec.calmsToBloom));
+      pips.setAttribute("aria-valuenow", String(clampedGrowth));
+      pips.setAttribute(
+        "aria-label",
+        `Bed ${i + 1} ${spec.bloomName} growth: ${clampedGrowth} of ${spec.calmsToBloom} calms`,
+      );
       for (let step = 0; step < spec.calmsToBloom; step += 1) {
         const pip = el("span", "workbench-pip");
+        pip.setAttribute("aria-hidden", "true");
         pip.classList.toggle("is-filled", step < bed.growth); pips.append(pip);
       }
       const statusText = stage === "blooming"

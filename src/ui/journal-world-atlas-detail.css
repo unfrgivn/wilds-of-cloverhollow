@@ -77,6 +77,14 @@
 .journal-atlas-spot-pill.is-sky { background: #e8f1fb; border-color: #5d84b366; }
 .journal-atlas-spot-pill.is-rest { background: #e5f5df; border-color: #59854c66; }
 .journal-atlas-spot-pill.is-bus { background: #dff2fb; border-color: #4b82a866; }
+.journal-atlas-spot-pill.is-gem {
+  background: linear-gradient(180deg, #fbf3ff 0%, #f6ecff 100%);
+  border-color: #8e5ec9; box-shadow: inset 0 0 0 1px #f2c65299; color: var(--sticker-ink);
+}
+.journal-atlas-spot-pill.is-gem.is-done {
+  background: linear-gradient(180deg, #f3fbf0 0%, #eaf7e2 100%);
+  border-color: #6b9e56; box-shadow: inset 0 0 0 1px #f2c652aa; color: #26481e;
+}
 .journal-atlas-spot-music {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   padding: 6px 10px; border: 1.5px solid #47321f55; border-radius: 13px;
@@ -186,9 +194,14 @@
 }
 @media (forced-colors: active) {
   .journal-atlas-spot-here, .journal-atlas-spot-visit,
+  .journal-atlas-spot-pill.is-gem, .journal-atlas-spot-pill.is-gem.is-done,
   .journal-atlas-spot-back, .journal-atlas-spot-nav,
-  .journal-atlas-spot-play { border-color: CanvasText; background: Canvas; color: CanvasText; }
-  .journal-atlas-spot-visit.is-visited { border-color: Highlight; color: Highlight; }
+  .journal-atlas-spot-play {
+    border-color: CanvasText; background: Canvas; box-shadow: none; color: CanvasText;
+  }
+  .journal-atlas-spot-visit.is-visited,
+  .journal-atlas-spot-pill.is-gem,
+  .journal-atlas-spot-pill.is-gem.is-done { border-color: Highlight; color: Highlight; }
 }
 :root[data-touch="on"] .journal-atlas-spot-back,
 :root[data-touch="on"] .journal-atlas-spot-nav,

@@ -10,6 +10,7 @@ import {
 } from "./journal-world-atlas-card";
 import { atlasRenderSignature, WORLD_ATLAS_COMPASS_MARKUP } from "./journal-world-atlas-detail";
 import { preloadPortraitMedallions } from "./portrait-medallion";
+import type { StarGemEntry } from "../core/journal";
 import type { JukeboxTrack } from "../core/music";
 import type { WorldAtlasEntry, WorldAtlasSummary } from "../core/world-atlas";
 import { getVisitedAreas, subscribeVisitedAreas } from "../platform/visited-areas";
@@ -25,8 +26,9 @@ export type JournalWorldAtlasOptions = {
 };
 export type JournalWorldAtlasModal = {
   overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
-  open: (summary: WorldAtlasSummary | undefined, returnTarget?: HTMLElement | null) => void;
-  sync: (summary: WorldAtlasSummary | undefined) => void;
+  open: (summary: WorldAtlasSummary | undefined, returnTarget?: HTMLElement | null,
+    starGems?: readonly StarGemEntry[]) => void;
+  sync: (summary: WorldAtlasSummary | undefined, starGems?: readonly StarGemEntry[]) => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
@@ -39,9 +41,12 @@ export function createJournalWorldAtlas(
   const { overlay, card, unvisitedBtn, closeBtn, grid, spotSlot, treasuresBtn } = shell;
   let openState = false; let activeFilter: WorldAtlasFilter = "all"; let unvisitedOnly = false;
   let lastSig = ""; let spotlightId: string | null = null;
-  let playingTrack: JukeboxTrack | null = null;
+  let playingTrack: JukeboxTrack | null = null; let latestFoundGems = new Set<string>();
   let latestSummary: WorldAtlasSummary | undefined; let returnFocusEl: HTMLElement | null = null;
   const filterBtns = new Map<WorldAtlasFilter, HTMLButtonElement>();
+  const setGems = (gems?: readonly StarGemEntry[]): void => {
+    if (gems !== undefined) latestFoundGems = new Set(gems.filter((g) => g.found).map((g) => g.id));
+  };
   const revealedVisible = (): readonly WorldAtlasEntry[] => latestSummary === undefined
     ? [] : filterWorldAtlasEntries(
       latestSummary.entries, activeFilter, unvisitedOnly, new Set(getVisitedAreas()),
@@ -109,45 +114,46 @@ export function createJournalWorldAtlas(
     const visitedList = getVisitedAreas(); const visitedSet = new Set(visitedList);
     const visible = filterWorldAtlasEntries(summary.entries, activeFilter, unvisitedOnly,
       visitedSet);
-    const unvisitedInLandCount = filterWorldAtlasEntries(
-      summary.entries, activeFilter, true, visitedSet,
-    ).length;
+    const unvisitedInLandCount =
+      filterWorldAtlasEntries(summary.entries, activeFilter, true, visitedSet).length;
     const revealed = visible.filter((e) => e.revealed);
     const spot = spotlightId === null ? undefined : revealed.find((e) => e.id === spotlightId);
     if (spotlightId !== null && spot === undefined) spotlightId = null;
     const visitedCount = summary.entries.filter((e) => isAtlasVisited(e, visitedSet)).length;
-    const nextSig = atlasRenderSignature(
-      summary, activeFilter, spotlightId, playingTrack,
+    const nextSig = atlasRenderSignature(summary, activeFilter, spotlightId, playingTrack,
       `${unvisitedOnly ? "1" : "0"}:${visitedCount}:${visitedList.join(",")}`,
-    );
+      [...latestFoundGems].sort().join(","));
     if (nextSig === lastSig) return;
     lastSig = nextSig;
     const onPlayTrack = options?.onSelectTrack === undefined ? undefined
       : (t: JukeboxTrack): void => { playingTrack = t; options.onSelectTrack?.(t); };
     renderWorldAtlasBody({
       shell, summary, visible, revealed, activeFilter, unvisitedOnly, unvisitedInLandCount,
-      spot, playingTrack, visitedCount, visitedSet, filterBtns, onSelectFilter: selectFilter,
-      onOpenSpotlight: openSpotlight,
+      spot, playingTrack, visitedCount, visitedSet, foundGemIds: latestFoundGems, filterBtns,
+      onSelectFilter: selectFilter, onOpenSpotlight: openSpotlight,
       spotlightHandlers: { onBack: closeSpotlight, onStep: stepSpotlight, onPlayTrack },
     });
   };
-  const sync = (summary: WorldAtlasSummary | undefined): void => {
-    latestSummary = summary;
+  const sync = (summary: WorldAtlasSummary | undefined, gems?: readonly StarGemEntry[]): void => {
+    latestSummary = summary; setGems(gems);
     if (summary === undefined || summary.totalCount === 0) {
+      if (gems === undefined) latestFoundGems = new Set();
       treasuresBtn.hidden = true; if (openState) clear(); return;
     }
     syncWorldAtlasTrigger(treasuresBtn, summary);
     if (!openState) { if (!overlay.hidden) clear(); return; }
     renderModal(summary);
   };
-  const open = (summary: WorldAtlasSummary | undefined, ret?: HTMLElement | null): void => {
+  const open = (
+    summary: WorldAtlasSummary | undefined, ret?: HTMLElement | null,
+    gems?: readonly StarGemEntry[],
+  ): void => {
     if (summary === undefined || summary.totalCount === 0) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
     if (!openState) returnFocusEl = ret ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    latestSummary = summary; activeFilter = "all"; unvisitedOnly = false;
-    spotlightId = null; playingTrack = null;
-    openState = true; lastSig = ""; grid.scrollTop = 0;
+    latestSummary = summary; setGems(gems); activeFilter = "all"; unvisitedOnly = false;
+    spotlightId = null; playingTrack = null; openState = true; lastSig = ""; grid.scrollTop = 0;
     void preloadPortraitMedallions(); renderModal(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);

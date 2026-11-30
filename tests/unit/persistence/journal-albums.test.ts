@@ -245,6 +245,12 @@ import {
   stepWorldAtlasFilter as stepWorldAtlasFilterDirect,
   worldAtlasFilterOrder as worldAtlasFilterOrderDirect,
 } from "../../../src/ui/journal-world-atlas-card";
+import {
+  ATLAS_STAR_GEM_BY_AREA,
+  atlasAreaGemStatus,
+  atlasRenderSignature,
+} from "../../../src/ui/journal-world-atlas-detail";
+import { evaluateWorldAtlas } from "../../../src/core/world-atlas";
 import { formatPhotoFrameCaption } from "../../../src/ui/photo-frame-preview";
 import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
 import { stationeryPalette } from "../../../src/ui/postcard-frame-paint";
@@ -2417,5 +2423,94 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(arcadeCardTs).toContain('btn.type = "button";');
     expect(arcadeCardTs).toContain('svg.setAttribute("aria-hidden", "true");');
     expect(modalGroup?.test.test("/src/ui/journal-arcade-card.ts")).toBe(true);
+  });
+
+  it("projects World Explorer Atlas wild critter mastery & Star Gem chips cleanly (M575)", () => {
+    expect(Object.keys(ATLAS_STAR_GEM_BY_AREA).sort()).toEqual([
+      "bay", "cavern", "hills", "park", "pass", "trail", "woods",
+    ]);
+    expect(Object.values(ATLAS_STAR_GEM_BY_AREA).sort()).toEqual([...STAR_GEM_VARIABLES].sort());
+
+    const foundSet = new Set(["gem_bay", "gem_woods"]);
+    expect(atlasAreaGemStatus("park", foundSet)).toBe("hidden");
+    expect(atlasAreaGemStatus("park")).toBe("hidden");
+    expect(atlasAreaGemStatus("bay", foundSet)).toBe("found");
+    expect(atlasAreaGemStatus("woods", foundSet)).toBe("found");
+    expect(atlasAreaGemStatus("plaza", foundSet)).toBeNull();
+    expect(atlasAreaGemStatus("bedroom", foundSet)).toBeNull();
+    expect(atlasAreaGemStatus("toString", foundSet)).toBeNull();
+    expect(atlasAreaGemStatus("constructor", foundSet)).toBeNull();
+
+    const seeded = withStory(
+      createState(world, plazaFixture),
+      { gem_bay: true, sue_joined: true, bay_road_open: true, found_old_trail: true },
+      { stickers: ["pond-pup", "bay-bluebird", "fountain-frog", "lifeguard"] },
+    );
+    const atlas = evaluateWorldAtlas(world, seeded);
+    const foundGems = new Set(
+      journalStarGems(world, seeded).filter((g) => g.found).map((g) => g.id),
+    );
+    for (const areaId of Object.keys(ATLAS_STAR_GEM_BY_AREA)) {
+      expect(atlas.entries.some((e) => e.id === areaId), `atlas area ${areaId}`).toBe(true);
+    }
+    const park = atlas.entries.find((e) => e.id === "park");
+    const bay = atlas.entries.find((e) => e.id === "bay");
+    const bedroom = atlas.entries.find((e) => e.id === "bedroom");
+    expect(park?.critters.length).toBeGreaterThan(0);
+    expect(bay?.critters.every((c) => c.calmed)).toBe(true);
+    expect(bedroom?.critters.length).toBe(0);
+    expect(atlasAreaGemStatus("park", foundGems)).toBe("hidden");
+    expect(atlasAreaGemStatus("bay", foundGems)).toBe("found");
+    expect(atlasAreaGemStatus("bedroom", foundGems)).toBeNull();
+    expect(JSON.stringify(atlas)).not.toMatch(/milo/i);
+
+    const sigBefore = atlasRenderSignature(atlas, "all", null, null, "0:1:plaza", "");
+    const sigBay = atlasRenderSignature(atlas, "all", null, null, "0:1:plaza", "gem_bay");
+    const sigBoth = atlasRenderSignature(atlas, "all", null, null, "0:1:plaza", "gem_bay,gem_park");
+    expect(sigBefore).not.toBe(sigBay);
+    expect(sigBay).not.toBe(sigBoth);
+
+    const detailTs = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
+    const cardTs = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
+    const atlasTs = readFileSync("src/ui/journal-world-atlas.ts", "utf8");
+    const fieldNoteTs = readFileSync("src/ui/journal-field-note.ts", "utf8");
+    const atlasCss = readFileSync("src/ui/journal-world-atlas.css", "utf8");
+    const detailCss = readFileSync("src/ui/journal-world-atlas-detail.css", "utf8");
+
+    expect(detailTs).not.toContain("./area-banner-theme");
+    expect(detailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas["']/);
+    expect(detailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas-card["']/);
+    expect(detailTs).toContain("is-critters is-done");
+    expect(detailTs).toContain("is-gem is-done");
+    expect(detailTs).toContain("💎 Star Gem");
+    expect(detailTs).toContain("✓ Star Gem");
+    expect(detailTs).toContain("💎 Star Gem Hidden");
+    expect(detailTs).toContain("✓ Star Gem Found");
+    expect(cardTs).toContain("foundGemIds?: ReadonlySet<string>");
+    expect(atlasTs).toContain("foundGemIds: latestFoundGems");
+    expect(fieldNoteTs).toContain(
+      "worldAtlas.open(latestView?.worldAtlas, b, latestView?.starGems)",
+    );
+    expect(fieldNoteTs).toContain("worldAtlas.sync(view.worldAtlas, view.starGems);");
+
+    expect(atlasCss).toContain(".journal-world-atlas-tag.is-critters");
+    expect(atlasCss).toContain(".journal-world-atlas-tag.is-gem");
+    expect(atlasCss).toContain(".journal-world-atlas-tag.is-done");
+    expect(atlasCss).toContain(".journal-world-atlas-tag.is-gem.is-done");
+    expect(atlasCss).toContain("@media (forced-colors: active)");
+    expect(detailCss).toContain(".journal-atlas-spot-pill.is-gem");
+    expect(detailCss).toContain(".journal-atlas-spot-pill.is-gem.is-done");
+    expect(detailCss).toContain("@media (forced-colors: active)");
+
+    for (const [file, maxLines] of [
+      ["src/ui/journal-world-atlas-detail.ts", 288],
+      ["src/ui/journal-world-atlas-card.ts", 226],
+      ["src/ui/journal-world-atlas.ts", 272],
+      ["src/ui/journal-field-note.ts", 290],
+    ] as const) {
+      const count = readFileSync(file, "utf8").trimEnd().split("\n").length;
+      expect(count, file).toBeLessThanOrEqual(maxLines);
+      expect(count, file).toBeLessThanOrEqual(290);
+    }
   });
 });

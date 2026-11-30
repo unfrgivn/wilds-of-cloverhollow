@@ -112,25 +112,18 @@ export type CloverhollowHook = {
 };
 
 export function installHook(deps: {
-  input: InputSource;
-  get: () => State;
-  tick: (frame: ActionFrame) => void;
-  ensureArea: (fresh?: boolean) => Promise<void>;
-  render: () => void;
-  paused: () => boolean;
-  setPaused: (paused: boolean) => void;
+  input: InputSource; get: () => State; tick: (frame: ActionFrame) => void;
+  ensureArea: (fresh?: boolean) => Promise<void>; render: () => void;
+  paused: () => boolean; setPaused: (paused: boolean) => void;
   // Marks the synthetic ticks of `step`, so the shell can skip what belongs
   // only to real-time play (the door fade's prefetch, spec 11).
   setStepping: (stepping: boolean) => void;
   reset: (options: { seed?: number; fixture?: string }) => Promise<void>;
-  renderInfo: CloverhollowHook["renderInfo"];
-  save: CloverhollowHook["save"];
-  boot: CloverhollowHook["boot"];
-  qa: CloverhollowHook["qa"];
+  renderInfo: CloverhollowHook["renderInfo"]; save: CloverhollowHook["save"];
+  boot: CloverhollowHook["boot"]; qa: CloverhollowHook["qa"];
   navOverlay?: (visible?: boolean) => boolean;
   previewDialogueTags?: (tags: string[] | null) => void;
-  cutscene?: CloverhollowHook["cutscene"];
-  sound: CloverhollowHook["sound"];
+  cutscene?: CloverhollowHook["cutscene"]; sound: CloverhollowHook["sound"];
   settings: CloverhollowHook["settings"];
 }): void {
   const hook: CloverhollowHook = {

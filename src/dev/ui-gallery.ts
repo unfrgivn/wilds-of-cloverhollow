@@ -171,26 +171,20 @@ const arcade = createArcade(stage, prizes.art, {
   image: "assets/arcade/skee-lane.webp",
 }, {
   calibration: parseMoleCalibration(moleCalibrationData, "public/assets/arcade/mole-cabinet.json"),
-  image: "assets/arcade/mole-cabinet.webp",
-  art: moles.art,
-  onHole: () => undefined,
+  image: "assets/arcade/mole-cabinet.webp", art: moles.art, onHole: () => undefined,
 }, {
   calibration: parseCometCalibration(cometCalibrationData,
     "public/assets/arcade/comet-cabinet.json"),
-  image: "assets/arcade/comet-cabinet.webp",
-  art: comets.art,
+  image: "assets/arcade/comet-cabinet.webp", art: comets.art,
 }, {
   calibration: parseCookCalibration(cookCalibrationData, "public/assets/arcade/microwave.json"),
-  image: "assets/arcade/microwave.webp",
-  art: foods.art,
+  image: "assets/arcade/microwave.webp", art: foods.art,
 }, {
   calibration: parseFishCalibration(fishCalibrationData, "public/assets/arcade/fishing-dock.json"),
-  image: "assets/arcade/fishing-dock.webp",
-  art: fishes.art,
+  image: "assets/arcade/fishing-dock.webp", art: fishes.art,
 }, undefined, undefined, {
   calibration: parseTacoCalibration(tacoCalibrationData, "public/assets/arcade/taco-truck.json"),
-  image: "assets/arcade/taco-truck.webp",
-  art: tacos.art,
+  image: "assets/arcade/taco-truck.webp", art: tacos.art,
 });
 
 const title = createTitleScreen(stage);

@@ -1,24 +1,16 @@
 import "./journal-chronicle.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  buildCampaignActCard, buildCampaignProgressRibbon, campaignSignature, describeChronicleTab,
-  type ChronicleTabKind,
-} from "./journal-chronicle-acts";
-import {
-  buildPuzzleCard, buildPuzzleEmptyCard, createPuzzleFilterBar, filterPuzzleEntries,
-  puzzlesSignature, type PuzzleFilterId,
-} from "./journal-chronicle-puzzles";
-import {
-  buildClueCard, buildClueEmptyCard, buildQuestCard, buildQuestEmptyCard, buildSceneCard,
+import { buildCampaignActCard, buildCampaignProgressRibbon, campaignSignature,
+  describeChronicleTab, type ChronicleTabKind } from "./journal-chronicle-acts";
+import { buildPuzzleCard, buildPuzzleEmptyCard, createPuzzleFilterBar, filterPuzzleEntries,
+  puzzlesSignature, type PuzzleFilterId } from "./journal-chronicle-puzzles";
+import { buildClueCard, buildClueEmptyCard, buildQuestCard, buildQuestEmptyCard, buildSceneCard,
   buildSceneEmptyCard, createClueFilterBar, createQuestFilterBar, createSceneFilterBar,
   filterClueEntries, filterQuestEntries, filterSceneEntries, type ClueFilterId,
-  type QuestFilterId, type SceneFilterId,
-} from "./journal-chronicle-quests";
+  type QuestFilterId, type SceneFilterId } from "./journal-chronicle-quests";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
-import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
-  stepGridCardIndex,
-} from "./journal-nav";
+import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepGridCardIndex } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 
@@ -123,18 +115,16 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     if (openState && latestSummary !== undefined) sync(latestSummary);
     grid.scrollTop = 0; (options?.onStep ?? options?.onTabChange)?.();
   };
-  const questFilters = createQuestFilterBar(
-    bindFilter(() => questFilter, (v) => { questFilter = v; }),
-  );
-  const clueFilters = createClueFilterBar(
-    bindFilter(() => clueFilter, (v) => { clueFilter = v; }),
-  );
-  const sceneFilters = createSceneFilterBar(
-    bindFilter(() => sceneFilter, (v) => { sceneFilter = v; }),
-  );
-  const puzzleFilters = createPuzzleFilterBar(
-    bindFilter(() => puzzleFilter, (v) => { puzzleFilter = v; }),
-  );
+  const questFilters = createQuestFilterBar(bindFilter(() => questFilter, (v) => {
+    questFilter = v;
+  }));
+  const clueFilters = createClueFilterBar(bindFilter(() => clueFilter, (v) => { clueFilter = v; }));
+  const sceneFilters = createSceneFilterBar(bindFilter(() => sceneFilter, (v) => {
+    sceneFilter = v;
+  }));
+  const puzzleFilters = createPuzzleFilterBar(bindFilter(() => puzzleFilter, (v) => {
+    puzzleFilter = v;
+  }));
   const filterBars = [questFilters, clueFilters, sceneFilters, puzzleFilters] as const;
   const activeFilterBar = () =>
     activeTab === "quests" ? questFilters : activeTab === "clues" ? clueFilters

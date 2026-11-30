@@ -231,12 +231,9 @@ export function parseEncoreContent(
     file, "modifiers");
   const seenMod = new Set<string>();
   const modifiers: EncoreModifierSpec[] = rawModifiers.map((item, index) => {
-    const label = `modifiers[${index}]`;
-    field(record(item), file, label);
-    const id = item.id;
-    field(isEncoreModifierId(id), file, `${label}.id`);
-    field(!seenMod.has(id), file, `${label}.id (duplicate ${id})`);
-    seenMod.add(id);
+    const label = `modifiers[${index}]`; field(record(item), file, label);
+    const id = item.id; field(isEncoreModifierId(id), file, `${label}.id`);
+    field(!seenMod.has(id), file, `${label}.id (duplicate ${id})`); seenMod.add(id);
     return {
       id, name: nonEmptyString(item, "name", file, `${label}.name`),
       shortLabel: nonEmptyString(item, "shortLabel", file, `${label}.shortLabel`),
@@ -289,13 +286,11 @@ export function parseTreatBaskets(
     const price = integerIn(item, "price", 1, file, `${label}.price`);
     const snacks = integerIn(item, "snacks", 0, file, `${label}.snacks`);
     field(record(item.treats) && !Array.isArray(item.treats), file, `${label}.treats`);
-    const bundled: Record<string, number> = {};
-    let totalTreats = 0;
+    const bundled: Record<string, number> = {}; let totalTreats = 0;
     for (const [treatId, count] of Object.entries(item.treats)) {
       field(knownTreats.has(treatId), file, `${label}.treats (unknown treat ${treatId})`);
       field(isInteger(count) && count >= 1 && count <= 20, file, `${label}.treats.${treatId}`);
-      bundled[treatId] = count;
-      totalTreats += count;
+      bundled[treatId] = count; totalTreats += count;
     }
     field(totalTreats > 0, file, `${label}.treats (must include at least one treat)`);
     return { id, name, price, treats: bundled, snacks };

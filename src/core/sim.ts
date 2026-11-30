@@ -24,21 +24,16 @@ import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
   stepCutscene } from "./cutscene";
 export { CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds, cutsceneView, findTriggeredCutscene,
   isCutsceneSeen, startCutscene, stepCutscene } from "./cutscene";
-import {
-  clearPlaygroundState, resolvePlaygroundStoryTrigger, stepPlaygroundActivity,
+import { clearPlaygroundState, resolvePlaygroundStoryTrigger, stepPlaygroundActivity,
   tryPlaygroundConfirm, trySeesawAutoBoard } from "./playground";
-import {
-  clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
+import { clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
   tryPuzzleConfirm } from "./puzzles";
-import {
-  FLUTE_KNOT, afterArrival, dialogueState, dialogueStep, openTalk, openTalkForCutscene,
+import { FLUTE_KNOT, afterArrival, dialogueState, dialogueStep, openTalk, openTalkForCutscene,
   respawnAtSafeSpot, startDialogue } from "./sim-dialogue";
-import {
-  blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
+import { blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
   triggerLock } from "./sim-state";
 import type { CozyWeatherMode } from "./weather";
 import { gardenDewBonusForWeather } from "./weather-effects";
-
 export {
   BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, battleCommands, battleFoe,
   battleParty, battleTurnRoster, battleView, blankInput, bossesCalmedCount, calmedFact,

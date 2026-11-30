@@ -134,10 +134,7 @@ export function stepPuzzleIntercept(
 }
 
 function plateOccupiedByOther(
-  area: Area,
-  state: State,
-  plate: PressurePlateDef,
-  excludePushableId: string,
+  area: Area, state: State, plate: PressurePlateDef, excludePushableId: string,
 ): boolean {
   const holderId = state.puzzleArea?.heldPlates?.[plate.id];
   if (holderId !== undefined && state.party.some((m) => m.id === holderId)) return true;
@@ -150,11 +147,8 @@ function plateOccupiedByOther(
 }
 
 export function stepPuzzles(
-  world: World,
-  area: Area,
-  solidForPushable: (excludeId?: string) => Area,
-  state: State,
-  input: State["previousInput"],
+  world: World, area: Area, solidForPushable: (excludeId?: string) => Area,
+  state: State, input: State["previousInput"],
 ): State {
   let next = state;
   let areaState: AreaPuzzleState | undefined = state.puzzleArea;

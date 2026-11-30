@@ -52,14 +52,8 @@ export function evaluateIndoorAtmosphere(
     });
     // 10 golden rising cocoa-steam and pastry-warmth motes.
     addFloatingMotes(out, seed + 650, width, height, tick, 10, CAFE_MOTE_TINTS, {
-      marginX: 220,
-      marginY: 220,
-      driftX: 0.06,
-      driftY: -0.14,
-      minScale: 0.17,
-      maxScale: 0.34,
-      minAlpha: 0.17,
-      maxAlpha: 0.42,
+      marginX: 220, marginY: 220, driftX: 0.06, driftY: -0.14,
+      minScale: 0.17, maxScale: 0.34, minAlpha: 0.17, maxAlpha: 0.42,
     });
     if (options?.cafeCinnamonSteam === true) {
       // 6 rising golden-warm cinnamon aroma wisps & sparkles above Chef Bea's kitchen counter.
@@ -117,14 +111,8 @@ export function evaluateIndoorAtmosphere(
     });
     // 10 soft golden produce-stand warmth motes drifting across the market floor.
     addFloatingMotes(out, seed + 655, width, height, tick, 10, MARKET_MOTE_TINTS, {
-      marginX: 200,
-      marginY: 210,
-      driftX: 0.07,
-      driftY: -0.08,
-      minScale: 0.17,
-      maxScale: 0.34,
-      minAlpha: 0.17,
-      maxAlpha: 0.42,
+      marginX: 200, marginY: 210, driftX: 0.07, driftY: -0.08,
+      minScale: 0.17, maxScale: 0.34, minAlpha: 0.17, maxAlpha: 0.42,
     });
     if (options?.marketOrchardGlow === true) {
       // 5 soft golden-honey orchard sparkles drifting lazily over Grocer Pippin's produce bins.

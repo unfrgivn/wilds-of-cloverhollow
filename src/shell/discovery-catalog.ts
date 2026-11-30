@@ -286,19 +286,9 @@ export function buildDiscoveryCardView(
   }
 
   return {
-    open: true,
-    id: entry.icon,
-    title: entry.title,
-    subtitle: entry.subtitle,
-    description: entry.description,
-    accent: entry.accent,
-    tint: entry.tint,
-    inputMode: control.mode,
-    controlBadge: control.badge,
-    controlInstruction: control.instruction,
-    dismissLabel,
-    dismissHint,
-    step,
-    showBack,
+    open: true, id: entry.icon, title: entry.title, subtitle: entry.subtitle,
+    description: entry.description, accent: entry.accent, tint: entry.tint,
+    inputMode: control.mode, controlBadge: control.badge,
+    controlInstruction: control.instruction, dismissLabel, dismissHint, step, showBack,
   };
 }

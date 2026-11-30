@@ -251,9 +251,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       qa.openConsole({ allowFromMenu: true }); deps.invalidate();
     }
   };
-
   const handleQaBlur = (): void => { cancelQHold(); };
-
   const pollGamepad = createGamepadShortcutsPoller({
     deps, canAskMaddie,
     onGamepadActivity: () => {
@@ -264,7 +262,6 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       deps.decorPicker.stepTab(bumperStep); return true;
     },
   });
-
   const handleCancelEdge: InputShortcutsController["handleCancelEdge"] = (cancelSwallowed) => {
     if (cancelSwallowed) return "none";
     if (deps.encoreShrine?.isOpen() === true) {
@@ -283,7 +280,6 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     }
     return "none";
   };
-
   const bind: InputShortcutsController["bind"] = (target) => {
     const host: ShortcutBindTarget | undefined =
       target ?? (typeof window === "undefined" ? undefined : window);

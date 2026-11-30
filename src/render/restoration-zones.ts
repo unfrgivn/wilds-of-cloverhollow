@@ -54,10 +54,7 @@ function decal(
  */
 export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZoneSpec>> = {
   plaza: {
-    id: "plaza",
-    anchor: { x: 960, y: 740 },
-    ringColor: 0xdc8ee6,
-    ringAccent: 0x6ed4b2,
+    id: "plaza", anchor: { x: 960, y: 740 }, ringColor: 0xdc8ee6, ringAccent: 0x6ed4b2,
     decals: [
       decal("plaza-fountain-sw", 780, 810, "chaos_fizzy_doodle", "bloom_sunbeam_dew", {
         scale: 0.32, chaosAlpha: 0.52, chaosRotation: -0.1, bloomTint: 0xfff0b8,
@@ -83,10 +80,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   park: {
-    id: "park",
-    anchor: { x: 760, y: 610 },
-    ringColor: 0xdc8ee6,
-    ringAccent: 0x6ed4a4,
+    id: "park", anchor: { x: 760, y: 610 }, ringColor: 0xdc8ee6, ringAccent: 0x6ed4a4,
     decals: [
       decal("park-meadow-center", 665, 575, "chaos_crumple_patch", "bloom_sunbeam_dew", {
         scale: 0.32, chaosAlpha: 0.58, chaosRotation: 0.06, bloomTint: 0xfff0b8,

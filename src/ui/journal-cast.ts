@@ -38,25 +38,20 @@ export function stepCastFilter(current: CastFilter, delta: -1 | 1): CastFilter {
   return CAST_FILTERS[cycleIndex(idx === -1 ? 0 : idx, CAST_FILTERS.length, delta)] ?? "all";
 }
 /** Filters Cast Yearbook entries by selected group tab (`"all"` returns a shallow copy). */
-export function filterCast(
-  entries: readonly CastYearbookEntry[], filter: CastFilter,
-): CastYearbookEntry[] {
-  return filter === "all" ? [...entries] : entries.filter((entry) => entry.group === filter);
+export function filterCast(es: readonly CastYearbookEntry[], f: CastFilter): CastYearbookEntry[] {
+  return f === "all" ? [...es] : es.filter((entry) => entry.group === f);
 }
-
 const rosterMark = (e: CastYearbookEntry): string =>
   !e.met ? "?" : e.statusLabel.includes("★") ? "★" : e.group === "party" ? "♥" : "✦";
 const castSignature = (
   s: CastDirectorySummary, f: CastFilter, id: CastEntryId | null, expr: PortraitExpression,
 ): string => `${f}|${id ?? ""}|${expr}|${s.metCount}/${s.totalCount}|` +
   s.entries.map((e) => `${e.id}:${e.met ? 1 : 0}:${e.statusLabel}`).join(",");
-
 /** Creates Fae's illustrated 22-character Cast Yearbook & 5-expression viewer modal. */
 export function createJournalCastYearbook(options?: JournalCastOptions): JournalCastModal {
   const overlay = element("div", "journal-cast-overlay"); overlay.hidden = true;
   const card = element("article", "journal-cast-card", overlay); card.tabIndex = -1;
   setAttrs(card, { role: "dialog", "aria-modal": "true", "aria-label": "Cast Yearbook" });
-
   const head = element("div", "journal-cast-head", card);
   const titleWrap = element("div", "journal-cast-title-wrap", head);
   titleWrap.append(makeSvg("journal-cast-emblem", "0 0 32 32", HEADER_CAST_MARKUP));
@@ -101,11 +96,10 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     playingVoice = false;
     detail.querySelector<HTMLButtonElement>(".journal-cast-voice-btn")
       ?.classList.remove("is-speaking");
-    if (clearStatus) {
-      voiceStatus = "";
-      const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
-      if (statusEl !== null) setText(statusEl, "");
-    }
+    if (!clearStatus) return;
+    voiceStatus = "";
+    const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
+    if (statusEl !== null) setText(statusEl, "");
   };
   const auditionCurrentVoice = (): boolean => {
     if (!openState || latestSummary === undefined) return false;

@@ -32,8 +32,7 @@ function atlasLoad(atlas: string): { path: string; load: Promise<Spritesheet> } 
   return {
     path,
     load: Assets.load<Spritesheet>({
-      src: path,
-      data: { textureOptions: { autoGenerateMipmaps: true } },
+      src: path, data: { textureOptions: { autoGenerateMipmaps: true } },
     }),
   };
 }
@@ -132,8 +131,7 @@ export class AreaView {
     }
     const root = `assets/areas/${area.ground}`;
     const manifest = parseGroundManifest(
-      await json(`${root}/ground.json`),
-      `${root}/ground.json`,
+      await json(`${root}/ground.json`), `${root}/ground.json`,
     );
     const view = new AreaView(area, colour(manifest.paper));
     // Every tile and atlas starts loading at once: a door crossing shouldn't
@@ -145,14 +143,10 @@ export class AreaView {
     const atlasLoads = area.atlases.map((atlas) => atlasLoad(atlas));
     for (const { tile, path, load } of tileLoads) {
       const sprite = new Sprite(await load);
-      sprite.position.set(tile.x / 2, tile.y / 2);
-      sprite.scale.set(0.5);
-      view.sprites.push(sprite);
-      view.ground.addChild(sprite);
-      view.textures.push(path);
+      sprite.position.set(tile.x / 2, tile.y / 2); sprite.scale.set(0.5);
+      view.sprites.push(sprite); view.ground.addChild(sprite); view.textures.push(path);
     }
-    view.ground.addChild(view.shadows);
-    view.ground.addChild(view.flats);
+    view.ground.addChild(view.shadows, view.flats);
     const sheets = await Promise.all(atlasLoads.map((atlas) => atlas.load));
     for (const atlas of atlasLoads) view.textures.push(atlas.path);
     for (const prop of area.props) {
@@ -203,14 +197,11 @@ export class AreaView {
     if (area.ground === undefined) return [];
     const root = `assets/areas/${area.ground}`;
     const manifest = parseGroundManifest(
-      await json(`${root}/ground.json`),
-      `${root}/ground.json`,
+      await json(`${root}/ground.json`), `${root}/ground.json`,
     );
     const tileLoads = manifest.tiles.map((tile) => tileLoad(root, tile.file));
     const atlasLoads = area.atlases.map((atlas) => atlasLoad(atlas));
-    await Promise.all(
-      [...tileLoads, ...atlasLoads].map((entry) => entry.load),
-    );
+    await Promise.all([...tileLoads, ...atlasLoads].map((entry) => entry.load));
     return [...tileLoads, ...atlasLoads].map((entry) => entry.path);
   }
 

@@ -173,13 +173,8 @@ export function drawPrismBeams(
 }
 
 export function drawFluteResonance(
-  beamGraphics: Graphics,
-  world: World,
-  area: Area,
-  state: State,
-  bells: PuzzleFxDrawContext["bells"],
-  pulse: number,
-  reducedMotion: boolean,
+  beamGraphics: Graphics, world: World, area: Area, state: State,
+  bells: PuzzleFxDrawContext["bells"], pulse: number, reducedMotion: boolean,
 ): void {
   const solvedBells = state.puzzleArea?.solvedBells ?? [];
   for (const { def } of bells) {
@@ -206,11 +201,8 @@ export function drawFluteResonance(
 }
 
 export function drawSolveBurst(
-  solveSparklePool: readonly Sprite[],
-  area: Area,
-  state: State,
-  paused: boolean,
-  reducedMotion: boolean,
+  solveSparklePool: readonly Sprite[], area: Area, state: State,
+  paused: boolean, reducedMotion: boolean,
 ): boolean {
   const solved = state.puzzleArea?.lastSolved;
   const age = solved === undefined ? -1 : state.tick - solved.tick;

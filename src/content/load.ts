@@ -127,13 +127,9 @@ export function loadStoryFromDisk(): Record<string, unknown> {
   const pathMod = process.getBuiltinModule("node:path");
   const urlMod = process.getBuiltinModule("node:url");
   if (
-    typeof fsMod?.readFileSync !== "function" ||
-    typeof pathMod?.dirname !== "function" ||
-    typeof pathMod?.resolve !== "function" ||
-    typeof urlMod?.fileURLToPath !== "function"
-  ) {
-    throw new Error("Node/Bun builtin modules unavailable for loadStoryFromDisk()");
-  }
+    typeof fsMod?.readFileSync !== "function" || typeof pathMod?.dirname !== "function" ||
+    typeof pathMod?.resolve !== "function" || typeof urlMod?.fileURLToPath !== "function"
+  ) throw new Error("Node/Bun builtin modules unavailable for loadStoryFromDisk()");
   const currentDir = pathMod.dirname(urlMod.fileURLToPath(import.meta.url));
   const storyPath = pathMod.resolve(
     currentDir, "..", "..", "public", "assets", "story", "main.ink.json",
@@ -218,11 +214,9 @@ export function loadContent(
   ];
   const party: Record<string, PartyContent> = {};
   for (const [data, name] of partyFiles) {
-    const member = parsePartyMember(data, `content/party/${name}.json`);
-    party[member.id] = member;
+    const member = parsePartyMember(data, `content/party/${name}.json`); party[member.id] = member;
   }
-  const storyVariable = createStoryReader(story);
-  const initialInk = createInkState(story, 1);
+  const storyVariable = createStoryReader(story), initialInk = createInkState(story, 1);
   const badges = parseBadges(
     badgesData, "content/badges.json", stickers, (name) => storyVariable(initialInk, name),
   );
@@ -232,9 +226,8 @@ export function loadContent(
   const partyProblems = [...partyErrors(party, critters), ...feelingErrors(battle, party)];
   if (partyProblems.length > 0) throw new Error(`content/party: ${partyProblems.join("; ")}`);
   const fixtures: Record<string, Fixture> = {};
-  for (const [name, data] of RAW_FIXTURES) {
+  for (const [name, data] of RAW_FIXTURES)
     fixtures[name] = parseFixture(data, `content/fixtures/${name}.json`);
-  }
   for (const [name, fixture] of Object.entries(fixtures))
     for (const id of fixture.party ?? [])
       if (party[id] === undefined)

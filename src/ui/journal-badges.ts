@@ -117,15 +117,10 @@ export function createJournalBadgesShowcase(options?: {
       btn.classList.toggle("is-active", selected);
     }
   };
-
   const sync = (view: JournalBadgesRenderView | undefined): void => {
     latestView = view;
-    if (!openState || view === undefined) {
-      if (!overlay.hidden) clear();
-      return;
-    }
-    overlay.hidden = false;
-    loadout.sync(view);
+    if (!openState || view === undefined) { if (!overlay.hidden) clear(); return; }
+    overlay.hidden = false; loadout.sync(view);
     const nextSignature = viewSignature(view, activeFilter);
     if (nextSignature === signature) return;
     signature = nextSignature;

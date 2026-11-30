@@ -41,7 +41,6 @@ export class BattleViewController {
   private lastPartyPoses: Record<string, string> = {};
   private lastFoeFlips: boolean[] = [];
   private lastWeather: { kind: CozyWeatherKind; count: number } = { kind: "clear", count: 0 };
-
   constructor(private readonly world: World, vfx: VfxTextures, renderer: Renderer) {
     this.stage = new BattleStageRenderer(world, vfx, renderer);
     this.defeat = new BattleDefeatRenderer(vfx);
@@ -220,10 +219,8 @@ export class BattleViewController {
     });
 
     const activeHead = battle.phase === "command" && viewModel !== null
-      ? actorHeads.get(viewModel.activeActor.id)
-      : undefined;
+      ? actorHeads.get(viewModel.activeActor.id) : undefined;
     this.stage.updateTurnIndicator(activeHead, state.tick, reducedMotion);
-
     const critterAnchor = { x: critterX, y: critterY - critterFocusHeight * 0.5 };
     if (battle.phase === "rest") {
       this.stage.hideFaeShadow(); this.vitalsBars.hide();
@@ -252,9 +249,7 @@ export class BattleViewController {
         fae: { x: faeX, y: faeY - 72 }, critter: critterAnchor, party: partyAnchors,
       });
     }
-    this.battleLayer.alpha = introEase;
-    this.hasRenderedBattle = true;
-    return false;
+    this.battleLayer.alpha = introEase; this.hasRenderedBattle = true; return false;
   }
 
   // The one battle layout (spec 8), for the scene, the ring, and renderInfo.

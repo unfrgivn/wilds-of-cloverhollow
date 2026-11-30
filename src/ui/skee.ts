@@ -86,16 +86,11 @@ export function createSkee(
   const ghost = element("div", "skee-ghost", machine);
   const ball = element("div", "skee-ball", machine);
   const pop = element("div", "skee-pop", machine);
-  const rings: TargetNodes[] = [];
-  const corners: TargetNodes[] = [];
+  const rings: TargetNodes[] = [], corners: TargetNodes[] = [];
   const floor = svgElement("text", "skee-label skee-floor", target);
-  let lastKey = "";
-  let lastPlateKey = "";
-  let lastView: SkeeView | null = null;
-  let lastLayout: SkeeLayout | null = null;
-  let lastRecord: ArcadeRecordBadge | null = null;
-  let lastInputMode: HudInputMode = "keyboard";
-  let prevScore: number | null = null;
+  let lastKey = "", lastPlateKey = "", lastView: SkeeView | null = null;
+  let lastLayout: SkeeLayout | null = null, lastRecord: ArcadeRecordBadge | null = null;
+  let lastInputMode: HudInputMode = "keyboard", prevScore: number | null = null;
 
   const targetNodes = (list: TargetNodes[], count: number, className: string): void => {
     while (list.length < count)

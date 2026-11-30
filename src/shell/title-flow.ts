@@ -103,35 +103,29 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     busy = true;
     try { await fn(); } finally { busy = false; }
   };
-
   const launchBookmarkState = (next: State, after: () => void): void => {
     closeBookmarksSilent(); mode = null;
     deps.swallow("confirm"); deps.clearKeyboardTaps();
     deps.playEffect("title-start"); deps.lightHaptic();
     deps.applyState(next); after(); deps.invalidate();
   };
-
   const startFreshSlot = async (slot: SlotIndex): Promise<void> => {
     await deps.slotManager.setActiveSlot(slot);
     await deps.slotManager.eraseSlot(slot);
     launchBookmarkState(deps.createFreshState(), () => deps.onStartNewGame(false));
   };
-
   const handlePlaySlot = (slot: SlotIndex): Promise<void> => runBusy(async () => {
     await deps.slotManager.setActiveSlot(slot);
     const loaded = deps.slotManager.getState(slot);
     if (loaded === null) { await startFreshSlot(slot); return; }
     launchBookmarkState(loaded, () => deps.onPlaySlot(loaded));
   });
-
   const handleStartFresh = (slot: SlotIndex): Promise<void> =>
     runBusy(() => startFreshSlot(slot));
-
   const handleCopySlot = (from: SlotIndex, to: SlotIndex): Promise<void> => runBusy(async () => {
     const ok = await deps.slotManager.copySlot(from, to);
     if (!ok) return;
-    deps.playEffect(saveBookmarkFeedbackEffect("copy"));
-    deps.lightHaptic();
+    deps.playEffect(saveBookmarkFeedbackEffect("copy")); deps.lightHaptic();
     bookmarks.announce(`Copied Bookmark ${from} to Bookmark ${to}!`);
     if (to === deps.slotManager.activeSlot()) {
       const copied = deps.slotManager.getState(to);

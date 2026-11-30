@@ -8,7 +8,6 @@ import type { FeelingId, KeepsakeId } from "../core";
 export const coinMarkup =
   '<circle cx="10" cy="10" r="8.2" fill="#f2c94c" stroke="#47321f" stroke-width="1.4"/>' +
   '<circle cx="10" cy="10" r="4.6" fill="none" stroke="#c48a1c" stroke-width="1.3"/>';
-
 // A chocolate-chip cookie: Fae's snacks, and a hungry critter's feeling.
 export const cookieMarkup =
   '<circle cx="10" cy="10" r="8.2" fill="#dba468" stroke="#47321f" stroke-width="1.4"/>' +
@@ -16,7 +15,6 @@ export const cookieMarkup =
   '<circle cx="12.8" cy="7" r="1.3" fill="#6b4226"/>' +
   '<circle cx="11.4" cy="12.6" r="1.5" fill="#6b4226"/>' +
   '<circle cx="6.6" cy="12.8" r="1.1" fill="#6b4226"/>';
-
 // An orange arcade ticket with notched ends: Fae's tickets (spec 9.1).
 export const ticketMarkup =
   '<path d="M2 5.2 L18 5.2 L18 8.2 A1.8 1.8 0 0 0 18 11.8 L18 14.8 L2 14.8 L2 11.8 ' +
@@ -296,8 +294,6 @@ export const keepsakeMarkup: Record<KeepsakeId, string> = {
 export function keepsakeIcon(id: KeepsakeId): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "journal-keepsake-icon die-cut");
-  svg.setAttribute("viewBox", "0 0 48 48");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = keepsakeMarkup[id];
-  return svg;
+  svg.setAttribute("viewBox", "0 0 48 48"); svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = keepsakeMarkup[id]; return svg;
 }

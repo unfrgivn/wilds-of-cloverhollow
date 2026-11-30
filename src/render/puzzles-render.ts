@@ -279,25 +279,18 @@ export class PuzzleRenderer {
     const area = world.areas[state.area];
     const overworldVisible =
       area !== undefined && area.id !== "harness" && state.battle === null && state.arcade === null;
-    const activeBeams =
-      overworldVisible && (area.puzzles?.emitters?.length ?? 0) > 0
-        ? tracePrismBeams(area, state).segments.length
-        : 0;
+    const activeBeams = overworldVisible && (area.puzzles?.emitters?.length ?? 0) > 0
+      ? tracePrismBeams(area, state).segments.length : 0;
     const solved = Object.entries(state.puzzles ?? {})
-      .filter(([, value]) => value === true)
-      .map(([id]) => id)
-      .sort();
+      .filter(([, value]) => value === true).map(([id]) => id).sort();
     return {
-      solved,
-      activeBeams,
+      solved, activeBeams,
       fluteWheelOpen: state.puzzleArea?.fluteWheel !== undefined,
       lassoActive: state.puzzleArea?.lasso !== undefined,
     };
   }
-
   destroy(): void {
     this.clear();
-    this.groundLayer.destroy({ children: true });
-    this.fxLayer.destroy({ children: true });
+    this.groundLayer.destroy({ children: true }); this.fxLayer.destroy({ children: true });
   }
 }

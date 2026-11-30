@@ -51,32 +51,20 @@ export function buildJournalVitalsView(world: World, state: State): JournalVital
     const current = currentMemberVitals(world, state, id);
     const caps = maxMemberVitals(world, state, id);
     return {
-      id,
-      name: id === "fae" ? "Fae" : (world.party[id]?.name ?? id),
+      id, name: id === "fae" ? "Fae" : (world.party[id]?.name ?? id),
       level: memberLevel(world, state, id),
-      life: current.life,
-      lifeMax: caps.lifeMax,
-      energy: current.energy,
-      energyMax: caps.energyMax,
-      magic: current.magic,
-      magicMax: caps.magicMax,
+      life: current.life, lifeMax: caps.lifeMax, energy: current.energy,
+      energyMax: caps.energyMax, magic: current.magic, magicMax: caps.magicMax,
     };
   });
   const singleHeal = recoverHealAmount(world, state);
   return {
-    life: currentLife(world, state),
-    lifeMax: maxLife(world, state),
-    energy: currentEnergy(world, state),
-    energyMax: maxEnergy(world, state),
-    magic: currentMagic(world, state),
-    magicMax: maxMagic(world, state),
-    members,
-    recoverHeal: singleHeal,
-    recoverCost: recoverMagicCost(world),
-    recoverAllHeal: recoverAllHealAmount(singleHeal),
-    recoverAllCost: recoverAllMagicCost(world),
-    snackLife: PLAIN_SNACK_ENERGY,
-    snackEnergy: PLAIN_SNACK_STAMINA,
+    life: currentLife(world, state), lifeMax: maxLife(world, state),
+    energy: currentEnergy(world, state), energyMax: maxEnergy(world, state),
+    magic: currentMagic(world, state), magicMax: maxMagic(world, state),
+    members, recoverHeal: singleHeal, recoverCost: recoverMagicCost(world),
+    recoverAllHeal: recoverAllHealAmount(singleHeal), recoverAllCost: recoverAllMagicCost(world),
+    snackLife: PLAIN_SNACK_ENERGY, snackEnergy: PLAIN_SNACK_STAMINA,
     snackMagic: world.battle.commands.snack.magic,
   };
 }

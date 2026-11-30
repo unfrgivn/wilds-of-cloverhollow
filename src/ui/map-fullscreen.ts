@@ -181,24 +181,24 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
         gestures.shouldSuppressClick, selectLand);
     }
     const nextRoutesSig = view.busRoutes.map((r) => `${r.from}-${r.to}:${r.open}`).join("|");
-    if (nextRoutesSig !== routesSig) {
-      routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view);
-    }
+    if (nextRoutesSig !== routesSig)
+      { routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view); }
     const badged = view.lands.flatMap((land) => {
       const pin = latestPins.get(land.id);
       if (pin === undefined || !pin.revealed) return [];
-      const flags = { hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
+      const flags = {
+        hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
         hasGarden: pin.gardenReady === true,
-        hasComplete: pin.stickersComplete || pin.landComplete };
+        hasComplete: pin.stickersComplete || pin.landComplete,
+      };
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
     });
     const nextBadgesSig = badged.map(({ land, pin, flags }) =>
       `${land.id}:${flags.hasGem ? pin.gemsRemaining : 0}:${flags.hasBoss ? 1 : 0}:` +
       `${flags.hasGarden ? 1 : 0}:${flags.hasComplete ? 1 : 0}`).join("|");
-    if (nextBadgesSig !== badgesSig) {
-      badgesSig = nextBadgesSig; renderFullscreenBadges(badgesLayer, badged);
-    }
+    if (nextBadgesSig !== badgesSig)
+      { badgesSig = nextBadgesSig; renderFullscreenBadges(badgesLayer, badged); }
     const revealedLandmarks = latestLandmarks.filter((lm) => lm.revealed);
     const nextLandmarksSig = revealedLandmarks.map((lm) =>
       `${lm.id}:${lm.isCurrent}:${lm.puzzlesSolved}/${lm.puzzlesTotal}:` +
@@ -214,9 +214,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       ? { x: hereLandmark.x, y: hereLandmark.y, landId: hereLandmark.landId }
       : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
     star.hidden = starAnchor === null; setAttribute(star, "data-land", starAnchor?.landId ?? "");
-    if (starAnchor !== null) {
-      star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`;
-    }
+    if (starAnchor !== null)
+      { star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`; }
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
     if (goalTarget !== null) {
@@ -231,18 +230,14 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (overlay.hidden) return false;
     const { w, h } = viewSize(), { dx, dy } = mapPanVectorForDirection(dir, MAP_KEY_PAN_STEP);
     applyViewport(panMapViewport(vp, dx, dy, w, h), true); return true;
-  };
-  const zoomStep = (delta: -1 | 1): boolean => {
+  }, zoomStep = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false; zoomCenter(delta * MAP_ZOOM_STEP); return true;
-  };
-  const stepFilter = (delta: -1 | 1): boolean => {
+  }, stepFilter = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
-    const idx = ATLAS_FILTER_SPECS.findIndex((spec) => spec.id === activeFilter);
-    const next = ATLAS_FILTER_SPECS[cycleIndex(idx < 0 ? 0 : idx, ATLAS_FILTER_SPECS.length,
-      delta)];
+    const i = ATLAS_FILTER_SPECS.findIndex((s) => s.id === activeFilter);
+    const next = ATLAS_FILTER_SPECS[cycleIndex(i < 0 ? 0 : i, ATLAS_FILTER_SPECS.length, delta)];
     if (next !== undefined) setFilter(next.id); return true;
-  };
-  const stepLand = (delta: -1 | 1): boolean => {
+  }, stepLand = (delta: -1 | 1): boolean => {
     if (overlay.hidden || latestView === null) return false;
     const anchor = selection?.kind === "land" ? selection.id : latestView.currentLand;
     const lands = latestView.lands.map((land) => ({
@@ -272,9 +267,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       if (code === "KeyL") { toggleLandmarks(); return stop(); }
       if (code === "KeyI") { hud.inspectorToggleBtn.click(); return stop(); }
       if (code === "KeyP") { stepLandmark(event.shiftKey ? -1 : 1); return stop(); }
-      if (code === "BracketLeft" || code === "BracketRight") {
-        stepFilter(code === "BracketRight" ? 1 : -1); return stop();
-      }
+      if (code === "BracketLeft" || code === "BracketRight")
+        { stepFilter(code === "BracketRight" ? 1 : -1); return stop(); }
       const landDelta = mapLandStepDeltaForKey(code, key, event.shiftKey === true);
       if (landDelta !== 0) { stepLand(landDelta); return stop(); }
       const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);
@@ -292,8 +286,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     centerOnGoal: () => { if (overlay.hidden) return false; centerOnGoal(); return true; },
     open: (view, trigger) => {
       if (view === null) return;
-      const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      returnFocus = trigger ?? focused;
+      returnFocus = trigger ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       landmarksOverride = null; selection = null; hud.setCollapsed(false); overlay.hidden = false;
       document.documentElement.dataset.mapFullscreen = "open";
       renderWorld(view); fitAll(); overlay.focus({ preventScroll: true });

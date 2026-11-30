@@ -221,17 +221,13 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     snapshot: State, wasJournalOpen: boolean, isStillOpen: () => boolean,
   ): void => {
     if (snapshot.journalOpen && !wasJournalOpen) {
-      void warmJournalAssets(snapshot).then(() => {
-        if (isStillOpen()) invalidate();
-      });
+      void warmJournalAssets(snapshot).then(() => { if (isStillOpen()) invalidate(); });
     } else if (
       snapshot.journalOpen &&
       Object.values(snapshot.caughtFish ?? {}).some((count) => count > 0) &&
       !hasAtlasMeta(FISH_ATLAS)
     ) {
-      void decodeAtlasImage(FISH_ATLAS).then(() => {
-        if (isStillOpen()) invalidate();
-      });
+      void decodeAtlasImage(FISH_ATLAS).then(() => { if (isStillOpen()) invalidate(); });
     }
   };
 

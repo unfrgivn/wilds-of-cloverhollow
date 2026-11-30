@@ -139,22 +139,16 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   art.alt = ""; art.decoding = "async";
 
   const weatherFx = element("div", "travel-weather-fx", artWrap);
-  weatherFx.setAttribute("aria-hidden", "true");
-  weatherFx.hidden = true;
-
+  weatherFx.setAttribute("aria-hidden", "true"); weatherFx.hidden = true;
   const badge = element("div", "travel-badge", artWrap);
   const badgeIcons = mountModeIcons(element("span", "travel-badge-icon", badge));
   const badgeLabel = element("span", "travel-badge-label", badge);
-
-  const weatherPill = element("div", "travel-weather-pill", artWrap);
-  weatherPill.hidden = true;
+  const weatherPill = element("div", "travel-weather-pill", artWrap); weatherPill.hidden = true;
   const weatherIconSlot = element("span", "travel-weather-icon", weatherPill);
   weatherIconSlot.setAttribute("aria-hidden", "true");
   const weatherLabelEl = element("span", "travel-weather-label", weatherPill);
-
   const partyStrip = element("div", "travel-party-strip", artWrap);
-  partyStrip.setAttribute("role", "img");
-  partyStrip.hidden = true;
+  partyStrip.setAttribute("role", "img"); partyStrip.hidden = true;
 
   const footer = element("div", "travel-footer", card);
   const headerRow = element("div", "travel-header-row", footer);

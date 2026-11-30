@@ -124,19 +124,10 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
 }
 
 type PortraitSlot = {
-  card: HTMLDivElement;
-  img: HTMLSpanElement;
-  nameNode: HTMLSpanElement;
-  alertBadge: HTMLSpanElement;
-  restingBadge: HTMLSpanElement;
-  vitalsRow: HTMLDivElement;
-  hpBadge: HTMLSpanElement;
-  hpFill: HTMLSpanElement;
-  enBadge: HTMLSpanElement;
-  mpBadge: HTMLSpanElement;
-  mpBar: HTMLSpanElement;
-  mpFill: HTMLSpanElement;
-  imageKey: string;
+  card: HTMLDivElement; img: HTMLSpanElement; nameNode: HTMLSpanElement;
+  alertBadge: HTMLSpanElement; restingBadge: HTMLSpanElement; vitalsRow: HTMLDivElement;
+  hpBadge: HTMLSpanElement; hpFill: HTMLSpanElement; enBadge: HTMLSpanElement;
+  mpBadge: HTMLSpanElement; mpBar: HTMLSpanElement; mpFill: HTMLSpanElement; imageKey: string;
 };
 
 export type BattlePortraitStrip = {

@@ -24,17 +24,12 @@ export {
 const FILTER_ORDER: readonly JournalBadgesFilter[] = ["all", "owned", "shop"];
 
 export type JournalBadgesShowcase = {
-  overlay: HTMLDivElement;
-  banner: HTMLButtonElement;
-  treasuresBtn: HTMLButtonElement;
+  overlay: HTMLDivElement; banner: HTMLButtonElement; treasuresBtn: HTMLButtonElement;
   open: (view: JournalBadgesRenderView | undefined, returnTarget?: HTMLElement | null) => void;
   sync: (view: JournalBadgesRenderView | undefined) => void;
   syncTriggers: (view: JournalBadgesRenderView | undefined, anchor?: Element) => void;
-  close: () => void;
-  clear: () => void;
-  isOpen: () => boolean;
-  stepTab: (delta: -1 | 1) => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  close: () => void; clear: () => void; isOpen: () => boolean;
+  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 /** Creates the Backpack Charm Pins showcase modal and entry triggers for Fae's Journal. */

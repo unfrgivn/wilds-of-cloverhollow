@@ -39,13 +39,7 @@ export type ClubhouseDisplay = {
 
 export type ClubhouseDisplayPlan = ClubhouseDisplay;
 
-type PrizePerch = {
-  x: number;
-  y: number;
-  zIndex: number;
-  scale: number;
-  rotation: number;
-};
+type PrizePerch = { x: number; y: number; zIndex: number; scale: number; rotation: number };
 
 // Non-blocking perches verified against the 1200x800 clubhouse layout:
 // beanbag cushion (869, 456), right-wall shelves, crate top (742, 406), and wall nooks.

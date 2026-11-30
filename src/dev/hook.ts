@@ -109,25 +109,19 @@ export type CloverhollowHook = {
     clear: () => Promise<void>;
     last: () => { tick: number; hash: string } | null;
     loaded: () => { tick: number; hash: string } | null;
-    exportBackup?: () => string;
-    importBackup?: (raw: string) => Promise<boolean>;
+    exportBackup?: () => string; importBackup?: (raw: string) => Promise<boolean>;
   };
   boot: { title: () => "fresh" | "continue" | "confirm" | null };
   qa: { active: () => boolean; packs: () => QaPack[] };
   navOverlay?: (visible?: boolean) => boolean;
   previewDialogueTags?: (tags: string[] | null) => void;
   cutscene?: {
-    play: (id: string) => Promise<boolean>;
-    active: () => string | null;
-    list: () => string[];
+    play: (id: string) => Promise<boolean>; active: () => string | null; list: () => string[];
   };
   sound: {
-    log: AudioController["log"];
-    effects: AudioController["effects"];
-    muted: AudioController["muted"];
-    level: AudioController["level"];
-    state: AudioController["state"];
-    music: AudioController["music"];
+    log: AudioController["log"]; effects: AudioController["effects"];
+    muted: AudioController["muted"]; level: AudioController["level"];
+    state: AudioController["state"]; music: AudioController["music"];
   };
   settings: {
     gentleTiming: () => boolean;

@@ -218,10 +218,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   const ensureTacoOverlay = tacoOverlay.ensure;
   const ensureArcadeOverlay = (): Promise<void> =>
     Promise.all([
-      ensureClawOverlay(),
-      ensureSkeeOverlay(),
-      ensureMoleOverlay(),
-      ensureCometOverlay(),
+      ensureClawOverlay(), ensureSkeeOverlay(), ensureMoleOverlay(), ensureCometOverlay(),
     ]).then(() => undefined);
 
   const warmAreaOverlays = (areaId: string): Promise<void> => {
@@ -342,14 +339,10 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   };
 
   const overlayInfo = (): ArcadeInfo | null =>
-    clawOverlay.get()?.info() ??
-    skeeOverlay.get()?.info() ??
-    moleOverlay.get()?.info() ??
-    cometOverlay.get()?.info() ??
-    cookOverlay.get()?.info() ??
-    fishOverlay.get()?.info() ??
-    tacoOverlay.get()?.info() ??
-    null;
+    clawOverlay.get()?.info() ?? skeeOverlay.get()?.info() ??
+    moleOverlay.get()?.info() ?? cometOverlay.get()?.info() ??
+    cookOverlay.get()?.info() ?? fishOverlay.get()?.info() ??
+    tacoOverlay.get()?.info() ?? null;
 
   return {
     loadMapCentres, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,

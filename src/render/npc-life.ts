@@ -66,11 +66,8 @@ export class NpcLifeController {
     this.reactionLayer.label = "npc:reactions";
     for (let i = 0; i < NPC_REACTION_POOL_SIZE; i += 1) {
       const puff = new Sprite(this.vfx.sparkle);
-      puff.label = `npc:reaction:${i}`;
-      puff.anchor.set(0.5);
-      puff.visible = false;
-      this.reactionSprites.push(puff);
-      this.reactionLayer.addChild(puff);
+      puff.label = `npc:reaction:${i}`; puff.anchor.set(0.5); puff.visible = false;
+      this.reactionSprites.push(puff); this.reactionLayer.addChild(puff);
     }
   }
 
@@ -94,12 +91,8 @@ export class NpcLifeController {
 
   private totalCalms(state: State): number {
     let count = 0;
-    for (const mood of Object.values(state.critters)) {
-      if (mood === "calm") count += 1;
-    }
-    for (const wild of state.wild) {
-      if (wild.mood === "calm") count += 1;
-    }
+    for (const mood of Object.values(state.critters)) if (mood === "calm") count += 1;
+    for (const wild of state.wild) if (wild.mood === "calm") count += 1;
     return count;
   }
 

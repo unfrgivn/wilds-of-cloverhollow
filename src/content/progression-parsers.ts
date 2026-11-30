@@ -114,20 +114,11 @@ export function parseStickers(value: unknown, file: string): StickerCatalogue {
   field(value.slots >= 0, file, "slots");
   const catalogue = value.catalogue.map((item, index) => {
     field(
-      record(item) &&
-        typeof item.id === "string" &&
-        typeof item.name === "string" &&
-        typeof item.critter === "string" &&
-        typeof item.frame === "string",
-      file,
-      `catalogue.${index}`,
+      record(item) && typeof item.id === "string" && typeof item.name === "string" &&
+        typeof item.critter === "string" && typeof item.frame === "string",
+      file, `catalogue.${index}`,
     );
-    return {
-      id: item.id,
-      name: item.name,
-      critter: item.critter,
-      frame: item.frame,
-    };
+    return { id: item.id, name: item.name, critter: item.critter, frame: item.frame };
   });
   return { slots: value.slots, catalogue };
 }

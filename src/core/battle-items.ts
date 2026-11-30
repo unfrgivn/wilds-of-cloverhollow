@@ -287,9 +287,8 @@ export function stepAllyTarget(
   const action = allyTarget.action;
   const reopenTreatMenu =
     typeof action !== "string" || (action === "snack" && totalTreatCount(state.treats) > 0);
-  if (input.cancel && !state.previousInput.cancel) {
+  if (input.cancel && !state.previousInput.cancel)
     return { ...nextBase, battle: closeAllyTarget(next, reopenTreatMenu) };
-  }
   const up = input.move.y < -0.5 && state.previousInput.move.y >= -0.5;
   const down = input.move.y > 0.5 && state.previousInput.move.y <= 0.5;
   if (up || down) {
@@ -312,10 +311,9 @@ export function stepAllyTarget(
   const target: VitalTarget = picked.id === "all" ? "all" : picked.id;
   if (action === "recover") return applyRecoverAction(world, state, nextBase, clean, target);
   const { answered, windUp, feelingId } = answerFeeling(world, clean, "snack");
-  if (action === "snack") {
+  if (action === "snack")
     return applyPlainSnack(world, state, nextBase, clean, critter, answered, windUp, feelingId,
       weatherMode, target);
-  }
   return applySpecialtyTreat(world, state, nextBase, clean, critter, action.treatId, answered,
     windUp, target, feelingId, weatherMode);
 }

@@ -16838,5 +16838,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `economy-clubhouse`, and 5/5 Chromium `accessibility-ui`
   (`0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 499: Dream Memory Shrine Repeat-Safe `KeyF` Filter & `Shift`-Safe `Digit0`/`KeyC` Guard (`src/ui/encore-shrine.ts`), Historic 100-CSS Permanent Full-A11y Floor Certification (`tests/unit/platform/input-accessibility.test.ts`), & Final 25 Tiny Trims Enforcing a Historic 100% Global `<= 360`-Line `src/` Architecture Gate (Track E19FN) **Status:** ✅ Completed (2026-11-30)
+- **Dream Memory Shrine Keyboard Ergonomics (`src/ui/encore-shrine.ts` `359 <= 360` lines):**
+  - Tightened `KeyF` filter cycling to check `if (!event.repeat)` inside `consume(...)` so holding `F`/`Shift+F` absorbs repeats cleanly without rapid-cycling filters, and tightened `Digit0`/`Numpad0` & `KeyC` Star Challenge presets with `!event.shiftKey` and repeat absorption (`if (!event.repeat) setAllModifiers(...)`).
+- **Final 25 Zero-Behavior Formatting Trims (`<= 359` lines each) & Historic `<= 360`-Line Global `src/` Architecture Gate:**
+  - Trimmed all 25 remaining non-`types.ts` modules above `360` lines (`scores-expansion.ts` `357`, `ui-gallery.ts` `355`, `journal-camp.ts` `356`, `postcard-canvas.ts` `354`, `battle-foes.ts` `356`, `overworld-pointer.ts` `356`, `assets.ts` `356`, `clubhouse-display.ts` `357`, `hook.ts` `357`, `postcard.ts` `358`, `npc-life.ts` `355`, `scores-town.ts` `352`, `main.ts` `358`, `progression-parsers.ts` `353`, `map-fullscreen.ts` `358`, `journal-bestiary.ts` `358`, `journal-badges.ts` `356`, `flute-wheel.ts` `350`, `battle-meters.ts` `352`, `cutscene-math.ts` `356`, `scores-interiors.ts` `353`, `story-hint.ts` `351`, `skills.ts` `347`, `cutscene-actors.ts` `353`, `battle-items.ts` `359`) with zero behavioral, visual, musical, ARIA, save, or replay-hash changes (global max across all 600 non-`types.ts` modules in `src/` = `360` lines!).
+- **Permanent Domain Gates Tightened:**
+  - `tests/unit/tooling/purity.test.ts`: permanent global `src/` ceiling tightened from `365 -> 360` lines across all non-`types.ts` modules (including `src/main.ts`), file floor raised to `>= 600`.
+  - `tests/unit/platform/input-accessibility.test.ts`: permanent `src/ui/*.css` accessibility floor raised from `>= 98 -> >= 100` (certifying all 100/100 stylesheets including `encore-shrine-filters.css` & `decor-picker-visitors.css`), `map-fullscreen.ts` tightened to `<= 360` lines, and `encore-shrine.ts` `KeyF`/`Digit0`/`KeyC` Shift/repeat guards permanently verified.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium & WebKit domain e2e (`battle-systems`, `economy-clubhouse`, `journal-map`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `346/346` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 47/47 Chromium & WebKit (`battle-systems`, `economy-clubhouse`, `journal-map`, `accessibility-ui`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

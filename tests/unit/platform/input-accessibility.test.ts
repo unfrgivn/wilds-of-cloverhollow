@@ -864,7 +864,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(98);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(100);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -1111,7 +1111,25 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.split("\n").length).toBeLessThanOrEqual(365);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+
+    const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    const keyFIdx = encoreShrineSrc.indexOf('if (code === "KeyF")');
+    expect(keyFIdx).toBeGreaterThan(-1);
+    expect(encoreShrineSrc.slice(keyFIdx, keyFIdx + 180)).toContain("if (!event.repeat)");
+    const digit0Idx = encoreShrineSrc.indexOf(
+      'if (!event.shiftKey && (code === "Digit0" || code === "Numpad0"))',
+    );
+    expect(digit0Idx).toBeGreaterThan(-1);
+    expect(encoreShrineSrc.slice(digit0Idx, digit0Idx + 160)).toContain(
+      "if (!event.repeat) setAllModifiers(false)",
+    );
+    const keyCIdx = encoreShrineSrc.indexOf('if (!event.shiftKey && code === "KeyC")');
+    expect(keyCIdx).toBeGreaterThan(-1);
+    expect(encoreShrineSrc.slice(keyCIdx, keyCIdx + 180)).toContain(
+      "if (!event.repeat) setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length)",
+    );
 
     const battleSubTrayLinks: readonly (readonly [string, string, string])[] = [
       ["src/ui/battle-skills.ts", "tray", "battle-skill-detail"],

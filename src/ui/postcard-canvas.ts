@@ -24,22 +24,13 @@ function sourceDimensions(source: PostcardImageSource): { width: number; height:
 }
 
 function drawCloverStamp(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-  palette: StationeryPalette,
+  ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, palette: StationeryPalette,
 ): void {
-  ctx.save();
-  ctx.translate(cx, cy);
+  ctx.save(); ctx.translate(cx, cy);
   if (palette.cloverHalo !== null) {
-    ctx.beginPath();
-    ctx.arc(0, 0, size * 1.02, 0, Math.PI * 2);
-    ctx.fillStyle = palette.cloverHalo;
-    ctx.fill();
-    ctx.strokeStyle = palette.stampRing;
-    ctx.lineWidth = Math.max(1.3, size * 0.12);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, size * 1.02, 0, Math.PI * 2);
+    ctx.fillStyle = palette.cloverHalo; ctx.fill();
+    ctx.strokeStyle = palette.stampRing; ctx.lineWidth = Math.max(1.3, size * 0.12); ctx.stroke();
   }
   ctx.fillStyle = "#97c982";
   ctx.strokeStyle = palette.cloverHalo !== null ? "#242648" : palette.stampRing;

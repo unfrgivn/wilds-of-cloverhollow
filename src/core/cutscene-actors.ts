@@ -275,9 +275,7 @@ export function applyFlagStep(
 }
 
 export function applySpawnTemp(
-  world: World,
-  state: State,
-  step: Extract<CutsceneStep, { type: "spawnTempActor" }>,
+  world: World, state: State, step: Extract<CutsceneStep, { type: "spawnTempActor" }>,
   withEffect: boolean,
 ): State {
   const cs = state.cutscene;
@@ -285,14 +283,8 @@ export function applySpawnTemp(
   const defaultScale =
     world.characters[step.sprite]?.scale ?? world.party[step.sprite]?.scale ?? 0.5;
   const created: CutsceneTempActor = {
-    id: step.id,
-    sprite: step.sprite,
-    x: step.at.x,
-    y: step.at.y,
-    facing: step.facing ?? "down",
-    scale: step.scale ?? defaultScale,
-    moving: false,
-    distance: 0,
+    id: step.id, sprite: step.sprite, x: step.at.x, y: step.at.y,
+    facing: step.facing ?? "down", scale: step.scale ?? defaultScale, moving: false, distance: 0,
   };
   const tempActors = [...cs.tempActors.filter((item) => item.id !== step.id), created];
   let next = withCutscene(state, { tempActors });

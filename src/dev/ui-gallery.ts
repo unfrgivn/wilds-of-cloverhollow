@@ -216,27 +216,17 @@ const arcade = createArcade(stage, prizes.art, {
 });
 
 const title = createTitleScreen(stage);
-title.onChoose((id) => {
-  root.dataset.titleChosen = id;
-});
-journal.onClose(() => {
-  root.dataset.journalClosed = "true";
-});
+title.onChoose((id) => { root.dataset.titleChosen = id; });
+journal.onClose(() => { root.dataset.journalClosed = "true"; });
 journal.onSetAudioLevel(() => undefined);
 journal.onToggleMusic(() => undefined);
 journal.onSetMusicLevel(() => undefined);
 journal.onToggleAmbience(() => undefined);
 journal.onToggleGentleTiming(() => undefined);
 journal.onToggleKeyHints(() => undefined);
-commands.onChoose((index) => {
-  root.dataset.battleChosen = String(index);
-});
-battleHud.onTogether(() => {
-  root.dataset.battleTogether = "true";
-});
-battleHud.onFlute(() => {
-  root.dataset.battleFlute = "true";
-});
+commands.onChoose((index) => { root.dataset.battleChosen = String(index); });
+battleHud.onTogether(() => { root.dataset.battleTogether = "true"; });
+battleHud.onFlute(() => { root.dataset.battleFlute = "true"; });
 check.onEchoNote((note) => {
   root.dataset.echoNote = String(note);
   root.dataset.echoCount = String(Number(root.dataset.echoCount ?? "0") + 1);

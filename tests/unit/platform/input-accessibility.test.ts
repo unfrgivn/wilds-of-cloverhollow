@@ -1110,7 +1110,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(journalCampSrc).toContain('key === "ArrowLeft"');
     expect(journalCampSrc).toContain('key === "Home"');
     expect(journalCampSrc).toContain('key === "End"');
-    expect(journalCampSrc.split("\n").length).toBeLessThanOrEqual(370);
+    expect(journalCampSrc.trimEnd().split("\n").length).toBeLessThan(205);
     expect(stepStripIndex("ArrowRight", 0, 3)).toBe(1);
     expect(stepStripIndex("ArrowRight", 2, 3)).toBe(0);
     expect(stepStripIndex("ArrowLeft", 0, 3)).toBe(2);
@@ -1414,6 +1414,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(gamepadPollSrc).not.toContain('./gamepad"');
     expect(gamepadPollSrc).not.toContain("./gamepad'");
     expect(gamepadPollSrc).not.toMatch(/\b(?:navigator|window)\b/);
+
+    const fishSrc = readFileSync("src/ui/fish.ts", "utf8");
+    expect(fishSrc).toContain('escape.title = "Pack up fishing rod (Esc / X)";');
+    const tacoSrc = readFileSync("src/ui/taco.ts", "utf8");
+    expect(tacoSrc).toContain('escape.title = "Leave taco truck (Esc / X)";');
+    const battlePeekCardSrc = readFileSync("src/ui/battle-peek-card.ts", "utf8");
+    expect(battlePeekCardSrc).toContain('close.title = "Close Field Guide (Esc / I)";');
 
     expect(violations).toEqual([]);
   });

@@ -88,6 +88,7 @@ export function createFish(
   const escape = element("button", "fish-escape", stage);
   escape.type = "button";
   escape.setAttribute("aria-label", "Pack up fishing rod");
+  escape.title = "Pack up fishing rod (Esc / X)";
   const escapeText = element("span", "fish-escape-text", escape);
   setText(escapeText, "Esc · Pack up");
   escape.addEventListener("pointerdown", (event) => {

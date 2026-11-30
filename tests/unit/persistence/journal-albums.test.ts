@@ -1669,5 +1669,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(atlasCss).toMatch(
       /:root\[data-touch="on"\]\s+\.journal-world-atlas-unvisited-btn\s*\{[^}]*min-height:\s*45px/,
     );
+
+    // Pure zero-cycle journal-camp-render headroom split routed into ui-journal-modals
+    expect(modalGroup?.test.test("/src/ui/journal-camp-render.ts")).toBe(true);
+    const journalCampTs = readFileSync("src/ui/journal-camp.ts", "utf8");
+    const journalCampRenderTs = readFileSync("src/ui/journal-camp-render.ts", "utf8");
+    expect(journalCampTs.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(journalCampRenderTs).not.toContain('./journal-camp"');
+    expect(journalCampRenderTs).not.toContain("./journal-camp'");
   });
 });

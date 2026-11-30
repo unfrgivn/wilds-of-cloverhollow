@@ -94,6 +94,7 @@ export function createTaco(
   const escape = element("button", "taco-escape", stage);
   escape.type = "button";
   escape.setAttribute("aria-label", "Leave taco truck");
+  escape.title = "Leave taco truck (Esc / X)";
   const escapeText = element("span", "taco-escape-text", escape);
   escape.addEventListener("pointerdown", (event) => {
     event.preventDefault();

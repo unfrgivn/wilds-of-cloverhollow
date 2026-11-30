@@ -165,7 +165,10 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
     shell.unvisitedBtn.hidden = true; shell.filterBar.hidden = true; shell.grid.hidden = true;
     shell.emptyNote.hidden = true; shell.spotSlot.hidden = false;
     shell.spotSlot.replaceChildren(
-      buildAtlasAreaSpotlight(spot, ctx.revealed, ctx.spotlightHandlers, ctx.playingTrack),
+      buildAtlasAreaSpotlight(
+        spot, ctx.revealed, ctx.spotlightHandlers, ctx.playingTrack,
+        isAtlasVisited(spot, visitedSet),
+      ),
     );
     shell.footer.classList.toggle("is-complete", false); setText(shell.footer, SPOT_FOOTER);
     return;

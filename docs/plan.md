@@ -18344,5 +18344,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, `tests/unit/battle/checks.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `audio-gamepad`).
 - Gates: full `just check` (`25/25` domain unit files / `384/384` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 44/44 Chromium & WebKit (`journal-map`, `audio-gamepad`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 565: World Explorer Atlas Area Field Spotlight Polish — Visit Status Badge (`★ Here` / `✓ Visited` / `◇ Unvisited`), Shared ARIA 1.2 Puzzles & Critters Progressbars, & Live Shortcut Tooltips (`src/ui/journal-world-atlas-detail.{ts,css}`, `src/ui/journal-world-atlas-card.ts`) + Docked Valley Map Pin/Bus/Beacon Hover Tooltips (`src/ui/journal-map-controls.ts`, `src/ui/journal-map-objective.ts`) **Status:** ✅ Completed (2026-11-30)
+- Unifies **World Explorer Atlas Area Field Spotlights** with the Explorer Stamp
+  Book & Fullscreen Map Inspector while closing Docked Valley Map hover
+  tooltips:
+  - **Area Field Spotlight (`src/ui/journal-world-atlas-detail.{ts,css}` `265` /
+    `198`, `src/ui/journal-world-atlas-card.ts` `220`):** added backwards-compatible
+    `visited` status pill (`★ Here`, sage-emerald `✓ Visited`, soft lavender
+    dashed `◇ Unvisited`), mounted shared zero-churn W3C ARIA 1.2
+    `role="progressbar"` meters (`.is-inline.is-shelf`, `emerald` Spatial
+    Puzzles & `sky` Wild Critters, radiant golden `★ 100%` at completion!) on
+    single non-wrapping column headers across `1280×720` and `874×402`, added
+    revealed area-card hover tooltips, and wired exact live shortcut tooltips
+    (`(Esc)`, `(← / [)`, `(→ / ])`, `(L)`).
+  - **Docked Valley Map Tooltips (`src/ui/journal-map-controls.ts` `123`,
+    `src/ui/journal-map-objective.ts` `118`):** added zero-churn hover `title`
+    tooltips onto revealed land pins (`Inspect <Name> (Enter / Space)`),
+    bus-stop roundels, and the Guiding Butterfly Story Beacon with zero CSS or
+    pixel changes (`journal-map-routes-1280.png` 100.000% pixel-identical!).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m564-atlas-spotlight-polish-1280.jpg` and
+  `m564-atlas-spotlight-polish-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 384 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.73 kB`, max
+  non-vendor `429.73 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 38/38
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

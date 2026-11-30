@@ -49,6 +49,23 @@
   background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
   box-shadow: inset 0 0 0 1px #c98f22; color: var(--sticker-ink);
   font-size: 9.8px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.journal-atlas-spot-visit {
+  display: inline-flex; align-items: center; padding: 1.5px 8px;
+  border: 1.5px solid #59854c; border-radius: 999px;
+  font-size: 9.6px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.journal-atlas-spot-visit.is-visited {
+  border-color: #59854c;
+  background: linear-gradient(180deg, #f3fbf0 0%, #dcf0d4 100%);
+  color: #26481e;
+}
+.journal-atlas-spot-visit.is-unvisited {
+  border-style: dashed; border-color: #8b7699;
+  background: linear-gradient(180deg, #fbf7ff 0%, #f1e9f7 100%);
+  color: #513e5e;
 }
 .journal-atlas-spot-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .journal-atlas-spot-pill {
@@ -82,14 +99,21 @@
   display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 7px 9px;
   border: 1.5px solid #47321f44; border-radius: 13px; background: #fffdf7;
 }
-.journal-atlas-spot-col-head { display: flex; align-items: center; justify-content: space-between; }
+.journal-atlas-spot-col-head {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
 .journal-atlas-spot-col-title {
   margin: 0; color: #5b4129; font-size: 10px; font-weight: 900; letter-spacing: 0.08em;
+  white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
 }
 .journal-atlas-spot-col-count {
+  margin-left: auto; flex: 0 0 auto;
   padding: 1px 6.5px; border: 1px solid #47321f44; border-radius: 999px; background: #f6ecd7;
   color: var(--sticker-ink); font-size: 9.5px; font-weight: 900;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.journal-atlas-spot-col-head .journal-meter-bar.is-shelf {
+  margin-left: 0; flex: 0 0 auto;
 }
 .journal-atlas-spot-empty {
   margin: 2px 0 0; color: #6c533a; font-size: 10.5px; font-weight: 700; font-style: italic;
@@ -145,15 +169,26 @@
   .journal-world-atlas-spotlight { gap: 4px; }
   .journal-atlas-spot-hero { gap: 3px; padding: 5px 8px; border-radius: 12px; }
   .journal-atlas-spot-title { font-size: 13.5px; }
+  .journal-atlas-spot-here,
+  .journal-atlas-spot-visit { padding: 1px 6.5px; font-size: 8.8px; }
   .journal-atlas-spot-pill { padding: 1px 6px; font-size: 8.8px; }
   .journal-atlas-spot-music { padding: 4px 8px; border-radius: 11px; }
   .journal-atlas-spot-track { font-size: 10px; }
   .journal-atlas-spot-cols { gap: 5px; }
   .journal-atlas-spot-col { gap: 4px; padding: 5px 7px; border-radius: 11px; }
+  .journal-atlas-spot-col-head { gap: 4px; }
+  .journal-atlas-spot-col-title { font-size: 9.2px; }
+  .journal-atlas-spot-col-count { padding: 0.5px 5.5px; font-size: 8.8px; }
   .journal-atlas-spot-puzzle { padding: 4px 6px; }
   .journal-atlas-spot-puzzle-name { font-size: 9.8px; }
   .journal-atlas-spot-chip { padding: 1px 5.5px; font-size: 8.6px; }
   .journal-atlas-spot-empty { font-size: 9.2px; }
+}
+@media (forced-colors: active) {
+  .journal-atlas-spot-here, .journal-atlas-spot-visit,
+  .journal-atlas-spot-back, .journal-atlas-spot-nav,
+  .journal-atlas-spot-play { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .journal-atlas-spot-visit.is-visited { border-color: Highlight; color: Highlight; }
 }
 :root[data-touch="on"] .journal-atlas-spot-back,
 :root[data-touch="on"] .journal-atlas-spot-nav,

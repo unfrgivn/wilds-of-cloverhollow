@@ -49,6 +49,7 @@ import {
   type State,
   type World,
 } from "../../../src/core";
+import * as partyFollower from "../../../src/core/party-follower";
 import {
   CHARACTER_POSE_ATLASES,
   extractDialogueTags,
@@ -841,6 +842,16 @@ describe("party joined celebration toast, party-join VFX, CSS a11y, and src gate
     }
 
     expect(countLines("src/render/overworld-heal-vfx.ts")).toBeLessThan(265);
+    expect(routeChunk("/repo/src/core/party-follower.ts")).toBe("core-engine");
+    expect(countLines("src/core/party.ts")).toBeLessThan(195);
+    expect(countLines("src/core/party-follower.ts")).toBeLessThan(190);
+    const partyFollowerSrc = readFileSync("src/core/party-follower.ts", "utf8");
+    expect(partyFollowerSrc).not.toMatch(/from\s+["']\.\/party["']/);
+    expect(partyFollower.facingFromDelta(-4, 1)).toBe("left");
+    expect(partyFollower.facingFromDelta(1, 5)).toBe("down");
+    expect(partyFollower.pathDistance({ x: 0, y: 0 }, [{ x: 3, y: 4 }])).toBe(5);
+    expect(typeof partyFollower.updateFollower).toBe("function");
+    expect(typeof partyFollower.heldPlateForMember).toBe("function");
 
     for (const file of walkSrcTs("src")) {
       if (file.endsWith("types.ts")) continue;

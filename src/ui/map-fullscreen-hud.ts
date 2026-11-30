@@ -101,6 +101,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
     const lbl = element("span", "map-fs-pill-label");
     lbl.textContent = spec.label;
     const key = element("span", "map-fs-kbd");
+    setAttribute(key, "aria-hidden", "true");
     key.textContent = String(idx + 1);
     let count: HTMLSpanElement | null = null;
     if (spec.hasCount) {
@@ -120,12 +121,14 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   const landmarksBtn = element("button", "map-fs-pill-btn map-fs-landmarks-btn");
   landmarksBtn.type = "button";
+  landmarksBtn.title = "Toggle landmark labels (L)";
   setAttribute(landmarksBtn, "aria-pressed", "false");
   const landmarksLbl = element("span", "map-fs-pill-label");
   landmarksLbl.textContent = "Landmarks";
   const landmarksCount = element("span", "map-fs-pill-count map-fs-landmarks-count");
   landmarksCount.textContent = "0";
   const landmarksKey = element("span", "map-fs-kbd");
+  setAttribute(landmarksKey, "aria-hidden", "true");
   landmarksKey.textContent = "L";
   landmarksBtn.append(pinToggleIcon(), landmarksLbl, landmarksCount, landmarksKey);
   landmarksBtn.addEventListener("click", handlers.onToggleLandmarks);
@@ -142,10 +145,12 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   const topRight = element("div", "map-fs-hud map-fs-top-right");
   const closeBtn = element("button", "map-fs-pill-btn map-fs-close-btn");
   closeBtn.type = "button";
+  closeBtn.title = "Close fullscreen map (Esc / M)";
   setAttribute(closeBtn, "aria-label", "Close fullscreen map");
   const closeText = element("span", "map-fs-pill-label");
   closeText.textContent = "✕ Close";
   const closeKey = element("span", "map-fs-kbd");
+  setAttribute(closeKey, "aria-hidden", "true");
   closeKey.textContent = "Esc";
   closeBtn.append(closeText, closeKey);
   closeBtn.addEventListener("click", handlers.onClose);
@@ -213,24 +218,28 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   const zoomOutBtn = element("button", "map-fs-ctrl-btn map-fs-zoom-out");
   zoomOutBtn.type = "button";
+  zoomOutBtn.title = "Zoom out (- / [)";
   zoomOutBtn.textContent = "−";
   setAttribute(zoomOutBtn, "aria-label", "Zoom out");
   zoomOutBtn.addEventListener("click", handlers.onZoomOut);
 
   const zoomPctBtn = element("button", "map-fs-ctrl-btn map-fs-zoom-fit");
   zoomPctBtn.type = "button";
+  zoomPctBtn.title = "Fit entire valley map (0 / R)";
   zoomPctBtn.textContent = "Fit";
   setAttribute(zoomPctBtn, "aria-label", "Fit entire valley map");
   zoomPctBtn.addEventListener("click", handlers.onFit);
 
   const zoomInBtn = element("button", "map-fs-ctrl-btn map-fs-zoom-in");
   zoomInBtn.type = "button";
+  zoomInBtn.title = "Zoom in (+ / ])";
   zoomInBtn.textContent = "+";
   setAttribute(zoomInBtn, "aria-label", "Zoom in");
   zoomInBtn.addEventListener("click", handlers.onZoomIn);
 
   const centerMeBtn = element("button", "map-fs-ctrl-btn map-fs-center-me");
   centerMeBtn.type = "button";
+  centerMeBtn.title = "Center map on Fae (C / Home)";
   setAttribute(centerMeBtn, "aria-label", "Center map on Fae");
   const meFae = createPortraitMedallion("fae", "happy", { size: 20, className: "map-fs-me-fae" });
   const meLbl = element("span", "map-fs-pill-label");
@@ -240,6 +249,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   const centerGoalBtn = element("button", "map-fs-ctrl-btn map-fs-center-goal");
   centerGoalBtn.type = "button";
+  centerGoalBtn.title = "Center map on story objective (H / End)";
   setAttribute(centerGoalBtn, "aria-label", "Center map on story objective");
   const goalLbl = element("span", "map-fs-pill-label");
   goalLbl.textContent = "Goal";

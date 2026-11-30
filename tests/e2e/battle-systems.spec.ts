@@ -931,7 +931,10 @@ test.describe("advanced battle systems", () => {
       "prism hum calms all critters",
     );
 
-    if (process.env.CAPTURE_M475_REVIEW === "1") {
+    if (
+      process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+      process.env.CAPTURE_M475_REVIEW === "1"
+    ) {
       await page.waitForFunction(() => {
         const el = document.querySelector(".skill-toast");
         return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
@@ -993,7 +996,10 @@ test.describe("advanced battle systems", () => {
       phoneBox.y + phoneBox.height > touchMenuBox.y;
     expect(overlapsMenu, ".skill-toast overlaps .touch-menu at 874x402").toBe(false);
 
-    if (process.env.CAPTURE_M475_REVIEW === "1") {
+    if (
+      process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+      process.env.CAPTURE_M475_REVIEW === "1"
+    ) {
       await page.waitForFunction(() => {
         const el = document.querySelector(".skill-toast");
         return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;

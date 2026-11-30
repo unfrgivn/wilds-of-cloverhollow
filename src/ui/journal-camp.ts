@@ -53,6 +53,13 @@ function makeCampButton(kind: "recover" | "snack", initialLabel: string): {
   return { button, label, detail };
 }
 
+export function stepStripIndex(key: string, currentIdx: number, count: number): number {
+  const base = currentIdx >= 0 ? currentIdx : 0;
+  if (key === "ArrowRight") return (base + 1) % count;
+  if (key === "ArrowLeft") return (base - 1 + count) % count;
+  return key === "Home" ? 0 : key === "End" ? count - 1 : -1;
+}
+
 /** Builds the interactive Journal Vitals & Camp bar and carried Specialty Treats strip. */
 export function createJournalCampSection(): JournalCampSection {
   const campBar = element("section", "journal-camp");
@@ -161,16 +168,12 @@ export function createJournalCampSection(): JournalCampSection {
           targetRow.replaceChildren();
         } else {
           const makeTargetPill = (opts: {
-            id: VitalTarget;
-            label: string;
-            ariaLabel: string;
-            hurt: boolean;
+            id: VitalTarget; label: string; ariaLabel: string; hurt: boolean;
             portrait?: { castId: PartyCastId; expr: PortraitExpression };
           }): HTMLButtonElement => {
             const cls = opts.id === "all" ? "journal-camp-target is-all" : "journal-camp-target";
             const btn = element("button", cls);
-            btn.type = "button";
-            btn.setAttribute("role", "radio");
+            btn.type = "button"; btn.setAttribute("role", "radio");
             setAttribute(btn, "data-camp-target", opts.id);
             const selected = selectedTarget === opts.id;
             btn.tabIndex = selected ? 0 : -1;
@@ -179,12 +182,9 @@ export function createJournalCampSection(): JournalCampSection {
             setAttribute(btn, "data-hurt", opts.hurt ? "on" : "off");
             btn.classList.toggle("is-selected", selected);
             if (opts.portrait !== undefined) {
-              btn.append(
-                createPortraitMedallion(opts.portrait.castId, opts.portrait.expr, {
-                  size: 18,
-                  className: "journal-camp-target-portrait",
-                }),
-              );
+              btn.append(createPortraitMedallion(opts.portrait.castId, opts.portrait.expr, {
+                size: 18, className: "journal-camp-target-portrait",
+              }));
             }
             const nameNode = element("span", "journal-camp-target-name");
             nameNode.textContent = opts.label;
@@ -205,9 +205,7 @@ export function createJournalCampSection(): JournalCampSection {
           const targetButtons: HTMLButtonElement[] = [
             ...members.map((member) =>
               makeTargetPill({
-                id: member.id,
-                label: member.name,
-                ariaLabel: formatCampTargetLabel(member),
+                id: member.id, label: member.name, ariaLabel: formatCampTargetLabel(member),
                 hurt: member.life < member.lifeMax,
                 ...(isPartyCastId(member.id)
                   ? {
@@ -220,10 +218,7 @@ export function createJournalCampSection(): JournalCampSection {
               }),
             ),
             makeTargetPill({
-              id: "all",
-              label: "All",
-              ariaLabel: "All party members",
-              hurt: anyPartyHurt,
+              id: "all", label: "All", ariaLabel: "All party members", hurt: anyPartyHurt,
             }),
           ];
           targetRow.replaceChildren(...targetButtons);
@@ -312,33 +307,39 @@ export function createJournalCampSection(): JournalCampSection {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const pills = [...targetRow.querySelectorAll<HTMLButtonElement>(".journal-camp-target")];
     if (pills.length === 0) return;
-    const active =
-      event.target instanceof HTMLElement
-        ? event.target.closest<HTMLButtonElement>(".journal-camp-target")
-        : null;
-    const currentIdx =
-      active === null
-        ? pills.findIndex((pill) => pill.getAttribute("aria-checked") === "true")
-        : pills.indexOf(active);
-    const baseIdx = currentIdx >= 0 ? currentIdx : 0;
-    let nextIdx = -1;
-    if (event.key === "ArrowRight") nextIdx = (baseIdx + 1) % pills.length;
-    else if (event.key === "ArrowLeft") nextIdx = (baseIdx - 1 + pills.length) % pills.length;
-    else if (event.key === "Home") nextIdx = 0;
-    else if (event.key === "End") nextIdx = pills.length - 1;
-    if (nextIdx < 0) return;
-    const nextTarget = pills[nextIdx]?.getAttribute("data-camp-target");
+    const active = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLButtonElement>(".journal-camp-target")
+      : null;
+    const currentIdx = active === null
+      ? pills.findIndex((pill) => pill.getAttribute("aria-checked") === "true")
+      : pills.indexOf(active);
+    const nextIdx = stepStripIndex(event.key, currentIdx, pills.length);
+    const nextTarget = nextIdx >= 0 ? pills[nextIdx]?.getAttribute("data-camp-target") : null;
     if (nextTarget === null || nextTarget === undefined) return;
-    event.preventDefault();
-    event.stopPropagation();
+    event.preventDefault(); event.stopPropagation();
     if (selectedTarget !== nextTarget) {
       selectedTarget = nextTarget;
       renderSection(lastVitals, lastSnacks, lastTreats);
     }
-    const nextBtn = targetRow.querySelector<HTMLButtonElement>(
-      `.journal-camp-target[data-camp-target="${nextTarget}"]`,
-    );
-    nextBtn?.focus();
+    targetRow
+      .querySelector<HTMLButtonElement>(`.journal-camp-target[data-camp-target="${nextTarget}"]`)
+      ?.focus();
+  });
+
+  treatsStrip.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const pills = [...treatsStrip.querySelectorAll<HTMLButtonElement>(".journal-treat-pill")]
+      .filter((pill) => !pill.hidden && !pill.disabled);
+    if (pills.length === 0) return;
+    const active = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLButtonElement>(".journal-treat-pill")
+      : null;
+    const idx = active === null ? -1 : pills.indexOf(active);
+    const nextIdx = stepStripIndex(event.key, idx, pills.length);
+    const target = nextIdx >= 0 ? pills[nextIdx] : undefined;
+    if (target === undefined) return;
+    event.preventDefault(); event.stopPropagation();
+    target.focus({ preventScroll: true });
   });
 
   recover.button.addEventListener("click", () => {

@@ -626,7 +626,10 @@ test.describe("overworld traversal and area effects", () => {
       await expect(toast.locator(".party-toast-title")).toHaveText("Sue Joined the Party!");
       await expect(toast.locator(".party-toast-role")).toHaveText("Cast · Bubblegum Bay Swimmer");
 
-      if (process.env.CAPTURE_M473_REVIEW === "1") {
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        process.env.CAPTURE_M473_REVIEW === "1"
+      ) {
         await page.waitForFunction(() => {
           const el = document.querySelector(".party-toast");
           return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
@@ -663,7 +666,10 @@ test.describe("overworld traversal and area effects", () => {
         phoneBox.y + phoneBox.height > touchMenuBox.y;
       expect(overlapsMenu, ".party-toast overlaps .touch-menu at 874x402").toBe(false);
 
-      if (process.env.CAPTURE_M473_REVIEW === "1") {
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        process.env.CAPTURE_M473_REVIEW === "1"
+      ) {
         await page.waitForFunction(() => {
           const el = document.querySelector(".party-toast");
           return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;

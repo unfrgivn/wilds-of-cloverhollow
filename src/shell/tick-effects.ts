@@ -6,7 +6,6 @@ import type { MinigameRecordsController } from "../platform/minigame-records";
 import { findSanctuaryCritterByKnot } from "../render/micro-delights";
 import type { GameView } from "../render/view";
 import type { ArcadeRecordBadge } from "../ui/arcade-popups";
-import type { AskMaddieController } from "../ui/maddie-hint";
 import type { ClubhouseHubController } from "../ui/workbench";
 import type { AudioSyncController } from "./audio-sync";
 import { creditsConfirmAllowed } from "./credits-flow";
@@ -34,7 +33,7 @@ export type TickEffectsDeps = {
   areaLoader: { syncTransition: (t: State["transition"], stepping: boolean) => void };
   vitals: VitalsController; ribbonSync: RibbonCelebrationSync; discoveries: DiscoveryController;
   titleCtrl: TitleSlotController; clubhouseHub: ClubhouseHubController;
-  maddieWayfinder: AskMaddieController; isQaRestricted: () => boolean;
+  isQaRestricted: () => boolean;
   stepQaMenu: (frame: ActionFrame, previous: ActionFrame) => boolean;
   isEncoreShrineOpen: () => boolean; openEncoreShrine: () => void;
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
@@ -94,7 +93,7 @@ export function resetPushablePointForTick(
 export function createTickEffects(deps: TickEffectsDeps) {
   const { world, qaEnabled, view, audioSync, gameSettings, minigameRecords, saveSession,
     navFollower, bannerTracker, swallowed, swallowFromFrame, areaLoader, vitals, ribbonSync,
-    discoveries, titleCtrl, clubhouseHub, maddieWayfinder, handleCancelEdge } = deps;
+    discoveries, titleCtrl, clubhouseHub, handleCancelEdge } = deps;
   const { playEffect, lightHaptic } = audioSync;
   let arcadeRec: ArcadeRecordBadge | null = null; let fishStreak = 0;
   let pendingArcadeBest = false; let endingSnapshot: State | null = null;
@@ -174,7 +173,6 @@ export function createTickEffects(deps: TickEffectsDeps) {
           setResting: (spot, t) => { view.setResting(spot, t); vitals.setRestSpot(spot); },
           triggerPet: (id, t) => {
             view.triggerPet(id, t); if (id !== "maddie") return;
-            maddieWayfinder.summon({ fromPet: true });
             const pt = state.party.find((m) => m.id === "maddie") ?? state.player;
             view.triggerHealBurst("maddie-pet", { x: pt.x, y: pt.y });
           },

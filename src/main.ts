@@ -220,7 +220,7 @@ async function boot(): Promise<void> {
   const tickEffects = createTickEffects({ world: content.world, qaEnabled, view, audioSync,
     gameSettings, minigameRecords, saveSession, navFollower, bannerTracker, swallowed,
     swallowFromFrame, areaLoader, vitals, ribbonSync, discoveries, titleCtrl, clubhouseHub,
-    maddieWayfinder, isQaRestricted, stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true,
+    isQaRestricted, stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true,
     isEncoreShrineOpen: () => encoreShrine?.isOpen() === true,
     openEncoreShrine: () => encoreShrine?.open(),
     handleCancelEdge: inputShortcuts.handleCancelEdge });

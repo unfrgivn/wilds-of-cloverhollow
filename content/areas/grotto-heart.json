@@ -126,7 +126,8 @@
         "critter": "glass-sculptor",
         "variable": "sea_glass_pearl",
         "knot": "grotto_heart_grab_keepsake"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

@@ -387,6 +387,11 @@
       "target": {
         "area": "trail",
         "spawn": "pass"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1445,
+        "y": 902
       }
     },
     {
@@ -416,7 +421,8 @@
       "target": {
         "area": "woods",
         "spawn": "east"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "lodge",
@@ -503,6 +509,11 @@
       "requires": {
         "variable": "jordan_joined",
         "knot": "jordan_cabin_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 262,
+        "y": 618
       }
     },
     {
@@ -532,6 +543,11 @@
       "requires": {
         "variable": "lodge_open",
         "knot": "hot_springs_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1335,
+        "y": 925
       }
     }
   ],

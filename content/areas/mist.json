@@ -416,6 +416,11 @@
       "requires": {
         "variable": "starlight_nexus_cleared",
         "knot": "mist_forest_canopy_gate"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1280,
+        "y": 520
       }
     },
     {
@@ -441,7 +446,8 @@
       "target": {
         "area": "field",
         "spawn": "mist"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "root-arch",
@@ -470,6 +476,11 @@
       "requires": {
         "variable": "seal_open",
         "knot": "root_arch_sealed"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1320,
+        "y": 740
       }
     }
   ],

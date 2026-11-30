@@ -7,6 +7,13 @@ import {
 } from "./area-prop-checks";
 export { areaConnectionErrors, navigationQualityErrors } from "./area-connection-checks";
 export {
+  collectStoryKnots,
+  portalGraphErrors,
+  portalGraphSummary,
+  type PortalGraphSummary,
+  type PortalLinkRef,
+} from "./portal-checks";
+export {
   bodyCoverage, hidersOf, possibleStates, propBlockerErrors, propDrawingErrors,
   type HiddenPosition, type Hiders, type Scenario,
 };

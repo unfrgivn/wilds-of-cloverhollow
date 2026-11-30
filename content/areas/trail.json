@@ -226,7 +226,8 @@
       "target": {
         "area": "bay",
         "spawn": "trail"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "pass",
@@ -255,7 +256,8 @@
       "requires": {
         "variable": "gull_calmed",
         "knot": "trail_pass_blocked"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "spawns": {

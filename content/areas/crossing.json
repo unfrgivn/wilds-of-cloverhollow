@@ -211,7 +211,8 @@
       "target": {
         "area": "lane",
         "spawn": "crossing"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "boardwalk",
@@ -236,7 +237,8 @@
       "target": {
         "area": "boardwalk",
         "spawn": "crossing"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

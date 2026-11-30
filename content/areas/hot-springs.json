@@ -104,7 +104,8 @@
       "target": {
         "area": "pass",
         "spawn": "hot-springs"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "spawns": {

@@ -96,12 +96,19 @@ export type Tunables = {
 export type Box = { width: number; height: number };
 export type Spawn = Point & { facing: Direction };
 export type Crossing = { id: string; polygon: Polygon; opens: string };
+export type ExitKind = "door" | "pathway" | "stairs" | "arch";
+export type ExitCue = "signpost" | "ring" | "none";
 export type AreaTrigger = {
   id: string;
   polygon: Polygon;
   target: { area: string; spawn: string };
   requires?: { variable: string; knot: string };
   requiresAfterBoss?: { critter: string; variable: string; knot: string };
+  kind?: ExitKind;
+  label?: string;
+  signPos?: Point;
+  cue?: ExitCue;
+  oneWay?: boolean;
 };
 export type Area = {
   id: string;

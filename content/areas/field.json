@@ -1730,7 +1730,8 @@
       "target": {
         "area": "mist",
         "spawn": "field"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "mill-yard",
@@ -1759,6 +1760,11 @@
       "target": {
         "area": "mill-yard",
         "spawn": "field"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1405,
+        "y": 278
       }
     }
   ],

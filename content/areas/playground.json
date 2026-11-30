@@ -160,7 +160,8 @@
       "target": {
         "area": "plaza",
         "spawn": "playground-path"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

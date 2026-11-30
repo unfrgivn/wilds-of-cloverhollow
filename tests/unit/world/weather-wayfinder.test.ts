@@ -1440,50 +1440,50 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     ]);
     expect(new Set(Object.values(AREA_STAR_GEM_VARS))).toEqual(new Set(STAR_GEM_VARIABLES));
 
-    // Bubblegum Bay: unfound Star Gem + 1/3 calmed critters -> all 5 live chips
-    const bayUnfound: State = {
-      ...makeState({ area: "bay", variables: { gem_bay: false } }),
-      stickers: ["bay-bluebird"],
+    // Clover Pass: unfound Star Gem + 1/2 calmed critters -> all 5 live chips
+    const passUnfound: State = {
+      ...makeState({ area: "pass", variables: { gem_pass: false } }),
+      stickers: ["lodge-keeper"],
     };
-    expect(areaCritterMastery(world, bayUnfound, "bay")).toEqual({ calmed: 1, total: 3 });
-    const bayTheme = areaBannerTheme(world, bayUnfound, "bay");
-    expect(bayTheme?.biome).toBe("coast");
-    expect(bayTheme?.tags).toEqual([
+    expect(areaCritterMastery(world, passUnfound, "pass")).toEqual({ calmed: 1, total: 2 });
+    const passTheme = areaBannerTheme(world, passUnfound, "pass");
+    expect(passTheme?.biome).toBe("alpine");
+    expect(passTheme?.tags).toEqual([
       { kind: "rest", label: "☕ Rest" },
       { kind: "bus", label: "🚌 Bus" },
       { kind: "puzzles", label: "🧩 0/1", done: false },
-      { kind: "critters", label: "🐾 1/3 Critters", done: false },
+      { kind: "critters", label: "🐾 1/2 Critters", done: false },
       { kind: "gem", label: "💎 Star Gem" },
     ]);
 
-    // Bubblegum Bay after collecting Star Gem & calming all 3 species (puzzle still unsolved):
+    // Clover Pass after collecting Star Gem & calming both species (puzzle still unsolved):
     // gem vanishes, critters done, NOT yet 100% mastered.
-    const bayMastered: State = {
-      ...makeState({ area: "bay", variables: { gem_bay: true } }),
-      stickers: ["lifeguard", "bay-bluebird", "fountain-frog"],
+    const passCalmed: State = {
+      ...makeState({ area: "pass", variables: { gem_pass: true } }),
+      stickers: ["lodge-keeper", "hiker-hamster"],
     };
-    expect(areaCritterMastery(world, bayMastered, "bay")).toEqual({ calmed: 3, total: 3 });
-    const bayDoneTheme = areaBannerTheme(world, bayMastered, "bay");
-    expect(bayDoneTheme?.tags.find((t) => t.kind === "gem")).toBeUndefined();
-    expect(bayDoneTheme?.tags.find((t) => t.kind === "mastered")).toBeUndefined();
-    expect(bayDoneTheme?.tags.find((t) => t.kind === "critters")).toEqual({
+    expect(areaCritterMastery(world, passCalmed, "pass")).toEqual({ calmed: 2, total: 2 });
+    const passDoneTheme = areaBannerTheme(world, passCalmed, "pass");
+    expect(passDoneTheme?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+    expect(passDoneTheme?.tags.find((t) => t.kind === "mastered")).toBeUndefined();
+    expect(passDoneTheme?.tags.find((t) => t.kind === "critters")).toEqual({
       kind: "critters",
-      label: "✓ 3/3 Critters",
+      label: "✓ 2/2 Critters",
       done: true,
     });
 
-    // Bubblegum Bay 100% mastered (puzzle solved + all 3 critters calmed + Star Gem found):
+    // Clover Pass 100% mastered (puzzle solved + both critters calmed + Star Gem found):
     // appends golden ★ Area Mastered chip!
-    const bayFullMastery: State = {
-      ...bayMastered,
-      puzzles: { ...bayMastered.puzzles, "bay-solar-cache": true },
+    const passFullMastery: State = {
+      ...passCalmed,
+      puzzles: { ...passCalmed.puzzles, "pass-snowball-coop": true },
     };
-    const bayFullTheme = areaBannerTheme(world, bayFullMastery, "bay");
-    expect(bayFullTheme?.tags).toEqual([
+    const passFullTheme = areaBannerTheme(world, passFullMastery, "pass");
+    expect(passFullTheme?.tags).toEqual([
       { kind: "rest", label: "☕ Rest" },
       { kind: "bus", label: "🚌 Bus" },
       { kind: "puzzles", label: "✓ 1/1 Puzzles", done: true },
-      { kind: "critters", label: "✓ 3/3 Critters", done: true },
+      { kind: "critters", label: "✓ 2/2 Critters", done: true },
       { kind: "mastered", label: "★ Area Mastered", done: true },
     ]);
 
@@ -1647,7 +1647,7 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
         region: "Coast",
         progress: 0.5,
         biome: "coast",
-        tags: bayFullTheme?.tags,
+        tags: passFullTheme?.tags,
       });
       expect(bannerNode.getAttribute("aria-label")).toBe("Coast: Bubblegum Bay");
       expect(tagsNode.children).toHaveLength(5);
@@ -1665,7 +1665,7 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
         region: null,
         progress: 0.5,
         biome: "coast",
-        tags: bayFullTheme?.tags,
+        tags: passFullTheme?.tags,
       });
       expect(bannerNode.getAttribute("aria-label")).toBe("Bubblegum Bay");
 

@@ -127,6 +127,11 @@
       "target": {
         "area": "boardwalk",
         "spawn": "bay"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 96,
+        "y": 608
       }
     },
     {
@@ -156,7 +161,8 @@
       "requires": {
         "variable": "bay_trail_open",
         "knot": "bay_cliff_path"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "sue-cottage",
@@ -185,6 +191,11 @@
       "requires": {
         "variable": "sue_joined",
         "knot": "sue_cottage_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 355,
+        "y": 122
       }
     },
     {
@@ -210,6 +221,11 @@
       "target": {
         "area": "tidal-market",
         "spawn": "bay"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1410,
+        "y": 765
       }
     },
     {
@@ -239,6 +255,11 @@
       "requires": {
         "variable": "sue_joined",
         "knot": "kelp_cove_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1435,
+        "y": 905
       }
     }
   ],

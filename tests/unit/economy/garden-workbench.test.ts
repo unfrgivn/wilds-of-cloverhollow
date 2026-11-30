@@ -1058,7 +1058,7 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       percent: 33,
       complete: false,
       puzzlesSolved: 0,
-      puzzlesTotal: 37,
+      puzzlesTotal: 32,
     });
 
     const maxGear = evaluateExplorerGearMastery(world, {
@@ -1071,7 +1071,7 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       percent: 100,
       complete: true,
       puzzlesSolved: 0,
-      puzzlesTotal: 37,
+      puzzlesTotal: 32,
     });
 
     const actionsSrc = readFileSync("src/ui/workbench-actions.ts", "utf8");

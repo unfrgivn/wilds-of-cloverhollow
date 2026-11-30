@@ -3102,20 +3102,32 @@ ios/            Capacitor iOS project (from Milestone 4).
   Milestone 183) walk Fae smoothly around obstacles along the corridor
   centerline, cancelling
   immediately on any manual directional/button input or overlay. Outdoor
-  screen-transition pathways (`isPathwayExit` / `computePathwayVisuals` in
-  `src/render/exit-markers.ts`, rendered in PixiJS world space by
-  `src/render/nav-overlay.ts` under the watercolor paper grain; `AREA_EXIT_LABELS`
-  and `MOUNTAIN_PATHWAY_AREAS` cover all 49 playable areas including PR
-  `#75`/`#76`/`#77` expansion destinations, Milestone 352 / Track E19CC) blend
-  biome-matched watercolor stepping-stone trails on the ground layer with
-  hand-inked wooden directional trail signposts on `signLayer` (warm
-  cedar-tan wood when unlocked, weathered lavender-wood when story-gated,
-  cached per area and unlock state), while houses, stores, cottages, cabins,
-  ladders, and indoor doors remain uncluttered with subtle proximity-only
-  ground approach rings (`dist < 210`, max alpha `0.42`) and zero DOM
-  exit-marker overlays, plus a warm watercolor destination ring while pathing
-  (respecting `reducedMotion`); the dev hook exposes `navOverlay(visible?)` to
-  toggle a live clearance/pinch heatmap overlay over the area painting.
+  screen-transition pathways (`isPathwayTrigger` / `isDoorCueTrigger` /
+  `computePathwayVisuals` in `src/render/exit-markers.ts`, rendered in PixiJS
+  world space by `src/render/nav-overlay.ts` under the watercolor paper grain;
+  `AREA_EXIT_LABELS` and `MOUNTAIN_PATHWAY_AREAS` cover all playable areas
+  including expansion destinations) are data-driven from optional `AreaTrigger`
+  fields in `content/areas/<id>.json` (`kind?: "door" | "pathway" | "stairs" |
+  "arch"`, `label?: string`, `signPos?: { x, y }`, `cue?: "signpost" | "ring" |
+  "none"`, and `oneWay?: boolean`, validated by `parseArea` in
+  `src/content/area-parsers.ts`). Pathway and arch triggers (or any trigger
+  with `cue: "signpost"`) blend biome-matched watercolor stepping-stone trails
+  on the ground layer with hand-inked wooden directional trail signposts on
+  `signLayer` (warm cedar-tan wood when unlocked, weathered lavender-wood when
+  story-gated, cached via `pathwaySignature` including `signPos`, `label`, and
+  trigger centroid), while doors/stairs remain uncluttered with subtle
+  proximity-only ground approach rings (`dist < 210`, max alpha `0.42`,
+  suppressed when `cue: "none"`) and zero DOM exit-marker overlays, plus a warm
+  watercolor destination ring while pathing (respecting `reducedMotion`).
+  `portalGraphErrors` and `portalGraphSummary` (`src/content/portal-checks.ts`,
+  re-exported from `src/content/area-checks.ts`, run by `tools/audit-portals.ts`
+  and content-integrity unit tests) verify trigger polygon area (`>= 200`),
+  bounds, `signPos` margins, interactable/trigger Ink knots
+  (`collectStoryKnots`), and cross-area trigger reciprocity (requiring a return
+  path or `travel:` tag unless `oneWay: true`), while reporting incoming links
+  per arrival spawn and spawn-facing advisories; the dev hook exposes
+  `navOverlay(visible?)` to toggle a live clearance/pinch heatmap overlay over
+  the area painting.
 - `content/tunables.json`: `walkSpeed` (240 units per second), `playerRadius`
   (14), and `walkCycleUnits` (126).
 - **Spatial Puzzle Engine & Real Overworld Tools** (Milestone 193 / Elevation
@@ -11718,6 +11730,29 @@ trunks keep its two exits.
   The sticker/UI gallery (`src/dev/ui-gallery.ts`) delegates its declarative
   fixture tables and view builders to `src/dev/ui-gallery-fixtures.ts`
   (Milestone 211 / Track E19G) with zero visual or state changes.
+- **Live In-Browser Area, Portal & Interactable Editor** (`area-editor.html`,
+  `src/dev/area-editor*.ts`, `src/dev/area-editor.css`, dev and harness builds
+  only; excluded from production `dist/` and guarded by `tools/check-dist.ts`):
+  renders the real PixiJS `GameView` painted scene (ground tiles, props, NPCs,
+  critters, ambient flyers, stepping stones, and wooden signposts) beneath a
+  pixel-synced Retina 2D overlay canvas (`src/dev/area-editor-canvas.ts` /
+  `area-editor-draw.ts`) with Edit-mode pan/zoom (`50%..220%`), optional `5u`
+  grid snap, bounded 80-step undo/redo (`src/dev/area-editor-core.ts` /
+  `area-editor-ops.ts` / `area-editor-model.ts`), live vertex/midpoint/polygon/
+  `signPos`/spawn/interactable dragging, real-time `GameView` signpost redraws,
+  clickable cross-area `Jump to Target` and `Incoming Portals` navigation, and
+  live validation (`src/dev/area-editor-validate.ts`) running
+  `areaConnectionErrors`, `navigationQualityErrors`, `portalGraphErrors`, and
+  live party heel-slot previews for every spawn. Pressing `P` switches to
+  **Test Walk** mode, dropping Fae and Maddie into the live edited area with
+  real keyboard and click-to-walk steering, live interactable prompts, and
+  intercepted doorway banners (`Follow into <area>` / `Return to Spawn`).
+  During `vite dev`, `tools/vite-area-editor-plugin.ts` serves
+  `GET/POST /__area-editor/area/:id`, patching only `{ walkable, blockers,
+  triggers, spawns, interactables }` while preserving every untouched field,
+  validating via `parseArea` + `parsePropCatalogue` before writing atomically
+  to `content/areas/<id>.json`. Exposes `window.__areaEditor` for deterministic
+  Playwright tests (`tests/e2e/area-editor.spec.ts`).
   Harness builds also log `[cloverhollow] audio {state}` on every state change,
   `[cloverhollow] music {track, ambience, duck, title}` on soundtrack changes,
   and `[cloverhollow] sound {tick, cue, played}` per cue, for native checks.

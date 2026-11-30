@@ -267,6 +267,11 @@
       "target": {
         "area": "park",
         "spawn": "hills"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 112,
+        "y": 622
       }
     },
     {
@@ -296,7 +301,8 @@
       "requires": {
         "variable": "found_old_trail",
         "knot": "hills_woods_closed"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "sanctuary",
@@ -321,7 +327,8 @@
       "target": {
         "area": "sanctuary",
         "spawn": "entrance"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

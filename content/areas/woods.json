@@ -279,7 +279,8 @@
       "requires": {
         "variable": "found_old_trail",
         "knot": "old_trail_closed"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "clubhouse",
@@ -333,7 +334,8 @@
       "target": {
         "area": "hills",
         "spawn": "woods"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "ancient-hollow",
@@ -362,6 +364,11 @@
       "requires": {
         "variable": "clubhouse_claimed",
         "knot": "ancient_hollow_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 245,
+        "y": 472
       }
     }
   ],

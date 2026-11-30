@@ -127,22 +127,20 @@ import {
   COAST_PATHWAY_AREAS,
   EXIT_DOOR_CUE_RANGE,
   formatExitLabel,
-  isPathwayExit,
+  isDoorCueTrigger,
+  isPathwayTrigger,
   MOUNTAIN_PATHWAY_AREAS,
-  OUTDOOR_PATHWAY_TRIGGERS,
   pathwayBiomeForArea,
-  SIGN_POS_OVERRIDES,
 } from "../../../src/render/exit-markers";
 import {
   AREA_EXIT_LABELS as AREA_EXIT_LABELS_DIRECT,
   COAST_PATHWAY_AREAS as COAST_PATHWAY_AREAS_DIRECT,
   EXIT_DOOR_CUE_RANGE as EXIT_DOOR_CUE_RANGE_DIRECT,
   formatExitLabel as formatExitLabelDirect,
-  isPathwayExit as isPathwayExitDirect,
+  isDoorCueTrigger as isDoorCueTriggerDirect,
+  isPathwayTrigger as isPathwayTriggerDirect,
   MOUNTAIN_PATHWAY_AREAS as MOUNTAIN_PATHWAY_AREAS_DIRECT,
-  OUTDOOR_PATHWAY_TRIGGERS as OUTDOOR_PATHWAY_TRIGGERS_DIRECT,
   pathwayBiomeForArea as pathwayBiomeForAreaDirect,
-  SIGN_POS_OVERRIDES as SIGN_POS_OVERRIDES_DIRECT,
 } from "../../../src/render/exit-markers-catalog";
 import { fadeAlpha, transitionZoom } from "../../../src/render/fade";
 import {
@@ -864,12 +862,11 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(resolveDialoguePartner(world, stateFor("plaza"), areaOf("plaza"), [], false))
         .toBeNull();
       expect(EXIT_DOOR_CUE_RANGE).toBe(EXIT_DOOR_CUE_RANGE_DIRECT);
-      expect(OUTDOOR_PATHWAY_TRIGGERS).toBe(OUTDOOR_PATHWAY_TRIGGERS_DIRECT);
       expect(COAST_PATHWAY_AREAS).toBe(COAST_PATHWAY_AREAS_DIRECT);
       expect(MOUNTAIN_PATHWAY_AREAS).toBe(MOUNTAIN_PATHWAY_AREAS_DIRECT);
       expect(AREA_EXIT_LABELS).toBe(AREA_EXIT_LABELS_DIRECT);
-      expect(SIGN_POS_OVERRIDES).toBe(SIGN_POS_OVERRIDES_DIRECT);
-      expect(isPathwayExit).toBe(isPathwayExitDirect);
+      expect(isPathwayTrigger).toBe(isPathwayTriggerDirect);
+      expect(isDoorCueTrigger).toBe(isDoorCueTriggerDirect);
       expect(pathwayBiomeForArea).toBe(pathwayBiomeForAreaDirect);
       expect(formatExitLabel).toBe(formatExitLabelDirect);
       expect(resolveNpcTextureFrame).toBe(resolveNpcTextureFrameDirect);

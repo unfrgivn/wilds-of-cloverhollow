@@ -373,7 +373,8 @@
       "target": {
         "area": "hills",
         "spawn": "sanctuary"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

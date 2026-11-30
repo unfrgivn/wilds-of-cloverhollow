@@ -23,7 +23,12 @@ import {
   parseAreaPlayground,
   parseAreaTriggers,
 } from "../../../src/content/area-parsers-triggers";
-import { loadContent, parseGroundManifest } from "../../../src/content/load";
+import { loadContent, parseArea, parseGroundManifest } from "../../../src/content/load";
+import {
+  collectStoryKnots,
+  portalGraphErrors,
+  portalGraphSummary,
+} from "../../../src/content/portal-checks";
 import * as progressionParsersMod from "../../../src/content/progression-parsers";
 import * as progressionTreatsMod from "../../../src/content/progression-treats";
 import * as worldParsersMod from "../../../src/content/world-parsers";
@@ -64,9 +69,11 @@ import {
   computePathwayVisuals,
   EXIT_DOOR_CUE_RANGE,
   formatExitLabel,
+  isDoorCueTrigger,
   isExitUnlocked,
-  isPathwayExit,
+  isPathwayTrigger,
 } from "../../../src/render/exit-markers";
+import { pathwaySignature } from "../../../src/render/nav-signposts";
 import { vignetteEnvelope } from "../../../src/render/fade";
 import { SANCTUARY_HOP_STYLES } from "../../../src/render/micro-delights";
 import {
@@ -891,8 +898,15 @@ describe("fast travel, travel vignettes, and exit markers", () => {
 
     const plazaIds = computePathwayVisuals(plaza, world, locked).map((v) => v.id).sort();
     expect(plazaIds).toEqual(["bay-road", "park-path", "playground-path", "school-path"]);
-    expect(isPathwayExit("plaza", "cafe-door")).toBe(false);
-    expect(isPathwayExit("bedroom", "hall-door")).toBe(false);
+    const cafeDoor = plaza.triggers.find((t) => t.id === "cafe-door");
+    const hallDoor = world.areas.bedroom?.triggers.find((t) => t.id === "hall-door");
+    if (!cafeDoor || !hallDoor) throw new Error("cafe-door or hall-door missing");
+    expect(isPathwayTrigger(cafeDoor)).toBe(false);
+    expect(isDoorCueTrigger(cafeDoor)).toBe(true);
+    expect(isPathwayTrigger(hallDoor)).toBe(false);
+    expect(isDoorCueTrigger(hallDoor)).toBe(true);
+    expect(isPathwayTrigger(cornerTrigger)).toBe(true);
+    expect(isDoorCueTrigger(cornerTrigger)).toBe(false);
 
     expect(
       computePathwayVisuals(plaza, world, locked).find((v) => v.id === "bay-road")?.unlocked,
@@ -1161,5 +1175,268 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
       expect(allGoalIds.has(kept), `${kept} should remain`).toBe(true);
     }
     expect(world.areas.island?.glows.some((g) => g.id === "island-beacon-glow")).toBe(true);
+  });
+});
+
+describe("data-driven exit metadata, parser validation, and portal graph audit", () => {
+  const sampleAreaRaw = (overrides?: Record<string, unknown>): Record<string, unknown> => ({
+    id: "test-area",
+    name: "Test Area",
+    width: 800,
+    height: 600,
+    walkable: [[40, 40], [760, 40], [760, 560], [40, 560]],
+    blockers: [],
+    triggers: [
+      {
+        id: "north-gate",
+        polygon: [[350, 40], [450, 40], [450, 90], [350, 90]],
+        target: { area: "plaza", spawn: "park" },
+      },
+    ],
+    interactables: [
+      { id: "bench", knot: "look_bench", point: { x: 200, y: 200 }, prompt: "Look" },
+    ],
+    spawns: {
+      south: { x: 400, y: 500, facing: "up" },
+    },
+    ...overrides,
+  });
+
+  it("supports data-driven kind, cue, label, signPos overrides and live pathwaySignature", () => {
+    expect(isPathwayTrigger({ kind: "pathway" })).toBe(true);
+    expect(isPathwayTrigger({ kind: "arch" })).toBe(true);
+    expect(isPathwayTrigger({ kind: "door" })).toBe(false);
+    expect(isPathwayTrigger({ kind: "stairs" })).toBe(false);
+    expect(isPathwayTrigger({ kind: "door", cue: "signpost" })).toBe(true);
+    expect(isPathwayTrigger({ kind: "pathway", cue: "ring" })).toBe(false);
+    expect(isPathwayTrigger({ kind: "pathway", cue: "none" })).toBe(false);
+
+    expect(isDoorCueTrigger({ kind: "door" })).toBe(true);
+    expect(isDoorCueTrigger({ kind: "stairs" })).toBe(true);
+    expect(isDoorCueTrigger({})).toBe(true);
+    expect(isDoorCueTrigger({ kind: "pathway" })).toBe(false);
+    expect(isDoorCueTrigger({ kind: "pathway", cue: "ring" })).toBe(true);
+    expect(isDoorCueTrigger({ kind: "door", cue: "none" })).toBe(false);
+    expect(isDoorCueTrigger({ kind: "door", cue: "signpost" })).toBe(false);
+
+    const newGame = fixtures["new-game"];
+    if (!newGame) throw new Error("new-game missing");
+    const state = createState(world, newGame, 1);
+
+    const parsed = parseArea(
+      sampleAreaRaw({
+        triggers: [
+          {
+            id: "arch-exit",
+            polygon: [[350, 40], [450, 40], [450, 90], [350, 90]],
+            target: { area: "plaza", spawn: "park" },
+            kind: "arch",
+            label: "  Starlight Arch  ",
+            signPos: { x: 300, y: 140 },
+          },
+          {
+            id: "forced-ring",
+            polygon: [[200, 260], [260, 260], [260, 320], [200, 320]],
+            target: { area: "plaza", spawn: "park" },
+            kind: "pathway",
+            cue: "ring",
+          },
+          {
+            id: "silent-exit",
+            polygon: [[200, 360], [260, 360], [260, 420], [200, 420]],
+            target: { area: "plaza", spawn: "park" },
+            kind: "door",
+            cue: "none",
+          },
+        ],
+      }),
+      "test-area.json",
+    );
+
+    const visuals = computePathwayVisuals(parsed, world, state);
+    expect(visuals.map((v) => v.id)).toEqual(["arch-exit"]);
+    expect(visuals[0]?.label).toBe("Starlight Arch");
+    expect(visuals[0]?.signPos).toEqual({ x: 300, y: 140 });
+
+    const cues = computeDoorApproachCues(parsed, { player: { x: 230, y: 340 } });
+    expect(cues.map((c) => c.id)).toEqual(["forced-ring"]);
+
+    const sigBase = pathwaySignature(parsed, world, state);
+    const renamed: Area = {
+      ...parsed,
+      triggers: parsed.triggers.map((t) =>
+        t.id === "arch-exit" ? { ...t, label: "New Label" } : t,
+      ),
+    };
+    const movedSign: Area = {
+      ...parsed,
+      triggers: parsed.triggers.map((t) =>
+        t.id === "arch-exit" ? { ...t, signPos: { x: 320, y: 150 } } : t,
+      ),
+    };
+    const movedPoly: Area = {
+      ...parsed,
+      triggers: parsed.triggers.map((t) =>
+        t.id === "arch-exit"
+          ? { ...t, polygon: [[370, 40], [470, 40], [470, 90], [370, 90]] }
+          : t,
+      ),
+    };
+    expect(pathwaySignature(renamed, world, state)).not.toBe(sigBase);
+    expect(pathwaySignature(movedSign, world, state)).not.toBe(sigBase);
+    expect(pathwaySignature(movedPoly, world, state)).not.toBe(sigBase);
+  });
+
+  it("rejects invalid trigger metadata and duplicate ids in parseArea", () => {
+    const withTrigger = (extra: Record<string, unknown>) =>
+      sampleAreaRaw({
+        triggers: [
+          {
+            id: "north-gate",
+            polygon: [[350, 40], [450, 40], [450, 90], [350, 90]],
+            target: { area: "plaza", spawn: "park" },
+            ...extra,
+          },
+        ],
+      });
+
+    expect(() => parseArea(withTrigger({ kind: "portal" }), "t.json")).toThrow(/kind/);
+    expect(() => parseArea(withTrigger({ cue: "arrow" }), "t.json")).toThrow(/cue/);
+    expect(() => parseArea(withTrigger({ label: "   " }), "t.json")).toThrow(/label/);
+    expect(() => parseArea(withTrigger({ signPos: { x: 10 } }), "t.json")).toThrow(/signPos/);
+    expect(() => parseArea(withTrigger({ oneWay: "yes" }), "t.json")).toThrow(/oneWay/);
+
+    expect(() =>
+      parseArea(
+        sampleAreaRaw({
+          triggers: [
+            {
+              id: "dup-gate",
+              polygon: [[100, 100], [160, 100], [160, 150], [100, 150]],
+              target: { area: "plaza", spawn: "park" },
+            },
+            {
+              id: "dup-gate",
+              polygon: [[200, 100], [260, 100], [260, 150], [200, 150]],
+              target: { area: "plaza", spawn: "park" },
+            },
+          ],
+        }),
+        "t.json",
+      ),
+    ).toThrow(/duplicate id/);
+
+    expect(() =>
+      parseArea(
+        sampleAreaRaw({
+          interactables: [
+            { id: "dup-item", knot: "a", point: { x: 200, y: 200 }, prompt: "Look" },
+            { id: "dup-item", knot: "b", point: { x: 250, y: 200 }, prompt: "Look" },
+          ],
+        }),
+        "t.json",
+      ),
+    ).toThrow(/duplicate id/);
+  });
+
+  it("passes portalGraphErrors with 0 errors across the real 54-area world", () => {
+    expect(portalGraphErrors(world.areas, world.story)).toEqual([]);
+    const knots = collectStoryKnots(world.story);
+    expect(knots.size).toBeGreaterThan(200);
+    expect(knots.has("global decl")).toBe(false);
+
+    const summary = portalGraphSummary(world.areas);
+    expect(summary.areaCount).toBeGreaterThanOrEqual(54);
+    expect(summary.pathwayCount).toBe(66);
+    expect(summary.oneWayCount).toBe(3);
+    expect(summary.triggerCount).toBe(summary.pathwayCount + summary.doorCount);
+    expect(summary.incomingBySpawn["cavern.entrance"]?.some((l) => l.oneWay)).toBe(true);
+  });
+
+  it("reports reciprocity, geometry, signPos, knot, and duplicate-id errors", () => {
+    const areaA = parseArea(
+      sampleAreaRaw({
+        id: "alpha",
+        triggers: [
+          {
+            id: "to-beta",
+            polygon: [[350, 40], [450, 40], [450, 90], [350, 90]],
+            target: { area: "beta", spawn: "from-alpha" },
+            kind: "pathway",
+          },
+        ],
+        interactables: [
+          { id: "sign", knot: "known_knot", point: { x: 200, y: 200 }, prompt: "Look" },
+        ],
+        spawns: { "from-beta": { x: 400, y: 500, facing: "up" } },
+      }),
+      "alpha.json",
+    );
+    const areaB = parseArea(
+      sampleAreaRaw({
+        id: "beta",
+        triggers: [],
+        interactables: [],
+        spawns: { "from-alpha": { x: 400, y: 500, facing: "up" } },
+      }),
+      "beta.json",
+    );
+    const story: Record<string, unknown> = {
+      inkVersion: 21,
+      root: [[], { known_knot: ["^ok\n", "done"] }],
+    };
+
+    // Missing reciprocal link fails unless oneWay: true or a # travel: tag returns to alpha.
+    const oneWayErrs = portalGraphErrors({ alpha: areaA, beta: areaB }, story);
+    expect(oneWayErrs.some((e) => e.includes("reciprocal"))).toBe(true);
+
+    const flaggedA: Area = {
+      ...areaA,
+      triggers: areaA.triggers.map((t) => ({ ...t, oneWay: true })),
+    };
+    expect(portalGraphErrors({ alpha: flaggedA, beta: areaB }, story)).toEqual([]);
+
+    const travelStory: Record<string, unknown> = {
+      inkVersion: 21,
+      root: [[], { known_knot: ["#", "^travel: alpha.from-beta", "/#", "done"] }],
+    };
+    expect(portalGraphErrors({ alpha: areaA, beta: areaB }, travelStory)).toEqual([]);
+
+    // Out-of-bounds polygon, tiny polygon, bad signPos, out-of-bounds interactable, missing knots,
+    // and duplicate IDs all report errors.
+    const broken: Area = {
+      ...flaggedA,
+      triggers: [
+        {
+          id: "bad-poly",
+          polygon: [[-10, 40], [50, 40], [50, 80], [-10, 80]],
+          target: { area: "beta", spawn: "from-alpha" },
+          oneWay: true,
+          signPos: { x: 20, y: 10 },
+          requires: { variable: "v", knot: "missing_req_knot" },
+        },
+        {
+          id: "bad-poly",
+          polygon: [[100, 100], [105, 100], [105, 105]],
+          target: { area: "beta", spawn: "from-alpha" },
+          oneWay: true,
+          requiresAfterBoss: { critter: "frog", variable: "v", knot: "missing_boss_knot" },
+        },
+      ],
+      interactables: [
+        { id: "dup", knot: "missing_item_knot", point: { x: 900, y: 200 }, prompt: "Look" },
+        { id: "dup", knot: "known_knot", point: { x: 200, y: 200 }, prompt: "Look" },
+      ],
+    };
+    const errors = portalGraphErrors({ alpha: broken, beta: areaB }, story);
+    expect(errors.some((e) => e.includes('duplicate trigger id "bad-poly"'))).toBe(true);
+    expect(errors.some((e) => e.includes("polygon area"))).toBe(true);
+    expect(errors.some((e) => e.includes("vertex (-10, 40) outside"))).toBe(true);
+    expect(errors.some((e) => e.includes("signPos (20, 10) outside"))).toBe(true);
+    expect(errors.some((e) => e.includes("missing_req_knot"))).toBe(true);
+    expect(errors.some((e) => e.includes("missing_boss_knot"))).toBe(true);
+    expect(errors.some((e) => e.includes('duplicate interactable id "dup"'))).toBe(true);
+    expect(errors.some((e) => e.includes("point (900, 200) outside"))).toBe(true);
+    expect(errors.some((e) => e.includes("missing_item_knot"))).toBe(true);
   });
 });

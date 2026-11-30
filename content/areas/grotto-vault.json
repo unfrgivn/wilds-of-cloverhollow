@@ -102,7 +102,8 @@
       "target": {
         "area": "grotto-entry",
         "spawn": "grotto-vault"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "grotto-heart",
@@ -131,7 +132,8 @@
       "requires": {
         "variable": "grotto_vault_solved",
         "knot": "grotto_vault_locked"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

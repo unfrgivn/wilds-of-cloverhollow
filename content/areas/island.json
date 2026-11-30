@@ -389,6 +389,11 @@
       "requires": {
         "variable": "island_shells_solved",
         "knot": "grotto_entry_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 318,
+        "y": 410
       }
     }
   ],

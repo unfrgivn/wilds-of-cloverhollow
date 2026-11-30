@@ -134,7 +134,8 @@
       "target": {
         "area": "island",
         "spawn": "grotto-entry"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "grotto-vault",
@@ -163,7 +164,8 @@
       "requires": {
         "variable": "grotto_entry_solved",
         "knot": "grotto_entry_gate_locked"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

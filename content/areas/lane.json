@@ -193,7 +193,8 @@
       "target": {
         "area": "plaza",
         "spawn": "bay-road"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "crossing",
@@ -218,7 +219,8 @@
       "target": {
         "area": "crossing",
         "spawn": "lane"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

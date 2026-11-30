@@ -11,8 +11,7 @@ export type JournalPage = "notes" | "map" | "options";
 export type JournalSupplyPill = { root: HTMLElement; count: HTMLSpanElement };
 export type JournalMemberEntry = {
   id: string; name: string; level: number; xp: number; startXp: number; nextXp: number;
-  stats: LevelStats; vitals?: JournalMemberVitalsInline; friend: boolean;
-  skills?: MemberSkillsInfo;
+  stats: LevelStats; vitals?: JournalMemberVitalsInline; friend: boolean; skills?: MemberSkillsInfo;
 };
 
 export type JournalHeaderChrome = {
@@ -43,12 +42,8 @@ export function createSupplyPill(kind: keyof typeof supplyMarkup, label: string)
   const pill = kind === "tickets" ? "journal-tickets" : "journal-supply";
   let root: HTMLElement;
   if (kind === "gems") {
-    const button = element("button", `${pill} journal-gems`);
-    button.type = "button";
-    root = button;
-  } else {
-    root = element("span", pill);
-  }
+    const btn = element("button", `${pill} journal-gems`); btn.type = "button"; root = btn;
+  } else root = element("span", pill);
   setAttribute(root, "data-supply", kind);
   const svg = document.createElementNS(svgNamespace, "svg");
   svg.setAttribute("viewBox", "0 0 20 20"); svg.setAttribute("aria-hidden", "true");
@@ -101,9 +96,7 @@ export function syncJournalNotes(
 ): void {
   while (list.children.length < notes.length) list.append(element("li", "journal-note"));
   while (list.children.length > notes.length) list.lastElementChild?.remove();
-  notes.forEach((note, index) => {
-    const item = list.children.item(index); if (item !== null) setText(item, note);
-  });
+  notes.forEach((n, i) => { const item = list.children.item(i); if (item) setText(item, n); });
   empty.hidden = notes.length > 0;
 }
 
@@ -112,11 +105,13 @@ export function syncJournalMembers(
 ): void {
   while (container.children.length < entries.length) {
     const card = element("article", "journal-member");
+    const xp = element("div", "journal-xp");
+    xp.setAttribute("role", "progressbar");
+    xp.setAttribute("aria-valuemin", "0"); xp.setAttribute("aria-valuemax", "100");
     const skillsRow = element("div", "journal-member-skills"); skillsRow.hidden = true;
     card.append(
-      element("h3", "journal-member-name"), element("div", "journal-member-level"),
-      element("div", "journal-xp"), element("div", "journal-member-vitals"),
-      element("div", "journal-member-stats"), skillsRow,
+      element("h3", "journal-member-name"), element("div", "journal-member-level"), xp,
+      element("div", "journal-member-vitals"), element("div", "journal-member-stats"), skillsRow,
     );
     container.append(card);
   }
@@ -133,8 +128,13 @@ export function syncJournalMembers(
     const span = Math.max(1, member.nextXp - member.startXp);
     const progress = member.nextXp <= member.xp
       ? 1 : Math.max(0, Math.min(1, (member.xp - member.startXp) / span));
-    const xpMarkup =
-      `<div class="journal-xp-fill" style="width:${progress * 100}%"></div>` +
+    const pct = Math.round(progress * 100);
+    const xpLabel = member.nextXp <= member.xp
+      ? `${member.name}: ${member.xp} XP (Max level)`
+      : `${member.name}: ${member.xp} of ${member.nextXp} XP to Lv ${member.level + 1}`;
+    setAttribute(xp, "aria-valuenow", String(pct)); setAttribute(xp, "aria-valuetext", xpLabel);
+    setAttribute(xp, "aria-label", xpLabel); setAttribute(xp, "title", xpLabel);
+    const xpMarkup = `<div class="journal-xp-fill" style="width:${progress * 100}%"></div>` +
       `<span>${member.xp} XP</span>`;
     if (xp.innerHTML !== xpMarkup) xp.innerHTML = xpMarkup;
     renderJournalMemberVitals(vitals, member.vitals);

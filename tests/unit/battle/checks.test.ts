@@ -66,6 +66,22 @@ import {
   type Wild,
 } from "../../../src/core";
 import {
+  WHACK_SLOTS,
+  checkDrawsV2,
+  gentleCheckV2Spec,
+  pickFromDrawV2,
+  spinSectorFromInput as spinSectorFromInputChecksV2,
+  whackSwingFromInput,
+} from "../../../src/core/checks-v2";
+import {
+  WHACK_SLOTS as WHACK_SLOTS_DIRECT,
+  checkDrawsV2 as checkDrawsV2Direct,
+  gentleCheckV2Spec as gentleCheckV2SpecDirect,
+  pickFromDrawV2 as pickFromDrawV2Direct,
+  spinSectorFromInput as spinSectorFromInputDirect,
+  whackSwingFromInput as whackSwingFromInputDirect,
+} from "../../../src/core/checks-v2-spec";
+import {
   WHACK_VFX_COLORS,
   emitWhackVfx,
 } from "../../../src/render/battle-vfx-checks-v2";
@@ -842,5 +858,22 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/battle-vfx-openers.ts"));
     expect(matchedVfxOpeners?.name).toBe("render-engine");
+
+    expect(WHACK_SLOTS).toBe(WHACK_SLOTS_DIRECT);
+    expect(spinSectorFromInputChecksV2).toBe(spinSectorFromInputDirect);
+    expect(whackSwingFromInput).toBe(whackSwingFromInputDirect);
+    expect(checkDrawsV2).toBe(checkDrawsV2Direct);
+    expect(pickFromDrawV2).toBe(pickFromDrawV2Direct);
+    expect(gentleCheckV2Spec).toBe(gentleCheckV2SpecDirect);
+    const checksV2CoreSrc = readFileSync("src/core/checks-v2.ts", "utf8");
+    const checksV2SpecSrc = readFileSync("src/core/checks-v2-spec.ts", "utf8");
+    expect(checksV2CoreSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(checksV2SpecSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(checksV2SpecSrc).not.toMatch(/from\s+["']\.\/checks-v2["']/);
+    expect(checksV2CoreSrc).toContain('from "./checks-v2-spec"');
+    const matchedChecksV2Spec = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/checks-v2-spec.ts"));
+    expect(matchedChecksV2Spec?.name).toBe("core-engine");
   });
 });

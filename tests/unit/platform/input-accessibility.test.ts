@@ -1491,6 +1491,17 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(journalChromeSrc).toContain('notesTab.title = "Notes & Stickers (1)";');
     expect(journalChromeSrc).toContain('mapTab.title = "Valley Map (2)";');
     expect(journalChromeSrc).toContain('optionsTab.title = "Options & Music Box (3)";');
+    expect(journalChromeSrc).toContain('xp.setAttribute("role", "progressbar");');
+    expect(journalChromeSrc).toContain('xp.setAttribute("aria-valuemin", "0");');
+    expect(journalChromeSrc).toContain('xp.setAttribute("aria-valuemax", "100");');
+    expect(journalChromeSrc).toContain('setAttribute(xp, "aria-valuenow", String(pct));');
+    expect(journalChromeSrc).toContain('setAttribute(xp, "aria-valuetext", xpLabel);');
+    expect(journalChromeSrc).toContain('setAttribute(xp, "aria-label", xpLabel);');
+    expect(journalChromeSrc).toContain('setAttribute(xp, "title", xpLabel);');
+    expect(journalChromeSrc).toContain("`${member.name}: ${member.xp} XP (Max level)`");
+    expect(journalChromeSrc).toContain(
+      "`${member.name}: ${member.xp} of ${member.nextXp} XP to Lv ${member.level + 1}`",
+    );
     const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");

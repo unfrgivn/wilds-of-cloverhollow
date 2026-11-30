@@ -18334,5 +18334,15 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 564: Journal `NOTES` Party Member XP Bar W3C ARIA 1.2 `role="progressbar"` & Zero-Churn Level-Up Tooltips (`src/ui/journal-chrome.ts`) + Pure Zero-Cycle `src/core/music-areas.ts` & `src/core/checks-v2-spec.ts` Headroom Splits (Elevation Track E19HA) **Status:** ✅ Completed (2026-11-30)
+- **Journal `NOTES` Party Member XP Bar W3C ARIA 1.2 `role="progressbar"` & Zero-Churn Level-Up Tooltips (`src/ui/journal-chrome.ts` `146 < 150` lines):**
+  - Sets `role="progressbar"`, `aria-valuemin="0"`, and `aria-valuemax="100"` once at `.journal-xp` creation, and updates zero-churn `aria-valuenow`, `aria-valuetext`, `aria-label`, and `title` (`"${member.name}: ${member.xp} XP (Max level)"` at max level or `"${member.name}: ${member.xp} of ${member.nextXp} XP to Lv ${member.level + 1}"`) via `setAttribute` inside `syncJournalMembers`, permanently asserted in `tests/unit/platform/input-accessibility.test.ts`.
+- **Two Pure Zero-Cycle `src/core/` Headroom Splits (`<= 300`-line global `src/` ceiling):**
+  - `src/core/music.ts` (`298 -> 171 < 175` lines) + 100% pure zero-cycle `src/core/music-areas.ts` (`139 < 145` lines, auto-routed cleanly into `core-engine`, zero imports from `./music`): extracts `AmbienceBed`, `SoundtrackState`, `areaTracks`, `landTracks`, `areaAmbience`, and `trackForArea`, re-exporting `AmbienceBed`, `SoundtrackState`, and `trackForArea` reference-identically (`===`) through `src/core/music.ts` (verified in `tests/unit/platform/audio-soundtrack.test.ts`).
+  - `src/core/checks-v2.ts` (`298 -> 199 < 200` lines) + 100% pure zero-cycle `src/core/checks-v2-spec.ts` (`111 < 120` lines, auto-routed cleanly into `core-engine`, zero imports from `./checks-v2`): extracts `CheckV2Spec`, `CheckV2Input`, `WHACK_SLOTS`, `gradeAimV2`, `gradeHitsV2`, `spinSectorFromInput`, `whackSwingFromInput`, `checkDrawsV2`, `pickFromDrawV2`, and `gentleCheckV2Spec`, re-exporting every extracted public type, constant, and function reference-identically (`===`) through `src/core/checks-v2.ts` (verified in `tests/unit/battle/checks.test.ts`).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, `tests/unit/battle/checks.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `audio-gamepad`).
+- Gates: full `just check` (`25/25` domain unit files / `384/384` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 44/44 Chromium & WebKit (`journal-map`, `audio-gamepad`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

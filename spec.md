@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 531 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Shortcut Tooltip Parity + Three Pure Zero-Cycle Headroom Splits (`clubhouse-hub.ts`, `ground-reactivity-tufts.ts`, `battle-checks-v2-render.ts`) + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip (`src/ui/photo-frame-preview.{ts,css}`, `103` CSS files guarded), 15-of-15 (100%) Journal Modal + Field Treasures Hub Self-Defending OS-Modifier Guard Closure + battle-formations-ops/workbench-banners Splits, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Shared W3C ARIA 1.2 Mastery Progressbars for Town Quests (`0..8`), Mystery Clues (`0..5`) & Story Scenes (`0..26`), Overworld Dialogue & Battle Talk Choice Zero-Churn Digit Tooltips + Historic 100% Global `<= 330`-Line `src/` Architecture Gate Across All 634 Non-`types.ts` Modules, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row & Valley Chronicle Spatial Puzzles (`0..37`) Mastery Progressbar, Battle 4-Tray Zero-Churn Digit Tooltips + 44/44 Non-Shrinking Entrances, Live Dream Encore Star-Challenge Battle HUD Pill, Minigame Escape & Battle Field Guide Peek Shortcut Tooltips, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 100% Whole-Game Modal Close & Primary-Action Shortcut Tooltips, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 532 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Chef Mateo's Taco Truck Expression-Reactive Customer Watercolor Medallions on Order Ticket & `ORDER UP!` Banner (`src/ui/taco-stage.ts`, `src/ui/taco.css`) + Bubblegum Bay Fishing Catch Book W3C ARIA 1.2 `role="progressbar"` & Species Hover Tooltips (`src/ui/fish-stage.ts`), 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Shortcut Tooltip Parity + clubhouse-hub/ground-reactivity-tufts/battle-checks-v2-render Splits + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip (`103` CSS files guarded), 15-of-15 (100%) Journal Modal + Field Treasures Hub Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Shared W3C ARIA 1.2 Mastery Progressbars, Historic 100% Global `<= 330`-Line `src/` Architecture Gate Across All 634 Non-`types.ts` Modules, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8267,7 +8267,12 @@ trunks keep its two exits.
   `parseFishCalibration`), the 6-item catch atlas (`public/assets/arcade/
   fish-catches.{png,json}`, built by `tools/art/build-fish.ts`), a live SVG
   wooden fishing rod, quadratic Bezier line, cork bobber, water ripples, and
-  submerged fish shadow, plus the top-left Bubblegum Bay Catch Book (`N / 6`),
+  submerged fish shadow, plus the top-left Bubblegum Bay Catch Book (`N / 6`,
+  exposing W3C ARIA 1.2 `role="progressbar"` progress semantics across `0..6`
+  species caught with `aria-valuemin`/`aria-valuemax`/`aria-valuenow`/`aria-valuetext`/`aria-label`/`title`
+  plus zero-churn `role="img"` species slot `title` & `aria-label` hover tooltips
+  via `fishBookSlotTooltip` in `src/ui/fish-stage.ts`: `"<Name> (Caught)"`,
+  `"<Name> (Rare catch)"`, or `"Undiscovered Bubblegum Bay fish"`, Milestone 531),
   touch-aware pack-up pill (`.fish-escape` pairing `pointerdown`, `click`
   `event.detail === 0`, and focused `Enter`/`Space` `keydown` with
   `preventDefault` + `stopPropagation`, completing 100% minigame `<button>`
@@ -8325,7 +8330,15 @@ trunks keep its two exits.
   `parseTacoCalibration`), the 6-item ingredient atlas
   (`public/assets/arcade/taco-ingredients.{webp,json}`: `shell`, `beans`,
   `cheese`, `salsa`, `avocado`, `lime`), the top-left hanging customer order
-  ticket, top-right shift timer/orders/score pill (plus touch-aware Leave pill
+  ticket (enriched in `src/ui/taco-stage.ts` & `src/ui/taco.css` with zero-churn
+  expression-reactive circular watercolor bust medallions via pure
+  `tacoCustomerCastId` & `tacoCustomerExpression` for `Sue`, `Jordan`, `Buster`,
+  `Ranger Fern`, `Dad`, `Rosie`, and `Chef Mateo` on `ready`/`result`, reacting
+  live across `neutral`, `determined` on the final topping, `surprised` on an
+  `oops`, `worried` when `Math.ceil(timeLeft / 60) <= 6` s, and beaming `happy`
+  on both `.taco-ticket-avatar` and `.taco-banner-avatar` beside `ORDER UP! ★`,
+  hiding cleanly for non-atlas customers and enforcing strict §1.2 Milo secrecy,
+  Milestone 531), top-right shift timer/orders/score pill (plus touch-aware Leave pill
   during `ready`), center live layered taco assembly on the woven placemat with
   star-lime garnish and `ORDER UP! ★` ribbon on clear, four direct-click /
   direct-tap painted topping bowls (`onPickTopping` via

@@ -17576,5 +17576,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/economy/garden-workbench.test.ts`, `tests/unit/platform/render-camera.test.ts`, `tests/unit/battle/checks.test.ts`, `tests/unit/tooling/purity.test.ts`, Chromium + WebKit domain e2e (`journal-map`, `economy-clubhouse`, `battle-core`, `overworld-traversal`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `362/362` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.8 KiB < 360 kB`, max app chunk `render-engine` `417.1 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `103` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 60/60 Chromium & WebKit (`journal-map`, `economy-clubhouse`, `battle-core`, `overworld-traversal`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 532: Chef Mateo's Taco Truck Expression-Reactive Customer Watercolor Medallions (`src/ui/taco-stage.ts`, `src/ui/taco.css`) + Bubblegum Bay Fishing Catch Book W3C ARIA 1.2 `role="progressbar"` & Species Hover Tooltips (`src/ui/fish-stage.ts`) **Status:** ✅ Completed (2026-11-30)
+- Brings Chef Mateo's **Taco Truck** lunch shifts alive with painted
+  5-expression watercolor bust medallions for Cloverhollow's hungry neighbors
+  (`Sue`, `Jordan`, `Buster`, `Ranger Fern`, `Dad`, `Rosie`, plus `Chef Mateo`
+  on ready/result, strict `spec.md` §1.2 secrecy) reacting LIVE to Fae's cooking
+  (`neutral` waiting -> `determined` on final topping -> `surprised` on oops ->
+  `worried` at `<= 6s` -> beaming `happy` right on BOTH the Order Ticket AND
+  golden `ORDER UP! ★` banner when served!), AND upgrades Bubblegum Bay
+  Fishing's **Catch Book (`CATCH BOOK · N / 6`)** with W3C ARIA 1.2
+  `role="progressbar"` progress semantics (`0..6`) plus descriptive species
+  hover tooltips (`role="img"`, `title`, `aria-label`) on every slot — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero save-version bumps, and zero replay
+  hash drift across all 78 sims.
+- Taco Truck Customer Medallions (`src/ui/taco-stage.ts` `243 < 245`,
+  `src/ui/taco.css` `499`, `src/ui/fish-stage.ts` `181 < 185`):
+  - Exported pure `tacoCustomerCastId`, `tacoCustomerExpression` (using exact
+    `Math.ceil(view.timeLeft / 60) <= 6` seconds matching 60 Hz ticks), and
+    `fishBookSlotTooltip` (routed cleanly into `ui-minigames`, zero cycles,
+    zero-churn cached portrait swaps, `#6b9e56` `:focus-visible`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m531-taco-customer-serving-1280.jpg`,
+  `m531-taco-order-up-1280.jpg`, and `m531-taco-order-up-874.jpg` independently
+  verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 364 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.07 kB`, max
+  non-vendor `427.12 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `103` CSS files guarded), 11/11
+  Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

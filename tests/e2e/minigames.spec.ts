@@ -637,4 +637,253 @@ test.describe("Arcade and Valley Minigames", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Taco Truck displays expression-reactive customer medallions on Ticket and ORDER UP! banner",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const setupTaco = async (target: Page): Promise<void> => {
+        await resetPaused(target, "hills");
+        await patchState(
+          target,
+          (state) => ({
+            ...state,
+            rng: 62675,
+            critters: { ...state.critters, "taco-chef": "calm" },
+            player: { x: 1410, y: 760 },
+            facing: "right",
+            wild: [],
+          }),
+          { taco_chef_out: true },
+        );
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await setupTaco(page);
+      await openMinigameDialogue(page, "taco", (choice) => choice.includes("Taco Truck"));
+      await expect(page.locator(".taco-stage")).toBeVisible();
+
+      // Ready phase shows Chef Mateo beaming on the Order Ticket while ORDER UP! stays hidden.
+      const ticketMed = page.locator(".taco-ticket-avatar .taco-customer-medallion");
+      await expect(page.locator(".taco-ticket-avatar")).toBeVisible();
+      await expect(ticketMed).toHaveAttribute("data-cast", "taco-chef");
+      await expect(ticketMed).toHaveAttribute("data-expression", "happy");
+      await expect(ticketMed).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(ticketMed).toHaveAttribute("aria-hidden", "true");
+      await expect(page.locator(".taco-banner-avatar")).toBeHidden();
+
+      // Start shift -> serving phase switches to Ranger Fern with neutral expression.
+      await tapKey(page, "z", 2);
+      const serving = (await readState(page)).arcade;
+      if (serving?.game !== "taco") throw new Error("Expected taco serving phase");
+      expect(serving.phase).toBe("serving");
+      const order = serving.orders[0];
+      if (order === undefined) throw new Error("Expected first taco order");
+      expect(order.customer).toBe("Ranger Fern");
+      await expect(ticketMed).toHaveAttribute("data-cast", "fern");
+      await expect(ticketMed).toHaveAttribute("data-expression", "neutral");
+      await expect(ticketMed).toHaveAttribute("data-portrait-loaded", "true");
+
+      // Wrong topping triggers oops -> surprised customer medallion!
+      const allToppings = ["beans", "cheese", "salsa", "avocado"] as const;
+      const wrong = allToppings.find((t) => t !== order.recipe[0]) ?? "beans";
+      await page.locator(`.taco-bowl[data-topping="${wrong}"]`).click();
+      await step(page, 1);
+      await expect(ticketMed).toHaveAttribute("data-expression", "surprised");
+
+      // Tap first (recipe.length - 1) correct toppings -> final topping shows determined!
+      for (let i = 0; i < order.recipe.length - 1; i += 1) {
+        const topping = order.recipe[i];
+        await page.locator(`.taco-bowl[data-topping="${topping}"]`).click();
+        await step(page, 2);
+      }
+      await expect(ticketMed).toHaveAttribute("data-expression", "determined");
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m531-taco-customer-serving-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Serve final topping -> ORDER UP! beams happy on BOTH Ticket and Banner!
+      const finalTopping = order.recipe[order.recipe.length - 1];
+      await page.locator(`.taco-bowl[data-topping="${finalTopping}"]`).click();
+      await step(page, 2);
+      const bannerMed = page.locator(".taco-banner-avatar .taco-banner-medallion");
+      await expect(page.locator(".taco-order-banner")).toContainText("ORDER UP!");
+      await expect(ticketMed).toHaveAttribute("data-expression", "happy");
+      await expect(page.locator(".taco-banner-avatar")).toBeVisible();
+      await expect(bannerMed).toHaveAttribute("data-cast", "fern");
+      await expect(bannerMed).toHaveAttribute("data-expression", "happy");
+      await expect(bannerMed).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(bannerMed).toHaveAttribute("aria-hidden", "true");
+
+      const desktopFit = await page.evaluate(() => {
+        const box = (sel: string): DOMRect | null =>
+          document.querySelector<HTMLElement>(sel)?.getBoundingClientRect() ?? null;
+        const inside = (inner: DOMRect | null, outer: DOMRect | null): boolean =>
+          inner !== null && outer !== null &&
+          inner.left >= outer.left - 1 && inner.top >= outer.top - 1 &&
+          inner.right <= outer.right + 1 && inner.bottom <= outer.bottom + 1;
+        return {
+          ticketAvatarInside: inside(box(".taco-ticket-avatar"), box(".taco-ticket")),
+          bannerAvatarInside: inside(box(".taco-banner-avatar"), box(".taco-order-banner")),
+        };
+      });
+      expect(desktopFit).toEqual({ ticketAvatarInside: true, bannerAvatarInside: true });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m531-taco-order-up-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Phone touch (874x402): verify clean unclipped medallions on ORDER UP!
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await setupTaco(touchPage);
+        await openMinigameDialogue(touchPage, "taco", (choice) => choice.includes("Taco Truck"));
+        await expect(touchPage.locator(".taco-stage")).toBeVisible();
+        await tapKey(touchPage, "z", 2);
+        const touchOrder = (await readState(touchPage)).arcade;
+        if (touchOrder?.game !== "taco") throw new Error("Expected touch taco serving");
+        const touchRecipe = touchOrder.orders[0]?.recipe ?? [];
+        for (const topping of touchRecipe) {
+          await touchPage.locator(`.taco-bowl[data-topping="${topping}"]`).tap();
+          await step(touchPage, 2);
+        }
+        const touchBannerMed = touchPage.locator(".taco-banner-avatar .taco-banner-medallion");
+        await expect(touchBannerMed).toHaveAttribute("data-cast", "fern");
+        await expect(touchBannerMed).toHaveAttribute("data-expression", "happy");
+        await expect(touchBannerMed).toHaveAttribute("data-portrait-loaded", "true");
+
+        const phoneFit = await touchPage.evaluate(() => {
+          const box = (sel: string): DOMRect | null =>
+            document.querySelector<HTMLElement>(sel)?.getBoundingClientRect() ?? null;
+          const inside = (inner: DOMRect | null, outer: DOMRect | null): boolean =>
+            inner !== null && outer !== null &&
+            inner.left >= outer.left - 1 && inner.top >= outer.top - 1 &&
+            inner.right <= outer.right + 1 && inner.bottom <= outer.bottom + 1;
+          return {
+            ticketAvatarInside: inside(box(".taco-ticket-avatar"), box(".taco-ticket")),
+            bannerAvatarInside: inside(box(".taco-banner-avatar"), box(".taco-order-banner")),
+          };
+        });
+        expect(phoneFit).toEqual({ ticketAvatarInside: true, bannerAvatarInside: true });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await touchPage.screenshot({
+            path: "art/review/m531-taco-order-up-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await touchCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "Bubblegum Bay Catch Book exposes ARIA 1.2 progressbar semantics and species hover tooltips",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "bay");
+      await patchState(
+        page,
+        (state) => ({
+          ...state,
+          player: { x: 1520, y: 280 },
+          facing: "down",
+          wild: [],
+        }),
+        { visited_bay: true, sue_joined: true, has_map: true },
+      );
+
+      await openMinigameDialogue(page, "fish");
+      const book = page.locator(".fish-book");
+      await expect(book).toBeVisible();
+      await expect(book).toHaveAttribute("role", "progressbar");
+      await expect(book).toHaveAttribute("aria-valuemin", "0");
+      await expect(book).toHaveAttribute("aria-valuemax", "6");
+      await expect(book).toHaveAttribute("aria-valuenow", "0");
+      await expect(book).toHaveAttribute(
+        "aria-valuetext",
+        "Bubblegum Bay Catch Book: 0 of 6 species caught",
+      );
+      await expect(book).toHaveAttribute(
+        "title",
+        "Bubblegum Bay Catch Book: 0 of 6 species caught",
+      );
+      const minnowSlot = page.locator('.fish-book-slot[data-id="minnow"]');
+      const starfishSlot = page.locator('.fish-book-slot[data-id="starfish"]');
+      await expect(minnowSlot).toHaveAttribute("role", "img");
+      await expect(minnowSlot).toHaveAttribute("title", "Undiscovered Bubblegum Bay fish");
+      await expect(minnowSlot).toHaveAttribute("aria-label", "Undiscovered Bubblegum Bay fish");
+
+      await tapKey(page, "Escape", 4);
+      await expect(page.locator(".fish-overlay")).toBeHidden();
+
+      await patchState(
+        page,
+        (state) => ({
+          ...state,
+          caughtFish: { minnow: 1, starfish: 1 },
+        }),
+      );
+      await openMinigameDialogue(page, "fish");
+      await expect(book).toHaveAttribute("aria-valuenow", "2");
+      await expect(book).toHaveAttribute(
+        "aria-valuetext",
+        "Bubblegum Bay Catch Book: 2 of 6 species caught",
+      );
+      await expect(minnowSlot).toHaveAttribute("title", "Bubblegum Minnow (Caught)");
+      await expect(minnowSlot).toHaveAttribute("aria-label", "Bubblegum Minnow (Caught)");
+      await expect(starfishSlot).toHaveAttribute("title", "Golden Starfish Crown (Rare catch)");
+      await expect(starfishSlot).toHaveAttribute(
+        "aria-label",
+        "Golden Starfish Crown (Rare catch)",
+      );
+      await expect(page.locator('.fish-book-slot[data-id="perch"]')).toHaveAttribute(
+        "title",
+        "Undiscovered Bubblegum Bay fish",
+      );
+
+      await tapKey(page, "Escape", 4);
+      await expect(page.locator(".fish-overlay")).toBeHidden();
+      expect(errors).toEqual([]);
+    },
+  );
 });

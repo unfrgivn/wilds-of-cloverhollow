@@ -1,8 +1,8 @@
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { element, place, setStyle, setText } from "./dom";
+import { element, place, setAttribute, setStyle, setText } from "./dom";
 import { createReelFishIcon } from "./fish-art";
 import type { FishLayout } from "./fish-layout";
-import type { FishView } from "../core";
+import type { FishCatalogSlot, FishView } from "../core";
 
 export type FishArtLookup = (frame: string) => AtlasImage | null;
 export type FishCatchBook = {
@@ -13,13 +13,25 @@ export type FishStageHud = {
   sync: (view: FishView, layout: FishLayout, art: FishArtLookup) => void;
 };
 
+/** Formats the descriptive hover tooltip & ARIA label for one Catch Book species slot. */
+export function fishBookSlotTooltip(
+  entry: Pick<FishCatalogSlot, "name" | "rarity" | "caught">,
+): string {
+  if (!entry.caught) return "Undiscovered Bubblegum Bay fish";
+  return `${entry.name} (${entry.rarity === "rare" ? "Rare catch" : "Caught"})`;
+}
+
 /** Builds and syncs the top-left Bubblegum Bay Catch Book species header pill. */
 export function createFishCatchBook(stage: HTMLElement): FishCatchBook {
   const root = element("div", "fish-book", stage), meta = element("div", "fish-book-meta", root);
+  setAttribute(root, "role", "progressbar");
+  setAttribute(root, "aria-valuemin", "0");
   const title = element("span", "fish-book-title", meta); setText(title, "CATCH BOOK");
   const count = element("span", "fish-book-count", meta);
   const slots = element("div", "fish-book-slots", root);
-  const slotNodes: { wrap: HTMLDivElement; sprite: HTMLDivElement; frame: string }[] = [];
+  const slotNodes: {
+    wrap: HTMLDivElement; sprite: HTMLDivElement; frame: string; tooltip: string;
+  }[] = [];
 
   return {
     root,
@@ -32,10 +44,20 @@ export function createFishCatchBook(stage: HTMLElement): FishCatchBook {
       setStyle(title, "font-size", `${Math.max(7, Math.round(bookFont * 0.85))}px`);
       setStyle(count, "font-size", `${Math.max(10, Math.round(bookFont * 1.18))}px`);
       setText(count, `${view.caughtSpecies} / ${view.totalSpecies}`);
+      const progressText =
+        `Bubblegum Bay Catch Book: ${view.caughtSpecies} of ${view.totalSpecies} species caught`;
+      setAttribute(root, "aria-valuemax", String(view.totalSpecies));
+      setAttribute(root, "aria-valuenow", String(view.caughtSpecies));
+      setAttribute(root, "aria-valuetext", progressText);
+      setAttribute(root, "aria-label", progressText);
+      setAttribute(root, "title", progressText);
       const slotSize = `${Math.max(16, Math.round(layout.book.height * 0.68))}px`;
       while (slotNodes.length < view.catalog.length) {
         const wrap = element("div", "fish-book-slot", slots);
-        slotNodes.push({ wrap, sprite: element("div", "fish-book-sprite", wrap), frame: "" });
+        setAttribute(wrap, "role", "img");
+        slotNodes.push({
+          wrap, sprite: element("div", "fish-book-sprite", wrap), frame: "", tooltip: "",
+        });
       }
       view.catalog.forEach((entry, index) => {
         const slot = slotNodes[index];
@@ -44,6 +66,12 @@ export function createFishCatchBook(stage: HTMLElement): FishCatchBook {
         setStyle(slot.wrap, "width", slotSize); setStyle(slot.wrap, "height", slotSize);
         slot.wrap.classList.toggle("is-caught", entry.caught);
         slot.wrap.dataset.id = entry.id;
+        const tooltip = fishBookSlotTooltip(entry);
+        if (slot.tooltip !== tooltip) {
+          slot.tooltip = tooltip;
+          setAttribute(slot.wrap, "title", tooltip);
+          setAttribute(slot.wrap, "aria-label", tooltip);
+        }
         if (slot.frame !== entry.frame) {
           const crop = art(entry.frame);
           if (crop !== null) { applyAtlasCrop(slot.sprite, crop); slot.frame = entry.frame; }

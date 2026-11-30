@@ -148,8 +148,13 @@ export function createBadgesLoadoutPanel(handlers: {
   clearBtn.disabled = true;
   clearBtn.addEventListener("click", () => {
     if (latestView === undefined || latestView.equippedIds.length === 0) return;
+    const hadFocus = document.activeElement === clearBtn;
     for (const id of [...latestView.equippedIds]) handlers.onToggle(id);
     handlers.onFeedback();
+    if (hadFocus) {
+      (presetButtons.find((item) => !item.btn.disabled)?.btn ?? presetButtons[0]?.btn ??
+        root.closest<HTMLElement>(".journal-pins-card"))?.focus({ preventScroll: true });
+    }
   });
   toolsRow.append(clearBtn);
 

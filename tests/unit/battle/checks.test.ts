@@ -65,6 +65,14 @@ import {
   type WhichOneSpec,
   type Wild,
 } from "../../../src/core";
+import {
+  WHACK_VFX_COLORS,
+  emitWhackVfx,
+} from "../../../src/render/battle-vfx-checks-v2";
+import {
+  WHACK_VFX_COLORS as WHACK_VFX_COLORS_DIRECT,
+  emitWhackVfx as emitWhackVfxDirect,
+} from "../../../src/render/battle-vfx-whack";
 import { TouchInput } from "../../../src/platform/touch";
 import {
   chainIcon,
@@ -624,5 +632,19 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-checks-icons.ts"));
     expect(matchedChecksIcons?.name).toBe("ui-overlays");
+
+    expect(WHACK_VFX_COLORS).toBe(WHACK_VFX_COLORS_DIRECT);
+    expect(emitWhackVfx).toBe(emitWhackVfxDirect);
+    const vfxChecksV2Src = readFileSync("src/render/battle-vfx-checks-v2.ts", "utf8");
+    const vfxWhackSrc = readFileSync("src/render/battle-vfx-whack.ts", "utf8");
+    expect(vfxChecksV2Src.trimEnd().split("\n").length).toBeLessThan(215);
+    expect(vfxWhackSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(vfxWhackSrc).not.toMatch(/from\s+["']\.\/battle-vfx-checks-v2["']/);
+    expect(vfxWhackSrc).not.toMatch(/from\s+["']pixi\.js["']/);
+    expect(vfxWhackSrc).not.toContain("document.");
+    const matchedWhackVfx = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-vfx-whack.ts"));
+    expect(matchedWhackVfx?.name).toBe("render-engine");
   });
 });

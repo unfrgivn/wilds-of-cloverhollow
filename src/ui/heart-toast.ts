@@ -5,6 +5,7 @@ import {
 } from "../core/heart-to-hearts";
 import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
+import { createPausableToastTimer } from "./toast-pause";
 
 export const HEART_TOAST_DURATION_MS = 3800;
 export type HeartToastProgress = { completed: number; total: number };
@@ -71,10 +72,7 @@ export function createHeartToast(root: HTMLElement): HeartToast {
   const pin = element("span", "heart-toast-pin", copy);
   const queue: QueuedHeart[] = [];
   let active: HeartToHeartEntry | null = null;
-  let timer: number | null = null; let preloaded = false;
-  const clearTimer = (): void => {
-    if (timer !== null) { window.clearTimeout(timer); timer = null; }
-  };
+  let preloaded = false;
   const hideNow = (): void => {
     active = null; toast.hidden = true;
     toast.removeAttribute("data-heart-id");
@@ -83,10 +81,11 @@ export function createHeartToast(root: HTMLElement): HeartToast {
     count.hidden = true; count.classList.remove("is-complete");
     setText(count, ""); setText(title, ""); setText(pin, "");
   };
+  const timer = createPausableToastTimer(toast, () => showNext());
   const showNext = (): void => {
-    clearTimer();
     const next = queue.shift();
-    if (next === undefined) { hideNow(); return; }
+    if (next === undefined) { hideNow(); timer.clear(); return; }
+    timer.clear();
     const { entry, progress, revealed } = next;
     if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
     active = entry;
@@ -106,7 +105,7 @@ export function createHeartToast(root: HTMLElement): HeartToast {
     }
     setText(title, entry.title); setText(pin, meta.pinLabel);
     toast.hidden = false;
-    timer = window.setTimeout(() => { timer = null; showNext(); }, HEART_TOAST_DURATION_MS);
+    timer.start(HEART_TOAST_DURATION_MS);
   };
   toast.addEventListener("click", (event) => {
     if (toast.hidden || active === null) return;
@@ -130,7 +129,7 @@ export function createHeartToast(root: HTMLElement): HeartToast {
     if (active === null && queue.length > 0) showNext();
   };
   return {
-    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    enqueue, clear: () => { queue.length = 0; hideNow(); timer.clear(); },
     visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

@@ -135,6 +135,7 @@ import {
   fluteWheelPortraitExpression,
   fluteWheelShortcutAction,
   fluteWheelStatusText,
+  formatFluteProgressPill,
 } from "../../../src/ui/flute-wheel";
 import {
   buildFluteWheelView as buildFluteWheelViewDirect,
@@ -2030,5 +2031,32 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
 
     const overlaysGroup = chunkGroups.find((group) => group.name === "ui-overlays");
     expect(overlaysGroup?.test.test("/src/ui/flute-wheel-model.ts")).toBe(true);
+  });
+
+  it("formats Harmony Flute live progress pill & wires ARIA 1.2 role=progressbar on orbs", () => {
+    expect(formatFluteProgressPill(0, 4, "listening")).toBe("♪ 0/4");
+    expect(formatFluteProgressPill(2, 4, "listening")).toBe("♪ 2/4");
+    expect(formatFluteProgressPill(4, 4, "matched")).toBe("♪ Matched!");
+    expect(formatFluteProgressPill(1, 4, "wrong")).toBe("♪ 1/4");
+    expect(formatFluteProgressPill(6, 3, "listening")).toBe("♪ 3/3");
+    expect(formatFluteProgressPill(0, 0, "listening")).toBe("♪ 0/1");
+
+    const wheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
+    const wheelLines = wheelSrc.trimEnd().split("\n").length;
+    expect(wheelLines).toBeLessThanOrEqual(255);
+    expect(wheelLines).toBeLessThanOrEqual(325);
+    expect(wheelSrc).toContain('orbs.setAttribute("role", "progressbar")');
+    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuemin", "0")');
+    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuemax"');
+    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuenow"');
+    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuetext"');
+    expect(wheelSrc).toContain("Harmony Flute melody progress:");
+    expect(wheelSrc).toContain("flute-wheel-progress-pill");
+
+    const wheelCss = readFileSync("src/ui/flute-wheel.css", "utf8");
+    expect(wheelCss).toContain(".flute-wheel-progress-pill");
+    expect(wheelCss).toContain(".flute-wheel-progress-pill.is-matched");
+    expect(wheelCss).toContain(".flute-wheel-progress-pill.is-wrong");
+    expect(wheelCss).toContain("@media (forced-colors: active)");
   });
 });

@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { chunkGroups } from "../../../vite.config";
 import { loadContent } from "../../../src/content/load";
 import {
   blankInput,
@@ -46,6 +47,10 @@ import {
   gemToastCrystalMarkup,
   newlyFoundStarGems,
 } from "../../../src/ui/gem-toast";
+import {
+  createPausableToastTimer,
+  TOAST_RESUME_GRACE_MS,
+} from "../../../src/ui/toast-pause";
 
 const { world, fixtures } = loadContent();
 const newGameFixture = fixtures["new-game"];
@@ -445,5 +450,62 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(celebrationsSrc.trimEnd().split("\n").length).toBeLessThan(200);
     expect(celebrationsSrc).not.toContain('./overworld-feedback"');
     expect(celebrationsSrc).not.toContain("./overworld-feedback'");
+  });
+
+  it("wires WCAG 2.2.1 hover/focus pause & hairline bar across all 6 celebration toasts", () => {
+    expect(TOAST_RESUME_GRACE_MS).toBe(600);
+    expect(typeof createPausableToastTimer).toBe("function");
+
+    const countLines = (path: string): number =>
+      readFileSync(path, "utf8").trimEnd().split("\n").length;
+
+    const pauseTs = readFileSync("src/ui/toast-pause.ts", "utf8");
+    expect(countLines("src/ui/toast-pause.ts")).toBeLessThan(85);
+    expect(pauseTs).not.toMatch(/from\s+["']\.\/(?:ribbon|blessing|heart|gem|party|skill)-toast/);
+    expect(pauseTs).not.toMatch(/journal-/);
+    for (const ev of ['"mouseenter"', '"mouseleave"', '"focusin"', '"focusout"']) {
+      expect(pauseTs, `toast-pause binds ${ev}`).toContain(ev);
+    }
+    expect(pauseTs).toContain("toast-pause-bar");
+    expect(pauseTs).toContain("toast-pause-fill");
+    expect(pauseTs).toContain("is-paused");
+
+    const toasts = [
+      "src/ui/ribbon-toast.ts", "src/ui/blessing-toast.ts", "src/ui/heart-toast.ts",
+      "src/ui/gem-toast.ts", "src/ui/party-toast.ts", "src/ui/skill-toast.ts",
+    ];
+    for (const file of toasts) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} imports createPausableToastTimer`).toContain(
+        'import { createPausableToastTimer } from "./toast-pause";',
+      );
+      expect(src, `${file} instantiates pausable timer`).toContain("createPausableToastTimer(");
+    }
+    expect(countLines("src/ui/ribbon-toast.ts")).toBeLessThan(140);
+    expect(countLines("src/ui/ribbon-toast.css")).toBeLessThan(120);
+
+    const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
+    expect(cssFiles.length).toBeGreaterThanOrEqual(105);
+
+    const pauseCss = readFileSync("src/ui/toast-pause.css", "utf8");
+    expect(countLines("src/ui/toast-pause.css")).toBeLessThan(55);
+    expect(pauseCss).toContain("animation-play-state: paused");
+    expect(pauseCss).toContain(":focus-visible");
+    expect(pauseCss).toContain("#6b9e56");
+    expect(pauseCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(pauseCss).toContain("@media (forced-colors: active)");
+    expect(pauseCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(pauseCss).toContain(':root[data-reduced-motion="on"]');
+    expect(pauseCss).toContain("-webkit-touch-callout: none");
+    const keyframes = pauseCss.match(/@keyframes\s+[^{]+\{[\s\S]*?\n\}/g) ?? [];
+    expect(keyframes.length).toBeGreaterThanOrEqual(1);
+    for (const block of keyframes) {
+      expect(block).not.toMatch(/\bscale[XY]?\s*\(/i);
+    }
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/toast-pause.ts"));
+    expect(matched?.name).toBe("ui-overlays");
   });
 });

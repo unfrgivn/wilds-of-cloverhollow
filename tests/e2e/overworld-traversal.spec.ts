@@ -530,8 +530,29 @@ test.describe("overworld traversal and area effects", () => {
       await expect(toast.locator(".gem-toast-area")).toHaveText("Meadow Park");
       await expect(toast.locator(".gem-toast-pip")).toHaveCount(7);
       await expect(toast.locator(".gem-toast-pip.is-found")).toHaveCount(1);
+      await expect(toast.locator(".toast-pause-bar")).toBeVisible();
+      await expect(toast.locator(".toast-pause-fill")).toHaveCount(1);
 
+      // WCAG 2.2.1 hover pause + clean resume on celebration toast
+      await toast.hover();
+      await expect(toast).toHaveClass(/is-paused/);
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".gem-toast");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m540-toast-pause-bar-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+      await page.mouse.move(8, 8);
+      await expect(toast).not.toHaveClass(/is-paused/);
+
+      // WCAG 2.2.1 keyboard focus pause + Enter dismiss
       await toast.focus();
+      await expect(toast).toHaveClass(/is-paused/);
       await page.keyboard.press("Enter");
       await expect(toast).toBeHidden();
       expect(errors).toEqual([]);

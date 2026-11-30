@@ -1,5 +1,6 @@
 import "./blessing-toast.css";
 import { element, setAttribute, setText } from "./dom";
+import { createPausableToastTimer } from "./toast-pause";
 import type { KeepsakeBlessingEntry, KeepsakeBlessingSummary } from "../core/blessings";
 import type { KeepsakeId } from "../core/journal";
 
@@ -62,11 +63,6 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
 
   const queue: QueuedBlessing[] = [];
   let active: KeepsakeBlessingEntry | null = null;
-  let timer: number | null = null;
-
-  const clearTimer = (): void => {
-    if (timer !== null) { window.clearTimeout(timer); timer = null; }
-  };
 
   const hideNow = (): void => {
     active = null; toast.hidden = true;
@@ -76,10 +72,12 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
     setText(count, ""); setText(title, ""); setText(effect, "");
   };
 
+  const timer = createPausableToastTimer(toast, () => showNext());
+
   const showNext = (): void => {
-    clearTimer();
     const next = queue.shift();
-    if (next === undefined) { hideNow(); return; }
+    if (next === undefined) { hideNow(); timer.clear(); return; }
+    timer.clear();
     const { entry, progress } = next;
     active = entry;
     setAttribute(toast, "data-blessing-id", entry.id);
@@ -94,7 +92,7 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
     }
     setText(title, entry.title); setText(effect, entry.effectNote);
     toast.hidden = false;
-    timer = window.setTimeout(() => { timer = null; showNext(); }, BLESSING_TOAST_DURATION_MS);
+    timer.start(BLESSING_TOAST_DURATION_MS);
   };
 
   toast.addEventListener("click", (event) => {
@@ -121,7 +119,7 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
   };
 
   return {
-    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    enqueue, clear: () => { queue.length = 0; hideNow(); timer.clear(); },
     visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

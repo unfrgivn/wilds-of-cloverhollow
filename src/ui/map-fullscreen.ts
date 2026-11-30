@@ -133,13 +133,12 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (latestView === null) return;
     const currentLm = latestLandmarks.find((lm) => lm.isCurrent && lm.revealed);
     const currentLand = latestView.lands.find((land) => land.id === latestView?.currentLand);
-    if (currentLm !== undefined) {
-      selection = { kind: "landmark", id: currentLm.id };
-      syncSelectionClasses(); focusPoint(currentLm.x, currentLm.y);
-    } else if (currentLand !== undefined) {
-      selection = { kind: "land", id: currentLand.id };
-      syncSelectionClasses(); focusPoint(currentLand.x, currentLand.y);
-    }
+    const pick = currentLm !== undefined ? { kind: "landmark" as const, id: currentLm.id,
+      x: currentLm.x, y: currentLm.y } : currentLand !== undefined
+      ? { kind: "land" as const, id: currentLand.id, x: currentLand.x, y: currentLand.y } : null;
+    if (pick === null) return;
+    selection = { kind: pick.kind, id: pick.id };
+    syncSelectionClasses(); focusPoint(pick.x, pick.y);
   };
   const centerOnGoal = (): void => {
     const target = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
@@ -236,20 +235,17 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       land, id: land.id, revealed: latestPins.get(land.id)?.revealed ?? land.name !== "???",
     }));
     const next = nextRevealedLandId(lands, anchor, delta);
-    if (next === null) return false;
-    selectLand(next.land); return true;
+    if (next === null) return false; selectLand(next.land); return true;
   };
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (overlay.hidden) return false;
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey, { code, key } = event;
     const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
-    if (isModalDismissKey(event) || (noMod && !event.repeat && event.code === "KeyF"))
+    if (isModalDismissKey(event) || (noMod && !event.repeat && code === "KeyF"))
       { close(); return stop(); }
     if (!noMod) return false;
-    const { code, key } = event;
-    const panDir = mapPanDirectionForKey(code);
+    const panDir = mapPanDirectionForKey(code), zoomDir = mapZoomDeltaForKey(code, key);
     if (panDir !== null) { panDirection(panDir); return stop(); }
-    const zoomDir = mapZoomDeltaForKey(code, key);
     if (zoomDir !== 0) { zoomStep(zoomDir); return stop(); }
     if (code === "Digit0" || code === "Numpad0" || key === "0") { fitAll(); return stop(); }
     if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }
@@ -281,9 +277,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       returnFocus = trigger ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       landmarksOverride = null; selection = null; hud.setCollapsed(false); overlay.hidden = false;
-      document.documentElement.dataset.mapFullscreen = "open";
-      renderWorld(view); fitAll(); overlay.focus({ preventScroll: true });
-      options?.onVisibilityChange?.(true);
+      document.documentElement.dataset.mapFullscreen = "open"; renderWorld(view); fitAll();
+      overlay.focus({ preventScroll: true }); options?.onVisibilityChange?.(true);
     },
   };
 }

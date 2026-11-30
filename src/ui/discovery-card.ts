@@ -25,24 +25,19 @@ export type DiscoveryCardView = {
 };
 
 export type DiscoveryCardOverlay = {
-  isOpen: () => boolean;
-  open: (view: DiscoveryCardView, trigger?: HTMLElement | null) => void;
+  isOpen: () => boolean; open: (view: DiscoveryCardView, trigger?: HTMLElement | null) => void;
   render: (view: DiscoveryCardView | null) => void;
   close: (options?: { restoreFocus?: boolean }) => void;
-  onDismiss: (callback: () => void) => void;
-  onPrimary?: (callback: () => void) => void;
+  onDismiss: (callback: () => void) => void; onPrimary?: (callback: () => void) => void;
   onBack?: (callback: () => void) => void;
   onSelectStep?: (callback: (index: number) => void) => void;
 };
-
 /** Maps unmodified walkthrough step shortcuts (1-9, [/], Home/End, tablist arrows) to index. */
 export function discoveryCardStepJump(
   event: DiscoveryStepKeyEvent, step: { index: number; total: number } | null, inTablist: boolean,
 ): number | null {
-  if (
-    step === null || step.total <= 1 || event.repeat === true || event.ctrlKey === true ||
-    event.metaKey === true || event.altKey === true || event.shiftKey === true
-  ) return null;
+  if (step === null || step.total <= 1 || event.repeat === true || event.ctrlKey === true ||
+    event.metaKey === true || event.altKey === true || event.shiftKey === true) return null;
   const digit = modalDigitIndex(event, step.total);
   if (digit !== -1) return digit;
   const bracket = modalBracketDelta(event);

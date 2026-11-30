@@ -11,15 +11,12 @@ export { LANTERN_BEAM_COLOR, SOLAR_BEAM_COLOR, prismBeamColor } from "./puzzles-
 export { bellStyleTint, createEmptyPuzzleProps, mountAreaPuzzleProps };
 export const PUZZLE_ATLAS_ALIAS = "puzzle-props-sheet";
 export const PUZZLE_ATLAS_URL = "assets/puzzles/puzzles.json";
-
 export type PuzzleRenderInfo = {
   solved: string[]; activeBeams: number; fluteWheelOpen: boolean; lassoActive: boolean;
 };
-
 export type PuzzleUpdateOptions = {
   prev?: State; alpha: number; paused: boolean; reducedMotion: boolean; shadowAlpha: number;
 };
-
 /** Painted PixiJS 8 renderer for Elevation E5 spatial puzzles (plates, bridges, beams, fx). */
 export class PuzzleRenderer {
   readonly groundLayer = new Container();
@@ -39,7 +36,6 @@ export class PuzzleRenderer {
     this.fxLayer.label = "puzzles:fx"; this.fxLayer.visible = false;
     this.beamGraphics.label = "puzzles:beams"; this.lassoGraphics.label = "puzzles:lasso";
     this.fxLayer.addChild(this.beamGraphics, this.lassoGraphics);
-
     for (let i = 0; i < BEAM_GLOW_POOL_SIZE; i += 1) {
       const glow = createFxSprite(this.vfx.softGlow, `puzzle:beam-glow:${i}`);
       this.beamGlowPool.push(glow); this.fxLayer.addChild(glow);
@@ -51,7 +47,6 @@ export class PuzzleRenderer {
   }
 
   private track(sprite: Sprite): Sprite { this.ownedSprites.push(sprite); return sprite; }
-
   clear(): void {
     for (const sprite of this.ownedSprites) sprite.destroy();
     this.ownedSprites.length = 0; this.props = createEmptyPuzzleProps();
@@ -61,17 +56,13 @@ export class PuzzleRenderer {
   mountArea(area: Area): void {
     this.clear();
     if (area.puzzles === undefined) return;
-    const layers = {
-      groundLayer: this.groundLayer, fxLayer: this.fxLayer,
-      depth: this.layers.depth, shadowLayer: this.layers.shadowLayer,
-    };
+    const layers = { groundLayer: this.groundLayer, fxLayer: this.fxLayer,
+      depth: this.layers.depth, shadowLayer: this.layers.shadowLayer };
     this.props = mountAreaPuzzleProps(area.puzzles, this.vfx, layers, (s) => this.track(s));
   }
 
   private hideFx(): void {
-    this.fxLayer.visible = false;
-    this.beamGraphics.clear();
-    this.lassoGraphics.clear();
+    this.fxLayer.visible = false; this.beamGraphics.clear(); this.lassoGraphics.clear();
     for (const glow of this.beamGlowPool) glow.visible = false;
     for (const sp of this.solveSparklePool) sp.visible = false;
     for (const entry of this.props.grapples) entry.glint.visible = false;

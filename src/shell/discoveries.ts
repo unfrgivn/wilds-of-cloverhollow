@@ -63,22 +63,16 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (open) document.documentElement.dataset.discovery = "open";
     else delete document.documentElement.dataset.discovery;
   };
-
   const stepCountFor = (id: DiscoveryId | null): number => {
     if (id === null) return 0;
     const steps = resolveDiscoverySteps(id, lastPresentation);
     return steps.length > 1 ? steps.length : 1;
   };
-
   const resetFrameSeeds = (source: StepSource | "all"): void => {
-    if (source === "all" || source === "ui" || source === "pad") {
-      tickSeeded = false;
-      prevTickFrame = blankInput();
-    }
-    if (source === "all" || source === "ui" || source === "tick") {
-      padSeeded = false;
-      prevPadFrame = blankInput();
-    }
+    if (source === "all" || source === "ui" || source === "pad")
+      { tickSeeded = false; prevTickFrame = blankInput(); }
+    if (source === "all" || source === "ui" || source === "tick")
+      { padSeeded = false; prevPadFrame = blankInput(); }
   };
 
   const dismiss = (): boolean => {

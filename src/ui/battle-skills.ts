@@ -234,17 +234,13 @@ export function createSkillTray(
         entry.button.classList.toggle("is-back", isBack);
         entry.button.classList.toggle("is-tier3", isTier3);
         entry.button.classList.toggle("is-disabled", item.disabled);
-        entry.button.classList.toggle(
-          "is-match",
-          !isBack && !item.disabled && item.feeling !== null,
-        );
+        entry.button.classList.toggle("is-match",
+          !isBack && !item.disabled && item.feeling !== null);
         setText(entry.name, item.label);
         if (isBack) {
-          entry.kind.hidden = true;
-          entry.cost.hidden = true;
+          entry.kind.hidden = true; entry.cost.hidden = true;
           if (entry.badge.feeling !== null || !entry.badge.node.hidden) {
-            entry.badge.node.hidden = true;
-            entry.badge.node.replaceChildren();
+            entry.badge.node.hidden = true; entry.badge.node.replaceChildren();
             entry.badge.feeling = null;
           }
           return;

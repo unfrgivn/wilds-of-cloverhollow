@@ -36,25 +36,18 @@ const svg = "http://www.w3.org/2000/svg";
 // With a keyboard, caps letter ← and → beside the screen; on touch, the arrow
 // stickers (touch-controls) steer.
 export function createComet(
-  root: HTMLElement,
-  art: (frame: string) => AtlasImage | null,
-  calibration: CometCalibration,
-  image: string,
-  onConfirmHold: (held: boolean) => void = () => undefined,
+  root: HTMLElement, art: (frame: string) => AtlasImage | null, calibration: CometCalibration,
+  image: string, onConfirmHold: (held: boolean) => void = () => undefined,
   onLaneStep: (delta: -1 | 1) => void = () => undefined,
 ): {
   render: (
-    view: CometView | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
+    view: CometView | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode,
   ) => void;
   info: () => CometInfo | null;
 } {
   const overlay = element("section", "comet-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Comet Cruise");
-  overlay.hidden = true;
+  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Comet Cruise"); overlay.hidden = true;
   const popups = createArcadePopupLayer(overlay);
   const machine = element("div", "comet-machine", overlay);
   const paint = element("div", "comet-paint", machine);

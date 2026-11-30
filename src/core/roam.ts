@@ -50,20 +50,12 @@ export function calmedCritters(world: World, state: State): Record<string, boole
 export function inkFacts(world: World, state: State): InkFacts {
   const areaCalm = presentCritters(world, state).every((critter) => critter.mood === "calm");
   return {
-    calmed: calmedCritters(world, state),
-    coins: state.coins,
-    snacks: state.snacks,
-    prizes: state.prizes,
-    tickets: state.tickets,
-    plushesLeft: world.arcade.claw.heap.filter((plush) => !state.prizes.includes(plush.prize))
-      .length,
-    party: state.party.map((member) => member.id),
-    lantern: state.lantern,
-    areaCalm,
-    level: levelForXp(world.levels, state.xp),
-    stickers: state.stickers.length,
-    treats: totalTreatCount(state.treats),
-    bossesCalmed: bossesCalmedCount(world, state),
+    calmed: calmedCritters(world, state), coins: state.coins, snacks: state.snacks,
+    prizes: state.prizes, tickets: state.tickets,
+    plushesLeft: world.arcade.claw.heap.filter((p) => !state.prizes.includes(p.prize)).length,
+    party: state.party.map((member) => member.id), lantern: state.lantern, areaCalm,
+    level: levelForXp(world.levels, state.xp), stickers: state.stickers.length,
+    treats: totalTreatCount(state.treats), bossesCalmed: bossesCalmedCount(world, state),
     fishCount: availableFishToTrade(state),
   };
 }

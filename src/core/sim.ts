@@ -44,11 +44,8 @@ export {
   respawnAtSafeSpot, revealCharacters, rollWild, stableHash, startBattle, startDialogue,
   startFormationBattle, stepBattle, stepParty, stepWild, syncParty, targetInteractable,
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
-export type StepOptions = {
-  gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
-  weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean;
-};
-
+export type StepOptions = { gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
+  weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean };
 function stepTick(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
@@ -58,19 +55,18 @@ function stepTick(
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [] };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
-  if (state.battle !== null) return { state: stepBattle(
-    world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
-  ), events: [] };
+  if (state.battle !== null) return {
+    state: stepBattle(world, state, input, gentleTiming, textSpeed, weatherMode,
+      bossSignatureChecks), events: [],
+  };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
     const s = stepArcade(world, state, input, gentleTiming, weatherMode);
-    return { state: { ...nextBase, arcade: s.arcade, prizes: s.prizes,
-      tickets: s.tickets, snacks: s.snacks,
-      ...(s.coins === undefined ? {} : { coins: s.coins }),
+    return { state: { ...nextBase, arcade: s.arcade, prizes: s.prizes, tickets: s.tickets,
+      snacks: s.snacks, ...(s.coins === undefined ? {} : { coins: s.coins }),
       ...(s.rng === undefined ? {} : { rng: s.rng }),
-      ...(s.caughtFish === undefined ? {} : { caughtFish: s.caughtFish }),
-    }, events: [] };
+      ...(s.caughtFish === undefined ? {} : { caughtFish: s.caughtFish }) }, events: [] };
   }
   if (state.dialogue !== null) {
     const res = dialogueStep(world, state, input, textSpeed, gentleTiming);

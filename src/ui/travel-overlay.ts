@@ -210,20 +210,16 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
     setText(originLabel, spec.originLabel); setText(destLabel, spec.destinationLabel);
     setText(skipButton, travelSkipButtonLabel(view));
 
-    const castIds = travelPartyCastIds(view.partyIds);
-    const partyKey = castIds.join(",");
+    const castIds = travelPartyCastIds(view.partyIds), partyKey = castIds.join(",");
     partyStrip.hidden = false;
     if (lastPartyKey !== partyKey) {
-      lastPartyKey = partyKey;
-      void preloadPortraitMedallions();
+      lastPartyKey = partyKey; void preloadPortraitMedallions();
       const partyLabel = formatTravelPartyLabel(castIds);
       setAttribute(partyStrip, "aria-label", partyLabel);
       setAttribute(partyStrip, "title", partyLabel);
       setAttribute(partyStrip, "data-party-count", String(castIds.length));
-      partyStrip.replaceChildren(
-        createPortraitMedallionStack(castIds, "happy",
-          { size: 30, className: "travel-party-stack" }),
-      );
+      partyStrip.replaceChildren(createPortraitMedallionStack(castIds, "happy",
+        { size: 30, className: "travel-party-stack" }));
     }
     const weather = view.weather;
     if (weather === undefined || weather === "clear") {
@@ -244,16 +240,13 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
         setText(weatherLabelEl, wLabel);
       }
     }
-    const pct = Math.min(100, Math.max(0, view.progressPct));
+    const pct = Math.min(100, Math.max(0, view.progressPct)), pctRound = Math.round(pct);
     const pctValue = `${pct.toFixed(2)}%`;
-    const pctRound = Math.round(pct);
     setAttribute(track, "aria-valuenow", String(pctRound));
     setAttribute(track, "aria-valuetext", `${pctRound}%`);
-    setAttribute(
-      track, "aria-label", `Travel progress from ${spec.originLabel} to ${spec.destinationLabel}`,
-    );
-    setStyle(trackFill, "width", pctValue);
-    setStyle(marker, "--travel-pct", pctValue);
+    setAttribute(track, "aria-label",
+      `Travel progress from ${spec.originLabel} to ${spec.destinationLabel}`);
+    setStyle(trackFill, "width", pctValue); setStyle(marker, "--travel-pct", pctValue);
     setStyle(marker, "--travel-bob-y", `${view.bobY.toFixed(2)}px`);
     setStyle(marker, "--travel-tilt", `${view.tiltDeg.toFixed(2)}deg`);
   };

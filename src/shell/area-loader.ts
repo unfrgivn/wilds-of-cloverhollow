@@ -1,10 +1,8 @@
 import type { Area, State, World } from "../core";
 import type { GameView } from "../render/view";
 import { vignetteEnvelope } from "../render/fade";
-import {
-  classifyTravelVignette, shouldShowTravelVignette, travelMarkerMotion,
-  type TravelVignetteSpec,
-} from "../render/travel-vignette";
+import { classifyTravelVignette, shouldShowTravelVignette, travelMarkerMotion,
+  type TravelVignetteSpec } from "../render/travel-vignette";
 import type { TravelOverlayView } from "../ui/travel-overlay";
 import type { createShellAssets } from "./assets";
 
@@ -15,7 +13,6 @@ export type TravelVignetteDeps = {
   setTimer?: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
   clearTimer?: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
 };
-
 export type AreaLoaderDeps<TState extends Pick<State, "area" | "battle">> = {
   getArea: (areaId: string) => Area | undefined; getState: () => TState;
   loadedAreaId: () => string | null; setArea: (area: Area) => Promise<void>;
@@ -24,7 +21,6 @@ export type AreaLoaderDeps<TState extends Pick<State, "area" | "battle">> = {
   warmBattlePortraits: (state: TState) => Promise<void>; onLoaded: (state: TState) => void;
   invalidate: () => void; travelVignette?: TravelVignetteDeps;
 };
-
 export type AreaLoader = {
   ensureArea: (fresh?: boolean) => Promise<void>; prefetch: (targetAreaId: string) => void;
   clearPrefetch: () => void; isLoading: () => boolean; reset: () => void;
@@ -33,17 +29,11 @@ export type AreaLoader = {
   cancelTravelVignette: () => void; isTravelVignetteActive: () => boolean;
   pollTravelGamepadSkip: (pressed: boolean, onSkip: () => void) => void;
 };
-
 type ActiveVignette = {
   spec: TravelVignetteSpec; startedAtMs: number; resolveHold: () => void;
   timerHandle: ReturnType<typeof globalThis.setTimeout> | null;
 };
-
-/**
- * Serializes area texture/asset loading behind a single in-flight promise and
- * deduplicates door-fade target prefetching so crossings warm each destination
- * once without racing concurrent loads.
- */
+/** Serializes area loads behind one in-flight promise and deduplicates door-fade prefetches. */
 export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
   deps: AreaLoaderDeps<TState>,
 ): AreaLoader {

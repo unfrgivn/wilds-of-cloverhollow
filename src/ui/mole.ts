@@ -1,22 +1,9 @@
 import "./mole.css";
-import {
-  classifyMolePopup,
-  createArcadePopupLayer,
-  updateArcadeBestBadge,
-  type ArcadeRecordBadge,
-} from "./arcade-popups";
+import { classifyMolePopup, createArcadePopupLayer, updateArcadeBestBadge,
+  type ArcadeRecordBadge } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import {
-  element,
-  measure,
-  pixels,
-  place,
-  setAttribute,
-  setStyle,
-  setText,
-  type Box,
-} from "./dom";
+import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
 import { layoutMole, moleFrame, type MoleInputMode, type MoleLayout } from "./mole-layout";
 import type { MoleCalibration, MoleHole, MoleView } from "../core";
 

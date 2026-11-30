@@ -33,9 +33,8 @@ export function createSaveBookmarks(
   let promptTriggerEl: HTMLElement | null = null, lastView: SaveBookmarksView | null = null;
   let lastSignature: string | null = null, statusText = "";
   const overlay = hiddenEl("section", "save-bookmarks-overlay", root);
-  attrs(overlay, {
-    role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title",
-  });
+  attrs(overlay,
+    { role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title" });
   const card = element("div", "save-bookmarks-card", overlay); card.tabIndex = -1;
   const head = element("div", "save-bookmarks-head", card);
   const titleWrap = element("div", "save-bookmarks-title-wrap", head);
@@ -52,9 +51,8 @@ export function createSaveBookmarks(
   attrs(statusEl, { role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const hintEl = element("p", "save-bookmarks-hint", foot);
   const promptOverlay = hiddenEl("div", "save-bookmarks-prompt", card);
-  attrs(promptOverlay, {
-    role: "alertdialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-prompt-title",
-  });
+  attrs(promptOverlay, { role: "alertdialog", "aria-modal": "true",
+    "aria-labelledby": "save-bookmarks-prompt-title" });
   const promptCard = element("div", "save-bookmarks-prompt-card", promptOverlay);
   const promptTitle = element("h3", "save-bookmarks-prompt-title", promptCard);
   promptTitle.id = "save-bookmarks-prompt-title";
@@ -146,8 +144,7 @@ export function createSaveBookmarks(
   promptOverlay.addEventListener("click", (e) => {
     if (e.target === promptOverlay) dismissPrompt();
   });
-  keepBtn.addEventListener("click", () => dismissPrompt());
-  cancelCopyBtn.addEventListener("click", () => dismissPrompt());
+  for (const btn of [keepBtn, cancelCopyBtn]) btn.addEventListener("click", () => dismissPrompt());
   confirmEraseBtn.addEventListener("click", () => {
     if (prompt?.kind !== "erase") return;
     const slot = prompt.slot; dismissPrompt(false);
@@ -228,9 +225,8 @@ export function createSaveBookmarks(
       if (sig === lastSignature && !needsInitialFocus) return;
       lastSignature = sig;
       setText(countPill, `${view.slots.filter((e) => e.summary.occupied).length} / 3 Filled`);
-      updateCardDom(cards[0], view.slots[0], selectedSlot);
-      updateCardDom(cards[1], view.slots[1], selectedSlot);
-      updateCardDom(cards[2], view.slots[2], selectedSlot); renderPrompt();
+      for (const i of [0, 1, 2] as const) updateCardDom(cards[i], view.slots[i], selectedSlot);
+      renderPrompt();
       const hint = saveBookmarksFooterHint(view.inputMode ?? "keyboard", view.touchActive ?? false);
       setText(statusEl, statusText); setText(hintEl, hint);
       if (needsInitialFocus) { needsInitialFocus = false; nav(view.activeSlot); }
@@ -258,9 +254,8 @@ export function createSaveBookmarks(
       };
       const nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
       if (nav !== undefined) { performNav(nav); return stop(); }
-      const slotMap: Record<string, SlotIndex> = {
-        Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3,
-      };
+      const slotMap: Record<string, SlotIndex> =
+        { Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3 };
       const nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
       if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;

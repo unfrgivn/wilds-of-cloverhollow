@@ -19,15 +19,12 @@ export function parsePartyMember(value: unknown, file: string): PartyContent {
   field(!flute || typeof value.joins === "string", file, "flute/joins");
   const critter = value.critter ?? null;
   field(critter === null || (flute && typeof critter === "string"), file, "critter");
-  const sits = boolean(value, "sits", file);
-  const start = boolean(value, "start", file);
+  const sits = boolean(value, "sits", file), start = boolean(value, "start", file);
   field(value.joins === null || typeof value.joins === "string", file, "joins");
   const befriended = optionalString(value, "befriended", file);
   field(!flute || typeof befriended === "string", file, "flute/befriended");
-  field(
-    (start && value.joins === null) || (!start && typeof value.joins === "string"),
-    file, "start/joins",
-  );
+  field((start && value.joins === null) || (!start && typeof value.joins === "string"),
+    file, "start/joins");
   const scale = value.scale;
   field(scale === undefined || isPositive(scale), file, "scale");
   return {
@@ -35,13 +32,10 @@ export function parsePartyMember(value: unknown, file: string): PartyContent {
     box: { width: size(memberBox, "width"), height: size(memberBox, "height") },
     walkCycleUnits: size(value, "walkCycleUnits"), sits, start, joins: value.joins,
     ...(befriended === undefined ? {} : { befriended }), flute, critter,
-    command: record(command)
-      ? {
-          id: text(command, "id"), label: text(command, "label"),
-          resting: text(command, "resting"),
-          check: faeSideCheck(command.check, file, "command.check"),
-        }
-      : null,
+    command: record(command) ? {
+      id: text(command, "id"), label: text(command, "label"), resting: text(command, "resting"),
+      check: faeSideCheck(command.check, file, "command.check"),
+    } : null,
     ...(scale === undefined ? {} : { scale }),
   };
 }

@@ -29,35 +29,21 @@ const isEffect = (v: unknown): v is CutsceneEffectKind => EFFECTS.some((item) =>
 const isActorTarget = (v: string): v is `actor:${string}` =>
   v.startsWith("actor:") && v.slice("actor:".length).trim().length > 0;
 
-function parseCameraTarget(
-  value: unknown,
-  file: string,
-  label: string,
-): CutsceneCameraTarget {
+function parseCameraTarget(value: unknown, file: string, label: string): CutsceneCameraTarget {
   if (value === "fae") return "fae";
   if (typeof value === "string" && isActorTarget(value)) return value;
   field(point(value), file, label);
   return { x: value.x, y: value.y };
 }
-
 function parseTrigger(
-  raw: unknown,
-  file: string,
-  ctx: CutsceneValidationContext,
+  raw: unknown, file: string, ctx: CutsceneValidationContext,
 ): CutsceneTrigger | undefined {
   if (raw === undefined) return undefined;
   field(record(raw), file, "trigger");
   const kind = raw.kind;
   if (kind === "manual") return { kind: "manual" };
-  field(
-    kind === "area-enter" ||
-      kind === "after-knot" ||
-      kind === "after-calm" ||
-      kind === "on-variable" ||
-      kind === "before-knot",
-    file,
-    "trigger.kind",
-  );
+  field(kind === "area-enter" || kind === "after-knot" || kind === "after-calm" ||
+    kind === "on-variable" || kind === "before-knot", file, "trigger.kind");
   const area = nonEmptyString(raw, "area", file, "trigger.area");
   field(ctx.areas[area] !== undefined, file, `trigger.area (${area})`);
   const requiresVariable = raw.requiresVariable;

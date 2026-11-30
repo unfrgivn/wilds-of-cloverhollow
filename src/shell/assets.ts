@@ -1,11 +1,8 @@
-import type {
-  ArcadeView, Area, ClawView, CometView, CookView, FishView, MoleHole, MoleView, Point,
-  SkeeView, State, TacoTopping, TacoView, World,
-} from "../core";
-import {
-  parseClawCalibration, parseCometCalibration, parseCookCalibration, parseFishCalibration,
-  parseMapCentres, parseMoleCalibration, parseSkeeCalibration, parseTacoCalibration,
-} from "../content/load";
+import type { ArcadeView, Area, ClawView, CometView, CookView, FishView, MoleHole, MoleView, Point,
+  SkeeView, State, TacoTopping, TacoView, World } from "../core";
+import { parseClawCalibration, parseCometCalibration, parseCookCalibration, parseFishCalibration,
+  parseMapCentres, parseMoleCalibration, parseSkeeCalibration,
+  parseTacoCalibration } from "../content/load";
 import { assetUrl } from "../platform/assets";
 import type { ArcadeInfo } from "../ui/arcade";
 import { createArcadeChallengerPill } from "../ui/arcade-challenger";
@@ -20,13 +17,11 @@ import { createMole, type MoleInfo } from "../ui/mole";
 import { PORTRAIT_ATLASES } from "../ui/portraits";
 import { createSkee, type SkeeInfo } from "../ui/skee";
 import { createTaco, type TacoInfo } from "../ui/taco";
-import {
-  areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases, COMET_ATLAS,
-  FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases, TACO_ATLAS,
-} from "./asset-touch";
-import {
-  createAtlasPortraitStore, encoreBossAtlases, type AtlasPortraitStore,
-} from "./assets-portraits";
+import { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
+  COMET_ATLAS, FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases,
+  TACO_ATLAS } from "./asset-touch";
+import { createAtlasPortraitStore, encoreBossAtlases,
+  type AtlasPortraitStore } from "./assets-portraits";
 
 export {
   areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,

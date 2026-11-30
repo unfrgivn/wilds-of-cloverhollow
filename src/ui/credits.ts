@@ -41,16 +41,13 @@ function cloverStampSvg(): SVGSVGElement {
   }
   const center = svgElement("circle", "credits-stamp-dot", svg);
   center.setAttribute("cx", "18"); center.setAttribute("cy", "19");
-  center.setAttribute("r", "2.1");
-  return svg;
+  center.setAttribute("r", "2.1"); return svg;
 }
-
 export type CreditsOverlay = {
   render: (view: CreditsView) => void; onClose: (callback: () => void) => void;
   onSavePostcard: (callback: (payload: CreditsSavePostcardPayload) => void) => void;
   onFrameStep: (callback: () => void) => void; scrollStep: (delta: -1 | 1) => void;
 };
-
 export function createCredits(root: HTMLElement): CreditsOverlay {
   let closeHandler: () => void = () => undefined;
   let savePostcardHandler: (payload: CreditsSavePostcardPayload) => void = () => undefined;
@@ -65,11 +62,9 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   };
   const handleCreditsKey = (event: KeyboardEvent): void => {
     const unmodified = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (
-      unmodified &&
-      (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "PageDown" ||
-        event.key === "PageUp" || event.key === "Home" || event.key === "End")
-    ) {
+    if (unmodified && (event.key === "ArrowDown" || event.key === "ArrowUp" ||
+      event.key === "PageDown" || event.key === "PageUp" ||
+      event.key === "Home" || event.key === "End")) {
       event.preventDefault(); event.stopPropagation();
       applyModalScrollKey([screen], event.key); return;
     }

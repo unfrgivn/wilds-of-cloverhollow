@@ -58,8 +58,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   textEl("h3", "journal-cast-title", "CAST YEARBOOK", titleWrap);
   const countPill = element("span", "journal-cast-count", titleWrap);
   setAttrs(countPill, { "aria-live": "polite", "aria-atomic": "true" });
-  const closeBtn = makeBtn("journal-cast-close", "Close Cast Yearbook", "×");
-  head.append(closeBtn);
+  const closeBtn = makeBtn("journal-cast-close", "Close Cast Yearbook", "×"); head.append(closeBtn);
   const filterBar = element("div", "journal-cast-filters", card);
   setAttrs(filterBar, { role: "group", "aria-label": "Cast Yearbook filters" });
   const filterButtons = new Map<CastFilter, HTMLButtonElement>();
@@ -186,12 +185,9 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       prevBtn.disabled = filtered.length < 2; nextBtn.disabled = filtered.length < 2;
     }
     roster.scrollTop = savedScroll;
-    if (scrollActive) {
-      roster.querySelector<HTMLButtonElement>(".journal-cast-item.is-active")
-        ?.scrollIntoView?.({ block: "nearest" });
-    }
+    if (scrollActive) roster.querySelector<HTMLButtonElement>(".journal-cast-item.is-active")
+      ?.scrollIntoView?.({ block: "nearest" });
   };
-
   const stepEntry = (delta: -1 | 1): boolean => {
     if (!openState || latestSummary === undefined) return false;
     const filtered = filterCast(latestSummary.entries, activeFilter);
@@ -199,9 +195,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const cur = filtered.findIndex((e) => e.id === activeId);
     const next = filtered[cycleIndex(cur === -1 ? 0 : cur, filtered.length, delta)];
     if (next === undefined) return false;
-    stopVoicePulse(true);
-    activeId = next.id; detail.scrollTop = 0; renderModal(latestSummary, true); options?.onStep?.();
-    return true;
+    stopVoicePulse(true); activeId = next.id; detail.scrollTop = 0;
+    renderModal(latestSummary, true); options?.onStep?.(); return true;
   };
   const jumpEntry = (edge: "first" | "last"): boolean => {
     const vis = latestSummary ? filterCast(latestSummary.entries, activeFilter) : [];
@@ -265,23 +260,22 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if (isModalDismissKey(event)) { stop(); close(); }
     else if (isModalActivateKey(event) &&
       active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
-    else if (noMod && !event.repeat && (code === "KeyV" || key === "v" || key === "V")) {
-      stop(); auditionCurrentVoice();
-    } else if (exprIdx !== -1) {
+    else if (noMod && !event.repeat && (code === "KeyV" || key === "v" || key === "V"))
+      { stop(); auditionCurrentVoice(); }
+    else if (exprIdx !== -1) {
       const expr = CAST_EXPRESSION_ORDER[exprIdx];
       if (expr !== undefined) { stop(); selectExpression(expr.id); }
-    } else if (stepToolbarButtonFocus([...filterButtons.values()], active, key)) { stop(); }
-    else if (noMod && (key === "ArrowLeft" || key === "ArrowRight")) {
-      stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
-    } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
+    } else if (stepToolbarButtonFocus([...filterButtons.values()], active, key)) stop();
+    else if (noMod && (key === "ArrowLeft" || key === "ArrowRight"))
+      { stop(); stepEntry(key === "ArrowRight" ? 1 : -1); }
+    else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
       stop();
       if (!jumpEntry(key === "Home" ? "first" : "last")) applyModalScrollKey([detail, roster], key);
-    } else if (bDelta !== 0) { stop(); stepTab(bDelta);
-    } else if (event.repeat && noMod && (key === "[" || key === "]" ||
-      code === "BracketLeft" || code === "BracketRight")) { stop(); return true;
-    } else if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
-      stop(); applyModalScrollKey([detail, roster], key);
-    }
+    } else if (bDelta !== 0) { stop(); stepTab(bDelta); }
+    else if (event.repeat && noMod && (key === "[" || key === "]" ||
+      code === "BracketLeft" || code === "BracketRight")) { stop(); return true; }
+    else if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key))
+      { stop(); applyModalScrollKey([detail, roster], key); }
     return true;
   };
   return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,

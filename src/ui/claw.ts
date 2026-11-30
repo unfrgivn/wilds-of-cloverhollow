@@ -47,31 +47,16 @@ const prongs = {
 // The close-up as drawn, in CSS px (spec 11, renderInfo().arcade): the claw's
 // prong tips, and where each plush stands (its base point) and its box's side.
 export type ClawInfo = {
-  game: "claw";
-  phase: string;
-  machine: Box;
-  glass: Box;
-  plate: Box;
-  chute: Box;
+  game: "claw"; phase: string; machine: Box; glass: Box; plate: Box; chute: Box;
   claw: { x: number; y: number; open: boolean };
   plushes: { id: string; x: number; y: number; size: number; held: boolean }[];
 };
-
-// The claw machine close-up (spec 8.2): the painted cabinet, the heap of plush
-// critters inside its glass box, the gantry, and the claw, laid out by
-// `layoutClaw` from the painting's calibration. Every frame passes a whole
-// view; the DOM changes only when the view or the room for the cabinet does.
 export function createClaw(
-  root: HTMLElement,
-  art: (frame: string) => AtlasImage | null,
-  calibration: ClawCalibration,
-  cabinet: string,
-  onConfirmHold: (held: boolean) => void = () => undefined,
+  root: HTMLElement, art: (frame: string) => AtlasImage | null, calibration: ClawCalibration,
+  cabinet: string, onConfirmHold: (held: boolean) => void = () => undefined,
 ): {
   render: (
-    view: ClawView | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
+    view: ClawView | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode,
   ) => void;
   info: () => ClawInfo | null;
 } {

@@ -33,12 +33,10 @@ export type TitleSlotController = {
   openFromOverlay: (mode: Exclude<TitleMode, "confirm">, frame: ActionFrame) => void;
   stepTick: (frame: ActionFrame, previousFrame: ActionFrame) => void;
   pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
-  render: (options: {
-    qaMenuOpen: boolean; inputMode: "keyboard" | "gamepad"; touchActive: boolean;
-  }) => void;
+  render: (o: { qaMenuOpen: boolean; inputMode: "keyboard" | "gamepad"; touchActive: boolean })
+    => void;
   bindKeyboard: () => void;
 };
-
 function partyMemberName(world: World, memberId: string): string {
   return memberId === "fae" ? "Fae" : (world.party[memberId]?.name ?? memberId);
 }
@@ -56,25 +54,21 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     const toCard = (summary: (typeof summaries)[number]): SaveBookmarkCardView => {
       const expression: PortraitExpression = summary.crown !== "none" ? "happy" : "neutral";
       return {
-        summary,
-        active: summary.slot === activeSlot,
+        summary, active: summary.slot === activeSlot,
         portraits: summary.partyMemberIds.slice(0, 4).map((id) => ({
           id, name: partyMemberName(deps.world, id), image: deps.speakerPortrait(id, expression),
         })),
       };
     };
     return {
-      open, activeSlot,
-      slots: [toCard(summaries[0]), toCard(summaries[1]), toCard(summaries[2])],
+      open, activeSlot, slots: [toCard(summaries[0]), toCard(summaries[1]), toCard(summaries[2])],
       inputMode: lastInputMode, touchActive: lastTouchActive,
     };
   };
-
   const closeBookmarksSilent = (): void => {
     if (bookmarks.isOpen()) bookmarks.close({ restoreFocus: false });
     padSeeded = false; prevPadFrame = blankInput();
   };
-
   const closeBookmarksInteractive = (): void => {
     if (!bookmarks.isOpen()) return;
     bookmarks.close({ restoreFocus: true });

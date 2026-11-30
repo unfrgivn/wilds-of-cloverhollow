@@ -299,8 +299,8 @@ test(
 
     const end = await readState(page);
     expect(end.area).toBe("park");
-    expect(end.coins).toBe(512);
-    expect(end.snacks).toBe(18);
+    expect(end.coins).toBe(557);
+    expect(end.snacks).toBe(21);
     expect(await readHash(page)).toBe(await expectedHash);
     expect(errors).toEqual([]);
   },

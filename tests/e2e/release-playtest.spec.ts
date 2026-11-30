@@ -66,7 +66,7 @@ test(
       // Verify clean phone landscape canvas sizing without errors.
       await page.setViewportSize({ width: 874, height: 402 });
       await step(page, 2);
-      const phoneBox = await page.locator("canvas").boundingBox();
+      const phoneBox = await page.locator("#app canvas").boundingBox();
       expect(phoneBox?.width, `${stop.fixture} phone width`).toBeGreaterThan(600);
       expect(phoneBox?.height, `${stop.fixture} phone height`).toBeGreaterThan(350);
       await page.setViewportSize({ width: 1280, height: 720 });

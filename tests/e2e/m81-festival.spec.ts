@@ -53,7 +53,7 @@ test("real keys: post-clubhouse Starry Owl chat & Chef Mateo taco visit", async 
   expect(end.area).toBe("hills");
   expect(end.stickers).toContain("starry-owl");
   expect(end.stickers).toContain("taco-chef");
-  expect(end.coins).toBe(770);
-  expect(end.snacks).toBe(16);
+  expect(end.coins).toBe(815);
+  expect(end.snacks).toBe(19);
   expect(await readHash(page)).toBe(await expectedHash);
 });

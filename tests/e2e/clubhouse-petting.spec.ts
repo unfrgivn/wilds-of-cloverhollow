@@ -42,7 +42,7 @@ test(
     ).toHaveLength(13);
 
     // Clean framing at both desktop (1280x720) and phone landscape (874x402).
-    const canvas = page.locator("canvas");
+    const canvas = page.locator("#app canvas");
     await expect.poll(async () => (await canvas.boundingBox())?.width).toBe(1280);
     await expect.poll(async () => (await canvas.boundingBox())?.height).toBe(720);
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {

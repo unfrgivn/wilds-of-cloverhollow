@@ -2372,6 +2372,26 @@ test.describe("advanced battle systems", () => {
       await resetPaused(page, "bay-duo", 25);
       await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
 
+      const energyMeter = page.locator(".battle-energy");
+      await expect(energyMeter).toBeVisible();
+      const energySummary = (await energyMeter.getAttribute("aria-label")) ?? "";
+      expect(energySummary).toMatch(
+        /^.+ Lv \d+: Health \d+ of \d+, Energy \d+ of \d+, Magic \d+ of \d+$/,
+      );
+      await expect(energyMeter).toHaveAttribute("title", energySummary);
+      await expect(energyMeter.locator(".battle-energy-row")).toHaveAttribute(
+        "aria-valuetext",
+        /^\d+\/\d+$/,
+      );
+      await expect(energyMeter.locator(".battle-stamina-row")).toHaveAttribute(
+        "aria-valuetext",
+        /^\d+\/\d+$/,
+      );
+      await expect(energyMeter.locator(".battle-magic-row")).toHaveAttribute(
+        "aria-valuetext",
+        /^\d+\/\d+$/,
+      );
+
       const cards = page.locator(".battle-portraits .battle-portrait");
       await expect(cards).toHaveCount(4);
 

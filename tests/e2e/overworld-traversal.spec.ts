@@ -1135,4 +1135,98 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "petting befriended Pond Pup blooms sanctuary-pet heart burst and Maddie blooms maddie-pet",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+
+      const seeded = await page.evaluate(async () => {
+        const isObj = (v: unknown): v is Record<string, unknown> =>
+          typeof v === "object" && v !== null && !Array.isArray(v);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return false;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return false;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return false;
+        const st = payload.state;
+        if (typeof st.ink !== "string") return false;
+        const inkObj: unknown = JSON.parse(st.ink);
+        if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+        inkObj.variablesState.pup_friend = true;
+        inkObj.variablesState.pup_with_me = true;
+        st.ink = JSON.stringify(inkObj);
+        st.area = "plaza";
+        st.player = { x: 845, y: 405 };
+        st.facing = "right";
+        st.dialogue = null;
+        st.wild = [];
+        if (isObj(st.critters)) st.critters["fountain-frog"] = "calm";
+        st.party = [
+          {
+            id: "pond-pup",
+            xp: 0,
+            x: 902,
+            y: 405,
+            facing: "left",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          },
+          {
+            id: "maddie",
+            xp: 0,
+            x: 785,
+            y: 405,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          },
+        ];
+        const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+        return res === true;
+      });
+      expect(seeded).toBe(true);
+      await step(page, 4);
+
+      // Facing right -> pet Pond Pup -> blooms "sanctuary-pet" heart-and-sparkle burst!
+      await press(page, "Enter");
+      await step(page, 5);
+      const pupBurst = (await renderInfo(page)).healBurst;
+      expect(pupBurst.active).toBe(true);
+      expect(pupBurst.kind).toBe("sanctuary-pet");
+      expect(pupBurst.particles).toBeGreaterThan(0);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m576-companion-pet-burst-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // Let burst finish, turn left to face Maddie, and verify "maddie-pet" burst still fires!
+      await step(page, 40);
+      await hold(page, "ArrowLeft", 3);
+      await step(page, 1);
+      await press(page, "Enter");
+      await step(page, 5);
+      const maddieBurst = (await renderInfo(page)).healBurst;
+      expect(maddieBurst.active).toBe(true);
+      expect(maddieBurst.kind).toBe("maddie-pet");
+      expect(maddieBurst.particles).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    },
+  );
 });

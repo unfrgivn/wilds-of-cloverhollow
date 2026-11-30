@@ -85,12 +85,10 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   textEl("span", "journal-cast-keys", footerKeys, footer);
   const treasuresBtn = makeBtn("journal-cast-btn", "Open Cast Yearbook", "☺ Cast");
   treasuresBtn.hidden = true;
-
   let openState = false, activeFilter: CastFilter = "all", activeId: CastEntryId | null = null;
   let activeExpr: PortraitExpression = "neutral", lastSig = "", playingVoice = false;
   let latestSummary: CastDirectorySummary | undefined, returnFocusEl: HTMLElement | null = null;
   let voiceStatus = "", voiceTimer: ReturnType<typeof setTimeout> | null = null;
-
   const stopVoicePulse = (clearStatus = false): void => {
     if (voiceTimer !== null) { clearTimeout(voiceTimer); voiceTimer = null; }
     playingVoice = false;
@@ -158,6 +156,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       const sel = entry.id === activeId;
       const btn = makeBtn(`journal-cast-item${sel ? " is-active" : ""}`,
         entry.met ? `${entry.displayName}, ${entry.statusLabel}` : "Unmet friend");
+      btn.title = entry.met ? `${entry.displayName} — ${entry.role}`
+        : `Unmet neighbor (${entry.homeArea})`;
       setAttrs(btn, {
         role: "listitem", "data-cast-id": entry.id, "data-met": String(entry.met),
         "data-cast-group": entry.group, "aria-current": String(sel),

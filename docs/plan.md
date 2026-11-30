@@ -18644,5 +18644,44 @@ Sound follow-ups from Milestone 37:
   Chromium + WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 576: 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX (`src/shell/tick-effects.ts`) + Backpack Charm Pins Action/Slot Hover Tooltips (`src/ui/journal-badges-card.ts`) + Strategy Bestiary & Cast Yearbook Roster Hover Tooltips (`src/ui/journal-bestiary.ts`, `src/ui/journal-cast.ts`) + Battle Energy/Life/Magic Meter W3C ARIA 1.2 `aria-valuetext` & Tooltips (`src/ui/battle-energy-meter.ts`) **Status:** ✅ Completed (2026-11-30)
+- Fixes the overworld companion petting VFX gap so petting **ALL 4-of-4
+  befriended animal companions** (`Maddie` -> `"maddie-pet"`, `Pond Pup` /
+  `Acorn Squirrel` / `Ribbon Bunny` -> `"sanctuary-pet"`) blooms a warm
+  watercolor heart-and-sparkle burst right at that companion's overworld
+  position, AND closes accessible hover tooltips & `aria-valuetext` across
+  Charm Pins, Strategy Bestiary, Cast Yearbook, and the top-left Battle Energy
+  Meter:
+  - **4-of-4 Petting Heart Bursts (`src/shell/tick-effects.ts` `254`):** removed
+    the Maddie-only guard in `triggerPet`, resolving the petted companion's
+    party coordinates for `"maddie-pet"` / `"sanctuary-pet"`.
+  - **Charm Pins, Bestiary & Cast Tooltips (`src/ui/journal-badges-card.ts`
+    `234`, `src/ui/journal-bestiary.ts` `228`, `src/ui/journal-cast.ts`
+    `289 <= 290`):** added desktop hover `title` tooltips on equipped pin chips,
+    pin action buttons, locked pins, all 36 Strategy Bestiary roster items, and
+    all 22 Cast Yearbook roster items (strict `spec.md` §1.2 Milo-nameless!).
+  - **Battle Energy Meter ARIA (`src/ui/battle-energy-meter.ts` `95`):** added
+    zero-churn `aria-valuetext` (`N/M`) on Life/EN/MP `role="meter"` rows plus
+    matching `title` tooltip on `.battle-energy` with zero CSS/pixel changes.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  or `content/` edits, zero new CSS files, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts` + `tests/e2e/journal-map.spec.ts` +
+  `tests/e2e/battle-systems.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m576-companion-pet-burst-1280.jpg` independently verified via
+  `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 389 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.66 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 16/16
+  Chromium & WebKit `overworld-traversal`, and 45/45 Chromium `battle-systems`
+  + `journal-map` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

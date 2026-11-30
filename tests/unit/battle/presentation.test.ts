@@ -1383,7 +1383,20 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
     const energyMeterSrc = readFileSync("src/ui/battle-energy-meter.ts", "utf8");
     expect(metersSrc.trimEnd().split("\n").length).toBeLessThan(250);
     expect(metersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+    expect(energyMeterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(105);
     expect(energyMeterSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(energyMeterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(290);
+    expect(energyMeterSrc).toContain(
+      'setAttribute(energyRow, "aria-valuetext", `${life.current}/${life.max}`);',
+    );
+    expect(energyMeterSrc).toContain(
+      'setAttribute(staminaRow, "aria-valuetext", `${stamina.current}/${stamina.max}`);',
+    );
+    expect(energyMeterSrc).toContain(
+      'setAttribute(magicRow, "aria-valuetext", `${magic.current}/${magic.max}`);',
+    );
+    expect(energyMeterSrc).toContain('setAttribute(energy, "aria-label", summaryLabel);');
+    expect(energyMeterSrc).toContain('setAttribute(energy, "title", summaryLabel);');
     expect(energyMeterSrc).not.toMatch(/from\s+["']\.\/battle-meters["']/);
     expect(metersSrc).toContain('from "./battle-energy-meter"');
     const matchedEnergyMeter = [...chunkGroups]

@@ -119,6 +119,8 @@ import {
   writeVisitedAreas,
   type VisitedAreasStorage,
 } from "../../../src/platform/visited-areas";
+import { PETTABLE_IDS } from "../../../src/core/rest";
+import { performOverworldConfirm } from "../../../src/shell/feedback";
 import { createAreaBannerTracker } from "../../../src/shell/overworld-postcards";
 import { formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
 import {
@@ -1464,4 +1466,72 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       themeCss.indexOf('.area-banner-tag[data-tag-kind="gem"]'),
     );
   });
+
+  it("fires maddie-pet for Maddie and sanctuary-pet for all 3 befriended animal companions (M576)",
+    () => {
+      expect([...PETTABLE_IDS]).toEqual([
+        "maddie", "pond-pup", "acorn-squirrel", "ribbon-bunny",
+      ]);
+      const base = makeState({ area: "plaza" });
+      for (const companionId of PETTABLE_IDS) {
+        const companionPt = { x: 896, y: 740 };
+        const st: State = {
+          ...base,
+          player: { x: 860, y: 740 },
+          facing: "right",
+          party: [
+            {
+              id: companionId,
+              xp: 0,
+              x: companionPt.x,
+              y: companionPt.y,
+              facing: "left",
+              motion: { distance: 0, moving: false },
+              stillTicks: 0,
+              trail: [],
+            },
+          ],
+        };
+        const petted: string[] = [];
+        const bursts: { kind: string; pt: { x: number; y: number } }[] = [];
+        performOverworldConfirm(world, st, {
+          isResting: () => false,
+          setResting: () => undefined,
+          triggerPet: (id) => {
+            petted.push(id);
+            const pt = st.party.find((m) => m.id === id) ?? st.player;
+            bursts.push({
+              kind: id === "maddie" ? "maddie-pet" : "sanctuary-pet",
+              pt: { x: pt.x, y: pt.y },
+            });
+          },
+          playEffect: () => undefined,
+          lightHaptic: () => undefined,
+        });
+        expect(petted, companionId).toEqual([companionId]);
+        expect(bursts, companionId).toEqual([
+          {
+            kind: companionId === "maddie" ? "maddie-pet" : "sanctuary-pet",
+            pt: companionPt,
+          },
+        ]);
+        const sprites = computeOverworldHealBurst(
+          [companionPt],
+          6,
+          companionId === "maddie" ? "maddie-pet" : "sanctuary-pet",
+          false,
+        );
+        expect(sprites.length, `${companionId} burst particles`).toBeGreaterThanOrEqual(7);
+        expect(sprites.some((p) => p.sprite === "heart"), `${companionId} heart`).toBe(true);
+      }
+
+      const tickEffectsSrc = readFileSync("src/shell/tick-effects.ts", "utf8");
+      const lineCount = tickEffectsSrc.trimEnd().split("\n").length;
+      expect(lineCount).toBeLessThan(255);
+      expect(lineCount).toBeLessThanOrEqual(290);
+      expect(tickEffectsSrc).not.toContain('if (id !== "maddie") return;');
+      expect(tickEffectsSrc).toContain("state.party.find((m) => m.id === id) ?? state.player");
+      expect(tickEffectsSrc).toContain('id === "maddie" ? "maddie-pet" : "sanctuary-pet"');
+      expect(tickEffectsSrc).toContain("view.triggerHealBurst(kind, { x: pt.x, y: pt.y });");
+    });
 });

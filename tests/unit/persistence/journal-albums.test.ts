@@ -2513,4 +2513,36 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       expect(count, file).toBeLessThanOrEqual(290);
     }
   });
+
+  it("wires hover tooltips for Charm Pins, Strategy Bestiary & Cast Yearbook (M576)", () => {
+    const badgesCardTs = readFileSync("src/ui/journal-badges-card.ts", "utf8");
+    const bestiaryTs = readFileSync("src/ui/journal-bestiary.ts", "utf8");
+    const castTs = readFileSync("src/ui/journal-cast.ts", "utf8");
+
+    expect(badgesCardTs).toContain("const chipLabel = `Unequip ${entry.name} (${entry.pp} PP)`;");
+    expect(badgesCardTs).toContain("chip.title = chipLabel;");
+    expect(badgesCardTs).toContain("btn.title = ariaLabel;");
+    expect(badgesCardTs).toContain("tag.title = `${entry.name} — ${entry.source}`;");
+
+    expect(bestiaryTs).toContain("itemBtn.title = entry.calmed");
+    expect(bestiaryTs).toContain("`${entry.displayName} (Lv ${entry.level ?? 1}) — Calmed`");
+    expect(bestiaryTs).toContain(
+      '`Mystery ${entry.category === "boss" ? "Mini-Boss" : "Critter"} — ${entry.regionHint}`',
+    );
+    expect(bestiaryTs).not.toMatch(/milo/i);
+
+    expect(castTs).toContain("btn.title = entry.met ? `${entry.displayName} — ${entry.role}`");
+    expect(castTs).toContain("`Unmet neighbor (${entry.homeArea})`");
+    expect(castTs).not.toMatch(/milo/i);
+
+    for (const [file, maxLines] of [
+      ["src/ui/journal-badges-card.ts", 245],
+      ["src/ui/journal-bestiary.ts", 229],
+      ["src/ui/journal-cast.ts", 290],
+    ] as const) {
+      const count = readFileSync(file, "utf8").trimEnd().split("\n").length;
+      expect(count, file).toBeLessThanOrEqual(maxLines);
+      expect(count, file).toBeLessThanOrEqual(290);
+    }
+  });
 });

@@ -44,6 +44,7 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
       setAttribute(energy, "data-low-life", low ? "on" : "off");
       setAttribute(energyRow, "aria-valuemax", String(life.max));
       setAttribute(energyRow, "aria-valuenow", String(life.current));
+      setAttribute(energyRow, "aria-valuetext", `${life.current}/${life.max}`);
       const lowSuffix = low ? ", low life — use Recover or Snack" : "";
       setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}${lowSuffix}`);
       const actor = params.actorName?.trim() ?? "";
@@ -60,6 +61,7 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
           staminaBolts, staminaCount, params.stamina ?? staminaMax, staminaMax, energyBoltIcon);
         setAttribute(staminaRow, "aria-valuemax", String(stamina.max));
         setAttribute(staminaRow, "aria-valuenow", String(stamina.current));
+        setAttribute(staminaRow, "aria-valuetext", `${stamina.current}/${stamina.max}`);
         setAttribute(staminaRow, "aria-label", `Energy ${stamina.current} of ${stamina.max}`);
         setAttribute(staminaRow, "data-energy", `${stamina.current}/${stamina.max}`);
       }
@@ -74,18 +76,20 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
           magicStars, magicCount, params.magic ?? magicMax, magicMax, magicStarIcon);
         setAttribute(magicRow, "aria-valuemax", String(magic.max));
         setAttribute(magicRow, "aria-valuenow", String(magic.current));
+        setAttribute(magicRow, "aria-valuetext", `${magic.current}/${magic.max}`);
         setAttribute(magicRow, "aria-label", `Magic ${magic.current} of ${magic.max}`);
         setAttribute(magicRow, "data-magic", `${magic.current}/${magic.max}`);
       }
 
+      let summaryLabel = `Energy ${params.energy} of ${life.max}`;
       if (actor !== "") {
         const parts = [`Health ${life.current} of ${life.max}`];
         if (stamina !== null) parts.push(`Energy ${stamina.current} of ${stamina.max}`);
         if (magic !== null) parts.push(`Magic ${magic.current} of ${magic.max}`);
-        setAttribute(energy, "aria-label", `${actor} Lv ${params.level}: ${parts.join(", ")}`);
-      } else {
-        setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`);
+        summaryLabel = `${actor} Lv ${params.level}: ${parts.join(", ")}`;
       }
+      setAttribute(energy, "aria-label", summaryLabel);
+      setAttribute(energy, "title", summaryLabel);
     },
   };
 }

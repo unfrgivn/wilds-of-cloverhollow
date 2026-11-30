@@ -307,22 +307,10 @@ export function createBattlePeekCard(root: HTMLElement): {
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
-        peek.critterId,
-        castId ?? "",
-        peek.name,
-        peek.level,
-        peek.landName,
-        peek.familiarity,
-        peek.familiarityLabel,
-        peek.checkLabel,
-        peek.favouriteTreats.join(","),
-        peek.knownFeelings === null ? "hidden" : peek.knownFeelings.join(","),
-        peek.tip,
-        intentNote ?? "",
-        statusNote ?? "",
-        oddsNote ?? "",
-        pinsNote ?? "",
-        phase2Note ?? "",
+        peek.critterId, castId ?? "", peek.name, peek.level, peek.landName, peek.familiarity,
+        peek.familiarityLabel, peek.checkLabel, peek.favouriteTreats.join(","),
+        peek.knownFeelings === null ? "hidden" : peek.knownFeelings.join(","), peek.tip,
+        intentNote ?? "", statusNote ?? "", oddsNote ?? "", pinsNote ?? "", phase2Note ?? "",
         pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
       if (sig === lastPeekSig) return;

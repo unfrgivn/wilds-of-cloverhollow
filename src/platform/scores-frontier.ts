@@ -5,8 +5,7 @@ const bayScore: Score = {
   bpm: 108, stepsPerBar: 16, bars: 8,
   tracks: [
     {
-      voice: "harp",
-      gain: 0.58,
+      voice: "harp", gain: 0.58,
       notes: [
         ...arp(0, [62, 66, 69, 73, 69, 66], 2, 2.5, 0.56), ...chord(12, [66, 69, 73], 3, 0.5),
         ...arp(16, [59, 62, 66, 69, 66, 62], 2, 2.5, 0.54), ...chord(28, [62, 66, 69], 3, 0.48),
@@ -19,8 +18,7 @@ const bayScore: Score = {
       ],
     },
     {
-      voice: "flute",
-      gain: 0.62,
+      voice: "flute", gain: 0.62,
       notes: [
         ...phrase(0, [
           [0, 74, 3, 0.72], [3, 78, 3, 0.74], [6, 81, 4, 0.78], [10, 78, 3, 0.7],
@@ -37,8 +35,7 @@ const bayScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.5,
+      voice: "bass", gain: 0.5,
       notes: [
         [0, 50, 5, 0.66], [6, 45, 4, 0.58], [12, 50, 3, 0.56],
         [16, 47, 5, 0.64], [22, 42, 4, 0.56], [28, 47, 3, 0.54],
@@ -51,8 +48,7 @@ const bayScore: Score = {
       ],
     },
     {
-      voice: "shaker",
-      gain: 0.24,
+      voice: "shaker", gain: 0.24,
       notes: pulseBars(8, 16, [
         [0, 80, 1, 0.42], [4, 76, 1, 0.28], [6, 80, 1, 0.36],
         [8, 80, 1, 0.42], [12, 76, 1, 0.3], [14, 80, 1, 0.34],
@@ -66,8 +62,7 @@ const passScore: Score = {
   bpm: 86, stepsPerBar: 12, bars: 8,
   tracks: [
     {
-      voice: "celesta",
-      gain: 0.62,
+      voice: "celesta", gain: 0.62,
       notes: [
         ...phrase(0, [
           [0, 75, 4, 0.72], [4, 79, 4, 0.76], [8, 82, 4, 0.8],
@@ -84,8 +79,7 @@ const passScore: Score = {
       ],
     },
     {
-      voice: "pad",
-      gain: 0.42,
+      voice: "pad", gain: 0.42,
       notes: padBars([
         [51, 58, 63, 67], // Ebmaj7
         [48, 55, 60, 63], // Cm7

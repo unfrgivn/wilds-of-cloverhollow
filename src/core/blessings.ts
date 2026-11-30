@@ -318,27 +318,19 @@ export function applyBlessingCheckSpec(
   }
   if (spec.kind === "ring") {
     if (effects.harmonyTimingBonus <= 0) return spec;
-    const maxWin = Math.max(
-      1,
-      Math.min(spec.targetTick - 1, spec.ticks - 1 - spec.targetTick),
-    );
+    const maxWin = Math.max(1, Math.min(spec.targetTick - 1, spec.ticks - 1 - spec.targetTick));
     const greatWindow = Math.min(maxWin, spec.greatWindow + effects.harmonyTimingBonus);
     const goodWindow = Math.min(
-      maxWin,
-      Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
+      maxWin, Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
     );
     return { ...spec, greatWindow, goodWindow };
   }
   if (spec.kind === "charge") {
     if (effects.harmonyTimingBonus <= 0) return spec;
-    const maxWin = Math.max(
-      1,
-      Math.min(spec.targetTick - 1, spec.maxTicks - 1 - spec.targetTick),
-    );
+    const maxWin = Math.max(1, Math.min(spec.targetTick - 1, spec.maxTicks - 1 - spec.targetTick));
     const greatWindow = Math.min(maxWin, spec.greatWindow + effects.harmonyTimingBonus);
     const goodWindow = Math.min(
-      maxWin,
-      Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
+      maxWin, Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
     );
     return { ...spec, greatWindow, goodWindow };
   }

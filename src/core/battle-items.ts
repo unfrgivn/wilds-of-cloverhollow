@@ -294,10 +294,8 @@ export function applySpecialtyTreat(
     : battle.sparkle;
   const afterConsume = saver.saved ? saver.state : consumeTreat(saver.state, treat.id);
   const patches = buildVitalRestorePatches(
-    world, state, battle, target,
-    treat.energy + healBonus + mods.snackExtraEnergy,
-    treatStaminaValue(treat),
-    treatMagicValue(treat),
+    world, state, battle, target, treat.energy + healBonus + mods.snackExtraEnergy,
+    treatStaminaValue(treat), treatMagicValue(treat),
   );
   const applied = applyBattleVitals(world, afterConsume, message, patches);
   const updated: Battle = {
@@ -347,14 +345,11 @@ export function stepAllyTarget(
   if (action === "recover") return applyRecoverAction(world, state, nextBase, clean, target);
   const { answered, windUp, feelingId } = answerFeeling(world, clean, "snack");
   if (action === "snack") {
-    return applyPlainSnack(
-      world, state, nextBase, clean, critter, answered, windUp, feelingId, weatherMode, target,
-    );
+    return applyPlainSnack(world, state, nextBase, clean, critter, answered, windUp, feelingId,
+      weatherMode, target);
   }
-  return applySpecialtyTreat(
-    world, state, nextBase, clean, critter, action.treatId, answered, windUp, target,
-    feelingId, weatherMode,
-  );
+  return applySpecialtyTreat(world, state, nextBase, clean, critter, action.treatId, answered,
+    windUp, target, feelingId, weatherMode);
 }
 
 export function stepTreatMenu(
@@ -377,27 +372,23 @@ export function stepTreatMenu(
     input.choose < items.length ? input.choose : undefined;
   if (tapped === undefined && !confirm) return { ...nextBase, battle: next };
   const picked = items[tapped ?? currentSelected];
-  if (picked === undefined || picked.id === "back")
+  if (picked === undefined || picked.id === "back") {
     return { ...nextBase, battle: closeTreatMenu(next) };
+  }
   if (battleRosterIds(world, state).length >= 2) {
     const { treatMenu: _menu, ...withoutMenu } = next;
     const action = picked.id === "snack" ? "snack" : { treatId: picked.id };
     const selected = defaultAllyTargetIndex(world, state, next);
     const treatSelected = tapped ?? currentSelected;
-    return {
-      ...nextBase,
-      battle: { ...withoutMenu, treatSelected, allyTarget: { action, selected } },
-    };
+    return { ...nextBase, battle: { ...withoutMenu, treatSelected,
+      allyTarget: { action, selected } } };
   }
   const { answered, windUp, feelingId } = answerFeeling(world, next, "snack");
   const closed = closeTreatMenu(next);
   if (picked.id === "snack") {
-    return applyPlainSnack(
-      world, state, nextBase, closed, critter, answered, windUp, feelingId, weatherMode, "fae",
-    );
+    return applyPlainSnack(world, state, nextBase, closed, critter, answered, windUp, feelingId,
+      weatherMode, "fae");
   }
-  return applySpecialtyTreat(
-    world, state, nextBase, closed, critter, picked.id, answered, windUp, "fae",
-    feelingId, weatherMode,
-  );
+  return applySpecialtyTreat(world, state, nextBase, closed, critter, picked.id, answered, windUp,
+    "fae", feelingId, weatherMode);
 }

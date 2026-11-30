@@ -48,15 +48,10 @@ export function duckFilterCutoff(duck: boolean): number {
 }
 
 export function resumeBarStep(
-  track: PlayableTrack,
-  savedStep: number | undefined,
-  totalSteps: number,
-  stepsPerBar: number,
+  track: PlayableTrack, savedStep: number | undefined, totalSteps: number, stepsPerBar: number,
 ): number {
   if (
-    FRESH_START_TRACKS.has(track) ||
-    savedStep === undefined ||
-    !Number.isFinite(savedStep) ||
+    FRESH_START_TRACKS.has(track) || savedStep === undefined || !Number.isFinite(savedStep) ||
     !Number.isFinite(totalSteps) || totalSteps <= 0 ||
     !Number.isFinite(stepsPerBar) || stepsPerBar <= 0
   ) return 0;
@@ -64,9 +59,7 @@ export function resumeBarStep(
   return Math.floor(wrapped / stepsPerBar) * stepsPerBar;
 }
 
-function isPlayableTrack(track: MusicTrack): track is PlayableTrack {
-  return track !== "silent";
-}
+function isPlayableTrack(track: MusicTrack): track is PlayableTrack { return track !== "silent"; }
 
 function compileScore(score: Score): CompiledScore {
   const totalSteps = score.stepsPerBar * score.bars;
@@ -82,10 +75,7 @@ function compileScore(score: Score): CompiledScore {
   return { score, totalSteps, stepSeconds: 60 / score.bpm / 4, byStep };
 }
 
-export function createMusicPlayer(
-  context: AudioContext,
-  destination: AudioNode,
-): MusicPlayer {
+export function createMusicPlayer(context: AudioContext, destination: AudioNode): MusicPlayer {
   const compiled = new Map<PlayableTrack, CompiledScore>();
   const getCompiled = (track: PlayableTrack): CompiledScore => {
     const existing = compiled.get(track);

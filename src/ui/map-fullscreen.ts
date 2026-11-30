@@ -290,36 +290,28 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const hereLand = view.lands.find((land) => land.id === view.currentLand);
     const starAnchor = hereLandmark !== undefined
       ? { x: hereLandmark.x, y: hereLandmark.y, landId: hereLandmark.landId }
-      : hereLand !== undefined
-        ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id }
-        : null;
+      : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
     star.hidden = starAnchor === null;
     setAttribute(star, "data-land", starAnchor?.landId ?? "");
     if (starAnchor !== null) {
       star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`;
     }
-
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
     if (goalTarget !== null) {
       storyBeacon.root.style.left = `${goalTarget.land.x}px`;
       storyBeacon.root.style.top = `${goalTarget.land.y}px`;
     }
-
-    syncSelectionClasses();
-    syncHudState();
+    syncSelectionClasses(); syncHudState();
   };
-
   if (typeof window !== "undefined") {
     window.addEventListener("resize", () => { if (!overlay.hidden) applyViewport(vp, false); });
   }
-
   const panDirection = (dir: MapPanDirection): boolean => {
     if (overlay.hidden) return false;
     const { w, h } = viewSize();
     const { dx, dy } = mapPanVectorForDirection(dir, MAP_KEY_PAN_STEP);
-    applyViewport(panMapViewport(vp, dx, dy, w, h), true);
-    return true;
+    applyViewport(panMapViewport(vp, dx, dy, w, h), true); return true;
   };
   const zoomStep = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
@@ -328,9 +320,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const stepFilter = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
     const idx = ATLAS_FILTER_SPECS.findIndex((spec) => spec.id === activeFilter);
-    const next = ATLAS_FILTER_SPECS[
-      cycleIndex(idx < 0 ? 0 : idx, ATLAS_FILTER_SPECS.length, delta)
-    ];
+    const nextIdx = cycleIndex(idx < 0 ? 0 : idx, ATLAS_FILTER_SPECS.length, delta);
+    const next = ATLAS_FILTER_SPECS[nextIdx];
     if (next !== undefined) setFilter(next.id);
     return true;
   };

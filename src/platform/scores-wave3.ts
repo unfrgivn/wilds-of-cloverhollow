@@ -10,10 +10,7 @@ function stepBass(
     const base = bar * stepsPerBar;
     if (bar === bars.length - 1 && second === first) {
       out.push([base, first, stepsPerBar - 2, vel1 + 0.02]);
-    } else {
-      out.push([base, first, dur1, vel1]);
-      out.push([base + secondOffset, second, dur2, vel2]);
-    }
+    } else out.push([base, first, dur1, vel1], [base + secondOffset, second, dur2, vel2]);
   });
   return out;
 }
@@ -22,9 +19,7 @@ function walkBass(bars: readonly (readonly [number, number, number, number])[]):
   const out: NoteEvent[] = [];
   bars.forEach((notes, bar) => {
     const base = bar * 16;
-    notes.forEach((midi, beat) => {
-      out.push([base + beat * 4, midi, 3.2, beat === 0 ? 0.64 : 0.52]);
-    });
+    notes.forEach((midi, beat) => out.push([base + beat * 4, midi, 3.2, beat === 0 ? 0.64 : 0.52]));
   });
   return out;
 }
@@ -33,8 +28,7 @@ function halfChords(bars: readonly (readonly number[])[], vel = 0.42): NoteEvent
   const out: NoteEvent[] = [];
   bars.forEach((triad, bar) => {
     const base = bar * 16;
-    out.push(...chord(base, triad, 6.5, vel));
-    out.push(...chord(base + 8, triad, 6.5, vel * 0.86));
+    out.push(...chord(base, triad, 6.5, vel), ...chord(base + 8, triad, 6.5, vel * 0.86));
   });
   return out;
 }

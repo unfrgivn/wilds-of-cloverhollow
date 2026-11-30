@@ -41,9 +41,10 @@ export {
 
 export {
   battleCheckOverlay, buildBattleHudView, buildCommandMenuView, buildCreditsView,
-  buildDialogueView, buildHudHintsView, buildJournalView, buildRewardStickerView, cropCreditFrame,
-  keepsBattleArrows, resolveCreditPortrait, type AtlasFrameResolver, type BattleHudViewParams,
-  type DialogueViewParams, type HudHintsViewParams, type JournalArt, type JournalViewParams,
+  buildDialogueView, buildEncoreVictoryView, buildHudHintsView, buildJournalView,
+  buildRewardStickerView, cropCreditFrame, keepsBattleArrows, resolveCreditPortrait,
+  type AtlasFrameResolver, type BattleHudViewParams, type DialogueViewParams,
+  type EncoreVictoryView, type HudHintsViewParams, type JournalArt, type JournalViewParams,
   type RewardStickerView, type StickerPrizeArt,
 } from "./view-models";
 

@@ -86,6 +86,14 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
       event.target instanceof HTMLElement &&
       event.target.closest("input, textarea, select") !== null
     ) return;
+    if (
+      !section.hidden &&
+      !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.code === "Backspace"
+    ) {
+      event.preventDefault();
+      return;
+    }
     const picked = battleDefeatDigitChoice(event, !section.hidden);
     if (picked === null) return;
     event.preventDefault(); event.stopPropagation(); choose(picked);

@@ -12,6 +12,7 @@ import {
   landStickerProgress,
   mapBusRoutes,
   rollAttackGrade,
+  setInkVariables,
   stableHash,
   startBattle,
   step,
@@ -51,6 +52,7 @@ import { isReducedMotionActive } from "../../../src/platform/reduced-motion";
 import { stickVector } from "../../../src/platform/stick";
 import { TouchInput, tracePointer } from "../../../src/platform/touch";
 import { computePromptScreenView } from "../../../src/render/view-projections";
+import { createDiscoveryController } from "../../../src/shell/discoveries";
 import { createGamepadShortcutsPoller } from "../../../src/shell/input-gamepad";
 import {
   canBattleDigitPick,
@@ -71,6 +73,7 @@ import {
   type OverworldPointerTarget,
 } from "../../../src/shell/overworld-pointer";
 import { battleDefeatDigitChoice } from "../../../src/ui/battle-defeat";
+import type { DiscoveryCardOverlay } from "../../../src/ui/discovery-card";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
 import { hudHintKeys } from "../../../src/ui/hud-hints";
 import { stepStripIndex } from "../../../src/ui/journal-camp";
@@ -1229,6 +1232,79 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain("applyModalScrollKey([card], key)");
     expect(weatherSrc).toContain('!event.repeat && !event.shiftKey && noMod && code === "KeyR"');
     expect(weatherSrc).toContain('selectMode("auto")');
+
+    const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
+    expect(defeatUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    const defeatBsIdx = defeatUiSrc.indexOf('event.code === "Backspace"');
+    expect(defeatBsIdx).toBeGreaterThan(-1);
+    const defeatBsWindow = defeatUiSrc.slice(Math.max(0, defeatBsIdx - 120), defeatBsIdx + 90);
+    expect(defeatBsWindow).toContain("!section.hidden");
+    expect(defeatBsWindow).toContain("!event.ctrlKey && !event.metaKey && !event.altKey");
+    expect(defeatBsWindow).toContain("event.preventDefault();");
+
+    const discoveriesSrc = readFileSync("src/shell/discoveries.ts", "utf8");
+    expect(discoveriesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(discoveriesSrc).toContain('event.code === "PageDown"');
+    expect(discoveriesSrc).toContain('event.code === "PageUp"');
+    expect(discoveriesSrc).toContain(
+      '(!event.shiftKey && (event.code === "KeyD" || event.code === "BracketRight"))',
+    );
+    expect(discoveriesSrc).toContain(
+      '(!event.shiftKey && (event.code === "KeyA" || event.code === "BracketLeft"))',
+    );
+
+    const plazaFix = fixtures.plaza;
+    if (plazaFix === undefined) throw new Error("missing plaza fixture");
+    const discBase = createState(world, plazaFix);
+    const discUnlocked: State = {
+      ...discBase,
+      ink: setInkVariables(discBase.ink, { has_lantern: true }),
+    };
+    const stubCard: DiscoveryCardOverlay = {
+      isOpen: () => true,
+      open: () => undefined,
+      render: () => undefined,
+      close: () => undefined,
+      onDismiss: () => undefined,
+    };
+    const disc = createDiscoveryController({
+      world,
+      card: stubCard,
+      initialState: discBase,
+      playCue: () => undefined,
+      lightHaptic: () => undefined,
+      swallow: () => undefined,
+      clearTaps: () => undefined,
+      invalidate: () => undefined,
+      preferenceAdapter: { get: async () => null, set: async () => undefined },
+      autoBindKeyboard: false,
+    });
+    disc.observe(discUnlocked, true);
+    disc.syncPresentation({ canShow: true, inputMode: "keyboard", touchActive: false, tick: 1 });
+    expect(disc.activeStepCount()).toBe(3);
+    expect(disc.activeStepIndex()).toBe(0);
+    const discShortcuts = disc.shortcuts();
+    // Shift+[ / Shift+] / Shift+D / Shift+A do not step accidentally
+    discShortcuts.handleKeydown(makeKeyEvent("BracketRight", { shiftKey: true }).event);
+    discShortcuts.handleKeydown(makeKeyEvent("KeyD", { shiftKey: true }).event);
+    expect(disc.activeStepIndex()).toBe(0);
+    // PageDown / PageUp and unmodified BracketRight / BracketLeft step smoothly
+    const pgDn = makeKeyEvent("PageDown");
+    expect(discShortcuts.handleKeydown(pgDn.event)).toBe(true);
+    expect(pgDn.prevented()).toBe(true);
+    expect(disc.activeStepIndex()).toBe(1);
+    discShortcuts.handleKeydown(makeKeyEvent("BracketRight").event);
+    expect(disc.activeStepIndex()).toBe(2);
+    discShortcuts.handleKeydown(makeKeyEvent("BracketLeft", { shiftKey: true }).event);
+    discShortcuts.handleKeydown(makeKeyEvent("KeyA", { shiftKey: true }).event);
+    expect(disc.activeStepIndex()).toBe(2);
+    const pgUp = makeKeyEvent("PageUp");
+    expect(discShortcuts.handleKeydown(pgUp.event)).toBe(true);
+    expect(pgUp.prevented()).toBe(true);
+    expect(disc.activeStepIndex()).toBe(1);
+    discShortcuts.handleKeydown(makeKeyEvent("BracketLeft").event);
+    expect(disc.activeStepIndex()).toBe(0);
+
     expect(violations).toEqual([]);
   });
 });

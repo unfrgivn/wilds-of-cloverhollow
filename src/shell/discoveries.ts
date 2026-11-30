@@ -260,12 +260,14 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (event.code === "Enter" || event.code === "Space" || event.code === "KeyZ") {
       return consume(event, () => primaryAction("ui"));
     }
-    if (event.code === "ArrowRight" || event.code === "KeyD" || event.code === "BracketRight") {
-      return consume(event, () => nextStep("ui"));
-    }
-    if (event.code === "ArrowLeft" || event.code === "KeyA" || event.code === "BracketLeft") {
-      return consume(event, () => prevStep("ui"));
-    }
+    if (
+      event.code === "ArrowRight" || event.code === "PageDown" ||
+      (!event.shiftKey && (event.code === "KeyD" || event.code === "BracketRight"))
+    ) return consume(event, () => nextStep("ui"));
+    if (
+      event.code === "ArrowLeft" || event.code === "PageUp" ||
+      (!event.shiftKey && (event.code === "KeyA" || event.code === "BracketLeft"))
+    ) return consume(event, () => prevStep("ui"));
     if (!event.shiftKey && event.code === "Home") {
       return consume(event, () => selectStep(0));
     }

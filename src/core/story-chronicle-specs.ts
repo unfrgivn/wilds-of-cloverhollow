@@ -199,31 +199,21 @@ export const CLUE_SPECS: readonly ClueSpec[] = [
 
 export const SCENE_SPECS: readonly SceneSpec[] = [
   {
-    cutsceneId: "dawn-wakeup",
-    title: "Sunny Morning Wakeup",
-    areaLabel: "Fae's Bedroom",
+    cutsceneId: "dawn-wakeup", title: "Sunny Morning Wakeup", areaLabel: "Fae's Bedroom",
     hint: "Begin Fae's cozy adventure in her bedroom.",
   },
   {
-    cutsceneId: "plaza-hood-sighting",
-    title: "A Flash of Purple",
-    areaLabel: "Cloverhollow Plaza",
+    cutsceneId: "plaza-hood-sighting", title: "A Flash of Purple", areaLabel: "Cloverhollow Plaza",
     hint: "Read the Town Plaza notice board.",
   },
   {
-    cutsceneId: "milo-school-sketch",
-    maskedId: "clue-school-sketch",
-    flag: "milo_beat_school",
-    title: "Rocket Margin Sketch",
-    areaLabel: "School Classroom",
+    cutsceneId: "milo-school-sketch", maskedId: "clue-school-sketch", flag: "milo_beat_school",
+    title: "Rocket Margin Sketch", areaLabel: "School Classroom",
     hint: "Inspect the classroom art wall between bells.",
   },
   {
-    cutsceneId: "milo-plaza-raccoon",
-    maskedId: "clue-plaza-raccoon",
-    flag: "milo_beat_plaza",
-    title: "Apple for a Stray",
-    areaLabel: "Cloverhollow Plaza",
+    cutsceneId: "milo-plaza-raccoon", maskedId: "clue-plaza-raccoon", flag: "milo_beat_plaza",
+    title: "Apple for a Stray", areaLabel: "Cloverhollow Plaza",
     hint: "Check near the grocery crates in Town Plaza.",
   },
   {

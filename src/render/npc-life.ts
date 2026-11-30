@@ -301,15 +301,7 @@ export class NpcLifeController {
       if (this.reactionPuffs.length >= NPC_REACTION_POOL_SIZE) {
         this.reactionPuffs.shift();
       }
-      this.reactionPuffs.push({
-        x: x + ox,
-        y: y + oy,
-        vx,
-        vy,
-        bornTick: tick,
-        tint,
-        kind,
-      });
+      this.reactionPuffs.push({ x: x + ox, y: y + oy, vx, vy, bornTick: tick, tint, kind });
     }
   }
 

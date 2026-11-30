@@ -218,9 +218,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
 
   const renderWorld = (view: JournalMapView): void => {
-    latestView = view;
-    latestPins = resolveAtlasPins(view);
-    latestLandmarks = view.landmarks ?? [];
+    latestView = view; latestPins = resolveAtlasPins(view); latestLandmarks = view.landmarks ?? [];
 
     const nextLandsSig = view.lands
       .map((l) => `${l.id}:${l.name}:${l.busStop}:${l.x}:${l.y}:${latestPins.get(l.id)?.busStop}`)
@@ -248,22 +246,18 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
     });
-    const nextBadgesSig = badged
-      .map(({ land, pin, flags }) =>
-        `${land.id}:${flags.hasGem ? pin.gemsRemaining : 0}:${flags.hasBoss ? 1 : 0}:` +
-        `${flags.hasGarden ? 1 : 0}:${flags.hasComplete ? 1 : 0}`,
-      ).join("|");
+    const nextBadgesSig = badged.map(({ land, pin, flags }) =>
+      `${land.id}:${flags.hasGem ? pin.gemsRemaining : 0}:${flags.hasBoss ? 1 : 0}:` +
+      `${flags.hasGarden ? 1 : 0}:${flags.hasComplete ? 1 : 0}`).join("|");
     if (nextBadgesSig !== badgesSig) {
       badgesSig = nextBadgesSig;
       renderFullscreenBadges(badgesLayer, badged);
     }
 
     const revealedLandmarks = latestLandmarks.filter((lm) => lm.revealed);
-    const nextLandmarksSig = revealedLandmarks
-      .map((lm) =>
-        `${lm.id}:${lm.isCurrent}:${lm.puzzlesSolved}/${lm.puzzlesTotal}:` +
-        `${lm.hasActiveBoss}:${lm.hasUnfoundGem}`,
-      ).join("|");
+    const nextLandmarksSig = revealedLandmarks.map((lm) =>
+      `${lm.id}:${lm.isCurrent}:${lm.puzzlesSolved}/${lm.puzzlesTotal}:` +
+      `${lm.hasActiveBoss}:${lm.hasUnfoundGem}`).join("|");
     if (nextLandmarksSig !== landmarksSig) {
       landmarksSig = nextLandmarksSig;
       renderFullscreenLandmarks(landmarksLayer, revealedLandmarks,

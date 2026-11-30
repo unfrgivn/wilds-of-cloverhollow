@@ -194,10 +194,7 @@ const cavernScore: Score = {
 const hillsScore: Score = {
   bpm: 110, stepsPerBar: 16, bars: 8,
   tracks: [
-    {
-      voice: "harp",
-      gain: 0.54,
-      notes: [
+    { voice: "harp", gain: 0.54, notes: [
         ...arp(0, [57, 61, 64, 69, 73, 69], 2, 2.5, 0.56), ...chord(12, [61, 64, 69], 3, 0.5),
         ...arp(16, [56, 59, 64, 68, 71, 68], 2, 2.5, 0.54), ...chord(28, [59, 64, 68], 3, 0.48),
         ...arp(32, [54, 57, 61, 64, 69, 64], 2, 2.5, 0.54), ...chord(44, [57, 61, 64], 3, 0.48),
@@ -209,10 +206,7 @@ const hillsScore: Score = {
         ...arp(120, [57, 61, 64, 69], 2, 3, 0.56),
       ],
     },
-    {
-      voice: "flute",
-      gain: 0.64,
-      notes: [
+    { voice: "flute", gain: 0.64, notes: [
         // A phrase (bars 0-3)
         ...phrase(0, [
           [0, 73, 3, 0.74], [3, 76, 3, 0.76], [6, 81, 4, 0.8], [10, 76, 3, 0.72],
@@ -230,10 +224,7 @@ const hillsScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "marimba",
-      gain: 0.44,
-      notes: [
+    { voice: "marimba", gain: 0.44, notes: [
         [4, 69, 2, 0.56], [8, 73, 2, 0.58], [12, 69, 2, 0.52],
         [20, 68, 2, 0.54], [24, 71, 2, 0.56], [28, 68, 2, 0.52],
         [36, 69, 2, 0.56], [40, 73, 2, 0.58], [44, 69, 2, 0.52],

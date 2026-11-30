@@ -119,11 +119,7 @@ export function addEffect(state: State, kind: CutsceneEffectKind, at: Point): St
   const cs = state.cutscene;
   if (cs === undefined) return state;
   const next: CutsceneEffectState = {
-    kind,
-    x: at.x,
-    y: at.y,
-    elapsed: 0,
-    duration: CUTSCENE_EFFECT_TICKS,
+    kind, x: at.x, y: at.y, elapsed: 0, duration: CUTSCENE_EFFECT_TICKS,
   };
   return withCutscene(state, { effects: [...cs.effects, next] });
 }
@@ -154,10 +150,7 @@ export function setActorPose(state: State, ref: string, pose: CutscenePose | und
 }
 
 export function setActorFacing(
-  world: World,
-  state: State,
-  ref: string,
-  direction: Direction,
+  world: World, state: State, ref: string, direction: Direction,
 ): State {
   const cs = state.cutscene;
   if (cs === undefined) return state;
@@ -259,9 +252,7 @@ export function moveActorTo(
 }
 
 export function resolveCameraTarget(
-  world: World,
-  state: State,
-  target: CutsceneCameraTarget,
+  world: World, state: State, target: CutsceneCameraTarget,
 ): Point {
   if (target === "fae") return { x: state.player.x, y: state.player.y };
   if (typeof target === "string") {

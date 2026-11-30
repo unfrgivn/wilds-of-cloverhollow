@@ -54,7 +54,7 @@ describe("purity scan comment stripping", () => {
 });
 
 describe("repository architecture invariants", () => {
-  it("enforces global <=380-line src/ ceiling, zero any/non-const as, and crash-proof I/O", () => {
+  it("enforces global <=375-line src/ ceiling, zero any/non-const as, and crash-proof I/O", () => {
     const files = srcTsFiles().sort();
     expect(files.length).toBeGreaterThanOrEqual(570);
     expect(files).toContain("src/main.ts");
@@ -67,7 +67,7 @@ describe("repository architecture invariants", () => {
       const raw = readFileSync(file, "utf8");
       if (file !== "src/core/types.ts") {
         const lines = raw.trimEnd().split("\n").length;
-        if (lines > 380) overLimit.push(`${file}:${lines}`);
+        if (lines > 375) overLimit.push(`${file}:${lines}`);
       }
       const code = stripStringLiterals(stripComments(raw))
         .replace(/^import\b[\s\S]*?from\s+["'][^"']*["'];?/gm, "")

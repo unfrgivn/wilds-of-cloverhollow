@@ -61,17 +61,14 @@ export function stepJournalPage(current: JournalPage, delta: -1 | 1): JournalPag
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 
-// Fae's supplies, each a pill with its count: a gold coin and a cookie for
-// her snacks on the notes page's heading row (`journal-supply`), and her
-// tickets on the PRIZES heading (`journal-tickets`, the same pill).
+// Fae's supplies pills: gold coin & cookie on the notes heading (`journal-supply`),
+// and tickets on the PRIZES heading (`journal-tickets`).
 const supplyMarkup = {
   coins: coinMarkup, snacks: cookieMarkup, gems: gemMarkup, tickets: ticketMarkup,
 } as const;
 
-function supply(kind: keyof typeof supplyMarkup, label: string): {
-  root: HTMLElement;
-  count: HTMLSpanElement;
-} {
+function supply(kind: keyof typeof supplyMarkup, label: string):
+  { root: HTMLElement; count: HTMLSpanElement } {
   const pill = kind === "tickets" ? "journal-tickets" : "journal-supply";
   const root: HTMLElement = kind === "gems"
     ? Object.assign(element("button", `${pill} journal-gems`), { type: "button" })
@@ -85,8 +82,7 @@ function supply(kind: keyof typeof supplyMarkup, label: string): {
   return { root, count };
 }
 
-export type JournalControl = JournalOptionsHandlers &
-  JournalCampHandlers & {
+export type JournalControl = JournalOptionsHandlers & JournalCampHandlers & {
     render: (view: JournalView) => void;
     setPage: (page: JournalPage) => void; stepPage: (delta: -1 | 1) => void;
     scrollActivePage: (deltaY: number) => boolean;
@@ -143,8 +139,7 @@ export function createJournal(root: HTMLElement): JournalControl {
 
   const sliderSteppers = new Map<EventTarget, (direction: -1 | 1) => void>();
   const optionsPage = createJournalOptionsPage({
-    sliderSteppers,
-    onMirrorAudioLevel: (next) => syncSlider(volume.button, volume.value, next),
+    sliderSteppers, onMirrorAudioLevel: (next) => syncSlider(volume.button, volume.value, next),
   });
   const bestiary = createJournalBestiary({
     onBeforeOpen: () => { fieldOverlays.closeAll(); fullscreenMap.close(); },
@@ -172,8 +167,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   const openFullscreenMap = (trigger?: HTMLElement | null): boolean => {
     if (latestView === null) return false;
     bestiary.clear(); fieldOverlays.closeAll();
-    fullscreenMap.open(latestView, trigger);
-    return true;
+    fullscreenMap.open(latestView, trigger); return true;
   };
   const inspectField = (kind: "sticker" | "fish" | "keepsake", id: string): void => {
     bestiary.clear(); fieldOverlays.inspect({ kind, id }, latestView);
@@ -252,8 +246,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     togglePins: () => {
       if (fieldOverlays.isPinsOpen()) { fieldOverlays.closePins(); return true; }
       if (hasOpenOverlay() || latestView?.badges === undefined) return false;
-      fieldOverlays.openPins(latestView);
-      return true;
+      fieldOverlays.openPins(latestView); return true;
     },
   });
   document.addEventListener("keydown", nav.handleKeydown);
@@ -264,9 +257,8 @@ export function createJournal(root: HTMLElement): JournalControl {
     bestiary.clear(); fieldOverlays.openGems(latestView, gems.root);
   });
   audio.addEventListener("click", () => optionsPage.toggleAudio());
-  sliderSteppers.set(
-    volume.button, wireSlider(volume.button, volume.value, () => optionsPage.setAudioLevel),
-  );
+  sliderSteppers.set(volume.button, wireSlider(volume.button, volume.value,
+    () => optionsPage.setAudioLevel));
 
   return {
     setPage, stepPage, hasOpenOverlay,
@@ -285,10 +277,8 @@ export function createJournal(root: HTMLElement): JournalControl {
       : bestiary.isOpen() ? bestiary.stepEntry(delta) : fieldOverlays.stepFieldNote(delta),
     navigateOverlay: (dir) => {
       if (fullscreenMap.isOpen()) return fullscreenMap.panDirection(dir);
-      if (bestiary.isOpen()) {
-        if (dir === "left" || dir === "right") return bestiary.stepEntry(dir === "right" ? 1 : -1);
-        return stepOverlayFocus(bestiary.overlay, dir);
-      }
+      if (bestiary.isOpen()) return dir === "left" || dir === "right"
+        ? bestiary.stepEntry(dir === "right" ? 1 : -1) : stepOverlayFocus(bestiary.overlay, dir);
       return fieldOverlays.navigateOverlay(dir);
     },
     activateOverlay: () => fullscreenMap.isOpen() ? activateOverlayButton(fullscreenMap.root)

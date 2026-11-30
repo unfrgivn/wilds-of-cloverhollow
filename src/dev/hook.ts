@@ -29,12 +29,8 @@ export type CloverhollowHook = {
   pause: () => void;
   resume: () => void;
   isPaused: () => boolean;
-  step: (ticks: number) => Promise<{
-    tick: number;
-    x: number;
-    y: number;
-    facing: State["facing"];
-  }>;
+  step: (ticks: number) => Promise<
+    { tick: number; x: number; y: number; facing: State["facing"] }>;
   input: (frame: ActionFrame, ticks: number) => void;
   getState: () => State;
   hash: () => string;
@@ -200,12 +196,7 @@ export function installHook(deps: {
       await deps.ensureArea(moved);
       deps.render();
       const state = deps.get();
-      return {
-        tick: state.tick,
-        x: state.player.x,
-        y: state.player.y,
-        facing: state.facing,
-      };
+      return { tick: state.tick, x: state.player.x, y: state.player.y, facing: state.facing };
     },
     input: deps.input.queue,
     getState: () => structuredClone(deps.get()),
@@ -369,8 +360,4 @@ export function installShellHook(deps: {
   });
 }
 
-declare global {
-  interface Window {
-    __cloverhollow?: CloverhollowHook;
-  }
-}
+declare global { interface Window { __cloverhollow?: CloverhollowHook; } }

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 466 + Phase D + PR #80/#81/#82 Complete: 100% Post-Boss-Chests & Post-Stamp-Preview E2E CI Restoration — 13 Legacy #app canvas Strict-Mode Fixes, 15 Post-Chest Story/Economy E2E Updates & vision-Audited Chromium+WebKit Baseline Sync Across 30 Specs, Interactive Field Treasures Dream Blessings Inspector + 0..13 Progress Meter & Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture + 31/31 Non-Shrinking Entrances + Historic <=395-Line Global src/ Gate, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Harmony Flute Wheel Shift-Safe & Hold-Repeat Guard, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Photo Touch Bar Live VoiceOver Weather Sync, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 467 + Phase D + PR #80/#81/#82 Complete: Keepsake Dream Blessing Awakened Celebration Toast & Overworld Boss-Room Treasure Chest / Keepsake "keepsake-found" Golden-Lavender Burst VFX, 100% Post-Boss-Chests & Post-Stamp-Preview E2E CI Restoration Across 30 Specs, Interactive Field Treasures Dream Blessings Inspector + 0..13 Progress Meter & Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture + 31/31 Non-Shrinking Entrances + Historic <=395-Line Global src/ Gate, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Harmony Flute Wheel Shift-Safe & Hold-Repeat Guard, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Photo Touch Bar Live VoiceOver Weather Sync, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8589,6 +8589,38 @@ trunks keep its two exits.
   `"celebrate"` haptic and (when `state.battle === null`, Milestone 363) the
   party-wide `"ribbon-earned"` overworld watercolor celebration burst
   (`src/render/overworld-heal-vfx.ts`).
+- **Keepsake Dream Blessing Awakened Toast & Overworld `"keepsake-found"` Burst
+  VFX** (Milestone 466): pairs `createRibbonCelebrationSync`
+  (`src/shell/overworld-feedback.ts`) with a zero-cycle radiant lavender-and-gold
+  die-cut **Dream Blessing Awakened Toast** (`src/ui/blessing-toast.ts` +
+  `src/ui/blessing-toast.css`, routed cleanly into `ui-overlays` with zero
+  imports from `journal-*`, `BLESSING_TOAST_DURATION_MS = 3800`, `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, `data-blessing-id`, self-contained
+  zero-`<text>` hand-inked sparkle star SVG emblem tinted by `entry.accent`,
+  `"DREAM BLESSING"` eyebrow + live `.blessing-toast-count` `N/13` pill turning
+  golden `.is-complete` `★ 13/13!` via `formatBlessingToastProgress`, bold
+  Blessing title, exact gameplay `effectNote` pill, instant `.is-interactive`
+  tap/click-to-dismiss with `stopPropagation()`, automatic shift below
+  `.ribbon-toast` via `:has(.ribbon-toast:not([hidden]))`, compact phone touch
+  layout clearing `.touch-menu` and `.sticker-dialogue`, non-shrinking
+  `translateY` + `opacity` `@keyframes`, `#6b9e56` `:focus-visible`, guarded
+  `@media (hover: hover) and (pointer: fine)` hover, dual Reduced Motion, and
+  defensive hiding under Photo Mode / Title / Defeat / Cutscene / Credits /
+  Shrine / Decor / Workbench / Flute Wheel / Travel Vignette / Journal / Vista /
+  Discovery). Pure `newlyAwakenedBlessings(previous, next)` returns `[]` on
+  `previous === null` so loads/resets/QA warps never emit false toasts. Extends
+  pure zero-Pixi `src/render/overworld-tool-vfx.ts` (`< 105` lines, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265` lines and reusing
+  the pre-allocated 32-sprite `overworld:heal-burst` pool with zero extra Pixi
+  containers or idle draw calls) with `"keepsake-found"`
+  (`[0xffe478, 0xd4b6fa, 0xffa8c8, 0x9be8be, 0xfff5c4]`, `9` sprites: sunlit
+  gold `softGlow`, dual concentric lavender & gold `energyRing`s, `5` perimeter
+  starlight `sparkle`s, and `1` above-crown `heart` keeping Fae's face 100%
+  unobstructed, with strict `rotation: 0` static-coordinate Reduced Motion
+  parity), triggered via `hasNewlyFoundKeepsake` inside
+  `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`) whenever any
+  of the 13 Keepsake Dream Blessings awakens OR any of the 3 Boss-Room Treasure
+  Chests (`mill-loft`, `grotto-heart`, `cavern-heart`) opens.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`

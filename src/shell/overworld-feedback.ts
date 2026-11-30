@@ -1,12 +1,15 @@
 import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction, type State, type World,
 } from "../core";
+import { evaluateKeepsakeBlessings, type KeepsakeBlessingSummary } from "../core/blessings";
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
 import { findPettableCompanion, findRestSpot, type RestSpot } from "../render/companions";
+import { BOSS_CHEST_SPECS } from "../render/boss-chest-math";
 import {
   findNearbySanctuaryCritter, findPebbleSkipSpot, type PebbleSkipSpot,
 } from "../render/micro-delights";
+import { createBlessingToast, newlyAwakenedBlessings } from "../ui/blessing-toast";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
 import { createRibbonToast } from "../ui/ribbon-toast";
 
@@ -201,34 +204,38 @@ export type RibbonCelebrationSync = {
   ) => void;
 };
 
-/**
- * Watches live real-time ticks for newly stitched Valley Merit Ribbons and
- * enqueues the die-cut RibbonToast alongside celebratory foley/haptics.
- * Paused harness steps and resets/loads never emit false toasts.
- */
+export function hasNewlyFoundKeepsake(
+  world: Pick<World, "storyVariable">,
+  previous: Pick<State, "ink"> & Partial<Pick<State, "stickers">>,
+  next: Pick<State, "ink"> & Partial<Pick<State, "stickers">>,
+): boolean {
+  const prevB = evaluateKeepsakeBlessings(world, { ink: previous.ink,
+    stickers: previous.stickers ?? [] });
+  const nextB = evaluateKeepsakeBlessings(world, { ink: next.ink, stickers: next.stickers ?? [] });
+  return newlyAwakenedBlessings(prevB, nextB).length > 0 || BOSS_CHEST_SPECS.some((spec) =>
+    world.storyVariable(previous.ink, spec.variable) !== true &&
+    world.storyVariable(next.ink, spec.variable) === true);
+}
+
+/** Watches live ticks for newly stitched Merit Ribbons & awakened Keepsake Dream Blessings. */
 export function createRibbonCelebrationSync(
   world: Pick<World, "stickers" | "arcade" | "storyVariable">,
   uiRoot: HTMLElement,
   onEarned: () => void,
 ): RibbonCelebrationSync {
   const toast = createRibbonToast(uiRoot);
+  const blessingToast = createBlessingToast(uiRoot);
   let lastSummary: MeritRibbonSummary | null = null;
+  let lastBlessings: KeepsakeBlessingSummary | null = null;
   let lastSnapshot: {
-    stickers: State["stickers"];
-    prizes: State["prizes"];
-    caughtFish: State["caughtFish"];
-    ink: string;
-    party: State["party"];
-    encore: State["encore"];
-    decor: State["decor"];
-    puzzles: State["puzzles"];
-    taco: number;
+    stickers: State["stickers"]; prizes: State["prizes"]; caughtFish: State["caughtFish"];
+    ink: string; party: State["party"]; encore: State["encore"];
+    decor: State["decor"]; puzzles: State["puzzles"]; taco: number;
   } | null = null;
 
   const reset = (): void => {
-    lastSummary = null;
-    lastSnapshot = null;
-    toast.clear();
+    lastSummary = null; lastBlessings = null; lastSnapshot = null;
+    toast.clear(); blessingToast.clear();
   };
 
   return {
@@ -250,7 +257,16 @@ export function createRibbonCelebrationSync(
         toast.enqueue(earned, { earned: nextSummary.earned, total: nextSummary.total });
         onEarned();
       }
+      const nextBlessings = evaluateKeepsakeBlessings(world, state);
+      const awakened = newlyAwakenedBlessings(lastBlessings, nextBlessings);
+      if (awakened.length > 0) {
+        blessingToast.enqueue(awakened, {
+          active: nextBlessings.active, total: nextBlessings.total,
+        });
+        if (earned.length === 0) onEarned();
+      }
       lastSummary = nextSummary;
+      lastBlessings = nextBlessings;
       lastSnapshot = {
         stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,
         ink: state.ink, party: state.party, encore: state.encore,

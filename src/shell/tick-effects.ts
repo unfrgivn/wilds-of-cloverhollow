@@ -15,6 +15,7 @@ import { collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, res
   shouldClearRest, type AreaBannerTracker, type RibbonCelebrationSync } from "./feedback";
 import type { InputShortcutsController } from "./input-shortcuts";
 import type { NavPathFollower } from "./nav-steer";
+import { hasNewlyFoundKeepsake } from "./overworld-feedback";
 import type { SaveSession } from "./save-storage";
 import type { TitleSlotController } from "./title-flow";
 import type { VitalsController } from "./vitals-flow";
@@ -37,20 +38,23 @@ export type TickEffectsDeps = {
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
 };
 type BurstSlice = Pick<State, "area" | "battle" | "puzzles" | "ink"> &
-  Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>;
-/** Pure detector for overworld level-ups, Star Gems, puzzle solves & tool activation bursts. */
+  Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea" | "stickers">>;
+/** Pure detector for overworld level-up, Star Gem, keepsake, puzzle & tool bursts. */
 export function overworldCelebrationBurstForTick(
   world: Pick<World, "storyVariable">, previous: BurstSlice, next: BurstSlice,
   events?: readonly Event[],
-): "level-up" | "gem-found" | "puzzle-solve" | "lantern-on" | "flute-play" | "lasso-snap" | null {
+): "level-up" | "gem-found" | "keepsake-found" | "puzzle-solve" | "lantern-on"
+  | "flute-play" | "lasso-snap" | null {
   if (next.battle === null && events?.some((e) => e.type === "level-up")) return "level-up";
   if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
   let prevGems = 0; let nextGems = 0;
-  for (const variable of STAR_GEM_VARIABLES) {
-    if (Boolean(world.storyVariable(previous.ink, variable))) prevGems += 1;
-    if (Boolean(world.storyVariable(next.ink, variable))) nextGems += 1;
+  for (const v of STAR_GEM_VARIABLES) {
+    if (Boolean(world.storyVariable(previous.ink, v))) prevGems += 1;
+    if (Boolean(world.storyVariable(next.ink, v))) nextGems += 1;
   }
   if (nextGems > prevGems) return "gem-found";
+  if (previous.ink !== next.ink && hasNewlyFoundKeepsake(world, previous, next))
+    return "keepsake-found";
   const prevPuzzles = Object.values(previous.puzzles ?? {}).filter(Boolean).length;
   const nextPuzzles = Object.values(next.puzzles ?? {}).filter(Boolean).length;
   if (nextPuzzles > prevPuzzles) return "puzzle-solve";
@@ -123,33 +127,29 @@ export function createTickEffects(deps: TickEffectsDeps) {
         ...(battlePeekOpen ? { flute: false, lasso: false } : {}) };
     },
     stepCredits: (state: State, confirmEdge: boolean): State | null => {
-      if (state.finale !== "credits") return null;
-      if (!creditsConfirmAllowed(++creditsTicks, confirmEdge)) return null;
+      if (state.finale !== "credits" || !creditsConfirmAllowed(++creditsTicks, confirmEdge))
+        return null;
       if (endingSnapshot === null) throw new Error("credits closed with no dream to go back to");
       return endingSnapshot;
     },
     afterStep: (a: PostStepInput): void => {
       const { previous, state, input, events, confirmEdge, dismissedLevelUp, paused } = a;
       view.observeNpcTick(state);
-      if (view.stepMicroDelights(state).beachBallKicked) {
-        playEffect("beach-ball-boop"); lightHaptic();
-      }
+      if (view.stepMicroDelights(state).beachBallKicked) { playEffect("beach-ball-boop");
+        lightHaptic(); }
       if (!paused && !a.harnessStepping && state.tick !== previous.tick) saveSession.markDirty();
       const sameArea = state.area === previous.area;
-      if (!sameArea) {
-        navFollower.clear();
-        audioSync.playAreaEntryBell(previous.area, state.area, !paused && !a.harnessStepping);
-      }
+      if (!sameArea) { navFollower.clear();
+        audioSync.playAreaEntryBell(previous.area, state.area, !paused && !a.harnessStepping); }
       const sanctuaryPt = (id: string) =>
         world.areas[state.area]?.npcs.find((n) => n.id === id)?.point ?? state.player;
       const hopSanctuary = (id: string, tick: number): void => {
         view.triggerSanctuaryHop(id, tick); view.triggerHealBurst("sanctuary-pet", sanctuaryPt(id));
       };
       if (previous.dialogue !== null && state.dialogue === null && sameArea) {
-        const critter = findSanctuaryCritterByKnot(world, state, previous.dialogue.knot);
-        if (critter !== null) {
-          hopSanctuary(critter.id, state.tick); playEffect("sanctuary-hop"); lightHaptic();
-        }
+        const c = findSanctuaryCritterByKnot(world, state, previous.dialogue.knot);
+        if (c !== null) { hopSanctuary(c.id, state.tick); playEffect("sanctuary-hop");
+          lightHaptic(); }
       }
       const arcade = resolveArcadeOutcome(world, previous, state, gameSettings.gentleTiming(),
         minigameRecords, fishStreak, arcadeRec);
@@ -186,8 +186,8 @@ export function createTickEffects(deps: TickEffectsDeps) {
       }
       levelUpNotices.push(...collectLevelUpNotices(world, events)); vitals.handleEvents(events);
       for (const e of events) {
-        if (e.type === "ending-save") {
-          endingSnapshot = e.state; if (!deps.isQaRestricted()) void saveSession.saveState(e.state);
+        if (e.type === "ending-save") { endingSnapshot = e.state;
+          if (!deps.isQaRestricted()) void saveSession.saveState(e.state);
         } else if (e.type === "open-encore-shrine") deps.openEncoreShrine();
         else if (e.type === "open-decor") clubhouseHub.decorPicker.open(e.room);
         else if (e.type === "open-workbench") clubhouseHub.workbench.open(e.tab);
@@ -195,8 +195,8 @@ export function createTickEffects(deps: TickEffectsDeps) {
       audioSync.emitTickFeedback(previous, state, arcade.goldenCooked);
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;
       ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
-      const burst = liveTick
-        ? overworldCelebrationBurstForTick(world, previous, state, events) : null;
+      const burst = liveTick ? overworldCelebrationBurstForTick(world, previous, state, events)
+        : null;
       const resetPt = burst === null ? resetPushablePointForTick(world, previous, state) : null;
       if (burst !== null) view.triggerHealBurst(burst);
       else if (previous.battle?.encore !== undefined && previous.battle.phase === "reward" &&

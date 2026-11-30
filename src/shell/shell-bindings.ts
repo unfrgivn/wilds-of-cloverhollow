@@ -9,7 +9,7 @@ import type { JournalControl } from "../ui/journal";
 import {
   composePostcardFrame, createPostcardAlbumCopy, deliverPostcard,
 } from "../ui/postcard";
-import type { ClubhouseHubController } from "../ui/workbench";
+import type { ClubhouseHubController } from "../ui/clubhouse-hub";
 import { keepsBattleArrows } from "./assets";
 import { formatDocumentTitle } from "./document-title";
 import type { OverlayGateContext } from "./input-shortcuts";

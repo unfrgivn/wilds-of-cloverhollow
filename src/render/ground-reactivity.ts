@@ -1,55 +1,26 @@
 import { Container, type Sprite } from "pixi.js";
 import {
-  npcLivePoint,
-  npcVisible,
-  surfaceAt,
-  type Area,
-  type Point,
-  type State,
-  type World,
+  npcLivePoint, npcVisible, surfaceAt, type Area, type Point, type State, type World,
 } from "../core";
 import {
-  classifyFootstepEffect,
-  collectGrassMovers,
-  computeGrassTuftSway,
-  emitFootstepParticles,
-  FOOTSTEP_POOL_SIZE,
-  FOOTSTEP_VFX_STYLES,
-  forEachNearbyGrassCell,
-  GRASS_RADIUS_DEFAULT,
-  GRASS_TUFT_POOL_SIZE,
-  isNearWaterShore,
-  sampleNearbyGrassTufts,
-  surfaceMapHasGrass,
-  writeGrassTuftSway,
-  type FootstepSlot,
-  type FootstepVfxKind,
-  type FootstepVfxStyle,
-  type GrassMover,
-  type GrassSwayResult,
-  type GrassTuftPlacement,
+  classifyFootstepEffect, computeGrassTuftSway, emitFootstepParticles, FOOTSTEP_POOL_SIZE,
+  FOOTSTEP_VFX_STYLES, GRASS_TUFT_POOL_SIZE, isNearWaterShore, sampleNearbyGrassTufts,
+  type FootstepSlot, type FootstepVfxKind, type FootstepVfxStyle, type GrassMover,
+  type GrassSwayResult, type GrassTuftPlacement,
 } from "./ground-reactivity-math";
 import {
-  createFootstepPool,
-  createGrassTuftPool,
-  getGroundTextures,
-  type GroundTextureSet,
+  createFootstepPool, getGroundTextures, type GroundTextureSet,
 } from "./ground-reactivity-pools";
+import {
+  clearFootstepPoolSprites, clearGrassTuftPool, mountGrassTuftPool, syncFootstepPoolSprites,
+  syncGrassTuftPool, type GrassTuftPoolState,
+} from "./ground-reactivity-tufts";
 import type { VfxTextures } from "./vfx-textures";
 
 export {
-  classifyFootstepEffect,
-  computeGrassTuftSway,
-  FOOTSTEP_POOL_SIZE,
-  FOOTSTEP_VFX_STYLES,
-  GRASS_TUFT_POOL_SIZE,
-  isNearWaterShore,
-  sampleNearbyGrassTufts,
-  type FootstepVfxKind,
-  type FootstepVfxStyle,
-  type GrassMover,
-  type GrassSwayResult,
-  type GrassTuftPlacement,
+  classifyFootstepEffect, computeGrassTuftSway, FOOTSTEP_POOL_SIZE, FOOTSTEP_VFX_STYLES,
+  GRASS_TUFT_POOL_SIZE, isNearWaterShore, sampleNearbyGrassTufts, type FootstepVfxKind,
+  type FootstepVfxStyle, type GrassMover, type GrassSwayResult, type GrassTuftPlacement,
 };
 
 /**
@@ -62,17 +33,7 @@ export class GroundReactivityController {
   readonly footstepLayer = new Container();
 
   private readonly textures: GroundTextureSet;
-  private readonly grassTuftSprites: Sprite[];
-  private readonly grassMovers: GrassMover[];
-  private readonly grassPointScratch: Point = { x: 0, y: 0 };
-  private readonly grassSwayScratch: GrassSwayResult = {
-    rotation: 0,
-    scaleX: 1,
-    scaleY: 1,
-    bend: 0,
-  };
-  private activeGrassTufts = 0;
-
+  private readonly grassPool: GrassTuftPoolState;
   private readonly footstepSlots: FootstepSlot[];
   private readonly footstepSprites: Sprite[];
   private footstepCursor = 0;
@@ -84,30 +45,17 @@ export class GroundReactivityController {
   private playerFootstepCount = 0;
   private readonly lastNpcFootstepStride = new Map<string, number>();
 
-  constructor(
-    private readonly world: World,
-    private readonly vfx: VfxTextures,
-  ) {
+  constructor(private readonly world: World, private readonly vfx: VfxTextures) {
     this.textures = getGroundTextures();
-    const grassPool = createGrassTuftPool(this.grassLayer, this.textures.tuft);
-    this.grassTuftSprites = grassPool.sprites;
-    this.grassMovers = grassPool.movers;
+    this.grassPool = mountGrassTuftPool(this.grassLayer, this.textures.tuft);
     const footstepPool = createFootstepPool(this.footstepLayer, this.vfx.puff);
     this.footstepSlots = footstepPool.slots;
     this.footstepSprites = footstepPool.sprites;
   }
 
-  get footstepPuffCount(): number {
-    return this.activeFootstepCount;
-  }
-
-  get lastFootstepKind(): FootstepVfxKind | null {
-    return this._lastFootstepKind;
-  }
-
-  get grassTuftCount(): number {
-    return this.activeGrassTufts;
-  }
+  get footstepPuffCount(): number { return this.activeFootstepCount; }
+  get lastFootstepKind(): FootstepVfxKind | null { return this._lastFootstepKind; }
+  get grassTuftCount(): number { return this.grassPool.activeCount; }
 
   clearFootsteps(): void {
     this.footstepCursor = 0;
@@ -117,28 +65,15 @@ export class GroundReactivityController {
     this.lastFootstepDistance = undefined;
     this.playerFootstepCount = 0;
     this.lastNpcFootstepStride.clear();
-    for (let i = 0; i < FOOTSTEP_POOL_SIZE; i += 1) {
-      const slot = this.footstepSlots[i];
-      if (slot !== undefined) slot.active = false;
-      const sprite = this.footstepSprites[i];
-      if (sprite !== undefined) sprite.visible = false;
-    }
+    clearFootstepPoolSprites(this.footstepSlots, this.footstepSprites);
   }
 
   clearGrassTufts(): void {
-    this.activeGrassTufts = 0;
-    this.grassLayer.visible = false;
-    for (let i = 0; i < this.grassTuftSprites.length; i += 1) {
-      const sprite = this.grassTuftSprites[i];
-      if (sprite !== undefined) sprite.visible = false;
-    }
+    clearGrassTuftPool(this.grassLayer, this.grassPool);
   }
 
   updateFootsteps(
-    state: State,
-    areaId: string,
-    playerPos: Point,
-    reducedMotion: boolean,
+    state: State, areaId: string, playerPos: Point, reducedMotion: boolean,
   ): void {
     if (reducedMotion) {
       this.clearFootsteps();
@@ -149,13 +84,11 @@ export class GroundReactivityController {
       state.battle === null &&
       state.arcade === null &&
       state.transition === null;
+    const resetNeeded =
+      areaId !== this.lastFootstepArea ||
+      (this.lastFootstepTick !== undefined && state.tick < this.lastFootstepTick);
     if (!active) {
-      if (
-        areaId !== this.lastFootstepArea ||
-        (this.lastFootstepTick !== undefined && state.tick < this.lastFootstepTick)
-      ) {
-        this.clearFootsteps();
-      }
+      if (resetNeeded) this.clearFootsteps();
       for (let i = 0; i < this.footstepSprites.length; i += 1) {
         const sprite = this.footstepSprites[i];
         if (sprite !== undefined) sprite.visible = false;
@@ -164,12 +97,7 @@ export class GroundReactivityController {
       this.lastFootstepTick = state.tick;
       return;
     }
-    if (
-      areaId !== this.lastFootstepArea ||
-      (this.lastFootstepTick !== undefined && state.tick < this.lastFootstepTick)
-    ) {
-      this.clearFootsteps();
-    }
+    if (resetNeeded) this.clearFootsteps();
     const stepUnits = this.world.tunables.walkCycleUnits / 2;
     const map = this.world.surfaces[areaId];
     if (
@@ -213,10 +141,7 @@ export class GroundReactivityController {
         const npcStride = Math.floor(live.distance / 36);
         const prevNpcStride = this.lastNpcFootstepStride.get(npc.id);
         if (
-          canEmit &&
-          live.moving &&
-          prevNpcStride !== undefined &&
-          npcStride !== prevNpcStride
+          canEmit && live.moving && prevNpcStride !== undefined && npcStride !== prevNpcStride
         ) {
           const surface = map === undefined ? "grass" : surfaceAt(map, live);
           const kind = classifyFootstepEffect(surface, areaId, live);
@@ -230,101 +155,17 @@ export class GroundReactivityController {
     }
     this.lastFootstepArea = areaId;
     this.lastFootstepTick = state.tick;
-
-    let activeCount = 0;
-    for (let i = 0; i < FOOTSTEP_POOL_SIZE; i += 1) {
-      const slot = this.footstepSlots[i];
-      const sprite = this.footstepSprites[i];
-      if (slot === undefined || sprite === undefined || !slot.active) {
-        if (sprite !== undefined) sprite.visible = false;
-        continue;
-      }
-      const rawAge = state.tick - slot.bornTick - slot.delay;
-      if (rawAge < -slot.delay || rawAge >= slot.life) {
-        slot.active = false;
-        sprite.visible = false;
-        continue;
-      }
-      activeCount += 1;
-      if (rawAge < 0) {
-        sprite.visible = false;
-        continue;
-      }
-      const u = rawAge / slot.life;
-      const scale = slot.startScale + (slot.endScale - slot.startScale) * u;
-      const texture =
-        slot.texture === "snowCrystal" ? this.textures.snowCrystal : this.vfx[slot.texture];
-      if (sprite.texture !== texture) sprite.texture = texture;
-      if (sprite.blendMode !== slot.blend) sprite.blendMode = slot.blend;
-      sprite.visible = true;
-      sprite.position.set(
-        slot.x + slot.vx * rawAge,
-        slot.y + slot.vy * rawAge + 0.5 * slot.gravity * rawAge * rawAge,
-      );
-      sprite.scale.set(scale, scale * slot.scaleYRatio);
-      sprite.rotation = slot.rotation + u * slot.spin * slot.life;
-      sprite.tint = slot.tint;
-      sprite.alpha = slot.baseAlpha * (1 - u * u);
-    }
-    this.activeFootstepCount = activeCount;
+    this.activeFootstepCount = syncFootstepPoolSprites(
+      this.footstepSlots, this.footstepSprites, this.textures, this.vfx, state.tick,
+    );
   }
 
   updateGrassTufts(
-    state: State,
-    area: Area,
-    playerPos: Point,
-    reducedMotion: boolean,
-    paused: boolean,
+    state: State, area: Area, playerPos: Point, reducedMotion: boolean, paused: boolean,
   ): void {
-    if (
-      paused ||
-      reducedMotion ||
-      area.id === "harness" ||
-      state.battle !== null ||
-      state.arcade !== null ||
-      state.transition !== null
-    ) {
-      this.clearGrassTufts();
-      return;
-    }
-    const map = this.world.surfaces[area.id];
-    if (map === undefined || !surfaceMapHasGrass(map)) {
-      this.clearGrassTufts();
-      return;
-    }
-
-    const moverCount = collectGrassMovers(state, playerPos, this.grassMovers);
-    const used = forEachNearbyGrassCell(
-      map,
-      area,
-      playerPos,
-      GRASS_RADIUS_DEFAULT,
-      this.grassPointScratch,
-      (index, x, y, h1, h2, hasFlower, flowerTint, edgeAlpha) => {
-        const sprite = this.grassTuftSprites[index];
-        if (sprite === undefined) return false;
-        const texture = hasFlower ? this.textures.flower : this.textures.tuft;
-        if (sprite.texture !== texture) sprite.texture = texture;
-        const baseScale = 0.82 + (((h2 >>> 8) & 0xff) / 255) * 0.4;
-        const flipX = (h2 & 16) === 0 ? 1 : -1;
-        const sway = writeGrassTuftSway(
-          x, y, this.grassMovers, moverCount, state.tick, h1, false, this.grassSwayScratch,
-        );
-        sprite.visible = true;
-        sprite.position.set(x, y);
-        sprite.scale.set(flipX * baseScale * sway.scaleX, baseScale * sway.scaleY);
-        sprite.rotation = sway.rotation;
-        sprite.tint = hasFlower ? flowerTint : 0xffffff;
-        sprite.alpha = 0.92 * edgeAlpha;
-        return true;
-      },
+    syncGrassTuftPool(
+      this.world, this.grassLayer, this.grassPool, this.textures,
+      state, area, playerPos, reducedMotion, paused,
     );
-
-    for (let i = used; i < this.grassTuftSprites.length; i += 1) {
-      const sprite = this.grassTuftSprites[i];
-      if (sprite !== undefined) sprite.visible = false;
-    }
-    this.activeGrassTufts = used;
-    this.grassLayer.visible = used > 0;
   }
 }

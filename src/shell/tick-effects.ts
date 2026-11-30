@@ -6,7 +6,7 @@ import type { MinigameRecordsController } from "../platform/minigame-records";
 import { findSanctuaryCritterByKnot } from "../render/micro-delights";
 import type { GameView } from "../render/view";
 import type { ArcadeRecordBadge } from "../ui/arcade-popups";
-import type { ClubhouseHubController } from "../ui/workbench";
+import type { ClubhouseHubController } from "../ui/clubhouse-hub";
 import type { AudioSyncController } from "./audio-sync";
 import { creditsConfirmAllowed } from "./credits-flow";
 import type { DiscoveryController } from "./discoveries";

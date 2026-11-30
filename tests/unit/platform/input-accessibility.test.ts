@@ -1496,6 +1496,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(readFileSync("src/ui/journal-chronicle-puzzles.ts", "utf8")).toContain(
       "btn.title = `Filter ${def.label} spatial puzzles (F / Shift+F)`;",
     );
+    expect(readFileSync("src/ui/journal-chronicle-quests.ts", "utf8")).toContain(
+      "btn.title = `Filter ${def.label} ${cfg.subjectPlural} (F / Shift+F)`;",
+    );
 
     expect(violations).toEqual([]);
   });

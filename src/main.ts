@@ -18,7 +18,7 @@ import { createSaveSession } from "./shell/save-storage";
 import { restoreBootSlot } from "./shell/save-slots";
 import { getCozyWeatherMode } from "./platform/weather-prefs";
 import { isReducedMotionActive } from "./platform/reduced-motion";
-import { mountClubhouseHub } from "./ui/workbench";
+import { mountClubhouseHub } from "./ui/clubhouse-hub";
 import { travelEffectForMode } from "./render/travel-vignette";
 import { createDiscoveryController } from "./shell/discoveries";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";

@@ -842,6 +842,17 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(paperGrainPixelsSrc).not.toContain('./paper-grain"');
       expect(paperGrainPixelsSrc).not.toContain("./paper-grain'");
       expect(paperGrainPixelsSrc).not.toContain("pixi.js");
+
+      const groundReactivitySrc = readFileSync("src/render/ground-reactivity.ts", "utf8");
+      const groundTuftsSrc = readFileSync("src/render/ground-reactivity-tufts.ts", "utf8");
+      expect(groundTuftsSrc.trimEnd().split("\n").length).toBeLessThan(155);
+      expect(groundReactivitySrc.trimEnd().split("\n").length).toBeLessThan(220);
+      expect(groundTuftsSrc).not.toMatch(/from\s+["']\.\/ground-reactivity["']/);
+      expect(groundReactivitySrc).toContain('from "./ground-reactivity-tufts"');
+      const matchedTufts = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/ground-reactivity-tufts.ts"));
+      expect(matchedTufts?.name).toBe("render-engine");
     },
   );
 });

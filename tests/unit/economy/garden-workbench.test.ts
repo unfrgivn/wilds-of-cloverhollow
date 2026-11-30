@@ -1198,5 +1198,16 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/clubhouse-display-decor.ts"));
     expect(matchedDecor?.name).toBe("render-engine");
+
+    const clubhouseHubSrc = readFileSync("src/ui/clubhouse-hub.ts", "utf8");
+    const workbenchUiSrc = readFileSync("src/ui/workbench.ts", "utf8");
+    expect(clubhouseHubSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(workbenchUiSrc.trimEnd().split("\n").length).toBeLessThan(260);
+    expect(clubhouseHubSrc).toContain('from "./workbench"');
+    expect(workbenchUiSrc).not.toMatch(/from\s+["']\.\/clubhouse-hub["']/);
+    const matchedHub = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/clubhouse-hub.ts"));
+    expect(matchedHub?.name).toBe("ui-overlays");
   });
 });

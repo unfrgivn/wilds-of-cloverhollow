@@ -112,38 +112,27 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   const makeLazy = <T>(
     load: () => Promise<T>,
   ): { get: () => T | null; ensure: () => Promise<void> } => {
-    let instance: T | null = null;
-    let pending: Promise<void> | undefined;
+    let instance: T | null = null, pending: Promise<void> | undefined;
     return {
       get: () => instance,
       ensure: () => {
         if (instance !== null) return Promise.resolve();
         if (pending !== undefined) return pending;
-        pending = load().then((created) => { instance = created; });
-        return pending;
+        pending = load().then((created) => { instance = created; }); return pending;
       },
     };
   };
-
   const clawOverlay = makeLazy<InputModeOverlay<ClawView, ClawInfo>>(() =>
-    Promise.all([
-      domAtlas(world.arcade.atlas),
-      painting("assets/arcade/claw-machine.json", parseClawCalibration),
-    ]).then(([, p]) => createClaw(uiRoot, prizeArt, p.calibration, p.image, onConfirmHold)),
-  );
+    Promise.all([domAtlas(world.arcade.atlas),
+      painting("assets/arcade/claw-machine.json", parseClawCalibration)])
+      .then(([, p]) => createClaw(uiRoot, prizeArt, p.calibration, p.image, onConfirmHold)));
   const skeeOverlay = makeLazy<InputModeOverlay<SkeeView, SkeeInfo>>(() =>
-    painting("assets/arcade/skee-lane.json", parseSkeeCalibration).then((p) =>
-      createSkee(uiRoot, p.calibration, p.image, onConfirmHold),
-    ),
-  );
+    painting("assets/arcade/skee-lane.json", parseSkeeCalibration)
+      .then((p) => createSkee(uiRoot, p.calibration, p.image, onConfirmHold)));
   const moleOverlay = makeLazy<InputModeOverlay<MoleView, MoleInfo>>(() =>
-    Promise.all([
-      domAtlas(MOLE_ATLAS),
-      painting("assets/arcade/mole-cabinet.json", parseMoleCalibration),
-    ]).then(([, p]) =>
-      createMole(uiRoot, (f) => atlasFrame(MOLE_ATLAS, f), p.calibration, p.image, onHole),
-    ),
-  );
+    Promise.all([domAtlas(MOLE_ATLAS),
+      painting("assets/arcade/mole-cabinet.json", parseMoleCalibration)]).then(([, p]) =>
+      createMole(uiRoot, (f) => atlasFrame(MOLE_ATLAS, f), p.calibration, p.image, onHole)));
   const cometOverlay = makeLazy<InputModeOverlay<CometView, CometInfo>>(() =>
     Promise.all([
       domAtlas(COMET_ATLAS),

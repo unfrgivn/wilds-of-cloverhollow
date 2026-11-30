@@ -120,14 +120,10 @@ export function bindOverworldPointerSteer(
   options: OverworldPointerSteerOptions,
 ): OverworldPointerSteer {
   const now = options.now ?? (() => performance.now());
-  let activePointerId: number | null = null;
-  let lastPointer: Point = { x: 0, y: 0 };
-  let downPoint: Point = { x: 0, y: 0 };
-  let downPlayer: Point | null = null;
-  let downWorld: Point | null = null;
-  let downTime = 0;
-  let lastMoveEvent: OverworldPointerEvent | null = null;
-  let photoPointerId: number | null = null;
+  let activePointerId: number | null = null, lastPointer: Point = { x: 0, y: 0 };
+  let downPoint: Point = { x: 0, y: 0 }, downPlayer: Point | null = null;
+  let downWorld: Point | null = null, downTime = 0;
+  let lastMoveEvent: OverworldPointerEvent | null = null, photoPointerId: number | null = null;
   let photoDownPoint: Point = { x: 0, y: 0 };
 
   const emitSteer = (): void => {

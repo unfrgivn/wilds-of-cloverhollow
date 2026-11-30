@@ -100,10 +100,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   bay: {
-    id: "bay",
-    anchor: { x: 960, y: 690 },
-    ringColor: 0xdc8ee6,
-    ringAccent: 0x74d4f8,
+    id: "bay", anchor: { x: 960, y: 690 }, ringColor: 0xdc8ee6, ringAccent: 0x74d4f8,
     decals: [
       decal("bay-west-sand", 470, 740, "chaos_scribble_loop", "bloom_sunbeam_dew", {
         scale: 0.31, chaosAlpha: 0.5, chaosRotation: -0.14, bloomTint: 0xfff0c8,

@@ -244,13 +244,9 @@ function renderGalleryState(): void {
   reward.render(prize !== null ? {
     visible: true, title: prize.title, name: prize.name, image: prizes.art(prize.frame),
   } : {
-    visible: state === "battle-reward",
-    title: "NEW STICKER!",
-    name: "Fountain Frog",
+    visible: state === "battle-reward", title: "NEW STICKER!", name: "Fountain Frog",
     image: {
-      src: frogAtlasSrc,
-      frame: { x: 0, y: 512, w: 512, h: 512 },
-      atlas: { w: 1536, h: 1024 },
+      src: frogAtlasSrc, frame: { x: 0, y: 512, w: 512, h: 512 }, atlas: { w: 1536, h: 1024 },
     },
   });
   credits.render({

@@ -47,30 +47,22 @@ type ActiveVignette = {
 export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
   deps: AreaLoaderDeps<TState>,
 ): AreaLoader {
-  let areaLoad: Promise<void> | undefined;
-  let prefetchedTarget: string | undefined;
+  let areaLoad: Promise<void> | undefined, prefetchedTarget: string | undefined;
   let pendingVignette: { toArea: string; spec: TravelVignetteSpec } | null = null;
   let activeVignette: ActiveVignette | null = null;
-  let overlayShown = false;
-  let padArmed = false;
-  let padWasDown = false;
-
+  let overlayShown = false, padArmed = false, padWasDown = false;
   const now = (): number => {
     if (deps.travelVignette?.now !== undefined) return deps.travelVignette.now();
     return typeof performance !== "undefined" ? performance.now() : Date.now();
   };
-
   const scheduleTimer = (
     callback: () => void, ms: number,
   ): ReturnType<typeof globalThis.setTimeout> =>
     deps.travelVignette?.setTimer !== undefined
-      ? deps.travelVignette.setTimer(callback, ms)
-      : globalThis.setTimeout(callback, ms);
-
+      ? deps.travelVignette.setTimer(callback, ms) : globalThis.setTimeout(callback, ms);
   const cancelTimer = (handle: ReturnType<typeof globalThis.setTimeout>): void => {
     if (deps.travelVignette?.clearTimer !== undefined) {
-      deps.travelVignette.clearTimer(handle);
-      return;
+      deps.travelVignette.clearTimer(handle); return;
     }
     globalThis.clearTimeout(handle);
   };

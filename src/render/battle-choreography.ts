@@ -45,14 +45,9 @@ export {
 } from "./battle-skill-vfx";
 
 export type BattleChoreography = {
-  fae: MotionPose & { tintFlash: number };
-  party: Record<string, MotionPose>;
-  critter: MotionPose;
-  stageShake: { x: number; y: number };
-  auraScaleBoost: number;
-  hitStop: boolean;
-  stageMood: BattleStageMood;
-  vfx: BattleVfxParticle[];
+  fae: MotionPose & { tintFlash: number }; party: Record<string, MotionPose>;
+  critter: MotionPose; stageShake: { x: number; y: number }; auraScaleBoost: number;
+  hitStop: boolean; stageMood: BattleStageMood; vfx: BattleVfxParticle[];
 };
 
 export function computeBattleChoreography(

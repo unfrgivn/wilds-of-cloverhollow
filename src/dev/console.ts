@@ -3,24 +3,16 @@ import { STAR_GEM_VARIABLES } from "../core/journal";
 import type { State } from "../core/types";
 import { COZY_WEATHER_MODES, isCozyWeatherMode, weatherModeLabel } from "../core/weather";
 import { getCozyWeatherMode, setCozyWeatherMode } from "../platform/weather-prefs";
-import {
-  fishCommand, gardenCommand, gemsCommand, KEEPSAKE_VARIABLES, keepsakesCommand, saveCommand,
+import { fishCommand, gardenCommand, gemsCommand, KEEPSAKE_VARIABLES, keepsakesCommand, saveCommand,
   TOOL_VARIABLES, toolCommand, treatCommand, type ConsoleContext, type ConsoleOutcome,
-  type ToolName,
-} from "./console-commands";
-
-export {
-  fishCommand, gardenCommand, gemsCommand, KEEPSAKE_VARIABLES, keepsakesCommand, saveCommand,
+  type ToolName } from "./console-commands";
+export { fishCommand, gardenCommand, gemsCommand, KEEPSAKE_VARIABLES, keepsakesCommand, saveCommand,
   TOOL_VARIABLES, toolCommand, treatCommand, type ConsoleContext, type ConsoleOutcome,
-  type ToolName,
-} from "./console-commands";
-
+  type ToolName } from "./console-commands";
 // The QA console's commands (Milestone 67, spec 11). Pure functions over the
 // real state; the DOM console in qa.ts is a thin shell over them. QA mode
 // only, never in a production build.
-
 export type QaMemberSummary = { id: string; name: string; xp: number; level: number };
-
 export type QaCheatSnapshot = {
   coins: number; snacks: number; tickets: number; members: QaMemberSummary[];
   tools: Record<ToolName, boolean>; keepsakesOn: boolean; gemsAll: boolean; fishAll: boolean;

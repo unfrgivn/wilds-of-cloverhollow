@@ -117,14 +117,12 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       }
     }
     if (event.code === "KeyH" && canAskMaddie(ctx)) {
-      event.preventDefault(); deps.clearKeyboardTaps(); deps.onAskMaddie?.(); deps.invalidate();
-      return;
+      event.preventDefault(); deps.clearKeyboardTaps(); deps.onAskMaddie?.();
+      deps.invalidate(); return;
     }
-    if (
-      event.code === "KeyB" && deps.decorPicker !== undefined && isOverworldFree(ctx, false) &&
+    if (event.code === "KeyB" && deps.decorPicker !== undefined && isOverworldFree(ctx, false) &&
       !ctx.photoMode && ctx.state.transition === null && ctx.state.area !== undefined &&
-      deps.decorPicker.openForArea(ctx.state.area)
-    ) {
+      deps.decorPicker.openForArea(ctx.state.area)) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.invalidate(); return;
     }
     if (event.code === "Tab" && canBattlePeek(ctx) &&
@@ -212,25 +210,20 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       deps.setPhotoMode(false); deps.swallow("cancel"); deps.clearKeyboardTaps();
     }
   };
-
   const handleQaKeydown = (event: ShortcutKeyEvent): void => {
     const qa = deps.qa;
     if (qa === undefined) return;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
     if (event.code === "KeyQ") {
       if (matchesClosest(event.target, "input, textarea, select") || qa.isConsoleOpen()) return;
-      event.preventDefault();
-      if (event.repeat) return;
+      event.preventDefault(); if (event.repeat) return;
       qa.openMenu(); cancelQHold();
       const startedAt = event.timeStamp ?? timer.now();
       const handle = timer.set(() => {
-        qHold = null;
-        if (qa.isConsoleOpen()) return;
-        qa.openConsole({ allowFromMenu: true });
-        deps.invalidate();
+        qHold = null; if (qa.isConsoleOpen()) return;
+        qa.openConsole({ allowFromMenu: true }); deps.invalidate();
       }, QA_HOLD_MS);
-      qHold = { startedAt, handle };
-      return;
+      qHold = { startedAt, handle }; return;
     }
     if (event.code === "Backquote") {
       cancelQHold(); event.preventDefault();
@@ -241,7 +234,6 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       cancelQHold(); event.preventDefault(); qa.setConsoleOpen(false); deps.invalidate();
     }
   };
-
   const handleQaKeyup = (event: ShortcutKeyEvent): void => {
     const qa = deps.qa;
     if (qa === undefined || event.code !== "KeyQ" || qHold === null) return;

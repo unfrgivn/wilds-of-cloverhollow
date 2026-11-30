@@ -71,10 +71,8 @@ function makeIconSvg(className: string, viewBox: string): SVGSVGElement {
   return svg;
 }
 
-const ICON_FILL = "travel-icon-fill";
-const ICON_ACCENT = "travel-icon-accent";
-const ICON_STROKE = "travel-icon-stroke";
-
+const ICON_FILL = "travel-icon-fill", ICON_ACCENT = "travel-icon-accent",
+  ICON_STROKE = "travel-icon-stroke";
 function makeBusIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
   addSvgShape("rect", ICON_FILL, svg, { x: "2", y: "3", width: "20", height: "10", rx: "3" });
@@ -85,7 +83,6 @@ function makeBusIcon(): SVGSVGElement {
   addSvgShape("circle", ICON_FILL, svg, { cx: "17", cy: "14", r: "2.1" });
   return svg;
 }
-
 function makeBoatIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
   addSvgShape("path", ICON_FILL, svg, { d: "M 2.5 9.5 L 21.5 9.5 L 18.2 14 L 5.8 14 Z" });
@@ -94,7 +91,6 @@ function makeBoatIcon(): SVGSVGElement {
   addSvgShape("path", ICON_STROKE, svg, { d: "M 2 16.2 Q 5.5 14.5 9 16.2 T 16 16.2 T 22 16.2" });
   return svg;
 }
-
 function makeLiftIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
   addSvgShape("path", ICON_STROKE, svg, { d: "M 1.5 4.2 L 22.5 1.8" });
@@ -103,7 +99,6 @@ function makeLiftIcon(): SVGSVGElement {
   addSvgShape("rect", ICON_ACCENT, svg, { x: "7.8", y: "9", width: "8.4", height: "3.8", rx: "1" });
   return svg;
 }
-
 function makeStarPin(): SVGSVGElement {
   const svg = makeIconSvg("travel-star-svg", "0 0 18 18");
   addSvgShape("path", "travel-star-path", svg, {
@@ -112,15 +107,11 @@ function makeStarPin(): SVGSVGElement {
   });
   return svg;
 }
-
 type ModeIconSet = Record<TravelMode, SVGSVGElement>;
-
 function mountModeIcons(parent: HTMLElement): ModeIconSet {
   const icons: ModeIconSet = { bus: makeBusIcon(), boat: makeBoatIcon(), lift: makeLiftIcon() };
-  parent.append(icons.bus, icons.boat, icons.lift);
-  return icons;
+  parent.append(icons.bus, icons.boat, icons.lift); return icons;
 }
-
 function syncModeIcons(icons: ModeIconSet, active: TravelMode): void {
   icons.bus.toggleAttribute("hidden", active !== "bus");
   icons.boat.toggleAttribute("hidden", active !== "boat");

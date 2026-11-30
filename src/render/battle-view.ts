@@ -81,10 +81,8 @@ export class BattleViewController {
         this.hasRenderedBattle) return false;
       this.hasRenderedBattle = false;
       this.lastFaePose = null; this.lastPartyPoses = {}; this.lastFoeFlips = [];
-      this.lastWeather = { kind: "clear", count: 0 };
-      this.battleLayer.visible = false;
-      this.defeat.hide(); this.vitalsBars.hide(); this.stage.hide();
-      return true;
+      this.lastWeather = { kind: "clear", count: 0 }; this.battleLayer.visible = false;
+      this.defeat.hide(); this.vitalsBars.hide(); this.stage.hide(); return true;
     }
     this.battleLayer.visible = battle !== null;
     const introProgress = reducedMotion || battle?.phase !== "intro"
@@ -94,16 +92,14 @@ export class BattleViewController {
       ? 1 + 0.05 * (1 - introEase) : 1;
     this.stage.renderBackdrop(state, areaView, width, height, viewWidth, viewHeight, backdropZoom);
     const scale = Math.min(width / viewWidth, height / viewHeight);
-    const x = (width - viewWidth * scale) / 2;
-    const y = (height - viewHeight * scale) / 2;
+    const x = (width - viewWidth * scale) / 2, y = (height - viewHeight * scale) / 2;
     // The claw machine's close-up is DOM over the blurred room: no battle
     // figures, and a lighter wash.
     if (arcade !== null) {
       this.lastFaePose = null; this.lastPartyPoses = {}; this.lastFoeFlips = [];
       this.lastWeather = { kind: "clear", count: 0 };
       this.defeat.hide(); this.vitalsBars.hide();
-      this.stage.renderWeather([]); this.stage.drawWash(width, height, 0.28);
-      return false;
+      this.stage.renderWeather([]); this.stage.drawWash(width, height, 0.28); return false;
     }
     if (battle === null) return false;
     const layout = this.layoutFor(state, width, height, viewWidth, viewHeight);
@@ -111,30 +107,23 @@ export class BattleViewController {
     const fighting = battleParty(this.world, state.party);
     const partyIds = fighting.map((member) => member.id);
     const partyCommands: Record<string, string | null> = {};
-    for (const member of fighting) {
-      partyCommands[member.id] = this.world.party[member.id]?.command?.id ?? null;
-    }
+    for (const m of fighting) partyCommands[m.id] = this.world.party[m.id]?.command?.id ?? null;
     const choreo = computeBattleChoreography(
-      battle, viewModel, state.tick, partyIds, partyCommands, reducedMotion,
-    );
+      battle, viewModel, state.tick, partyIds, partyCommands, reducedMotion);
     this.battleLayer.scale.set(scale);
     this.battleLayer.position.set(
       x + (reducedMotion ? 0 : choreo.stageShake.x * scale),
-      y + (reducedMotion ? 0 : choreo.stageShake.y * scale),
-    );
+      y + (reducedMotion ? 0 : choreo.stageShake.y * scale));
     if (choreo.stageMood === "together-active") this.stage.drawWash(width, height, 0.54, 0x201042);
     else if (battle.phase === "rest") {
       const washAlpha = reducedMotion ? 0 : 0.2 * Math.max(0, 1 - battle.phaseTicks / 16);
       this.stage.drawWash(width, height, washAlpha);
     } else this.stage.drawWash(width, height, 0.2);
-
     if (battle.phase === "rest") {
-      this.stage.renderWeather([]);
-      this.lastWeather = { kind: "clear", count: 0 };
+      this.stage.renderWeather([]); this.lastWeather = { kind: "clear", count: 0 };
     } else {
       const weatherFrame = evaluateBattleWeather(
-        state.area, viewWidth, viewHeight, state.tick, getCozyWeatherMode(), reducedMotion,
-      );
+        state.area, viewWidth, viewHeight, state.tick, getCozyWeatherMode(), reducedMotion);
       this.stage.renderWeather(weatherFrame.particles);
       this.lastWeather = { kind: weatherFrame.kind, count: weatherFrame.particles.length };
     }

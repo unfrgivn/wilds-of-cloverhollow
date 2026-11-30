@@ -154,19 +154,13 @@ export function loadContent(
   for (const entry of RAW_AREAS) {
     const parsed = entry.props === undefined
       ? parseArea(entry.area, `content/areas/${entry.id}.json`)
-      : parseArea(
-          entry.area,
-          `content/areas/${entry.id}.json`,
-          parsePropCatalogue(entry.props, `content/props/${entry.id}.json`),
-        );
+      : parseArea(entry.area, `content/areas/${entry.id}.json`,
+        parsePropCatalogue(entry.props, `content/props/${entry.id}.json`));
     if (entry.id === "bay") {
-      Object.defineProperty(parsed.spawns, "bus-stop", {
-        value: { x: 355, y: 545, facing: "down" },
-        enumerable: false,
-      });
+      Object.defineProperty(parsed.spawns, "bus-stop",
+        { value: { x: 355, y: 545, facing: "down" }, enumerable: false });
     }
-    areas[parsed.id] = parsed;
-    surfaceData[entry.id] = entry.surface;
+    areas[parsed.id] = parsed; surfaceData[entry.id] = entry.surface;
   }
   const lands = parseLands(landsData, "content/lands.json");
   const story = options?.story !== undefined

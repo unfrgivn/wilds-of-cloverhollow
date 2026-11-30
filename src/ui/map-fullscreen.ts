@@ -1,13 +1,13 @@
 import "./map-fullscreen.css";
 import { element, setAttribute } from "./dom";
 import { ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
-  resolveMapStoryObjectiveLand, type JournalMapLand, type JournalMapView,
-} from "./journal-map-helpers";
+  resolveMapStoryObjectiveLand, type JournalMapLand,
+  type JournalMapView } from "./journal-map-helpers";
 import { cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
 import { bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
-  mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId, type MapPanDirection,
-} from "./map-fullscreen-input";
+  mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId,
+  type MapPanDirection } from "./map-fullscreen-input";
 import { renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
   renderFullscreenRoutes } from "./map-fullscreen-layers";
 import { stepFullscreenLandmark } from "./map-fullscreen-polish";
@@ -32,23 +32,23 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const overlay = element("div", "map-fs-overlay"); overlay.hidden = true; overlay.tabIndex = -1;
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Fullscreen Valley Map");
-  const viewport = element("div", "map-fs-viewport"); const world = element("div", "map-fs-world");
+  const viewport = element("div", "map-fs-viewport"), world = element("div", "map-fs-world");
   world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
   const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
   routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
   routesSvg.setAttribute("viewBox", `0 0 ${MAP_WORLD_WIDTH} ${MAP_WORLD_HEIGHT}`);
-  const landsLayer = element("div", "map-fs-lands"), badgesLayer = element("div", "map-fs-badges");
-  const landmarksLayer = element("div", "map-fs-landmarks");
-  const star = element("div", "map-fs-star"); star.textContent = "★";
-  star.setAttribute("role", "img"); star.setAttribute("aria-label", "You are here");
+  const landsLayer = element("div", "map-fs-lands"), badgesLayer = element("div", "map-fs-badges"),
+    landmarksLayer = element("div", "map-fs-landmarks"), star = element("div", "map-fs-star");
+  star.textContent = "★"; star.setAttribute("role", "img");
+  star.setAttribute("aria-label", "You are here");
   const storyBeacon = createMapStoryBeacon(); storyBeacon.root.className = "map-fs-beacon";
   world.append(routesSvg, landsLayer, badgesLayer, landmarksLayer, star, storyBeacon.root);
   viewport.append(world);
-  let latestView: JournalMapView | null = null, latestLandmarks: readonly MapLandmark[] = [];
-  let latestPins = new Map<string, AtlasPinSummary>(), activeFilter: AtlasFilter = "all";
-  let selection: FullscreenSelection = null, landmarksOverride: boolean | null = null;
-  let returnFocus: HTMLElement | null = null, vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
-  let landsSig = "", routesSig = "", badgesSig = "", landmarksSig = "";
+  let latestView: JournalMapView | null = null, latestLandmarks: readonly MapLandmark[] = [],
+    latestPins = new Map<string, AtlasPinSummary>(), activeFilter: AtlasFilter = "all",
+    selection: FullscreenSelection = null, landmarksOverride: boolean | null = null,
+    returnFocus: HTMLElement | null = null, vp: MapViewport = { x: 0, y: 0, zoom: 0.5 },
+    landsSig = "", routesSig = "", badgesSig = "", landmarksSig = "";
   const viewSize = (): { w: number; h: number } => {
     const r = viewport.getBoundingClientRect();
     return { w: r.width > 0 ? r.width : window.innerWidth || 1280,
@@ -75,8 +75,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     }
     for (const node of landmarksLayer.children) {
       if (!(node instanceof HTMLElement)) continue;
-      const lmId = node.getAttribute("data-landmark");
-      const landId = node.getAttribute("data-land");
+      const lmId = node.getAttribute("data-landmark"), landId = node.getAttribute("data-land");
       const pin = landId === null ? undefined : latestPins.get(landId);
       const matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
       node.classList.toggle("is-filter-dim", filtering && !matches);
@@ -143,8 +142,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     }
   };
   const centerOnGoal = (): void => {
-    if (latestView === null) return;
-    const target = resolveMapStoryObjectiveLand(latestView);
+    const target = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
     if (target === null) return;
     selection = { kind: "land", id: target.land.id };
     syncSelectionClasses(); focusPoint(target.land.x, target.land.y);
@@ -154,9 +152,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     applyViewport(zoomMapViewportAt(vp, vp.zoom + delta, w / 2, h / 2, w, h), true);
   }, fitAll = (): void => {
     const { w, h } = viewSize(); applyViewport(fitMapViewport(w, h), true);
-  }, toggleLandmarks = (): void => {
-    landmarksOverride = !areLandmarksVisible(); syncHudState();
-  };
+  }, toggleLandmarks = (): void => { landmarksOverride = !areLandmarksVisible(); syncHudState(); };
   const close = (): void => {
     if (overlay.hidden) return;
     overlay.hidden = true; delete document.documentElement.dataset.mapFullscreen;

@@ -241,16 +241,10 @@ export function createComet(
   return {
     render: (view, record = null, inputMode = "keyboard") => {
       overlay.hidden = view === null;
-      lastView = view;
-      lastRecord = record;
-      lastInputMode = inputMode;
+      lastView = view; lastRecord = record; lastInputMode = inputMode;
       if (view === null) {
-        confirmHold.release();
-        lastKey = "";
-        prevCaught = null;
-        popups.clear();
-        bestBadge.hidden = true;
-        return;
+        confirmHold.release(); lastKey = ""; prevCaught = null;
+        popups.clear(); bestBadge.hidden = true; return;
       }
       if (view.phase !== "ready" && view.phase !== "result") confirmHold.release();
       const popupSpec = classifyCometPopup(prevCaught, view.caught);

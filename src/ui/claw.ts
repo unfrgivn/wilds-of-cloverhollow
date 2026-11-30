@@ -1,16 +1,11 @@
 import "./claw.css";
-import {
-  classifyClawPopup,
-  createArcadePopupLayer,
-  type ArcadeRecordBadge,
-  type ClawPopupOutcome,
-} from "./arcade-popups";
+import { classifyClawPopup, createArcadePopupLayer, type ArcadeRecordBadge,
+  type ClawPopupOutcome } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
 import { clawLook, layoutClaw, type ClawLayout, type Line } from "./claw-layout";
-import {
-  element, measure, pixels, place, setAttribute, setStyle, setText, svgElement, type Box,
-} from "./dom";
+import { element, measure, pixels, place, setAttribute, setStyle, setText, svgElement,
+  type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
 import type { ClawCalibration, ClawView } from "../core";
@@ -18,14 +13,8 @@ import type { ClawCalibration, ClawView } from "../core";
 function clawViewOutcome(view: ClawView): ClawPopupOutcome | null {
   if (view.prize !== null || view.plushes.some((item) => item.held)) return "grabbed";
   if (view.plushes.some((item) => item.tug)) return "stuck";
-  if (
-    view.phase === "lifting" ||
-    view.phase === "returning" ||
-    view.phase === "releasing" ||
-    view.phase === "result"
-  ) {
-    return "empty";
-  }
+  if (view.phase === "lifting" || view.phase === "returning" ||
+    view.phase === "releasing" || view.phase === "result") return "empty";
   return null;
 }
 

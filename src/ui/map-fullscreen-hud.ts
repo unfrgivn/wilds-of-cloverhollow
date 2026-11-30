@@ -105,16 +105,12 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   const topRight = element("div", "map-fs-hud map-fs-top-right");
   const closeBtn = element("button", "map-fs-pill-btn map-fs-close-btn");
-  closeBtn.type = "button";
-  closeBtn.title = "Close fullscreen map (Esc / M)";
+  closeBtn.type = "button"; closeBtn.title = "Close fullscreen map (Esc / M)";
   setAttribute(closeBtn, "aria-label", "Close fullscreen map");
-  const closeText = element("span", "map-fs-pill-label");
-  closeText.textContent = "✕ Close";
+  const closeText = element("span", "map-fs-pill-label"); closeText.textContent = "✕ Close";
   const closeKey = element("span", "map-fs-kbd");
-  setAttribute(closeKey, "aria-hidden", "true");
-  closeKey.textContent = "Esc";
-  closeBtn.append(closeText, closeKey);
-  closeBtn.addEventListener("click", handlers.onClose);
+  setAttribute(closeKey, "aria-hidden", "true"); closeKey.textContent = "Esc";
+  closeBtn.append(closeText, closeKey); closeBtn.addEventListener("click", handlers.onClose);
   topRight.append(closeBtn);
 
   const inspectorWrap = element("div", "map-fs-hud map-fs-inspector-wrap");
@@ -208,9 +204,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   controls.append(zoomOutBtn, zoomPctBtn, zoomInBtn, centerMeBtn, centerGoalBtn);
 
-  let listSig = "";
-  let portraitsPreloaded = false;
-
+  let listSig = "", portraitsPreloaded = false;
   return {
     topLeft, topRight, inspectorWrap, controls, closeBtn, landmarksBtn,
     zoomPctBtn, zoomInBtn, zoomOutBtn, centerMeBtn, centerGoalBtn, inspectorToggleBtn,

@@ -192,12 +192,8 @@ export function createSkillTray(
   return {
     render: (view) => {
       if (view === null) {
-        tray.hidden = true;
-        detail.hidden = true;
-        setText(detail, "");
-        wasOpen = false;
-        lastSelected = -1;
-        return;
+        tray.hidden = true; detail.hidden = true; setText(detail, "");
+        wasOpen = false; lastSelected = -1; return;
       }
       if (!wasOpen) void preloadPortraitMedallions();
       tray.hidden = false;
@@ -205,17 +201,10 @@ export function createSkillTray(
       if (actorCast !== lastActorCast) {
         lastActorCast = actorCast;
         if (actorCast !== null) {
-          medallionSlot.replaceChildren(
-            createPortraitMedallion(actorCast, "determined", {
-              size: 22,
-              className: "battle-skill-actor-medallion",
-            }),
-          );
+          medallionSlot.replaceChildren(createPortraitMedallion(actorCast, "determined",
+            { size: 22, className: "battle-skill-actor-medallion" }));
           medallionSlot.hidden = false;
-        } else {
-          medallionSlot.replaceChildren();
-          medallionSlot.hidden = true;
-        }
+        } else { medallionSlot.replaceChildren(); medallionSlot.hidden = true; }
       }
       const actorName = view.actorName?.trim();
       if (actorName !== undefined && actorName.length > 0) {

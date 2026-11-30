@@ -4,34 +4,24 @@ import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasImage } from "../ui/atlas";
 import { modalDigitIndex } from "../ui/journal-nav";
 import type { PortraitExpression } from "../ui/portraits";
-import {
-  createSaveBookmarks, saveBookmarkFeedbackEffect,
-  type SaveBookmarkCardView, type SaveBookmarksView,
-} from "../ui/save-bookmarks";
+import { createSaveBookmarks, saveBookmarkFeedbackEffect,
+  type SaveBookmarkCardView, type SaveBookmarksView } from "../ui/save-bookmarks";
 import type { createTitleScreen, TitleChoiceId } from "../ui/title";
 import type { SaveSlotManager, SlotIndex } from "./save-slots";
-import {
-  buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
-  titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode, type TitleResult,
-} from "./title-state";
-
-export {
-  buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
-  titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode, type TitleResult,
-};
+import { buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
+  titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode,
+  type TitleResult } from "./title-state";
+export { buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
+  titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode, type TitleResult };
 
 export type TitleSlotControllerDeps = {
-  world: World; uiRoot: HTMLElement;
-  title: ReturnType<typeof createTitleScreen>;
-  slotManager: SaveSlotManager;
-  initialMode: TitleMode | null;
+  world: World; uiRoot: HTMLElement; title: ReturnType<typeof createTitleScreen>;
+  slotManager: SaveSlotManager; initialMode: TitleMode | null;
   getState: () => State; createFreshState: () => State; applyState: (next: State) => void;
   onStartNewGame: (clearActiveSlot?: boolean) => void; onPlaySlot: (loaded: State) => void;
-  onPreviewAreaChanged: () => void;
-  minigameRecords: () => MinigameRecords;
+  onPreviewAreaChanged: () => void; minigameRecords: () => MinigameRecords;
   speakerPortrait: (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
-  warmPortraits: () => void;
-  isQaOpen: () => boolean; isQaRestricted: () => boolean;
+  warmPortraits: () => void; isQaOpen: () => boolean; isQaRestricted: () => boolean;
   playEffect: (effect: CompanionAudioEffect) => void; lightHaptic: () => void;
   clearKeyboardTaps: () => void; invalidate: () => void;
   swallow: (button: "confirm" | "cancel" | "menu") => void;

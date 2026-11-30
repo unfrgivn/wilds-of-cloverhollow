@@ -18414,5 +18414,15 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 567: Field Treasures Valley Completion Passport ARIA `aria-valuetext` & Pillar/Explored Hover Tooltips (`src/ui/journal-treasures-mastery.ts`) + Final 44 Tiny Trims Enforcing a Historic 100% Global `<= 295`-Line `src/` Architecture Gate Across All 672 Non-`types.ts` Modules (Elevation Track E19HB) **Status:** ✅ Completed (2026-11-30)
+- **Field Treasures Valley Completion Passport ARIA & Hover Tooltips (`src/ui/journal-treasures-mastery.ts` `186 < 190` lines):**
+  - Sets `aria-valuetext` (`"${summary.percent}% (${summary.owned} of ${summary.total})"`) and `title` (`"Valley Mastery: ${summary.percent}% (${summary.owned} of ${summary.total})"`) on the `role="progressbar"` track inside `createTreasuresMasteryBar` / `sync`.
+  - Adds optional `title?: string` parameter to `makeChip(...)`, wiring descriptive hover tooltips on every Valley Mastery pillar chip (`"${p.label}: ${p.owned} of ${p.total}${p.complete ? " — Complete!" : ""}"`) and the Explored chip (`"Areas Explored: ${exp.count} of ${exp.total}${exp.complete ? " — All Explored!" : ""}"`) with zero DOM churn (`masterySignature` caching) and zero resting visual diffs.
+- **Final 44 Zero-Behavior Formatting Trims & Permanent Global `<= 295`-Line `src/` Gate:**
+  - Trimmed all 44 remaining `> 295`-line non-`types.ts` modules across `src/` (including `src/main.ts` `299 -> 294`, `src/core/sim.ts` `299 -> 291`, `src/core/puzzles.ts` `297 -> 291`, `src/core/bestiary.ts` `297 -> 291`, and 40 platform/render/shell/ui/dev/content modules) with zero behavioral, visual, audio, ARIA, tooltip, save-version, or replay-hash shifts.
+  - Tightened the permanent global `src/` ceiling in `tests/unit/tooling/purity.test.ts` from `300 -> 295` lines across all **672** non-`types.ts` modules (file floor `>= 670`, global max `295`, `0` files `> 295`), tightened all 17 `<= 300`-line caps in `tests/unit/platform/input-accessibility.test.ts` to `<= 295` lines, and added permanent Valley Completion Passport ARIA/tooltip assertions.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `minigames`, `save-slots`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `386/386` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 71/71 Chromium & WebKit (`journal-map`, `minigames`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

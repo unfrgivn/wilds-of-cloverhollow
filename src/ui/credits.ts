@@ -136,20 +136,16 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   });
 
   const hero = element("div", "credits-hero");
-  const title = element("h1", "credits-title");
-  title.textContent = "THE END";
-
+  const title = element("h1", "credits-title"); title.textContent = "THE END";
   const postcardFigure = element("figure", "credits-postcard");
-  postcardFigure.tabIndex = 0;
-  postcardFigure.setAttribute("role", "button");
+  postcardFigure.tabIndex = 0; postcardFigure.setAttribute("role", "button");
   postcardFigure.setAttribute("aria-label", "Save commemorative ending postcard");
   postcardFigure.title = "Click or press P/S to save · 1–4 / [/] Frame · T Stamp";
   postcardFigure.addEventListener("click", (event) => {
     event.stopPropagation(); triggerSavePostcard();
   });
   postcardFigure.addEventListener("keydown", (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (screen.hidden || event.repeat) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || screen.hidden || event.repeat) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault(); event.stopPropagation(); triggerSavePostcard();
     }
@@ -166,42 +162,34 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     postcardFigure.setAttribute("aria-label", label);
   };
   const syncPostcardFrame = (frame: PostcardFrameId, announce = false): void => {
-    postcardFrame.dataset.frame = frame;
-    syncPostcardAriaLabel(frame, getPostcardStamp());
+    postcardFrame.dataset.frame = frame; syncPostcardAriaLabel(frame, getPostcardStamp());
     if (announce) frameLive.textContent = `Postcard frame: ${postcardFrameSpec(frame).label}`;
   };
   syncPostcardFrame(getPostcardFrame());
   subscribePostcardFrame((frame) => syncPostcardFrame(frame, !screen.hidden));
   subscribePostcardStamp((stamp) => {
     syncPostcardAriaLabel(getPostcardFrame(), stamp);
-    if (!screen.hidden && !suppressStampAnnounce) {
+    if (!screen.hidden && !suppressStampAnnounce)
       frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
-    }
   });
   const postcardImg = element("img", "credits-postcard-img");
   postcardImg.decoding = "sync"; postcardImg.draggable = false;
   const postcardStamp = element("span", "credits-postcard-stamp");
-  postcardStamp.setAttribute("aria-hidden", "true");
-  postcardStamp.append(cloverStampSvg());
+  postcardStamp.setAttribute("aria-hidden", "true"); postcardStamp.append(cloverStampSvg());
   postcardFrame.append(postcardImg, postcardStamp);
   const postcardCaption = element("figcaption", "credits-postcard-caption");
-  postcardFigure.append(postcardFrame, postcardCaption);
-  hero.append(title, postcardFigure);
-
+  postcardFigure.append(postcardFrame, postcardCaption); hero.append(title, postcardFigure);
   const cast = element("div", "credits-cast");
   const friends = document.createElement("h2"); friends.textContent = "FRIENDS";
   const friendsList = element("ul", "credits-list");
   const met = document.createElement("h2"); met.textContent = "MET ALONG THE WAY";
   const metList = element("ul", "credits-list");
   cast.append(friends, friendsList, met, metList);
-
   const footer = element("div", "credits-footer");
   const summaryList = element("ul", "credits-summary");
   summaryList.setAttribute("aria-label", "Journey summary"); summaryList.hidden = true;
   const thanks = element("p", "credits-thanks"); thanks.textContent = "Thank you for playing!";
-  footer.append(summaryList, thanks);
-
-  screen.append(hero, cast, footer, frameLive);
+  footer.append(summaryList, thanks); screen.append(hero, cast, footer, frameLive);
   root.append(screen);
   // The list is rebuilt only when what it shows changes: the shell renders
   // every frame while the credits are up, and they hold still.

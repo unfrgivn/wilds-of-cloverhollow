@@ -7,19 +7,15 @@ import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-m
 
 export type MasteryPillarId =
   | "stickers" | "gems" | "ribbons" | "skills" | "puzzles" | "encore";
-
 export type MasteryPillar = {
   id: MasteryPillarId; label: string; owned: number; total: number; complete: boolean;
 };
-
 export type ValleyMasterySummary = {
   owned: number; total: number; percent: number; complete: boolean;
   pillars: readonly MasteryPillar[];
 };
-
 export type TreasuresMasteryBar = {
-  root: HTMLElement;
-  sync: (view: JournalFieldNoteSource) => void;
+  root: HTMLElement; sync: (view: JournalFieldNoteSource) => void;
 };
 
 function makePillar(
@@ -112,11 +108,12 @@ const masterySignature = (s: ValleyMasterySummary, exploredKey: string): string 
   `${s.pillars.map((p) => `${p.id}:${p.owned}/${p.total}`).join(",")}|exp:${exploredKey}`;
 
 const makeChip = (
-  cls: string, pillar: string, complete: boolean, text: string,
+  cls: string, pillar: string, complete: boolean, text: string, title?: string,
 ): HTMLSpanElement => {
   const chip = element("span", complete ? `${cls} is-complete` : cls);
   setAttribute(chip, "role", "listitem"); setAttribute(chip, "data-pillar", pillar);
   setAttribute(chip, "data-complete", String(complete));
+  if (title !== undefined) chip.title = title;
   chip.textContent = text;
   return chip;
 };
@@ -125,28 +122,24 @@ const makeChip = (
 export function createTreasuresMasteryBar(): TreasuresMasteryBar {
   const root = element("section", "journal-treasures-mastery");
   setAttribute(root, "aria-label", "Valley Mastery progress"); root.hidden = true;
-
   const top = element("div", "journal-mastery-top", root);
   const fae = createPortraitMedallion("fae", "happy", {
     size: 26, className: "journal-mastery-fae",
   });
   const label = element("span", "journal-mastery-label"); label.textContent = "VALLEY MASTERY";
-
   const track = element("div", "journal-mastery-track");
   setAttribute(track, "role", "progressbar");
   setAttribute(track, "aria-valuemin", "0"); setAttribute(track, "aria-valuemax", "100");
-  setAttribute(track, "aria-valuenow", "0");
+  setAttribute(track, "aria-valuenow", "0"); setAttribute(track, "aria-valuetext", "0% (0 of 0)");
   setAttribute(track, "aria-label", "Valley Mastery: 0 percent (0 of 0)");
+  setAttribute(track, "title", "Valley Mastery: 0% (0 of 0)");
   const fill = element("span", "journal-mastery-fill", track);
-
   const pct = element("span", "journal-mastery-pct");
   setAttribute(pct, "aria-live", "polite"); setAttribute(pct, "aria-atomic", "true");
   top.append(fae, label, track, pct);
-
   const pillarsRow = element("div", "journal-mastery-pillars", root);
   setAttribute(pillarsRow, "role", "list");
   setAttribute(pillarsRow, "aria-label", "Valley Mastery pillars");
-
   let lastSignature = ""; let preloaded = false;
 
   const sync = (view: JournalFieldNoteSource): void => {
@@ -160,25 +153,31 @@ export function createTreasuresMasteryBar(): TreasuresMasteryBar {
     const nextSignature = masterySignature(summary, `${exp.count}/${exp.total}`);
     if (nextSignature === lastSignature) return;
     lastSignature = nextSignature;
-
     root.classList.toggle("is-complete", summary.complete);
     setAttribute(root, "data-complete", String(summary.complete));
     setAttribute(root, "data-percent", String(summary.percent));
     pct.classList.toggle("is-complete", summary.complete);
     setText(pct, summary.complete ? "★ 100% VALLEY LEGEND!" : `${summary.percent}%`);
 
+    const valText = `${summary.percent}% (${summary.owned} of ${summary.total})`;
     setAttribute(track, "aria-valuenow", String(summary.percent));
+    setAttribute(track, "aria-valuetext", valText);
     setAttribute(track, "aria-label",
       `Valley Mastery: ${summary.percent} percent (${summary.owned} of ${summary.total})`);
+    setAttribute(track, "title", `Valley Mastery: ${valText}`);
     fill.style.width = `${summary.percent}%`;
 
+    const expTip =
+      `Areas Explored: ${exp.count} of ${exp.total}${exp.complete ? " — All Explored!" : ""}`;
     const expChip = makeChip(
-      "journal-mastery-chip journal-mastery-explored", "explored", exp.complete, exp.text,
+      "journal-mastery-chip journal-mastery-explored", "explored", exp.complete, exp.text, expTip,
     );
     setAttribute(expChip, "data-explored", String(exp.count));
     pillarsRow.replaceChildren(
-      ...summary.pillars.map((p) =>
-        makeChip("journal-mastery-chip", p.id, p.complete, `${p.label} ${p.owned}/${p.total}`)),
+      ...summary.pillars.map((p) => makeChip(
+        "journal-mastery-chip", p.id, p.complete, `${p.label} ${p.owned}/${p.total}`,
+        `${p.label}: ${p.owned} of ${p.total}${p.complete ? " — Complete!" : ""}`,
+      )),
       expChip,
     );
   };

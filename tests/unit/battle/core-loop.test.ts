@@ -56,6 +56,8 @@ import {
   type Wild,
   type World,
 } from "../../../src/core";
+import * as battleItems from "../../../src/core/battle-items";
+import * as battleItemsInventory from "../../../src/core/battle-items-inventory";
 import * as battleOutcomes from "../../../src/core/battle-outcomes";
 import * as battleOutcomesDefense from "../../../src/core/battle-outcomes-defense";
 import { feelingFromDraw, feelingsOn, windUpStarts } from "../../../src/core/feelings";
@@ -767,5 +769,22 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     expect(outcomesSrc.trimEnd().split("\n").length).toBeLessThan(225);
     expect(defenseSrc.trimEnd().split("\n").length).toBeLessThan(175);
     expect(defenseSrc).not.toMatch(/from\s+["']\.\/battle-outcomes["']/);
+  });
+
+  it("re-exports battle-items-inventory helpers reference-identically with zero cycles", () => {
+    expect(battleItems.addTreat).toBe(battleItemsInventory.addTreat);
+    expect(battleItems.consumeTreat).toBe(battleItemsInventory.consumeTreat);
+    expect(battleItems.purchaseTreat).toBe(battleItemsInventory.purchaseTreat);
+    expect(battleItems.purchaseSnack).toBe(battleItemsInventory.purchaseSnack);
+    expect(battleItems.applyItemTags).toBe(battleItemsInventory.applyItemTags);
+    expect(battleItems.battleMessage).toBe(battleItemsInventory.battleMessage);
+    expect(battleItems.moveOn).toBe(battleItemsInventory.moveOn);
+    expect(battleItems.restTurn).toBe(battleItemsInventory.restTurn);
+
+    const itemsSrc = readFileSync("src/core/battle-items.ts", "utf8");
+    const inventorySrc = readFileSync("src/core/battle-items-inventory.ts", "utf8");
+    expect(itemsSrc.trimEnd().split("\n").length).toBeLessThan(235);
+    expect(inventorySrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(inventorySrc).not.toMatch(/from\s+["']\.\/battle-items["']/);
   });
 });

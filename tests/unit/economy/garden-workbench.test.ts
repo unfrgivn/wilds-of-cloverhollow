@@ -76,6 +76,8 @@ import {
   stepTreatMenu,
 } from "../../../src/core/battle-assists";
 import { treatTrayItems } from "../../../src/core/battle-view";
+import * as workbenchCore from "../../../src/core/workbench";
+import * as workbenchTiers from "../../../src/core/workbench-tiers";
 import {
   createInkState,
   inkVariable,
@@ -1142,5 +1144,29 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
     expect(intelCss).toContain(".workbench-snack-banner");
     expect(intelCss).toContain(".workbench-snack-meter");
     expect(intelCss).toContain(".workbench-snack-banner:focus-visible");
+  });
+
+  it("re-exports workbench-tiers types, validators & bonuses identically with zero cycles", () => {
+    expect(workbenchCore.TOOL_IDS).toBe(workbenchTiers.TOOL_IDS);
+    expect(workbenchCore.isToolId).toBe(workbenchTiers.isToolId);
+    expect(workbenchCore.isToolTier).toBe(workbenchTiers.isToolTier);
+    expect(workbenchCore.toolTierOf).toBe(workbenchTiers.toolTierOf);
+    expect(workbenchCore.normalizeToolTiers).toBe(workbenchTiers.normalizeToolTiers);
+    expect(workbenchCore.withToolTiers).toBe(workbenchTiers.withToolTiers);
+    expect(workbenchCore.validToolTiers).toBe(workbenchTiers.validToolTiers);
+    expect(workbenchCore.lanternTierBonuses).toBe(workbenchTiers.lanternTierBonuses);
+    expect(workbenchCore.lassoTierBonuses).toBe(workbenchTiers.lassoTierBonuses);
+    expect(workbenchCore.fluteTierBonuses).toBe(workbenchTiers.fluteTierBonuses);
+
+    const wbSrc = readFileSync("src/core/workbench.ts", "utf8");
+    const tiersSrc = readFileSync("src/core/workbench-tiers.ts", "utf8");
+    expect(wbSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(tiersSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(tiersSrc).not.toMatch(/from\s+["']\.\/workbench["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/workbench-tiers.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

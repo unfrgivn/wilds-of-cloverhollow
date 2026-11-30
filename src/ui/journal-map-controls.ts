@@ -51,8 +51,9 @@ export function syncMapBusStops(
     setAttribute(stop, "data-bus-status", status);
     stop.classList.toggle("is-on-foot", status === "on-foot");
     const name = land?.name ?? landId;
-    setAttribute(stop, "aria-label",
-      status === "on-foot" ? `Bus stop (on foot): ${name}` : `Bus stop unlocked: ${name}`);
+    const label = status === "on-foot"
+      ? `Bus stop (on foot): ${name}` : `Bus stop unlocked: ${name}`;
+    setAttribute(stop, "aria-label", label); setAttribute(stop, "title", label);
   }
 }
 
@@ -96,6 +97,7 @@ export function renderMapLandPins(
     if (land.name !== "???") {
       item.classList.add("is-revealed");
       setAttribute(item, "tabindex", "0"); setAttribute(item, "role", "button");
+      item.title = `Inspect ${land.name} (Enter / Space)`;
       item.addEventListener("click", () => callbacks.onToggleSelect(land.id));
       item.addEventListener("keydown", (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;

@@ -1,5 +1,6 @@
 import "./journal-world-atlas-detail.css";
 import { element, setAttribute } from "./dom";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import type { JukeboxTrack } from "../core/music";
 import type { WeatherBiome } from "../core/weather";
 import type { WorldAtlasEntry, WorldAtlasSummary } from "../core/world-atlas";
@@ -94,6 +95,7 @@ export function buildAtlasAreaCard(
     card, "aria-label",
     `${entry.name}, ${entry.landName}${visitedAria}. Press Enter to inspect area field card.`,
   );
+  card.title = `Inspect ${entry.name} (${entry.landName})${isVisited ? " · Visited" : ""}`;
   card.addEventListener("click", () => onInspect(entry));
   const tags = element("div", "journal-world-atlas-tags", card);
   const addTag = (tagCls: string, text: string): void => {
@@ -118,6 +120,11 @@ function buildPuzzlesColumn(entry: WorldAtlasEntry): HTMLElement {
   if (entry.puzzles.length > 0) {
     element("span", "journal-atlas-spot-col-count", head).textContent =
       `${entry.puzzlesSolved}/${entry.puzzlesTotal}`;
+    const meter = createJournalMeterBar(head, "emerald", `${entry.name} spatial puzzles solved`);
+    meter.root.classList.add("is-inline", "is-shelf");
+    meter.update(
+      entry.puzzlesSolved, entry.puzzlesTotal, `${entry.puzzlesSolved}/${entry.puzzlesTotal}`,
+    );
   }
   if (entry.puzzles.length === 0) {
     element("p", "journal-atlas-spot-empty", col).textContent = "No spatial puzzles in this area.";
@@ -149,6 +156,9 @@ function buildCrittersColumn(entry: WorldAtlasEntry): HTMLElement {
     const calmedCount = entry.critters.filter((c) => c.calmed).length;
     element("span", "journal-atlas-spot-col-count", head).textContent =
       `${calmedCount}/${entry.critters.length}`;
+    const meter = createJournalMeterBar(head, "sky", `${entry.name} wild critters calmed`);
+    meter.root.classList.add("is-inline", "is-shelf");
+    meter.update(calmedCount, entry.critters.length, `${calmedCount}/${entry.critters.length}`);
   }
   if (entry.critters.length === 0) {
     element("p", "journal-atlas-spot-empty", col).textContent =
@@ -172,6 +182,7 @@ export function buildAtlasAreaSpotlight(
   revealedEntries: readonly WorldAtlasEntry[],
   handlers: AtlasSpotlightHandlers,
   playingTrack?: JukeboxTrack | null,
+  visited = false,
 ): HTMLElement {
   const root = element("section", "journal-world-atlas-spotlight");
   setAttribute(root, "role", "region");
@@ -182,13 +193,17 @@ export function buildAtlasAreaSpotlight(
   const backBtn = makeAtlasButton(
     "journal-atlas-spot-back", "Back to World Explorer Atlas", "← Back to Atlas",
   );
+  backBtn.title = "Back to World Explorer Atlas (Esc)";
   backBtn.addEventListener("click", handlers.onBack); bar.append(backBtn);
   if (revealedEntries.length > 1) {
     const pager = element("div", "journal-atlas-spot-pager", bar);
     setAttribute(pager, "role", "group");
     setAttribute(pager, "aria-label", "Browse revealed areas");
-    const stepBtn = (cls: string, aria: string, glyph: string, nav: string, delta: -1 | 1) => {
+    const stepBtn = (
+      cls: string, aria: string, title: string, glyph: string, nav: string, delta: -1 | 1,
+    ) => {
       const btn = makeAtlasButton(`journal-atlas-spot-nav ${cls}`, aria, glyph);
+      btn.title = title;
       setAttribute(btn, "data-atlas-spot-nav", nav);
       btn.addEventListener("click", () => handlers.onStep(delta)); return btn;
     };
@@ -197,8 +212,11 @@ export function buildAtlasAreaSpotlight(
     setAttribute(indexEl, "aria-live", "polite"); setAttribute(indexEl, "aria-atomic", "true");
     indexEl.textContent = `${idx + 1} / ${revealedEntries.length}`;
     pager.append(
-      stepBtn("is-prev", "Previous revealed area", "‹", "prev", -1), indexEl,
-      stepBtn("is-next", "Next revealed area", "›", "next", 1),
+      stepBtn(
+        "is-prev", "Previous revealed area", "Previous revealed area (← / [)", "‹", "prev", -1,
+      ),
+      indexEl,
+      stepBtn("is-next", "Next revealed area", "Next revealed area (→ / ])", "›", "next", 1),
     );
   }
   const hero = element("div", "journal-atlas-spot-hero", root);
@@ -207,6 +225,13 @@ export function buildAtlasAreaSpotlight(
   element("h4", "journal-atlas-spot-title", titleRow).textContent = entry.name;
   if (entry.isCurrent) {
     element("span", "journal-atlas-spot-here", titleRow).textContent = "★ Here";
+    root.dataset.spotlightVisit = "here";
+  } else if (visited) {
+    element("span", "journal-atlas-spot-visit is-visited", titleRow).textContent = "✓ Visited";
+    root.dataset.spotlightVisit = "visited";
+  } else {
+    element("span", "journal-atlas-spot-visit is-unvisited", titleRow).textContent = "◇ Unvisited";
+    root.dataset.spotlightVisit = "unvisited";
   }
   const pills = element("div", "journal-atlas-spot-pills", hero);
   const addPill = (cls: string, text: string): void => {
@@ -224,6 +249,7 @@ export function buildAtlasAreaSpotlight(
       `journal-atlas-spot-play${active ? " is-playing" : ""}`,
       `Preview ${entry.trackTitle}`, active ? "♪ Playing!" : "▶ Listen",
     );
+    playBtn.title = `Preview ${entry.trackTitle} (L)`;
     setAttribute(playBtn, "data-atlas-play", track);
     setAttribute(playBtn, "aria-pressed", String(active));
     playBtn.addEventListener("click", () => {

@@ -2047,5 +2047,72 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(skillsSrc).toContain('setAttribute(vitalsNode, "title", detail);');
     expect(skillsSrc).toContain('setAttribute(nextChip, "title", nextDesc);');
     expect(skillsSrc).toContain('setAttribute(nextChip, "aria-label", nextDesc);');
+
+    // Milestone 564: World Explorer Atlas Spotlight visit badges, ARIA mastery meters & tooltips
+    // + Docked Valley Map land pin, bus-stop & story beacon hover tooltips
+    const matchedAtlasDetail = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-world-atlas-detail.ts"));
+    const matchedMapObjective = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-map-objective.ts"));
+    expect(matchedAtlasDetail?.name).toBe("ui-journal-modals");
+    expect(matchedMapObjective?.name).toBe("ui-journal-modals");
+
+    const atlasDetailTs = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
+    const atlasDetailCss = readFileSync("src/ui/journal-world-atlas-detail.css", "utf8");
+    const atlasCardTs2 = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
+    const mapControlsTs = readFileSync("src/ui/journal-map-controls.ts", "utf8");
+    const mapObjectiveTs = readFileSync("src/ui/journal-map-objective.ts", "utf8");
+
+    expect(atlasDetailTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(atlasCardTs2.trimEnd().split("\n").length).toBeLessThanOrEqual(225);
+    expect(mapControlsTs.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(mapObjectiveTs.trimEnd().split("\n").length).toBeLessThan(126);
+
+    expect(atlasDetailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas["']/);
+    expect(atlasDetailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas-card["']/);
+    expect(shelfMeterTs).not.toContain("./journal-world-atlas-detail");
+    expect(atlasDetailTs).toContain('import { createJournalMeterBar } from "./journal-meter-bar"');
+    expect(atlasDetailTs).toContain(
+      'card.title = `Inspect ${entry.name} (${entry.landName})${isVisited ? " · Visited" : ""}`;',
+    );
+    expect(atlasDetailTs).toContain(
+      'createJournalMeterBar(head, "emerald", `${entry.name} spatial puzzles solved`)',
+    );
+    expect(atlasDetailTs).toContain(
+      'createJournalMeterBar(head, "sky", `${entry.name} wild critters calmed`)',
+    );
+    expect(atlasDetailTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
+    expect(atlasDetailTs).toContain('root.dataset.spotlightVisit = "here";');
+    expect(atlasDetailTs).toContain(
+      'element("span", "journal-atlas-spot-visit is-visited", titleRow).textContent = "✓ Visited";',
+    );
+    expect(atlasDetailTs).toContain('root.dataset.spotlightVisit = "visited";');
+    expect(atlasDetailTs).toContain(
+      'element("span", "journal-atlas-spot-visit is-unvisited", titleRow).textContent = ' +
+        '"◇ Unvisited";',
+    );
+    expect(atlasDetailTs).toContain('root.dataset.spotlightVisit = "unvisited";');
+    expect(atlasDetailTs).toContain('backBtn.title = "Back to World Explorer Atlas (Esc)";');
+    expect(atlasDetailTs).toContain('"Previous revealed area (← / [)"');
+    expect(atlasDetailTs).toContain('"Next revealed area (→ / ])"');
+    expect(atlasDetailTs).toContain("playBtn.title = `Preview ${entry.trackTitle} (L)`;");
+    expect(atlasCardTs2).toContain("isAtlasVisited(spot, visitedSet)");
+
+    expect(atlasDetailCss).toContain(".journal-atlas-spot-visit.is-visited");
+    expect(atlasDetailCss).toContain(".journal-atlas-spot-visit.is-unvisited");
+    expect(atlasDetailCss).toContain(".journal-atlas-spot-col-head .journal-meter-bar.is-shelf");
+    expect(atlasDetailCss).toContain("#6b9e56");
+    expect(atlasDetailCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(atlasDetailCss).toContain("@media (forced-colors: active)");
+    expect(atlasDetailCss).toContain("prefers-reduced-motion: reduce");
+    expect(atlasDetailCss).toContain('data-reduced-motion="on"');
+    expect(atlasDetailCss).toContain("-webkit-touch-callout: none");
+
+    expect(mapControlsTs).toContain("item.title = `Inspect ${land.name} (Enter / Space)`;");
+    expect(mapControlsTs).toContain('setAttribute(stop, "title", label);');
+    expect(mapObjectiveTs).toContain('root.removeAttribute("title");');
+    expect(mapObjectiveTs).toContain('setAttribute(root, "title", label);');
   });
 });

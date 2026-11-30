@@ -92,6 +92,7 @@ export function createMapStoryBeacon(): {
           root.removeAttribute("data-story-land");
           root.removeAttribute("data-land");
           root.removeAttribute("aria-label");
+          root.removeAttribute("title");
           root.classList.remove("is-same-land");
           lastSig = "";
         }
@@ -106,11 +107,9 @@ export function createMapStoryBeacon(): {
       root.hidden = false;
       setAttribute(root, "data-story-land", target.land.id);
       setAttribute(root, "data-land", target.land.id);
-      setAttribute(
-        root,
-        "aria-label",
-        `Next story objective in ${target.land.name}: ${target.objective.whereNext}`,
-      );
+      const label = `Next story objective in ${target.land.name}: ${target.objective.whereNext}`;
+      setAttribute(root, "aria-label", label);
+      setAttribute(root, "title", label);
       root.classList.toggle("is-same-land", sameLand);
       root.style.left = `${(target.land.x / 2400) * 100}%`;
       root.style.top = `${(target.land.y / 1610) * 100}%`;

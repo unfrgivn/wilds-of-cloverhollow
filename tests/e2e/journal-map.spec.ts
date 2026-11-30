@@ -3223,4 +3223,300 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "World Atlas Spotlight shows visit badges, ARIA meters & tooltips + Docked Map tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedAtlasState = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const mergedStickers = Array.from(
+          new Set([
+            ...cur.stickers,
+            "starry-owl",
+            "whispering-owl",
+            "bay-bluebird",
+            "hiker-hamster",
+          ]),
+        );
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            stickers: mergedStickers,
+            puzzles: {
+              ...(cur.puzzles ?? {}),
+              "woods-vine-harmony": true,
+              "bay-solar-cache": true,
+              "pass-snowball-coop": true,
+            },
+          },
+        });
+        const ok = await target.evaluate(
+          async ({ raw }) => {
+            localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["woods", "bay"]));
+            const hook = window.__cloverhollow;
+            return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+          },
+          { raw: payload },
+        );
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkSpotlightLayout = async (
+        atlasCard: Locator,
+        viewportWidth: number,
+        touch = false,
+      ): Promise<void> => {
+        const fit = await atlasCard.evaluate(
+          (card, cfg) => {
+            const slot = card.querySelector(".journal-world-atlas-spot-slot");
+            const heads = Array.from(card.querySelectorAll(".journal-atlas-spot-col-head"));
+            const headChecks = heads.map((head) => {
+              const kids = Array.from(head.children).map((el) => el.getBoundingClientRect());
+              const minTop = kids.reduce((m, r) => Math.min(m, r.top), Infinity);
+              const maxTop = kids.reduce((m, r) => Math.max(m, r.top), -Infinity);
+              const overlap = kids.some(
+                (r, i) => i > 0 && kids[i - 1] !== undefined && r.left < kids[i - 1]!.right - 1,
+              );
+              return {
+                overflow: head.scrollWidth - head.clientWidth,
+                singleRow: maxTop - minTop <= 10,
+                overlap,
+              };
+            });
+            const btns = Array.from(
+              card.querySelectorAll(
+                ".journal-atlas-spot-back, .journal-atlas-spot-nav, .journal-atlas-spot-play",
+              ),
+            );
+            const minBtnHeight = btns.reduce(
+              (min, el) => Math.min(min, el.getBoundingClientRect().height),
+              Infinity,
+            );
+            return {
+              docOverflow: document.documentElement.scrollWidth > cfg.viewportWidth,
+              cardOverflow: card.scrollWidth - card.clientWidth,
+              slotOverflow: slot === null ? -1 : slot.scrollWidth - slot.clientWidth,
+              headChecks,
+              minBtnHeight,
+            };
+          },
+          { viewportWidth, touch },
+        );
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.slotOverflow).toBeLessThanOrEqual(1);
+        expect(fit.headChecks).toHaveLength(2);
+        for (const hc of fit.headChecks) {
+          expect(hc.overflow).toBeLessThanOrEqual(1);
+          expect(hc.singleRow).toBe(true);
+          expect(hc.overlap).toBe(false);
+        }
+        if (touch) expect(fit.minBtnHeight).toBeGreaterThanOrEqual(43.5);
+      };
+
+      const verifySpotlightTooltips = async (spot: Locator): Promise<void> => {
+        await expect(spot.locator(".journal-atlas-spot-back")).toHaveAttribute(
+          "title",
+          "Back to World Explorer Atlas (Esc)",
+        );
+        await expect(spot.locator('[data-atlas-spot-nav="prev"]')).toHaveAttribute(
+          "title",
+          "Previous revealed area (← / [)",
+        );
+        await expect(spot.locator('[data-atlas-spot-nav="next"]')).toHaveAttribute(
+          "title",
+          "Next revealed area (→ / ])",
+        );
+        await expect(spot.locator(".journal-atlas-spot-play")).toHaveAttribute(
+          "title",
+          /^Preview .+ \(L\)$/,
+        );
+      };
+
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+      try {
+        await seedAtlasState(page);
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+
+        // Verify Docked Valley Map Land Pin, Bus-Stop & Story Beacon hover tooltips.
+        await expect(
+          page.locator('.journal-map-land.is-revealed[data-land="bay"]'),
+        ).toHaveAttribute("title", "Inspect Bubblegum Bay (Enter / Space)");
+        await expect(page.locator('.journal-map-stop[data-land="bay"]')).toHaveAttribute(
+          "title",
+          /^Bus stop (unlocked|\(on foot\)): Bubblegum Bay$/,
+        );
+        const beacon = page.locator(".journal-map-story-beacon");
+        await expect(beacon).toBeVisible();
+        const beaconAria = (await beacon.getAttribute("aria-label")) ?? "";
+        expect(beaconAria).toMatch(/^Next story objective in .+: .+/);
+        await expect(beacon).toHaveAttribute("title", beaconAria);
+
+        // Open World Explorer Atlas -> verify revealed area card tooltips.
+        await page.locator(".journal-treasures-btn").click();
+        await page.locator(".journal-world-atlas-btn").click();
+        const atlasCard = page.locator(".journal-world-atlas-card");
+        await expect(atlasCard).toBeVisible();
+        await expect(atlasCard.locator(".journal-world-atlas-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+        await expect(
+          atlasCard.locator('.journal-world-atlas-item[data-area="woods"]'),
+        ).toHaveAttribute("title", "Inspect The Whispering Woods (The Forest) · Visited");
+        await expect(
+          atlasCard.locator('.journal-world-atlas-item[data-area="bay"]'),
+        ).toHaveAttribute("title", "Inspect Bubblegum Bay (Bubblegum Bay) · Visited");
+        await expect(
+          atlasCard.locator('.journal-world-atlas-item[data-area="pass"]'),
+        ).toHaveAttribute("title", "Inspect Pinecone Pass (Pinecone Pass)");
+
+        // 1a. Current area Spotlight (woods -> ★ Here + 1/2 emerald puzzles + 2/3 sky critters).
+        await atlasCard.locator('.journal-world-atlas-item[data-area="woods"]').click();
+        const spot = atlasCard.locator(".journal-world-atlas-spotlight");
+        await expect(spot).toBeVisible();
+        await expect(spot).toHaveAttribute("data-spotlight-visit", "here");
+        await expect(spot.locator(".journal-atlas-spot-here")).toHaveText("★ Here");
+        await expect(spot.locator(".journal-atlas-spot-visit")).toHaveCount(0);
+        await verifySpotlightTooltips(spot);
+
+        const woodsPuzzlesBar = spot.locator(
+          '.journal-atlas-spot-col.is-puzzles .is-emerald.is-shelf [role="progressbar"]',
+        );
+        await expect(woodsPuzzlesBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(woodsPuzzlesBar).toHaveAttribute("aria-valuenow", "1");
+        await expect(woodsPuzzlesBar).toHaveAttribute("aria-valuemax", "2");
+        await expect(woodsPuzzlesBar).toHaveAttribute("aria-valuetext", "1/2 (50%)");
+
+        const woodsCrittersBar = spot.locator(
+          '.journal-atlas-spot-col.is-critters .is-sky.is-shelf [role="progressbar"]',
+        );
+        await expect(woodsCrittersBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(woodsCrittersBar).toHaveAttribute("aria-valuenow", "2");
+        await expect(woodsCrittersBar).toHaveAttribute("aria-valuemax", "3");
+        await expect(woodsCrittersBar).toHaveAttribute("aria-valuetext", "2/3 (67%)");
+        await checkSpotlightLayout(atlasCard, 1280);
+
+        // 1b. Visited area Spotlight (bay -> ✓ Visited + 1/1 ★ 100% puzzles + 1/3 critters).
+        await page.keyboard.press("Escape");
+        await expect(spot).toBeHidden();
+        await atlasCard.locator('.journal-world-atlas-item[data-area="bay"]').click();
+        await expect(spot).toBeVisible();
+        await expect(spot).toHaveAttribute("data-spotlight-visit", "visited");
+        await expect(spot.locator(".journal-atlas-spot-visit.is-visited")).toHaveText("✓ Visited");
+        await verifySpotlightTooltips(spot);
+        await expect(
+          spot.locator(
+            '.journal-atlas-spot-col.is-puzzles .is-complete [role="progressbar"]',
+          ),
+        ).toHaveAttribute("aria-valuetext", "1/1 (100%)");
+        await expect(
+          spot.locator(
+            '.journal-atlas-spot-col.is-critters .is-sky [role="progressbar"]',
+          ),
+        ).toHaveAttribute("aria-valuetext", "1/3 (33%)");
+        await checkSpotlightLayout(atlasCard, 1280);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m564-atlas-spotlight-polish-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // 1c. Unvisited area Spotlight (pass -> ◇ Unvisited + 1/2 puzzles + 1/2 critters).
+        await page.keyboard.press("Escape");
+        await expect(spot).toBeHidden();
+        await atlasCard.locator('.journal-world-atlas-item[data-area="pass"]').click();
+        await expect(spot).toBeVisible();
+        await expect(spot).toHaveAttribute("data-spotlight-visit", "unvisited");
+        await expect(spot.locator(".journal-atlas-spot-visit.is-unvisited")).toHaveText(
+          "◇ Unvisited",
+        );
+        await checkSpotlightLayout(atlasCard, 1280);
+
+        // 2. Phone touch 874x402: ◇ Unvisited Spotlight + ARIA meters + >=44px touch targets.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        phonePage.on("pageerror", (error) => errors.push(error.message));
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await resetPaused(phonePage, "woods");
+          await seedAtlasState(phonePage);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-world-atlas-btn").click();
+
+          const phoneAtlas = phonePage.locator(".journal-world-atlas-card");
+          await expect(phoneAtlas).toBeVisible();
+          await expect(phoneAtlas.locator(".journal-world-atlas-curator")).toHaveAttribute(
+            "data-portrait-loaded",
+            "true",
+          );
+          await phoneAtlas.locator('.journal-world-atlas-item[data-area="pass"]').click();
+
+          const phoneSpot = phoneAtlas.locator(".journal-world-atlas-spotlight");
+          await expect(phoneSpot).toBeVisible();
+          await expect(phoneSpot).toHaveAttribute("data-spotlight-visit", "unvisited");
+          await expect(phoneSpot.locator(".journal-atlas-spot-visit.is-unvisited")).toHaveText(
+            "◇ Unvisited",
+          );
+          await verifySpotlightTooltips(phoneSpot);
+          await expect(
+            phoneSpot.locator(
+              '.journal-atlas-spot-col.is-puzzles .is-emerald [role="progressbar"]',
+            ),
+          ).toHaveAttribute("aria-valuetext", "1/2 (50%)");
+          await expect(
+            phoneSpot.locator(
+              '.journal-atlas-spot-col.is-critters .is-sky [role="progressbar"]',
+            ),
+          ).toHaveAttribute("aria-valuetext", "1/2 (50%)");
+          await checkSpotlightLayout(phoneAtlas, 874, true);
+
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m564-atlas-spotlight-polish-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

@@ -99,8 +99,7 @@ export function createJournalTreasuresCard(
   const title = element("h3", "journal-treasures-title");
   title.textContent = "FIELD TREASURES";
   const hubCount = element("span", "journal-treasures-hub-count"); hubCount.hidden = true;
-  titleWrap.append(title, hubCount);
-  head.append(titleWrap, closeBtn);
+  titleWrap.append(title, hubCount); head.append(titleWrap, closeBtn);
 
   const masteryBar = createTreasuresMasteryBar();
   const shelf = element("nav", "journal-treasures-shelf");
@@ -228,6 +227,7 @@ export function createJournalTreasuresCard(
 
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState || covered) return false;
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;

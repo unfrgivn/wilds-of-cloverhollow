@@ -57,6 +57,8 @@ import {
   type World,
 } from "../../../src/core";
 import * as battleCommandsMod from "../../../src/core/battle-commands";
+import * as battleFormationsData from "../../../src/core/battle-formations-data";
+import * as battleFormationsOps from "../../../src/core/battle-formations-ops";
 import * as battleItems from "../../../src/core/battle-items";
 import * as battleItemsInventory from "../../../src/core/battle-items-inventory";
 import * as battleOutcomes from "../../../src/core/battle-outcomes";
@@ -815,6 +817,36 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     const matched = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/battle-start.ts"));
+    expect(matched?.name).toBe("core-engine");
+  });
+
+  it("re-exports battle-formations-ops helpers reference-identically with zero cycles", () => {
+    expect(battleFormationsData.battleFoes).toBe(battleFormationsOps.battleFoes);
+    expect(battleFormationsData.activeFoeIndices).toBe(battleFormationsOps.activeFoeIndices);
+    expect(battleFormationsData.activeTargetIndex).toBe(battleFormationsOps.activeTargetIndex);
+    expect(battleFormationsData.cycleTargetIndex).toBe(battleFormationsOps.cycleTargetIndex);
+    expect(battleFormationsData.allFoesSoothed).toBe(battleFormationsOps.allFoesSoothed);
+    expect(battleFormationsData.commandTargetScope).toBe(battleFormationsOps.commandTargetScope);
+    expect(battleFormationsData.foeCalmLimit).toBe(battleFormationsOps.foeCalmLimit);
+    expect(battleFormationsData.applySkillToFoes).toBe(battleFormationsOps.applySkillToFoes);
+    expect(battleFormationsData.applyFluteChorusToFoes).toBe(
+      battleFormationsOps.applyFluteChorusToFoes,
+    );
+    expect(battleFormationsData.formationRewards).toBe(battleFormationsOps.formationRewards);
+    expect(battleFormationsData.battleEnergyMax).toBe(battleFormationsOps.battleEnergyMax);
+    expect(battleFormationsData.buildFormationBattle).toBe(
+      battleFormationsOps.buildFormationBattle,
+    );
+
+    const dataSrc = readFileSync("src/core/battle-formations-data.ts", "utf8");
+    const opsSrc = readFileSync("src/core/battle-formations-ops.ts", "utf8");
+    expect(dataSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(opsSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(opsSrc).not.toMatch(/from\s+["']\.\/battle-formations-data["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/battle-formations-ops.ts"));
     expect(matched?.name).toBe("core-engine");
   });
 });

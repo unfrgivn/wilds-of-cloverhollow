@@ -252,6 +252,7 @@ export function createJournalPostcardsAlbum(options?: JournalPostcardsOptions):
     openState ? (focusFrame(stepPostcardFrame(d)), true) : false;
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (key !== "Backspace" && isModalDismissKey(event)) { stop(); close(); return true; }

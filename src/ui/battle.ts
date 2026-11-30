@@ -4,8 +4,11 @@ import type {
   BattleAmbush, BattleMemberVitalsView, FirstStrikeTool, FluteAssistKind,
 } from "../core";
 import type { BattleCutinView } from "../shell/battle-cutin";
-import type { BattleLoadoutPin, BattleWeatherPillView } from "../shell/battle-loadout";
+import type {
+  BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView,
+} from "../shell/battle-loadout";
 import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
+import { createBattleEncorePill } from "./battle-encore-pill";
 import {
   battleActionKeys, battleMeterRemaining, battlePathIcon, battleTalkDialogueView, calmHeartIcon,
   fluteNoteIcon, makeBattleActionButton, softenSparkleIcon, sparkleStarIcon, talkChoicesShown,
@@ -81,6 +84,7 @@ export type BattleHudView = {
   equippedPins?: readonly BattleLoadoutPin[];
   cutin?: BattleCutinView | null;
   weatherResonance?: BattleWeatherPillView | null;
+  encoreChallenge?: BattleEncorePillView | null;
 };
 
 export function createBattleHud(root: HTMLElement): {
@@ -151,6 +155,7 @@ export function createBattleHud(root: HTMLElement): {
   hud.append(energyMeter.root, portraitStrip.root, actionsLeft, calm);
   const foeHud = createFoeFormationHud(hud);
   const pinsStrip = createBattlePinsStrip(hud); const weatherPill = createBattleWeatherPill(hud);
+  const encorePill = createBattleEncorePill(hud);
   const phase2Banner = createPhase2Banner(hud); const cutinRibbon = createBattleCutinRibbon(hud);
   const bossIntentBadge = createBossIntentSticker(calm);
   const critterStatuses = createStatusPills(hud, "critter");
@@ -256,6 +261,7 @@ export function createBattleHud(root: HTMLElement): {
       const peek = view.visible && view.peekOpen === true ? (view.peek ?? null) : null;
       pinsStrip.render(view.visible ? view.equippedPins : undefined);
       weatherPill.render(view.visible ? view.weatherResonance : null);
+      encorePill.render(view.visible ? view.encoreChallenge : null);
       peekCard.render(peek, view.visible);
       popups.sync(view.popupSnapshot ?? null, view.ambush);
     },

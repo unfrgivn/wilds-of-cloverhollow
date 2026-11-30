@@ -1,5 +1,6 @@
-import { badgeById, type State, type World } from "../core";
+import { badgeById, type Battle, type State, type World } from "../core";
 import { evaluateKeepsakeBlessings, type KeepsakeBlessingEntry } from "../core/blessings";
+import { normalizeEncoreModifiers, type EncoreModifierId } from "../core/encore-view";
 import type { CozyWeatherKind, CozyWeatherMode } from "../core/weather";
 import { battleWeatherResonance } from "../core/weather-effects";
 
@@ -9,6 +10,13 @@ export type BattleLoadoutPin = {
 export type BattleWeatherPillView = {
   kind: Exclude<CozyWeatherKind, "clear">; label: string; bonus: number;
   feelingsLabel: string; summary: string;
+};
+export type BattleEncoreChipView = {
+  id: EncoreModifierId; icon: string; label: string; shortLabel: string; detail: string;
+};
+export type BattleEncorePillView = {
+  stars: 0 | 1 | 2 | 3; starPips: string; modifiers: readonly BattleEncoreChipView[];
+  bonusCoins: number; trophyAtStake: boolean; ariaLabel: string;
 };
 export const BATTLE_PIN_ICONS: Readonly<Record<string, string>> = {
   "steady-star": "★", "lucky-clover": "🍀", "swift-sneakers": "👟", "cozy-apron": "🍪",
@@ -71,4 +79,47 @@ export function projectBattleWeather(
   return {
     kind: res.kind, label: res.label, bonus, feelingsLabel, summary: `+${bonus} ${feelingsLabel}`,
   };
+}
+const ENCORE_MODIFIER_CHIPS: Readonly<Record<EncoreModifierId, BattleEncoreChipView>> = {
+  "brisk-breeze": {
+    id: "brisk-breeze", icon: "⚡", label: "Brisk Breeze", shortLabel: "Brisk",
+    detail: "Tougher Great & dodge odds for lively calm-downs (stays cozy with Gentle Timing).",
+  },
+  "windup-surge": {
+    id: "windup-surge", icon: "✦", label: "Wind-Up Surge", shortLabel: "Surge",
+    detail: "Bosses puff up with wind-up bubbles earlier and faster each rematch.",
+  },
+  "pure-heart": {
+    id: "pure-heart", icon: "♥", label: "Pure Heart", shortLabel: "Pure Heart",
+    detail: "No snacks allowed, with +10 bonus calm whenever you match a feeling!",
+  },
+};
+function clampStars(count: number): 0 | 1 | 2 | 3 {
+  if (count <= 0) return 0;
+  if (count === 1) return 1;
+  if (count === 2) return 2;
+  return 3;
+}
+/** Projects active Dream Encore Star-Challenge details into a compact battle HUD pill, or null. */
+export function projectBattleEncorePill(
+  battle: Pick<Battle, "phase" | "encore"> | null | undefined,
+  ownedTrophies?: readonly string[],
+): BattleEncorePillView | null {
+  if (battle === null || battle === undefined || battle.encore === undefined) return null;
+  if (battle.phase === "reward") return null;
+  const orderedIds = normalizeEncoreModifiers(battle.encore.modifiers);
+  const stars = clampStars(orderedIds.length);
+  const starPips =
+    stars === 0 ? "✦ Practice" : `${"★".repeat(stars)}${"☆".repeat(3 - stars)}`;
+  const modifiers = orderedIds.map((id) => ENCORE_MODIFIER_CHIPS[id]);
+  const bonusCoins = Math.max(0, battle.encore.bonusCoins);
+  const owned = ownedTrophies ?? [];
+  const trophyAtStake = modifiers.length > 0 && !owned.includes(battle.encore.trophyId);
+  const parts: string[] = [
+    stars === 0 ? "Dream Encore Practice" : `Dream Encore ${stars}-Star Challenge`,
+  ];
+  if (modifiers.length > 0) parts.push(modifiers.map((m) => m.label).join(", "));
+  if (bonusCoins > 0) parts.push(`+${bonusCoins} bonus coins`);
+  if (trophyAtStake) parts.push("Clubhouse Trophy at stake");
+  return { stars, starPips, modifiers, bonusCoins, trophyAtStake, ariaLabel: parts.join(" · ") };
 }

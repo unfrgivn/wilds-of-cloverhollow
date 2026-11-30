@@ -1,0 +1,100 @@
+/* Live Dream Encore Star-Challenge Battle HUD Pill (Milestone 521). */
+.battle-encore-pill[hidden],
+.battle-encore-mods[hidden],
+.battle-encore-coins[hidden],
+.battle-encore-trophy[hidden],
+:root:has(.battle-peek-card:not([hidden])) .battle-encore-pill,
+.battle-hud:has(.battle-cutin-ribbon:not([hidden])) .battle-encore-pill,
+.battle-hud:has(.battle-phase2-banner:not([hidden])) .battle-encore-pill,
+:root:has(.battle-encore-pill:not([hidden])) .sticker-ui.encore-battle-banner {
+  display: none;
+}
+.battle-encore-pill {
+  position: absolute; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 5px;
+  max-width: min(540px, calc(100vw - 440px)); padding: 3.5px 9px 3.5px 7px; box-sizing: border-box;
+  border: 3px solid #e6d5fb; outline: 2px solid var(--sticker-ink, #47321f); border-radius: 999px;
+  background: linear-gradient(180deg, #fcf9ff 0%, #f1e6fd 58%, #fbf0d2 100%);
+  box-shadow: 0 3px 0 #47321f26, inset 0 0 0 1.5px #fffdf8, var(--sticker-shadow);
+  color: var(--sticker-ink, #47321f); font-size: 11px; font-weight: 800; line-height: 1.15;
+  white-space: nowrap; pointer-events: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+  animation: battle-encore-in 180ms ease-out both;
+}
+.battle-encore-pill[data-stars="3"] {
+  border-color: #f6d573;
+  background: linear-gradient(180deg, #fffdf4 0%, #f4e8ff 52%, #fbe6a4 100%);
+}
+.battle-encore-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.battle-encore-rank {
+  display: inline-block; font-size: 12px; font-weight: 900; letter-spacing: 0.04em;
+  color: #8c5308; text-shadow: 0 1px 0 #fffdf8;
+}
+.battle-encore-rank[data-stars="0"] { color: #63448a; font-size: 10.5px; letter-spacing: 0.02em; }
+.battle-encore-tag {
+  display: inline-block; padding: 1.5px 6px; border: 1.5px solid #6b4b8c; border-radius: 999px;
+  background: linear-gradient(180deg, #f6eeff 0%, #e4d3fb 100%); color: #3d281c;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.07em;
+}
+.battle-encore-mods { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.battle-encore-mod, .battle-encore-coins, .battle-encore-trophy {
+  display: inline-flex; align-items: center; padding: 1.5px 6px;
+  border: 1.5px solid var(--sticker-ink, #47321f); border-radius: 999px;
+  color: #3d281c; font-size: 10px; font-weight: 900; line-height: 1.15;
+}
+.battle-encore-mod { border-color: #7c5ba8; background: #fffdf9; }
+.battle-encore-coins {
+  border-color: #b7851c; background: linear-gradient(180deg, #fff9d6 0%, #f7df8b 100%);
+}
+.battle-encore-trophy {
+  border-color: var(--sticker-ink, #47321f); box-shadow: inset 0 0 0 1px #fffdf5;
+  background: linear-gradient(180deg, #fff5bc 0%, #f4c747 100%);
+}
+@keyframes battle-encore-in {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes battle-encore-side-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 960px) {
+  .battle-hud:has(.battle-portraits:not([hidden])) .battle-encore-pill {
+    top: calc(96px + var(--safe-top)); left: auto; right: calc(78px + var(--safe-right));
+    transform: none; animation: battle-encore-side-in 180ms ease-out both;
+  }
+  .battle-hud:has(.battle-portraits:not([hidden])):has(.battle-weather-pill:not([hidden]))
+    .battle-encore-pill { top: calc(130px + var(--safe-top)); }
+  .battle-hud:has(.battle-portraits:not([hidden])):has(.battle-status-row.is-critter:not([hidden]))
+    .battle-encore-pill { top: calc(136px + var(--safe-top)); }
+}
+@media (max-height: 500px) {
+  .battle-encore-pill {
+    top: calc(10px + var(--safe-top)); left: 42.7%; flex-wrap: wrap; gap: 2px 3.5px;
+    max-width: min(276px, calc(100vw - 584px)); padding: 2.5px 6px;
+    border-width: 2.5px; border-radius: 13px; font-size: 8.5px;
+  }
+  .battle-encore-mods { order: 1; flex-basis: 100%; justify-content: center; gap: 3px; }
+  .battle-hud:has(.battle-pins-strip:not([hidden])) .battle-encore-pill {
+    top: calc(44px + var(--safe-top));
+  }
+  .battle-encore-rank { font-size: 9px; }
+  .battle-encore-tag, .battle-encore-mod, .battle-encore-coins, .battle-encore-trophy {
+    padding: 1px 4px; font-size: 8px;
+  }
+}
+@media (max-height: 500px) and (max-width: 779px) {
+  .battle-encore-pill {
+    top: calc(100px + var(--safe-top)); left: 50%; max-width: calc(100vw - 40px);
+  }
+}
+@media (forced-colors: active) {
+  .battle-encore-pill, .battle-encore-tag, .battle-encore-mod,
+  .battle-encore-coins, .battle-encore-trophy {
+    border-color: CanvasText; outline-color: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-encore-pill { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .battle-encore-pill { animation: none; transition: none; }

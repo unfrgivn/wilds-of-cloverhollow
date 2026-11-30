@@ -17350,5 +17350,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, Chromium & WebKit domain e2e (`minigames`, `battle-systems`, `journal-map`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `358/358` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.3 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 58/58 Chromium & WebKit (`minigames`, `battle-systems`, `journal-map`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 522: Live Dream Encore Star-Challenge Battle HUD Pill (`src/shell/battle-loadout.ts`, `src/shell/battle-view-model.ts`, `src/ui/battle-encore-pill.{ts,css}`, `src/ui/battle.ts`) **Status:** ✅ Completed (2026-11-30)
+- Brings *Hollow Knight* Godhome / *Hades* Pact-of-Punishment tactical clarity
+  to every **Dream Memory Shrine Boss Rematch** by rendering a die-cut
+  lavender-and-gold **Dream Encore Star-Challenge Pill** during active Encore
+  fights (`battle.encore !== undefined && battle.phase !== "reward"`): displays
+  live Star Challenge Rank (`★☆☆`/`★★☆`/`★★★`, or `✦ Practice` for 0 modifiers),
+  `ENCORE` tag, active modifier chips (`⚡ Brisk`, `✦ Surge`, `♥ Pure Heart` with
+  full rule descriptions in `title` & `aria-label`), warm gold `+Nc` coin reward
+  chip, and radiant golden `🏆 Trophy` badge when a new Clubhouse Trophy is at
+  stake — strictly hidden outside Dream Encore rematches & during `phase ===
+  "reward"`, yielding cleanly via CSS `:has(...)` when Field Guide Peek, Cut-In
+  Ribbons, or Phase-2 Banners open so all normal battle & `ui-gallery` baselines
+  stay 100.000% pixel-identical — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/ui/battle.css`, `src/ui/battle-foes.ts`,
+  or `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Dream Encore Battle HUD Pill (`src/shell/battle-loadout.ts` `125 < 130`,
+  `src/shell/battle-view-model.ts` `268 < 270`, `src/ui/battle-encore-pill.ts`
+  `94 < 95`, `src/ui/battle-encore-pill.css` `100 < 105`, `src/ui/battle.ts`
+  `269 < 275`):
+  - Exported pure `projectBattleEncorePill` and 0-churn `createBattleEncorePill`
+    (routed cleanly into `ui-overlays`, zero cycles, non-shrinking `translate`
+    entrances, ARIA 1.2 `role="status"` / `role="list"`, `#6b9e56` `:focus-visible`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`, expanding the guarded CSS floor to **`102`**
+    files).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m521-battle-encore-pill-1280.jpg` and
+  `m521-battle-encore-pill-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 360 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `180.73 kB`, max
+  non-vendor `426.93 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`102` CSS files guarded!**),
+  19/19 Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

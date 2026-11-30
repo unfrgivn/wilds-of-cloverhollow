@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import frogRaw from "../../../content/critters/frog.json";
 import { critterErrors, loadContent, parseCritter } from "../../../src/content/load";
@@ -51,6 +51,7 @@ import {
 } from "../../../src/render/battle-vfx-defense";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
 import { projectBattleCutin } from "../../../src/shell/battle-cutin";
+import { projectBattleEncorePill } from "../../../src/shell/battle-loadout";
 import {
   BATTLE_CHECKS_V2_ATLAS,
   battleCheckOverlay,
@@ -1425,5 +1426,174 @@ describe("Dream Memory Shrine 16-boss quick filter bar and live 0..48 star maste
       )) {
         expect(allProfiles[id], `expansion profile ${id}`).toBe(profile);
       }
+    });
+});
+
+describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
+  it("projects null outside active Encore fights and exact stars, chips, coins, and trophy", () => {
+    expect(projectBattleEncorePill(null)).toBeNull();
+    expect(projectBattleEncorePill(undefined)).toBeNull();
+    expect(projectBattleEncorePill(baseBattle())).toBeNull();
+
+    const encoreBase = {
+      bossId: "arcade-keeper",
+      modifiers: ["pure-heart", "brisk-breeze", "windup-surge", "brisk-breeze"] as (
+        | "brisk-breeze"
+        | "windup-surge"
+        | "pure-heart"
+      )[],
+      trophyId: "pip-star-token",
+      trophyName: "Golden Star Token Trophy",
+      bonusCoins: 45,
+    };
+
+    expect(
+      projectBattleEncorePill(baseBattle({ phase: "reward", encore: encoreBase }), []),
+    ).toBeNull();
+
+    const practice = projectBattleEncorePill(
+      baseBattle({ encore: { ...encoreBase, modifiers: [], bonusCoins: 15 } }),
+      [],
+    );
+    expect(practice).toEqual({
+      stars: 0,
+      starPips: "✦ Practice",
+      modifiers: [],
+      bonusCoins: 15,
+      trophyAtStake: false,
+      ariaLabel: "Dream Encore Practice · +15 bonus coins",
+    });
+
+    const oneStar = projectBattleEncorePill(
+      baseBattle({ encore: { ...encoreBase, modifiers: ["brisk-breeze"], bonusCoins: 25 } }),
+      [],
+    );
+    expect(oneStar?.stars).toBe(1);
+    expect(oneStar?.starPips).toBe("★☆☆");
+    expect(oneStar?.trophyAtStake).toBe(true);
+    expect(oneStar?.modifiers.map((m) => `${m.icon} ${m.shortLabel}`)).toEqual(["⚡ Brisk"]);
+
+    const twoStarOwned = projectBattleEncorePill(
+      baseBattle({
+        encore: { ...encoreBase, modifiers: ["windup-surge", "pure-heart"], bonusCoins: 35 },
+      }),
+      ["pip-star-token"],
+    );
+    expect(twoStarOwned?.stars).toBe(2);
+    expect(twoStarOwned?.starPips).toBe("★★☆");
+    expect(twoStarOwned?.trophyAtStake).toBe(false);
+    expect(twoStarOwned?.ariaLabel).toBe(
+      "Dream Encore 2-Star Challenge · Wind-Up Surge, Pure Heart · +35 bonus coins",
+    );
+
+    const threeStar = projectBattleEncorePill(baseBattle({ encore: encoreBase }), []);
+    expect(threeStar).toEqual({
+      stars: 3,
+      starPips: "★★★",
+      modifiers: [
+        {
+          id: "brisk-breeze",
+          icon: "⚡",
+          label: "Brisk Breeze",
+          shortLabel: "Brisk",
+          detail:
+            "Tougher Great & dodge odds for lively calm-downs (stays cozy with Gentle Timing).",
+        },
+        {
+          id: "windup-surge",
+          icon: "✦",
+          label: "Wind-Up Surge",
+          shortLabel: "Surge",
+          detail: "Bosses puff up with wind-up bubbles earlier and faster each rematch.",
+        },
+        {
+          id: "pure-heart",
+          icon: "♥",
+          label: "Pure Heart",
+          shortLabel: "Pure Heart",
+          detail: "No snacks allowed, with +10 bonus calm whenever you match a feeling!",
+        },
+      ],
+      bonusCoins: 45,
+      trophyAtStake: true,
+      ariaLabel:
+        "Dream Encore 3-Star Challenge · Brisk Breeze, Wind-Up Surge, Pure Heart" +
+        " · +45 bonus coins · Clubhouse Trophy at stake",
+    });
+
+    const state = createState(world, plazaFixture);
+    const activeBattle = baseBattle({
+      critterId: "arcade-keeper",
+      encore: { ...encoreBase, modifiers: ["brisk-breeze", "windup-surge", "pure-heart"] },
+    });
+    const hud = buildBattleHudView({
+      world,
+      state: { ...state, battle: activeBattle, encore: { bosses: {}, trophies: [] } },
+      battle: baseBattleView(activeBattle),
+      partyCommands: { ...partyCommands },
+      paused: false,
+      canPeek: true,
+      peekOpen: false,
+      speakerPortrait: () => null,
+    });
+    expect(hud.encoreChallenge?.stars).toBe(3);
+    expect(hud.encoreChallenge?.trophyAtStake).toBe(true);
+
+    const hudOwned = buildBattleHudView({
+      world,
+      state: {
+        ...state,
+        battle: activeBattle,
+        encore: { bosses: {}, trophies: ["pip-star-token"] },
+      },
+      battle: baseBattleView(activeBattle),
+      partyCommands: { ...partyCommands },
+      paused: false,
+      canPeek: true,
+      peekOpen: false,
+      speakerPortrait: () => null,
+    });
+    expect(hudOwned.encoreChallenge?.trophyAtStake).toBe(false);
+  });
+
+  it("routes battle-encore-pill into ui-overlays with zero cycles, 102 CSS floor & line gates",
+    () => {
+      const matched = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/ui/battle-encore-pill.ts"));
+      expect(matched?.name).toBe("ui-overlays");
+
+      const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
+      expect(cssFiles.length).toBeGreaterThanOrEqual(102);
+
+      const pillTs = readFileSync("src/ui/battle-encore-pill.ts", "utf8");
+      const pillCss = readFileSync("src/ui/battle-encore-pill.css", "utf8");
+      const loadoutTs = readFileSync("src/shell/battle-loadout.ts", "utf8");
+      const vmTs = readFileSync("src/shell/battle-view-model.ts", "utf8");
+      const battleTs = readFileSync("src/ui/battle.ts", "utf8");
+
+      expect(pillTs.trimEnd().split("\n").length).toBeLessThan(95);
+      expect(pillCss.trimEnd().split("\n").length).toBeLessThan(105);
+      expect(loadoutTs.trimEnd().split("\n").length).toBeLessThan(130);
+      expect(vmTs.trimEnd().split("\n").length).toBeLessThan(270);
+      expect(battleTs.trimEnd().split("\n").length).toBeLessThan(275);
+      expect(pillTs).not.toMatch(/from\s+["']\.\/battle["']/);
+
+      expect(pillTs).toContain('"role", "status"');
+      expect(pillTs).toContain('"aria-live", "polite"');
+      expect(pillTs).toContain('"aria-atomic", "true"');
+      expect(pillTs).toContain('"data-encore-mod"');
+
+      expect(pillCss).toContain(":focus-visible");
+      expect(pillCss).toContain("#6b9e56");
+      expect(pillCss).toContain("@media (forced-colors: active)");
+      expect(pillCss).toContain("@media (prefers-reduced-motion: reduce)");
+      expect(pillCss).toContain(':root[data-reduced-motion="on"]');
+      expect(pillCss).toContain("-webkit-touch-callout: none");
+      expect(pillCss).toContain(".battle-peek-card:not([hidden])");
+      expect(pillCss).toContain(".battle-cutin-ribbon:not([hidden])");
+      expect(pillCss).toContain(".battle-phase2-banner:not([hidden])");
+      expect(pillCss).toContain("@keyframes battle-encore-in");
+      expect(pillCss).not.toMatch(/\bscale\s*\(/i);
     });
 });

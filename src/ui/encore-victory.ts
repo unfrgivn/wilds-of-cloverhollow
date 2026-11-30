@@ -26,10 +26,16 @@ export function encoreVictoryEyebrow(stars: 0 | 1 | 2 | 3): string {
   }
 }
 
-/**
- * Radiant lavender-and-gold Dream Memory Shrine Encore Victory Trophy Card mounted
- * above the bottom dialogue box strictly during Dream Encore `phase === "reward"`.
- */
+/** Formats a concise accessible summary of a cleared Dream Encore victory card. */
+export function encoreVictoryAriaLabel(view: EncoreVictoryView): string {
+  const parts = [`${view.bossName} soothed`, `${view.stars} of 3 stars`];
+  if (view.bonusCoins > 0) parts.push(`+${view.bonusCoins} coins`);
+  const trophy = view.trophyName !== null ? `New trophy: ${view.trophyName}` : "New trophy";
+  if (view.wonTrophy) parts.push(trophy);
+  return parts.join(" · ");
+}
+
+/** Radiant lavender-and-gold Dream Encore Victory Card mounted during `phase === "reward"`. */
 export function createEncoreVictoryCard(root: HTMLElement): {
   root: HTMLElement;
   render: (view: EncoreVictoryView | null) => void;
@@ -71,6 +77,7 @@ export function createEncoreVictoryCard(root: HTMLElement): {
     card.removeAttribute("data-boss");
     card.removeAttribute("data-stars");
     card.removeAttribute("data-trophy");
+    card.removeAttribute("aria-label");
     portraits.replaceChildren();
     chips.replaceChildren();
   };
@@ -94,6 +101,7 @@ export function createEncoreVictoryCard(root: HTMLElement): {
       setAttribute(card, "data-boss", view.bossId);
       setAttribute(card, "data-stars", String(view.stars));
       setAttribute(card, "data-trophy", view.wonTrophy ? "new" : "none");
+      setAttribute(card, "aria-label", encoreVictoryAriaLabel(view));
       setText(eyebrow, encoreVictoryEyebrow(view.stars));
       trophyBanner.hidden = !view.wonTrophy;
 

@@ -56,6 +56,7 @@ export function createArcadeTrophyPill(container: HTMLElement): {
     root.classList.remove("is-champion");
     root.removeAttribute("data-game");
     root.removeAttribute("data-stars");
+    root.removeAttribute("aria-label");
     hostSlot.replaceChildren();
   };
 
@@ -76,6 +77,11 @@ export function createArcadeTrophyPill(container: HTMLElement): {
       root.classList.toggle("is-champion", champion);
       setAttribute(root, "data-game", entry.id);
       setAttribute(root, "data-stars", String(entry.stars));
+      setAttribute(
+        root,
+        "aria-label",
+        `${entry.title}: ${entry.stars} of 3 stars · ${entry.nextGoalLabel}`,
+      );
       root.style.setProperty("--trophy-accent", entry.accent);
 
       hostSlot.replaceChildren(createPortraitMedallion(

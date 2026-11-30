@@ -103,10 +103,38 @@
   line-height: 1.25;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .journal-field-extra-plaque { animation: none; transition: none; }
+.journal-field-extra-meter[hidden] {
+  display: none;
 }
-:root[data-reduced-motion="on"] .journal-field-extra-plaque {
+
+.journal-field-extra-meter {
+  height: 6px; margin-top: 6px; border-radius: 999px;
+  border: 1.5px solid #47321f55; background: rgba(255, 252, 244, 0.85);
+  overflow: hidden; box-sizing: border-box;
+}
+
+.journal-field-extra-plaque.is-complete .journal-field-extra-meter {
+  border-color: #9e6b14;
+}
+
+.journal-field-extra-fill {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  transition: width 180ms ease-out;
+}
+
+.journal-field-extra-plaque.is-complete .journal-field-extra-fill {
+  background: linear-gradient(90deg, #f3c24d 0%, #ffe680 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-field-extra-meter:hover { border-color: var(--sticker-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-field-extra-plaque, .journal-field-extra-fill { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .journal-field-extra-plaque,
+:root[data-reduced-motion="on"] .journal-field-extra-fill {
   animation: none; transition: none;
 }
 
@@ -118,4 +146,13 @@
   .journal-field-extra-title { font-size: 11.5px; }
   .journal-field-extra-badge { padding: 1px 6px; font-size: 9.5px; }
   .journal-field-extra-summary { margin-top: 2px; font-size: 10px; line-height: 1.2; }
+  .journal-field-extra-meter { height: 5px; margin-top: 4px; }
+}
+
+@media (forced-colors: active) {
+  .journal-field-extra-plaque {
+    border-color: CanvasText; background: Canvas; color: CanvasText;
+  }
+  .journal-field-extra-meter { border-color: CanvasText; background: Canvas; }
+  .journal-field-extra-fill { background: Highlight !important; forced-color-adjust: none; }
 }

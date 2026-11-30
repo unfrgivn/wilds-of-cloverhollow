@@ -7,9 +7,13 @@ import { fishWeatherBonus } from "../core/weather-effects";
 
 export type FieldNoteExtraKind = "fish" | "encore" | "prize" | "critter";
 
+export type FieldNoteExtraProgress = {
+  current: number; total: number; percent: number; label: string;
+};
+
 export type FieldNoteExtraSpec = {
   kind: FieldNoteExtraKind; eyebrow: string; title: string; badge: string;
-  summary: string; accent: string; complete?: boolean;
+  summary: string; accent: string; complete?: boolean; progress?: FieldNoteExtraProgress;
 };
 
 export type FieldNoteExtraPlaque = {
@@ -24,6 +28,12 @@ const ACTIVE_BAY_SKIES = [
 const STICKER_TO_ENCORE_ID: Readonly<Record<string, string>> = {
   "lookout-gull": "gull",
   "starry-owl": "moon-owl",
+};
+
+const makeProgress = (current: number, total: number, label: string): FieldNoteExtraProgress => {
+  const safeTotal = Math.max(1, total);
+  const cur = Math.max(0, Math.min(safeTotal, current));
+  return { current: cur, total: safeTotal, percent: Math.round((cur / safeTotal) * 100), label };
 };
 
 /** Computes the Bubblegum Bay active-sky catch forecast plaque for a caught fish species. */
@@ -83,6 +93,7 @@ export function resolveFieldNoteExtra(
         summary: bestiaryRegionHint(item.id),
         accent: "#5c9e64",
         complete: oldFriend,
+        progress: makeProgress(oldFriend ? 3 : note.calms, 3, "Old Friend bond progress"),
       };
     }
     const maxStars = boss.maxStars > 0 ? boss.maxStars : 3;
@@ -100,6 +111,7 @@ export function resolveFieldNoteExtra(
         : "Rematch at the Wildlife Sanctuary Dream Memory Shrine to earn Star Trophy ranks!",
       accent: "#8c6ec9",
       complete,
+      progress: makeProgress(stars, maxStars, "Dream Encore star mastery"),
     };
   }
 
@@ -114,6 +126,7 @@ export function resolveFieldNoteExtra(
     summary: "Arrange Fae's collected plushes on her Bedroom Shelf via Room Decor!",
     accent: "#d97a9e",
     complete,
+    progress: makeProgress(owned, total, "Arcade plush collection"),
   };
 }
 
@@ -131,18 +144,27 @@ export function createFieldNoteExtraPlaque(): FieldNoteExtraPlaque {
   const badge = element("span", "journal-field-extra-badge");
   mainRow.append(title, badge);
   const summary = element("p", "journal-field-extra-summary");
-  root.append(eyebrowRow, mainRow, summary);
+  const meter = element("div", "journal-field-extra-meter");
+  setAttribute(meter, "role", "progressbar");
+  setAttribute(meter, "aria-valuemin", "0");
+  meter.hidden = true;
+  const fill = element("span", "journal-field-extra-fill");
+  setAttribute(fill, "aria-hidden", "true");
+  meter.append(fill);
+  root.append(eyebrowRow, mainRow, summary, meter);
 
   let lastSig = "";
-  const hide = (): void => { lastSig = ""; root.hidden = true; };
+  const hide = (): void => { lastSig = ""; meter.hidden = true; root.hidden = true; };
   return {
     root,
     update: (item, view) => {
       const spec = resolveFieldNoteExtra(item, view);
       if (spec === null) { hide(); return; }
       const complete = spec.complete === true;
+      const p = spec.progress;
       const nextSig = [
         spec.kind, spec.eyebrow, spec.title, spec.badge, spec.summary, spec.accent, complete,
+        p === undefined ? "" : `${p.current}/${p.total}/${p.percent}/${p.label}`,
       ].join("|");
       root.hidden = false;
       if (nextSig === lastSig) return;
@@ -159,6 +181,18 @@ export function createFieldNoteExtraPlaque(): FieldNoteExtraPlaque {
       setText(title, spec.title);
       setText(badge, spec.badge);
       setText(summary, spec.summary);
+      if (p !== undefined) {
+        meter.hidden = false;
+        setAttribute(meter, "aria-valuemax", String(p.total));
+        setAttribute(meter, "aria-valuenow", String(p.current));
+        setAttribute(meter, "aria-valuetext", `${p.current}/${p.total} (${p.percent}%)`);
+        setAttribute(meter, "aria-label", `${p.label}: ${p.current} of ${p.total} (${p.percent}%)`);
+        setAttribute(meter, "title", `${p.label}: ${p.current}/${p.total} (${p.percent}%)`);
+        fill.style.width = `${p.percent}%`;
+        fill.style.backgroundColor = complete ? "" : spec.accent;
+      } else {
+        meter.hidden = true;
+      }
     },
     hide,
   };

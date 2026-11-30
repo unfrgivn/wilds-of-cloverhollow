@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 582 + Milestone 581 + Landmark Milestone 580 + Milestone 579 + Milestone 577 + Milestone 576 + Milestone 575 + Milestone 574 + Landmark Milestone 570 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: 100% Clubhouse Magical Garden, Workbench & Room Decor W3C ARIA 1.2 `aria-valuetext`, Accessible Button Labels, Hover Tooltips & Affordable Seed Jar Highlights (`src/ui/workbench-garden.ts`, `src/ui/workbench-banners.ts`, `src/ui/workbench-intel.ts`, `src/ui/workbench-actions.css`, `src/ui/decor-picker-sections.ts`), Fullscreen Valley Map `Shift`-Safe `0`/`[`/`]` & Held-`Backspace` Hardening + vitals-math/encore-types/postcard-frame-shapes Splits + iOS Device Build, Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (9/9 Tactical Intel Rows) + Title Screen & Ending Credits Zero-Churn Hover Tooltips, Room Decor & Workbench `Shift`-Safe Guards + Historic 100% Global `<= 285`-Line `src/` Architecture Gate Across All 684 Non-`types.ts` Modules, 12-of-12 Journal Modal Filter/Tab-Bar Roving Keyboard Nav Closure, Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge + Battle Cut-In ARIA Summary + Travel Vignette `aria-valuetext` & Pill Tooltips, 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX + Charm Pins / Bestiary / Cast Roster Tooltips + Battle Energy Meter ARIA `aria-valuetext`, World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`), Overworld Area Arrival Banner Live Discovery Micro-Chips (`💎 Star Gem` & `🐾 N/M Critters`), Whole-Valley Interactive Map / Chronicle Campaign / Dream Blessings & Clubhouse Visiting Friends ARIA `aria-valuetext` & Tooltips, Dream Memory Shrine 16-Boss Shelf Jump-Bar & Roving Keyboard Nav, Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars + Party Skill Book Card/XP/Stat Tooltips + Dream Encore Trophy Case Card Summaries, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips + Heart-to-Hearts Spotlight Tooltips + Cast Yearbook Live Voice Audition Sweep, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E, Battle `TOGETHER!` Active-Party Medallion Stack + ARIA Sparkle Progressbar, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 583 + Milestone 582 + Landmark Milestone 580 + Landmark Milestone 570 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: Critterpedia Field Note Enrichment Plaques Live W3C ARIA 1.2 Progressbars (`src/ui/journal-field-note-extra.{ts,css}`) + Valley Games Star-Trophy Result Ribbon & Dream Encore Victory Card Accessible Summaries (`src/ui/arcade-trophy.ts`, `src/ui/encore-victory.ts`), 100% Clubhouse Magical Garden, Workbench & Room Decor W3C ARIA 1.2 `aria-valuetext`, Accessible Button Labels, Hover Tooltips & Affordable Seed Jar Highlights (`src/ui/workbench-garden.ts`, `src/ui/workbench-banners.ts`, `src/ui/workbench-intel.ts`, `src/ui/workbench-actions.css`, `src/ui/decor-picker-sections.ts`), Fullscreen Valley Map `Shift`-Safe `0`/`[`/`]` & Held-`Backspace` Hardening + vitals-math/encore-types/postcard-frame-shapes Splits + iOS Device Build, Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (9/9 Tactical Intel Rows) + Title Screen & Ending Credits Zero-Churn Hover Tooltips, Room Decor & Workbench `Shift`-Safe Guards + Historic 100% Global `<= 285`-Line `src/` Architecture Gate Across All 684 Non-`types.ts` Modules, 12-of-12 Journal Modal Filter/Tab-Bar Roving Keyboard Nav Closure, Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge + Battle Cut-In ARIA Summary + Travel Vignette `aria-valuetext` & Pill Tooltips, 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX + Charm Pins / Bestiary / Cast Roster Tooltips + Battle Energy Meter ARIA `aria-valuetext`, World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`), Overworld Area Arrival Banner Live Discovery Micro-Chips (`💎 Star Gem` & `🐾 N/M Critters`), Whole-Valley Interactive Map / Chronicle Campaign / Dream Blessings & Clubhouse Visiting Friends ARIA `aria-valuetext` & Tooltips, Dream Memory Shrine 16-Boss Shelf Jump-Bar & Roving Keyboard Nav, Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars + Party Skill Book Card/XP/Stat Tooltips + Dream Encore Trophy Case Card Summaries, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips + Heart-to-Hearts Spotlight Tooltips + Cast Yearbook Live Voice Audition Sweep, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E, Battle `TOGETHER!` Active-Party Medallion Stack + ARIA Sparkle Progressbar, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6678,8 +6678,11 @@ trunks keep its two exits.
     Star Challenge pips (`role="img"`, `aria-label="N of 3 Star Challenges cleared"`),
     and a `role="list"` reward chip strip (cleared Star Challenge modifiers or
     `Practice Rematch`, `+<bonusCoins> Coins`, and `🏆 <trophyName>` on new
-    trophies), with non-shrinking `translate` + `opacity` entrance, `#6b9e56`
-    `:focus-visible`, `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+    trophies), with zero-churn descriptive `aria-label` via pure exported
+    `encoreVictoryAriaLabel` summarizing boss name, star rank, coins, and trophy
+    status (cleared cleanly on `hide()`, Milestone 583), non-shrinking
+    `translate` + `opacity` entrance, `#6b9e56` `:focus-visible`,
+    `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
     `-webkit-touch-callout: none`, and dual Reduced-Motion parity.
   - **Journal Dream Encore Trophy Case (Milestones 211, 273, 277, 359):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
@@ -8572,7 +8575,10 @@ trunks keep its two exits.
   `prizesOwned` and `world.arcade.prizes.length` so Claw Machine completes
   7-of-7 Valley Games with Mr. Pip's circular watercolor medallion, golden star
   pips (`1..5 -> 1★ / Next ★: 6 prizes`, `6..12 -> 2★ / Next ★: 13 prizes`,
-  `13+ -> 3★ / ★ Champion!`), and zero diff on unowned or static gallery views.
+  `13+ -> 3★ / ★ Champion!`), and zero diff on unowned or static gallery views;
+  in **Milestone 583**, `.arcade-trophy-pill` also sets a zero-churn descriptive
+  `aria-label` (`<Title>: <Stars> of 3 stars · <NextGoal>`) during `render()`
+  and removes it cleanly on `hide()`.
   In **Milestone 535**, active Arcade play across all 4 Cloverhollow Arcade
   cabinets (`skee`, `mole`, `comet`, `claw`) displays a compact upper-right
   **Live Arcade Challenger Pace Pill** (`.arcade-challenger-pill`,
@@ -10692,6 +10698,20 @@ trunks keep its two exits.
         `.is-complete` at full set): displays `PLUSH COLLECTION · BEDROOM SHELF`,
         live `N/13 Plushes` or `★ 13/13 Complete!` badge, and Bedroom Shelf Room
         Decor display note.
+      - **Live W3C ARIA 1.2 Progressbars (Milestone 583)**: exports
+        `FieldNoteExtraProgress` and optional `FieldNoteExtraSpec.progress`,
+        populated on all three progressive plaques (`critter` `0..3` Old Friend
+        bond progress, `encore` `0..3` Dream Encore star mastery, `prize` `0..13`
+        Arcade plush collection) and cleanly omitted (`undefined`, hidden) on
+        `fish` Sky Forecast. `createFieldNoteExtraPlaque` mounts an accent-tinted
+        `.journal-field-extra-meter` (`role="progressbar"`, `aria-valuemin="0"`,
+        live `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, `aria-label`,
+        and `title` with `aria-hidden="true"` `.journal-field-extra-fill`
+        turning radiant gold `linear-gradient(90deg, #f3c24d 0%, #ffe680 100%)`
+        under `.is-complete`, `5 px` compact height under
+        `@media (max-height: 500px)`, `@media (hover: hover) and (pointer: fine)`,
+        dual Reduced Motion, and `@media (forced-colors: active)` Highlight/Canvas
+        parity).
   - **Backpack Charm Pins & Pin Point (PP) Budget** (`content/badges.json`,
     `src/core/badges.ts`, `src/content/badge-parsers.ts`,
     `src/ui/journal-badges.{ts,css}`, `src/ui/journal-badges-card.ts` (modular

@@ -1303,6 +1303,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       summary: bestiaryRegionHint("fountain-frog"),
       accent: "#5c9e64",
       complete: false,
+      progress: { current: 1, total: 3, percent: 33, label: "Old Friend bond progress" },
     });
     expect(resolveFieldNoteExtra({ kind: "sticker", id: "pond-pup" }, wildView)).toMatchObject({
       kind: "critter",
@@ -1310,6 +1311,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       badge: "2 Calms",
       summary: bestiaryRegionHint("pond-pup"),
       complete: false,
+      progress: { current: 2, total: 3, percent: 67, label: "Old Friend bond progress" },
     });
     expect(resolveFieldNoteExtra({ kind: "sticker", id: "cozy-cat" }, wildView)).toMatchObject({
       kind: "critter",
@@ -1319,9 +1321,16 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       summary: bestiaryRegionHint("cozy-cat"),
       accent: "#5c9e64",
       complete: true,
+      progress: { current: 3, total: 3, percent: 100, label: "Old Friend bond progress" },
     });
     expect(resolveFieldNoteExtra({ kind: "sticker", id: "ribbon-bunny" }, wildView)).toBeNull();
     expect(resolveFieldNoteExtra({ kind: "sticker", id: "acorn-squirrel" }, wildView)).toBeNull();
+    expect(
+      resolveFieldNoteExtra({ kind: "fish", id: "starfish" }, baseView)?.progress,
+    ).toBeUndefined();
+    expect(
+      resolveFieldNoteExtra({ kind: "fish", id: "minnow" }, baseView)?.progress,
+    ).toBeUndefined();
 
     expect(
       resolveFieldNoteExtra({ kind: "sticker", id: "arcade-keeper" }, baseView),
@@ -1331,6 +1340,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       title: "Phase 2: Jackpot Fever!",
       badge: "☆☆☆ · 0/3 ★",
       complete: false,
+      progress: { current: 0, total: 3, percent: 0, label: "Dream Encore star mastery" },
     });
     expect(
       resolveFieldNoteExtra({ kind: "sticker", id: "lookout-gull" }, baseView),
@@ -1339,12 +1349,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       title: "Phase 2: Gale-Force Encore!",
       badge: "★★★ · 3/3 ★",
       complete: true,
+      progress: { current: 3, total: 3, percent: 100, label: "Dream Encore star mastery" },
     });
     expect(resolveFieldNoteExtra({ kind: "sticker", id: "starry-owl" }, baseView)).toMatchObject({
       kind: "encore",
       title: "Phase 2: Midnight Spotlight!",
       badge: "★★☆ · 2/3 ★",
       complete: false,
+      progress: { current: 2, total: 3, percent: 67, label: "Dream Encore star mastery" },
     });
 
     const hooded = resolveFieldNoteExtra({ kind: "sticker", id: "hooded-kid" }, baseView);
@@ -1353,6 +1365,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       title: "Dream Memory Rematch",
       badge: "☆☆☆ · 0/3 ★",
       complete: false,
+      progress: { current: 0, total: 3, percent: 0, label: "Dream Encore star mastery" },
     });
     expect(JSON.stringify(hooded)).not.toMatch(/milo/i);
 
@@ -1362,6 +1375,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       title: "Bedroom Shelf Display Ready",
       badge: "5/13 Plushes",
       complete: false,
+      progress: { current: 5, total: 13, percent: 38, label: "Arcade plush collection" },
     });
     expect(
       resolveFieldNoteExtra(
@@ -1373,6 +1387,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       title: "Complete Arcade Plush Set!",
       badge: "★ 13/13 Complete!",
       complete: true,
+      progress: { current: 13, total: 13, percent: 100, label: "Arcade plush collection" },
     });
 
     const modalGroup = chunkGroups.find((group) => group.name === "ui-journal-modals");
@@ -1383,14 +1398,24 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const fieldNoteTs = readFileSync("src/ui/journal-field-note.ts", "utf8");
     expect(extraTs).not.toContain("./journal-field-note-dialog");
     expect(extraTs).not.toContain('./journal"');
-    expect(extraTs.trimEnd().split("\n").length).toBeLessThan(195);
-    expect(extraCss.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(extraTs.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(extraTs.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(extraCss.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(extraTs).toContain("journal-field-extra-meter");
+    expect(extraTs).toContain('"role", "progressbar"');
+    expect(extraTs).toContain('"aria-valuetext"');
+    expect(extraTs).toContain('"aria-label"');
+    expect(extraTs).toContain('"title"');
     expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(180);
     expect(dialogTs).toContain("card: HTMLElement;");
     expect(fieldNoteTs).toContain("modalBracketDelta(event)");
     expect(fieldNoteTs).toContain("applyModalScrollKey([fieldDialog.card], key)");
     expect(fieldNoteTs).toContain("!event.repeat && !event.shiftKey");
     expect(extraCss).toContain(".journal-field-extra-plaque.is-critter");
+    expect(extraCss).toContain(".journal-field-extra-meter");
+    expect(extraCss).toContain(".journal-field-extra-fill");
+    expect(extraCss).toContain("@media (forced-colors: active)");
+    expect(extraCss).toContain("@media (hover: hover) and (pointer: fine)");
     expect(extraCss).toContain("-webkit-touch-callout: none");
     expect(extraCss).toContain("prefers-reduced-motion: reduce");
     expect(extraCss).toContain('data-reduced-motion="on"');

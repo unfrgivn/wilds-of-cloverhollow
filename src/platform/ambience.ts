@@ -21,30 +21,16 @@ const FADE_SEC = 0.7;
 const GOLDEN_ANGLE = 2.399963229728653;
 
 const AMBIENCE_STEREO: Readonly<Record<AmbienceBed, { width: number; phase: number }>> = {
-  none: { width: 0, phase: 0 },
-  "town-breeze": { width: 0.48, phase: 0.4 },
-  ocean: { width: 0.44, phase: 1.1 },
-  "mountain-wind": { width: 0.36, phase: 0.8 },
-  hearth: { width: 0.28, phase: 0.2 },
-  forest: { width: 0.52, phase: 0.7 },
-  "enchanted-shimmer": { width: 0.55, phase: 1.4 },
-  "arcade-hum": { width: 0.16, phase: 0.5 },
-  "cavern-drips": { width: 0.54, phase: 1.9 },
-  "cafe-murmur": { width: 0.42, phase: 2.3 },
+  none: { width: 0, phase: 0 }, "town-breeze": { width: 0.48, phase: 0.4 },
+  ocean: { width: 0.44, phase: 1.1 }, "mountain-wind": { width: 0.36, phase: 0.8 },
+  hearth: { width: 0.28, phase: 0.2 }, forest: { width: 0.52, phase: 0.7 },
+  "enchanted-shimmer": { width: 0.55, phase: 1.4 }, "arcade-hum": { width: 0.16, phase: 0.5 },
+  "cavern-drips": { width: 0.54, phase: 1.9 }, "cafe-murmur": { width: 0.42, phase: 2.3 },
 };
 
-export const AMBIENCE_ACCENT_CADENCE_MS: Readonly<
-  Record<Exclude<AmbienceBed, "none">, number>
-> = {
-  "town-breeze": 4200,
-  ocean: 5600,
-  "mountain-wind": 5400,
-  hearth: 1200,
-  forest: 5200,
-  "enchanted-shimmer": 3000,
-  "cavern-drips": 2600,
-  "cafe-murmur": 4400,
-  "arcade-hum": 4800,
+export const AMBIENCE_ACCENT_CADENCE_MS: Readonly<Record<Exclude<AmbienceBed, "none">, number>> = {
+  "town-breeze": 4200, ocean: 5600, "mountain-wind": 5400, hearth: 1200, forest: 5200,
+  "enchanted-shimmer": 3000, "cavern-drips": 2600, "cafe-murmur": 4400, "arcade-hum": 4800,
 };
 
 export function ambiencePan(bed: AmbienceBed, seed: number): number {

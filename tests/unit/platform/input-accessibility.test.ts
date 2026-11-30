@@ -1143,10 +1143,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(encoreShrineSrc).toContain('closeBtn.title = "Close Dream Memory Shrine (Esc)";');
     expect(encoreShrineSrc).toContain(
       'launchBtn.title = "Start Dream Encore rematch (Enter / Z)";',
@@ -1255,7 +1255,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(badgesSrc).toContain("modalBracketDelta(event)");
     expect(badgesSrc).not.toMatch(/if\s*\(\s*event\.code\s*===\s*"BracketLeft"/);
     const castSrc = readFileSync("src/ui/journal-cast.ts", "utf8");
-    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(castSrc).toContain("modalDigitIndex(event, CAST_EXPRESSION_ORDER.length)");
     expect(castSrc).toContain("isModalActivateKey(event)");
     const castVoiceSrc = readFileSync("src/ui/journal-cast-voice.ts", "utf8");
@@ -1270,6 +1270,11 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain('selectMode("auto")');
     expect(weatherSrc).toContain('"Auto Biome Cycle (1 / R)"');
     expect(weatherSrc).toContain("`${weatherModeLabel(mode)} (${idx + 1})`");
+    expect(weatherSrc).toContain('closeBtn.title = "Close Valley Sky Almanac (Esc)";');
+    expect(weatherSrc).toContain("const hadFocus = document.activeElement === resetBtn;");
+    expect(weatherSrc).toContain(
+      'if (hadFocus) modeButtons.get("auto")?.focus({ preventScroll: true });',
+    );
     const workbenchChromeSrc = readFileSync("src/ui/workbench-chrome.ts", "utf8");
     expect(workbenchChromeSrc.trimEnd().split("\n").length).toBeLessThan(150);
     expect(workbenchChromeSrc).toContain('closeBtn.title = "Close Inventor Workbench (Esc)";');
@@ -1292,10 +1297,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
     const journalMapSrc = readFileSync("src/ui/journal-map.ts", "utf8");
-    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(journalMapSrc).toContain('expandBtn.title = "Open fullscreen valley map (F)";');
     const journalBlessingsSrc = readFileSync("src/ui/journal-blessings.ts", "utf8");
-    expect(journalBlessingsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(journalBlessingsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(journalBlessingsSrc).toContain(
       "chip.title = `${blessing.title} — ${blessing.effectNote}`;",
     );
@@ -1336,7 +1341,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
-    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(saveBookmarksSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
 
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
@@ -1446,13 +1451,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const fishSrc = readFileSync("src/ui/fish.ts", "utf8");
     expect(fishSrc).toContain('escape.title = "Pack up fishing rod (Esc / X)";');
     const tacoSrc = readFileSync("src/ui/taco.ts", "utf8");
-    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(tacoSrc).toContain('escape.title = "Leave taco truck (Esc / X)";');
     expect(tacoSrc).toContain(
       'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);',
     );
     const moleSrc = readFileSync("src/ui/mole.ts", "utf8");
-    expect(moleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(moleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(moleSrc).toContain(
       'setAttribute(nodes.hit, "title", `Boop ${nodes.hole} hole (${at.key.label})`);',
     );
@@ -1466,7 +1471,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(dot, "title", `Step ${index + 1} (${index + 1})`);',
     );
     const travelOverlaySrc = readFileSync("src/ui/travel-overlay.ts", "utf8");
-    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(travelOverlaySrc).toContain(
       'skipButton.title = "Skip travel vignette (Enter / Space / Esc)";',
     );
@@ -1497,10 +1502,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(entry.button, "title", isBack ? "Back (Esc)"',
     );
     const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
-    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(overworldVitalsSrc).toContain('button.title = "Open Fae\'s Journal & Camp (J)";');
     const battleSkillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
-    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(battleSkillsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
     );
@@ -1508,7 +1513,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ': index < 6 ? `${item.label} (${index + 1})` : item.label);',
     );
     const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
-    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(stickerSrc).toContain(
       "const nextTitle = index < 6 ? `${choice.text} (${index + 1})` : choice.text;",
     );
@@ -1528,7 +1533,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'event.key !== "Escape") return false;';
     for (const file of selfDefendingModals) {
       const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(320);
+      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(315);
       expect(src, `${file} self-defending OS-modifier guard`).toContain(osGuard);
     }
     const chronicleSrc = readFileSync("src/ui/journal-chronicle.ts", "utf8");
@@ -1567,7 +1572,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(matchedPostcardIcons?.name).toBe("ui-overlays");
 
     const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
-    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(creditsSrc).toContain("modalBracketDelta(event)");
     expect(creditsSrc).toContain("event.repeat && unmodified &&");
     expect(creditsSrc).toContain(

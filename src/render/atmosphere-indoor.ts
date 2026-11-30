@@ -22,27 +22,12 @@ export function evaluateIndoorAtmosphere(
     // Warm amber pastry-counter and cocoa-bar glow (emissive over twilight).
     const counterPulse = 0.16 + 0.022 * Math.sin(tick * 0.045);
     out.push({
-      layer: "emissive",
-      texture: "softGlow",
-      blend: "add",
-      x: 680,
-      y: 415,
-      scaleX: 2.35,
-      scaleY: 1.75,
-      rotation: 0.45,
-      alpha: clamp01(counterPulse),
-      tint: 0xffce7a,
+      layer: "emissive", texture: "softGlow", blend: "add", x: 680, y: 415,
+      scaleX: 2.35, scaleY: 1.75, rotation: 0.45, alpha: clamp01(counterPulse), tint: 0xffce7a,
     });
     out.push({
-      layer: "emissive",
-      texture: "softGlow",
-      blend: "add",
-      x: 780,
-      y: 472,
-      scaleX: 1.65,
-      scaleY: 1.35,
-      rotation: 0.45,
-      alpha: clamp01(counterPulse * 0.92),
+      layer: "emissive", texture: "softGlow", blend: "add", x: 780, y: 472,
+      scaleX: 1.65, scaleY: 1.35, rotation: 0.45, alpha: clamp01(counterPulse * 0.92),
       tint: 0xffe4a8,
     });
     // 2 warm diagonal window sunbeams streaming from the NW arched window.

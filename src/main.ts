@@ -35,16 +35,15 @@ import { bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
   syncOpenFlag, syncOverlayDomFlags } from "./shell/shell-bindings";
 import { createTickEffects } from "./shell/tick-effects";
 import type { QaSession } from "./shell/qa-session";
-const app = new Application(); let state: State; let paused = false; async function boot() {
-  // Sound starts before anything awaits (spec 3.3), so only a gesture after load can unlock it.
+const app = new Application(); let state: State, paused = false; async function boot() {
   const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
   const { sound, haptics } = createBootPlatform(qaEnabled);
   const [content, qaLoaded] = await Promise.all([loadBrowserContent(), qaEnabled ? import(
     "./shell/qa-session").then(async (qaModule) => ({ qaModule, qaBoot: await qaModule
       .loadQaBoot(window.location.search) })) : Promise.resolve(null), mountPixiSurface(app)]);
-  const { world, fixtures } = content; let drawPending = true; let harnessStepping = false;
-  const invalidate = (): void => { drawPending = true; }; const qaBoot = qaLoaded?.qaBoot ?? null;
-  const qaModule = qaLoaded?.qaModule ?? null; let jukeboxTrack: JukeboxTrack | null = null;
+  const { world, fixtures } = content; let drawPending = true, harnessStepping = false;
+  const invalidate = (): void => { drawPending = true; }, qaBoot = qaLoaded?.qaBoot ?? null,
+    qaModule = qaLoaded?.qaModule ?? null; let jukeboxTrack: JukeboxTrack | null = null;
   const { touch, keyboard, gamepad, gameSettings, minigameRecords, getRecords, bannerTracker,
     titleClock, audioSync, navFollower, notesNow, swallowed, swallowButton, swallowFromFrame,
     clearAllTaps } = mountBootServices({ world, sound, haptics, qaEnabled,
@@ -57,9 +56,8 @@ const app = new Application(); let state: State; let paused = false; async funct
   const { lightHaptic, celebrateHaptic, playCue, playEffect, playToggleFeedback,
     bindToggle } = audioSync; const view = new GameView(world, { debugLabel: qaEnabled,
     renderer: app.renderer, onAssetReady: invalidate }); app.stage.addChild(view.root);
-  const syncNpcChatter = createNpcChatterSync(world, uiRoot,
-    view.npcChatterScreen.bind(view), sound.playAmbientChatter);
-  const ribbonSync = createRibbonCelebrationSync(world, uiRoot, () => {
+  const syncNpcChatter = createNpcChatterSync(world, uiRoot, view.npcChatterScreen.bind(view),
+    sound.playAmbientChatter), ribbonSync = createRibbonCelebrationSync(world, uiRoot, () => {
     playEffect("ribbon-earned"); haptics.trigger("celebrate");
     if (state.battle === null) view.triggerHealBurst("ribbon-earned"); });
   const maddieWayfinder = createAskMaddieController({ world, uiRoot, wayfinderPref,
@@ -72,24 +70,24 @@ const app = new Application(); let state: State; let paused = false; async funct
   const qaUrlPack = qaBoot?.urlPack ?? null, qaBlocked = qaBoot?.error != null;
   const { fresh, slotManager, saveStore, restored } = await restoreBootSlot(world, initialFixture,
     qaUrlPack?.save ?? null, qaBlocked); state = restored ?? fresh; let previousState = state;
-  const getState = (): State => state, isTitleOpen = (): boolean => titleCtrl.mode() !== null;
-  const applyState = (next: State): void => { state = next; previousState = next; };
+  const getState = (): State => state, isTitleOpen = (): boolean => titleCtrl.mode() !== null,
+    applyState = (next: State): void => { state = next; previousState = next; },
+    isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen()),
+    isQaRestricted = (): boolean => qa?.isRestricted() ?? false,
+    initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack !== null ? null
+      : restored === null ? "fresh" : "continue";
   const photo = createPhotoModeController({ app, world, uiRoot, view, sound, saveToast, getState,
     applyState, getOverlayContext: () => overlayContext(), isTitleOpen,
     releasePointer: () => releasePointer(), lightHaptic, playToggleFeedback,
-    renderNow: () => render(1), invalidate });
-  const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
-  const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
-  const discoveries = createDiscoveryController({ world, uiRoot, initialState: state, playCue,
-    playEffect, lightHaptic, swallow: swallowButton, clearTaps: clearAllTaps, invalidate });
-  const initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack !== null ? null
-    : restored === null ? "fresh" : "continue";
+    renderNow: () => render(1), invalidate }),
+    discoveries = createDiscoveryController({ world, uiRoot, initialState: state, playCue,
+      playEffect, lightHaptic, swallow: swallowButton, clearTaps: clearAllTaps, invalidate });
   const titleCtrl = createTitleSlotController({ world, uiRoot, title, slotManager, getState,
-    initialMode: initialTitleMode, onPlaySlot: () => { resetTransient(true); }, applyState,
+    initialMode: initialTitleMode, onPlaySlot: () => resetTransient(true), applyState,
     createFreshState: () => createState(world, initialFixture), minigameRecords: getRecords,
     onStartNewGame: (clearActive = true) => { if (clearActive) saveSession.clear();
       resetTransient(view.loadedAreaId() !== state.area); },
-    onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); }, isQaOpen, isQaRestricted,
+    onPreviewAreaChanged: () => void areaLoader.ensureArea(true), isQaOpen, isQaRestricted,
     speakerPortrait: (s, e) => assets.speakerPortrait(s, e), playEffect, lightHaptic, invalidate,
     warmPortraits: () => void Promise.all(PORTRAIT_ATLASES.map(assets.decodeAtlasImage))
       .then(invalidate), clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton });
@@ -122,24 +120,24 @@ const app = new Application(); let state: State; let paused = false; async funct
     settings: createQaSettingsBindings({ gameSettings, sound, bindToggle, playToggleFeedback,
       invalidate, photoMode: photo.isActive, setPhotoMode: photo.setMode,
       canPhotoMode: () => canPhotoMode({ ...overlayContext(), qaConsoleOpen: false }),
-      isNavOverlayVisible: () => view.isNavHeatmapVisible(),
-      setNavOverlayVisible: (on) => view.setNavHeatmap(on) }) }); if (qa) title.onQa(qa.openMenu);
+      isNavOverlayVisible: view.isNavHeatmapVisible.bind(view),
+      setNavOverlayVisible: view.setNavHeatmap.bind(view) }) }); if (qa) title.onQa(qa.openMenu);
   const assets = createShellAssets({ world, uiRoot, invalidate, onConfirmHold: handleConfirmHold,
     onHole: createMoleHoleHandler(touch), onLaneStep: (d) => touch.tapArrow({ x: d, y: 0 }),
     onPickTopping: createTacoToppingHandler(touch), onCancel: () => touch.tapButton("cancel") });
   const { mapCentres, partyCommands } = await warmInitialArea(world, state, view, assets);
   const devLog = qaEnabled ? (await import("./dev/state-log")).createDevLoggers(world, uiRoot,
-    state) : null; let wasJournalOpen = false; let wasBattleOpen = false;
-  const clubhouseHub = mountClubhouseHub(uiRoot, { world, getState, playEffect,
-    lightHaptic, celebrateHaptic, onClose: () => { swallowed.add("cancel"); invalidate(); },
-    applyState: (next) => { applyState(next); saveSession.markDirty();
-      if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate(); } });
-  const overlayContext = (): OverlayGateContext => ({
-    state, titleMode: titleCtrl.mode(), photoMode: photo.isActive(),
-    shrineOpen: encoreShrine?.isOpen() ?? false, decorPickerOpen: clubhouseHub.isAnyOpen(),
-    discoveryOpen: discoveries.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
-    qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
-    loading: areaLoader.isLoading() }); journal.onEnterPhotoMode(photo.enterFromJournal);
+    state) : null; let wasJournalOpen = false, wasBattleOpen = false;
+  const clubhouseHub = mountClubhouseHub(uiRoot, { world, getState, playEffect, lightHaptic,
+    celebrateHaptic, onClose: () => { swallowed.add("cancel"); invalidate(); }, applyState: (n) => {
+      applyState(n); saveSession.markDirty(); if (!isQaRestricted()) void saveSession.save();
+      invalidate(); } });
+  const overlayContext = (): OverlayGateContext => ({ state, titleMode: titleCtrl.mode(),
+    photoMode: photo.isActive(), shrineOpen: encoreShrine?.isOpen() ?? false,
+    decorPickerOpen: clubhouseHub.isAnyOpen(), discoveryOpen: discoveries.isOpen(),
+    qaMenuOpen: qa?.isMenuOpen() ?? false, qaConsoleOpen: qa?.isConsoleOpen() ?? false,
+    qaBlocked: qa?.isBlocked() ?? false, loading: areaLoader.isLoading() });
+  journal.onEnterPhotoMode(photo.enterFromJournal);
   const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null, invalidate,
     canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect, lightHaptic });
   bindShellUiControls({ world, sound, gameSettings, getState,
@@ -185,8 +183,8 @@ const app = new Application(); let state: State; let paused = false; async funct
         weather: weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind,
         partyIds: state.party.map((m) => m.id) }) } });
   const skipTravel = (): void => { if (!areaLoader.skipTravelVignette()) return; clearAllTaps();
-    swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close"); };
-  travelOverlay.onSkip(skipTravel); const syncTitle = createDocumentTitleSync(document.title);
+    swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close"); },
+    syncTitle = createDocumentTitleSync(document.title); travelOverlay.onSkip(skipTravel);
   const tickEffects = createTickEffects({ world, qaEnabled, view, audioSync, gameSettings,
     minigameRecords, saveSession, navFollower, bannerTracker, swallowed, swallowFromFrame,
     areaLoader, vitals, ribbonSync, discoveries, titleCtrl, clubhouseHub, isQaRestricted,
@@ -194,13 +192,13 @@ const app = new Application(); let state: State; let paused = false; async funct
     stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true,
     isEncoreShrineOpen: () => encoreShrine?.isOpen() === true });
   const render = (alpha = 1): void => { const gate = overlayContext(), { qaMenuOpen, titleMode } =
-    gate; if (!canOverworldSteer(gate)) releasePointer();
-    const photoActive = photo.syncRender(gate, state.area); battlePeek.sync(canBattlePeek(gate));
-    if (!state.journalOpen || titleMode !== null || qaMenuOpen) jukeboxTrack = null;
-    const titleOrQaOpen = titleMode !== null || qaMenuOpen;
-    const { soundtrack, jukebox } = audioSync.syncSoundtrack(state, jukeboxTrack, titleOrQaOpen);
-    devLog?.logMusic(soundtrack); const inputMode = inputShortcuts.inputMode();
-    const arcadeState = arcadeView(world, state, gameSettings.gentleTiming(), getCozyWeatherMode());
+    gate, titleOrQaOpen = titleMode !== null || qaMenuOpen; if (!canOverworldSteer(gate))
+    releasePointer(); const photoActive = photo.syncRender(gate, state.area);
+    battlePeek.sync(canBattlePeek(gate)); if (!state.journalOpen || titleOrQaOpen)
+    jukeboxTrack = null; const { soundtrack, jukebox } = audioSync.syncSoundtrack(state,
+      jukeboxTrack, titleOrQaOpen); devLog?.logMusic(soundtrack);
+    const inputMode = inputShortcuts.inputMode(), arcadeState = arcadeView(world, state,
+      gameSettings.gentleTiming(), getCozyWeatherMode());
     assets.renderOverlays(arcadeState, tickEffects.activeArcadeRecord(), inputMode);
     assets.warmJournalOnRender(state, wasJournalOpen, () => state.journalOpen);
     wasJournalOpen = state.journalOpen; view.setNavOverlayData(
@@ -208,24 +206,21 @@ const app = new Application(); let state: State; let paused = false; async funct
     view.render(state, window.innerWidth, window.innerHeight, app.renderer.resolution, { paused,
       alpha: paused ? 1 : alpha, previousState,
       titleClock: titleClock.effective(titleMode !== null, paused, isReducedMotionActive()) });
-    const touchActive = document.documentElement.dataset.touch === "on";
-    const hasLevelUpNotice = tickEffects.hasLevelUpNotice();
-    discoveries.syncPresentation({ canShow: isOverworldFree(gate, hasLevelUpNotice) &&
-      !photoActive && state.transition === null && !areaLoader.isTravelVignetteActive() &&
+    const touchActive = document.documentElement.dataset.touch === "on",
+      hasLevelUpNotice = tickEffects.hasLevelUpNotice(), overworldFree = isOverworldFree(gate,
+        hasLevelUpNotice), freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
+    discoveries.syncPresentation({ canShow: freeHud && !photoActive && state.transition === null &&
       !paused && !harnessStepping, inputMode, touchActive, tick: state.tick });
     gate.discoveryOpen = discoveries.isOpen(); renderOverworldPrompts(view, state, touchActive,
       state.battle === null && state.arcade === null && state.finale !== "credits" &&
       state.cutscene === undefined && titleMode === null && !clubhouseHub.isAnyOpen() &&
-      !gate.discoveryOpen);
-    const battle = battleView(world, state), activeBattle = battle !== null;
+      !gate.discoveryOpen); const battle = battleView(world, state), activeBattle = battle !== null;
     const has = (flag: string): boolean => world.storyVariable(state.ink, flag) === true;
     const hasLantern = has("has_lantern"), hasFlute = has("has_flute"), hasLasso = has("has_lasso");
     syncToolButtons(hasLantern, hasFlute, hasLasso, state.lantern);
     const fluteView = buildFluteWheelView(world, state); fluteWheel.render(fluteView);
-    const overworldFree = isOverworldFree(gate, hasLevelUpNotice);
     syncNpcChatter(state, overworldFree, photoActive, paused);
     audioSync.syncToolChime(state, overworldFree, paused, view.npcLifeInfo()?.activeToolEventId);
-    const freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
     vitals.render(freeHud, photoActive); maddieWayfinder.sync(freeHud, photoActive, state.area);
     hudHints.render({ ...buildHudHintsView({ world, state, keyHints: gameSettings.keyHints(),
       touchActive, overworldFree, isResting: view.isResting(), hasLantern, hasFlute,
@@ -238,16 +233,16 @@ const app = new Application(); let state: State; let paused = false; async funct
     qa?.render(); devLog?.logTitle(titleMode); titleCtrl.render({ qaMenuOpen, inputMode,
       touchActive }); encoreShrine?.render(state, inputMode, touchActive);
     clubhouseHub.renderAll(!titleOrQaOpen && !gate.qaConsoleOpen && !gate.qaBlocked &&
-      state.cutscene === undefined && !gate.shrineOpen); credits.render(buildCreditsView(world,
-      state, assets, getRecords()));
+      state.cutscene === undefined && !gate.shrineOpen);
+    credits.render(buildCreditsView(world, state, assets, getRecords()));
     syncOverlayDomFlags({ world, state, gate, battle, clubhouseHub, saveToast, touch,
       arcadeOpen: arcadeState !== null, photoActive, fluteWheelVisible: fluteView.visible,
       pointerActive: overworldPointer.isActive(), bookmarksOpen: titleCtrl.isBookmarksOpen(),
       discoveryTitle: discoveries.activeTitle(), rideExitButton, syncDocumentTitle: syncTitle });
     syncOpenFlag("workbench", clubhouseHub.workbench.isOpen()); defeat.render();
-    if (!canOverworldSteer(overlayContext()) || fluteView.visible ||
-      state.playground?.active?.kind !== undefined || hasLevelUpNotice ||
-      areaLoader.isTravelVignetteActive()) touch.resetStick();
+    if (!canOverworldSteer(overlayContext()) || fluteView.visible || hasLevelUpNotice ||
+      state.playground?.active?.kind !== undefined || areaLoader.isTravelVignetteActive())
+      touch.resetStick();
     if (activeBattle && !wasBattleOpen) void assets.warmBattlePortraits(state).then(invalidate);
     const cmdView = buildCommandMenuView(state, battle, assets.checkV2Art);
     commandMenu.render(cmdView); syncOpenFlag("battleCommands", cmdView.visible);
@@ -270,9 +265,9 @@ const app = new Application(); let state: State; let paused = false; async funct
       state = step(world, state, blankInput(), baseStepOpts).state;
       previousState = state.area === previous.area ? previous : state;
       audioSync.emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
-    }); return; } const confirmEdge = input.confirm && !state.previousInput.confirm;
-    const dismissedLevelUp = tickEffects.consumeLevelUp(confirmEdge);
-    const restoredCredits = tickEffects.stepCredits(state, confirmEdge);
+    }); return; } const confirmEdge = input.confirm && !state.previousInput.confirm,
+      dismissedLevelUp = tickEffects.consumeLevelUp(confirmEdge),
+      restoredCredits = tickEffects.stepCredits(state, confirmEdge);
     if (restoredCredits !== null) { applyState(restoredCredits); bannerTracker.clear();
       titleCtrl.openFromOverlay("continue", frame); return; }
     const live = !paused && !harnessStepping, previous = state, stepped = step(world, state, input,
@@ -281,7 +276,7 @@ const app = new Application(); let state: State; let paused = false; async funct
     tickEffects.afterStep({ previous, state, input, events: stepped.events, confirmEdge,
       dismissedLevelUp, paused, harnessStepping });
     devLog?.logBattle(state); devLog?.afterTick(state); };
-  startLiveLoop({ app, isPaused: () => paused, isAreaLoading: () => areaLoader.isLoading(),
+  startLiveLoop({ app, isPaused: () => paused, isAreaLoading: areaLoader.isLoading,
     isDrawPending: () => drawPending, clearDrawPending: () => { drawPending = false; }, invalidate,
     onPollFrame: () => { inputShortcuts.pollGamepad(); const g = gamepad;
       if (titleCtrl.isBookmarksOpen()) titleCtrl.pollGamepad(g.frame(), g.consumeBumperStep());

@@ -247,25 +247,19 @@ function stepTick(
   if (critter !== undefined) {
     const battle = startBattle(world, baseState, critter, wildTouch, player, textSpeed);
     // A recurring critter met Fae where it stood; a set piece keeps her on the tick before.
-    return {
-      state: {
-        ...baseState, tick: baseState.tick + 1, previousInput: { ...input },
-        ...(wildTouch === undefined ? {} : { player }),
-        wild: moved.wild.map((item) =>
-          item === wildTouch ? sendHome(world, area, item, false) : item),
-        rng: moved.rng, battle, motion: { ...baseState.motion, moving: false },
-      }, events,
-    };
+    return { state: { ...baseState, tick: baseState.tick + 1, previousInput: { ...input },
+      ...(wildTouch === undefined ? {} : { player }),
+      wild: moved.wild.map((item) =>
+        item === wildTouch ? sendHome(world, area, item, false) : item),
+      rng: moved.rng, battle, motion: { ...baseState.motion, moving: false } }, events };
   }
   const party = trigger === undefined
     ? stepParty(world, solid, baseState, player, displacement > 0.0001)
     : haltedParty(baseState.party);
   const nextState: State = {
     ...baseState, tick: baseState.tick + 1, player, facing, previousInput: { ...input },
-    motion: {
-      distance: baseState.motion.distance + displacement,
-      moving: trigger === undefined && displacement > 0.0001,
-    },
+    motion: { distance: baseState.motion.distance + displacement,
+      moving: trigger === undefined && displacement > 0.0001 },
     transition: door === undefined ? null : { target: door.target, phase: "out", elapsed: 0 },
     ink: knock === undefined ? baseState.ink : knock.result.ink,
     dialogue: knock === undefined ? baseState.dialogue : dialogueState(knock.knot, knock.result),
@@ -278,10 +272,8 @@ function stepTick(
   const resolvedState = trigger === undefined && knock === undefined &&
     area.playground !== undefined
     ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles) : afterPuzzles;
-  return {
-    state: knock === undefined ? resolvedState
-      : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []), events,
-  };
+  return { state: knock === undefined ? resolvedState
+    : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []), events };
 }
 
 export function step(

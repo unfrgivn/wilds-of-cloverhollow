@@ -1,37 +1,14 @@
 import type {
-  AreaPuzzles,
-  Direction,
-  GrapplePostDef,
-  PuzzleGoalDef,
-  ResonanceBellDef,
-  SteppingStoneGroupDef,
+  AreaPuzzles, Direction, GrapplePostDef, PuzzleGoalDef, ResonanceBellDef, SteppingStoneGroupDef,
   VineBridgeDef,
 } from "../core";
 import {
-  array,
-  direction,
-  field,
-  isInteger,
-  nonEmptyString,
-  number,
-  point,
-  polygon,
-  record,
+  array, direction, field, isInteger, nonEmptyString, number, point, polygon, record,
 } from "./parsers";
 import {
-  isBellStyle,
-  isBridgeStyle,
-  isGrappleKind,
-  optionalBoolean,
-  optionalNonEmptyString,
-  optionalPositive,
-  optionalStringList,
-  parseEmitters,
-  parseMirrors,
-  parsePlates,
-  parsePushables,
-  parseReceivers,
-  parseUniqueIds,
+  isBellStyle, isBridgeStyle, isGrappleKind, optionalBoolean, optionalNonEmptyString,
+  optionalPositive, optionalStringList, parseEmitters, parseMirrors, parsePlates, parsePushables,
+  parseReceivers, parseUniqueIds,
 } from "./puzzle-element-parsers";
 
 function optionalNonNegativeInt(

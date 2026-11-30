@@ -27,26 +27,14 @@ export function hudHintKeys(mode: HudInputMode): HudHintKeys {
 }
 
 export type HudHintsView = {
-  visible: boolean;
-  canInteract: boolean;
-  interactLabel: string;
-  hasLantern: boolean;
-  lanternOn: boolean;
-  hasFlute: boolean;
-  hasLasso?: boolean;
-  wayfinderEnabled?: boolean;
-  wayfinderActive?: boolean;
-  touchWayfinderVisible?: boolean;
-  muted: boolean;
-  canPhoto?: boolean;
-  battlePeekHint?: boolean;
-  inputMode?: HudInputMode;
+  visible: boolean; canInteract: boolean; interactLabel: string;
+  hasLantern: boolean; lanternOn: boolean; hasFlute: boolean; hasLasso?: boolean;
+  wayfinderEnabled?: boolean; wayfinderActive?: boolean; touchWayfinderVisible?: boolean;
+  muted: boolean; canPhoto?: boolean; battlePeekHint?: boolean; inputMode?: HudInputMode;
 };
 
 export type ResolvedHudHints = {
-  showRibbon: boolean;
-  showPhoto: boolean;
-  showBattleGuide: boolean;
+  showRibbon: boolean; showPhoto: boolean; showBattleGuide: boolean;
 };
 
 /** Projects HudHintsView to ribbon, Photo pill, and battle Field Guide pill visibility. */
@@ -62,28 +50,16 @@ export function shouldShowLassoHint(view: HudHintsView): boolean {
   return view.visible && view.hasLasso === true;
 }
 
-export type HudInteractHint = {
-  canInteract: boolean;
-  interactLabel: string;
-};
+export type HudInteractHint = { canInteract: boolean; interactLabel: string };
 
 export type HudInteractContext = {
-  hasInteractable: boolean;
-  interactPrompt?: string;
-  isResting: boolean;
-  player: Point;
-  facing: Direction;
-  pettableCompanion: Point | null;
-  hasRestSpot: boolean;
-  hasPebbleSkip?: boolean;
-  hasSanctuaryPet?: boolean;
+  hasInteractable: boolean; interactPrompt?: string; isResting: boolean;
+  player: Point; facing: Direction; pettableCompanion: Point | null;
+  hasRestSpot: boolean; hasPebbleSkip?: boolean; hasSanctuaryPet?: boolean;
 };
 
 const FACING_VECTORS: Readonly<Record<Direction, Point>> = {
-  up: { x: 0, y: -1 },
-  down: { x: 0, y: 1 },
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
+  up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
 };
 
 const PET_HINT_FRONT_DOT = 0.15;

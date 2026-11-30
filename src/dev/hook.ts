@@ -52,28 +52,17 @@ export type CloverhollowHook = {
     // or is hidden (not there), and its strips: world x range and the y it
     // sorts by (spec 6).
     props: {
-      id: string;
-      state: string;
-      flat: boolean;
-      hidden: boolean;
+      id: string; state: string; flat: boolean; hidden: boolean;
       strips: { left: number; right: number; zIndex: number }[];
     }[];
     lantern: { on: boolean; glows: string[] };
     // The recurring critters' "?" and "!" over their heads (Milestone 51).
     marks: { key: string; mark: "?" | "!"; x: number; y: number }[];
-    clubhouseDisplay: number;
-    pinnedPostcard: PinnedPostcardRenderInfo | null;
-    atmosphereParticles: number;
-    footstepPuffs: number;
-    starGemGlints: number;
-    healBurst: HealBurstRenderInfo;
-    restingMotes: number;
-    petting: string | null;
-    resting: string | null;
-    timeOfDay: TimeOfDayPhase;
-    photoMode: boolean;
-    microDelights: MicroDelightsRenderInfo;
-    puzzles: PuzzleRenderInfo;
+    clubhouseDisplay: number; pinnedPostcard: PinnedPostcardRenderInfo | null;
+    atmosphereParticles: number; footstepPuffs: number; starGemGlints: number;
+    healBurst: HealBurstRenderInfo; restingMotes: number;
+    petting: string | null; resting: string | null; timeOfDay: TimeOfDayPhase; photoMode: boolean;
+    microDelights: MicroDelightsRenderInfo; puzzles: PuzzleRenderInfo;
     playground: PlaygroundRenderInfo;
     battle: {
       phase: string | null;

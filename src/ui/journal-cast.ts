@@ -17,7 +17,6 @@ import type {
 import { auditionCharacterVoice } from "../platform/voice-audition";
 
 export { CAST_EXPRESSION_ORDER, HEADER_CAST_MARKUP };
-
 export type CastFilter = "all" | CastGroup;
 export type JournalCastOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -30,7 +29,6 @@ export type JournalCastModal = {
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 export const CAST_FILTERS: readonly CastFilter[] = ["all", "party", "town", "leaders"];
 const FILTER_META: readonly { id: CastFilter; label: string; aria: string }[] = [
   { id: "all", label: "All · 22", aria: "Show all 22 cast members" },
@@ -38,16 +36,13 @@ const FILTER_META: readonly { id: CastFilter; label: string; aria: string }[] = 
   { id: "town", label: "Town & Valley", aria: "Show Town and Valley friends" },
   { id: "leaders", label: "Valley Leaders", aria: "Show Valley Leaders" },
 ];
-
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-
 /** Steps across Cast Yearbook filter tabs with wrap-around. */
 export function stepCastFilter(current: CastFilter, delta: -1 | 1): CastFilter {
   const idx = CAST_FILTERS.indexOf(current);
   return CAST_FILTERS[cycleIndex(idx === -1 ? 0 : idx, CAST_FILTERS.length, delta)] ?? "all";
 }
-
 /** Filters Cast Yearbook entries by selected group tab (`"all"` returns a shallow copy). */
 export function filterCast(
   entries: readonly CastYearbookEntry[], filter: CastFilter,

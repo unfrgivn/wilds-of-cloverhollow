@@ -25,23 +25,16 @@ const WORRY_ON_TICKS = 150;
 const PARTY_ON_TICKS = 140;
 
 export type ActiveBanter = {
-  pair: NpcBanterPair;
-  first: Npc;
-  second: Npc;
-  phase: number;
-  speakerIndex: 0 | 1 | null;
+  pair: NpcBanterPair; first: Npc; second: Npc; phase: number; speakerIndex: 0 | 1 | null;
 };
 
 export type ChatterEvaluation = {
-  chatter: NpcChatterBubble | null;
-  activeToolEvent: NpcToolEvent | null;
+  chatter: NpcChatterBubble | null; activeToolEvent: NpcToolEvent | null;
   activePartyBanter: PartyBanterOutcome | null;
 };
 
 const EMPTY_CHATTER: ChatterEvaluation = {
-  chatter: null,
-  activeToolEvent: null,
-  activePartyBanter: null,
+  chatter: null, activeToolEvent: null, activePartyBanter: null,
 };
 
 function bubbleOnly(chatter: NpcChatterBubble): ChatterEvaluation {
@@ -52,19 +45,12 @@ export function matchesNpcCondition(
   world: World, state: State, situation: NpcWorldSituation, npc: Npc, memory: NpcLifeMemory,
   condition: NpcCondition | undefined,
 ): boolean {
-  return matchesConditionAt(
-    world, state, situation, npcLivePoint(state, npc), memory, condition,
-  );
+  return matchesConditionAt(world, state, situation, npcLivePoint(state, npc), memory, condition);
 }
 
 function bestMatchingRule(
-  world: World,
-  state: State,
-  situation: NpcWorldSituation,
-  npc: Npc,
-  profile: NpcProfile,
-  memory: NpcLifeMemory,
-  predicate: (rule: NpcAmbientRule) => boolean,
+  world: World, state: State, situation: NpcWorldSituation, npc: Npc, profile: NpcProfile,
+  memory: NpcLifeMemory, predicate: (rule: NpcAmbientRule) => boolean,
 ): NpcAmbientRule | undefined {
   let best: NpcAmbientRule | undefined;
   for (const rule of profile.rules) {

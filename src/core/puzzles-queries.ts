@@ -35,10 +35,8 @@ function isMistAct3Ready(
 export function isSteppingStoneGroupLit(
   world: World, state: State, group: SteppingStoneGroupDef,
 ): boolean {
-  if (
-    group.permanentOnPuzzle !== undefined &&
-    isPuzzleSolved(world, state, group.permanentOnPuzzle)
-  ) return true;
+  if (group.permanentOnPuzzle !== undefined &&
+    isPuzzleSolved(world, state, group.permanentOnPuzzle)) return true;
   if (!state.lantern) return false;
   if (group.id === "mist-lantern-stones" && !isMistAct3Ready(world, state)) return false;
   const range =
@@ -63,9 +61,8 @@ export function overriddenCrossingIds(world: World, state: State, area: Area): S
   const groups = area.puzzles?.steppingStones;
   if (groups === undefined) return result;
   for (const group of groups) {
-    if (group.overridesCrossing !== undefined && isSteppingStoneGroupLit(world, state, group)) {
+    if (group.overridesCrossing !== undefined && isSteppingStoneGroupLit(world, state, group))
       result.add(group.overridesCrossing);
-    }
   }
   return result;
 }

@@ -21,18 +21,15 @@ export {
   type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl,
 };
-
 export type ShortcutTimer = {
   now: () => number;
   set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
   clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
 };
-
 export type ShortcutQaControl = {
   openMenu: () => void; isConsoleOpen: () => boolean; setConsoleOpen: (open: boolean) => void;
   openConsole: (options?: { allowFromMenu?: boolean }) => void;
 };
-
 export type InputShortcutsDeps = GamepadShortcutsDeps & {
   pickBattleMenuByIndex?: (index: number) => boolean;
   pickDialogueChoiceByIndex?: (index: number) => boolean;
@@ -40,14 +37,12 @@ export type InputShortcutsDeps = GamepadShortcutsDeps & {
   clearKeyboardTaps: () => void; onToggleMute?: () => void;
   qa?: ShortcutQaControl; qaTimer?: ShortcutTimer;
 };
-
 export type ShortcutBindTarget = {
   addEventListener: {
     (type: "keydown" | "keyup", listener: (event: ShortcutKeyEvent) => void): void;
     (type: "blur", listener: () => void): void;
   };
 };
-
 export type InputShortcutsController = {
   inputMode: () => HudInputMode; resetInputMode: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => void;
@@ -56,11 +51,7 @@ export type InputShortcutsController = {
   handleCancelEdge: (cancelSwallowed: boolean) => "none" | "swallow" | "consume-tick";
   pollGamepad: () => void; bind: (target?: ShortcutBindTarget) => void;
 };
-
-/**
- * Orchestrates shell keyboard shortcuts, optional QA shortcuts, and per-frame
- * gamepad overlay/journal shortcuts alongside active keyboard/gamepad HUD mode.
- */
+/** Orchestrates shell keyboard, optional QA, and gamepad overlay/journal shortcuts. */
 export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsController {
   let lastInputMode: HudInputMode = "keyboard";
   const timer: ShortcutTimer = deps.qaTimer ?? {

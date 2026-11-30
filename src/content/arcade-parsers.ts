@@ -1,48 +1,19 @@
 import type { MoleHole } from "../core/mole";
 import {
-  array,
-  box,
-  boxesApart,
-  calibrationHeader,
-  edge,
-  field,
-  insideBox,
-  integerBox,
-  integerIn,
-  isFiniteNumber,
-  isPositive,
-  record,
-  type Box,
+  array, box, boxesApart, calibrationHeader, edge, field, insideBox, integerBox, integerIn,
+  isFiniteNumber, isPositive, record, type Box,
 } from "./parsers";
 import { parseClaw, parseClawCalibration } from "./claw-parser";
 import {
-  parseCook,
-  parseCookCalibration,
-  parseFish,
-  parseFishCalibration,
-  parseTaco,
-  parseTacoCalibration,
+  parseCook, parseCookCalibration, parseFish, parseFishCalibration, parseTaco, parseTacoCalibration,
 } from "./minigame-parsers";
 import type {
-  ArcadeContent,
-  CometCalibration,
-  CometContent,
-  CounterContent,
-  HeapPlush,
-  MoleCalibration,
-  MoleContent,
-  SkeeCalibration,
-  SkeeContent,
+  ArcadeContent, CometCalibration, CometContent, CounterContent, HeapPlush, MoleCalibration,
+  MoleContent, SkeeCalibration, SkeeContent,
 } from "../core";
-
 export {
-  parseClawCalibration,
-  parseCook,
-  parseCookCalibration,
-  parseFish,
-  parseFishCalibration,
-  parseTaco,
-  parseTacoCalibration,
+  parseClawCalibration, parseCook, parseCookCalibration, parseFish, parseFishCalibration,
+  parseTaco, parseTacoCalibration,
 };
 
 // The prize catalogue (content/prizes.json): its atlas and one entry a prize.

@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { Area, NpcLifeSnapshot, PlaygroundActivity, Point, State, World } from "../core";
 import type { WeatherBiome } from "../core/weather";
+import { BossChestRenderer } from "./boss-chest";
 import { CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer } from "./clubhouse-display-render";
 import type { PinnedPostcardRenderInfo } from "./clubhouse-display";
 import type { RestSpot } from "./companions";
@@ -60,6 +61,7 @@ export class OverworldEffectsController {
   private readonly starGemLayer = new Container();
   private readonly starGemPool: StarGemPoolEntry[] = [];
   private activeStarGemGlints = 0;
+  private readonly bossChests: BossChestRenderer;
 
   private readonly healBurstLayer = new Container();
   private readonly healBurstPool: Sprite[];
@@ -98,6 +100,7 @@ export class OverworldEffectsController {
 
     this.starGemLayer.label = "star-gems";
     emissiveLayer.addChild(this.starGemLayer);
+    this.bossChests = new BossChestRenderer(this.world, this.vfx, depthLayer, emissiveLayer);
 
     this.healBurstPool = createHealBurstPool(this.healBurstLayer, this.vfx);
     emissiveLayer.addChild(this.healBurstLayer);
@@ -126,6 +129,7 @@ export class OverworldEffectsController {
   clearStarGemGlints(): void {
     clearStarGemPool(this.starGemPool);
     this.activeStarGemGlints = 0;
+    this.bossChests.clear();
   }
   clearEmotes(): void { this.emotes.clear(); }
 
@@ -246,6 +250,7 @@ export class OverworldEffectsController {
     this.activeStarGemGlints = syncStarGemPool(
       this.starGemLayer, this.starGemPool, this.vfx, glints,
     );
+    this.bossChests.update(state, reducedMotion);
   }
 
   renderClubhouseDisplay(state: State, area: Area, reducedMotion: boolean): void {

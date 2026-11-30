@@ -91,6 +91,7 @@ describe(
           ate_breakfast: true,
           club_open: true,
           art_open: true,
+          mill_bell_keepsake: true,
         },
       });
       const hillsHint = resolveStoryHint(world, {

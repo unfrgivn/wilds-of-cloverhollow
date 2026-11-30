@@ -29,10 +29,10 @@ function replay(path: string): State {
 describe("the Other Kids' Houses recording", () => {
   it("visits Jordan's Mountain Cabin and Sue's Beach Cottage with blacklight secrets", () => {
     const state = replay("tests/sim/scripts/new-game/friend-homes.json");
-    expect(state.tick).toBe(32769);
+    expect(state.tick).toBe(32933);
     expect(state.area).toBe("bay");
-    expect(state.coins).toBe(701);
-    expect(state.snacks).toBe(15);
+    expect(state.coins).toBe(746);
+    expect(state.snacks).toBe(18);
     expect(state.lantern).toBe(false);
     expect(world.storyVariable(state.ink, "jordan_cabin_visited")).toBe(true);
     expect(world.storyVariable(state.ink, "jordan_clover")).toBe(true);

@@ -121,6 +121,11 @@
       "target": {
         "area": "grotto-vault",
         "spawn": "grotto-heart"
+      },
+      "requiresAfterBoss": {
+        "critter": "glass-sculptor",
+        "variable": "sea_glass_pearl",
+        "knot": "grotto_heart_grab_keepsake"
       }
     }
   ],
@@ -132,7 +137,7 @@
         "x": 560,
         "y": 675
       },
-      "prompt": "Look"
+      "prompt": "Open"
     },
     {
       "id": "glass-sculptor-roll",

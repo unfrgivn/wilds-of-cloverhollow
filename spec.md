@@ -1739,7 +1739,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   tokens `keepsakeCrystal`, `keepsakePin`, `keepsakeGeode`, `keepsakeFeather`,
   `keepsakeTaco`, `keepsakeWreath`, `keepsakeCompass`, `keepsakeClover`,
   `keepsakeWhistle`, `keepsakeSketch`, `keepsakeAurora`, `keepsakeShell`, and
-  `keepsakeRibbon`), rendered with warm plum-brown shadows (`#52455F`), warm
+  `keepsakeRibbon`, plus two hand-inked 80x80 boss-room treasure chest textures
+  `bossChestClosed` and `bossChestOpen` from `src/render/boss-chest-textures.ts`,
+  mounted Y-sorted in `depthLayer` with emissive halos/beacons via
+  `BossChestRenderer` in `src/render/boss-chest.ts` and pure zero-Pixi
+  `evaluateBossChests` in `src/render/boss-chest-math.ts` — rendering boss
+  keepsake chests in `cavern-heart`, `mill-loft`, and `grotto-heart` as
+  `sealed` with soft lavender shimmer before the boss is calmed, `ready` with a
+  pulsing warm-gold halo, sunburst rays, and bobbing star beacon visible without
+  the lantern once calmed, and `opened` resting calmly once collected, while
+  respecting `reducedMotion`), rendered with warm plum-brown shadows (`#52455F`), warm
   `#47321F` ink outlines, pastel washes, gouache puffs, and seamless cold-press
   paper tooth. In non-harness areas, a `shadowLayer` sits directly above `ground`
   and below `depth` (with a pooled `footstepLayer` above it) to ground Fae, party
@@ -3068,7 +3077,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   the Ink variable isn't true, crossing in plays `knot` as a dialogue (like an
   interaction) instead of starting a transition; Fae stands in the doorway, so
   it plays again only after she steps out and back in. Once the variable is
-  true, it's an ordinary door. The core reads variables with
+  true, it's an ordinary door. A trigger may also declare a post-boss exit guard
+  `requiresAfterBoss: { critter, variable, knot }` (parsed and validated by
+  `parseArea`, enforced by `triggerLock` in `src/core/sim-state.ts`, and
+  mirrored in `areaWayfinderEdges` in `src/core/wayfinder-graph.ts`): before
+  `state.critters[critter] === "calm"` the exit remains open (allowing retreat
+  to heal or prepare), whereas once the boss is calmed and `variable` is still
+  not true, crossing in blocks the exit and plays `knot` reminding Fae to open
+  the glowing boss treasure chest (`cavern-heart` `cavern-resonance` + `cavern-warp`
+  requiring `prism_tuning_fork`, `mill-loft` `mill-gearhouse` requiring
+  `mill_bell_keepsake`, and `grotto-heart` `grotto-vault` requiring
+  `sea_glass_pearl`; their keepsake interactables use the `"Open"` prompt and
+  are prioritized by Guiding Butterfly / Ask Maddie right after calming the
+  boss). The core reads variables with
   `inkVariable(story, ink, name)`. The school's front doors need `hall_pass`
   during class.
 - Content validation requires trigger targets and spawns to exist, trigger

@@ -67,6 +67,7 @@ const ACT2_NEW_KNOTS = [
   "grotto_vault_locked",
   "glass_sculptor_vignette",
   "glass_sculptor_calm",
+  "grotto_heart_grab_keepsake",
   "sea_glass_chorus_pearl",
 ] as const;
 

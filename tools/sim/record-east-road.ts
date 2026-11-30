@@ -91,6 +91,10 @@ play.battle(["soothe", "play"]);
 if (play.state().critters["mill-keeper"] !== "calm") throw new Error("Millkeeper Bram not calmed");
 play.approach("critter:mill-keeper");
 play.talk("critter:mill-keeper");
+play.approach("mill-brass-bell");
+play.talk("mill-brass-bell");
+if (world.storyVariable(play.state().ink, "mill_bell_keepsake") !== true)
+  throw new Error("mill_bell_keepsake not collected");
 
 // Return from Old Mill -> field -> gym -> east-hall -> school -> plaza.
 door("mill-loft", "door", "mill-gearhouse");

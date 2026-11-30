@@ -64,6 +64,11 @@
       "target": {
         "area": "mill-gearhouse",
         "spawn": "mill-loft"
+      },
+      "requiresAfterBoss": {
+        "critter": "mill-keeper",
+        "variable": "mill_bell_keepsake",
+        "knot": "mill_loft_grab_keepsake"
       }
     }
   ],
@@ -82,7 +87,7 @@
         "y": 625
       },
       "knot": "mill_brass_bell",
-      "prompt": "Look"
+      "prompt": "Open"
     },
     {
       "id": "mill-loft-ledger",

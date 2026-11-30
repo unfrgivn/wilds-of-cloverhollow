@@ -80,7 +80,7 @@ describe("flute friends replay", () => {
     expect({ friend: story("pup_friend"), along: story("pup_with_me"), tin: story("pond_tin"),
       pass: story("hall_pass") }).toEqual({ friend: true, along: false, tin: true, pass: true });
     // A snack for the bond, twelve coins from the tin.
-    expect(shared).toEqual({ before: 12, after: 11 });
+    expect(shared).toEqual({ before: 15, after: 14 });
     expect(state.coins - coinsBeforePond).toBe(12);
     expect({ area: state.area, dialogue: state.dialogue, battle: state.battle })
       .toEqual({ area: "park", dialogue: null, battle: null });

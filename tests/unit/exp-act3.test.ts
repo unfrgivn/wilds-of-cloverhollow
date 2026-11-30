@@ -44,6 +44,7 @@ const ACT3_EXP_KNOTS = [
   "cavern_resonance_runes",
   "quartz_guardian_calm",
   "cavern_warp_locked",
+  "cavern_heart_grab_keepsake",
   "cavern_tuning_fork",
   "cavern_heart_lore",
   "hot_springs_locked",

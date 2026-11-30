@@ -106,7 +106,12 @@ describe(
       // 3-area Plaza -> Meadow Park -> Clover Hills hint (Act 1 Chef Mateo).
       const hillsBase = createState(world, {
         ...plazaFixture,
-        variables: { ...plazaFixture.variables, ate_breakfast: true, art_open: true },
+        variables: {
+          ...plazaFixture.variables,
+          ate_breakfast: true,
+          art_open: true,
+          mill_bell_keepsake: true,
+        },
       });
       const hillsState = {
         ...hillsBase,

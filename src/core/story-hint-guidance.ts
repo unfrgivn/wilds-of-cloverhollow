@@ -27,6 +27,12 @@ export function resolveLateAct1Guidance(
         : "Head to Old Cloverhollow Mill past the playing field and unlock the Bell Loft.",
     );
   }
+  if (!isSet("mill_bell_keepsake")) {
+    return guide(
+      "Act 1",
+      "Open the glowing treasure chest in the Mill Bell Loft to claim the Brass Mill Bell.",
+    );
+  }
   if (!calmed("taco-chef")) {
     return guide(
       "Act 1",
@@ -72,6 +78,12 @@ export function resolveAct2ExpansionGuidance(
       "Enter Sunken Sea-Glass Grotto beneath Starlight Island and open the tide-lock gate.",
     );
   }
+  if (!isSet("sea_glass_pearl")) {
+    return guide(
+      "Act 2",
+      "Open the glowing treasure chest in Pearl Chorus Sanctuary for the Sea-Glass Chorus Pearl.",
+    );
+  }
   return null;
 }
 
@@ -79,7 +91,15 @@ export function resolveAct3CavernDeepGuidance(
   isSet: (variable: string) => boolean,
   calmed: (id: string) => boolean,
 ): StoryGuidance | null {
-  if (calmed("quartz-guardian")) return null;
+  if (calmed("quartz-guardian")) {
+    if (!isSet("prism_tuning_fork")) {
+      return guide(
+        "Act 3",
+        "Open the glowing treasure chest in Geode Heart Chamber to claim the Prism Tuning Fork.",
+      );
+    }
+    return null;
+  }
   if (isSet("cavern_resonance_solved")) {
     return guide(
       "Act 3",

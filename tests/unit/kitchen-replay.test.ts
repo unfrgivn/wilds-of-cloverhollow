@@ -61,6 +61,12 @@ describe("kitchen replay", () => {
       "The treasure map from the bottle by Sue's dock. X marked the spot!",
       "A bow from the tail of Rosie's kite. She gave it to me for getting it down!",
       "The shimmering star crystal from Crystal Cavern. It still hums when I hold it!",
+      "Millkeeper Bram's Brass Mill Bell from the Old Cloverhollow Mill! One gentle tap " +
+        "rings out like rushing creek water.",
+      "Sculptor Marina's Sea-Glass Chorus Pearl from the Sunken Sea-Glass Grotto! It " +
+        "shimmers with coastal tide-pool light.",
+      "The Quartz Guardian Stag's Prism Tuning Fork from the Geode Heart Chamber! Every " +
+        "note shines in lavender light.",
       "The Ancient Hollow's Heartwood Crest rubbing! Twin woodland bell chimes echo whenever " +
         "I trace its mossy rings.",
       "Starry Owl's iridescent Moon Feather! It shimmers softly even with the lid half closed.",

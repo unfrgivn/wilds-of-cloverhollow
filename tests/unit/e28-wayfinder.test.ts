@@ -510,10 +510,27 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
+        name: "old mill bell loft treasure chest after Bram calmed (before bell keepsake)",
+        state: makeState({
+          area: "mill-loft",
+          variables: { art_open: true, mill_gears_solved: true },
+          critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
+        }),
+        area: "mill-loft",
+        point: expectAnchor("mill-loft", "interactable", "mill-brass-bell"),
+        hintIncludes: "Brass Mill Bell",
+        preReveal: true,
+      },
+      {
         name: "clover hills taco flyer after Ms. Rowan, Bramble & Bram calmed",
         state: makeState({
           area: "east-hall",
-          variables: { recess: true, stash_found: true, art_open: true },
+          variables: {
+            recess: true,
+            stash_found: true,
+            art_open: true,
+            mill_bell_keepsake: true,
+          },
           critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
         }),
         area: "hills",
@@ -525,7 +542,7 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         name: "clover hills Chef Mateo once taco_chef_out",
         state: makeState({
           area: "hills",
-          variables: { art_open: true, taco_chef_out: true },
+          variables: { art_open: true, mill_bell_keepsake: true, taco_chef_out: true },
           critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
         }),
         area: "hills",
@@ -683,6 +700,25 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
+        name: "Pearl Chorus Sanctuary treasure chest after Marina calmed (before pearl)",
+        state: makeState({
+          area: "grotto-heart",
+          variables: {
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+            island_shells_solved: true,
+            grotto_entry_solved: true,
+            grotto_vault_solved: true,
+          },
+          critters: { lifeguard: "calm", "harbor-master": "calm", "glass-sculptor": "calm" },
+        }),
+        area: "grotto-heart",
+        point: expectAnchor("grotto-heart", "interactable", "sea-glass-chorus-pearl"),
+        hintIncludes: "Sea-Glass Chorus Pearl",
+        preReveal: true,
+      },
+      {
         name: "Cliffside Trail Lookout Gull after bay_trail_open",
         state: makeState({
           area: "bay",
@@ -791,10 +827,33 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
+        name: "Geode Heart Chamber treasure chest after Quartz Guardian calmed (before fork)",
+        state: makeState({
+          area: "cavern-heart",
+          variables: {
+            visited_pass: true,
+            has_lantern: true,
+            cavern_bridge_lit: true,
+            cavern_mirrors_solved: true,
+            cavern_resonance_solved: true,
+          },
+          critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
+        }),
+        area: "cavern-heart",
+        point: expectAnchor("cavern-heart", "interactable", "prism-tuning-fork"),
+        hintIncludes: "Prism Tuning Fork",
+        preReveal: true,
+      },
+      {
         name: "lantern clues at pass after lodge-keeper, cavern mural & Quartz Guardian",
         state: makeState({
           area: "pass",
-          variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          variables: {
+            visited_pass: true,
+            has_lantern: true,
+            cavern_bridge_lit: true,
+            prism_tuning_fork: true,
+          },
           critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
         }),
         area: "pass",

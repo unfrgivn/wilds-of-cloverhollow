@@ -43,6 +43,7 @@ import {
 } from "./sim-dialogue";
 import {
   blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
+  triggerLock,
 } from "./sim-state";
 import type { CozyWeatherMode } from "./weather";
 import { gardenDewBonusForWeather } from "./weather-effects";
@@ -275,15 +276,9 @@ function stepTick(
       pointInPolygon(player, item.polygon) &&
       item.target.area !== backLink?.area,
   );
-  // A door that needs a story variable (spec 6): while the variable isn't
-  // true, crossing in plays its knot instead of leaving. Fae still steps into
-  // the doorway, so the outside-to-inside rule plays it again only after she
-  // steps out and back in.
-  const locked =
-    trigger?.requires !== undefined &&
-    world.storyVariable(state.ink, trigger.requires.variable) !== true
-      ? trigger.requires
-      : undefined;
+  // A door guarded by `requires` or post-boss `requiresAfterBoss` (spec 6):
+  // crossing in plays its knot instead of leaving until the variable is true.
+  const locked = triggerLock(world, state, trigger);
   const door = locked === undefined ? trigger : undefined;
   const knock =
     locked === undefined

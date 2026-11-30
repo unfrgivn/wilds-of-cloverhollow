@@ -22,13 +22,12 @@ import { createJournalWorldAtlas } from "./journal-world-atlas";
 import type { JukeboxTrack } from "../core/music";
 import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
 import type { CozyWeatherMode } from "../core/weather";
-export {
-  fieldNoteBlurb, fishFieldNote, focusRestoreSelector, inspectableShelfIds, jumpInspectedItem,
-  keepsakeFieldNote, prizeFieldNote, prizeFieldNoteData, resolveFieldNote, stepInspectedItem,
-  stickerFieldNote, treasuresSignature, type FieldNoteData, type InspectedJournalItem,
-  type JournalFieldNoteFish, type JournalFieldNotePrize, type JournalFieldNoteSource,
-  type JournalFieldNoteSticker, type PrizeFieldNoteMeta,
-} from "./journal-field-note-data";
+export { fieldNoteBlurb, fishFieldNote, focusRestoreSelector, inspectableShelfIds,
+  jumpInspectedItem, keepsakeFieldNote, prizeFieldNote, prizeFieldNoteData, resolveFieldNote,
+  stepInspectedItem, stickerFieldNote, treasuresSignature, type FieldNoteData,
+  type InspectedJournalItem, type JournalFieldNoteFish, type JournalFieldNotePrize,
+  type JournalFieldNoteSource, type JournalFieldNoteSticker,
+  type PrizeFieldNoteMeta } from "./journal-field-note-data";
 export type JournalFieldOverlays = {
   fieldBackdrop: HTMLDivElement; treasuresBackdrop: HTMLDivElement;
   gemsOverlay: HTMLDivElement; ribbonsOverlay: HTMLDivElement; ribbonsBanner: HTMLButtonElement;
@@ -78,9 +77,9 @@ export function createJournalFieldOverlays(options?: {
     chronicle: false, skills: false, arcade: false, cast: false, atlas: false, weather: false,
     ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
   };
-  const treasures = createJournalTreasuresCard({
-    onVisibilityChange: () => syncVisibility(), onStep: options?.onStep,
-  });
+  const treasures = createJournalTreasuresCard(
+    { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep },
+  );
   const attachOverlay = (overlay: HTMLElement): void => {
     const host = options?.focusRoot ?? treasures.backdrop.parentElement;
     if (host !== null && overlay.parentElement !== host) host.append(overlay);
@@ -149,13 +148,12 @@ export function createJournalFieldOverlays(options?: {
     if (nowOpen !== lastNotifiedOpen) { lastNotifiedOpen = nowOpen; onVisibilityChange?.(nowOpen); }
   };
   const closeFieldNote = (): void => {
-    const closingItem = inspectedItem; const returnTarget = fieldReturnFocusEl;
+    const closingItem = inspectedItem, returnTarget = fieldReturnFocusEl;
     clearFieldNote(); syncVisibility();
     fieldDialog.restoreFocus(closingItem, returnTarget, options?.focusRoot);
   };
-  const syncTreasures = (view: JournalFieldNoteSource): void => {
-    treasures.setCovered(isTreasuresCovered()); treasures.sync(view);
-  };
+  const syncTreasures = (v: JournalFieldNoteSource): void =>
+    { treasures.setCovered(isTreasuresCovered()); treasures.sync(v); };
   const syncFieldNote = (view: JournalFieldNoteSource): void => {
     latestView = view;
     if (inspectedItem === null) { fieldDialog.hidePager(); fieldBackdrop.hidden = true; return; }
@@ -178,9 +176,8 @@ export function createJournalFieldOverlays(options?: {
   };
   const syncRibbons = (view: JournalFieldNoteSource, anchor?: Element): void => {
     const s = evaluateMeritRibbonsFromJournal(view);
-    ribbonsShowcase.syncTriggers(
-      s, view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0), anchor,
-    );
+    const has = view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0);
+    ribbonsShowcase.syncTriggers(s, has, anchor);
   };
   const prepareTreasuresReturn = (
     key: TreasuresPeer, returnTarget: HTMLElement | null | undefined, btn: HTMLButtonElement,
@@ -252,9 +249,9 @@ export function createJournalFieldOverlays(options?: {
       focusFieldAndSync();
     },
     openTreasures: (view) => { treasures.setCovered(isTreasuresCovered()); treasures.open(view); },
-    openGems: (view, returnTarget) => { gemsLedger.open(view?.starGems, returnTarget); },
+    openGems: (view, target) => gemsLedger.open(view?.starGems, target),
     openRibbons, openPins, syncFieldNote, syncTreasures,
-    syncGems: (view) => gemsLedger.sync(view.starGems), syncRibbons, syncPins,
+    syncGems: (view) => gemsLedger.sync(view.starGems), syncRibbons, syncPins, stepFieldNote,
     syncAll: (view, ribbonsAnchor) => {
       syncFieldNote(view); gemsLedger.sync(view.starGems);
       syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
@@ -264,7 +261,6 @@ export function createJournalFieldOverlays(options?: {
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
       syncTreasures(view);
     },
-    stepFieldNote,
     navigateOverlay: (dir) => {
       if (inspectedItem !== null && (dir === "left" || dir === "right"))
         return stepFieldNote(dir === "right" ? 1 : -1);
@@ -295,9 +291,8 @@ export function createJournalFieldOverlays(options?: {
       else if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
         (key === "Home" || key === "End")) {
         jumpFieldNote(key === "Home" ? "first" : "last"); return swallow();
-      } else if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key)) {
+      } else if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key))
         return swallow();
-      }
       return true;
     },
   };

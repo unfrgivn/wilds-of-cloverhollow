@@ -2,41 +2,17 @@ import type { Battle } from "../core";
 import type { BattleVfxParticle } from "./battle-vfx";
 import { RAINBOW_LASSO_COLORS } from "./battle-vfx-checks-v2";
 export {
-  ECHO_CHIME_COLORS,
-  echoNoteColor,
-  emitEchoChimeVfx,
-  emitLeanWindVfx,
-  emitPeekabooVfx,
-  emitTraceBrushVfx,
-  LEAN_WIND_TINTS,
-  PEEKABOO_DUST_TINT,
-  PEEKABOO_WARNING_TINT,
-  PEEKABOO_WATCH_TINTS,
-  TRACE_BRUSH_COLORS,
-  type EchoChimeMotion,
-  type EchoColor,
+  ECHO_CHIME_COLORS, echoNoteColor, emitEchoChimeVfx, emitLeanWindVfx, emitPeekabooVfx,
+  emitTraceBrushVfx, LEAN_WIND_TINTS, PEEKABOO_DUST_TINT, PEEKABOO_WARNING_TINT,
+  PEEKABOO_WATCH_TINTS, TRACE_BRUSH_COLORS, type EchoChimeMotion, type EchoColor,
   type TraceBrushMotion,
 } from "./battle-vfx-checks";
 export {
-  emitSpinSnagVfx,
-  emitWhackVfx,
-  emitWhichOneVfx,
-  RAINBOW_LASSO_COLORS,
-  SPIN_SNAG_COLORS,
-  WHACK_VFX_COLORS,
-  WHICH_ONE_VFX_COLORS,
-  type SpinSnagColors,
-  type SpinSnagMotion,
-  type WhackMotion,
-  type WhackVfxColors,
-  type WhichOneMotion,
-  type WhichOneVfxColors,
+  emitSpinSnagVfx, emitWhackVfx, emitWhichOneVfx, RAINBOW_LASSO_COLORS, SPIN_SNAG_COLORS,
+  WHACK_VFX_COLORS, WHICH_ONE_VFX_COLORS, type SpinSnagColors, type SpinSnagMotion,
+  type WhackMotion, type WhackVfxColors, type WhichOneMotion, type WhichOneVfxColors,
 } from "./battle-vfx-checks-v2";
-export {
-  applyDualComboTheater,
-  DUAL_COMBO_PALETTES,
-  isDualComboActive,
-} from "./battle-vfx-combos";
+export { applyDualComboTheater, DUAL_COMBO_PALETTES, isDualComboActive } from "./battle-vfx-combos";
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));

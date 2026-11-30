@@ -118,15 +118,11 @@ function isWordEmphasized(text: string, pos: number): boolean {
 }
 
 export function dialogueProsody(
-  text: string | undefined,
-  revealed: number | undefined,
+  text: string | undefined, revealed: number | undefined,
 ): VoiceProsody {
   if (
-    text === undefined ||
-    revealed === undefined ||
-    text.length === 0 ||
-    !Number.isFinite(revealed) ||
-    revealed <= 0
+    text === undefined || revealed === undefined || text.length === 0 ||
+    !Number.isFinite(revealed) || revealed <= 0
   ) {
     return NEUTRAL_PROSODY;
   }
@@ -245,11 +241,8 @@ export function voiceForSpeaker(speaker: string | null): VoiceProfile {
 }
 
 export function blipFrequency(
-  speaker: string | null,
-  stepIndex: number,
-  char?: string,
-  prosody?: VoiceProsody,
-  expression?: VoiceExpression,
+  speaker: string | null, stepIndex: number, char?: string,
+  prosody?: VoiceProsody, expression?: VoiceExpression,
 ): BlipSynth | null {
   if (char !== undefined && SILENT_CHAR.test(char)) return null;
   const voice = voiceForSpeaker(speaker);

@@ -284,18 +284,15 @@ export function createSaveBookmarks(
     stepGamepad: (frame, prev, bumperStep = 0) => {
       if (!openFlag) return false;
       if (frame.cancel && !prev.cancel) { performNav("cancel"); return true; }
-      if (bumperStep === 1 || (frame.move.y > 0.5 && prev.move.y <= 0.5)) {
-        performNav("down"); return true;
-      }
-      if (bumperStep === -1 || (frame.move.y < -0.5 && prev.move.y >= -0.5)) {
-        performNav("up"); return true;
-      }
+      if (bumperStep === 1 || (frame.move.y > 0.5 && prev.move.y <= 0.5))
+        { performNav("down"); return true; }
+      if (bumperStep === -1 || (frame.move.y < -0.5 && prev.move.y >= -0.5))
+        { performNav("up"); return true; }
       if (frame.move.x > 0.5 && prev.move.x <= 0.5) { performNav("right"); return true; }
       if (frame.move.x < -0.5 && prev.move.x >= -0.5) { performNav("left"); return true; }
       if (frame.confirm && !prev.confirm) { performNav("confirm"); return true; }
-      if (prompt === null && frame.menu && !prev.menu) {
-        if (!openCopyForSelected()) callbacks.onClose(); return true;
-      }
+      if (prompt === null && frame.menu && !prev.menu)
+        { if (!openCopyForSelected()) callbacks.onClose(); return true; }
       return false;
     },
   };

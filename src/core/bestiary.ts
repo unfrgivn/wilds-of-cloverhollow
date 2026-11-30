@@ -255,13 +255,10 @@ export function buildBestiaryEntry(
   const lands = revealed.length > 0 ? revealed : foundLandIds.size > 0 ? ["???"] : [];
   const oldFriend = recurring && calms >= world.battle.oldFriends.calms;
   const feelings: BestiaryFeeling[] = critter.feelings.map((id) => ({
-    id,
-    label: world.battle.feelings[id].label,
-    answerLabel: feelingAnswerLabel(world, id),
+    id, label: world.battle.feelings[id].label, answerLabel: feelingAnswerLabel(world, id),
   }));
   const favouriteTreats = world.treats
-    .filter((treat) => treat.favourites.includes(species))
-    .map((treat) => treat.name);
+    .filter((treat) => treat.favourites.includes(species)).map((treat) => treat.name);
   const formations = BIOME_FORMATIONS.filter((formation) =>
     formation.critterIds.some((id) => kindIds.has(id)),
   ).map((formation) => formation.title);
@@ -282,13 +279,10 @@ export function buildBestiarySummary(world: BestiaryWorld, state: BestiaryState)
     const entry = buildBestiaryEntry(world, state, item.id);
     if (entry !== null) entries.push(entry);
   }
-  let calmedCount = 0; let bossesCalmed = 0; let bossesTotal = 0;
+  let calmedCount = 0, bossesCalmed = 0, bossesTotal = 0;
   for (const entry of entries) {
     if (entry.calmed) calmedCount += 1;
-    if (entry.category === "boss") {
-      bossesTotal += 1;
-      if (entry.calmed) bossesCalmed += 1;
-    }
+    if (entry.category === "boss") { bossesTotal += 1; if (entry.calmed) bossesCalmed += 1; }
   }
   return { calmedCount, totalCount: entries.length, bossesCalmed, bossesTotal, entries };
 }

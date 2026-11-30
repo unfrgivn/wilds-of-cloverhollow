@@ -28,10 +28,7 @@ const melodyScore: Score = {
         0.5,
       ),
     },
-    {
-      voice: "flute",
-      gain: 0.62,
-      notes: [
+    { voice: "flute", gain: 0.62, notes: [
         // Section A: climbing recital warm-up (bars 0-3)
         ...phrase(0, [
           [0, 76, 4, 0.7], [4, 79, 4, 0.74], [8, 84, 4, 0.8],
@@ -62,10 +59,7 @@ const melodyScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "celesta",
-      gain: 0.4,
-      notes: [
+    { voice: "celesta", gain: 0.4, notes: [
         // Sparkling music-stand bell flourishes answering phrase turns
         ...arp(4, [79, 84, 88], 2, 2.6, 0.44), ...arp(16, [79, 83, 86], 2, 2.6, 0.42),
         ...arp(28, [76, 81, 84], 2, 2.6, 0.44), ...arp(40, [76, 79, 83], 2, 2.6, 0.42),

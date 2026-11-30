@@ -249,12 +249,11 @@ export function createJournalPostcardsAlbum(
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     if (selectedId !== null) {
       if (noMod && key === "Backspace") { stop(); backToGrid(); return true; }
-      if (!event.repeat && noMod && (key === "p" || key === "P" || key === "s" || key === "S")) {
-        stop(); (key === "p" || key === "P" ? lbPin : lbSave).click(); return true;
-      }
-      if (key === "ArrowLeft" || key === "ArrowRight") {
-        stop(); stepLightbox(key === "ArrowRight" ? 1 : -1);
-      } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+      if (!event.repeat && noMod && (key === "p" || key === "P" || key === "s" || key === "S"))
+        { stop(); (key === "p" || key === "P" ? lbPin : lbSave).click(); return true; }
+      if (key === "ArrowLeft" || key === "ArrowRight")
+        { stop(); stepLightbox(key === "ArrowRight" ? 1 : -1); }
+      else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
         if (noMod && (key === "Home" || key === "End")) {
           const pool = activeFilter !== "all" ? lightboxPool() : entries;
           if (pool.length > 1) jumpLightbox(key === "Home" ? pool[0] : pool[pool.length - 1]);
@@ -271,9 +270,8 @@ export function createJournalPostcardsAlbum(
       return true;
     }
     if (noMod && key === "Backspace") { stop(); close(); return true; }
-    if (key === "PageDown" || key === "PageUp") {
-      stop(); applyModalScrollKey([grid, card], key); return true;
-    }
+    if (key === "PageDown" || key === "PageUp")
+      { stop(); applyModalScrollKey([grid, card], key); return true; }
     const fBtns = filterToolbar.root.hidden ? []
       : [...filterToolbar.root.querySelectorAll<HTMLButtonElement>(".journal-postcards-filter")]
         .filter((b) => !b.hidden && !b.disabled);

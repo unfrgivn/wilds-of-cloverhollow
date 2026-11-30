@@ -78,19 +78,15 @@ export function createJournalNavController(host: JournalNavHost): {
 
   const scrollActivePage = (deltaY: number): boolean => {
     if (host.book.hidden || host.hasOpenOverlay() || deltaY === 0) return false;
-    const page = host.getPage();
-    const active = document.activeElement;
+    const page = host.getPage(), active = document.activeElement;
     if (page === "notes") {
       const notesFocused = active instanceof Node && host.notesPage.contains(active);
       const target = pickNotesScrollTarget({
-        deltaY,
-        notesFocused,
-        notesScrollTop: host.notesPage.scrollTop,
+        deltaY, notesFocused, notesScrollTop: host.notesPage.scrollTop,
         notesMaxScroll: Math.max(0, host.notesPage.scrollHeight - host.notesPage.clientHeight),
         stickersScrollTop: host.stickersPage.scrollTop,
         stickersMaxScroll: Math.max(
-          0,
-          host.stickersPage.scrollHeight - host.stickersPage.clientHeight,
+          0, host.stickersPage.scrollHeight - host.stickersPage.clientHeight,
         ),
       });
       if (target === "notes") return scrollPane(host.notesPage, deltaY);

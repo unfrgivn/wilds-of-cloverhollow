@@ -56,24 +56,16 @@ export type BattleChoreography = {
 };
 
 export function computeBattleChoreography(
-  battle: Battle,
-  view: BattleView | null,
-  tick: number,
-  partyIds: readonly string[],
-  partyCommands: Readonly<Record<string, string | null>>,
-  reducedMotion = false,
+  battle: Battle, view: BattleView | null, tick: number, partyIds: readonly string[],
+  partyCommands: Readonly<Record<string, string | null>>, reducedMotion = false,
 ): BattleChoreography {
   const stageMood = battleStageMood(battle, view);
   if (battle.phase === "rest") {
     return {
       fae: { ...NEUTRAL_POSE, tintFlash: 0 },
       party: Object.fromEntries(partyIds.map((id) => [id, NEUTRAL_POSE])),
-      critter: NEUTRAL_POSE,
-      stageShake: { x: 0, y: 0 },
-      auraScaleBoost: 1,
-      hitStop: false,
-      stageMood,
-      vfx: [],
+      critter: NEUTRAL_POSE, stageShake: { x: 0, y: 0 },
+      auraScaleBoost: 1, hitStop: false, stageMood, vfx: [],
     };
   }
   let fae: MotionPose = idleBreathing(tick, 0, 0.014);

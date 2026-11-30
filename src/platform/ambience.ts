@@ -78,29 +78,21 @@ function createPinkNoiseBuffer(context: AudioContext): AudioBuffer {
 }
 
 export function createAmbiencePlayer(
-  context: AudioContext,
-  destination: AudioNode,
+  context: AudioContext, destination: AudioNode,
 ): AmbiencePlayer {
   let pinkBuffer: AudioBuffer | null = null;
   const getPink = (): AudioBuffer => {
     if (pinkBuffer === null) pinkBuffer = createPinkNoiseBuffer(context);
     return pinkBuffer;
   };
-
-  const masterGain = context.createGain();
-  masterGain.gain.value = 0;
-  const warmGain = context.createGain();
-  warmGain.gain.value = 1;
+  const masterGain = context.createGain(); masterGain.gain.value = 0;
+  const warmGain = context.createGain(); warmGain.gain.value = 1;
   let warmFilter: BiquadFilterNode | null = null;
   if (typeof context.createBiquadFilter === "function") {
-    warmFilter = context.createBiquadFilter();
-    warmFilter.type = "lowpass";
-    warmFilter.Q.value = 0.55;
-    warmFilter.frequency.value = AMBIENCE_OPEN_FILTER_HZ;
+    warmFilter = context.createBiquadFilter(); warmFilter.type = "lowpass";
+    warmFilter.Q.value = 0.55; warmFilter.frequency.value = AMBIENCE_OPEN_FILTER_HZ;
     masterGain.connect(warmFilter).connect(warmGain).connect(destination);
-  } else {
-    masterGain.connect(warmGain).connect(destination);
-  }
+  } else masterGain.connect(warmGain).connect(destination);
 
   let desiredBed: AmbienceBed = "none", desiredWeather: ActiveWeatherKind = "clear";
   let mixActive = false, mixGain = 0, lastMasterTarget = -1, warmActive = false;

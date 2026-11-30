@@ -124,22 +124,16 @@ export function targetPuzzleAction(world: World, state: State): PuzzleActionTarg
   const candidates: { target: PuzzleActionTarget; dist: number }[] = [];
 
   for (const mirror of puzzles.mirrors ?? []) {
-    const dx = mirror.x - state.player.x;
-    const dy = mirror.y - state.player.y;
+    const dx = mirror.x - state.player.x, dy = mirror.y - state.player.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
     if (dist > MIRROR_CONFIRM_RANGE) continue;
     const dot = dist === 0 ? 1 : (dx * facing.x + dy * facing.y) / dist;
     if (dist <= 36 || dot >= 0.2) {
-      candidates.push({
-        dist,
-        target: {
-          kind: "rotate-mirror", id: mirror.id, point: { x: mirror.x, y: mirror.y },
-          prompt: "Rotate",
-        },
-      });
+      candidates.push({ dist, target: {
+        kind: "rotate-mirror", id: mirror.id, point: { x: mirror.x, y: mirror.y }, prompt: "Rotate",
+      } });
     }
   }
-
   if (state.party.length > 0) {
     for (const plate of puzzles.plates ?? []) {
       if (plate.companionHold !== true) continue;
@@ -149,20 +143,14 @@ export function targetPuzzleAction(world: World, state: State): PuzzleActionTarg
       const holderPresent =
         holderId !== undefined && state.party.some((member) => member.id === holderId);
       if (holderPresent) {
-        candidates.push({
-          dist,
-          target: {
-            kind: "release-plate", id: plate.id, point: { x: plate.x, y: plate.y },
-            prompt: "Call Back",
-          },
-        });
+        candidates.push({ dist, target: {
+          kind: "release-plate", id: plate.id, point: { x: plate.x, y: plate.y },
+          prompt: "Call Back",
+        } });
       } else if (availableHoldCompanion(state, plate) !== undefined) {
-        candidates.push({
-          dist,
-          target: {
-            kind: "hold-plate", id: plate.id, point: { x: plate.x, y: plate.y }, prompt: "Hold",
-          },
-        });
+        candidates.push({ dist, target: {
+          kind: "hold-plate", id: plate.id, point: { x: plate.x, y: plate.y }, prompt: "Hold",
+        } });
       }
     }
   }

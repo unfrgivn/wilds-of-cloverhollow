@@ -1,21 +1,8 @@
 import {
-  addBoundedSparkles,
-  addFloatingMotes,
-  areaSeed,
-  ART_PALETTE_TINTS,
-  clamp01,
-  CLUBHOUSE_BLOOM_TINTS,
-  COTTAGE_MOTE_TINTS,
-  hash01,
-  INDOOR_SUNLIT,
-  MILO_MOTE_TINTS,
-  MUSIC_HARMONY_TINTS,
-  pickTint,
-  ROSIE_MOTE_TINTS,
-  SUNLIT_MOTE_TINTS,
-  wrap,
-  type AtmosphereOptions,
-  type AtmosphereParticle,
+  addBoundedSparkles, addFloatingMotes, areaSeed, ART_PALETTE_TINTS, clamp01,
+  CLUBHOUSE_BLOOM_TINTS, COTTAGE_MOTE_TINTS, hash01, INDOOR_SUNLIT, MILO_MOTE_TINTS,
+  MUSIC_HARMONY_TINTS, pickTint, ROSIE_MOTE_TINTS, SUNLIT_MOTE_TINTS, wrap,
+  type AtmosphereOptions, type AtmosphereParticle,
 } from "./atmosphere-shared";
 
 type SunbeamSpec = {

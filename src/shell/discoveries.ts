@@ -160,15 +160,10 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   };
 
   const syncPresentation = (params: {
-    canShow: boolean;
-    inputMode: "keyboard" | "gamepad";
-    touchActive: boolean;
-    tick: number;
+    canShow: boolean; inputMode: "keyboard" | "gamepad"; touchActive: boolean; tick: number;
   }): void => {
     lastPresentation = {
-      inputMode: params.inputMode,
-      touchActive: params.touchActive,
-      tick: params.tick,
+      inputMode: params.inputMode, touchActive: params.touchActive, tick: params.tick,
     };
     if (activeId === null && queue.length > 0 && params.canShow) {
       while (queue.length > 0 && activeId === null) {

@@ -26,8 +26,7 @@ export { buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPi
   type EncoreStickerArt };
 export type EncoreShrineRenderParams = {
   view: EncoreShrineView; stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
-  oddsFor?: (bossId: string, modifiers: readonly EncoreModifierId[]) =>
-    EncoreRematchOddsSummary | null;
+  oddsFor?: (id: string, mods: readonly EncoreModifierId[]) => EncoreRematchOddsSummary | null;
   inputMode?: HudInputMode; touchActive?: boolean;
 };
 const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
@@ -167,8 +166,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   };
   let modifierCursor = 0;
   const toggleModifier = (id: EncoreModifierId): void => {
-    if (activeModifiers.has(id)) activeModifiers.delete(id);
-    else activeModifiers.add(id);
+    if (activeModifiers.has(id)) activeModifiers.delete(id); else activeModifiers.add(id);
     toggleHandler?.(activeModifiers.has(id)); renderAll();
   };
   const setAllModifiers = (enabled: boolean): void => {
@@ -245,34 +243,24 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const { code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (!noMod && code !== "Escape") return false;
-    if (code === "Escape" || code === "KeyX" || code === "KeyB" || code === "Backspace") {
+    if (code === "Escape" || code === "KeyX" || code === "KeyB" || code === "Backspace")
       return consume(event, () => { if (!event.repeat) close(); });
-    }
-    if (code === "KeyF") {
-      return consume(event, () => {
-        if (!event.repeat) setFilter(stepEncoreRosterFilter(activeFilter, event.shiftKey ? -1 : 1));
-      });
-    }
+    if (code === "KeyF") return consume(event, () => {
+      if (!event.repeat) setFilter(stepEncoreRosterFilter(activeFilter, event.shiftKey ? -1 : 1));
+    });
     const digitIdx = modalDigitIndex(event, ENCORE_MODIFIER_IDS.length);
-    if (digitIdx !== -1) {
-      return consume(event, () => {
-        const modId = ENCORE_MODIFIER_IDS[digitIdx];
-        if (modId !== undefined) toggleModifier(modId);
-      });
-    }
-    if (!event.shiftKey && (code === "Digit0" || code === "Numpad0")) {
+    if (digitIdx !== -1) return consume(event, () => {
+      const modId = ENCORE_MODIFIER_IDS[digitIdx];
+      if (modId !== undefined) toggleModifier(modId);
+    });
+    if (!event.shiftKey && (code === "Digit0" || code === "Numpad0"))
       return consume(event, () => { if (!event.repeat) setAllModifiers(false); });
-    }
-    if (!event.shiftKey && code === "KeyC") {
-      return consume(event, () => {
-        if (!event.repeat) setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length);
-      });
-    }
-    if (code === "BracketLeft" || code === "BracketRight") {
-      return consume(event, () => {
-        if (!event.repeat) cycleModifier(code === "BracketLeft" ? -1 : 1);
-      });
-    }
+    if (!event.shiftKey && code === "KeyC") return consume(event, () => {
+      if (!event.repeat) setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length);
+    });
+    if (code === "BracketLeft" || code === "BracketRight") return consume(event, () => {
+      if (!event.repeat) cycleModifier(code === "BracketLeft" ? -1 : 1);
+    });
     const dir = Object.hasOwn(NAV_DIRS, code) ? NAV_DIRS[code] : undefined;
     if (dir !== undefined) return consume(event, () => stepNav(dir[0], dir[1]));
     const jumpIdx = encoreBossJumpIndex(code, selectedIndex(), visibleBosses().length);
@@ -292,14 +280,11 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     }
     return false;
   };
-
   return {
     root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
     selectedBossId: () => selectedId, selectedModifiers: orderedModifiers,
     stepNav, toggleModifier, cycleModifier, activateLaunch, handleKeydown,
-    onLaunch: (handler) => { launchHandler = handler; },
-    onClose: (handler) => { closeHandler = handler; },
-    onSelect: (handler) => { selectHandler = handler; },
-    onToggle: (handler) => { toggleHandler = handler; },
+    onLaunch: (h) => { launchHandler = h; }, onClose: (h) => { closeHandler = h; },
+    onSelect: (h) => { selectHandler = h; }, onToggle: (h) => { toggleHandler = h; },
   };
 }

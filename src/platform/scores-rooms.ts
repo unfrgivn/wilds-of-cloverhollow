@@ -78,9 +78,7 @@ const cabinScore: Score = {
 const heartsScore: Score = {
   bpm: 84, stepsPerBar: 12, bars: 16,
   tracks: [
-    {
-      voice: "harp", gain: 0.42,
-      notes: [
+    { voice: "harp", gain: 0.42, notes: [
         // Tender broken-chord waltz ripples across all 16 bars in Eb major
         ...arp(2, [58, 63, 67, 70], 2, 2.8, 0.42),
         ...arp(14, [58, 62, 65, 70], 2, 2.8, 0.4),
@@ -110,10 +108,7 @@ const heartsScore: Score = {
         [56, [60, 63, 67]], [55, [58, 63, 67]], // Abmaj7, Eb/G
         [53, [56, 60, 65]], [51, [58, 62, 67]], // Fm7 -> Bb, Ebmaj7
       ], 0.46) },
-    {
-      voice: "flute",
-      gain: 0.56,
-      notes: [
+    { voice: "flute", gain: 0.56, notes: [
         // Section A: quiet lamp-lit story sharing (bars 0-3)
         ...phrase(0, [
           [0, 70, 4, 0.62], [4, 75, 4, 0.68], [8, 79, 4, 0.72],
@@ -204,10 +199,7 @@ const encoreScore: Score = {
         ...arp(240, [59, 63, 66, 71, 69, 66, 63, 59], 2, 1.6, 0.62),
       ],
     },
-    {
-      voice: "flute",
-      gain: 0.62,
-      notes: [
+    { voice: "flute", gain: 0.62, notes: [
         // Section A: heroic Em starlight fanfare (bars 0-3)
         ...phrase(0, [
           [0, 76, 3, 0.78], [3, 79, 3, 0.76], [6, 83, 2, 0.82], [8, 81, 2, 0.78],
@@ -242,10 +234,7 @@ const encoreScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "celesta",
-      gain: 0.42,
-      notes: [
+    { voice: "celesta", gain: 0.42, notes: [
         // Starlight chamber bell glints answering melody crests
         ...arp(8, [88, 83, 79], 2, 2.4, 0.48), ...arp(24, [84, 83, 79], 2, 2.4, 0.46),
         ...arp(40, [86, 81, 78], 2, 2.4, 0.48), ...arp(56, [83, 78, 74], 2, 2.4, 0.46),

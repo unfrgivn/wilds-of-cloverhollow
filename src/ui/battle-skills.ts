@@ -174,17 +174,12 @@ export function createSkillTray(
   tray.append(title, list, detail); root.append(tray);
 
   const buttons: SkillButton[] = [];
-  let wasOpen = false;
-  let lastSelected = -1;
-  let lastActorCast: SkillActorCast | null = null;
+  let wasOpen = false, lastSelected = -1, lastActorCast: SkillActorCast | null = null;
   const addButton = (index: number): SkillButton => {
     const button = element("button", "battle-skill-item");
-    button.type = "button";
-    button.setAttribute("role", "option");
-    const kind = element("span", "battle-skill-kind");
-    const name = element("span", "battle-skill-name");
-    const badge = element("span", "battle-skill-badge");
-    badge.hidden = true;
+    button.type = "button"; button.setAttribute("role", "option");
+    const kind = element("span", "battle-skill-kind"), name = element("span", "battle-skill-name");
+    const badge = element("span", "battle-skill-badge"); badge.hidden = true;
     const cost = element("span", "battle-skill-cost");
     button.append(kind, name, badge, cost);
     button.addEventListener("click", () => {

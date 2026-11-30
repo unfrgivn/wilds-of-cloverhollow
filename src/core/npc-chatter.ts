@@ -62,32 +62,18 @@ function bestMatchingRule(
 }
 
 export function evaluateChatter(
-  world: World,
-  state: State,
-  situation: NpcWorldSituation,
-  visibleNpcs: Npc[],
-  chaos: PresentCritter[],
-  banter: ActiveBanter | null,
-  memory: NpcLifeMemory,
+  world: World, state: State, situation: NpcWorldSituation, visibleNpcs: Npc[],
+  chaos: PresentCritter[], banter: ActiveBanter | null, memory: NpcLifeMemory,
 ): ChatterEvaluation {
   if (
-    state.area === "harness" ||
-    state.dialogue !== null ||
-    state.battle !== null ||
-    state.arcade !== null ||
-    state.journalOpen ||
-    state.transition !== null ||
+    state.area === "harness" || state.dialogue !== null || state.battle !== null ||
+    state.arcade !== null || state.journalOpen || state.transition !== null ||
     state.finale === "credits"
   )
     return EMPTY_CHATTER;
   const justCalmedNow = isJustCalmed(state, memory);
   const recentFluteNow = isRecentFlute(state, memory);
-  if (
-    memory.areaTicks < ARRIVAL_GRACE_TICKS &&
-    !state.lantern &&
-    !justCalmedNow &&
-    !recentFluteNow
-  )
+  if (memory.areaTicks < ARRIVAL_GRACE_TICKS && !state.lantern && !justCalmedNow && !recentFluteNow)
     return EMPTY_CHATTER;
 
   const byNearest = visibleNpcs

@@ -36,19 +36,12 @@ export type QaSessionDeps = {
 };
 
 export type QaSession = {
-  isMenuOpen: () => boolean;
-  isConsoleOpen: () => boolean;
-  isActive: () => boolean;
-  isBlocked: () => boolean;
-  isRestricted: () => boolean;
-  activePack: () => QaPack | null;
-  packs: () => QaPack[];
-  openMenu: () => void;
+  isMenuOpen: () => boolean; isConsoleOpen: () => boolean; isActive: () => boolean;
+  isBlocked: () => boolean; isRestricted: () => boolean; activePack: () => QaPack | null;
+  packs: () => QaPack[]; openMenu: () => void;
   openConsole: (options?: { source?: "keyboard" | "pointer"; allowFromMenu?: boolean }) => void;
-  shortcuts: () => ShortcutQaControl;
-  render: () => void;
-  stepQaMenu: (frame: ActionFrame, previousFrame: ActionFrame) => boolean;
-  reset: () => void;
+  shortcuts: () => ShortcutQaControl; render: () => void;
+  stepQaMenu: (frame: ActionFrame, previousFrame: ActionFrame) => boolean; reset: () => void;
 };
 
 /** Reads the live Settings tab snapshot for the QA console. */

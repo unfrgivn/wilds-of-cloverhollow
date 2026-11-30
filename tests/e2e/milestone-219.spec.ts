@@ -298,7 +298,11 @@ test.describe("Milestone 218: Photo Mode Live Sky Cycler & Outdoor Minigame Weat
         const snapBtn = page.locator(".photo-touch-snap");
         const closeBtn = page.locator(".photo-touch-close");
         await expect(weatherBtn).toBeVisible();
-        await expect(weatherBtn).toHaveAttribute("aria-label", "Cycle Cozy Weather");
+        await expect(weatherBtn).toHaveAttribute("data-weather", "clear");
+        await expect(weatherBtn).toHaveAttribute(
+          "aria-label",
+          "Cozy weather: Clear Skies — tap to switch",
+        );
         await expect(weatherBtn.locator("svg")).toHaveCount(1);
         await expect(weatherBtn.locator("svg text")).toHaveCount(0);
 
@@ -320,6 +324,11 @@ test.describe("Milestone 218: Photo Mode Live Sky Cycler & Outdoor Minigame Weat
         await weatherBtn.tap();
         await step(page, 2);
         await expect(page.locator("html")).toHaveAttribute("data-active-weather", "sunshower");
+        await expect(weatherBtn).toHaveAttribute("data-weather", "sunshower");
+        await expect(weatherBtn).toHaveAttribute(
+          "aria-label",
+          "Cozy weather: Rainbow Sunshower — tap to switch",
+        );
         await expect(page.locator(".photo-toast")).toHaveText("Sky · Rainbow Sunshower");
         await page.evaluate(async () => {
           const toast = document.querySelector(".photo-toast");

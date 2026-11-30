@@ -15,6 +15,7 @@ import {
   type BattleActionKeys,
 } from "./battle-hud-icons";
 import { createBattlePinsStrip } from "./battle-loadout-strip";
+import { createTogetherButtonPolish, formatTogetherComboTooltip } from "./battle-together-polish";
 import { createBattleWeatherPill } from "./battle-weather-pill";
 import {
   battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip,
@@ -108,11 +109,16 @@ export function createBattleHud(root: HTMLElement): {
   const actionsLeft = element("div", "battle-actions-left");
   actionsLeft.hidden = true;
   const sparklePill = element("div", "battle-sparkle-pill");
-  sparklePill.setAttribute("role", "status");
+  sparklePill.setAttribute("role", "progressbar");
+  sparklePill.setAttribute("aria-valuemin", "0");
+  sparklePill.setAttribute("aria-valuemax", "3");
+  sparklePill.setAttribute("aria-valuenow", "0");
+  sparklePill.setAttribute("aria-label", "Sparkle 0 of 3");
   sparklePill.hidden = true;
   const { btn: togetherBtn, key: togetherKey } = makeBattleActionButton(
     "battle-together-btn", sparkleStarIcon(true), "X", () => togetherHandler(), "Together!",
   );
+  const togetherPolish = createTogetherButtonPolish(togetherBtn);
   const { btn: fluteBtn, label: fluteLabel, key: fluteKey } = makeBattleActionButton(
     "battle-flute-btn", fluteNoteIcon(), "F", () => fluteHandler(),
   );
@@ -199,18 +205,27 @@ export function createBattleHud(root: HTMLElement): {
         for (let index = 0; index < sparklePill.children.length; index += 1) {
           sparklePill.children.item(index)?.classList.toggle("is-full", index < view.sparkle.count);
         }
+        setAttribute(sparklePill, "aria-valuemax", String(starMax));
+        setAttribute(sparklePill, "aria-valuenow", String(view.sparkle.count));
+        setAttribute(
+          sparklePill, "aria-valuetext", `${view.sparkle.count} of ${starMax} Sparkle stars`,
+        );
         setAttribute(sparklePill, "aria-label", `Sparkle ${view.sparkle.count} of ${starMax}`);
         setAttribute(sparklePill, "title", `Sparkle ${view.sparkle.count} of ${starMax}`);
       }
       const showTogether = view.visible && view.sparkle?.ready === true;
       togetherBtn.hidden = !showTogether;
-      setAttribute(togetherBtn, "title", `Together! (${keys.together})`);
+      const { castIds } = togetherPolish.sync(showTogether, view.portraits, view.partyVitals);
+      setAttribute(togetherBtn, "aria-label", formatTogetherComboTooltip(castIds, ""));
+      setAttribute(togetherBtn, "title", formatTogetherComboTooltip(castIds, keys.together));
       const showFlute = view.visible && view.fluteAssist?.available === true;
       fluteBtn.hidden = !showFlute;
       if (view.fluteAssist !== null) {
         setText(fluteLabel, view.fluteAssist.label);
-        setAttribute(fluteBtn, "aria-label", `Flute: ${view.fluteAssist.label}`);
-        setAttribute(fluteBtn, "title", `Flute: ${view.fluteAssist.label} (${keys.flute})`);
+        const fluteDesc =
+          `Flute: ${view.fluteAssist.label} · Harmony Flute Chime · Bonus Calm & Sparkle`;
+        setAttribute(fluteBtn, "aria-label", fluteDesc);
+        setAttribute(fluteBtn, "title", `${fluteDesc} (${keys.flute})`);
       }
       const showSoften = view.visible && view.burstSoften > 0;
       softenPill.hidden = !showSoften;
@@ -219,8 +234,11 @@ export function createBattleHud(root: HTMLElement): {
       if (view.lassoAssist !== null) {
         const lassoText = view.lassoAssist.windUp ? "Lasso: Pop Bubble!" : "Lasso";
         setText(lassoLabel, view.lassoAssist.windUp ? "Pop Bubble!" : "Lasso");
-        setAttribute(lassoBtn, "aria-label", lassoText);
-        setAttribute(lassoBtn, "title", `${lassoText} (${keys.lasso})`);
+        const lassoDesc = view.lassoAssist.windUp
+          ? `${lassoText} · Rainbow Lasso Snag · Pops Wind-Up & Bonus Calm`
+          : `${lassoText} · Rainbow Lasso Snag · Bonus Calm & Tangled`;
+        setAttribute(lassoBtn, "aria-label", lassoDesc);
+        setAttribute(lassoBtn, "title", `${lassoDesc} (${keys.lasso})`);
       }
       const showSteady = view.visible && view.lassoSteady;
       steadyPill.hidden = !showSteady;

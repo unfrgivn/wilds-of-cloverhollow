@@ -1,0 +1,72 @@
+.battle-together-medallions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.battle-together-medallions[hidden] { display: none; }
+.battle-together-stack .portrait-medallion {
+  width: 18px;
+  height: 18px;
+  border-width: 1.5px;
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 0 0 1.5px #ffe27a, 0 1px 0 #47321f33;
+}
+.battle-together-stack .portrait-medallion + .portrait-medallion { margin-left: -5px; }
+.battle-together-btn.is-synergy-ready {
+  background-color: #ffe27a;
+  background-image: linear-gradient(180deg, #fff1ad 0%, #ffe27a 58%, #f7cb52 100%);
+  box-shadow: 0 4px 0 var(--sticker-ink), 0 0 0 2px #fff2a8, 0 8px 16px #c98a1c38;
+  transition: transform 100ms ease-out, box-shadow 160ms ease-out, filter 120ms ease-out;
+  -webkit-touch-callout: none;
+}
+.battle-together-btn.is-quad-harmony {
+  background-color: #ffe27a;
+  background-image: linear-gradient(125deg, #fff3b0 0%, #ffe27a 44%, #ffdce9 76%, #d9f5df 100%);
+  box-shadow: 0 4px 0 var(--sticker-ink), 0 0 0 2.5px #ffd75e, 0 0 14px #f7c94899,
+    0 8px 18px #c98a1c44;
+  animation: battle-together-harmony-glow 2.2s ease-in-out infinite;
+}
+@keyframes battle-together-harmony-glow {
+  0%, 100% {
+    box-shadow: 0 4px 0 var(--sticker-ink), 0 0 0 2px #ffd75e, 0 0 10px #f7c9487a,
+      0 8px 16px #c98a1c38;
+  }
+  50% {
+    box-shadow: 0 4px 0 var(--sticker-ink), 0 0 0 3px #fff4b8, 0 0 18px #f7c948cc,
+      0 8px 20px #c98a1c52;
+  }
+}
+.battle-together-btn.is-synergy-ready:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .battle-together-btn.is-synergy-ready:hover { filter: brightness(1.03); }
+}
+@media (max-height: 500px) {
+  .battle-together-btn.is-synergy-ready { gap: 3px; padding: 0 6px; }
+  .battle-together-stack .portrait-medallion { width: 15px; height: 15px; }
+  .battle-together-stack .portrait-medallion + .portrait-medallion { margin-left: -6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-together-btn.is-synergy-ready,
+  .battle-together-btn.is-quad-harmony { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .battle-together-btn.is-synergy-ready,
+:root[data-reduced-motion="on"] .battle-together-btn.is-quad-harmony {
+  animation: none;
+  transition: none;
+}
+@media (forced-colors: active) {
+  .battle-together-btn.is-synergy-ready,
+  .battle-together-btn.is-quad-harmony {
+    border-color: ButtonText;
+    outline-color: Highlight;
+    background-image: none;
+    box-shadow: none;
+  }
+  .battle-together-stack .portrait-medallion { border-color: ButtonText; box-shadow: none; }
+}

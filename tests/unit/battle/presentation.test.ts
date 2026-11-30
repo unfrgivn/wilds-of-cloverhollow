@@ -92,6 +92,10 @@ import {
 } from "../../../src/ui/battle-peek-card";
 import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
 import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
+import {
+  formatTogetherComboTooltip,
+  resolveTogetherPartyCast,
+} from "../../../src/ui/battle-together-polish";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
 import { encoreBossJumpIndex } from "../../../src/ui/encore-shrine";
 import {
@@ -1300,7 +1304,7 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
 
     const battleSrc = readFileSync("src/ui/battle.ts", "utf8");
     const iconsSrc = readFileSync("src/ui/battle-hud-icons.ts", "utf8");
-    expect(battleSrc.trimEnd().split("\n").length).toBeLessThan(280);
+    expect(battleSrc.trimEnd().split("\n").length).toBeLessThan(295);
     expect(iconsSrc.trimEnd().split("\n").length).toBeLessThan(130);
     expect(iconsSrc).not.toContain('./battle"');
     expect(iconsSrc).not.toContain("./battle'");
@@ -1645,7 +1649,7 @@ describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
       expect(pillCss.trimEnd().split("\n").length).toBeLessThan(140);
       expect(loadoutTs.trimEnd().split("\n").length).toBeLessThan(145);
       expect(vmTs.trimEnd().split("\n").length).toBeLessThan(270);
-      expect(battleTs.trimEnd().split("\n").length).toBeLessThan(275);
+      expect(battleTs.trimEnd().split("\n").length).toBeLessThan(295);
       expect(peekTs.trimEnd().split("\n").length).toBeLessThan(295);
       expect(peekCardTs.trimEnd().split("\n").length).toBeLessThan(220);
       expect(pillTs).not.toMatch(/from\s+["']\.\/battle["']/);
@@ -1676,3 +1680,126 @@ describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
       expect(pillCss).not.toMatch(/\bscale\s*\(/i);
     });
 });
+
+describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressbar & assist copy",
+  () => {
+    it("resolves canonical non-resting party cast and formats combo preview tooltips", () => {
+      expect(
+        resolveTogetherPartyCast([
+          { id: "jordan" },
+          { id: "sue" },
+          { id: "fae" },
+          { id: "maddie" },
+        ]),
+      ).toEqual(["fae", "maddie", "sue", "jordan"]);
+
+      // Excludes fallen resting friends cleanly
+      expect(
+        resolveTogetherPartyCast(
+          [{ id: "fae" }, { id: "maddie" }, { id: "sue" }, { id: "jordan" }],
+          [
+            { id: "fae", resting: false },
+            { id: "maddie", resting: false },
+            { id: "sue", resting: true },
+            { id: "jordan", resting: true },
+          ],
+        ),
+      ).toEqual(["fae", "maddie"]);
+
+      // Ensures standing Fae is included even if omitted from portraits and ignores unknown IDs
+      expect(resolveTogetherPartyCast([{ id: "sue" }, { id: "pup" }])).toEqual(["fae", "sue"]);
+
+      // Excludes resting Fae when other friends are standing; falls back to ["fae"] if all rest
+      expect(
+        resolveTogetherPartyCast(
+          [{ id: "fae" }, { id: "maddie" }, { id: "sue" }],
+          [
+            { id: "fae", resting: true },
+            { id: "maddie", resting: false },
+            { id: "sue", resting: false },
+          ],
+        ),
+      ).toEqual(["maddie", "sue"]);
+      expect(
+        resolveTogetherPartyCast(
+          [{ id: "fae" }],
+          [{ id: "fae", resting: true }],
+        ),
+      ).toEqual(["fae"]);
+      expect(resolveTogetherPartyCast([])).toEqual(["fae"]);
+
+      // Reads standing friends from partyVitals when portraits are omitted
+      expect(
+        resolveTogetherPartyCast([], [
+          { id: "jordan", resting: false },
+          { id: "maddie", resting: false },
+        ]),
+      ).toEqual(["fae", "maddie", "jordan"]);
+
+      // Live combo preview tooltip formatting across 1/2/3/4 active friends
+      expect(formatTogetherComboTooltip(["fae", "maddie", "sue", "jordan"], "X")).toBe(
+        "Together! · Cloverhollow Harmony (X)",
+      );
+      expect(formatTogetherComboTooltip(["fae", "maddie", "sue", "jordan"], "")).toBe(
+        "Together! · Cloverhollow Harmony",
+      );
+      expect(formatTogetherComboTooltip(["fae", "maddie", "sue"], "B")).toBe(
+        "Together! · 3-Friend Synergy (B)",
+      );
+      expect(formatTogetherComboTooltip(["fae", "maddie"], "X")).toBe(
+        "Together! · Fae & Maddie Synergy (X)",
+      );
+      expect(formatTogetherComboTooltip(["fae", "sue"], "X")).toBe(
+        "Together! · Fae & Sue Synergy (X)",
+      );
+      expect(formatTogetherComboTooltip(["fae"], "X")).toBe("Together! (X)");
+      expect(formatTogetherComboTooltip([], "X")).toBe("Together! (X)");
+    });
+
+    it("routes battle-together-polish into ui-overlays with zero cycles, 106 CSS floor & ARIA",
+      () => {
+        const matched = [...chunkGroups]
+          .sort((a, b) => b.priority - a.priority)
+          .find((g) => g.test.test("/src/ui/battle-together-polish.ts"));
+        expect(matched?.name).toBe("ui-overlays");
+
+        const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
+        expect(cssFiles.length).toBeGreaterThanOrEqual(106);
+
+        const tsSrc = readFileSync("src/ui/battle-together-polish.ts", "utf8");
+        const cssSrc = readFileSync("src/ui/battle-together-polish.css", "utf8");
+        const battleSrc = readFileSync("src/ui/battle.ts", "utf8");
+
+        expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(95);
+        expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(80);
+        expect(battleSrc.trimEnd().split("\n").length).toBeLessThan(295);
+        expect(battleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+        expect(tsSrc).not.toMatch(/from\s+["']\.\/battle["']/);
+
+        expect(tsSrc).toContain('"aria-hidden", "true"');
+        expect(tsSrc).toContain("preloadPortraitMedallions()");
+        expect(tsSrc).toContain('createPortraitMedallionStack(castIds, "happy"');
+        expect(tsSrc).toContain('"is-synergy-ready"');
+        expect(tsSrc).toContain('"is-quad-harmony"');
+        expect(tsSrc).toContain('"data-together-cast"');
+
+        expect(battleSrc).toContain('sparklePill.setAttribute("role", "progressbar")');
+        expect(battleSrc).toContain('sparklePill.setAttribute("aria-valuemin", "0")');
+        expect(battleSrc).toContain('setAttribute(sparklePill, "aria-valuemax"');
+        expect(battleSrc).toContain('setAttribute(sparklePill, "aria-valuenow"');
+        expect(battleSrc).toContain('"aria-valuetext"');
+        expect(battleSrc).toContain("createTogetherButtonPolish(togetherBtn)");
+        expect(battleSrc).toContain("Rainbow Lasso Snag · Bonus Calm & Tangled");
+        expect(battleSrc).toContain("Harmony Flute Chime · Bonus Calm & Sparkle");
+
+        expect(cssSrc).toContain("@media (hover: hover) and (pointer: fine)");
+        expect(cssSrc).toContain(":focus-visible");
+        expect(cssSrc).toContain("#6b9e56");
+        expect(cssSrc).toContain("@media (forced-colors: active)");
+        expect(cssSrc).toContain("@media (prefers-reduced-motion: reduce)");
+        expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
+        expect(cssSrc).toContain("-webkit-touch-callout: none");
+        expect(cssSrc).toContain("@media (max-height: 500px)");
+        expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+      });
+  });

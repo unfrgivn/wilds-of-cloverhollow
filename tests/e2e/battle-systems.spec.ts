@@ -1010,4 +1010,178 @@ test.describe("advanced battle systems", () => {
     await expect(toast).toBeHidden();
     expect(errors).toEqual([]);
   });
+
+  test("@smoke Clover Wake-Up Tea revival cut-in ribbon, REVIVED! popup, and stage VFX", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    const seedKoTeaParty = async (): Promise<void> => {
+      const backup = await page.evaluate(() => {
+        const isObj = (value: unknown): value is Record<string, unknown> =>
+          typeof value === "object" && value !== null && !Array.isArray(value);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return null;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return null;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return null;
+        const st = payload.state;
+        st.xp = 0;
+        delete st.life;
+        delete st.energy;
+        delete st.magic;
+        st.snacks = 1;
+        st.treats = { "wake-up-tea": 1 };
+        const existingParty = Array.isArray(st.party) ? st.party : [];
+        const template = existingParty.find(isObj) ?? {
+          id: "maddie",
+          xp: 0,
+          x: 420,
+          y: 420,
+          facing: "down",
+          motion: { distance: 0, moving: false },
+          stillTicks: 0,
+          trail: [],
+        };
+        const makeFriend = (id: string, life?: number): Record<string, unknown> => {
+          const next: Record<string, unknown> = { ...template, id, xp: 0 };
+          if (life === undefined) delete next.life;
+          else next.life = life;
+          delete next.energy;
+          delete next.magic;
+          return next;
+        };
+        st.party = [makeFriend("maddie"), makeFriend("sue", 0)];
+        return JSON.stringify(payload);
+      });
+      expect(backup).not.toBeNull();
+      const imported = await page.evaluate(async (saveJson) => {
+        const hook = window.__cloverhollow;
+        if (hook?.save.importBackup === undefined || saveJson === null) return false;
+        return hook.save.importBackup(saveJson);
+      }, backup);
+      expect(imported).toBe(true);
+      await step(page, 2);
+    };
+
+    const runRevivalFlow = async (capturePath: string | null): Promise<void> => {
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+      await seedKoTeaParty();
+      await enterFrogBattle(page);
+      await advanceUntil(
+        page,
+        (b) =>
+          b?.phase === "command" &&
+          b.revealed >= b.message.length &&
+          b.allyTarget === undefined &&
+          b.treatMenu !== true,
+      );
+      await step(page, 12);
+
+      // Sue starts visibly fallen; cut-in stays strictly hidden during command phase.
+      expect((await renderInfo(page)).battle.partyPoses.sue).toMatch(/^pose_(sit|shock)$/);
+      const cutin = page.locator(".battle-cutin-ribbon");
+      await expect(cutin).toBeHidden();
+
+      // Open Snack / Treat tray -> select Clover Wake-Up Tea -> confirm fallen Sue.
+      await selectCommandSlot(page, 2);
+      await tapKey(page, "Enter", 2);
+      await expect(page.locator(".battle-treat-tray")).toBeVisible();
+      await tapKey(page, "ArrowDown", 2);
+      await tapKey(page, "Enter", 2);
+      const allyTray = page.locator('[data-ally-target-tray="open"]');
+      await expect(allyTray).toBeVisible();
+      await expect(allyTray.locator('[data-ally-target="sue"]')).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+
+      // Confirm revival and step into active VFX window [0, 28).
+      await tapKey(page, "Enter", 6);
+      await expect(
+        page.locator(".battle-popups .battle-popup", { hasText: "REVIVED! ★" }),
+      ).toBeVisible();
+      const afterRevive = await readBattle(page);
+      expect(afterRevive?.phase).toBe("result");
+      expect(afterRevive?.partyVitals?.sue?.life).toBe(4);
+      expect((await renderInfo(page)).battle.partyPoses.sue).not.toMatch(/^pose_(sit|shock)$/);
+
+      // Painted emerald-gold Wake-Up Revival cut-in ribbon!
+      await expect(cutin).toBeVisible();
+      await expect(cutin).toHaveAttribute("data-cutin", "revive:wake-up-tea");
+      await expect(cutin).toHaveAttribute("data-cutin-kind", "revive");
+      const medallion = cutin.locator(".portrait-medallion");
+      await expect(medallion).toHaveAttribute("data-cast", "fae");
+      await expect(medallion).toHaveAttribute("data-expression", "happy");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(cutin.locator(".battle-cutin-eyebrow")).toHaveText("☕ WAKE-UP REVIVAL!");
+      await expect(cutin.locator(".battle-cutin-title")).toHaveText("Clover Wake-Up Tea!");
+      await expect(cutin.locator(".battle-cutin-sub")).toHaveText("Back in the fight!");
+
+      if (capturePath !== null && process.env.CAPTURE_M481_REVIEW === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".battle-cutin-ribbon");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+      }
+    };
+
+    try {
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await runRevivalFlow("art/review/m481-wakeup-revival-1280.jpg");
+
+      // 2. Phone touch 874x402: verify zero HUD overlap or viewport clipping.
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await runRevivalFlow("art/review/m481-wakeup-revival-874.jpg");
+
+      const cutinBox = await page.locator(".battle-cutin-ribbon").boundingBox();
+      if (cutinBox === null) {
+        throw new Error("Expected .battle-cutin-ribbon bounding box at 874x402");
+      }
+      expect(cutinBox.x).toBeGreaterThanOrEqual(0);
+      expect(cutinBox.y).toBeGreaterThanOrEqual(0);
+      expect(cutinBox.x + cutinBox.width).toBeLessThanOrEqual(874);
+      expect(cutinBox.y + cutinBox.height).toBeLessThanOrEqual(402);
+
+      const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+      if (dialogueBox !== null) {
+        expect(
+          cutinBox.y + cutinBox.height <= dialogueBox.y,
+          ".battle-cutin-ribbon overlaps .sticker-dialogue at 874x402",
+        ).toBe(true);
+      }
+
+      const calmBox = await page.locator(".battle-calm").boundingBox();
+      if (calmBox !== null) {
+        const overlapsCalm =
+          cutinBox.x < calmBox.x + calmBox.width &&
+          cutinBox.x + cutinBox.width > calmBox.x &&
+          cutinBox.y < calmBox.y + calmBox.height &&
+          cutinBox.y + cutinBox.height > calmBox.y;
+        expect(overlapsCalm, ".battle-cutin-ribbon overlaps .battle-calm").toBe(false);
+      }
+
+      const energyBox = await page.locator(".battle-energy").boundingBox();
+      if (energyBox !== null) {
+        const overlapsEnergy =
+          cutinBox.x < energyBox.x + energyBox.width &&
+          cutinBox.x + cutinBox.width > energyBox.x &&
+          cutinBox.y < energyBox.y + energyBox.height &&
+          cutinBox.y + cutinBox.height > energyBox.y;
+        expect(overlapsEnergy, ".battle-cutin-ribbon overlaps .battle-energy").toBe(false);
+      }
+
+      expect(errors).toEqual([]);
+    } finally {
+      await page.evaluate(() => window.__cloverhollow?.save.clear());
+    }
+  });
 });

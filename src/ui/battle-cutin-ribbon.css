@@ -40,6 +40,12 @@
   box-shadow:
     0 0 0 2px #fffaf0, 0 4px 0 #d95b72, 0 0 14px #d95b724d, var(--sticker-shadow);
 }
+.battle-cutin-ribbon[data-cutin-kind="revive"] {
+  border-color: #6ec485;
+  background: linear-gradient(135deg, #f6fff7 0%, #e5fae9 54%, #fff3c7 100%);
+  box-shadow:
+    0 0 0 2px #fffaf0, 0 4px 0 #4f9e66, 0 0 16px #6ec48566, var(--sticker-shadow);
+}
 .battle-cutin-ribbon:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 @keyframes battle-cutin-in {
   from { opacity: 0; transform: translate(-50%, -10px); }

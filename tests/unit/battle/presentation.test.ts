@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import frogRaw from "../../../content/critters/frog.json";
 import { critterErrors, loadContent, parseCritter } from "../../../src/content/load";
@@ -38,7 +39,14 @@ import {
   formationFoeLayouts,
   partyFormationSlots,
 } from "../../../src/render/battle-layout";
+import type { BattleVfxParticle } from "../../../src/render/battle-vfx";
+import {
+  DEFENSE_VFX_TINTS,
+  classifyDefenseVfx,
+  emitBattleDefenseVfx,
+} from "../../../src/render/battle-vfx-defense";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
+import { projectBattleCutin } from "../../../src/shell/battle-cutin";
 import {
   BATTLE_CHECKS_V2_ATLAS,
   battleCheckOverlay,
@@ -754,5 +762,194 @@ describe("battle enemy facing", () => {
     expect(battleCheckChoreography.applyPartySkillChoreography).toBe(
       battleCheckSkills.applyPartySkillChoreography,
     );
+  });
+});
+
+describe("Clover Wake-Up Tea revival stage VFX, cut-in ribbon, and KO/revive popups", () => {
+  it("classifies and emits emerald-gold revival VFX with strict reducedMotion parity", () => {
+    const tea = world.treats.find((t) => t.id === "wake-up-tea");
+    if (tea === undefined) throw new Error("Missing wake-up-tea treat in content/treats.json");
+
+    for (const line of [tea.useLine, tea.favouriteLine]) {
+      const battle = baseBattle({
+        phase: "result",
+        command: "snack",
+        phaseTicks: 6,
+        message: line,
+      });
+      expect(classifyDefenseVfx(battle)).toEqual(["revive"]);
+      const vfx: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(vfx, battle, 24, false);
+      expect(vfx).toHaveLength(9);
+      expect(vfx.every((p) => p.anchor === "fae")).toBe(true);
+      expect(vfx.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(vfx.filter((p) => p.texture === "energyRing")).toHaveLength(2);
+      expect(vfx.filter((p) => p.texture === "sparkle")).toHaveLength(4);
+      expect(vfx.filter((p) => p.texture === "heart")).toHaveLength(2);
+      for (const p of vfx) expect(DEFENSE_VFX_TINTS.revive).toContain(p.tint);
+    }
+
+    // Coexists cleanly with Treat Saver when both trigger on the same turn
+    expect(
+      classifyDefenseVfx(
+        baseBattle({
+          phase: "result",
+          phaseTicks: 4,
+          message: `${tea.useLine} (Treat Saver kept it!)`,
+        }),
+      ),
+    ).toEqual(["treat-saver", "revive"]);
+
+    // 8-tick tail fade (20..27) and 0 particles outside [0, 28) or on normal snacks/phases
+    const earlyVfx: BattleVfxParticle[] = [];
+    const lateVfx: BattleVfxParticle[] = [];
+    emitBattleDefenseVfx(
+      earlyVfx,
+      baseBattle({ phase: "result", phaseTicks: 10, message: tea.useLine }),
+      20,
+    );
+    emitBattleDefenseVfx(
+      lateVfx,
+      baseBattle({ phase: "result", phaseTicks: 25, message: tea.useLine }),
+      35,
+    );
+    expect(lateVfx[0]!.alpha).toBeLessThan(earlyVfx[0]!.alpha);
+
+    for (const inactive of [
+      baseBattle({ phase: "result", phaseTicks: -1, message: tea.useLine }),
+      baseBattle({ phase: "result", phaseTicks: 28, message: tea.useLine }),
+      baseBattle({ phase: "command", phaseTicks: 4, message: tea.useLine }),
+      baseBattle({
+        phase: "result",
+        phaseTicks: 4,
+        message: "Fae shares a chilly Berry Swirl Cone.",
+      }),
+    ]) {
+      const none: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(none, inactive, 12);
+      expect(none).toEqual([]);
+    }
+
+    // Reduced motion keeps rotation === 0 and static tick-invariant coordinates
+    const rmA: BattleVfxParticle[] = [];
+    const rmB: BattleVfxParticle[] = [];
+    const revBattle = baseBattle({ phase: "result", phaseTicks: 8, message: tea.useLine });
+    emitBattleDefenseVfx(rmA, revBattle, 10, true);
+    emitBattleDefenseVfx(rmB, revBattle, 55, true);
+    expect(rmA).toHaveLength(9);
+    expect(rmA.every((p) => p.rotation === 0)).toBe(true);
+    expect(rmA).toEqual(rmB);
+
+    // Existing defense VFX classifications stay intact
+    expect(
+      classifyDefenseVfx(
+        baseBattle({
+          phase: "burstResult",
+          lastGrade: "great",
+          phaseTicks: 5,
+          message: "Counter Bell rings back!",
+        }),
+      ),
+    ).toEqual(["lucky-dodge", "counter-bell"]);
+  });
+
+  it("projects Wake-Up Revival cut-in on tea results and preserves existing cut-ins", () => {
+    const tea = world.treats.find((t) => t.id === "wake-up-tea");
+    if (tea === undefined) throw new Error("Missing wake-up-tea treat");
+
+    const expected = {
+      id: "revive:wake-up-tea",
+      kind: "revive",
+      eyebrow: "☕ WAKE-UP REVIVAL!",
+      title: "Clover Wake-Up Tea!",
+      subtitle: "Back in the fight!",
+      castIds: ["fae"],
+      expression: "happy",
+      accentHex: "#4f9e66",
+    };
+    expect(
+      projectBattleCutin(baseBattle({ phase: "result", command: "snack", message: tea.useLine })),
+    ).toEqual(expected);
+    expect(
+      projectBattleCutin(
+        baseBattle({ phase: "result", command: null, message: tea.favouriteLine }),
+      ),
+    ).toEqual(expected);
+
+    // Normal snacks, command turns, and plain intros remain strictly null
+    expect(
+      projectBattleCutin(
+        baseBattle({ phase: "result", command: "snack", message: "Fae shares a crunchy cracker." }),
+      ),
+    ).toBeNull();
+    expect(
+      projectBattleCutin(baseBattle({ phase: "command", command: "snack", message: tea.useLine })),
+    ).toBeNull();
+    expect(projectBattleCutin(baseBattle({ phase: "intro" }))).toBeNull();
+
+    // Existing Combo, Tier-3 Ultimate, First-Strike, and Ambush cut-ins remain intact
+    expect(
+      projectBattleCutin(baseBattle({ phase: "check", command: "combo:cloverhollow-harmony" }))
+        ?.kind,
+    ).toBe("harmony-combo");
+    expect(
+      projectBattleCutin(baseBattle({ phase: "result", command: "skill:prism-lullaby" }))?.kind,
+    ).toBe("tier3-ultimate");
+    expect(projectBattleCutin(baseBattle({ phase: "intro", firstStrike: "lasso" }))?.kind).toBe(
+      "first-strike",
+    );
+    expect(projectBattleCutin(baseBattle({ phase: "intro", ambush: "enemy" }))?.kind).toBe(
+      "ambush",
+    );
+  });
+
+  it("classifies REVIVED! ★ and TUCKERED OUT! popups and projects restingCount in HUD", () => {
+    const snap: BattlePopupSnapshot = {
+      battleKey: "frog",
+      calm: 20,
+      energy: 5,
+      poppedCount: 0,
+      message: "Go!",
+      tick: 100,
+      restingCount: 1,
+    };
+    expect(classifyBattlePopup(snap, { ...snap, restingCount: 0, tick: 101 })).toEqual([
+      { kind: "fav", text: "REVIVED! ★", side: "fae" },
+    ]);
+    expect(
+      classifyBattlePopup({ ...snap, restingCount: 0 }, { ...snap, restingCount: 1, tick: 101 }),
+    ).toEqual([{ kind: "pop", text: "TUCKERED OUT!", side: "fae" }]);
+    expect(classifyBattlePopup(snap, { ...snap, restingCount: 1, tick: 101 })).toEqual([]);
+    expect(classifyBattlePopup(null, snap)).toEqual([]);
+
+    // Live battle HUD view-model projects restingCount and revive cut-in cleanly
+    const tea = world.treats.find((t) => t.id === "wake-up-tea")!;
+    const base = createState(world, plazaFixture, 1);
+    const b = startBattle(world, base, world.critters["fountain-frog"]!);
+    const reviveBattle: Battle = { ...b, phase: "result", command: "snack", message: tea.useLine };
+    const st: State = { ...base, battle: reviveBattle };
+    const restingSue: BattleMemberVitalsView = {
+      id: "sue", name: "Sue", level: 2, life: 0, lifeMax: 5,
+      energy: 4, energyMax: 4, magic: 4, magicMax: 4, active: false, resting: true,
+    };
+    const hud = buildBattleHudView({
+      world,
+      state: st,
+      battle: baseBattleView(reviveBattle, { partyVitals: [restingSue] }),
+      partyCommands,
+      paused: false,
+      canPeek: true,
+      peekOpen: false,
+      speakerPortrait: () => null,
+    });
+    expect(hud.popupSnapshot?.restingCount).toBe(1);
+    expect(hud.cutin?.id).toBe("revive:wake-up-tea");
+
+    // Line-count & CSS invariants
+    const vmLines = readFileSync("src/shell/battle-view-model.ts", "utf8").trimEnd().split("\n");
+    expect(vmLines.length).toBeLessThan(270);
+    const cutinCss = readFileSync("src/ui/battle-cutin-ribbon.css", "utf8");
+    expect(cutinCss).toContain('[data-cutin-kind="revive"]');
+    expect(cutinCss).toContain("#6ec485");
   });
 });

@@ -3,18 +3,20 @@ import type {
   BattleVfxAnchor, BattleVfxBlend, BattleVfxParticle, BattleVfxTexture,
 } from "./battle-vfx";
 
-export type BattleDefenseVfxKind = "lucky-dodge" | "counter-bell" | "treat-saver";
+export type BattleDefenseVfxKind = "lucky-dodge" | "counter-bell" | "treat-saver" | "revive";
 
 export const DEFENSE_VFX_TINTS: Readonly<Record<BattleDefenseVfxKind, readonly number[]>> = {
   "lucky-dodge": [0x9be8be, 0x8be2f7, 0xffe97a, 0xd8fff0],
   "counter-bell": [0xffe066, 0xffb84d, 0xffa6c4, 0xfff5c4],
   "treat-saver": [0x9be8be, 0xffe478, 0xffb8cf, 0xd4f7ff],
+  revive: [0x8ee0a8, 0xffe478, 0xc8f7dc, 0xffa8c8, 0xfff5c4],
 };
 
 const DEFENSE_VFX_TICKS = 28;
 const DEFENSE_FADE_START = 20;
 const COUNTER_BELL_RE = /Counter Bell/i;
 const TREAT_SAVER_RE = /Treat Saver/i;
+const REVIVE_TEA_RE = /Clover Wake-Up Tea/i;
 type DefenseBattleSlice = Pick<Battle, "phase" | "phaseTicks" | "lastGrade" | "message">;
 type DefenseCtx = {
   vfx: BattleVfxParticle[]; phaseTicks: number; u: number; easeOut: number;
@@ -72,13 +74,18 @@ function emitAscendingSparkles(
   }
 }
 
-/** Classifies Lucky Dodge, Counter-Bell Riposte, or Treat-Saver stage VFX (`phaseTicks < 28`). */
+/** Classifies Lucky Dodge, Counter-Bell, Treat-Saver, or Wake-Up Tea revival VFX (`[0, 28)`). */
 export function classifyDefenseVfx(battle: DefenseBattleSlice): readonly BattleDefenseVfxKind[] {
   if (battle.phaseTicks < 0 || battle.phaseTicks >= DEFENSE_VFX_TICKS) return [];
   if (battle.phase === "burstResult" && battle.lastGrade === "great") {
     return COUNTER_BELL_RE.test(battle.message) ? ["lucky-dodge", "counter-bell"] : ["lucky-dodge"];
   }
-  if (battle.phase === "result" && TREAT_SAVER_RE.test(battle.message)) return ["treat-saver"];
+  if (battle.phase === "result") {
+    const kinds: BattleDefenseVfxKind[] = [];
+    if (TREAT_SAVER_RE.test(battle.message)) kinds.push("treat-saver");
+    if (REVIVE_TEA_RE.test(battle.message)) kinds.push("revive");
+    return kinds;
+  }
   return [];
 }
 
@@ -132,7 +139,36 @@ function emitTreatSaver(ctx: DefenseCtx): void {
   );
 }
 
-/** Emits face-unobstructing watercolor VFX for Lucky Dodge, Counter-Bell, and Treat Saver. */
+function emitRevive(ctx: DefenseCtx): void {
+  const { vfx, u, easeOut, tick, fade, reducedMotion } = ctx;
+  const tints = DEFENSE_VFX_TINTS.revive;
+  pushGlow(ctx, "fae", -22, [1.86, 1.72], [1.54, 1.42], [0.56, 0.5], 0.44, 0.52, tints[0] ?? 0);
+  pushRing(
+    ctx, "fae", reducedMotion ? -14 : -6 - easeOut * 18,
+    reducedMotion ? 1.48 : 0.96 + easeOut * 1.12, 0.84, 0.045,
+    reducedMotion ? 0.9 : (1 - u * 0.22) * 0.96, tints[0] ?? 0x8ee0a8,
+  );
+  pushRing(
+    ctx, "fae", reducedMotion ? -26 : -14 - easeOut * 26,
+    reducedMotion ? 2.04 : 1.38 + easeOut * 1.44, 0.84, -0.04,
+    reducedMotion ? 0.8 : (1 - u * 0.3) * 0.9, tints[1] ?? 0xffe478,
+  );
+  emitAscendingSparkles(ctx, [[-68, -46], [68, -42], [-54, 14], [56, 12]], tints, 24);
+  const hearts: readonly (readonly [number, number, number])[] = [
+    [-38, -148, tints[3] ?? 0xffa8c8],
+    [38, -156, tints[1] ?? 0xffe478],
+  ];
+  for (let i = 0; i < hearts.length; i += 1) {
+    const [hx, hy, htint] = hearts[i] ?? [0, -150, 0xffa8c8];
+    const hs = reducedMotion ? 0.86 : 0.78 + Math.sin(u * Math.PI + i * 0.7) * 0.14;
+    pushDefense(
+      vfx, "heart", "normal", "fae", hx, reducedMotion ? hy - 8 : hy - u * 20, hs, hs,
+      reducedMotion ? 0 : Math.sin(tick * 0.16 + i * 1.2) * 0.14, 0.96 * fade, htint,
+    );
+  }
+}
+
+/** Emits face-unobstructing watercolor VFX for Lucky Dodge, Counter-Bell, Treat Saver & Revive. */
 export function emitBattleDefenseVfx(
   vfx: BattleVfxParticle[], battle: DefenseBattleSlice, tick: number, reducedMotion = false,
 ): void {
@@ -149,6 +185,7 @@ export function emitBattleDefenseVfx(
   for (const kind of kinds) {
     if (kind === "lucky-dodge") emitLuckyDodge(ctx);
     else if (kind === "counter-bell") emitCounterBell(ctx);
-    else emitTreatSaver(ctx);
+    else if (kind === "treat-saver") emitTreatSaver(ctx);
+    else emitRevive(ctx);
   }
 }

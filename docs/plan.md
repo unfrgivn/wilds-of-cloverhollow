@@ -18783,5 +18783,18 @@ Sound follow-ups from Milestone 37:
   5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 581: Fullscreen Valley Map `Shift`-Safe `0`/`[`/`]` (`modalBracketDelta`) & Held-`Backspace` Browser-Back Guard Hardening (`src/ui/map-fullscreen.ts`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`285`-Line) `src/` Modules (`src/core/vitals-math.ts`, `src/core/encore-types.ts`, `src/ui/postcard-frame-shapes.ts`) + Unsigned iOS Device Build (Elevation Track E19HH) **Status:** ✅ Completed (2026-11-30)
+- **Fullscreen Valley Map `Shift`-Safe `0`/`[`/`]` & Held-`Backspace` Hardening:**
+  - `src/ui/map-fullscreen.ts` (`284 <= 285` lines): imported `modalBracketDelta` from `./journal-nav` so `Shift+[`/`Shift+]` (`{`/`}`) never step map filters, guarded `Digit0`/`Numpad0`/`key === "0"` zoom reset behind `!event.repeat && !event.shiftKey` (so `Shift+0` = `)` never resets zoom), guarded modal dismiss behind `!event.repeat`, and absorbed repeating unmodified `Backspace`/`BracketLeft`/`BracketRight` right after `if (!noMod) return false;` so holding `Backspace` never triggers browser Back navigation.
+- **Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`285`-Line) `src/` Modules:**
+  - `src/core/vitals-math.ts` (`113 < 125` lines, 100% pure, zero imports from `./vitals`, auto-routed into `core-engine`) extracted from `src/core/vitals.ts` (`285 -> 147 < 175` lines), re-exporting all 8 public functions (`restoreFullVitals`, `restoreMemberFullVitals`, `recoverHealAmount`, `recoverHealAmountForMember`, `recoverMagicCost`, `recoverAllMagicCost`, `recoverAllHealAmount`, `shareAllAmount`) reference-identically (`===`).
+  - `src/core/encore-types.ts` (`129 < 140` lines, 100% pure, zero imports from `./encore-view`, auto-routed into `core-engine`) extracted from `src/core/encore-view.ts` (`285 -> 159 < 165` lines), re-exporting `ENCORE_MODIFIER_IDS`, all 12 public Encore types, `isEncoreModifierId`, `normalizeEncoreModifiers`, `hasEncoreModifier`, and `encoreBossById` reference-identically (`===`).
+  - `src/ui/postcard-frame-shapes.ts` (`132 < 145` lines, zero imports from `./postcard-frame-paint`, auto-routed into `ui-overlays`) extracted from `src/ui/postcard-frame-paint.ts` (`285 -> 159 < 165` lines), re-exporting `StationeryPalette`, `stationeryPalette`, `drawRoundedRect`, `drawFourPointStar`, `drawCloverSprig`, and `drawScallopShell` reference-identically (`===`).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: folded strictly into domain unit suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/progression-vitals.test.ts`, `tests/unit/battle/presentation.test.ts`, and `tests/unit/persistence/journal-albums.test.ts`), Chromium & WebKit e2e (`journal-map`, `battle-systems`, `overworld-traversal`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
+- Gates: full `just check` (`25/25` domain unit files / `396/396` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 101/101 Chromium & WebKit (`journal-map`, `battle-systems`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
+
 
 

@@ -1274,6 +1274,18 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
+    expect(mapFullscreenSrc).toContain("const filterDelta = modalBracketDelta(event);");
+    expect(mapFullscreenSrc).not.toMatch(/if\s*\(\s*code\s*===\s*"BracketLeft"/);
+    expect(mapFullscreenSrc).toContain(
+      "!event.repeat && !event.shiftKey &&\n" +
+        '      (code === "Digit0" || code === "Numpad0" || key === "0")',
+    );
+    expect(mapFullscreenSrc).toContain(
+      'if (event.repeat && (code === "Backspace" || key === "Backspace" ||',
+    );
+    expect(mapFullscreenSrc).toContain(
+      'if (!event.repeat && (isModalDismissKey(event) || (noMod && code === "KeyF")))',
+    );
     expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");

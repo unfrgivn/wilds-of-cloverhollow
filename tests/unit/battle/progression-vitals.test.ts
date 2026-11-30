@@ -134,6 +134,8 @@ import {
 } from "../../../src/shell/vitals-flow";
 import * as vitalsFlow from "../../../src/shell/vitals-flow";
 import * as vitalsFormat from "../../../src/shell/vitals-format";
+import * as vitalsMod from "../../../src/core/vitals";
+import * as vitalsMathMod from "../../../src/core/vitals-math";
 import {
   classifyBattlePopup,
   statusIconMarkup,
@@ -952,5 +954,27 @@ describe("New Party Skill Learned celebration toast", () => {
     expect(formatSrc.trimEnd().split("\n").length).toBeLessThan(155);
     expect(formatSrc).not.toMatch(/from\s+["']\.\/vitals-flow["']/);
     expect(formatSrc).not.toMatch(/\b(document|window|HTMLElement)\b/);
+  });
+
+  it("re-exports vitals-math helpers identically from zero-cycle vitals-math.ts", () => {
+    expect(vitalsMod.restoreFullVitals).toBe(vitalsMathMod.restoreFullVitals);
+    expect(vitalsMod.restoreMemberFullVitals).toBe(vitalsMathMod.restoreMemberFullVitals);
+    expect(vitalsMod.recoverHealAmount).toBe(vitalsMathMod.recoverHealAmount);
+    expect(vitalsMod.recoverHealAmountForMember).toBe(vitalsMathMod.recoverHealAmountForMember);
+    expect(vitalsMod.recoverMagicCost).toBe(vitalsMathMod.recoverMagicCost);
+    expect(vitalsMod.recoverAllMagicCost).toBe(vitalsMathMod.recoverAllMagicCost);
+    expect(vitalsMod.recoverAllHealAmount).toBe(vitalsMathMod.recoverAllHealAmount);
+    expect(vitalsMod.shareAllAmount).toBe(vitalsMathMod.shareAllAmount);
+
+    const vitalsSrc = readFileSync("src/core/vitals.ts", "utf8");
+    const vitalsMathSrc = readFileSync("src/core/vitals-math.ts", "utf8");
+    expect(vitalsSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(vitalsMathSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(vitalsMathSrc).not.toMatch(/from\s+["']\.\/vitals["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/vitals-math.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

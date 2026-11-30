@@ -23,6 +23,8 @@ import * as bestiaryMod from "../../../src/core/bestiary";
 import * as bestiaryCatalogMod from "../../../src/core/bestiary-catalog";
 import * as bossProfiles from "../../../src/core/boss-profiles";
 import * as bossProfilesExpansion from "../../../src/core/boss-profiles-expansion";
+import * as encoreViewMod from "../../../src/core/encore-view";
+import * as encoreTypesMod from "../../../src/core/encore-types";
 import { combineInputFrames } from "../../../src/platform/gamepad";
 import { TouchInput } from "../../../src/platform/touch";
 import { setCozyWeatherMode } from "../../../src/platform/weather-prefs";
@@ -2477,5 +2479,24 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     expect(weatherCss).toContain(':root[data-reduced-motion="on"]');
     expect(weatherCss).toContain("-webkit-touch-callout: none");
     expect(weatherCss).not.toMatch(/\bscale\s*\(/i);
+  });
+
+  it("re-exports encore-types helpers identically from zero-cycle encore-types.ts", () => {
+    expect(encoreViewMod.ENCORE_MODIFIER_IDS).toBe(encoreTypesMod.ENCORE_MODIFIER_IDS);
+    expect(encoreViewMod.isEncoreModifierId).toBe(encoreTypesMod.isEncoreModifierId);
+    expect(encoreViewMod.normalizeEncoreModifiers).toBe(encoreTypesMod.normalizeEncoreModifiers);
+    expect(encoreViewMod.hasEncoreModifier).toBe(encoreTypesMod.hasEncoreModifier);
+    expect(encoreViewMod.encoreBossById).toBe(encoreTypesMod.encoreBossById);
+
+    const viewSrc = readFileSync("src/core/encore-view.ts", "utf8");
+    const typesSrc = readFileSync("src/core/encore-types.ts", "utf8");
+    expect(viewSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(typesSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(typesSrc).not.toMatch(/from\s+["']\.\/encore-view["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/encore-types.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

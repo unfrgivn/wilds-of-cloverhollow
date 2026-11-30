@@ -3,7 +3,7 @@ import { element, setAttribute } from "./dom";
 import { ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
   resolveMapStoryObjectiveLand, type JournalMapLand,
   type JournalMapView } from "./journal-map-helpers";
-import { cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import { cycleIndex, isModalDismissKey, modalBracketDelta, modalDigitIndex } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
 import { bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
   mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId,
@@ -179,10 +179,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       { routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view); }
     const badged = view.lands.flatMap((land) => {
       const pin = latestPins.get(land.id); if (pin === undefined || !pin.revealed) return [];
-      const flags = {
-        hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
-        hasGarden: pin.gardenReady === true, hasComplete: pin.stickersComplete || pin.landComplete,
-      };
+      const flags = { hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
+        hasGarden: pin.gardenReady === true,
+        hasComplete: pin.stickersComplete || pin.landComplete };
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
     });
@@ -209,10 +208,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       { star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`; }
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
-    if (goalTarget !== null) {
-      storyBeacon.root.style.left = `${goalTarget.land.x}px`;
-      storyBeacon.root.style.top = `${goalTarget.land.y}px`;
-    }
+    if (goalTarget !== null) { storyBeacon.root.style.left = `${goalTarget.land.x}px`;
+      storyBeacon.root.style.top = `${goalTarget.land.y}px`; }
     syncSelectionClasses(); syncHudState();
   };
   if (typeof window !== "undefined")
@@ -241,13 +238,16 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (overlay.hidden) return false;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey, { code, key } = event;
     const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
-    if (isModalDismissKey(event) || (noMod && !event.repeat && code === "KeyF"))
+    if (!event.repeat && (isModalDismissKey(event) || (noMod && code === "KeyF")))
       { close(); return stop(); }
     if (!noMod) return false;
+    if (event.repeat && (code === "Backspace" || key === "Backspace" ||
+      code === "BracketLeft" || code === "BracketRight")) return stop();
     const panDir = mapPanDirectionForKey(code), zoomDir = mapZoomDeltaForKey(code, key);
     if (panDir !== null) { panDirection(panDir); return stop(); }
     if (zoomDir !== 0) { zoomStep(zoomDir); return stop(); }
-    if (code === "Digit0" || code === "Numpad0" || key === "0") { fitAll(); return stop(); }
+    if (!event.repeat && !event.shiftKey &&
+      (code === "Digit0" || code === "Numpad0" || key === "0")) { fitAll(); return stop(); }
     if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }
     if (!event.repeat) {
       if (code === "KeyC" || code === "Home") { centerOnFae(); return stop(); }
@@ -255,8 +255,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       if (code === "KeyL") { toggleLandmarks(); return stop(); }
       if (code === "KeyI") { hud.inspectorToggleBtn.click(); return stop(); }
       if (code === "KeyP") { stepLandmark(event.shiftKey ? -1 : 1); return stop(); }
-      if (code === "BracketLeft" || code === "BracketRight")
-        { stepFilter(code === "BracketRight" ? 1 : -1); return stop(); }
+      const filterDelta = modalBracketDelta(event);
+      if (filterDelta !== 0) { stepFilter(filterDelta); return stop(); }
       const landDelta = mapLandStepDeltaForKey(code, key, event.shiftKey === true);
       if (landDelta !== 0) { stepLand(landDelta); return stop(); }
       const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);

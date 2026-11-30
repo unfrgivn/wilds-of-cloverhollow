@@ -254,6 +254,8 @@ import { evaluateWorldAtlas } from "../../../src/core/world-atlas";
 import { formatPhotoFrameCaption } from "../../../src/ui/photo-frame-preview";
 import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
 import { stationeryPalette } from "../../../src/ui/postcard-frame-paint";
+import * as postcardFramePaint from "../../../src/ui/postcard-frame-paint";
+import * as postcardFrameShapes from "../../../src/ui/postcard-frame-shapes";
 import {
   drawPostcardCornerStamp,
   postcardStampReserve,
@@ -2544,5 +2546,26 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       expect(count, file).toBeLessThanOrEqual(maxLines);
       expect(count, file).toBeLessThanOrEqual(290);
     }
+  });
+
+  it(
+    "re-exports postcard-frame-shapes identically from zero-cycle postcard-frame-shapes.ts",
+    () => {
+    expect(postcardFramePaint.stationeryPalette).toBe(postcardFrameShapes.stationeryPalette);
+    expect(postcardFramePaint.drawRoundedRect).toBe(postcardFrameShapes.drawRoundedRect);
+    expect(postcardFramePaint.drawFourPointStar).toBe(postcardFrameShapes.drawFourPointStar);
+    expect(postcardFramePaint.drawCloverSprig).toBe(postcardFrameShapes.drawCloverSprig);
+    expect(postcardFramePaint.drawScallopShell).toBe(postcardFrameShapes.drawScallopShell);
+
+    const paintSrc = readFileSync("src/ui/postcard-frame-paint.ts", "utf8");
+    const shapesSrc = readFileSync("src/ui/postcard-frame-shapes.ts", "utf8");
+    expect(paintSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(shapesSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(shapesSrc).not.toMatch(/from\s+["']\.\/postcard-frame-paint["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/postcard-frame-shapes.ts"));
+    expect(matched?.name).toBe("ui-overlays");
   });
 });

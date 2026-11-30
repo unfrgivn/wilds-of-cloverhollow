@@ -17389,5 +17389,19 @@ Sound follow-ups from Milestone 37:
   19/19 Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
   `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 523: Discovery Walkthrough, Travel Vignette, & Battle Action-Button Desktop Shortcut Tooltips (`discovery-card.ts`, `travel-overlay.ts`, `battle.ts`) + Final 28 Tiny Trims Enforcing a Historic 100% Global `<= 335`-Line `src/` Architecture Gate Across All 623 Non-`types.ts` Modules (Track E19GD) **Status:** ✅ Completed (2026-11-30)
+- **Discovery Walkthrough, Travel Vignette, & Battle Action-Button Desktop Shortcut Tooltips:**
+  - `src/ui/discovery-card.ts` (`293 -> 296 <= 335` lines): `backBtn.title = "Previous walkthrough step (← / [)"`, `dismissBtn.title = "Next step or close (Enter / Space)"`, and zero-churn `setAttribute(dot, "title", \`Step ${index + 1} (${index + 1})\`)` on every `role="tab"` step dot.
+  - `src/ui/travel-overlay.ts` (`337 -> 332 <= 334` lines): `skipButton.title = "Skip travel vignette (Enter / Space / Esc)"`.
+  - `src/ui/battle.ts` (`272 <= 335` lines): live zero-churn `setAttribute` tooltips on `togetherBtn` (`Together! (${keys.together})`), `fluteBtn` (`Flute: ${view.fluteAssist.label} (${keys.flute})`), `lassoBtn` (`${lassoText} (${keys.lasso})`), and `sparklePill` (`Sparkle ${view.sparkle.count} of ${starMax}`).
+- **Final 28 Zero-Behavior Formatting Trims Enforcing Historic 100% Global `<= 335`-Line `src/` Ceiling (All 623 Non-`types.ts` Modules, Global Max `335`):**
+  - Trimmed all 28 modules `> 335` lines strictly to `<= 333` lines (`workbench.ts` `330`, `scores-village.ts` `332`, `battle-checks-helpers.ts` `329`, `discoveries.ts` `329`, `scores-frontier.ts` `329`, `main.ts` `333`, `progression-parsers.ts` `332`, `save-bookmarks.ts` `331`, `qa-session.ts` `320`, `assets.ts` `329`, `scores-town.ts` `328`, `ui-gallery.ts` `329`, `sim.ts` `330`, `travel-overlay.ts` `332`, `map-fullscreen.ts` `331`, `journal-field-note-data.ts` `315`, `journal-chronicle.ts` `333`, `input-shortcuts.ts` `329`, `battle-view.ts` `329`, `story-hint.ts` `324`, `bestiary.ts` `328`, `battle-formations-data.ts` `330`, `battle-command-menu.ts` `327`, `battle-checks-v2.ts` `330`, `atmosphere-indoor.ts` `319`, `scores-sanctuary.ts` `326`, `scores-expansion.ts` `326`, and `cutscene-parsers.ts` `319`) with zero behavioral, visual, musical, parser, balance, save, or replay-hash shifts.
+- **Permanent Domain Gates Tightened:**
+  - `tests/unit/tooling/purity.test.ts`: tightened permanent global `src/` ceiling `<= 340 -> <= 335` lines across all 623 non-`types.ts` modules (including `src/main.ts`, file floor `>= 620`).
+  - `tests/unit/platform/input-accessibility.test.ts`: permanently verified desktop shortcut tooltips in `discovery-card.ts`, `travel-overlay.ts`, and `battle.ts`, and tightened `map-fullscreen.ts`, `encore-shrine.ts`, `save-bookmarks.ts`, and `travel-overlay.ts` checks to `<= 335` lines.
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`battle-core`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `360/360` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `102` CSS files guarded), and 36/36 Chromium & WebKit (`battle-core`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

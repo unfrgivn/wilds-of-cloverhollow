@@ -200,24 +200,27 @@ export function createBattleHud(root: HTMLElement): {
           sparklePill.children.item(index)?.classList.toggle("is-full", index < view.sparkle.count);
         }
         setAttribute(sparklePill, "aria-label", `Sparkle ${view.sparkle.count} of ${starMax}`);
+        setAttribute(sparklePill, "title", `Sparkle ${view.sparkle.count} of ${starMax}`);
       }
       const showTogether = view.visible && view.sparkle?.ready === true;
       togetherBtn.hidden = !showTogether;
+      setAttribute(togetherBtn, "title", `Together! (${keys.together})`);
       const showFlute = view.visible && view.fluteAssist?.available === true;
       fluteBtn.hidden = !showFlute;
       if (view.fluteAssist !== null) {
         setText(fluteLabel, view.fluteAssist.label);
         setAttribute(fluteBtn, "aria-label", `Flute: ${view.fluteAssist.label}`);
+        setAttribute(fluteBtn, "title", `Flute: ${view.fluteAssist.label} (${keys.flute})`);
       }
       const showSoften = view.visible && view.burstSoften > 0;
       softenPill.hidden = !showSoften;
       const showLasso = view.visible && view.lassoAssist?.available === true;
       lassoBtn.hidden = !showLasso;
       if (view.lassoAssist !== null) {
+        const lassoText = view.lassoAssist.windUp ? "Lasso: Pop Bubble!" : "Lasso";
         setText(lassoLabel, view.lassoAssist.windUp ? "Pop Bubble!" : "Lasso");
-        setAttribute(
-          lassoBtn, "aria-label", view.lassoAssist.windUp ? "Lasso: Pop Bubble!" : "Lasso",
-        );
+        setAttribute(lassoBtn, "aria-label", lassoText);
+        setAttribute(lassoBtn, "title", `${lassoText} (${keys.lasso})`);
       }
       const showSteady = view.visible && view.lassoSteady;
       steadyPill.hidden = !showSteady;

@@ -5,12 +5,8 @@ import { stepPostcardStamp } from "../platform/postcard-stamps";
 import type { HudInputMode } from "../ui/hud-hints";
 import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalDigitIndex } from "../ui/journal-nav";
 import {
-  createGamepadShortcutsPoller,
-  type GamepadShortcutsDeps,
-  type GamepadShortcutsOptions,
-  type ShortcutDecorControl,
-  type ShortcutEncoreControl,
-  type ShortcutGamepadSource,
+  createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
+  type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl,
 } from "./input-gamepad";
 import {
@@ -21,12 +17,8 @@ import {
 
 export * from "./overlay-gates";
 export {
-  createGamepadShortcutsPoller,
-  type GamepadShortcutsDeps,
-  type GamepadShortcutsOptions,
-  type ShortcutDecorControl,
-  type ShortcutEncoreControl,
-  type ShortcutGamepadSource,
+  createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
+  type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl,
 };
 

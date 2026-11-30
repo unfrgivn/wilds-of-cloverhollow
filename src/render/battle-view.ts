@@ -87,9 +87,7 @@ export class BattleViewController {
   }
 
   /** Destroys the cached blurred backdrop texture so a restored GPU context rebuilds it. */
-  invalidateBackdrop(): void {
-    this.stage.invalidateBackdrop();
-  }
+  invalidateBackdrop(): void { this.stage.invalidateBackdrop(); }
 
   /** Renders battle/arcade backdrop and stage; returns true if the overworld stays visible. */
   render(context: BattleRenderContext): boolean {
@@ -97,11 +95,8 @@ export class BattleViewController {
     const battle = state.battle;
     const arcade = state.arcade;
     if (battle === null && arcade === null) {
-      if (
-        state.transition?.tone === "dark" &&
-        state.transition.phase === "out" &&
-        this.hasRenderedBattle
-      ) return false;
+      if (state.transition?.tone === "dark" && state.transition.phase === "out" &&
+        this.hasRenderedBattle) return false;
       this.hasRenderedBattle = false;
       this.lastFaePose = null; this.lastPartyPoses = {}; this.lastFoeFlips = [];
       this.lastWeather = { kind: "clear", count: 0 };
@@ -145,14 +140,11 @@ export class BattleViewController {
       x + (reducedMotion ? 0 : choreo.stageShake.x * scale),
       y + (reducedMotion ? 0 : choreo.stageShake.y * scale),
     );
-    if (choreo.stageMood === "together-active") {
-      this.stage.drawWash(width, height, 0.54, 0x201042);
-    } else if (battle.phase === "rest") {
+    if (choreo.stageMood === "together-active") this.stage.drawWash(width, height, 0.54, 0x201042);
+    else if (battle.phase === "rest") {
       const washAlpha = reducedMotion ? 0 : 0.2 * Math.max(0, 1 - battle.phaseTicks / 16);
       this.stage.drawWash(width, height, washAlpha);
-    } else {
-      this.stage.drawWash(width, height, 0.2);
-    }
+    } else this.stage.drawWash(width, height, 0.2);
 
     if (battle.phase === "rest") {
       this.stage.renderWeather([]);

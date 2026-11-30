@@ -40,22 +40,18 @@ export type BattleCommandMenu = {
 
 export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
   const menu = element("div", "battle-commands");
-  menu.setAttribute("role", "listbox");
-  menu.setAttribute("aria-label", "Battle commands");
+  menu.setAttribute("role", "listbox"); menu.setAttribute("aria-label", "Battle commands");
   menu.hidden = true;
   const turnHeader = element("div", "battle-turn-header");
-  turnHeader.setAttribute("aria-live", "polite");
-  turnHeader.setAttribute("aria-atomic", "true");
+  turnHeader.setAttribute("aria-live", "polite"); turnHeader.setAttribute("aria-atomic", "true");
   turnHeader.hidden = true;
   menu.append(turnHeader);
 
   const tray = element("div", "battle-treat-tray");
-  tray.setAttribute("role", "listbox");
-  tray.setAttribute("aria-label", "Treat tray");
+  tray.setAttribute("role", "listbox"); tray.setAttribute("aria-label", "Treat tray");
   tray.hidden = true;
   const trayTitle = element("div", "battle-treat-title");
-  trayTitle.setAttribute("aria-live", "polite");
-  trayTitle.setAttribute("aria-atomic", "true");
+  trayTitle.setAttribute("aria-live", "polite"); trayTitle.setAttribute("aria-atomic", "true");
   trayTitle.textContent = "TREATS";
   const trayList = element("div", "battle-treat-list");
   tray.append(trayTitle, trayList);
@@ -66,8 +62,7 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
   allyTray.setAttribute("aria-label", "Choose party target");
   allyTray.hidden = true;
   const allyTitle = element("div", "battle-ally-target-title");
-  allyTitle.setAttribute("aria-live", "polite");
-  allyTitle.setAttribute("aria-atomic", "true");
+  allyTitle.setAttribute("aria-live", "polite"); allyTitle.setAttribute("aria-atomic", "true");
   allyTitle.textContent = "TARGET";
   const allyList = element("div", "battle-treat-list");
   allyTray.append(allyTitle, allyList);
@@ -95,9 +90,7 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
     const badge = element("span", "battle-command-badge");
     badge.hidden = true;
     button.append(iconSlot, copy, badge);
-    button.addEventListener("click", () => {
-      if (!button.disabled) choose(index);
-    });
+    button.addEventListener("click", () => { if (!button.disabled) choose(index); });
     menu.append(button);
     return {
       button,
@@ -138,9 +131,7 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
     const detail = element("small", "battle-ally-target-detail");
     copy.append(name, detail);
     button.append(avatar, copy);
-    button.addEventListener("click", () => {
-      if (!button.disabled) choose(index);
-    });
+    button.addEventListener("click", () => { if (!button.disabled) choose(index); });
     allyList.append(button);
     return { button, avatar, avatarKey: "", name, detail };
   };

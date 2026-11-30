@@ -1,29 +1,11 @@
 import {
-  serializeSave,
-  stableHash,
-  type ActionFrame,
-  type State,
-  type TextSpeed,
-  type World,
+  serializeSave, stableHash, type ActionFrame, type State, type TextSpeed, type World,
 } from "../core";
 import {
-  createQaBadge,
-  createQaConsole,
-  createQaError,
-  createQaMenu,
-  createQaTouchTrigger,
-  ensureSandboxPack,
-  loadQaPacks,
-  loadQaSlots,
-  qaPackFromUrl,
-  runConsoleCommand,
-  saveQaSlot,
-  shouldShowQaTouchTrigger,
-  type ConsoleContext,
-  type PackState,
-  type QaConsoleSnapshot,
-  type QaPack,
-  type QaSettingsSnapshot,
+  createQaBadge, createQaConsole, createQaError, createQaMenu, createQaTouchTrigger,
+  ensureSandboxPack, loadQaPacks, loadQaSlots, qaPackFromUrl, runConsoleCommand, saveQaSlot,
+  shouldShowQaTouchTrigger, type ConsoleContext, type PackState, type QaConsoleSnapshot,
+  type QaPack, type QaSettingsSnapshot,
 } from "../dev/qa";
 import type { ShortcutQaControl } from "./input-shortcuts";
 import { qaFlow } from "./qa-flow";

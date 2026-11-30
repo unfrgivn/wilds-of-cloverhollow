@@ -194,11 +194,7 @@ function isBossCritter(critter: Critter): boolean {
   return isMiniBossId(critter.id) || critter.windUp !== null || critter.talk !== null;
 }
 
-function windUpTellFor(
-  world: BestiaryWorld,
-  critter: Critter,
-  recurring: boolean,
-): string {
+function windUpTellFor(world: BestiaryWorld, critter: Critter, recurring: boolean): string {
   if (critter.windUp !== null) {
     const bubbles = critter.windUp.bubbles;
     const noun = bubbles === 1 ? "bubble" : "bubbles";
@@ -233,9 +229,7 @@ function phase2TellFor(critter: Critter): BestiaryPhase2Tell | null {
 }
 
 export function buildBestiaryEntry(
-  world: BestiaryWorld,
-  state: BestiaryState,
-  stickerId: string,
+  world: BestiaryWorld, state: BestiaryState, stickerId: string,
 ): BestiaryEntry | null {
   const entry = world.stickers.catalogue.find((item) => item.id === stickerId);
   if (entry === undefined) return null;
@@ -313,9 +307,7 @@ export function buildBestiarySummary(world: BestiaryWorld, state: BestiaryState)
     const entry = buildBestiaryEntry(world, state, item.id);
     if (entry !== null) entries.push(entry);
   }
-  let calmedCount = 0;
-  let bossesCalmed = 0;
-  let bossesTotal = 0;
+  let calmedCount = 0; let bossesCalmed = 0; let bossesTotal = 0;
   for (const entry of entries) {
     if (entry.calmed) calmedCount += 1;
     if (entry.category === "boss") {
@@ -327,8 +319,7 @@ export function buildBestiarySummary(world: BestiaryWorld, state: BestiaryState)
 }
 
 export function filterBestiaryEntries(
-  entries: readonly BestiaryEntry[],
-  filter: BestiaryFilter,
+  entries: readonly BestiaryEntry[], filter: BestiaryFilter,
 ): BestiaryEntry[] {
   if (filter === "all") return [...entries];
   if (filter === "calmed") return entries.filter((entry) => entry.calmed);

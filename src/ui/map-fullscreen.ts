@@ -123,9 +123,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     setAttribute(overlay, "data-pan-y", String(Math.round(vp.y)));
     syncHudState();
   };
-  const gestures = bindMapFullscreenGestures({
-    viewport, isOpen: () => !overlay.hidden, getViewport: () => vp, viewSize, applyViewport,
-  });
+  const gestures = bindMapFullscreenGestures({ viewport, isOpen: () => !overlay.hidden,
+    getViewport: () => vp, viewSize, applyViewport });
   const setFilter = (next: AtlasFilter): void => {
     activeFilter = next !== "all" && activeFilter === next ? "all" : next;
     syncSelectionClasses(); syncHudState(); options?.onFilterChange?.(activeFilter);
@@ -242,18 +241,16 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
     star.hidden = starAnchor === null;
     setAttribute(star, "data-land", starAnchor?.landId ?? "");
-    if (starAnchor !== null) {
-      star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`;
-    }
+    if (starAnchor !== null)
+      { star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`; }
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
     if (goalTarget !== null) { storyBeacon.root.style.left = `${goalTarget.land.x}px`;
       storyBeacon.root.style.top = `${goalTarget.land.y}px`; }
     syncSelectionClasses(); syncHudState();
   };
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined")
     window.addEventListener("resize", () => { if (!overlay.hidden) applyViewport(vp, false); });
-  }
   const panDirection = (dir: MapPanDirection): boolean => {
     if (overlay.hidden) return false;
     const { w, h } = viewSize();
@@ -261,8 +258,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     applyViewport(panMapViewport(vp, dx, dy, w, h), true); return true;
   };
   const zoomStep = (delta: -1 | 1): boolean => {
-    if (overlay.hidden) return false;
-    zoomCenter(delta * MAP_ZOOM_STEP); return true;
+    if (overlay.hidden) return false; zoomCenter(delta * MAP_ZOOM_STEP); return true;
   };
   const stepFilter = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
@@ -288,9 +284,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
 
-    if (isModalDismissKey(event) || (noMod && !event.repeat && event.code === "KeyF")) {
-      close(); return stop();
-    }
+    if (isModalDismissKey(event) || (noMod && !event.repeat && event.code === "KeyF"))
+      { close(); return stop(); }
     if (!noMod) return false;
     const { code, key } = event;
     const panDir = mapPanDirectionForKey(code);
@@ -317,8 +312,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     return false;
   };
   const sync = (view: JournalMapView | null): void => {
-    if (view === null) return;
-    latestView = view; if (!overlay.hidden) renderWorld(view);
+    if (view !== null) { latestView = view; if (!overlay.hidden) renderWorld(view); }
   };
   return {
     root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync,

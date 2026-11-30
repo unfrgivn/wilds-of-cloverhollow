@@ -128,9 +128,8 @@ function stepTick(
       const puzzleResult = area.puzzles === undefined
         ? undefined
         : triggerLasso(world, area, (id) => solidArea(world, state, area, id), state, input);
-      if (puzzleResult !== undefined && puzzleResult.puzzleArea?.lasso?.kind !== "miss") {
+      if (puzzleResult !== undefined && puzzleResult.puzzleArea?.lasso?.kind !== "miss")
         return { state: puzzleResult, events: [] };
-      }
       const strike = tryToolFirstStrike(world, state, area, input, "lasso", textSpeed);
       if (strike !== undefined) return strike;
     }
@@ -180,16 +179,12 @@ function stepTick(
       const revealed = afterArrival(world, arrived);
       return { state: { ...revealed, ...rollWild(world, revealed, targetArea) }, events: [] };
     }
-    return {
-      state: {
-        ...state, tick: state.tick + 1, previousInput: { ...input },
-        motion: { ...state.motion, moving: false },
-        transition: transition.phase === "in" && elapsed >= limit
-          ? null : { ...transition, elapsed },
-        backLink: state.backLink?.direction === held ? state.backLink : undefined,
-      },
-      events: [],
-    };
+    return { state: {
+      ...state, tick: state.tick + 1, previousInput: { ...input },
+      motion: { ...state.motion, moving: false },
+      transition: transition.phase === "in" && elapsed >= limit ? null : { ...transition, elapsed },
+      backLink: state.backLink?.direction === held ? state.backLink : undefined,
+    }, events: [] };
   }
   let restHealEvent: Extract<Event, { type: "rest-heal" }> | null = null;
   if (input.confirm && !state.previousInput.confirm) {
@@ -206,12 +201,10 @@ function stepTick(
       const restSpot = findRestSpot(world, state);
       if (restSpot !== null) {
         const totals = partyRestHealTotals(world, state);
-        if (totals.needsHeal) {
-          restHealEvent = {
-            type: "rest-heal", spotId: restSpot.id,
-            restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic,
-          };
-        }
+        if (totals.needsHeal) restHealEvent = {
+          type: "rest-heal", spotId: restSpot.id,
+          restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic,
+        };
       }
     }
   }
@@ -330,9 +323,8 @@ export function step(
     ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
   const levelUps = levelUpEvents(world, state, afterGarden);
   let postLevelState = afterGarden;
-  for (const event of levelUps) {
-    if (event.type === "level-up")
-      postLevelState = restoreMemberFullVitals(postLevelState, event.member);
+  for (const ev of levelUps) {
+    if (ev.type === "level-up") postLevelState = restoreMemberFullVitals(postLevelState, ev.member);
   }
   return { state: postLevelState, events: [...result.events, ...levelUps] };
 }

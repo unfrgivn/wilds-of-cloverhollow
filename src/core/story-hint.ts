@@ -20,9 +20,7 @@ const guide = (chapter: string, whatToDo: string): StoryGuidance => ({ chapter, 
  * never mentions Milo before `milo_revealed` / Morning Epilogue.
  */
 function resolveStoryGuidance(
-  world: StoryHintWorld,
-  state: StoryHintState,
-  wayfinder: WayfinderResult,
+  world: StoryHintWorld, state: StoryHintState, wayfinder: WayfinderResult,
 ): StoryGuidance {
   const isSet = (variable: string): boolean => world.storyVariable(state.ink, variable) === true;
   const calmed = (id: string): boolean => state.critters[id] === "calm";
@@ -60,22 +58,14 @@ function resolveStoryGuidance(
     );
   }
   // 3. Celebration / Sanctuary Jubilee
-  if (
-    isSet("milo_revealed") || calmed("hooded-kid") ||
-    world.storyVariable(state.ink, "forest_fizzy") === false
-  ) {
-    return guide(
-      "Celebration",
-      "Talk to Ranger Fern and celebrate with everyone at the Wildlife Sanctuary Jubilee.",
-    );
-  }
+  if (isSet("milo_revealed") || calmed("hooded-kid") ||
+    world.storyVariable(state.ink, "forest_fizzy") === false)
+    return guide("Celebration",
+      "Talk to Ranger Fern and celebrate with everyone at the Wildlife Sanctuary Jubilee.");
   // 4. Finale: Calm Hooded Kid
-  if (isSet("heard_wish")) {
-    return guide(
-      "Finale",
-      "Approach and calm the kid in the purple hood beneath the Ancient Tree.",
-    );
-  }
+  if (isSet("heard_wish"))
+    return guide("Finale",
+      "Approach and calm the kid in the purple hood beneath the Ancient Tree.");
   // 5. Act 4: Root Labyrinth & Enchanted Canopy -> Enter Enchanted Forest
   if (isSet("seal_open")) {
     const canopy = resolveAct4CanopyGuidance(isSet, calmed);
@@ -83,12 +73,9 @@ function resolveStoryGuidance(
     return guide("Finale", "Walk past the parted seal and inspect the glowing Ancient Tree.");
   }
   // 6. Act 4 / Finale: Cross Misty Path & Unseal Gate
-  if (isSet("found_mist_way")) {
-    return guide(
-      "Finale",
-      "Follow the cleared Misty Path and use your tools to unseal the forest gate.",
-    );
-  }
+  if (isSet("found_mist_way"))
+    return guide("Finale",
+      "Follow the cleared Misty Path and use your tools to unseal the forest gate.");
 
   // 7. Act 3: Starey Owl, Clubhouse Fix-Up & Ancient Hollow -> Misty Path
   if (isSet("clubhouse_claimed")) {

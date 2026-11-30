@@ -74,9 +74,7 @@ const lodgeScore: Score = {
 const clubhouseScore: Score = {
   bpm: 108, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "marimba", gain: 0.6,
-      notes: [
+    { voice: "marimba", gain: 0.6, notes: [
         // Bouncy wooden treehouse accompaniment & playful fills (bars 0-7)
         ...chord(0, [60, 64, 69], 3, 0.56), [6, 67, 2, 0.5],
         ...chord(8, [60, 64, 67], 3, 0.52), [14, 69, 2, 0.48],
@@ -113,9 +111,7 @@ const clubhouseScore: Score = {
         ...chord(252, [60, 64, 67], 3, 0.54),
       ],
     },
-    {
-      voice: "flute", gain: 0.62,
-      notes: [
+    { voice: "flute", gain: 0.62, notes: [
         // Section A: climbing the rope ladder (bars 0-3)
         ...phrase(0, [
           [0, 76, 3, 0.74], [3, 79, 3, 0.76], [6, 81, 4, 0.8], [10, 79, 3, 0.72],
@@ -147,9 +143,7 @@ const clubhouseScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "harp", gain: 0.4,
-      notes: [
+    { voice: "harp", gain: 0.4, notes: [
         ...arp(4, [64, 67, 72], 2, 2.2, 0.44), ...arp(20, [62, 67, 71], 2, 2.2, 0.44),
         ...arp(36, [60, 64, 69], 2, 2.2, 0.44), ...arp(52, [60, 64, 67], 2, 2.2, 0.46),
         ...arp(68, [64, 67, 71], 2, 2.2, 0.44), ...arp(84, [64, 67, 71], 2, 2.2, 0.44),
@@ -188,9 +182,7 @@ const clubhouseScore: Score = {
 const fishingScore: Score = {
   bpm: 84, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp", gain: 0.56,
-      notes: [
+    { voice: "harp", gain: 0.56, notes: [
         // Gently rocking dock-sway pluck ripples (steps 0, 3, 6, 8, 11, 14 per bar)
         ...phrase(0, [
           [0, 55, 3, 0.54], [3, 59, 3, 0.48], [6, 62, 3, 0.5],

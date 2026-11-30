@@ -1,8 +1,8 @@
 import "./journal-postcards.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex,
-  stepGridCardIndex } from "./journal-nav";
+import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepGridCardIndex } from "./journal-nav";
 import { buildPostcardFilterChips, createPostcardsFilterToolbar, EMPTY_ALBUM_MARKUP,
   filterSavedPostcards, HEADER_POSTCARD_ALBUM_MARKUP, imageToPngDataUrl, makePostcardButton,
   makePostcardSvg, resolveActivePostcardFilter, shortTileCaption,
@@ -220,9 +220,10 @@ export function createJournalPostcardsAlbum(
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); }, { key } = event,
       noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (key !== "Backspace" && isModalDismissKey(event)) { stop(); close(); return true; }
-    const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
-      : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
-    if (frameDelta !== 0) { stop(); if (!event.repeat) stepTab(frameDelta); return true; }
+    if (event.repeat && noMod && !event.shiftKey &&
+      (event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
+    const frameDelta = modalBracketDelta(event);
+    if (frameDelta !== 0) { stop(); stepTab(frameDelta); return true; }
     const digitIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length),
       digitFrame = digitIdx === -1 ? undefined : POSTCARD_FRAME_IDS[digitIdx];
     if (digitFrame !== undefined) { stop(); focusFrame(setPostcardFrame(digitFrame)); return true; }
@@ -234,7 +235,7 @@ export function createJournalPostcardsAlbum(
     if (isModalActivateKey(event) && activeEl instanceof HTMLButtonElement &&
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     if (selectedId !== null) {
-      if (noMod && key === "Backspace") { stop(); backToGrid(); return true; }
+      if (noMod && key === "Backspace") { stop(); if (!event.repeat) backToGrid(); return true; }
       if (!event.repeat && noMod && (key === "p" || key === "P" || key === "s" || key === "S"))
         { stop(); (key === "p" || key === "P" ? lbPin : lbSave).click(); return true; }
       if (key === "ArrowLeft" || key === "ArrowRight")
@@ -252,7 +253,7 @@ export function createJournalPostcardsAlbum(
       }
       return true;
     }
-    if (noMod && key === "Backspace") { stop(); close(); return true; }
+    if (noMod && key === "Backspace") { stop(); if (!event.repeat) close(); return true; }
     if (key === "PageDown" || key === "PageUp")
       { stop(); applyModalScrollKey([grid, card], key); return true; }
     const fBtns = filterToolbar.root.hidden ? [] : [...filterToolbar.root

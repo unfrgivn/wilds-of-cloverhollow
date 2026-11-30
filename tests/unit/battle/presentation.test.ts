@@ -23,6 +23,8 @@ import * as bestiaryMod from "../../../src/core/bestiary";
 import * as bestiaryCatalogMod from "../../../src/core/bestiary-catalog";
 import * as bossProfiles from "../../../src/core/boss-profiles";
 import * as bossProfilesExpansion from "../../../src/core/boss-profiles-expansion";
+import * as encoreMod from "../../../src/core/encore";
+import * as encoreOutcomesMod from "../../../src/core/encore-outcomes";
 import * as encoreViewMod from "../../../src/core/encore-view";
 import * as encoreTypesMod from "../../../src/core/encore-types";
 import { combineInputFrames } from "../../../src/platform/gamepad";
@@ -2500,6 +2502,27 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/encore-types.ts"));
     expect(matched?.name).toBe("core-engine");
+
+    // Milestone 585: pure zero-cycle encore-outcomes.ts headroom split in core-engine.
+    expect(encoreMod.computeEncoreCoins).toBe(encoreOutcomesMod.computeEncoreCoins);
+    expect(encoreMod.encoreFeelingBonus).toBe(encoreOutcomesMod.encoreFeelingBonus);
+    expect(encoreMod.encoreWindUpSpec).toBe(encoreOutcomesMod.encoreWindUpSpec);
+    expect(encoreMod.recordEncoreVictory).toBe(encoreOutcomesMod.recordEncoreVictory);
+    expect(encoreMod.formatEncoreRewardLine).toBe(encoreOutcomesMod.formatEncoreRewardLine);
+    expect(encoreMod.withEncoreTalkInk).toBe(encoreOutcomesMod.withEncoreTalkInk);
+    expect(encoreMod.encoreSoothedBattle).toBe(encoreOutcomesMod.encoreSoothedBattle);
+    expect(encoreMod.encoreVictoryState).toBe(encoreOutcomesMod.encoreVictoryState);
+    expect(encoreMod.encoreExitState).toBe(encoreOutcomesMod.encoreExitState);
+    const encoreSrc = readFileSync("src/core/encore.ts", "utf8");
+    const encoreOutcomesSrc = readFileSync("src/core/encore-outcomes.ts", "utf8");
+    expect(encoreSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(encoreOutcomesSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(encoreOutcomesSrc).not.toMatch(/from\s+["']\.\/encore["']/);
+    expect(encoreSrc).toContain('from "./encore-outcomes"');
+    const matchedOutcomes = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/encore-outcomes.ts"));
+    expect(matchedOutcomes?.name).toBe("core-engine");
   });
 
   it(

@@ -86,6 +86,8 @@ import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src
 import * as playgroundMod from "../../../src/core/playground";
 import * as playgroundStartMod from "../../../src/core/playground-start";
 import * as puzzlesDefsMod from "../../../src/core/puzzles-defs";
+import * as puzzlesLassoMod from "../../../src/core/puzzles-lasso";
+import * as puzzlesLassoStepMod from "../../../src/core/puzzles-lasso-step";
 import * as puzzlesPrismMod from "../../../src/core/puzzles-prism";
 import {
   areaWayfinderEdges,
@@ -2224,5 +2226,18 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/render/puzzles-render-geom.ts"));
     expect(matchedPuzzlesGeom?.name).toBe("render-engine");
+
+    // Milestone 585: pure zero-cycle puzzles-lasso-step.ts headroom split in core-engine.
+    expect(puzzlesLassoMod.stepLassoSwing).toBe(puzzlesLassoStepMod.stepLassoSwing);
+    const lassoSrc = readFileSync("src/core/puzzles-lasso.ts", "utf8");
+    const lassoStepSrc = readFileSync("src/core/puzzles-lasso-step.ts", "utf8");
+    expect(lassoSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(lassoStepSrc.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(lassoStepSrc).not.toMatch(/from\s+["']\.\/puzzles-lasso["']/);
+    expect(lassoSrc).toContain('from "./puzzles-lasso-step"');
+    const matchedLassoStep = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/puzzles-lasso-step.ts"));
+    expect(matchedLassoStep?.name).toBe("core-engine");
   });
 });

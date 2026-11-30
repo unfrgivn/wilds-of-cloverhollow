@@ -39,6 +39,8 @@ import {
   storySoFar as storySoFarDirect,
 } from "../../../src/core/journal-story-summary";
 import { jukeboxTracks, type JukeboxTrack } from "../../../src/core/music";
+import * as ribbonsSpecsMod from "../../../src/core/ribbons-specs";
+import * as ribbonsTypesMod from "../../../src/core/ribbons-types";
 import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import {
   createJukeboxFavoritesController,
@@ -2608,5 +2610,18 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/map-fullscreen-inspector.ts"));
     expect(matchedMapInspector?.name).toBe("ui-overlays");
+
+    // Milestone 585: pure zero-cycle ribbons-types.ts headroom split in core-engine.
+    expect(ribbonsSpecsMod.MERIT_RIBBON_IDS).toBe(ribbonsTypesMod.MERIT_RIBBON_IDS);
+    const ribbonsSpecsSrc = readFileSync("src/core/ribbons-specs.ts", "utf8");
+    const ribbonsTypesSrc = readFileSync("src/core/ribbons-types.ts", "utf8");
+    expect(ribbonsSpecsSrc.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(ribbonsTypesSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(ribbonsTypesSrc).not.toMatch(/from\s+["']\.\/ribbons-specs["']/);
+    expect(ribbonsSpecsSrc).toContain('from "./ribbons-types"');
+    const matchedRibbonsTypes = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/ribbons-types.ts"));
+    expect(matchedRibbonsTypes?.name).toBe("core-engine");
   });
 });

@@ -692,6 +692,20 @@ test.describe("Arcade and Valley Minigames", () => {
       await expect(ticketMed).toHaveAttribute("data-cast", "fern");
       await expect(ticketMed).toHaveAttribute("data-expression", "neutral");
       await expect(ticketMed).toHaveAttribute("data-portrait-loaded", "true");
+      const tacoHud = page.locator(".taco-hud");
+      await expect(tacoHud).toHaveAttribute("role", "status");
+      await expect(tacoHud).toHaveAttribute("aria-live", "polite");
+      await expect(tacoHud).toHaveAttribute("aria-atomic", "true");
+      const tacoSteps = page.locator(".taco-ticket-steps");
+      await expect(tacoSteps).toHaveAttribute("role", "progressbar");
+      await expect(tacoSteps).toHaveAttribute("aria-valuemin", "0");
+      await expect(tacoSteps).toHaveAttribute("aria-valuemax", String(order.recipe.length));
+      await expect(tacoSteps).toHaveAttribute("aria-valuenow", "0");
+      await expect(tacoSteps).toHaveAttribute(
+        "aria-valuetext",
+        `0/${order.recipe.length} toppings`,
+      );
+      await expect(tacoSteps).toHaveAttribute("aria-label", "Order topping progress");
 
       // Wrong topping triggers oops -> surprised customer medallion!
       const allToppings = ["beans", "cheese", "salsa", "avocado"] as const;
@@ -707,6 +721,11 @@ test.describe("Arcade and Valley Minigames", () => {
         await step(page, 2);
       }
       await expect(ticketMed).toHaveAttribute("data-expression", "determined");
+      await expect(tacoSteps).toHaveAttribute("aria-valuenow", String(order.recipe.length - 1));
+      await expect(tacoSteps).toHaveAttribute(
+        "aria-valuetext",
+        `${order.recipe.length - 1}/${order.recipe.length} toppings`,
+      );
 
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
@@ -947,6 +966,10 @@ test.describe("Arcade and Valley Minigames", () => {
       const display = page.locator(".cook-display");
       await expect(display).toHaveAttribute("role", "status");
       await expect(display).toHaveAttribute("aria-label", "Microwave timer: 0:00");
+      await expect(page.locator(".cook-button")).toHaveAttribute(
+        "title",
+        "Hold Confirm or Space to heat dish",
+      );
 
       const faeMed = page.locator(".cook-fae-avatar .cook-fae-medallion");
       await expect(faeMed).toHaveAttribute("data-cast", "fae");
@@ -1273,6 +1296,9 @@ test.describe("Arcade and Valley Minigames", () => {
       await tapKey(page, "ArrowRight", 1);
       await openMinigameDialogue(page, "skee");
       await expect(page.locator(".skee-overlay")).toBeVisible();
+      const skeeMeter = page.locator(".skee-meter");
+      await expect(skeeMeter).toHaveAttribute("role", "progressbar");
+      await expect(skeeMeter).toHaveAttribute("aria-valuetext", /^\d+%$/);
 
       const skeePill = page.locator('.arcade-challenger-pill[data-game="skee"]');
       const skeeMed = skeePill.locator(".arcade-challenger-fae");
@@ -1332,6 +1358,13 @@ test.describe("Arcade and Valley Minigames", () => {
       await walk(page, "y", 505);
       await openMinigameDialogue(page, "claw");
       await expect(page.locator(".arcade-machine")).toBeVisible();
+      const clawTries = page.locator(".arcade-tries");
+      await expect(clawTries).toHaveAttribute("role", "progressbar");
+      await expect(clawTries).toHaveAttribute("aria-valuemin", "0");
+      await expect(clawTries).toHaveAttribute("aria-valuemax", "3");
+      await expect(clawTries).toHaveAttribute("aria-valuenow", "3");
+      await expect(clawTries).toHaveAttribute("aria-valuetext", "3 of 3 tries");
+      await expect(clawTries).toHaveAttribute("aria-label", "Claw tries remaining");
       const clawPill = page.locator('.arcade-challenger-pill[data-game="claw"]');
       await expect(clawPill).toBeVisible();
       await expect(clawPill.locator(".arcade-challenger-fae")).toHaveAttribute("data-cast", "fae");

@@ -131,6 +131,8 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
         items: skillTrayView.items, selected: skillTrayView.selected,
         actorId: skillTrayView.actorId ?? view.activeActor?.id,
         actorName: skillTrayView.actorName ?? view.activeActor?.name,
+        actorMp: skillTrayView.actorMp,
+        actorMpMax: skillTrayView.actorMpMax,
       } : null);
       if (showSkillTray) return;
 

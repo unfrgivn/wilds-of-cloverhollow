@@ -88,8 +88,11 @@ export function createTacoTicket(stage: HTMLElement): TacoTicketRefs {
   const head = element("div", "taco-ticket-head", root);
   const avatar = element("span", "taco-ticket-avatar", head);
   setAttribute(avatar, "aria-hidden", "true"); avatar.hidden = true;
+  const steps = element("div", "taco-ticket-steps", root);
+  setAttribute(steps, "role", "progressbar"); setAttribute(steps, "aria-valuemin", "0");
+  setAttribute(steps, "aria-label", "Order topping progress");
   return { root, avatar, avatarKey: "", order: element("span", "taco-ticket-order", head),
-    steps: element("div", "taco-ticket-steps", root), stepNodes: [] };
+    steps, stepNodes: [] };
 }
 
 export function renderTacoTicket(
@@ -108,21 +111,20 @@ export function renderTacoTicket(
   const castId = view.phase === "ready" || view.phase === "result"
     ? "taco-chef" : tacoCustomerCastId(view.currentOrder?.customer);
   const avatarPx = Math.max(18, Math.round(layout.ticket.height * 0.25));
-  ticket.avatarKey = syncTacoMedallion(
-    ticket.avatar, ticket.avatarKey, castId, tacoCustomerExpression(view), avatarPx,
-    "--taco-avatar-size", "taco-customer-medallion",
-  );
+  ticket.avatarKey = syncTacoMedallion(ticket.avatar, ticket.avatarKey, castId,
+    tacoCustomerExpression(view), avatarPx, "--taco-avatar-size", "taco-customer-medallion");
   setText(ticket.order, `ORDER ${orderNum}/${view.totalOrders} · ${customer.toUpperCase()}`);
   const orderFont = Math.max(9, Math.round(layout.ticket.height * 0.165));
   setStyle(ticket.order, "font-size", `${orderFont}px`);
-
   const recipe = view.currentOrder?.recipe ?? [];
   const stepGap = Math.max(4, Math.round(layout.scale * 16));
   setStyle(ticket.steps, "gap", `${stepGap}px`);
-  const maxSlot = Math.floor(
-    (layout.ticket.width - 2 * tPadX - Math.max(0, recipe.length - 1) * stepGap) /
-      Math.max(1, recipe.length),
-  );
+  const doneSteps = Math.min(recipe.length, view.stepIndex);
+  setAttribute(ticket.steps, "aria-valuemax", String(Math.max(1, recipe.length)));
+  setAttribute(ticket.steps, "aria-valuenow", String(doneSteps));
+  setAttribute(ticket.steps, "aria-valuetext", `${doneSteps}/${recipe.length} toppings`);
+  const maxSlot = Math.floor((layout.ticket.width - 2 * tPadX -
+    Math.max(0, recipe.length - 1) * stepGap) / Math.max(1, recipe.length));
   const headPx = (castId === null ? orderFont : Math.max(orderFont, avatarPx)) + 6;
   const maxStepH = Math.max(22, layout.ticket.height - 2 * tPadY - headPx - tGap - 8);
   const stepCap = Math.min(maxSlot, maxStepH, Math.round(layout.ticket.height * 0.56));
@@ -141,11 +143,9 @@ export function renderTacoTicket(
     const done = view.phase === "order-clear" ||
       (view.phase === "result" && view.served > 0) || index < view.stepIndex;
     const active = view.phase === "serving" && index === view.stepIndex;
-    slot.wrap.classList.toggle("is-done", done);
-    slot.wrap.classList.toggle("is-active", active);
+    slot.wrap.classList.toggle("is-done", done); slot.wrap.classList.toggle("is-active", active);
     slot.wrap.classList.toggle("is-oops", active && view.oopsTicks > 0);
-    slot.wrap.dataset.topping = topping;
-    slot.check.hidden = !done;
+    slot.wrap.dataset.topping = topping; slot.check.hidden = !done;
     setStyle(slot.check, "font-size", `${Math.max(8, Math.round(stepSize * 0.3))}px`);
     if (slot.frame !== topping) {
       const crop = frameArt(topping);
@@ -156,6 +156,8 @@ export function renderTacoTicket(
 
 export function createTacoHud(stage: HTMLElement): TacoHudRefs {
   const root = element("div", "taco-hud", stage);
+  setAttribute(root, "role", "status"); setAttribute(root, "aria-live", "polite");
+  setAttribute(root, "aria-atomic", "true");
   const makeCell = (labelText: string, valueClass: string): [HTMLSpanElement, HTMLSpanElement] => {
     const cell = element("div", "taco-hud-cell", root);
     const label = element("span", "taco-hud-label", cell); setText(label, labelText);
@@ -202,10 +204,8 @@ export function renderTacoOrderBanner(
   const castId = view.phase === "order-clear"
     ? tacoCustomerCastId(view.currentOrder?.customer) : null;
   const avatarPx = Math.max(18, Math.round(layout.orderBanner.height * 0.66));
-  banner.avatarKey = syncTacoMedallion(
-    banner.avatar, banner.avatarKey, castId, "happy", avatarPx,
-    "--taco-banner-avatar-size", "taco-banner-medallion",
-  );
+  banner.avatarKey = syncTacoMedallion(banner.avatar, banner.avatarKey, castId, "happy", avatarPx,
+    "--taco-banner-avatar-size", "taco-banner-medallion");
   const spotless = view.served >= view.totalOrders && view.mistakes === 0;
   const label = view.phase === "order-clear" ? "ORDER UP! ★"
     : spotless ? "SPOTLESS SHIFT! ★"

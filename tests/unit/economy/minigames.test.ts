@@ -1914,4 +1914,80 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(victorySrc).toContain('setAttribute(card, "aria-label", encoreVictoryAriaLabel(view));');
     expect(victorySrc).toContain('card.removeAttribute("aria-label");');
   });
+
+  it("closes W3C ARIA 1.2 progressbar, status & tooltip coverage across all 7 minigames", () => {
+    const minigameFiles = [
+      "src/ui/taco-stage.ts",
+      "src/ui/claw.ts",
+      "src/ui/mole.ts",
+      "src/ui/comet.ts",
+      "src/ui/cook.ts",
+      "src/ui/skee.ts",
+      "src/ui/fish-stage.ts",
+    ] as const;
+    const sources: Record<string, string> = {};
+    for (const file of minigameFiles) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} <= 285 lines`).toBeLessThanOrEqual(285);
+      sources[file] = src;
+    }
+
+    // 1. Taco Truck (`taco-stage.ts`)
+    const tacoSrc = sources["src/ui/taco-stage.ts"] ?? "";
+    expect(tacoSrc).toContain('setAttribute(steps, "role", "progressbar")');
+    expect(tacoSrc).toContain('setAttribute(steps, "aria-valuemin", "0")');
+    expect(tacoSrc).toContain('setAttribute(steps, "aria-label", "Order topping progress")');
+    expect(tacoSrc).toContain(
+      'setAttribute(ticket.steps, "aria-valuetext", `${doneSteps}/${recipe.length} toppings`)',
+    );
+    expect(tacoSrc).toContain('setAttribute(root, "role", "status")');
+    expect(tacoSrc).toContain('setAttribute(root, "aria-live", "polite")');
+    expect(tacoSrc).toContain('setAttribute(root, "aria-atomic", "true")');
+
+    // 2. Claw Machine (`claw.ts`)
+    const clawSrc = sources["src/ui/claw.ts"] ?? "";
+    expect(clawSrc).toContain('tries.setAttribute("role", "progressbar")');
+    expect(clawSrc).toContain('tries.setAttribute("aria-valuemin", "0")');
+    expect(clawSrc).toContain('tries.setAttribute("aria-label", "Claw tries remaining")');
+    expect(clawSrc).toContain(
+      'setAttribute(tries, "aria-valuemax", String(Math.max(1, view.tries)))',
+    );
+    expect(clawSrc).toContain('setAttribute(tries, "aria-valuenow", String(triesLeft))');
+    expect(clawSrc).toContain('setAttribute(tries, "aria-valuetext", triesValueText)');
+
+    // 3. Boop-a-Mole (`mole.ts`)
+    const moleSrc = sources["src/ui/mole.ts"] ?? "";
+    expect(moleSrc).toContain('setAttribute(hud, "role", "status")');
+    expect(moleSrc).toContain('setAttribute(hud, "aria-live", "polite")');
+    expect(moleSrc).toContain('setAttribute(hud, "aria-atomic", "true")');
+    expect(moleSrc).toContain(
+      'setAttribute(hud, "aria-label", `Booped ${view.booped}, ${view.molesLeft} left`)',
+    );
+
+    // 4. Comet Cruise (`comet.ts`)
+    const cometSrc = sources["src/ui/comet.ts"] ?? "";
+    expect(cometSrc).toContain('hud.setAttribute("role", "status")');
+    expect(cometSrc).toContain('hud.setAttribute("aria-live", "polite")');
+    expect(cometSrc).toContain('hud.setAttribute("aria-atomic", "true")');
+    expect(cometSrc).toContain(
+      'setAttribute(hud, "aria-label", `Stars ${view.caught}, ${view.left} left`)',
+    );
+
+    // 5. Clubhouse Microwave (`cook.ts`)
+    const cookSrc = sources["src/ui/cook.ts"] ?? "";
+    expect(cookSrc).toContain('button.title = "Hold Confirm or Space to heat dish";');
+
+    // 6. Skee-Ball (`skee.ts`)
+    const skeeSrc = sources["src/ui/skee.ts"] ?? "";
+    expect(skeeSrc).toContain('meter.setAttribute("role", "progressbar")');
+    expect(skeeSrc).toContain('meter.setAttribute("aria-valuetext", "0%")');
+    expect(skeeSrc).toContain('setAttribute(meter, "aria-valuetext", `${pct}%`)');
+
+    // 7. Bubblegum Bay Fishing (`fish-stage.ts`)
+    const fishSrc = sources["src/ui/fish-stage.ts"] ?? "";
+    expect(fishSrc).toContain('setAttribute(root, "role", "progressbar")');
+    expect(fishSrc).toContain('setAttribute(root, "aria-valuetext", progressText)');
+    expect(fishSrc).toContain('setAttribute(powerTrack, "role", "progressbar")');
+    expect(fishSrc).toContain('setAttribute(reelProgressTrack, "role", "progressbar")');
+  });
 });

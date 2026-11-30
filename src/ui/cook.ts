@@ -90,6 +90,7 @@ export function createCook(
   const display = element("div", "cook-display", machine);
   setAttribute(display, "role", "status");
   const button = element("div", "cook-button", machine);
+  button.title = "Hold Confirm or Space to heat dish";
   const bestBadge = element("div", "arcade-best-badge cook-best-badge", machine);
   bestBadge.hidden = true;
   const front = element("div", "cook-front", machine);

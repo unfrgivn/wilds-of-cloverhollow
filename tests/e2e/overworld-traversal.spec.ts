@@ -452,4 +452,89 @@ test.describe("overworld traversal and area effects", () => {
     const afterRgb = await sampleDecalClipsRgb(page, decalScreenPoints);
     expect(meanRgbDelta(beforeRgb, afterRgb)).toBeGreaterThan(8);
   });
+
+  test(
+    "collecting a Star Gem fires gem-found burst, pops 7-pip Gem Toast, and supports Enter dismiss",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+
+      const seeded = await page.evaluate(async () => {
+        const isObj = (v: unknown): v is Record<string, unknown> =>
+          typeof v === "object" && v !== null && !Array.isArray(v);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return false;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return false;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return false;
+        const st = payload.state;
+        if (typeof st.ink !== "string") return false;
+        const inkObj: unknown = JSON.parse(st.ink);
+        if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+        inkObj.variablesState.ate_breakfast = true;
+        inkObj.variablesState.has_lantern = true;
+        for (const key of [
+          "gem_park", "gem_bay", "gem_trail", "gem_pass", "gem_cavern", "gem_woods", "gem_hills",
+        ]) {
+          inkObj.variablesState[key] = false;
+        }
+        st.ink = JSON.stringify(inkObj);
+        st.area = "park";
+        st.player = { x: 540, y: 342 };
+        st.facing = "up";
+        st.lantern = false;
+        st.dialogue = null;
+        st.wild = [];
+        st.stickers = [];
+        const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+        return res === true;
+      });
+      expect(seeded).toBe(true);
+      await step(page, 4);
+
+      const startTick = await page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0);
+      await page.evaluate(() => window.__cloverhollow?.resume());
+      await expect
+        .poll(() => page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0))
+        .toBeGreaterThanOrEqual(startTick + 5);
+
+      const toast = page.locator(".gem-toast");
+      await expect(toast).toBeHidden();
+
+      await page.keyboard.down("KeyL");
+      await page.waitForTimeout(45);
+      await page.keyboard.up("KeyL");
+      await expect.poll(() => page.evaluate(() => window.__cloverhollow?.getState().lantern)).toBe(
+        true,
+      );
+
+      for (let i = 0; i < 30; i += 1) {
+        const info = await renderInfo(page);
+        if (info.healBurst.active && info.healBurst.kind === "gem-found") break;
+        await page.keyboard.down("Enter");
+        await page.waitForTimeout(45);
+        await page.keyboard.up("Enter");
+        await page.waitForTimeout(60);
+      }
+
+      await expect(toast).toBeVisible();
+      await expect(toast.locator(".gem-toast-eyebrow")).toHaveText("✦ STAR GEM FOUND");
+      await expect(toast.locator(".gem-toast-count")).toHaveText("1/7");
+      await expect(toast.locator(".gem-toast-title")).toHaveText("Amethyst Star Gem");
+      await expect(toast.locator(".gem-toast-area")).toHaveText("Meadow Park");
+      await expect(toast.locator(".gem-toast-pip")).toHaveCount(7);
+      await expect(toast.locator(".gem-toast-pip.is-found")).toHaveCount(1);
+
+      await toast.focus();
+      await page.keyboard.press("Enter");
+      await expect(toast).toBeHidden();
+      expect(errors).toEqual([]);
+    },
+  );
 });

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 471 + Phase D + PR #80/#81/#82 Complete: Field Treasures Hub Repeat-Safe [/] Stepping, Dream Blessings Chip-Bar ArrowUp Return-to-Shelf & Zero-Cycle battle-stage-layers/audio-sfx-router Splits + iOS Device Build, Heart-to-Heart Memory Shared Celebration Toast & Overworld "heart-shared" Rose-Gold Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, WCAG 2.1.1 Blessing/Ribbon Toast Dismiss + 34/34 Non-Shrinking Entrances + Historic <=390-Line Global src/ Gate, Field Treasures Dream Blessings Chip-Bar Horizontal Keyboard Navigation, Keepsake Dream Blessing Awakened Celebration Toast & Boss-Chest Burst VFX, 100% Post-Boss-Chests E2E CI Restoration, Interactive Field Treasures Dream Blessings Inspector + Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 472 + Phase D + PR #80/#81/#82 Complete: Rainbow Star Gem Found Celebration Toast Completing the 4-Pillar Overworld Celebration Toast Suite with Hand-Inked Faceted Crystal SVG, 7-Pip Rainbow Geode Progress Strip, Cutscene Deferral & WCAG 2.1.1 Keyboard Dismiss, Field Treasures Hub Repeat-Safe [/] Stepping & Dream Blessings ArrowUp Return + battle-stage-layers/audio-sfx-router Splits + iOS Device Build, Heart-to-Heart Memory Shared Celebration Toast & Overworld "heart-shared" Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, WCAG 2.1.1 Blessing/Ribbon Toast Dismiss + Historic <=390-Line Global src/ Gate, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8658,6 +8658,32 @@ trunks keep its two exits.
   `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`, prioritized
   directly below `"keepsake-found"` and above `"puzzle-solve"`) whenever any of
   the 6 Party Heart-to-Hearts completes.
+- **Rainbow Star Gem Found Celebration Toast** (Milestone 471): completes
+  Cloverhollow's 4-Pillar Overworld Celebration Toast Suite (`Merit Ribbons N/20`,
+  `Dream Blessings N/13`, `Heart-to-Hearts N/6`, `Star Gems N/7`) inside
+  `createRibbonCelebrationSync` (`src/shell/overworld-feedback.ts`, `< 290 <= 390`
+  lines) with a zero-cycle gem-tinted die-cut **Star Gem Found Toast**
+  (`src/ui/gem-toast.ts` + `src/ui/gem-toast.css`, routed cleanly into
+  `ui-overlays` with zero imports from `journal-*`, `GEM_TOAST_DURATION_MS = 3800`,
+  `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, `tabindex="0"`,
+  `data-gem-id`, `--gem-accent`, hand-inked text-free `0 0 24 24` faceted crystal
+  SVG via `gemToastCrystalMarkup(color)` tinted in each gem's exact color across all
+  7 Star Gems, `"✦ STAR GEM FOUND"` eyebrow + live `.gem-toast-count` `N/7` pill
+  turning radiant gold `.is-complete` `★ 7/7!` via `formatGemToastProgress(found,
+  total)`, bold gem title, region chip `.gem-toast-area`, live `aria-hidden="true"`
+  7-pip Rainbow Geode Diamond Strip `.gem-toast-pips` lighting each collected gem's
+  real color and highlighting the newly found gem `.is-current`, instant
+  `.is-interactive` click/tap-to-dismiss with `stopPropagation()`, WCAG 2.1.1
+  OS-modifier & repeat-safe `Enter`/`Space`/`Escape` keyboard dismiss, automatic
+  4-pillar vertical stacking below `.ribbon-toast`, `.blessing-toast`, and/or
+  `.heart-toast` via `:has(...)`, cutscene deferral via `pendingGems` so cutscenes
+  never swallow the toast behind `data-cutscene="open"`, compact phone touch layout
+  clearing `.touch-menu` and `.sticker-dialogue`, non-shrinking `translateY` +
+  `opacity` `@keyframes`, `#6b9e56` `:focus-visible`, guarded
+  `@media (hover: hover) and (pointer: fine)` hover, dual Reduced Motion, and
+  defensive hiding across all full-screen overlays). Pure
+  `newlyFoundStarGems(previous, next)` returns `[]` on `previous === null` so loads,
+  resets, and QA warps never fire false toasts.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`

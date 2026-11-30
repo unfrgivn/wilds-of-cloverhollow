@@ -94,10 +94,13 @@ export function createJournalPostcardsAlbum(
   const lbActions = element("div", "journal-lightbox-actions", lbMeta);
   const lbPin = makePostcardButton(
     "journal-postcard-pin-btn", "Pin to room walls", "☆ Pin to Room");
+  lbPin.title = "Pin or unpin postcard to room walls (P)";
   setAttribute(lbPin, "aria-pressed", "false");
   const lbSave = makePostcardButton("journal-lightbox-save", "Save postcard as PNG", "Save PNG");
+  lbSave.title = "Save postcard as PNG (S)";
   const lbRemove = makePostcardButton(
     "journal-lightbox-remove", "Remove postcard from album", "Remove");
+  lbRemove.title = "Remove postcard from album";
   lbActions.append(lbPin, lbSave, lbRemove);
   const treasuresBtn = makePostcardButton(
     "journal-postcards-btn", "Open Postcard Album", "📷 Photos");

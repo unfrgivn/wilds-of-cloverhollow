@@ -132,6 +132,10 @@ import {
   HEADER_POSTCARD_ALBUM_MARKUP,
 } from "../../../src/ui/journal-postcards";
 import {
+  drawCloverStamp,
+  drawWeatherStamp,
+} from "../../../src/ui/postcard-canvas-stamps";
+import {
   evaluateTreasuresMastery,
   formatTreasuresExploredChip,
 } from "../../../src/ui/journal-treasures-mastery";
@@ -1421,5 +1425,47 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     ]) {
       expect(jukeboxShellTs, `tooltip ${tip}`).toContain(tip);
     }
+
+    const loadoutTs = readFileSync("src/ui/journal-badges-loadout.ts", "utf8");
+    const postcardsTs = readFileSync("src/ui/journal-postcards.ts", "utf8");
+    const shrineFiltersTs = readFileSync("src/ui/encore-shrine-filters.ts", "utf8");
+    expect(loadoutTs).toContain(
+      'preset.id === "lucky" ? "L" : preset.id === "sparkle" ? "S" : "C"',
+    );
+    expect(loadoutTs).toContain("btn.title = `Equip ${preset.label} loadout (${hotkey})`");
+    expect(loadoutTs).toContain('clearBtn.title = "Unpin all Charm Pins (U)"');
+    expect(postcardsTs).toContain('lbPin.title = "Pin or unpin postcard to room walls (P)"');
+    expect(postcardsTs).toContain('lbSave.title = "Save postcard as PNG (S)"');
+    expect(postcardsTs).toContain('lbRemove.title = "Remove postcard from album"');
+    expect(shrineFiltersTs).toContain(
+      'setAttribute(btn, "title", `Filter boss memories: ${spec.label} (F / Shift+F)`)',
+    );
+    expect(shrineFiltersTs.trimEnd().split("\n").length).toBeLessThan(165);
+
+    const matchedStampGroup = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/postcard-canvas-stamps.ts"));
+    expect(matchedStampGroup?.name).toBe("ui-overlays");
+    const postcardCanvasTs = readFileSync("src/ui/postcard-canvas.ts", "utf8");
+    const postcardStampsTs = readFileSync("src/ui/postcard-canvas-stamps.ts", "utf8");
+    expect(postcardCanvasTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(postcardStampsTs.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(postcardStampsTs).not.toContain('./postcard-canvas"');
+    expect(postcardStampsTs).not.toContain("./postcard-canvas'");
+    let stampOps = 0;
+    const stampCtx = new Proxy<Record<string, unknown>>(
+      {},
+      { get: () => () => { stampOps += 1; } },
+    );
+    Reflect.apply(drawCloverStamp, undefined, [stampCtx, 40, 40, 14, stationeryPalette("classic")]);
+    Reflect.apply(drawCloverStamp, undefined, [
+      stampCtx, 40, 40, 14, stationeryPalette("starlight"),
+    ]);
+    for (const mode of [
+      "sunshower", "snow-flurry", "breeze-petals", "twilight-fireflies",
+    ] as const) {
+      Reflect.apply(drawWeatherStamp, undefined, [stampCtx, 90, 40, 15, mode, "#c89b6d"]);
+    }
+    expect(stampOps).toBeGreaterThan(40);
   });
 });

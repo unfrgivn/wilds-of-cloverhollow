@@ -17051,5 +17051,21 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/render-camera.test.ts`, and Chromium & WebKit domain e2e (`audio-gamepad`, `journal-map`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `354/354` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.4 KiB < 360 kB`, max app chunk `render-engine` `416.8 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 34/34 Chromium & WebKit (`audio-gamepad`, `journal-map`, `accessibility-ui`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 509: Charm Pins (`L`/`S`/`C`/`U`), Postcard Scrapbook (`P`/`S`), & Dream Memory Shrine Filter (`F`/`Shift+F`) Desktop Shortcut Tooltip Polish (`journal-badges-loadout.ts`, `journal-postcards.ts`, `encore-shrine-filters.ts`) + Pure Zero-Cycle `src/ui/postcard-canvas-stamps.ts` & `src/render/npc-life-draw.ts` Headroom Splits (Track E19FU) **Status:** ✅ Completed (2026-11-30)
+- **Desktop Shortcut Tooltip Polish (`src/ui/journal-badges-loadout.ts`, `src/ui/journal-postcards.ts`, `src/ui/encore-shrine-filters.ts`):**
+  - `src/ui/journal-badges-loadout.ts` (`205` lines): set `btn.title = \`Equip ${preset.label} loadout (${hotkey})\`` (`L`/`S`/`C`) on the 3 smart-loadout preset buttons (`lucky`, `sparkle`, `cozy`) and `clearBtn.title = "Unpin all Charm Pins (U)"` on `clearBtn`.
+  - `src/ui/journal-postcards.ts` (`333` lines): set `lbPin.title = "Pin or unpin postcard to room walls (P)"`, `lbSave.title = "Save postcard as PNG (S)"`, and `lbRemove.title = "Remove postcard from album"` on the lightbox action buttons.
+  - `src/ui/encore-shrine-filters.ts` (`154 < 155 < 165` lines): set `setAttribute(btn, "title", \`Filter boss memories: ${spec.label} (F / Shift+F)\`)` on all 3 filter pills (`All`, `To Master`, `★★★`).
+- **Pure Zero-Cycle `src/ui/postcard-canvas-stamps.ts` Headroom Split (`src/ui/postcard-canvas.ts` `354 -> 149 < 165` lines):**
+  - Extracted 100% pure Canvas 2D postmark drawing helpers `drawCloverStamp` and `drawWeatherStamp` (zero imports from `./postcard-canvas`, auto-routed cleanly into `ui-overlays`) into zero-cycle `src/ui/postcard-canvas-stamps.ts` (`192 < 215` lines), preserving bit-identical postcard canvas output.
+- **Pure Zero-Cycle `src/render/npc-life-draw.ts` Headroom Split (`src/render/npc-life.ts` `355 -> 218 < 235` lines):**
+  - Extracted cohesive zero-cycle `NpcReactionPool`, `NpcLifeRenderInfo`, `NpcReactionBurstAttention`, `applyReducedMotionNpcSnapshot`, and `buildNpcLifeRenderInfo` (zero imports from `./npc-life`, auto-routed cleanly into `render-engine`) into `src/render/npc-life-draw.ts` (`151 < 155` lines), preserving 100% of `NpcLifeController`'s API, `isAdultNpc`, and living-NPC rendering.
+- **Domain Tests:**
+  - `tests/unit/persistence/journal-albums.test.ts`: verifies shortcut tooltips across `journal-badges-loadout.ts`, `journal-postcards.ts`, and `encore-shrine-filters.ts`, plus zero-cycle `postcard-canvas-stamps.ts` (`< 220` lines, `ui-overlays` routing) and `postcard-canvas.ts` (`< 170` lines).
+  - `tests/unit/story/npcs-cutscenes.test.ts`: verifies zero-cycle `npc-life-draw.ts` (`< 160` lines, `render-engine` routing), `npc-life.ts` (`< 240` lines), `applyReducedMotionNpcSnapshot`, and `buildNpcLifeRenderInfo`.
+- Evidence: `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/story/npcs-cutscenes.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `battle-systems`, `dialogue-cutscenes`).
+- Gates: full `just check` (`25/25` domain unit files / `355/355` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.4 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 43/43 Chromium & WebKit (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

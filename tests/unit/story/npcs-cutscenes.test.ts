@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   loadContent,
@@ -78,8 +79,13 @@ import {
 import { evaluateOverworldEmotes } from "../../../src/render/emotes";
 import { npcLivingPose, resolveCharacterWalkCycleUnits } from "../../../src/render/motion";
 import { isAdultNpc } from "../../../src/render/npc-life";
+import {
+  applyReducedMotionNpcSnapshot,
+  buildNpcLifeRenderInfo,
+} from "../../../src/render/npc-life-draw";
 import { computePromptScreenView } from "../../../src/render/view-projections";
 import { clampChatterPosition } from "../../../src/ui/npc-chatter";
+import { chunkGroups } from "../../../vite.config";
 
 const content = loadContent();
 const world = content.world;
@@ -790,4 +796,45 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
     );
     expect(postReveal.lines.join(" ")).toMatch(/\bMilo\b/);
   });
+
+  it("splits npc-life-draw zero-cycle into render-engine with reduced-motion and info helpers",
+    () => {
+      const renderGroup = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/render/npc-life-draw.ts"));
+      expect(renderGroup?.name).toBe("render-engine");
+
+      const npcLifeTs = readFileSync("src/render/npc-life.ts", "utf8");
+      const npcLifeDrawTs = readFileSync("src/render/npc-life-draw.ts", "utf8");
+      expect(npcLifeTs.trimEnd().split("\n").length).toBeLessThan(240);
+      expect(npcLifeDrawTs.trimEnd().split("\n").length).toBeLessThan(160);
+      expect(npcLifeDrawTs).not.toContain('./npc-life"');
+      expect(npcLifeDrawTs).not.toContain("./npc-life'");
+
+      expect(buildNpcLifeRenderInfo(null)).toEqual({
+        stage: "morning",
+        activeToolEventId: null,
+        npcs: [],
+        party: [],
+        chatter: null,
+      });
+
+      const plazaState = makeState("plaza", "fountain");
+      const raw = evaluateNpcLife(world, plazaState, settledMemory);
+      const plazaArea = world.areas.plaza;
+      expect(applyReducedMotionNpcSnapshot(raw, plazaArea, false)).toBe(raw);
+      const reduced = applyReducedMotionNpcSnapshot(raw, plazaArea, true);
+      const strolling = plazaArea?.npcs.filter((n) => n.stroll !== undefined) ?? [];
+      for (const npc of strolling) {
+        const entry = reduced.npcs.find((item) => item.id === npc.id);
+        if (entry !== undefined) {
+          expect(entry.x).toBe(npc.point.x);
+          expect(entry.y).toBe(npc.point.y);
+          expect(entry.moving).toBe(false);
+        }
+      }
+      const info = buildNpcLifeRenderInfo(reduced);
+      expect(info.npcs).toHaveLength(reduced.npcs.length);
+      expect(info.stage).toBe(reduced.situation.storyStage);
+    });
 });

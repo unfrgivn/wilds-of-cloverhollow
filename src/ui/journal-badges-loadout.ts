@@ -122,6 +122,8 @@ export function createBadgesLoadoutPanel(handlers: {
 
   const presetButtons = BADGE_PRESETS.map((preset) => {
     const btn = makeButton("journal-pins-preset-btn", `Equip ${preset.label} Charm Pin loadout`);
+    const hotkey = preset.id === "lucky" ? "L" : preset.id === "sparkle" ? "S" : "C";
+    btn.title = `Equip ${preset.label} loadout (${hotkey})`;
     setAttribute(btn, "data-pins-preset", preset.id);
     setAttribute(btn, "aria-pressed", "false");
     const icon = element("span", "journal-pins-preset-icon", btn);
@@ -141,6 +143,7 @@ export function createBadgesLoadoutPanel(handlers: {
   });
 
   const clearBtn = makeButton("journal-pins-clear-btn", "Unpin all Charm Pins", "Unpin All");
+  clearBtn.title = "Unpin all Charm Pins (U)";
   setAttribute(clearBtn, "data-pins-clear", "true");
   clearBtn.disabled = true;
   clearBtn.addEventListener("click", () => {

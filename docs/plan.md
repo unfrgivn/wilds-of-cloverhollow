@@ -18212,5 +18212,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/checks.test.ts`, `tests/unit/world/content-integrity.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-systems`, `overworld-traversal`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `377/377` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 85/85 Chromium & WebKit (`journal-map`, `battle-systems`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 560: Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX (`src/render/battle-vfx-boss-phase2.ts`) + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX (`src/render/battle-vfx-defense.ts`) **Status:** ✅ Completed (2026-11-30)
+- Transforms every **1★, 2★, and 3★ Dream Memory Shrine Boss Rematch** on the
+  Pixi battle canvas with a living lavender-and-gold Starlight Dream Aura
+  (`emitEncoreStageAuraVfx`) scaling cleanly with active Star Challenges (`1★`
+  3 sprites: soft lavender glow + 2 flank sparkles; `2★` 6 sprites: glow +
+  lavender dream ring + 4 flank sparkles; `3★` Grand Encore 9 sprites: glow +
+  dual concentric lavender & starlight-gold rings + 6 orbiting starlight
+  sparkles with unobstructed boss faces, yielding seamlessly to all 18 bespoke
+  Boss Phase-2 auras when Phase 2 ignites!), AND rewards **Bubble Shield Block
+  (`"bubble-block"`)** and **Encore Ribbon Streak Cash-In (`"encore-sparkle"`)**
+  with luminous watercolor stage bursts around Fae inside `battle-vfx-defense.ts`
+  — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `src/ui/`, `src/render/battle-choreography.ts`, or `content/` edits, zero
+  extra Pixi containers or idle draw calls, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Dream Encore Stage Aura & Defense VFX (`src/render/battle-vfx-boss-phase2.ts`
+  `232 < 235`, `src/render/battle-vfx-defense.ts` `249 < 260`, plus surgical
+  `vfxCount` hook telemetry in `battle-stage-render.ts` `256`,
+  `battle-view.ts` `304`, `battle-view-helpers.ts` `145`, `battle-aura.ts`
+  `158`, `hook.ts` `302`):
+  - Exported `ENCORE_STAGE_AURA_TINTS` and pure zero-Pixi/zero-DOM
+    `emitEncoreStageAuraVfx`, widened `BattleDefenseVfxKind` with
+    `"bubble-block" | "encore-sparkle"`, and enforced strict `rotation: 0`
+    static Reduced-Motion parity across every new particle profile.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m558-encore-stage-aura-1280.jpg` and
+  `m558-encore-stage-aura-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 380 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.74 kB`, max
+  non-vendor `429.43 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 29/29
+  Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

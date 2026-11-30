@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 559 + Milestone 558 + Milestone 557 + Grand Landmark Milestone 550 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Permanent `108`-CSS Full-A11y Floor Certification, Journal `OPTIONS` Volume Slider Shortcut Tooltips & Three Pure Zero-Cycle Headroom Splits (`src/ui/icons-keepsakes.ts`, `src/render/battle-vfx-openers.ts`, `src/content/area-parsers-triggers.ts`) (Track E19GY), Permanent 9-of-9 (100%) Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate & Historic 100% Global `<= 300`-Line `src/` Architecture Gate Across All 663 Non-`types.ts` Modules (Track E19GX), 100% (11-of-11) Battle Action-Checks W3C ARIA 1.2 `role="progressbar"` Closure, Echo Chime Shortcut Tooltips, Check-Mechanic Identity Badges on `.battle-check-hint` & Zero-Cycle `src/ui/battle-checks-mid.{ts,css}` Headroom Split (`108` CSS files guarded), Permanent 7-of-7 Interactive Overworld Toast WCAG 2.2.1 Hover/Focus Pause Gate + journal-gems-card/playground-start/rich-text-tokens Splits, 100% (9-of-9) Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause & Hairline Countdown Closure + Track E7 V2 Battle Action-Checks ARIA 1.2 & Postcard Filter Roving Nav, 58/58 Unique Non-Shrinking UI Entrances Closure + Save Bookmarks Action-Button Shortcut Tooltips, Journal Camp Visual & ARIA Cohesion + Overworld Heal Toast Pause, Steam Deck / Gamepad `LB`/`RB` Multi-Foe Battle Target Cycling Parity, Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar + Battle Party Status Cards W3C ARIA 1.2 HP/MP `role="progressbar"` & Vitals Tooltips, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E & iOS Device Build, Battle Multi-Foe Formation Target Badge (`▶`), Live Fizz `%` & `(Tab)` Target Switching + Cozy Rest Plaque Live Party Companion Portrait Stack, Battle `TOGETHER!` Live Active-Party Medallion Stack & Combo Preview + ARIA Sparkle Progressbar, Ranger Fern's Valley Sky Almanac Live Signature Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Landmark Milestone 560 + Grand Landmark Milestone 550 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX (`emitEncoreStageAuraVfx`, `ENCORE_STAGE_AURA_TINTS`, scaling `3`/`6`/`9` sprites & Phase-2 handoff) + Bubble Block (`"bubble-block"`) & Encore Ribbon Sparkle (`"encore-sparkle"`) Stage Watercolor VFX + `renderInfo().battle.vfxCount` Read-Only Diagnostic, Permanent `108`-CSS Full-A11y Floor Certification & Journal `OPTIONS` Volume Slider Tooltips + icons-keepsakes/battle-vfx-openers/area-parsers-triggers Splits, Permanent 9-of-9 (100%) Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate & Historic 100% Global `<= 300`-Line `src/` Architecture Gate Across All 666 Non-`types.ts` Modules, 100% (11-of-11) Battle Action-Checks W3C ARIA 1.2 `role="progressbar"` Closure + Echo Chime Tooltips + Check-Mechanic Identity Badges, Track E7 V2 Battle Action-Checks ARIA 1.2 & Postcard Filter Roving Nav, 58/58 Unique Non-Shrinking UI Entrances Closure, Journal Camp Visual & ARIA Cohesion, Steam Deck / Gamepad `LB`/`RB` Multi-Foe Battle Target Cycling Parity, Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar + Battle Party Status Cards W3C ARIA 1.2 HP/MP `role="progressbar"` & Vitals Tooltips, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E & iOS Device Build, Battle Multi-Foe Formation Target Badge (`▶`), Live Fizz `%` & `(Tab)` Target Switching + Cozy Rest Plaque Live Party Companion Portrait Stack, Battle `TOGETHER!` Live Active-Party Medallion Stack & Combo Preview + ARIA Sparkle Progressbar, Ranger Fern's Valley Sky Almanac Live Signature Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7437,36 +7437,55 @@ trunks keep its two exits.
       `lodge-keeper`/`ski-captain`, `"fiesta"` for
       `arcade-keeper`/`taco-chef`/`gym-pup`/`coach`, `"studio"` for
       `art-teacher`/`principal`/`custodian`/`mill-keeper`, and `"mystery"` for
-      `hooded-kid`, defaulting to `"starlight"`). `emitBossPhase2AuraVfx` no-ops
-      outside active Boss Phase 2 (emitting `0` particles in Phase 1, non-boss
-      encounters, and `"soothed"`/`"reward"`/`"rest"`/`"run"` phases) and emits
-      `6–7` watercolor particles around `anchor: "critter"` tinted from
-      `view.bossPhase2` (`waveATint`, `waveBTint`, `spotlightTint`) — crown
-      `softGlow`, stage-floor `energyRing` halo or twin `mistWisp` ribbons, and
-      outer-perimeter `sparkle` shards keeping the boss's face unobstructed —
-      with strict `rotation: 0` and tick-invariant coordinates under
-      `reducedMotion`.
-    - **Lucky Dodge, Counter-Bell Riposte & Treat-Saver Battle Stage Watercolor VFX**
+      `hooded-kid`, defaulting to `"starlight"`). Outside active Boss Phase 2,
+      `emitBossPhase2AuraVfx` delegates cleanly to `emitEncoreStageAuraVfx`
+      (Milestone 558, `ENCORE_STAGE_AURA_TINTS = [0xc9a8ff, 0xffe478, 0xa8e0ff]`):
+      emitting `0` particles on non-Encore fights, `0`-modifier Practice, and
+      settled/exit/defeat phases (`"soothed"`/`"reward"`/`"rest"`/`"run"`), and
+      scaling cleanly across `1★` (`3` sprites: soft lavender `softGlow` + 2 flank
+      `sparkle`s), `2★` (`6` sprites: `softGlow` + lavender `energyRing` + 4 flank
+      `sparkle`s), and `3★` Grand Encore (`9` sprites: `softGlow` + dual concentric
+      counter-swaying outer lavender & inner additive starlight-gold `energyRing`s
+      + 6 orbiting starlight `sparkle`s at `rx: 102`, keeping faces unobstructed,
+      with strict `rotation: 0` tick-invariant `reducedMotion` parity and read-only
+      `renderInfo().battle.vfxCount` diagnostic reporting). During active Boss
+      Phase 2, `emitBossPhase2AuraVfx` emits `6–7` bespoke watercolor particles
+      around `anchor: "critter"` tinted from `view.bossPhase2` (`waveATint`,
+      `waveBTint`, `spotlightTint`) — crown `softGlow`, stage-floor `energyRing`
+      halo or twin `mistWisp` ribbons, and outer-perimeter `sparkle` shards keeping
+      the boss's face unobstructed — with strict `rotation: 0` and tick-invariant
+      coordinates under `reducedMotion`.
+    - **Lucky Dodge, Counter-Bell Riposte, Treat-Saver, Revival, Bubble Block &
+      Encore Ribbon Sparkle Battle Stage Watercolor VFX**
       (`src/render/battle-vfx-defense.ts`, hooked in
-      `src/render/battle-choreography.ts`, Milestone 434): pure zero-Pixi/zero-DOM
-      `classifyDefenseVfx` & `emitBattleDefenseVfx` (`BattleDefenseVfxKind`,
-      `DEFENSE_VFX_TINTS`) fire strictly during `phaseTicks` in `[0, 28)` and fade
-      cleanly over ticks `20..27` while emitting `0` particles on normal turns and
-      non-trigger states: `"lucky-dodge"` on `burstResult` + `lastGrade === "great"`
-      emits a mint-aqua `softGlow`, expanding shield `energyRing`, and 5 ascending
-      perimeter `sparkle`s on `anchor: "fae"`; `"counter-bell"` when `/Counter Bell/i`
-      matches `battle.message` on `burstResult` + `"great"` adds a golden `softGlow`,
-      dual expanding golden `energyRing`s, and 5 perimeter chime `sparkle`s on
-      `anchor: "critter"`; and `"treat-saver"` when `/Treat Saver/i` matches
+      `src/render/battle-choreography.ts`, Milestones 434, 481 & 558): pure
+      zero-Pixi/zero-DOM `classifyDefenseVfx` & `emitBattleDefenseVfx`
+      (`BattleDefenseVfxKind`, `DEFENSE_VFX_TINTS`) fire strictly during
+      `phaseTicks` in `[0, 28)` and fade cleanly over ticks `20..27` while emitting
+      `0` particles on normal turns and non-trigger states: `"lucky-dodge"` on
+      `burstResult` + `lastGrade === "great"` emits a mint-aqua `softGlow`,
+      expanding shield `energyRing`, and 5 ascending perimeter `sparkle`s on
+      `anchor: "fae"`; `"counter-bell"` when `/Counter Bell/i` matches
+      `battle.message` on `burstResult` + `"great"` adds a golden `softGlow`, dual
+      expanding golden `energyRing`s, and 5 perimeter chime `sparkle`s on
+      `anchor: "critter"`; `"treat-saver"` when `/Treat Saver/i` matches
       `battle.message` on `result` emits a lucky-clover `softGlow`, 4 floating
       golden-mint `sparkle`s, and 1 celebratory pastel `heart` cleanly above Fae's
-      crown on `anchor: "fae"`; and `"revive"` (Milestone 481) when
+      crown on `anchor: "fae"`; `"revive"` (Milestone 481) when
       `/Clover Wake-Up Tea/i` matches `battle.message` on `result` (coexisting
       cleanly with `"treat-saver"`) emits an emerald `softGlow`, dual rising
       concentric emerald/gold `energyRing`s, 4 ascending clover-gold `sparkle`s,
-      and 2 celebratory pastel `heart`s tinted from `DEFENSE_VFX_TINTS.revive`
-      on `anchor: "fae"`, all enforcing strict `rotation: 0` and static
-      framing coordinates under `reducedMotion`.
+      and 2 celebratory pastel `heart`s tinted from `DEFENSE_VFX_TINTS.revive` on
+      `anchor: "fae"`; `"bubble-block"` (Milestone 558) on `burstResult` when
+      `statuses.bubbled > 0` or `/\bBubble\s+(?:Block|Guard|Shield|Charm)\b/i`
+      matches emits `6` iridescent aqua/lavender/mint particles (`softGlow`,
+      popped-bubble `energyRing`, 4 drifting `sparkle` droplets) on `anchor: "fae"`;
+      and `"encore-sparkle"` (Milestone 558) on `result` or `burstResult` when
+      `lastGrade === "great"` + `greatStreak > 0` or
+      `/\bEncore\s+(?:Ribbon|Sparkle)\b/i` matches emits `7` radiant gold/blush
+      particles (`softGlow`, expanding ribbon `energyRing`, 4 ascending `sparkle`s,
+      1 celebratory crown `heart`) on `anchor: "fae"`, all enforcing strict
+      `rotation: 0` and static framing coordinates under `reducedMotion`.
 - The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
   and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
   including Milo, Cozy Bat, Gem Mole, Starry Owl, and Chef Mateo. The front-view NPC art is no longer

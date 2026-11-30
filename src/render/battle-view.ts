@@ -293,6 +293,7 @@ export class BattleViewController {
       faePose: this.lastFaePose, partyPoses: this.lastPartyPoses, overworldVisible,
       auraAlpha: this.battleCritterAura.alpha, weather: this.lastWeather,
       defeat: this.defeat.info(), foeFlips: this.lastFoeFlips, critterSpecies,
+      vfxCount: this.stage.vfxCount(),
     });
   }
 }

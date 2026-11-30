@@ -4,6 +4,12 @@ import type { BattleVfxBlend, BattleVfxParticle, BattleVfxTexture } from "./batt
 export type BossPhase2AuraStyle =
   | "starlight" | "tidal" | "blizzard" | "fiesta" | "studio" | "mystery";
 
+export const ENCORE_STAGE_AURA_TINTS: readonly [number, number, number] = [
+  0xc9a8ff,
+  0xffe478,
+  0xa8e0ff,
+];
+
 const BOSS_PHASE2_AURA_STYLES: Readonly<Record<string, BossPhase2AuraStyle>> = {
   "dream-stag": "starlight", "quartz-guardian": "starlight", "moon-owl": "starlight",
   lifeguard: "tidal", "harbor-master": "tidal", "glass-sculptor": "tidal", gull: "tidal",
@@ -104,18 +110,82 @@ function emitRibbonStyle(
 }
 
 /**
+ * Emits a Dream Memory Shrine Starlight Encore aura around `anchor: "critter"`
+ * scaling cleanly across 1★ (`3`), 2★ (`6`), and 3★ (`9` Grand Encore) Star
+ * Challenges while keeping the boss's face unobstructed. Emits 0 particles for
+ * non-Encore fights, 0-star Practice, or settled/exit/defeat phases.
+ */
+export function emitEncoreStageAuraVfx(
+  vfx: BattleVfxParticle[],
+  battle: Pick<Battle, "phase" | "encore">,
+  tick: number,
+  reducedMotion = false,
+): void {
+  const encore = battle.encore;
+  if (
+    encore === undefined || encore.modifiers.length === 0 ||
+    battle.phase === "soothed" || battle.phase === "reward" ||
+    battle.phase === "rest" || battle.phase === "run"
+  ) return;
+  const stars = Math.min(3, encore.modifiers.length);
+  const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(tick * 0.1);
+  pushAura(
+    vfx, "softGlow", "add", 0, -12,
+    (1.42 + stars * 0.12) + pulse * 0.12, (1.2 + stars * 0.08) + pulse * 0.08,
+    0, (0.2 + stars * 0.03) + pulse * 0.05, ENCORE_STAGE_AURA_TINTS[0],
+  );
+  if (stars === 1) {
+    emitFlankSparkles(
+      vfx, ENCORE_STAGE_AURA_TINTS, [[-86, -34], [86, -34]], false, tick, reducedMotion,
+    );
+    return;
+  }
+  const sway = reducedMotion ? 0 : Math.sin((tick + 12) * 0.04) * 0.05;
+  if (stars === 2) {
+    pushAura(
+      vfx, "energyRing", "normal", 0, 116,
+      1.56 + pulse * 0.1, 0.52 + pulse * 0.04, sway,
+      0.84 + pulse * 0.12, ENCORE_STAGE_AURA_TINTS[0],
+    );
+    emitFlankSparkles(
+      vfx, ENCORE_STAGE_AURA_TINTS,
+      [[-90, -48], [90, -48], [-82, 22], [82, 22]], false, tick, reducedMotion,
+    );
+    return;
+  }
+  pushAura(
+    vfx, "energyRing", "normal", 0, 116,
+    1.78 + pulse * 0.12, 0.58 + pulse * 0.04, sway,
+    0.86 + pulse * 0.12, ENCORE_STAGE_AURA_TINTS[0],
+  );
+  pushAura(
+    vfx, "energyRing", "add", 0, 116,
+    1.34 + pulse * 0.08, 0.44 + pulse * 0.03, -sway,
+    0.88 + pulse * 0.12, ENCORE_STAGE_AURA_TINTS[1],
+  );
+  emitOrbitSparkles(
+    vfx, ENCORE_STAGE_AURA_TINTS, 6, 102, -Math.PI * 0.5, 0.03, 0.06, true, tick, reducedMotion,
+  );
+}
+
+/**
  * Emits a bespoke Phase-2 watercolor aura around `anchor: "critter"` for all 18 bosses
- * while keeping the boss's face unobstructed. No-ops outside active Boss Phase 2.
+ * while keeping the boss's face unobstructed. Outside Phase 2, delegates to
+ * `emitEncoreStageAuraVfx` so 1★–3★ Dream Memory Shrine rematches glow cleanly.
  */
 export function emitBossPhase2AuraVfx(
-  vfx: BattleVfxParticle[], battle: Pick<Battle, "phase">,
+  vfx: BattleVfxParticle[], battle: Pick<Battle, "phase" | "encore">,
   view: Pick<BattleView, "bossPhase2"> | null, tick: number, reducedMotion = false,
 ): void {
-  const phase2 = view?.bossPhase2;
   if (
-    phase2 === null || phase2 === undefined || battle.phase === "soothed" ||
-    battle.phase === "reward" || battle.phase === "rest" || battle.phase === "run"
+    battle.phase === "soothed" || battle.phase === "reward" ||
+    battle.phase === "rest" || battle.phase === "run"
   ) return;
+  const phase2 = view?.bossPhase2;
+  if (phase2 === null || phase2 === undefined) {
+    emitEncoreStageAuraVfx(vfx, battle, tick, reducedMotion);
+    return;
+  }
   const style = bossPhase2AuraStyle(phase2.bossId);
   if (style === "tidal" || style === "studio") {
     emitRibbonStyle(vfx, phase2, style === "studio", tick, reducedMotion);

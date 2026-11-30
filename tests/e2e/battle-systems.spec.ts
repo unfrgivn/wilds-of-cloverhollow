@@ -1791,6 +1791,7 @@ test.describe("advanced battle systems", () => {
         width: number,
         height: number,
         capturePath: string,
+        auraCapturePath: string,
         checkTouchMenu: boolean,
       ): Promise<void> => {
         const pill = page.locator(".battle-encore-pill");
@@ -1815,6 +1816,10 @@ test.describe("advanced battle systems", () => {
         await expect(pill.locator(".battle-encore-coins")).toHaveText("+45c");
         await expect(pill.locator(".battle-encore-trophy")).toHaveText("🏆 Trophy");
         await expect(page.locator(".encore-battle-banner")).toBeHidden();
+
+        // 3★ Grand Encore Starlight Aura renders >= 9 Pixi battle VFX particles in Phase-1 command.
+        const battleInfo = (await renderInfo(page)).battle;
+        expect(battleInfo.vfxCount).toBeGreaterThanOrEqual(9);
 
         const pillBox = await pill.boundingBox();
         if (pillBox === null) {
@@ -1851,7 +1856,13 @@ test.describe("advanced battle systems", () => {
             const el = document.querySelector(".battle-encore-pill");
             return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
           });
-          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+          if (process.env.CAPTURE_M558_REVIEW === "1") {
+            if (testInfo.project.name === "chromium") {
+              await page.screenshot({ path: auraCapturePath, type: "jpeg", quality: 90 });
+            }
+          } else {
+            await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+          }
         }
       };
 
@@ -1864,6 +1875,7 @@ test.describe("advanced battle systems", () => {
           1280,
           720,
           "art/review/m521-battle-encore-pill-1280.jpg",
+          "art/review/m558-encore-stage-aura-1280.jpg",
           false,
         );
 
@@ -1898,6 +1910,7 @@ test.describe("advanced battle systems", () => {
         expect(overlaps(peekBox, dlgBox), "Peek card overlaps dialogue at 1280x720").toBe(false);
         if (
           process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          process.env.CAPTURE_M558_REVIEW !== "1" &&
           testInfo.project.name === "chromium"
         ) {
           await page.screenshot({
@@ -1920,6 +1933,7 @@ test.describe("advanced battle systems", () => {
           874,
           402,
           "art/review/m521-battle-encore-pill-874.jpg",
+          "art/review/m558-encore-stage-aura-874.jpg",
           true,
         );
         const docOverflow = await page.evaluate(

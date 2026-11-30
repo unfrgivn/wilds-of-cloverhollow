@@ -76,7 +76,7 @@ export type CloverhollowHook = {
       backdrop: { x: number; y: number; width: number; height: number } | null;
       overworldVisible: boolean; auraAlpha: number;
       weather: { kind: CozyWeatherKind; count: number };
-      defeat?: BattleDefeatRenderInfo | null;
+      defeat?: BattleDefeatRenderInfo | null; vfxCount?: number;
     };
     cutscene: CutsceneRenderInfo | null;
     wayfinder?: GuidingButterflyRenderInfo | null;

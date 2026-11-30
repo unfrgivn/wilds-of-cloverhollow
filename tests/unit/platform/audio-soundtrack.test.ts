@@ -1,0 +1,881 @@
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  loadContent,
+  parseBattleContent,
+  storyTagErrors,
+} from "../../../src/content/load";
+import { isActionFrame } from "../../../src/content/script";
+import {
+  applyHomeRecord,
+  battleView,
+  blankInput,
+  createCheck,
+  createState,
+  HOME_RECORD_AREAS,
+  isJukeboxTrack,
+  isMysteryCutscene,
+  isSoundCue,
+  isStingerCue,
+  JUKEBOX_ALBUM,
+  jukeboxTracks,
+  newCook,
+  nextRandom,
+  pickShuffleTrack,
+  rollBurstDefenseGrade,
+  setInkVariables,
+  soundCues,
+  soundtrackFor,
+  STINGER_CUES,
+  step,
+  trackAlbumEntry,
+  trackTitles,
+  type ActionFrame,
+  type AmbienceBed,
+  type Battle,
+  type CutsceneState,
+  type JukeboxTrack,
+  type MusicTrack,
+  type SoundCue,
+  type SoundtrackState,
+  type State,
+} from "../../../src/core";
+import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import { weatherBiomeForArea, type CozyWeatherKind } from "../../../src/core/weather";
+import { ambiencePan } from "../../../src/platform/ambience";
+import {
+  shouldResumeAudioOnVisible,
+  soundCueRecipe as audioSoundCueRecipe,
+  type AudioState,
+} from "../../../src/platform/audio";
+import {
+  effectRecipe,
+  type CompanionAudioEffect,
+} from "../../../src/platform/audio-effects";
+import { resolveCueRecipe } from "../../../src/platform/audio-playback";
+import { soundCueRecipe } from "../../../src/platform/audio-recipes";
+import {
+  DEFAULT_AUDIO_LEVEL,
+  DEFAULT_MUSIC_LEVEL,
+  gainForAmbienceLevel,
+  gainForAudioLevel,
+  gainForMusicLevel,
+  readAudioPreferences,
+  writeAudioPreferences,
+} from "../../../src/platform/audio-settings";
+import {
+  FOOTSTEP_CLIP_PATHS,
+  FOOTSTEP_SURFACES,
+  footstepCueRecipes,
+  footstepStepVariation,
+  footstepSurfaceOf,
+  isFootstepCue,
+  varyFootstepRecipe,
+} from "../../../src/platform/footstep-foley";
+import {
+  combineInputFrames,
+  gamepadFrame,
+  GamepadLatch,
+  type StandardGamepad,
+} from "../../../src/platform/gamepad";
+import {
+  createHomeRecordController,
+  HOME_RECORD_PREF_KEY,
+  parseHomeRecord,
+  serializeHomeRecord,
+} from "../../../src/platform/home-record-prefs";
+import { keyboardFrame } from "../../../src/platform/keyboard";
+import {
+  FRESH_START_TRACKS,
+  phraseDynamics,
+  resumeBarStep,
+  VOICE_PAN,
+} from "../../../src/platform/music";
+import {
+  AMBIENCE_JOURNAL_FILTER_HZ,
+  AMBIENCE_JOURNAL_GAIN_SCALE,
+  AMBIENCE_OPEN_FILTER_HZ,
+  battleTensionNotes,
+  DUCK_FILTER_HZ,
+  hzToMidi,
+  JOURNAL_DUCK_GAIN,
+  JOURNAL_FILTER_HZ,
+  LANTERN_SHIMMER_GAIN,
+  lanternShimmerNote,
+  nextBarAdaptiveState,
+  NORMAL_DUCK_GAIN,
+  OPEN_FILTER_HZ,
+  projectMusicMix,
+  TENSION_PERCUSSION_BOOST,
+  trackScaleMidi,
+} from "../../../src/platform/music-mix";
+import type { PreferenceAdapter } from "../../../src/platform/preference-store";
+import { scores, type InstrumentVoice, type PlayableTrack } from "../../../src/platform/scores";
+import { wave3Scores } from "../../../src/platform/scores-wave3";
+import {
+  STINGER_ARRANGEMENTS,
+  STINGER_IDS,
+  stingerCueRecipes,
+  stingerDuration,
+} from "../../../src/platform/stingers";
+import { TouchInput } from "../../../src/platform/touch";
+import { TRACK_SCALES, trackScaleNotes } from "../../../src/platform/voices";
+import {
+  resolveSoundtrackWeather,
+  WEATHER_AMBIENCE_SPECS,
+  weatherAmbiencePan,
+  weatherAmbienceSpec,
+} from "../../../src/platform/weather-ambience";
+import { resolveSoundtrack, stepJukeboxTrack } from "../../../src/shell/feedback";
+import { postcardMetadata, postcardWeatherLabel } from "../../../src/ui/postcard";
+
+const content = loadContent();
+const { world } = content;
+const newGame = content.fixtures["new-game"];
+const harness = content.fixtures.harness;
+const plaza = content.fixtures.plaza;
+if (newGame === undefined || harness === undefined || plaza === undefined) {
+  throw new Error("Missing core audio fixtures");
+}
+const baseState = createState(world, newGame);
+const none: ActionFrame = blankInput();
+
+function makeBattle(critterId: string, overrides: Partial<Battle> = {}): Battle {
+  return {
+    critterId,
+    den: null,
+    entry: { x: 100, y: 100 },
+    phase: "command",
+    message: "",
+    revealed: 0,
+    selected: 0,
+    command: null,
+    energy: 5,
+    calm: 0,
+    rest: {},
+    check: null,
+    lastGrade: null,
+    feelings: [],
+    answered: false,
+    lanternPeek: false,
+    turn: 1,
+    windUp: null,
+    rewardSticker: null,
+    phaseTicks: 0,
+    ...overrides,
+  };
+}
+
+function makeCutscene(id: string, tick = 0, tickSfx: SoundCue[] = []): CutsceneState {
+  return {
+    id,
+    tick,
+    stepIndex: 0,
+    progress: { kind: "ticks", elapsed: 0 },
+    camera: null,
+    tempActors: [],
+    actorOverrides: {},
+    emotes: [],
+    effects: [],
+    propOverrides: {},
+    flags: {},
+    tickSfx,
+    cancelHoldTicks: 0,
+    dialogueWaiting: false,
+  };
+}
+
+describe("gameplay sound cues, music room story, and lasso battle assist", () => {
+  it("derives dialogue, journal, footstep, microwave, and battle check cues cleanly", () => {
+    const positioned: State = { ...baseState, player: { x: 610, y: 345 }, facing: "up" };
+    const opened = step(world, positioned, { ...none, confirm: true }).state;
+    expect(soundCues(positioned, opened, world)).toContain("dialogue-open");
+    const typed = step(world, step(world, opened, none).state, none).state;
+    expect(soundCues(opened, typed, world)).toContain("dialogue-blip");
+    expect(soundCues(baseState, step(world, baseState, { ...none, menu: true }).state, world))
+      .toEqual(["journal-open"]);
+
+    let walkState = createState(world, harness);
+    const stepCues: string[] = [];
+    for (let i = 0; i < 32; i += 1) {
+      const next = step(world, walkState, { ...none, move: { x: 1, y: 0 } }).state;
+      stepCues.push(...soundCues(walkState, next, world));
+      walkState = next;
+    }
+    expect(stepCues).toEqual(["footstep-grass", "footstep-grass"]);
+    const stopped = step(world, walkState, none).state;
+    const blocked: State = {
+      ...stopped,
+      motion: { distance: stopped.motion.distance, moving: true },
+    };
+    expect(soundCues(stopped, blocked, world)).toEqual([]);
+
+    const readyCook: State = { ...createState(world, harness), arcade: newCook("nuggets") };
+    const cooking = step(world, readyCook, { ...none, confirm: true }).state;
+    expect(soundCues(readyCook, cooking, world)).toEqual(["cook-start"]);
+    const paused = step(world, cooking, none).state;
+    expect(soundCues(cooking, paused, world)).toEqual(["cook-frozen"]);
+
+    const frog = world.critters["fountain-frog"];
+    if (frog === undefined || frog.burst.check.kind !== "chain") {
+      throw new Error("missing fountain-frog chain check");
+    }
+    const plazaStart = createState(world, plaza);
+    const hitStart: State = { ...plazaStart, player: { x: 1080, y: 820 }, facing: "left" };
+    const battleHit = step(world, hitStart, { ...none, move: { x: -1, y: 0 } }).state;
+    expect(soundCues(hitStart, battleHit, world)).toEqual(["battle-start"]);
+
+    let chainState: State = {
+      ...plazaStart,
+      battle: makeBattle(frog.id, { phase: "check", check: createCheck(frog.burst.check, "fae") }),
+    };
+    let beats = 0;
+    let hits = 0;
+    for (const arrival of frog.burst.check.arrivals) {
+      while (chainState.battle?.check?.tick !== arrival - 1)
+        chainState = step(world, chainState, none).state;
+      const next = step(world, chainState, { ...none, confirm: true }).state;
+      const cues = soundCues(chainState, next, world);
+      beats += cues.filter((c) => c === "battle-beat").length;
+      hits += cues.filter((c) => c === "battle-hit").length;
+      chainState = next;
+    }
+    expect(beats).toBe(frog.burst.check.arrivals.length);
+    expect(hits).toBe(1);
+  });
+
+  it("plays music room xylophone story, emits chime/flute cues, and validates sound tags", () => {
+    const quiet: InkFacts = {
+      calmed: {},
+      coins: 0,
+      snacks: 0,
+      prizes: [],
+      plushesLeft: 0,
+      tickets: 0,
+    };
+    const calmBird: InkFacts = { ...quiet, calmed: { "music-bird": true } };
+    const playKnot = (ink: string, knot: string, facts = quiet, choices: number[] = []) => {
+      const lines: string[] = [];
+      const sounds: string[] = [];
+      let res = runInk(world.story, ink, { type: "start", knot }, facts);
+      let idx = 0;
+      for (let i = 0; i < 60; i += 1) {
+        if (res.line !== null) {
+          lines.push(res.line.text);
+          if (res.line.sound !== undefined) sounds.push(res.line.sound);
+        }
+        if (res.ended) break;
+        res = res.choices.length > 0
+          ? runInk(world.story, res.ink, { type: "choose", index: choices[idx++] ?? 0 }, facts)
+          : runInk(world.story, res.ink, { type: "next" }, facts);
+      }
+      return { lines, sounds, ink: res.ink };
+    };
+
+    const freshInk = createInkState(world.story, 1);
+    expect(storyTagErrors(["sound: kazoo"], {})).toEqual(['unknown sound in "sound: kazoo"']);
+    const met = playKnot(freshInk, "music_teacher", calmBird);
+    expect(inkVariable(world.story, met.ink, "song_start")).toBe(true);
+    const heard = playKnot(met.ink, "music_bird_calm", calmBird);
+    expect(heard.sounds).toEqual(["chime-red"]);
+    const solved = playKnot(heard.ink, "xylophone", calmBird, [0, 1, 3, 0]);
+    expect(solved.sounds).toEqual([
+      "chime-red",
+      "chime-yellow",
+      "chime-blue",
+      "chime-red",
+      "flute",
+    ]);
+    expect(inkVariable(world.story, solved.ink, "has_flute")).toBe(true);
+    expect(inkVariable(world.story, solved.ink, "recess")).toBe(true);
+  });
+
+  it("handles lassoAssist config, input mapping, Steady Snag, and wind-up popping", () => {
+    const rawBattle: unknown = JSON.parse(readFileSync("content/battle.json", "utf8"));
+    const parsed = parseBattleContent(rawBattle, "content/battle.json");
+    expect(parsed.lassoAssist).toMatchObject({ calm: 15, coins: 4 });
+
+    const pad = (buttons: readonly number[] = []): StandardGamepad => ({
+      mapping: "standard",
+      axes: [0, 0],
+      buttons: Array.from({ length: 16 }, (_, idx) => ({
+        pressed: buttons.includes(idx),
+        value: buttons.includes(idx) ? 1 : 0,
+      })),
+    });
+    expect(keyboardFrame(new Set(["KeyR"])).lasso).toBe(true);
+    expect(gamepadFrame([pad([4])]).lasso).toBe(true);
+    const latch = new GamepadLatch();
+    latch.update(gamepadFrame([pad([4])]));
+    latch.update(blankInput());
+    expect(latch.frame().lasso).toBe(true);
+    const touch = new TouchInput();
+    touch.tapButton("lasso");
+    expect(touch.sample().lasso).toBe(true);
+    expect(combineInputFrames(none, none, { ...none, lasso: true }).lasso).toBe(true);
+    expect(isActionFrame({ ...none, lasso: true })).toBe(true);
+
+    const plazaParty = content.fixtures["plaza-party"];
+    if (plazaParty === undefined) throw new Error("missing plaza-party fixture");
+    const base = createState(world, plazaParty);
+    const start: State = {
+      ...base,
+      ink: setInkVariables(base.ink, { has_lasso: true }),
+      battle: makeBattle("fountain-frog"),
+    };
+    const after = step(world, start, { ...none, lasso: true }).state;
+    expect(after.battle).toMatchObject({ calm: 15, lassoUsed: true, lassoSteady: true });
+    expect(after.coins).toBe(start.coins + 4);
+    expect(soundCues(start, after, world)).toEqual(expect.arrayContaining(["lasso-twirl", "coin"]));
+    expect(battleView(world, after)?.lassoAssist).toEqual({ available: false, windUp: false });
+
+    const frog = world.critters["fountain-frog"];
+    if (frog === undefined) throw new Error("missing fountain-frog");
+    const burstProbe: State = { ...start, battle: makeBattle("fountain-frog", { phase: "burst" }) };
+    let bigMissSeed = -1;
+    for (let seed = 1; seed < 5000; seed += 1) {
+      const [roll, afterBig] = nextRandom({ ...burstProbe, rng: seed });
+      if (roll >= frog.burst.bigChance || burstProbe.battle === null) continue;
+      const [grade] = rollBurstDefenseGrade(world, afterBig, burstProbe.battle, frog, false);
+      if (grade === "miss") {
+        bigMissSeed = seed;
+        break;
+      }
+    }
+    expect(bigMissSeed).toBeGreaterThan(0);
+    const normalAfter = step(world, { ...burstProbe, rng: bigMissSeed },
+      { ...none, confirm: true }).state;
+    const steadyAfter = step(
+      world,
+      {
+        ...burstProbe,
+        rng: bigMissSeed,
+        battle: burstProbe.battle === null ? null : { ...burstProbe.battle, lassoSteady: true },
+      },
+      { ...none, confirm: true },
+    ).state;
+    expect(steadyAfter.battle?.energy).toBe((normalAfter.battle?.energy ?? 0) + 1);
+    expect(steadyAfter.rng).toBe(normalAfter.rng);
+
+    const windUpStart: State = {
+      ...start,
+      battle: makeBattle("gull", {
+        windUp: { feelings: ["grumpy", "hungry"], popped: [false, false], left: 2 },
+      }),
+    };
+    const windUpAfter = step(world, windUpStart, { ...none, lasso: true }).state;
+    expect(windUpAfter.battle?.windUp?.popped).toEqual([true, false]);
+    expect(windUpAfter.coins).toBe(windUpStart.coins);
+  });
+});
+
+describe("40-track OST routing, composed scores, stingers, and footstep foley", () => {
+  it("routes title, areas, enchanted calm, battles, finale, and ducking cleanly", () => {
+    expect(soundtrackFor(world, baseState, { titleOpen: true })).toEqual({
+      track: "title",
+      ambience: "none",
+      duck: false,
+      title: "Watercolor Morning",
+    });
+
+    const areaMap: Record<string, readonly [MusicTrack, AmbienceBed]> = {
+      bedroom: ["morning-home", "none"],
+      kitchen: ["morning-home", "none"],
+      plaza: ["home", "town-breeze"],
+      cafe: ["cafe", "cafe-murmur"],
+      park: ["meadow-park", "town-breeze"],
+      boardwalk: ["coastal-trail", "ocean"],
+      sanctuary: ["sanctuary", "forest"],
+      school: ["school", "none"],
+      music: ["melody", "none"],
+      "art-room": ["canvas", "none"],
+      bay: ["bay", "ocean"],
+      pass: ["pass", "mountain-wind"],
+      lodge: ["lodge", "hearth"],
+      cavern: ["cavern", "cavern-drips"],
+      woods: ["woods", "forest"],
+      clubhouse: ["clubhouse", "none"],
+      arcade: ["arcade", "arcade-hum"],
+      mist: ["misty-path", "enchanted-shimmer"],
+      harness: ["silent", "none"],
+    };
+    for (const [area, [track, ambience]] of Object.entries(areaMap)) {
+      expect(soundtrackFor(world, { ...baseState, area }, { titleOpen: false }), area).toEqual({
+        track,
+        ambience,
+        duck: false,
+        title: trackTitles[track],
+      });
+    }
+
+    const fizzyWorld = {
+      ...world,
+      storyVariable: (_ink: string, name: string) => (name === "forest_fizzy" ? true : undefined),
+    };
+    const calmWorld = {
+      ...world,
+      storyVariable: (_ink: string, name: string) => (name === "forest_fizzy" ? false : undefined),
+    };
+    expect(soundtrackFor(fizzyWorld, { ...baseState, area: "enchanted" }, { titleOpen: false }))
+      .toMatchObject({ track: "enchanted", title: "Misty Dream" });
+    expect(soundtrackFor(calmWorld, { ...baseState, area: "enchanted" }, { titleOpen: false }))
+      .toMatchObject({ track: "enchanted-calm", title: "Ancient Tree's Song" });
+
+    expect(
+      soundtrackFor(world, { ...baseState, battle: makeBattle("fountain-frog") },
+        { titleOpen: false }).track,
+    ).toBe("battle");
+    expect(
+      soundtrackFor(world, { ...baseState, battle: makeBattle("gull") },
+        { titleOpen: false }).track,
+    ).toBe("boss");
+    expect(
+      soundtrackFor(world, { ...baseState, battle: makeBattle("hooded-kid", { calm: 100 }) },
+        { titleOpen: false }).track,
+    ).toBe("talk");
+    expect(
+      soundtrackFor(world, { ...baseState, area: "plaza", journalOpen: true },
+        { titleOpen: false }).duck,
+    ).toBe(true);
+    expect(
+      soundtrackFor(world, { ...baseState, area: "bedroom", finale: "morning" },
+        { titleOpen: false }),
+    ).toMatchObject({ track: "morning", ambience: "town-breeze", duck: false });
+  });
+
+  it("verifies all 40 jukebox tracks, scores, scales, and Wave 3 bar-quantized resume", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
+    expect(JUKEBOX_ALBUM.map((e) => e.track)).toEqual([...jukeboxTracks]);
+
+    const expectedNonSilent = Object.keys(trackTitles).filter((t) => t !== "silent");
+    expect([...jukeboxTracks].sort()).toEqual([...expectedNonSilent].sort());
+    expect(Object.keys(TRACK_SCALES).sort()).toEqual([...jukeboxTracks, "silent"].sort());
+
+    for (const id of jukeboxTracks) {
+      expect(trackTitles[id].trim().length, id).toBeGreaterThan(0);
+      const entry = trackAlbumEntry(id);
+      expect(entry.title).not.toMatch(/milo/i);
+      const score = scores[id];
+      expect(score.bpm).toBeGreaterThanOrEqual(60);
+      expect(score.bpm).toBeLessThanOrEqual(160);
+      expect(score.bars).toBeGreaterThanOrEqual(8);
+      expect(score.tracks.length).toBeGreaterThanOrEqual(2);
+      const totalSteps = score.stepsPerBar * score.bars;
+      const pitches = new Set<number>();
+      for (const track of score.tracks) {
+        expect(track.gain).toBeGreaterThan(0);
+        expect(track.gain).toBeLessThanOrEqual(1);
+        for (const [stepIdx, midi, dur, vel] of track.notes) {
+          expect(stepIdx).toBeGreaterThanOrEqual(0);
+          expect(stepIdx).toBeLessThan(totalSteps);
+          expect(dur).toBeGreaterThan(0);
+          expect(midi).toBeGreaterThanOrEqual(24);
+          expect(midi).toBeLessThanOrEqual(108);
+          expect(vel).toBeGreaterThan(0);
+          expect(vel).toBeLessThanOrEqual(1);
+          pitches.add(midi);
+        }
+      }
+      expect(pitches.size, id).toBeGreaterThanOrEqual(8);
+      expect(trackScaleNotes(id).length, id).toBeGreaterThanOrEqual(5);
+    }
+
+    const wave3Ids: readonly ("morning-home" | "meadow-park" | "coastal-trail" | "misty-path")[] = [
+      "morning-home",
+      "meadow-park",
+      "coastal-trail",
+      "misty-path",
+    ];
+    for (const id of wave3Ids) {
+      expect(scores[id]).toBe(wave3Scores[id]);
+      expect(FRESH_START_TRACKS.has(id)).toBe(false);
+    }
+    expect(resumeBarStep("morning-home", 37, 256, 16)).toBe(32);
+    expect(resumeBarStep("misty-path", 41, 192, 12)).toBe(36);
+  });
+
+  it("validates all 5 cutscene stingers and emits them on exact transitions without double-fire",
+    () => {
+      expect(STINGER_CUES).toHaveLength(5);
+      expect(STINGER_IDS).toEqual(STINGER_CUES);
+      for (const id of STINGER_CUES) {
+        expect(isStingerCue(id)).toBe(true);
+        expect(isSoundCue(id)).toBe(true);
+        const arr = STINGER_ARRANGEMENTS[id];
+        expect(stingerDuration(id)).toBe(arr.durationSec);
+        expect(arr.durationSec).toBeGreaterThanOrEqual(1.2);
+        expect(arr.durationSec).toBeLessThanOrEqual(2.8);
+        expect(new Set(arr.notes.map((n) => n.voice)).size).toBeGreaterThanOrEqual(3);
+        const recipe = stingerCueRecipes[id];
+        expect(soundCueRecipe(id)).toBe(recipe);
+        for (const seg of recipe) expect(seg.wave).not.toBe("square");
+      }
+      expect(isStingerCue("coin")).toBe(false);
+      expect(isMysteryCutscene("plaza-hood-sighting")).toBe(true);
+      expect(isMysteryCutscene("sue-bay-intro")).toBe(false);
+
+      const idle: State = { ...baseState, tick: 10, cutscene: undefined };
+      const dawn0: State = { ...idle, cutscene: makeCutscene("dawn-wakeup", 0) };
+      const dawn1: State = { ...idle, tick: 11, cutscene: makeCutscene("dawn-wakeup", 1) };
+      expect(soundCues(dawn0, dawn1, world)).toContain("stinger-dawn");
+      expect(soundCues(dawn1, { ...dawn1, tick: 12, cutscene: makeCutscene("dawn-wakeup", 2) },
+        world)).not.toContain("stinger-dawn");
+      expect(soundCues(idle, { ...idle, tick: 11, finale: "morning" }, world))
+        .toContain("stinger-dawn");
+
+      const hood0: State = { ...idle, cutscene: makeCutscene("plaza-hood-sighting", 0) };
+      const hood1: State = { ...idle, tick: 11, cutscene: makeCutscene("plaza-hood-sighting", 1) };
+      expect(soundCues(hood0, hood1, world)).toContain("stinger-hood");
+
+      const sueJoined: State = {
+        ...idle,
+        tick: 11,
+        party: [
+          ...idle.party,
+          {
+            id: "sue",
+            xp: 0,
+            x: 100,
+            y: 100,
+            facing: "down",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          },
+        ],
+      };
+      expect(soundCues(idle, sueJoined, world)).toContain("stinger-party-join");
+      expect(soundCues(idle, { ...sueJoined, finale: "morning" }, world))
+        .not.toContain("stinger-party-join");
+
+      const sealWorld = {
+        ...world,
+        storyVariable: (ink: string, name: string) =>
+          name === "seal_open" ? ink === "seal-after" : false,
+      };
+      expect(
+        soundCues({ ...idle, ink: "seal-before" }, { ...idle, tick: 11, ink: "seal-after" },
+          sealWorld),
+      ).toContain("stinger-seal-open");
+
+      const hoodBattle: State = {
+        ...idle,
+        area: "enchanted",
+        battle: makeBattle("hooded-kid", { phase: "talk" }),
+      };
+      expect(
+        soundCues(
+          hoodBattle,
+          { ...hoodBattle, tick: 11, battle: makeBattle("hooded-kid", { phase: "soothed" }) },
+          world,
+        ),
+      ).toContain("stinger-milo-reveal");
+    },
+  );
+
+  it("synthesizes 7 organic surface footsteps with variation and ships CC0 clips on disk", () => {
+    expect(FOOTSTEP_SURFACES).toEqual([
+      "grass",
+      "sand",
+      "wood",
+      "snow",
+      "stone",
+      "tile",
+      "carpet",
+    ]);
+    let totalBytes = 0;
+    for (const surface of FOOTSTEP_SURFACES) {
+      const cue = `footstep-${surface}` as const;
+      expect(isFootstepCue(cue)).toBe(true);
+      expect(footstepSurfaceOf(cue)).toBe(surface);
+      const recipe = footstepCueRecipes[cue];
+      expect(recipe.length).toBeGreaterThanOrEqual(4);
+      for (const seg of recipe) expect(seg.wave).not.toBe("square");
+      expect(resolveCueRecipe(cue, "home", 42)).toEqual(varyFootstepRecipe(surface, 42));
+
+      const diskPath = resolve(process.cwd(), "public", FOOTSTEP_CLIP_PATHS[surface]);
+      expect(existsSync(diskPath), diskPath).toBe(true);
+      totalBytes += statSync(diskPath).size;
+    }
+    expect(totalBytes).toBeLessThan(150 * 1024);
+
+    const pitches = new Set<number>();
+    for (let tick = 0; tick < 60; tick += 1) {
+      const v = footstepStepVariation(tick);
+      expect(v.pitchFactor).toBeGreaterThanOrEqual(0.94);
+      expect(v.pitchFactor).toBeLessThanOrEqual(1.06);
+      pitches.add(v.pitchFactor);
+    }
+    expect(pitches.size).toBeGreaterThan(20);
+  });
+});
+
+describe("audio preferences, stereo soundstage, phrasing, and visibility resume", () => {
+  it("loads/clamps audio preferences, computes gains, and decides visibility resume", () => {
+    expect(readAudioPreferences(null)).toEqual({
+      muted: false,
+      level: DEFAULT_AUDIO_LEVEL,
+      musicMuted: false,
+      musicLevel: DEFAULT_MUSIC_LEVEL,
+      ambienceMuted: false,
+    });
+    expect(readAudioPreferences("true").muted).toBe(true);
+    expect(readAudioPreferences('{"muted":false,"level":0.01}').level).toBe(0.25);
+    expect(readAudioPreferences('{"muted":false,"level":9}').level).toBe(1);
+    const full = {
+      muted: true,
+      level: 0.5 as const,
+      musicMuted: true,
+      musicLevel: 0.25 as const,
+      ambienceMuted: true,
+    };
+    expect(readAudioPreferences(writeAudioPreferences(full))).toEqual(full);
+    expect(gainForAudioLevel(1)).toBe(0.18);
+    expect(gainForMusicLevel(1)).toBe(0.2);
+    expect(gainForAmbienceLevel(1)).toBe(0.065);
+
+    const resumeCases: readonly [boolean, AudioState, boolean][] = [
+      [false, "interrupted", true],
+      [false, "suspended", true],
+      [false, "running", false],
+      [false, "closed", false],
+      [false, "unavailable", false],
+      [true, "interrupted", false],
+      [true, "suspended", false],
+    ];
+    for (const [hidden, state, expected] of resumeCases) {
+      expect(shouldResumeAudioOnVisible(hidden, state)).toBe(expected);
+    }
+  });
+
+  it("balances VOICE_PAN, shapes phraseDynamics, and spatializes ambiencePan", () => {
+    const allVoices: readonly InstrumentVoice[] = [
+      "piano",
+      "celesta",
+      "marimba",
+      "harp",
+      "flute",
+      "bass",
+      "pad",
+      "chip",
+      "shaker",
+      "woodblock",
+    ];
+    expect(Object.keys(VOICE_PAN).sort()).toEqual([...allVoices].sort());
+    for (const voice of allVoices) {
+      expect(VOICE_PAN[voice]).toBeGreaterThanOrEqual(-0.4);
+      expect(VOICE_PAN[voice]).toBeLessThanOrEqual(0.4);
+    }
+
+    expect(phraseDynamics(4, 256, 1, "harp", 64)).toEqual(phraseDynamics(4, 256, 1, "harp", 64));
+    expect(phraseDynamics(3, 256, 0, "piano", 60).gainScale)
+      .toBeCloseTo(phraseDynamics(19, 256, 0, "piano", 60).gainScale, 8);
+    expect(phraseDynamics(8, 256, 0, "bass", 48).microDelaySec).toBe(0);
+    expect(phraseDynamics(0, 256, 0, "harp", 60).sparkleMidi).toBeNull();
+    expect(phraseDynamics(0, 256, 1, "harp", 60).sparkleMidi).toBe(72);
+    expect(phraseDynamics(0, 256, 1, "harp", 77).sparkleMidi).toBeNull();
+
+    expect(ambiencePan("none", 7)).toBe(0);
+    const forestSamples = Array.from({ length: 12 }, (_, seed) => ambiencePan("forest", seed));
+    expect(forestSamples.some((p) => p < 0)).toBe(true);
+    expect(forestSamples.some((p) => p > 0)).toBe(true);
+    for (const pan of forestSamples) {
+      expect(pan).toBeGreaterThanOrEqual(-0.55);
+      expect(pan).toBeLessThanOrEqual(0.55);
+    }
+  });
+});
+
+describe("adaptive music mix, weather ambience, and home record player", () => {
+  it("projects journal warm filter, lantern shimmer, battle tension, and UI foley recipes", () => {
+    expect(
+      projectMusicMix(world, { ...baseState, area: "plaza", journalOpen: true }, {
+        titleOpen: false,
+        jukeboxActive: false,
+        track: "home",
+        duck: true,
+      }),
+    ).toEqual({
+      journalWarm: true,
+      lanternLayer: false,
+      tensionLayer: false,
+      filterCutoffHz: JOURNAL_FILTER_HZ,
+      duckGain: JOURNAL_DUCK_GAIN,
+      ambienceFilterHz: AMBIENCE_JOURNAL_FILTER_HZ,
+      ambienceGainScale: AMBIENCE_JOURNAL_GAIN_SCALE,
+    });
+
+    expect(
+      projectMusicMix(world, { ...baseState, area: "plaza", journalOpen: false }, {
+        titleOpen: false,
+        jukeboxActive: false,
+        track: "home",
+        duck: true,
+      }),
+    ).toMatchObject({
+      journalWarm: false,
+      filterCutoffHz: DUCK_FILTER_HZ,
+      duckGain: NORMAL_DUCK_GAIN,
+      ambienceFilterHz: AMBIENCE_OPEN_FILTER_HZ,
+    });
+
+    expect(
+      projectMusicMix(world, { ...baseState, area: "woods", lantern: true }, {
+        titleOpen: false,
+        jukeboxActive: false,
+        track: "woods",
+        duck: false,
+      }).lanternLayer,
+    ).toBe(true);
+    expect(
+      projectMusicMix(world, { ...baseState, area: "woods", lantern: true }, {
+        titleOpen: false,
+        jukeboxActive: true,
+        track: "woods",
+        duck: false,
+      }),
+    ).toMatchObject({ lanternLayer: false, filterCutoffHz: OPEN_FILTER_HZ });
+
+    const gull = world.critters.gull;
+    if (gull === undefined) throw new Error("missing gull");
+    expect(
+      projectMusicMix(
+        world,
+        { ...baseState, battle: makeBattle("gull", { calm: Math.ceil(gull.calmMax / 2) }) },
+        { titleOpen: false, jukeboxActive: false, track: "boss", duck: false },
+      ).tensionLayer,
+    ).toBe(true);
+    expect(TENSION_PERCUSSION_BOOST).toBe(1.18);
+
+    expect(nextBarAdaptiveState(false, true, 5)).toBe(false);
+    expect(nextBarAdaptiveState(false, true, 0)).toBe(true);
+    expect(nextBarAdaptiveState(true, false, 7, true)).toBe(false);
+    expect(hzToMidi(440)).toBe(69);
+    expect(trackScaleMidi("home").every((m) => m >= 79 && m <= 93)).toBe(true);
+    expect(lanternShimmerNote("home", 0, 16, 0)).toMatchObject({
+      voice: "celesta",
+      gain: LANTERN_SHIMMER_GAIN,
+    });
+    expect(battleTensionNotes("home", 0, 16, 0)).toEqual([]);
+    expect(battleTensionNotes("boss", 0, 16, 0).some((n) => n.voice === "bass")).toBe(true);
+
+    const organicEffects: readonly CompanionAudioEffect[] = [
+      "paper-flip",
+      "sticker-peel",
+      "atlas-pin",
+    ];
+    for (const effect of organicEffects) {
+      const recipe = effectRecipe(effect);
+      expect(recipe.length).toBeGreaterThanOrEqual(3);
+      for (const seg of recipe) {
+        expect(seg.wave).not.toBe("square");
+        expect(seg.gain).toBeLessThanOrEqual(0.06);
+      }
+    }
+    expect(audioSoundCueRecipe("journal-open").find((s) => s.wave === "noise")?.attack).toBe(0.006);
+  });
+
+  it("defines weather ambience specs, stereo pan, indoor hushing, and postcard weather stamps",
+    () => {
+      const activeWeathers: readonly Exclude<CozyWeatherKind, "clear">[] = [
+        "sunshower",
+        "breeze-petals",
+        "snow-flurry",
+        "twilight-fireflies",
+      ];
+      expect(weatherAmbienceSpec("clear")).toBeNull();
+      expect(weatherAmbiencePan("clear", 5)).toBe(0);
+      for (const kind of activeWeathers) {
+        const spec = weatherAmbienceSpec(kind);
+        expect(spec).toBe(WEATHER_AMBIENCE_SPECS[kind]);
+        if (spec !== null) {
+          expect(["sine", "triangle"]).toContain(spec.waveform);
+          expect(spec.bedGain).toBeLessThanOrEqual(0.05);
+          const samples = Array.from({ length: 12 }, (_, seed) => weatherAmbiencePan(kind, seed));
+          expect(samples.some((p) => p < 0) && samples.some((p) => p > 0)).toBe(true);
+        }
+      }
+
+      const plazaState: State = { ...baseState, area: "plaza" };
+      expect(resolveSoundtrackWeather(plazaState, "sunshower", true)).toBe("clear");
+      expect(resolveSoundtrackWeather(plazaState, "sunshower", false)).toBe("sunshower");
+      const indoorAreas = Object.keys(world.areas).filter(
+        (id) => id !== "harness" && weatherBiomeForArea(id) === "indoor",
+      );
+      expect(indoorAreas.length).toBeGreaterThanOrEqual(19);
+      for (const id of indoorAreas) {
+        expect(resolveSoundtrackWeather({ ...plazaState, area: id }, "sunshower", false))
+          .toBe("clear");
+      }
+
+      expect(postcardWeatherLabel("clear")).toBe("");
+      expect(postcardWeatherLabel("sunshower")).toBe("Rainbow Sunshower");
+      expect(
+        postcardMetadata("plaza", "Cloverhollow Plaza", "Cloverhollow", ["Maddie"], "sunshower")
+          .subcaption,
+      ).toBe("Cloverhollow · with Maddie · Rainbow Sunshower");
+    },
+  );
+
+  it("overrides bedroom/clubhouse music via Home Record prefs and shuffles deterministically",
+    async () => {
+      expect([...HOME_RECORD_AREAS].sort()).toEqual(["bedroom", "clubhouse"]);
+      expect(isJukeboxTrack("festival")).toBe(true);
+      expect(isJukeboxTrack("silent")).toBe(false);
+
+      const bedroomBase: SoundtrackState = {
+        track: "home",
+        ambience: "none",
+        duck: false,
+        title: trackTitles.home,
+      };
+      expect(applyHomeRecord({ ...baseState, area: "bedroom" }, bedroomBase, "festival"))
+        .toMatchObject({ track: "festival", title: "Cloverhollow Jubilee" });
+      expect(applyHomeRecord({ ...baseState, area: "plaza" }, bedroomBase, "festival"))
+        .toBe(bedroomBase);
+      expect(
+        applyHomeRecord(
+          { ...baseState, area: "clubhouse", arcade: newCook("nuggets") },
+          bedroomBase,
+          "festival",
+        ),
+      ).toBe(bedroomBase);
+      expect(
+        resolveSoundtrack(world, { ...baseState, area: "bedroom" }, null, true, "festival")
+          .soundtrack.track,
+      ).toBe("title");
+
+      const festIdx = jukeboxTracks.indexOf("festival");
+      expect(stepJukeboxTrack(world, { ...baseState, area: "clubhouse" }, null, 1, false,
+        "festival")).toBe(jukeboxTracks[(festIdx + 1) % jukeboxTracks.length]);
+
+      expect(pickShuffleTrack([], null, 0)).toBeNull();
+      const pool: readonly JukeboxTrack[] = ["festival", "arcade", "taco", "enchanted-calm"];
+      for (let seed = 0; seed < 20; seed += 1) {
+        const picked = pickShuffleTrack(pool, "festival", seed);
+        expect(picked).not.toBe("festival");
+        expect(pool).toContain(picked);
+      }
+
+      expect(HOME_RECORD_PREF_KEY).toBe("cloverhollow-home-record");
+      expect(parseHomeRecord(serializeHomeRecord("canvas"))).toBe("canvas");
+      expect(parseHomeRecord('{"track":"silent"}')).toBeNull();
+      const stored = new Map<string, string>();
+      const adapter: PreferenceAdapter = {
+        get: async (key) => stored.get(key) ?? null,
+        set: async (key, value) => {
+          stored.set(key, value);
+        },
+      };
+      const ctrl = createHomeRecordController(adapter);
+      await ctrl.ready;
+      ctrl.set("melody");
+      await new Promise((r) => setTimeout(r, 0));
+      const reloaded = createHomeRecordController(adapter);
+      await reloaded.ready;
+      expect(reloaded.get()).toBe("melody");
+    },
+  );
+});

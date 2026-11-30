@@ -1,0 +1,369 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  bunHash,
+  longFlowTimeout,
+  openHarness,
+  playAfter,
+  readBattle,
+  readHash,
+  readState,
+  renderInfo,
+  resetPaused,
+  step,
+} from "./helpers";
+
+test.describe.configure({ timeout: longFlowTimeout });
+
+function thresholds(): number[] {
+  const parsed: unknown = JSON.parse(readFileSync("content/levels.json", "utf8"));
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error("levels.json is not an object");
+  }
+  const record: Record<string, unknown> = Object.fromEntries(Object.entries(parsed));
+  const list: unknown = record.thresholds;
+  if (!Array.isArray(list)) throw new Error("content/levels.json has no thresholds");
+  const numbers = list.filter((entry): entry is number => typeof entry === "number");
+  if (numbers.length !== list.length) throw new Error("levels.json thresholds are not numbers");
+  return numbers;
+}
+
+function catalogueCount(file: string, field: string): number {
+  const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+  if (typeof parsed !== "object" || parsed === null) throw new Error(`${file} is not an object`);
+  const record: Record<string, unknown> = Object.fromEntries(Object.entries(parsed));
+  const list: unknown = record[field];
+  if (!Array.isArray(list)) throw new Error(`${file} has no ${field}`);
+  return list.length;
+}
+
+async function pickPaused(page: Page, label: string): Promise<void> {
+  await page.goto("./");
+  await page.waitForFunction(() => Boolean(window.__cloverhollow));
+  await page.keyboard.press("q");
+  await step(page, 2);
+  await page.locator(".qa-option", { hasText: label }).click();
+  await step(page, 2);
+  await expect(page.locator(".qa-badge")).toContainText(label);
+}
+
+type SaveMark = { tick: number; hash: string } | null;
+const lastSave = async (page: Page): Promise<SaveMark> =>
+  page.evaluate(() => window.__cloverhollow?.save.last() ?? null);
+const titleMode = async (page: Page): Promise<string | null> =>
+  page.evaluate(() => window.__cloverhollow?.boot.title() ?? null);
+
+test.describe("QA Tools and Ending Credits", () => {
+  test(
+    "QA menu loads a pack with real keys and never writes the player slot",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      await page.goto("./");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      const before = await page.evaluate(() => {
+        localStorage.setItem("CapacitorStorage.cloverhollow-save", "player-save-sentinel");
+        return localStorage.getItem("CapacitorStorage.cloverhollow-save");
+      });
+      await page.keyboard.press("q");
+      await step(page, 2);
+      await expect(page.locator(".qa-menu")).toBeVisible();
+      if (testInfo.project.name === "chromium") {
+        await expect(page).toHaveScreenshot("qa-menu.png");
+      }
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("z");
+      await step(page, 2);
+      const pack = await page.evaluate(() => window.__cloverhollow?.qa.packs()[1] ?? null);
+      if (pack === null) throw new Error("QA pack missing");
+      expect(await page.evaluate(() => window.__cloverhollow?.qa.active())).toBe(true);
+      await expect(page.locator(".qa-menu")).toBeHidden();
+      await expect(page.locator(".title-screen")).toBeHidden();
+      expect(await titleMode(page)).toBeNull();
+      await expect(page.locator(".qa-badge")).toBeVisible();
+      await expect(page.locator(".qa-badge")).toContainText(pack.label);
+      expect((await readState(page)).tick).toBe(pack.tick);
+      expect(await readHash(page)).toBe(pack.hash);
+
+      const saveLast = await lastSave(page);
+      const beforePosition = (await readState(page)).player;
+      await page.keyboard.down("ArrowRight");
+      await step(page, 20);
+      await page.keyboard.up("ArrowRight");
+      expect((await readState(page)).player.x).toBeGreaterThan(beforePosition.x);
+      expect(
+        await page.evaluate(() => localStorage.getItem("CapacitorStorage.cloverhollow-save")),
+      ).toBe(before);
+      expect(await lastSave(page)).toEqual(saveLast);
+    },
+  );
+
+  test("picked QA pack keeps the real-time loop ticking", async ({ page }) => {
+    await page.goto("./");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await page.keyboard.press("q");
+    await expect(page.locator(".qa-menu")).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("z");
+    await expect(page.locator(".qa-badge")).toBeVisible();
+
+    const picked = await readState(page);
+    await expect
+      .poll(async () => (await readState(page)).tick, { timeout: 10_000 })
+      .toBeGreaterThan(picked.tick);
+    const before = await readState(page);
+    await page.keyboard.down("ArrowRight");
+    await expect
+      .poll(async () => (await readState(page)).player.x, { timeout: 10_000 })
+      .toBeGreaterThan(before.player.x);
+    await page.keyboard.up("ArrowRight");
+  });
+
+  test("URL ?qa= boots named pack and unknown QA URL freezes cleanly", async ({ page }) => {
+    await page.goto("./?qa=jordan");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await expect(page.locator(".qa-badge")).toContainText("Jordan at Pinecone Pass");
+    expect(await page.evaluate(() => window.__cloverhollow?.qa.active())).toBe(true);
+
+    await page.addInitScript(() => {
+      localStorage.setItem("CapacitorStorage.cloverhollow-save", "player-save-sentinel");
+    });
+    await page.goto("./?qa=not-a-real-pack");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await expect(page.locator(".qa-error")).toContainText("Known saves");
+    const before = await readState(page);
+    await step(page, 20);
+    expect((await readState(page)).tick).toBe(before.tick);
+    expect(
+      await page.evaluate(() => localStorage.getItem("CapacitorStorage.cloverhollow-save")),
+    ).toBe("player-save-sentinel");
+    expect(await lastSave(page)).toBeNull();
+  });
+
+  test("GUI console cheats, inline QA saves, and Clean Reset isolate player slot", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("CapacitorStorage.cloverhollow-save", "player-save-sentinel");
+    });
+    await openHarness(page);
+    await resetPaused(page, "new-game");
+    await expect(page.locator(".qa-console")).toHaveCount(0);
+
+    // Hold Q >= 500ms opens GUI console; edits enter QA Sandbox without touching player save.
+    await page.keyboard.down("q");
+    await page.waitForTimeout(560);
+    await page.keyboard.up("q");
+    await expect(page.locator(".qa-console")).toBeVisible();
+    await expect(page.locator(".qa-console-mode")).toHaveText("Live game (edits enter QA)");
+
+    await page.locator('[data-qa-slider="coins"]').fill("250");
+    await expect(page.locator(".qa-console-mode")).toHaveText("Sandbox");
+    await expect(page.locator(".qa-badge")).toContainText("QA · Sandbox");
+    await page.locator('[data-qa-slider="snacks"]').fill("15");
+    await page.locator('[data-qa-slider="tickets"]').fill("120");
+    await page.locator('[data-qa-slider="level"]').fill("5");
+    await page.locator('[data-qa-tool="lasso"]').click();
+    await page.locator('[data-qa-toggle="keepsakes"]').click();
+    await page.locator('[data-qa-toggle="gems"]').click();
+    await page.locator('[data-qa-toggle="fish"]').click();
+    await page.locator('[data-qa-action="stickers-all"]').click();
+
+    const edited = await readState(page);
+    expect(edited.coins).toBe(250);
+    expect(edited.snacks).toBe(15);
+    expect(edited.tickets).toBe(120);
+    expect(edited.xp).toBe(thresholds()[4]);
+    expect(edited.stickers).toHaveLength(catalogueCount("content/stickers.json", "catalogue"));
+    expect(
+      await page.evaluate(() => localStorage.getItem("CapacitorStorage.cloverhollow-save")),
+    ).toBe("player-save-sentinel");
+
+    // Saves tab creates an inline QA slot and switches to another pack.
+    await pickPaused(page, "Jordan at Pinecone Pass");
+    await page.keyboard.press("`");
+    await page.locator('[data-qa-tab="saves"]').click();
+    await page.locator("[data-qa-slot-input]").fill("inline-slot");
+    await page.locator("[data-qa-slot-save]").click();
+    await expect(page.locator('.qa-console-pack[data-id="slot:inline-slot"]')).toBeVisible();
+
+    // Clean Reset clears QA mode, stale state, and player slot.
+    await page.locator("[data-qa-reset]").click();
+    await expect(page.locator(".qa-console")).toBeHidden();
+    await expect(page.locator(".qa-badge")).toBeHidden();
+    expect(await page.evaluate(() => window.__cloverhollow?.qa.active())).toBe(false);
+    await expect
+      .poll(async () => (await renderInfo(page)).area, { timeout: 10_000 })
+      .toBe("bedroom");
+    expect((await readState(page)).coins).toBe(0);
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => localStorage.getItem("CapacitorStorage.cloverhollow-save")),
+        { timeout: 5_000 },
+      )
+      .toBeNull();
+  });
+
+  test("phone touch QA trigger hides over Journal, Photo Mode, and Battle", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 874, height: 402 },
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await expect(page.locator(".qa-touch-trigger")).toBeHidden();
+
+      await resetPaused(page, "plaza");
+      const html = page.locator("html");
+      const trigger = page.locator(".qa-touch-trigger");
+      await expect(trigger).toBeVisible();
+
+      // Journal hides trigger; closing restores it.
+      await page.locator(".touch-menu").click();
+      await step(page, 1);
+      await expect(html).toHaveAttribute("data-journal", "open");
+      await expect(trigger).toBeHidden();
+      await page.locator(".journal-close").click();
+      await step(page, 1);
+      await expect(trigger).toBeVisible();
+
+      // Photo Mode hides trigger; Escape restores it.
+      await page.keyboard.press("p");
+      await step(page, 1);
+      await expect(html).toHaveAttribute("data-photo", "on");
+      await expect(trigger).toBeHidden();
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      await expect(trigger).toBeVisible();
+
+      // Battle hides trigger; running restores it.
+      const toFrog: readonly [string, number][] = [
+        ["ArrowDown", 25],
+        ["ArrowLeft", 15],
+        ["ArrowDown", 50],
+        ["ArrowLeft", 35],
+      ];
+      for (const [key, ticks] of toFrog) {
+        await page.keyboard.down(key);
+        await step(page, ticks);
+        await page.keyboard.up(key);
+      }
+      await expect(html).toHaveAttribute("data-battle", "open");
+      await expect(trigger).toBeHidden();
+
+      const tap = async (selector: string): Promise<void> => {
+        const bounds = await page.locator(selector).boundingBox();
+        if (bounds === null) throw new Error(`${selector} is not visible`);
+        await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+        await step(page, 2);
+      };
+      for (let guard = 0; guard < 16; guard += 1) {
+        const battle = await readBattle(page);
+        if (battle?.phase === "command" && battle.revealed >= battle.message.length) break;
+        await tap(".sticker-dialogue");
+      }
+      await tap(".battle-command:has-text('Run')");
+      for (let guard = 0; guard < 8 && (await readBattle(page)) !== null; guard += 1) {
+        await tap(".sticker-dialogue");
+      }
+      expect(await readBattle(page)).toBeNull();
+      await expect(trigger).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(
+    "ending credits show friends, decoded stickers, and Continue returns to the dream",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const kid = "tests/sim/scripts/new-game/golden-kid.json";
+      const path = "tests/sim/scripts/new-game/golden-ending.json";
+      const expectedHash = bunHash(path, "new-game");
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await page.evaluate(() => window.__cloverhollow?.save.clear());
+      await resetPaused(page, "new-game");
+
+      const marks: { choice: SaveMark; dream: SaveMark } = { choice: null, dream: null };
+      await playAfter(page, kid, path, async () => {
+        const state = await readState(page);
+        const dialogue = state.dialogue;
+        if (
+          dialogue?.knot === "milo_calm" &&
+          dialogue.choices.length > 0 &&
+          dialogue.revealed >= dialogue.text.length &&
+          marks.choice === null
+        ) {
+          expect(dialogue.choices).toEqual(["Watch the tree glow", "Not yet"]);
+          marks.choice = await lastSave(page);
+        }
+        if (
+          state.finale === "morning" &&
+          state.area === "bedroom" &&
+          state.dialogue === null &&
+          state.transition === null &&
+          marks.dream === null
+        ) {
+          await expect.poll(() => lastSave(page)).not.toEqual(marks.choice);
+          marks.dream = await lastSave(page);
+        }
+      });
+
+      expect(await readHash(page)).toBe(await expectedHash);
+      expect(await readState(page)).toMatchObject({
+        area: "kitchen",
+        finale: "credits",
+        dialogue: null,
+      });
+
+      const credits = (await renderInfo(page)).credits;
+      expect(
+        credits?.entries
+          .filter((entry) => entry.section === "friends")
+          .map((entry) => entry.name),
+      ).toEqual(["Maddie", "Sue", "Jordan"]);
+      expect(credits?.entries.map((entry) => entry.name)).toContain("Milo");
+
+      const creditsScreen = page.locator(".credits-screen");
+      await expect(creditsScreen).toBeVisible();
+      await expect(page.locator(".credits-entry-image").first()).toBeVisible();
+      if (testInfo.project.name === "chromium") {
+        await expect(page).toHaveScreenshot("ending-credits-1280.png");
+      }
+
+      // Credits slot still holds the dream save; after beat, Continue returns to Enchanted Forest.
+      expect(marks.dream).not.toBeNull();
+      expect(await lastSave(page)).toEqual(marks.dream);
+
+      await page.keyboard.press("z");
+      await step(page, 2);
+      expect(await titleMode(page)).toBeNull();
+      await expect(creditsScreen).toBeVisible();
+      await step(page, 12);
+      await page.keyboard.press("z");
+      await step(page, 2);
+      expect(await titleMode(page)).toBe("continue");
+      await expect(creditsScreen).toBeHidden();
+
+      await page.keyboard.press("z");
+      await step(page, 1);
+      expect(await titleMode(page)).toBeNull();
+      expect(await readHash(page)).toBe(marks.dream?.hash);
+      expect(await readState(page)).toMatchObject({
+        area: "enchanted",
+        finale: null,
+        dialogue: null,
+      });
+      expect(errors).toEqual([]);
+    },
+  );
+});

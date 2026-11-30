@@ -1,0 +1,436 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  longFlowTimeout,
+  openHarness,
+  readState,
+  renderInfo,
+  resetPaused,
+  step,
+  walk,
+} from "./helpers";
+import type { State } from "../../src/core";
+
+test.describe.configure({ timeout: longFlowTimeout });
+
+async function tapKey(page: Page, key: string, waitAfter = 2): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, 1);
+  await page.keyboard.up(key);
+  if (waitAfter > 0) await step(page, waitAfter);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function patchState(
+  page: Page,
+  mutate: (state: State) => State,
+  inkVars?: Record<string, boolean | number>,
+): Promise<State> {
+  const current = await readState(page);
+  let nextState = mutate(current);
+  if (inkVars !== undefined) {
+    const inkObj: unknown = JSON.parse(nextState.ink);
+    if (isRecord(inkObj) && isRecord(inkObj.variablesState)) {
+      const vars: Record<string, unknown> = { ...inkObj.variablesState };
+      for (const [key, value] of Object.entries(inkVars)) vars[key] = value;
+      nextState = {
+        ...nextState,
+        ink: JSON.stringify({ ...inkObj, variablesState: vars }),
+      };
+    }
+  }
+  const payload = JSON.stringify({ version: 11, state: nextState });
+  const imported = await page.evaluate(async (raw) => {
+    const hook = window.__cloverhollow;
+    if (hook?.save.importBackup === undefined) return false;
+    return hook.save.importBackup(raw);
+  }, payload);
+  expect(imported, "importBackup should accept patched state").toBe(true);
+  await step(page, 2);
+  return readState(page);
+}
+
+async function openMinigameDialogue(
+  page: Page,
+  expectedGame: string,
+  choiceMatcher?: (choice: string) => boolean,
+): Promise<void> {
+  await tapKey(page, "z", 2);
+  for (let tries = 0; tries < 45; tries += 1) {
+    const state = await readState(page);
+    if (state.arcade?.game === expectedGame) return;
+    if (state.dialogue === null) {
+      await tapKey(page, "z", 2);
+      continue;
+    }
+    if (state.dialogue.revealed < state.dialogue.text.length) {
+      await tapKey(page, "z", 1);
+      continue;
+    }
+    if (state.dialogue.choices.length > 0) {
+      const targetIndex =
+        choiceMatcher === undefined
+          ? 0
+          : Math.max(0, state.dialogue.choices.findIndex(choiceMatcher));
+      for (let move = 0; move < targetIndex; move += 1) {
+        await tapKey(page, "ArrowDown", 1);
+      }
+      await tapKey(page, "z", 2);
+      continue;
+    }
+    await tapKey(page, "z", 2);
+  }
+  throw new Error(`Did not enter ${expectedGame} minigame`);
+}
+
+async function dismissArcadeResult(page: Page): Promise<void> {
+  for (let tries = 0; tries < 25; tries += 1) {
+    if ((await readState(page)).arcade === null) return;
+    await tapKey(page, "z", 2);
+  }
+  expect((await readState(page)).arcade).toBeNull();
+}
+
+function clawPupSpec(): { speed: number; x: number; z: number } {
+  const content: unknown = JSON.parse(readFileSync("content/arcade.json", "utf8"));
+  if (
+    !isRecord(content) ||
+    !isRecord(content.claw) ||
+    typeof content.claw.speed !== "number" ||
+    !Array.isArray(content.claw.heap)
+  ) {
+    throw new Error("content/arcade.json missing claw spec");
+  }
+  const pup: unknown = content.claw.heap.find(
+    (entry) => isRecord(entry) && entry.prize === "pup-plush",
+  );
+  if (!isRecord(pup) || typeof pup.x !== "number" || typeof pup.z !== "number") {
+    throw new Error("content/arcade.json missing pup-plush");
+  }
+  return { speed: content.claw.speed, x: pup.x, z: pup.z };
+}
+
+test.describe("Arcade and Valley Minigames", () => {
+  test("Arcade machines (Claw, Skee-Ball, Boop-a-Mole, Comet Cruise) play cleanly", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("./?qa=arcade-open");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await page.evaluate(() => window.__cloverhollow?.pause());
+    await step(page, 2);
+
+    // 1. Claw Machine: slide + push over Pup Plush, win prize, exit cleanly.
+    await walk(page, "y", 540);
+    await walk(page, "x", 885);
+    await walk(page, "y", 505);
+    await openMinigameDialogue(page, "claw");
+    await expect(page.locator(".arcade-machine")).toBeVisible();
+    const clawState = (await readState(page)).arcade;
+    if (clawState?.game !== "claw") throw new Error("Expected claw game");
+    const pup = clawPupSpec();
+    await page.keyboard.down("z");
+    await step(page, 1 + Math.ceil((pup.x - clawState.x) / pup.speed));
+    await page.keyboard.up("z");
+    await step(page, 1);
+    expect((await readState(page)).arcade?.phase).toBe("aiming");
+    await page.keyboard.down("z");
+    await step(page, 1 + Math.ceil((pup.z - clawState.z) / pup.speed));
+    await page.keyboard.up("z");
+    for (let i = 0; i < 60; i += 1) {
+      if ((await readState(page)).arcade?.phase === "result") break;
+      await step(page, 10);
+    }
+    const clawResult = await readState(page);
+    expect(clawResult.prizes).toContain("pup-plush");
+    await dismissArcadeResult(page);
+    await expect(page.locator(".arcade-machine")).toBeHidden();
+
+    // 2. Skee-Ball: lock aim and roll all 5 balls to result, then exit cleanly.
+    await walk(page, "x", 820);
+    await walk(page, "y", 593);
+    await tapKey(page, "ArrowRight", 1);
+    await openMinigameDialogue(page, "skee");
+    await expect(page.locator(".skee-overlay")).toBeVisible();
+    for (let ball = 0; ball < 5; ball += 1) {
+      for (let wait = 0; wait < 40; wait += 1) {
+        const cur = (await readState(page)).arcade;
+        if (cur?.phase === "aiming" || cur?.phase === "result") break;
+        await step(page, 5);
+      }
+      if ((await readState(page)).arcade?.phase === "result") break;
+      await tapKey(page, "z", 1);
+      await page.keyboard.down("z");
+      await step(page, 12);
+      await page.keyboard.up("z");
+      for (let wait = 0; wait < 40; wait += 1) {
+        const cur = (await readState(page)).arcade;
+        if (cur?.phase === "aiming" || cur?.phase === "result") break;
+        await step(page, 5);
+      }
+    }
+    expect((await readState(page)).arcade?.phase).toBe("result");
+    await dismissArcadeResult(page);
+    await expect(page.locator(".skee-overlay")).toBeHidden();
+
+    // 3. Boop-a-Mole: boop the first popped mole with its key, then finish round cleanly.
+    await walk(page, "y", 540);
+    await walk(page, "x", 305);
+    await walk(page, "y", 480);
+    await openMinigameDialogue(page, "mole");
+    await expect(page.locator(".mole-overlay")).toBeVisible();
+    const moleKey: Record<string, string> = {
+      up: "ArrowUp",
+      left: "ArrowLeft",
+      middle: "z",
+      right: "ArrowRight",
+      down: "ArrowDown",
+    };
+    for (let wait = 0; wait < 200; wait += 1) {
+      const cur = (await readState(page)).arcade;
+      if (cur?.game === "mole" && cur.phase === "playing" && cur.stage === "up") {
+        const hole = cur.order[cur.mole] ?? "middle";
+        await tapKey(page, moleKey[hole] ?? "z", 1);
+        break;
+      }
+      await step(page, 2);
+    }
+    const afterBoop = (await readState(page)).arcade;
+    expect(afterBoop?.game === "mole" ? afterBoop.booped : 0).toBeGreaterThanOrEqual(1);
+    await expect(page.locator(".mole-pop")).toHaveText("Boop!");
+    for (let wait = 0; wait < 80; wait += 1) {
+      if ((await readState(page)).arcade?.phase === "result") break;
+      await step(page, 40);
+    }
+    expect((await readState(page)).arcade?.phase).toBe("result");
+    await dismissArcadeResult(page);
+    await expect(page.locator(".mole-overlay")).toBeHidden();
+
+    // 4. Comet Cruise: steer into a star lane with real arrows, catch a star, exit cleanly.
+    await walk(page, "y", 505);
+    await walk(page, "x", 380);
+    await walk(page, "y", 455);
+    await openMinigameDialogue(page, "comet");
+    await expect(page.locator(".comet-overlay")).toBeVisible();
+    for (let wait = 0; wait < 120; wait += 1) {
+      if ((await readState(page)).arcade?.phase === "playing") break;
+      await step(page, 2);
+    }
+    const cometStart = (await readState(page)).arcade;
+    if (cometStart?.game !== "comet") throw new Error("Expected comet game");
+    const targetStar = cometStart.objects.find(
+      (item) => item.kind === "star" && item.lane !== cometStart.lane,
+    );
+    const targetLane = targetStar?.lane ?? 0;
+    for (let tries = 0; tries < 4; tries += 1) {
+      const cur = (await readState(page)).arcade;
+      if (cur?.game !== "comet" || cur.lane === targetLane) break;
+      await tapKey(page, targetLane < cur.lane ? "ArrowLeft" : "ArrowRight", 1);
+    }
+    let caughtStar = false;
+    for (let wait = 0; wait < 120; wait += 1) {
+      const cur = (await readState(page)).arcade;
+      if (cur?.game === "comet" && cur.caught > 0) caughtStar = true;
+      if (cur?.phase === "result") break;
+      await step(page, 20);
+    }
+    expect(caughtStar).toBe(true);
+    expect((await readState(page)).arcade?.phase).toBe("result");
+    await dismissArcadeResult(page);
+    await expect(page.locator(".comet-overlay")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("Bubblegum Bay Fishing catches a fish with real keys and Pack up exits on touch", async ({
+    page,
+    browser,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "bay");
+    await patchState(
+      page,
+      (state) => ({
+        ...state,
+        player: { x: 1520, y: 280 },
+        facing: "down",
+        wild: [],
+      }),
+      { visited_bay: true, sue_joined: true, has_map: true },
+    );
+
+    await openMinigameDialogue(page, "fish");
+    await expect(page.locator(".fish-overlay")).toBeVisible();
+
+    // Cast once power reaches >= 0.55.
+    for (let i = 0; i < 120; i += 1) {
+      const cur = (await readState(page)).arcade;
+      if (cur?.game === "fish" && cur.phase === "aim" && cur.power >= 0.55) break;
+      await step(page, 2);
+    }
+    await tapKey(page, "z", 1);
+
+    // Wait for bite, hook it, then track fishPos with held/released Z until caught.
+    for (let i = 0; i < 400; i += 1) {
+      const cur = (await readState(page)).arcade;
+      if (cur?.game === "fish" && cur.phase === "bite") break;
+      await step(page, 2);
+    }
+    await tapKey(page, "z", 1);
+    expect((await renderInfo(page)).arcade?.phase).toBe("reeling");
+
+    let holding = false;
+    for (let i = 0; i < 520; i += 1) {
+      const cur = (await readState(page)).arcade;
+      if (cur?.game !== "fish" || cur.phase !== "reeling") break;
+      const wantHold = cur.hookPos < cur.fishPos - 0.02;
+      if (wantHold !== holding) {
+        if (wantHold) await page.keyboard.down("z");
+        else await page.keyboard.up("z");
+        holding = wantHold;
+      }
+      await step(page, 2);
+    }
+    if (holding) await page.keyboard.up("z");
+
+    const resultState = await readState(page);
+    expect(resultState.arcade?.game).toBe("fish");
+    expect(resultState.arcade?.phase).toBe("result");
+    await dismissArcadeResult(page);
+    await expect(page.locator(".fish-overlay")).toBeHidden();
+    expect(Object.keys((await readState(page)).caughtFish ?? {}).length).toBeGreaterThan(0);
+
+    // Touch Pack up button exits fishing cleanly without casting.
+    const touchCtx = await browser.newContext({
+      viewport: { width: 874, height: 402 },
+      hasTouch: true,
+    });
+    const touchPage = await touchCtx.newPage();
+    try {
+      await touchPage.goto("./?touch=1");
+      await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+      await resetPaused(touchPage, "bay");
+      await patchState(
+        touchPage,
+        (state) => ({
+          ...state,
+          player: { x: 1495, y: 315 },
+          facing: "right",
+          wild: [],
+        }),
+        { visited_bay: true, sue_joined: true, has_map: true },
+      );
+      await touchPage.locator(".sticker-prompt").tap();
+      await step(touchPage, 160);
+      await touchPage.locator(".sticker-choice").first().tap();
+      await step(touchPage, 160);
+      await touchPage.locator(".sticker-dialogue").tap();
+      await step(touchPage, 6);
+
+      expect((await readState(touchPage)).arcade?.game).toBe("fish");
+      const packUp = touchPage.locator("button.fish-escape");
+      await expect(packUp).toHaveText("Pack up");
+      await packUp.tap();
+      await step(touchPage, 4);
+      expect((await readState(touchPage)).arcade).toBeNull();
+      await expect(touchPage.locator(".fish-overlay")).toBeHidden();
+    } finally {
+      await touchCtx.close();
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("Clubhouse Microwave Cook and Chef Mateo's Taco Truck play and exit cleanly", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+
+    // 1. Clubhouse Microwave Cook: heat dino nuggets to golden (120 ticks) and collect snacks.
+    await resetPaused(page, "clubhouse");
+    const clubStart = await patchState(page, (state) => state, {
+      clubhouse_claimed: true,
+      fridge_fixed: true,
+      has_microwave: true,
+      has_nuggets: true,
+    });
+    await walk(page, "y", 415);
+    await walk(page, "x", 585);
+    await tapKey(page, "ArrowUp", 1);
+    await openMinigameDialogue(page, "cook", (choice) => choice.includes("dino nuggets"));
+
+    await page.keyboard.down("z");
+    await step(page, 120);
+    await page.keyboard.up("z");
+    for (let i = 0; i < 20; i += 1) {
+      if ((await readState(page)).arcade?.phase === "result") break;
+      await step(page, 5);
+    }
+    const cookResult = (await readState(page)).arcade;
+    expect(cookResult?.game).toBe("cook");
+    expect(cookResult?.message).toContain("DING! Golden and perfect!");
+    await dismissArcadeResult(page);
+    expect((await readState(page)).snacks).toBe(clubStart.snacks + 3);
+
+    // 2. Chef Mateo's Taco Truck: build an order by clicking painted topping bowls and finish.
+    await resetPaused(page, "hills");
+    await patchState(
+      page,
+      (state) => ({
+        ...state,
+        critters: { ...state.critters, "taco-chef": "calm" },
+        player: { x: 1410, y: 760 },
+        facing: "right",
+        wild: [],
+      }),
+      { taco_chef_out: true },
+    );
+
+    await openMinigameDialogue(page, "taco", (choice) => choice.includes("Taco Truck"));
+    await expect(page.locator(".taco-stage")).toBeVisible();
+    const stageBox = await page.locator(".taco-stage").boundingBox();
+    if (stageBox === null) throw new Error("Missing .taco-stage box");
+    await page.mouse.click(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2);
+    await step(page, 2);
+
+    const serving = (await readState(page)).arcade;
+    if (serving?.game !== "taco") throw new Error("Expected taco serving phase");
+    expect(serving.phase).toBe("serving");
+
+    const recipe = serving.orders[0]?.recipe ?? [];
+    expect(recipe.length).toBe(3);
+    for (const topping of recipe) {
+      const bowl = page.locator(`.taco-bowl[data-topping="${topping}"]`);
+      const bowlBox = await bowl.boundingBox();
+      if (bowlBox === null) throw new Error(`Missing bowl box for ${topping}`);
+      await page.mouse.click(bowlBox.x + bowlBox.width / 2, bowlBox.y + bowlBox.height / 2);
+      await step(page, 2);
+    }
+
+    const cleared = (await readState(page)).arcade;
+    expect(cleared?.game === "taco" ? cleared.phase : null).toBe("order-clear");
+    await expect(page.locator(".taco-order-banner")).toContainText("ORDER UP!");
+
+    // Step the remaining shift timer to result and dismiss cleanly.
+    for (let wait = 0; wait < 120; wait += 1) {
+      if ((await readState(page)).arcade?.phase === "result") break;
+      await step(page, 40);
+    }
+    expect((await readState(page)).arcade?.phase).toBe("result");
+    await dismissArcadeResult(page);
+    await expect(page.locator(".taco-stage")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+});

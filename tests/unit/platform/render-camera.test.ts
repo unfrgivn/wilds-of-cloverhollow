@@ -1,0 +1,646 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { ambientFor, type AmbientFlyer } from "../../../src/content/ambient";
+import { hiddenPositions } from "../../../src/content/area-checks";
+import { loadContent, parseArea } from "../../../src/content/load";
+import {
+  createState,
+  faeBox,
+  propCovers,
+  surfaceAt,
+  type Area,
+  type Battle,
+  type BattleView,
+  type Point,
+  type Prop,
+  type PropState,
+  type State,
+} from "../../../src/core";
+import { flyerAt } from "../../../src/render/ambient";
+import { selectFaeAnimation } from "../../../src/render/animation";
+import { computeBattleChoreography } from "../../../src/render/battle-choreography";
+import {
+  addCameraTrauma,
+  CameraDirector,
+  clampCameraToArea,
+  clampZoomToArea,
+  computeParallaxOffset,
+  createCameraTraumaState,
+  detectTraumaImpulse,
+  DIALOGUE_ZOOM,
+  extractInkCurrentTags,
+  followCamera,
+  interpolatePoint,
+  MAX_CAMERA_ZOOM,
+  MAX_SHAKE_X,
+  MAX_SHAKE_Y,
+  MIN_CAMERA_ZOOM,
+  parseCameraTags,
+  resolveDialogueFocus,
+  screenToWorld,
+  smoothFollowCamera,
+  stepCameraTrauma,
+  worldToScreen,
+} from "../../../src/render/camera";
+import { evaluateOverworldEmotes, type OverworldEmoteInput } from "../../../src/render/emotes";
+import { fadeAlpha, transitionZoom } from "../../../src/render/fade";
+import {
+  companionIdlePose,
+  fairyHover,
+  idleBreathing,
+  roamerHop,
+  sitSquash,
+  walkPose,
+} from "../../../src/render/motion";
+import {
+  classifyFootstepEffect,
+  computeGrassTuftSway,
+  FOOTSTEP_VFX_STYLES,
+  GRASS_TUFT_POOL_SIZE,
+  isNearWaterShore,
+  sampleNearbyGrassTufts,
+} from "../../../src/render/overworld-effects";
+import {
+  computeCompanionEmoteSpecs,
+  computeGlowTransform,
+  computeLanternMote,
+  LANTERN_MOTE_COUNT,
+} from "../../../src/render/overworld-render";
+import {
+  generateColdPressPaperGrainPixels,
+  generateCssPaperGrainPixels,
+  PAPER_GRAIN_LIVE_ALPHA,
+  PAPER_GRAIN_PAUSED_ALPHA,
+  PAPER_GRAIN_SIZE,
+} from "../../../src/render/paper-grain";
+import { computeOverworldCameraFrame } from "../../../src/render/view-projections";
+import { areaBannerEnvelope, areaBannerInfo } from "../../../src/ui/area-banner";
+import { clampPromptPosition } from "../../../src/ui/sticker";
+
+const { world, fixtures } = loadContent();
+
+function areaOf(id: string): Area {
+  const area = world.areas[id];
+  if (area === undefined) throw new Error(`missing area ${id}`);
+  return area;
+}
+
+function stateFor(areaName: string): State {
+  const fixture = fixtures[areaName];
+  if (fixture !== undefined) return createState(world, fixture);
+  const area = areaOf(areaName);
+  const spawn = Object.keys(area.spawns)[0];
+  if (spawn === undefined) throw new Error(`area ${areaName} has no spawns`);
+  return createState(world, { area: areaName, spawn });
+}
+
+function makeBattle(overrides: Partial<Battle> = {}): Battle {
+  return {
+    critterId: "frog",
+    den: null,
+    entry: { x: 500, y: 500 },
+    phase: "command",
+    message: "",
+    revealed: 0,
+    selected: 0,
+    command: null,
+    energy: 5,
+    calm: 0,
+    rest: {},
+    check: null,
+    lastGrade: null,
+    feelings: [],
+    answered: false,
+    lanternPeek: false,
+    turn: 1,
+    windUp: null,
+    rewardSticker: null,
+    phaseTicks: 0,
+    ...overrides,
+  };
+}
+
+function makeBattleView(battle: Battle, overrides: Partial<BattleView> = {}): BattleView {
+  return {
+    critterId: battle.critterId,
+    critterName: "Chaos Frog",
+    battleHeight: 145,
+    auraCentre: { x: 256, y: 256 },
+    bodyCentre: { x: 256, y: 256 },
+    phase: battle.phase,
+    activeActor: { id: "fae", name: "Fae" },
+    message: battle.message,
+    revealed: battle.revealed,
+    commands: [
+      { id: "soothe", label: "Soothe", detail: null, disabled: false, feeling: null },
+      { id: "play", label: "Play", detail: null, disabled: false, feeling: null },
+      { id: "cast", label: "Cast", detail: null, disabled: false, feeling: null },
+      { id: "juggle", label: "Juggle", detail: null, disabled: false, feeling: null },
+      { id: "snack", label: "Snack", detail: null, disabled: false, feeling: null },
+      { id: "run", label: "Run", detail: null, disabled: false, feeling: null },
+    ],
+    selected: battle.selected,
+    energy: battle.energy,
+    energyMax: 5,
+    magic: 4,
+    magicMax: 4,
+    calm: battle.calm,
+    calmMax: 100,
+    check: null,
+    hint: null,
+    feelings: null,
+    windUp: null,
+    puff: 0,
+    lastGrade: battle.lastGrade,
+    rewardSticker: battle.rewardSticker,
+    talk: null,
+    sparkle: null,
+    fluteAssist: null,
+    burstSoften: 0,
+    lassoAssist: null,
+    lassoSteady: false,
+    treatTray: null,
+    partyVitals: [],
+    allyTargetTray: null,
+    firstStrike: null,
+    statuses: [],
+    activeBadges: [],
+    ...overrides,
+  };
+}
+
+function makeDialogue(
+  knot: string,
+  text = "Hello there!",
+  partnerPoint?: Point,
+): NonNullable<State["dialogue"]> {
+  return {
+    knot,
+    speaker: "Friend",
+    text,
+    revealed: text.length,
+    choices: [],
+    selected: 0,
+    ended: false,
+    ...(partnerPoint !== undefined ? { partnerPoint } : {}),
+  };
+}
+
+describe("follow camera, 120Hz interpolation, procedural motion, and battle choreography", () => {
+  const view = { width: 960, height: 720 };
+  const area = { width: 2000, height: 1200 };
+  const deadZone = { x: 80, y: 60 };
+
+  it("centers, respects dead zone, clamps edges, maps screen coords, and interpolates", () => {
+    expect(followCamera(undefined, { x: 1000, y: 600 }, view, area, deadZone))
+      .toEqual({ x: 520, y: 240 });
+    expect(followCamera({ x: 520, y: 240 }, { x: 1010, y: 605 }, view, area, deadZone))
+      .toEqual({ x: 520, y: 240 });
+    expect(followCamera(undefined, { x: 0, y: 0 }, view, area, deadZone)).toEqual({ x: 0, y: 0 });
+    expect(followCamera(undefined, { x: 2000, y: 1200 }, view, area, deadZone))
+      .toEqual({ x: 1040, y: 480 });
+    expect(followCamera(undefined, { x: 100, y: 100 }, view, { width: 400, height: 300 }, deadZone))
+      .toEqual({ x: -280, y: -210 });
+    expect(worldToScreen({ x: 520, y: 240 }, { x: 0, y: 0 }, 960, 720, 1280, 720))
+      .toEqual({ x: 680, y: 240 });
+
+    const a = { x: 100, y: 200 };
+    const b = { x: 140, y: 260 };
+    expect(interpolatePoint(a, b, 0)).toEqual(a);
+    expect(interpolatePoint(a, b, 0.5)).toEqual({ x: 120, y: 230 });
+    expect(interpolatePoint(a, b, 1.5)).toEqual(b);
+
+    const prev = { x: 520, y: 240 };
+    const player = { x: 1080, y: 600 };
+    expect(smoothFollowCamera(prev, player, "right", view, area, deadZone, true))
+      .toEqual(followCamera(prev, player, view, area, deadZone));
+    const target = followCamera(prev, { x: player.x + 22, y: player.y }, view, area, deadZone);
+    const damped = smoothFollowCamera(prev, player, "right", view, area, deadZone, false);
+    expect(damped.x).toBeCloseTo(prev.x + (target.x - prev.x) * 0.14, 5);
+  });
+
+  it("computes procedural overworld motion and battle choreography poses and VFX", () => {
+    expect(walkPose(42, 126, false)).toEqual({
+      offsetX: 0,
+      offsetY: 0,
+      scaleX: 1,
+      scaleY: 1,
+      rotation: 0,
+    });
+    expect(walkPose(126 * 0.25, 126, true, false).offsetY).toBeCloseTo(-2.5, 4);
+    expect(walkPose(72 * 0.25, 72, true, true).offsetY).toBeCloseTo(-7, 4);
+    expect(idleBreathing(11 * Math.PI, 0, 0.015).scaleY).toBeCloseTo(1.015, 3);
+    expect(fairyHover(0, 0).offsetY).toBeLessThan(0);
+    expect(sitSquash(30, 30).scaleY).toBeCloseTo(0.9, 4);
+    expect(sitSquash(37, 30).scaleY).toBe(1);
+    expect(roamerHop(15, true, true, 50, 45, "left").offsetY).toBeCloseTo(-12, 3);
+
+    const partyIds = ["maddie", "sue", "jordan"] as const;
+    const partyCommands: Record<string, string | null> = {
+      maddie: "play",
+      sue: "cast",
+      jordan: "juggle",
+    };
+    const faeTurn = makeBattle({ phase: "command", selected: 0, actorIndex: 0 });
+    expect(
+      computeBattleChoreography(faeTurn, makeBattleView(faeTurn), 10, partyIds, partyCommands)
+        .fae.offsetX,
+    ).toBe(16);
+
+    const greatSoothe = makeBattle({
+      phase: "result",
+      command: "soothe",
+      lastGrade: "great",
+      phaseTicks: 6,
+    });
+    const choreo = computeBattleChoreography(greatSoothe, null, 20, partyIds, partyCommands);
+    expect(choreo.vfx.some((p) => p.texture === "energyRing")).toBe(true);
+    expect(choreo.vfx.some((p) => p.texture === "heart")).toBe(true);
+    expect(choreo.vfx.some((p) => p.texture === "sparkle")).toBe(true);
+
+    const missBurst = makeBattle({ phase: "burstResult", lastGrade: "miss", phaseTicks: 3 });
+    const recoil = computeBattleChoreography(missBurst, null, 20, partyIds, partyCommands);
+    expect(recoil.fae.offsetX).toBeLessThan(-5);
+    expect(Math.hypot(recoil.stageShake.x, recoil.stageShake.y)).toBeGreaterThan(0);
+
+    const soothed = makeBattle({ phase: "soothed", phaseTicks: 30 });
+    expect(
+      computeBattleChoreography(soothed, null, 34, partyIds, partyCommands).auraScaleBoost,
+    ).toBeCloseTo(1.45, 4);
+  });
+});
+
+describe("camera director, trauma shake, parallax, ground VFX, and paper grain", () => {
+  it("frames dialogue partners, clamps zoom, parses Ink camera tags, and steps CameraDirector",
+    () => {
+      const plaza = areaOf("plaza");
+      const bedroom = areaOf("bedroom");
+      const base = stateFor("plaza");
+      const player: Point = { x: 600, y: 600 };
+
+      expect(resolveDialogueFocus(world, base, player)).toBeNull();
+      const withPartnerState: State = {
+        ...base,
+        dialogue: makeDialogue("custom", "Hi!", { x: 700, y: 640 }),
+      };
+      const withPartner = resolveDialogueFocus(world, withPartnerState, player);
+      expect(withPartner?.framing).toBe("dialogue");
+      expect(withPartner?.focus.x).toBeCloseTo(600 * 0.55 + 700 * 0.45, 5);
+      expect(resolveDialogueFocus(world, withPartnerState, player, { focus: { x: 875, y: 518 } }))
+        .toEqual({ focus: { x: 875, y: 518 }, framing: "directive" });
+
+      const view = { width: 960, height: 720 };
+      expect(clampZoomToArea(0.85, view, bedroom)).toBe(1);
+      expect(clampZoomToArea(1.8, view, bedroom)).toBe(MAX_CAMERA_ZOOM);
+      expect(clampZoomToArea(0.5, view, plaza)).toBe(MIN_CAMERA_ZOOM);
+      expect(clampCameraToArea({ x: -500, y: -500 }, view, plaza, 1)).toEqual({ x: 0, y: 0 });
+      const sample: Point = { x: 615.5, y: 402.25 };
+      const back = screenToWorld(
+        worldToScreen(sample, { x: 240, y: 120 }, 960, 720, 1280, 720, 1.07),
+        { x: 240, y: 120 },
+        960,
+        720,
+        1280,
+        720,
+        1.07,
+      );
+      expect(back.x).toBeCloseTo(sample.x, 6);
+      expect(back.y).toBeCloseTo(sample.y, 6);
+
+      const modernInk = JSON.stringify({
+        currentFlowName: "DEFAULT_FLOW",
+        flows: {
+          DEFAULT_FLOW: {
+            outputStream: [
+              "^Look!", "\n", "#", "^cam: 640, 420", "/#", "#", "^zoom: 1.12", "/#",
+              "#", "^shake: 0.5", "/#",
+            ],
+          },
+        },
+      });
+      expect(parseCameraTags(extractInkCurrentTags(modernInk))).toEqual({
+        focus: { x: 640, y: 420 },
+        zoom: 1.12,
+        shake: 0.5,
+      });
+
+      const pausedFrame = new CameraDirector().step({
+        world,
+        area: plaza,
+        state: base,
+        previousState: undefined,
+        width: 1280,
+        height: 720,
+        viewWidth: 1280,
+        viewHeight: 720,
+        resolution: 1,
+        doorFadeTicks: world.tunables.doorFadeTicks,
+        paused: true,
+        reducedMotion: false,
+        alpha: 1,
+      });
+      const baseline = computeOverworldCameraFrame({
+        area: plaza,
+        state: base,
+        previousState: undefined,
+        previousCamera: undefined,
+        width: 1280,
+        height: 720,
+        viewWidth: 1280,
+        viewHeight: 720,
+        resolution: 1,
+        doorFadeTicks: world.tunables.doorFadeTicks,
+        paused: true,
+        reducedMotion: false,
+        alpha: 1,
+      });
+      expect(pausedFrame.zoom).toBe(1);
+      expect(pausedFrame.zoomScale).toBe(baseline.zoomScale);
+
+      const liveDirector = new CameraDirector();
+      let last = pausedFrame;
+      for (let i = 0; i < 40; i += 1) {
+        last = liveDirector.step({
+          world,
+          area: plaza,
+          state: {
+            ...base,
+            tick: i + 1,
+            dialogue: makeDialogue("talk", "Hi!", { x: base.player.x + 90, y: base.player.y }),
+          },
+          previousState: undefined,
+          width: 1280,
+          height: 720,
+          viewWidth: 1280,
+          viewHeight: 720,
+          resolution: 1,
+          doorFadeTicks: world.tunables.doorFadeTicks,
+          paused: false,
+          reducedMotion: false,
+          alpha: 1,
+        });
+      }
+      expect(last.framing).toBe("dialogue");
+      expect(last.zoom).toBeCloseTo(DIALOGUE_ZOOM, 2);
+    },
+  );
+
+  it("handles camera trauma decay, parallax clamping, surface footstep VFX, tufts, and grain",
+    () => {
+      const base = stateFor("plaza");
+      expect(detectTraumaImpulse(base, { ...base, battle: makeBattle() })).toBe(0.45);
+      expect(
+        detectTraumaImpulse(
+          { ...base, battle: makeBattle({ phase: "check", command: "together" }) },
+          {
+            ...base,
+            battle: makeBattle({ phase: "result", command: "together", lastGrade: "great" }),
+          },
+        ),
+      ).toBe(0.72);
+
+      let trauma = addCameraTrauma(createCameraTraumaState(), 0.8, 10);
+      const first = stepCameraTrauma(trauma, 10, {
+        reducedMotion: false,
+        paused: false,
+        areaId: "plaza",
+      });
+      expect(Math.abs(first.offset.x)).toBeLessThanOrEqual(MAX_SHAKE_X);
+      expect(Math.abs(first.offset.y)).toBeLessThanOrEqual(MAX_SHAKE_Y);
+      trauma = first.state;
+      for (let t = 11; t <= 45; t += 1) {
+        trauma = stepCameraTrauma(trauma, t, {
+          reducedMotion: false,
+          paused: false,
+          areaId: "plaza",
+        }).state;
+      }
+      expect(trauma.trauma).toBe(0);
+      expect(
+        stepCameraTrauma(addCameraTrauma(createCameraTraumaState(), 1, 20), 20, {
+          reducedMotion: true,
+          paused: false,
+          areaId: "plaza",
+        }).offset,
+      ).toEqual({ x: 0, y: 0 });
+
+      expect(
+        computeParallaxOffset({ x: 5000, y: -5000 }, { width: 2000, height: 1200 },
+          { width: 960, height: 720 }, 0.04, 12, true),
+      ).toEqual({ x: -12, y: 12 });
+      expect(
+        computeParallaxOffset({ x: 1000, y: 400 }, { width: 2000, height: 1200 },
+          { width: 960, height: 720 }, 0.04, 18, false),
+      ).toEqual({ x: 0, y: 0 });
+
+      const parkMap = world.surfaces.park;
+      const parkArea = areaOf("park");
+      if (parkMap === undefined) throw new Error("missing park surface");
+      expect(classifyFootstepEffect(surfaceAt(parkMap, { x: 745, y: 585 }), "park",
+        { x: 745, y: 585 })).toBe("grass-fleck");
+      expect(isNearWaterShore("sanctuary", { x: 320, y: 340 }, "grass")).toBe(true);
+      expect(Object.keys(FOOTSTEP_VFX_STYLES)).toHaveLength(5);
+
+      const tufts = sampleNearbyGrassTufts(parkMap, parkArea, { x: 745, y: 585 });
+      expect(tufts.length).toBeGreaterThan(0);
+      expect(tufts.length).toBeLessThanOrEqual(GRASS_TUFT_POOL_SIZE);
+      expect(
+        computeGrassTuftSway({ x: 500, y: 500 }, [{ x: 485, y: 500, moving: true }], 12, 42, false)
+          .bend,
+      ).toBeGreaterThan(0);
+      expect(
+        computeGrassTuftSway({ x: 500, y: 500 }, [{ x: 485, y: 500, moving: true }], 12, 42, true),
+      ).toEqual({ rotation: 0, scaleX: 1, scaleY: 1, bend: 0 });
+
+      expect(PAPER_GRAIN_SIZE).toBe(256);
+      expect(PAPER_GRAIN_LIVE_ALPHA).toBe(0.05);
+      expect(PAPER_GRAIN_PAUSED_ALPHA).toBe(0.035);
+      const grainA = generateColdPressPaperGrainPixels(32);
+      const grainB = generateColdPressPaperGrainPixels(32);
+      expect(Array.from(grainA)).toEqual(Array.from(grainB));
+      const cssGrain = generateCssPaperGrainPixels(32);
+      expect(cssGrain[0]).toBe(0x5a);
+    },
+  );
+});
+
+describe("animation, door fade, ambient flyers, canopies, and sticker prompt geometry", () => {
+  it("selects Fae animations, door fades, transitionZoom, and clamped prompt positions", () => {
+    expect(selectFaeAnimation("right", { distance: 40, moving: false }, 6, 120))
+      .toEqual({ animation: "idle_left", frame: 0, mirror: true });
+    expect(selectFaeAnimation("down", { distance: 20, moving: true }, 6, 120))
+      .toEqual({ animation: "walk_down", frame: 1, mirror: false });
+
+    expect(fadeAlpha(null, 18)).toBe(0);
+    expect(fadeAlpha({ target: { area: "x", spawn: "y" }, phase: "out", elapsed: 9 }, 18))
+      .toBe(0.5);
+    expect(transitionZoom(null, 18)).toBe(1);
+    expect(transitionZoom({ target: { area: "x", spawn: "y" }, phase: "out", elapsed: 18 }, 18))
+      .toBeCloseTo(1.022, 5);
+    expect(transitionZoom({ target: { area: "x", spawn: "y" }, phase: "in", elapsed: 0 }, 18))
+      .toBeCloseTo(0.972, 5);
+
+    const insets = { top: 8, right: 12, bottom: 10, left: 20 };
+    expect(clampPromptPosition(0, 0, 100, 40, 874, 402, insets)).toEqual({ x: 70, y: 48 });
+    expect(clampPromptPosition(900, 900, 100, 40, 874, 402, insets)).toEqual({ x: 812, y: 384 });
+  });
+
+  it("moves ambient flyers by arc length, validates definitions, and checks ambient atlas", () => {
+    const flyer: AmbientFlyer = {
+      id: "test",
+      animation: "butterfly_pink",
+      path: [[0, 0], [100, 0], [100, 100], [0, 100]],
+      loopTicks: 200,
+      phase: 0,
+      frameTicks: 10,
+      size: 20,
+    };
+    const start = flyerAt(flyer, 0);
+    expect(flyerAt(flyer, 50)).toMatchObject({ x: 100, y: 4, flip: false });
+    expect(flyerAt(flyer, 150).flip).toBe(true);
+    expect(flyerAt(flyer, 200)).toEqual(start);
+
+    expect(() =>
+      parseArea(
+        {
+          id: "test",
+          name: "Test",
+          width: 200,
+          height: 200,
+          walkable: [[0, 0], [200, 0], [200, 200]],
+          blockers: [],
+          triggers: [],
+          interactables: [],
+          critters: [],
+          npcs: [],
+          spawns: {},
+          ambient: [{ ...flyer, loopTicks: 119 }],
+        },
+        "ambient-short.json",
+      ),
+    ).toThrow();
+
+    const atlasRaw: unknown = JSON.parse(readFileSync("public/assets/ambient/ambient.json",
+      "utf8"));
+    const animations = typeof atlasRaw === "object" && atlasRaw !== null && "animations" in atlasRaw
+      ? atlasRaw.animations
+      : {};
+    for (const area of Object.values(world.areas)) {
+      for (const f of ambientFor(area)) expect(animations).toHaveProperty(f.animation);
+    }
+  });
+
+  it("handles canopy hiding exemption and Bubblegum Bay palm canopy coverage", () => {
+    const harness = areaOf("harness");
+    const radius = world.tunables.playerRadius;
+    const xs = harness.walkable.map(([x]) => x);
+    const ys = harness.walkable.map(([, y]) => y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const propState: PropState = {
+      flat: false,
+      hidden: false,
+      frame: "shade",
+      shadow: null,
+      footprint: [],
+      front: { left: x0, step: x1 - x0, ys: [y1 + 200] },
+      silhouette: { left: x0, step: x1 - x0, columns: [[[y0, y1]]] },
+    };
+    const shade: Prop = {
+      id: "shade",
+      kind: "shade",
+      x: 0,
+      y: 0,
+      flip: false,
+      canopy: false,
+      painted: false,
+      state: "default",
+      rules: [],
+      states: { default: propState },
+    };
+    expect(hiddenPositions({ ...harness, props: [shade] }, radius).length).toBeGreaterThan(0);
+    expect(hiddenPositions({ ...harness, props: [{ ...shade, canopy: true }] }, radius))
+      .toEqual([]);
+
+    const bay = areaOf("bay");
+    const palm = bay.props.find((p) => p.id === "palm-top-left");
+    const palmState = palm?.states.default;
+    if (palm === undefined || palmState === undefined) throw new Error("missing palm-top-left");
+    expect(palm.canopy).toBe(true);
+    expect(propCovers(palmState, { x: 200, y: 250 }, faeBox)).toBeGreaterThan(0.25);
+  }, 60_000);
+});
+
+describe("area banners, overworld emotes, companion idle poses, and reduced-motion parity", () => {
+  it("formats area banners and eases banner envelope across fade-in, hold, and fade-out", () => {
+    expect(areaBannerInfo(world, "harness")).toBeNull();
+    expect(areaBannerInfo(world, "does-not-exist")).toBeNull();
+    expect(areaBannerInfo(world, "bay")).toEqual({ title: "Bubblegum Bay", region: null });
+    expect(areaBannerInfo(world, "cafe")).toEqual({
+      title: "Bon Appetit Café",
+      region: "Cloverhollow",
+    });
+    expect(areaBannerEnvelope(0).opacity).toBe(0);
+    expect(areaBannerEnvelope(0.5)).toEqual({ opacity: 1, offsetY: 0 });
+    expect(areaBannerEnvelope(1).opacity).toBe(0);
+  });
+
+  it("evaluates overworld emotes, companion idle poses, and holds steady under reducedMotion",
+    () => {
+      const sample = (tick: number, reducedMotion?: boolean): OverworldEmoteInput => ({
+        areaId: "park",
+        tick,
+        player: { x: 400, y: 400 },
+        dialogueOpen: false,
+        roamers: [
+          { x: 300, y: 360, height: 64, notice: 4, noticeTicks: 24, chasing: false },
+          { x: 520, y: 380, height: 68, notice: 27, noticeTicks: 24, chasing: true },
+        ],
+        calmedCritters: [{ x: 440, y: 410, height: 58, index: 1 }],
+        nappingMembers: [{ x: 360, y: 420, height: 50, stillTicks: 300, index: 0 }],
+        recentTalk: { x: 460, y: 390, height: 114, elapsed: 12 },
+        ...(reducedMotion === undefined ? {} : { reducedMotion }),
+      });
+
+      expect(evaluateOverworldEmotes({ ...sample(10), areaId: "harness" })).toEqual([]);
+      expect(evaluateOverworldEmotes({ ...sample(10), dialogueOpen: true })).toEqual([]);
+
+      const reduced10 = evaluateOverworldEmotes(sample(10, true));
+      const reduced55 = evaluateOverworldEmotes(sample(55, true));
+      expect(reduced10.map((e) => e.texture)).toEqual([
+        "emoteQuestion",
+        "emoteExclaim",
+        "emoteNote",
+        "emoteZzz",
+        "emoteHeart",
+      ]);
+      expect(reduced10).toEqual(reduced55);
+      for (const emote of reduced10) expect(emote.rotation).toBe(0);
+
+      const live10 = evaluateOverworldEmotes(sample(10, false));
+      expect(live10).toEqual(evaluateOverworldEmotes(sample(10)));
+      expect(live10).not.toEqual(evaluateOverworldEmotes(sample(55, false)));
+
+      for (let i = 0; i < LANTERN_MOTE_COUNT; i += 1) {
+        const a = computeLanternMote(i, LANTERN_MOTE_COUNT, 500, 400, 10, 1, true);
+        const b = computeLanternMote(i, LANTERN_MOTE_COUNT, 500, 400, 95, 1, true);
+        expect(a).toEqual(b);
+        expect(a.alpha).toBeCloseTo(0.42, 6);
+      }
+
+      const glow = { id: "g1", frame: "glow_arrow", point: { x: 540, y: 420 } };
+      expect(computeGlowTransform(glow, { x: 500, y: 400 }, 10, 0, 1, true))
+        .toEqual(computeGlowTransform(glow, { x: 500, y: 400 }, 65, 0, 1, true));
+
+      const compA = computeCompanionEmoteSpecs({ x: 320, y: 410 }, 50, 20, { x: 360, y: 410 },
+        15, true);
+      const compB = computeCompanionEmoteSpecs({ x: 320, y: 410 }, 50, 26, { x: 360, y: 410 },
+        62, true);
+      expect(compA).toEqual(compB);
+      for (const item of compA) expect(item.rotation).toBe(0);
+
+      expect(companionIdlePose("maddie", 179, 55, 1)).toEqual(idleBreathing(55, 2.6));
+      expect(companionIdlePose("maddie", 240, 20, 0).scaleX).toBeCloseTo(1.035, 4);
+      expect(companionIdlePose("pond-pup", 240, 118, 0).offsetY).toBeLessThan(-4);
+    },
+  );
+});

@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 const webkitSpecs = [
-  "title", "title-gallery", "ui-gallery", "ui-gallery-checks", "journal-save", "dialogue",
-  "battle-scene", "sound", "harness", "gamepad", "qa",
+  "onboarding-title", "save-slots", "harness-input", "dialogue-cutscenes",
+  "battle-core", "journal-map", "accessibility-ui", "audio-gamepad", "qa-ending",
 ];
 const e2ePort = process.env.CLOVERHOLLOW_E2E_PORT ?? "4173";
 export default defineConfig({
@@ -40,17 +40,14 @@ export default defineConfig({
         launchOptions: process.platform === "darwin" ? { args: ["--use-angle=metal"] } : {},
       },
     },
-    // Chromium runs everything. WebKit (the iOS engine) runs the layout, UI,
-    // and input-device specs plus the gameplay flows tagged @smoke: core
-    // determinism across engines is already checked by the Bun hash in each
-    // flow (spec 3.1), so WebKit replaying every walk only doubled the suite.
-    // WebKit draws text and images with the operating system's own libraries,
-    // so its baselines hold for the macOS they were drawn on: CI (Linux)
-    // runs its assertions and leaves its screenshots to local runs.
+    // Chromium runs everything and owns the visual baselines (drawn on macOS
+    // Metal). WebKit (the iOS engine) runs the layout, UI, and input-device
+    // domain specs plus any @smoke journeys, with snapshots ignored so WebKit
+    // never carries OS-specific font/image PNG baselines.
     {
       name: "webkit",
       use: { browserName: "webkit" },
-      ignoreSnapshots: process.env.CI === "true",
+      ignoreSnapshots: true,
       grep: new RegExp(
         ["@smoke", ...webkitSpecs.map((name) => `\\b${name}\\.spec\\.ts`)].join("|"),
       ),

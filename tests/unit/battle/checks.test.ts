@@ -1,0 +1,581 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  feelingErrors,
+  loadContent,
+  parseBattleContent,
+  parseCritter,
+  parsePartyMember,
+  partyErrors,
+} from "../../../src/content/load";
+import { checkSpec, faeSideCheck } from "../../../src/content/parsers";
+import { isActionFrame } from "../../../src/content/script";
+import {
+  BOSS_PHASE2_PROFILES,
+  DUAL_COMBOS,
+  allFormations,
+  applyFluteChorusToFoes,
+  applySkillToFoes,
+  availableDualCombos,
+  battleCommands,
+  battleView,
+  blankInput,
+  bossPhase2Profile,
+  checkDraws,
+  checkHint,
+  createCheck,
+  createState,
+  cycleTargetIndex,
+  echoNoteFromEdge,
+  gentleCheckSpec,
+  isBossPhase2,
+  laneFromDraw,
+  laneFromStick,
+  leanFromStick,
+  peekabooStatus,
+  pickFromDraw,
+  resolveBiomeFormation,
+  resolveEnemyIntent,
+  rollAttackGrade,
+  soundCues,
+  spinSectorFromInput,
+  startBattle,
+  startFormationBattle,
+  step,
+  stepCheck,
+  upgradeBossPhase2Check,
+  upgradeLeanPhase2,
+  viewCheck,
+  whichOneTargetSlot,
+  type CheckInput,
+  type CheckSpec,
+  type CheckState,
+  type EchoNote,
+  type EchoSpec,
+  type FeelingId,
+  type Grade,
+  type LeanSpec,
+  type PeekabooSpec,
+  type PeekabooState,
+  type SpinSnagSpec,
+  type State,
+  type TraceSpec,
+  type WhackSlot,
+  type WhackSpec,
+  type WhichOneSpec,
+  type Wild,
+} from "../../../src/core";
+import { TouchInput } from "../../../src/platform/touch";
+import {
+  isConfirmCheckKind,
+  isDirectionalCheckKind,
+  resolveCatchDirection,
+  resolveCometLaneStep,
+  resolveLeanDirection,
+} from "../../../src/ui/pointer-hold";
+
+const { world, fixtures } = loadContent();
+const none = blankInput();
+
+function checkInput(overrides: Partial<CheckInput> = {}): CheckInput {
+  return { confirmEdge: false, confirmHeld: false, lane: 1, lean: 0, ...overrides };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function cloneObj(value: unknown): Record<string, unknown> {
+  const copy: unknown = JSON.parse(JSON.stringify(value));
+  if (!isRecord(copy)) throw new Error("expected object");
+  return copy;
+}
+
+describe("classic battle checks (ring, charge, chain, catch, lean) and content validation", () => {
+  const ring: CheckSpec = {
+    kind: "ring",
+    ticks: 20,
+    targetTick: 10,
+    greatWindow: 2,
+    goodWindow: 4,
+  };
+  const charge: CheckSpec = {
+    kind: "charge",
+    waitTicks: 5,
+    maxTicks: 23,
+    targetTick: 10,
+    greatWindow: 0,
+    goodWindow: 6,
+  };
+  const chain: CheckSpec = {
+    kind: "chain",
+    travelTicks: 5,
+    hitWindow: 2,
+    arrivals: [10, 20, 30],
+    look: "pinecone",
+  };
+  const catchSpec: CheckSpec = {
+    kind: "catch",
+    travelTicks: 2,
+    arrivals: [3, 11, 19],
+    toys: ["ball", "duck"],
+  };
+  const lean: LeanSpec = {
+    kind: "lean",
+    puffTicks: 10,
+    starts: [3, 20],
+    forces: [2, 3],
+    steer: 5,
+    spring: 3,
+  };
+
+  function advance(state: CheckState, tick: number, edge = false, held = false) {
+    let cur = state;
+    while (cur.tick < tick - 1) cur = stepCheck(cur, checkInput()).check;
+    return stepCheck(cur, checkInput({ confirmEdge: edge, confirmHeld: held }));
+  }
+
+  it("grades ring, charge, chain, catch, and lean mechanics accurately", () => {
+    // Ring
+    const r0 = createCheck(ring, "critter");
+    expect(advance(r0, 10, true, true).grade).toBe("great");
+    expect(advance(r0, 14, true, true).grade).toBe("good");
+    expect(advance(r0, 20).grade).toBe("miss");
+
+    // Charge (fresh press requirement, waitTicks miss, hold grading)
+    let c0 = createCheck(charge, "critter");
+    c0 = stepCheck(c0, checkInput({ confirmHeld: true })).check;
+    expect(c0.kind === "charge" ? c0.held : -1).toBe(0);
+    expect(advance(createCheck(charge, "critter"), 5).grade).toBe("miss");
+    let cHold = advance(createCheck(charge, "critter"), 1, true, true).check;
+    for (let t = 2; t <= 10; t += 1) cHold = advance(cHold, t, false, true).check;
+    expect(advance(cHold, 11, false, false).grade).toBe("great");
+
+    // Chain (all arrivals great, anti-mash rejects mashing)
+    let ch = createCheck(chain, "critter");
+    let chGrade: Grade | null = null;
+    for (const arrival of chain.arrivals) {
+      const res = advance(ch, arrival, true, true);
+      ch = res.check;
+      chGrade = res.grade;
+    }
+    expect(chGrade).toBe("great");
+
+    // Catch (all lanes great, lane/stick thresholds)
+    let ca = createCheck(catchSpec, "critter", false, [0, 1, 2]);
+    const catchAt = (state: CheckState, tick: number, lane: number) => {
+      let cur = state;
+      while (cur.tick < tick - 1) cur = stepCheck(cur, checkInput()).check;
+      return stepCheck(cur, checkInput({ lane }));
+    };
+    ca = catchAt(ca, 3, 0).check;
+    ca = catchAt(ca, 11, 1).check;
+    expect(catchAt(ca, 19, 2).grade).toBe("great");
+    expect([laneFromStick(-0.6), laneFromStick(0), laneFromStick(0.6)]).toEqual([0, 1, 2]);
+    expect([laneFromDraw(0), laneFromDraw(0.99)]).toEqual([0, 2]);
+
+    // Lean (puff push, steer, spring settle, holding both puffs = great)
+    let ln = createCheck(lean, "fae", false, [2, 3]);
+    let lnGrade: Grade | null = null;
+    for (let i = 0; i < 30 && lnGrade === null; i += 1) {
+      const stepped = stepCheck(ln, checkInput());
+      ln = stepped.check;
+      lnGrade = stepped.grade;
+    }
+    expect(lnGrade).toBe("great");
+    expect([leanFromStick(-0.6), leanFromStick(0), leanFromStick(0.6)]).toEqual([-1, 0, 1]);
+    expect([ring, charge, chain, catchSpec, lean].map(checkDraws)).toEqual([0, 0, 0, 3, 2]);
+    expect(pickFromDraw(lean, 0.99)).toBe(3);
+  });
+
+  it("verifies catch toy atlas frames and rejects malformed check/battle specs", () => {
+    const toysJson = readFileSync("public/assets/battle/toys/toys.json", "utf8");
+    const toysRaw: unknown = JSON.parse(toysJson);
+    if (!isRecord(toysRaw) || !isRecord(toysRaw.frames)) throw new Error("toys.json missing");
+    for (const id of ["pup", "cat", "squirrel", "hamster", "raccoon", "arcade-keeper"]) {
+      const critter = world.critters[id]!;
+      expect(critter.lines.burstResult.great.toLowerCase()).toContain("catches");
+      for (const spec of [critter.burst.check, critter.burst.big]) {
+        if (spec?.kind !== "catch") continue;
+        for (const frame of spec.toys) {
+          expect(toysRaw.frames, `${id}.${frame}`).toHaveProperty(frame);
+        }
+      }
+    }
+
+    const badCritter = cloneObj(world.critters["fountain-frog"]);
+    if (isRecord(badCritter.burst) && isRecord(badCritter.burst.check)) {
+      badCritter.burst.check.kind = "wrong";
+    }
+    expect(() => parseCritter(badCritter, "frog.json")).toThrow(/burst\.check\.kind/);
+
+    const badBattle = cloneObj(world.battle);
+    if (isRecord(badBattle.feelings) && isRecord(badBattle.feelings.zoomy)) {
+      badBattle.feelings.zoomy.answer = "run";
+    }
+    const parsedBad = parseBattleContent(badBattle, "battle.json");
+    expect(feelingErrors(parsedBad, world.party)).toHaveLength(1);
+
+    const badMember = cloneObj(world.party.maddie);
+    if (isRecord(badMember.command)) badMember.command.id = "recover";
+    const parsedMaddie = parsePartyMember(badMember, "maddie.json");
+    expect(partyErrors({ [parsedMaddie.id]: parsedMaddie }, world.critters)).toContain(
+      "party maddie: command recover is a shared command",
+    );
+  });
+});
+
+describe("Echo Chimes, Trace, and Peekaboo checks", () => {
+  it("runs Echo Chimes demo/input phases, gentle timing, and chime cues", () => {
+    const spec: EchoSpec = { kind: "echo", notes: 3, demoTicks: 20, gapTicks: 6, inputTicks: 102 };
+    expect(checkDraws(spec)).toBe(3);
+    expect(echoNoteFromEdge({ x: 0, y: 0 }, { x: 0, y: -1 })).toBe(0);
+    expect(echoNoteFromEdge({ x: 0, y: -1 }, { x: 0, y: -1 })).toBeNull();
+
+    const picks: EchoNote[] = [2, 0, 3];
+    let check = createCheck(spec, "fae", false, picks);
+    const demoEnd = spec.notes * (spec.demoTicks + spec.gapTicks);
+    for (let t = 0; t < demoEnd; t += 1) {
+      check = stepCheck(check, checkInput({ echoNote: 1 })).check;
+    }
+    expect(viewCheck(check, null)).toMatchObject({ kind: "echo", phase: "demo" });
+    check = stepCheck(check, checkInput({ echoNote: null })).check;
+    expect(viewCheck(check, null)).toMatchObject({ kind: "echo", phase: "input" });
+    check = stepCheck(check, checkInput({ echoNote: 2 })).check;
+    check = stepCheck(check, checkInput({ echoNote: 0 })).check;
+    expect(stepCheck(check, checkInput({ echoNote: 3 })).grade).toBe("great");
+
+    const gentle = gentleCheckSpec(spec);
+    if (gentle.kind === "echo") {
+      expect(gentle.demoTicks).toBe(spec.demoTicks + 4);
+      expect(gentle.inputTicks).toBe(spec.inputTicks + 36);
+    }
+  });
+
+  it("runs Trace normalization, drying, pointer bounds, and verifies hooded-kid scribbles", () => {
+    const spec: TraceSpec = {
+      kind: "trace",
+      dryTicks: 20,
+      brushSpeed: 10,
+      reachRadius: 5,
+      paths: [
+        {
+          id: "a",
+          points: [
+            { x: 100, y: 100 },
+            { x: 120, y: 100 },
+            { x: 140, y: 100 },
+            { x: 160, y: 100 },
+          ],
+        },
+      ],
+    };
+    const diag = stepCheck(
+      createCheck(spec, "critter"),
+      checkInput({ move: { x: 1, y: 1 } }),
+    ).check;
+    if (diag.kind === "trace") {
+      expect(diag.brush.x).toBeCloseTo(100 + 10 / Math.SQRT2, 4);
+      expect(diag.results[0]).toBe("hit");
+    }
+
+    expect(isActionFrame({ ...none, pointer: { x: 500, y: 1000 } })).toBe(true);
+    expect(isActionFrame({ ...none, pointer: { x: 1001, y: 0 } })).toBe(false);
+
+    // Every hooded-kid scribble path is solvable as GREAT
+    const kid = world.critters["hooded-kid"]!;
+    for (const candidate of [kid.burst.check, kid.burst.big]) {
+      if (candidate?.kind !== "trace") throw new Error("kid trace missing");
+      for (const path of candidate.paths) {
+        let check = createCheck({ ...candidate, paths: [path] }, "critter");
+        let grade: Grade | null = null;
+        for (const [i, pt] of path.points.entries()) {
+          const prev = path.points[i - 1] ?? pt;
+          const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+          const ticks = Math.ceil(dist / candidate.brushSpeed) + 2;
+          for (let t = 0; t < ticks && grade === null; t += 1) {
+            const res = stepCheck(check, checkInput({ pointer: pt }));
+            check = res.check;
+            grade = res.grade;
+          }
+        }
+        expect(grade, path.id).toBe("great");
+      }
+    }
+  });
+
+  it("runs Peekaboo warning/grace/spotting, gentle timing, and 36-slot sticker album", () => {
+    const spec: PeekabooSpec = {
+      kind: "peekaboo",
+      ticks: 60,
+      goal: 24,
+      warningTicks: 8,
+      graceTicks: 3,
+      peeks: [
+        { start: 18, end: 30 },
+        { start: 42, end: 52 },
+      ],
+    };
+    const asPeek = (c: CheckState): PeekabooState => {
+      if (c.kind !== "peekaboo") throw new Error("expected peekaboo");
+      return c;
+    };
+    let p = asPeek(createCheck(spec, "fae"));
+    expect(peekabooStatus(p)).toBe("safe");
+    const stepPeek = (cur: PeekabooState, held: boolean): PeekabooState =>
+      asPeek(stepCheck(cur, checkInput({ confirmHeld: held })).check);
+    for (let i = 0; i < 10; i += 1) p = stepPeek(p, true);
+    expect(peekabooStatus(p)).toBe("warning");
+    for (let i = 0; i < 7; i += 1) p = stepPeek(p, false);
+    for (let i = 0; i < 3; i += 1) p = stepPeek(p, true);
+    expect(p.spotted).toEqual([0, 0]); // graceTicks protected
+    for (let i = 0; i < 10; i += 1) p = stepPeek(p, false);
+    expect(p.peeksCleared).toBe(1);
+
+    let grade: Grade | null = null;
+    while (grade === null) {
+      const nextTick = p.tick + 1;
+      const inPeek = spec.peeks.some((pk) => nextTick >= pk.start && nextTick < pk.end);
+      const stepped = stepCheck(p, checkInput({ confirmHeld: !inPeek }));
+      p = asPeek(stepped.check);
+      grade = stepped.grade;
+    }
+    expect(grade).toBe("great");
+
+    // Holding through both peeks -> spotted twice -> miss
+    let miss = asPeek(createCheck(spec, "fae"));
+    let missGrade: Grade | null = null;
+    while (missGrade === null) {
+      const stepped = stepCheck(miss, checkInput({ confirmHeld: true }));
+      miss = asPeek(stepped.check);
+      missGrade = stepped.grade;
+    }
+    expect(missGrade).toBe("miss");
+
+    const gentle = gentleCheckSpec(spec);
+    if (gentle.kind === "peekaboo") {
+      expect(gentle.warningTicks).toBeGreaterThan(spec.warningTicks);
+      expect(gentle.goal).toBeLessThan(spec.goal);
+    }
+    expect(world.stickers.slots).toBe(36);
+    expect(world.stickers.catalogue).toHaveLength(36);
+  });
+});
+
+describe("v2 checks, multi-foe formations, Boss Phase-2, and Dual Combos", () => {
+  it("runs which-one, whack, and spin-snag checks and validates parsers", () => {
+    // which-one
+    const wSpec: WhichOneSpec = {
+      kind: "which-one",
+      showTicks: 10,
+      shuffles: 4,
+      swapTicks: 6,
+      pickTicks: 40,
+    };
+    const w0 = createCheck(wSpec, "fae", false, [0, 1, 1, 1, 1]);
+    if (w0.kind !== "which-one") throw new Error("expected which-one");
+    const target = whichOneTargetSlot(w0.hidingCup, w0.swaps);
+    let wCur: CheckState = w0;
+    for (let t = 0; t < wSpec.showTicks + wSpec.shuffles * wSpec.swapTicks; t += 1) {
+      wCur = stepCheck(wCur, checkInput()).check;
+    }
+    expect(stepCheck(wCur, checkInput({ choose: target })).grade).toBe("great");
+    expect(stepCheck(wCur, checkInput({ choose: target === 1 ? 0 : 1 })).grade).toBe("good");
+
+    // whack (touch & anti-mash)
+    const whSpec: WhackSpec = { kind: "whack", pops: 4, stayTicks: 12, gapTicks: 4 };
+    const wh0 = createCheck(whSpec, "fae", false, [4, 4, 0, 1]);
+    if (wh0.kind !== "whack") throw new Error("expected whack");
+    expect(wh0.slots[0]).toBe("middle");
+    expect(wh0.slots[1]).toBe("up");
+    const slotMap: Record<WhackSlot, number> = { up: 0, right: 1, down: 2, left: 3, middle: 4 };
+    let whCur: CheckState = wh0;
+    let whGrade: Grade | null = null;
+    for (let t = 0; t < 70 && whGrade === null; t += 1) {
+      const idx = Math.floor(whCur.tick / 16);
+      const inSlot = whCur.tick % 16;
+      const input =
+        whCur.kind === "whack" && idx < 4 && inSlot === 0 && whCur.results[idx] === "pending"
+          ? checkInput({ choose: slotMap[whCur.slots[idx]!] })
+          : checkInput();
+      const res = stepCheck(whCur, input);
+      whCur = res.check;
+      whGrade = res.grade;
+    }
+    expect(whGrade).toBe("great");
+
+    // spin-snag (CW, opposite-axis bounce rejection, snag great)
+    const sSpec: SpinSnagSpec = {
+      kind: "spin-snag",
+      spinsNeeded: 4,
+      spinTicks: 60,
+      snagTicks: 40,
+      targetTick: 20,
+      greatWindow: 4,
+      goodWindow: 8,
+    };
+    expect(spinSectorFromInput({ x: 500, y: 200 }, undefined)).toBe(0);
+    let sCur = createCheck(sSpec, "critter");
+    sCur = stepCheck(sCur, checkInput({ move: { x: 0, y: -1 } })).check;
+    sCur = stepCheck(sCur, checkInput({ move: { x: 0, y: 1 } })).check; // opposite bounce ignored
+    if (sCur.kind === "spin-snag") expect(sCur.turns).toBe(1);
+    for (const move of [
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: -1, y: 0 },
+    ]) {
+      sCur = stepCheck(sCur, checkInput({ move })).check;
+    }
+    for (let t = 0; t < 19; t += 1) sCur = stepCheck(sCur, checkInput()).check;
+    expect(stepCheck(sCur, checkInput({ confirmEdge: true })).grade).toBe("great");
+    expect(checkHint(wh0, world.battle.hints)).toBe(world.battle.hints.whack);
+    expect(faeSideCheck(sSpec, "t.json", "check").kind).toBe("spin-snag");
+    expect(() => faeSideCheck(whSpec, "t.json", "check")).toThrow();
+    expect(checkSpec(wSpec, "t.json", "burst").kind).toBe("which-one");
+  });
+
+  it("handles formations, targeting, splash/ricochet, Phase-2, intents, and Dual Combos", () => {
+    expect(allFormations().length).toBeGreaterThanOrEqual(8);
+    const base = createState(world, fixtures["bay-duo"]!);
+    const trio = startFormationBattle(world, base, "bay-trio", "instant");
+    const foes = trio.foes!;
+    expect(foes).toHaveLength(3);
+    expect(applySkillToFoes(world, foes, 1, "cast", 40, "great").deltas).toEqual([20, 40, 20]);
+    expect(applySkillToFoes(world, foes, 0, "juggle", 40, "great").deltas).toEqual([40, 26, 16]);
+    expect(applyFluteChorusToFoes(world, foes, 25).map((f) => f.calm)).toEqual([25, 25, 25]);
+    const midSoothed = foes.map((f, i) => (i === 1 ? { ...f, soothed: true } : f));
+    expect(cycleTargetIndex(midSoothed, 0, 1)).toBe(2);
+
+    // Biome formations unlock only on repeat visits with party
+    const pup = world.critters.pup!;
+    const wildTouch: Wild = {
+      kind: "pup",
+      den: 0,
+      mood: "chaos",
+      x: 100,
+      y: 100,
+      target: { x: 100, y: 100 },
+      pauseTicks: 0,
+      cooldownTicks: 0,
+      facing: "down",
+      moving: false,
+      notice: 0,
+    };
+    const withParty = createState(world, { ...fixtures.bay!, party: ["sue", "jordan", "maddie"] });
+    expect(resolveBiomeFormation(world, withParty, pup, wildTouch)).toBeNull();
+    const repeatBay = { ...withParty, calms: { pup: 1, crab: 1 } };
+    expect(resolveBiomeFormation(world, repeatBay, pup, wildTouch)?.id).toBe("bay-pair");
+
+    // Boss Phase-2 thresholds & upgraded checks preserve draw counts
+    expect(Object.keys(BOSS_PHASE2_PROFILES).length).toBeGreaterThanOrEqual(11);
+    const pip = world.critters["arcade-keeper"]!;
+    expect(bossPhase2Profile("arcade-keeper")).not.toBeNull();
+    const half = Math.ceil(pip.calmMax * 0.5);
+    expect(isBossPhase2(pip, half - 1, "command", false)).toBe(false);
+    expect(isBossPhase2(pip, half, "command", false)).toBe(true);
+    expect(checkDraws(upgradeBossPhase2Check(pip.burst.check, "arcade-keeper"))).toBe(
+      checkDraws(pip.burst.check),
+    );
+    const leanBase: LeanSpec = {
+      kind: "lean",
+      puffTicks: 15,
+      starts: [20],
+      forces: [2],
+      steer: 5,
+      spring: 2,
+    };
+    expect(upgradeLeanPhase2(leanBase).forces).toEqual([3]);
+
+    // Enemy intents (multi-foe support foe shows calling-cheer on turn 1 / even turns)
+    const advanceToCommand = (initial: State): State => {
+      let cur = initial;
+      for (let i = 0; i < 6 && cur.battle?.phase !== "command"; i += 1) {
+        cur = step(world, cur, none, { textSpeed: "instant" }).state;
+        cur = step(world, cur, { ...none, confirm: true }, { textSpeed: "instant" }).state;
+      }
+      return step(world, cur, none, { textSpeed: "instant" }).state;
+    };
+    const cmdArcade = advanceToCommand(createState(world, fixtures["arcade-encore"]!));
+    expect(cmdArcade.battle?.phase).toBe("command");
+    const turn2Battle = { ...cmdArcade.battle!, turn: 2 };
+    expect(
+      resolveEnemyIntent(world, turn2Battle, pup, turn2Battle.foes![1]!, 1, 2)?.kind,
+    ).toBe("calling-cheer");
+
+    // Dual Combos availability & execution (Bubblegum Lasso Spin: all foes +4 coins)
+    expect(DUAL_COMBOS).toHaveLength(4);
+    const bayCmd = advanceToCommand(base);
+    expect(bayCmd.battle?.phase).toBe("command");
+    expect(
+      availableDualCombos(world, bayCmd, { ...bayCmd.battle!, sparkle: 2 }, "fae").map((c) => c.id),
+    ).toEqual(["combo:yarn-ball-lullaby", "combo:bubblegum-lasso-spin"]);
+
+    const makeWindUp = () => ({
+      feelings: ["curious", "curious"] satisfies FeelingId[],
+      popped: [false, false],
+      left: 2,
+    });
+    const lassoReady: State = {
+      ...bayCmd,
+      coins: 10,
+      battle: {
+        ...bayCmd.battle!,
+        sparkle: 3,
+        windUp: makeWindUp(),
+        foes: bayCmd.battle!.foes!.map((f, i) => (i === 0 ? { ...f, windUp: makeWindUp() } : f)),
+      },
+    };
+    const lassoIdx = battleCommands(world, lassoReady).findIndex(
+      (c) => c.id === "combo:bubblegum-lasso-spin",
+    );
+    let greatSeed = 1;
+    for (let s = 1; s < 5000; s += 1) {
+      const [rolled] = rollAttackGrade(world, { ...lassoReady, rng: s }, lassoReady.battle!, false);
+      if (rolled === "great") {
+        greatSeed = s;
+        break;
+      }
+    }
+    const lassoDone = step(
+      world,
+      { ...lassoReady, rng: greatSeed },
+      { ...none, choose: lassoIdx },
+      { textSpeed: "instant" },
+    ).state;
+    expect(lassoDone.coins).toBe(14);
+    expect(lassoDone.battle?.foes?.every((f) => f.calm > 0)).toBe(true);
+    expect(soundCues(lassoReady, lassoDone, world)).toContain("battle-together");
+  });
+});
+
+describe("pointer-hold check classification and lane resolution", () => {
+  it("classifies confirm vs directional checks and resolves catch, lean, and comet lanes", () => {
+    expect(isConfirmCheckKind("ring")).toBe(true);
+    expect(isConfirmCheckKind("peekaboo")).toBe(true);
+    expect(isConfirmCheckKind("catch")).toBe(false);
+    expect(isConfirmCheckKind(null)).toBe(false);
+
+    expect(isDirectionalCheckKind("catch")).toBe(true);
+    expect(isDirectionalCheckKind("lean")).toBe(true);
+    expect(isDirectionalCheckKind("ring")).toBe(false);
+
+    expect(resolveCatchDirection(200, 200, 500, 3)).toEqual({ x: 0, y: -1 });
+    expect(resolveCatchDirection(350, 200, 500, 3)).toEqual({ x: 0, y: 0 });
+    expect(resolveCatchDirection(500, 200, 500, 3)).toEqual({ x: 0, y: 1 });
+    expect(resolveLeanDirection(100, 400)).toEqual({ x: -1, y: 0 });
+    expect(resolveLeanDirection(450, 400)).toEqual({ x: 1, y: 0 });
+    expect(resolveCometLaneStep(150, 100, 300, 1)).toBe(-1);
+    expect(resolveCometLaneStep(250, 100, 300, 1)).toBe(0);
+    expect(resolveCometLaneStep(350, 100, 300, 1)).toBe(1);
+
+    // TouchInput pointer arrow stays isolated from held touch arrow stickers
+    const touch = new TouchInput();
+    touch.setPointerArrow({ x: 1, y: 0 });
+    expect(touch.frame().move).toEqual({ x: 1, y: 0 });
+    touch.holdArrow({ x: -1, y: 0 });
+    touch.setPointerArrow(null);
+    expect(touch.frame().move).toEqual({ x: -1, y: 0 });
+    touch.releaseArrows();
+    expect(touch.frame().move).toEqual({ x: 0, y: 0 });
+  });
+});

@@ -1,0 +1,757 @@
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../../../src/content/load";
+import {
+  STAR_GEM_VARIABLES,
+  arcadeView,
+  battleWeatherResonance,
+  bedStage,
+  blankInput,
+  claimStarterSeeds,
+  createState,
+  critterFieldNote,
+  evaluateWorldAtlas,
+  fishWeatherBonus,
+  gardenBeds,
+  gardenDewBonusForWeather,
+  landAtlasSummaries,
+  newFish,
+  pickFishCatch,
+  plantSeed,
+  restSpotsForArea,
+  setInkVariables,
+  startBattle,
+  stepArcade,
+  stepFish,
+  trackForArea,
+  trackTitles,
+  waterBed,
+  type Battle,
+  type FishGame,
+  type State,
+} from "../../../src/core";
+import { applyPlainSnack } from "../../../src/core/battle-assists";
+import { resolveCritterCheck } from "../../../src/core/battle-view";
+import { newClaw } from "../../../src/core/claw";
+import { MAP_LANDMARK_SPECS, resolveMapLandmarks } from "../../../src/core/map-landmarks";
+import {
+  MAP_MAX_ZOOM,
+  MAP_WORLD_HEIGHT,
+  MAP_WORLD_WIDTH,
+  centerMapViewportOn,
+  clampMapViewport,
+  fitMapViewport,
+  minMapZoom,
+  panMapViewport,
+  pinchZoomFactor,
+  pointerDistance,
+  zoomMapViewportAt,
+} from "../../../src/core/map-viewport";
+import {
+  areaWayfinderEdges,
+  findAreaRoute,
+  polygonCentroid,
+  resolveWayfinder,
+  resolveWayfinderObjective,
+} from "../../../src/core/wayfinder";
+import {
+  COZY_WEATHER_MODES,
+  WEATHER_CYCLE_TICKS,
+  isCozyWeatherMode,
+  weatherBiomeForArea,
+  weatherForArea,
+  weatherLabel,
+  type CozyWeatherKind,
+  type CozyWeatherMode,
+} from "../../../src/core/weather";
+import {
+  gamepadFrame,
+  gamepadWayfinderPressed,
+  type StandardGamepad,
+} from "../../../src/platform/gamepad";
+import type { PreferenceAdapter } from "../../../src/platform/preference-store";
+import {
+  WAYFINDER_PREF_KEY,
+  createWayfinderPrefController,
+  parseWayfinderPref,
+  serializeWayfinderPref,
+  type WayfinderPreference,
+} from "../../../src/platform/wayfinder-pref";
+import {
+  WEATHER_PREF_KEY,
+  createWeatherPrefsController,
+  parseCozyWeatherMode,
+  serializeCozyWeatherMode,
+} from "../../../src/platform/weather-prefs";
+import { evaluateAtmosphere } from "../../../src/render/atmosphere-recipes";
+import {
+  GUIDING_BUTTERFLY_DURATION_MS,
+  GUIDING_BUTTERFLY_MAX_REACH,
+  GUIDING_BUTTERFLY_REDUCED_REACH,
+  computeButterflyDestination,
+  sampleGuidingButterfly,
+  type GuidingButterflyFlight,
+} from "../../../src/render/guiding-butterfly";
+import { storyTimeOfDay } from "../../../src/render/time-of-day";
+import { RAINBOW_ARC_TINTS, evaluateWeatherParticles } from "../../../src/render/weather-particles";
+import { hudHintKeys } from "../../../src/ui/hud-hints";
+import { fieldNoteBlurb } from "../../../src/ui/journal-field-note-data";
+import { weatherEmblemMarkup } from "../../../src/ui/journal-weather";
+import {
+  WORLD_ATLAS_COMPASS_MARKUP,
+  filterWorldAtlasEntries,
+  stepWorldAtlasFilter,
+  worldAtlasFilterOrder,
+} from "../../../src/ui/journal-world-atlas";
+
+const { world, fixtures } = loadContent();
+const rawNewGame = fixtures["new-game"];
+if (rawNewGame === undefined) throw new Error("new-game fixture missing");
+const newGameFixture = rawNewGame;
+
+function makeState(options?: {
+  area?: string;
+  variables?: Record<string, boolean | number>;
+  critters?: Partial<State["critters"]>;
+  finale?: State["finale"];
+}): State {
+  const base = createState(world, newGameFixture);
+  const area = options?.area ?? base.area;
+  const targetArea = world.areas[area];
+  const firstSpawn = targetArea !== undefined ? Object.values(targetArea.spawns)[0] : undefined;
+  const player = firstSpawn !== undefined ? { x: firstSpawn.x, y: firstSpawn.y } : base.player;
+  const ink =
+    options?.variables !== undefined ? setInkVariables(base.ink, options.variables) : base.ink;
+  const critters: State["critters"] = { ...base.critters };
+  if (options?.critters !== undefined) {
+    for (const [id, mood] of Object.entries(options.critters)) {
+      if (mood !== undefined) critters[id] = mood;
+    }
+  }
+  return { ...base, area, player, ink, critters, finale: options?.finale ?? null };
+}
+
+describe("wayfinder routing, objective progression, and guiding butterfly", () => {
+  it("computes centroids, gated door/transit edges, and shortest BFS routes", () => {
+    expect(polygonCentroid([])).toEqual({ x: 0, y: 0 });
+    expect(
+      polygonCentroid([
+        [0, 0],
+        [100, 0],
+        [100, 60],
+        [0, 60],
+      ]),
+    ).toEqual({ x: 50, y: 30 });
+
+    const freshPlaza = makeState({ area: "plaza" });
+    const freshTargets = areaWayfinderEdges(world, freshPlaza, "plaza").map((e) => e.to);
+    expect(freshTargets).not.toContain("lane");
+    expect(freshTargets).not.toContain("arcade");
+    expect(findAreaRoute(world, freshPlaza, "plaza", "bay")).toBeNull();
+    expect(findAreaRoute(world, freshPlaza, "plaza", "enchanted")).toBeNull();
+
+    const onFoot = findAreaRoute(
+      world,
+      makeState({ area: "plaza", variables: { bay_road_open: true } }),
+      "plaza",
+      "bay",
+    );
+    expect(onFoot?.path).toEqual(["plaza", "lane", "crossing", "boardwalk", "bay"]);
+    expect(onFoot?.firstEdge?.kind).toBe("door");
+
+    const byBus = findAreaRoute(
+      world,
+      makeState({ area: "plaza", variables: { bay_road_open: true, visited_bay: true } }),
+      "plaza",
+      "bay",
+    );
+    expect(byBus?.path).toEqual(["plaza", "bay"]);
+    expect(byBus?.firstEdge?.kind).toBe("transit");
+
+    // All 54 playable areas route to and from plaza when story flags unlock
+    const playable = Object.keys(world.areas).filter((id) => id !== "harness");
+    expect(playable).toHaveLength(54);
+    const unlocked = makeState({
+      area: "plaza",
+      variables: {
+        dreaming: true,
+        hall_pass: true,
+        club_open: true,
+        bay_road_open: true,
+        visited_bay: true,
+        sue_joined: true,
+        bluebird_calmed: true,
+        bay_trail_open: true,
+        gull_calmed: true,
+        visited_pass: true,
+        rode_bus: true,
+        has_lantern: true,
+        found_old_trail: true,
+        lodge_open: true,
+        jordan_joined: true,
+        clubhouse_claimed: true,
+        story_time: true,
+        pe_time: true,
+        music_time: true,
+        art_open: true,
+        recess: true,
+        stash_found: true,
+        seal_open: true,
+        mill_gears_solved: true,
+        root_labyrinth_solved: true,
+        canopy_lock_solved: true,
+        starlight_nexus_cleared: true,
+        cavern_bridge_lit: true,
+        cavern_mirrors_solved: true,
+        cavern_resonance_solved: true,
+        cavern_deep_cleared: true,
+        island_shells_solved: true,
+        grotto_entry_solved: true,
+        grotto_vault_solved: true,
+      },
+      critters: { "lodge-keeper": "calm" },
+    });
+    for (const id of playable) {
+      expect(findAreaRoute(world, unlocked, "plaza", id), `plaza->${id}`).not.toBeNull();
+      expect(findAreaRoute(world, unlocked, id, "plaza"), `${id}->plaza`).not.toBeNull();
+    }
+  });
+
+  it("resolves story milestones, nearest post-finale gem, completion, and Milo secrecy", () => {
+    const stages: readonly {
+      label: string;
+      state: State;
+      area: string;
+      hint: string;
+      preReveal: boolean;
+    }[] = [
+      {
+        label: "bedroom",
+        state: makeState({ area: "bedroom" }),
+        area: "kitchen",
+        hint: "pancakes",
+        preReveal: true,
+      },
+      {
+        label: "fountain",
+        state: makeState({ area: "kitchen", variables: { ate_breakfast: true } }),
+        area: "plaza",
+        hint: "fountain",
+        preReveal: true,
+      },
+      {
+        label: "school",
+        state: makeState({
+          area: "plaza",
+          variables: { ate_breakfast: true },
+          critters: { "fountain-frog": "calm" },
+        }),
+        area: "school",
+        hint: "school hallway",
+        preReveal: true,
+      },
+      {
+        label: "bay",
+        state: makeState({ area: "plaza", variables: { bay_road_open: true } }),
+        area: "bay",
+        hint: "Bubblegum Bay",
+        preReveal: true,
+      },
+      {
+        label: "trail",
+        state: makeState({ area: "bay", variables: { bay_trail_open: true } }),
+        area: "trail",
+        hint: "Lookout Gull",
+        preReveal: true,
+      },
+      {
+        label: "pass",
+        state: makeState({ area: "pass", variables: { visited_pass: true, jordan_joined: true } }),
+        area: "pass",
+        hint: "Hiker Hamster",
+        preReveal: true,
+      },
+      {
+        label: "woods",
+        state: makeState({ area: "pass", variables: { has_lantern: true, found_old_trail: true } }),
+        area: "woods",
+        hint: "Whispering Woods",
+        preReveal: true,
+      },
+      {
+        label: "mist",
+        state: makeState({
+          area: "mist",
+          variables: { recess: true, stash_found: true, found_mist_way: true },
+        }),
+        area: "mist",
+        hint: "unseal",
+        preReveal: true,
+      },
+      {
+        label: "enchanted",
+        state: makeState({ area: "enchanted", variables: { seal_open: true, heard_wish: true } }),
+        area: "enchanted",
+        hint: "Ancient Tree",
+        preReveal: true,
+      },
+      {
+        label: "sanctuary",
+        state: makeState({
+          area: "enchanted",
+          variables: { heard_wish: true, milo_revealed: true },
+        }),
+        area: "sanctuary",
+        hint: "Wildlife Sanctuary",
+        preReveal: false,
+      },
+      {
+        label: "morning",
+        state: makeState({ area: "kitchen", finale: "morning" }),
+        area: "kitchen",
+        hint: "Milo",
+        preReveal: false,
+      },
+    ];
+    for (const stage of stages) {
+      const obj = resolveWayfinderObjective(world, stage.state);
+      expect(obj.area, stage.label).toBe(stage.area);
+      expect(obj.maddieHint, stage.label).toContain(stage.hint);
+      if (stage.preReveal) {
+        expect(obj.maddieHint.toLowerCase(), stage.label).not.toContain("milo");
+        expect(obj.label.toLowerCase(), stage.label).not.toContain("milo");
+      }
+    }
+
+    // Nearest reachable Star Gem tie-breaking
+    const inPassTie = makeState({
+      area: "pass",
+      variables: { festival_toast_done: true, has_lantern: true, gem_pass: true },
+    });
+    expect(resolveWayfinderObjective(world, inPassTie).area).toBe("trail");
+
+    // 100% Complete
+    const allGems = Object.fromEntries(STAR_GEM_VARIABLES.map((g) => [g, true]));
+    const done = resolveWayfinder(
+      world,
+      makeState({
+        area: "cafe",
+        variables: { festival_toast_done: true, gem_reward_all: true, ...allGems },
+      }),
+    );
+    expect(done.complete).toBe(true);
+    expect(done.via).toBe("complete");
+
+    // Unreachable degrades cleanly
+    const stuck = resolveWayfinder(
+      world,
+      makeState({ area: "school", variables: { ate_breakfast: true } }),
+    );
+    expect(stuck.via).toBe("unreachable");
+    expect(stuck.reachable).toBe(false);
+  });
+
+  it("samples guiding butterfly arcs, persists prefs, and handles gamepad chords", async () => {
+    const flight: GuidingButterflyFlight = {
+      origin: { x: 100, y: 400 },
+      target: { x: 900, y: 400 },
+      area: "plaza",
+      targetArea: "bay",
+      complete: false,
+      startMs: 1000,
+      durationMs: GUIDING_BUTTERFLY_DURATION_MS,
+    };
+    expect(computeButterflyDestination(flight.origin, flight.target, false).x).toBeCloseTo(
+      100 + GUIDING_BUTTERFLY_MAX_REACH,
+      5,
+    );
+    expect(sampleGuidingButterfly(flight, 999, false).active).toBe(false);
+    const mid = sampleGuidingButterfly(flight, 2160, false);
+    expect(mid.active).toBe(true);
+    expect(mid.y).toBeLessThan(380);
+
+    const rmA = sampleGuidingButterfly(flight, 1400, true);
+    const rmB = sampleGuidingButterfly(flight, 3200, true);
+    expect(rmA.x).toBeCloseTo(100 + GUIDING_BUTTERFLY_REDUCED_REACH, 5);
+    expect(rmA.x).toBe(rmB.x);
+    expect(rmA.wingScaleX).toBe(1);
+
+    // Persisted wayfinder preference
+    expect(WAYFINDER_PREF_KEY).toBe("cloverhollow-wayfinder");
+    expect(parseWayfinderPref(null)).toBe("on");
+    expect(parseWayfinderPref(serializeWayfinderPref("off"))).toBe("off");
+    const backing = new Map<string, string>();
+    const adapter: PreferenceAdapter = {
+      get: async (k) => backing.get(k) ?? null,
+      set: async (k, v) => {
+        backing.set(k, v);
+      },
+    };
+    const ctrl = createWayfinderPrefController(adapter, { syncDom: false });
+    await ctrl.ready;
+    const seen: WayfinderPreference[] = [];
+    ctrl.subscribe((p) => seen.push(p));
+    expect(ctrl.toggle()).toBe("off");
+    expect(seen).toEqual(["off"]);
+
+    // Gamepad chord LB+Y suppresses menu/lasso while triggering wayfinder
+    const makePad = (pressed: readonly number[]): StandardGamepad => ({
+      mapping: "standard",
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 16 }, (_, i) => ({
+        pressed: pressed.includes(i),
+        value: pressed.includes(i) ? 1 : 0,
+      })),
+    });
+    expect(gamepadWayfinderPressed([makePad([11])])).toBe(true);
+    expect(gamepadWayfinderPressed([makePad([4, 3])])).toBe(true);
+    const chord = gamepadFrame([makePad([4, 3])]);
+    expect(chord.menu).toBe(false);
+    expect(chord.lasso).toBeUndefined();
+    expect(hudHintKeys("keyboard").askMaddie).toBe("H");
+    expect(hudHintKeys("gamepad").askMaddie).toBe("R3");
+  });
+});
+
+describe("cozy weather schedules, time-of-day lighting, and gameplay synergies", () => {
+  it("shelters interiors, runs biome cycles, evaluates particles, and persists prefs", async () => {
+    expect(WEATHER_CYCLE_TICKS).toBe(3600);
+    expect(weatherBiomeForArea("plaza")).toBe("town");
+    expect(weatherBiomeForArea("bay")).toBe("coast");
+    expect(weatherBiomeForArea("pass")).toBe("alpine");
+    expect(weatherBiomeForArea("woods")).toBe("woods");
+    expect(weatherBiomeForArea("enchanted")).toBe("enchanted");
+    expect(weatherBiomeForArea("bedroom")).toBe("indoor");
+    expect(weatherBiomeForArea("harness")).toBe("indoor");
+
+    for (const mode of COZY_WEATHER_MODES) {
+      const indoor = weatherForArea("bedroom", WEATHER_CYCLE_TICKS, mode);
+      expect(indoor.kind).toBe("clear");
+      expect(indoor.hasRainbow).toBe(false);
+      expect(weatherEmblemMarkup(mode)).not.toContain("<text");
+    }
+
+    const cycleAt = (area: string, idx: number): CozyWeatherKind =>
+      weatherForArea(area, idx * WEATHER_CYCLE_TICKS + 12, "auto").kind;
+    expect([0, 1, 2, 3].map((i) => cycleAt("plaza", i))).toEqual([
+      "clear",
+      "breeze-petals",
+      "sunshower",
+      "twilight-fireflies",
+    ]);
+    expect([0, 1, 2, 3].map((i) => cycleAt("pass", i))).toEqual([
+      "clear",
+      "snow-flurry",
+      "breeze-petals",
+      "twilight-fireflies",
+    ]);
+    expect(weatherLabel("sunshower")).toBe("Rainbow Sunshower");
+    expect(isCozyWeatherMode("sunshower")).toBe(true);
+    expect(isCozyWeatherMode("hurricane")).toBe(false);
+
+    // Weather particles & reducedMotion tick-invariance
+    const sunshower = evaluateWeatherParticles("sunshower", 1750, 1100, 120, false);
+    expect(sunshower).toHaveLength(42);
+    expect(
+      new Set(sunshower.filter((p) => p.layer === "emissive").map((p) => p.tint)),
+    ).toEqual(new Set(RAINBOW_ARC_TINTS));
+    const rmA = evaluateWeatherParticles("snow-flurry", 1750, 1100, 0, true);
+    const rmB = evaluateWeatherParticles("snow-flurry", 1750, 1100, 720, true);
+    expect(rmA).toEqual(rmB);
+    expect(rmA.every((p) => p.rotation === 0)).toBe(true);
+    const baseAtm = evaluateAtmosphere("plaza", 1750, 1100, 60);
+    expect(evaluateAtmosphere("plaza", 1750, 1100, 60, { weather: "sunshower" })).toHaveLength(
+      baseAtm.length + 42,
+    );
+
+    // Weather prefs controller
+    expect(parseCozyWeatherMode(null)).toBe("clear");
+    expect(parseCozyWeatherMode(serializeCozyWeatherMode("snow-flurry"))).toBe("snow-flurry");
+    const store = new Map<string, string>();
+    const ctrl = createWeatherPrefsController(
+      {
+        get: async (k) => store.get(k) ?? null,
+        set: async (k, v) => {
+          store.set(k, v);
+        },
+      },
+      { syncDom: false },
+    );
+    await ctrl.ready;
+    const seen: CozyWeatherMode[] = [];
+    ctrl.subscribe((m) => seen.push(m));
+    ctrl.set("sunshower");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(seen).toEqual(["sunshower"]);
+    expect(store.get(WEATHER_PREF_KEY)).toBe(serializeCozyWeatherMode("sunshower"));
+  });
+
+  it("drives storyTimeOfDay across morning, day, golden-hour, twilight, and sunrise", () => {
+    expect(storyTimeOfDay(world, makeState({ area: "bedroom" })).phase).toBe("morning");
+    expect(storyTimeOfDay(world, makeState({ area: "plaza" })).phase).toBe("day");
+    const lanternPlaza: State = {
+      ...makeState({ area: "plaza", variables: { has_lantern: true } }),
+      lantern: true,
+    };
+    expect(storyTimeOfDay(world, lanternPlaza).phase).toBe("day");
+    const clawArcade: State = {
+      ...makeState({ area: "arcade", variables: { has_lantern: true } }),
+      arcade: newClaw(world.arcade.claw),
+    };
+    expect(storyTimeOfDay(world, clawArcade).phase).toBe("day");
+    expect(
+      storyTimeOfDay(world, makeState({ area: "plaza", variables: { has_lantern: true } })).phase,
+    ).toBe("golden-hour");
+    expect(
+      storyTimeOfDay(world, makeState({ area: "mist", variables: { has_lantern: true } })).phase,
+    ).toBe("enchanted-twilight");
+    expect(
+      storyTimeOfDay(
+        world,
+        makeState({ area: "enchanted", variables: { has_lantern: true, forest_fizzy: false } }),
+      ).phase,
+    ).toBe("golden-meadow");
+    expect(
+      storyTimeOfDay(world, makeState({ area: "bedroom", finale: "morning" })).phase,
+    ).toBe("sunrise");
+  });
+
+  it("wires weather bonuses into fishing, garden growth, and battle mood resonance", () => {
+    // Fishing weather bonuses
+    expect(fishWeatherBonus("bay", 0, "clear").fishBiteBonus).toBe(0);
+    expect(fishWeatherBonus("bedroom", 0, "sunshower").fishBiteBonus).toBe(0);
+    const sunFish = fishWeatherBonus("bay", 0, "sunshower");
+    expect(sunFish.fishBiteBonus).toBe(0.15);
+    expect(sunFish.zoneHalfBonus).toBe(0.03);
+    const clearCounts = new Map<string, number>();
+    const sunCounts = new Map<string, number>();
+    const clearBonus = fishWeatherBonus("bay", 0, "clear");
+    for (let i = 0; i < 400; i += 1) {
+      const r = (i + 0.5) / 400;
+      const c = pickFishCatch(world.arcade.fish.catches, 0.9, r, clearBonus);
+      const s = pickFishCatch(world.arcade.fish.catches, 0.9, r, sunFish);
+      clearCounts.set(c.id, (clearCounts.get(c.id) ?? 0) + 1);
+      sunCounts.set(s.id, (sunCounts.get(s.id) ?? 0) + 1);
+    }
+    expect(sunCounts.get("koi") ?? 0).toBeGreaterThan(clearCounts.get("koi") ?? 0);
+
+    const fish = world.arcade.fish;
+    const fishBase: State = { ...makeState({ area: "bay" }), arcade: newFish(fish) };
+    const expiredClear = stepFish(
+      world,
+      fishBase,
+      { ...newFish(fish), phase: "bite", phaseTicks: 47, fishId: "koi" },
+      blankInput(),
+      false,
+      "clear",
+    );
+    const stillBitingSun = stepArcade(
+      world,
+      { ...fishBase, arcade: { ...newFish(fish), phase: "bite", phaseTicks: 53, fishId: "koi" } },
+      blankInput(),
+      false,
+      "sunshower",
+    );
+    if (expiredClear.arcade?.game === "fish") expect(expiredClear.arcade.phase).toBe("result");
+    if (stillBitingSun.arcade?.game === "fish") expect(stillBitingSun.arcade.phase).toBe("bite");
+    const reelGame: FishGame = { ...newFish(fish), phase: "reeling", fishId: "koi" };
+    const sunView = arcadeView(world, { ...fishBase, arcade: reelGame }, false, "sunshower");
+    if (sunView?.game === "fish") expect(sunView.zoneHalf).toBeCloseTo(fish.zoneHalf + 0.03, 5);
+
+    // Garden Sunshower Dew bonus + Atlas pin
+    expect(gardenDewBonusForWeather(0, "sunshower")).toBe(1);
+    expect(gardenDewBonusForWeather(0, "clear")).toBe(0);
+    let club = createState(world, fixtures.clubhouse!);
+    club = plantSeed(world, claimStarterSeeds(world, club), 0, "sunberry");
+    const wateredBed = gardenBeds(waterBed(world.garden, club, 0, 0))[0]!;
+    expect(bedStage(world.garden, wateredBed)).toBe("sprout");
+    const bloomed = waterBed(world.garden, club, 0, 1);
+    expect(bedStage(world.garden, gardenBeds(bloomed)[0]!)).toBe("blooming");
+    const forestPin = landAtlasSummaries(world, bloomed).find((l) => l.landId === "forest");
+    expect(forestPin?.gardenReady).toBe(true);
+    expect(forestPin?.gardenNote).toBe("Garden ready · 1 bloom!");
+
+    // Battle weather resonance (+2 Calm on answered feeling + field note hint)
+    expect(battleWeatherResonance("plaza", 0, "clear", "curious").feelingBonus).toBe(0);
+    expect(battleWeatherResonance("bedroom", 0, "sunshower", "curious").feelingBonus).toBe(0);
+    expect(battleWeatherResonance("plaza", 0, "sunshower", "bored").feelingBonus).toBe(2);
+    expect(battleWeatherResonance("pass", 0, "snow-flurry", "grumpy").feelingBonus).toBe(2);
+
+    const frog = world.critters.frog;
+    if (!frog) throw new Error("frog missing");
+    const bState: State = {
+      ...makeState({ area: "plaza" }),
+      snacks: 2,
+      stickers: ["fountain-frog"],
+      calms: { frog: 1 },
+    };
+    const started = startBattle(world, bState, frog, undefined, bState.player, "instant");
+    const checkBattle: Battle = {
+      ...started,
+      phase: "check",
+      command: "soothe",
+      feelings: ["grumpy"],
+      windUp: null,
+      calm: 0,
+    };
+    const clearCalm = resolveCritterCheck(
+      world,
+      bState,
+      bState,
+      checkBattle,
+      checkBattle,
+      frog,
+      "great",
+      "clear",
+    );
+    const sunCalm = resolveCritterCheck(
+      world,
+      bState,
+      bState,
+      checkBattle,
+      checkBattle,
+      frog,
+      "great",
+      "sunshower",
+    );
+    expect((sunCalm.battle?.calm ?? 0) - (clearCalm.battle?.calm ?? 0)).toBe(2);
+
+    const hungryBattle: Battle = { ...started, feelings: ["hungry"], calm: 0 };
+    const snackClear = applyPlainSnack(
+      world,
+      bState,
+      bState,
+      hungryBattle,
+      frog,
+      true,
+      null,
+      "hungry",
+      "clear",
+    );
+    const snackSun = applyPlainSnack(
+      world,
+      bState,
+      bState,
+      hungryBattle,
+      frog,
+      true,
+      null,
+      "hungry",
+      "sunshower",
+    );
+    expect((snackSun.battle?.calm ?? 0) - (snackClear.battle?.calm ?? 0)).toBe(2);
+
+    const sunNote = critterFieldNote(world, bState, "fountain-frog", "sunshower");
+    expect(sunNote?.weatherHint).toContain("Rainbow Sunshower resonance: +2 Calm");
+    if (sunNote) expect(fieldNoteBlurb(sunNote)).toContain("Rainbow Sunshower");
+  });
+});
+
+describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
+  it("clamps pan/zoom, preserves focal world point on zoom, and computes pinch ratios", () => {
+    const desktopMin = minMapZoom(1280, 720);
+    expect(desktopMin).toBeCloseTo(720 / MAP_WORLD_HEIGHT, 6);
+    const fit = fitMapViewport(1280, 720);
+    expect(fit.zoom).toBeCloseTo(desktopMin, 6);
+    expect(fit.x).toBeCloseTo((1280 - MAP_WORLD_WIDTH * desktopMin) / 2, 5);
+
+    const clampedMax = clampMapViewport({ x: 500, y: 500, zoom: 9 }, 1280, 720);
+    expect(clampedMax.zoom).toBe(MAP_MAX_ZOOM);
+    expect(clampedMax.x).toBe(0);
+    expect(clampedMax.y).toBe(0);
+    expect(panMapViewport({ x: -500, y: -400, zoom: 1.5 }, -120, 80, 1280, 720)).toEqual({
+      x: -620,
+      y: -320,
+      zoom: 1.5,
+    });
+
+    const start = clampMapViewport({ x: -700, y: -450, zoom: 1.2 }, 1280, 720);
+    const fx = 840;
+    const fy = 410;
+    const beforeX = (fx - start.x) / start.zoom;
+    const beforeY = (fy - start.y) / start.zoom;
+    const zoomed = zoomMapViewportAt(start, 1.9, fx, fy, 1280, 720);
+    expect((fx - zoomed.x) / zoomed.zoom).toBeCloseTo(beforeX, 5);
+    expect((fy - zoomed.y) / zoomed.zoom).toBeCloseTo(beforeY, 5);
+
+    const centered = centerMapViewportOn(fit, 1200, 805, 1280, 720);
+    expect(centered.zoom).toBeCloseTo(1.35, 6);
+    expect(centered.x + 1200 * centered.zoom).toBeCloseTo(640, 5);
+
+    expect(pointerDistance(0, 0, 3, 4)).toBe(5);
+    expect(pinchZoomFactor(100, 200)).toBe(2);
+    expect(pinchZoomFactor(0, 100)).toBe(1);
+  });
+
+  it("gates map landmarks & 54-area World Atlas with fog-of-war and Milo secrecy", () => {
+    expect(MAP_LANDMARK_SPECS.length).toBeGreaterThanOrEqual(22);
+    for (const spec of MAP_LANDMARK_SPECS) {
+      expect(world.areas[spec.areaId], spec.areaId).toBeDefined();
+      expect(spec.x).toBeGreaterThan(0);
+      expect(spec.x).toBeLessThan(MAP_WORLD_WIDTH);
+      expect(spec.y).toBeGreaterThan(0);
+      expect(spec.y).toBeLessThan(MAP_WORLD_HEIGHT);
+    }
+
+    const preMilo = makeState({ area: "milo-house", variables: { milo_revealed: false } });
+    for (const lm of resolveMapLandmarks(world, preMilo)) {
+      expect(`${lm.id} ${lm.name} ${lm.summary}`).not.toMatch(/milo/i);
+    }
+
+    // World Explorer Atlas: fog-of-war + Milo secrecy pre-reveal, full unmask post-reveal
+    const preWorld = {
+      areas: world.areas,
+      lands: world.lands,
+      storyVariable: (ink: string, name: string): unknown =>
+        name === "found_mist_way" || name === "visited_hills" || name === "milo_revealed"
+          ? false
+          : world.storyVariable(ink, name),
+    };
+    const plaza = createState(world, fixtures.plaza!);
+    const preSummary = evaluateWorldAtlas(preWorld, {
+      area: "plaza",
+      ink: plaza.ink,
+      puzzles: { "pass-snowball-coop": true },
+    });
+    expect(preSummary.totalCount).toBe(54);
+    expect(preSummary.revealedCount).toBe(46);
+    expect(preSummary.lands).toHaveLength(7);
+    expect(JSON.stringify(preSummary)).not.toMatch(/milo/i);
+    expect(preSummary.entries.find((e) => e.id === "quiet-house")?.name).toBe("Quiet House");
+    expect(preSummary.entries.find((e) => e.id === "plaza")?.trackTitle).toBe(
+      trackTitles[trackForArea("plaza", "cloverhollow")],
+    );
+    expect(restSpotsForArea("plaza").length).toBeGreaterThanOrEqual(2);
+    expect(preSummary.lands.find((l) => l.landId === "enchanted")?.landName).toBe("???");
+
+    const insidePre = evaluateWorldAtlas(preWorld, { area: "milo-house", ink: plaza.ink });
+    expect(JSON.stringify(insidePre)).not.toMatch(/milo/i);
+    expect(insidePre.currentAreaId).toBe("quiet-house");
+
+    const postWorld = {
+      areas: world.areas,
+      lands: world.lands,
+      storyVariable: (ink: string, name: string): unknown =>
+        name === "found_mist_way" || name === "visited_hills" || name === "milo_revealed"
+          ? true
+          : world.storyVariable(ink, name),
+    };
+    const postSummary = evaluateWorldAtlas(postWorld, { area: "sanctuary", ink: plaza.ink });
+    expect(postSummary.revealedCount).toBe(54);
+    expect(postSummary.entries.find((e) => e.id === "milo-house")?.name).toBe("Milo's Sketch Loft");
+
+    const order = worldAtlasFilterOrder(postSummary.lands);
+    expect(order).toEqual([
+      "all",
+      "cloverhollow",
+      "bay",
+      "pass",
+      "trail",
+      "forest",
+      "enchanted",
+      "hills",
+    ]);
+    expect(stepWorldAtlasFilter("all", postSummary.lands, -1)).toBe("hills");
+    expect(filterWorldAtlasEntries(postSummary.entries, "all")).toHaveLength(54);
+    expect(WORLD_ATLAS_COMPASS_MARKUP).not.toMatch(/<text\b/i);
+  });
+});

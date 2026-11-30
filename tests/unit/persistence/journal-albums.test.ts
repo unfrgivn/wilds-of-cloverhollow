@@ -1,0 +1,977 @@
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../../../src/content/load";
+import {
+  autosaveNeeded,
+  blankInput,
+  createState,
+  creditsSummary,
+  journalNotes,
+  journalProgress,
+  landAtlasSummaries,
+  matchesAtlasFilter,
+  setInkVariables,
+  stableHash,
+  startBattle,
+  step,
+  storySoFar,
+  type AtlasFilter,
+  type AtlasPinSummary,
+  type SoundCue,
+  type State,
+} from "../../../src/core";
+import { createInkState, runInk } from "../../../src/core/ink";
+import { jukeboxTracks, type JukeboxTrack } from "../../../src/core/music";
+import type { CompanionAudioEffect } from "../../../src/platform/audio";
+import {
+  createJukeboxFavoritesController,
+  isTrackFavorited,
+  JUKEBOX_FAVORITES_KEY,
+  parseFavoriteTracks,
+  toggleFavoriteTrackEntry,
+  type JukeboxFavoritesStorage,
+} from "../../../src/platform/jukebox-favorites";
+import {
+  addPostcardEntry,
+  createPostcardAlbumController,
+  createPostcardFrameController,
+  createPostcardId,
+  isPostcardFrameId,
+  parsePostcardAlbum,
+  POSTCARD_ALBUM_KEY,
+  POSTCARD_ALBUM_LIMIT,
+  POSTCARD_FRAME_IDS,
+  POSTCARD_FRAME_KEY,
+  POSTCARD_FRAMES,
+  postcardFrameSpec,
+  removePostcardEntry,
+  stepPostcardFrameId,
+  type PostcardAlbumStorage,
+  type PostcardFrameId,
+  type SavedPostcard,
+} from "../../../src/platform/postcard-album";
+import {
+  createPostcardStampController,
+  isPostcardStampId,
+  nextPostcardStamp,
+  parsePostcardStampId,
+  POSTCARD_STAMP_IDS,
+  POSTCARD_STAMP_KEY,
+  POSTCARD_STAMP_META,
+  type PostcardStampId,
+  type PostcardStampStorage,
+} from "../../../src/platform/postcard-stamps";
+import {
+  computeTitleCameraDrift,
+  computeTitleEntityPose,
+  createTitleClock,
+  evaluateTitleAmbientParticles,
+  stepTitleClock,
+  TITLE_BUTTERFLY_COUNT,
+  TITLE_CAMERA_DRIFT_X,
+  TITLE_CAMERA_DRIFT_Y,
+  TITLE_CAMERA_PERIOD_SEC,
+  TITLE_MOTE_COUNT,
+  TITLE_PETAL_COUNT,
+} from "../../../src/render/title-life";
+import {
+  buildDiscoveryCardView,
+  createDiscoveryController,
+  detectUnlockedDiscoveries,
+  diffNewDiscoveries,
+  DISCOVERY_CATALOG,
+  DISCOVERY_IDS,
+  isDiscoveryId,
+  parseSeenDiscoveries,
+  resolveDiscoveryControl,
+  resolveDiscoverySteps,
+  serializeSeenDiscoveries,
+  type DiscoveryId,
+} from "../../../src/shell/discoveries";
+import { createInputShortcuts, photoKeyAction } from "../../../src/shell/input-shortcuts";
+import {
+  canBattlePeek,
+  canOverworldSteer,
+  canPhotoFromJournal,
+  canPhotoMode,
+  isBannerEligible,
+  isJournalShortcutActive,
+  isOverworldFree,
+  type OverlayGateContext,
+  type ShortcutKeyEvent,
+} from "../../../src/shell/overlay-gates";
+import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
+import { stepJournalPage } from "../../../src/ui/journal";
+import {
+  HEADER_MUSIC_BOX_MARKUP,
+  MUSIC_NOTE_MARKUP,
+} from "../../../src/ui/journal-jukebox";
+import {
+  EMPTY_ALBUM_MARKUP,
+  HEADER_POSTCARD_ALBUM_MARKUP,
+} from "../../../src/ui/journal-postcards";
+import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
+import { stationeryPalette } from "../../../src/ui/postcard-frame-paint";
+import {
+  drawPostcardCornerStamp,
+  postcardStampReserve,
+  postcardStampScale,
+} from "../../../src/ui/postcard-stamp-paint";
+
+const { world, fixtures } = loadContent();
+const newGameFixture = fixtures["new-game"];
+const plazaFixture = fixtures.plaza;
+if (newGameFixture === undefined || plazaFixture === undefined) {
+  throw new Error("Missing new-game or plaza fixture");
+}
+
+function withStory(
+  base: State,
+  variables: Record<string, boolean | number>,
+  overrides: Partial<State> = {},
+): State {
+  return { ...base, ...overrides, ink: setInkVariables(base.ink, variables) };
+}
+
+function pinById(pins: readonly AtlasPinSummary[], landId: string): AtlasPinSummary {
+  const found = pins.find((pin) => pin.landId === landId);
+  if (found === undefined) throw new Error(`Missing Atlas pin for land ${landId}`);
+  return found;
+}
+
+describe("journal notes, autosave triggers, credits summary, and page flip", () => {
+  it("opens and closes journal on menu/cancel edges while freezing movement", () => {
+    let state = createState(world, newGameFixture);
+    state = step(world, state, { ...blankInput(), menu: true }).state;
+    expect(state.journalOpen).toBe(true);
+    const frozen = step(world, state, { ...blankInput(), move: { x: 1, y: 0 } }).state;
+    expect(frozen.player).toEqual(state.player);
+    const closed = step(world, frozen, { ...blankInput(), cancel: true }).state;
+    expect(closed.journalOpen).toBe(false);
+  });
+
+  it("detects autosave triggers on dialogue, journal, and battle exits", () => {
+    const state = createState(world, newGameFixture);
+    expect(
+      autosaveNeeded(state, { ...state, player: { x: state.player.x + 1, y: state.player.y } }),
+    ).toBe(false);
+
+    const inDialogue: State = {
+      ...state,
+      dialogue: {
+        knot: "x",
+        speaker: null,
+        text: "",
+        revealed: 0,
+        choices: [],
+        selected: 0,
+        ended: true,
+      },
+    };
+    expect(autosaveNeeded(state, inDialogue)).toBe(false);
+    expect(autosaveNeeded(inDialogue, state)).toBe(true);
+    expect(autosaveNeeded({ ...state, journalOpen: true }, state)).toBe(true);
+
+    const frog = world.critters["fountain-frog"];
+    if (frog === undefined) throw new Error("missing fountain-frog");
+    expect(autosaveNeeded({ ...state, battle: startBattle(world, state, frog) }, state)).toBe(true);
+  });
+
+  it("lists applicable journal notes newest-first without mutating ink state", () => {
+    const fresh = createState(world, newGameFixture);
+    expect(journalNotes(world, fresh)).toEqual([]);
+
+    const { story } = world;
+    let ink = createInkState(story, 1);
+    ink = runInk(story, ink, { type: "start", knot: "window" }).ink;
+    ink = runInk(story, ink, { type: "next" }).ink;
+    ink = runInk(story, ink, { type: "choose", index: 1 }).ink;
+    let board = runInk(story, ink, { type: "start", knot: "notice_board" });
+    for (let count = 0; count < 10 && !board.ended; count += 1)
+      board = runInk(story, board.ink, { type: "next" });
+
+    const state: State = {
+      ...fresh,
+      ink: board.ink,
+      critters: { ...fresh.critters, "fountain-frog": "calm" },
+      stickers: ["fountain-frog"],
+    };
+    expect(journalNotes(world, state)).toEqual([
+      "Purple fizz drips lead out of the plaza to Meadow Park.",
+      "The Fountain Frog is calm. Something purple fizzed into his fountain.",
+      "A kid in a purple hood was seen in town.",
+      "Check the fizzing fountain after school.",
+    ]);
+    expect(state.ink).toBe(board.ink);
+  });
+
+  it("formats creditsSummary categories and wraps stepJournalPage in both directions", () => {
+    const empty = createState(world, newGameFixture, 1);
+    expect(creditsSummary(world, empty)).toEqual([]);
+
+    const partial = withStory(
+      createState(world, plazaFixture, 1),
+      { gem_park: true },
+      { stickers: ["fountain-frog", "cozy-cat"], caughtFish: { minnow: 1, starfish: 1 } },
+    );
+    const partialProg = journalProgress(world, partial);
+    expect(creditsSummary(world, partial)).toEqual([
+      `2/${partialProg.stickers.total} Stickers`,
+      `1/${partialProg.gems.total} Star Gems`,
+      `2/${partialProg.fish.total} Fish`,
+    ]);
+
+    const clubFixture = fixtures.clubhouse;
+    if (clubFixture === undefined) throw new Error("missing clubhouse fixture");
+    const full = withStory(
+      createState(world, clubFixture, 1),
+      { gem_park: true, gem_bay: true, cavern_chime_rung: true, sue_compass: true },
+      {
+        stickers: ["fountain-frog", "starry-owl"],
+        prizes: ["frog-plush", "cat-plush"],
+        caughtFish: { koi: 1 },
+      },
+    );
+    const fullProg = journalProgress(world, full);
+    expect(creditsSummary(world, full)).toEqual([
+      `2/${fullProg.stickers.total} Stickers`,
+      `2/${fullProg.gems.total} Star Gems`,
+      `1/${fullProg.fish.total} Fish`,
+      `3/${fullProg.keepsakes.total} Keepsakes`,
+      `2/${fullProg.prizes.total} Prizes`,
+    ]);
+
+    expect(stepJournalPage("notes", 1)).toBe("map");
+    expect(stepJournalPage("map", 1)).toBe("options");
+    expect(stepJournalPage("options", 1)).toBe("notes");
+    expect(stepJournalPage("notes", -1)).toBe("options");
+    expect(stepJournalPage("options", -1)).toBe("map");
+    expect(stepJournalPage("map", -1)).toBe("notes");
+  });
+});
+
+describe("valley atlas story progress and land projections", () => {
+  it("tracks Act 1 through Epilogue beats with zero Milo spoilers pre-reveal", () => {
+    const bedroom = createState(world, newGameFixture, 1);
+    const plaza = createState(world, plazaFixture, 1);
+
+    const preRevealStages: readonly {
+      label: string;
+      state: State;
+      chapter: string;
+      goalIncludes: string;
+    }[] = [
+      { label: "bedroom", state: bedroom, chapter: "Act 1", goalIncludes: "breakfast" },
+      {
+        label: "ate_breakfast",
+        state: withStory(bedroom, { ate_breakfast: true }),
+        chapter: "Act 1",
+        goalIncludes: "fountain in town plaza",
+      },
+      {
+        label: "calmed fountain-frog",
+        state: { ...plaza, critters: { ...plaza.critters, "fountain-frog": "calm" } },
+        chapter: "Act 1",
+        goalIncludes: "Meadow Park and school",
+      },
+      {
+        label: "club_open",
+        state: withStory(plaza, { club_open: true }),
+        chapter: "Act 1",
+        goalIncludes: "Cloverhollow Arcade",
+      },
+      {
+        label: "art_open -> Caretaker Bramble",
+        state: withStory(plaza, { art_open: true }),
+        chapter: "Act 1",
+        goalIncludes: "Caretaker Bramble",
+      },
+      {
+        label: "bay_road_open",
+        state: withStory(plaza, { bay_road_open: true }),
+        chapter: "Act 2",
+        goalIncludes: "Bubblegum Bay",
+      },
+      {
+        label: "sue_joined",
+        state: withStory(plaza, { bay_road_open: true, sue_joined: true }),
+        chapter: "Act 2",
+        goalIncludes: "Bluebird",
+      },
+      {
+        label: "gull_calmed",
+        state: withStory(plaza, { bay_trail_open: true, gull_calmed: true }),
+        chapter: "Act 2",
+        goalIncludes: "Pinecone Pass",
+      },
+      {
+        label: "visited_pass",
+        state: withStory(plaza, { visited_pass: true }),
+        chapter: "Act 3",
+        goalIncludes: "Jordan",
+      },
+      {
+        label: "has_lantern",
+        state: withStory(plaza, { visited_pass: true, has_lantern: true }),
+        chapter: "Act 3",
+        goalIncludes: "Mountain Lodge",
+      },
+      {
+        label: "clubhouse_claimed",
+        state: withStory(plaza, { clubhouse_claimed: true }),
+        chapter: "Act 3",
+        goalIncludes: "Starey Owl",
+      },
+      {
+        label: "Act 3 complete -> Misty Path",
+        state: withStory(
+          plaza,
+          {
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+            hollow_crest_awakened: true,
+          },
+          { critters: { ...plaza.critters, "moon-owl": "calm" } },
+        ),
+        chapter: "Finale",
+        goalIncludes: "Misty Path",
+      },
+      {
+        label: "heard_wish",
+        state: withStory(plaza, { seal_open: true, heard_wish: true }),
+        chapter: "Finale",
+        goalIncludes: "Ancient Tree",
+      },
+    ];
+
+    for (const stage of preRevealStages) {
+      const summary = storySoFar(world, stage.state);
+      expect(summary.chapter, stage.label).toBe(stage.chapter);
+      expect(summary.goal, stage.label).toContain(stage.goalIncludes);
+      expect(summary.goal.length, stage.label).toBeLessThanOrEqual(64);
+      expect(summary.chapter).not.toMatch(/milo/i);
+      expect(summary.goal).not.toMatch(/milo/i);
+    }
+
+    const celebration = storySoFar(
+      world,
+      withStory(plaza, { heard_wish: true, milo_revealed: true }),
+    );
+    expect(celebration.chapter).toBe("Celebration");
+    expect(celebration.goal).toContain("Wildlife Sanctuary");
+
+    const postFinale = storySoFar(
+      world,
+      withStory(plaza, { milo_revealed: true, festival_toast_done: true }),
+    );
+    expect(postFinale.chapter).toBe("Post-Finale");
+    expect(postFinale.goal).toContain("valley is calm");
+
+    const morning: State = { ...plaza, finale: "morning" };
+    const credits: State = { ...plaza, finale: "credits" };
+    for (const epState of [withStory(plaza, { awake: true }), morning, credits]) {
+      const ep = storySoFar(world, epState);
+      expect(ep.chapter).toBe("Epilogue");
+      expect(ep.goal).toContain("Milo");
+    }
+  });
+
+  it("projects hidden/revealed lands, gems, bosses, bus stops, garden notes, and filters", () => {
+    const plaza = createState(world, plazaFixture, 1);
+    const pins = landAtlasSummaries(world, plaza);
+    expect(pins).toHaveLength(world.lands.length);
+    expect(pins.filter((p) => p.revealed).map((p) => p.landId)).toEqual([
+      "cloverhollow",
+      "bay",
+      "pass",
+      "trail",
+      "forest",
+    ]);
+    expect(pins.filter((p) => !p.revealed).map((p) => p.landId)).toEqual(["enchanted", "hills"]);
+
+    for (const hiddenId of ["enchanted", "hills"]) {
+      const hidden = pinById(pins, hiddenId);
+      expect(hidden).toMatchObject({ name: "???", revealed: false, gemsTotal: 0, objectives: [] });
+      for (const filter of ["all", "gems", "bosses", "bus"] satisfies readonly AtlasFilter[]) {
+        expect(matchesAtlasFilter(hidden, filter)).toBe(false);
+      }
+    }
+
+    expect(pinById(pins, "cloverhollow")).toMatchObject({
+      isCurrent: true,
+      busStop: "unlocked",
+      gemsTotal: 1,
+      gemsRemaining: 1,
+    });
+    expect(pinById(pins, "trail").activeBosses).toEqual([{ id: "gull", name: "Grumpy Gull" }]);
+
+    const allOpen = withStory(plaza, {
+      club_open: true,
+      clubhouse_claimed: true,
+      art_teacher_out: true,
+      principal_out: true,
+      lifeguard_back: true,
+      keeper_back: true,
+      moon_owl_out: true,
+      visited_hills: true,
+      taco_chef_out: true,
+      found_mist_way: true,
+      gem_park: true,
+      garden_planted: true,
+      garden_ripe: true,
+    });
+    const openPins = landAtlasSummaries(world, allOpen);
+    expect(pinById(openPins, "cloverhollow").gemsRemaining).toBe(0);
+    expect(matchesAtlasFilter(pinById(openPins, "cloverhollow"), "gems")).toBe(false);
+    expect(matchesAtlasFilter(pinById(openPins, "cloverhollow"), "bus")).toBe(true);
+    expect(pinById(openPins, "forest").gardenNote).toBe("Garden strawberries ripe!");
+    expect(pinById(openPins, "enchanted").activeBosses.map((b) => b.id)).toEqual([
+      "hooded-kid",
+      "dream-stag",
+    ]);
+    for (const line of pinById(openPins, "enchanted").objectives) {
+      expect(line).not.toMatch(/milo/i);
+    }
+
+    const trailComplete: State = withStory(
+      plaza,
+      { gem_trail: true },
+      {
+        stickers: world.stickers.catalogue.map((s) => s.id),
+        critters: { ...plaza.critters, gull: "calm" },
+      },
+    );
+    expect(pinById(landAtlasSummaries(world, trailComplete), "trail")).toMatchObject({
+      stickersComplete: true,
+      landComplete: true,
+    });
+  });
+});
+
+describe("living title animation and discovery cards", () => {
+  it("steps title clock, bounds camera drift, animates entity poses, and emits particles", () => {
+    const live = { titleOpen: true, paused: false, reducedMotion: false };
+    expect(stepTitleClock(0, 16, live)).toBeCloseTo(0.016, 6);
+    expect(stepTitleClock(1, 5000, live)).toBeCloseTo(1.25, 6);
+    expect(stepTitleClock(2.5, 50, { ...live, hidden: true })).toBeCloseTo(2.5, 6);
+    expect(stepTitleClock(3.2, 16, { ...live, paused: true })).toBe(0);
+    expect(stepTitleClock(3.2, 16, { ...live, reducedMotion: true })).toBe(0);
+    expect(stepTitleClock(3.2, 16, { ...live, titleOpen: false })).toBe(0);
+
+    const clock = createTitleClock();
+    expect(clock.step(50, live)).toBeCloseTo(0.05, 6);
+    expect(clock.effective(true, true, false)).toBe(0);
+
+    const view = { width: 1280, height: 720 };
+    const plazaSize = { width: 1750, height: 1100 };
+    expect(computeTitleCameraDrift(0, { x: 200, y: 200 }, view, plazaSize)).toEqual({ x: 0, y: 0 });
+    expect(computeTitleCameraDrift(4, { x: 200, y: 200 }, view, plazaSize, { paused: true }))
+      .toEqual({ x: 0, y: 0 });
+
+    const maxCamX = plazaSize.width - view.width;
+    const maxCamY = plazaSize.height - view.height;
+    for (let s = 0; s <= 16; s += 1) {
+      const sec = (s / 16) * TITLE_CAMERA_PERIOD_SEC;
+      const drift = computeTitleCameraDrift(sec, { x: 200, y: 200 }, view, plazaSize);
+      expect(Math.abs(drift.x)).toBeLessThanOrEqual(TITLE_CAMERA_DRIFT_X + 1e-6);
+      expect(Math.abs(drift.y)).toBeLessThanOrEqual(TITLE_CAMERA_DRIFT_Y + 1e-6);
+      const edgeDrift = computeTitleCameraDrift(sec, { x: 0, y: 0 }, view, plazaSize);
+      expect(edgeDrift.x).toBeGreaterThanOrEqual(0);
+      expect(edgeDrift.x).toBeLessThanOrEqual(maxCamX);
+      expect(edgeDrift.y).toBeGreaterThanOrEqual(0);
+      expect(edgeDrift.y).toBeLessThanOrEqual(maxCamY);
+    }
+
+    expect(computeTitleEntityPose("fae", 0)).toEqual({
+      offsetX: 0,
+      offsetY: 0,
+      scaleX: 1,
+      scaleY: 1,
+      rotation: 0,
+    });
+    expect(computeTitleEntityPose("fae", 1.2).scaleY).not.toBe(1);
+    expect(Math.abs(computeTitleEntityPose("maddie", 1.1).rotation)).toBeGreaterThan(0.005);
+
+    const vp = { x: 0, y: 0, width: 1280, height: 720 };
+    expect(evaluateTitleAmbientParticles(2.5, vp, { reducedMotion: true })).toEqual({
+      petals: [],
+      motes: [],
+      butterflies: [],
+    });
+    const active = evaluateTitleAmbientParticles(1.5, vp);
+    expect(active.petals).toHaveLength(TITLE_PETAL_COUNT);
+    expect(active.motes).toHaveLength(TITLE_MOTE_COUNT);
+    expect(active.butterflies).toHaveLength(TITLE_BUTTERFLY_COUNT);
+  });
+
+  it("detects all 9 discoveries, drops stale dash ID, and adapts multi-step tool cards", () => {
+    expect(DISCOVERY_IDS).toEqual([
+      "lantern",
+      "lasso",
+      "flute",
+      "charm-pins",
+      "dual-combos",
+      "clubhouse-garden",
+      "encore-shrine",
+      "skills",
+      "valley-map",
+    ]);
+    expect(Object.keys(DISCOVERY_CATALOG)).toEqual([...DISCOVERY_IDS]);
+    expect(isDiscoveryId("dash")).toBe(false);
+
+    const fresh = createState(world, newGameFixture);
+    const freshHash = stableHash(fresh);
+    expect(detectUnlockedDiscoveries(world, fresh)).toEqual([]);
+    expect(stableHash(fresh)).toBe(freshHash);
+    expect(detectUnlockedDiscoveries(world, createState(world, plazaFixture))).toEqual([]);
+
+    expect(
+      detectUnlockedDiscoveries(world, withStory(fresh, { has_lantern: true })),
+    ).toContain("lantern");
+    expect(
+      detectUnlockedDiscoveries(world, withStory(fresh, { has_lasso: true })),
+    ).toContain("lasso");
+    expect(
+      detectUnlockedDiscoveries(world, withStory(fresh, { has_flute: true })),
+    ).toContain("flute");
+    expect(
+      detectUnlockedDiscoveries(world, { ...fresh, stickers: ["fountain-frog"] }),
+    ).toContain("charm-pins");
+    expect(
+      detectUnlockedDiscoveries(world, withStory(fresh, { sue_joined: true })),
+    ).toContain("dual-combos");
+    expect(
+      detectUnlockedDiscoveries(world, withStory(fresh, { clubhouse_claimed: true })),
+    ).toContain("clubhouse-garden");
+    expect(
+      detectUnlockedDiscoveries(world, {
+        ...fresh,
+        critters: { ...fresh.critters, "art-teacher": "calm" },
+      }),
+    ).toContain("encore-shrine");
+    expect(
+      detectUnlockedDiscoveries(world, { ...fresh, xp: world.levels.thresholds[2] ?? 100 }),
+    ).toContain("skills");
+    expect(
+      detectUnlockedDiscoveries(
+        world,
+        createState(world, { area: "bay", spawn: "plaza-road", seed: 1 }),
+      ),
+    ).toContain("valley-map");
+
+    const empty = new Set<DiscoveryId>();
+    expect(diffNewDiscoveries(empty, DISCOVERY_IDS, empty, { live: false })).toEqual([]);
+    expect(
+      diffNewDiscoveries(
+        new Set<DiscoveryId>(["flute"]),
+        ["lantern", "flute", "charm-pins", "encore-shrine"],
+        new Set<DiscoveryId>(["charm-pins"]),
+        { live: true },
+      ),
+    ).toEqual(["lantern", "encore-shrine"]);
+
+    const serialized = serializeSeenDiscoveries(new Set<DiscoveryId>(["flute", "lantern"]));
+    expect(parseSeenDiscoveries(serialized)).toEqual(["lantern", "flute"]);
+    expect(parseSeenDiscoveries('["dash","lantern","not-real",42,"lantern"]')).toEqual(["lantern"]);
+    expect(parseSeenDiscoveries('["dash"]')).toEqual([]);
+    expect(parseSeenDiscoveries("{bad json")).toEqual([]);
+
+    const kb = { inputMode: "keyboard" as const, touchActive: false };
+    const pad = { inputMode: "gamepad" as const, touchActive: false };
+    const touch = { inputMode: "keyboard" as const, touchActive: true };
+    for (const id of DISCOVERY_IDS) {
+      expect(resolveDiscoveryControl(id, kb).badge).not.toBe(
+        resolveDiscoveryControl(id, pad).badge,
+      );
+      expect(resolveDiscoveryControl(id, touch).dismissHint).toContain("Tap");
+    }
+    expect(resolveDiscoverySteps("lantern", kb)).toHaveLength(3);
+    expect(resolveDiscoverySteps("lasso", pad)).toHaveLength(3);
+    expect(resolveDiscoverySteps("flute", touch)).toHaveLength(3);
+    expect(resolveDiscoverySteps("charm-pins", kb)).toEqual([]);
+
+    const step0 = buildDiscoveryCardView("lantern", kb, -5);
+    expect(step0).toMatchObject({ showBack: false, dismissLabel: "Next →" });
+    expect(step0.step?.counter).toBe("1 / 3");
+    const step2 = buildDiscoveryCardView("lantern", kb, 99);
+    expect(step2).toMatchObject({ showBack: true, dismissLabel: "Got it!" });
+    expect(step2.step?.counter).toBe("3 / 3");
+  });
+
+  it("steps discovery controller across keyboard/gamepad and blocks competing gates", () => {
+    let open = false;
+    let latestView: DiscoveryCardView | null = null;
+    const getLatestView = (): DiscoveryCardView | null => latestView;
+    let onSelectCb: (index: number) => void = () => undefined;
+    const cues: SoundCue[] = [];
+    const effects: CompanionAudioEffect[] = [];
+    const store = new Map<string, string>();
+    const card: DiscoveryCardOverlay = {
+      isOpen: () => open,
+      open: (view) => {
+        open = true;
+        latestView = view;
+      },
+      render: (view) => {
+        if (view === null || !view.open) open = false;
+        else latestView = view;
+      },
+      close: () => {
+        open = false;
+      },
+      onDismiss: () => undefined,
+      onPrimary: () => undefined,
+      onBack: () => undefined,
+      onSelectStep: (cb) => {
+        onSelectCb = cb;
+      },
+    };
+    const initial = createState(world, newGameFixture);
+    const controller = createDiscoveryController({
+      world,
+      card,
+      initialState: initial,
+      playCue: (cue) => cues.push(cue),
+      playEffect: (effect) => effects.push(effect),
+      lightHaptic: () => undefined,
+      swallow: () => undefined,
+      clearTaps: () => undefined,
+      invalidate: () => undefined,
+      preferenceAdapter: {
+        get: async (key) => store.get(key) ?? null,
+        set: async (key, value) => {
+          store.set(key, value);
+        },
+      },
+      autoBindKeyboard: false,
+    });
+    const key = (code: string): ShortcutKeyEvent => ({
+      code,
+      repeat: false,
+      target: null,
+      preventDefault: () => undefined,
+      stopPropagation: () => undefined,
+    });
+
+    controller.observe(withStory(initial, { has_lasso: true }), true);
+    controller.syncPresentation({
+      canShow: true,
+      inputMode: "keyboard",
+      touchActive: false,
+      tick: 100,
+    });
+    expect(controller.activeId()).toBe("lasso");
+    expect(controller.activeStepCount()).toBe(3);
+    expect(getLatestView()?.step?.counter).toBe("1 / 3");
+
+    controller.shortcuts().handleKeydown(key("Enter"));
+    expect(controller.activeStepIndex()).toBe(1);
+    onSelectCb(2);
+    expect(controller.activeStepIndex()).toBe(2);
+    controller.shortcuts().handleKeydown(key("Space"));
+    expect(controller.isOpen()).toBe(false);
+    expect(effects.at(-1)).toBe("card-close");
+
+    const openCtx: OverlayGateContext = {
+      state: initial,
+      titleMode: null,
+      qaMenuOpen: false,
+      qaConsoleOpen: false,
+      qaBlocked: false,
+      photoMode: false,
+      discoveryOpen: true,
+    };
+    expect(canPhotoMode(openCtx)).toBe(false);
+    expect(canPhotoFromJournal(openCtx)).toBe(false);
+    expect(canOverworldSteer(openCtx)).toBe(false);
+    expect(isOverworldFree(openCtx, false)).toBe(false);
+    expect(isBannerEligible(openCtx, false)).toBe(false);
+    expect(isJournalShortcutActive({ ...openCtx, state: { ...initial, journalOpen: true } }))
+      .toBe(false);
+    const frog = world.critters["fountain-frog"];
+    if (frog === undefined) throw new Error("missing fountain-frog");
+    expect(
+      canBattlePeek({
+        ...openCtx,
+        state: { ...initial, battle: { ...startBattle(world, initial, frog), phase: "command" } },
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("postcard album, stationery frames, corner stamps, and jukebox favorites", () => {
+  const SAMPLE_JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/";
+  const SAMPLE_PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB";
+
+  function makeCard(index: number, dataUrl = SAMPLE_JPEG): SavedPostcard {
+    return {
+      id: `card-${index}`,
+      filename: `cloverhollow-postcard-area-${index}.png`,
+      caption: `Area ${index} · Wilds of Cloverhollow`,
+      subcaption: "Cloverhollow · with Maddie",
+      weather: index % 2 === 0 ? "sunshower" : "clear",
+      dataUrl,
+    };
+  }
+
+  function makeStorage(maxChars?: number): PostcardAlbumStorage & { data: Map<string, string> } {
+    const data = new Map<string, string>();
+    return {
+      data,
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => {
+        if (maxChars !== undefined && value.length > maxChars) {
+          const err = new Error("Storage quota exceeded");
+          err.name = "QuotaExceededError";
+          throw err;
+        }
+        data.set(key, value);
+      },
+      removeItem: (key) => {
+        data.delete(key);
+      },
+    };
+  }
+
+  it("validates postcard album entries, FIFO-evicts at limit and quota, and generates unique IDs",
+    () => {
+      expect(parsePostcardAlbum(null)).toEqual([]);
+      expect(parsePostcardAlbum("{not-json")).toEqual([]);
+      const mixed = [
+        makeCard(1, SAMPLE_JPEG),
+        makeCard(2, SAMPLE_PNG),
+        { ...makeCard(3), dataUrl: "https://example.com/evil.png" },
+        { ...makeCard(4), dataUrl: "data:image/svg+xml;base64,AAAA" },
+        { ...makeCard(5), id: "   " },
+        { ...makeCard(7), weather: "hurricane" },
+        makeCard(1, SAMPLE_PNG),
+        makeCard(8),
+        makeCard(9),
+        makeCard(10),
+        makeCard(11),
+        makeCard(12),
+      ];
+      const parsed = parsePostcardAlbum(JSON.stringify(mixed));
+      expect(parsed).toHaveLength(POSTCARD_ALBUM_LIMIT);
+      expect(parsed.map((item) => item.id)).toEqual([
+        "card-1",
+        "card-2",
+        "card-8",
+        "card-9",
+        "card-10",
+        "card-11",
+      ]);
+
+      let album: SavedPostcard[] = [];
+      for (let i = 1; i <= 8; i += 1) album = addPostcardEntry(album, makeCard(i));
+      expect(album.map((item) => item.id)).toEqual([
+        "card-8",
+        "card-7",
+        "card-6",
+        "card-5",
+        "card-4",
+        "card-3",
+      ]);
+      expect(removePostcardEntry(album, "card-7").map((i) => i.id)).toEqual([
+        "card-8",
+        "card-6",
+        "card-5",
+        "card-4",
+        "card-3",
+      ]);
+
+      const cardA = makeCard(1);
+      const cardB = makeCard(2);
+      const cardC = makeCard(3);
+      const storage = makeStorage(JSON.stringify([cardC, cardB]).length + 12);
+      const ctrl = createPostcardAlbumController(storage);
+      const counts: number[] = [];
+      const unsub = ctrl.subscribe((entries) => counts.push(entries.length));
+      ctrl.save(cardA);
+      ctrl.save(cardB);
+      expect(ctrl.save(cardC).map((i) => i.id)).toEqual(["card-3", "card-2"]);
+      expect(storage.data.has(POSTCARD_ALBUM_KEY)).toBe(true);
+      ctrl.clear();
+      expect(ctrl.list()).toEqual([]);
+      unsub();
+      expect(counts).toEqual([1, 2, 2, 0]);
+
+      expect(createPostcardId("plaza")).not.toBe(createPostcardId("plaza"));
+      expect(HEADER_POSTCARD_ALBUM_MARKUP).not.toMatch(/<text\b/i);
+      expect(EMPTY_ALBUM_MARKUP).not.toMatch(/<text\b/i);
+    },
+  );
+
+  it("manages postcard frames, corner stamps, and Photo Mode F/T shortcuts", () => {
+    expect(POSTCARD_FRAME_KEY).toBe("cloverhollow-postcard-frame");
+    expect(POSTCARD_FRAME_IDS).toEqual(["classic", "meadow", "starlight", "seaside"]);
+    expect(Object.keys(POSTCARD_FRAMES)).toEqual([...POSTCARD_FRAME_IDS]);
+    expect(postcardFrameSpec("starlight").paper).toBe("#2c2e54");
+    expect(stationeryPalette("classic").cloverHalo).toBeNull();
+    expect(stationeryPalette("starlight").cloverHalo).not.toBeNull();
+
+    expect(isPostcardFrameId("meadow")).toBe(true);
+    expect(isPostcardFrameId("vintage")).toBe(false);
+    expect(stepPostcardFrameId("seaside", 1)).toBe("classic");
+    expect(stepPostcardFrameId("classic", -1)).toBe("seaside");
+
+    const frameStorage = makeStorage();
+    frameStorage.data.set(POSTCARD_FRAME_KEY, "invalid-paper");
+    const frameCtrl = createPostcardFrameController(frameStorage);
+    const frameSeen: PostcardFrameId[] = [];
+    const unsubFrame = frameCtrl.subscribe((f) => frameSeen.push(f));
+    expect(frameCtrl.get()).toBe("classic");
+    expect(frameCtrl.step(1)).toBe("meadow");
+    expect(frameCtrl.set("seaside")).toBe("seaside");
+    unsubFrame();
+    expect(frameSeen).toEqual(["meadow", "seaside"]);
+
+    expect(POSTCARD_STAMP_KEY).toBe("cloverhollow-postcard-stamp");
+    expect(POSTCARD_STAMP_IDS).toEqual(["none", "clover", "paw", "star", "music"]);
+    expect(POSTCARD_STAMP_META.clover.label).toBe("Clover Seal");
+    expect(isPostcardStampId("paw")).toBe(true);
+    expect(parsePostcardStampId("unknown")).toBe("none");
+    expect(nextPostcardStamp("music", 1)).toBe("none");
+    expect(nextPostcardStamp("none", -1)).toBe("music");
+    expect(stampChipLabel("clover")).toBe("✿ Clover");
+    expect(postcardStampScale(1362)).toBe(1);
+    expect(postcardStampReserve(1362, "none")).toBe(0);
+    expect(postcardStampReserve(1362, "clover")).toBeGreaterThan(80);
+
+    let drawCalls = 0;
+    const probe = new Proxy<Record<string, unknown>>(
+      {},
+      { get: () => () => { drawCalls += 1; } },
+    );
+    Reflect.apply(drawPostcardCornerStamp, undefined, [probe, 1362, 829, "none"]);
+    expect(drawCalls).toBe(0);
+
+    const throwingStampStore: PostcardStampStorage = {
+      getItem: () => { throw new Error("blocked"); },
+      setItem: () => { throw new Error("quota"); },
+      removeItem: () => { throw new Error("blocked"); },
+    };
+    const stampCtrl = createPostcardStampController(throwingStampStore);
+    expect(stampCtrl.step(1)).toBe("clover");
+    expect(stampCtrl.get()).toBe("clover");
+
+    expect(photoKeyAction("KeyF")).toBe("frame");
+    expect(photoKeyAction("KeyT")).toBe("stamp");
+    let photoMode = false;
+    const frameDeltas: number[] = [];
+    const stampDeltas: number[] = [];
+    const shortcuts = createInputShortcuts({
+      getContext: () => ({
+        state: {
+          area: "bay",
+          dialogue: null,
+          battle: null,
+          arcade: null,
+          journalOpen: false,
+          transition: null,
+          finale: null,
+          cutscene: undefined,
+        },
+        titleMode: null,
+        qaMenuOpen: false,
+        qaConsoleOpen: false,
+        qaBlocked: false,
+        photoMode,
+      }),
+      getBattlePeekOpen: () => false,
+      setBattlePeek: () => undefined,
+      setPhotoMode: (open) => { photoMode = open; },
+      snapPostcard: () => undefined,
+      onCyclePhotoFrame: (d) => { frameDeltas.push(d ?? 1); },
+      onCyclePhotoStamp: (d) => { stampDeltas.push(d ?? 1); },
+      journal: {
+        hasOpenOverlay: () => false,
+        dismissOverlay: () => false,
+        stepOverlay: () => false,
+        stepPage: () => undefined,
+        scrollActivePage: () => false,
+        navigateFocus: () => false,
+        activateFocused: () => false,
+      },
+      gamepad: {
+        poll: () => [],
+        consumeActivity: () => false,
+        consumePhotoAction: () => null,
+        consumeBumperStep: () => 0,
+        consumeNavStep: () => null,
+        consumeConfirmEdge: () => false,
+        rightStickY: () => 0,
+        clearTaps: () => undefined,
+      },
+      clearKeyboardTaps: () => undefined,
+      swallow: () => undefined,
+      playChoiceMove: () => undefined,
+      invalidate: () => undefined,
+    });
+    const send = (code: string, shiftKey = false) =>
+      shortcuts.handleKeydown({
+        code,
+        repeat: false,
+        shiftKey,
+        target: null,
+        preventDefault: () => undefined,
+        stopPropagation: () => undefined,
+      });
+    send("KeyF");
+    send("KeyT");
+    expect(frameDeltas).toEqual([]);
+    expect(stampDeltas).toEqual([]);
+    photoMode = true;
+    send("KeyF");
+    send("KeyF", true);
+    send("KeyT");
+    send("KeyT", true);
+    expect(frameDeltas).toEqual([1, -1]);
+    expect(stampDeltas).toEqual([1, -1]);
+  });
+
+  it("persists jukebox favorites cleanly and survives storage errors", () => {
+    expect(JUKEBOX_FAVORITES_KEY).toBe("cloverhollow-favorite-tracks");
+    expect(parseFavoriteTracks(null)).toEqual([]);
+    expect(parseFavoriteTracks("{bad")).toEqual([]);
+    expect(
+      parseFavoriteTracks(JSON.stringify(["clubhouse", "silent", "mystery", "clubhouse", 42])),
+    ).toEqual(["clubhouse", "mystery"]);
+    expect(parseFavoriteTracks(JSON.stringify(jukeboxTracks))).toEqual([...jukeboxTracks]);
+
+    const added = toggleFavoriteTrackEntry(["clubhouse"], "mystery");
+    expect(added).toEqual(["clubhouse", "mystery"]);
+    expect(isTrackFavorited(added, "mystery")).toBe(true);
+    expect(isTrackFavorited(added, null)).toBe(false);
+    expect(toggleFavoriteTrackEntry(added, "clubhouse")).toEqual(["mystery"]);
+
+    const { data, ...storage } = makeStorage();
+    const ctrl = createJukeboxFavoritesController(storage);
+    const events: JukeboxTrack[][] = [];
+    const unsub = ctrl.subscribe((tracks) => events.push(tracks));
+    expect(ctrl.toggle("clubhouse")).toBe(true);
+    expect(ctrl.toggle("mystery")).toBe(true);
+    expect(data.get(JUKEBOX_FAVORITES_KEY)).toBe('["clubhouse","mystery"]');
+    expect(createJukeboxFavoritesController(storage).list()).toEqual(["clubhouse", "mystery"]);
+    expect(ctrl.toggle("clubhouse")).toBe(false);
+    ctrl.clear();
+    expect(ctrl.list()).toEqual([]);
+    expect(data.has(JUKEBOX_FAVORITES_KEY)).toBe(false);
+    unsub();
+    expect(events).toHaveLength(4);
+
+    const failing: JukeboxFavoritesStorage = {
+      getItem: () => { throw new Error("SecurityError"); },
+      setItem: () => { throw new Error("QuotaExceededError"); },
+      removeItem: () => { throw new Error("SecurityError"); },
+    };
+    const resilient = createJukeboxFavoritesController(failing);
+    expect(resilient.toggle("clubhouse")).toBe(true);
+    expect(resilient.list()).toEqual(["clubhouse"]);
+    resilient.clear();
+    expect(resilient.list()).toEqual([]);
+
+    expect(HEADER_MUSIC_BOX_MARKUP).not.toMatch(/<text\b/i);
+    expect(MUSIC_NOTE_MARKUP).not.toMatch(/<text\b/i);
+  });
+});

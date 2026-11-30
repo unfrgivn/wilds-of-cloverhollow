@@ -1,0 +1,1333 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  loadContent,
+  parseArcade,
+  parseClawCalibration,
+  parseCometCalibration,
+  parseCookCalibration,
+  parseFishCalibration,
+  parseMoleCalibration,
+  parseSkeeCalibration,
+  parseTacoCalibration,
+  storyTagErrors,
+  storyTags,
+} from "../../../src/content/load";
+import {
+  arcadeView,
+  autosaveNeeded,
+  blankInput,
+  clawReach,
+  clawView,
+  cometObjectProgress,
+  cometTravel,
+  cometView,
+  cookGoldenHalf,
+  cookTime,
+  cookView,
+  cookZone,
+  createState,
+  distanceToPolygon,
+  everyPropFootprint,
+  fishAimPower,
+  fishCatalogSummary,
+  fishView,
+  fishWavePosition,
+  GENTLE_CLAW_REACH_SCALE,
+  GENTLE_COMET_SPEED_SCALE,
+  GENTLE_COOK_GOLDEN_SCALE,
+  GENTLE_MOLE_UP_SCALE,
+  GENTLE_SKEE_SPEED_SCALE,
+  heldDown,
+  inkFacts,
+  journalNotes,
+  moleHole,
+  moleHoles,
+  moleView,
+  moleWindow,
+  newClaw,
+  newComet,
+  newCook,
+  newFish,
+  newMole,
+  newSkee,
+  newTaco,
+  nextRandom,
+  openArcade,
+  parseSave,
+  pickFishCatch,
+  pointInPolygon,
+  presentCritters,
+  serializeSave,
+  skeePoints,
+  skeeView,
+  skeeZone,
+  soundCues,
+  startDialogue,
+  step,
+  stepArcade,
+  tacoDirectionTopping,
+  tacoShiftTicks,
+  targetInteractable,
+  topPlush,
+  type ActionFrame,
+  type Area,
+  type Battle,
+  type ClawGame,
+  type CometGame,
+  type CometView,
+  type CookDish,
+  type CookGame,
+  type Direction,
+  type FishGame,
+  type MoleGame,
+  type MoleHole,
+  type Point,
+  type SkeeGame,
+  type State,
+  type TacoTopping,
+} from "../../../src/core";
+import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import { clawGalleryStates, clawGalleryView } from "../../../src/dev/claw-gallery";
+import { moleGalleryStates, moleGalleryView } from "../../../src/dev/mole-gallery";
+import { skeeGalleryStates, skeeGalleryView } from "../../../src/dev/skee-gallery";
+import {
+  evaluateMinigameLedger,
+  gameHostExpression,
+  type ValleyGameId,
+} from "../../../src/platform/minigame-ledger";
+import {
+  defaultMinigameRecords,
+  readMinigameRecords,
+  recordMinigameResult,
+  writeMinigameRecords,
+  type MinigameRecords,
+} from "../../../src/platform/minigame-records";
+import {
+  classifyCometPopup,
+  classifyFishPopup,
+  classifyMolePopup,
+  classifySkeePopup,
+  classifyTacoPopup,
+  formatArcadeBestText,
+} from "../../../src/ui/arcade-popups";
+import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
+import { clawLook, floorPoint, layoutClaw } from "../../../src/ui/claw-layout";
+import { cometFrame, cometLook, layoutComet } from "../../../src/ui/comet-layout";
+import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
+import type { Box } from "../../../src/ui/dom";
+import { fishCell, layoutFish } from "../../../src/ui/fish-layout";
+import { HEADER_ARCADE_MARKUP } from "../../../src/ui/journal-arcade";
+import { layoutMole, moleFrame, moleLook } from "../../../src/ui/mole-layout";
+import {
+  EXPRESSION_CAST_IDS,
+  expressionAtlasForCast,
+  type PortraitExpression,
+} from "../../../src/ui/portraits";
+import {
+  boardPoint,
+  boardUnit,
+  lanePoint,
+  layoutSkee,
+  skeeFrame,
+  skeeLook,
+} from "../../../src/ui/skee-layout";
+import { layoutTaco } from "../../../src/ui/taco-layout";
+import arcadeJson from "../../../content/arcade.json";
+import prizesJson from "../../../content/prizes.json";
+import cometCalJson from "../../../public/assets/arcade/comet-cabinet.json";
+
+const content = loadContent();
+const { world } = content;
+const { story } = world;
+const none: ActionFrame = blankInput();
+const confirmFrame: ActionFrame = { ...none, confirm: true };
+const cancelFrame: ActionFrame = { ...none, cancel: true };
+
+function fixtureOf(name: string) {
+  const f = content.fixtures[name];
+  if (f === undefined) throw new Error(`missing fixture ${name}`);
+  return f;
+}
+
+const arcadeFixture = fixtureOf("arcade");
+const newGameFixture = fixtureOf("new-game");
+const bayFixture = fixtureOf("bay");
+const hillsFixture = content.fixtures["hills-calm"] ?? fixtureOf("hills");
+
+function areaOf(id: string): Area {
+  const area = world.areas[id];
+  if (area === undefined) throw new Error(`missing area ${id}`);
+  return area;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function asObject(value: unknown): Record<string, unknown> {
+  if (!isRecord(value)) throw new Error("expected object");
+  return value;
+}
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(path, "utf8"));
+}
+
+function tickArcade(state: State, input: ActionFrame = none, gentleTiming = false): State {
+  return { ...state, ...stepArcade(world, state, input, gentleTiming), previousInput: input };
+}
+
+function choosePlay(initial: State): State {
+  let state = initial;
+  for (let count = 0; count < 300; count += 1) {
+    const dialogue = state.dialogue;
+    if (dialogue === null) return state;
+    if (dialogue.revealed < dialogue.text.length) {
+      state = step(world, state, none).state;
+    } else {
+      state = step(world, state, confirmFrame).state;
+      state = step(world, state, none).state;
+    }
+  }
+  throw new Error("conversation did not finish");
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return (
+    a.width > 0 &&
+    a.height > 0 &&
+    b.width > 0 &&
+    b.height > 0 &&
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function inside(inner: Box, outer: Box): boolean {
+  return (
+    inner.x >= outer.x - 1 &&
+    inner.y >= outer.y - 1 &&
+    inner.x + inner.width <= outer.x + outer.width + 1 &&
+    inner.y + inner.height <= outer.y + outer.height + 1
+  );
+}
+
+describe("arcade unlock and Mr. Pip", () => {
+  const arcade = areaOf("arcade");
+  const plaza = areaOf("plaza");
+
+  function playKnot(ink: string, knot: string, calmed: Record<string, boolean> = {}) {
+    const lines: string[] = [];
+    const facts: InkFacts = {
+      calmed,
+      coins: 0,
+      snacks: 0,
+      prizes: [],
+      plushesLeft: world.arcade.claw.heap.length,
+      tickets: 0,
+    };
+    let result = runInk(story, ink, { type: "start", knot }, facts);
+    for (let count = 0; count < 30; count += 1) {
+      if (result.line !== null) lines.push(result.line.text);
+      if (result.ended) break;
+      result = result.choices.length > 0
+        ? runInk(story, result.ink, { type: "choose", index: 0 }, facts)
+        : runInk(story, result.ink, { type: "next" }, facts);
+    }
+    return { lines, ink: result.ink };
+  }
+
+  const fresh = createInkState(story, 1);
+  const clubOpen = playKnot(playKnot(fresh, "school_raccoon").ink, "tree_house").ink;
+  const claimed = playKnot(fresh, "clubhouse", { owl: true }).ink;
+
+  function at(area: string, spawn: string, feet: Point, facing: Direction, ink: string): State {
+    return { ...createState(world, { area, spawn, seed: 1 }), player: feet, facing, ink };
+  }
+
+  function walk(state: State, move: Point, ticks: number): State {
+    let next = state;
+    for (let t = 0; t < ticks && next.dialogue === null && next.transition === null; t += 1)
+      next = step(world, next, { ...none, move }).state;
+    return next;
+  }
+
+  it("gates the plaza arcade door on club_open and links inside/outside", () => {
+    expect(inkVariable(story, claimed, "clubhouse_claimed")).toBe(true);
+    const door = plaza.triggers.find((trigger) => trigger.id === "arcade-door");
+    const spawn = plaza.spawns["arcade-door"];
+    expect(door?.target).toEqual({ area: "arcade", spawn: "door" });
+    expect(door?.requires).toEqual({ variable: "club_open", knot: "arcade_closed" });
+    expect(arcade.triggers.find((trigger) => trigger.id === "door")?.target)
+      .toEqual({ area: "plaza", spawn: "arcade-door" });
+    if (spawn === undefined) throw new Error("missing arcade-door spawn");
+
+    const locked = walk(at("plaza", "arcade-door", spawn, "up", fresh), { x: 0, y: -1 }, 60);
+    expect(locked.dialogue).toMatchObject({ knot: "arcade_closed" });
+    const open = walk(at("plaza", "arcade-door", spawn, "up", clubOpen), { x: 0, y: -1 }, 60);
+    expect(open.transition?.target).toEqual({ area: "arcade", spawn: "door" });
+  });
+
+  it("runs Mr. Pip mini-boss encounter, rewards, post-calm dialogue, and journal notes", () => {
+    const keeper = world.critters["arcade-keeper"];
+    const placed = arcade.critters.find((piece) => piece.id === "arcade-keeper");
+    if (keeper === undefined || placed === undefined) throw new Error("missing arcade-keeper");
+    expect(keeper).toMatchObject({ species: "arcade-keeper", calmMax: 160, coins: 25 });
+
+    const doorSpawn = arcade.spawns.door ?? { x: 0, y: 0 };
+    expect(presentCritters(world, at("arcade", "door", doorSpawn, "up", claimed)).map((c) => c.key))
+      .toEqual(["arcade-keeper"]);
+
+    const touchStart: Point = { x: placed.point.x, y: placed.point.y + keeper.touchRadius + 30 };
+    expect(walk(at("arcade", "door", touchStart, "up", claimed), { x: 0, y: -1 }, 30).battle)
+      .toMatchObject({ critterId: "arcade-keeper", den: null });
+
+    const battle: Battle = {
+      critterId: "arcade-keeper",
+      den: null,
+      entry: placed.point,
+      phase: "soothed",
+      message: keeper.lines.soothed,
+      revealed: keeper.lines.soothed.length,
+      selected: 0,
+      command: null,
+      energy: 6,
+      calm: keeper.calmMax,
+      rest: {},
+      check: null,
+      lastGrade: null,
+      feelings: [],
+      answered: false,
+      lanternPeek: false,
+      turn: 1,
+      windUp: null,
+      rewardSticker: null,
+      phaseTicks: 0,
+    };
+    let state: State = { ...at("arcade", "door", placed.point, "up", claimed), battle };
+    for (let count = 0; count < 20 && state.battle !== null; count += 1) {
+      state = step(world, state, confirmFrame).state;
+      state = step(world, state, none).state;
+    }
+    expect(state).toMatchObject({ coins: 25, stickers: ["arcade-keeper"] });
+    expect(state.critters["arcade-keeper"]).toBe("calm");
+
+    const talk = playKnot(state.ink, "arcade_keeper", { "arcade-keeper": true });
+    expect(talk.lines.at(-1)).toContain("play here any time");
+
+    const radius = world.tunables.playerRadius;
+    const standable = (feet: Point): boolean =>
+      pointInPolygon(feet, arcade.walkable) &&
+      distanceToPolygon(feet, arcade.walkable) >= radius &&
+      [...arcade.blockers, ...everyPropFootprint(arcade)].every(
+        (polygon) => !pointInPolygon(feet, polygon) && distanceToPolygon(feet, polygon) >= radius,
+      );
+    const spots: [number, number, Direction][] = [
+      [0, 45, "up"],
+      [-45, 0, "right"],
+      [45, 0, "left"],
+      [0, -45, "down"],
+    ];
+    expect(
+      spots.some(([dx, dy, facing]) => {
+        const feet = { x: placed.point.x + dx, y: placed.point.y + dy };
+        return (
+          standable(feet) &&
+          targetInteractable(world, { ...state, player: feet, facing })?.id ===
+            "critter:arcade-keeper"
+        );
+      }),
+    ).toBe(true);
+
+    const plazaState = createState(world, { area: "plaza", spawn: "fountain", seed: 1 });
+    expect(journalNotes(world, { ...plazaState, ink: clubOpen })[0]).toContain("THE ARCADE");
+    const calmedNotes = journalNotes(world, {
+      ...plazaState,
+      ink: clubOpen,
+      critters: { ...plazaState.critters, "arcade-keeper": "calm", principal: "calm" },
+    });
+    expect(calmedNotes.join(" ")).not.toContain("NEXT STOP");
+  });
+});
+
+describe("claw machine core and layout", () => {
+  const claw = world.arcade.claw;
+  const calFile = "public/assets/arcade/claw-machine.json";
+  const calibration = parseClawCalibration(readJson(calFile), calFile);
+
+  const makeClaw = (phase: ClawGame["phase"], patch: Partial<ClawGame> = {}): ClawGame => ({
+    ...newClaw(claw),
+    phase,
+    ...patch,
+  });
+
+  const withClaw = (game: ClawGame, prizes: string[] = []): State => ({
+    ...createState(world, newGameFixture),
+    arcade: game,
+    prizes,
+  });
+
+  const clawIn = (state: State): ClawGame => {
+    if (state.arcade?.game !== "claw") throw new Error("expected claw");
+    return state.arcade;
+  };
+
+  function playToResult(initial: State, target: { x: number; z: number }) {
+    let state: State = { ...initial, previousInput: none };
+    const cues: string[] = [];
+    let stop: { x: number; z: number } | null = null;
+    const move = (input: ActionFrame) => {
+      const next = step(world, state, input).state;
+      cues.push(...soundCues(state, next, world));
+      state = next;
+      if (stop === null && state.arcade?.game === "claw" && state.arcade.phase === "dropping")
+        stop = { x: state.arcade.x, z: state.arcade.z };
+    };
+    move(none);
+    move(confirmFrame);
+    const xTicks = Math.ceil((target.x - claw.railLeft) / claw.speed);
+    for (let i = 0; i < xTicks; i += 1) move(confirmFrame);
+    move(none);
+    move(confirmFrame);
+    const zTicks = Math.ceil((target.z - claw.depthFront) / claw.speed);
+    for (let i = 0; i < zTicks; i += 1) move(confirmFrame);
+    move(none);
+    for (let i = 0; i < 1000 && state.arcade?.phase !== "result"; i += 1) move(none);
+    const message = state.arcade?.game === "claw" ? state.arcade.message : "";
+    move(confirmFrame);
+    move(none);
+    move(confirmFrame);
+    return { state, cues, stop, message };
+  }
+
+  it("moves only on fresh holds, clamps at rails, and advances timed phases cleanly", () => {
+    let state: State = { ...withClaw(makeClaw("ready")), previousInput: confirmFrame };
+    expect(tickArcade(state, confirmFrame).arcade?.phase).toBe("ready");
+    state = tickArcade({ ...state, previousInput: none }, confirmFrame);
+    expect(clawIn(state)).toMatchObject({ phase: "sliding", x: claw.railLeft });
+    for (let i = 0; i < 3; i += 1) state = tickArcade(state, confirmFrame);
+    expect(clawIn(state).x).toBe(claw.railLeft + claw.speed * 3);
+    state = tickArcade(state, none);
+    expect(clawIn(state).phase).toBe("aiming");
+    state = tickArcade(state, confirmFrame);
+    expect(clawIn(state)).toMatchObject({ phase: "pushing", z: claw.depthFront });
+    state = tickArcade(state, none);
+    expect(clawIn(state).phase).toBe("dropping");
+
+    const atRail = withClaw(makeClaw("sliding", { x: claw.railRight - claw.speed }));
+    expect(tickArcade(atRail, confirmFrame).arcade).toMatchObject({
+      phase: "aiming",
+      x: claw.railRight,
+    });
+    const atBack = withClaw(makeClaw("pushing", { z: claw.depthBack - claw.speed }));
+    expect(tickArcade(atBack, confirmFrame).arcade).toMatchObject({
+      phase: "dropping",
+      z: claw.depthBack,
+    });
+
+    const base = createState(world, newGameFixture);
+    const frog = claw.heap.find((item) => item.prize === "frog-plush");
+    if (frog === undefined) throw new Error("missing frog-plush");
+    expect(topPlush(claw, base, frog.x + claw.reach, frog.z)?.prize).toBe("frog-plush");
+    expect(topPlush(claw, base, frog.x + claw.reach + 1, frog.z)?.prize).not.toBe("frog-plush");
+    expect(heldDown(claw, base, "frog-plush")).toBe(true);
+    expect(heldDown(claw, base, "cat-plush")).toBe(false);
+  });
+
+  it("handles 3 tries, heap dependency order, cues, crowd plushes, and autosave boundary", () => {
+    const baseArcade: State = {
+      ...createState(world, arcadeFixture),
+      coins: 30,
+      critters: { ...createState(world, arcadeFixture).critters, "arcade-keeper": "calm" },
+    };
+    const cat = claw.heap.find((item) => item.prize === "cat-plush");
+    const raccoon = claw.heap.find((item) => item.prize === "raccoon-plush");
+    if (cat === undefined || raccoon === undefined) throw new Error("missing plushes");
+
+    const opened = openArcade(world, { ...baseArcade, coins: 2 }, "claw", 2);
+    const try1 = playToResult(opened, raccoon);
+    expect(try1.message).toBe(claw.lines.stuck);
+    expect(try1.state.arcade).toMatchObject({ phase: "ready", triesLeft: 2 });
+    const try2 = playToResult(try1.state, { x: claw.railRight, z: claw.depthBack });
+    expect(try2.message).toBe(claw.lines.missed);
+    expect(try2.state.arcade).toMatchObject({ phase: "ready", triesLeft: 1 });
+    const try3 = playToResult(try2.state, raccoon);
+    expect(try3.state.arcade).toBeNull();
+
+    const won = playToResult(openArcade(world, { ...baseArcade, coins: 2 }, "claw", 2), cat);
+    expect(won.cues).toEqual(["claw-move", "claw-move", "claw-drop", "claw-grab", "prize-won"]);
+    expect(won.state.prizes).toEqual(["cat-plush"]);
+    expect(won.state.arcade).toBeNull();
+
+    const initialView = clawView(world, withClaw(makeClaw("ready")), makeClaw("ready"));
+    expect(initialView.plushes).toHaveLength(claw.heap.length + claw.crowd.length);
+    expect(inkFacts(world, createState(world, newGameFixture)).plushesLeft).toBe(9);
+
+    const before = withClaw(makeClaw("ready"));
+    const after = tickArcade(before, none);
+    expect(autosaveNeeded(before, after)).toBe(false);
+    expect(autosaveNeeded(after, { ...after, arcade: null })).toBe(true);
+  });
+
+  it("validates claw content, perspective projection, depth sorting, and gallery bounds", () => {
+    expect(() => parseArcade(arcadeJson, prizesJson)).not.toThrow();
+    const copy = asObject(JSON.parse(JSON.stringify(arcadeJson)));
+    asObject(copy.claw).tries = 0;
+    expect(() => parseArcade(copy, prizesJson)).toThrow();
+    expect(storyTagErrors(["play: claw 2"], world.areas)).toEqual([]);
+
+    const badCal = asObject(readJson(calFile));
+    badCal.chute = { mouth: [[310, 1032], [548, 1032], [511, 1111]] };
+    expect(() => parseClawCalibration(badCal, calFile)).toThrow("invalid chute.mouth");
+
+    const near = floorPoint(claw.box, calibration, 0.4, claw.box.width / 2, 0);
+    const far = floorPoint(claw.box, calibration, 0.4, claw.box.width / 2, claw.box.depth);
+    expect(far.box / near.box).toBeCloseTo((far.right - far.left) / (near.right - near.left), 9);
+
+    for (const scale of [0.24, 0.5]) {
+      for (const state of clawGalleryStates) {
+        const view = clawGalleryView(world, arcadeFixture, state);
+        if (view === null) throw new Error(`missing claw gallery ${state}`);
+        const layout = layoutClaw(view, calibration, scale);
+        const clawRect: Box = {
+          x: layout.claw.x - layout.claw.size / 2,
+          y: layout.claw.tip - layout.claw.size,
+          width: layout.claw.size,
+          height: layout.claw.size,
+        };
+        expect(inside(clawRect, layout.glass), `${state} claw`).toBe(true);
+        for (const item of layout.plushes) {
+          const box: Box = {
+            x: item.x + 0.08 * item.size,
+            y: item.y + 0.12 * item.size,
+            width: 0.84 * item.size,
+            height: (clawLook.base - 0.12) * item.size - item.hidden,
+          };
+          expect(inside(box, layout.glass), `${state} ${item.id}`).toBe(true);
+        }
+      }
+    }
+  });
+});
+
+describe("skee-ball core and layout", () => {
+  const skee = world.arcade.skee;
+  const calFile = "public/assets/arcade/skee-lane.json";
+  const calibration = parseSkeeCalibration(readJson(calFile), calFile);
+
+  const skeeOf = (state: State): SkeeGame => {
+    if (state.arcade?.game !== "skee") throw new Error("expected skee");
+    return state.arcade;
+  };
+
+  const holdForPoints = (points: number): number => {
+    for (let held = 1; held < skee.powerTicks; held += 1)
+      if (skeePoints(skee, skee.centre.x, held * skee.powerStep) === points) return held;
+    throw new Error(`no hold scores ${points}`);
+  };
+
+  it("sweeps aim, scores rings/corners/floor, and plays a 5-ball game with cues", () => {
+    for (const [index, ring] of skee.rings.entries()) {
+      expect(skeePoints(skee, skee.centre.x, skee.centre.y + ring.radius)).toBe(ring.points);
+      expect(skeePoints(skee, skee.centre.x, skee.centre.y + ring.radius + 1))
+        .toBe(skee.rings[index + 1]?.points ?? skee.floor);
+    }
+    expect(skeePoints(skee, skee.corners.x, skee.corners.y + skee.corners.radius))
+      .toBe(skee.corners.points);
+    expect(skeePoints(skee, 0, skee.board.height + 1)).toBe(skee.floor);
+
+    const started = runInk(
+      story,
+      createInkState(story, 1),
+      { type: "start", knot: "skee_ball" },
+      {
+        calmed: { "arcade-keeper": true },
+        coins: 2,
+        snacks: 0,
+        prizes: [],
+        plushesLeft: 9,
+        tickets: 0,
+      },
+    );
+    if (started.line === null) throw new Error("skee knot did not start");
+    const base = createState(world, arcadeFixture);
+    let state = choosePlay({
+      ...base,
+      coins: 2,
+      ink: started.ink,
+      critters: { ...base.critters, "arcade-keeper": "calm" },
+      dialogue: {
+        knot: "skee_ball",
+        speaker: started.line.speaker,
+        text: started.line.text,
+        revealed: 0,
+        choices: started.choices,
+        selected: 0,
+        ended: started.ended,
+      },
+    });
+    expect(state.coins).toBe(0);
+
+    const cues: string[] = [];
+    const move = (input: ActionFrame) => {
+      const next = step(world, state, input).state;
+      cues.push(...soundCues(state, next, world));
+      state = next;
+    };
+    const planned = [
+      { x: skee.centre.x, held: Math.round(skee.centre.y / skee.powerStep), points: 50 },
+      { x: skee.corners.x, held: Math.round(skee.corners.y / skee.powerStep), points: 100 },
+      { x: skee.centre.x, held: skee.powerTicks, points: skee.floor },
+      { x: skee.centre.x, held: holdForPoints(40), points: 40 },
+      { x: skee.centre.x, held: holdForPoints(20), points: 20 },
+    ];
+    for (const item of planned) {
+      while (skeeOf(state).aim !== item.x) move(none);
+      move(confirmFrame);
+      move(none);
+      move(confirmFrame);
+      for (let h = 1; h < item.held; h += 1) move(confirmFrame);
+      move(none);
+      for (let i = 0; i < skee.rollTicks + skee.hopTicks + skee.scoreTicks; i += 1) move(none);
+      expect(skeeOf(state).throws.at(-1)?.points).toBe(item.points);
+    }
+    expect(skeeOf(state).phase).toBe("result");
+    expect(state.tickets).toBe(22);
+    expect(cues).toContain("skee-hundred");
+    expect(cues.at(-1)).toBe("tickets-won");
+
+    move(confirmFrame);
+    move(none);
+    move(confirmFrame);
+    expect(state.arcade).toBeNull();
+    expect(skeeZone(skee, skee.centre.x, skee.centre.y)).toEqual({ kind: "ring", index: 0 });
+  });
+
+  it("validates skee content, trade tags, and layout frame invariants", () => {
+    const copy = asObject(JSON.parse(JSON.stringify(arcadeJson)));
+    asObject(copy.skee).floor = 0;
+    expect(() => parseArcade(copy, prizesJson)).toThrow(/floor/);
+
+    const tags = storyTags(story).filter((tag) => tag.startsWith("trade:"));
+    const prices = Object.fromEntries(world.arcade.counter.prizes.map((p) => [p.prize, p.price]));
+    expect(storyTagErrors(tags, world.areas, prices)).toEqual([]);
+
+    const badCal = asObject(readJson(calFile));
+    badCal.board = { x: 902, y: 900, w: 593, h: 460 };
+    expect(() => parseSkeeCalibration(badCal, calFile)).toThrow("invalid board");
+
+    const frame = skeeFrame(calibration);
+    expect(frame.y).toBeLessThanOrEqual(calibration.plate.y);
+    expect(frame.y + frame.h).toBeGreaterThanOrEqual(
+      lanePoint(calibration, 1, 0, skeeLook.arrowAt).y,
+    );
+
+    const view = skeeView(world, newSkee(skee));
+    expect(skee.board.width * boardUnit(view, calibration))
+      .toBeLessThanOrEqual(calibration.board.w + 0.001);
+    const foot = boardPoint(view, calibration, 0.4, 0, 0);
+    expect(Math.abs(foot.x - (calibration.board.x + calibration.board.w / 2) * 0.4))
+      .toBeLessThanOrEqual(1);
+
+    for (const state of skeeGalleryStates) {
+      const gView = skeeGalleryView(world, arcadeFixture, state);
+      if (gView === null) throw new Error(`missing skee gallery ${state}`);
+      const layout = layoutSkee(gView, calibration, 0.35);
+      expect(inside(layout.board, layout.frame), `${state} board`).toBe(true);
+      expect(inside(layout.plate, layout.frame), `${state} plate`).toBe(true);
+      if (layout.meter !== null) expect(inside(layout.meter, layout.frame)).toBe(true);
+    }
+  });
+});
+
+describe("boop-a-mole core and layout", () => {
+  const mole = world.arcade.mole;
+  const calFile = "public/assets/arcade/mole-cabinet.json";
+  const calibration = parseMoleCalibration(readJson(calFile), calFile);
+
+  const pressHole = (hole: MoleHole): ActionFrame =>
+    hole === "middle"
+      ? confirmFrame
+      : {
+          ...none,
+          move:
+            hole === "up"
+              ? { x: 0, y: -1 }
+              : hole === "down"
+                ? { x: 0, y: 1 }
+                : hole === "left"
+                  ? { x: -1, y: 0 }
+                  : { x: 1, y: 0 },
+        };
+
+  const moleOf = (state: State): MoleGame => {
+    if (state.arcade?.game !== "mole") throw new Error("expected mole");
+    return state.arcade;
+  };
+
+  it("draws non-repeating mole orders, maps fresh hole inputs, and pays tickets with cues", () => {
+    const base = { ...createState(world, arcadeFixture), rng: 12345 };
+    const [round, after] = newMole(mole, base);
+    let expected = base;
+    for (let i = 0; i < mole.moles; i += 1) [, expected] = nextRandom(expected);
+    expect(after.rng).toBe(expected.rng);
+    expect(round.order).toHaveLength(mole.moles);
+    round.order.forEach((hole, index) => expect(hole).not.toBe(round.order[index - 1]));
+
+    expect(moleHole(pressHole("up"), pressHole("up"))).toBeNull();
+    expect(moleHole({ ...none, confirm: true, move: { x: 1, y: -1 } }, none)).toBe("middle");
+
+    let state = openArcade(world, { ...createState(world, arcadeFixture), coins: 2 }, "mole", 2);
+    const order = [...moleOf(state).order];
+    const cues: string[] = [];
+    const move = (input: ActionFrame) => {
+      const next = step(world, state, input).state;
+      cues.push(...soundCues(state, next, world));
+      state = next;
+    };
+    for (let i = 0; i < mole.readyTicks; i += 1) move(none);
+    for (const [index, hole] of order.entries()) {
+      for (let t = 0; t < mole.riseTicks; t += 1)
+        move(index % 2 === 0 && t === 2 ? pressHole(hole) : none);
+      if (index === 1) {
+        const empty = moleHoles.find((candidate) => candidate !== hole);
+        if (empty === undefined) throw new Error("missing empty hole");
+        move(pressHole(empty));
+      }
+      while (moleOf(state).phase === "playing" && moleOf(state).mole === index) move(none);
+    }
+    expect(state.tickets).toBe(Math.ceil(order.length / 2) * mole.ticketsPerBoop);
+    expect(cues.filter((c) => c === "mole-pop")).toHaveLength(mole.moles);
+    expect(cues.filter((c) => c === "mole-boop")).toHaveLength(Math.ceil(order.length / 2));
+    expect(cues).toContain("mole-whiff");
+    expect(cues.at(-1)).toBe("tickets-won");
+  });
+
+  it("validates mole content, calibration, layout framing, and gallery faces", () => {
+    const copy = asObject(JSON.parse(JSON.stringify(arcadeJson)));
+    asObject(copy.mole).moles = 1;
+    expect(() => parseArcade(copy, prizesJson)).toThrow(/mole\.moles/);
+    expect(storyTagErrors(["play: mole 2"], world.areas)).toEqual([]);
+
+    const badCal = asObject(readJson(calFile));
+    badCal.plate = { x: 394, y: -20, w: 812, h: 255 };
+    expect(() => parseMoleCalibration(badCal, calFile)).toThrow("invalid plate");
+
+    const frame = moleFrame(calibration);
+    expect(frame.y).toBeLessThanOrEqual(calibration.plate.y);
+    const [round] = newMole(mole, createState(world, arcadeFixture));
+    const layout = layoutMole(moleView(world, { ...round, phase: "playing", stage: "up" }),
+      calibration, 0.35);
+    for (const at of layout.holes) {
+      expect(at.box.y).toBeGreaterThanOrEqual(layout.plate.y + layout.plate.height - 1);
+      expect(at.box.x + at.box.width).toBeLessThanOrEqual(layout.width);
+      expect(Math.abs(at.box.width - moleLook.size * calibration.holes[at.hole].rx * 0.35))
+        .toBeLessThanOrEqual(1);
+    }
+
+    const faces: Record<string, string | null> = {};
+    for (const state of moleGalleryStates) {
+      const view = moleGalleryView(world, arcadeFixture, state);
+      if (view === null) throw new Error(`missing mole gallery ${state}`);
+      faces[state] = view.holes.find((item) => item.mole !== null)?.mole?.face ?? null;
+    }
+    expect(faces).toEqual({
+      "mole-ready": null,
+      "mole-rising": "up",
+      "mole-up": "up",
+      "mole-booped": "booped",
+      "mole-giggle": "giggle",
+      "mole-whiff": "up",
+      "mole-result": null,
+    });
+  });
+});
+
+describe("comet cruise core, calibration, and layout", () => {
+  const comet = world.arcade.comet;
+  const calibration = parseCometCalibration(cometCalJson, "comet-cabinet.json");
+  const rightFrame: ActionFrame = { ...none, move: { x: 1, y: 0 } };
+  const leftFrame: ActionFrame = { ...none, move: { x: -1, y: 0 } };
+
+  const run = (state: State, inputs: ActionFrame[]): State =>
+    inputs.reduce((cur, input) => step(world, cur, input).state, state);
+  const idle = (ticks: number): ActionFrame[] =>
+    Array.from({ length: Math.max(0, ticks) }, () => none);
+  const cometOf = (state: State): CometGame => {
+    if (state.arcade?.game !== "comet") throw new Error("expected comet");
+    return state.arcade;
+  };
+  const steerTo = (state: State, lane: 0 | 1 | 2): State => {
+    let cur = state;
+    while (cometOf(cur).lane !== lane)
+      cur = run(cur, [cometOf(cur).lane < lane ? rightFrame : leftFrame, none]);
+    return run(cur, idle(comet.moveTicks));
+  };
+
+  it("draws deterministic lanes, catches stars, wobbles on rocks, and ends cleanly", () => {
+    expect(cometTravel(comet, 0)).toBe(96);
+    expect(cometTravel(comet, 23)).toBe(60);
+
+    const [drawn, after] = newComet(comet, createState(world, arcadeFixture));
+    expect(drawn.objects.filter((o) => o.kind === "star")).toHaveLength(16);
+    expect(drawn.objects.filter((o) => o.kind === "rock")).toHaveLength(8);
+    expect(drawn.objects[0]?.kind).toBe("star");
+    drawn.objects.slice(1).forEach((obj, i) => {
+      expect(obj.lane).not.toBe(drawn.objects[i]?.lane);
+      expect(obj.kind === "rock" && drawn.objects[i]?.kind === "rock").toBe(false);
+    });
+    expect(after.rng).not.toBe(createState(world, arcadeFixture).rng);
+
+    const opened = openArcade(world, { ...createState(world, arcadeFixture), coins: 2 }, "comet",
+      2);
+    const playing = run(opened, idle(comet.readyTicks));
+    expect(cometOf(playing).phase).toBe("playing");
+
+    const first = cometOf(opened).objects[0];
+    if (first === undefined) throw new Error("missing first object");
+    let atStar = steerTo(playing, first.lane);
+    atStar = run(atStar, idle(first.spawn + cometTravel(comet, 0) - cometOf(atStar).elapsed));
+    expect(cometOf(atStar)).toMatchObject({ caught: 1, tickets: comet.ticketsPerStar });
+
+    const rockIdx = cometOf(opened).objects.findIndex((o) => o.kind === "rock");
+    const rock = cometOf(opened).objects[rockIdx];
+    if (rock === undefined) throw new Error("missing rock");
+    let atRock = run(playing, idle(rock.spawn - comet.gapTicks));
+    atRock = steerTo(atRock, rock.lane);
+    atRock = run(atRock, idle(rock.spawn + cometTravel(comet, rockIdx) - cometOf(atRock).elapsed));
+    expect(cometOf(atRock).bumps).toBe(1);
+    expect(cometView(world, cometOf(atRock)).rocket.wobble).toBe(1);
+
+    const last = cometOf(playing).objects.length - 1;
+    const end = last * comet.gapTicks + cometTravel(comet, last) + comet.passTicks;
+    let finished = run(playing, idle(end));
+    expect(cometOf(finished).phase).toBe("result");
+    finished = run(finished, [confirmFrame, none, confirmFrame]);
+    expect(finished.arcade).toBeNull();
+  });
+
+  it("validates comet calibration, perspective layout, and real-run field containment", () => {
+    const validCal = {
+      image: "cabinet.webp",
+      size: { w: 1600, h: 1988 },
+      marquee: { x: 214, y: 76, w: 1173, h: 321 },
+      screen: { x: 341, y: 688, w: 919, h: 649 },
+      field: { x: 382, y: 715, w: 841, h: 594 },
+      deck: { x: 429, y: 1379, w: 836, h: 231 },
+    };
+    expect(parseCometCalibration(validCal, "test.json").image).toBe("cabinet.webp");
+    expect(() =>
+      parseCometCalibration({ ...validCal, field: { ...validCal.field, x: 300 } }, "test.json"),
+    ).toThrow();
+    expect(() =>
+      parseCometCalibration({ ...validCal, deck: { ...validCal.deck, y: 600 } }, "test.json"),
+    ).toThrow();
+
+    const frame = cometFrame(calibration);
+    expect(frame.y + frame.h).toBe(calibration.deck.y + calibration.deck.h);
+
+    const sampleView: CometView = {
+      game: "comet",
+      phase: "playing",
+      rocket: { lane: 1, position: 1, lean: 0, wobble: 0 },
+      objects: [{ kind: "star", lane: 0, progress: 0.5, flash: 0 }],
+      caught: 0,
+      total: 16,
+      left: 16,
+      hint: null,
+      message: "",
+      revealed: 0,
+    };
+    const layout = layoutComet(sampleView, calibration, 0.42);
+    expect(layout.rocket.y + layout.rocket.height).toBeLessThanOrEqual(layout.field.height);
+    expect(layout.objects[0]?.frame).toBe("star");
+    expect(layout.objects[0]?.opacity).toBe(1);
+
+    const foot = 1 / cometLook.row;
+    const faded = layoutComet(
+      { ...sampleView, objects: [{ kind: "rock", lane: 1, progress: foot, flash: 0 }] },
+      calibration,
+      0.42,
+    );
+    expect(faded.objects[0]?.opacity).toBe(0);
+  });
+});
+
+describe("microwave cooking core and layout", () => {
+  const cook = world.arcade.cook;
+  const calFile = "public/assets/arcade/microwave.json";
+  const calibration = parseCookCalibration(readJson(calFile), calFile);
+
+  const openCook = (dish: CookDish): State => ({
+    ...createState(world, arcadeFixture),
+    arcade: newCook(dish),
+  });
+  const cookOf = (state: State): CookGame => {
+    if (state.arcade?.game !== "cook") throw new Error("expected cook");
+    return state.arcade;
+  };
+  const hold = (state: State, ticks: number): State => {
+    let next = state;
+    for (let i = 0; i < ticks && next.arcade !== null; i += 1) {
+      next = tickArcade(next, confirmFrame);
+      if (cookOf(next).phase !== "cooking") break;
+    }
+    return tickArcade(next, none);
+  };
+
+  it("cooks across frozen pause, golden window, over/burnt caps, and pays snacks", () => {
+    const tps = cook.ticksPerSecond;
+    const cases: [CookDish, number, number][] = [
+      ["nuggets", 60 * tps, 3],
+      ["nuggets", 40 * tps, 2],
+      ["nuggets", 100 * tps, 1],
+      ["mac", 90 * tps, 3],
+    ];
+    for (const [dish, cooked, paid] of cases) {
+      const start = openCook(dish);
+      let s = hold(start, cooked);
+      expect(cookOf(s).phase).toBe("ding");
+      for (let i = 0; i < 200 && cookOf(s).phase === "ding"; i += 1) s = tickArcade(s, none);
+      expect(s.snacks - start.snacks).toBe(paid);
+      s = tickArcade(tickArcade(s, confirmFrame), none);
+      s = tickArcade(tickArcade(s, confirmFrame), none);
+      expect(s.arcade).toBeNull();
+    }
+
+    const paused = hold(openCook("mac"), 40);
+    expect(cookOf(paused)).toMatchObject({ phase: "paused", cooked: 40 });
+    const finished = hold(hold(paused, 40), 100);
+    expect(cookOf(finished)).toMatchObject({ phase: "ding", cooked: 180 });
+
+    expect(cookTime(125)).toBe("2:05");
+    expect(cookFront(cookView(world, newCook("nuggets")))).toContain("1:00");
+    expect(cookFront(cookView(world, { ...newCook("nuggets"), phase: "cooking", cooked: 20 })))
+      .toBe("Dino nuggets · Heat 1:00");
+  });
+
+  it("validates cook calibration, atlas cells, turntable bounds, and steam/smoke wisps", () => {
+    const rawCal = asObject(readJson(calFile));
+    expect(() =>
+      parseCookCalibration(
+        { ...rawCal, plate: { ...calibration.plate, cy: calibration.glass.y } },
+        calFile,
+      ),
+    ).toThrow(/plate/);
+
+    const atlas = asObject(readJson("public/assets/arcade/cook-food.json"));
+    const frames = asObject(atlas.frames);
+    for (const dish of ["nuggets", "mac"]) {
+      expect(frames[dish]).toMatchObject({
+        frame: { w: foodCell.w, h: foodCell.h },
+        anchor: { x: foodCell.footX / foodCell.w, y: foodCell.footY / foodCell.h },
+      });
+    }
+
+    const layout = layoutCook(cookView(world, { ...newCook("nuggets"), cooked: 70 }),
+      calibration, 0.5);
+    const footY = layout.glass.y + layout.food.y + foodCell.footY * 0.5;
+    expect(footY).toBeLessThan(layout.glass.y + layout.glass.height);
+    expect(layout.wisps).toHaveLength(4);
+    const smoke = layoutCook(
+      cookView(world, { ...newCook("nuggets"), cooked: 200, phase: "ding" }),
+      calibration,
+      0.5,
+    ).wisps;
+    expect(Math.max(...smoke.map((p) => p.opacity))).toBeGreaterThan(0.55);
+  });
+});
+
+describe("bubblegum bay fishing core and layout", () => {
+  const fish = world.arcade.fish;
+  const calFile = "public/assets/arcade/fishing-dock.json";
+  const calibration = parseFishCalibration(readJson(calFile), calFile);
+
+  const startFishing = (seed = 7, caughtFish?: Record<string, number>): State => ({
+    ...openArcade(world, createState(world, bayFixture, seed), "fish", 0),
+    ...(caughtFish === undefined ? {} : { caughtFish }),
+  });
+  const fishOf = (state: State): FishGame => {
+    if (state.arcade?.game !== "fish") throw new Error("expected fish");
+    return state.arcade;
+  };
+  const castToBite = (initial: State, aimTicks: number) => {
+    let state = initial;
+    for (let i = 0; i < aimTicks; i += 1) state = step(world, state, none).state;
+    state = step(world, state, confirmFrame).state;
+    state = step(world, state, none).state;
+    for (let i = 0; i < 400 && state.arcade?.game === "fish" && state.arcade.phase !== "bite";
+      i += 1) {
+      state = step(world, state, none).state;
+    }
+    return state;
+  };
+
+  it("handles aim sweep, bite timing, gentle reeling, catches, cues, cancel, and save v11", () => {
+    expect(fishAimPower(0, fish.aimPeriod)).toBe(0);
+    expect(fishAimPower(fish.aimPeriod / 2, fish.aimPeriod)).toBe(1);
+
+    const bite = castToBite(startFishing(17), 36);
+    expect(fishOf(bite).phase).toBe("bite");
+
+    const cues: string[] = [];
+    let state = startFishing(17);
+    const rec = (input: ActionFrame) => {
+      const next = step(world, state, input).state;
+      cues.push(...soundCues(state, next, world));
+      state = next;
+    };
+    for (let i = 0; i < 36; i += 1) rec(none);
+    rec(confirmFrame);
+    rec(none);
+    for (let i = 0; i < 400 && fishOf(state).phase !== "bite"; i += 1) rec(none);
+    rec(confirmFrame);
+    rec(none);
+    for (let i = 0; i < 400 && state.arcade?.game === "fish" && state.arcade.phase === "reeling";
+      i += 1) {
+      const g = fishOf(state);
+      rec(g.hookPos + g.hookVel * 3 < g.fishPos ? confirmFrame : none);
+    }
+    expect(fishOf(state).phase).toBe("result");
+    expect(fishOf(state).isNew).toBe(true);
+    for (const cue of ["fish-cast", "fish-nibble", "fish-bite", "fish-reel", "fish-catch"])
+      expect(cues).toContain(cue);
+
+    const hooked = step(world, castToBite(startFishing(23), 30), confirmFrame).state;
+    const normalV = arcadeView(world, hooked, false);
+    const gentleV = arcadeView(world, hooked, true);
+    if (normalV?.game !== "fish" || gentleV?.game !== "fish") throw new Error("expected fish view");
+    expect(gentleV.zoneHalf).toBeCloseTo(normalV.zoneHalf + 0.08, 6);
+
+    const found = new Set<string>();
+    for (let p = 0; p <= 1.001; p += 0.2)
+      for (let r = 0; r < 1; r += 0.02)
+        found.add(pickFishCatch(fish.catches, Math.min(1, p), r).id);
+    expect([...found].sort()).toEqual(fish.catches.map((i) => i.id).sort());
+    expect(fishWavePosition(0.019, 421, 100)).toBeGreaterThanOrEqual(0.14);
+
+    expect(step(world, step(world, startFishing(3), none).state, cancelFrame).state.arcade)
+      .toBeNull();
+
+    const template = createState(world, bayFixture);
+    const saved: State = { ...template, caughtFish: { minnow: 2, starfish: 1 } };
+    const encoded = serializeSave(saved);
+    expect(JSON.parse(encoded)).toMatchObject({ version: 11 });
+    expect(parseSave(encoded, template)?.caughtFish).toEqual({ minnow: 2, starfish: 1 });
+    expect(fishCatalogSummary(world, saved)).toEqual({ caught: 2, total: 6, trophy: true });
+  });
+
+  it("matches fish atlas cells and fits all responsive viewports cleanly", () => {
+    const atlas = asObject(readJson("public/assets/arcade/fish-catches.json"));
+    const frames = asObject(atlas.frames);
+    for (const item of fish.catches) {
+      expect(frames[item.frame]).toMatchObject({ frame: { w: fishCell.w, h: fishCell.h } });
+    }
+    const view = fishView(world, startFishing(17, { minnow: 1 }), {
+      ...newFish(fish),
+      phase: "result",
+      caught: "starfish",
+      isNew: true,
+      message: fish.catches[5]?.line ?? "",
+      revealed: 99,
+    });
+    for (const vp of [{ width: 667, height: 375, touch: true }, { width: 1280, height: 720,
+      touch: false }]) {
+      const availW = vp.width - (vp.touch ? 226 : 40);
+      const availH = vp.height - 56;
+      const scale = Math.min(availW / calibration.size.w, availH / calibration.size.h);
+      const layout = layoutFish(view, calibration, scale);
+      expect(layout.book.y + layout.book.height).toBeLessThan(layout.catchCard.y);
+      expect(layout.catchCard.y + layout.catchCard.height)
+        .toBeLessThan(Math.round(calibration.dockY * scale));
+    }
+  });
+});
+
+describe("taco truck kitchen core and layout", () => {
+  const TOPPING_MOVE: Readonly<Record<TacoTopping, { x: number; y: number }>> = {
+    beans: { x: 0, y: -1 },
+    cheese: { x: 1, y: 0 },
+    salsa: { x: 0, y: 1 },
+    avocado: { x: -1, y: 0 },
+  };
+  const openTaco = (seed = 42, gentleTiming = false): State =>
+    openArcade(world, createState(world, hillsFixture, seed), "taco", 0, gentleTiming);
+
+  it("generates deterministic orders, widens timer under gentleTiming, and runs a shift", () => {
+    const [roundA] = newTaco(world.arcade.taco, createState(world, hillsFixture, 99));
+    const [roundB] = newTaco(world.arcade.taco, createState(world, hillsFixture, 99));
+    expect(roundA).toEqual(roundB);
+    expect(roundA.orders.map((o) => o.recipe.length)).toEqual([3, 4, 5]);
+    expect(new Set(roundA.orders.map((o) => o.customer)).size).toBe(3);
+
+    const [gentle] = newTaco(world.arcade.taco, createState(world, hillsFixture, 17), true);
+    expect(gentle.timeLeft).toBe(1620);
+    expect(tacoShiftTicks(world.arcade.taco, true)).toBe(1620);
+    expect(gentle.orders.map((o) => o.recipe.length)).toEqual([3, 4, 4]);
+
+    expect(tacoDirectionTopping({ ...none, move: { x: 0, y: -1 } }, none)).toBe("beans");
+    expect(tacoDirectionTopping({ ...none, move: { x: 1, y: 0 } }, none)).toBe("cheese");
+    expect(tacoDirectionTopping({ ...none, move: { x: 0, y: 1 } }, none)).toBe("salsa");
+    expect(tacoDirectionTopping({ ...none, move: { x: -1, y: 0 } }, none)).toBe("avocado");
+    expect(step(world, openTaco(5), cancelFrame).state.arcade).toBeNull();
+
+    let state = openTaco(31);
+    const startCoins = state.coins;
+    const startSnacks = state.snacks;
+    const cues: string[] = [];
+    const advance = (input: ActionFrame) => {
+      const next = step(world, state, input).state;
+      cues.push(...soundCues(state, next, world));
+      state = next;
+    };
+    advance(confirmFrame);
+    advance(none);
+    for (let guard = 0; guard < 400 && state.arcade?.game === "taco"; guard += 1) {
+      if (state.arcade.phase === "serving") {
+        const nextTop = state.arcade.orders[state.arcade.orderIndex]?.recipe[
+          state.arcade.stepIndex
+        ];
+        if (nextTop === undefined) break;
+        advance({ ...none, move: TOPPING_MOVE[nextTop] });
+        advance(none);
+      } else if (state.arcade.phase === "order-clear") {
+        advance(none);
+      } else {
+        break;
+      }
+    }
+    expect(state.coins).toBe(startCoins + 16);
+    expect(state.snacks).toBe(startSnacks + 2);
+    expect(cues).toContain("taco-top");
+    expect(cues).toContain("taco-order");
+
+    let shop = startDialogue(
+      world,
+      { ...createState(world, hillsFixture, 1), coins: 20 },
+      "taco_chef_calm.mateo_shop",
+    );
+    for (let i = 0; i < 60 && shop.dialogue !== null && shop.dialogue.choices.length === 0; i++) {
+      shop = step(world, step(world, shop, confirmFrame).state, none).state;
+    }
+    shop = step(world, shop, { ...none, choose: 1 }).state;
+    for (let i = 0; i < 20 && shop.dialogue !== null; i += 1)
+      shop = step(world, step(world, shop, confirmFrame).state, none).state;
+    expect(shop.arcade?.game).toBe("taco");
+  });
+
+  it("validates taco calibration, atlas, popups, and zero-overlap responsive layout", () => {
+    const calPath = "public/assets/arcade/taco-truck.json";
+    const calibration = parseTacoCalibration(readJson(calPath), calPath);
+    expect(existsSync(`public/assets/arcade/${calibration.image}`)).toBe(true);
+
+    const atlasPath = "public/assets/arcade/taco-ingredients.json";
+    const atlas = parseAtlasJson(readJson(atlasPath), atlasPath);
+    expect(existsSync(atlasImagePath(atlasPath, atlas))).toBe(true);
+    for (const f of ["shell", "beans", "cheese", "salsa", "avocado", "lime"])
+      expect(atlas.frames[f]).toBeDefined();
+
+    expect(classifyTacoPopup(null, null, 0, "serving", false)).toBeNull();
+    expect(classifyTacoPopup(0, "serving", 10, "serving", false)).toEqual({
+      kind: "boop",
+      text: "+10",
+    });
+    expect(classifyTacoPopup(195, "order-clear", 195, "result", true)).toEqual({
+      kind: "rare",
+      text: "★ SPOTLESS!",
+    });
+
+    const state = step(world, openTaco(15), confirmFrame).state;
+    const view = arcadeView(world, state);
+    if (view === null || view.game !== "taco") throw new Error("expected taco view");
+    for (const vp of [{ width: 667, height: 375 }, { width: 1280, height: 720 }]) {
+      const scale = Math.min((vp.width - 40) / calibration.size.w,
+        (vp.height - 56) / calibration.size.h);
+      const layout = layoutTaco(view, calibration, scale);
+      const parts = [
+        layout.ticket,
+        layout.hud,
+        layout.escape,
+        layout.orderBanner,
+        layout.shell,
+        layout.front,
+        ...layout.bowls.map((b) => b.box),
+      ];
+      for (let i = 0; i < parts.length; i += 1)
+        for (let j = i + 1; j < parts.length; j += 1) {
+          const a = parts[i];
+          const b = parts[j];
+          if (a !== undefined && b !== undefined) expect(overlaps(a, b)).toBe(false);
+        }
+    }
+  });
+});
+
+describe("gentle timing modifiers across all 6 minigames", () => {
+  it("applies exact gentle timing modifiers to claw, skee, mole, comet, and cook", () => {
+    const base = createState(world, arcadeFixture);
+
+    // 1. Claw reach & grab tolerance.
+    const claw = world.arcade.claw;
+    expect(clawReach(claw, true)).toBeCloseTo(claw.reach * GENTLE_CLAW_REACH_SCALE, 5);
+    expect(topPlush(claw, base, 480 + 56, 275, false)?.prize).not.toBe("pup-plush");
+    expect(topPlush(claw, base, 480 + 56, 275, true)?.prize).toBe("pup-plush");
+
+    // 2. Skee-Ball aim & power fill speed.
+    const skee = world.arcade.skee;
+    let nSkee: State = { ...base, arcade: newSkee(skee) };
+    let gSkee: State = { ...base, arcade: newSkee(skee) };
+    for (let i = 0; i < 10; i += 1) {
+      nSkee = tickArcade(nSkee, none, false);
+      gSkee = tickArcade(gSkee, none, true);
+    }
+    if (nSkee.arcade?.game === "skee" && gSkee.arcade?.game === "skee") {
+      const startX = -skee.board.width / 2;
+      expect(gSkee.arcade.aim - startX)
+        .toBeCloseTo((nSkee.arcade.aim - startX) * GENTLE_SKEE_SPEED_SCALE, 5);
+    }
+
+    // 3. Boop-a-Mole stay-up ticks.
+    const mole = world.arcade.mole;
+    expect(moleWindow(mole, 0, true))
+      .toBe(Math.round(moleWindow(mole, 0, false) * GENTLE_MOLE_UP_SCALE));
+
+    // 4. Comet Cruise scroll speed & star pickup tolerance.
+    const comet = world.arcade.comet;
+    const [round, seeded] = newComet(comet, base);
+    const playing: CometGame = { ...round, phase: "playing", phaseTicks: 0, elapsed: 0 };
+    let nComet: State = { ...seeded, arcade: playing };
+    let gComet: State = { ...seeded, arcade: playing };
+    for (let i = 0; i < 25; i += 1) {
+      nComet = tickArcade(nComet, none, false);
+      gComet = tickArcade(gComet, none, true);
+    }
+    if (nComet.arcade?.game === "comet" && gComet.arcade?.game === "comet") {
+      expect(gComet.arcade.elapsed)
+        .toBeCloseTo(nComet.arcade.elapsed * GENTLE_COMET_SPEED_SCALE, 5);
+    }
+    const firstStar = playing.objects.find((item) => item.kind === "star");
+    if (firstStar === undefined) throw new Error("missing star");
+    const nearElapsed = firstStar.spawn + comet.travelFirst * 0.92;
+    const nearGame: CometGame = {
+      ...playing,
+      lane: firstStar.lane,
+      from: firstStar.lane,
+      elapsed: nearElapsed,
+    };
+    expect(cometObjectProgress(comet, firstStar, nearElapsed)).toBeLessThan(1);
+    const nTick = tickArcade({ ...seeded, arcade: nearGame }, none, false).arcade;
+    const gTick = tickArcade({ ...seeded, arcade: nearGame }, none, true).arcade;
+    if (nTick?.game === "comet" && gTick?.game === "comet") {
+      expect(nTick.caught).toBe(0);
+      expect(gTick.caught).toBe(1);
+    }
+
+    // 5. Microwave golden band.
+    const cook = world.arcade.cook;
+    expect(cookGoldenHalf(cook, "nuggets", true))
+      .toBeCloseTo(cook.golden * GENTLE_COOK_GOLDEN_SCALE, 5);
+    expect(cookZone(cook, "nuggets", 144, false)).toBe("over");
+    expect(cookZone(cook, "nuggets", 144, true)).toBe("golden");
+  });
+});
+
+describe("minigame records, popups, and trophy ledger", () => {
+  it("persists personal best records cleanly and recovers from corrupt input", () => {
+    const zeros = defaultMinigameRecords();
+    expect(zeros).toEqual({ skee: 0, mole: 0, comet: 0, fish: 0, cook: 0, taco: 0 });
+    const sample: MinigameRecords = { skee: 220, mole: 14, comet: 16, fish: 5, cook: 3, taco: 195 };
+    expect(readMinigameRecords(writeMinigameRecords(sample))).toEqual(sample);
+    expect(readMinigameRecords(null)).toEqual(zeros);
+    expect(readMinigameRecords("not-json{")).toEqual(zeros);
+    expect(
+      readMinigameRecords(
+        JSON.stringify({ skee: 180.9, mole: -4, comet: "12", fish: 3.7, cook: 2.9, taco: 145.6 }),
+      ),
+    ).toEqual({ skee: 180, mole: 0, comet: 0, fish: 3, cook: 2, taco: 145 });
+
+    expect(recordMinigameResult(zeros, "skee", 0)).toEqual({
+      records: zeros,
+      best: 0,
+      isNewBest: false,
+    });
+    const beat = recordMinigameResult(zeros, "skee", 220);
+    expect(beat).toMatchObject({ best: 220, isNewBest: true });
+    expect(recordMinigameResult(beat.records, "skee", 220).isNewBest).toBe(false);
+    expect(recordMinigameResult(beat.records, "skee", 150).isNewBest).toBe(false);
+  });
+
+  it("classifies arcade score popups and formats personal best badges", () => {
+    expect(classifySkeePopup(null, 150)).toBeNull();
+    expect(classifySkeePopup(0, 10)).toEqual({ kind: "normal", text: "+10" });
+    expect(classifySkeePopup(50, 100)).toEqual({ kind: "big", text: "+50!" });
+    expect(classifySkeePopup(50, 150)).toEqual({ kind: "rare", text: "+100 ★!" });
+    expect(classifyMolePopup(0, 1)).toEqual({ kind: "boop", text: "BOOP! +2" });
+    expect(classifyCometPopup(0, 1)).toEqual({ kind: "star", text: "★ +1" });
+    expect(classifyFishPopup("reeling", "result", false, true)).toEqual({
+      kind: "normal",
+      text: "NICE CATCH!",
+    });
+    expect(classifyFishPopup("reeling", "result", true, true)).toEqual({
+      kind: "rare",
+      text: "★ RARE!",
+    });
+    expect(formatArcadeBestText({ best: 220, isNewBest: true })).toBe("★ NEW BEST! 220");
+    expect(formatArcadeBestText({ best: 220, isNewBest: false })).toBe("Best: 220");
+  });
+
+  it("evaluates the 7-game Valley trophy ledger, host expressions, and atlas frames", () => {
+    const empty = evaluateMinigameLedger({});
+    expect(empty).toMatchObject({
+      starsEarned: 0,
+      starsTotal: 21,
+      playedCount: 0,
+      gamesTotal: 7,
+      allMastered: false,
+    });
+
+    const mixed = evaluateMinigameLedger({
+      records: { skee: 260, mole: 14, comet: 7, cook: 5, fish: 3, taco: 520 },
+      prizesOwned: 8,
+      prizesTotal: 13,
+    });
+    expect(mixed).toMatchObject({ starsEarned: 16, playedCount: 7, allMastered: false });
+    const byId = new Map(mixed.games.map((g) => [g.id, g]));
+    const expectedStars: readonly [ValleyGameId, number][] = [
+      ["claw", 2],
+      ["skee", 3],
+      ["mole", 2],
+      ["comet", 1],
+      ["cook", 3],
+      ["fish", 2],
+      ["taco", 3],
+    ];
+    for (const [id, stars] of expectedStars) expect(byId.get(id)?.stars, id).toBe(stars);
+
+    const champ = evaluateMinigameLedger({
+      records: { skee: 300, mole: 22, comet: 28, cook: 6, fish: 7, taco: 600 },
+      prizesOwned: 13,
+      prizesTotal: 13,
+    });
+    expect(champ).toMatchObject({ starsEarned: 21, playedCount: 7, allMastered: true });
+
+    expect(gameHostExpression(0)).toBe("determined");
+    expect(gameHostExpression(1)).toBe("neutral");
+    expect(gameHostExpression(3)).toBe("happy");
+    expect(HEADER_ARCADE_MARKUP).not.toMatch(/<text\b/i);
+
+    const castSet = new Set<string>(EXPRESSION_CAST_IDS);
+    const requiredExprs: readonly PortraitExpression[] = ["happy", "neutral", "determined"];
+    for (const entry of empty.games) {
+      expect(castSet.has(entry.hostCast)).toBe(true);
+      const atlasPath = expressionAtlasForCast(entry.hostCast);
+      const frames = asObject(asObject(readJson(join("public", atlasPath))).frames);
+      for (const expr of requiredExprs) {
+        expect(frames[`${entry.hostCast}_${expr}`]).toBeDefined();
+      }
+    }
+  });
+});

@@ -1,7 +1,7 @@
 import "./workbench-actions.css";
 import {
-  bedStage, canCraftSnack, canUpgradeTool, gardenBeds, harvestBed, seedSpecFor,
-  TOOL_IDS, waterBed, type State, type World,
+  bedStage, canCraftSnack, canUpgradeTool, gardenBeds, harvestBed, plantSeed, seedCount,
+  seedSpecFor, TOOL_IDS, waterBed, type State, type World,
 } from "../core";
 import { weatherForArea, type CozyWeatherMode } from "../core/weather";
 import type { WorkbenchCommit, WorkbenchTab } from "./workbench-panels";
@@ -13,6 +13,45 @@ export type WorkbenchReadiness = {
 export type WorkbenchTabBadgeSpec = {
   text: string; tone: "ready" | "water" | "craft" | "upgrade"; ariaSuffix: string;
 };
+
+/** Counts how many empty planter beds can be planted with currently owned seeds. */
+export function countPlantableBeds(world: World, state: State): number {
+  const emptyBeds = gardenBeds(state).filter((b) => bedStage(world.garden, b) === "empty").length;
+  const totalSeeds = world.garden.seeds.reduce((sum, s) => sum + seedCount(state, s.id), 0);
+  return Math.min(emptyBeds, totalSeeds);
+}
+
+/** Plants empty planter beds in slot order using available pouch seeds round-robin. */
+export function plantAllEmptyBeds(
+  world: World, state: State,
+): { state: State; planted: number } {
+  const seeds = world.garden.seeds;
+  if (seeds.length === 0) return { state, planted: 0 };
+  let cur = state;
+  let planted = 0;
+  let cursor = 0;
+  const bedCount = gardenBeds(cur).length;
+  for (let i = 0; i < bedCount; i += 1) {
+    const bed = gardenBeds(cur)[i];
+    if (bed === undefined || bedStage(world.garden, bed) !== "empty") continue;
+    let pickedIdx = -1;
+    for (let offset = 0; offset < seeds.length; offset += 1) {
+      const idx = (cursor + offset) % seeds.length;
+      const seed = seeds[idx];
+      if (seed !== undefined && seedCount(cur, seed.id) > 0) { pickedIdx = idx; break; }
+    }
+    if (pickedIdx < 0) break;
+    const seed = seeds[pickedIdx];
+    if (seed === undefined) break;
+    const next = plantSeed(world, cur, i, seed.id);
+    if (next !== cur) {
+      cur = next;
+      planted += 1;
+      cursor = (pickedIdx + 1) % seeds.length;
+    }
+  }
+  return { state: cur, planted };
+}
 
 /** Waters every planted, un-bloomed, un-watered bed in slot order, preserving Sunshower Dew. */
 export function waterAllBeds(
@@ -90,23 +129,33 @@ export function workbenchTabBadgeSpec(
 }
 
 function quickBtn(
-  className: string, text: string, quickId: "water-all" | "harvest-all", onClick: () => void,
+  className: string,
+  text: string,
+  quickId: "plant-all" | "water-all" | "harvest-all",
+  onClick: () => void,
+  ariaLabel?: string,
 ): HTMLButtonElement {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = className;
   btn.textContent = text;
   btn.dataset.wbQuick = quickId;
+  if (ariaLabel !== undefined) btn.setAttribute("aria-label", ariaLabel);
   btn.addEventListener("click", onClick);
   return btn;
 }
 
-/** Builds the one-tap Quick Garden Care bar when beds can be watered or harvested. */
+/** Builds the one-tap Quick Garden Care bar when beds can be planted, watered, or harvested. */
 export function buildGardenQuickBar(
-  world: World, state: State, weatherMode: CozyWeatherMode, commit: WorkbenchCommit,
+  world: World,
+  state: State,
+  weatherMode: CozyWeatherMode,
+  commit: WorkbenchCommit,
+  getState: () => State = () => state,
 ): HTMLElement | null {
+  const plantable = countPlantableBeds(world, state);
   const r = workbenchTabReadiness(world, state, weatherMode);
-  if (r.waterable === 0 && r.harvestable === 0) return null;
+  if (plantable === 0 && r.waterable === 0 && r.harvestable === 0) return null;
   const bar = document.createElement("div");
   bar.className = "workbench-quickbar";
   bar.setAttribute("role", "group");
@@ -116,10 +165,22 @@ export function buildGardenQuickBar(
   label.textContent = "Quick Garden Care";
   const actions = document.createElement("div");
   actions.className = "workbench-quickbar-actions";
+  if (plantable > 0) {
+    const noun = plantable === 1 ? "bed" : "beds";
+    actions.append(quickBtn(
+      "workbench-quick-btn is-plant", `🌱 Plant All (${plantable})`, "plant-all", () => {
+        const res = plantAllEmptyBeds(world, getState());
+        if (res.planted <= 0) return;
+        const plantedNoun = res.planted === 1 ? "bed" : "beds";
+        commit(res.state, "plant", `Planted ${res.planted} ${plantedNoun}!`);
+      },
+      `Plant ${plantable} empty ${noun} with seeds from pouch`,
+    ));
+  }
   if (r.waterable > 0) {
     actions.append(quickBtn(
       "workbench-quick-btn is-water", `💧 Water All (${r.waterable})`, "water-all", () => {
-        const res = waterAllBeds(world, state, weatherMode);
+        const res = waterAllBeds(world, getState(), weatherMode);
         if (res.watered <= 0) return;
         const noun = res.watered === 1 ? "bed" : "beds";
         const msg = res.dewBonus > 0
@@ -132,7 +193,7 @@ export function buildGardenQuickBar(
   if (r.harvestable > 0) {
     actions.append(quickBtn(
       "workbench-quick-btn is-harvest", `🌸 Harvest All (${r.harvestable})`, "harvest-all", () => {
-        const res = harvestAllBeds(world, state);
+        const res = harvestAllBeds(world, getState());
         if (res.harvested <= 0) return;
         const noun = res.harvested === 1 ? "bed" : "beds";
         const treat = res.harvested === 1 ? "bonus treat" : "bonus treats";

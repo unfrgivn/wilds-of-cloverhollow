@@ -16800,5 +16800,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `audio-gamepad`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `346/346` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 30/30 Chromium & WebKit (`journal-map`, `audio-gamepad`, `accessibility-ui`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 498: Magical Garden One-Tap `🌱 Plant All` + W3C ARIA 1.2 Planter Growth Progressbars (`src/ui/workbench-actions.{ts,css}`, `src/ui/workbench-garden.ts`) & Workbench Tool Upgrades `EXPLORER GEAR MASTERY` Banner with Jordan Medallion (`src/ui/workbench-intel.{ts,css}`, `src/ui/workbench-panels.ts`) **Status:** ✅ Completed (2026-11-30)
+- Elevates Clubhouse gardening & tool crafting with a smart one-tap
+  **`🌱 Plant All (N)`** action inside `.workbench-quick-bar` (planting varied
+  biome seeds round-robin across all empty planter beds cleanly via `plantSeed`,
+  strictly hidden when no empty beds or seeds remain) + W3C ARIA 1.2
+  `role="progressbar"` growth meters on every planted bed, AND crowns the **Tool
+  Upgrades** tab with an **`EXPLORER GEAR MASTERY`** `role="progressbar"` banner
+  displaying Jordan's smiling circular watercolor medallion, live `N/9 Tiers ·
+  P%` (radiant gold `★ 9/9 All Tier-3 Mastered!` at 100%), and `🧩 N/37 Puzzles`
+  chip — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/render/`, `src/shell/`, `src/ui/workbench.css`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Garden Quick-Plant & Planter ARIA (`src/ui/workbench-actions.ts` `225`,
+  `src/ui/workbench-actions.css` `64`, `src/ui/workbench-garden.ts` `189`):
+  - Exported pure `countPlantableBeds` & `plantAllEmptyBeds`, added sprout-mint
+    `.workbench-quick-btn.is-plant` (`>= 44 px` touch target on `874×402`), and
+    added `role="progressbar"` onto `.workbench-pips` with `aria-hidden="true"`
+    pip squares.
+- Explorer Gear Mastery Banner (`src/ui/workbench-intel.ts` `253`,
+  `src/ui/workbench-intel.css` `148`, `src/ui/workbench-panels.ts` `215`):
+  - Exported pure `evaluateExplorerGearMastery` & `buildExplorerGearBanner`
+    (routed cleanly into `ui-overlays`, zero cycles, ARIA 1.2
+    `role="progressbar"`, `#6b9e56` `:focus-visible`, `@media (hover: hover) and
+    (pointer: fine)`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/garden-workbench.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/economy-clubhouse.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m497-garden-plant-all-1280.jpg`,
+  `m497-workbench-gear-banner-1280.jpg`, and
+  `m497-workbench-gear-banner-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 346 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.55 kB`, max
+  non-vendor `426.97 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `100` CSS files guarded), 10/10
+  Chromium & WebKit `economy-clubhouse`, and 5/5 Chromium `accessibility-ui`
+  (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

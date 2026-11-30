@@ -1,5 +1,8 @@
 import "./workbench-intel.css";
-import { evaluatePuzzleLedger, type State, type ToolId, type World } from "../core";
+import {
+  evaluatePuzzleLedger, TOOL_IDS, toolTierOf, type State, type ToolId, type World,
+} from "../core";
+import { createPortraitMedallion } from "./portrait-medallion";
 
 export type SnackFavouriteScout = {
   knownNames: readonly string[];
@@ -15,6 +18,15 @@ export type ToolPuzzleMastery = {
   percent: number;
   complete: boolean;
   mechanicLabel: string;
+};
+
+export type ExplorerGearMastery = {
+  tiersEarned: number;
+  tiersTotal: number;
+  percent: number;
+  complete: boolean;
+  puzzlesSolved: number;
+  puzzlesTotal: number;
 };
 
 const TOOL_PUZZLE_SPECS: Readonly<Record<ToolId, { mechanicLabel: string; pattern: RegExp }>> = {
@@ -165,4 +177,77 @@ export function buildToolPuzzleBar(mastery: ToolPuzzleMastery): HTMLElement {
 
   bar.append(head, track);
   return bar;
+}
+
+/** Evaluates total Tier 1..3 tool mastery across all 3 Explorer Tools plus Valley puzzle count. */
+export function evaluateExplorerGearMastery(
+  world: Pick<World, "areas">,
+  state: Partial<Pick<State, "toolTiers" | "puzzles">>,
+): ExplorerGearMastery {
+  const tiersEarned = TOOL_IDS.reduce((sum, id) => sum + toolTierOf(state, id), 0);
+  const tiersTotal = TOOL_IDS.length * 3;
+  const percent = Math.round((tiersEarned / Math.max(1, tiersTotal)) * 100);
+  const ledger = evaluatePuzzleLedger(world, state);
+  return {
+    tiersEarned,
+    tiersTotal,
+    percent,
+    complete: tiersTotal > 0 && tiersEarned >= tiersTotal,
+    puzzlesSolved: ledger.solvedCount,
+    puzzlesTotal: ledger.totalCount,
+  };
+}
+
+/** Builds the butter-sage Explorer Gear Mastery banner with Jordan's medallion. */
+export function buildExplorerGearBanner(world: World, state: State): HTMLElement {
+  const mastery = evaluateExplorerGearMastery(world, state);
+  const banner = document.createElement("div");
+  banner.className = "workbench-gear-banner";
+  banner.classList.toggle("is-complete", mastery.complete);
+  banner.dataset.gearTiers = String(mastery.tiersEarned);
+
+  const jordan = createPortraitMedallion("jordan", "happy", {
+    size: 32,
+    className: "workbench-gear-jordan",
+  });
+  jordan.setAttribute("aria-hidden", "true");
+
+  const main = document.createElement("div");
+  main.className = "workbench-gear-main";
+
+  const head = document.createElement("div");
+  head.className = "workbench-gear-head";
+  const pills = document.createElement("div");
+  pills.className = "workbench-gear-pills";
+  const tierText = mastery.complete
+    ? "★ 9/9 All Tier-3 Mastered!"
+    : `${mastery.tiersEarned}/${mastery.tiersTotal} Tiers · ${mastery.percent}%`;
+  const tierPill = span("workbench-gear-tier", tierText);
+  tierPill.classList.toggle("is-complete", mastery.complete);
+  const puzzleChip = span(
+    "workbench-gear-puzzles",
+    `🧩 ${mastery.puzzlesSolved}/${mastery.puzzlesTotal} Puzzles`,
+  );
+  puzzleChip.dataset.wbGearPuzzles = "true";
+  pills.append(tierPill, puzzleChip);
+  head.append(span("workbench-gear-eyebrow", "EXPLORER GEAR MASTERY"), pills);
+
+  const meter = document.createElement("div");
+  meter.className = "workbench-gear-meter";
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", String(mastery.tiersTotal));
+  meter.setAttribute("aria-valuenow", String(mastery.tiersEarned));
+  meter.setAttribute(
+    "aria-label",
+    `Explorer gear upgrade progress: ${mastery.tiersEarned} of ${mastery.tiersTotal} tiers`,
+  );
+  const fill = span("workbench-gear-fill");
+  fill.setAttribute("aria-hidden", "true");
+  fill.style.width = `${mastery.percent}%`;
+  meter.append(fill);
+
+  main.append(head, meter);
+  banner.append(jordan, main);
+  return banner;
 }

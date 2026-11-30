@@ -165,32 +165,32 @@ export function buildCardNodes(
     pill.dataset.stat = kind; pill.append(iconSvg(kind));
     return element("span", "save-bookmark-stat-val", pill);
   };
-  const stickersVal = makeStat("stickers"), gemsVal = makeStat("gems");
-  const ribbonsVal = makeStat("ribbons");
+  const stickersVal = makeStat("stickers"), gemsVal = makeStat("gems"),
+    ribbonsVal = makeStat("ribbons");
   occupied.append(mastery.mastery);
   const crownBanner = hiddenEl("div", "save-bookmark-crown-banner", occupied);
   crownBanner.append(iconSvg("crown"));
   const crownBannerText = element("span", "save-bookmark-crown-text", crownBanner);
-  const empty = hiddenEl("div", "save-bookmark-empty", body);
-  empty.append(iconSvg("book"));
+  const empty = hiddenEl("div", "save-bookmark-empty", body); empty.append(iconSvg("book"));
   element("div", "save-bookmark-empty-title", empty).textContent = "Empty Bookmark";
-  element("div", "save-bookmark-empty-sub", empty).textContent =
-    "Open page · ready for a new journey";
-  const actions = element("div", "save-bookmark-actions", root);
-  const occupiedActions = element("div", "save-bookmark-occupied-actions", actions);
+  setText(element("div", "save-bookmark-empty-sub", empty), "Open page · ready for a new journey");
+  const actions = element("div", "save-bookmark-actions", root),
+    occupiedActions = element("div", "save-bookmark-occupied-actions", actions);
   const makeBtn = (cls: string, action: CardAction, text: string, parent: HTMLElement) => {
     const btn = element("button", `save-bookmark-btn ${cls}`, parent);
     btn.type = "button"; btn.dataset.action = action; btn.dataset.slot = String(slot);
-    btn.textContent = text;
-    btn.addEventListener("focus", () => onSelect(slot));
-    btn.addEventListener("click", () => onAction(slot, action, btn));
-    return btn;
+    btn.textContent = text; btn.addEventListener("focus", () => onSelect(slot));
+    btn.addEventListener("click", () => onAction(slot, action, btn)); return btn;
   };
   const playBtn = makeBtn("is-play", "play", "Play", occupiedActions);
+  playBtn.title = `Play Bookmark ${slot} (Enter / ${slot})`;
   const secondary = element("div", "save-bookmark-secondary", occupiedActions);
   const copyBtn = makeBtn("is-copy", "copy", "Copy", secondary);
+  copyBtn.title = `Copy Bookmark ${slot} to another slot (C)`;
   const eraseBtn = makeBtn("is-erase", "erase", "Erase", secondary);
+  eraseBtn.title = `Erase Bookmark ${slot}`;
   const freshBtn = makeBtn("is-fresh", "start-fresh", "Start Fresh Here", actions);
+  freshBtn.title = `Start Fresh in Bookmark ${slot} (Enter / ${slot})`;
   freshBtn.hidden = true;
   return {
     slot, root, activeBadge, crownPill, occupied, swatch, area, meta, actPill, metaText, mastery,

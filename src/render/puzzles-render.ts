@@ -184,14 +184,8 @@ export class PuzzleRenderer {
   }
 
   private updateDepthEntities(
-    area: Area,
-    state: State,
-    sheet: Spritesheet | undefined,
-    prev: State | undefined,
-    alpha: number,
-    shadowAlpha: number,
-    reducedMotion: boolean,
-    pulse: number,
+    area: Area, state: State, sheet: Spritesheet | undefined, prev: State | undefined,
+    alpha: number, shadowAlpha: number, reducedMotion: boolean, pulse: number,
     beams: { activeEmitters: string[]; energizedReceivers: string[] },
   ): void {
     for (const { def, sprite, shadow } of this.props.pushables) {

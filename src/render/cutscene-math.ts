@@ -72,43 +72,22 @@ export function computeCutscenePoseTransform(
   }
   if (pose === "shock") {
     const pop = Math.max(0, Math.sin(Math.min(1, elapsed / 10) * Math.PI));
-    return {
-      offsetX: 0,
-      offsetY: -pop * 11,
-      scaleX: 0.94,
-      scaleY: 1.07,
-      rotation: -0.05 * pop,
-    };
+    return { offsetX: 0, offsetY: -pop * 11, scaleX: 0.94, scaleY: 1.07, rotation: -0.05 * pop };
   }
   if (pose === "toss") {
     const flick = Math.sin(elapsed * 0.17);
-    return {
-      offsetX: flick * 4,
-      offsetY: -Math.abs(flick) * 5,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: flick * 0.14,
-    };
+    return { offsetX: flick * 4, offsetY: -Math.abs(flick) * 5, scaleX: 1, scaleY: 1,
+      rotation: flick * 0.14 };
   }
   if (pose === "taunt") {
     const sway = Math.sin(elapsed * 0.145);
-    return {
-      offsetX: 0,
-      offsetY: -Math.abs(sway) * 4,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: sway * 0.12,
-    };
+    return { offsetX: 0, offsetY: -Math.abs(sway) * 4, scaleX: 1, scaleY: 1,
+      rotation: sway * 0.12 };
   }
   if (pose === "wave") {
     const sway = Math.sin(elapsed * 0.145);
-    return {
-      offsetX: 0,
-      offsetY: -Math.abs(sway) * 3,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: sway * 0.08,
-    };
+    return { offsetX: 0, offsetY: -Math.abs(sway) * 3, scaleX: 1, scaleY: 1,
+      rotation: sway * 0.08 };
   }
   return { offsetX: 0, offsetY: 3, scaleX: 1.05, scaleY: 0.93, rotation: 0 };
 }

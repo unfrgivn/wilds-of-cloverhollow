@@ -65,20 +65,16 @@ export type CloverhollowHook = {
     microDelights: MicroDelightsRenderInfo; puzzles: PuzzleRenderInfo;
     playground: PlaygroundRenderInfo;
     battle: {
-      phase: string | null;
-      check: BattleCheckInfo | null;
-      critter: { id: string; frame: string } | null;
-      foeFlips?: boolean[];
-      faePose: string | null;
-      partyPoses: Record<string, string>;
+      phase: string | null; check: BattleCheckInfo | null;
+      critter: { id: string; frame: string } | null; foeFlips?: boolean[];
+      faePose: string | null; partyPoses: Record<string, string>;
       layout: {
         critter: { x: number; baseline: number; height: number };
         fae: { x: number; baseline: number; height: number };
         party: { x: number; y: number }[];
       } | null;
       backdrop: { x: number; y: number; width: number; height: number } | null;
-      overworldVisible: boolean;
-      auraAlpha: number;
+      overworldVisible: boolean; auraAlpha: number;
       weather: { kind: CozyWeatherKind; count: number };
       defeat?: BattleDefeatRenderInfo | null;
     };

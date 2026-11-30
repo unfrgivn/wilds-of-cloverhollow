@@ -86,8 +86,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const syncHudState = (): void => {
     const showLandmarks = areLandmarksVisible(); landmarksLayer.hidden = !showLandmarks;
     setAttribute(overlay, "data-landmarks", showLandmarks ? "on" : "off");
-    const { w, h } = viewSize();
-    const goalTarget = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
+    const { w, h } = viewSize(),
+      goalTarget = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
     hud.syncZoom(vp.zoom, minMapZoom(w, h), MAP_MAX_ZOOM, goalTarget !== null);
     if (latestView === null) return;
     hud.syncTop({ view: latestView, pins: [...latestPins.values()], activeFilter,
@@ -111,15 +111,12 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const setFilter = (next: AtlasFilter): void => {
     activeFilter = next !== "all" && activeFilter === next ? "all" : next;
     syncSelectionClasses(); syncHudState(); options?.onFilterChange?.(activeFilter);
-  };
-  const focusPoint = (x: number, y: number, zoom?: number): void => {
+  }, focusPoint = (x: number, y: number, zoom?: number): void => {
     const { w, h } = viewSize(); applyViewport(centerMapViewportOn(vp, x, y, w, h, zoom), true);
-  };
-  const selectLand = (land: JournalMapLand): void => {
+  }, selectLand = (land: JournalMapLand): void => {
     selection = { kind: "land", id: land.id };
     syncSelectionClasses(); focusPoint(land.x, land.y); options?.onSelectLand?.(land.id);
-  };
-  const selectLandmark = (landmark: MapLandmark): void => {
+  }, selectLandmark = (landmark: MapLandmark): void => {
     selection = { kind: "landmark", id: landmark.id };
     if (!areLandmarksVisible()) landmarksOverride = true;
     syncSelectionClasses(); focusPoint(landmark.x, landmark.y);
@@ -155,11 +152,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const zoomCenter = (delta: number): void => {
     const { w, h } = viewSize();
     applyViewport(zoomMapViewportAt(vp, vp.zoom + delta, w / 2, h / 2, w, h), true);
-  };
-  const fitAll = (): void => {
+  }, fitAll = (): void => {
     const { w, h } = viewSize(); applyViewport(fitMapViewport(w, h), true);
-  };
-  const toggleLandmarks = (): void => {
+  }, toggleLandmarks = (): void => {
     landmarksOverride = !areLandmarksVisible(); syncHudState();
   };
   const close = (): void => {
@@ -218,22 +213,23 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const starAnchor = hereLandmark !== undefined
       ? { x: hereLandmark.x, y: hereLandmark.y, landId: hereLandmark.landId }
       : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
-    star.hidden = starAnchor === null;
-    setAttribute(star, "data-land", starAnchor?.landId ?? "");
-    if (starAnchor !== null)
-      { star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`; }
+    star.hidden = starAnchor === null; setAttribute(star, "data-land", starAnchor?.landId ?? "");
+    if (starAnchor !== null) {
+      star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`;
+    }
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
-    if (goalTarget !== null) { storyBeacon.root.style.left = `${goalTarget.land.x}px`;
-      storyBeacon.root.style.top = `${goalTarget.land.y}px`; }
+    if (goalTarget !== null) {
+      storyBeacon.root.style.left = `${goalTarget.land.x}px`;
+      storyBeacon.root.style.top = `${goalTarget.land.y}px`;
+    }
     syncSelectionClasses(); syncHudState();
   };
   if (typeof window !== "undefined")
     window.addEventListener("resize", () => { if (!overlay.hidden) applyViewport(vp, false); });
   const panDirection = (dir: MapPanDirection): boolean => {
     if (overlay.hidden) return false;
-    const { w, h } = viewSize();
-    const { dx, dy } = mapPanVectorForDirection(dir, MAP_KEY_PAN_STEP);
+    const { w, h } = viewSize(), { dx, dy } = mapPanVectorForDirection(dir, MAP_KEY_PAN_STEP);
     applyViewport(panMapViewport(vp, dx, dy, w, h), true); return true;
   };
   const zoomStep = (delta: -1 | 1): boolean => {
@@ -242,10 +238,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const stepFilter = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
     const idx = ATLAS_FILTER_SPECS.findIndex((spec) => spec.id === activeFilter);
-    const next = ATLAS_FILTER_SPECS[cycleIndex(idx < 0 ? 0 : idx,
-      ATLAS_FILTER_SPECS.length, delta)];
-    if (next !== undefined) setFilter(next.id);
-    return true;
+    const next = ATLAS_FILTER_SPECS[cycleIndex(idx < 0 ? 0 : idx, ATLAS_FILTER_SPECS.length,
+      delta)];
+    if (next !== undefined) setFilter(next.id); return true;
   };
   const stepLand = (delta: -1 | 1): boolean => {
     if (overlay.hidden || latestView === null) return false;

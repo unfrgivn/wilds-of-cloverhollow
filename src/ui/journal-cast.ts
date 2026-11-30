@@ -91,12 +91,10 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   const treasuresBtn = makeBtn("journal-cast-btn", "Open Cast Yearbook", "☺ Cast");
   treasuresBtn.hidden = true;
 
-  let openState = false; let activeFilter: CastFilter = "all";
-  let activeId: CastEntryId | null = null; let activeExpr: PortraitExpression = "neutral";
-  let lastSig = ""; let latestSummary: CastDirectorySummary | undefined;
-  let returnFocusEl: HTMLElement | null = null;
-  let playingVoice = false; let voiceStatus = "";
-  let voiceTimer: ReturnType<typeof setTimeout> | null = null;
+  let openState = false, activeFilter: CastFilter = "all", activeId: CastEntryId | null = null;
+  let activeExpr: PortraitExpression = "neutral", lastSig = "", playingVoice = false;
+  let latestSummary: CastDirectorySummary | undefined, returnFocusEl: HTMLElement | null = null;
+  let voiceStatus = "", voiceTimer: ReturnType<typeof setTimeout> | null = null;
 
   const stopVoicePulse = (clearStatus = false): void => {
     if (voiceTimer !== null) { clearTimeout(voiceTimer); voiceTimer = null; }

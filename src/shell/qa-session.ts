@@ -26,20 +26,12 @@ export type QaSessionSettingsDeps = {
 };
 
 export type QaSessionDeps = {
-  uiRoot: HTMLElement;
-  world: World;
-  initialReturnMode: TitleMode;
-  getState: () => State;
-  setState: (state: State) => void;
+  uiRoot: HTMLElement; world: World; initialReturnMode: TitleMode;
+  getState: () => State; setState: (state: State) => void;
   parseSave: (raw: string) => State | null;
-  getTitleMode: () => TitleMode | null;
-  setTitleMode: (mode: TitleMode | null) => void;
-  onPickPack: () => void;
-  onEnterSandbox: () => void;
-  onResetGame: () => void;
-  onConsoleApplied: () => void;
-  onReleasePointer: () => void;
-  invalidate: () => void;
+  getTitleMode: () => TitleMode | null; setTitleMode: (mode: TitleMode | null) => void;
+  onPickPack: () => void; onEnterSandbox: () => void; onResetGame: () => void;
+  onConsoleApplied: () => void; onReleasePointer: () => void; invalidate: () => void;
   settings: QaSessionSettingsDeps;
 };
 

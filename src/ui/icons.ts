@@ -75,11 +75,8 @@ export const gemIconSvg = `<svg viewBox="0 0 20 20" aria-hidden="true">${gemMark
 /** An icon as an SVG element (decoration: hidden from screen readers). */
 export function icon(markup: string, className: string): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", className);
-  svg.setAttribute("viewBox", "0 0 20 20");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = markup;
-  return svg;
+  svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = markup; return svg;
 }
 
 // Hand-crafted 48x48 storybook keepsake charms (warm #47321f ink outlines,

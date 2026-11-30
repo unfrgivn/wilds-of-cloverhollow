@@ -102,12 +102,8 @@ export function createAmbiencePlayer(
     masterGain.connect(warmGain).connect(destination);
   }
 
-  let desiredBed: AmbienceBed = "none";
-  let desiredWeather: ActiveWeatherKind = "clear";
-  let mixActive = false;
-  let mixGain = 0;
-  let lastMasterTarget = -1;
-  let warmActive = false;
+  let desiredBed: AmbienceBed = "none", desiredWeather: ActiveWeatherKind = "clear";
+  let mixActive = false, mixGain = 0, lastMasterTarget = -1, warmActive = false;
   let activeBed: ActiveBed | null = null;
   const weatherLayer = createWeatherAmbienceLayer(context, masterGain, getPink);
   const {

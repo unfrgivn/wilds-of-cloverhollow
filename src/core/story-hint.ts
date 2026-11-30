@@ -106,35 +106,23 @@ function resolveStoryGuidance(
   }
 
   // 8. Act 3: Whispering Woods / Clubhouse
-  if (isSet("found_old_trail")) {
-    return guide(
-      "Act 3",
-      "Follow the glowing west trail into Whispering Woods and inspect the old clubhouse.",
-    );
-  }
+  if (isSet("found_old_trail"))
+    return guide("Act 3",
+      "Follow the glowing west trail into Whispering Woods and inspect the old clubhouse.");
 
   // 9. Act 3: Mountain Lodge, 4-Room Crystal Cavern & Lantern Clues at Pass
   if (isSet("has_lantern")) {
-    if (!calmed("lodge-keeper")) {
-      return guide(
-        "Act 3",
-        isSet("keeper_back")
-          ? "Approach and calm Mrs. Flurry on the Mountain Lodge porch at Pinecone Pass."
-          : "Inspect Mrs. Flurry's Mountain Lodge door at Pinecone Pass and help her calm down.",
-      );
-    }
-    if (!isSet("cavern_bridge_lit")) {
-      return guide(
-        "Act 3",
-        "Enter Crystal Cavern north of Pinecone Pass and shine the lantern on the glowing mural.",
-      );
-    }
+    if (!calmed("lodge-keeper"))
+      return guide("Act 3", isSet("keeper_back")
+        ? "Approach and calm Mrs. Flurry on the Mountain Lodge porch at Pinecone Pass."
+        : "Inspect Mrs. Flurry's Mountain Lodge door at Pinecone Pass and help her calm down.");
+    if (!isSet("cavern_bridge_lit"))
+      return guide("Act 3",
+        "Enter Crystal Cavern north of Pinecone Pass and shine the lantern on the glowing mural.");
     const deepCavern = resolveAct3CavernDeepGuidance(isSet, calmed);
     if (deepCavern !== null) return deepCavern;
-    return guide(
-      "Act 3",
-      "Shine the blacklight lantern at Pinecone Pass and inspect the glowing trail marker.",
-    );
+    return guide("Act 3",
+      "Shine the blacklight lantern at Pinecone Pass and inspect the glowing trail marker.");
   }
 
   // 10. Act 3: Meet Jordan & Calm Hamster

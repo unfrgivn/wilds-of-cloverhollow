@@ -205,15 +205,11 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
   const hide = (): void => {
     if (!visible && overlay.hidden) return;
-    visible = false;
-    overlay.hidden = true;
-    overlay.removeAttribute("data-vignette-id");
-    overlay.removeAttribute("data-travel-mode");
+    visible = false; overlay.hidden = true;
+    overlay.removeAttribute("data-vignette-id"); overlay.removeAttribute("data-travel-mode");
     weatherFx.hidden = true; weatherPill.hidden = true; partyStrip.hidden = true;
-    weatherFx.removeAttribute("data-weather");
-    weatherPill.removeAttribute("data-weather");
-    lastWeather = null;
-    delete document.documentElement.dataset.travelVignette;
+    weatherFx.removeAttribute("data-weather"); weatherPill.removeAttribute("data-weather");
+    lastWeather = null; delete document.documentElement.dataset.travelVignette;
   };
 
   const render = (view: TravelOverlayView): void => {

@@ -61,14 +61,11 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
   };
 
   const scheduleTimer = (
-    callback: () => void,
-    ms: number,
-  ): ReturnType<typeof globalThis.setTimeout> => {
-    if (deps.travelVignette?.setTimer !== undefined) {
-      return deps.travelVignette.setTimer(callback, ms);
-    }
-    return globalThis.setTimeout(callback, ms);
-  };
+    callback: () => void, ms: number,
+  ): ReturnType<typeof globalThis.setTimeout> =>
+    deps.travelVignette?.setTimer !== undefined
+      ? deps.travelVignette.setTimer(callback, ms)
+      : globalThis.setTimeout(callback, ms);
 
   const cancelTimer = (handle: ReturnType<typeof globalThis.setTimeout>): void => {
     if (deps.travelVignette?.clearTimer !== undefined) {
@@ -80,8 +77,7 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
 
   const hideOverlay = (): void => {
     if (deps.travelVignette === undefined) return;
-    overlayShown = false;
-    deps.travelVignette.hide();
+    overlayShown = false; deps.travelVignette.hide();
   };
 
   const skipTravelVignette = (): boolean => {
@@ -220,21 +216,12 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     prefetchedTarget = targetAreaId;
   };
 
-  const clearPrefetch = (): void => {
-    prefetchedTarget = undefined;
-  };
+  const clearPrefetch = (): void => { prefetchedTarget = undefined; };
 
   const syncTransition = (transition: State["transition"], harnessStepping: boolean): void => {
-    if (transition === null) {
-      clearPrefetch();
-      pendingVignette = null;
-      return;
-    }
+    if (transition === null) { clearPrefetch(); pendingVignette = null; return; }
     if (transition.phase !== "out") return;
-    if (harnessStepping) {
-      pendingVignette = null;
-      return;
-    }
+    if (harnessStepping) { pendingVignette = null; return; }
     prefetch(transition.target.area);
     const hooks = deps.travelVignette;
     if (hooks === undefined) return;

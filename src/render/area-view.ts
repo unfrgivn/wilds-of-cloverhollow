@@ -260,15 +260,11 @@ export class AreaView {
 
   // Each prop's state and strips (world x range and sort y), for the harness.
   get propInfo(): {
-    id: string;
-    state: string;
-    flat: boolean;
-    hidden: boolean;
+    id: string; state: string; flat: boolean; hidden: boolean;
     strips: { left: number; right: number; zIndex: number }[];
   }[] {
     return this.props.map((view) => ({
-      id: view.prop.id,
-      state: view.shown,
+      id: view.prop.id, state: view.shown,
       flat: view.prop.states[view.shown]?.flat === true,
       hidden: view.prop.states[view.shown]?.hidden === true,
       strips: (view.states.get(view.shown)?.strips ?? []).map(({ sprite, left, right }) =>

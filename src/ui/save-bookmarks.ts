@@ -78,9 +78,9 @@ export function createSaveBookmarks(
     const n = cardNodesFor(slot);
     return n.occupiedActions.hidden ? [n.freshBtn] : [n.playBtn, n.copyBtn, n.eraseBtn];
   };
-  const promptVisibleButtons = (): HTMLButtonElement[] =>
-    [keepBtn, confirmEraseBtn, copyTargetBtns[0], copyTargetBtns[1], cancelCopyBtn]
-      .filter((b) => !b.hidden);
+  const promptVisibleButtons = (): HTMLButtonElement[] => [
+    keepBtn, confirmEraseBtn, copyTargetBtns[0], copyTargetBtns[1], cancelCopyBtn,
+  ].filter((b) => !b.hidden);
   const syncSelected = (): void => {
     for (const item of cards) item.root.classList.toggle("is-selected", item.slot === selectedSlot);
   };
@@ -148,7 +148,8 @@ export function createSaveBookmarks(
     if (prompt !== null) dismissPrompt(); else callbacks.onClose();
   });
   promptOverlay.addEventListener("click", (e) => {
-    if (e.target === promptOverlay) dismissPrompt(); });
+    if (e.target === promptOverlay) dismissPrompt();
+  });
   keepBtn.addEventListener("click", () => dismissPrompt());
   cancelCopyBtn.addEventListener("click", () => dismissPrompt());
   confirmEraseBtn.addEventListener("click", () => {
@@ -158,7 +159,7 @@ export function createSaveBookmarks(
   });
   for (const targetBtn of copyTargetBtns) targetBtn.addEventListener("click", () => {
     if (prompt?.kind !== "copy") return;
-    const from = prompt.from; const raw = Number(targetBtn.dataset.target);
+    const from = prompt.from, raw = Number(targetBtn.dataset.target);
     const to: SlotIndex = raw === 2 ? 2 : raw === 3 ? 3 : 1;
     dismissPrompt(false); callbacks.onCopy(from, to); focusNode(cardPrimaryButton(from));
   });
@@ -168,9 +169,11 @@ export function createSaveBookmarks(
     focusNode(btns[idx < 0 ? 0 : (idx + delta + btns.length) % btns.length] ?? btns[0] ?? null);
     callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
   };
+  const nav = (s: SlotIndex) => {
+    selectedSlot = s; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
+  };
   const moveSlot = (delta: -1 | 1): void => {
-    selectedSlot = stepSlot(selectedSlot, delta); syncSelected();
-    focusNode(cardPrimaryButton(selectedSlot));
+    nav(stepSlot(selectedSlot, delta));
     callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
   };
   const openCopyForSelected = (): boolean => {
@@ -190,13 +193,10 @@ export function createSaveBookmarks(
       return;
     }
     if (action === "cancel") callbacks.onClose();
-    else if (action === "down") moveSlot(1);
-    else if (action === "up") moveSlot(-1);
+    else if (action === "down" || action === "up") moveSlot(action === "down" ? 1 : -1);
     else if (action === "left" || action === "right") {
-      const delta: -1 | 1 = action === "right" ? 1 : -1;
-      const btns = cardVisibleButtons(selectedSlot);
-      if (btns.length <= 1) moveSlot(delta);
-      else cycleButtons(btns, delta);
+      const delta: -1 | 1 = action === "right" ? 1 : -1, btns = cardVisibleButtons(selectedSlot);
+      if (btns.length <= 1) moveSlot(delta); else cycleButtons(btns, delta);
     } else {
       const active = document.activeElement;
       if (active instanceof HTMLButtonElement && card.contains(active) && !active.hidden)
@@ -211,9 +211,7 @@ export function createSaveBookmarks(
         : document.activeElement instanceof HTMLElement ? document.activeElement : null;
       prompt = null; promptTriggerEl = null; promptOverlay.hidden = true;
       openFlag = true; needsInitialFocus = true; overlay.hidden = false; lastSignature = null;
-      if (lastView === null) return;
-      selectedSlot = lastView.activeSlot; syncSelected();
-      focusNode(cardPrimaryButton(selectedSlot));
+      if (lastView !== null) nav(lastView.activeSlot);
     },
     close: (options) => {
       const restore = options?.restoreFocus ?? true;
@@ -224,9 +222,7 @@ export function createSaveBookmarks(
       else if (document.activeElement instanceof HTMLElement &&
         overlay.contains(document.activeElement)) document.activeElement.blur();
     },
-    announce: (message) => {
-      statusText = message; setText(statusEl, message); lastSignature = null;
-    },
+    announce: (msg) => { statusText = msg; setText(statusEl, msg); lastSignature = null; },
     render: (view) => {
       lastView = view;
       if (!view.open) {
@@ -246,14 +242,11 @@ export function createSaveBookmarks(
       renderPrompt();
       const hint = saveBookmarksFooterHint(view.inputMode ?? "keyboard", view.touchActive ?? false);
       setText(statusEl, statusText); setText(hintEl, hint);
-      if (needsInitialFocus) {
-        needsInitialFocus = false; selectedSlot = view.activeSlot; syncSelected();
-        focusNode(cardPrimaryButton(selectedSlot));
-      } else if (prompt === null) {
-        const active = document.activeElement;
-        const outside = !(active instanceof HTMLElement) || !card.contains(active) ||
-          active.offsetParent === null;
-        if (outside) focusNode(cardPrimaryButton(selectedSlot));
+      if (needsInitialFocus) { needsInitialFocus = false; nav(view.activeSlot); }
+      else if (prompt === null) {
+        const a = document.activeElement;
+        if (!(a instanceof HTMLElement) || !card.contains(a) || a.offsetParent === null)
+          focusNode(cardPrimaryButton(selectedSlot));
       }
     },
     handleKeydown: (event) => {
@@ -291,10 +284,12 @@ export function createSaveBookmarks(
     stepGamepad: (frame, prev, bumperStep = 0) => {
       if (!openFlag) return false;
       if (frame.cancel && !prev.cancel) { performNav("cancel"); return true; }
-      if (bumperStep === 1) { performNav("down"); return true; }
-      if (bumperStep === -1) { performNav("up"); return true; }
-      if (frame.move.y > 0.5 && prev.move.y <= 0.5) { performNav("down"); return true; }
-      if (frame.move.y < -0.5 && prev.move.y >= -0.5) { performNav("up"); return true; }
+      if (bumperStep === 1 || (frame.move.y > 0.5 && prev.move.y <= 0.5)) {
+        performNav("down"); return true;
+      }
+      if (bumperStep === -1 || (frame.move.y < -0.5 && prev.move.y >= -0.5)) {
+        performNav("up"); return true;
+      }
       if (frame.move.x > 0.5 && prev.move.x <= 0.5) { performNav("right"); return true; }
       if (frame.move.x < -0.5 && prev.move.x >= -0.5) { performNav("left"); return true; }
       if (frame.confirm && !prev.confirm) { performNav("confirm"); return true; }

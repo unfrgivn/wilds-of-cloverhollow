@@ -235,15 +235,12 @@ export function createJournalBadgesShowcase(options?: {
     overlay, banner, treasuresBtn,
     open: (view, returnTarget) => {
       if (view === undefined) return;
-      const wasOpen = openState;
-      options?.onBeforeOpen?.();
-      void preloadPortraitMedallions();
+      const wasOpen = openState; options?.onBeforeOpen?.(); void preloadPortraitMedallions();
       if (!openState) {
         returnFocusEl = returnTarget ??
           (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       }
-      openState = true;
-      sync(view);
+      openState = true; sync(view);
       if (!overlay.hidden) card.focus({ preventScroll: true });
       if (!wasOpen) options?.onVisibilityChange?.(true);
     },
@@ -252,8 +249,7 @@ export function createJournalBadgesShowcase(options?: {
       if (!openState) return false;
       if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-      const { key, code } = event;
-      const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+      const { key, code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const active = document.activeElement;
       if (isModalDismissKey(event)) { stop(); close(); return true; }
       if (isModalActivateKey(event) &&
@@ -290,15 +286,12 @@ export function createJournalBadgesShowcase(options?: {
           const btnEl = active instanceof HTMLButtonElement ? active : null;
           const idx = btnEl === null ? -1 : buttons.indexOf(btnEl);
           const delta: -1 | 1 = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
-          const nextIdx =
-            key === "Home" ? 0
-            : key === "End" ? buttons.length - 1
+          const nextIdx = key === "Home" ? 0 : key === "End" ? buttons.length - 1
             : cycleIndex(idx, buttons.length, delta);
           const target = buttons[nextIdx];
           if (target !== undefined) {
             stop(); target.focus({ preventScroll: true });
-            target.scrollIntoView?.({ block: "nearest" });
-            return true;
+            target.scrollIntoView?.({ block: "nearest" }); return true;
           }
         }
       }

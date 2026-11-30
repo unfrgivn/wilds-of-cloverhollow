@@ -93,13 +93,9 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         }
         return;
       }
-      if (
-        !event.repeat &&
-        (event.code === "ArrowLeft" || event.code === "ArrowRight") &&
-        !inSlider &&
-        !matchesClosest(event.target, ".journal-jukebox") &&
-        matchesClosest(event.target, `.journal-map-page, ${JOURNAL_NOTES_HORIZONTAL_SELECTOR}`)
-      ) {
+      if (!event.repeat && (event.code === "ArrowLeft" || event.code === "ArrowRight") &&
+        !inSlider && !matchesClosest(event.target, ".journal-jukebox") &&
+        matchesClosest(event.target, `.journal-map-page, ${JOURNAL_NOTES_HORIZONTAL_SELECTOR}`)) {
         if (deps.journal.navigateFocus(event.code === "ArrowLeft" ? "left" : "right")) {
           event.preventDefault(); deps.invalidate();
         }

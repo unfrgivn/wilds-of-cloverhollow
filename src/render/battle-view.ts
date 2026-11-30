@@ -203,9 +203,7 @@ export class BattleViewController {
     const phase2 = viewModel?.bossPhase2 ?? null;
     this.stage.renderLighting(
       choreo.stageMood, state.tick, viewWidth, viewHeight, faeX, faeY, critterX, critterY,
-      reducedMotion,
-      phase2 === null
-        ? undefined
+      reducedMotion, phase2 === null ? undefined
         : { waveA: phase2.waveATint, waveB: phase2.waveBTint, spotlight: phase2.spotlightTint },
     );
 
@@ -269,7 +267,6 @@ export class BattleViewController {
       FAE_BATTLE_LAYOUT_HEIGHT, battleParty(this.world, state.party).length,
     );
   }
-
   // Where the battle's check is drawn, in CSS px (spec 8.1).
   battleCheckGeometry(
     state: State, width: number, height: number, viewWidth: number, viewHeight: number,
@@ -279,7 +276,6 @@ export class BattleViewController {
       this.layoutFor(state, width, height, viewWidth, viewHeight), width, height,
     );
   }
-
   // Where the critter's thought cloud floats (spec 8.1), in CSS px.
   battleFeelingAnchor(
     state: State, width: number, height: number, viewWidth: number, viewHeight: number,

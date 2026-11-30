@@ -865,6 +865,7 @@ describe("fast travel, travel vignettes, and exit markers", () => {
 
     const parkVisuals = computePathwayVisuals(park, world, locked);
     expect(parkVisuals.map((v) => v.id).sort()).toEqual([
+      "greenhouse",
       "hills",
       "milo-house",
       "plaza-path",
@@ -904,6 +905,49 @@ describe("fast travel, travel vignettes, and exit markers", () => {
     expect(nearCafe.every((c) => c.distance < EXIT_DOOR_CUE_RANGE)).toBe(true);
     expect(formatExitLabel("school", "School hallway")).toBe("School");
     expect(formatExitLabel("sanctuary", "Wildlife Sanctuary")).toBe("Sanctuary");
+
+    // Verify all sealed expansion/base edge areas have edge props and valid signpost visuals.
+    const expansionEdgeAreas = [
+      "cavern-mirrors", "cavern-resonance", "cavern-heart", "ancient-hollow",
+      "canopy-bridges", "hot-springs", "kelp-cove", "mill-yard",
+      "tidal-market", "root-entry", "starlight-nexus",
+    ];
+    for (const areaId of expansionEdgeAreas) {
+      const area = world.areas[areaId];
+      expect(area, `missing area ${areaId}`).toBeDefined();
+      expect(area?.props.length ?? 0, `${areaId} has edge props`).toBeGreaterThan(0);
+      expect(area?.atlases.length ?? 0, `${areaId} has atlases`).toBeGreaterThan(0);
+    }
+
+    const expansionPathways: readonly (readonly [string, string])[] = [
+      ["bay", "tidal-market"], ["bay", "kelp-cove"], ["bay", "sue-cottage"],
+      ["field", "mill-yard"], ["mist", "root-arch"], ["woods", "ancient-hollow"],
+      ["pass", "hot-springs"], ["pass", "jordan-cabin"], ["island", "grotto-entry"],
+      ["park", "greenhouse"], ["cavern", "deep-cavern"], ["ancient-hollow", "woods"],
+      ["canopy-bridges", "root-exit"], ["canopy-bridges", "nexus-arch"],
+      ["cavern-mirrors", "cavern"], ["cavern-mirrors", "cavern-resonance"],
+      ["cavern-resonance", "cavern-mirrors"], ["cavern-resonance", "cavern-heart"],
+      ["cavern-heart", "cavern-resonance"], ["cavern-heart", "cavern-warp"],
+      ["hot-springs", "pass"], ["kelp-cove", "bay"], ["mill-yard", "field"],
+      ["root-entry", "mist-exit"], ["root-entry", "canopy-arch"],
+      ["starlight-nexus", "canopy-exit"], ["starlight-nexus", "enchanted-arch"],
+      ["starlight-nexus", "mist-shortcut"], ["tidal-market", "bay"],
+      ["grotto-entry", "island"], ["grotto-entry", "grotto-vault"],
+      ["grotto-vault", "grotto-entry"], ["grotto-vault", "grotto-heart"],
+      ["grotto-heart", "grotto-vault"],
+    ];
+    for (const [areaId, triggerId] of expansionPathways) {
+      const area = world.areas[areaId];
+      if (!area) throw new Error(`missing area ${areaId}`);
+      const visual = computePathwayVisuals(area, world, locked).find((v) => v.id === triggerId);
+      expect(visual, `${areaId}:${triggerId} pathway visual`).toBeDefined();
+      if (!visual) continue;
+      expect(visual.stones.length, `${areaId}:${triggerId} stones`).toBeGreaterThanOrEqual(3);
+      expect(visual.signPos.x).toBeGreaterThanOrEqual(56);
+      expect(visual.signPos.x).toBeLessThanOrEqual(area.width - 56);
+      expect(visual.signPos.y).toBeGreaterThanOrEqual(50);
+      expect(visual.signPos.y).toBeLessThanOrEqual(area.height - 28);
+    }
   });
 });
 

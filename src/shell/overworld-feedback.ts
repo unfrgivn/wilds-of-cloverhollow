@@ -2,6 +2,7 @@ import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction, type State, type World,
 } from "../core";
 import { evaluateKeepsakeBlessings, type KeepsakeBlessingSummary } from "../core/blessings";
+import { heartToHeartSummary, type HeartToHeartSummary } from "../core/heart-to-hearts";
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
 import { findPettableCompanion, findRestSpot, type RestSpot } from "../render/companions";
@@ -10,6 +11,7 @@ import {
   findNearbySanctuaryCritter, findPebbleSkipSpot, type PebbleSkipSpot,
 } from "../render/micro-delights";
 import { createBlessingToast, newlyAwakenedBlessings } from "../ui/blessing-toast";
+import { createHeartToast, newlyCompletedHearts } from "../ui/heart-toast";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
 import { createRibbonToast } from "../ui/ribbon-toast";
 
@@ -75,36 +77,18 @@ export function shouldPlayToolEventChime(
 }
 
 /** Tracks live overworld tool micro-event transitions to trigger a celebration chime once. */
-export function createToolEventChimeSync(
-  onChime: () => void,
-): {
-  sync: (
-    area: string,
-    overworldActive: boolean,
-    live: boolean,
-    activeToolEventId: string | null,
-  ) => void;
+export function createToolEventChimeSync(onChime: () => void): {
+  sync: (area: string, overworldActive: boolean, live: boolean, activeId: string | null) => void;
   reset: () => void;
 } {
   let lastArea: string | null = null;
   let lastToolEventId: string | null = null;
   return {
-    reset: () => {
-      lastArea = null;
-      lastToolEventId = null;
-    },
+    reset: () => { lastArea = null; lastToolEventId = null; },
     sync: (area, overworldActive, live, activeToolEventId) => {
-      if (area !== lastArea) {
-        lastArea = area;
-        lastToolEventId = null;
-      }
-      if (!overworldActive) {
-        lastToolEventId = null;
-        return;
-      }
-      if (live && shouldPlayToolEventChime(lastToolEventId, activeToolEventId)) {
-        onChime();
-      }
+      if (area !== lastArea) { lastArea = area; lastToolEventId = null; }
+      if (!overworldActive) { lastToolEventId = null; return; }
+      if (live && shouldPlayToolEventChime(lastToolEventId, activeToolEventId)) onChime();
       lastToolEventId = activeToolEventId;
     },
   };
@@ -162,46 +146,31 @@ export function performOverworldConfirm(
     lightHaptic: () => void;
   },
 ): void {
-  if (deps.isResting()) {
-    deps.setResting(null, state.tick);
-    return;
-  }
+  if (deps.isResting()) { deps.setResting(null, state.tick); return; }
   const restSpot = findRestSpot(world, state);
   if (restSpot !== null) {
-    deps.setResting(restSpot, state.tick);
-    deps.playEffect("rest-sit");
-    return;
+    deps.setResting(restSpot, state.tick); deps.playEffect("rest-sit"); return;
   }
   const companion = findPettableCompanion(world, state);
   if (companion !== null) {
     deps.triggerPet(companion.id, state.tick);
-    deps.playEffect(petEffectForCompanion(companion.id));
-    deps.lightHaptic();
-    return;
+    deps.playEffect(petEffectForCompanion(companion.id)); deps.lightHaptic(); return;
   }
   const skipSpot = findPebbleSkipSpot(world, state);
   if (skipSpot !== null && deps.triggerPebbleSkip !== undefined) {
     deps.triggerPebbleSkip(skipSpot, state.tick);
-    deps.playEffect("pebble-skip");
-    deps.lightHaptic();
-    return;
+    deps.playEffect("pebble-skip"); deps.lightHaptic(); return;
   }
   const critter = findNearbySanctuaryCritter(world, state);
   if (critter !== null && deps.triggerSanctuaryHop !== undefined) {
     deps.triggerSanctuaryHop(critter.id, state.tick);
-    deps.playEffect("sanctuary-hop");
-    deps.lightHaptic();
+    deps.playEffect("sanctuary-hop"); deps.lightHaptic();
   }
 }
 
 export type RibbonCelebrationSync = {
   reset: () => void;
-  observe: (
-    state: State,
-    previousTick: number,
-    records: { taco?: number },
-    live: boolean,
-  ) => void;
+  observe: (state: State, previousTick: number, records: { taco?: number }, live: boolean) => void;
 };
 
 export function hasNewlyFoundKeepsake(
@@ -217,7 +186,24 @@ export function hasNewlyFoundKeepsake(
     world.storyVariable(next.ink, spec.variable) === true);
 }
 
-/** Watches live ticks for newly stitched Merit Ribbons & awakened Keepsake Dream Blessings. */
+export function hasNewlySharedHeart(
+  world: Pick<World, "storyVariable">,
+  previous: Pick<State, "ink"> & Partial<Pick<State, "stickers" | "party" | "finale">>,
+  next: Pick<State, "ink"> & Partial<Pick<State, "stickers" | "party" | "finale">>,
+): boolean {
+  if (previous.ink === next.ink) return false;
+  const toSlice = (
+    s: Pick<State, "ink"> & Partial<Pick<State, "stickers" | "party" | "finale">>,
+  ) => ({
+    ink: s.ink, stickers: s.stickers ?? [], party: s.party ?? [], finale: s.finale ?? null,
+  });
+  return newlyCompletedHearts(
+    heartToHeartSummary(world, toSlice(previous)),
+    heartToHeartSummary(world, toSlice(next)),
+  ).length > 0;
+}
+
+/** Watches live ticks for newly stitched Ribbons, awakened Blessings & shared Heart-to-Hearts. */
 export function createRibbonCelebrationSync(
   world: Pick<World, "stickers" | "arcade" | "storyVariable">,
   uiRoot: HTMLElement,
@@ -225,17 +211,19 @@ export function createRibbonCelebrationSync(
 ): RibbonCelebrationSync {
   const toast = createRibbonToast(uiRoot);
   const blessingToast = createBlessingToast(uiRoot);
+  const heartToast = createHeartToast(uiRoot);
   let lastSummary: MeritRibbonSummary | null = null;
   let lastBlessings: KeepsakeBlessingSummary | null = null;
+  let lastHearts: HeartToHeartSummary | null = null;
   let lastSnapshot: {
     stickers: State["stickers"]; prizes: State["prizes"]; caughtFish: State["caughtFish"];
     ink: string; party: State["party"]; encore: State["encore"];
-    decor: State["decor"]; puzzles: State["puzzles"]; taco: number;
+    decor: State["decor"]; puzzles: State["puzzles"]; taco: number; cutscene: boolean;
   } | null = null;
 
   const reset = (): void => {
-    lastSummary = null; lastBlessings = null; lastSnapshot = null;
-    toast.clear(); blessingToast.clear();
+    lastSummary = null; lastBlessings = null; lastHearts = null; lastSnapshot = null;
+    toast.clear(); blessingToast.clear(); heartToast.clear();
   };
 
   return {
@@ -243,13 +231,14 @@ export function createRibbonCelebrationSync(
     observe: (state, previousTick, records, live) => {
       if (!live || state.tick <= previousTick) return;
       const taco = records.taco ?? 0;
+      const cutscene = state.cutscene !== undefined;
       if (
         lastSnapshot !== null &&
         lastSnapshot.stickers === state.stickers && lastSnapshot.prizes === state.prizes &&
         lastSnapshot.caughtFish === state.caughtFish && lastSnapshot.ink === state.ink &&
         lastSnapshot.party === state.party && lastSnapshot.encore === state.encore &&
         lastSnapshot.decor === state.decor && lastSnapshot.puzzles === state.puzzles &&
-        lastSnapshot.taco === taco
+        lastSnapshot.taco === taco && lastSnapshot.cutscene === cutscene
       ) return;
       const nextSummary = evaluateMeritRibbons(world, state, records);
       const earned = newlyEarnedRibbons(lastSummary, nextSummary);
@@ -265,12 +254,24 @@ export function createRibbonCelebrationSync(
         });
         if (earned.length === 0) onEarned();
       }
+      if (lastHearts === null || !cutscene) {
+        const nextHearts = heartToHeartSummary(world, state);
+        const shared = newlyCompletedHearts(lastHearts, nextHearts);
+        if (shared.length > 0) {
+          const revealed = world.storyVariable(state.ink, "milo_revealed") === true;
+          heartToast.enqueue(shared, {
+            completed: nextHearts.completed, total: nextHearts.total,
+          }, revealed);
+          if (earned.length === 0 && awakened.length === 0) onEarned();
+        }
+        lastHearts = nextHearts;
+      }
       lastSummary = nextSummary;
       lastBlessings = nextBlessings;
       lastSnapshot = {
         stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,
         ink: state.ink, party: state.party, encore: state.encore,
-        decor: state.decor, puzzles: state.puzzles, taco,
+        decor: state.decor, puzzles: state.puzzles, taco, cutscene,
       };
     },
   };

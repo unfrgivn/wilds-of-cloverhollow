@@ -1254,6 +1254,24 @@
       "prop": "dream-shrine",
       "x": 770,
       "y": 390
+    },
+    {
+      "id": "edge-rock-ferns-sw",
+      "prop": "rock-ferns",
+      "x": 640,
+      "y": 1090
+    },
+    {
+      "id": "edge-fence-s",
+      "prop": "fence-bottom",
+      "x": 830,
+      "y": 1090
+    },
+    {
+      "id": "edge-bush-se",
+      "prop": "bush-left",
+      "x": 1040,
+      "y": 1090
     }
   ]
 }

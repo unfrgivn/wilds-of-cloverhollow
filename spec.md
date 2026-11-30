@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 469 + Phase D + PR #80/#81/#82 Complete: WCAG 2.1.1 Keyboard Focus & OS-Modifier/Repeat-Safe Dismiss Parity on Both Interactive Celebration Toasts + 34/34 Non-Shrinking Entrances & 92/92 CSS A11y + Historic <=390-Line Global src/ Gate, Field Treasures Dream Blessings Chip-Bar Horizontal Keyboard Navigation Fixing Focus-Steal + fish-stage/ground-reactivity-footsteps Splits, Keepsake Dream Blessing Awakened Celebration Toast & Overworld Boss-Room Treasure Chest / Keepsake "keepsake-found" Golden-Lavender Burst VFX, 100% Post-Boss-Chests & Post-Stamp-Preview E2E CI Restoration Across 30 Specs, Interactive Field Treasures Dream Blessings Inspector + 0..13 Progress Meter & Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture + 31/31 Non-Shrinking Entrances + Historic <=395-Line Global src/ Gate, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Harmony Flute Wheel Shift-Safe & Hold-Repeat Guard, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Photo Touch Bar Live VoiceOver Weather Sync, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 470 + Phase D + PR #80/#81/#82 Complete: Heart-to-Heart Memory Shared Celebration Toast with WCAG 2.1.1 Keyboard Focus/Dismiss & Overworld "heart-shared" Rose-Gold Burst VFX, WCAG 2.1.1 Blessing/Ribbon Toast Dismiss + 34/34 Non-Shrinking Entrances + Historic <=390-Line Global src/ Gate, Field Treasures Dream Blessings Chip-Bar Horizontal Keyboard Navigation, Keepsake Dream Blessing Awakened Celebration Toast & Boss-Chest Burst VFX, 100% Post-Boss-Chests E2E CI Restoration, Interactive Field Treasures Dream Blessings Inspector + Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8623,6 +8623,40 @@ trunks keep its two exits.
   `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`) whenever any
   of the 13 Keepsake Dream Blessings awakens OR any of the 3 Boss-Room Treasure
   Chests (`mill-loft`, `grotto-heart`, `cavern-heart`) opens.
+- **Heart-to-Heart Memory Shared Celebration Toast & Overworld `"heart-shared"`
+  Campfire Burst VFX** (Milestone 468): extends `createRibbonCelebrationSync`
+  (`src/shell/overworld-feedback.ts`) with a zero-cycle warm blush-rose-and-gold
+  die-cut **Heart-to-Heart Shared Toast** (`src/ui/heart-toast.ts` +
+  `src/ui/heart-toast.css`, routed cleanly into `ui-overlays` with zero imports
+  from `journal-*`, `HEART_TOAST_DURATION_MS = 3800`, `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, `data-heart-id`, lazily preloaded
+  overlapping smiling circular watercolor portrait medallions via
+  `heartToastCastIds` & `createPortraitMedallionStack` strictly honoring §1.2
+  Milo secrecy so `"milo"` is never surfaced, `"♥ HEART-TO-HEART"` eyebrow +
+  live `.heart-toast-count` `N/6` pill turning golden `.is-complete` `★ 6/6!`
+  via `formatHeartToastProgress`, bold memory title, keepsake pin badge from
+  `heartToHeartMeta`, instant `.is-interactive` tap/click-to-dismiss with
+  `stopPropagation()`, automatic shift below `.ribbon-toast` and/or
+  `.blessing-toast` via `:has(...)`, cutscene deferral so Heart-to-Heart
+  cutscenes never swallow the toast behind `data-cutscene="open"`, compact phone
+  touch layout clearing `.touch-menu` and `.sticker-dialogue`, non-shrinking
+  `translateY` + `opacity` `@keyframes`, `#6b9e56` `:focus-visible`, guarded
+  `@media (hover: hover) and (pointer: fine)` hover, dual Reduced Motion, and
+  defensive hiding across all full-screen overlays). Pure
+  `newlyCompletedHearts(previous, next)` returns `[]` on `previous === null` so
+  loads, resets, and QA warps never fire false toasts. Extends pure zero-Pixi
+  `src/render/overworld-tool-vfx.ts` (`< 105` lines, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265` lines and reusing
+  the pre-allocated 32-sprite `overworld:heal-burst` pool with zero extra Pixi
+  containers or idle draw calls) with `"heart-shared"`
+  (`[0xff9ec4, 0xffd084, 0xffb8cf, 0xffe97a, 0xffd8e8]`, `9` sprites: warm
+  campfire apricot-gold `softGlow`, expanding blush-rose `energyRing`, `4`
+  rising perimeter pastel `heart`s keeping Fae's face 100% unobstructed, and `3`
+  golden `sparkle`s, with strict `rotation: 0` static-coordinate Reduced Motion
+  parity), triggered via `hasNewlySharedHeart` inside
+  `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`, prioritized
+  directly below `"keepsake-found"` and above `"puzzle-solve"`) whenever any of
+  the 6 Party Heart-to-Hearts completes.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`

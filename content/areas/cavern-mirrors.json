@@ -439,5 +439,116 @@
         "rewardScraps": 2
       }
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "edge-crystal-sw-1",
+      "prop": "crystal-mid-teal",
+      "x": 255,
+      "y": 855
+    },
+    {
+      "id": "edge-crystal-sw-2",
+      "prop": "crystal-west-purple",
+      "x": 325,
+      "y": 928
+    },
+    {
+      "id": "edge-crystal-sw-3",
+      "prop": "crystal-mid-gold",
+      "x": 435,
+      "y": 970
+    },
+    {
+      "id": "edge-crystal-sw-4",
+      "prop": "crystal-east-teal",
+      "x": 365,
+      "y": 985,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-sw-5",
+      "prop": "crystal-west-purple",
+      "x": 175,
+      "y": 965
+    },
+    {
+      "id": "edge-crystal-sw-6",
+      "prop": "crystal-mid-gold",
+      "x": 255,
+      "y": 1050
+    },
+    {
+      "id": "edge-crystal-sw-7",
+      "prop": "crystal-mid-teal",
+      "x": 95,
+      "y": 1065,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-sc-1",
+      "prop": "crystal-east-teal",
+      "x": 720,
+      "y": 922,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-sc-2",
+      "prop": "crystal-west-purple",
+      "x": 825,
+      "y": 958
+    },
+    {
+      "id": "edge-crystal-sc-3",
+      "prop": "crystal-mid-gold",
+      "x": 925,
+      "y": 918
+    },
+    {
+      "id": "edge-crystal-se-1",
+      "prop": "crystal-east-gold",
+      "x": 1265,
+      "y": 938
+    },
+    {
+      "id": "edge-crystal-se-2",
+      "prop": "crystal-mid-teal",
+      "x": 1368,
+      "y": 888,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-se-3",
+      "prop": "crystal-west-purple",
+      "x": 1445,
+      "y": 965,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-se-4",
+      "prop": "crystal-mid-gold",
+      "x": 1520,
+      "y": 1010
+    },
+    {
+      "id": "edge-crystal-se-5",
+      "prop": "crystal-east-teal",
+      "x": 1600,
+      "y": 1035,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-se-6",
+      "prop": "crystal-mid-teal",
+      "x": 1345,
+      "y": 1025
+    },
+    {
+      "id": "edge-crystal-se-7",
+      "prop": "crystal-mid-gold",
+      "x": 1435,
+      "y": 1040,
+      "flip": true
+    }
+  ]
 }

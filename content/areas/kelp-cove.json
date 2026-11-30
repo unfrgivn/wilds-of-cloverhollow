@@ -287,7 +287,70 @@
     ]
   },
   "npcs": [],
-  "props": [],
+  "props": [
+    {
+      "id": "edge-boulders-nw",
+      "prop": "boulders-left",
+      "x": 310,
+      "y": 312
+    },
+    {
+      "id": "edge-rock-nw",
+      "prop": "rock-path",
+      "x": 430,
+      "y": 315
+    },
+    {
+      "id": "edge-boulders-ne",
+      "prop": "boulders-left",
+      "x": 1335,
+      "y": 224,
+      "flip": true
+    },
+    {
+      "id": "edge-rock-ne",
+      "prop": "rock-path",
+      "x": 1220,
+      "y": 225
+    },
+    {
+      "id": "edge-reeds-sw",
+      "prop": "reeds-bottom",
+      "x": 165,
+      "y": 1110
+    },
+    {
+      "id": "edge-driftwood-sw",
+      "prop": "driftwood-left",
+      "x": 315,
+      "y": 1185
+    },
+    {
+      "id": "edge-reeds-sc",
+      "prop": "reeds-bottom",
+      "x": 755,
+      "y": 1095
+    },
+    {
+      "id": "edge-driftwood-sc",
+      "prop": "driftwood-right",
+      "x": 965,
+      "y": 1135
+    },
+    {
+      "id": "edge-reeds-se",
+      "prop": "reeds-bottom",
+      "x": 1180,
+      "y": 1050
+    },
+    {
+      "id": "edge-driftwood-se",
+      "prop": "driftwood-left",
+      "x": 1395,
+      "y": 1085,
+      "flip": true
+    }
+  ],
   "puzzles": {
     "emitters": [
       {

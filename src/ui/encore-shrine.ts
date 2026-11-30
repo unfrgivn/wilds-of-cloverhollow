@@ -297,11 +297,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const { code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (!noMod && code !== "Escape") return false;
-    if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(code)) {
-      return consume(event, () => {});
-    }
     if (code === "Escape" || code === "KeyX" || code === "KeyB" || code === "Backspace") {
-      return consume(event, close);
+      return consume(event, () => { if (!event.repeat) close(); });
     }
     if (code === "KeyF") {
       return consume(event, () => {
@@ -332,16 +329,18 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (dir !== undefined) return consume(event, () => stepNav(dir[0], dir[1]));
     const jumpIdx = encoreBossJumpIndex(code, selectedIndex(), visibleBosses().length);
     if (jumpIdx !== null) return consume(event, () => selectBossIndex(jumpIdx));
-    if (code === "KeyZ") return consume(event, activateLaunch);
+    if (code === "KeyZ") return consume(event, () => { if (!event.repeat) activateLaunch(); });
     if (code === "Enter" || code === "Space") {
       const target = event.target;
       if (typeof HTMLButtonElement !== "undefined" && target instanceof HTMLButtonElement) {
         if (target !== closeBtn && target.hasAttribute("data-encore-boss")) {
-          return consume(event, activateLaunch);
+          return consume(event, () => { if (!event.repeat) activateLaunch(); });
         }
-        return false;
+        return event.repeat ? consume(event, () => {}) : false;
       }
-      if (target === card || target === document.body) return consume(event, activateLaunch);
+      if (target === card || target === document.body) {
+        return consume(event, () => { if (!event.repeat) activateLaunch(); });
+      }
     }
     return false;
   };

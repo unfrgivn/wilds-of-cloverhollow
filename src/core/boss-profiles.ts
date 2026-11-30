@@ -1,10 +1,8 @@
-import type { CheckSpec } from "./types";
+import {
+  EXPANSION_BOSS_PHASE2_PROFILES, type BossPhase2Profile,
+} from "./boss-profiles-expansion";
 
-export type BossPhase2Profile = {
-  id: string; bossName: string; phaseTitle: string; signatureLine: string;
-  moodTint: number; waveATint: number; waveBTint: number; spotlightTint: number;
-  accentHex: string; rhythmLabel: string; signatureCheck?: CheckSpec;
-};
+export type { BossPhase2Profile };
 
 const GYM_PUP_PROFILE: BossPhase2Profile = {
   id: "gym-pup", bossName: "Coach Ash's Gym Pup", phaseTitle: "Championship Rally!",
@@ -100,12 +98,7 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     accentHex: "#3b7c99",
     rhythmLabel: "Blizzard Swirl Flurry",
     signatureCheck: {
-      kind: "lean",
-      puffTicks: 40,
-      starts: [36, 94, 148],
-      forces: [2, 3],
-      steer: 5,
-      spring: 3,
+      kind: "lean", puffTicks: 40, starts: [36, 94, 148], forces: [2, 3], steer: 5, spring: 3,
     },
   },
   lifeguard: {
@@ -120,9 +113,7 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     accentHex: "#c95a6d",
     rhythmLabel: "High-Tide Surf Volley",
     signatureCheck: {
-      kind: "catch",
-      travelTicks: 36,
-      arrivals: [42, 64, 86, 108, 130],
+      kind: "catch", travelTicks: 36, arrivals: [42, 64, 86, 108, 130],
       toys: ["beach-ball-01", "beach-ball-02", "beach-ball-03"],
     },
   },
@@ -139,13 +130,8 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     accentHex: "#3f5485",
     rhythmLabel: "Hall-Pass Lasso Snag",
     signatureCheck: {
-      kind: "spin-snag",
-      spinsNeeded: 7,
-      spinTicks: 148,
-      snagTicks: 76,
-      targetTick: 48,
-      greatWindow: 6,
-      goodWindow: 12,
+      kind: "spin-snag", spinsNeeded: 7, spinTicks: 148, snagTicks: 76,
+      targetTick: 48, greatWindow: 6, goodWindow: 12,
     },
   },
   "taco-chef": {
@@ -160,11 +146,7 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     accentHex: "#c84b3e",
     rhythmLabel: "Cloche Shell Shuffle",
     signatureCheck: {
-      kind: "which-one",
-      showTicks: 30,
-      shuffles: 4,
-      swapTicks: 18,
-      pickTicks: 120,
+      kind: "which-one", showTicks: 30, shuffles: 4, swapTicks: 18, pickTicks: 120,
     },
   },
   "hooded-kid": {
@@ -201,160 +183,5 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
       ],
     },
   },
-  "moon-owl": {
-    id: "moon-owl",
-    bossName: "Starey Owl",
-    phaseTitle: "Midnight Spotlight!",
-    signatureLine: "Starlight flickers through the pines! Starey Owl blinks quicker!",
-    moodTint: 0x354378,
-    waveATint: 0x5a6ca8,
-    waveBTint: 0xf4d47c,
-    spotlightTint: 0xdce6ff,
-    accentHex: "#465896",
-    rhythmLabel: "Quick-Blink Gaze",
-    signatureCheck: {
-      kind: "peekaboo",
-      ticks: 152,
-      goal: 64,
-      warningTicks: 13,
-      graceTicks: 3,
-      peeks: [
-        { start: 28, end: 50 },
-        { start: 72, end: 94 },
-        { start: 114, end: 136 },
-      ],
-    },
-  },
-  "dream-stag": {
-    id: "dream-stag",
-    bossName: "Dreamweaver Stag",
-    phaseTitle: "Starlight Antler Symphony!",
-    signatureLine: "Starlight chimes ring from the stag's antlers! Echo its woodland melody!",
-    moodTint: 0x614c99,
-    waveATint: 0x9b82db,
-    waveBTint: 0xf6d878,
-    spotlightTint: 0xf2e4ff,
-    accentHex: "#7b63bd",
-    rhythmLabel: "Starlight Chime Echo",
-    signatureCheck: { kind: "echo", notes: 4, demoTicks: 18, gapTicks: 7, inputTicks: 130 },
-  },
-  custodian: {
-    id: "custodian",
-    bossName: "Caretaker Bramble",
-    phaseTitle: "Broom-Sweep Whack!",
-    signatureLine: "Suds fly skyward! Caretaker Bramble's brooms pop up in double time!",
-    moodTint: 0x4f7f5e,
-    waveATint: 0x7cb088,
-    waveBTint: 0xf0c96e,
-    spotlightTint: 0xfff0c2,
-    accentHex: "#4f7f5e",
-    rhythmLabel: "Broom-Sweep Whack",
-    signatureCheck: { kind: "whack", pops: 5, stayTicks: 28, gapTicks: 8 },
-  },
-  "mill-keeper": {
-    id: "mill-keeper",
-    bossName: "Millkeeper Bram",
-    phaseTitle: "Flour-Sack Lasso Whirl!",
-    signatureLine: "Millkeeper Bram whirls flour sacks skyward, spin and snag them clean!",
-    moodTint: 0xb86e44,
-    waveATint: 0xdf9b6d,
-    waveBTint: 0xf5dc93,
-    spotlightTint: 0xfff3d4,
-    accentHex: "#b86e44",
-    rhythmLabel: "Flour-Sack Lasso Whirl",
-    signatureCheck: {
-      kind: "spin-snag",
-      spinsNeeded: 7,
-      spinTicks: 148,
-      snagTicks: 76,
-      targetTick: 48,
-      greatWindow: 6,
-      goodWindow: 12,
-    },
-  },
-  "quartz-guardian": {
-    id: "quartz-guardian",
-    bossName: "Quartz Guardian Stag",
-    phaseTitle: "Prismatic Antler Resonance!",
-    signatureLine: "The Quartz Stag's crystal antlers chime in radiant lavender harmony!",
-    moodTint: 0x6a4ca3,
-    waveATint: 0xa17ce0,
-    waveBTint: 0x68d4cf,
-    spotlightTint: 0xefe0ff,
-    accentHex: "#7b5ab8",
-    rhythmLabel: "Prismatic Antler Trace",
-    signatureCheck: {
-      kind: "trace",
-      dryTicks: 152,
-      brushSpeed: 22,
-      reachRadius: 105,
-      paths: [
-        {
-          id: "prism-antler-crown",
-          points: [
-            { x: 280, y: 600 }, { x: 400, y: 310 }, { x: 500, y: 500 },
-            { x: 600, y: 310 }, { x: 720, y: 600 },
-          ],
-        },
-        {
-          id: "prism-geode-diamond",
-          points: [
-            { x: 500, y: 240 }, { x: 740, y: 500 }, { x: 500, y: 760 },
-            { x: 260, y: 500 }, { x: 500, y: 240 },
-          ],
-        },
-      ],
-    },
-  },
-  "ski-captain": {
-    id: "ski-captain",
-    bossName: "Captain Holt",
-    phaseTitle: "Avalanche Beacon Volley!",
-    signatureLine: "Captain Holt blows his brass whistle! Patrol snowballs volley down the deck!",
-    moodTint: 0x3b6e94,
-    waveATint: 0x6da6cf,
-    waveBTint: 0xe68b55,
-    spotlightTint: 0xe8f6ff,
-    accentHex: "#3b6e94",
-    rhythmLabel: "Beacon Snowball Volley",
-    signatureCheck: {
-      kind: "catch",
-      travelTicks: 38,
-      arrivals: [42, 64, 86, 108, 130],
-      toys: ["snowball-05", "snowball-06", "snowball-07"],
-    },
-  },
-  "harbor-master": {
-    id: "harbor-master",
-    bossName: "Captain Anchor",
-    phaseTitle: "High-Tide Harbor Rush!",
-    signatureLine: "Captain Anchor rings his brass tide bell! Harbor buoys volley across the cove!",
-    moodTint: 0x3b728e,
-    waveATint: 0x5ca1bd,
-    waveBTint: 0xe6b55a,
-    spotlightTint: 0xffe8b6,
-    accentHex: "#3b728e",
-    rhythmLabel: "Buoy Toss Volley",
-    signatureCheck: {
-      kind: "catch",
-      travelTicks: 36,
-      arrivals: [42, 64, 86, 108, 130],
-      toys: ["beach-ball-01", "beach-ball-02", "beach-ball-03"],
-    },
-  },
-  "glass-sculptor": {
-    id: "glass-sculptor",
-    bossName: "Sculptor Marina",
-    phaseTitle: "Sea-Glass Prism Chorus!",
-    signatureLine: "Sculptor Marina spins three glowing sea-glass shells in a dazzling shuffle!",
-    moodTint: 0x458b94,
-    waveATint: 0x73c2c9,
-    waveBTint: 0xf0a8c8,
-    spotlightTint: 0xdff8ff,
-    accentHex: "#458b94",
-    rhythmLabel: "Shatter-Prism Shell Shuffle",
-    signatureCheck: {
-      kind: "which-one", showTicks: 30, shuffles: 4, swapTicks: 18, pickTicks: 120,
-    },
-  },
+  ...EXPANSION_BOSS_PHASE2_PROFILES,
 };

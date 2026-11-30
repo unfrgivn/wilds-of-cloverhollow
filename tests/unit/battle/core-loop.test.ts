@@ -56,6 +56,8 @@ import {
   type Wild,
   type World,
 } from "../../../src/core";
+import * as battleOutcomes from "../../../src/core/battle-outcomes";
+import * as battleOutcomesDefense from "../../../src/core/battle-outcomes-defense";
 import { feelingFromDraw, feelingsOn, windUpStarts } from "../../../src/core/feelings";
 import {
   DEFEAT_FALL_START,
@@ -746,5 +748,24 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     const hoodedTip = battleDefeatCoachTip(world, "hooded-kid");
     expect(hoodedTip).not.toMatch(/milo|hood/i);
     expect(battleDefeatCoachTip(world, null)).toBe(hoodedTip);
+  });
+
+  it("re-exports battle-outcomes-defense helpers reference-identically with zero cycles", () => {
+    expect(battleOutcomes.battleCalmXp).toBe(battleOutcomesDefense.battleCalmXp);
+    expect(battleOutcomes.nextSparkle).toBe(battleOutcomesDefense.nextSparkle);
+    expect(battleOutcomes.widenBattleCheck).toBe(battleOutcomesDefense.widenBattleCheck);
+    expect(battleOutcomes.resolveEncoreSparkle).toBe(battleOutcomesDefense.resolveEncoreSparkle);
+    expect(battleOutcomes.applyCritterCommandStatuses).toBe(
+      battleOutcomesDefense.applyCritterCommandStatuses,
+    );
+    expect(battleOutcomes.resolveBurstDefense).toBe(battleOutcomesDefense.resolveBurstDefense);
+    expect(battleOutcomes.togetherCalm).toBe(battleOutcomesDefense.togetherCalm);
+    expect(battleOutcomes.answerFeeling).toBe(battleOutcomesDefense.answerFeeling);
+
+    const outcomesSrc = readFileSync("src/core/battle-outcomes.ts", "utf8");
+    const defenseSrc = readFileSync("src/core/battle-outcomes-defense.ts", "utf8");
+    expect(outcomesSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(defenseSrc.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(defenseSrc).not.toMatch(/from\s+["']\.\/battle-outcomes["']/);
   });
 });

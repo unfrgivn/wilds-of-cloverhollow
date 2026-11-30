@@ -19,6 +19,8 @@ import {
   type CritterBodyFrame,
   type State,
 } from "../../../src/core";
+import * as bossProfiles from "../../../src/core/boss-profiles";
+import * as bossProfilesExpansion from "../../../src/core/boss-profiles-expansion";
 import { combineInputFrames } from "../../../src/platform/gamepad";
 import { TouchInput } from "../../../src/platform/touch";
 import { critterFrameFacesRight } from "../../../src/render/animation";
@@ -1377,4 +1379,34 @@ describe("Dream Memory Shrine 16-boss quick filter bar and live 0..48 star maste
     expect(compactIdx).toBeGreaterThan(-1);
     expect(touchIdx).toBeGreaterThan(compactIdx);
   });
+
+  it("splits boss-profiles-expansion with zero cycles and preserves all 17 boss Phase-2 profiles",
+    () => {
+      const profilesSrc = readFileSync("src/core/boss-profiles.ts", "utf8");
+      const expansionSrc = readFileSync("src/core/boss-profiles-expansion.ts", "utf8");
+      expect(profilesSrc.trimEnd().split("\n").length).toBeLessThan(205);
+      expect(expansionSrc.trimEnd().split("\n").length).toBeLessThan(200);
+      expect(expansionSrc).not.toMatch(/from\s+["']\.\/boss-profiles["']/);
+
+      const matched = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/core/boss-profiles-expansion.ts"));
+      expect(matched?.name).toBe("core-engine");
+
+      const allProfiles = bossProfiles.BOSS_PHASE2_PROFILES;
+      const expectedKeys = [
+        "gull", "arcade-keeper", "gym-pup", "coach", "art-teacher", "lodge-keeper",
+        "lifeguard", "principal", "taco-chef", "hooded-kid", "moon-owl", "dream-stag",
+        "custodian", "mill-keeper", "quartz-guardian", "ski-captain", "harbor-master",
+        "glass-sculptor",
+      ];
+      expect(Object.keys(allProfiles)).toEqual(expectedKeys);
+      expect(new Set(Object.values(allProfiles).map((p) => p.id)).size).toBe(17);
+      expect(allProfiles.coach).toBe(allProfiles["gym-pup"]);
+      for (const [id, profile] of Object.entries(
+        bossProfilesExpansion.EXPANSION_BOSS_PHASE2_PROFILES,
+      )) {
+        expect(allProfiles[id], `expansion profile ${id}`).toBe(profile);
+      }
+    });
 });

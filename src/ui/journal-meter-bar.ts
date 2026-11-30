@@ -1,7 +1,7 @@
 import "./journal-meter-bar.css";
 import { element, setAttribute, setText } from "./dom";
 
-export type JournalMeterTone = "emerald" | "rose";
+export type JournalMeterTone = "emerald" | "rose" | "lavender" | "sky";
 
 export type JournalMeterBar = {
   root: HTMLDivElement;
@@ -14,8 +14,8 @@ export function formatJournalMeterPercent(current: number, total: number): numbe
 }
 
 /**
- * Mounts a compact right-aligned W3C ARIA 1.2 mastery progressbar inside a
- * journal modal filter toolbar, matching Arcade Ledger & Star Gem Ledger styling.
+ * Mounts a compact W3C ARIA 1.2 mastery progressbar inside a journal modal
+ * toolbar or header, matching Arcade Ledger & Star Gem Ledger styling.
  */
 export function createJournalMeterBar(
   host: HTMLElement,

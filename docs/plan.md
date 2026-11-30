@@ -17236,5 +17236,36 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `accessibility-ui`, `battle-core`, `save-slots`).
 - Gates: full `just check` (`25/25` domain unit files / `358/358` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.3 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), and 48/48 Chromium & WebKit (`journal-map`, `accessibility-ui`, `battle-core`, `save-slots`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 517: Unified W3C ARIA 1.2 Mastery Progressbars Across Dream Encore Trophies (`0..48 ★`), Cast Yearbook (`0..22`), & Party Skill Book (`0..20`) (`src/ui/journal-meter-bar.{ts,css}`, `src/ui/journal-encore.ts`, `src/ui/journal-cast.ts`, `src/ui/journal-skill-book.ts`) **Status:** ✅ Completed (2026-11-30)
+- Brings **7 core Field Treasures completion albums** (`Arcade Ledger`, `Star
+  Gem Ledger`, `Valley Merit Ribbons`, `Heart-to-Hearts`, `Dream Encore Trophy
+  Case`, `Cast Yearbook`, and `Party Skill Book`) to cohesive visual & W3C ARIA
+  1.2 `role="progressbar"` mastery parity using the single shared
+  `src/ui/journal-meter-bar.{ts,css}` module (zero duplicated progressbar code
+  and zero edits to `journal-encore.css`, `journal-cast.css`, or
+  `journal-skill-book.css`!) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/shell/`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Shared 4-Tone Mastery Progressbar (`src/ui/journal-meter-bar.ts` `61 < 70`,
+  `src/ui/journal-meter-bar.css` `66 < 90`, `src/ui/journal-encore.ts` `258`,
+  `src/ui/journal-cast.ts` `321`, `src/ui/journal-skill-book.ts` `323`):
+  - Widened `JournalMeterTone` to `"emerald" | "rose" | "lavender" | "sky"` and
+    added `.is-inline` header placement so Dream Encore displays lavender-gold
+    `0..48 ★` (`38%`), Cast Yearbook displays sky-gold `0..22` (`32%`), and
+    Party Skill Book displays inline emerald-gold `0..20` (`20%`) cleanly across
+    `1280×720` and `874×402` phone touch.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m515-encore-meter-1280.jpg`, `m515-cast-meter-1280.jpg`, and
+  `m515-skills-meter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 357 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.75 kB`, max
+  non-vendor `426.93 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `101` CSS files guarded), 24/24
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

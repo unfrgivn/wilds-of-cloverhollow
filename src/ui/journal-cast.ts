@@ -4,6 +4,7 @@ import {
   buildCastDetail, CAST_EXPRESSION_ORDER, formatVoiceAuditionStatus, HEADER_CAST_MARKUP,
   makeBtn, makeSvg, setAttrs, textEl,
 } from "./journal-cast-voice";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
   modalDigitIndex,
@@ -84,6 +85,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     setAttribute(btn, "data-cast-filter", item.id);
     filterBar.append(btn); filterButtons.set(item.id, btn);
   }
+  const meter = createJournalMeterBar(filterBar, "sky", "Cloverhollow neighbors met");
   const body = element("div", "journal-cast-body", card);
   const roster = element("div", "journal-cast-roster", body);
   setAttrs(roster, { role: "list", "aria-label": "Cast roster" });
@@ -165,7 +167,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const nextSig = castSignature(summary, activeFilter, activeId, activeExpr);
     if (nextSig === lastSig) return;
     lastSig = nextSig;
-
+    meter.update(summary.metCount, summary.totalCount, `${summary.metCount}/${summary.totalCount}`);
     const savedScroll = roster.scrollTop;
     countPill.classList.toggle("is-complete", summary.complete);
     setText(countPill, summary.complete

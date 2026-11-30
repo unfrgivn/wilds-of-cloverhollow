@@ -5,6 +5,7 @@ import {
   HEADER_TROPHY_MARKUP, stepEncoreCaseFilter, trophyEmblemMarkup, WON_CORNER_BADGE_MARKUP,
   type EncoreCaseFilter,
 } from "./journal-encore-art";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
@@ -119,6 +120,7 @@ export function createJournalEncoreCase(options?: {
     btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
     filterBar.append(btn);
   });
+  const meter = createJournalMeterBar(filterBar, "lavender", "Dream Encore stars earned");
   const grid = element("div", "journal-encore-grid", card); setAttribute(grid, "role", "list");
   const emptyNote = element("p", "journal-encore-empty", card); emptyNote.hidden = true;
   const footer = element("p", "journal-encore-footer", card);
@@ -167,6 +169,9 @@ export function createJournalEncoreCase(options?: {
       .map((entry) => `${entry.id}:${entry.won ? 1 : 0}:${entry.stars}`).join("|")}`;
     if (nextSig === lastSig) return;
     lastSig = nextSig;
+    const starsEarned = summary.entries.reduce((sum, entry) => sum + entry.stars, 0);
+    const starsTotal = summary.entries.reduce((sum, entry) => sum + entry.maxStars, 0);
+    meter.update(starsEarned, starsTotal, `${starsEarned}/${starsTotal} ★`);
     count.classList.toggle("is-complete", complete);
     setText(count, complete ? `★ ${summary.earned}/${summary.total} ENCORE MASTER!`
       : `${summary.earned}/${summary.total}`);

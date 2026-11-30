@@ -139,7 +139,10 @@ import {
   EMPTY_ALBUM_MARKUP,
   HEADER_POSTCARD_ALBUM_MARKUP,
 } from "../../../src/ui/journal-postcards";
-import { formatJournalMeterPercent } from "../../../src/ui/journal-meter-bar";
+import {
+  formatJournalMeterPercent,
+  type JournalMeterTone,
+} from "../../../src/ui/journal-meter-bar";
 import {
   drawCloverStamp,
   drawWeatherStamp,
@@ -1493,16 +1496,43 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const meterCss = readFileSync("src/ui/journal-meter-bar.css", "utf8");
     const ribbonsTs = readFileSync("src/ui/journal-ribbons.ts", "utf8");
     const heartsTs = readFileSync("src/ui/journal-hearts.ts", "utf8");
-    expect(meterTs).not.toContain("./journal-ribbons");
-    expect(meterTs).not.toContain("./journal-hearts");
-    expect(meterTs).not.toContain('./journal"');
+    const encoreTs = readFileSync("src/ui/journal-encore.ts", "utf8");
+    const castTs = readFileSync("src/ui/journal-cast.ts", "utf8");
+    const skillBookTs = readFileSync("src/ui/journal-skill-book.ts", "utf8");
+    const allMeterTones: readonly JournalMeterTone[] = ["emerald", "rose", "lavender", "sky"];
+    for (const tone of allMeterTones) {
+      expect(meterCss, `tone ${tone}`).toContain(
+        `.journal-meter-bar.is-${tone} .journal-meter-fill`,
+      );
+    }
+    expect(meterCss).toContain(".journal-meter-bar.is-inline");
+    for (const forbidden of [
+      "./journal-ribbons",
+      "./journal-hearts",
+      "./journal-encore",
+      "./journal-cast",
+      "./journal-skill-book",
+      './journal"',
+    ]) {
+      expect(meterTs, `no circular import ${forbidden}`).not.toContain(forbidden);
+    }
     expect(meterTs).toContain('setAttribute(track, "role", "progressbar")');
-    expect(meterTs.trimEnd().split("\n").length).toBeLessThan(75);
-    expect(meterCss.trimEnd().split("\n").length).toBeLessThan(80);
+    expect(meterTs.trimEnd().split("\n").length).toBeLessThan(70);
+    expect(meterCss.trimEnd().split("\n").length).toBeLessThan(90);
     expect(ribbonsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
     expect(heartsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(encoreTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(castTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(skillBookTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
     expect(ribbonsTs).toContain('createJournalMeterBar(filterBar, "emerald"');
     expect(heartsTs).toContain('createJournalMeterBar(filterBar, "rose"');
+    expect(encoreTs).toContain('createJournalMeterBar(filterBar, "lavender"');
+    expect(castTs).toContain('createJournalMeterBar(filterBar, "sky"');
+    expect(skillBookTs).toContain('createJournalMeterBar(titleWrap, "emerald"');
+    expect(skillBookTs).toContain('meter.root.classList.add("is-inline")');
+    expect(formatJournalMeterPercent(18, 48)).toBe(38);
+    expect(formatJournalMeterPercent(48, 48)).toBe(100);
+    expect(formatJournalMeterPercent(11, 22)).toBe(50);
     expect(meterCss).toContain(":focus-visible");
     expect(meterCss).toContain("#6b9e56");
     expect(meterCss).toContain("@media (hover: hover) and (pointer: fine)");

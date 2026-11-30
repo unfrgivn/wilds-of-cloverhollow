@@ -2213,4 +2213,53 @@ test.describe("advanced battle systems", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke Battle Party Status Cards expose ARIA 1.2 HP/MP progressbars & live vitals tooltips",
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "bay-duo", 25);
+      await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+
+      const cards = page.locator(".battle-portraits .battle-portrait");
+      await expect(cards).toHaveCount(4);
+
+      for (let i = 0; i < 4; i += 1) {
+        const card = cards.nth(i);
+        await expect(card).toBeVisible();
+        const ariaLabel = (await card.getAttribute("aria-label")) ?? "";
+        expect(ariaLabel).toMatch(/HP \d+\/\d+, EN \d+\/\d+, MP \d+\/\d+/);
+        await expect(card).toHaveAttribute("title", ariaLabel);
+
+        const hpBar = card.locator('.battle-party-bar.is-hp[role="progressbar"]');
+        const mpBar = card.locator('.battle-party-bar.is-mp[role="progressbar"]');
+        await expect(hpBar).toHaveCount(1);
+        await expect(mpBar).toHaveCount(1);
+
+        await expect(hpBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(mpBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(hpBar).toHaveAttribute("aria-label", /HP: \d+ of \d+/);
+        await expect(mpBar).toHaveAttribute("aria-label", /MP: \d+ of \d+/);
+        await expect(hpBar).toHaveAttribute("aria-valuetext", /^\d+\/\d+$/);
+        await expect(mpBar).toHaveAttribute("aria-valuetext", /^\d+\/\d+$/);
+
+        const hpNow = Number.parseInt((await hpBar.getAttribute("aria-valuenow")) ?? "-1", 10);
+        const hpMax = Number.parseInt((await hpBar.getAttribute("aria-valuemax")) ?? "-1", 10);
+        const mpNow = Number.parseInt((await mpBar.getAttribute("aria-valuenow")) ?? "-1", 10);
+        const mpMax = Number.parseInt((await mpBar.getAttribute("aria-valuemax")) ?? "-1", 10);
+        expect(hpMax).toBeGreaterThan(0);
+        expect(hpNow).toBeGreaterThan(0);
+        expect(hpNow).toBeLessThanOrEqual(hpMax);
+        expect(mpMax).toBeGreaterThan(0);
+        expect(mpNow).toBeGreaterThanOrEqual(0);
+        expect(mpNow).toBeLessThanOrEqual(mpMax);
+      }
+
+      expect(errors).toEqual([]);
+    },
+  );
 });

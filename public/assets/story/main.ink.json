@@ -21792,8 +21792,12 @@
         "/#",
         "\n",
         "ev",
+        "str",
+        "^harbor-master",
+        "/str",
         {
-          "VAR?": "kelp_tide_solved"
+          "x()": "calmed",
+          "exArgs": 1
         },
         "/ev",
         [
@@ -21803,14 +21807,14 @@
           },
           {
             "b": [
-              "^ A chalked harbor note pinned to the armrest reads: \"Whispering Kelp Cove tide-lock sunlight prism is shining bright again!\" ",
+              "^ A chalked harbor note pinned to the armrest reads: \"Whispering Kelp Cove tides are calm and Captain Anchor's buoys are all lined up!\" ",
               "#",
               "^speaker: Fae ",
               "/#",
               "#",
               "^expr: happy",
               {
-                "->": ".^.^.^.20"
+                "->": ".^.^.^.23"
               },
               null
             ]
@@ -21822,22 +21826,21 @@
           },
           {
             "b": [
-              "^A chalked harbor note pinned to the armrest says: \"South cove mirrors catch raw coastal sunlight, no lantern needed!\"",
+              "^A chalked harbor note pinned to the armrest says: \"Watch for playful otters down in Whispering Kelp Cove — they love borrowing spare buoys!\" ",
+              "/#",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: neutral",
               {
-                "->": ".^.^.^.20"
+                "->": ".^.^.^.23"
               },
               null
             ]
           }
         ],
         "nop",
-        "/#",
-        "^ ",
-        "#",
-        "^speaker: Fae ",
-        "/#",
-        "#",
-        "^expr: neutral",
         "/#",
         "\n",
         "done",
@@ -21918,7 +21921,7 @@
         null
       ],
       "kelp_cove_sign": [
-        "^WHISPERING KELP COVE. Mind the tide-lock sunlight mirrors, watch for playful otters and pelicans, and salute Captain Anchor by the old hull! ",
+        "^WHISPERING KELP COVE. Mind the tide pools, watch for playful otters and pelicans, and salute Captain Anchor by the old hull! ",
         "#",
         "^speaker: Sign ",
         "/#",
@@ -21927,8 +21930,12 @@
         "/#",
         "\n",
         "ev",
+        "str",
+        "^harbor-master",
+        "/str",
         {
-          "VAR?": "kelp_tide_solved"
+          "x()": "calmed",
+          "exArgs": 1
         },
         "/ev",
         [
@@ -21938,14 +21945,14 @@
           },
           {
             "b": [
-              "^ The tide-lock beam hums warmly across the sand, keeping the cove water clear and calm! ",
+              "^ Gentle turquoise ripples lap across the sand now that the cove is peaceful again! ",
               "#",
               "^speaker: Fae ",
               "/#",
               "#",
               "^expr: happy",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.15"
               },
               null
             ]
@@ -22300,34 +22307,6 @@
             "/#",
             "#",
             "^expr: happy",
-            "/#",
-            "\n",
-            "ev",
-            {
-              "VAR?": "kelp_tide_solved"
-            },
-            "/ev",
-            [
-              {
-                "->": ".^.b",
-                "c": true
-              },
-              {
-                "b": [
-                  "^ \"And you tuned the sunlight tide-lock mirrors too! First-class seamanship, Fae!\" ",
-                  "#",
-                  "^speaker: Captain Anchor ",
-                  "/#",
-                  "#",
-                  "^expr: happy",
-                  {
-                    "->": ".^.^.^.40"
-                  },
-                  null
-                ]
-              }
-            ],
-            "nop",
             "/#",
             "\n",
             "done",
@@ -68540,10 +68519,6 @@
         false,
         {
           "VAR=": "vignette_ski_captain_seen"
-        },
-        false,
-        {
-          "VAR=": "kelp_tide_solved"
         },
         false,
         {

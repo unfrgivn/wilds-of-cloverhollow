@@ -331,7 +331,6 @@ VAR origami_rocket_seen = false
 VAR vignette_ski_captain_seen = false
 
 // Act 2 Expansion: Coral Pier Market, Whispering Kelp Cove, & Sunken Sea-Glass Grotto.
-VAR kelp_tide_solved = false
 VAR grotto_entry_solved = false
 VAR grotto_vault_solved = false
 VAR grotto_cleared = false

@@ -1126,27 +1126,23 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
     expect(f1.coins).toBe(15);
     expect(availableFishToTrade(f1)).toBe(1);
 
-    // Bonus biome puzzle: Bubblegum Bay sunlight prism + Sue plate cache
-    let bayBonus = makeState("bay", "plaza-road", {
-      party: ["maddie", "sue"],
+    // Bonus biome puzzle: Whispering Woods dual companion plates + Lasso lever cache
+    let woodsBonus = makeState("woods", "hills", {
+      party: ["maddie", "jordan"],
       coins: 0,
       snacks: 0,
+      variables: { has_lasso: true },
     });
-    const scrapsBefore = availableStarScraps(bayBonus);
-    for (const pt of [
-      { x: 330, y: 700 },
-      { x: 330, y: 810 },
-    ]) {
-      bayBonus = { ...bayBonus, player: { x: pt.x, y: pt.y + 38 }, facing: "up" };
-      for (let t = 0; t < 3; t += 1) {
-        bayBonus = step(world, step(world, bayBonus, press({ confirm: true })).state, none).state;
-      }
-    }
-    bayBonus = { ...bayBonus, player: { x: 225, y: 840 }, facing: "up" };
-    bayBonus = step(world, bayBonus, press({ confirm: true })).state;
-    bayBonus = walkTicks(bayBonus, { x: 0, y: 0 }, 20);
-    expect(isPuzzleSolved(world, bayBonus, "bay-solar-cache")).toBe(true);
-    expect(availableStarScraps(bayBonus)).toBe(scrapsBefore + 2);
+    const scrapsBefore = availableStarScraps(woodsBonus);
+    woodsBonus = { ...woodsBonus, player: { x: 800, y: 890 }, facing: "up" };
+    woodsBonus = step(world, step(world, woodsBonus, press({ confirm: true })).state, none).state;
+    woodsBonus = { ...woodsBonus, player: { x: 890, y: 890 }, facing: "up" };
+    woodsBonus = step(world, step(world, woodsBonus, press({ confirm: true })).state, none).state;
+    woodsBonus = { ...woodsBonus, player: { x: 845, y: 855 }, facing: "up" };
+    woodsBonus = step(world, woodsBonus, press({ lasso: true })).state;
+    woodsBonus = walkTicks(woodsBonus, { x: 0, y: 0 }, 20);
+    expect(isPuzzleSolved(world, woodsBonus, "woods-sunbeam-cache")).toBe(true);
+    expect(availableStarScraps(woodsBonus)).toBe(scrapsBefore + 2);
   });
 
   it("steps beach ball, pebble skipping, door bells, scenic benches, and Sanctuary hops", () => {

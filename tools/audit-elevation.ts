@@ -1652,7 +1652,7 @@ export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport 
     errors.push(`expected >= 30 biome formations, verified ${formationsVerified}`);
   }
 
-  // 2f. Full-world 16-boss Dream Memory Shrine & 37 spatial puzzle contract.
+  // 2f. Full-world 16-boss Dream Memory Shrine & 32 spatial puzzle contract.
   let encoreBossesVerified = 0;
   const encoreBosses = world.encore?.bosses ?? [];
   const seenEncoreTrophies = new Set<string>();
@@ -1688,9 +1688,9 @@ export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport 
     if (area.id === "harness") continue;
     spatialPuzzlesVerified += area.puzzles?.goals?.length ?? 0;
   }
-  if (spatialPuzzlesVerified < 37) {
+  if (spatialPuzzlesVerified < 32) {
     errors.push(
-      `expected >= 37 spatial puzzle goals across playable areas, got ${spatialPuzzlesVerified}`,
+      `expected >= 32 spatial puzzle goals across playable areas, got ${spatialPuzzlesVerified}`,
     );
   }
 

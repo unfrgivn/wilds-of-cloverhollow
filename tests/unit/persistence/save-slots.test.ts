@@ -183,7 +183,6 @@ const ALL_HEART_VARS: Record<string, boolean> = {
 const ALL_EXPANSION_VARS: Record<string, boolean> = {
   basement_valve_closed: true,
   mill_wheel_restored: true,
-  kelp_tide_solved: true,
   grotto_cleared: true,
   springs_vents_cooled: true,
   hollow_cleared: true,

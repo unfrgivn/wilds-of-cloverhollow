@@ -18150,5 +18150,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, `tests/unit/story/ink-dialogue.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `puzzles-playground`, `dialogue-cutscenes`, `overworld-traversal`).
 - Gates: full `just check` (`25/25` domain unit files / `377/377` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `107` CSS files guarded), and 66/66 Chromium & WebKit (`journal-map`, `puzzles-playground`, `dialogue-cutscenes`, `overworld-traversal`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 557: 100% (11-of-11) Battle Action-Checks W3C ARIA 1.2 `role="progressbar"` Closure, Echo Chime Shortcut Tooltips, Check-Mechanic Identity Badges on `.battle-check-hint`, & Zero-Cycle `src/ui/battle-checks-mid.ts` Headroom Split **Status:** ✅ Completed (2026-11-30)
+- Completes **11-of-11 (100%) Battle Action-Checks W3C ARIA 1.2
+  `role="progressbar"` & Shortcut Tooltip Closure** across all Classic 5
+  (`ring`, `charge`, `chain`, `catch`, `lean`), Mid 3 (`trace`, `peekaboo`,
+  `echo`), and Track E7 V2 (`which-one`, `whack`, `spin-snag`) mechanics, adds
+  crisp color-accented `> 11:1` WCAG contrast **Check Mechanic Identity Badges**
+  (`✦ RING`, `⚡ CHARGE`, `★ CHAIN`, `🧤 CATCH`, `🍃 BALANCE`, `🎨 TRACE`,
+  `👀 PEEKABOO`, `♪ ECHO`, `🎪 WHICH CUP`, `🔨 WHACK`, `➰ SPIN-SNAG`) to
+  `.battle-check-hint`, AND extracts `trace`/`peekaboo`/`echo` into zero-cycle
+  `src/ui/battle-checks-mid.ts` so `src/ui/battle-checks.ts` **shrinks from
+  `304` down to `149` lines** — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/shell/`, `src/ui/battle.css`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- 11-of-11 Battle Checks Closure (`src/ui/battle-checks.ts` `149 <= 160`,
+  `src/ui/battle-checks-mid.ts` `192 < 195`, `src/ui/battle-checks-mid.css`
+  `63 < 75`, `src/ui/battle-checks-modes.ts` `263 < 270`):
+  - Exported pure `battleCheckKindTag`, `isMidCheckView`, and
+    `createMidBattleChecks` (routed cleanly into `ui-overlays`, zero cycles,
+    W3C ARIA 1.2 `role="progressbar"` on `charge`, `chain`, `lean`, `trace`,
+    `peekaboo`, `echoDots`, `echoTimer`, Echo Chime `title` tooltips, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`, expanding the guarded CSS floor to **`108`**
+    files).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/checks.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m556-battle-check-badge-1280.jpg` and
+  `m556-battle-check-badge-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 377 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.74 kB`, max
+  non-vendor `427.36 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`108` CSS files guarded!**),
+  29/29 Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

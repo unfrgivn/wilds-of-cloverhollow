@@ -81,6 +81,22 @@ import {
   DUAL_COMBO_PALETTES as DUAL_COMBO_PALETTES_DIRECT,
   isDualComboActive as isDualComboActiveDirect,
 } from "../../../src/render/battle-vfx-harmony";
+import {
+  AMBUSH_VFX_TINTS,
+  FIRST_STRIKE_VFX_TINTS,
+  MISS_VFX_TINTS,
+  emitAmbushVfx,
+  emitBattleMissVfx,
+  emitFirstStrikeVfx,
+} from "../../../src/render/battle-vfx-statuses";
+import {
+  AMBUSH_VFX_TINTS as AMBUSH_VFX_TINTS_DIRECT,
+  FIRST_STRIKE_VFX_TINTS as FIRST_STRIKE_VFX_TINTS_DIRECT,
+  MISS_VFX_TINTS as MISS_VFX_TINTS_DIRECT,
+  emitAmbushVfx as emitAmbushVfxDirect,
+  emitBattleMissVfx as emitBattleMissVfxDirect,
+  emitFirstStrikeVfx as emitFirstStrikeVfxDirect,
+} from "../../../src/render/battle-vfx-openers";
 import { TouchInput } from "../../../src/platform/touch";
 import {
   battleCheckKindTag,
@@ -807,5 +823,24 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-checks-mid.ts"));
     expect(matchedChecksMid?.name).toBe("ui-overlays");
+
+    expect(FIRST_STRIKE_VFX_TINTS).toBe(FIRST_STRIKE_VFX_TINTS_DIRECT);
+    expect(AMBUSH_VFX_TINTS).toBe(AMBUSH_VFX_TINTS_DIRECT);
+    expect(MISS_VFX_TINTS).toBe(MISS_VFX_TINTS_DIRECT);
+    expect(emitFirstStrikeVfx).toBe(emitFirstStrikeVfxDirect);
+    expect(emitAmbushVfx).toBe(emitAmbushVfxDirect);
+    expect(emitBattleMissVfx).toBe(emitBattleMissVfxDirect);
+    const vfxStatusesSrc = readFileSync("src/render/battle-vfx-statuses.ts", "utf8");
+    const vfxOpenersSrc = readFileSync("src/render/battle-vfx-openers.ts", "utf8");
+    expect(vfxStatusesSrc.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(vfxOpenersSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(vfxOpenersSrc).not.toMatch(/from\s+["']\.\/battle-vfx-statuses["']/);
+    expect(vfxOpenersSrc).not.toContain("pixi.js");
+    expect(vfxOpenersSrc).not.toMatch(/\b(?:document|window)\b/);
+    expect(vfxStatusesSrc).toContain('from "./battle-vfx-openers"');
+    const matchedVfxOpeners = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-vfx-openers.ts"));
+    expect(matchedVfxOpeners?.name).toBe("render-engine");
   });
 });

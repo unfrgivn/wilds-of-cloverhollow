@@ -1298,6 +1298,22 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapHudSrc).toContain("filterButtons: readonly HTMLButtonElement[];");
     expect(mapHudSrc).toContain("filterButtons: filterButtonList,");
 
+    const postcardsSrc = readFileSync("src/ui/journal-postcards.ts", "utf8");
+    expect(postcardsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(postcardsSrc).toContain("const frameDelta = modalBracketDelta(event);");
+    expect(postcardsSrc).not.toContain('key === "[" || event.code === "BracketLeft"');
+    expect(postcardsSrc).toContain(
+      "if (event.repeat && noMod && !event.shiftKey &&\n" +
+        '      (event.code === "BracketLeft" || event.code === "BracketRight"))' +
+        " { stop(); return true; }",
+    );
+    expect(postcardsSrc).toContain(
+      'if (noMod && key === "Backspace") { stop(); if (!event.repeat) backToGrid(); return true; }',
+    );
+    expect(postcardsSrc).toContain(
+      'if (noMod && key === "Backspace") { stop(); if (!event.repeat) close(); return true; }',
+    );
+
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
     expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
     expect(encoreShrineSrc).toContain('closeBtn.title = "Close Dream Memory Shrine (Esc)";');

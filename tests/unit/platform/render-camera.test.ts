@@ -17,7 +17,20 @@ import {
   type State,
 } from "../../../src/core";
 import { flyerAt } from "../../../src/render/ambient";
-import { selectFaeAnimation } from "../../../src/render/animation";
+import {
+  CHARACTER_POSE_ATLASES,
+  dialogueFacing,
+  dialoguePartner,
+  facingToward,
+  selectFaeAnimation,
+} from "../../../src/render/animation";
+import {
+  CHARACTER_POSE_ATLASES as CHARACTER_POSE_ATLASES_DIRECT,
+  dialogueFacing as dialogueFacingDirect,
+  dialoguePartner as dialoguePartnerDirect,
+  facingToward as facingTowardDirect,
+  selectFaeAnimation as selectFaeAnimationDirect,
+} from "../../../src/render/animation-poses";
 import {
   evaluateWildsBiomeAtmosphere,
   WILDS_BIOME_AREAS,
@@ -853,6 +866,23 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/ground-reactivity-tufts.ts"));
       expect(matchedTufts?.name).toBe("render-engine");
+
+      expect(CHARACTER_POSE_ATLASES).toBe(CHARACTER_POSE_ATLASES_DIRECT);
+      expect(facingToward).toBe(facingTowardDirect);
+      expect(dialoguePartner).toBe(dialoguePartnerDirect);
+      expect(dialogueFacing).toBe(dialogueFacingDirect);
+      expect(selectFaeAnimation).toBe(selectFaeAnimationDirect);
+      const animationSrc = readFileSync("src/render/animation.ts", "utf8");
+      const animationPosesSrc = readFileSync("src/render/animation-poses.ts", "utf8");
+      expect(animationSrc.trimEnd().split("\n").length).toBeLessThan(250);
+      expect(animationPosesSrc.trimEnd().split("\n").length).toBeLessThan(115);
+      expect(animationPosesSrc).not.toMatch(/from\s+["']\.\/animation["']/);
+      expect(animationPosesSrc).not.toContain("pixi.js");
+      expect(animationPosesSrc).not.toMatch(/\b(?:document|window)\b/);
+      const matchedAnimPoses = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/animation-poses.ts"));
+      expect(matchedAnimPoses?.name).toBe("render-engine");
     },
   );
 });

@@ -3,12 +3,11 @@ import {
   getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame, stepPostcardFrame,
   subscribePostcardFrame, type PostcardFrameId,
 } from "../platform/postcard-frames";
-import { POSTCARD_STAMP_META, stepPostcardStamp } from "../platform/postcard-stamps";
-import { subscribePostcardStamp } from "../platform/postcard-stamps";
-import { getPostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
+import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp,
+  subscribePostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
-import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, modalBracketDelta, modalDigitIndex } from "./journal-nav";
 
 export type CreditsEntryView = {
   section: "friends" | "met"; name: string; image: AtlasImage | null;
@@ -88,7 +87,13 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       event.preventDefault(); event.stopPropagation();
       applyModalScrollKey([screen], event.key); return;
     }
-    if (event.repeat && unmodified && event.key === "Backspace") {
+    if (
+      event.repeat && unmodified &&
+      (event.key === "Backspace" || event.key === " " || event.key === "Enter" ||
+        event.key === "[" || event.key === "]" || event.code === "BracketLeft" ||
+        event.code === "BracketRight" || event.key === "f" || event.key === "F" ||
+        event.key === "t" || event.key === "T")
+    ) {
       event.preventDefault(); event.stopPropagation(); return;
     }
     if (event.repeat) return;
@@ -107,15 +112,9 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       }
       return;
     }
-    const frameDelta: -1 | 1 | null = !unmodified
-      ? null
-      : event.key === "f" || event.key === "F"
-        ? (event.shiftKey ? -1 : 1)
-        : event.key === "[" || event.code === "BracketLeft"
-          ? -1
-          : event.key === "]" || event.code === "BracketRight"
-            ? 1
-            : null;
+    const bracketDelta = modalBracketDelta(event);
+    const frameDelta: -1 | 1 | null = bracketDelta !== 0 ? bracketDelta
+      : unmodified && (event.key === "f" || event.key === "F") ? (event.shiftKey ? -1 : 1) : null;
     if (frameDelta !== null) {
       event.preventDefault(); event.stopPropagation();
       stepPostcardFrame(frameDelta); frameStepHandler(); return;
@@ -130,10 +129,10 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     }
     if (
       event.key === "Escape" ||
-      event.key === "Enter" ||
-      event.key === " " ||
       (unmodified &&
-        (event.key === "Backspace" ||
+        (event.key === "Enter" ||
+          event.key === " " ||
+          event.key === "Backspace" ||
           event.key === "b" || event.key === "B" || event.key === "x" || event.key === "X"))
     ) {
       event.preventDefault();

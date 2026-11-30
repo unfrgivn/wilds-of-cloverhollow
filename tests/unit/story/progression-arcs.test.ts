@@ -779,5 +779,16 @@ describe("Story Chronicle and Cast Directory with Milo secrecy", () => {
     expect(h2hSrc.trimEnd().split("\n").length).toBeLessThan(190);
     expect(h2hCatalogSrc.trimEnd().split("\n").length).toBeLessThan(200);
     expect(h2hCatalogSrc).not.toMatch(/from\s+["']\.\/heart-to-hearts["']/);
+
+    const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
+    const maddieCtrlSrc = readFileSync("src/ui/maddie-hint-controller.ts", "utf8");
+    expect(maddieHintSrc.trimEnd().split("\n").length).toBeLessThan(250);
+    expect(maddieCtrlSrc.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(maddieHintSrc).not.toMatch(/from\s+["']\.\/maddie-hint-controller["']/);
+    expect(maddieCtrlSrc).toContain('from "./maddie-hint"');
+    const matchedMaddieCtrl = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/maddie-hint-controller.ts"));
+    expect(matchedMaddieCtrl?.name).toBe("ui-overlays");
   });
 });

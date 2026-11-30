@@ -33,6 +33,7 @@ export type DecorPickerController = {
   stepFocus: (delta: -1 | 1) => void;
   stepRecord: (delta: -1 | 1) => boolean;
   activateFocused: () => void;
+  scrollBy: (deltaY: number) => boolean;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
 
@@ -50,18 +51,11 @@ function renderSignature(world: World, state: State, room: DecorPickerRoom): str
   const eligible = eligibleClubhouseVisitors(world, state);
   const decor = state.decor;
   return [
-    room,
-    state.coins,
-    state.tickets,
-    state.prizes.join(","),
-    decor?.swatch ?? "classic",
-    decor?.unlockedSwatches?.join(",") ?? "",
+    room, state.coins, state.tickets, state.prizes.join(","),
+    decor?.swatch ?? "classic", decor?.unlockedSwatches?.join(",") ?? "",
     decor?.pedestals === true ? "1" : "0",
     decor?.bedroomSlots === undefined ? "auto" : decor.bedroomSlots.join(","),
-    decor?.visitorOffset ?? 0,
-    visitor?.id ?? "none",
-    eligible.length,
-    decorAmbianceSignature(),
+    decor?.visitorOffset ?? 0, visitor?.id ?? "none", eligible.length, decorAmbianceSignature(),
   ].join("|");
 }
 
@@ -110,15 +104,8 @@ export function createDecorPicker(
   const findFocusedButton = (): HTMLButtonElement | null => {
     if (typeof document === "undefined") return null;
     const active = document.activeElement;
-    if (
-      active instanceof HTMLButtonElement &&
-      modal.contains(active) &&
-      !active.disabled &&
-      !active.hidden
-    ) {
-      return active;
-    }
-    return null;
+    return active instanceof HTMLButtonElement && modal.contains(active) &&
+      !active.disabled && !active.hidden ? active : null;
   };
 
   const focusButton = (button: HTMLButtonElement): void => {
@@ -330,6 +317,17 @@ export function createDecorPicker(
     return true;
   };
 
+  const scrollBy = (deltaY: number): boolean => {
+    if (activeRoom === null || deltaY === 0 || !Number.isFinite(deltaY)) return false;
+    for (const box of [bodyEl, modal]) {
+      if (box === null || box.scrollHeight <= box.clientHeight + 1) continue;
+      const before = box.scrollTop;
+      box.scrollTop = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, before + deltaY));
+      if (box.scrollTop !== before) return true;
+    }
+    return false;
+  };
+
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (activeRoom === null) return false;
     const { code, key } = event;
@@ -372,6 +370,6 @@ export function createDecorPicker(
 
   return {
     open, openForArea, close, isOpen: () => activeRoom !== null,
-    render, stepFocus, stepRecord, activateFocused, handleKeydown,
+    render, stepFocus, stepRecord, activateFocused, scrollBy, handleKeydown,
   };
 }

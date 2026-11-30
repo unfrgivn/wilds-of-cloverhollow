@@ -30,7 +30,8 @@ export type ShortcutEncoreControl = {
 export type ShortcutDecorControl = {
   isOpen: () => boolean; openForArea: (area: string) => boolean; close: () => void;
   stepTab?: (delta: -1 | 1) => void; stepFocus?: (delta: -1 | 1) => void;
-  activateFocused?: () => void; handleKeydown: (event: ShortcutKeyEvent) => boolean;
+  activateFocused?: () => void; scrollBy?: (deltaY: number) => boolean;
+  handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
 
 export type GamepadShortcutsDeps = {
@@ -145,6 +146,8 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
           : (deps.decorPicker?.stepTab?.(bumperStep), deps.decorPicker?.stepTab !== undefined);
         if (stepped) { gamepad.clearTaps(); invalidate(); return; }
       }
+      const stickScroll = computeJournalScrollDelta(gamepad.rightStickY());
+      if (stickScroll !== 0 && deps.decorPicker?.scrollBy?.(stickScroll) === true) invalidate();
       if (navStep !== null) {
         const delta: -1 | 1 = navStep === "left" || navStep === "up" ? -1 : 1;
         deps.decorPicker?.stepFocus?.(delta); playChoiceMove(); invalidate();

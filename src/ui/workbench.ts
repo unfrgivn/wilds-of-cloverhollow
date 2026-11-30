@@ -41,6 +41,7 @@ export type WorkbenchController = {
   stepTab: (delta: -1 | 1) => void;
   stepFocus: (delta: -1 | 1) => void;
   activateFocused: () => void;
+  scrollBy: (deltaY: number) => boolean;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
 
@@ -64,6 +65,7 @@ export function createWorkbench(
 
   let openFlag = false;
   let currentTab: WorkbenchTab = "garden";
+  let bodyEl: HTMLElement | null = null;
   let toastMessage = "";
   let lastKey = "";
   let returnFocusEl: HTMLElement | null = null;
@@ -114,18 +116,22 @@ export function createWorkbench(
     focusables()[0]?.click();
   };
 
+  const scrollBy = (deltaY: number): boolean => {
+    if (!openFlag || deltaY === 0 || !Number.isFinite(deltaY)) return false;
+    for (const box of [bodyEl, modal]) {
+      if (box === null || box.scrollHeight <= box.clientHeight + 1) continue;
+      const before = box.scrollTop;
+      box.scrollTop = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, before + deltaY));
+      if (box.scrollTop !== before) return true;
+    }
+    return false;
+  };
+
   const close = (silent = false): void => {
     if (!openFlag) return;
-    openFlag = false;
-    toastMessage = "";
-    lastKey = "";
-    backdrop.hidden = true;
-    delete backdrop.dataset.workbench;
-    syncFlag(false);
-    if (!silent) {
-      deps.onFeedback?.("close");
-      deps.onClose?.();
-    }
+    openFlag = false; bodyEl = null; toastMessage = ""; lastKey = "";
+    backdrop.hidden = true; delete backdrop.dataset.workbench; syncFlag(false);
+    if (!silent) { deps.onFeedback?.("close"); deps.onClose?.(); }
     if (returnFocusEl !== null && returnFocusEl.isConnected) returnFocusEl.focus();
     returnFocusEl = null;
   };
@@ -161,13 +167,12 @@ export function createWorkbench(
       buildWorkbenchToolbar(deps.world, state, currentTab, handleTabClick),
     );
     if (toastMessage.length > 0) modal.append(el("div", "workbench-toast", toastMessage));
-    modal.append(
-      currentTab === "garden"
-        ? buildGardenPanel(deps.world, state, deps.getState, commit)
-        : currentTab === "snacks"
-          ? buildSnacksPanel(deps.world, state, deps.getState, commit)
-          : buildUpgradesPanel(deps.world, state, deps.getState, commit),
-    );
+    bodyEl = currentTab === "garden"
+      ? buildGardenPanel(deps.world, state, deps.getState, commit)
+      : currentTab === "snacks"
+        ? buildSnacksPanel(deps.world, state, deps.getState, commit)
+        : buildUpgradesPanel(deps.world, state, deps.getState, commit);
+    modal.append(bodyEl);
 
     if (restoreFocus) {
       restoreFocus = false;
@@ -250,7 +255,7 @@ export function createWorkbench(
 
   return {
     open, close, isOpen: () => openFlag, activeTab: () => currentTab,
-    render, stepTab, stepFocus, activateFocused, handleKeydown,
+    render, stepTab, stepFocus, activateFocused, scrollBy, handleKeydown,
   };
 }
 
@@ -316,19 +321,16 @@ export function mountClubhouseHub(
       workbench.isOpen() ? workbench.stepFocus(delta) : decorPicker.stepFocus(delta),
     activateFocused: () =>
       workbench.isOpen() ? workbench.activateFocused() : decorPicker.activateFocused(),
+    scrollBy: (deltaY) =>
+      workbench.isOpen() ? workbench.scrollBy(deltaY) : decorPicker.scrollBy(deltaY),
     handleKeydown: (event) =>
       workbench.isOpen() ? workbench.handleKeydown(event) : decorPicker.handleKeydown(event),
   };
 
   return {
-    decorPicker,
-    workbench,
-    shortcuts,
+    decorPicker, workbench, shortcuts,
     isAnyOpen: () => workbench.isOpen() || decorPicker.isOpen(),
-    closeAll: (silent = true) => {
-      decorPicker.close(silent);
-      workbench.close(silent);
-    },
+    closeAll: (silent = true) => { decorPicker.close(silent); workbench.close(silent); },
     renderAll: (canStayOpen: boolean) => {
       decorPicker.render(canStayOpen && !workbench.isOpen());
       workbench.render(canStayOpen && !decorPicker.isOpen());

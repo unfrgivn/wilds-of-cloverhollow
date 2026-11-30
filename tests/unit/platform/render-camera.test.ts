@@ -42,7 +42,16 @@ import {
   stepCameraTrauma,
   worldToScreen,
 } from "../../../src/render/camera";
-import { evaluateOverworldEmotes, type OverworldEmoteInput } from "../../../src/render/emotes";
+import {
+  collectNpcEmoteEntries,
+  evaluateOverworldEmotes,
+  resolveDialoguePartner,
+  type OverworldEmoteInput,
+} from "../../../src/render/emotes";
+import {
+  collectNpcEmoteEntries as collectNpcEmoteEntriesDirect,
+  resolveDialoguePartner as resolveDialoguePartnerDirect,
+} from "../../../src/render/emotes-dialogue";
 import { fadeAlpha, transitionZoom } from "../../../src/render/fade";
 import {
   companionIdlePose,
@@ -641,6 +650,10 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(companionIdlePose("maddie", 179, 55, 1)).toEqual(idleBreathing(55, 2.6));
       expect(companionIdlePose("maddie", 240, 20, 0).scaleX).toBeCloseTo(1.035, 4);
       expect(companionIdlePose("pond-pup", 240, 118, 0).offsetY).toBeLessThan(-4);
+      expect(collectNpcEmoteEntries).toBe(collectNpcEmoteEntriesDirect);
+      expect(resolveDialoguePartner).toBe(resolveDialoguePartnerDirect);
+      expect(resolveDialoguePartner(world, stateFor("plaza"), areaOf("plaza"), [], false))
+        .toBeNull();
     },
   );
 });

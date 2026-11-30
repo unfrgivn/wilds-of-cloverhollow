@@ -1,4 +1,4 @@
-import type { MinigameRecords } from "./minigame-records";
+import type { MinigameKey, MinigameRecords } from "./minigame-records";
 
 export type ValleyGameId = "claw" | "skee" | "mole" | "comet" | "cook" | "fish" | "taco";
 export type ValleyGameHostCast = "arcade-keeper" | "fae" | "lifeguard" | "taco-chef";
@@ -6,44 +6,25 @@ export type ValleyGameStars = 0 | 1 | 2 | 3;
 export type ValleyGameHostExpression = "happy" | "neutral" | "determined";
 
 export type ValleyGameEntry = {
-  id: ValleyGameId;
-  title: string;
-  location: string;
-  hostName: string;
-  hostCast: ValleyGameHostCast;
-  best: number;
-  bestLabel: string;
-  stars: ValleyGameStars;
-  thresholds: readonly [number, number, number];
-  nextGoalLabel: string;
-  played: boolean;
-  accent: string;
+  id: ValleyGameId; title: string; location: string; hostName: string;
+  hostCast: ValleyGameHostCast; best: number; bestLabel: string; stars: ValleyGameStars;
+  thresholds: readonly [number, number, number]; nextGoalLabel: string;
+  played: boolean; accent: string;
 };
 
 export type MinigameLedgerSummary = {
-  games: readonly ValleyGameEntry[];
-  starsEarned: number;
-  starsTotal: 21;
-  playedCount: number;
-  gamesTotal: 7;
-  allMastered: boolean;
+  games: readonly ValleyGameEntry[]; starsEarned: number; starsTotal: 21;
+  playedCount: number; gamesTotal: 7; allMastered: boolean;
 };
 
 export type MinigameLedgerInput = {
-  records?: Partial<MinigameRecords>;
-  prizesOwned?: number;
-  prizesTotal?: number;
+  records?: Partial<MinigameRecords>; prizesOwned?: number; prizesTotal?: number;
 };
 
 type GameSpec = {
-  id: ValleyGameId;
-  title: string;
-  location: string;
-  hostName: string;
-  hostCast: ValleyGameHostCast;
-  thresholds: readonly [number, number, number];
-  unit: string;
-  accent: string;
+  id: ValleyGameId; title: string; location: string; hostName: string;
+  hostCast: ValleyGameHostCast; thresholds: readonly [number, number, number];
+  unit: string; accent: string;
 };
 
 const DEFAULT_PRIZES_TOTAL = 13;
@@ -115,6 +96,30 @@ export function gameHostExpression(stars: ValleyGameStars): ValleyGameHostExpres
   return "determined";
 }
 
+function buildGameEntry(spec: GameSpec, best: number, prizesTotal: number): ValleyGameEntry {
+  const played = best > 0;
+  const stars = computeStars(best, spec.thresholds);
+  const bestLabel = !played
+    ? "Not played yet"
+    : spec.id === "claw"
+      ? `${best}/${prizesTotal} Prizes`
+      : `${best} ${spec.unit}`;
+  return {
+    id: spec.id, title: spec.title, location: spec.location,
+    hostName: spec.hostName, hostCast: spec.hostCast,
+    best, bestLabel, stars, thresholds: spec.thresholds,
+    nextGoalLabel: formatGoal(spec, stars), played, accent: spec.accent,
+  };
+}
+
+/** Evaluates a single score-tracked Valley Game's live Star Trophy entry, or null if best <= 0. */
+export function evaluateMinigameTrophy(game: MinigameKey, best: number): ValleyGameEntry | null {
+  const cleanBest = sanitizeCount(best);
+  if (cleanBest <= 0) return null;
+  const spec = VALLEY_GAME_SPECS.find((item) => item.id === game);
+  return spec === undefined ? null : buildGameEntry(spec, cleanBest, DEFAULT_PRIZES_TOTAL);
+}
+
 /** Projects persisted MinigameRecords & collected arcade prizes into the 7-game Trophy Ledger. */
 export function evaluateMinigameLedger(input: MinigameLedgerInput = {}): MinigameLedgerSummary {
   const records = input.records ?? {};
@@ -127,21 +132,10 @@ export function evaluateMinigameLedger(input: MinigameLedgerInput = {}): Minigam
 
   const games: ValleyGameEntry[] = VALLEY_GAME_SPECS.map((spec) => {
     const best = spec.id === "claw" ? prizesOwned : sanitizeCount(records[spec.id]);
-    const played = best > 0;
-    const stars = computeStars(best, spec.thresholds);
-    if (played) playedCount += 1;
-    starsEarned += stars;
-    const bestLabel = !played
-      ? "Not played yet"
-      : spec.id === "claw"
-        ? `${best}/${prizesTotal} Prizes`
-        : `${best} ${spec.unit}`;
-    return {
-      id: spec.id, title: spec.title, location: spec.location,
-      hostName: spec.hostName, hostCast: spec.hostCast,
-      best, bestLabel, stars, thresholds: spec.thresholds,
-      nextGoalLabel: formatGoal(spec, stars), played, accent: spec.accent,
-    };
+    const entry = buildGameEntry(spec, best, prizesTotal);
+    if (entry.played) playedCount += 1;
+    starsEarned += entry.stars;
+    return entry;
   });
 
   return {

@@ -181,14 +181,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 7px 11px;
+  gap: 6px;
+  padding: 6px 9px;
   border: 2px dashed var(--sticker-ink);
   border-radius: 14px;
   background: linear-gradient(180deg, #fffdf6 0%, #f5e8c8 100%);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 900;
   color: #5b4128;
+}
+
+@media (min-height: 521px) and (min-width: 901px) {
+  .encore-roster-pane {
+    scroll-padding-bottom: 52px;
+  }
+
+  .encore-shelf-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    box-shadow: 0 -4px 10px rgb(246 235 209 / 0.92);
+  }
 }
 
 .encore-shelf-pips {
@@ -196,18 +209,36 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2.5px;
 }
 
-.encore-shelf-pip {
+button.encore-shelf-pip {
+  appearance: none;
+  -webkit-appearance: none;
   width: 18px;
   height: 18px;
+  padding: 0;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   border-radius: 999px;
   border: 1.5px dashed #8c6e4e;
   background: #fbf3de;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, border-color 110ms ease-out,
+    background-color 110ms ease-out, box-shadow 110ms ease-out;
+}
+
+.encore-shelf-pip.is-unlocked:not(.is-earned) {
+  border-style: solid;
+  border-color: #9e7d58;
+  background: #fff9ea;
 }
 
 .encore-shelf-pip.is-earned {
@@ -216,10 +247,30 @@
   background: #fff3b0;
 }
 
+.encore-shelf-pip.is-selected {
+  border-style: solid;
+  border-width: 2px;
+  border-color: #c47d0e;
+  background: #fff4b8;
+  box-shadow: 0 0 0 2.5px rgb(246 207 79 / 0.85);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.encore-shelf-pip:hover {
+    transform: translateY(-1px);
+    border-color: var(--sticker-ink);
+  }
+}
+
+button.encore-shelf-pip:active {
+  transform: translateY(1px);
+}
+
 .encore-shelf-pip img {
   width: 14px;
   height: 14px;
   object-fit: contain;
+  pointer-events: none;
 }
 
 .encore-roster-grid {
@@ -662,7 +713,8 @@
 .encore-boss-card:focus-visible,
 .encore-mod-pill:focus-visible,
 .encore-launch:focus-visible,
-.encore-close:focus-visible {
+.encore-close:focus-visible,
+button.encore-shelf-pip:focus-visible {
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
 }
@@ -743,12 +795,12 @@
     border-radius: 10px;
   }
 
-  .encore-shelf-pip {
+  button.encore-shelf-pip {
     width: 14px;
     height: 14px;
   }
 
-  .encore-shelf-pip img {
+  button.encore-shelf-pip img {
     width: 11px;
     height: 11px;
   }
@@ -913,18 +965,81 @@
   }
 }
 
+:root[data-touch="on"] .encore-shelf-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+:root[data-touch="on"] .encore-shelf-pips {
+  display: grid;
+  grid-template-columns: repeat(8, auto);
+  justify-content: space-between;
+  gap: 5px 4px;
+}
+
+:root[data-touch="on"] button.encore-shelf-pip {
+  width: 30px;
+  height: 30px;
+}
+
+:root[data-touch="on"] button.encore-shelf-pip img {
+  width: 18px;
+  height: 18px;
+}
+
 :root[data-reduced-motion="on"] .encore-boss-card,
 :root[data-reduced-motion="on"] .encore-mod-pill,
 :root[data-reduced-motion="on"] .encore-launch,
-:root[data-reduced-motion="on"] .encore-close {
+:root[data-reduced-motion="on"] .encore-close,
+:root[data-reduced-motion="on"] button.encore-shelf-pip {
   transition: none;
+}
+
+:root[data-reduced-motion="on"] button.encore-shelf-pip:hover,
+:root[data-reduced-motion="on"] button.encore-shelf-pip:active {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .encore-boss-card,
   .encore-mod-pill,
   .encore-launch,
-  .encore-close {
+  .encore-close,
+  button.encore-shelf-pip {
     transition: none;
+  }
+
+  button.encore-shelf-pip:hover,
+  button.encore-shelf-pip:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  button.encore-shelf-pip {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  button.encore-shelf-pip.is-earned {
+    background: Highlight;
+    border-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  button.encore-shelf-pip.is-selected {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .encore-boss-card:focus-visible,
+  .encore-mod-pill:focus-visible,
+  .encore-launch:focus-visible,
+  .encore-close:focus-visible,
+  button.encore-shelf-pip:focus-visible {
+    outline: 3px solid Highlight;
   }
 }

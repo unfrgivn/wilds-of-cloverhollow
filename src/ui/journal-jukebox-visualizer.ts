@@ -109,9 +109,11 @@ export function createJukeboxNowEnhancer(
       jumpBtn.hidden = true; jumpBtn.classList.remove("is-current");
     } else {
       const title = trackTitles[homeRecord];
+      const jumpLabel = `Play pinned room record: ${title} (R)`;
       jumpBtn.hidden = false;
       setText(jumpBtn, `♪ Room: ${title}`);
-      setAttribute(jumpBtn, "aria-label", `Play pinned room record: ${title} (R)`);
+      setAttribute(jumpBtn, "aria-label", jumpLabel);
+      setAttribute(jumpBtn, "title", jumpLabel);
       jumpBtn.classList.toggle("is-current", activeTrack === homeRecord);
     }
   };

@@ -150,7 +150,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       setAttribute(starsRow, "aria-label", `${item.stars} of 3 stars`);
       ENCORE_MODIFIER_IDS.forEach((_, i) => starsRow.append(starSvg(i < item.stars)));
     }
-    renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg);
+    renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg, selectedId, jumpToBoss);
     spotlightPanel.sync(boss, stickerArt);
     modList.innerHTML = "";
     const clearedSet = new Set<EncoreModifierId>(boss?.modifiersCleared ?? []);
@@ -197,6 +197,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     btn?.focus({ preventScroll: true });
     if (clamped === 0) rosterPane.scrollTop = 0;
     btn?.scrollIntoView?.({ block: "nearest" });
+  };
+  const jumpToBoss = (bossId: string): void => {
+    if (!visibleBosses().some((item) => item.critterId === bossId)) activeFilter = "all";
+    selectedId = bossId; lastRenderKey = ""; selectHandler?.(); renderAll();
+    rosterGrid.querySelector<HTMLElement>(`[data-encore-boss="${bossId}"]`)
+      ?.scrollIntoView?.({ block: "nearest" });
   };
   const stepNav = (dx: number, dy: number): void => {
     const len = visibleBosses().length;
@@ -269,14 +275,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (code === "Enter" || code === "Space") {
       const target = event.target;
       if (typeof HTMLButtonElement !== "undefined" && target instanceof HTMLButtonElement) {
-        if (target !== closeBtn && target.hasAttribute("data-encore-boss")) {
+        if (target !== closeBtn && target.hasAttribute("data-encore-boss"))
           return consume(event, () => { if (!event.repeat) activateLaunch(); });
-        }
         return event.repeat ? consume(event, () => {}) : false;
       }
-      if (target === card || target === document.body) {
+      if (target === card || target === document.body)
         return consume(event, () => { if (!event.repeat) activateLaunch(); });
-      }
     }
     return false;
   };

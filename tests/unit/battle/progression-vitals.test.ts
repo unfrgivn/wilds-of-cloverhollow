@@ -132,6 +132,8 @@ import {
   formatSnackStatus,
   formatTreatStatus,
 } from "../../../src/shell/vitals-flow";
+import * as vitalsFlow from "../../../src/shell/vitals-flow";
+import * as vitalsFormat from "../../../src/shell/vitals-format";
 import {
   classifyBattlePopup,
   statusIconMarkup,
@@ -934,5 +936,21 @@ describe("New Party Skill Learned celebration toast", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/skills-types.ts"));
     expect(matched?.name).toBe("core-engine");
+  });
+
+  it("re-exports vitals-format helpers identically from zero-cycle vitals-format.ts", () => {
+    expect(vitalsFlow.campEffectForAction).toBe(vitalsFormat.campEffectForAction);
+    expect(vitalsFlow.buildOverworldVitalsView).toBe(vitalsFormat.buildOverworldVitalsView);
+    expect(vitalsFlow.buildJournalVitalsView).toBe(vitalsFormat.buildJournalVitalsView);
+    expect(vitalsFlow.formatRecoverStatus).toBe(vitalsFormat.formatRecoverStatus);
+    expect(vitalsFlow.formatSnackStatus).toBe(vitalsFormat.formatSnackStatus);
+    expect(vitalsFlow.formatTreatStatus).toBe(vitalsFormat.formatTreatStatus);
+
+    const flowSrc = readFileSync("src/shell/vitals-flow.ts", "utf8");
+    const formatSrc = readFileSync("src/shell/vitals-format.ts", "utf8");
+    expect(flowSrc.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(formatSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(formatSrc).not.toMatch(/from\s+["']\.\/vitals-flow["']/);
+    expect(formatSrc).not.toMatch(/\b(document|window|HTMLElement)\b/);
   });
 });

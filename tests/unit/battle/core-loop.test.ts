@@ -58,6 +58,8 @@ import {
 } from "../../../src/core";
 import * as battleCommandsAssistsMod from "../../../src/core/battle-commands-assists";
 import * as battleCommandsMod from "../../../src/core/battle-commands";
+import * as battleFormations from "../../../src/core/battle-formations";
+import * as battleFormationsCombo from "../../../src/core/battle-formations-combo";
 import * as battleFormationsData from "../../../src/core/battle-formations-data";
 import * as battleFormationsOps from "../../../src/core/battle-formations-ops";
 import * as battleItems from "../../../src/core/battle-items";
@@ -871,6 +873,25 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     const matched = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/battle-commands-assists.ts"));
+    expect(matched?.name).toBe("core-engine");
+  });
+
+  it("re-exports battle-formations-combo helpers reference-identically with zero cycles", () => {
+    expect(battleFormations.resolveDualComboCheck).toBe(
+      battleFormationsCombo.resolveDualComboCheck,
+    );
+    expect(battleFormations.creditBattlePartyXp).toBe(battleFormationsCombo.creditBattlePartyXp);
+    expect(battleFormations.applyMultiFoeReward).toBe(battleFormationsCombo.applyMultiFoeReward);
+
+    const formSrc = readFileSync("src/core/battle-formations.ts", "utf8");
+    const comboSrc = readFileSync("src/core/battle-formations-combo.ts", "utf8");
+    expect(formSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(comboSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(comboSrc).not.toMatch(/from\s+["']\.\/battle-formations["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/battle-formations-combo.ts"));
     expect(matched?.name).toBe("core-engine");
   });
 });

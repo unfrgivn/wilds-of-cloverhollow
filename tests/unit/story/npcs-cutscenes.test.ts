@@ -883,5 +883,19 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       expect(cutsceneStepsTs.trimEnd().split("\n").length).toBeLessThan(185);
       expect(cutsceneStepsTs).not.toContain('./cutscene-actors"');
       expect(cutsceneStepsTs).not.toContain("./cutscene-actors'");
+
+      // Zero-cycle npc-chatter-icons headroom split routed into ui-overlays
+      const chatterGroup = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/ui/npc-chatter-icons.ts"));
+      expect(chatterGroup?.name).toBe("ui-overlays");
+      const chatterSrc = readFileSync("src/ui/npc-chatter.ts", "utf8");
+      const chatterIconsSrc = readFileSync("src/ui/npc-chatter-icons.ts", "utf8");
+      expect(chatterSrc.trimEnd().split("\n").length).toBeLessThan(195);
+      expect(chatterIconsSrc.trimEnd().split("\n").length).toBeLessThan(130);
+      expect(chatterIconsSrc).not.toMatch(/from\s+["']\.\/npc-chatter["']/);
+      expect(chatterIconsSrc).toContain('setAttribute("aria-hidden", "true")');
+      expect(chatterIconsSrc).not.toContain("<text");
+      expect(chatterIconsSrc).not.toMatch(/svgElement\(\s*["']text["']/);
     });
 });

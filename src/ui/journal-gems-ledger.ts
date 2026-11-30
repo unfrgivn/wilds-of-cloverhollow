@@ -8,7 +8,7 @@ import {
 } from "./journal-gems-card";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex, stepGridCardIndex,
+  modalDigitIndex, stepGridCardIndex, stepToolbarButtonFocus,
 } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { StarGemEntry } from "../core/journal";
@@ -80,8 +80,7 @@ export function createJournalGemsLedger(options?: {
   let highlightedTile: HTMLDivElement | null = null;
   const clearJumpHighlight = (): void => {
     if (highlightTimer !== null) { clearTimeout(highlightTimer); highlightTimer = null; }
-    highlightedTile?.classList.remove("is-jump-highlight");
-    highlightedTile = null;
+    highlightedTile?.classList.remove("is-jump-highlight"); highlightedTile = null;
   };
   const clear = (): void => {
     clearJumpHighlight();
@@ -97,23 +96,19 @@ export function createJournalGemsLedger(options?: {
   const focusGem = (gemId: string): void => {
     if (!openState || latestGems === undefined) return;
     if (!tiles.some((tile) => tile.getAttribute("data-gem") === gemId)) {
-      activeFilter = "all";
-      sync(latestGems);
+      activeFilter = "all"; sync(latestGems);
     }
     const target = tiles.find((tile) => tile.getAttribute("data-gem") === gemId);
     if (target === undefined) return;
     clearJumpHighlight();
-    target.focus({ preventScroll: true });
-    target.scrollIntoView?.({ block: "nearest" });
-    target.classList.add("is-jump-highlight");
-    highlightedTile = target;
+    target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "nearest" });
+    target.classList.add("is-jump-highlight"); highlightedTile = target;
     highlightTimer = setTimeout(clearJumpHighlight, 1400);
   };
   const sync = (gems: readonly StarGemEntry[] | undefined): void => {
     latestGems = gems;
     if (!openState || gems === undefined || gems.length === 0) {
-      if (!overlay.hidden) clear();
-      return;
+      if (!overlay.hidden) clear(); return;
     }
     overlay.hidden = false;
     const foundCount = gems.filter((entry) => entry.found).length;
@@ -199,8 +194,10 @@ export function createJournalGemsLedger(options?: {
         stop(); applyModalScrollKey([grid, card], key); return true;
       }
       if (stepGeodePipFocus(geode, active, key)) { stop(); return true; }
-      const len = tiles.length;
-      if (len === 0) return true;
+      if (stepToolbarButtonFocus(GEM_LEDGER_FILTERS.map((k) => filterBtns[k]), active, key)) {
+        stop(); return true;
+      }
+      const len = tiles.length; if (len === 0) return true;
       const cols = gemGridColumns(grid);
       const idx = tiles.findIndex((tile) => tile === active);
       const next = stepGridCardIndex(idx, len, key, cols);

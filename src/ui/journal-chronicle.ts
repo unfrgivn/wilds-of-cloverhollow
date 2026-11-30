@@ -10,7 +10,7 @@ import { buildClueCard, buildClueEmptyCard, buildQuestCard, buildQuestEmptyCard,
   type QuestFilterId, type SceneFilterId } from "./journal-chronicle-quests";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
 import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex, stepGridCardIndex } from "./journal-nav";
+  modalDigitIndex, stepGridCardIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -247,8 +247,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     const activeBar = activeFilterBar();
     const pBtns = activeBar === null || activeBar.root.hidden ? [] : activeBar.buttons;
     const inPuzBar = pBtns.some((b) => b === activeEl);
-    const barBtns = inPuzBar ? pBtns : tabBtns.map((item) => item.btn);
-    const barIdx = barBtns.findIndex((btn) => btn === activeEl);
+    const inTabBar = tabBtns.some((t) => t.btn === activeEl);
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey, pLen = pBtns.length;
     if (pLen > 0) {
       const pIdx = pBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
@@ -256,7 +255,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
         stop(); pBtns[(Math.max(0, pIdx) + (event.shiftKey ? -1 : 1) + pLen) % pLen]?.click();
         return true;
       }
-      if (barIdx !== -1 && !inPuzBar && key === "ArrowDown") {
+      if (inTabBar && key === "ArrowDown") {
         stop(); (pBtns[pIdx] ?? pBtns[0])?.focus({ preventScroll: true }); return true;
       }
       if (inPuzBar && key === "ArrowUp") {
@@ -264,13 +263,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
         return true;
       }
     }
-    if (barIdx !== -1 && noMod && (key === "ArrowLeft" || key === "ArrowRight" ||
-      key === "Home" || key === "End")) {
-      stop(); const len = barBtns.length;
-      const targetIdx = key === "Home" ? 0 : key === "End" ? len - 1
-        : (barIdx + (key === "ArrowRight" ? 1 : -1) + len) % len;
-      barBtns[targetIdx]?.focus({ preventScroll: true }); return true;
-    }
+    if (stepToolbarButtonFocus(pBtns, activeEl, key)) { stop(); return true; }
+    if (stepToolbarButtonFocus(tabBtns.map((t) => t.btn), activeEl, key)) { stop(); return true; }
     const len = tiles.length; if (len === 0) return true;
     const cols = activeTab === "scenes" ? 3 : 2;
     const idx = tiles.findIndex((tile) => tile === activeEl);

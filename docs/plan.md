@@ -18722,5 +18722,17 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 578: 100% (12-of-12) Journal Modal Filter/Tab-Bar Horizontal Roving Keyboard Navigation Closure (`journal-world-atlas.ts`, `journal-cast.ts`, `journal-chronicle.ts`, `journal-gems-ledger.ts` via shared `stepToolbarButtonFocus`) + Three Pure Zero-Cycle Headroom Splits (`src/shell/vitals-format.ts`, `src/ui/npc-chatter-icons.ts`, `src/core/battle-formations-combo.ts`) (Elevation Track E19HF) **Status:** ✅ Completed (2026-11-30)
+- **100% (12-of-12) Journal Modal Filter/Tab-Bar Horizontal Roving Keyboard Navigation Closure:**
+  - Wired `stepToolbarButtonFocus` from `./journal-nav` into `handleKeydown` across the final 4 Journal modal filter/tab bars: `src/ui/journal-world-atlas.ts` (`260 <= 265`, all 8 Land filter pills + `Unvisited · N` toggle), `src/ui/journal-cast.ts` (`289 <= 290`, 4 Cast filter pills), `src/ui/journal-chronicle.ts` (`283 <= 290`, 5-tab bar + active sub-filter bar), and `src/ui/journal-gems-ledger.ts` (`216 < 220`, 3 Star Gem filter pills alongside Geode pip roving).
+- **Three Pure Zero-Cycle Headroom Splits off Top `286–290`-Line `src/` Modules:**
+  - `src/shell/vitals-format.ts` (`136 < 150` lines, zero DOM imports, zero imports from `./vitals-flow`) extracted from `src/shell/vitals-flow.ts` (`290 -> 161 < 170` lines), re-exporting `CampActionKind`, `campEffectForAction`, `buildOverworldVitalsView`, `buildJournalVitalsView`, `formatRecoverStatus`, `formatSnackStatus`, and `formatTreatStatus` reference-identically (`===`).
+  - `src/ui/npc-chatter-icons.ts` (`121 < 125` lines, `<svg aria-hidden="true">`, zero `<text>`, zero imports from `./npc-chatter`, auto-routed into `ui-overlays`) extracted from `src/ui/npc-chatter.ts` (`289 -> 166 < 190` lines), re-exporting `NpcChatterTone`, `NpcChatterView`, and `NpcChatterPlacement`.
+  - `src/core/battle-formations-combo.ts` (`159 < 160` lines, 100% pure, zero imports from `./battle-formations`, auto-routed into `core-engine`) extracted from `src/core/battle-formations.ts` (`286 -> 134 < 165` lines), re-exporting `resolveDualComboCheck`, `creditBattlePartyXp`, and `applyMultiFoeReward` reference-identically (`===`).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: folded strictly into domain unit suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/progression-vitals.test.ts`, `tests/unit/story/npcs-cutscenes.test.ts`, and `tests/unit/battle/core-loop.test.ts`) plus Chromium & WebKit e2e (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `387/387` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 89/89 Chromium & WebKit (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

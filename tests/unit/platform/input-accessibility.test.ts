@@ -1889,8 +1889,8 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(bootErrorSrc).toContain('"min-height:44px;min-width:44px"');
     expect(bootErrorSrc).toContain('button.type = "button";');
 
-    // Milestone 572: 100% Journal modal filter-bar horizontal roving keyboard nav
-    // via shared stepToolbarButtonFocus across all 5 remaining filter-bar modals.
+    // Milestone 573–574: 100% (12-of-12) Journal modal filter/tab-bar horizontal roving keyboard
+    // nav closure via shared stepToolbarButtonFocus across all 9 filter/tab-bar modals.
     expect(stepToolbarButtonFocus).toBe(stepToolbarButtonFocusDirect);
     const tbLog: { id: string; opts?: { preventScroll?: boolean } }[] = [];
     const mkBtn = (
@@ -1929,10 +1929,22 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       "src/ui/journal-badges.ts",
       "src/ui/journal-bestiary.ts",
       "src/ui/journal-jukebox.ts",
+      "src/ui/journal-world-atlas.ts",
+      "src/ui/journal-cast.ts",
+      "src/ui/journal-chronicle.ts",
+      "src/ui/journal-gems-ledger.ts",
     ]) {
       const src = readFileSync(modalFile, "utf8");
       expect(src, `${modalFile} wires stepToolbarButtonFocus`).toContain("stepToolbarButtonFocus(");
     }
+    expect(readFileSync("src/ui/journal-world-atlas.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThanOrEqual(265);
+    expect(readFileSync("src/ui/journal-cast.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThanOrEqual(290);
+    expect(readFileSync("src/ui/journal-chronicle.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThanOrEqual(290);
+    expect(readFileSync("src/ui/journal-gems-ledger.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(220);
 
     expect(violations).toEqual([]);
   });

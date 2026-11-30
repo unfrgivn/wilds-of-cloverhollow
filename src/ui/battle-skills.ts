@@ -274,6 +274,8 @@ export function createSkillTray(
         setAttribute(entry.button, "aria-selected", String(index === view.selected));
         setAttribute(entry.button, "aria-disabled", String(item.disabled));
         setAttribute(entry.button, "aria-label", formatSkillOptionLabel(item));
+        setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"
+          : index < 6 ? `${item.label} (${index + 1})` : item.label);
         entry.button.classList.toggle("is-back", isBack);
         entry.button.classList.toggle("is-tier3", isTier3);
         entry.button.classList.toggle("is-disabled", item.disabled);

@@ -259,6 +259,8 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
           setAttribute(entry.button, "aria-selected", String(item.selected));
           setAttribute(entry.button, "aria-disabled", String(item.disabled));
           setAttribute(entry.button, "aria-label", formatAllyTargetLabel(item));
+          setAttribute(entry.button, "title", isBack ? "Back (Esc)"
+            : index < 6 ? `${item.label} (${index + 1})` : item.label);
         });
         allyPolish.sync(view.activeActor, allyView.find((item) => item.selected));
         return;
@@ -285,6 +287,8 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
           entry.button.classList.toggle("is-favourite", item.favourite);
           setAttribute(entry.button, "data-treat", item.id);
           setAttribute(entry.button, "aria-selected", String(index === trayView.selected));
+          setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"
+            : index < 6 ? `${item.label} (${index + 1})` : item.label);
         });
         treatPolish.sync(view.activeActor, trayView.items[trayView.selected]);
         return;
@@ -314,6 +318,8 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
         item.detail.classList.toggle("is-combo-cost", isCombo);
         setAttribute(item.button, "aria-selected", String(index === view.selected));
         setAttribute(item.button, "aria-disabled", String(command.disabled));
+        setAttribute(item.button, "title",
+          index < 6 ? `${command.label} (${index + 1})` : command.label);
         item.button.disabled = command.disabled;
         item.button.classList.toggle("is-combo", isCombo);
         item.button.classList.toggle("is-match", command.feeling !== null);

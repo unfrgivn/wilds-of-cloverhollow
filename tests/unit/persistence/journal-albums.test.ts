@@ -9,6 +9,7 @@ import {
   journalNotes,
   journalProgress,
   landAtlasSummaries,
+  mapBusRoutes,
   matchesAtlasFilter,
   setInkVariables,
   stableHash,
@@ -33,6 +34,10 @@ import {
   journalStarGems,
   starGemsFound,
 } from "../../../src/core/journal-progress";
+import {
+  mapBusRoutes as mapBusRoutesDirect,
+  storySoFar as storySoFarDirect,
+} from "../../../src/core/journal-story-summary";
 import { jukeboxTracks, type JukeboxTrack } from "../../../src/core/music";
 import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import {
@@ -1553,7 +1558,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(meterCss).toContain('data-reduced-motion="on"');
     expect(meterCss).toContain("-webkit-touch-callout: none");
     const guardedCssCount = readdirSync("src/ui").filter((f) => f.endsWith(".css")).length;
-    expect(guardedCssCount).toBeGreaterThanOrEqual(101);
+    expect(guardedCssCount).toBeGreaterThanOrEqual(102);
 
     // Critterpedia Field Note & Strategy Bestiary shortcut tooltips + pure zero-cycle card split
     expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(175);
@@ -1678,5 +1683,19 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(170);
     expect(journalCampRenderTs).not.toContain('./journal-camp"');
     expect(journalCampRenderTs).not.toContain("./journal-camp'");
+
+    // Pure zero-cycle journal-story-summary headroom split routed into core-engine
+    const storySummaryGroup = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/journal-story-summary.ts"));
+    expect(storySummaryGroup?.name).toBe("core-engine");
+    expect(mapBusRoutes).toBe(mapBusRoutesDirect);
+    expect(storySoFar).toBe(storySoFarDirect);
+    const journalCoreTs = readFileSync("src/core/journal.ts", "utf8");
+    const storySummaryTs = readFileSync("src/core/journal-story-summary.ts", "utf8");
+    expect(journalCoreTs.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(storySummaryTs.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(storySummaryTs).not.toContain('./journal"');
+    expect(storySummaryTs).not.toContain("./journal'");
   });
 });

@@ -876,7 +876,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(101);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(102);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -951,8 +951,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ["gem-toast.css", "gem-toast-in"], ["gem-toast.css", "gem-toast-touch-in"],
       ["party-toast.css", "party-toast-in"], ["party-toast.css", "party-toast-touch-in"],
       ["skill-toast.css", "skill-toast-in"], ["skill-toast.css", "skill-toast-touch-in"],
+      ["battle-encore-pill.css", "battle-encore-in"],
+      ["battle-encore-pill.css", "battle-encore-side-in"],
     ];
-    expect(entrances).toHaveLength(42);
+    expect(entrances).toHaveLength(44);
     for (const [file, name] of entrances) {
       const css = readFileSync(join("src/ui", file), "utf8");
       const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);
@@ -1445,6 +1447,25 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     expect(battleUiSrc).toContain(
       'setAttribute(lassoBtn, "title", `${lassoText} (${keys.lasso})`);',
+    );
+    const battleCmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+    expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(battleCmdMenuSrc).toContain(
+      'setAttribute(item.button, "title",\n          index < 6 ? `${command.label} (${index + 1})`',
+    );
+    expect(battleCmdMenuSrc).toContain(
+      'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
+    );
+    expect(battleCmdMenuSrc).toContain(
+      'setAttribute(entry.button, "title", isBack ? "Back (Esc)"',
+    );
+    const battleSkillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
+    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(battleSkillsSrc).toContain(
+      'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
+    );
+    expect(battleSkillsSrc).toContain(
+      ': index < 6 ? `${item.label} (${index + 1})` : item.label);',
     );
 
     expect(violations).toEqual([]);

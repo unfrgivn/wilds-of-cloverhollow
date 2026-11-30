@@ -17403,5 +17403,21 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`battle-core`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `360/360` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `102` CSS files guarded), and 36/36 Chromium & WebKit (`battle-core`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 524: Battle Command / Skill / Treat / Ally-Target Tray Zero-Churn Digit Shortcut Tooltips (`battle-command-menu.ts`, `battle-skills.ts`), 44/44 Non-Shrinking UI Entrances & 102-CSS Permanent A11y Floor Certification, & Pure Zero-Cycle `src/core/journal-story-summary.ts` + `src/render/clubhouse-display-decor.ts` Headroom Splits (Track E19GE) **Status:** ✅ Completed (2026-11-30)
+- **Battle 4-Tray Zero-Churn Digit Shortcut Tooltips (`setAttribute(..., "title", ...)`):**
+  - `src/ui/battle-command-menu.ts` (`327 -> 333 <= 335` lines): zero-churn `title` tooltips on main battle command buttons (`${command.label} (${index + 1})` for indices `0..5`), treat tray buttons (`Back to battle commands (Esc)` / `${item.label} (${index + 1})`), and ally-target tray buttons (`Back (Esc)` / `${item.label} (${index + 1})`).
+  - `src/ui/battle-skills.ts` (`330 -> 332 <= 335` lines): zero-churn `title` tooltips on skill tray buttons (`Back to battle commands (Esc)` / `${item.label} (${index + 1})`).
+- **44/44 Non-Shrinking UI Entrances & 102-CSS Permanent A11y Floor Certification (`tests/unit/platform/input-accessibility.test.ts`):**
+  - Raised permanent `src/ui/*.css` full-a11y floor `>= 101 -> >= 102` (certifying `src/ui/battle-encore-pill.css`).
+  - Extended permanent non-shrinking UI entrance `@keyframes` list from `42` to `44/44` by certifying `battle-encore-pill.css`'s `battle-encore-in` and `battle-encore-side-in`.
+  - Permanently verified `battle-command-menu.ts` and `battle-skills.ts` zero-churn `setAttribute(..., "title", ...)` tooltips and `<= 335`-line budgets.
+- **Two Pure Zero-Cycle Headroom Splits Off Tied `#1` Largest `src/` Modules (`335` Lines Each):**
+  - `src/core/journal.ts` (`335 -> 222 < 225` lines) + zero-cycle `src/core/journal-story-summary.ts` (`119 < 145` lines, 100% pure, zero imports from `./journal`, auto-routed into `core-engine`): extracted `BusRoute`, `StorySoFar`, `mapBusRoutes`, and `storySoFar`, re-exported reference-identically (`===`) through `src/core/journal.ts` (verified in `tests/unit/persistence/journal-albums.test.ts`).
+  - `src/render/clubhouse-display-render.ts` (`335 -> 203 < 220` lines) + zero-cycle `src/render/clubhouse-display-decor.ts` (`151 < 160` lines, zero imports from `./clubhouse-display-render`, auto-routed into `render-engine`): extracted `ClubhouseDisplayDecorRenderer` (rug, pennants, fairy bulbs, and sunberry motes) while preserving 100% identical Clubhouse & Bedroom rendering (verified in `tests/unit/economy/garden-workbench.test.ts`).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/economy/garden-workbench.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium + WebKit domain e2e (`battle-systems`, `battle-core`, `economy-clubhouse`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `360/360` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.5 KiB < 360 kB`, max app chunk `render-engine` `417.1 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `102` CSS files guarded), and 51/51 Chromium & WebKit (`battle-systems`, `battle-core`, `economy-clubhouse`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

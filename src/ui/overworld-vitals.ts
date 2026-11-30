@@ -96,6 +96,7 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
 
   const button = element("button", "sticker-ui overworld-vitals", root);
   button.type = "button";
+  button.title = "Open Fae's Journal & Camp (J)";
   button.hidden = true;
 
   const lifeRow = element("div", "overworld-vitals-row");

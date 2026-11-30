@@ -90,6 +90,8 @@ import {
   type TacoTopping,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import * as clawCore from "../../../src/core/claw";
+import * as clawViewCore from "../../../src/core/claw-view";
 import { clawGalleryStates, clawGalleryView } from "../../../src/dev/claw-gallery";
 import { moleGalleryStates, moleGalleryView } from "../../../src/dev/mole-gallery";
 import { skeeGalleryStates, skeeGalleryView } from "../../../src/dev/skee-gallery";
@@ -1780,5 +1782,25 @@ describe("minigame records, popups, and trophy ledger", () => {
 
     const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
     expect(minigameChunk?.test.test("/src/ui/arcade-challenger.ts")).toBe(true);
+  });
+
+  it("re-exports claw-view pure logic reference-identically with zero cycles and headroom", () => {
+    expect(clawCore.GENTLE_CLAW_REACH_SCALE).toBe(clawViewCore.GENTLE_CLAW_REACH_SCALE);
+    expect(clawCore.GENTLE_CLAW_SPEED_SCALE).toBe(clawViewCore.GENTLE_CLAW_SPEED_SCALE);
+    expect(clawCore.clawReach).toBe(clawViewCore.clawReach);
+    expect(clawCore.heldDown).toBe(clawViewCore.heldDown);
+    expect(clawCore.topPlush).toBe(clawViewCore.topPlush);
+    expect(clawCore.clawView).toBe(clawViewCore.clawView);
+
+    const clawSrc = readFileSync("src/core/claw.ts", "utf8");
+    const clawViewSrc = readFileSync("src/core/claw-view.ts", "utf8");
+    expect(clawSrc.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(clawViewSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(clawViewSrc).not.toMatch(/from\s+["']\.\/claw["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/claw-view.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

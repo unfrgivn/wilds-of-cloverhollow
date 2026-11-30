@@ -1324,6 +1324,18 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-peek-card.ts"));
     expect(matchedPeek?.name).toBe("ui-overlays");
+
+    const cmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+    const cmdRowsSrc = readFileSync("src/ui/battle-command-rows.ts", "utf8");
+    expect(cmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(cmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(cmdRowsSrc).not.toMatch(/from\s+["']\.\/battle-command-menu["']/);
+    expect(cmdMenuSrc).toContain('from "./battle-command-rows"');
+    expect(cmdRowsSrc).toContain('button.type = "button"');
+    const matchedRows = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-command-rows.ts"));
+    expect(matchedRows?.name).toBe("ui-overlays");
   });
 });
 

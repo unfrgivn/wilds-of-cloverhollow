@@ -15,7 +15,7 @@ import { collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, res
   shouldClearRest, type AreaBannerTracker, type RibbonCelebrationSync } from "./feedback";
 import type { InputShortcutsController } from "./input-shortcuts";
 import type { NavPathFollower } from "./nav-steer";
-import { hasNewlyFoundKeepsake } from "./overworld-feedback";
+import { hasNewlyFoundKeepsake, hasNewlySharedHeart } from "./overworld-feedback";
 import type { SaveSession } from "./save-storage";
 import type { TitleSlotController } from "./title-flow";
 import type { VitalsController } from "./vitals-flow";
@@ -38,13 +38,13 @@ export type TickEffectsDeps = {
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
 };
 type BurstSlice = Pick<State, "area" | "battle" | "puzzles" | "ink"> &
-  Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea" | "stickers">>;
-/** Pure detector for overworld level-up, Star Gem, keepsake, puzzle & tool bursts. */
+  Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea" | "stickers" | "party" | "finale">>;
+/** Pure detector for overworld level-up, Star Gem, keepsake, heart, puzzle & tool bursts. */
 export function overworldCelebrationBurstForTick(
   world: Pick<World, "storyVariable">, previous: BurstSlice, next: BurstSlice,
   events?: readonly Event[],
-): "level-up" | "gem-found" | "keepsake-found" | "puzzle-solve" | "lantern-on"
-  | "flute-play" | "lasso-snap" | null {
+): "level-up" | "gem-found" | "keepsake-found" | "heart-shared" | "puzzle-solve"
+  | "lantern-on" | "flute-play" | "lasso-snap" | null {
   if (next.battle === null && events?.some((e) => e.type === "level-up")) return "level-up";
   if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
   let prevGems = 0; let nextGems = 0;
@@ -53,8 +53,10 @@ export function overworldCelebrationBurstForTick(
     if (Boolean(world.storyVariable(next.ink, v))) nextGems += 1;
   }
   if (nextGems > prevGems) return "gem-found";
-  if (previous.ink !== next.ink && hasNewlyFoundKeepsake(world, previous, next))
-    return "keepsake-found";
+  if (previous.ink !== next.ink) {
+    if (hasNewlyFoundKeepsake(world, previous, next)) return "keepsake-found";
+    if (hasNewlySharedHeart(world, previous, next)) return "heart-shared";
+  }
   const prevPuzzles = Object.values(previous.puzzles ?? {}).filter(Boolean).length;
   const nextPuzzles = Object.values(next.puzzles ?? {}).filter(Boolean).length;
   if (nextPuzzles > prevPuzzles) return "puzzle-solve";
@@ -102,12 +104,10 @@ export function createTickEffects(deps: TickEffectsDeps) {
     },
     syncOverlayFrame: (f: ActionFrame): void => { titlePrevious = f; cancelDown = f.cancel; },
     resetCancelDown: (): void => { cancelDown = false; },
-    resetTransient: (): void => {
-      arcadeRec = null; pendingArcadeBest = false; fishStreak = 0; levelUpNotices.length = 0;
-    },
-    resetFinale: (): void => {
-      endingSnapshot = null; creditsTicks = 0; lastFinale = null; cancelDown = false;
-    },
+    resetTransient: (): void => { arcadeRec = null; pendingArcadeBest = false; fishStreak = 0;
+      levelUpNotices.length = 0; },
+    resetFinale: (): void => { endingSnapshot = null; creditsTicks = 0; lastFinale = null;
+      cancelDown = false; },
     filterFrame: (frame: ActionFrame, battlePeekOpen: boolean): ActionFrame | null => {
       if (deps.stepQaMenu(frame, titlePrevious)) {
         titlePrevious = frame; cancelDown = frame.cancel; return null;

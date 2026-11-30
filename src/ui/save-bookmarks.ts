@@ -57,7 +57,7 @@ export function createSaveBookmarks(
   const countPill = element("span", "save-bookmarks-count", titleWrap);
   const closeBtn = element("button", "save-bookmarks-close", head);
   closeBtn.type = "button"; closeBtn.setAttribute("aria-label", "Close save bookmarks");
-  closeBtn.textContent = "×";
+  closeBtn.textContent = "×"; closeBtn.title = "Close Save Bookmarks (Esc / B)";
   const list = element("div", "save-bookmarks-list", card); list.setAttribute("role", "list");
   const foot = element("div", "save-bookmarks-foot", card);
   const statusEl = element("p", "save-bookmarks-status", foot);

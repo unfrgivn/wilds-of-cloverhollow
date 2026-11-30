@@ -93,6 +93,7 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
   const closeBtn = element("button", "maddie-hint-close");
   closeBtn.type = "button";
   closeBtn.setAttribute("aria-label", "Dismiss Maddie hint");
+  closeBtn.title = "Dismiss Maddie hint (Esc)";
   const closeGlyph = element("span", "maddie-hint-close-glyph", closeBtn);
   closeGlyph.setAttribute("aria-hidden", "true");
   closeGlyph.textContent = "×";

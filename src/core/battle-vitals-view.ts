@@ -102,37 +102,34 @@ export function activeBattleActor(
   return { ...actor, index };
 }
 
-export function defaultAllyTargetIndex(world: World, state: State, battle: Battle): number {
+export function defaultAllyTargetIndex(
+  world: World, state: State, battle: Battle, allowRevive = false,
+): number {
   const roster = battleTurnRoster(world, state);
   const vitals = resolveBattlePartyVitals(world, state, battle);
   const actor = activeBattleActor(world, { ...state, battle });
-  const startId = roster[actor.index]?.id ?? "fae";
-  const startCaps = maxMemberVitals(world, state, startId);
-  let bestIndex = actor.index;
-  let bestCap = Math.max(1, startCaps.lifeMax);
-  let bestLife = vitals[startId]?.life ?? bestCap;
+  if (allowRevive) {
+    const restingIdx = roster.findIndex((m) =>
+      (vitals[m.id]?.life ?? Math.max(1, maxMemberVitals(world, state, m.id).lifeMax)) <= 0);
+    if (restingIdx >= 0) return restingIdx;
+  }
+  let bestIndex = -1; let bestCap = 1; let bestLife = 1;
   for (let index = 0; index < roster.length; index += 1) {
     const member = roster[index];
     if (member === undefined) continue;
-    const caps = maxMemberVitals(world, state, member.id);
-    const cap = Math.max(1, caps.lifeMax);
+    const cap = Math.max(1, maxMemberVitals(world, state, member.id).lifeMax);
     const life = vitals[member.id]?.life ?? cap;
-    const lhs = life * bestCap;
-    const rhs = bestLife * cap;
-    if (lhs < rhs || (lhs === rhs && index === actor.index)) {
-      bestIndex = index;
-      bestLife = life;
-      bestCap = cap;
+    if (!allowRevive && life <= 0) continue;
+    if (bestIndex < 0 || life * bestCap < bestLife * cap ||
+        (life * bestCap === bestLife * cap && index === actor.index)) {
+      bestIndex = index; bestLife = life; bestCap = cap;
     }
   }
-  return bestIndex;
+  return bestIndex >= 0 ? bestIndex : actor.index;
 }
 
 export function allyTargetItems(
-  world: World,
-  state: State,
-  battle: Battle,
-  critter: Critter,
+  world: World, state: State, battle: Battle, critter: Critter,
 ): AllyTargetItem[] {
   const allyTarget = battle.allyTarget;
   if (allyTarget === undefined) return [];
@@ -143,15 +140,17 @@ export function allyTargetItems(
   const mods = badgeModifiers(world, state);
   const action = allyTarget.action;
   const items: AllyTargetItem[] = [];
-  const pushMemberItems = (suffix: string): void => {
+  const pushMemberItems = (suffix: string, allowRevive: boolean): void => {
     for (const member of roster) {
       const caps = maxMemberVitals(world, state, member.id);
       const life = vitals[member.id]?.life ?? caps.lifeMax;
       const resting = life <= 0;
-      const prefix = resting ? "Resting" : `HP ${life}/${caps.lifeMax}`;
+      const detail = resting
+        ? (allowRevive ? `Resting · Revives (${suffix})` : "Resting · Needs Wake-Up Tea")
+        : `HP ${life}/${caps.lifeMax} · ${suffix}`;
       items.push({
-        id: member.id, label: member.name, detail: `${prefix} · ${suffix}`,
-        disabled: false, selected: false, ...(resting ? { resting: true } : {}),
+        id: member.id, label: member.name, detail,
+        disabled: resting && !allowRevive, selected: false, ...(resting ? { resting: true } : {}),
       });
     }
   };
@@ -161,7 +160,7 @@ export function allyTargetItems(
     const allCost = recoverAllMagicCost(world);
     const allHeal = recoverAllHealAmount(singleHeal);
     const actorMp = vitals[actor.id]?.magic ?? 0;
-    pushMemberItems(`+${singleHeal} HP (${singleCost} MP)`);
+    pushMemberItems(`+${singleHeal} HP (${singleCost} MP)`, false);
     const allDisabled = actorMp < allCost;
     items.push({
       id: "all", label: "All Party",
@@ -170,6 +169,7 @@ export function allyTargetItems(
     });
   } else {
     const treat = action === "snack" ? undefined : findSpecialtyTreat(world, action.treatId);
+    const allowRevive = treat?.revives === true;
     const singleLife =
       (action === "snack" ? critter.commands.snack.energy : (treat?.energy ?? 0)) +
       healBonus + mods.snackExtraEnergy;
@@ -177,7 +177,7 @@ export function allyTargetItems(
       ? PLAIN_SNACK_STAMINA : treatStaminaValue(treat);
     const singleMagic = action === "snack"
       ? world.battle.commands.snack.magic : treat === undefined ? 0 : treatMagicValue(treat);
-    pushMemberItems(`+${singleLife} HP, +${singleEnergy} EN, +${singleMagic} MP`);
+    pushMemberItems(`+${singleLife} HP, +${singleEnergy} EN, +${singleMagic} MP`, allowRevive);
     const allLife = shareAllAmount(singleLife);
     const allEnergy = shareAllAmount(singleEnergy);
     const allMagic = shareAllAmount(singleMagic);

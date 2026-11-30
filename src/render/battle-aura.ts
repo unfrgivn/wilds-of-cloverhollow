@@ -11,6 +11,8 @@ import type { CozyWeatherKind } from "../core/weather";
 import type { AreaView } from "./area-view";
 import { selectBattleActorPose } from "./animation";
 import type { BattleDefeatRenderInfo } from "./battle-defeat-render";
+import { BURST_FRAME_DROPS_SPIRAL_EYES, resolveRestingBattleFrame } from "./battle-ko";
+export { BURST_FRAME_DROPS_SPIRAL_EYES };
 import type { BattleCheckGeometry, BattleLayout } from "./battle-layout";
 import type { BattleBackdropBounds } from "./battle-stage-render";
 
@@ -75,10 +77,14 @@ export function placeAura(
 }
 
 export function resolveBattleActorFrame(
-  actorId: string,
-  battle: NonNullable<State["battle"]>,
-  fallback: Texture | undefined,
+  actorId: string, battle: NonNullable<State["battle"]>, fallback: Texture | undefined,
+  resting = false, justFellTicks: number | null = null,
 ): { texture: Texture | undefined; mirror: boolean; poseName: string } {
+  if (resting && battle.phase !== "rest") {
+    const ko = resolveRestingBattleFrame(actorId, justFellTicks);
+    const koTex = Assets.get<Spritesheet | undefined>(ko.sheet)?.animations[ko.animation]?.[0];
+    if (koTex !== undefined) return { texture: koTex, mirror: ko.mirror, poseName: ko.animation };
+  }
   const pose = selectBattleActorPose(actorId, battle);
   const poseTex = pose === null
     ? undefined
@@ -88,20 +94,19 @@ export function resolveBattleActorFrame(
     : { texture: fallback, mirror: true, poseName: "idle_left" };
 }
 
-export function critterFrameForBattle(battle: NonNullable<State["battle"]>): string {
+export function critterFrameForBattle(
+  battle: NonNullable<State["battle"]>, species?: string,
+): string {
   const peekabooWatching =
-    battle.phase === "check" &&
-    battle.check?.kind === "peekaboo" &&
+    battle.phase === "check" && battle.check?.kind === "peekaboo" &&
     peekabooStatus(battle.check) === "watching";
   if (battle.phase === "soothed") return "soothed_01";
   if (battle.phase === "reward") return "calm_idle_01";
-  if (
-    battle.phase === "burst" ||
-    (battle.phase === "check" &&
-      battle.check?.side === "fae" &&
-      (battle.check.kind !== "peekaboo" || peekabooWatching))
-  ) {
-    return "chaos_burst_01";
+  const attacking = battle.phase === "burst" || (battle.phase === "check" &&
+    battle.check?.side === "fae" && (battle.check.kind !== "peekaboo" || peekabooWatching));
+  if (attacking) {
+    return species !== undefined && BURST_FRAME_DROPS_SPIRAL_EYES.has(species)
+      ? "chaos_idle_01" : "chaos_burst_01";
   }
   return "chaos_idle_01";
 }

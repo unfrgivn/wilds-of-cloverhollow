@@ -182,6 +182,28 @@
       "description": "Homegrown magical golden berry from Fae's clubhouse garden. Restores 4 energy and delights woodland friends!",
       "useLine": "Fae shares a glowing Golden Sunberry from the clubhouse garden! Warm meadow light swirls!",
       "favouriteLine": "A magical Golden Sunberry! Their woodland favourite! Warm golden light washes the fizz right away!"
+    },
+    {
+      "id": "wake-up-tea",
+      "name": "Clover Wake-Up Tea",
+      "price": 18,
+      "energy": 4,
+      "stamina": 2,
+      "magic": 2,
+      "calm": 15,
+      "favouriteCalm": 35,
+      "revives": true,
+      "favourites": [
+        "owl",
+        "moon-owl",
+        "hamster",
+        "lamb",
+        "lodge-keeper",
+        "dream-stag"
+      ],
+      "description": "Steaming clover-mint tea that revives a fallen friend right back into the fight.",
+      "useLine": "Fae shares warm Clover Wake-Up Tea. Bright minty steam perks everyone up!",
+      "favouriteLine": "Clover Wake-Up Tea! Their cozy favourite! Minty steam melts the fizz away!"
     }
   ],
   "baskets": [

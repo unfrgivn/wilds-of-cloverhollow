@@ -237,6 +237,8 @@ export function parseTreats(
       : integerIn(item, "magic", 0, file, `${label}.magic`);
     const calm = integerIn(item, "calm", 1, file, `${label}.calm`);
     const favouriteCalm = integerIn(item, "favouriteCalm", calm, file, `${label}.favouriteCalm`);
+    const revives = item.revives;
+    field(revives === undefined || typeof revives === "boolean", file, `${label}.revives`);
     const rawFavourites = item.favourites;
     field(strings(rawFavourites) && rawFavourites.length > 0, file, `${label}.favourites`);
     const favSeen = new Set<string>();
@@ -254,6 +256,7 @@ export function parseTreats(
       ...(magic === undefined ? {} : { magic }),
       calm,
       favouriteCalm,
+      ...(revives === true ? { revives: true } : {}),
       favourites: [...rawFavourites],
       description: nonEmptyString(item, "description", file, `${label}.description`),
       useLine: nonEmptyString(item, "useLine", file, `${label}.useLine`),

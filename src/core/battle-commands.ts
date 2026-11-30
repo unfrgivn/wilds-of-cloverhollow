@@ -195,12 +195,14 @@ export function treatTrayItems(world: World, state: State, critter: Critter): Tr
     const favourite = knownSpecies && treat.favourites.includes(critter.species);
     const calm = favourite ? treat.favouriteCalm : treat.calm;
     const treatLeaf = treat.energy === 1 ? "leaf" : "leaves";
+    const revivePrefix = treat.revives === true ? "Revives · " : "";
     items.push({
       id: treat.id,
       label: treat.name,
       count,
       favourite,
-      description: `+${treat.energy} ${treatLeaf}, ` +
+      ...(treat.revives === true ? { revives: true } : {}),
+      description: `${revivePrefix}+${treat.energy} ${treatLeaf}, ` +
         `+${treatMagicValue(treat)} MP, +${calm} calm`,
     });
   }

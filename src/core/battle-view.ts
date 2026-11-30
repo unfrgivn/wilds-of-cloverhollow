@@ -162,5 +162,6 @@ export function battleView(world: World, state: State): BattleView | null {
     firstStrike: battle.firstStrike ?? null, ambush: battle.ambush ?? null,
     statuses: activeBattleStatuses(battle.statuses),
     activeBadges: equippedBadgeIds(world, state),
+    burstTargetId: battle.turn === 0 ? "fae" : turnActor.id,
   };
 }

@@ -86,7 +86,7 @@ function applySupportSkill(
         const patches: Record<string, { life: number }> = {};
         for (const id of battleRosterIds(world, afterMp)) {
           const cur = vitals[id];
-          if (cur !== undefined) patches[id] = { life: cur.life + healAmount };
+          if (cur !== undefined && cur.life > 0) patches[id] = { life: cur.life + healAmount };
         }
         return applyBattleVitals(world, afterMp, closed, patches);
       })()

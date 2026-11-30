@@ -570,7 +570,7 @@ describe("arcade ticket counter", () => {
 });
 
 describe("specialty treats, shops, battle treat tray, and compendium", () => {
-  it("loads all 7 treats covering every species and validates bad definitions/tags", () => {
+  it("loads all 8 treats covering every species and validates bad definitions/tags", () => {
     expect(world.treats.map((item) => item.id)).toEqual([
       "orchard-apple",
       "fish-cracker",
@@ -579,6 +579,7 @@ describe("specialty treats, shops, battle treat tray, and compendium", () => {
       "sea-salt-taffy",
       "maple-brittle",
       "sunberry-nectar",
+      "wake-up-tea",
     ]);
     const allSpecies = [...new Set(Object.values(world.critters).map((c) => c.species))].sort();
     expect(allSpecies).toHaveLength(world.stickers.catalogue.length);

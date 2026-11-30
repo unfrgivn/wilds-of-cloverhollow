@@ -10,6 +10,7 @@ import {
 } from "./battle-check-choreography";
 import { emitBossPhase2AuraVfx } from "./battle-vfx-boss-phase2";
 import { emitBattleDefenseVfx } from "./battle-vfx-defense";
+import { applyRestingBattleKo } from "./battle-ko";
 import {
   applyDualComboTheater, applyRecoverTheater, applySnackTheater,
   applySoothedAndReward, applyTalkTheater, applyTogetherActive, applyTogetherReady,
@@ -291,6 +292,13 @@ export function computeBattleChoreography(
   emitBossPhase2AuraVfx(vfx, battle, view, tick, reducedMotion);
   emitBattleMissVfx(vfx, battle, tick, reducedMotion);
   emitBattleDefenseVfx(vfx, battle, tick, reducedMotion);
+
+  // 15. Fallen-down KO poses & impact dust / Zzz VFX for 0-HP resting party members.
+  const ko = applyRestingBattleKo(
+    battle, view, tick, partyIds, fae, tintFlash, party, vfx, reducedMotion,
+  );
+  fae = ko.fae;
+  tintFlash = ko.tintFlash;
 
   return {
     fae: { ...fae, tintFlash },

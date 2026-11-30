@@ -5657,39 +5657,60 @@ trunks keep its two exits.
   (`firstEnabledCommand`) so the cursor never starts on a resting move. Up/down
   edges skip disabled commands; confirm or a touch `choose` picks. Choosing
   `recover` with enough MP opens the Ally Target Picker when `roster.length > 1`
-  (or targets Fae directly when solo): targeting one ally spends `recoverMagicCost`
-  (`2`) MP and restores `recoverHealAmountForMember` leaves (plus `snackHealBonus`,
-  reviving a `0`-HP Resting ally); targeting `All Party` spends
-  `recoverAllMagicCost` (`3`) MP (disabled when actor MP `< 3`) and restores
-  `recoverAllHealAmount` (`max(1, ceil(singleHeal * 0.65))`) leaves to every
-  roster member (also reviving `0`-HP allies). When MP `< 2`, `Breathe` runs
-  immediately without targeting, restoring `+1 MP` and `+2 EN` to the active
-  actor. Both `Recover` and `Breathe` tick `battle.rest`, clear any rest cooldown
-  on the active member's own command, set `battle.command = "recover"`, and enter
-  `"result"`. The chosen command id (`soothe`, `recover`, or a friend's id) is
-  stored in `battle.command`. `battle.rest` maps each friend's command id to the
-  turns it still rests (missing means ready): choosing a friend's command sets
-  its rest to the critter's content `rest` for it, and every command choice
-  takes one turn off every other resting friend. A resting command is disabled
-  with its member's `resting` detail. Battle Energy (`energy`): landing a `good`
-  or `miss` on a critter-side signature move spends `1` EN (`great` spends `0`
-  EN); acting at `0` EN still executes at `75%` calm (`Math.round(gain * 0.75)`)
-  so the party never soft-locks. Bursts target the active actor's Health; when a
-  member hits `0` HP they become Resting (skipped in turn rotation, Dual Combos
-  requiring them are hidden, and they can be revived by `Recover`, `Snack`, or a
-  specialty treat), and defeat (`phase: "rest"`) triggers only when all battle
-  roster members reach `0` HP. Snack spends one of Fae's `snacks` (gone for good,
-  whatever happens next), restores Health (`critter.commands.snack.energy`, `2`),
-  Energy (`PLAIN_SNACK_STAMINA`, `2`), and Magic (`commands.snack.magic`, `1`)
-  on a single ally (or `shareAllAmount = max(1, ceil(amount * 0.5))` of each
-  vital to every roster member when targeting `All Party`) while always applying
-  full critter calm, shows her combined snack and specialty treat count (`×N`),
-  and is disabled at zero. Specialty treats (`content/treats.json`) likewise
-  restore Health (`energy`), Energy (`stamina`, defaulting to `max(2, energy)`
-  via `treatStaminaValue`), and Magic (`magic`, defaulting to `1` via
+  (or targets Fae directly when solo): targeting one standing ally spends
+  `recoverMagicCost` (`2`) MP and restores `recoverHealAmountForMember` leaves
+  (plus `snackHealBonus`); targeting `All Party` spends `recoverAllMagicCost`
+  (`3`) MP (disabled when actor MP `< 3`) and restores `recoverAllHealAmount`
+  (`max(1, ceil(singleHeal * 0.65))`) leaves to every standing roster member.
+  Neither `Recover`, support healing skills (`clover-shield`, `cozy-purr`,
+  `campfire-glow`), Plain `Snack`, nor ordinary specialty treats can revive a
+  `0`-HP Resting ally (in battle or overworld Journal Camp). When MP `< 2`,
+  `Breathe` runs immediately without targeting, restoring `+1 MP` and `+2 EN`
+  to the active actor. Both `Recover` and `Breathe` tick `battle.rest`, clear
+  any rest cooldown on the active member's own command, set `battle.command = "recover"`,
+  and enter `"result"`. The chosen command id (`soothe`, `recover`, or a
+  friend's id) is stored in `battle.command`. `battle.rest` maps each friend's
+  command id to the turns it still rests (missing means ready): choosing a
+  friend's command sets its rest to the critter's content `rest` for it, and
+  every command choice takes one turn off every other resting friend. A resting
+  command is disabled with its member's `resting` detail. Battle Energy
+  (`energy`): landing a `good` or `miss` on a critter-side signature move
+  spends `1` EN (`great` spends `0` EN); acting at `0` EN still executes at
+  `75%` calm (`Math.round(gain * 0.75)`) so the party never soft-locks. Bursts
+  target the active actor's Health (`battleView.burstTargetId`); when a member
+  hits `0` HP they become Resting — visibly falling down on the battle stage at
+  full opacity (`alpha = 1`, `src/render/battle-ko.ts`: Fae `faint_kneel` ->
+  `faint_down` on `fae-faint-sheet`, Maddie `pose_nap` mirrored on
+  `maddie-poses`, Sue & Jordan `pose_shock` -> slumped `pose_sit` with
+  `rotation: -0.24`, `offsetY: 8`, plus crisp fall-down stagger/squash bounce,
+  landing dust puffs, and floating `emoteZzz` particles), skipped in turn
+  rotation, with Dual Combos requiring them hidden. A `0`-HP Resting ally can
+  only be revived by a revive treat (`revives: true`, `Clover Wake-Up Tea` /
+  `wake-up-tea`, 18 coins at Town Grocery & Grocer Pippin's Market, `+4 HP /
+  +2 EN / +2 MP` single or `shareAllAmount` for `All Party`) or by resting
+  (overworld `REST_SPOTS`, bed / `# heal: full`, or full-party defeat
+  `phase: "rest"`). Defeat (`phase: "rest"`) triggers only when all battle
+  roster members reach `0` HP. During critter attacks (`phase === "burst"` or
+  defense `check`), `critterFrameForBattle` (`src/render/battle-aura.ts`) keeps
+  `chaos_idle_01` (with full burst lunge & aura choreography) for species in
+  `BURST_FRAME_DROPS_SPIRAL_EYES` (`crab`, `echo-fox`, `moon-owl`, `penguin`,
+  `principal`, `quartz-badger`, `ski-captain`, `star-moth`) whose `chaos_burst_01`
+  art omits the chaos spiral eyes so foes never lose their spiral eyes while
+  attacking; multi-foe formations (`src/render/battle-formation-render.ts`)
+  evaluate `critterFrameForBattle` per foe species. Snack spends one of Fae's `snacks` (gone for
+  good, whatever happens next), restores Health (`critter.commands.snack.energy`,
+  `2`), Energy (`PLAIN_SNACK_STAMINA`, `2`), and Magic (`commands.snack.magic`,
+  `1`) on a single standing ally (or `shareAllAmount = max(1, ceil(amount * 0.5))`
+  of each vital to every standing roster member when targeting `All Party`)
+  while always applying full critter calm, shows her combined snack and
+  specialty treat count (`×N`), and is disabled at zero. Specialty treats
+  (`content/treats.json`, optional `revives?: boolean`) likewise restore Health
+  (`energy`), Energy (`stamina`, defaulting to `max(2, energy)` via
+  `treatStaminaValue`), and Magic (`magic`, defaulting to `1` via
   `treatMagicValue`: `1` for orchard apple/fish cracker/sea-salt taffy, `2` for
-  berry cone/cocoa sundae/maple brittle, `4` for Golden Sunberry) to either one
-  ally or `All Party` (`shareAllAmount` each + full critter calm).
+  berry cone/cocoa sundae/maple brittle/Clover Wake-Up Tea, `4` for Golden
+  Sunberry) to either one ally or `All Party` (`shareAllAmount` each + full
+  critter calm), reviving `0`-HP allies only when `treat.revives === true`.
 - Per-Character Persistent Health, Energy & Magic (`src/core/vitals.ts`,
   `src/core/battle-vitals.ts`, `src/core/levels.ts`, `src/core/rest.ts`):
   `content/levels.json` defines per-character `stats.members` vital curves
@@ -5703,9 +5724,10 @@ trunks keep its two exits.
   `startBattle` and `buildFormationBattle` initialize `battle.partyVitals` from
   persistent vitals (clamping Fae to `1` HP if all were somehow `0`; Encore
   battles start full and leave overworld vitals untouched on exit). Winning or
-  running persists every battle member's remaining Health (clamping `0`-HP
-  members to `1`), Energy, and Magic back to state; leveling up restores only
-  the leveled member's full vitals (`restoreMemberFullVitals`); fainting (`rest`
+  running persists every battle member's exact remaining Health (including
+  `0`-HP Resting allies, who stay Resting until revived by `wake-up-tea` or
+  resting), Energy, and Magic back to state; leveling up restores only the
+  leveled member's full vitals (`restoreMemberFullVitals`); fainting (`rest`
   confirm or `respawnAtSafeSpot`), resting at any overworld `REST_SPOTS` spot
   (`rest-heal` event), or hitting `# heal: full` in Ink restores full vitals for
   the whole party via `restoreFullVitals`.
@@ -5716,14 +5738,18 @@ trunks keep its two exits.
   treats (`totalTreatCount > 0`), choosing `Snack` opens the die-cut Battle
   Treat Tray (`battle.treatMenu`, `battleView.treatTray`, `.battle-treat-tray`)
   inside the command menu slot, listing Plain Snack (if `snacks > 0`), each
-  carried specialty treat in catalogue order, and `Back`. Picking a snack or
-  treat with `roster.length > 1` (or picking `Recover` with MP `>= 2` and
+  carried specialty treat in catalogue order (marking `revives: true` treats
+  with `"Revives"` in detail/count), and `Back`. Picking a snack or treat with
+  `roster.length > 1` (or picking `Recover` with MP `>= 2` and
   `roster.length > 1`) opens the Ally Target Picker (`battle.allyTarget`,
   `battleView.allyTargetTray`, `.battle-ally-target-tray` with
   `data-ally-target-tray="open"` and `data-ally-target="<id>"` options,
-  defaulting cursor to the member with the lowest HP ratio and `>= 44 px` touch
-  targets under `data-touch="on"`), listing each battle member (with `HP X/Y` or
-  `Resting`), `All Party` (disabled when Recover MP `< 3`), and `Back`. Each
+  defaulting cursor to the first resting member when `allowRevive` is true or
+  to the standing member with the lowest HP ratio otherwise, and `>= 44 px`
+  touch targets under `data-touch="on"`), listing each battle member (with
+  `HP X/Y` for standing allies, disabled `Resting · Needs Wake-Up Tea` when
+  `!allowRevive`, or enabled `Resting · Revives (+HP, +EN, +MP)` when
+  `allowRevive`), `All Party` (disabled when Recover MP `< 3`), and `Back`. Each
   individual ally row mounts a cached health-reactive `26 px` (`22 px` on compact
   phone `max-height: 500px`) hand-painted watercolor bust medallion
   (`.battle-ally-avatar` / `.battle-ally-portrait` via `createPortraitMedallion`

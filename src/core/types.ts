@@ -574,6 +574,7 @@ export type TreatItem = {
   calm: number;
   favouriteCalm: number;
   sparkleBonus?: number;
+  revives?: boolean;
   favourites: string[];
   description: string;
   useLine: string;
@@ -1590,6 +1591,7 @@ export type TreatTrayItem = {
   count: number;
   favourite: boolean;
   description: string;
+  revives?: boolean;
 };
 export type TreatTrayView = {
   items: TreatTrayItem[];
@@ -1663,6 +1665,7 @@ export type BattleView = {
   ambush?: BattleAmbush | null;
   statuses: BattleStatusEntry[];
   activeBadges: string[];
+  burstTargetId?: string;
 };
 // `party` overrides who starts in the party (test fixtures); the default is
 // every roster member with `start: true`, in roster order.

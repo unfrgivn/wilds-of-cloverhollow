@@ -57,13 +57,20 @@ play.navigate({ x: 830, y: 220 }, 8);
 play.leave({ x: 0, y: -1 }, "cavern");
 if (play.state().area !== "cavern") throw new Error("didn't enter Crystal Cavern");
 
-// Calm the Duzzy Bat on the west cavern floor and chat with it.
+// Calm the Duzzy Bat and Glimmer Mole in Crystal Cavern and chat with them.
 const bat = play.state().wild.find((critter) => critter.kind === "bat");
 if (bat === undefined) throw new Error("no bat rolled in Crystal Cavern");
 play.meet("bat");
 play.battle(["juggle", "cast", "play", "soothe"]);
 play.approach(`critter:wild:${bat.den}`);
 play.talk(`critter:wild:${bat.den}`);
+
+const mole = play.state().wild.find((critter) => critter.kind === "crystal-mole");
+if (mole === undefined) throw new Error("no crystal-mole rolled in Crystal Cavern");
+play.meet("crystal-mole");
+play.battle(["juggle", "cast", "play", "soothe"]);
+play.approach(`critter:wild:${mole.den}`);
+play.talk(`critter:wild:${mole.den}`);
 
 // Switch on the blacklight lantern and read the glowing mural (or verify already lit).
 play.lantern();
@@ -74,14 +81,6 @@ play.lantern();
 
 // Cross the glowing crystal stepping stones into the east grotto.
 play.navigate({ x: 1005, y: 560 }, 10);
-
-// Calm the Glimmer Mole on the east cavern floor and chat with it.
-const mole = play.state().wild.find((critter) => critter.kind === "crystal-mole");
-if (mole === undefined) throw new Error("no crystal-mole rolled in Crystal Cavern");
-play.meet("crystal-mole");
-play.battle(["juggle", "cast", "play", "soothe"]);
-play.approach(`critter:wild:${mole.den}`);
-play.talk(`critter:wild:${mole.den}`);
 
 // Lasso the golden Star Chime in the northeast arch (or inspect if already rung in Act 3).
 play.approach("star-chime", "down");

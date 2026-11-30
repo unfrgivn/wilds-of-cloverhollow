@@ -33,12 +33,15 @@ const door = (area: string, spawn: string, to: string): void => {
   play.navigate(spawnOf(area, spawn), 6);
   play.through(to);
 };
-const shooNear = (radius = 350): void => {
+const shooNear = (radius = 350, minY = 0): void => {
   for (let i = 0; i < 4; i += 1) {
     const p = play.state().player;
     const foe = play.state().wild.find(
       (c) =>
-        c.mood === "chaos" && c.cooldownTicks === 0 && Math.hypot(c.x - p.x, c.y - p.y) < radius,
+        c.mood === "chaos" &&
+        c.cooldownTicks === 0 &&
+        c.y >= minY &&
+        Math.hypot(c.x - p.x, c.y - p.y) < radius,
     );
     if (foe === undefined) break;
     play.meet(foe.kind);
@@ -64,7 +67,7 @@ door("gym", "back-door", "field");
 play.navigate(spawnOf("field", "mill-yard"), 10);
 play.through("mill-yard");
 if (play.state().area !== "mill-yard") throw new Error("didn't enter mill-yard");
-shooNear(650);
+shooNear(650, 520);
 play.navigate({ x: 1102, y: 710 }, 8);
 play.face("up");
 play.lasso();
@@ -124,6 +127,7 @@ play.meet("taco-chef");
 play.battle(["soothe", "play"], undefined, [0, 0, 0]);
 if (!play.state().stickers.includes("taco-chef"))
   throw new Error("Chef Mateo sticker wasn't awarded");
+shooNear(450);
 play.approach("critter:taco-chef", "left");
 play.talk("critter:taco-chef", [2]);
 if (world.storyVariable(play.state().ink, "bay_road_open") !== true)

@@ -1,6 +1,7 @@
 import { Assets, type Sprite, type Spritesheet } from "pixi.js";
 import type { Battle, BattleFoeView, Point, World } from "../core";
 import { critterFrameFacesRight } from "./animation";
+import { critterFrameForBattle } from "./battle-aura";
 import { formationFoeLayouts } from "./battle-layout";
 import type { BattleStageRenderer } from "./battle-stage-render";
 import type { MotionPose } from "./motion";
@@ -80,7 +81,11 @@ export function renderMultiFoeFormation(params: MultiFoeRenderParams): MultiFoeR
     const entry = world.critters[foe.critterId];
     const sheet =
       entry === undefined ? undefined : Assets.get<Spritesheet | undefined>(entry.atlas);
-    const frameName = foe.soothed ? "calm_idle_01" : critterFrame;
+    const frameName = foe.soothed
+      ? "calm_idle_01"
+      : entry === undefined
+        ? critterFrame
+        : critterFrameForBattle(battle, entry.species);
     const bodyTex = sheet?.textures[frameName] ?? sheet?.textures.chaos_idle_01;
     const auraTex = sheet?.textures.chaos_aura_01;
     if (entry === undefined || bodyTex === undefined || auraTex === undefined) {

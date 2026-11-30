@@ -127,7 +127,7 @@ function closeAllyTarget(battle: Battle, reopenTreatMenu: boolean): Battle {
 
 function buildVitalRestorePatches(
   world: World, state: State, battle: Battle, target: VitalTarget,
-  lifeGain: number, energyGain: number, magicGain: number,
+  lifeGain: number, energyGain: number, magicGain: number, allowRevive = false,
 ): Record<string, Partial<MemberVitals>> {
   const vitals = resolveBattlePartyVitals(world, state, battle);
   const targets = target === "all" ? battleRosterIds(world, state) : [target];
@@ -137,7 +137,7 @@ function buildVitalRestorePatches(
   const patches: Record<string, Partial<MemberVitals>> = {};
   for (const id of targets) {
     const cur = vitals[id];
-    if (cur !== undefined) patches[id] = {
+    if (cur !== undefined && (allowRevive || cur.life > 0)) patches[id] = {
       life: cur.life + dLife, energy: cur.energy + dEnergy, magic: cur.magic + dMagic };
   }
   return patches;
@@ -169,7 +169,7 @@ export function stepRecoverCommand(
   const cost = recoverMagicCost(world);
   if (actorVitals.magic >= cost) {
     if (battleRosterIds(world, state).length >= 2) {
-      const selected = defaultAllyTargetIndex(world, state, next);
+      const selected = defaultAllyTargetIndex(world, state, next, false);
       return { ...nextBase, battle: { ...next, allyTarget: { action: "recover", selected } } };
     }
     return applyRecoverAction(world, state, nextBase, next, "fae");
@@ -200,14 +200,15 @@ export function applyRecoverAction(
     const healEach = recoverAllHealAmount(singleHeal);
     for (const id of battleRosterIds(world, state)) {
       const cur = vitals[id];
-      if (cur !== undefined) patches[id] = { life: cur.life + healEach };
+      if (cur !== undefined && cur.life > 0) patches[id] = { life: cur.life + healEach };
     }
     patches[actor.id] = { ...(patches[actor.id] ?? {}), magic: Math.max(0, actorMp - cost) };
     line = recoverAllMessage(actor);
   } else {
     const cost = recoverMagicCost(world);
     const targetVitals = vitals[target];
-    if (targetVitals !== undefined) patches[target] = { life: targetVitals.life + singleHeal };
+    if (targetVitals !== undefined && targetVitals.life > 0)
+      patches[target] = { life: targetVitals.life + singleHeal };
     patches[actor.id] = { ...(patches[actor.id] ?? {}), magic: Math.max(0, actorMp - cost) };
     const targetName =
       battleTurnRoster(world, state).find((member) => member.id === target)?.name ?? target;
@@ -234,7 +235,8 @@ export function applyPlainSnack(
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
   const lifeGain = critter.commands.snack.energy + healBonus + mods.snackExtraEnergy;
   const patches = buildVitalRestorePatches(
-    world, state, battle, target, lifeGain, PLAIN_SNACK_STAMINA, world.battle.commands.snack.magic,
+    world, state, battle, target,
+    lifeGain, PLAIN_SNACK_STAMINA, world.battle.commands.snack.magic, false,
   );
   const spent = { ...saver.state, snacks: saver.saved ? state.snacks : state.snacks - 1 };
   const applied = applyBattleVitals(world, spent, message, patches);
@@ -270,8 +272,9 @@ export function applySpecialtyTreat(
     : battle.sparkle;
   const afterConsume = saver.saved ? saver.state : consumeTreat(saver.state, treat.id);
   const patches = buildVitalRestorePatches(
-    world, state, battle, target, treat.energy + healBonus + mods.snackExtraEnergy,
-    treatStaminaValue(treat), treatMagicValue(treat),
+    world, state, battle, target,
+    treat.energy + healBonus + mods.snackExtraEnergy,
+    treatStaminaValue(treat), treatMagicValue(treat), treat.revives === true,
   );
   const applied = applyBattleVitals(world, afterConsume, message, patches);
   const updated: Battle = {
@@ -352,7 +355,8 @@ export function stepTreatMenu(
   if (battleRosterIds(world, state).length >= 2) {
     const { treatMenu: _menu, ...withoutMenu } = next;
     const action = picked.id === "snack" ? "snack" : { treatId: picked.id };
-    const selected = defaultAllyTargetIndex(world, state, next);
+    const allowRevive = picked.id !== "snack" && picked.revives === true;
+    const selected = defaultAllyTargetIndex(world, state, next, allowRevive);
     const treatSelected = tapped ?? currentSelected;
     return { ...nextBase, battle: { ...withoutMenu, treatSelected,
       allyTarget: { action, selected } } };

@@ -110,6 +110,8 @@ import {
   type State,
   type Wild,
 } from "../../../src/core";
+import * as badges from "../../../src/core/badges";
+import * as badgesCatalog from "../../../src/core/badges-catalog";
 import {
   computeBattleChoreography,
   emitBattleStatusVfx,
@@ -900,5 +902,19 @@ describe("New Party Skill Learned celebration toast", () => {
       const lines = countLines(file);
       expect(lines, `${file} exceeds 385-line gate (${lines})`).toBeLessThanOrEqual(385);
     }
+  });
+
+  it("re-exports Charm Pin catalog helpers identically from zero-cycle badges-catalog.ts", () => {
+    expect(badges.maxPinPoints).toBe(badgesCatalog.maxPinPoints);
+    expect(badges.badgeById).toBe(badgesCatalog.badgeById);
+    expect(badges.ownedBadgeIds).toBe(badgesCatalog.ownedBadgeIds);
+    expect(badges.equippedBadgeIds).toBe(badgesCatalog.equippedBadgeIds);
+    expect(badges.usedPinPoints).toBe(badgesCatalog.usedPinPoints);
+
+    const badgesSrc = readFileSync("src/core/badges.ts", "utf8");
+    const catalogSrc = readFileSync("src/core/badges-catalog.ts", "utf8");
+    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(catalogSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(catalogSrc).not.toMatch(/from\s+["']\.\/badges["']/);
   });
 });

@@ -24,6 +24,8 @@ import { TouchInput } from "../../../src/platform/touch";
 import { critterFrameFacesRight } from "../../../src/render/animation";
 import * as battleCheckChoreography from "../../../src/render/battle-check-choreography";
 import * as battleCheckSkills from "../../../src/render/battle-check-choreography-skills";
+import * as battleDefeat from "../../../src/render/battle-defeat";
+import * as battleDefeatMath from "../../../src/render/battle-defeat-math";
 import * as battleStageLayers from "../../../src/render/battle-stage-layers";
 import * as battleStageRender from "../../../src/render/battle-stage-render";
 import {
@@ -1074,6 +1076,18 @@ describe("Battle Treat Tray header medallion and live Selected-Treat Detail Foot
     expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
     expect(cssSrc).toContain("-webkit-touch-callout: none");
     expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+  });
+
+  it("re-exports defeat cutscene math identically from zero-cycle battle-defeat-math.ts", () => {
+    expect(battleDefeat.DEFEAT_OPTIONS_TICK).toBe(battleDefeatMath.DEFEAT_OPTIONS_TICK);
+    expect(battleDefeat.defeatOptionsReady).toBe(battleDefeatMath.defeatOptionsReady);
+
+    const defeatSrc = readFileSync("src/render/battle-defeat.ts", "utf8");
+    const mathSrc = readFileSync("src/render/battle-defeat-math.ts", "utf8");
+    expect(defeatSrc.trimEnd().split("\n").length).toBeLessThan(245);
+    expect(mathSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(mathSrc).not.toMatch(/from\s+["']\.\/battle-defeat["']/);
+    expect(mathSrc).not.toMatch(/pixi\.js/);
   });
 });
 

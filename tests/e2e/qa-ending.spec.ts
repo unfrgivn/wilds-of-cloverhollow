@@ -336,6 +336,45 @@ test.describe("QA Tools and Ending Credits", () => {
       const creditsScreen = page.locator(".credits-screen");
       await expect(creditsScreen).toBeVisible();
       await expect(page.locator(".credits-entry-image").first()).toBeVisible();
+      const cardOverflows = await page.evaluate(() => {
+        const issues: string[] = [];
+        const screen = document.querySelector(".credits-screen");
+        if (screen !== null && screen.scrollHeight > screen.clientHeight + 1) {
+          issues.push(`screen:v(${screen.scrollHeight}>${screen.clientHeight})`);
+        }
+        for (const card of document.querySelectorAll(".credits-entry")) {
+          const name = card.querySelector(".credits-entry-name");
+          const label = name?.textContent?.trim() ?? "(unnamed)";
+          if (card.scrollWidth > card.clientWidth + 1) {
+            issues.push(`${label}:card(${card.scrollWidth}>${card.clientWidth})`);
+          }
+          if (card.scrollHeight > card.clientHeight + 1) {
+            issues.push(`${label}:cardV(${card.scrollHeight}>${card.clientHeight})`);
+          }
+          if (name !== null) {
+            if (name.scrollWidth > name.clientWidth + 1) {
+              issues.push(`${label}:name(${name.scrollWidth}>${name.clientWidth})`);
+            }
+            const cardRect = card.getBoundingClientRect();
+            const nameRect = name.getBoundingClientRect();
+            if (
+              nameRect.left < cardRect.left - 1 ||
+              nameRect.right > cardRect.right + 1 ||
+              nameRect.top < cardRect.top - 1 ||
+              nameRect.bottom > cardRect.bottom + 1
+            ) {
+              issues.push(
+                `${label}:rect(${Math.round(nameRect.left)}..${Math.round(nameRect.right)},` +
+                  `${Math.round(nameRect.top)}..${Math.round(nameRect.bottom)}` +
+                  ` vs ${Math.round(cardRect.left)}..${Math.round(cardRect.right)},` +
+                  `${Math.round(cardRect.top)}..${Math.round(cardRect.bottom)})`,
+              );
+            }
+          }
+        }
+        return issues;
+      });
+      expect(cardOverflows).toEqual([]);
       if (testInfo.project.name === "chromium") {
         await expect(page).toHaveScreenshot("ending-credits-1280.png");
       }

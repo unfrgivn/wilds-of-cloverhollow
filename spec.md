@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 484 + Phase D + PR #80/#81/#82 Complete: Journal Camp Specialty Treats Strip ArrowLeft/ArrowRight/Home/End Keyboard Navigation + CLOVERHOLLOW_REVIEW_SHOTS E2E Hygiene Guard + touch-icons/keepsake-textures-core Splits, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Journal NOTES/OPTIONS Home/End & PageUp/PageDown Navigation + iOS Device Build, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 485 + Phase D + PR #80/#81/#82 Complete: Battle Treat Tray Visual Cohesion — Acting Friend Circular Watercolor Medallion Header, Live Selected-Treat Detail Footer & Emerald Revive / Blush-Gold Favorite Row Styling, Journal Camp Specialty Treats Strip Keyboard Navigation & CLOVERHOLLOW_REVIEW_SHOTS E2E Hygiene Guard, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Journal NOTES/OPTIONS Home/End & PageUp/PageDown Navigation + iOS Device Build, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5753,7 +5753,20 @@ trunks keep its two exits.
   Treat Tray (`battle.treatMenu`, `battleView.treatTray`, `.battle-treat-tray`)
   inside the command menu slot, listing Plain Snack (if `snacks > 0`), each
   carried specialty treat in catalogue order (marking `revives: true` treats
-  with `"Revives"` in detail/count), and `Back`. Picking a snack or treat with
+  with `"Revives"` in detail/count and emerald `.is-revive` left stripe + pill
+  and favourite treats with blush-gold `.is-favourite` left stripe alongside the
+  preserved `"Fav!"` badge), and `Back`. In Milestone 484
+  (`src/ui/battle-treat-polish.{ts,css}`, routed into `ui-overlays`),
+  `.battle-treat-title` mounts the acting friend's smiling circular watercolor
+  medallion (`fae`, `maddie`, `sue`, `jordan`, `aria-hidden="true"`, `22 px`
+  desktop / `18 px` phone) beside `<ACTOR>'S TREATS` (or `TREATS`), and a live
+  Selected-Treat Detail Footer (`.battle-treat-detail`, `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, driven by pure
+  `describeSelectedTreat`) surfaces crisp status tags (`☕ Revives Fallen Friend`
+  in emerald, `♥ Critter Favorite!` in blush-gold, or combined
+  `☕ Revives · ♥ Favorite!`) plus the projected `item.description`, hiding
+  cleanly on `"back"` while preserving desktop hover guards, `#6b9e56`
+  `:focus-visible`, dual Reduced Motion, and `874×402` phone clearance. Picking a snack or treat with
   `roster.length > 1` (or picking `Recover` with MP `>= 2` and
   `roster.length > 1`) opens the Ally Target Picker (`battle.allyTarget`,
   `battleView.allyTargetTray`, `.battle-ally-target-tray` with

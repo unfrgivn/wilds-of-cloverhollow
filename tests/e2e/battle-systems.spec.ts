@@ -1190,4 +1190,167 @@ test.describe("advanced battle systems", () => {
       await page.evaluate(() => window.__cloverhollow?.save.clear());
     }
   });
+
+  test(
+    "@smoke Battle Treat Tray actor medallion, revive/fav styling, and live detail footer",
+    async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    const seedTreatPouch = async (): Promise<void> => {
+      const base = await readState(page);
+      const patched = serializeSave({
+        ...base,
+        snacks: 1,
+        stickers: base.stickers.includes("fountain-frog")
+          ? base.stickers
+          : [...base.stickers, "fountain-frog"],
+        treats: { "berry-cone": 2, "wake-up-tea": 1 },
+      });
+      const imported = await page.evaluate(async (saveJson) => {
+        const hook = window.__cloverhollow;
+        if (hook?.save.importBackup === undefined) return false;
+        return hook.save.importBackup(saveJson);
+      }, patched);
+      expect(imported).toBe(true);
+      await step(page, 2);
+    };
+
+    const runTreatTrayFlow = async (
+      capturePath: string | null,
+      phoneCheck: boolean,
+    ): Promise<void> => {
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+      await seedTreatPouch();
+      await enterFrogBattle(page);
+      await advanceUntil(
+        page,
+        (b) =>
+          b?.phase === "command" &&
+          b.revealed >= b.message.length &&
+          b.allyTarget === undefined &&
+          b.treatMenu !== true,
+      );
+      await step(page, 4);
+
+      // Open Snack / Treat Tray with real keys.
+      await selectCommandSlot(page, 2);
+      await tapKey(page, "Enter", 2);
+      const tray = page.locator(".battle-treat-tray");
+      await expect(tray).toBeVisible();
+
+      // Header displays Fae's loaded circular watercolor medallion + FAE'S TREATS.
+      const title = tray.locator(".battle-treat-title");
+      await expect(title).toBeVisible();
+      await expect(title.locator(".battle-treat-title-text")).toHaveText("FAE'S TREATS");
+      const medallion = title.locator(".battle-treat-actor-medallion");
+      await expect(medallion).toHaveAttribute("aria-hidden", "true");
+      await expect(medallion).toHaveAttribute("data-cast", "fae");
+      await expect(medallion).toHaveAttribute("data-expression", "happy");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+
+      // Preserve exact Fav! & Revives badges while applying .is-favourite & .is-revive.
+      const berryBtn = tray.locator('[data-treat="berry-cone"]');
+      const teaBtn = tray.locator('[data-treat="wake-up-tea"]');
+      await expect(berryBtn).toHaveClass(/is-favourite/);
+      await expect(berryBtn.locator(".battle-treat-fav")).toHaveText("Fav!");
+      await expect(teaBtn).toHaveClass(/is-revive/);
+      await expect(teaBtn.locator(".battle-treat-count")).toHaveText("Revives · ×1");
+
+      // Detail footer starts on Plain Snack (slot 0), then steps onto Berry Swirl Cone (slot 1).
+      const detail = tray.locator(".battle-treat-detail");
+      const detailTag = detail.locator(".battle-treat-detail-tag");
+      const detailText = detail.locator(".battle-treat-detail-text");
+      await expect(detail).toBeVisible();
+      await expect(detailTag).toBeHidden();
+      await expect(detailText).toHaveText("+2 leaves, +1 MP, +5 calm");
+
+      await tapKey(page, "ArrowDown", 2);
+      await expect(berryBtn).toHaveAttribute("aria-selected", "true");
+      await expect(detailTag).toBeVisible();
+      await expect(detailTag).toHaveClass(/is-fav/);
+      await expect(detailTag).toHaveText("♥ Critter Favorite!");
+      await expect(detailText).toHaveText("+3 leaves, +2 MP, +50 calm");
+
+      // Step onto Clover Wake-Up Tea (slot 2) -> emerald revive tag & full description!
+      await tapKey(page, "ArrowDown", 2);
+      await expect(teaBtn).toHaveAttribute("aria-selected", "true");
+      await expect(detailTag).toBeVisible();
+      await expect(detailTag).toHaveClass(/is-revive/);
+      await expect(detailTag).toHaveText("☕ Revives Fallen Friend");
+      await expect(detailText).toHaveText("Revives · +4 leaves, +2 MP, +15 calm");
+
+      if (phoneCheck) {
+        const trayBox = await tray.boundingBox();
+        const titleBox = await title.boundingBox();
+        const detailBox = await detail.boundingBox();
+        if (trayBox === null || titleBox === null || detailBox === null) {
+          throw new Error("Expected treat tray/title/detail bounding boxes at 874x402");
+        }
+        expect(trayBox.x).toBeGreaterThanOrEqual(0);
+        expect(trayBox.x + trayBox.width).toBeLessThanOrEqual(874);
+        expect(trayBox.y + trayBox.height).toBeLessThanOrEqual(402);
+        expect(titleBox.y).toBeGreaterThanOrEqual(0);
+        expect(detailBox.y + detailBox.height).toBeLessThanOrEqual(trayBox.y + trayBox.height);
+
+        const overflow = await page.evaluate(() => {
+          const el = document.querySelector(".battle-treat-tray");
+          return {
+            docOverflow: document.documentElement.scrollWidth > 874,
+            trayOverflow: el instanceof HTMLElement ? el.scrollWidth > el.clientWidth + 1 : true,
+          };
+        });
+        expect(overflow).toEqual({ docOverflow: false, trayOverflow: false });
+
+        const overlaps = (
+          a: { x: number; y: number; width: number; height: number },
+          b: { x: number; y: number; width: number; height: number },
+        ): boolean =>
+          a.x < b.x + b.width &&
+          a.x + a.width > b.x &&
+          a.y < b.y + b.height &&
+          a.y + a.height > b.y;
+
+        const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+        if (dialogueBox !== null) {
+          expect(overlaps(trayBox, dialogueBox), "treat tray overlaps .sticker-dialogue").toBe(
+            false,
+          );
+        }
+        const calmBox = await page.locator(".battle-calm").boundingBox();
+        if (calmBox !== null) {
+          expect(overlaps(trayBox, calmBox), "treat tray overlaps .battle-calm").toBe(false);
+          expect(overlaps(titleBox, calmBox), "treat title overlaps .battle-calm").toBe(false);
+        }
+      }
+
+      if (capturePath !== null && process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        await page.waitForTimeout(180);
+        await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+      }
+
+      // Step onto Back (slot 3) -> detail footer hides cleanly!
+      await tapKey(page, "ArrowDown", 2);
+      await expect(tray.locator('[data-treat="back"]')).toHaveAttribute("aria-selected", "true");
+      await expect(detail).toBeHidden();
+    };
+
+    try {
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await runTreatTrayFlow("art/review/m484-battle-treat-tray-1280.jpg", false);
+
+      // 2. Phone touch 874x402
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await runTreatTrayFlow("art/review/m484-battle-treat-tray-874.jpg", true);
+
+      expect(errors).toEqual([]);
+    } finally {
+      await page.evaluate(() => window.__cloverhollow?.save.clear());
+    }
+  });
 });

@@ -16478,5 +16478,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`, plus Chromium & WebKit domain e2e (`journal-map`, `battle-systems`, `overworld-traversal`, `harness-input`).
 - Gates: full `just check` (`25/25` domain unit files / `332/332` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 49/49 Chromium & WebKit (`journal-map`, `battle-systems`, `overworld-traversal`, `harness-input`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 485: Battle Treat Tray Visual Cohesion & Live Selected-Treat Detail Footer (`src/ui/battle-treat-polish.{ts,css}`, `src/ui/battle-command-menu.ts`) **Status:** ✅ Completed (2026-11-29)
+- Elevates the in-battle **Snack / Treat Tray (`.battle-treat-tray`)** to 100%
+  visual & tactical parity with Fae's Battle Skill Tray: mounts the acting
+  friend's circular painted watercolor medallion (`aria-hidden="true"`) inside
+  `.battle-treat-title` (`FAE'S TREATS`, `MADDIE'S TREATS`, `SUE'S TREATS`,
+  `JORDAN'S TREATS`), adds crisp emerald `.is-revive` styling on `Clover
+  Wake-Up Tea` & blush-gold `.is-favourite` styling on critter favorites, and
+  finally surfaces each treat's live tactical `item.description` (`Revives ·
+  +4 leaves, +2 MP, +15 calm`, `+3 leaves, +2 MP, +50 calm`) inside a polite
+  atomic `.battle-treat-detail` footer with `☕ Revives Fallen Friend` /
+  `♥ Critter Favorite!` badges (cleanly hidden on `Back`) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/battle.css`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Battle Treat Tray Polish (`src/ui/battle-treat-polish.ts` `101 < 105`,
+  `src/ui/battle-treat-polish.css` `108 < 110`, `src/ui/battle-command-menu.ts`
+  `343 <= 370`):
+  - Exported pure `describeSelectedTreat` and signature-cached
+    `createTreatTrayPolish` (routed cleanly into `ui-overlays`, zero cycles,
+    ARIA 1.2 `role="status"` / `aria-live="polite"` / `aria-atomic="true"`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and clean `874×402`
+    phone separation from `.battle-calm` & `.sticker-dialogue`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`), plus review captures
+  `art/review/m484-battle-treat-tray-1280.jpg` and
+  `m484-battle-treat-tray-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 334 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `178.57 kB`, max
+  non-vendor `426.28 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `97` CSS files guarded), 13/13
+  Chromium & WebKit `battle-systems`, and 15/15 Chromium `battle-ko-revive` +
+  `economy-clubhouse` + `battle-core` + `accessibility-ui` (`0` snapshot diffs).
+
 
 

@@ -63,6 +63,8 @@ import {
   type BattlePopupSnapshot,
 } from "../../../src/ui/battle";
 import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
+import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
+import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const plazaFixture = fixtures["plaza-party"] ?? fixtures.plaza ?? fixtures["new-game"];
@@ -951,5 +953,125 @@ describe("Clover Wake-Up Tea revival stage VFX, cut-in ribbon, and KO/revive pop
     const cutinCss = readFileSync("src/ui/battle-cutin-ribbon.css", "utf8");
     expect(cutinCss).toContain('[data-cutin-kind="revive"]');
     expect(cutinCss).toContain("#6ec485");
+  });
+});
+
+describe("Battle Treat Tray header medallion and live Selected-Treat Detail Footer", () => {
+  it("projects describeSelectedTreat across snacks, favourites, revives, combo, and back", () => {
+    expect(
+      describeSelectedTreat({
+        id: "snack",
+        label: "Plain Snack",
+        count: 2,
+        favourite: false,
+        description: "+2 leaves, +1 MP, +5 calm",
+      }),
+    ).toEqual({
+      visible: true,
+      tag: null,
+      tagKind: null,
+      text: "+2 leaves, +1 MP, +5 calm",
+    });
+
+    expect(
+      describeSelectedTreat({
+        id: "berry-cone",
+        label: "Berry Swirl Cone",
+        count: 1,
+        favourite: true,
+        description: "+3 leaves, +2 MP, +50 calm",
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "♥ Critter Favorite!",
+      tagKind: "fav",
+      text: "+3 leaves, +2 MP, +50 calm",
+    });
+
+    expect(
+      describeSelectedTreat({
+        id: "wake-up-tea",
+        label: "Clover Wake-Up Tea",
+        count: 1,
+        favourite: false,
+        revives: true,
+        description: "Revives · +4 leaves, +2 MP, +15 calm",
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "☕ Revives Fallen Friend",
+      tagKind: "revive",
+      text: "Revives · +4 leaves, +2 MP, +15 calm",
+    });
+
+    expect(
+      describeSelectedTreat({
+        id: "wake-up-tea",
+        label: "Clover Wake-Up Tea",
+        count: 1,
+        favourite: true,
+        revives: true,
+        description: "Revives · +4 leaves, +2 MP, +35 calm",
+      }),
+    ).toEqual({
+      visible: true,
+      tag: "☕ Revives · ♥ Favorite!",
+      tagKind: "revive",
+      text: "Revives · +4 leaves, +2 MP, +35 calm",
+    });
+
+    expect(
+      describeSelectedTreat({
+        id: "back",
+        label: "Back",
+        count: 0,
+        favourite: false,
+        description: "",
+      }),
+    ).toEqual({ visible: false, tag: null, tagKind: null, text: "" });
+
+    expect(
+      describeSelectedTreat({
+        id: "snack",
+        label: "Plain Snack",
+        count: 1,
+        favourite: false,
+        description: "   ",
+      }),
+    ).toEqual({ visible: false, tag: null, tagKind: null, text: "" });
+
+    expect(describeSelectedTreat(undefined)).toEqual({
+      visible: false,
+      tag: null,
+      tagKind: null,
+      text: "",
+    });
+  });
+
+  it("routes battle-treat-polish into ui-overlays and enforces CSS, a11y, and line gates", () => {
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-treat-polish.ts"));
+    expect(matched?.name).toBe("ui-overlays");
+
+    const tsSrc = readFileSync("src/ui/battle-treat-polish.ts", "utf8");
+    const cssSrc = readFileSync("src/ui/battle-treat-polish.css", "utf8");
+    const menuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
+
+    expect(tsSrc).toContain('"aria-hidden", "true"');
+    expect(tsSrc).toContain('"aria-live", "polite"');
+    expect(tsSrc).toContain('"aria-atomic", "true"');
+    expect(tsSrc).toContain('createPortraitMedallion(castId, "happy"');
+
+    expect(cssSrc).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(cssSrc).toContain(":focus-visible");
+    expect(cssSrc).toContain("#6b9e56");
+    expect(cssSrc).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
+    expect(cssSrc).toContain("-webkit-touch-callout: none");
+    expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
   });
 });

@@ -6,6 +6,7 @@ import {
   type CommandMenuView,
 } from "./battle-command-icons";
 import { commandIcon, createSkillTray } from "./battle-skills";
+import { createTreatTrayPolish } from "./battle-treat-polish";
 import { element, setAttribute, setText } from "./dom";
 import { heartMarkup, icon } from "./icons";
 import {
@@ -69,6 +70,7 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
   trayTitle.textContent = "TREATS";
   const trayList = element("div", "battle-treat-list");
   tray.append(trayTitle, trayList);
+  const treatPolish = createTreatTrayPolish(trayTitle, tray);
 
   const allyTray = element("div", "battle-ally-target-tray");
   allyTray.setAttribute("role", "listbox");
@@ -295,9 +297,12 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
           entry.count.hidden = isBack;
           entry.fav.hidden = !item.favourite;
           entry.button.classList.toggle("is-back", isBack);
+          entry.button.classList.toggle("is-revive", item.revives === true);
+          entry.button.classList.toggle("is-favourite", item.favourite);
           setAttribute(entry.button, "data-treat", item.id);
           setAttribute(entry.button, "aria-selected", String(index === trayView.selected));
         });
+        treatPolish.sync(view.activeActor, trayView.items[trayView.selected]);
         return;
       }
 

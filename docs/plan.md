@@ -17333,5 +17333,22 @@ Sound follow-ups from Milestone 37:
   first-pass Chromium & WebKit `journal-map` (`0` WebKit flakes!), and 5/5
   Chromium `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 521: Minigame Escape (`fish.ts`, `taco.ts`) & Battle Field Guide Peek (`battle-peek-card.ts`) Desktop Shortcut Tooltips + Pure Zero-Cycle `src/ui/battle-peek-card.ts` & `src/ui/journal-camp-render.ts` Headroom Splits (Track E19GC) **Status:** ✅ Completed (2026-11-30)
+- **Minigame Escape & Battle Field Guide Peek Desktop Shortcut Tooltips:**
+  - `src/ui/fish.ts` (`251 -> 252 <= 340` lines): `escape.title = "Pack up fishing rod (Esc / X)"`.
+  - `src/ui/taco.ts` (`311 -> 312 <= 340` lines): `escape.title = "Leave taco truck (Esc / X)"`.
+  - `src/ui/battle-peek-card.ts` (`208 < 215` lines): `close.title = "Close Field Guide (Esc / I)"`.
+- **Pure Zero-Cycle `src/ui/battle-peek-card.ts` Headroom Split (`src/ui/battle-foes.ts` `340 -> 128 < 150` lines):**
+  - Extracted `createBattlePeekCard` (zero imports from `./battle-foes`, auto-routed cleanly into `ui-overlays`, explicit `.type = "button"`, preserving 100% of W3C ARIA 1.2 `role="progressbar"` in `battle-foes.ts` & `PINS`/`BLESSINGS` rows) into zero-cycle `src/ui/battle-peek-card.ts` (`208 < 215` lines), re-exporting `createBattlePeekCard` reference-identically (`===`) from `src/ui/battle-foes.ts`.
+- **Pure Zero-Cycle `src/ui/journal-camp-render.ts` Headroom Split (`src/ui/journal-camp.ts` `340 -> 198 < 200` lines):**
+  - Extracted self-contained camp UI DOM helpers & target/treat-pill builders (`CampVitalPill`, `CampVitalPills`, `CampActionButton`, `makeVitalPill`, `makeCampButton`, `syncVitalPills`, `syncCampTargetPills`, and `syncSpecialtyTreatPills`, explicit `.type = "button"`, `<svg aria-hidden="true">` via `icon()`, zero imports from `./journal-camp`, auto-routed cleanly into `ui-journal-modals`) into zero-cycle `src/ui/journal-camp-render.ts` (`157 < 165` lines), slimming `src/ui/journal-camp.ts` from `340 -> 198 < 200` lines while preserving `stepStripIndex`, `createJournalCampSection`, and all existing exports identically.
+- **Domain Tests:**
+  - `tests/unit/platform/input-accessibility.test.ts`: verifies shortcut tooltips in `fish.ts`, `taco.ts`, and `battle-peek-card.ts` (`Close Field Guide (Esc / I)`) and tightens `journal-camp.ts` check to `< 205` lines.
+  - `tests/unit/battle/presentation.test.ts`: verifies `battle-foes.ts` (`< 155` lines) re-exports `createBattlePeekCard` reference-identically (`===`) from zero-cycle `battle-peek-card.ts` (`< 220` lines, `ui-overlays` routing).
+  - `tests/unit/persistence/journal-albums.test.ts`: verifies zero-cycle `journal-camp-render.ts` (`< 170` lines, `ui-journal-modals` routing) and `journal-camp.ts` (`< 205` lines) split.
+- Zero `src/core` edits, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, Chromium & WebKit domain e2e (`minigames`, `battle-systems`, `journal-map`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
+- Gates: full `just check` (`25/25` domain unit files / `358/358` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.3 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 58/58 Chromium & WebKit (`minigames`, `battle-systems`, `journal-map`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

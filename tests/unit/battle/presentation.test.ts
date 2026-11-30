@@ -80,6 +80,10 @@ import {
   fluteNoteIcon as fluteNoteIconDirect,
   talkChoicesShown as talkChoicesShownDirect,
 } from "../../../src/ui/battle-hud-icons";
+import { createBattlePeekCard } from "../../../src/ui/battle-foes";
+import {
+  createBattlePeekCard as createBattlePeekCardDirect,
+} from "../../../src/ui/battle-peek-card";
 import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
 import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
@@ -1289,6 +1293,19 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-hud-icons.ts"));
     expect(matched?.name).toBe("ui-overlays");
+
+    expect(createBattlePeekCard).toBe(createBattlePeekCardDirect);
+    const foesSrc = readFileSync("src/ui/battle-foes.ts", "utf8");
+    const peekCardSrc = readFileSync("src/ui/battle-peek-card.ts", "utf8");
+    expect(foesSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(peekCardSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(peekCardSrc).not.toContain('./battle-foes"');
+    expect(peekCardSrc).not.toContain("./battle-foes'");
+    expect(peekCardSrc).toContain('close.title = "Close Field Guide (Esc / I)";');
+    const matchedPeek = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-peek-card.ts"));
+    expect(matchedPeek?.name).toBe("ui-overlays");
   });
 });
 

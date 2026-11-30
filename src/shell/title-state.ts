@@ -3,8 +3,10 @@ import {
 } from "../core";
 import { evaluateMeritRibbons } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
-import type { MinigameRecords } from "../platform/minigame-records";
+import { defaultMinigameRecords, type MinigameRecords } from "../platform/minigame-records";
 import type { TitleChoiceId } from "../ui/title";
+import { titlePartyCastIds, type TitleContinueMeta } from "../ui/title-continue-meta";
+import { evaluateSlotMastery } from "./save-slots-mastery";
 
 export type TitleMode = "fresh" | "continue" | "confirm";
 export type TitleAction = "continue" | "new-game" | null;
@@ -104,6 +106,24 @@ export function continueDetail(world: World, state: State, records?: MinigameRec
   }
   parts.push(...highlights.slice(0, 2));
   return parts.join(" · ");
+}
+
+/** Projects a saved state & active bookmark slot into Title Continue party/mastery pills. */
+export function buildTitleContinueMeta(
+  world: World, state: State, activeSlot: 1 | 2 | 3, records?: MinigameRecords,
+): TitleContinueMeta {
+  const progress = journalProgress(world, state);
+  const ribbons = evaluateMeritRibbons(world, state, records ?? defaultMinigameRecords());
+  const mastery = evaluateSlotMastery(world, state, {
+    stickersOwned: progress.stickers.owned, stickersTotal: progress.stickers.total,
+    gemsFound: progress.gems.owned, gemsTotal: progress.gems.total,
+    ribbonsEarned: ribbons.earned, ribbonsTotal: ribbons.total,
+  });
+  return {
+    slot: activeSlot, level: mastery.partyLevel, percent: mastery.masteryPercent,
+    complete: mastery.masteryPercent >= 100,
+    partyCastIds: titlePartyCastIds(state.party.map((m) => m.id)),
+  };
 }
 
 /** Projects consecutive input frames into edge-triggered Title Screen navigation input. */

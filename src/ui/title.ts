@@ -1,5 +1,8 @@
 import "./title.css";
 import { element, setAttribute, setText } from "./dom";
+import { createTitleContinueMeta, type TitleContinueMeta } from "./title-continue-meta";
+
+export type { TitleContinueMeta };
 
 export type TitleChoiceId = "continue" | "new-game" | "confirm-yes" | "confirm-no";
 
@@ -17,6 +20,7 @@ export type TitleView = {
   selected: TitleChoiceId;
   /** Under Continue, e.g. "Town plaza · 1 sticker". */
   continueDetail: string;
+  continueMeta?: TitleContinueMeta;
   bookmarks?: TitleBookmarksTriggerView;
 };
 
@@ -166,6 +170,8 @@ export function createTitleScreen(root: HTMLElement): {
   const detail = element("small", "title-option-detail");
   const continueOption = optionButton("title-option", "continue", "Continue", detail,
     chooseLater);
+  const continueMetaRow = createTitleContinueMeta();
+  continueOption.button.append(continueMetaRow.root);
   const newGameOption = optionButton("title-option", "new-game", "New game", null, chooseLater);
   options.append(continueOption.button, newGameOption.button);
 
@@ -235,6 +241,7 @@ export function createTitleScreen(root: HTMLElement): {
         options.prepend(continueOption.button);
       }
       setText(detail, view.continueDetail);
+      continueMetaRow.render(view.mode === "fresh" ? undefined : view.continueMeta);
       setAttribute(options, "aria-hidden", String(view.mode === "confirm"));
       for (const option of all)
         setAttribute(option.button, "aria-selected", String(option.id === view.selected));

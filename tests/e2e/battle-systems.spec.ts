@@ -2982,4 +2982,128 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Battle Field Guide Peek (I) shows live SKY weather resonance row (1280x720 + 874x402)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const verifyPeekSky = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "plaza", 2001);
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        await runQaCommands(page, ["weather sunshower"]);
+        await expect(page.locator("html")).toHaveAttribute("data-weather", "sunshower");
+
+        await enterFrogBattle(page);
+        await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+        await step(page, 6);
+
+        const weatherPill = page.locator(".battle-weather-pill");
+        await expect(weatherPill).toBeVisible();
+        await expect(weatherPill).toHaveAttribute("data-weather", "sunshower");
+
+        // Open Field Guide Peek (I): weather pill yields while SKY row shows live resonance!
+        await page.keyboard.press("KeyI");
+        const peekCard = page.locator(".battle-peek-card");
+        await expect(peekCard).toBeVisible();
+        await expect(weatherPill).toBeHidden();
+
+        const skyRow = peekCard.locator(".battle-peek-row.is-sky");
+        await expect(skyRow).toBeVisible();
+        await expect(skyRow.locator(".battle-peek-label")).toHaveText("SKY");
+        await expect(skyRow.locator(".battle-peek-sky-text")).toHaveText(
+          "Rainbow Sunshower · +2 Curious/Hungry Calm resonance",
+        );
+
+        const peekBox = await peekCard.boundingBox();
+        const skyBox = await skyRow.boundingBox();
+        const dlgBox = await page.locator(".sticker-dialogue").boundingBox();
+        if (peekBox === null || skyBox === null || dlgBox === null) {
+          throw new Error(`Expected peek/sky/dialogue bounding boxes at ${width}x${height}`);
+        }
+        expect(peekBox.x).toBeGreaterThanOrEqual(0);
+        expect(peekBox.y).toBeGreaterThanOrEqual(0);
+        expect(peekBox.x + peekBox.width).toBeLessThanOrEqual(width);
+        expect(peekBox.y + peekBox.height).toBeLessThanOrEqual(height);
+        expect(skyBox.x).toBeGreaterThanOrEqual(peekBox.x);
+        expect(skyBox.y).toBeGreaterThanOrEqual(peekBox.y);
+        expect(skyBox.x + skyBox.width).toBeLessThanOrEqual(peekBox.x + peekBox.width + 1);
+        expect(skyBox.y + skyBox.height).toBeLessThanOrEqual(peekBox.y + peekBox.height + 1);
+        expect(overlaps(peekBox, dlgBox), `Peek overlaps dialogue at ${width}x${height}`).toBe(
+          false,
+        );
+
+        if (checkTouch) {
+          const energyBox = await page.locator(".battle-energy").boundingBox();
+          if (energyBox !== null) {
+            expect(
+              overlaps(peekBox, energyBox),
+              `Peek overlaps .battle-energy at ${width}x${height}`,
+            ).toBe(false);
+          }
+          const docOverflow = await page.evaluate(
+            (w) => document.documentElement.scrollWidth > w,
+            width,
+          );
+          expect(docOverflow).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(180);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        await page.keyboard.press("Escape");
+        await expect(peekCard).toBeHidden();
+        await expect(weatherPill).toBeVisible();
+      };
+
+      try {
+        // 1. Desktop 1280x720 + verify Clear sky strictly hides SKY row.
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyPeekSky(1280, 720, "art/review/m578-battle-peek-sky-1280.jpg", false);
+
+        await runQaCommands(page, ["weather clear"]);
+        await expect(page.locator(".battle-weather-pill")).toBeHidden();
+        await page.keyboard.press("KeyI");
+        await expect(page.locator(".battle-peek-card")).toBeVisible();
+        await expect(page.locator(".battle-peek-row.is-sky")).toBeHidden();
+        await page.keyboard.press("Escape");
+
+        // 2. Phone touch 874x402.
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyPeekSky(874, 402, "art/review/m578-battle-peek-sky-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await runQaCommands(page, ["weather clear"]).catch(() => undefined);
+        await page.evaluate(() => {
+          localStorage.removeItem("CapacitorStorage.cloverhollow-weather");
+          localStorage.removeItem("cloverhollow-weather-mode");
+          window.__cloverhollow?.save.clear();
+        });
+      }
+    },
+  );
 });

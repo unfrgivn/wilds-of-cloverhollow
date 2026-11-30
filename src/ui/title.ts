@@ -170,9 +170,11 @@ export function createTitleScreen(root: HTMLElement): {
   const detail = element("small", "title-option-detail");
   const continueOption = optionButton("title-option", "continue", "Continue", detail,
     chooseLater);
+  continueOption.button.title = "Continue saved adventure (Enter)";
   const continueMetaRow = createTitleContinueMeta();
   continueOption.button.append(continueMetaRow.root);
   const newGameOption = optionButton("title-option", "new-game", "New game", null, chooseLater);
+  newGameOption.button.title = "Start a new adventure in Cloverhollow";
   options.append(continueOption.button, newGameOption.button);
 
   const bookmarksButton = element("button", "title-bookmarks-btn");
@@ -211,8 +213,10 @@ export function createTitleScreen(root: HTMLElement): {
   const buttons = element("div", "title-confirm-buttons");
   const yes = optionButton("title-confirm-button", "confirm-yes", "Yes, start over", null,
     chooseLater);
+  yes.button.title = "Replace current save and start over";
   const no = optionButton("title-confirm-button", "confirm-no", "No, go back", null,
     chooseLater);
+  no.button.title = "Keep current save and go back (Esc)";
   buttons.append(yes.button, no.button);
   card.append(confirmText, buttons);
   confirm.append(card);
@@ -262,6 +266,11 @@ export function createTitleScreen(root: HTMLElement): {
       bookmarksButton.hidden = false;
       setAttribute(bookmarksButton, "data-slot", String(bm.activeSlot));
       setAttribute(bookmarksButton, "aria-hidden", String(hiddenByConfirm));
+      setAttribute(
+        bookmarksButton,
+        "title",
+        `Open Storybook Save Bookmarks (${mode === "gamepad" ? "Y" : "B"})`,
+      );
       bookmarksButton.tabIndex = hiddenByConfirm ? -1 : 0;
       setText(bookmarksLabel, `Bookmark ${bm.activeSlot} · Save Slots`);
       bookmarkDots.forEach((dot, idx) => {

@@ -187,7 +187,15 @@ test.describe("onboarding and title flow", () => {
         await bootGame(page);
         await expect(page.locator(".title-screen")).toBeVisible();
         await expect(page.locator(".title-option-label")).toHaveText(["New game"]);
+        await expect(page.locator('.title-option[data-id="new-game"]')).toHaveAttribute(
+          "title",
+          "Start a new adventure in Cloverhollow",
+        );
         await expect(page.locator(".title-bookmarks-btn")).toBeVisible();
+        await expect(page.locator(".title-bookmarks-btn")).toHaveAttribute(
+          "title",
+          "Open Storybook Save Bookmarks (B)",
+        );
         expect(await titleMode(page)).toBe("fresh");
         expect(await page.evaluate(() => window.__cloverhollow?.isPaused())).toBe(false);
 
@@ -274,6 +282,18 @@ test.describe("onboarding and title flow", () => {
       await expect(page.locator(".title-option-label")).toHaveText(["Continue", "New game"]);
       await expect(page.locator(".title-option-detail")).toHaveText("Kitchen · 0 stickers");
       await expect(page.locator(".title-option").first()).toHaveAttribute("aria-selected", "true");
+      await expect(page.locator('.title-option[data-id="continue"]')).toHaveAttribute(
+        "title",
+        "Continue saved adventure (Enter)",
+      );
+      await expect(page.locator('.title-option[data-id="new-game"]')).toHaveAttribute(
+        "title",
+        "Start a new adventure in Cloverhollow",
+      );
+      await expect(page.locator(".title-bookmarks-btn")).toHaveAttribute(
+        "title",
+        "Open Storybook Save Bookmarks (B)",
+      );
 
       await page.keyboard.press("Enter");
       await step(page, 1);
@@ -289,6 +309,14 @@ test.describe("onboarding and title flow", () => {
       await expect(page.locator(".title-option").nth(1)).toHaveAttribute("aria-selected", "true");
       await press(page, "z");
       expect(await titleMode(page)).toBe("confirm");
+      await expect(page.locator('.title-confirm-button[data-id="confirm-yes"]')).toHaveAttribute(
+        "title",
+        "Replace current save and start over",
+      );
+      await expect(page.locator('.title-confirm-button[data-id="confirm-no"]')).toHaveAttribute(
+        "title",
+        "Keep current save and go back (Esc)",
+      );
       await expect(page.locator(".title-confirm-button").nth(1)).toHaveAttribute(
         "aria-selected",
         "true",

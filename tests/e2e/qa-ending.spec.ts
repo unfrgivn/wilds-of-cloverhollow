@@ -335,6 +335,18 @@ test.describe("QA Tools and Ending Credits", () => {
 
       const creditsScreen = page.locator(".credits-screen");
       await expect(creditsScreen).toBeVisible();
+      await expect(creditsScreen).toHaveAttribute(
+        "title",
+        "Return to Title Screen (Enter / Space)",
+      );
+      await expect(page.locator(".credits-thanks")).toHaveAttribute(
+        "title",
+        "Return to Title Screen (Enter / Space)",
+      );
+      await expect(page.locator(".credits-postcard")).toHaveAttribute(
+        "title",
+        "Click or press P/S to save · 1–4 / [/] Frame · T Stamp",
+      );
       await expect(page.locator(".credits-entry-image").first()).toBeVisible();
       const cardOverflows = await page.evaluate(() => {
         const issues: string[] = [];

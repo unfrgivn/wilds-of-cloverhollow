@@ -18745,6 +18745,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`economy-clubhouse`, `minigames`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `389/389` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 KiB < 360 kB`, max app chunk `render-engine` `419.7 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 49/49 Chromium & WebKit (`economy-clubhouse`, `minigames`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 580: Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (`src/shell/battle-loadout.ts`, `src/shell/battle-view-model.ts`, `src/ui/battle-peek.ts`, `src/ui/battle-peek-card.ts`, `src/ui/battle-weather-pill.css`) + Title Screen & Ending Credits Zero-Churn Desktop Hover Tooltips (`src/ui/title.ts`, `src/ui/credits.ts`) **Status:** ✅ Completed (2026-11-30)
+- Completes **9-of-9 Complete Tactical Intel Rows** inside **Battle Field Guide
+  Peek (`I`)** (`INTENT`, `STATUS`, `ODDS`, **`SKY`**, `PINS`, `BLESSINGS`,
+  `ENCORE`, `FEELINGS`, `TREATS`) while closing desktop hover tooltips on Title
+  Screen & Ending Credits with zero baseline diffs:
+  - **Battle Peek Live `SKY` Row (`src/shell/battle-loadout.ts` `137`,
+    `src/shell/battle-view-model.ts` `268 < 270`, `src/ui/battle-peek.ts` `287`,
+    `src/ui/battle-peek-card.ts` `219`, `src/ui/battle-weather-pill.css` `96`):**
+    exported pure `formatPeekWeatherSummary`, threaded `weatherNote` cleanly
+    through `battlePeekData`, mounted teal-blue `SKY` pill directly below `ODDS`
+    (strictly hidden on `clear` sky, indoor arenas, and `ui-gallery`!), hid
+    `.battle-weather-pill` defensively while Peek is open, and enforced
+    `@media (forced-colors: active)` & phone touch clearance (`874×402`).
+  - **Title Screen & Ending Credits Tooltips (`src/ui/title.ts` `285`,
+    `src/ui/credits.ts` `289`):** wired creation-time & signature-gated desktop
+    hover `title` tooltips on `Continue`, `New game`, `Bookmark N · Save Slots`
+    (`(B)`/`(Y)`), `Yes`/`No` confirm buttons, and Ending Credits return cue
+    with zero CSS/pixel changes (`title-continue` & `ending-credits-1280`
+    100.000% pixel-identical!).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle.css`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/onboarding-title.spec.ts` +
+  `tests/e2e/qa-ending.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m578-battle-peek-sky-1280.jpg` and
+  `m578-battle-peek-sky-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 392 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.76 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 55/55
+  Chromium & WebKit `battle-systems` + `onboarding-title` + `qa-ending`, and
+  5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
 
 
 

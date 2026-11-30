@@ -145,7 +145,10 @@ import {
   formatMaddieRouteStopsBadge,
   maddieHintPortraitExpression,
 } from "../../../src/ui/maddie-hint";
-import { formatLandmarkPinAriaLabel } from "../../../src/ui/map-fullscreen-layers";
+import {
+  formatLandPinAriaLabel,
+  formatLandmarkPinAriaLabel,
+} from "../../../src/ui/map-fullscreen-layers";
 import {
   createInspectorExploreStatus,
   evaluateLandExploration,
@@ -1075,8 +1078,10 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
     const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
     expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
-    expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
+    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
     expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(225);
     expect(mapHudSrc).toContain("map-fs-explored-pill");
     expect(mapHudSrc).toContain("createInspectorExploreStatus");
@@ -1153,10 +1158,31 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(mapPolishSrc).toContain('"aria-valuemin", "0"');
     expect(mapPolishSrc).toContain('"aria-valuemax"');
     expect(mapPolishSrc).toContain('"aria-valuenow"');
+    expect(mapPolishSrc).toContain('"aria-valuetext"');
     expect(mapPolishSrc).toContain('"aria-label"');
+    expect(mapPolishSrc).toContain('"title", `${progressLabel} (${p.percent}%)`');
+    expect(mapPolishSrc).toContain('"Fae is currently here"');
+    expect(mapPolishSrc).toContain('"Area explored & stamped in your Explorer Book"');
+    expect(mapPolishSrc).toContain('"Not yet visited — explore to stamp!"');
     expect(mapPolishSrc).toContain('"aria-hidden", "true"');
 
-    // Fullscreen Valley Map landmark pin visited checkmarks & VoiceOver labels (Milestone 506)
+    // Fullscreen Valley Map land/landmark pin tooltips & VoiceOver labels (M506 + M571)
+    expect(
+      formatLandPinAriaLabel({ name: "Cloverhollow", busStop: true }, { busStop: "unlocked" }),
+    ).toBe("Cloverhollow (Bus stop unlocked)");
+    expect(
+      formatLandPinAriaLabel({ name: "Bubblegum Bay", busStop: true }, { busStop: "on-foot" }),
+    ).toBe("Bubblegum Bay (Bus stop on foot)");
+    expect(formatLandPinAriaLabel({ name: "Pinecone Pass", busStop: true })).toBe(
+      "Pinecone Pass (Bus stop unlocked)",
+    );
+    expect(formatLandPinAriaLabel({ name: "Whispering Woods", busStop: false })).toBe(
+      "Inspect Whispering Woods",
+    );
+    expect(mapLayersSrc).toContain('setAttribute(btn, "aria-label", landLabel)');
+    expect(mapLayersSrc).toContain('setAttribute(btn, "title", landLabel)');
+    expect(mapLayersSrc).toContain('setAttribute(btn, "aria-label", landmarkLabel)');
+    expect(mapLayersSrc).toContain('setAttribute(btn, "title", landmarkLabel)');
     expect(
       formatLandmarkPinAriaLabel(
         { name: "Meadow Park", isCurrent: true, hasActiveBoss: false, hasUnfoundGem: true },

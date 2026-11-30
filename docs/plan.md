@@ -18523,6 +18523,46 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/presentation.test.ts`, Chromium + WebKit domain e2e (`battle-systems`, `minigames`, `save-slots`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `385/385` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 64/64 Chromium & WebKit (`battle-systems`, `minigames`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 572: Whole-Valley Interactive Map, Chronicle Campaign, Dream Blessings & Clubhouse Visiting Friends W3C ARIA 1.2 `aria-valuetext` & Hover Tooltip Closure (`src/ui/map-fullscreen-layers.ts`, `src/ui/map-fullscreen-polish.ts`, `src/ui/journal-chronicle-acts.ts`, `src/ui/journal-chronicle-ribbon.ts`, `src/ui/journal-blessings.ts`, `src/ui/decor-picker-visitors.ts`) **Status:** ✅ Completed (2026-11-30)
+- Closes W3C ARIA 1.2 `aria-valuetext`, descriptive `aria-label`, and desktop
+  hover `title` tooltips across 4 interactive RPG screens with zero new CSS
+  files and zero visual regression:
+  - **Fullscreen Interactive Valley Map (`src/ui/map-fullscreen-layers.ts`
+    `167`, `src/ui/map-fullscreen-polish.ts` `151`):** exported pure
+    `formatLandPinAriaLabel` (`Bus stop unlocked` / `Bus stop on foot` /
+    `Inspect <Name>`) wiring `aria-label` + `title` on every revealed land pin,
+    matching `title` tooltips across all 54 landmark pins, `aria-valuetext` +
+    `title` on the Inspector's Landmarks Explored `role="progressbar"`, and
+    3-state visit-status tooltips on `.map-fs-visit-badge`.
+  - **Valley Chronicle 4-Act Story & Field Treasures Dream Blessings
+    (`src/ui/journal-chronicle-acts.ts` `144`,
+    `src/ui/journal-chronicle-ribbon.ts` `59`, `src/ui/journal-blessings.ts`
+    `224`):** added `aria-label` + `title` on all 4 Act cards and
+    `aria-valuetext` + `title` across all 4 Act bars, the Grand Campaign
+    Progress Ribbon, and the Dream Blessings meter.
+  - **Clubhouse Room Decor Cozy Style & Visiting Friends
+    (`src/ui/decor-picker-visitors.ts` `192`):** added `aria-valuetext` +
+    `title` on `.decor-style-meter` plus descriptive `aria-label` + `title` on
+    `Invite Next Friend` and every Visiting Friend invite chip (strict `spec.md`
+    §1.2 Milo-safe).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/economy/garden-workbench.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts` + `tests/e2e/economy-clubhouse.spec.ts`,
+  review capture strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review capture `art/review/m571-chronicle-acts-1280.jpg` independently
+  verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 385 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.68 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 54/54
+  Chromium & WebKit `journal-map` + `economy-clubhouse`, and 5/5 Chromium
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
 
 
 

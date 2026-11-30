@@ -8,6 +8,19 @@ import type { AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
 import { getVisitedAreas } from "../platform/visited-areas";
 
+/** Builds a descriptive VoiceOver aria-label & hover tooltip for a Fullscreen Map land pin. */
+export function formatLandPinAriaLabel(
+  land: Pick<JournalMapLand, "name" | "busStop">,
+  pin?: Pick<AtlasPinSummary, "busStop">,
+): string {
+  if (land.busStop) {
+    return pin?.busStop === "on-foot"
+      ? `${land.name} (Bus stop on foot)`
+      : `${land.name} (Bus stop unlocked)`;
+  }
+  return `Inspect ${land.name}`;
+}
+
 /** Builds a descriptive VoiceOver aria-label for a Fullscreen Valley Map landmark pin. */
 export function formatLandmarkPinAriaLabel(
   lm: Pick<MapLandmark, "name" | "isCurrent" | "hasActiveBoss" | "hasUnfoundGem">,
@@ -46,6 +59,9 @@ export function renderFullscreenLands(
     btn.style.left = `${land.x}px`;
     btn.style.top = `${land.y}px`;
     setAttribute(btn, "data-land", land.id);
+    const landLabel = formatLandPinAriaLabel(land, pin);
+    setAttribute(btn, "aria-label", landLabel);
+    setAttribute(btn, "title", landLabel);
     if (land.busStop) {
       const stop = element("span", "map-fs-stop");
       const onFoot = pin?.busStop === "on-foot";
@@ -125,7 +141,9 @@ export function renderFullscreenLandmarks(
       setAttribute(btn, "data-land", lm.landId);
       setAttribute(btn, "data-kind", lm.kind);
       setAttribute(btn, "data-visited", String(visited));
-      setAttribute(btn, "aria-label", formatLandmarkPinAriaLabel(lm, visited));
+      const landmarkLabel = formatLandmarkPinAriaLabel(lm, visited);
+      setAttribute(btn, "aria-label", landmarkLabel);
+      setAttribute(btn, "title", landmarkLabel);
       btn.classList.toggle("is-current", lm.isCurrent);
       btn.classList.toggle("is-visited", visited);
       btn.classList.toggle("has-boss", lm.hasActiveBoss);

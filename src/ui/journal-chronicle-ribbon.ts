@@ -31,6 +31,8 @@ export function buildCampaignProgressRibbon(summary: CampaignActsSummary): HTMLE
   setAttribute(pill, "aria-atomic", "true");
   pill.textContent = formatCampaignProgressLabel(summary);
 
+  const trackLabel =
+    `4-Act Campaign progress: ${summary.beatsDone} of ${summary.beatsTotal} story beats completed`;
   const track = element("div", "journal-acts-ribbon-track", ribbon);
   setAttribute(track, "role", "progressbar");
   setAttribute(track, "aria-valuemin", "0");
@@ -38,9 +40,11 @@ export function buildCampaignProgressRibbon(summary: CampaignActsSummary): HTMLE
   setAttribute(track, "aria-valuenow", String(summary.beatsDone));
   setAttribute(
     track,
-    "aria-label",
-    `4-Act Campaign progress: ${summary.beatsDone} of ${summary.beatsTotal} story beats completed`,
+    "aria-valuetext",
+    `${summary.beatsDone}/${summary.beatsTotal} beats (${pct}%)`,
   );
+  setAttribute(track, "aria-label", trackLabel);
+  setAttribute(track, "title", `${trackLabel} (${pct}%)`);
   const fill = element("span", "journal-acts-ribbon-fill", track);
   fill.style.width = `${pct}%`;
 

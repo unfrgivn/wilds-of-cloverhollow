@@ -85,11 +85,14 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
   const head = element("div", "journal-treasures-blessings-head");
   const label = element("span", "journal-treasures-blessings-label");
   const meter = element("div", "journal-blessings-meter");
+  const initialLabel = formatBlessingsProgressLabel(0, totalCount);
   meter.setAttribute("role", "progressbar");
   meter.setAttribute("aria-valuemin", "0");
   meter.setAttribute("aria-valuemax", String(totalCount));
   meter.setAttribute("aria-valuenow", "0");
-  meter.setAttribute("aria-label", formatBlessingsProgressLabel(0, totalCount));
+  meter.setAttribute("aria-valuetext", `0/${totalCount} (0%)`);
+  meter.setAttribute("aria-label", initialLabel);
+  meter.setAttribute("title", initialLabel);
   const meterFill = element("div", "journal-blessings-meter-fill");
   meter.append(meterFill);
   head.append(label, meter);
@@ -180,8 +183,10 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
       meter.classList.toggle("is-complete", summary.complete);
       setAttribute(meter, "aria-valuemax", String(summary.total));
       setAttribute(meter, "aria-valuenow", String(summary.active));
+      setAttribute(meter, "aria-valuetext", `${summary.active}/${summary.total} (${pct}%)`);
       const progressLabel = formatBlessingsProgressLabel(summary.active, summary.total);
       setAttribute(meter, "aria-label", progressLabel);
+      setAttribute(meter, "title", progressLabel);
       meterFill.style.width = `${pct}%`;
 
       activeEntries = activeBlessings;

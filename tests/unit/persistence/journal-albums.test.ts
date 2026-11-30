@@ -167,6 +167,12 @@ import {
   formatSkillCardSummary,
   isTier3SignatureSkill as isTier3SignatureSkillDirect,
 } from "../../../src/ui/journal-skill-book-card";
+import {
+  formatValleyGameCardSummary as formatValleyGameCardSummaryArcade,
+} from "../../../src/ui/journal-arcade";
+import {
+  formatValleyGameCardSummary as formatValleyGameCardSummaryDirect,
+} from "../../../src/ui/journal-arcade-card";
 import { parseRibbonProgress } from "../../../src/ui/journal-ribbons";
 import {
   parseRibbonProgress as parseRibbonProgressDirect,
@@ -2400,5 +2406,16 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       '"aria-valuetext", `${summary.active}/${summary.total} (${pct}%)`',
     );
     expect(blessingsTs).toContain('setAttribute(meter, "title", progressLabel);');
+
+    // Milestone 572: pure zero-cycle journal-arcade-card headroom split in ui-journal-modals
+    expect(formatValleyGameCardSummaryArcade).toBe(formatValleyGameCardSummaryDirect);
+    const arcadeMainTs = readFileSync("src/ui/journal-arcade.ts", "utf8");
+    const arcadeCardTs = readFileSync("src/ui/journal-arcade-card.ts", "utf8");
+    expect(arcadeMainTs.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(arcadeCardTs.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(arcadeCardTs).not.toMatch(/from\s+["']\.\/journal-arcade["']/);
+    expect(arcadeCardTs).toContain('btn.type = "button";');
+    expect(arcadeCardTs).toContain('svg.setAttribute("aria-hidden", "true");');
+    expect(modalGroup?.test.test("/src/ui/journal-arcade-card.ts")).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import "./journal-jukebox.css";
 import { setAttribute } from "./dom";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  stepToolbarButtonFocus,
 } from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
@@ -206,19 +207,10 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
-    const barBtns = [
-      ...filterBtns.map((item) => item.btn),
+    if (stepToolbarButtonFocus([
+      ...filterBtns.map((f) => f.btn),
       prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn, nowEnhancer.jumpBtn,
-    ].filter((btn) => !btn.disabled && !btn.hidden);
-    const barIdx = barBtns.findIndex((btn) => btn === document.activeElement);
-    if (barIdx !== -1 && (
-      key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End"
-    )) {
-      stop(); const len = barBtns.length;
-      const targetIdx = key === "Home" ? 0 : key === "End" ? len - 1
-        : (barIdx + (key === "ArrowRight" ? 1 : -1) + len) % len;
-      barBtns[targetIdx]?.focus({ preventScroll: true }); return true;
-    }
+    ], document.activeElement, key)) { stop(); return true; }
     const visible = activeFilter === "stingers"
       ? stingerDeck.buttons : trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.btn);
     if (visible.length === 0) return true;

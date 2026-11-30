@@ -19,6 +19,8 @@ import {
   type CritterBodyFrame,
   type State,
 } from "../../../src/core";
+import * as bestiaryMod from "../../../src/core/bestiary";
+import * as bestiaryCatalogMod from "../../../src/core/bestiary-catalog";
 import * as bossProfiles from "../../../src/core/boss-profiles";
 import * as bossProfilesExpansion from "../../../src/core/boss-profiles-expansion";
 import { combineInputFrames } from "../../../src/platform/gamepad";
@@ -2295,5 +2297,22 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(shrineSrc).toContain(
         "if (!event.shiftKey && stepEncoreShelfPipFocus(shelfPips, document.activeElement, code))",
       );
+
+      // Milestone 572: pure zero-cycle bestiary-catalog headroom split in core-engine
+      expect(bestiaryMod.CHECK_STYLE_LABELS).toBe(bestiaryCatalogMod.CHECK_STYLE_LABELS);
+      expect(bestiaryMod.CRITTER_REGION_HINTS).toBe(bestiaryCatalogMod.CRITTER_REGION_HINTS);
+      expect(bestiaryMod.BOSS_PHASE2_TIPS).toBe(bestiaryCatalogMod.BOSS_PHASE2_TIPS);
+      expect(bestiaryMod.baseCritterDodgePct).toBe(bestiaryCatalogMod.baseCritterDodgePct);
+      expect(bestiaryMod.checkStyleInfo).toBe(bestiaryCatalogMod.checkStyleInfo);
+      expect(bestiaryMod.bestiaryRegionHint).toBe(bestiaryCatalogMod.bestiaryRegionHint);
+      const bestiarySrc = readFileSync("src/core/bestiary.ts", "utf8");
+      const bestiaryCatalogSrc = readFileSync("src/core/bestiary-catalog.ts", "utf8");
+      expect(bestiarySrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(bestiaryCatalogSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(bestiaryCatalogSrc).not.toMatch(/from\s+["']\.\/bestiary["']/);
+      const matchedBestiaryCatalog = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/core/bestiary-catalog.ts"));
+      expect(matchedBestiaryCatalog?.name).toBe("core-engine");
     });
 });

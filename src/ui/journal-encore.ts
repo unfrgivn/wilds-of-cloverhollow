@@ -8,6 +8,7 @@ import {
 import { createJournalMeterBar } from "./journal-meter-bar";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  stepToolbarButtonFocus,
 } from "./journal-nav";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
@@ -246,10 +247,14 @@ export function createJournalEncoreCase(options?: {
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
+    const active = document.activeElement;
+    if (stepToolbarButtonFocus(ENCORE_CASE_FILTERS.map((k) => filterBtns[k]), active, key)) {
+      stop(); return true;
+    }
     const len = tiles.length;
     if (len === 0) return true;
     const stepCols = gridColumnCount(tiles);
-    const idx = tiles.findIndex((tile) => tile === document.activeElement);
+    const idx = tiles.findIndex((tile) => tile === active);
     const next = stepGridCardIndex(idx, len, key, stepCols);
     if (next !== null) {
       stop();

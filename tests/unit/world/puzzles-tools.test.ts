@@ -129,6 +129,8 @@ import {
   SOLAR_BEAM_COLOR,
   prismBeamColor,
 } from "../../../src/render/puzzles-render";
+import * as puzzlesRenderFxMod from "../../../src/render/puzzles-render-fx";
+import * as puzzlesRenderGeomMod from "../../../src/render/puzzles-render-geom";
 import {
   BOSS_CHEST_TEXTURE_KEYS,
   type VfxTextureKey,
@@ -2203,5 +2205,24 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/core/playground-start.ts"));
     expect(matchedPlaygroundStart?.name).toBe("core-engine");
+
+    // Milestone 572: pure zero-cycle, Pixi-free puzzles-render-geom headroom split
+    expect(puzzlesRenderFxMod.SOLAR_BEAM_COLOR).toBe(puzzlesRenderGeomMod.SOLAR_BEAM_COLOR);
+    expect(puzzlesRenderFxMod.LANTERN_BEAM_COLOR).toBe(puzzlesRenderGeomMod.LANTERN_BEAM_COLOR);
+    expect(puzzlesRenderFxMod.prismBeamColor).toBe(puzzlesRenderGeomMod.prismBeamColor);
+    expect(puzzlesRenderFxMod.polygonCenter).toBe(puzzlesRenderGeomMod.polygonCenter);
+    expect(puzzlesRenderFxMod.pushableFrame).toBe(puzzlesRenderGeomMod.pushableFrame);
+    expect(puzzlesRenderFxMod.mirrorArms).toBe(puzzlesRenderGeomMod.mirrorArms);
+    expect(puzzlesRenderFxMod.goalAnchor).toBe(puzzlesRenderGeomMod.goalAnchor);
+    const puzzlesFxSrc = readFileSync("src/render/puzzles-render-fx.ts", "utf8");
+    const puzzlesGeomSrc = readFileSync("src/render/puzzles-render-geom.ts", "utf8");
+    expect(puzzlesFxSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(puzzlesGeomSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(puzzlesGeomSrc).not.toMatch(/from\s+["']pixi\.js["']/);
+    expect(puzzlesGeomSrc).not.toMatch(/from\s+["']\.\/puzzles-render-fx["']/);
+    const matchedPuzzlesGeom = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/render/puzzles-render-geom.ts"));
+    expect(matchedPuzzlesGeom?.name).toBe("render-engine");
   });
 });

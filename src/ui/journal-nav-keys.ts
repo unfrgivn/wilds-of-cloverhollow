@@ -190,3 +190,28 @@ export function mapLandStepDelta(event: ModalDigitKeyEvent): -1 | 0 | 1 {
   if (!event.shiftKey && (event.code === "Comma" || event.key === ",")) return -1;
   return !event.shiftKey && (event.code === "Period" || event.key === ".") ? 1 : 0;
 }
+
+export type ToolbarFocusable = {
+  hidden?: boolean | "until-found";
+  disabled?: boolean;
+  focus: (opts?: { preventScroll?: boolean }) => void;
+};
+
+/** Roves focus horizontally across visible enabled toolbar/filter buttons (Arrows/Home/End). */
+export function stepToolbarButtonFocus(
+  buttons: readonly ToolbarFocusable[],
+  active: unknown,
+  key: string,
+): boolean {
+  if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") {
+    return false;
+  }
+  const visible = buttons.filter((b) => !b.hidden && !b.disabled);
+  const idx = visible.findIndex((b) => b === active);
+  if (idx === -1 || visible.length === 0) return false;
+  const next = key === "Home" ? 0 : key === "End" ? visible.length - 1
+    : key === "ArrowRight" ? (idx + 1) % visible.length
+      : (idx - 1 + visible.length) % visible.length;
+  visible[next]?.focus({ preventScroll: true });
+  return true;
+}

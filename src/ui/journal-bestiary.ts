@@ -12,7 +12,7 @@ import {
 } from "./journal-bestiary-detail";
 import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex,
+  modalDigitIndex, stepToolbarButtonFocus,
 } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type { BestiaryFilter } from "../core";
@@ -205,6 +205,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       if (isModalDismissKey(event)) { stop(); close(); }
       else if (isModalActivateKey(event) &&
         active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
+      else if (stepToolbarButtonFocus([...filterButtons.values()], active, key)) { stop(); }
       else if (noMod && (key === "ArrowLeft" || key === "ArrowRight")) {
         stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
       } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {

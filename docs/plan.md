@@ -18564,5 +18564,18 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 573: 100% Journal Modal Filter-Bar Horizontal Roving Keyboard Navigation (`stepToolbarButtonFocus` in `src/ui/journal-nav-keys.ts` Wired Across All 5 Remaining Filter-Bar Modals) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`290`-Line) `src/` Modules (`src/ui/journal-arcade-card.ts`, `src/render/puzzles-render-geom.ts`, `src/core/bestiary-catalog.ts`) (Elevation Track E19HE) **Status:** ✅ Completed (2026-11-30)
+- **100% Journal Modal Filter-Bar Horizontal Roving Keyboard Navigation (`stepToolbarButtonFocus`):**
+  - Exported `ToolbarFocusable` and `stepToolbarButtonFocus` in `src/ui/journal-nav-keys.ts` (`217` lines, re-exported reference-identically `===` from `src/ui/journal-nav.ts` `287 <= 290` lines) for horizontal wrap-around (`ArrowLeft`/`ArrowRight`/`Home`/`End`) skipping hidden/disabled buttons while letting `ArrowDown`/`ArrowUp` fall through cleanly into each modal's card grid.
+  - Wired `stepToolbarButtonFocus(...)` cleanly into `handleKeydown` across all 5 remaining filter-bar Journal modals: `src/ui/journal-encore.ts` (`272 < 275`), `src/ui/journal-ribbons.ts` (`283 < 288`), `src/ui/journal-badges.ts` (`289 <= 290`), `src/ui/journal-bestiary.ts` (`225 < 230`), and `src/ui/journal-jukebox.ts` (`229 < 240`, replacing its inline toolbar loop).
+- **Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`290`-Line) `src/` Modules:**
+  - `src/ui/journal-arcade-card.ts` (`79 < 105` lines, zero imports from `./journal-arcade`, auto-routed cleanly into `ui-journal-modals`) extracted from `src/ui/journal-arcade.ts` (`290 -> 218 < 220` lines), re-exporting `formatValleyGameCardSummary` reference-identically (`===`).
+  - `src/render/puzzles-render-geom.ts` (`61 < 95` lines, 100% Pixi-free & DOM-free, zero imports from `./puzzles-render-fx`, auto-routed cleanly into `render-engine`) extracted from `src/render/puzzles-render-fx.ts` (`290 -> 204 < 225` lines), re-exporting every extracted public constant, type, and function reference-identically (`===`).
+  - `src/core/bestiary-catalog.ts` (`149 < 165` lines, 100% pure, zero imports from `./bestiary`, auto-routed cleanly into `core-engine`) extracted from `src/core/bestiary.ts` (`290 -> 155 < 165` lines), re-exporting every extracted public type, constant, and function reference-identically (`===`).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: folded strictly into domain unit suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/economy/minigames.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, and `tests/unit/battle/presentation.test.ts`) plus Chromium & WebKit e2e (`journal-map`, `puzzles-playground`, `audio-gamepad`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `385/385` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 72/72 Chromium & WebKit (`journal-map`, `puzzles-playground`, `audio-gamepad`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

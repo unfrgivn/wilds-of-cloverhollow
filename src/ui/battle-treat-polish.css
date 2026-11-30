@@ -1,0 +1,108 @@
+.battle-treat-tray .battle-treat-title {
+  top: -24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 6px;
+  -webkit-touch-callout: none;
+}
+@media (min-width: 1000px) { .battle-treat-tray { padding-top: 16px; } }
+.battle-treat-actor-slot {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+}
+.battle-treat-actor-slot[hidden],
+.battle-treat-detail[hidden],
+.battle-treat-detail-tag[hidden] { display: none; }
+.battle-treat-actor-medallion { flex: 0 0 auto; }
+.battle-treat-title-text { display: inline-block; line-height: 1.2; }
+
+.battle-treat-item {
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+  -webkit-touch-callout: none;
+}
+.battle-treat-item:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.battle-treat-item.is-favourite {
+  background: #fff6ec;
+  box-shadow: inset 4px 0 0 #e6a06e, 0 3px 0 #e0c3a2;
+}
+.battle-treat-item.is-revive {
+  background: #eef9f1;
+  box-shadow: inset 4px 0 0 #4f9e66, 0 3px 0 #b8d8c2;
+}
+.battle-treat-item.is-revive .battle-treat-count {
+  padding: 2px 6px;
+  border: 1.5px solid #4f9e66;
+  border-radius: 999px;
+  background: #d6f2df;
+  color: #215733;
+}
+.battle-treat-item.is-favourite[aria-selected="true"] {
+  background: var(--sticker-green);
+  box-shadow: inset 4px 0 0 #d9824f, 0 4px 0 var(--sticker-ink);
+}
+.battle-treat-item.is-revive[aria-selected="true"] {
+  background: var(--sticker-green);
+  box-shadow: inset 4px 0 0 #3a8551, 0 4px 0 var(--sticker-ink);
+}
+
+.battle-treat-detail {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-top: 1.5px dashed #47321f38;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #5b4027;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.battle-treat-detail-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1.5px solid #47321f66;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.battle-treat-detail-tag.is-revive { border-color: #3f8c56; background: #dcf5e3; color: #215733; }
+.battle-treat-detail-tag.is-fav { border-color: #c97a5a; background: #fde8d8; color: #7c351e; }
+.battle-treat-detail-text { display: block; overflow-wrap: anywhere; }
+
+@media (hover: hover) and (pointer: fine) {
+  .battle-treat-item:not([aria-selected="true"]):hover { background: #fff9e6; transform: translateY(-2px); }
+  .battle-treat-item.is-favourite:not([aria-selected="true"]):hover { background: #ffeedc; }
+  .battle-treat-item.is-revive:not([aria-selected="true"]):hover { background: #e1f5e8; }
+}
+@media (max-height: 500px) {
+  .battle-treat-tray { padding: 12px 6px 6px; }
+  .battle-treat-tray .battle-treat-title {
+    display: inline-flex; top: -18px; left: 10px; gap: 4px; padding: 1px 8px 1px 4px; font-size: 10.5px;
+  }
+  .battle-treat-actor-medallion { width: 18px; height: 18px; }
+  .battle-treat-tray .battle-treat-list { max-height: calc(100vh - 206px - var(--safe-top) - var(--safe-bottom)); }
+  .battle-treat-detail { margin-top: 4px; padding: 4px 7px; font-size: 10px; line-height: 1.2; }
+  .battle-treat-detail-tag { font-size: 9.5px; padding: 1px 6px; }
+}
+:root[data-touch="on"] .battle-treat-item.is-favourite[aria-selected="true"] {
+  background: #fff6ec; box-shadow: inset 4px 0 0 #e6a06e, 0 3px 0 #e0c3a2; transform: none;
+}
+:root[data-touch="on"] .battle-treat-item.is-revive[aria-selected="true"] {
+  background: #eef9f1; box-shadow: inset 4px 0 0 #4f9e66, 0 3px 0 #b8d8c2; transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-treat-item { transition: none; }
+  .battle-treat-item[aria-selected="true"],
+  .battle-treat-item:not([aria-selected="true"]):hover { transform: none; }
+}
+:root[data-reduced-motion="on"] .battle-treat-item { transition: none; }
+:root[data-reduced-motion="on"] .battle-treat-item[aria-selected="true"],
+:root[data-reduced-motion="on"] .battle-treat-item:not([aria-selected="true"]):hover { transform: none; }

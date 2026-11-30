@@ -110,7 +110,7 @@ export type AreaPuzzleState = {
 export type PrismBeamSegment = { from: Point; to: Point; requiresLantern?: boolean };
 
 export type PuzzleActionTarget = {
-  kind: "rotate-mirror" | "hold-plate" | "release-plate" | "play-bell";
+  kind: "rotate-mirror" | "hold-plate" | "release-plate" | "play-bell" | "reset-pushable";
   id: string;
   point: Point;
   prompt: string;

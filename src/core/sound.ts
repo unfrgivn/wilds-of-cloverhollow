@@ -3,8 +3,8 @@ import { levelForXp } from "./levels";
 import { isMysteryCutscene } from "./music";
 import { playgroundSoundCues } from "./playground";
 import {
-  echoChimes, fluteChimeCue, hits, inkFlagOpened, pushUnique, readStoryFlag, recordDiffers,
-  treatCount, type SoundCue,
+  echoChimes, fluteChimeCue, hits, inkFlagOpened, pushUnique, pushableReset, readStoryFlag,
+  recordDiffers, treatCount, type SoundCue,
 } from "./sound-cues";
 import { surfaceAt } from "./surfaces";
 
@@ -255,9 +255,8 @@ export function soundCues(
     }
     const mirrorChanged = recordDiffers(prevPuzzle?.mirrors, nextPuzzle?.mirrors);
     const holdChanged = recordDiffers(prevPuzzle?.heldPlates, nextPuzzle?.heldPlates);
-    if (mirrorChanged || holdChanged) {
-      cues.push("choice-select");
-    }
+    const reset = pushableReset(prevPuzzle?.pushables, nextPuzzle?.pushables);
+    if (mirrorChanged || holdChanged || reset) cues.push("choice-select");
     const nextSolved = nextPuzzle?.lastSolved;
     const prevSolved = prevPuzzle?.lastSolved;
     if (

@@ -138,6 +138,14 @@ export function recordDiffers(
   return keysA.some((key) => a[key] !== b[key]);
 }
 
+export function pushableReset(
+  before: Record<string, unknown> | undefined,
+  after: Record<string, unknown> | undefined,
+): boolean {
+  if (before === undefined) return false;
+  return Object.keys(before).some((key) => after?.[key] === undefined);
+}
+
 export function treatCount(treats: State["treats"]): number {
   if (treats === undefined) return 0;
   let total = 0;

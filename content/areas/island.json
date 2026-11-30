@@ -514,57 +514,6 @@
         "radius": 135
       }
     ],
-    "emitters": [
-      {
-        "id": "island-beacon-emitter",
-        "x": 800,
-        "y": 600,
-        "direction": "right",
-        "requiresLantern": false
-      }
-    ],
-    "mirrors": [
-      {
-        "id": "island-beacon-mirror-1",
-        "x": 950,
-        "y": 600,
-        "orientation": "nw"
-      },
-      {
-        "id": "island-beacon-mirror-2",
-        "x": 950,
-        "y": 720,
-        "orientation": "se"
-      }
-    ],
-    "receivers": [
-      {
-        "id": "island-beacon-receiver",
-        "x": 1090,
-        "y": 720,
-        "radius": 28
-      }
-    ],
-    "plates": [
-      {
-        "id": "island-beacon-plate",
-        "x": 830,
-        "y": 720,
-        "radius": 28,
-        "companionHold": true,
-        "preferredCompanion": "sue"
-      }
-    ],
-    "grapples": [
-      {
-        "id": "island-beacon-lever",
-        "kind": "lever",
-        "x": 1090,
-        "y": 600,
-        "range": 220,
-        "requiresLasso": true
-      }
-    ],
     "goals": [
       {
         "id": "island-seashell-harmony",
@@ -573,21 +522,6 @@
         ],
         "inkVariable": "island_shells_solved",
         "rewardCoins": 20
-      },
-      {
-        "id": "island-starlight-beacon",
-        "requireReceivers": [
-          "island-beacon-receiver"
-        ],
-        "requirePlates": [
-          "island-beacon-plate"
-        ],
-        "requireLevers": [
-          "island-beacon-lever"
-        ],
-        "rewardCoins": 20,
-        "rewardSnacks": 2,
-        "rewardScraps": 3
       }
     ]
   }

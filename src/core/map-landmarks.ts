@@ -77,7 +77,7 @@ export const MAP_LANDMARK_SPECS: readonly LandmarkSpec[] = [
   {
     id: "kelp-cove", areaId: "kelp-cove", landId: "bay", name: "Whispering Kelp Cove",
     kind: "dungeon", x: 2170, y: 646, memberAreas: ["kelp-cove"], revealVar: "sue_joined",
-    summary: "Tide-lock prism cove guarded by Captain Anchor.",
+    summary: "Whispering tide-pool cove guarded by Captain Anchor.",
   },
   {
     id: "island", areaId: "island", landId: "bay", name: "Starlight Island",

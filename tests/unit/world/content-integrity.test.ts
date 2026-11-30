@@ -1109,4 +1109,57 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
       .find((g) => g.test.test("/src/content/world-tunables-parsers.ts"));
     expect(matchedWorldTunables?.name).toBe("world-content");
   });
+
+  it("restricts crystal/mirror prism puzzles exclusively to cave and dungeon areas", () => {
+    const allowedPrismAreas = [
+      "cavern",
+      "cavern-mirrors",
+      "greenhouse",
+      "grotto-entry",
+      "root-entry",
+    ];
+    const allowedSet = new Set(allowedPrismAreas);
+    const actualPrismAreas: string[] = [];
+
+    for (const [areaId, area] of Object.entries(world.areas)) {
+      if (areaId === "harness") continue;
+      const puzzles = area.puzzles;
+      const hasEmitters = (puzzles?.emitters?.length ?? 0) > 0;
+      const hasMirrors = (puzzles?.mirrors?.length ?? 0) > 0;
+      const hasReceivers = (puzzles?.receivers?.length ?? 0) > 0;
+      if (hasEmitters || hasMirrors || hasReceivers) {
+        actualPrismAreas.push(areaId);
+        expect(allowedSet.has(areaId), `${areaId} should not contain prism elements`).toBe(true);
+        expect(hasEmitters, `${areaId} emitters`).toBe(true);
+        expect(hasMirrors, `${areaId} mirrors`).toBe(true);
+        expect(hasReceivers, `${areaId} receivers`).toBe(true);
+      }
+    }
+
+    expect(actualPrismAreas.sort()).toEqual(allowedPrismAreas);
+
+    const allGoalIds = new Set(
+      Object.entries(world.areas)
+        .filter(([areaId]) => areaId !== "harness")
+        .flatMap(([, area]) => (area.puzzles?.goals ?? []).map((goal) => goal.id)),
+    );
+    for (const removed of [
+      "hills-meadow-prism",
+      "bay-solar-cache",
+      "island-starlight-beacon",
+      "pass-frost-prism-cache",
+      "kelp-tide-lock",
+    ]) {
+      expect(allGoalIds.has(removed), `${removed} should be removed`).toBe(false);
+    }
+    for (const kept of [
+      "island-seashell-harmony",
+      "pass-snowball-coop",
+      "woods-sunbeam-cache",
+      "cavern-geode-vault",
+    ]) {
+      expect(allGoalIds.has(kept), `${kept} should remain`).toBe(true);
+    }
+    expect(world.areas.island?.glows.some((g) => g.id === "island-beacon-glow")).toBe(true);
+  });
 });

@@ -89,7 +89,7 @@ reference material only.
     Summit Overlook (`summit`), Jordan's Mountain Cabin, Star Chart, and Flute
     animal friends. Combined Act 1 + Act 2 + Act 3 + Act 4 expansions bring
     the world to 55 areas (54 playable + `harness`), 41 critters/bosses (36
-    sticker slots), 30 biome formations, 37 spatial puzzles across 26 areas,
+    sticker slots), 30 biome formations, 32 spatial puzzles across 23 areas,
     and modular expansion Ink stories (`exp_act1.ink`..`exp_act4.ink`), with
     Act 2-4 encounter levels scaled cleanly through Lv 12 for the woven
     campaign XP curve.
@@ -3230,7 +3230,10 @@ ios/            Capacitor iOS project (from Milestone 4).
     lasso pull + `crossing-brook-swing` lowering `crossing-log-bridge` ->
     `crossing-brook-shortcut`, `+14` coins), and `boardwalk` (Blacklight
     Lantern `boardwalk-lantern-stones` -> `boardwalk-seaglass-nook`, `+15`
-    coins). `renderInfo().puzzles` exposes read-only
+    coins). Crystal/mirror prism puzzles (`emitters`, `mirrors`, `receivers`)
+    are restricted exclusively to cave and dungeon areas (`cavern`,
+    `cavern-mirrors`, `grotto-entry`, `root-entry`, `greenhouse`), never
+    outdoor overworld areas. `renderInfo().puzzles` exposes read-only
     `{ solved, activeBeams, fluteWheelOpen, lassoActive }`.
 - **Living Cloverhollow Playground & World-Life Props** (Milestone 266 /
   Elevation Track E26, Art Wave D3; pure zero-DOM/zero-trig core in
@@ -4189,8 +4192,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   `tidal-market` ("Coral Pier Market", 1650x1050, east of `bay`, wooden promenade featuring
   `catch_of_the_tide` fish orders, `tackle_charm_stand` setting `tackle_charm_earned`, boatwright
   bench, and shell chimes), `kelp-cove` ("Whispering Kelp Cove", 1650x1100, east of `bay` gated
-  on `sue_joined`, with a 3-mirror sunlight prism puzzle `kelp-tide-lock` setting
-  `kelp_tide_solved` without lantern, mini-boss `harbor-master` Captain Anchor Lv 6 `calmMax: 185`
+  on `sue_joined`, mini-boss `harbor-master` Captain Anchor Lv 6 `calmMax: 185`
   with Phase-2 `catch` "Buoy Toss Volley" and pre-battle log `vignette_harbor_master_seen`, plus
   recurring `otter` Bubble Otter and `pelican` Tide Pelican dens and `kelp-cove-pair`/`kelp-cove-trio`
   formations), and a 3-room Sunken Sea-Glass Grotto descended from NW `island` once
@@ -9152,8 +9154,8 @@ trunks keep its two exits.
     sage-to-gold `.workbench-tool-puzzles` (`role="progressbar"`, `aria-valuemin="0"`,
     `aria-valuemax`, `aria-valuenow`, `aria-label`, radiant gold `.is-complete` + `★ N/N`
     when all matching puzzles are solved) projecting live `evaluatePuzzleLedger` progress
-    across all 37 authored spatial puzzles (`Lantern`: `Prism & UV Puzzles`, `16`; `Lasso`:
-    `Lasso Puzzles`, `11`; `Flute`: `Harmony Flute Puzzles`, `12`) with compact
+    across all 32 authored spatial puzzles (`Lantern`: `Prism & UV Puzzles`, `11`; `Lasso`:
+    `Lasso Puzzles`, `10`; `Flute`: `Harmony Flute Puzzles`, `11`) with compact
     `@media (max-height: 500px)` phone fit, `@media (hover: hover) and (pointer: fine)`
     zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion parity, and
     `-webkit-touch-callout: none`.
@@ -9887,10 +9889,10 @@ trunks keep its two exits.
   `puzzles: evaluatePuzzleLedger(world, state)` (`src/core/puzzle-ledger.ts`,
   re-exported via `src/core/index.ts`, Milestone 343: dynamically discovers every
   spatial puzzle goal across all playable areas in `world.areas` excluding
-  `"harness"`—currently 37 puzzles across 26 areas including all 6 Phase A Bonus
-  Biome Multi-Step Puzzles, the 4 Act 4 Root Labyrinth & Starlight Canopy
+  `"harness"`—currently 32 puzzles across 23 areas including the 2 Phase A Bonus
+  Biome Multi-Step Puzzles (`cavern-geode-vault` and `woods-sunbeam-cache`), the 4 Act 4 Root Labyrinth & Starlight Canopy
   puzzles, the 5 Act 1 School Basement / Old Greenhouse / Old Mill
-  puzzles, the 4 Act 2 Kelp Cove & Sunken Sea-Glass Grotto puzzles, and the 5
+  puzzles, the 3 Act 2 Sunken Sea-Glass Grotto puzzles, and the 5
   Act 3 Crystal Cavern / Hot Springs / Ancient Hollow puzzles—deriving
   human-readable titles with Title-Case
   fallback, real tool/co-op mechanic tags `Sunlight Prism` / `UV Prism` /
@@ -10023,14 +10025,13 @@ trunks keep its two exits.
   `rewardSnacks` and
   `rewardScraps` (persisted via `GardenState.scrapsBonus` in `src/core/garden.ts`
   and folded into `availableStarScraps` in `src/core/garden-catalog.ts`) alongside
-  `rewardCoins`. Six zero-art optional multi-step biome puzzles reuse
-  `public/assets/puzzles/puzzles.webp` across existing areas without altering
-  golden-path walkability: `cavern-geode-vault` (UV prism + 4-note shrine bell),
-  `woods-sunbeam-cache` (dual companion-hold plates + Lasso lever),
-  `bay-solar-cache` (sunlight prism + Sue plate), `pass-frost-prism-cache` (UV
-  prism + alpine shrine bell), `hills-meadow-prism` (sunlight prism + Maddie
-  plate), and `island-starlight-beacon` (sunlight prism + Sue plate + Lasso
-  lever).
+  `rewardCoins`. Crystal/mirror prism puzzles (`emitters`, `mirrors`,
+  `receivers`) are restricted exclusively to cave and dungeon areas (`cavern`,
+  `cavern-mirrors`, `grotto-entry`, `root-entry`, `greenhouse`), so outdoor
+  areas never place prism fixtures; two zero-art optional multi-step biome
+  puzzles reuse `public/assets/puzzles/puzzles.webp` without altering
+  golden-path walkability: `cavern-geode-vault` (UV prism + 4-note shrine bell)
+  and `woods-sunbeam-cache` (dual companion-hold plates + Lasso lever).
 - **Interactive Party Skill Book Modal** (Milestone 289; updated Milestone 342
   for PR `#69`'s 20-skill Tier-3 Signature roster; updated Milestone 404 with
   Live Character Status Sheet & XP-to-Next-Level Progress Bar): pure

@@ -33,7 +33,7 @@ A sunlit wooden stall draped with woven nets, painted wooden bobbers, and pastel
 === tidal_market_bench ===
 A wide cedar boatwright bench smoothed by years of salt breeze, stacked with coiled ropes, brass cleats, and a carved compass rose. # speaker: Fae # expr: happy
 {sue_joined: "I used to sit right here watching the harbor keepers paint fresh stripes on the rowboats!" # speaker: Sue # expr: happy}
-{kelp_tide_solved: A chalked harbor note pinned to the armrest reads: "Whispering Kelp Cove tide-lock sunlight prism is shining bright again!" # speaker: Fae # expr: happy|A chalked harbor note pinned to the armrest says: "South cove mirrors catch raw coastal sunlight, no lantern needed!"} # speaker: Fae # expr: neutral
+{calmed("harbor-master"): A chalked harbor note pinned to the armrest reads: "Whispering Kelp Cove tides are calm and Captain Anchor's buoys are all lined up!" # speaker: Fae # expr: happy|A chalked harbor note pinned to the armrest says: "Watch for playful otters down in Whispering Kelp Cove — they love borrowing spare buoys!" # speaker: Fae # expr: neutral}
 -> DONE
 
 === tidal_market_chimes ===
@@ -52,8 +52,8 @@ Wait... those cove critters sound extra bouncy today. Let's team up with Sue dow
 -> DONE
 
 === kelp_cove_sign ===
-WHISPERING KELP COVE. Mind the tide-lock sunlight mirrors, watch for playful otters and pelicans, and salute Captain Anchor by the old hull! # speaker: Sign # expr: neutral
-{kelp_tide_solved: The tide-lock beam hums warmly across the sand, keeping the cove water clear and calm! # speaker: Fae # expr: happy}
+WHISPERING KELP COVE. Mind the tide pools, watch for playful otters and pelicans, and salute Captain Anchor by the old hull! # speaker: Sign # expr: neutral
+{calmed("harbor-master"): Gentle turquoise ripples lap across the sand now that the cove is peaceful again! # speaker: Fae # expr: happy}
 -> DONE
 
 === kelp_cove_wreck ===
@@ -86,7 +86,6 @@ Whew! Captain Anchor wipes his brow and rests his brass tide bell neatly against
     ~ bay_trail_open = true
 }
 "Smooth sand, steady breeze, and not a single runaway buoy in sight! The otters even lined up my floats by color!" # speaker: Captain Anchor # expr: happy
-{kelp_tide_solved: "And you tuned the sunlight tide-lock mirrors too! First-class seamanship, Fae!" # speaker: Captain Anchor # expr: happy}
 -> DONE
 
 === otter_calm ===

@@ -350,56 +350,5 @@
       "y": 1085,
       "flip": true
     }
-  ],
-  "puzzles": {
-    "emitters": [
-      {
-        "id": "kelp-solar-emitter",
-        "x": 240,
-        "y": 840,
-        "direction": "right",
-        "requiresLantern": false
-      }
-    ],
-    "mirrors": [
-      {
-        "id": "kelp-mirror-1",
-        "x": 360,
-        "y": 840,
-        "orientation": "se"
-      },
-      {
-        "id": "kelp-mirror-2",
-        "x": 360,
-        "y": 970,
-        "orientation": "nw"
-      },
-      {
-        "id": "kelp-mirror-3",
-        "x": 860,
-        "y": 970,
-        "orientation": "sw"
-      }
-    ],
-    "receivers": [
-      {
-        "id": "kelp-tide-receiver",
-        "x": 860,
-        "y": 820,
-        "radius": 28
-      }
-    ],
-    "goals": [
-      {
-        "id": "kelp-tide-lock",
-        "requireReceivers": [
-          "kelp-tide-receiver"
-        ],
-        "inkVariable": "kelp_tide_solved",
-        "rewardCoins": 20,
-        "rewardSnacks": 1,
-        "rewardScraps": 2
-      }
-    ]
-  }
+  ]
 }

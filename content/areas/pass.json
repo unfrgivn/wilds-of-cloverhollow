@@ -1025,53 +1025,6 @@
         "preferredCompanion": "sue"
       }
     ],
-    "emitters": [
-      {
-        "id": "pass-frost-emitter",
-        "x": 520,
-        "y": 640,
-        "direction": "right",
-        "requiresLantern": true,
-        "lanternRange": 200
-      }
-    ],
-    "mirrors": [
-      {
-        "id": "pass-frost-mirror-1",
-        "x": 670,
-        "y": 640,
-        "orientation": "ne"
-      },
-      {
-        "id": "pass-frost-mirror-2",
-        "x": 670,
-        "y": 740,
-        "orientation": "nw"
-      }
-    ],
-    "receivers": [
-      {
-        "id": "pass-frost-receiver",
-        "x": 800,
-        "y": 740,
-        "radius": 28
-      }
-    ],
-    "bells": [
-      {
-        "id": "pass-alpine-bell",
-        "style": "shrine",
-        "x": 545,
-        "y": 745,
-        "sequence": [
-          "left",
-          "up",
-          "right"
-        ],
-        "hintLabel": "Blue · Red · Yellow",
-        "radius": 130
-      }
-    ],
     "goals": [
       {
         "id": "pass-snowball-coop",
@@ -1080,18 +1033,6 @@
           "pass-plate-snow"
         ],
         "rewardCoins": 15
-      },
-      {
-        "id": "pass-frost-prism-cache",
-        "requireReceivers": [
-          "pass-frost-receiver"
-        ],
-        "requireBells": [
-          "pass-alpine-bell"
-        ],
-        "rewardCoins": 16,
-        "rewardSnacks": 1,
-        "rewardScraps": 2
       }
     ]
   },

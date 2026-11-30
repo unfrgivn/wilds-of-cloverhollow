@@ -56,7 +56,9 @@ import {
   type CompanionAudioEffect,
 } from "../../../src/platform/audio-effects";
 import { resolveCueRecipe } from "../../../src/platform/audio-playback";
-import { soundCueRecipe } from "../../../src/platform/audio-recipes";
+import { soundCueRecipe, soundCueRecipes } from "../../../src/platform/audio-recipes";
+import { worldCueRecipes } from "../../../src/platform/audio-cue-recipes-world";
+import { chunkGroups } from "../../../vite.config";
 import {
   DEFAULT_AUDIO_LEVEL,
   DEFAULT_MUSIC_LEVEL,
@@ -901,5 +903,23 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     expect(musicScheduler.compileScore(scores.home).totalSteps).toBe(
       scores.home.stepsPerBar * scores.home.bars,
     );
+
+    const audioGroup = chunkGroups.find((group) => group.name === "audio-scores");
+    expect(audioGroup?.test.test("/src/platform/audio-cue-recipes-world.ts")).toBe(true);
+    const cueRecipesSrc = readFileSync("src/platform/audio-cue-recipes.ts", "utf8");
+    const worldRecipesSrc = readFileSync("src/platform/audio-cue-recipes-world.ts", "utf8");
+    expect(worldRecipesSrc).not.toContain("./audio-cue-recipes");
+    expect(cueRecipesSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(worldRecipesSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    const worldCueEntries = Object.entries(worldCueRecipes);
+    expect(worldCueEntries.length).toBe(34);
+    for (const [cue, recipe] of worldCueEntries) {
+      expect(isSoundCue(cue), cue).toBe(true);
+      if (isSoundCue(cue)) {
+        expect(soundCueRecipes[cue], cue).toBe(recipe);
+        expect(soundCueRecipe(cue).length, cue).toBeGreaterThan(0);
+      }
+    }
+    expect(Object.keys(soundCueRecipes).length).toBeGreaterThanOrEqual(75);
   });
 });

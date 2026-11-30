@@ -7,7 +7,10 @@ import {
   makeButton, pinEmblemMarkup, viewSignature,
   type JournalBadgeRenderEntry, type JournalBadgesFilter, type JournalBadgesRenderView,
 } from "./journal-badges-card";
-import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex,
+} from "./journal-nav";
 import {
   createBadgesLoadoutPanel, createEquippedEffectsBox, syncEquippedEffects,
 } from "./journal-badges-loadout";
@@ -302,17 +305,18 @@ export function createJournalBadgesShowcase(options?: {
     handleKeydown: (event) => {
       if (!openState) return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-      const key = event.key;
+      const { key, code } = event;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (key === "Escape" || (noMod && ["Backspace", "x", "X", "b", "B"].includes(key))) {
-        stop(); close(); return true;
+      const active = document.activeElement;
+      if (isModalDismissKey(event)) { stop(); close(); return true; }
+      if (isModalActivateKey(event) &&
+        active instanceof HTMLButtonElement && card.contains(active)) {
+        stop(); active.click(); return true;
       }
-      if (event.code === "BracketLeft" || key === "[") {
-        stop(); if (!event.repeat) stepFilter(-1); return true;
-      }
-      if (event.code === "BracketRight" || key === "]") {
-        stop(); if (!event.repeat) stepFilter(1); return true;
-      }
+      const bDelta = modalBracketDelta(event);
+      if (bDelta !== 0) { stop(); stepFilter(bDelta); return true; }
+      if (event.repeat && noMod && (key === "[" || key === "]" ||
+        code === "BracketLeft" || code === "BracketRight")) { stop(); return true; }
       const digitIdx = modalDigitIndex(event, FILTER_ORDER.length);
       const digitFilter = digitIdx === -1 ? undefined : FILTER_ORDER[digitIdx];
       if (digitFilter !== undefined) { stop(); focusFilter(digitFilter); return true; }
@@ -329,17 +333,15 @@ export function createJournalBadgesShowcase(options?: {
         const btn = overlay.querySelector<HTMLButtonElement>(`[data-pins-preset="${preset}"]`);
         if (btn !== null && !btn.disabled && !btn.hidden) { stop(); btn.click(); return true; }
       }
-      if (key === "PageDown" || key === "PageUp") {
-        stop();
-        applyModalScrollKey([albumList, equippedCol, card], key);
-        return true;
+      if (noMod && (key === "PageDown" || key === "PageUp")) {
+        stop(); applyModalScrollKey([albumList, equippedCol, card], key); return true;
       }
-      if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) {
+      if (noMod &&
+        ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) {
         const buttons = focusableOverlayButtons(overlay);
         if (buttons.length > 0) {
-          const active =
-            document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
-          const idx = active === null ? -1 : buttons.indexOf(active);
+          const btnEl = active instanceof HTMLButtonElement ? active : null;
+          const idx = btnEl === null ? -1 : buttons.indexOf(btnEl);
           const delta: -1 | 1 = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
           const nextIdx =
             key === "Home" ? 0
@@ -347,8 +349,7 @@ export function createJournalBadgesShowcase(options?: {
             : cycleIndex(idx, buttons.length, delta);
           const target = buttons[nextIdx];
           if (target !== undefined) {
-            stop();
-            target.focus({ preventScroll: true });
+            stop(); target.focus({ preventScroll: true });
             target.scrollIntoView?.({ block: "nearest" });
             return true;
           }

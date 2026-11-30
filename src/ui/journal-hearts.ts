@@ -7,8 +7,8 @@ import {
   type HeartAlbumFilter, type HeartEmblemState, type HeartMemoryKeepsake,
 } from "./journal-hearts-art";
 import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, modalBracketDelta, modalDigitIndex,
-  stepGridCardIndex,
+  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type {
@@ -200,25 +200,28 @@ export function createJournalHeartsAlbum(options?: {
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const key = event.key;
+    const { key, code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const isDismiss = key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key));
     const bDelta = modalBracketDelta(event);
     const active = document.activeElement;
     if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
     if (spotlightId !== null) {
-      if (isDismiss || (key === "Backspace" && noMod)) { stop(); closeSpotlight(); return true; }
+      if (isModalDismissKey(event)) { stop(); closeSpotlight(); return true; }
       if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
         spotSlot.contains(active)) { stop(); active.click(); return true; }
-      const stepD = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : bDelta;
+      const stepD = noMod && key === "ArrowLeft" ? -1 : noMod && key === "ArrowRight" ? 1 : bDelta;
       if (stepD !== 0) { stop(); stepSpotlight(stepD); return true; }
-      if (noMod && (key === "Home" || key === "End")) {
+      if (event.repeat && noMod && (key === "[" || key === "]" ||
+        code === "BracketLeft" || code === "BracketRight")) { stop(); return true; }
+      if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
         stop(); jumpSpotlight(key === "Home" ? "first" : "last"); return true;
       }
-      if (key === "PageDown" || key === "PageUp") { stop(); applyModalScrollKey([card], key); }
+      if (noMod && (key === "PageDown" || key === "PageUp")) {
+        stop(); applyModalScrollKey([card], key);
+      }
       return true;
     }
-    if (isDismiss || (key === "Backspace" && noMod)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); close(); return true; }
     if (isModalActivateKey(event) && active instanceof HTMLElement) {
       if (filterBar.contains(active)) { stop(); active.click(); return true; }
       const entry = latestSummary?.entries.find((e) =>
@@ -228,11 +231,14 @@ export function createJournalHeartsAlbum(options?: {
     if (bDelta !== 0) {
       stop(); selectFilter(stepHeartAlbumFilter(activeFilter, bDelta), true); return true;
     }
+    if (event.repeat && noMod && (key === "[" || key === "]" ||
+      code === "BracketLeft" || code === "BracketRight")) { stop(); return true; }
     const dFilter = HEART_ALBUM_FILTERS[modalDigitIndex(event, HEART_ALBUM_FILTERS.length)];
     if (dFilter !== undefined) { stop(); selectFilter(dFilter, true); return true; }
-    if (key === "PageDown" || key === "PageUp") {
+    if (noMod && (key === "PageDown" || key === "PageUp")) {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
+    if (!noMod) return true;
     const len = tiles.length; if (len === 0) return true;
     const idx = tiles.findIndex((tile) => tile === active);
     const next = stepGridCardIndex(idx, len, key, 2);

@@ -129,6 +129,18 @@ import {
   EMPTY_ALBUM_MARKUP,
   HEADER_POSTCARD_ALBUM_MARKUP,
 } from "../../../src/ui/journal-postcards";
+import {
+  filterWorldAtlasEntries,
+  formatExploredAtlasCount,
+  stepWorldAtlasFilter,
+  worldAtlasFilterOrder,
+} from "../../../src/ui/journal-world-atlas";
+import {
+  filterWorldAtlasEntries as filterWorldAtlasEntriesDirect,
+  formatExploredAtlasCount as formatExploredAtlasCountDirect,
+  stepWorldAtlasFilter as stepWorldAtlasFilterDirect,
+  worldAtlasFilterOrder as worldAtlasFilterOrderDirect,
+} from "../../../src/ui/journal-world-atlas-card";
 import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
 import { stationeryPalette } from "../../../src/ui/postcard-frame-paint";
 import {
@@ -1270,5 +1282,17 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(extraCss).toContain("prefers-reduced-motion: reduce");
     expect(extraCss).toContain('data-reduced-motion="on"');
     expect(extraCss).toContain(":focus-visible");
+
+    expect(modalGroup?.test.test("/src/ui/journal-world-atlas-card.ts")).toBe(true);
+    expect(worldAtlasFilterOrder).toBe(worldAtlasFilterOrderDirect);
+    expect(stepWorldAtlasFilter).toBe(stepWorldAtlasFilterDirect);
+    expect(filterWorldAtlasEntries).toBe(filterWorldAtlasEntriesDirect);
+    expect(formatExploredAtlasCount).toBe(formatExploredAtlasCountDirect);
+    const atlasTs = readFileSync("src/ui/journal-world-atlas.ts", "utf8");
+    const atlasCardTs = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
+    expect(atlasCardTs).not.toContain('./journal-world-atlas"');
+    expect(atlasCardTs).not.toContain("./journal-world-atlas'");
+    expect(atlasTs.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(atlasCardTs.trimEnd().split("\n").length).toBeLessThan(180);
   });
 });

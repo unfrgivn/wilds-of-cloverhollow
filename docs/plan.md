@@ -16269,5 +16269,19 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `overworld-traversal`, and 5/5 Chromium `accessibility-ui`
   (`0` snapshot diffs).
 
+## Milestone 475: Steam Deck / Gamepad Analog Right-Stick Smooth Scrolling for Room Decor Picker & Inventor Workbench, 38/38 Non-Shrinking UI Entrances Certification, & Pure Zero-Cycle `emotes-dialogue.ts` + `keepsake-textures-meadow.ts` Headroom Splits (Track E19EZ) **Status:** ✅ Completed (2026-11-29)
+- **Steam Deck / Gamepad Analog Right-Stick Smooth Scrolling for Room Decor Picker & Inventor Workbench:**
+  - `src/shell/input-gamepad.ts` (`189 < 190` lines): added optional `scrollBy?: (deltaY: number) => boolean` on `ShortcutDecorControl` and wired `computeJournalScrollDelta(gamepad.rightStickY())` inside the open Decor Picker / Workbench branch to call `deps.decorPicker?.scrollBy?.(stickScroll)` and `invalidate()` on real scroll movement.
+  - `src/ui/decor-picker.ts` (`375 < 380` lines): exposed `scrollBy(deltaY)` scrolling the first overflowing container in `[bodyEl, modal]` clamped to `[0, scrollHeight - clientHeight]`, returning `true` iff `scrollTop` changed.
+  - `src/ui/workbench.ts` (`339 < 350` lines): exposed `scrollBy(deltaY)` scrolling the first overflowing container in `[bodyEl, modal]` clamped cleanly, and wired `scrollBy` into `clubhouseHub.shortcuts`.
+- **38/38 Non-Shrinking UI Entrances Certification & Live Gamepad Test:**
+  - `tests/unit/platform/input-accessibility.test.ts`: extended the permanent non-shrinking entrance `@keyframes` gate to `38/38` across all `95/95` CSS files by adding `gem-toast.css:gem-toast-in` and `gem-toast.css:gem-toast-touch-in`, plus added live `createGamepadShortcutsPoller` Right-Stick `Y` scroll coverage for open Decor Picker / Workbench overlays.
+- **Two Pure Zero-Cycle Headroom Splits off the `#1` and `#2` Largest Non-`types.ts` Modules in `src/`:**
+  - `src/render/emotes-dialogue.ts` (`116 < 120` lines): extracted Pixi-free, DOM-free `DialogueEmotePartner`, `NpcEmoteEntry`, `resolveDialoguePartner`, and `collectNpcEmoteEntries` (zero imports from `./emotes`, auto-routed into `render-engine`), re-exported reference-identically (`===`) from `src/render/emotes.ts` (`385 -> 270 < 280` lines) and verified in `tests/unit/platform/render-camera.test.ts`.
+  - `src/render/keepsake-textures-meadow.ts` (`204 < 210` lines): extracted `drawHalo`, `buildKeepsakeWreath`, and `buildKeepsakeCompass` (zero imports from `./keepsake-textures-valley`, auto-routed into `render-engine`), slimming `src/render/keepsake-textures-valley.ts` (`384 -> 191 < 205` lines) with 100% bit-identical canvas textures.
+- **Zero Core/Visual/Save Regression:** `src/core` untouched, zero save-version bumps, zero resting visual diffs, and zero replay-hash shifts.
+- Evidence: folded directly into domain suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`) plus Chromium & WebKit domain e2e (`audio-gamepad`, `economy-clubhouse`, `overworld-traversal`).
+- Gates: full `just check` (`24/24` domain unit files / `313/313` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `95` CSS files guarded), and 18/18 Chromium & WebKit (`audio-gamepad`, `economy-clubhouse`, `overworld-traversal`, `0` snapshot diffs).
+
 
 

@@ -51,6 +51,7 @@ import { isReducedMotionActive } from "../../../src/platform/reduced-motion";
 import { stickVector } from "../../../src/platform/stick";
 import { TouchInput, tracePointer } from "../../../src/platform/touch";
 import { computePromptScreenView } from "../../../src/render/view-projections";
+import { createGamepadShortcutsPoller } from "../../../src/shell/input-gamepad";
 import {
   canBattleDigitPick,
   canOverworldSteer,
@@ -795,6 +796,48 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       shortcuts.pollGamepad();
       expect(events).toEqual(["goal", "step:1", "step:-1", "nav:up", "activate"]);
       expect(scrollDeltas[0]).toBeLessThan(0);
+
+      const decorScrolls: number[] = [];
+      let decorInvalidations = 0;
+      let canScrollDecor = true;
+      const decorPad = new GamepadInput(() => pads);
+      const decorPoller = createGamepadShortcutsPoller({
+        deps: {
+          getContext: () => makeOverlayContext({ decorPickerOpen: true }),
+          getBattlePeekOpen: () => false,
+          setBattlePeek: () => undefined,
+          setPhotoMode: () => undefined,
+          snapPostcard: () => undefined,
+          journal: stubJournal(),
+          gamepad: decorPad,
+          swallow: () => undefined,
+          playChoiceMove: () => undefined,
+          invalidate: () => { decorInvalidations += 1; },
+          decorPicker: {
+            isOpen: () => true,
+            openForArea: () => true,
+            close: () => undefined,
+            handleKeydown: () => false,
+            scrollBy: (dy) => { decorScrolls.push(dy); return canScrollDecor; },
+          },
+        },
+        canAskMaddie: () => false,
+        onGamepadActivity: () => undefined,
+      });
+      pads = [makePad({ axes: [0, 0, 0, 0.85] })];
+      decorPoller();
+      pads = [makePad({ axes: [0, 0, 0, -0.75] })];
+      decorPoller();
+      pads = [makePad({ axes: [0, 0, 0, 0.2] })];
+      decorPoller();
+      canScrollDecor = false;
+      pads = [makePad({ axes: [0, 0, 0, 0.9] })];
+      decorPoller();
+      expect(decorScrolls).toHaveLength(3);
+      expect(decorScrolls[0]).toBeCloseTo(computeJournalScrollDelta(0.85), 5);
+      expect(decorScrolls[1]).toBeCloseTo(computeJournalScrollDelta(-0.75), 5);
+      expect(decorScrolls[2]).toBeCloseTo(computeJournalScrollDelta(0.9), 5);
+      expect(decorInvalidations).toBe(2);
     } finally {
       Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
     }
@@ -879,8 +922,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ["photo-stamp-preview.css", "photo-stamp-preview-in"],
       ["arcade-trophy.css", "arcade-trophy-in"], ["encore-victory.css", "encore-victory-in"],
       ["title-continue-meta.css", "title-continue-meta-in"],
+      ["gem-toast.css", "gem-toast-in"], ["gem-toast.css", "gem-toast-touch-in"],
     ];
-    expect(entrances).toHaveLength(36);
+    expect(entrances).toHaveLength(38);
     for (const [file, name] of entrances) {
       const css = readFileSync(join("src/ui", file), "utf8");
       const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);

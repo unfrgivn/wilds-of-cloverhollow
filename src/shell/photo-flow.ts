@@ -5,6 +5,7 @@ import {
   getPinnedPostcardId, setPostcardFrame, subscribePostcardAlbum,
 } from "../platform/postcard-album";
 import { subscribePostcardStamp } from "../platform/postcard-stamps";
+import { createPhotoFramePreview } from "../ui/photo-frame-preview";
 import { createPhotoGrid } from "../ui/photo-grid";
 import { createPhotoStampPreview } from "../ui/photo-stamp-preview";
 import {
@@ -46,6 +47,9 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
   const photoToast = createPhotoToast(deps.uiRoot);
   const photoGrid = createPhotoGrid(deps.uiRoot);
   const stampPreview = createPhotoStampPreview(deps.uiRoot);
+  const framePreview = createPhotoFramePreview(deps.uiRoot);
+  const currentAreaTitle = (areaId = deps.getState().area): string =>
+    deps.world.areas[areaId]?.name ?? "";
 
   let lastPinned = getPinnedPostcardId();
   subscribePostcardAlbum(() => {
@@ -56,7 +60,8 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
 
   const hidePhotoUi = (): void => {
     shutterFlash.hide(); photoToast.hide();
-    photoGrid.setVisible(false); photoBar.setGridActive(false); stampPreview.hide();
+    photoGrid.setVisible(false); photoBar.setGridActive(false);
+    stampPreview.hide(); framePreview.hide();
   };
 
   const setMode = (on: boolean, silent = false): void => {
@@ -66,7 +71,8 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
     document.documentElement.dataset.photo = next ? "on" : "off";
     deps.view.setPhotoMode(next);
     if (next) {
-      deps.releasePointer(); deps.saveToast.hide(); stationeryBar.sync(); stampPreview.sync(true);
+      deps.releasePointer(); deps.saveToast.hide(); stationeryBar.sync();
+      stampPreview.sync(true); framePreview.sync(true, currentAreaTitle());
     } else hidePhotoUi();
     if (changed && !silent && !deps.isTitleOpen() && deps.getState().battle === null) {
       deps.sound.playEffect(next ? "toggle-on" : "toggle-off");
@@ -117,6 +123,7 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
       photoMode = false; document.documentElement.dataset.photo = "off";
       deps.view.setPhotoMode(false); hidePhotoUi();
     }
+    if (photoMode) framePreview.sync(true, currentAreaTitle(areaId));
     photoBar.setCanWeather(canCyclePhotoWeather(areaId));
     photoBar.setGridActive(photoGrid.isVisible());
     return photoMode;

@@ -191,6 +191,7 @@ import {
   stepWorldAtlasFilter as stepWorldAtlasFilterDirect,
   worldAtlasFilterOrder as worldAtlasFilterOrderDirect,
 } from "../../../src/ui/journal-world-atlas-card";
+import { formatPhotoFrameCaption } from "../../../src/ui/photo-frame-preview";
 import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
 import { stationeryPalette } from "../../../src/ui/postcard-frame-paint";
 import {
@@ -1799,5 +1800,53 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(formatJournalMeterPercent(3, 8)).toBe(38);
     expect(formatJournalMeterPercent(2, 5)).toBe(40);
     expect(formatJournalMeterPercent(13, 26)).toBe(50);
+  });
+
+  it("formats Photo Mode viewfinder frame captions and guards matte preview a11y & routing", () => {
+    expect(formatPhotoFrameCaption("Town Plaza", "classic")).toBe("Town Plaza · Classic Cream");
+    expect(formatPhotoFrameCaption("Town Plaza", "meadow")).toBe("Town Plaza · Clover Meadow");
+    expect(formatPhotoFrameCaption("Town Plaza", "starlight")).toBe("Town Plaza · Starlight Night");
+    expect(formatPhotoFrameCaption("Town Plaza", "seaside")).toBe("Town Plaza · Seaside Shell");
+    expect(formatPhotoFrameCaption("  Bubblegum Bay  ", "seaside")).toBe(
+      "Bubblegum Bay · Seaside Shell",
+    );
+    expect(formatPhotoFrameCaption("", "classic")).toBe("Classic Cream");
+    expect(formatPhotoFrameCaption("   ", "starlight")).toBe("Starlight Night");
+
+    const overlaysGroup = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/photo-frame-preview.ts"));
+    expect(overlaysGroup?.name).toBe("ui-overlays");
+
+    const previewTs = readFileSync("src/ui/photo-frame-preview.ts", "utf8");
+    const previewCss = readFileSync("src/ui/photo-frame-preview.css", "utf8");
+    const photoFlowTs = readFileSync("src/shell/photo-flow.ts", "utf8");
+    const frameBarTs = readFileSync("src/ui/postcard-frame-bar.ts", "utf8");
+
+    expect(previewTs.trimEnd().split("\n").length).toBeLessThan(95);
+    expect(previewCss.trimEnd().split("\n").length).toBeLessThan(95);
+    expect(photoFlowTs.trimEnd().split("\n").length).toBeLessThanOrEqual(145);
+    expect(frameBarTs.trimEnd().split("\n").length).toBeLessThanOrEqual(190);
+    expect(previewTs).not.toContain("./photo-flow");
+    expect(previewTs).not.toContain("./postcard-frame-bar");
+    expect(previewTs).not.toContain("./photo-stamp-preview");
+    expect(frameBarTs).toContain("btn.title = `Select ${spec.label} postcard frame`;");
+    expect(photoFlowTs).toContain("createPhotoFramePreview(deps.uiRoot)");
+
+    const kfMatch = /@keyframes\s+photo-frame-preview-in\s*\{[^}]*\}/.exec(previewCss);
+    expect(kfMatch).not.toBeNull();
+    expect(kfMatch?.[0] ?? "").not.toMatch(/\bscale\s*\(/i);
+    expect(kfMatch?.[0] ?? "").toMatch(/\btranslateY\s*\(/i);
+    expect(kfMatch?.[0] ?? "").toMatch(/\bopacity\s*:/i);
+    expect(previewCss).toContain(":focus-visible");
+    expect(previewCss).toContain("#6b9e56");
+    expect(previewCss).toContain("@media (forced-colors: active)");
+    expect(previewCss).toContain("prefers-reduced-motion: reduce");
+    expect(previewCss).toContain('data-reduced-motion="on"');
+    expect(previewCss).toContain("-webkit-touch-callout: none");
+    expect(previewCss).toContain(':root:not([data-photo="on"]) .photo-frame-preview');
+
+    const guardedCssCount = readdirSync("src/ui").filter((f) => f.endsWith(".css")).length;
+    expect(guardedCssCount).toBeGreaterThanOrEqual(103);
   });
 });

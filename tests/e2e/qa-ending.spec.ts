@@ -405,4 +405,152 @@ test.describe("QA Tools and Ending Credits", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Photo Mode viewfinder shows live stationery matte and lower-left caption strip",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      type Box = { x: number; y: number; width: number; height: number };
+      const overlaps = (a: Box, b: Box): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+      const inViewport = (box: Box, w: number, h: number): boolean =>
+        box.x >= 0 && box.y >= 0 && box.x + box.width <= w && box.y + box.height <= h;
+      const wantShots =
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium";
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-postcard-frame");
+        localStorage.removeItem("cloverhollow-postcard-stamp");
+      });
+
+      const touchContext = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      try {
+        const preview = page.locator(".photo-frame-preview");
+        const caption = page.locator(".photo-frame-preview-caption");
+        const tag = page.locator(".photo-frame-preview-tag");
+        await expect(preview).toBeHidden();
+
+        await page.keyboard.press("p");
+        await step(page, 1);
+        await expect(page.locator("html")).toHaveAttribute("data-photo", "on");
+        await expect(preview).toBeVisible();
+        await expect(preview).toHaveAttribute("data-frame", "classic");
+        await expect(caption).toHaveText("Town plaza · Classic Cream");
+
+        const starlightChip = page.locator('.photo-frame-chip[data-frame-id="starlight"]');
+        await expect(starlightChip).toHaveAttribute(
+          "title",
+          "Select Starlight Night postcard frame",
+        );
+        await starlightChip.click();
+        await page.keyboard.press("t");
+        await step(page, 1);
+
+        await expect(preview).toHaveAttribute("data-frame", "starlight");
+        await expect(caption).toHaveText("Town plaza · Starlight Night");
+        const stamp = page.locator(".photo-stamp-preview");
+        await expect(stamp).toBeVisible();
+        await expect(stamp).toHaveAttribute("data-stamp", "clover");
+
+        const tagBox = await tag.boundingBox();
+        const barBox = await page.locator(".photo-frame-bar").boundingBox();
+        const stampBox = await stamp.boundingBox();
+        if (tagBox === null || barBox === null || stampBox === null) {
+          throw new Error("Photo Mode desktop overlays missing bounding boxes");
+        }
+        expect(inViewport(tagBox, 1280, 720)).toBe(true);
+        expect(inViewport(barBox, 1280, 720)).toBe(true);
+        expect(inViewport(stampBox, 1280, 720)).toBe(true);
+        expect(overlaps(tagBox, barBox)).toBe(false);
+        expect(overlaps(tagBox, stampBox)).toBe(false);
+        expect(overlaps(barBox, stampBox)).toBe(false);
+        expect(tagBox.x + tagBox.width).toBeLessThan(stampBox.x);
+
+        if (wantShots) {
+          await page.waitForTimeout(220);
+          await page.screenshot({
+            path: "art/review/m529-photo-frame-preview-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        await page.keyboard.press("Escape");
+        await step(page, 1);
+        await expect(preview).toBeHidden();
+
+        const touchPage = await touchContext.newPage();
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(touchPage, "plaza");
+        await touchPage.evaluate(() => {
+          localStorage.removeItem("cloverhollow-postcard-frame");
+          localStorage.removeItem("cloverhollow-postcard-stamp");
+        });
+
+        const tPreview = touchPage.locator(".photo-frame-preview");
+        const tCaption = touchPage.locator(".photo-frame-preview-caption");
+        const tTag = touchPage.locator(".photo-frame-preview-tag");
+        const tStamp = touchPage.locator(".photo-stamp-preview");
+        const tBar = touchPage.locator(".photo-touch-bar");
+
+        await touchPage.keyboard.press("p");
+        await step(touchPage, 1);
+        await expect(tPreview).toBeVisible();
+        await expect(tPreview).toHaveAttribute("data-frame", "classic");
+        await expect(tCaption).toHaveText("Town plaza · Classic Cream");
+
+        await touchPage.keyboard.press("f");
+        await touchPage.keyboard.press("f");
+        await touchPage.keyboard.press("t");
+        await step(touchPage, 1);
+        await expect(tPreview).toHaveAttribute("data-frame", "starlight");
+        await expect(tCaption).toHaveText("Town plaza · Starlight Night");
+        await expect(tStamp).toBeVisible();
+        await expect(tStamp).toHaveAttribute("data-stamp", "clover");
+
+        const tTagBox = await tTag.boundingBox();
+        const tBarBox = await tBar.boundingBox();
+        const tStampBox = await tStamp.boundingBox();
+        if (tTagBox === null || tBarBox === null || tStampBox === null) {
+          throw new Error("Photo Mode phone overlays missing bounding boxes");
+        }
+        expect(inViewport(tTagBox, 874, 402)).toBe(true);
+        expect(inViewport(tBarBox, 874, 402)).toBe(true);
+        expect(inViewport(tStampBox, 874, 402)).toBe(true);
+        expect(overlaps(tTagBox, tBarBox)).toBe(false);
+        expect(overlaps(tTagBox, tStampBox)).toBe(false);
+        expect(overlaps(tBarBox, tStampBox)).toBe(false);
+        expect(tTagBox.x + tTagBox.width).toBeLessThan(tStampBox.x);
+
+        if (wantShots) {
+          await touchPage.waitForTimeout(220);
+          await touchPage.screenshot({
+            path: "art/review/m529-photo-frame-preview-874.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        await touchPage.keyboard.press("Escape");
+        await step(touchPage, 1);
+        await expect(tPreview).toBeHidden();
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-postcard-frame");
+          localStorage.removeItem("cloverhollow-postcard-stamp");
+        });
+        await touchContext.close();
+      }
+    },
+  );
 });

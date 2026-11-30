@@ -17527,5 +17527,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/core-loop.test.ts`, `tests/unit/economy/garden-workbench.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `economy-clubhouse`, `battle-systems`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `363/363` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.7 KiB < 360 kB`, max app chunk `render-engine` `417.1 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `102` CSS files guarded), and 69/69 Chromium & WebKit (`journal-map`, `economy-clubhouse`, `battle-systems`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 530: Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip (`src/ui/photo-frame-preview.{ts,css}`, `src/shell/photo-flow.ts`, `src/ui/postcard-frame-bar.ts`) **Status:** ✅ Completed (2026-11-30)
+- Pairs with Milestone 452's lower-right Corner Stamp Preview so Fae sees BOTH
+  her active **Postcard Stationery Frame (`Classic Cream`, `Clover Meadow`,
+  `Starlight Night`, `Seaside Shell`)** AND her live **Postcard Caption
+  (`<Area Name> · <Frame Label>`)** right inside the Photo Mode viewfinder
+  BEFORE snapping: renders an edge-hugging double-stitched watercolor matte
+  border tinted live from `postcardFrameSpec(frame)` plus a dainty lower-left
+  caption pill (`pointer-events: none`, strictly hidden outside
+  `:root[data-photo="on"]`, excluded from Pixi WebGL captures!), AND adds
+  desktop hover tooltips (`Select <Label> postcard frame`) across every
+  `.journal-frame-btn` and `.photo-frame-chip` — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle*`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Photo Viewfinder Frame Preview (`src/ui/photo-frame-preview.ts` `92 < 95`,
+  `src/ui/photo-frame-preview.css` `91 < 95`, `src/shell/photo-flow.ts` `136`,
+  `src/ui/postcard-frame-bar.ts` `185`):
+  - Exported pure `formatPhotoFrameCaption` and 0-churn
+    `createPhotoFramePreview` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translateY` entrance, ARIA 1.2 `role="status"` /
+    `aria-live="polite"` / `aria-atomic="true"`, `#6b9e56` `:focus-visible`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`, expanding the guarded CSS floor to **`103`**
+    files).
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/qa-ending.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m529-photo-frame-preview-1280.jpg` and
+  `m529-photo-frame-preview-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 362 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.07 kB`, max
+  non-vendor `427.12 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`103` CSS files guarded!**),
+  14/14 Chromium & WebKit `qa-ending` (`qa-menu.png` & `ending-credits-1280.png`
+  100% untouched), and 5/5 Chromium `accessibility-ui` (`0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

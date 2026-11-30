@@ -70,6 +70,7 @@ export function createGemToast(root: HTMLElement): GemToast {
   const toast = element("div", "sticker-ui gem-toast is-interactive", root);
   toast.setAttribute("role", "status"); toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true"); setAttribute(toast, "tabindex", "0");
+  setAttribute(toast, "title", "Click or press Enter to dismiss");
   toast.hidden = true;
   const emblemWrap = element("span", "gem-toast-emblem", toast);
   const copy = element("span", "gem-toast-copy", toast);

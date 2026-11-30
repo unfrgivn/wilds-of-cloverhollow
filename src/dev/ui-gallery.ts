@@ -1,20 +1,10 @@
 import "../ui/sticker.css";
-import {
-  createDialogueBox,
-  createPrompt,
-  type DialogueView,
-  type PromptView,
-} from "../ui/sticker";
+import { createDialogueBox, createPrompt, type DialogueView, type PromptView } from "../ui/sticker";
 import { mountTouchControls } from "../ui/touch-controls";
 import type { AtlasImage } from "../ui/atlas";
 import {
-  createBattleHud,
-  createCommandMenu,
-  createRewardSticker,
-  createBattleCheck,
-  createFeelingBubble,
-  createWindUpBubbles,
-  type BattleCheckView,
+  createBattleHud, createCommandMenu, createRewardSticker, createBattleCheck,
+  createFeelingBubble, createWindUpBubbles, type BattleCheckView,
 } from "../ui/battle";
 import { createJournal } from "../ui/journal";
 import { createArcade } from "../ui/arcade";

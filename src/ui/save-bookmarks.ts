@@ -3,30 +3,15 @@ import type { ActionFrame } from "../core";
 import type { SlotIndex } from "../shell/save-slots";
 import { element, setText } from "./dom";
 import {
-  attrs,
-  buildCardNodes,
-  hiddenEl,
-  iconSvg,
-  saveBookmarkFeedbackEffect,
-  saveBookmarksFooterHint,
-  updateCardDom,
-  viewSignature,
-  type CardAction,
-  type CardNodes,
-  type PromptState,
-  type SaveBookmarkCardView,
-  type SaveBookmarkFeedbackCue,
-  type SaveBookmarkPortrait,
+  attrs, buildCardNodes, hiddenEl, iconSvg, saveBookmarkFeedbackEffect, saveBookmarksFooterHint,
+  updateCardDom, viewSignature, type CardAction, type CardNodes, type PromptState,
+  type SaveBookmarkCardView, type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait,
   type SaveBookmarksView,
 } from "./save-bookmarks-card";
 
 export {
-  saveBookmarkFeedbackEffect,
-  saveBookmarksFooterHint,
-  type SaveBookmarkCardView,
-  type SaveBookmarkFeedbackCue,
-  type SaveBookmarkPortrait,
-  type SaveBookmarksView,
+  saveBookmarkFeedbackEffect, saveBookmarksFooterHint, type SaveBookmarkCardView,
+  type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait, type SaveBookmarksView,
 };
 
 const BOOKMARK_SLOTS: readonly SlotIndex[] = [1, 2, 3];

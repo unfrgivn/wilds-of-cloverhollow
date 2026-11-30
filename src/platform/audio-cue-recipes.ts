@@ -56,14 +56,10 @@ export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
   ],
   sticker: [
     { wave: "triangle", frequency: 523.25, offset: 0, duration: 0.11, gain: 0.09, attack: 0.004 },
-    {
-      wave: "triangle", frequency: 659.25, offset: 0.06, duration: 0.11, gain: 0.09,
-      attack: 0.004,
-    },
-    {
-      wave: "triangle", frequency: 783.99, offset: 0.12, duration: 0.12, gain: 0.095,
-      attack: 0.004,
-    },
+    { wave: "triangle", frequency: 659.25, offset: 0.06, duration: 0.11, gain: 0.09,
+      attack: 0.004 },
+    { wave: "triangle", frequency: 783.99, offset: 0.12, duration: 0.12, gain: 0.095,
+      attack: 0.004 },
     { wave: "sine", frequency: 987.77, offset: 0.18, duration: 0.13, gain: 0.09, attack: 0.004 },
     { wave: "sine", frequency: 1046.5, offset: 0.24, duration: 0.24, gain: 0.1, attack: 0.004 },
     { wave: "sine", frequency: 2093, offset: 0.26, duration: 0.2, gain: 0.032, attack: 0.004 },
@@ -84,18 +80,12 @@ export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
   "level-up": [
     { wave: "triangle", frequency: 261.63, offset: 0, duration: 0.46, gain: 0.065, attack: 0.008 },
     { wave: "triangle", frequency: 523.25, offset: 0, duration: 0.09, gain: 0.085, attack: 0.003 },
-    {
-      wave: "triangle", frequency: 587.33, offset: 0.055, duration: 0.09, gain: 0.085,
-      attack: 0.003,
-    },
-    {
-      wave: "triangle", frequency: 659.25, offset: 0.11, duration: 0.095, gain: 0.09,
-      attack: 0.003,
-    },
-    {
-      wave: "triangle", frequency: 783.99, offset: 0.165, duration: 0.1, gain: 0.095,
-      attack: 0.003,
-    },
+    { wave: "triangle", frequency: 587.33, offset: 0.055, duration: 0.09, gain: 0.085,
+      attack: 0.003 },
+    { wave: "triangle", frequency: 659.25, offset: 0.11, duration: 0.095, gain: 0.09,
+      attack: 0.003 },
+    { wave: "triangle", frequency: 783.99, offset: 0.165, duration: 0.1, gain: 0.095,
+      attack: 0.003 },
     { wave: "sine", frequency: 880, offset: 0.22, duration: 0.11, gain: 0.09, attack: 0.003 },
     { wave: "sine", frequency: 1046.5, offset: 0.275, duration: 0.15, gain: 0.095, attack: 0.003 },
     { wave: "sine", frequency: 1318.51, offset: 0.33, duration: 0.22, gain: 0.095, attack: 0.004 },

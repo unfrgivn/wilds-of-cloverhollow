@@ -75,9 +75,7 @@ export function createMusicPlayer(context: AudioContext, destination: AudioNode)
   const getCompiled = (track: PlayableTrack): CompiledScore => {
     const existing = compiled.get(track);
     if (existing !== undefined) return existing;
-    const built = compileScore(scores[track]);
-    compiled.set(track, built);
-    return built;
+    const built = compileScore(scores[track]); compiled.set(track, built); return built;
   };
 
   let noiseBuffer: AudioBuffer | null = null;
@@ -101,13 +99,9 @@ export function createMusicPlayer(context: AudioContext, destination: AudioNode)
   masterGain.connect(destination);
 
   const savedSteps = new Map<PlayableTrack, number>();
-  let currentTrack: MusicTrack = "silent";
-  let currentDuck = false;
-  let currentJournalWarm = false;
-  let desiredLantern = false;
-  let committedLantern = false;
-  let desiredTension = false;
-  let committedTension = false;
+  let currentTrack: MusicTrack = "silent"; let currentDuck = false;
+  let currentJournalWarm = false; let desiredLantern = false; let committedLantern = false;
+  let desiredTension = false; let committedTension = false;
   let mixActive = false;
   let mixGain = 0;
   let lastMasterTarget = -1;

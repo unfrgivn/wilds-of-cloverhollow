@@ -47,7 +47,9 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
-  setAttribute(toast, "tabindex", "0"); toast.hidden = true;
+  setAttribute(toast, "tabindex", "0");
+  setAttribute(toast, "title", "Click or press Enter to dismiss");
+  toast.hidden = true;
 
   const emblemWrap = element("span", "blessing-toast-emblem", toast);
   const copy = element("span", "blessing-toast-copy", toast);

@@ -57,8 +57,7 @@ const marketScore: Score = {
       ],
     },
     {
-      voice: "flute",
-      gain: 0.62,
+      voice: "flute", gain: 0.62,
       notes: [
         // Section A: fresh orchard crates (bars 0-3)
         ...phrase(0, [
@@ -100,15 +99,8 @@ const marketScore: Score = {
       [144, 45, 5, 0.64], [152, 40, 3, 0.52], [156, 48, 5, 0.64], [164, 43, 3, 0.52],
       [168, 38, 5, 0.66], [176, 45, 3, 0.54], [180, 43, 9, 0.68],
     ] },
-    {
-      voice: "shaker",
-      gain: 0.22,
-      notes: pulseBars(16, 12, [
-        [0, 78, 1, 0.34],
-        [4, 80, 1, 0.42],
-        [8, 76, 1, 0.3],
-      ]),
-    },
+    { voice: "shaker", gain: 0.22,
+      notes: pulseBars(16, 12, [[0, 78, 1, 0.34], [4, 80, 1, 0.42], [8, 76, 1, 0.3]]) },
   ],
 };
 

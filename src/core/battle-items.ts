@@ -137,11 +137,8 @@ function buildVitalRestorePatches(
   const patches: Record<string, Partial<MemberVitals>> = {};
   for (const id of targets) {
     const cur = vitals[id];
-    if (cur !== undefined) {
-      patches[id] = {
-        life: cur.life + dLife, energy: cur.energy + dEnergy, magic: cur.magic + dMagic,
-      };
-    }
+    if (cur !== undefined) patches[id] = {
+      life: cur.life + dLife, energy: cur.energy + dEnergy, magic: cur.magic + dMagic };
   }
   return patches;
 }
@@ -182,13 +179,8 @@ export function stepRecoverCommand(
   const applied = applyBattleVitals(world, nextBase, next, {
     [actor.id]: { energy: actorVitals.energy + 2, magic: actorVitals.magic + 1 },
   });
-  return {
-    ...applied.state,
-    battle: {
-      ...moveOn(applied.battle, breatheMessage(actor), "result"),
-      command: "recover", answered: false, rest: nextRest,
-    },
-  };
+  return { ...applied.state, battle: { ...moveOn(applied.battle, breatheMessage(actor), "result"),
+    command: "recover", answered: false, rest: nextRest } };
 }
 
 export function applyRecoverAction(
@@ -222,13 +214,8 @@ export function applyRecoverAction(
     line = target === actor.id ? recoverMessage(actor) : recoverAllyMessage(actor, targetName);
   }
   const applied = applyBattleVitals(world, nextBase, battle, patches);
-  return {
-    ...applied.state,
-    battle: {
-      ...moveOn(applied.battle, line, "result"),
-      command: "recover", answered: false, rest: nextRest,
-    },
-  };
+  return { ...applied.state, battle: { ...moveOn(applied.battle, line, "result"),
+    command: "recover", answered: false, rest: nextRest } };
 }
 
 export function applyPlainSnack(

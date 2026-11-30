@@ -310,14 +310,11 @@ async function boot(): Promise<void> {
     const input = tickEffects.filterFrame(frame, battlePeek.isOpen()); if (input === null) return;
     const baseStepOpts = { gentleTiming: gameSettings.gentleTiming(),
       textSpeed: gameSettings.textSpeed(), weatherMode: getCozyWeatherMode() };
-    if (state.battle?.phase === "rest") {
-      defeat.step(input, () => {
-        const previous = state;
-        state = step(content.world, state, blankInput(), baseStepOpts).state;
-        previousState = state.area === previous.area ? previous : state;
-        audioSync.emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
-      }); return;
-    }
+    if (state.battle?.phase === "rest") { defeat.step(input, () => { const previous = state;
+      state = step(content.world, state, blankInput(), baseStepOpts).state;
+      previousState = state.area === previous.area ? previous : state;
+      audioSync.emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
+    }); return; }
     const confirmEdge = input.confirm && !state.previousInput.confirm;
     const dismissedLevelUp = tickEffects.consumeLevelUp(confirmEdge);
     const restoredCredits = tickEffects.stepCredits(state, confirmEdge);
@@ -334,15 +331,13 @@ async function boot(): Promise<void> {
   startLiveLoop({
     app, isPaused: () => paused, isAreaLoading: () => areaLoader.isLoading(),
     isDrawPending: () => drawPending, clearDrawPending: () => { drawPending = false; }, invalidate,
-    onPollFrame: () => {
-      inputShortcuts.pollGamepad();
+    onPollFrame: () => { inputShortcuts.pollGamepad();
       if (titleCtrl.isBookmarksOpen())
         titleCtrl.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
       if (discoveries.isOpen())
         discoveries.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
       const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
-      areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel);
-    },
+      areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel); },
     onStepTitleClock: (dt, hidden) => titleClock.step(dt, { titleOpen: isTitleOpen(),
       paused, reducedMotion: isReducedMotionActive(), hidden }),
     onTick: () => { tick(input.next()); if (view.loadedAreaId() === state.area) return false;

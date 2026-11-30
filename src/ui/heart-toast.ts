@@ -57,7 +57,9 @@ export function createHeartToast(root: HTMLElement): HeartToast {
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
-  setAttribute(toast, "tabindex", "0"); toast.hidden = true;
+  setAttribute(toast, "tabindex", "0");
+  setAttribute(toast, "title", "Click or press Enter to dismiss");
+  toast.hidden = true;
 
   const emblemWrap = element("span", "heart-toast-emblem", toast);
   const copy = element("span", "heart-toast-copy", toast);

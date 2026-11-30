@@ -1,34 +1,18 @@
 import type { CheckSpec } from "./types";
 
 export type BossPhase2Profile = {
-  id: string;
-  bossName: string;
-  phaseTitle: string;
-  signatureLine: string;
-  moodTint: number;
-  waveATint: number;
-  waveBTint: number;
-  spotlightTint: number;
-  accentHex: string;
-  rhythmLabel: string;
-  signatureCheck?: CheckSpec;
+  id: string; bossName: string; phaseTitle: string; signatureLine: string;
+  moodTint: number; waveATint: number; waveBTint: number; spotlightTint: number;
+  accentHex: string; rhythmLabel: string; signatureCheck?: CheckSpec;
 };
 
 const GYM_PUP_PROFILE: BossPhase2Profile = {
-  id: "gym-pup",
-  bossName: "Coach Ash's Gym Pup",
-  phaseTitle: "Championship Rally!",
+  id: "gym-pup", bossName: "Coach Ash's Gym Pup", phaseTitle: "Championship Rally!",
   signatureLine: "Whistle blows! Gym Pup picks up the stadium tempo!",
-  moodTint: 0x3b8a6b,
-  waveATint: 0x5ab88d,
-  waveBTint: 0xf4c95d,
-  spotlightTint: 0xffe49c,
-  accentHex: "#3b8a6b",
-  rhythmLabel: "Fastball Flurry",
+  moodTint: 0x3b8a6b, waveATint: 0x5ab88d, waveBTint: 0xf4c95d, spotlightTint: 0xffe49c,
+  accentHex: "#3b8a6b", rhythmLabel: "Fastball Flurry",
   signatureCheck: {
-    kind: "catch",
-    travelTicks: 38,
-    arrivals: [44, 66, 88, 110, 132],
+    kind: "catch", travelTicks: 38, arrivals: [44, 66, 88, 110, 132],
     toys: ["tennis-ball-01", "tennis-ball-02"],
   },
 };

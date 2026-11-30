@@ -887,7 +887,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(105);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(106);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -1480,13 +1480,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(sparklePill, "title", `Sparkle ${view.sparkle.count} of ${starMax}`);',
     );
     expect(battleUiSrc).toContain(
-      'setAttribute(togetherBtn, "title", `Together! (${keys.together})`);',
+      'setAttribute(togetherBtn, "title", formatTogetherComboTooltip(castIds, keys.together));',
     );
     expect(battleUiSrc).toContain(
-      'setAttribute(fluteBtn, "title", `Flute: ${view.fluteAssist.label} (${keys.flute})`);',
+      'setAttribute(fluteBtn, "title", `${fluteDesc} (${keys.flute})`);',
     );
     expect(battleUiSrc).toContain(
-      'setAttribute(lassoBtn, "title", `${lassoText} (${keys.lasso})`);',
+      'setAttribute(lassoBtn, "title", `${lassoDesc} (${keys.lasso})`);',
     );
     const battleCmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
     const battleCmdRowsSrc = readFileSync("src/ui/battle-command-rows.ts", "utf8");

@@ -1933,4 +1933,185 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressbar & assist copy",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const verifyTogetherFlow = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "bay-duo", 25);
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+
+        // 1. Assist button descriptive tooltips & ARIA labels on Turn 1.
+        const lassoBtn = page.locator(".battle-lasso-btn");
+        const fluteBtn = page.locator(".battle-flute-btn");
+        await expect(lassoBtn).toBeVisible();
+        await expect(fluteBtn).toBeVisible();
+        await expect(lassoBtn).toHaveAttribute(
+          "aria-label",
+          /Rainbow Lasso Snag · Bonus Calm & Tangled/,
+        );
+        await expect(lassoBtn).toHaveAttribute(
+          "title",
+          /Rainbow Lasso Snag · Bonus Calm & Tangled \(R\)/,
+        );
+        await expect(fluteBtn).toHaveAttribute(
+          "aria-label",
+          /Harmony Flute Chime · Bonus Calm & Sparkle/,
+        );
+        await expect(fluteBtn).toHaveAttribute(
+          "title",
+          /Harmony Flute Chime · Bonus Calm & Sparkle \(F\)/,
+        );
+
+        // 2. Charge Sparkle to 1..2 -> W3C ARIA 1.2 role="progressbar" meter.
+        await tapKey(page, "Enter");
+        const sparklePill = page.locator(".battle-sparkle-pill");
+        await expect(sparklePill).toBeVisible();
+        await expect(sparklePill).toHaveAttribute("role", "progressbar");
+        await expect(sparklePill).toHaveAttribute("aria-valuemin", "0");
+        await expect(sparklePill).toHaveAttribute("aria-valuemax", "3");
+        await expect(sparklePill).toHaveAttribute("aria-valuenow", "1");
+        await expect(sparklePill).toHaveAttribute("aria-valuetext", "1 of 3 Sparkle stars");
+        await expect(sparklePill).toHaveAttribute("aria-label", "Sparkle 1 of 3");
+
+        // 3. Fill Sparkle to 3/3 in command phase -> TOGETHER! quad harmony medallion stack!
+        await advanceUntil(
+          page,
+          (b) => b?.sparkle === 3 && b.phase === "command" && b.revealed >= b.message.length,
+          160,
+        );
+        await step(page, 4);
+
+        await expect(sparklePill).toBeHidden();
+        const togetherBtn = page.locator(".battle-together-btn");
+        await expect(togetherBtn).toBeVisible();
+        await expect(togetherBtn).toHaveClass(/is-synergy-ready/);
+        await expect(togetherBtn).toHaveClass(/is-quad-harmony/);
+        await expect(togetherBtn).toHaveAttribute("data-together-cast", "fae,maddie,sue,jordan");
+        await expect(togetherBtn).toHaveAttribute(
+          "aria-label",
+          "Together! · Cloverhollow Harmony",
+        );
+        await expect(togetherBtn).toHaveAttribute(
+          "title",
+          "Together! · Cloverhollow Harmony (X)",
+        );
+
+        const medallions = togetherBtn.locator(".battle-together-stack .portrait-medallion");
+        await expect(medallions).toHaveCount(4);
+        const expectedCast = ["fae", "maddie", "sue", "jordan"] as const;
+        for (let i = 0; i < expectedCast.length; i += 1) {
+          const item = medallions.nth(i);
+          await expect(item).toHaveAttribute("data-cast", expectedCast[i]!);
+          await expect(item).toHaveAttribute("data-expression", "happy");
+          await expect(item).toHaveAttribute("data-portrait-loaded", "true");
+        }
+
+        const btnBox = await togetherBtn.boundingBox();
+        if (btnBox === null) {
+          throw new Error(`Expected .battle-together-btn bounding box at ${width}x${height}`);
+        }
+        expect(btnBox.height).toBeGreaterThanOrEqual(44);
+        expect(btnBox.x).toBeGreaterThanOrEqual(0);
+        expect(btnBox.y).toBeGreaterThanOrEqual(0);
+        expect(btnBox.x + btnBox.width).toBeLessThanOrEqual(width);
+        expect(btnBox.y + btnBox.height).toBeLessThanOrEqual(height);
+
+        for (let i = 0; i < 4; i += 1) {
+          const medBox = await medallions.nth(i).boundingBox();
+          if (medBox === null) {
+            throw new Error(`Expected medallion ${i} bounding box at ${width}x${height}`);
+          }
+          expect(medBox.x).toBeGreaterThanOrEqual(btnBox.x - 1);
+          expect(medBox.y).toBeGreaterThanOrEqual(btnBox.y - 1);
+          expect(medBox.x + medBox.width).toBeLessThanOrEqual(btnBox.x + btnBox.width + 1);
+          expect(medBox.y + medBox.height).toBeLessThanOrEqual(btnBox.y + btnBox.height + 1);
+        }
+
+        const hudSelectors = [
+          ".battle-portraits",
+          ".battle-energy",
+          ".battle-pins-strip",
+          ".battle-commands",
+          ".battle-foes",
+          ".battle-calm",
+          ".sticker-dialogue",
+          ...(checkTouch ? [".touch-menu"] : []),
+        ];
+        for (const selector of hudSelectors) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(btnBox, box),
+              `.battle-together-btn overlaps ${selector} at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+
+        if (checkTouch) {
+          const docOverflow = await page.evaluate(
+            (w) => document.documentElement.scrollWidth > w,
+            width,
+          );
+          expect(docOverflow).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await step(page, 48);
+          await page.waitForTimeout(180);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+      };
+
+      try {
+        // 1. Desktop 1280x720
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyTogetherFlow(
+          1280,
+          720,
+          "art/review/m544-battle-together-medallions-1280.jpg",
+          false,
+        );
+
+        // 2. Phone touch 874x402
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyTogetherFlow(
+          874,
+          402,
+          "art/review/m544-battle-together-medallions-874.jpg",
+          true,
+        );
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

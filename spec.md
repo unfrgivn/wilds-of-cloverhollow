@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 545 + Milestone 544 + Milestone 543 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Valley Sky Almanac `↺ Auto` Focus-Recovery Bugfix & Close Tooltip (`src/ui/journal-weather.ts`) + Historic 100% Global `<= 315`-Line `src/` Architecture Gate Across All 649 Non-`types.ts` Modules (Track E19GQ), 51/51 Non-Shrinking UI Card/Banner/Medallion Entrances Closure (`battle.css`, `fish.css`, `taco.css`, `sticker.css`) + Two Pure Zero-Cycle `src/core/` Headroom Splits (`battle-commands-assists.ts`, `puzzles-defs.ts`), Ranger Fern's Valley Sky Almanac Live Bubblegum Bay Signature Fish Catch Boosts & One-Tap `↺ Auto` Reset Pill (`R`) + Soundtrack Album Cutscene Stingers Live Audition Progress Sweep & Hover Tooltips, Permanent 105-CSS Full-A11y Floor & 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause Gate + emote-textures-bubble/journal-skill-book-card Splits, 6-of-6 Overworld Celebration Toast WCAG 2.2.1 Hover/Focus Auto-Dismiss Pause & Hairline Countdown Strip + Harmony Flute Shrine Wheel W3C ARIA 1.2 `role="progressbar"` & Live `♪ N/M` Melody Progress Pill, Docked Journal `MAP` Full Map `(F)` & Dream Blessings Chip Hover Tooltips + Historic 100% Global `<= 320`-Line `src/` Architecture Gate Across All 649 Non-`types.ts` Modules + iOS Device Build, Ask Maddie Living Companion Polish — Golden Butterfly-Dust Summon Burst VFX (`"wayfinder-ping"`), Expression-Reactive Maddie Medallion, Live Route Distance Badge & WCAG 2.2.1 Hover/Focus Pause, Ending Credits OS-Modifier & Repeat-Scroll Hardening, Live Arcade Challenger Pace Pill Across All 4 Arcade Cabinets Completing 7-of-7 Valley Minigames Craft, Taco Truck & Boop-a-Mole Tooltips, Clubhouse Microwave Fae Taste-Tester Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Fae Medallion, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 546 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Battle `TOGETHER!` Live Active-Party Watercolor Medallion Stack & Combo Preview (`src/ui/battle-together-polish.{ts,css}`, `src/ui/battle.ts`, `106` guarded CSS files) + W3C ARIA 1.2 `role="progressbar"` Sparkle Charge Meter & Descriptive Battle Tool Assist Tooltips, Valley Sky Almanac `↺ Auto` Focus-Recovery Bugfix & Close Tooltip + Historic 100% Global `<= 315`-Line `src/` Architecture Gate Across All 650 Non-`types.ts` Modules, 51/51 Non-Shrinking UI Card/Banner/Medallion Entrances Closure + battle-commands-assists/puzzles-defs Splits, Ranger Fern's Valley Sky Almanac Live Bubblegum Bay Signature Fish Catch Boosts & One-Tap `↺ Auto` Reset Pill (`R`) + Soundtrack Album Cutscene Stingers Live Audition Progress Sweep & Hover Tooltips, Permanent 106-CSS Full-A11y Floor & 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause Gate + Hairline Countdown Strip + Harmony Flute Shrine Wheel ARIA Progressbar & `♪ N/M` Pill, Docked Journal `MAP` Full Map `(F)` & Dream Blessings Chip Tooltips + iOS Device Build, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Clubhouse Microwave Fae Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Medallion, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Catch Book ARIA Progressbar, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, 15-of-15 Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Filter Bars & Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Row, Live Dream Encore Battle HUD Pill, 100% 10-of-10 Field Treasures Completion Album ARIA Progressbars, Fullscreen Valley Map Landmark Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6816,15 +6816,26 @@ trunks keep its two exits.
   the top right, left of the menu button, inside the safe area. Directly under
   ENERGY sits `.battle-actions-left` (a compact wrapping horizontal row on
   phones and desktops, clear of ENERGY, thought clouds, wind-ups, commands,
-  dialogue, and touch controls): `.battle-sparkle-pill` (filled gold and
+  dialogue, and touch controls): `.battle-sparkle-pill` (W3C ARIA 1.2
+  `role="progressbar"` with `aria-valuemin="0"`, dynamic `aria-valuemax`,
+  `aria-valuenow`, `aria-valuetext`, and `aria-label` over filled gold and
   outlined stars while sparkle is 1..2), `.battle-together-btn` (sunny gold
-  44 px sticker button with a reduced-motion-guarded diagonal sheen sweep and
-  `X` key badge hidden on touch when sparkle is ready), `.battle-flute-btn`
-  (soft mint 44 px sticker button naming Pond Pup, Acorn Squirrel, Ribbon
-  Bunny, or Flute Friends with `F` key badge hidden on touch while available),
+  44 px sticker button with a reduced-motion-guarded diagonal sheen sweep,
+  zero-cycle `src/ui/battle-together-polish.{ts,css}` overlapping smiling
+  circular watercolor medallion stack of the active non-resting party
+  `resolveTogetherPartyCast` between the star icon and `"Together!"` label,
+  radiant butter-gold `.is-synergy-ready` & 4-friend `.is-quad-harmony`
+  non-scaling glow aura, `data-together-cast`, live combo preview
+  `formatTogetherComboTooltip` `title`/`aria-label`, and `X` key badge hidden
+  on touch when sparkle is ready, Milestone 544), `.battle-flute-btn` (soft
+  mint 44 px sticker button naming Pond Pup, Acorn Squirrel, Ribbon Bunny, or
+  Flute Friends with descriptive `Harmony Flute Chime · Bonus Calm & Sparkle`
+  `aria-label`/`title` and `F` key badge hidden on touch while available),
   `.battle-lasso-btn` (warm peach-cream `#fdecd8` 44 px sticker button with an
   inline SVG coiled-lasso-with-star icon, `"Lasso"` or `"Pop Bubble!"` during
-  an unpopped wind-up, and `R` key badge hidden on touch while available),
+  an unpopped wind-up, descriptive `Rainbow Lasso Snag · Bonus Calm & Tangled`
+  / `Pops Wind-Up & Bonus Calm` `aria-label`/`title`, and `R` key badge hidden
+  on touch while available),
   `.battle-soften-pill` (`Softened` badge while Acorn Squirrel's burst soften
   is active), `.battle-steady-pill` (`✦ Steady` cream badge while
   `lassoSteady` is active), and `.battle-status-row.is-party` (party cozy status

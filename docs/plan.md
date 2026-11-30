@@ -17892,5 +17892,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `save-slots`, `battle-systems`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `372/372` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.1 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `105` CSS files guarded), and 67/67 Chromium & WebKit (`journal-map`, `save-slots`, `battle-systems`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 546: Battle `TOGETHER!` Synergy Button Live Active-Party Watercolor Medallion Stack & Combo Preview (`src/ui/battle-together-polish.{ts,css}`, `src/ui/battle.ts`) + W3C ARIA 1.2 `role="progressbar"` Sparkle Charge Meter & Tactical Tool Assist Tooltips **Status:** ✅ Completed (2026-11-30)
+- Elevates the climactic **Battle `TOGETHER!` Friendship Synergy Limit-Break
+  Button** with overlapping smiling circular painted watercolor medallions of
+  the active non-resting party (`Fae`, `Maddie`, `Sue`, `Jordan` — excluding
+  fallen `resting: true` friends!), radiant butter-gold `.is-synergy-ready` &
+  4-friend `.is-quad-harmony` non-scaling glow aura, and live combo preview
+  `title`/`aria-label` (`Together! · Cloverhollow Harmony (X)` / `3-Friend
+  Synergy` / `<A> & <B> Synergy`), while upgrading `.battle-sparkle-pill` to W3C
+  ARIA 1.2 `role="progressbar"` (`0..max` Sparkle stars) and enriching `Lasso`
+  & `Flute` battle assist tooltips with their exact tactical effects — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Together! Synergy Polish (`src/ui/battle-together-polish.ts` `93 < 95`,
+  `src/ui/battle-together-polish.css` `72 < 80`, `src/ui/battle.ts` `290 <
+  295`):
+  - Exported pure `resolveTogetherPartyCast`, `formatTogetherComboTooltip`, and
+    0-churn `createTogetherButtonPolish` (routed cleanly into `ui-overlays`,
+    zero cycles, non-scaling `@keyframes battle-together-harmony-glow`, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`, expanding the guarded CSS floor to **`106`**
+    files).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m544-battle-together-medallions-1280.jpg` and
+  `m544-battle-together-medallions-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 372 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.46 kB`, max
+  non-vendor `427.30 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`106` CSS files guarded!**),
+  21/21 Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

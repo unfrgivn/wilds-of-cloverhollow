@@ -3,13 +3,21 @@ import type {
   BattleVfxAnchor, BattleVfxBlend, BattleVfxParticle, BattleVfxTexture,
 } from "./battle-vfx";
 
-export type BattleDefenseVfxKind = "lucky-dodge" | "counter-bell" | "treat-saver" | "revive";
+export type BattleDefenseVfxKind =
+  | "lucky-dodge"
+  | "counter-bell"
+  | "treat-saver"
+  | "revive"
+  | "bubble-block"
+  | "encore-sparkle";
 
 export const DEFENSE_VFX_TINTS: Readonly<Record<BattleDefenseVfxKind, readonly number[]>> = {
   "lucky-dodge": [0x9be8be, 0x8be2f7, 0xffe97a, 0xd8fff0],
   "counter-bell": [0xffe066, 0xffb84d, 0xffa6c4, 0xfff5c4],
   "treat-saver": [0x9be8be, 0xffe478, 0xffb8cf, 0xd4f7ff],
   revive: [0x8ee0a8, 0xffe478, 0xc8f7dc, 0xffa8c8, 0xfff5c4],
+  "bubble-block": [0x9fd8ff, 0xd4b6fa, 0xb8f4e8, 0xfff5ff],
+  "encore-sparkle": [0xffe478, 0xff9ec4, 0xffc668, 0xd4b6fa, 0xfff5c4],
 };
 
 const DEFENSE_VFX_TICKS = 28;
@@ -17,7 +25,12 @@ const DEFENSE_FADE_START = 20;
 const COUNTER_BELL_RE = /Counter Bell/i;
 const TREAT_SAVER_RE = /Treat Saver/i;
 const REVIVE_TEA_RE = /Clover Wake-Up Tea/i;
-type DefenseBattleSlice = Pick<Battle, "phase" | "phaseTicks" | "lastGrade" | "message">;
+const BUBBLE_BLOCK_RE = /\bBubble\s+(?:Block|Guard|Shield|Charm)\b/i;
+const ENCORE_SPARKLE_RE = /\bEncore\s+(?:Ribbon|Sparkle)\b/i;
+type DefenseBattleSlice = Pick<
+  Battle,
+  "phase" | "phaseTicks" | "lastGrade" | "message" | "statuses" | "greatStreak"
+>;
 type DefenseCtx = {
   vfx: BattleVfxParticle[]; phaseTicks: number; u: number; easeOut: number;
   tick: number; fade: number; reducedMotion: boolean;
@@ -74,16 +87,32 @@ function emitAscendingSparkles(
   }
 }
 
-/** Classifies Lucky Dodge, Counter-Bell, Treat-Saver, or Wake-Up Tea revival VFX (`[0, 28)`). */
+/**
+ * Classifies Lucky Dodge, Counter-Bell, Bubble Block, Encore Ribbon Sparkle,
+ * Treat-Saver, or Wake-Up Tea revival stage VFX strictly within `[0, 28)`.
+ */
 export function classifyDefenseVfx(battle: DefenseBattleSlice): readonly BattleDefenseVfxKind[] {
   if (battle.phaseTicks < 0 || battle.phaseTicks >= DEFENSE_VFX_TICKS) return [];
-  if (battle.phase === "burstResult" && battle.lastGrade === "great") {
-    return COUNTER_BELL_RE.test(battle.message) ? ["lucky-dodge", "counter-bell"] : ["lucky-dodge"];
+  const hasEncoreSparkle =
+    (battle.lastGrade === "great" && (battle.greatStreak ?? 0) > 0) ||
+    ENCORE_SPARKLE_RE.test(battle.message);
+  if (battle.phase === "burstResult") {
+    const kinds: BattleDefenseVfxKind[] = [];
+    if (battle.lastGrade === "great") {
+      kinds.push("lucky-dodge");
+      if (COUNTER_BELL_RE.test(battle.message)) kinds.push("counter-bell");
+    }
+    if ((battle.statuses?.bubbled ?? 0) > 0 || BUBBLE_BLOCK_RE.test(battle.message)) {
+      kinds.push("bubble-block");
+    }
+    if (hasEncoreSparkle) kinds.push("encore-sparkle");
+    return kinds;
   }
   if (battle.phase === "result") {
     const kinds: BattleDefenseVfxKind[] = [];
     if (TREAT_SAVER_RE.test(battle.message)) kinds.push("treat-saver");
     if (REVIVE_TEA_RE.test(battle.message)) kinds.push("revive");
+    if (hasEncoreSparkle) kinds.push("encore-sparkle");
     return kinds;
   }
   return [];
@@ -168,7 +197,34 @@ function emitRevive(ctx: DefenseCtx): void {
   }
 }
 
-/** Emits face-unobstructing watercolor VFX for Lucky Dodge, Counter-Bell, Treat Saver & Revive. */
+function emitBubbleBlock(ctx: DefenseCtx): void {
+  const { u, easeOut, reducedMotion } = ctx;
+  const tints = DEFENSE_VFX_TINTS["bubble-block"];
+  pushGlow(ctx, "fae", -18, [1.62, 1.5], [1.34, 1.24], [0.46, 0.42], 0.38, 0.46, tints[0] ?? 0);
+  pushRing(
+    ctx, "fae", -14, reducedMotion ? 1.62 : 0.94 + easeOut * 1.18, 0.92, -0.04,
+    reducedMotion ? 0.88 : (1 - u * 0.24) * 0.96, tints[1] ?? 0xd4b6fa,
+  );
+  emitAscendingSparkles(ctx, [[-60, -48], [62, -44], [-52, 8], [54, 10]], tints, 18);
+}
+
+function emitEncoreSparkle(ctx: DefenseCtx): void {
+  const { vfx, u, easeOut, tick, fade, reducedMotion } = ctx;
+  const tints = DEFENSE_VFX_TINTS["encore-sparkle"];
+  pushGlow(ctx, "fae", -20, [1.74, 1.6], [1.46, 1.34], [0.48, 0.44], 0.42, 0.5, tints[0] ?? 0);
+  pushRing(
+    ctx, "fae", -16, reducedMotion ? 1.68 : 1.0 + easeOut * 1.24, 0.86, 0.05,
+    reducedMotion ? 0.9 : (1 - u * 0.22) * 0.98, tints[1] ?? 0xff9ec4,
+  );
+  emitAscendingSparkles(ctx, [[-62, -52], [64, -48], [-52, 10], [54, 8]], tints, 22);
+  const hs = reducedMotion ? 0.88 : 0.8 + Math.sin(u * Math.PI) * 0.16;
+  pushDefense(
+    vfx, "heart", "normal", "fae", 0, reducedMotion ? -156 : -146 - u * 20, hs, hs,
+    reducedMotion ? 0 : Math.sin(tick * 0.16) * 0.14, 0.98 * fade, tints[1] ?? 0xff9ec4,
+  );
+}
+
+/** Emits face-unobstructing watercolor VFX for battle defense, charm pins, and revival triggers. */
 export function emitBattleDefenseVfx(
   vfx: BattleVfxParticle[], battle: DefenseBattleSlice, tick: number, reducedMotion = false,
 ): void {
@@ -186,6 +242,8 @@ export function emitBattleDefenseVfx(
     if (kind === "lucky-dodge") emitLuckyDodge(ctx);
     else if (kind === "counter-bell") emitCounterBell(ctx);
     else if (kind === "treat-saver") emitTreatSaver(ctx);
-    else emitRevive(ctx);
+    else if (kind === "revive") emitRevive(ctx);
+    else if (kind === "bubble-block") emitBubbleBlock(ctx);
+    else emitEncoreSparkle(ctx);
   }
 }

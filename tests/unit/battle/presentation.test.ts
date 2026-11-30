@@ -47,6 +47,11 @@ import {
 } from "../../../src/render/battle-layout";
 import type { BattleVfxParticle } from "../../../src/render/battle-vfx";
 import {
+  ENCORE_STAGE_AURA_TINTS,
+  emitBossPhase2AuraVfx,
+  emitEncoreStageAuraVfx,
+} from "../../../src/render/battle-vfx-boss-phase2";
+import {
   DEFENSE_VFX_TINTS,
   classifyDefenseVfx,
   emitBattleDefenseVfx,
@@ -1927,3 +1932,234 @@ describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressba
       expect(metersSrc).toContain('setAttribute(slot.card, "title", cardView.ariaLabel)');
     });
   });
+
+describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore Defense VFX", () => {
+  it("scales Dream Encore stage aura across 1★..3★, yields to Phase 2, and guards reducedMotion",
+    () => {
+      const makeEncore = (
+        modifiers: ("brisk-breeze" | "windup-surge" | "pure-heart")[],
+      ): NonNullable<Battle["encore"]> => ({
+        bossId: "arcade-keeper",
+        modifiers,
+        trophyId: "pip-star-token",
+        trophyName: "Golden Star Token Trophy",
+        bonusCoins: 15 + modifiers.length * 10,
+      });
+
+      // 0 particles for non-Encore, 0-star Practice, and settled/exit/defeat phases
+      for (const inactive of [
+        baseBattle({ phase: "command" }),
+        baseBattle({ phase: "command", encore: makeEncore([]) }),
+        baseBattle({ phase: "soothed", encore: makeEncore(["brisk-breeze"]) }),
+        baseBattle({ phase: "reward", encore: makeEncore(["brisk-breeze", "windup-surge"]) }),
+        baseBattle({ phase: "rest", encore: makeEncore(["brisk-breeze", "pure-heart"]) }),
+        baseBattle({
+          phase: "run",
+          encore: makeEncore(["brisk-breeze", "windup-surge", "pure-heart"]),
+        }),
+      ]) {
+        const none: BattleVfxParticle[] = [];
+        emitEncoreStageAuraVfx(none, inactive, 24, false);
+        expect(none).toEqual([]);
+      }
+
+      // 1★ -> 3 sprites (1 softGlow + 2 flank sparkles)
+      const b1 = baseBattle({ phase: "command", encore: makeEncore(["brisk-breeze"]) });
+      const vfx1: BattleVfxParticle[] = [];
+      emitEncoreStageAuraVfx(vfx1, b1, 18, false);
+      expect(vfx1).toHaveLength(3);
+      expect(vfx1.every((p) => p.anchor === "critter")).toBe(true);
+      expect(vfx1.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(vfx1.filter((p) => p.texture === "sparkle")).toHaveLength(2);
+      for (const p of vfx1) expect(ENCORE_STAGE_AURA_TINTS).toContain(p.tint);
+
+      // 2★ -> 6 sprites (1 softGlow + 1 lavender energyRing + 4 flank sparkles)
+      const b2 = baseBattle({
+        phase: "command",
+        encore: makeEncore(["brisk-breeze", "windup-surge"]),
+      });
+      const vfx2: BattleVfxParticle[] = [];
+      emitEncoreStageAuraVfx(vfx2, b2, 18, false);
+      expect(vfx2).toHaveLength(6);
+      expect(vfx2.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(vfx2.filter((p) => p.texture === "energyRing")).toHaveLength(1);
+      expect(vfx2.filter((p) => p.texture === "sparkle")).toHaveLength(4);
+      for (const p of vfx2) expect(ENCORE_STAGE_AURA_TINTS).toContain(p.tint);
+
+      // 3★ Grand Encore -> 9 sprites (1 softGlow + 2 concentric rings + 6 orbiting sparkles)
+      const b3 = baseBattle({
+        phase: "command",
+        encore: makeEncore(["brisk-breeze", "windup-surge", "pure-heart"]),
+      });
+      const vfx3: BattleVfxParticle[] = [];
+      emitEncoreStageAuraVfx(vfx3, b3, 18, false);
+      expect(vfx3).toHaveLength(9);
+      const rings3 = vfx3.filter((p) => p.texture === "energyRing");
+      expect(rings3).toHaveLength(2);
+      expect(rings3[0]!.tint).toBe(ENCORE_STAGE_AURA_TINTS[0]);
+      expect(rings3[1]!.tint).toBe(ENCORE_STAGE_AURA_TINTS[1]);
+      expect(rings3[0]!.rotation).toBe(-rings3[1]!.rotation);
+      expect(vfx3.filter((p) => p.texture === "sparkle")).toHaveLength(6);
+      for (const p of vfx3) expect(ENCORE_STAGE_AURA_TINTS).toContain(p.tint);
+
+      // Strict Reduced Motion: rotation === 0 and tick-invariant across all star tiers
+      for (const [battle, expectedLen] of [[b1, 3], [b2, 6], [b3, 9]] as const) {
+        const rmA: BattleVfxParticle[] = [];
+        const rmB: BattleVfxParticle[] = [];
+        emitEncoreStageAuraVfx(rmA, battle, 10, true);
+        emitEncoreStageAuraVfx(rmB, battle, 77, true);
+        expect(rmA).toHaveLength(expectedLen);
+        expect(rmA.every((p) => p.rotation === 0)).toBe(true);
+        expect(rmA).toEqual(rmB);
+      }
+
+      // Delegation in emitBossPhase2AuraVfx: Phase 1 emits Encore aura; Phase 2 keeps bespoke aura
+      const phase1: BattleVfxParticle[] = [];
+      emitBossPhase2AuraVfx(phase1, b3, { bossPhase2: null }, 18, false);
+      expect(phase1).toEqual(vfx3);
+
+      const phase2: BattleVfxParticle[] = [];
+      const pipPhase2 = {
+        bossId: "arcade-keeper",
+        bossName: "Mr. Pip",
+        phaseTitle: "Jackpot Fever!",
+        signatureLine: "Bonus round!",
+        moodTint: 0xffe478,
+        waveATint: 0xff9ec4,
+        waveBTint: 0xffe066,
+        spotlightTint: 0xfff5c4,
+        accentHex: "#f4b942",
+        rhythmLabel: "Fast",
+      };
+      emitBossPhase2AuraVfx(phase2, b3, { bossPhase2: pipPhase2 }, 18, false);
+      expect(phase2).toHaveLength(6);
+      expect(phase2[0]?.tint).toBe(pipPhase2.spotlightTint);
+    });
+
+  it("classifies and emits Bubble Block & Encore Ribbon Sparkle VFX with reducedMotion parity",
+    () => {
+      // Bubble Block during burstResult via active Bubbled shield or Bubble Shield/Guard message
+      const bubbleStatusBattle = baseBattle({
+        phase: "burstResult",
+        lastGrade: "good",
+        phaseTicks: 6,
+        statuses: { bubbled: 2 },
+        message: "Fae catches most of the tokens!",
+      });
+      const bubbleMsgBattle = baseBattle({
+        phase: "burstResult",
+        lastGrade: "good",
+        phaseTicks: 6,
+        message: "Bubble Shield pops and blocks 1 leaf!",
+      });
+      expect(classifyDefenseVfx(bubbleStatusBattle)).toEqual(["bubble-block"]);
+      expect(classifyDefenseVfx(bubbleMsgBattle)).toEqual(["bubble-block"]);
+
+      const bubbleVfx: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(bubbleVfx, bubbleStatusBattle, 20, false);
+      expect(bubbleVfx).toHaveLength(6);
+      expect(bubbleVfx.every((p) => p.anchor === "fae")).toBe(true);
+      expect(bubbleVfx.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(bubbleVfx.filter((p) => p.texture === "energyRing")).toHaveLength(1);
+      expect(bubbleVfx.filter((p) => p.texture === "sparkle")).toHaveLength(4);
+      for (const p of bubbleVfx) expect(DEFENSE_VFX_TINTS["bubble-block"]).toContain(p.tint);
+
+      // Normal critter bubble lines (Frog/Crab/Otter) without Bubbled status do NOT false-trigger
+      expect(
+        classifyDefenseVfx(
+          baseBattle({
+            phase: "burstResult",
+            lastGrade: "miss",
+            phaseTicks: 6,
+            message: "Splish! The bubbles fizz all over Fae.",
+          }),
+        ),
+      ).toEqual([]);
+
+      // Encore Ribbon Sparkle on result & burstResult via greatStreak or Encore message
+      const encoreResult = baseBattle({
+        phase: "result",
+        lastGrade: "great",
+        greatStreak: 1,
+        phaseTicks: 6,
+        message: "Fae hums a bright melody!",
+      });
+      const encoreBurst = baseBattle({
+        phase: "burstResult",
+        lastGrade: "great",
+        greatStreak: 1,
+        phaseTicks: 6,
+        message: "Fae dodges every ticket!",
+      });
+      const encoreMsg = baseBattle({
+        phase: "result",
+        lastGrade: "great",
+        phaseTicks: 6,
+        message: "Encore Ribbon grants +1 Sparkle!",
+      });
+      expect(classifyDefenseVfx(encoreResult)).toEqual(["encore-sparkle"]);
+      expect(classifyDefenseVfx(encoreBurst)).toEqual(["lucky-dodge", "encore-sparkle"]);
+      expect(classifyDefenseVfx(encoreMsg)).toEqual(["encore-sparkle"]);
+
+      const encoreVfx: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(encoreVfx, encoreResult, 20, false);
+      expect(encoreVfx).toHaveLength(7);
+      expect(encoreVfx.every((p) => p.anchor === "fae")).toBe(true);
+      expect(encoreVfx.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(encoreVfx.filter((p) => p.texture === "energyRing")).toHaveLength(1);
+      expect(encoreVfx.filter((p) => p.texture === "sparkle")).toHaveLength(4);
+      expect(encoreVfx.filter((p) => p.texture === "heart")).toHaveLength(1);
+      for (const p of encoreVfx) expect(DEFENSE_VFX_TINTS["encore-sparkle"]).toContain(p.tint);
+
+      // 8-tick tail fade and 0 particles outside [0, 28)
+      const lateBubble: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(lateBubble, { ...bubbleStatusBattle, phaseTicks: 25 }, 39, false);
+      expect(lateBubble[0]!.alpha).toBeLessThan(bubbleVfx[0]!.alpha);
+
+      for (const inactive of [
+        { ...bubbleStatusBattle, phaseTicks: -1 },
+        { ...bubbleStatusBattle, phaseTicks: 28 },
+        { ...bubbleStatusBattle, phase: "command" as const },
+        { ...encoreResult, phaseTicks: -1 },
+        { ...encoreResult, phaseTicks: 28 },
+        { ...encoreResult, phase: "command" as const },
+      ]) {
+        const empty: BattleVfxParticle[] = [];
+        emitBattleDefenseVfx(empty, inactive, 12, false);
+        expect(empty).toEqual([]);
+      }
+
+      // Reduced motion keeps rotation === 0 and tick-invariant coordinates
+      for (const [b, len] of [[bubbleStatusBattle, 6], [encoreResult, 7]] as const) {
+        const rmA: BattleVfxParticle[] = [];
+        const rmB: BattleVfxParticle[] = [];
+        emitBattleDefenseVfx(rmA, b, 10, true);
+        emitBattleDefenseVfx(rmB, b, 64, true);
+        expect(rmA).toHaveLength(len);
+        expect(rmA.every((p) => p.rotation === 0)).toBe(true);
+        expect(rmA).toEqual(rmB);
+      }
+    });
+
+  it("enforces zero-Pixi/zero-DOM purity, render-engine chunking, and <=305-line gates", () => {
+    const auraSrc = readFileSync("src/render/battle-vfx-boss-phase2.ts", "utf8");
+    const defSrc = readFileSync("src/render/battle-vfx-defense.ts", "utf8");
+    const choreoSrc = readFileSync("src/render/battle-choreography.ts", "utf8");
+
+    expect(auraSrc.trimEnd().split("\n").length).toBeLessThan(235);
+    expect(defSrc.trimEnd().split("\n").length).toBeLessThan(260);
+    expect(choreoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(305);
+
+    for (const src of [auraSrc, defSrc]) {
+      expect(src).not.toMatch(/pixi\.js/);
+      expect(src).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
+    }
+
+    const resolveChunk = (filePath: string): string | undefined =>
+      [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test(filePath))?.name;
+    expect(resolveChunk("/src/render/battle-vfx-boss-phase2.ts")).toBe("render-engine");
+    expect(resolveChunk("/src/render/battle-vfx-defense.ts")).toBe("render-engine");
+  });
+});

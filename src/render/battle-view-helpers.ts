@@ -120,6 +120,7 @@ export type BuildBattleRenderInfoParams = {
   partyPoses: Readonly<Record<string, string>>; overworldVisible: boolean;
   auraAlpha: number; weather: { kind: CozyWeatherKind; count: number };
   defeat: BattleDefeatRenderInfo | null; foeFlips?: readonly boolean[]; critterSpecies?: string;
+  vfxCount?: number;
 };
 
 /** Builds the deterministic BattleRenderInfo diagnostic snapshot for the test hook. */
@@ -139,5 +140,6 @@ export function buildBattleRenderInfo(p: BuildBattleRenderInfoParams): BattleRen
     overworldVisible: p.overworldVisible, auraAlpha: b === null ? 0 : p.auraAlpha,
     weather: b === null ? { kind: "clear", count: 0 } : { ...p.weather },
     defeat: b?.phase === "rest" ? p.defeat : null,
+    vfxCount: b === null ? 0 : (p.vfxCount ?? 0),
   };
 }

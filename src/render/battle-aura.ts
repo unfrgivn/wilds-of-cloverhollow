@@ -45,6 +45,7 @@ export type BattleRenderInfo = {
   auraAlpha: number;
   weather: { kind: CozyWeatherKind; count: number };
   defeat?: BattleDefeatRenderInfo | null;
+  vfxCount?: number;
 };
 
 export type BattleRenderContext = {

@@ -62,6 +62,7 @@ export class BattleStageRenderer {
   private fluteSeen = false;
   private fluteCameoStartTick: number | undefined;
   private fluteCameoIds: string[] = [];
+  private lastVfxCount = 0;
 
   constructor(
     private readonly world: World,
@@ -84,6 +85,7 @@ export class BattleStageRenderer {
   }
 
   bounds(): BattleBackdropBounds | null { return this.backdropBounds; }
+  vfxCount(): number { return this.lastVfxCount; }
 
   /** Destroys the cached blurred backdrop texture so a restored GPU context rebuilds it. */
   invalidateBackdrop(): void {
@@ -99,6 +101,7 @@ export class BattleStageRenderer {
     this.turnIndicator.visible = false; this.targetIndicator.visible = false;
     for (const shadow of this.shadows.extraFoes) shadow.visible = false;
     this.backdropBounds = null;
+    this.lastVfxCount = 0;
     this.resetFluteCameo();
     hideTail(this.weatherSprites, 0); hideTail(this.vfxSprites, 0);
     if (this.backdropTexture !== undefined) {
@@ -248,5 +251,6 @@ export class BattleStageRenderer {
         s.rotation, s.x, s.y);
     }
     hideTail(this.vfxSprites, slot);
+    this.lastVfxCount = slot;
   }
 }

@@ -140,11 +140,9 @@ export function parseLevels(value: unknown, file: string): LevelContent {
       magicBase: intVal("magicBase"), magicPerLevel: intVal("magicPerLevel"),
     };
   }
-  const energyBase = rawStats.energyBase === undefined
-    ? undefined
+  const energyBase = rawStats.energyBase === undefined ? undefined
     : integerIn(rawStats, "energyBase", 1, file, "stats.energyBase");
-  const energyEvery = rawStats.energyEvery === undefined
-    ? undefined
+  const energyEvery = rawStats.energyEvery === undefined ? undefined
     : integerIn(rawStats, "energyEvery", 1, file, "stats.energyEvery");
   let members: Record<string, MemberVitalCurve> | undefined;
   if (rawStats.members !== undefined) {
@@ -191,11 +189,9 @@ export function parseTreats(
     seen.add(id);
     const price = integerIn(item, "price", 1, file, `${label}.price`);
     const energy = integerIn(item, "energy", 1, file, `${label}.energy`);
-    const stamina = item.stamina === undefined
-      ? undefined
+    const stamina = item.stamina === undefined ? undefined
       : integerIn(item, "stamina", 0, file, `${label}.stamina`);
-    const magic = item.magic === undefined
-      ? undefined
+    const magic = item.magic === undefined ? undefined
       : integerIn(item, "magic", 0, file, `${label}.magic`);
     const calm = integerIn(item, "calm", 1, file, `${label}.calm`);
     const favouriteCalm = integerIn(item, "favouriteCalm", calm, file, `${label}.favouriteCalm`);

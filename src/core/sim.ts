@@ -84,16 +84,15 @@ function stepTick(
   }
   if (state.cutscene !== undefined)
     return stepCutscene(world, state, input, (w, s, knot) => openTalkForCutscene(w, s, knot));
-  const menuEdge = input.menu && !state.previousInput.menu;
-  const cancelEdge = input.cancel && !state.previousInput.cancel;
-  const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
-  const fluteEdge = input.flute === true && state.previousInput.flute !== true;
-  const lassoEdge = input.lasso === true && state.previousInput.lasso !== true;
+  const menuEdge = input.menu && !state.previousInput.menu,
+    cancelEdge = input.cancel && !state.previousInput.cancel,
+    lanternEdge = input.lantern === true && state.previousInput.lantern !== true,
+    fluteEdge = input.flute === true && state.previousInput.flute !== true,
+    lassoEdge = input.lasso === true && state.previousInput.lasso !== true;
   if (state.journalOpen) return {
     state: { ...state, tick: state.tick + 1, journalOpen: !(cancelEdge || menuEdge),
       previousInput: { ...input }, party: restingParty(state.party),
-      motion: { ...state.motion, moving: false } }, events: [],
-  };
+      motion: { ...state.motion, moving: false } }, events: [] };
   if (state.playground?.active !== undefined && state.transition === null) {
     const solid = solidArea(world, state, area);
     const stepped = stepPlaygroundActivity(world, area, solid, state, input);
@@ -298,8 +297,7 @@ export function step(
     : staged;
   const afterGarden = afterCalmGarden.garden !== undefined
     ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
-  const levelUps = levelUpEvents(world, state, afterGarden);
-  let postLevelState = afterGarden;
+  const levelUps = levelUpEvents(world, state, afterGarden); let postLevelState = afterGarden;
   for (const ev of levelUps)
     if (ev.type === "level-up") postLevelState = restoreMemberFullVitals(postLevelState, ev.member);
   return { state: postLevelState, events: [...result.events, ...levelUps] };

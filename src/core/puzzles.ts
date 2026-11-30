@@ -81,21 +81,15 @@ export function applyPuzzleConfirm(
 }
 
 export function tryPuzzleConfirm(
-  world: World,
-  area: Area,
-  state: State,
-  input: State["previousInput"],
+  world: World, area: Area, state: State, input: State["previousInput"],
 ): State | undefined {
   const action = targetPuzzleAction(world, state);
   return action === undefined ? undefined : applyPuzzleConfirm(world, area, state, input, action);
 }
 
 export function stepPuzzleIntercept(
-  world: World,
-  area: Area,
-  solidFor: (targetState: State, excludeId?: string) => Area,
-  state: State,
-  input: State["previousInput"],
+  world: World, area: Area, solidFor: (targetState: State, excludeId?: string) => Area,
+  state: State, input: State["previousInput"],
 ): State | undefined {
   if (state.transition !== null) return undefined;
   if (state.puzzleArea?.fluteWheel !== undefined) return stepFluteWheel(world, area, state, input);

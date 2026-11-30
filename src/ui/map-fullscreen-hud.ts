@@ -50,42 +50,33 @@ export type FullscreenHud = {
 
 export function createFullscreenHud(handlers: FullscreenHudHandlers): FullscreenHud {
   const topLeft = element("div", "map-fs-hud map-fs-top-left");
-  const storyPill = element("div", "map-fs-story");
-  storyPill.setAttribute("role", "region");
-  storyPill.setAttribute("aria-label", "Story objective");
-  storyPill.hidden = true;
+  const storyPill = element("div", "map-fs-story"); storyPill.hidden = true;
+  storyPill.setAttribute("role", "region"); storyPill.setAttribute("aria-label", "Story objective");
   const storyMaddie = createPortraitMedallion(
     "maddie", "happy", { size: 26, className: "map-fs-story-maddie" },
   );
   const storyChapter = element("span", "map-fs-story-chapter");
   const storyGoal = element("span", "map-fs-story-goal");
   storyPill.append(storyMaddie, storyChapter, storyGoal);
-
   const toolbar = element("div", "map-fs-toolbar");
   const filterGroup = element("div", "map-fs-filters");
-  filterGroup.setAttribute("role", "group");
-  filterGroup.setAttribute("aria-label", "Atlas filters");
+  setAttribute(filterGroup, "role", "group");
+  setAttribute(filterGroup, "aria-label", "Atlas filters");
   const filterButtons = new Map<
     AtlasFilter, { btn: HTMLButtonElement; count: HTMLSpanElement | null; title: string }
   >();
   ATLAS_FILTER_SPECS.forEach((spec, idx) => {
-    const btn = element("button", "map-fs-pill-btn map-fs-filter-btn");
-    btn.type = "button";
+    const btn = element("button", "map-fs-pill-btn map-fs-filter-btn"); btn.type = "button";
     setAttribute(btn, "data-filter", spec.id);
     setAttribute(btn, "aria-pressed", String(spec.id === "all"));
-    const lbl = element("span", "map-fs-pill-label");
-    lbl.textContent = spec.label;
+    const lbl = element("span", "map-fs-pill-label"); lbl.textContent = spec.label;
     const key = element("span", "map-fs-kbd");
-    setAttribute(key, "aria-hidden", "true");
-    key.textContent = String(idx + 1);
+    setAttribute(key, "aria-hidden", "true"); key.textContent = String(idx + 1);
     let count: HTMLSpanElement | null = null;
     if (spec.hasCount) {
-      count = element("span", "map-fs-pill-count");
-      count.textContent = "0";
+      count = element("span", "map-fs-pill-count"); count.textContent = "0";
       btn.append(atlasFilterIcon(spec.id), lbl, count, key);
-    } else {
-      btn.append(atlasFilterIcon(spec.id), lbl, key);
-    }
+    } else btn.append(atlasFilterIcon(spec.id), lbl, key);
     btn.addEventListener("click", () => handlers.onSelectFilter(spec.id));
     filterGroup.append(btn);
     filterButtons.set(spec.id, { btn, count, title: spec.title });

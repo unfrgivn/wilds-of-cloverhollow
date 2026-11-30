@@ -19,22 +19,11 @@ export {
 // real state; the DOM console in qa.ts is a thin shell over them. QA mode
 // only, never in a production build.
 
-export type QaMemberSummary = {
-  id: string;
-  name: string;
-  xp: number;
-  level: number;
-};
+export type QaMemberSummary = { id: string; name: string; xp: number; level: number };
 
 export type QaCheatSnapshot = {
-  coins: number;
-  snacks: number;
-  tickets: number;
-  members: QaMemberSummary[];
-  tools: Record<ToolName, boolean>;
-  keepsakesOn: boolean;
-  gemsAll: boolean;
-  fishAll: boolean;
+  coins: number; snacks: number; tickets: number; members: QaMemberSummary[];
+  tools: Record<ToolName, boolean>; keepsakesOn: boolean; gemsAll: boolean; fishAll: boolean;
 };
 
 /** Computes the 1-99 level corresponding to `xp` using the level table's thresholds. */

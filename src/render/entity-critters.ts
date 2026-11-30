@@ -17,26 +17,10 @@ import {
 import type { VfxTextures } from "./vfx-textures";
 
 export type EntityLayerContainers = {
-  depth: Container;
-  shadowLayer: Container;
-  ambientLayer: Container;
-  emissiveLayer: Container;
+  depth: Container; shadowLayer: Container; ambientLayer: Container; emissiveLayer: Container;
 };
-
-export type CritterFrameInfo = {
-  id: string;
-  kind: string;
-  frame: string;
-  x: number;
-  y: number;
-};
-
-export type AmbientFrameInfo = {
-  id: string;
-  x: number;
-  y: number;
-  frame: number;
-};
+export type CritterFrameInfo = { id: string; kind: string; frame: string; x: number; y: number };
+export type AmbientFrameInfo = { id: string; x: number; y: number; frame: number };
 
 export function applyShadow(sprite: Sprite, shadow: ShadowTransform): void {
   sprite.position.set(shadow.x, shadow.y);

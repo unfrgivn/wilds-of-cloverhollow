@@ -46,19 +46,16 @@ function cloverStampSvg(): SVGSVGElement {
 }
 
 export type CreditsOverlay = {
-  render: (view: CreditsView) => void;
-  onClose: (callback: () => void) => void;
+  render: (view: CreditsView) => void; onClose: (callback: () => void) => void;
   onSavePostcard: (callback: (payload: CreditsSavePostcardPayload) => void) => void;
-  onFrameStep: (callback: () => void) => void;
-  scrollStep: (delta: -1 | 1) => void;
+  onFrameStep: (callback: () => void) => void; scrollStep: (delta: -1 | 1) => void;
 };
 
 export function createCredits(root: HTMLElement): CreditsOverlay {
   let closeHandler: () => void = () => undefined;
   let savePostcardHandler: (payload: CreditsSavePostcardPayload) => void = () => undefined;
   let frameStepHandler: () => void = () => undefined;
-  let latestSummary: readonly string[] = [];
-  let suppressStampAnnounce = false;
+  let latestSummary: readonly string[] = [], suppressStampAnnounce = false;
   const screen = element("section", "credits-screen");
   screen.setAttribute("role", "dialog"); screen.setAttribute("aria-modal", "true");
   screen.setAttribute("aria-label", "Credits"); screen.tabIndex = -1; screen.hidden = true;
@@ -129,18 +126,12 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     }
   };
   screen.addEventListener("click", () => { if (!screen.hidden) closeHandler(); });
-  screen.addEventListener("keydown", (event) => {
-    if (screen.hidden) return;
-    handleCreditsKey(event);
-  });
+  screen.addEventListener("keydown", (event) => { if (!screen.hidden) handleCreditsKey(event); });
   document.addEventListener("keydown", (event) => {
     if (screen.hidden) return;
-    if (
-      event.target instanceof HTMLElement &&
-      (screen.contains(event.target) || event.target.closest("input, textarea, select") !== null)
-    ) {
+    if (event.target instanceof HTMLElement &&
+      (screen.contains(event.target) || event.target.closest("input, textarea, select") !== null))
       return;
-    }
     handleCreditsKey(event);
   });
 

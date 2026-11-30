@@ -198,11 +198,8 @@ function phase2TellFor(critter: Critter): BestiaryPhase2Tell | null {
   const sigKind = profile.signatureCheck?.kind ?? critter.burst.check.kind;
   const sigStyle = checkStyleInfo(sigKind);
   return {
-    phaseTitle: profile.phaseTitle,
-    rhythmLabel: profile.rhythmLabel,
-    signatureCheckKind: sigKind,
-    signatureCheckLabel: sigStyle.label,
-    tip: BOSS_PHASE2_TIPS[critter.id] ?? sigStyle.tip,
+    phaseTitle: profile.phaseTitle, rhythmLabel: profile.rhythmLabel, signatureCheckKind: sigKind,
+    signatureCheckLabel: sigStyle.label, tip: BOSS_PHASE2_TIPS[critter.id] ?? sigStyle.tip,
   };
 }
 

@@ -93,10 +93,9 @@ export function createJournalFieldOverlays(options?: {
       if (keep !== key) { returnToTreasures[key] = false; peerModals[key].clear(); }
   };
   const peerHooks = (key: TreasuresPeer) => ({
-    onBeforeOpen: () => clearPeers(key),
+    onBeforeOpen: () => clearPeers(key), onVisibilityChange: () => syncVisibility(),
     onClose: () => { if (returnToTreasures[key] && treasures.isOpen()) treasures.setCovered(false);
       returnToTreasures[key] = false; },
-    onVisibilityChange: () => syncVisibility(),
   });
   const weatherAlmanac = createJournalWeatherAlmanac({ ...peerHooks("weather"),
     onSelectMode: options?.onWeatherSelect });
@@ -194,8 +193,8 @@ export function createJournalFieldOverlays(options?: {
     prepareTreasuresReturn("ribbons", target, ribbonsShowcase.treasuresBtn);
     ribbonsShowcase.open(evaluateMeritRibbonsFromJournal(source), target);
   };
-  const syncPins = (view: JournalFieldNoteSource, anchor?: Element): void =>
-    badgesShowcase.syncTriggers(view.badges, anchor);
+  const syncPins = (v: JournalFieldNoteSource, a?: Element): void =>
+    badgesShowcase.syncTriggers(v.badges, a);
   const openPins = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
     const source = view ?? latestView; if (source?.badges === undefined) return;
     attachOverlay(badgesShowcase.overlay);
@@ -206,7 +205,7 @@ export function createJournalFieldOverlays(options?: {
     p.treasuresBtn.addEventListener("click", () => open(latestView, p.treasuresBtn));
     p.banner.addEventListener("click", () => open(latestView, p.banner));
   }
-  for (const [key, launch] of [
+  const peerLaunchers = [
     ["weather", (b: HTMLButtonElement) => weatherAlmanac.open(b)],
     ["hearts", (b: HTMLButtonElement) => heartsAlbum.open(latestView?.heartToHearts, b)],
     ["encore", (b: HTMLButtonElement) => encoreCase.open(latestView?.encoreSummary, b)],
@@ -217,15 +216,14 @@ export function createJournalFieldOverlays(options?: {
     ["arcade", (b: HTMLButtonElement) => arcade.open(latestView, b)],
     ["cast", (b: HTMLButtonElement) => cast.open(latestView?.castDirectory, b)],
     ["atlas", (b: HTMLButtonElement) => worldAtlas.open(latestView?.worldAtlas, b)],
-  ] as const) {
+  ] as const;
+  for (const [key, launch] of peerLaunchers) {
     const peer = peerModals[key];
     peer.treasuresBtn.addEventListener("click", () => {
       attachOverlay(peer.overlay); returnToTreasures[key] = treasures.isOpen();
-      if (treasures.isOpen()) treasures.setCovered(true);
-      launch(peer.treasuresBtn);
+      if (treasures.isOpen()) treasures.setCovered(true); launch(peer.treasuresBtn);
     });
   }
-
   const closeAll = (): void => { clearPeers(); lastNotifiedOpen = false; };
   const topOverlay = (): HTMLElement | null =>
     childModals.find((modal) => modal.isOpen())?.overlay ??
@@ -284,24 +282,21 @@ export function createJournalFieldOverlays(options?: {
       if (inspectedItem === null) return false;
       const unmod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const { key, code } = event;
+      const swallow = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
       if (event.repeat && unmod && (key === "Backspace" || code === "Backspace" ||
         key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||
-        key === "Home" || key === "End")) {
-        event.preventDefault(); event.stopPropagation(); return true;
-      }
+        key === "Home" || key === "End")) return swallow();
       const bracket = modalBracketDelta(event);
       const delta: -1 | 1 | 0 =
         bracket !== 0 ? bracket : key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
       if (isTreasuresDismissKey(event) || (key === "Backspace" && unmod)) {
-        event.preventDefault(); event.stopPropagation(); closeFieldNote();
-      } else if (!fieldBackdrop.hidden && delta !== 0) {
-        event.preventDefault(); event.stopPropagation(); stepFieldNote(delta);
-      } else if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
+        closeFieldNote(); return swallow();
+      } else if (!fieldBackdrop.hidden && delta !== 0) { stepFieldNote(delta); return swallow(); }
+      else if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
         (key === "Home" || key === "End")) {
-        event.preventDefault(); event.stopPropagation();
-        jumpFieldNote(key === "Home" ? "first" : "last");
+        jumpFieldNote(key === "Home" ? "first" : "last"); return swallow();
       } else if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key)) {
-        event.preventDefault(); event.stopPropagation();
+        return swallow();
       }
       return true;
     },

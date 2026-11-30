@@ -172,19 +172,11 @@ function emitDistractedStatus(
  * during settled/exit phases or when no statuses are active.
  */
 export function emitBattleStatusVfx(
-  vfx: BattleVfxParticle[],
-  battle: Pick<Battle, "statuses" | "phase">,
-  tick: number,
-  reducedMotion = false,
+  vfx: BattleVfxParticle[], battle: Pick<Battle, "statuses" | "phase">,
+  tick: number, reducedMotion = false,
 ): void {
-  if (
-    battle.phase === "soothed" ||
-    battle.phase === "reward" ||
-    battle.phase === "rest" ||
-    battle.phase === "run"
-  ) {
-    return;
-  }
+  if (battle.phase === "soothed" || battle.phase === "reward" ||
+    battle.phase === "rest" || battle.phase === "run") return;
   const statuses = battle.statuses;
   if (statuses === undefined) return;
   if ((statuses.sleepy ?? 0) > 0) emitSleepyStatus(vfx, tick, reducedMotion);

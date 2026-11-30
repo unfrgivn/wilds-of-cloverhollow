@@ -17,15 +17,8 @@ export {
 } from "./world-parsers";
 
 function isPlaygroundKind(value: unknown): value is PlaygroundPropKind {
-  return (
-    value === "swing" ||
-    value === "slide" ||
-    value === "seesaw" ||
-    value === "sandbox" ||
-    value === "binoculars" ||
-    value === "pennant" ||
-    value === "signpost"
-  );
+  return value === "swing" || value === "slide" || value === "seesaw" || value === "sandbox" ||
+    value === "binoculars" || value === "pennant" || value === "signpost";
 }
 
 function parseAreaPlayground(value: unknown, file: string): PlaygroundPropDef[] | undefined {
@@ -52,10 +45,7 @@ function parseAreaPlayground(value: unknown, file: string): PlaygroundPropDef[] 
     const rawRadius = item.radius;
     field(rawRadius === undefined || isPositive(rawRadius), file, `${label}.radius`);
     return {
-      id,
-      kind: item.kind,
-      x,
-      y,
+      id, kind: item.kind, x, y,
       ...(rawTarget === undefined ? {} : { vistaTarget: { x: rawTarget.x, y: rawTarget.y } }),
       ...(rawLabel === undefined ? {} : { vistaLabel: rawLabel }),
       ...(rawRadius === undefined ? {} : { radius: rawRadius }),

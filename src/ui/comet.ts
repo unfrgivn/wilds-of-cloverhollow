@@ -1,9 +1,6 @@
 import "./comet.css";
 import {
-  classifyCometPopup,
-  createArcadePopupLayer,
-  updateArcadeBestBadge,
-  type ArcadeRecordBadge,
+  classifyCometPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
@@ -15,18 +12,12 @@ import type { CometCalibration, CometView } from "../core";
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type CometInfo = {
-  game: "comet";
-  phase: string;
-  machine: Box;
-  field: Box;
-  marquee: Box;
-  hud: Box | null;
+  game: "comet"; phase: string; machine: Box; field: Box; marquee: Box; hud: Box | null;
   // The rocket's and each one's centre, frame, and opacity, as laid out.
   rocket: { x: number; y: number; frame: string };
   objects: { kind: string; x: number; y: number; frame: string; opacity: number }[];
   // The keys' caps that show (none on touch).
-  keys: Box[];
-  score: string;
+  keys: Box[]; score: string;
 };
 
 // The screen's night: tiny stars at fixed places (shares of the field), so a

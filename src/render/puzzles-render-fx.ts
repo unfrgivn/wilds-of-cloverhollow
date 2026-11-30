@@ -36,13 +36,10 @@ export function prismBeamColor(
 }
 
 export type PuzzleFxDrawContext = {
-  beamGraphics: Graphics;
-  lassoGraphics: Graphics;
-  beamGlowPool: readonly Sprite[];
-  solveSparklePool: readonly Sprite[];
+  beamGraphics: Graphics; lassoGraphics: Graphics;
+  beamGlowPool: readonly Sprite[]; solveSparklePool: readonly Sprite[];
   crystals: readonly { kind: "emitter" | "receiver"; def: PrismEmitterDef | PrismReceiverDef }[];
-  mirrors: readonly { def: PrismMirrorDef }[];
-  bells: readonly { def: ResonanceBellDef }[];
+  mirrors: readonly { def: PrismMirrorDef }[]; bells: readonly { def: ResonanceBellDef }[];
   grappleCount: number;
 };
 

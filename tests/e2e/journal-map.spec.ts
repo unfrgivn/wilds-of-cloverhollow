@@ -536,4 +536,210 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Field Note Enrichment Plaques show Fish, Boss Encore & Plush progress and hide on Keepsakes",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await step(page, 1);
+
+      // Patch Mr. Pip (arcade-keeper) with 2/3 live Dream Encore stars before QA unlocks.
+      const patchedBackup = await page.evaluate(() => {
+        const isObj = (value: unknown): value is Record<string, unknown> =>
+          typeof value === "object" && value !== null && !Array.isArray(value);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return null;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return null;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return null;
+        payload.state.encore = {
+          bosses: {
+            "arcade-keeper": {
+              clears: 2,
+              bestStars: 2,
+              modifiersCleared: ["brisk-breeze", "windup-surge"],
+            },
+          },
+          trophies: ["pip-star-token"],
+        };
+        return JSON.stringify(payload);
+      });
+      expect(patchedBackup).not.toBeNull();
+      const imported = await page.evaluate(async (saveJson) => {
+        const hook = window.__cloverhollow;
+        if (hook?.save.importBackup === undefined || saveJson === null) return false;
+        return hook.save.importBackup(saveJson);
+      }, patchedBackup);
+      expect(imported).toBe(true);
+      await step(page, 2);
+
+      await runQaCommands(page, ["fish all", "keepsakes on", "stickers all", "prizes all"]);
+
+      await press(page, "j");
+      await expect(page.locator(".journal-book")).toBeVisible();
+
+      const fieldNote = page.locator(".journal-field-note");
+      const extraPlaque = fieldNote.locator(".journal-field-extra-plaque");
+      const blessingPlaque = fieldNote.locator(".journal-blessing-plaque");
+
+      // 1. Bubblegum Bay Fish: Golden Starfish Crown shows aqua-gold Sky Forecast plaque.
+      const starfish = page.locator(
+        '.journal-fish .journal-slot[aria-label="Inspect Golden Starfish Crown"]',
+      );
+      await starfish.scrollIntoViewIfNeeded();
+      await starfish.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-fish/);
+      await expect(extraPlaque.locator(".journal-field-extra-eyebrow")).toHaveText(
+        "SKY FORECAST · BUBBLEGUM BAY",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-title")).toHaveText(
+        "Twilight Fireflies · Rainbow Sunshower",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-badge")).toHaveText(
+        "+55% Catch Boost",
+      );
+      await expect(blessingPlaque).toBeHidden();
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m489-field-note-fish-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 2. Boss Sticker: Mr. Pip shows lavender-gold Dream Encore Mastery & Phase-2 plaque.
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      await expect(fieldNote).toBeHidden();
+      const mrPip = page.locator('.journal-stickers .journal-slot[data-sticker="arcade-keeper"]');
+      await mrPip.scrollIntoViewIfNeeded();
+      await mrPip.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-encore/);
+      await expect(extraPlaque.locator(".journal-field-extra-eyebrow")).toHaveText(
+        "DREAM ENCORE · SHRINE BOSS",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-title")).toHaveText(
+        "Phase 2: Jackpot Fever!",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-badge")).toHaveText("★★☆ · 2/3 ★");
+      await expect(blessingPlaque).toBeHidden();
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m489-field-note-boss-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 3. Arcade Prize: Frog Plush shows Bedroom Shelf progress plaque (complete gold at 13/13).
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const frogPlush = page.locator('.journal-prizes .journal-slot[data-prize="frog-plush"]');
+      await frogPlush.scrollIntoViewIfNeeded();
+      await frogPlush.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-prize/);
+      await expect(extraPlaque).toHaveClass(/is-complete/);
+      await expect(extraPlaque.locator(".journal-field-extra-eyebrow")).toHaveText(
+        "PLUSH COLLECTION · BEDROOM SHELF",
+      );
+      await expect(extraPlaque.locator(".journal-field-extra-badge")).toHaveText(
+        "★ 13/13 Complete!",
+      );
+
+      // 4. Keepsake strictly hides extra plaque while keeping Dream Blessing plaque untouched.
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const compass = page.locator(
+        '.journal-keepsakes .journal-slot[aria-label="Inspect Sea-Glass Compass"]',
+      );
+      await compass.scrollIntoViewIfNeeded();
+      await compass.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(blessingPlaque).toBeVisible();
+      await expect(extraPlaque).toBeHidden();
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+
+      // 5. Phone touch (874x402): Fish Sky Forecast plaque fits cleanly with zero overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await step(phonePage, 2);
+        await runQaCommands(phonePage, ["fish all"]);
+        const menuBounds = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBounds === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBounds.x + menuBounds.width / 2,
+          menuBounds.y + menuBounds.height / 2,
+        );
+        await step(phonePage, 2);
+        await expect(phonePage.locator(".journal-book")).toBeVisible();
+        const phoneStarfish = phonePage.locator(
+          '.journal-fish .journal-slot[aria-label="Inspect Golden Starfish Crown"]',
+        );
+        await phoneStarfish.scrollIntoViewIfNeeded();
+        await phoneStarfish.click();
+        const phoneCard = phonePage.locator(".journal-field-note");
+        const phonePlaque = phoneCard.locator(".journal-field-extra-plaque");
+        await expect(phonePlaque).toBeVisible();
+        await expect(phonePlaque).toHaveClass(/is-fish/);
+        const fit = await phoneCard.evaluate((card) => {
+          const plaque = card.querySelector(".journal-field-extra-plaque");
+          const cRect = card.getBoundingClientRect();
+          const pRect = plaque?.getBoundingClientRect();
+          return {
+            hOverflow: card.scrollWidth - card.clientWidth,
+            vOverflow: card.scrollHeight - card.clientHeight,
+            insideRight: pRect !== undefined && pRect.right <= cRect.right + 1,
+            insideBottom: pRect !== undefined && pRect.bottom <= cRect.bottom + 1,
+          };
+        });
+        expect(fit.hOverflow).toBeLessThanOrEqual(1);
+        expect(fit.vOverflow).toBeLessThanOrEqual(1);
+        expect(fit.insideRight).toBe(true);
+        expect(fit.insideBottom).toBe(true);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m489-field-note-fish-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

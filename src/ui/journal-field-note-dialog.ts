@@ -2,6 +2,7 @@ import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText } from "./dom";
 import { feelingMarkup, heartMarkup, icon, keepsakeIcon } from "./icons";
 import { createBlessingPlaque } from "./journal-blessings";
+import { createFieldNoteExtraPlaque } from "./journal-field-note-extra";
 import {
   focusRestoreSelector, inspectableShelfIds,
   type FieldNoteData, type InspectedJournalItem, type JournalFieldNoteSource,
@@ -86,7 +87,8 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
   meta.append(foundRow.row, detailRow.row, feelingsRow.row, lovesRow.row);
 
   const blessingPlaque = createBlessingPlaque();
-  body.append(nameEl, subEl, meta, blurb, blessingPlaque.root);
+  const extraPlaque = createFieldNoteExtraPlaque();
+  body.append(nameEl, subEl, meta, blurb, blessingPlaque.root, extraPlaque.root);
   card.append(closeBtn, left, body); backdrop.append(card);
 
   prevBtn.addEventListener("click", callbacks.onPrev);
@@ -111,6 +113,8 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
     backdrop, card,
     applyData: (data, view, item) => {
       backdrop.hidden = false; syncPager(view, item);
+      if (data.blessingId !== null) extraPlaque.hide();
+      else extraPlaque.update(item, view);
       if (data.signature === signature) return;
       signature = data.signature;
       setAttribute(card, "aria-label", data.ariaLabel);
@@ -145,7 +149,8 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
     },
     hidePager: () => { pager.hidden = true; },
     hide: () => {
-      signature = ""; pager.hidden = true; blessingPlaque.hide(); backdrop.hidden = true;
+      signature = ""; pager.hidden = true; blessingPlaque.hide(); extraPlaque.hide();
+      backdrop.hidden = true;
     },
     focusCard: () => { if (!backdrop.hidden) card.focus({ preventScroll: true }); },
     restoreFocus: (item, fallback, focusRoot) => {

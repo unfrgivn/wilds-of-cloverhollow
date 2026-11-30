@@ -16587,5 +16587,46 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/battle/progression-vitals.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/e2e/qa-ending.spec.ts`, `art/review/m489-ending-credits-containment-audit.jpg` (independently verified via `tools.vision`), plus Chromium & WebKit domain e2e (`qa-ending`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `338/338` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `98` CSS files guarded), and 32/32 Chromium & WebKit (`qa-ending`, `battle-core`, `accessibility-ui`, `0` snapshot diffs, `0` horizontal/vertical card overflow, `0` dirtied prior `art/review/*.jpg`).
 
+## Milestone 490: Critterpedia Field Note Enrichment Plaques (`src/ui/journal-field-note-extra.{ts,css}`, `src/ui/journal-field-note-dialog.ts`) **Status:** ✅ Completed (2026-11-29)
+- Brings the same storybook depth that Keepsakes enjoy to ALL THREE remaining
+  Field Note Inspection Card categories (**Bubblegum Bay Fish**, **Boss Critter
+  Stickers**, and **Arcade Claw Machine Prizes**):
+  - **Bubblegum Bay Fish (`is-fish`, aqua):** dynamically computes live
+    signature weather catch forecasts from `fishWeatherBonus("bay", 0, mode)`
+    (`Twilight Fireflies · Rainbow Sunshower · +55% Catch Boost` for Starfish,
+    `+50%` for Koi, `+55%` for Jelly, `+30%` for Shell, `+15%` Active Sky Bite
+    for Minnow/Perch).
+  - **Boss Critter Stickers (`is-encore`, lavender/gold):** displays live Dream
+    Encore Star Trophy mastery (`★★☆ · 2/3 ★`, radiant gold `.is-complete` at
+    `3/3 ★`) and `Phase 2: <phaseTitle>` from `bossPhase2Profile` (strictly
+    enforcing `spec.md` §1.2 Milo secrecy on `hooded-kid`).
+  - **Arcade Prizes (`is-prize`, blush-rose/gold):** displays live Claw Machine
+    plush set tally (`N/13 Plushes` / `★ 13/13 Complete!`) & Bedroom Shelf
+    Room Decor tip.
+  - **Keepsakes:** strictly hides `.journal-field-extra-plaque` so the existing
+    Dream Blessing Plaque stays 100% untouched.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/journal-field-note-data.ts`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Field Note Enrichment (`src/ui/journal-field-note-extra.ts` `145 < 155`,
+  `src/ui/journal-field-note-extra.css` `96 < 105`,
+  `src/ui/journal-field-note-dialog.ts` `167 < 175`):
+  - Exported pure `fishWeatherFieldExtra`, `resolveFieldNoteExtra`, and
+    signature-cached `createFieldNoteExtraPlaque` (routed cleanly into
+    `ui-journal-modals`, zero cycles, `#6b9e56` `:focus-visible`, zero bare
+    `:hover`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m489-field-note-fish-1280.jpg`, `m489-field-note-fish-874.jpg`,
+  and `m489-field-note-boss-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 337 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `178.59 kB`, max
+  non-vendor `426.33 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `98` CSS files guarded), 12/12
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

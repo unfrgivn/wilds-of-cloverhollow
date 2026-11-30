@@ -1789,6 +1789,14 @@ test.describe("Journal, Collections, and Valley Map", () => {
         "data-portrait-loaded",
         "true",
       );
+      await expect(
+        castCard.locator('.journal-cast-item[data-met="true"]').first(),
+      ).toHaveAttribute("title", /.+ — .+/);
+      const unmetCastItem = castCard.locator('.journal-cast-item[data-met="false"]').first();
+      if ((await unmetCastItem.count()) > 0) {
+        await expect(unmetCastItem).toHaveAttribute("title", /^Unmet neighbor \(.+\)$/);
+        expect((await unmetCastItem.getAttribute("title")) ?? "").not.toMatch(/milo/i);
+      }
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
         testInfo.project.name === "chromium"
@@ -2028,6 +2036,19 @@ test.describe("Journal, Collections, and Valley Map", () => {
         );
         await expect(bestiaryMeter.locator(".journal-meter-pct")).toHaveText(`${calmedPct}%`);
         await checkMeterFit(bestiaryCard, ".journal-bestiary-filters", ".journal-bestiary-filter");
+        await expect(
+          bestiaryCard.locator('.journal-bestiary-item[data-calmed="true"]').first(),
+        ).toHaveAttribute("title", /.+ \(Lv \d+\) — Calmed$/);
+        const mysteryBestiaryItem = bestiaryCard
+          .locator('.journal-bestiary-item[data-calmed="false"]')
+          .first();
+        if ((await mysteryBestiaryItem.count()) > 0) {
+          await expect(mysteryBestiaryItem).toHaveAttribute(
+            "title",
+            /^Mystery (?:Mini-Boss|Critter) — .+/,
+          );
+          expect((await mysteryBestiaryItem.getAttribute("title")) ?? "").not.toMatch(/milo/i);
+        }
         if (
           process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
           testInfo.project.name === "chromium"
@@ -2063,6 +2084,8 @@ test.describe("Journal, Collections, and Valley Map", () => {
           "data-portrait-loaded",
           "true",
         );
+        const firstPinAction = pinsCard.locator("button.journal-pin-action").first();
+        await expect(firstPinAction).toHaveAttribute("title", /.+/);
         await checkMeterFit(
           pinsCard,
           ".journal-pins-head",
@@ -2080,6 +2103,16 @@ test.describe("Journal, Collections, and Valley Map", () => {
             animations: "disabled",
           });
         }
+        if ((await pinsCard.locator(".journal-pin-chip").count()) === 0) {
+          const equipAction = pinsCard.locator(
+            'button.journal-pin-action[data-pin-action="equip"]',
+          );
+          if ((await equipAction.count()) > 0) await equipAction.first().click();
+        }
+        await expect(pinsCard.locator(".journal-pin-chip").first()).toHaveAttribute(
+          "title",
+          /^Unequip .+ \(\d+ PP\)$/,
+        );
 
         // 3. World Explorer Atlas: inline sky-gold 0..54 Explored progressbar in titleWrap.
         await page.keyboard.press("Escape");

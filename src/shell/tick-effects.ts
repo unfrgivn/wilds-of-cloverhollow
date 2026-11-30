@@ -210,9 +210,9 @@ export function createTickEffects(deps: TickEffectsDeps) {
           isResting: () => view.isResting(),
           setResting: (spot, t) => { view.setResting(spot, t); vitals.setRestSpot(spot); },
           triggerPet: (id, t) => {
-            view.triggerPet(id, t); if (id !== "maddie") return;
-            const pt = state.party.find((m) => m.id === "maddie") ?? state.player;
-            view.triggerHealBurst("maddie-pet", { x: pt.x, y: pt.y });
+            const pt = state.party.find((m) => m.id === id) ?? state.player;
+            view.triggerPet(id, t); const kind = id === "maddie" ? "maddie-pet" : "sanctuary-pet";
+            view.triggerHealBurst(kind, { x: pt.x, y: pt.y });
           },
           triggerPebbleSkip: (spot, t) => {
             view.triggerPebbleSkip(spot, t); view.triggerHealBurst("pebble-skip", spot.launch);

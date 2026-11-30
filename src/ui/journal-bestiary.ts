@@ -89,6 +89,9 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
         `journal-bestiary-item${selected ? " is-active" : ""}`,
         entry.calmed ? `${entry.displayName}, calmed` : "Mystery critter",
       );
+      itemBtn.title = entry.calmed
+        ? `${entry.displayName} (Lv ${entry.level ?? 1}) — Calmed`
+        : `Mystery ${entry.category === "boss" ? "Mini-Boss" : "Critter"} — ${entry.regionHint}`;
       setAttrs(itemBtn, {
         role: "listitem", "data-bestiary-id": entry.stickerId, "data-calmed": String(entry.calmed),
         "data-category": entry.category, "aria-current": String(selected),

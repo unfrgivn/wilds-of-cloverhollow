@@ -66,7 +66,9 @@ export function buildEquippedChip(
   entry: JournalBadgeRenderEntry,
   onToggle: (id: string) => void,
 ): HTMLButtonElement {
-  const chip = makeButton("journal-pin-chip", `Unequip ${entry.name} (${entry.pp} PP)`);
+  const chipLabel = `Unequip ${entry.name} (${entry.pp} PP)`;
+  const chip = makeButton("journal-pin-chip", chipLabel);
+  chip.title = chipLabel;
   setAttribute(chip, "data-equipped-badge", entry.id);
   chip.style.borderLeftColor = entry.accent;
   const iconWrap = element("span", "journal-pin-chip-icon-wrap");
@@ -98,6 +100,7 @@ function pinActionButton(
   onClick?: () => void,
 ): HTMLButtonElement {
   const btn = makeButton(`journal-pin-action ${variant}`, ariaLabel, text);
+  btn.title = ariaLabel;
   setAttribute(btn, "data-pin-action", action);
   if (onClick !== undefined) btn.addEventListener("click", onClick);
   else btn.disabled = true;
@@ -138,6 +141,7 @@ function buildPinAction(
   }
   const tag = element("span", "journal-pin-action is-locked");
   setAttribute(tag, "data-pin-action", "locked");
+  tag.title = `${entry.name} — ${entry.source}`;
   tag.textContent = "Find";
   return tag;
 }

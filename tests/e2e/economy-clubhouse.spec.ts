@@ -1043,4 +1043,177 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Workbench Craft Snacks MAGICAL SNACK KITCHEN banner shows Sue medallion & bloom meter",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "clubhouse");
+
+      await patchState(
+        page,
+        (state) => ({
+          ...state,
+          coins: 80,
+          calms: { frog: 3, pup: 2 },
+          treats: { "starberry-mac": 2 },
+          garden: {
+            starterClaimed: true,
+            beds: [
+              { seedId: null, growth: 0, watered: false },
+              { seedId: null, growth: 0, watered: false },
+              { seedId: null, growth: 0, watered: false },
+              { seedId: null, growth: 0, watered: false },
+            ],
+            blooms: { sunberry: 3, "mint-leaf": 2 },
+          },
+        }),
+        {
+          clubhouse_claimed: true,
+          fridge_fixed: true,
+          has_lantern: true,
+          has_lasso: true,
+          has_flute: true,
+        },
+      );
+
+      await walk(page, "x", 425);
+      await walk(page, "y", 542);
+      await tapKey(page, "ArrowDown");
+      await tapKey(page, "KeyZ");
+      for (let tries = 0; tries < 25; tries += 1) {
+        if ((await readState(page)).dialogue === null) break;
+        await tapKey(page, "KeyZ");
+      }
+
+      const wb = page.locator('.workbench-backdrop[data-workbench="open"]');
+      await expect(wb).toBeVisible();
+      await page.keyboard.press("Digit2");
+
+      const snackBanner = wb.locator(".workbench-snack-banner");
+      await expect(snackBanner).toBeVisible();
+      const sue = snackBanner.locator(".workbench-gear-jordan");
+      await expect(sue).toHaveAttribute("data-cast", "sue");
+      await expect(sue).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(snackBanner.locator(".workbench-gear-eyebrow")).toHaveText(
+        "MAGICAL SNACK KITCHEN",
+      );
+      await expect(snackBanner.locator(".workbench-snack-ready")).toHaveText(
+        "2/4 Ready to Craft",
+      );
+      await expect(snackBanner.locator(".workbench-snack-pack")).toHaveText("🍪 2 in Pack");
+      const meter = snackBanner.locator('.workbench-snack-meter[role="progressbar"]');
+      await expect(meter).toHaveAttribute("aria-valuemin", "0");
+      await expect(meter).toHaveAttribute("aria-valuemax", "4");
+      await expect(meter).toHaveAttribute("aria-valuenow", "2");
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m499-workbench-snack-kitchen-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Crafting a snack increments carried pack count live.
+      await wb.locator('[data-wb-craft="starberry-mac"]').click();
+      await expect(wb.locator(".workbench-snack-pack")).toHaveText("🍪 3 in Pack");
+
+      // Phone touch (874x402): verify all-ready 4/4 golden banner & zero horizontal overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "clubhouse");
+        await patchState(
+          phonePage,
+          (state) => ({
+            ...state,
+            coins: 120,
+            calms: { frog: 4, pup: 4 },
+            treats: { "starberry-mac": 1, "golden-dino-nuggets": 2 },
+            garden: {
+              starterClaimed: true,
+              beds: [
+                { seedId: null, growth: 0, watered: false },
+                { seedId: null, growth: 0, watered: false },
+                { seedId: null, growth: 0, watered: false },
+                { seedId: null, growth: 0, watered: false },
+              ],
+              blooms: {
+                sunberry: 4,
+                "mint-leaf": 4,
+                "frost-clover": 4,
+                "starlight-petal": 4,
+              },
+            },
+          }),
+          {
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            has_lantern: true,
+            has_lasso: true,
+            has_flute: true,
+          },
+        );
+        await walk(phonePage, "x", 425);
+        await walk(phonePage, "y", 542);
+        await tapKey(phonePage, "ArrowDown");
+        await tapKey(phonePage, "KeyZ");
+        for (let tries = 0; tries < 25; tries += 1) {
+          if ((await readState(phonePage)).dialogue === null) break;
+          await tapKey(phonePage, "KeyZ");
+        }
+        const phoneWb = phonePage.locator('.workbench-backdrop[data-workbench="open"]');
+        await expect(phoneWb).toBeVisible();
+        await phonePage.keyboard.press("Digit2");
+        const phoneBanner = phoneWb.locator(".workbench-snack-banner.is-complete");
+        await expect(phoneBanner).toBeVisible();
+        const phoneSue = phoneBanner.locator(".workbench-gear-jordan");
+        await expect(phoneSue).toHaveAttribute("data-cast", "sue");
+        await expect(phoneSue).toHaveAttribute("data-portrait-loaded", "true");
+        await expect(phoneBanner.locator(".workbench-snack-ready")).toHaveText(
+          "★ All 4 Recipes Ready!",
+        );
+        await expect(phoneBanner.locator(".workbench-snack-pack")).toHaveText("🍪 3 in Pack");
+        await expect(
+          phoneBanner.locator('.workbench-snack-meter[role="progressbar"]'),
+        ).toHaveAttribute("aria-valuenow", "4");
+
+        const phoneOverflow = await phoneWb.evaluate((root) => {
+          const body = root.querySelector(".workbench-body");
+          return body !== null ? body.scrollWidth - body.clientWidth : 999;
+        });
+        expect(phoneOverflow).toBeLessThanOrEqual(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m499-workbench-snack-kitchen-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

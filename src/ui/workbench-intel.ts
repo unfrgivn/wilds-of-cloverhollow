@@ -1,6 +1,7 @@
 import "./workbench-intel.css";
 import {
-  evaluatePuzzleLedger, TOOL_IDS, toolTierOf, type State, type ToolId, type World,
+  bloomCount, canCraftSnack, evaluatePuzzleLedger, TOOL_IDS, toolTierOf,
+  type State, type ToolId, type World,
 } from "../core";
 import { createPortraitMedallion } from "./portrait-medallion";
 
@@ -27,6 +28,16 @@ export type ExplorerGearMastery = {
   complete: boolean;
   puzzlesSolved: number;
   puzzlesTotal: number;
+};
+
+export type SnackKitchenSummary = {
+  craftableCount: number;
+  recipesTotal: number;
+  carriedTotal: number;
+  bloomKindsStocked: number;
+  bloomKindsTotal: number;
+  percent: number;
+  allReady: boolean;
 };
 
 const TOOL_PUZZLE_SPECS: Readonly<Record<ToolId, { mechanicLabel: string; pattern: RegExp }>> = {
@@ -249,5 +260,71 @@ export function buildExplorerGearBanner(world: World, state: State): HTMLElement
 
   main.append(head, meter);
   banner.append(jordan, main);
+  return banner;
+}
+
+/** Evaluates craftable snack readiness, carried snack total, and bloom pantry stock. */
+export function evaluateSnackKitchen(world: World, state: State): SnackKitchenSummary {
+  const { snacks, seeds } = world.garden;
+  const recipesTotal = snacks.length;
+  const craftableCount = snacks.filter((s) => canCraftSnack(world.garden, state, s.id)).length;
+  const carriedTotal = snacks.reduce((sum, s) => sum + (state.treats?.[s.id] ?? 0), 0);
+  const bloomKindsTotal = seeds.length;
+  const bloomKindsStocked = seeds.filter((s) => bloomCount(state, s.bloomId) > 0).length;
+  const percent = Math.round((bloomKindsStocked / Math.max(1, bloomKindsTotal)) * 100);
+  return {
+    craftableCount, recipesTotal, carriedTotal, bloomKindsStocked, bloomKindsTotal, percent,
+    allReady: recipesTotal > 0 && craftableCount >= recipesTotal,
+  };
+}
+
+/** Builds the blush-cream Magical Snack Kitchen banner with Sue's medallion & bloom meter. */
+export function buildSnackKitchenBanner(world: World, state: State): HTMLElement {
+  const kitchen = evaluateSnackKitchen(world, state);
+  const banner = document.createElement("div");
+  banner.className = "workbench-snack-banner";
+  banner.classList.toggle("is-complete", kitchen.allReady);
+  banner.dataset.snackCraftable = String(kitchen.craftableCount);
+  banner.dataset.bloomKinds = String(kitchen.bloomKindsStocked);
+
+  const sue = createPortraitMedallion("sue", "happy", {
+    size: 32, className: "workbench-gear-jordan",
+  });
+  sue.setAttribute("aria-hidden", "true");
+
+  const main = document.createElement("div");
+  main.className = "workbench-gear-main";
+  const head = document.createElement("div");
+  head.className = "workbench-gear-head";
+  const pills = document.createElement("div");
+  pills.className = "workbench-gear-pills";
+  const readyText = kitchen.allReady
+    ? `★ All ${kitchen.recipesTotal} Recipes Ready!`
+    : `${kitchen.craftableCount}/${kitchen.recipesTotal} Ready to Craft`;
+  const readyPill = span("workbench-snack-ready", readyText);
+  readyPill.classList.toggle("is-complete", kitchen.allReady);
+  const packChip = span("workbench-snack-pack", `🍪 ${kitchen.carriedTotal} in Pack`);
+  packChip.dataset.wbSnackPack = "true";
+  pills.append(readyPill, packChip);
+  head.append(span("workbench-gear-eyebrow", "MAGICAL SNACK KITCHEN"), pills);
+
+  const meter = document.createElement("div");
+  meter.className = "workbench-snack-meter";
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", String(kitchen.bloomKindsTotal));
+  meter.setAttribute("aria-valuenow", String(kitchen.bloomKindsStocked));
+  meter.setAttribute(
+    "aria-label",
+    `Bloom pantry readiness: ${kitchen.bloomKindsStocked} of ${kitchen.bloomKindsTotal}` +
+      " bloom kinds stocked",
+  );
+  const fill = span("workbench-snack-fill");
+  fill.setAttribute("aria-hidden", "true");
+  fill.style.width = `${kitchen.percent}%`;
+  meter.append(fill);
+
+  main.append(head, meter);
+  banner.append(sue, main);
   return banner;
 }

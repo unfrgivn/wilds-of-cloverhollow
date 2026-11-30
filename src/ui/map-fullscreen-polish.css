@@ -21,6 +21,30 @@
 }
 .map-fs-landmarks-count { background: #e6f4dc; color: #2f4f22; }
 .map-fs-landmarks-btn.is-active .map-fs-landmarks-count { background: #fffaf2; }
+.map-fs-explored-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 4px 11px;
+  border: 2.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf4 0%, #eaf5df 100%);
+  box-shadow: 0 3px 0 #47321f28, 0 5px 12px #47321f20;
+  color: #2b4722;
+  font: 900 11.5px/1.1 var(--sticker-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.map-fs-explored-pill.is-complete {
+  background: linear-gradient(180deg, #fff8ce 0%, #f6cf4f 100%);
+  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 3px 0 #47321f28;
+  color: #4c3309;
+}
+.map-fs-explored-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 .map-fs-kbd { border-radius: 5px; box-shadow: inset 0 -1.5px 0 #47321f2e; }
 .map-fs-tour {
   margin-left: auto;
@@ -90,6 +114,7 @@
   .portrait-medallion.map-fs-story-maddie { width: 22px; height: 22px; }
   .portrait-medallion.map-fs-me-fae { width: 18px; height: 18px; }
   .map-fs-divider { height: 18px; }
+  .map-fs-explored-pill { min-height: 28px; padding: 2px 8px; border-width: 2px; font-size: 10px; }
   .map-fs-inspector-wrap {
     width: min(312px, calc(100vw - 336px - var(--safe-left) - var(--safe-right)));
   }

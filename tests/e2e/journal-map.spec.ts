@@ -742,4 +742,127 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Fullscreen Interactive Valley Map renders live Explored N/54 Explorer Stamp chip",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const waitArea = async (target: string): Promise<void> => {
+        for (let i = 0; i < 60; i += 1) {
+          const state = await readState(page);
+          if (state.area === target && state.transition === null) break;
+          await step(page, 2);
+        }
+        expect((await readState(page)).area).toBe(target);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-visited-areas");
+      });
+      await step(page, 2);
+
+      try {
+        // Visit Town Plaza -> Meadow Park so visited-areas stamp book has 2 areas.
+        await walk(page, "x", 1470);
+        await walk(page, "y", 1040);
+        await waitArea("park");
+        await step(page, 8);
+
+        await openMap(page);
+        await page.keyboard.press("KeyF");
+        const overlay = page.locator(".map-fs-overlay");
+        await expect(overlay).toBeVisible();
+
+        const pill = overlay.locator(".map-fs-explored-pill");
+        await expect(pill).toBeVisible();
+        await expect(pill).toHaveAttribute("role", "status");
+        await expect(pill).toHaveAttribute("data-explored", "2");
+        await expect(pill).toHaveAttribute("aria-label", "2 of 54 valley areas explored");
+        await expect(pill).toHaveText("Explored 2/54");
+        await expect(overlay.locator(".map-fs-story-maddie")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        const desktopFit = await overlay.evaluate((root) => {
+          const lm = root.querySelector(".map-fs-landmarks-btn")?.getBoundingClientRect();
+          const exp = root.querySelector(".map-fs-explored-pill")?.getBoundingClientRect();
+          const close = root.querySelector(".map-fs-close-btn")?.getBoundingClientRect();
+          return {
+            rightOfLandmarks: lm !== undefined && exp !== undefined && exp.left >= lm.right - 1,
+            sameRow: lm !== undefined && exp !== undefined && Math.abs(exp.top - lm.top) <= 6,
+            clearsClose: exp !== undefined && close !== undefined && exp.right <= close.left - 4,
+          };
+        });
+        expect(desktopFit).toEqual({
+          rightOfLandmarks: true,
+          sameRow: true,
+          clearsClose: true,
+        });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m499-map-fullscreen-explored-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Phone touch (874x402): verify single-row toolbar & zero overlap against Close button.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await phonePage.evaluate(() => {
+            localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["plaza", "park"]));
+          });
+          await resetPaused(phonePage, "park");
+          await openMap(phonePage);
+          await phonePage.locator(".journal-map-expand-btn").click();
+          const phoneOverlay = phonePage.locator(".map-fs-overlay");
+          await expect(phoneOverlay).toBeVisible();
+          const phonePill = phoneOverlay.locator(".map-fs-explored-pill");
+          await expect(phonePill).toBeVisible();
+          await expect(phonePill).toHaveText("Explored 2/54");
+
+          const phoneFit = await phoneOverlay.evaluate((root) => {
+            const lm = root.querySelector(".map-fs-landmarks-btn")?.getBoundingClientRect();
+            const exp = root.querySelector(".map-fs-explored-pill")?.getBoundingClientRect();
+            const close = root.querySelector(".map-fs-close-btn")?.getBoundingClientRect();
+            return {
+              rightOfLandmarks: lm !== undefined && exp !== undefined && exp.left >= lm.right - 1,
+              clearsClose: exp !== undefined && close !== undefined && exp.right <= close.left - 4,
+              withinViewport: exp !== undefined && exp.right <= window.innerWidth,
+            };
+          });
+          expect(phoneFit).toEqual({
+            rightOfLandmarks: true,
+            clearsClose: true,
+            withinViewport: true,
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

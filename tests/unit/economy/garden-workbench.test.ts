@@ -12,7 +12,10 @@ import {
   visitorPortraitCast,
 } from "../../../src/ui/decor-picker-visitors";
 import { countPlantableBeds, plantAllEmptyBeds } from "../../../src/ui/workbench-actions";
-import { evaluateExplorerGearMastery } from "../../../src/ui/workbench-intel";
+import {
+  evaluateExplorerGearMastery,
+  evaluateSnackKitchen,
+} from "../../../src/ui/workbench-intel";
 import { chunkGroups } from "../../../vite.config";
 import { areaConnectionErrors, hiddenPositions } from "../../../src/content/area-checks";
 import {
@@ -1042,7 +1045,7 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       expect(src.trimEnd().split("\n").length).toBeLessThanOrEqual(365);
     }
     expect(actionsCss.trimEnd().split("\n").length).toBeLessThan(95);
-    expect(intelCss.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(intelCss.trimEnd().split("\n").length).toBeLessThan(205);
     expect(actionsSrc).not.toContain('./workbench"');
     expect(intelSrc).not.toContain('./workbench"');
     expect(intelSrc).not.toContain('./workbench-panels"');
@@ -1070,5 +1073,74 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
         .find((g) => g.test.test(file));
       expect(matched?.name).toBe("ui-overlays");
     }
+  });
+
+  it("evaluates Magical Snack Kitchen pantry readiness across empty, partial, and full", () => {
+    const base = createState(world, fixtureOf("clubhouse"));
+    expect(evaluateSnackKitchen(world, base)).toEqual({
+      craftableCount: 0,
+      recipesTotal: 4,
+      carriedTotal: 0,
+      bloomKindsStocked: 0,
+      bloomKindsTotal: 4,
+      percent: 0,
+      allReady: false,
+    });
+
+    const partial: State = {
+      ...base,
+      coins: 50,
+      calms: { frog: 3 },
+      treats: { "starberry-mac": 2, "fish-cracker": 5 },
+      garden: {
+        beds: gardenBeds(base),
+        blooms: { sunberry: 2, "mint-leaf": 2 },
+      },
+    };
+    expect(evaluateSnackKitchen(world, partial)).toEqual({
+      craftableCount: 2,
+      recipesTotal: 4,
+      carriedTotal: 2,
+      bloomKindsStocked: 2,
+      bloomKindsTotal: 4,
+      percent: 50,
+      allReady: false,
+    });
+
+    const full: State = {
+      ...base,
+      coins: 120,
+      calms: { frog: 4, pup: 4 },
+      treats: { "starberry-mac": 1, "golden-dino-nuggets": 3 },
+      garden: {
+        beds: gardenBeds(base),
+        blooms: {
+          sunberry: 4,
+          "mint-leaf": 4,
+          "frost-clover": 4,
+          "starlight-petal": 4,
+        },
+      },
+    };
+    expect(evaluateSnackKitchen(world, full)).toEqual({
+      craftableCount: 4,
+      recipesTotal: 4,
+      carriedTotal: 4,
+      bloomKindsStocked: 4,
+      bloomKindsTotal: 4,
+      percent: 100,
+      allReady: true,
+    });
+
+    const intelSrc = readFileSync("src/ui/workbench-intel.ts", "utf8");
+    const intelCss = readFileSync("src/ui/workbench-intel.css", "utf8");
+    const panelsSrc = readFileSync("src/ui/workbench-panels.ts", "utf8");
+    expect(intelSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
+    expect(intelCss.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(intelSrc).toContain("MAGICAL SNACK KITCHEN");
+    expect(panelsSrc).toContain("buildSnackKitchenBanner(world, state)");
+    expect(intelCss).toContain(".workbench-snack-banner");
+    expect(intelCss).toContain(".workbench-snack-meter");
+    expect(intelCss).toContain(".workbench-snack-banner:focus-visible");
   });
 });

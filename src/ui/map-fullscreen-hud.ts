@@ -5,12 +5,29 @@ import {
 import {
   compassIcon, pinToggleIcon, resolveFullscreenInspectorContent, type FullscreenSelection,
 } from "./map-fullscreen-icons";
-import { formatLandmarkPosition } from "./map-fullscreen-polish";
+import { formatFullscreenExploredChip, formatLandmarkPosition } from "./map-fullscreen-polish";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
+import { getVisitedAreas } from "../platform/visited-areas";
 
 export { landmarkKindIcon, type FullscreenSelection } from "./map-fullscreen-icons";
+
+function readExploredContext(view: object): { currentArea?: string; totalAreas: number } {
+  let currentArea = "currentArea" in view && typeof view.currentArea === "string"
+    ? view.currentArea : undefined;
+  let totalAreas = 54;
+  if ("worldAtlas" in view && typeof view.worldAtlas === "object" && view.worldAtlas !== null) {
+    const atlas = view.worldAtlas;
+    if (currentArea === undefined && "currentAreaId" in atlas) {
+      if (typeof atlas.currentAreaId === "string") currentArea = atlas.currentAreaId;
+    }
+    if ("totalCount" in atlas && typeof atlas.totalCount === "number" && atlas.totalCount > 0) {
+      totalAreas = atlas.totalCount;
+    }
+  }
+  return { currentArea, totalAreas };
+}
 
 export type FullscreenHudHandlers = {
   onSelectFilter: (filter: AtlasFilter) => void;
@@ -113,7 +130,13 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   landmarksBtn.append(pinToggleIcon(), landmarksLbl, landmarksCount, landmarksKey);
   landmarksBtn.addEventListener("click", handlers.onToggleLandmarks);
 
-  toolbar.append(filterGroup, toolbarDivider, landmarksBtn);
+  const exploredPill = element("span", "map-fs-explored-pill");
+  setAttribute(exploredPill, "role", "status");
+  setAttribute(exploredPill, "aria-live", "polite");
+  setAttribute(exploredPill, "aria-atomic", "true");
+  exploredPill.textContent = "Explored 0/54";
+
+  toolbar.append(filterGroup, toolbarDivider, landmarksBtn, exploredPill);
   topLeft.append(storyPill, toolbar);
 
   const topRight = element("div", "map-fs-hud map-fs-top-right");
@@ -263,6 +286,14 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
         landmarksBtn, "aria-label",
         `Toggle valley landmarks (${revealedLandmarks} revealed)`,
       );
+      const { currentArea, totalAreas } = readExploredContext(view);
+      const exp = formatFullscreenExploredChip(getVisitedAreas(), currentArea, totalAreas);
+      setText(exploredPill, exp.text);
+      setAttribute(exploredPill, "data-explored", String(exp.count));
+      setAttribute(
+        exploredPill, "aria-label", `${exp.count} of ${exp.total} valley areas explored`,
+      );
+      exploredPill.classList.toggle("is-complete", exp.complete);
     },
     syncZoom: (zoom, minZoom, maxZoom, hasGoal) => {
       const pct = Math.round(zoom * 100);

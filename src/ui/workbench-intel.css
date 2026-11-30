@@ -31,7 +31,8 @@
 
 .workbench-lovers-row:focus-visible,
 .workbench-tool-puzzles:focus-visible,
-.workbench-gear-banner:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.workbench-gear-banner:focus-visible,
+.workbench-snack-banner:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 
 .workbench-tool-puzzles-head {
   display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
@@ -116,19 +117,57 @@
   background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
 }
 
+.workbench-snack-banner {
+  display: flex; align-items: center; gap: 10px; min-width: 0; box-sizing: border-box;
+  padding: 8px 11px; border-radius: 14px; border: 2px solid #d4899e;
+  background: linear-gradient(180deg, #fffafb 0%, #fcebf0 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 rgb(71 50 31 / 0.1); color: #54313c;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.workbench-snack-banner.is-complete {
+  border-color: #c98f22; background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%);
+  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 2px 0 rgb(71 50 31 / 0.18); color: #4c3309;
+}
+.workbench-snack-ready,
+.workbench-snack-pack {
+  display: inline-flex; align-items: center; padding: 1.5px 8px; border-radius: 999px;
+  border: 1.5px solid #d4899e; background: #fff9fb; color: #632f40; font-size: 11px;
+  font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.workbench-snack-pack { border-color: #c99638; background: #fff6df; color: #5a390e; }
+.workbench-snack-banner.is-complete .workbench-snack-ready {
+  border-color: var(--sticker-ink); background: #f6cf4f; color: #4c3309;
+}
+.workbench-snack-meter {
+  height: 9px; overflow: hidden; box-sizing: border-box; border-radius: 999px;
+  border: 1.5px solid var(--sticker-ink); background: #f5eedb;
+  box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
+}
+.workbench-snack-fill {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #e07294 0%, #f09e6e 54%, #f4c84b 100%);
+  transition: width 220ms ease-out;
+}
+.workbench-snack-banner.is-complete .workbench-snack-fill {
+  background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .workbench-lovers-row:hover { border-color: #cf7d95; }
+  .workbench-snack-banner:hover { border-color: #c96d88; }
   .workbench-tool-puzzles:hover,
   .workbench-gear-banner:hover { border-color: #6b9e56; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .workbench-tool-puzzles-fill,
-  .workbench-gear-fill { transition: none; }
+  .workbench-gear-fill,
+  .workbench-snack-fill { transition: none; }
 }
 
 :root[data-reduced-motion="on"] .workbench-tool-puzzles-fill,
-:root[data-reduced-motion="on"] .workbench-gear-fill { transition: none; }
+:root[data-reduced-motion="on"] .workbench-gear-fill,
+:root[data-reduced-motion="on"] .workbench-snack-fill { transition: none; }
 
 @media (max-height: 500px) {
   .workbench-lovers-row { padding: 3px 6px; gap: 4px; border-radius: 8px; }
@@ -138,11 +177,15 @@
   .workbench-tool-puzzles-label { font-size: 10px; }
   .workbench-tool-puzzles-count { padding: 0.5px 5px; font-size: 9.5px; }
   .workbench-tool-puzzles-track { height: 6px; }
-  .workbench-gear-banner { padding: 5px 8px; gap: 7px; border-radius: 11px; }
+  .workbench-gear-banner,
+  .workbench-snack-banner { padding: 5px 8px; gap: 7px; border-radius: 11px; }
   .workbench-gear-jordan { --medallion-size: 24px; }
   .workbench-gear-main { gap: 3px; }
   .workbench-gear-eyebrow { font-size: 9.5px; }
   .workbench-gear-tier,
-  .workbench-gear-puzzles { padding: 1px 6px; font-size: 9.5px; }
-  .workbench-gear-meter { height: 7px; }
+  .workbench-gear-puzzles,
+  .workbench-snack-ready,
+  .workbench-snack-pack { padding: 1px 6px; font-size: 9.5px; }
+  .workbench-gear-meter,
+  .workbench-snack-meter { height: 7px; }
 }

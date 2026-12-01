@@ -1,5 +1,5 @@
 import {
-  npcVisible, targetInteractable, type Npc, type NpcChatterBubble, type State, type World,
+  npcVisible, targetInteractable, type Npc, type State, type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import { isOverworldActionOpen } from "./micro-delights-beach";
@@ -13,6 +13,11 @@ export {
   type BeachBallState, type PebbleDroplet, type PebbleRipple, type PebbleSkip,
   type PebbleSkipFrame, type PebbleSkipSpot,
 } from "./micro-delights-beach";
+export {
+  SCENIC_CHATTER_END_TICK, SCENIC_CHATTER_START_TICK, SCENIC_REST_SPOTS, SCENIC_ZOOM_FULL_TICK,
+  SCENIC_ZOOM_START_TICK, scenicBenchChatter, scenicBenchChatterBubble, scenicBenchZoom,
+  type ScenicBenchChatter, type ScenicRestConfig,
+} from "./micro-delights-scenic";
 
 // --- 3. Cozy Shop Door Bells ---
 
@@ -24,92 +29,6 @@ export function shopBellForAreaEntry(
   if (prevArea === null || prevArea === nextArea) return null;
   if (nextArea === "arcade") return "arcade-bell";
   return SHOP_BELL_AREAS.has(nextArea) ? "shop-bell" : null;
-}
-
-// --- 4. Scenic Camera-Pullback Benches with Warm Party Chatter ---
-
-export type ScenicRestConfig = {
-  zoom: number;
-  lines: Readonly<Record<"sue" | "jordan" | "maddie", string>>;
-};
-
-const scenic = (sue: string, jordan: string, maddie: string): ScenicRestConfig => ({
-  zoom: 0.91, lines: { sue, jordan, maddie },
-});
-
-export const SCENIC_REST_SPOTS: Readonly<Record<string, ScenicRestConfig>> = {
-  "bay-bench": scenic(
-    "Smell that salt breeze? Best view in Bubblegum Bay.",
-    "Bet I could skip a shell past that whole pier!",
-    "Purr... warm sunny sand and salty air.",
-  ),
-  "park-bench": scenic(
-    "Even the pond ripples look painted from right here.",
-    "Good spot to catch our breath under the big tree.",
-    "Mrrp... clover breeze feels extra soft today.",
-  ),
-  "trail-stream-overlook": scenic(
-    "Listen to that stream rushing down toward the coast.",
-    "Mountain air and sea breeze meeting right here!",
-    "Purr... butterflies love this shady overlook.",
-  ),
-  "summit-bench": scenic(
-    "You can almost see all of Cloverhollow from up here!",
-    "Crisp pine air! Glad we stopped to take it in.",
-    "Mrrp... snowy peaks sparkle like sugar.",
-  ),
-  "island-mat": scenic(
-    "The lighthouse waves look so calm from this cove.",
-    "Feels like our own quiet starlight hideout.",
-    "Purr... gentle tide, warm shells, cozy paws.",
-  ),
-  "sanctuary-blanket": scenic(
-    "Look how happy all the calm critters are out here.",
-    "Ranger Fern really made the best meadow in the valley.",
-    "Purr... everyone is safe and sleepy in the clover.",
-  ),
-};
-
-export const SCENIC_ZOOM_START_TICK = 18;
-export const SCENIC_ZOOM_FULL_TICK = 48;
-export const SCENIC_CHATTER_START_TICK = 36;
-export const SCENIC_CHATTER_END_TICK = 240;
-
-export function scenicBenchZoom(
-  spotId: string | null, elapsedTicks: number, reducedMotion: boolean,
-): number {
-  if (reducedMotion || spotId === null || elapsedTicks < SCENIC_ZOOM_START_TICK) return 1;
-  const config = SCENIC_REST_SPOTS[spotId];
-  if (config === undefined) return 1;
-  const t = Math.min(
-    1, (elapsedTicks - SCENIC_ZOOM_START_TICK) / (SCENIC_ZOOM_FULL_TICK - SCENIC_ZOOM_START_TICK),
-  );
-  return 1 - (1 - config.zoom) * (t * t * (3 - 2 * t));
-}
-
-export type ScenicBenchChatter = {
-  npcId: string; speakerName: string; text: string; tone: "warm";
-};
-
-const SCENIC_SPEAKERS: readonly ("sue" | "jordan" | "maddie")[] = ["sue", "jordan", "maddie"];
-const SCENIC_NAMES: Readonly<Record<"sue" | "jordan" | "maddie", string>> = {
-  sue: "Sue", jordan: "Jordan", maddie: "Maddie",
-};
-
-export function scenicBenchChatter(
-  spotId: string | null, elapsedTicks: number, partyIds: readonly string[], area: string,
-): ScenicBenchChatter | null {
-  if (
-    spotId === null || elapsedTicks < SCENIC_CHATTER_START_TICK ||
-    elapsedTicks > SCENIC_CHATTER_END_TICK
-  ) return null;
-  const config = SCENIC_REST_SPOTS[spotId];
-  if (config === undefined) return null;
-  const eligible = SCENIC_SPEAKERS.filter((id) => partyIds.includes(id));
-  const speaker = eligible[area.length % Math.max(1, eligible.length)];
-  if (speaker === undefined) return null;
-  return { npcId: speaker, speakerName: SCENIC_NAMES[speaker], text: config.lines[speaker],
-    tone: "warm" };
 }
 
 // --- 5. Unique Sanctuary Calm Critter Pet Hops (All 22 Species) ---
@@ -224,21 +143,4 @@ export function findNearbySanctuaryCritter(world: World, state: State, radius = 
     if (dist <= radius && dist < bestDist) { best = npc; bestDist = dist; }
   }
   return best;
-}
-
-export function scenicBenchChatterBubble(
-  spotId: string | null,
-  elapsedTicks: number,
-  state: Pick<State, "party" | "player" | "area">,
-): NpcChatterBubble | null {
-  const bench = scenicBenchChatter(
-    spotId, elapsedTicks, state.party.map((member) => member.id), state.area,
-  );
-  if (bench === null) return null;
-  const anchor = state.party.find((item) => item.id === bench.npcId) ?? state.player;
-  const fadeIn = Math.min(1, (elapsedTicks - 36) / 14);
-  const fadeOut = Math.min(1, (240 - elapsedTicks) / 18);
-  const alpha = Math.max(0, Math.min(1, Math.min(fadeIn, fadeOut)));
-  const progress = Math.max(0, Math.min(1, (elapsedTicks - 36) / 204));
-  return { ...bench, x: anchor.x, y: anchor.y, alpha, adult: false, emote: "heart", progress };
 }

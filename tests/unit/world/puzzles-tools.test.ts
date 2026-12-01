@@ -96,6 +96,7 @@ import * as puzzlesLassoMod from "../../../src/core/puzzles-lasso";
 import * as puzzlesLassoStepMod from "../../../src/core/puzzles-lasso-step";
 import * as puzzlesPrismMod from "../../../src/core/puzzles-prism";
 import * as puzzlesQueriesMod from "../../../src/core/puzzles-queries";
+import { REST_SPOTS } from "../../../src/core/rest-spots-catalog";
 import {
   areaWayfinderEdges,
   findAreaRoute,
@@ -115,7 +116,11 @@ import {
   PEBBLE_SKIP_SPOTS,
   SANCTUARY_HOP_DURATION,
   SANCTUARY_HOP_STYLES,
+  SCENIC_CHATTER_END_TICK,
+  SCENIC_CHATTER_START_TICK,
   SCENIC_REST_SPOTS,
+  SCENIC_ZOOM_FULL_TICK,
+  SCENIC_ZOOM_START_TICK,
   createBeachBallState,
   createPebbleSkip,
   findNearbySanctuaryCritter,
@@ -123,11 +128,13 @@ import {
   findSanctuaryCritterByKnot,
   sanctuaryCritterHopPose,
   scenicBenchChatter,
+  scenicBenchChatterBubble,
   scenicBenchZoom,
   shopBellForAreaEntry,
   stepBeachBall,
   stepPebbleSkip,
 } from "../../../src/render/micro-delights";
+import * as microDelightsScenicMod from "../../../src/render/micro-delights-scenic";
 import { NEUTRAL_POSE } from "../../../src/render/motion";
 import {
   computePlaygroundEntityOverrides,
@@ -1167,16 +1174,74 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
       expect(calm.ripples).toHaveLength(1);
     }
 
-    // Shop/arcade bells, scenic bench zoom & spoiler-free chatter
+    // Shop/arcade bells, 16-spot scenic bench zoom, zero-cycle split & spoiler-free chatter
     expect(shopBellForAreaEntry("plaza", "cafe")).toBe("shop-bell");
     expect(shopBellForAreaEntry("plaza", "arcade")).toBe("arcade-bell");
     expect(shopBellForAreaEntry("plaza", "park")).toBeNull();
-    expect(Object.keys(SCENIC_REST_SPOTS)).toHaveLength(6);
+    expect(SCENIC_REST_SPOTS).toBe(microDelightsScenicMod.SCENIC_REST_SPOTS);
+    expect(SCENIC_ZOOM_START_TICK).toBe(microDelightsScenicMod.SCENIC_ZOOM_START_TICK);
+    expect(SCENIC_ZOOM_FULL_TICK).toBe(microDelightsScenicMod.SCENIC_ZOOM_FULL_TICK);
+    expect(SCENIC_CHATTER_START_TICK).toBe(microDelightsScenicMod.SCENIC_CHATTER_START_TICK);
+    expect(SCENIC_CHATTER_END_TICK).toBe(microDelightsScenicMod.SCENIC_CHATTER_END_TICK);
+    expect(scenicBenchZoom).toBe(microDelightsScenicMod.scenicBenchZoom);
+    expect(scenicBenchChatter).toBe(microDelightsScenicMod.scenicBenchChatter);
+    expect(scenicBenchChatterBubble).toBe(microDelightsScenicMod.scenicBenchChatterBubble);
+    const scenicKeys = Object.keys(SCENIC_REST_SPOTS);
+    expect(scenicKeys).toHaveLength(16);
+    const restSpotIds = new Set(REST_SPOTS.map((spot) => spot.id));
+    for (const spotId of scenicKeys) {
+      expect(restSpotIds.has(spotId), `missing REST_SPOTS entry for ${spotId}`).toBe(true);
+      const cfg = SCENIC_REST_SPOTS[spotId]!;
+      expect(cfg.zoom).toBeCloseTo(0.91, 4);
+      for (const speaker of ["sue", "jordan", "maddie"] as const) {
+        const line = cfg.lines[speaker];
+        expect(line.trim().length, `${spotId}.${speaker}`).toBeGreaterThan(0);
+        expect(line, `${spotId}.${speaker} §1.2`).not.toMatch(/\bmilo\b/i);
+      }
+    }
     expect(scenicBenchZoom("park-bench", 48, false)).toBeCloseTo(0.91, 4);
     expect(scenicBenchZoom("park-bench", 60, true)).toBe(1);
+    expect(scenicBenchZoom("hot-springs-bench", 17, false)).toBe(1);
+    expect(scenicBenchZoom("hot-springs-bench", 33, false)).toBeCloseTo(0.955, 3);
+    expect(scenicBenchZoom("hot-springs-bench", 48, false)).toBeCloseTo(0.91, 4);
+    expect(scenicBenchZoom("hot-springs-bench", 48, true)).toBe(1);
+    expect(scenicBenchZoom("plaza-sw-bench", 48, false)).toBeCloseTo(0.91, 4);
+    expect(scenicBenchZoom("plaza-sw-bench", 48, true)).toBe(1);
     const chatter = scenicBenchChatter("park-bench", 60, ["sue"], "park");
     expect(chatter?.npcId).toBe("sue");
     expect(chatter?.text.toLowerCase()).not.toContain("milo");
+    const makeParty = (id: string, x: number, y: number): PartyMember => ({
+      id,
+      xp: 0,
+      x,
+      y,
+      facing: "up",
+      motion: { distance: 0, moving: false },
+      stillTicks: 0,
+      trail: [],
+    });
+    const maddieBubble = scenicBenchChatterBubble("hot-springs-bench", 60, {
+      area: "hot-springs",
+      player: { x: 845, y: 555 },
+      party: [
+        makeParty("maddie", 803, 577),
+        makeParty("sue", 887, 575),
+        makeParty("jordan", 925, 581),
+      ],
+    });
+    expect(maddieBubble?.npcId).toBe("maddie");
+    expect(maddieBubble?.y).toBeLessThanOrEqual(555 - 96);
+    const renderEngineGroup = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/render/micro-delights-scenic.ts"));
+    expect(renderEngineGroup?.name).toBe("render-engine");
+    const microDelightsTs = readFileSync("src/render/micro-delights.ts", "utf8");
+    const microDelightsScenicTs = readFileSync("src/render/micro-delights-scenic.ts", "utf8");
+    expect(microDelightsScenicTs).not.toMatch(/from\s+["']\.\/micro-delights["']/);
+    expect(microDelightsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(175);
+    expect(microDelightsScenicTs.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
+    expect(microDelightsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(microDelightsScenicTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
 
     // Sanctuary critter hop poses & reducedMotion
     const sanctuary = areaFor("sanctuary");

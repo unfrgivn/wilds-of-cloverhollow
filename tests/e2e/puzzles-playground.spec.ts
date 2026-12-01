@@ -1073,4 +1073,114 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       }
     },
   );
+
+  test(
+    "Scenic rest bench eases camera pullback zoom and shows warm companion chatter",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await resetPaused(page, "clubhouse");
+        const seeded = await page.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (typeof raw !== "string") return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          st.area = "hot-springs";
+          st.player = { x: 845, y: 555 };
+          st.facing = "up";
+          st.wild = [];
+          const makeFriend = (id: string, dx: number, dy: number): Record<string, unknown> => ({
+            id,
+            xp: 360,
+            x: 845 + dx,
+            y: 555 + dy,
+            facing: "up",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          });
+          st.party = [
+            makeFriend("maddie", -42, 22),
+            makeFriend("sue", 42, 20),
+            makeFriend("jordan", 80, 26),
+          ];
+          const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+          return res === true;
+        });
+        expect(seeded).toBe(true);
+        await step(page, 6);
+
+        // Press real Enter to sit on hot-springs-bench, then settle for 48 ticks.
+        await tapKey(page, "Enter", 4);
+        const plaque = page.locator(".rest-plaque");
+        await expect(plaque).toBeVisible();
+        await expect(plaque).toHaveAttribute("data-spot", "hot-springs-bench");
+
+        await step(page, 48);
+        const info = await renderInfo(page);
+        expect(info.resting).toBe("hot-springs-bench");
+        expect(info.microDelights.scenicZoom).toBeLessThan(0.95);
+        expect(info.microDelights.scenicZoom).toBeGreaterThanOrEqual(0.9);
+
+        const chatter = page.locator(".npc-chatter");
+        await expect(chatter).toBeVisible();
+        await expect(chatter.locator(".npc-chatter-speaker")).toHaveText("Maddie");
+        await expect(chatter.locator(".npc-chatter-text")).toHaveText(
+          "Mrrp... toasty cedar bench and cozy misty mountain air.",
+        );
+        await expect(
+          chatter.locator('.portrait-medallion[data-portrait-loaded="true"]'),
+        ).toBeVisible();
+        await expectInsideViewport(page, chatter, "scenic bench chatter");
+        await expectNoOverlap(plaque, chatter, "rest plaque vs scenic bench chatter");
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForFunction(() => {
+            const el = document.querySelector(".npc-chatter");
+            return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.95;
+          });
+          await step(page, 8);
+          await page.screenshot({
+            path: "art/review/m632-scenic-bench-chatter-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // Stand up cleanly via real movement -> resets zoom and hides chatter & plaque.
+        await page.keyboard.down("ArrowDown");
+        await step(page, 6);
+        await page.keyboard.up("ArrowDown");
+        await expect(plaque).toBeHidden();
+        await expect(chatter).toBeHidden();
+        expect((await renderInfo(page)).microDelights.scenicZoom).toBe(1);
+
+        // Reduced Motion keeps scenic zoom strictly at 1 while preserving warm companion chatter.
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.keyboard.down("ArrowUp");
+        await step(page, 6);
+        await page.keyboard.up("ArrowUp");
+        await tapKey(page, "Enter", 4);
+        await step(page, 48);
+        expect((await renderInfo(page)).microDelights.scenicZoom).toBe(1);
+        await expect(chatter).toBeVisible();
+        expect(errors).toEqual([]);
+      } finally {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

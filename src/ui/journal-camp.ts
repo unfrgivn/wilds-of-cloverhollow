@@ -1,5 +1,5 @@
 import "./journal-camp-polish.css";
-import { element, setText } from "./dom";
+import { element, setAttribute, setText } from "./dom";
 import { campEnergyMarkup, campLeafMarkup, campMagicMarkup, computeCampSummary,
   type JournalVitalsView } from "./journal-camp-format";
 import { makeCampButton, makeVitalPill, syncCampTargetPills, syncSpecialtyTreatPills,
@@ -117,10 +117,16 @@ export function createJournalCampSection(): JournalCampSection {
       const lowLife = isAll ? members.some((m) => isLowOverworldLife(m.life, m.lifeMax))
         : isLowOverworldLife(summary.pills.life, summary.pills.lifeMax);
       syncVitalPills(vitalPills, summary.pills, lowLife);
+      const recTip = `${summary.recoverLabel} — ${summary.recoverDetail}`;
       recover.button.disabled = summary.recoverDisabled;
       setText(recover.label, summary.recoverLabel); setText(recover.detail, summary.recoverDetail);
+      setAttribute(recover.button, "aria-label", recTip);
+      setAttribute(recover.button, "title", recTip);
+      const snkTip = `${summary.snackLabel} — ${summary.snackDetail}`;
       snack.button.disabled = summary.snackDisabled;
       setText(snack.label, summary.snackLabel); setText(snack.detail, summary.snackDetail);
+      setAttribute(snack.button, "aria-label", snkTip);
+      setAttribute(snack.button, "title", snkTip);
     }
 
     const treatAll = vitals !== undefined && vitals.members.length > 1 && selectedTarget === "all";

@@ -39,7 +39,9 @@ export function makeCampButton(kind: "recover" | "snack", initialLabel: string):
 function syncMeter(node: HTMLSpanElement, label: string, current: number, max: number): void {
   setAttribute(node, "aria-valuemax", String(max));
   setAttribute(node, "aria-valuenow", String(current));
+  setAttribute(node, "aria-valuetext", `${current} of ${max} ${label}`);
   setAttribute(node, "aria-label", `${label} ${current} of ${max}`);
+  setAttribute(node, "title", `${label}: ${current}/${max}`);
 }
 
 export function syncVitalPills(pills: CampVitalPills, v: VitalsTriplet, lowLife: boolean): void {

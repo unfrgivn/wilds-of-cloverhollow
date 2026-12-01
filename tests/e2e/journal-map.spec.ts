@@ -3053,6 +3053,17 @@ test.describe("Journal, Collections, and Valley Map", () => {
           const maxVal = Number(await meter.getAttribute("aria-valuemax"));
           expect(maxVal).toBeGreaterThanOrEqual(Number(now));
           await expect(meter).toHaveAttribute("aria-label", `${prefix} ${now} of ${maxVal}`);
+          await expect(meter).toHaveAttribute("aria-valuetext", `${now} of ${maxVal} ${prefix}`);
+          await expect(meter).toHaveAttribute("title", `${prefix}: ${now}/${maxVal}`);
+        }
+
+        const recoverBtn = book.locator('.journal-camp-btn[data-camp="recover"]');
+        const snackBtn = book.locator('.journal-camp-btn[data-camp="snack"]');
+        for (const btn of [recoverBtn, snackBtn]) {
+          await expect(btn).toBeVisible();
+          const btnAria = (await btn.getAttribute("aria-label")) ?? "";
+          expect(btnAria).toContain(" — ");
+          await expect(btn).toHaveAttribute("title", btnAria);
         }
 
         const teaPill = book.locator('.journal-treat-pill[data-treat="wake-up-tea"]');

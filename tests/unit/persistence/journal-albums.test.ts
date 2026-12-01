@@ -2513,10 +2513,12 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       expect(skillBookStatusTs, `stat tooltip ${statTip}`).toContain(statTip);
     }
 
-    expect(encoreTs).toContain('setAttribute(tile, "aria-label", summary);');
-    expect(encoreTs).toContain('setAttribute(tile, "title", summary);');
-    expect(encoreTs).toContain("Unchallenged · Visit Sanctuary Shrine");
+    const encoreCardTs = readFileSync("src/ui/journal-encore-card.ts", "utf8");
+    expect(encoreCardTs).toContain('setAttribute(tile, "aria-label", summary);');
+    expect(encoreCardTs).toContain('setAttribute(tile, "title", summary);');
+    expect(encoreCardTs).toContain("Unchallenged · Visit Sanctuary Shrine");
     expect(encoreTs).not.toMatch(/milo/i);
+    expect(encoreCardTs).not.toMatch(/milo/i);
 
     // Milestone 571: Valley Chronicle 4-Act Story cards & Grand Campaign Ribbon +
     // Field Treasures Dream Blessings ARIA 1.2 aria-valuetext & hover tooltips.
@@ -3400,5 +3402,20 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-chronicle-filters.ts"));
     expect(matchedChronicleFilters?.name).toBe("ui-journal-modals");
+
+    // Landmark Milestone 630 / Track E19IC: Zero-cycle journal-encore-card.ts headroom split
+    // off tied #1 (260-line) journal-encore.ts routed cleanly into ui-journal-modals.
+    const encoreM630 = readFileSync("src/ui/journal-encore.ts", "utf8");
+    const encoreCardM630 = readFileSync("src/ui/journal-encore-card.ts", "utf8");
+    expect(encoreM630.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(encoreCardM630.trimEnd().split("\n").length).toBeLessThan(90);
+    expect(encoreCardM630).not.toMatch(/from\s+["']\.\/journal-encore["']/);
+    expect(encoreCardM630).toContain('btn.type = "button";');
+    expect(encoreCardM630).toContain('svg.setAttribute("aria-hidden", "true");');
+    expect(encoreM630).toContain('from "./journal-encore-card"');
+    const matchedEncoreCard = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-encore-card.ts"));
+    expect(matchedEncoreCard?.name).toBe("ui-journal-modals");
   });
 });

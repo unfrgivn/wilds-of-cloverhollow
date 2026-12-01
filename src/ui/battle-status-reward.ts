@@ -61,6 +61,7 @@ export function createRewardSticker(root: HTMLElement): {
   let confirmHandler: () => void = () => undefined;
   const card = element("section", "battle-reward");
   card.setAttribute("role", "status");
+  card.tabIndex = 0;
   card.setAttribute("aria-live", "polite");
   card.setAttribute("aria-atomic", "true");
   const title = element("div", "battle-reward-title");
@@ -69,14 +70,16 @@ export function createRewardSticker(root: HTMLElement): {
   const name = element("div", "battle-reward-name");
   card.append(title, image, name);
   card.hidden = true;
-  card.addEventListener("click", () => {
-    if (!card.hidden) confirmHandler();
+  card.addEventListener("click", () => { if (!card.hidden) confirmHandler(); });
+  card.addEventListener("keydown", (event) => {
+    if (card.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault(); event.stopPropagation(); confirmHandler();
+    }
   });
   root.append(card);
   return {
-    onConfirm: (callback) => {
-      confirmHandler = callback;
-    },
+    onConfirm: (callback) => { confirmHandler = callback; },
     render: (view) => {
       card.hidden = !view.visible;
       card.classList.toggle("is-visible", view.visible);
@@ -100,10 +103,7 @@ export function createRewardSticker(root: HTMLElement): {
 export function createStatusPills(
   root: HTMLElement,
   side: "party" | "critter",
-): {
-  root: HTMLDivElement;
-  render: (items: readonly BattleStatusPillView[]) => void;
-} {
+): { root: HTMLDivElement; render: (items: readonly BattleStatusPillView[]) => void } {
   const row = element("div", `battle-status-row is-${side}`);
   row.setAttribute("role", "status");
   row.setAttribute("aria-live", "polite");

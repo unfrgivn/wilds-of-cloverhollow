@@ -1,28 +1,19 @@
 import { isDualComboCommand, type Battle, type BattleView } from "../core";
 import { composePose, idleBreathing, NEUTRAL_POSE, type MotionPose } from "./motion";
-import {
-  applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
-  applyLassoThrowChoreography, battleStageMood, puffLevel,
-} from "./battle-choreography-actors";
-import {
-  applyInteractiveCheckChoreography,
-  applyPartySkillChoreography,
-} from "./battle-check-choreography";
+import { applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
+  applyLassoThrowChoreography, battleStageMood, puffLevel } from "./battle-choreography-actors";
+import { applyInteractiveCheckChoreography, applyPartySkillChoreography } from
+  "./battle-check-choreography";
 import { emitBossPhase2AuraVfx } from "./battle-vfx-boss-phase2";
 import { emitBattleDefenseVfx } from "./battle-vfx-defense";
 import { applyRestingBattleKo } from "./battle-ko";
-import {
-  applyDualComboTheater, applyRecoverTheater, applySnackTheater,
-  applySoothedAndReward, applyTalkTheater, applyTogetherActive, applyTogetherReady,
-  applyWindUpAndFizzle, clamp01, classifySnackTheater, emitAmbushVfx, emitBattleMissVfx,
-  emitBattleStatusVfx, emitFirstStrikeVfx, emitSoothedConfettiVfx,
-  isDualComboActive, isRecoverTheater, isTalkTheater,
-  radialBurst, type BattleStageMood, type BattleVfxParticle,
-} from "./battle-vfx";
-export {
-  applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
-  applyLassoThrowChoreography, battleStageMood, puffLevel,
-} from "./battle-choreography-actors";
+import { applyDualComboTheater, applyRecoverTheater, applySnackTheater, applySoothedAndReward,
+  applyTalkTheater, applyTogetherActive, applyTogetherReady, applyWindUpAndFizzle, clamp01,
+  classifySnackTheater, emitAmbushVfx, emitBattleMissVfx, emitBattleStatusVfx, emitFirstStrikeVfx,
+  emitSoothedConfettiVfx, isDualComboActive, isRecoverTheater, isTalkTheater, radialBurst,
+  type BattleStageMood, type BattleVfxParticle } from "./battle-vfx";
+export { applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
+  applyLassoThrowChoreography, battleStageMood, puffLevel } from "./battle-choreography-actors";
 export {
   AMBUSH_VFX_TINTS, applyDualComboTheater, classifySnackTheater, DUAL_COMBO_PALETTES,
   ECHO_CHIME_COLORS, echoNoteColor, emitAmbushVfx, emitBattleMissVfx, emitBattleStatusVfx,

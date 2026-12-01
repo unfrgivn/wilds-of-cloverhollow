@@ -13,7 +13,11 @@ function isCloseButton(btn: HTMLButtonElement): boolean {
 
 function isOverlayButtonVisible(btn: HTMLButtonElement): boolean {
   if (btn.disabled || !isElementVisible(btn)) return false;
-  if (typeof window === "undefined" || !btn.isConnected) return true;
+  if (
+    typeof window === "undefined" ||
+    typeof window.getComputedStyle !== "function" ||
+    !btn.isConnected
+  ) return true;
   const style = window.getComputedStyle(btn);
   if (style.display === "none" || style.visibility === "hidden") return false;
   if (style.position !== "fixed" && btn.offsetParent === null) {

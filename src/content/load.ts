@@ -169,8 +169,7 @@ export function loadContent(
   ];
   const critters: Record<string, Critter> = {};
   for (const [data, name] of critterFiles) {
-    const file = `content/critters/${name}.json`;
-    const critter = parseCritter(data, file);
+    const file = `content/critters/${name}.json`, critter = parseCritter(data, file);
     field(critter.id === name, file, "id (it must be the file's name)");
     const levelData = levels.critters[critter.id];
     field(levelData !== undefined, file, "missing level table entry");
@@ -192,10 +191,10 @@ export function loadContent(
     const member = parsePartyMember(data, `content/party/${name}.json`); party[member.id] = member;
   }
   const storyVariable = createStoryReader(story), initialInk = createInkState(story, 1),
-    badges = parseBadges(
-      badgesData, "content/badges.json", stickers, (name) => storyVariable(initialInk, name)),
+    varRead = (name: string) => storyVariable(initialInk, name),
+    badges = parseBadges(badgesData, "content/badges.json", stickers, varRead),
     skills = parseSkills(skillsData, "content/skills.json", party),
-    joinProblems = partyJoinErrors(party, (name) => storyVariable(initialInk, name));
+    joinProblems = partyJoinErrors(party, varRead);
   if (joinProblems.length > 0) throw new Error(`content/party: ${joinProblems.join("; ")}`);
   const partyProblems = [...partyErrors(party, critters), ...feelingErrors(battle, party)];
   if (partyProblems.length > 0) throw new Error(`content/party: ${partyProblems.join("; ")}`);
@@ -210,7 +209,7 @@ export function loadContent(
     if (problems.length > 0) throw new Error(`${label}: ${problems.join("; ")}`);
   };
   const surfaces = completeSurfaceMaps(areas, surfaceData);
-  check("content/areas", propRuleErrors(areas, (name) => storyVariable(initialInk, name)));
+  check("content/areas", propRuleErrors(areas, varRead));
   check("content/critters", critterErrors(areas, critters, stickers));
   const garden = parseGardenContent(gardenData, "content/garden.json", critters, treats),
     shopBadgePrices = Object.fromEntries(badges.badges.flatMap((item) =>
@@ -223,21 +222,18 @@ export function loadContent(
     shopBadgePrices, new Set(badges.badges.map((item) => item.id))));
   check("content/critters", talkErrors(story, initialInk, Object.values(critters)));
   check("content/story/main.ink", endingContentErrors(story, areas));
-  check("content/areas", npcScheduleErrors(areas, critters,
-    (name) => storyVariable(initialInk, name)));
+  check("content/areas", npcScheduleErrors(areas, critters, varRead));
   const parsedProfiles = parseNpcProfiles(npcProfilesData, characters, areas, critters, party,
-    (name) => storyVariable(initialInk, name));
+    varRead);
   const npcProfiles: Record<string, NpcProfile> = Object.fromEntries(
     parsedProfiles.profiles.map((profile) => [profile.id, profile]));
-  const cutsceneCtx = { areas, characters, party, story,
-    storyVariable: (name: string) => storyVariable(initialInk, name) };
+  const cutsceneCtx = { areas, characters, party, story, storyVariable: varRead };
   const cutscenes: Record<string, CutsceneScript> = {};
   for (const [data, name] of CUTSCENE_FILES) {
     const parsed = parseCutscene(data, `content/cutscenes/${name}.json`, cutsceneCtx);
     cutscenes[parsed.id] = parsed;
   }
-  return { world: {
-    tunables: parseTunables(tunableData, "content/tunables.json"),
+  return { world: { tunables: parseTunables(tunableData, "content/tunables.json"),
     areas, surfaces, lands, story, critters, battle, stickers, characters, party, storyVariable,
     arcade: arcadeGames, levels, treats, treatBaskets, npcProfiles,
     npcBanter: parsedProfiles.banter, partyBanter: parsedProfiles.partyBanter ?? [],

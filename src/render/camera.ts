@@ -52,14 +52,9 @@ export class CameraDirector {
   get shakeOffset(): Point { return this._shakeOffset; }
 
   reset(): void {
-    this._camera = undefined;
-    this._zoom = 1;
-    this.trauma = createCameraTraumaState();
-    this.cachedInk = "";
-    this.cachedDirective = {};
-    this.lastState = undefined;
-    this._framing = "follow";
-    this._shakeOffset = { x: 0, y: 0 };
+    this._camera = undefined; this._zoom = 1; this.trauma = createCameraTraumaState();
+    this.cachedInk = ""; this.cachedDirective = {}; this.lastState = undefined;
+    this._framing = "follow"; this._shakeOffset = { x: 0, y: 0 };
   }
 
   private readDirective(state: State): CameraDirective {

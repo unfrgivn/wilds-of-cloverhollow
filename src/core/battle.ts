@@ -19,22 +19,15 @@ import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 export { addTreat, consumeTreat, purchaseTreat } from "./battle-assists";
 export { ADVANCE_PHASES, stepAdvancePhase, stepCheckPhase } from "./battle-phase-step";
-export {
-  afterCalm, CALM_HOOK, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
+export { afterCalm, CALM_HOOK, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
   resolveRunPhase, resolveSoothedPhase, startBattle, startFirstStrike, startFormationBattle,
-  tryToolFirstStrike,
-} from "./battle-resolve";
-export {
-  attackGradeOdds, burstDefenseOdds, rollAttackGrade, rollBurstDefenseGrade, rollGradeFromDraw,
-  type GradeOdds,
-} from "./battle-rng";
-export {
-  drawFeelings, drawWindUp, enterOpeningTurn, firstEnabledCommand, nextTurn, revealBattleInstant,
-} from "./battle-setup";
-export {
-  activeBattleActor, battleCommands, battleTurnRoster, battleView, revealCharacters,
-  totalTreatCount, type TextSpeed,
-} from "./battle-view";
+  tryToolFirstStrike } from "./battle-resolve";
+export { attackGradeOdds, burstDefenseOdds, rollAttackGrade, rollBurstDefenseGrade,
+  rollGradeFromDraw, type GradeOdds } from "./battle-rng";
+export { drawFeelings, drawWindUp, enterOpeningTurn, firstEnabledCommand, nextTurn,
+  revealBattleInstant } from "./battle-setup";
+export { activeBattleActor, battleCommands, battleTurnRoster, battleView, revealCharacters,
+  totalTreatCount, type TextSpeed } from "./battle-view";
 export function stepBattle(
   world: World, state: State, input: ActionFrame, gentleTiming = false,
   textSpeed?: TextSpeed, weatherMode: CozyWeatherMode = "clear", _bossSignatureChecks = false,

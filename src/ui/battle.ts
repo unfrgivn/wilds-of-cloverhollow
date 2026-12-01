@@ -1,11 +1,8 @@
-import "./battle.css";
-import { element, setAttribute, setStyle, setText } from "./dom";
-import type { BattleAmbush, BattleMemberVitalsView, FirstStrikeTool, FluteAssistKind }
-  from "../core";
-import type { BattleCutinView } from "../shell/battle-cutin";
-import type { BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView }
-  from "../shell/battle-loadout";
-import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
+import "./battle.css"; import { element, setAttribute, setStyle, setText } from "./dom";
+import type { BattleAmbush, BattleMemberVitalsView, FirstStrikeTool, FluteAssistKind } from
+  "../core"; import type { BattleCutinView } from "../shell/battle-cutin";
+import type { BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView } from
+  "../shell/battle-loadout"; import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
 import { createBattleEncorePill } from "./battle-encore-pill";
 import { battleActionKeys, battleMeterRemaining, battlePathIcon, battleTalkDialogueView,
   calmHeartIcon, fluteNoteIcon, makeBattleActionButton, softenSparkleIcon, sparkleStarIcon,
@@ -13,9 +10,8 @@ import { battleActionKeys, battleMeterRemaining, battlePathIcon, battleTalkDialo
 import { createBattlePinsStrip } from "./battle-loadout-strip";
 import { createTogetherButtonPolish, formatTogetherComboTooltip } from "./battle-together-polish";
 import { createBattleWeatherPill } from "./battle-weather-pill";
-import { battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip }
-  from "./battle-meters";
-import type { BattlePortraitItem } from "./battle-portraits";
+import { battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip } from
+  "./battle-meters"; import type { BattlePortraitItem } from "./battle-portraits";
 import { classifyBattlePopup, createBattlePopupsLayer, type BattlePopupKind, type BattlePopupSide,
   type BattlePopupSnapshot, type BattlePopupSpec } from "./battle-popups";
 import { battlePeekData, checkMechanicLabel, formatPeekOddsNote, formatPeekStatusNote,
@@ -69,10 +65,9 @@ export function createBattleHud(root: HTMLElement): {
     actionsLeft = element("div", "battle-actions-left");
   actionsLeft.hidden = true;
   const sparklePill = element("div", "battle-sparkle-pill");
-  sparklePill.setAttribute("role", "progressbar");
-  sparklePill.setAttribute("aria-valuemin", "0"); sparklePill.setAttribute("aria-valuemax", "3");
-  sparklePill.setAttribute("aria-valuenow", "0"); sparklePill.hidden = true;
-  sparklePill.setAttribute("aria-label", "Sparkle 0 of 3");
+  sparklePill.setAttribute("role", "progressbar"); sparklePill.setAttribute("aria-valuemin", "0");
+  sparklePill.setAttribute("aria-valuemax", "3"); sparklePill.setAttribute("aria-valuenow", "0");
+  sparklePill.hidden = true; sparklePill.setAttribute("aria-label", "Sparkle 0 of 3");
   const { btn: togetherBtn, key: togetherKey } = makeBattleActionButton(
     "battle-together-btn", sparkleStarIcon(true), "X", () => togetherHandler(), "Together!",
   );

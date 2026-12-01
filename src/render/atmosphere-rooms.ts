@@ -35,28 +35,12 @@ export function evaluateRoomAtmosphere(
     // Soft aqua-mint glow halo over Sue's sea-glass jar lamp (756, 305), emissive over dusk.
     const lampPulse = 0.22 + 0.03 * Math.sin(tick * 0.045);
     out.push({
-      layer: "emissive",
-      texture: "softGlow",
-      blend: "add",
-      x: 756,
-      y: 305,
-      scaleX: 1.85,
-      scaleY: 1.6,
-      rotation: 0,
-      alpha: clamp01(lampPulse),
-      tint: 0x8ef2dc,
+      layer: "emissive", texture: "softGlow", blend: "add", x: 756, y: 305,
+      scaleX: 1.85, scaleY: 1.6, rotation: 0, alpha: clamp01(lampPulse), tint: 0x8ef2dc,
     });
     out.push({
-      layer: "emissive",
-      texture: "softGlow",
-      blend: "add",
-      x: 756,
-      y: 305,
-      scaleX: 0.95,
-      scaleY: 0.9,
-      rotation: 0,
-      alpha: clamp01(lampPulse * 0.85),
-      tint: 0xdffef6,
+      layer: "emissive", texture: "softGlow", blend: "add", x: 756, y: 305,
+      scaleX: 0.95, scaleY: 0.9, rotation: 0, alpha: clamp01(lampPulse * 0.85), tint: 0xdffef6,
     });
     // 2 warm coastal window sunbeams streaming from the left cottage window & porthole.
     addSunbeams(out, [[420, 355, 1.9], [495, 435, 1.7]], tick, {
@@ -64,14 +48,8 @@ export function evaluateRoomAtmosphere(
     });
     // 10 gentle sunlit sea-dust motes drifting across the cottage.
     addFloatingMotes(out, seed + 660, width, height, tick, 10, COTTAGE_MOTE_TINTS, {
-      marginX: 180,
-      marginY: 200,
-      driftX: 0.09,
-      driftY: -0.05,
-      minScale: 0.17,
-      maxScale: 0.33,
-      minAlpha: 0.16,
-      maxAlpha: 0.4,
+      marginX: 180, marginY: 200, driftX: 0.09, driftY: -0.05,
+      minScale: 0.17, maxScale: 0.33, minAlpha: 0.16, maxAlpha: 0.4,
     });
     return out;
   }

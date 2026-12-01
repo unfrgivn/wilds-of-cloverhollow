@@ -13,21 +13,14 @@ export * from "./discovery-catalog";
 export { detectUnlockedDiscoveries, diffNewDiscoveries,
   type DiscoveryWorld } from "./discoveries-detect";
 const NAV_AXIS_THRESHOLD = 0.5;
-export type DiscoveryControllerDeps = (
-  | { uiRoot: HTMLElement; card?: undefined }
-  | { uiRoot?: HTMLElement; card: DiscoveryCardOverlay }
-) & {
-  world: DiscoveryWorld; initialState: State;
-  playCue: (cue: SoundCue, tick: number) => void;
-  playEffect?: (effect: CompanionAudioEffect) => void;
-  lightHaptic: () => void; swallow: (button: "confirm" | "cancel" | "menu") => void;
-  clearTaps: () => void; invalidate: () => void;
-  preferenceAdapter?: PreferenceAdapter; autoBindKeyboard?: boolean;
-};
-export type DiscoveryShortcutsAdapter = {
-  isOpen: () => boolean; dismiss: () => boolean;
-  handleKeydown: (event: ShortcutKeyEvent) => boolean;
-};
+export type DiscoveryControllerDeps =
+  ({ uiRoot: HTMLElement; card?: undefined } | { uiRoot?: HTMLElement; card: DiscoveryCardOverlay })
+  & { world: DiscoveryWorld; initialState: State; playCue: (cue: SoundCue, tick: number) => void;
+    playEffect?: (effect: CompanionAudioEffect) => void; lightHaptic: () => void;
+    swallow: (button: "confirm" | "cancel" | "menu") => void; clearTaps: () => void;
+    invalidate: () => void; preferenceAdapter?: PreferenceAdapter; autoBindKeyboard?: boolean };
+export type DiscoveryShortcutsAdapter = { isOpen: () => boolean; dismiss: () => boolean;
+  handleKeydown: (event: ShortcutKeyEvent) => boolean };
 export type DiscoveryController = {
   isOpen: () => boolean; activeId: () => DiscoveryId | null; activeTitle: () => string | null;
   activeStepIndex: () => number; activeStepCount: () => number;

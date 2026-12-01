@@ -1,10 +1,8 @@
 import "./encore-shrine.css"; import type { AtlasImage } from "./atlas";
 import { element, setAttribute, setText } from "./dom"; import type { HudInputMode } from
-  "./hud-hints";
-import { ENCORE_MODIFIER_IDS, type EncoreBossView, type EncoreModifierId,
-  type EncoreShrineView } from "../core";
-import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
-import { preloadPortraitMedallions } from "./portrait-medallion";
+  "./hud-hints"; import { ENCORE_MODIFIER_IDS, type EncoreBossView, type EncoreModifierId,
+  type EncoreShrineView } from "../core"; import type { ShortcutKeyEvent } from
+  "../shell/input-shortcuts"; import { preloadPortraitMedallions } from "./portrait-medallion";
 import { modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { createEncoreOddsStrip, type EncoreRematchOddsSummary } from "./encore-shrine-odds";
 import { createEncoreRosterEmpty, createEncoreRosterToolbar, ENCORE_ROSTER_FILTERS,

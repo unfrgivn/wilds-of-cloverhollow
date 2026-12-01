@@ -1,43 +1,21 @@
-import type {
-  Battle,
-  BattleFoe,
-  BattlePhase,
-  BossPhase2View,
-  CheckSpec,
-  Critter,
-  EnemyIntentView,
-  LeanSpec,
-  World,
-} from "./types";
+import type { Battle, BattleFoe, BattlePhase, BossPhase2View, CheckSpec, Critter, EnemyIntentView,
+  LeanSpec, World } from "./types";
 import { BOSS_PHASE2_PROFILES, type BossPhase2Profile } from "./boss-profiles";
 import { windUpStarts } from "./feelings";
-
 export { BOSS_PHASE2_PROFILES, type BossPhase2Profile };
 
 export function bossPhase2Profile(critterId: string): BossPhase2Profile | null {
   return BOSS_PHASE2_PROFILES[critterId] ?? null;
 }
-
 export function isMiniBossId(critterId: string): boolean {
   return BOSS_PHASE2_PROFILES[critterId] !== undefined;
 }
-
 export function isBossPhase2(
-  critter: Critter,
-  calm: number,
-  phase: BattlePhase,
-  talkMode: boolean,
+  critter: Critter, calm: number, phase: BattlePhase, talkMode: boolean,
 ): boolean {
-  return (
-    isMiniBossId(critter.id) &&
-    !talkMode &&
-    calm >= Math.ceil(critter.calmMax * 0.5) &&
-    calm < critter.calmMax &&
-    phase !== "soothed" &&
-    phase !== "reward" &&
-    phase !== "rest" &&
-    phase !== "run"
-  );
+  return isMiniBossId(critter.id) && !talkMode && calm >= Math.ceil(critter.calmMax * 0.5) &&
+    calm < critter.calmMax && phase !== "soothed" && phase !== "reward" &&
+    phase !== "rest" && phase !== "run";
 }
 
 export function bossPhase2View(

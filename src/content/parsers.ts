@@ -6,46 +6,29 @@ export type RawCrossing = { id: string; polygon: Polygon; opens: string };
 export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
-export function field(
-  condition: boolean,
-  file: string,
-  name: string,
-): asserts condition {
+export function field(condition: boolean, file: string, name: string): asserts condition {
   if (!condition) throw new Error(`${file}: invalid ${name}`);
 }
-export function array(value: unknown): value is unknown[] {
-  return Array.isArray(value);
-}
-
+export function array(value: unknown): value is unknown[] { return Array.isArray(value); }
 export function strings(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
-
 export function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
-
 export function isInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value);
 }
-
 export function isPositive(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
-
 export function isNonNegative(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
-
 export function string(
-  source: Record<string, unknown>,
-  key: string,
-  file: string,
-  label = key,
+  source: Record<string, unknown>, key: string, file: string, label = key,
 ): string {
-  const item = source[key];
-  field(typeof item === "string", file, label);
-  return item;
+  const item = source[key]; field(typeof item === "string", file, label); return item;
 }
 
 export function optionalString(

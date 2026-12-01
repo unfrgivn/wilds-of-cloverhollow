@@ -22,17 +22,9 @@ async function readSlotIndex(): Promise<QaSlotMeta[]> {
   const { value } = await Preferences.get({ key: slotIndexKey });
   if (value === null) return [];
   let parsed: unknown;
-  try {
-    parsed = JSON.parse(value);
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(parsed)) return [];
-  return parsed.filter(isSlotMeta);
+  try { parsed = JSON.parse(value); } catch { return []; }
+  return Array.isArray(parsed) ? parsed.filter(isSlotMeta) : [];
 }
-
-// The console's saved slots, listed in the QA menu after the packs. A slot
-// whose save is missing (cleared storage) drops out of the list.
 export async function loadQaSlots(): Promise<PackState[]> {
   const slots: PackState[] = [];
   for (const meta of await readSlotIndex()) {
@@ -49,14 +41,12 @@ export async function loadQaSlots(): Promise<PackState[]> {
   }
   return slots;
 }
-
 export async function saveQaSlot(meta: QaSlotMeta, save: string): Promise<void> {
   const index = (await readSlotIndex()).filter((entry) => entry.name !== meta.name);
   index.push(meta);
   await Preferences.set({ key: slotKey(meta.name), value: save });
   await Preferences.set({ key: slotIndexKey, value: JSON.stringify(index) });
 }
-
 const metadata = import.meta.glob("../../content/qa/saves.json", {
   eager: true, import: "default",
 });

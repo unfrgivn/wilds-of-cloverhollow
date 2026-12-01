@@ -9,12 +9,9 @@ import type { VfxTextures } from "./vfx-textures";
 
 export type MicroDelightsRenderInfo = {
   beachBall: { x: number; y: number; z: number; kicks: number } | null;
-  activeSkips: number;
-  activeHopNpc: string | null;
-  scenicZoom: number;
+  activeSkips: number; activeHopNpc: string | null; scenicZoom: number;
   activeCompanionSkyPlays: number;
 };
-
 const BEACH_BALL_RADIUS = 18;
 const PANEL_COLORS: readonly number[] = [
   0xf28482, 0xfff7e6, 0x7ec8e3, 0xfff7e6, 0xf6d55c, 0xfff7e6,

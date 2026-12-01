@@ -3,24 +3,16 @@ import { BIRD_CRITTER_VOICE, BIRD_KEYWORDS, BOOPY_CRITTER_VOICE, BOOPY_KEYWORDS,
   BOUNCY_CRITTER_VOICE, BOUNCY_KEYWORDS, FAIRY_VOICE, FALLBACK_VOICE, NAMED_VOICES,
   NARRATION_VOICE, TRACK_SCALES, VOICE_ALIASES } from "./voice-catalog";
 export { TRACK_SCALES };
-export type VoiceProfile = {
-  wave: "sine" | "triangle"; notes: readonly number[]; duration: number;
-  gain: number; glide?: number; harmonic?: number;
-};
-export type BlipSynth = {
-  frequency: number; endFrequency?: number; wave: "sine" | "triangle";
-  duration: number; gain: number; harmonic?: number;
-};
+export type VoiceProfile = { wave: "sine" | "triangle"; notes: readonly number[];
+  duration: number; gain: number; glide?: number; harmonic?: number };
+export type BlipSynth = { frequency: number; endFrequency?: number; wave: "sine" | "triangle";
+  duration: number; gain: number; harmonic?: number };
 export type VoiceProsodyMood = "neutral" | "question" | "exclaim" | "whisper";
 export type VoiceExpression = "neutral" | "happy" | "worried" | "determined" | "surprised";
-export type VoiceProsody = {
-  mood: VoiceProsodyMood; pitchScale: number; gainScale: number; glideScale: number;
-  durationScale?: number; upbeatStep?: boolean; steadyGlide?: boolean;
-};
-export type ExpressionVoiceModifier = {
-  pitchScale: number; gainScale: number; glideScale: number; durationScale: number;
-  upbeatStep?: boolean; steadyGlide?: boolean;
-};
+export type VoiceProsody = { mood: VoiceProsodyMood; pitchScale: number; gainScale: number;
+  glideScale: number; durationScale?: number; upbeatStep?: boolean; steadyGlide?: boolean };
+export type ExpressionVoiceModifier = { pitchScale: number; gainScale: number; glideScale: number;
+  durationScale: number; upbeatStep?: boolean; steadyGlide?: boolean };
 const EXPRESSION_VOICE_MODIFIERS: Readonly<Record<VoiceExpression, ExpressionVoiceModifier>> = {
   neutral: { pitchScale: 1, gainScale: 1, glideScale: 1, durationScale: 1 },
   happy: { pitchScale: 1.07, gainScale: 1.05, glideScale: 1.05, durationScale: 0.94,

@@ -22,24 +22,19 @@ import { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitA
   TACO_ATLAS } from "./asset-touch";
 import { createAtlasPortraitStore, encoreBossAtlases,
   type AtlasPortraitStore } from "./assets-portraits";
-export {
-  areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
+export { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
   bindBattleCheckTouch, COMET_ATLAS, createMoleHoleHandler, createTacoToppingHandler, FAE_ATLAS,
   FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases, TACO_ATLAS,
-  type BattleCheckBindTarget, type BattleCheckTouchSink, type MoleHoleTouch,
-} from "./asset-touch";
-export {
-  createAtlasPortraitStore, encoreBossAtlases,
-  type AtlasPortraitStore, type AtlasPortraitStoreOptions,
-} from "./assets-portraits";
-export {
-  battleCheckOverlay, buildBattleHudView, buildCommandMenuView, buildCreditsView,
+  type BattleCheckBindTarget, type BattleCheckTouchSink,
+  type MoleHoleTouch } from "./asset-touch";
+export { createAtlasPortraitStore, encoreBossAtlases, type AtlasPortraitStore,
+  type AtlasPortraitStoreOptions } from "./assets-portraits";
+export { battleCheckOverlay, buildBattleHudView, buildCommandMenuView, buildCreditsView,
   buildDialogueView, buildEncoreVictoryView, buildHudHintsView, buildJournalView,
   buildRewardStickerView, cropCreditFrame, keepsBattleArrows, resolveCreditPortrait,
   type AtlasFrameResolver, type BattleHudViewParams, type DialogueViewParams,
   type EncoreVictoryView, type HudHintsViewParams, type JournalArt, type JournalViewParams,
-  type RewardStickerView, type StickerPrizeArt,
-} from "./view-models";
+  type RewardStickerView, type StickerPrizeArt } from "./view-models";
 type InputModeOverlay<V, I> = {
   render: (view: V | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode) => void;
   info: () => I | null;

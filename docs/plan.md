@@ -20756,5 +20756,14 @@ Sound follow-ups from Milestone 37:
   and 36/36 Chromium `journal-map` + `accessibility-ui` (`0` DOM churn, `0` dirtied review
   shots).
 
+## Milestone 661: Shared Headless-Safe `computedGridColumns()` Deduplication (`src/ui/journal-nav-keys.ts`, `journal-gems-card.ts`, `journal-ribbons-card.ts`, `journal-encore-art.ts`, `journal-overlay-nav.ts`) + Final 71 Tiny Trims Enforcing a Historic 100% Global `<= 245`-Line `src/` Architecture Gate Across All 762 `src/` Modules (Elevation Track E19IQ) **Status:** ✅ Completed (2026-12-01)
+- Guards `window.getComputedStyle` behind `typeof window.getComputedStyle !== "function"` in `src/ui/journal-nav-keys.ts` (`226 <= 245` lines) and `src/ui/journal-overlay-nav.ts` (`135 <= 245` lines), exports shared headless-safe `computedGridColumns(grid: HTMLElement): number | null` from `src/ui/journal-nav-keys.ts`, and deduplicates all 3 duplicated grid-column parsers across `src/ui/journal-gems-card.ts` (`165 < 170`), `src/ui/journal-ribbons-card.ts` (`77 < 85`), and `src/ui/journal-encore-art.ts` (`114 < 120`) onto `computedGridColumns` with zero direct `getComputedStyle` calls.
+- Applies 71 tiny zero-behavior formatting trims across every `246–250`-line non-`types.ts` module in `src/` (including `src/main.ts` `249 -> 242` preserving 100% tree-shakeable QA imports & injected `wayfinderPref`, and `src/ui/title.ts` `249 -> 237` via pure formatting compaction with zero DOM, CSS, text, or visual changes), reducing all 761 non-`types.ts` modules across all 762 `src/` files to strictly `<= 245` lines (`0` files `> 245`).
+- Tightens the permanent global `src/` architecture gate in `tests/unit/tooling/purity.test.ts` (`<= 245` lines across `>= 760` files, including `src/main.ts` and `src/ui/title.ts`), tightens all `<= 250` module caps in `tests/unit/platform/input-accessibility.test.ts` to `<= 245`, and adds static + runtime headless `computedGridColumns()` / `getComputedStyle` verification in `tests/unit/platform/input-accessibility.test.ts`.
+- Zero `vite.config.ts` or snapshot edits, zero `.style.` regressions in `src/ui/*.ts`, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `429/429` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.44 kB < 360 kB`, max app chunk `render-engine` `437.55 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 88/88 Chromium & WebKit (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

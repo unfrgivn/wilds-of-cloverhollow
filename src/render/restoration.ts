@@ -1,31 +1,19 @@
 import { Assets, Container, Graphics, Sprite, type Spritesheet, type Texture } from "pixi.js";
 import type { State, World } from "../core";
-import {
-  buildRestorationRingBands,
-  isDecalLayerVisible,
-  RESTORATION_ATLAS_ALIAS,
-  RESTORATION_ATLAS_URL,
-} from "./restoration-geometry";
-import {
-  advanceRestorationPulse,
-  evaluateAreaRestoration,
-  evaluateRestorationFrame,
-  RESTORATION_PETAL_COUNT,
-  type RestorationFrame,
-  type RestorationPulseState,
-} from "./restoration-math";
+import { buildRestorationRingBands, isDecalLayerVisible, RESTORATION_ATLAS_ALIAS,
+  RESTORATION_ATLAS_URL } from "./restoration-geometry";
+import { advanceRestorationPulse, evaluateAreaRestoration, evaluateRestorationFrame,
+  RESTORATION_PETAL_COUNT, type RestorationFrame,
+  type RestorationPulseState } from "./restoration-math";
 import type { VfxTextures } from "./vfx-textures";
-
 export { RESTORATION_ATLAS_ALIAS, RESTORATION_ATLAS_URL };
-export {
-  advanceRestorationPulse, evaluateAreaRestoration, evaluateRestorationFrame,
-  isRestorationZoneId, RESTORATION_PETAL_COUNT, RESTORATION_PULSE_TICKS,
-  RESTORATION_ZONE_IDS, RESTORATION_ZONES, restorationMaxRadius,
-  type BloomDecalFrame, type ChaosDecalFrame, type DecalVisual, type RestorationDecalSpec,
-  type RestorationFrame, type RestorationPetalVisual, type RestorationPulseState,
-  type RestorationPulseStep, type RestorationRingVisual, type RestorationStatus,
-  type RestorationZoneId, type RestorationZoneSpec,
-} from "./restoration-math";
+export { advanceRestorationPulse, evaluateAreaRestoration, evaluateRestorationFrame,
+  isRestorationZoneId, RESTORATION_PETAL_COUNT, RESTORATION_PULSE_TICKS, RESTORATION_ZONE_IDS,
+  RESTORATION_ZONES, restorationMaxRadius, type BloomDecalFrame, type ChaosDecalFrame,
+  type DecalVisual, type RestorationDecalSpec, type RestorationFrame, type RestorationPetalVisual,
+  type RestorationPulseState, type RestorationPulseStep, type RestorationRingVisual,
+  type RestorationStatus, type RestorationZoneId,
+  type RestorationZoneSpec } from "./restoration-math";
 
 type DecalSpriteSpec = {
   x: number; y: number; scale: number; rotation: number;

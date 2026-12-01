@@ -43,8 +43,8 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     lastInputMode: "keyboard" | "gamepad" = "keyboard", lastTouchActive = false,
     prevPadFrame: ActionFrame = blankInput(), padSeeded = false, busy = false;
   const buildBookmarksView = (open: boolean): SaveBookmarksView => {
-    const activeSlot = deps.slotManager.activeSlot();
-    const summaries = deps.slotManager.summaries(deps.world, deps.minigameRecords());
+    const activeSlot = deps.slotManager.activeSlot(),
+      summaries = deps.slotManager.summaries(deps.world, deps.minigameRecords());
     const toCard = (summary: (typeof summaries)[number]): SaveBookmarkCardView => {
       const expression: PortraitExpression = summary.crown !== "none" ? "happy" : "neutral";
       return { summary, active: summary.slot === activeSlot,
@@ -62,8 +62,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
   };
   const closeBookmarksInteractive = (): void => {
     if (!bookmarks.isOpen()) return;
-    bookmarks.close({ restoreFocus: true });
-    const active = document.activeElement;
+    bookmarks.close({ restoreFocus: true }); const active = document.activeElement;
     if (active === null || active === document.body ||
       (active instanceof HTMLElement && active.offsetParent === null))
       deps.title.focusBookmarksTrigger();
@@ -73,8 +72,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
   };
   const runBusy = async (fn: () => Promise<void>): Promise<void> => {
     if (busy) return;
-    busy = true;
-    try { await fn(); } finally { busy = false; }
+    busy = true; try { await fn(); } finally { busy = false; }
   };
   const launchBookmarkState = (next: State, after: () => void): void => {
     closeBookmarksSilent(); mode = null;

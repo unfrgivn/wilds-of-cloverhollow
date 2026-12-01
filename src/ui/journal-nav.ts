@@ -25,8 +25,7 @@ export const JOURNAL_NOTES_HORIZONTAL_SELECTOR =
   "button.journal-ribbons-banner, button.journal-pins-banner";
 function scrollPane(pane: HTMLElement, dy: number): boolean {
   if (pane.scrollHeight <= pane.clientHeight + 1) return false;
-  const before = pane.scrollTop;
-  const maxScroll = Math.max(0, pane.scrollHeight - pane.clientHeight);
+  const before = pane.scrollTop, maxScroll = Math.max(0, pane.scrollHeight - pane.clientHeight);
   pane.scrollTop = Math.max(0, Math.min(maxScroll, before + dy));
   return pane.scrollTop !== before;
 }
@@ -34,13 +33,11 @@ function focusControl(target: HTMLElement | undefined): boolean {
   if (target === undefined) return false;
   target.focus(); target.scrollIntoView?.({ block: "nearest" }); return true;
 }
-
 /** Creates the keyboard and gamepad navigation controller for an open Journal book. */
 export function createJournalNavController(host: JournalNavHost): {
   scrollActivePage: (deltaY: number) => boolean;
   navigateFocus: (direction: JournalNavDirection) => boolean;
-  activateFocused: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => void;
+  activateFocused: () => boolean; handleKeydown: (event: KeyboardEvent) => void;
 } {
   const optionsControls = (): HTMLElement[] =>
     [...host.optionsPage.querySelectorAll<HTMLElement>("button:not([hidden]):not(:disabled)")]
@@ -58,20 +55,18 @@ export function createJournalNavController(host: JournalNavHost): {
         "button.journal-ribbons-banner:not([hidden]), button.journal-pins-banner:not([hidden])",
     ),
   ].filter(isElementVisible);
-
   const scrollActivePage = (deltaY: number): boolean => {
     if (host.book.hidden || host.hasOpenOverlay() || deltaY === 0) return false;
     const page = host.getPage(), active = document.activeElement;
     if (page === "notes") {
-      const notesFocused = active instanceof Node && host.notesPage.contains(active);
-      const target = pickNotesScrollTarget({
-        deltaY, notesFocused, notesScrollTop: host.notesPage.scrollTop,
-        notesMaxScroll: Math.max(0, host.notesPage.scrollHeight - host.notesPage.clientHeight),
-        stickersScrollTop: host.stickersPage.scrollTop,
-        stickersMaxScroll: Math.max(
-          0, host.stickersPage.scrollHeight - host.stickersPage.clientHeight,
-        ),
-      });
+      const notesFocused = active instanceof Node && host.notesPage.contains(active),
+        np = host.notesPage, sp = host.stickersPage,
+        target = pickNotesScrollTarget({
+          deltaY, notesFocused, notesScrollTop: np.scrollTop,
+          notesMaxScroll: Math.max(0, np.scrollHeight - np.clientHeight),
+          stickersScrollTop: sp.scrollTop,
+          stickersMaxScroll: Math.max(0, sp.scrollHeight - sp.clientHeight),
+        });
       if (target === "notes") return scrollPane(host.notesPage, deltaY);
       if (target === "stickers") return scrollPane(host.stickersPage, deltaY);
       return false;

@@ -1,31 +1,22 @@
-import {
-  BlurFilter, Container, Graphics, Sprite, type Renderer, type Texture,
-} from "pixi.js";
+import { BlurFilter, Container, Graphics, Sprite, type Renderer, type Texture } from "pixi.js";
 import type { Point, State, World } from "../core";
 import type { AreaView } from "./area-view";
 import type { BattleStageMood, BattleVfxParticle } from "./battle-choreography";
 import type { BattleWeatherParticle } from "./battle-weather";
-import {
-  evaluateFluteCameo, resolveBattleVfxPosition, resolveFluteCameoIds,
-  type BattleVfxAnchors, type FluteCameoSparkle,
-} from "./battle-stage";
-import {
-  applyFoeShadowSprite, hideTail, initBattleStageIndicators, makeSpritePool,
-  paintPooledSprite, updateStageIndicator, type BattleBackdropBounds,
-} from "./battle-stage-helpers";
-import {
-  createBattleShadowLayers, createBattleUnderlayLayers, paintFluteCameoActors,
-  syncBattleBackdropLayer, syncBattleLightingLayers,
-  type BattlePhase2Tint, type BattleShadowLayers, type BattleUnderlayLayers,
-} from "./battle-stage-layers";
+import { evaluateFluteCameo, resolveBattleVfxPosition, resolveFluteCameoIds,
+  type BattleVfxAnchors, type FluteCameoSparkle } from "./battle-stage";
+import { applyFoeShadowSprite, hideTail, initBattleStageIndicators, makeSpritePool,
+  paintPooledSprite, updateStageIndicator,
+  type BattleBackdropBounds } from "./battle-stage-helpers";
+import { createBattleShadowLayers, createBattleUnderlayLayers, paintFluteCameoActors,
+  syncBattleBackdropLayer, syncBattleLightingLayers, type BattlePhase2Tint,
+  type BattleShadowLayers, type BattleUnderlayLayers } from "./battle-stage-layers";
 import type { VfxTextures } from "./vfx-textures";
 export { makeShadowSprite, type BattleBackdropBounds } from "./battle-stage-helpers";
-export {
-  createBattleShadowLayers, createBattleUnderlayLayers, paintFluteCameoActors,
-  syncBattleBackdropLayer, syncBattleLightingLayers,
-  type BattleBackdropSyncParams, type BattleBackdropSyncResult, type BattlePhase2Tint,
-  type BattleShadowLayers, type BattleUnderlayLayers,
-} from "./battle-stage-layers";
+export { createBattleShadowLayers, createBattleUnderlayLayers, paintFluteCameoActors,
+  syncBattleBackdropLayer, syncBattleLightingLayers, type BattleBackdropSyncParams,
+  type BattleBackdropSyncResult, type BattlePhase2Tint, type BattleShadowLayers,
+  type BattleUnderlayLayers } from "./battle-stage-layers";
 const BATTLE_VFX_POOL_SIZE = 80;
 const BATTLE_WEATHER_POOL_SIZE = 32;
 /**

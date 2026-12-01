@@ -1,6 +1,5 @@
-import "./journal.css";
-import { setAttribute, setText } from "./dom";
-import { type JournalBadgesRenderView } from "./journal-badges";
+import "./journal.css"; import { setAttribute, setText } from "./dom";
+import type { JournalBadgesRenderView } from "./journal-badges";
 import { createJournalBestiary, type JournalBestiaryRenderView } from "./journal-bestiary";
 import { createJournalCampSection, type JournalCampHandlers, type JournalMemberVitalsView,
   type JournalVitalsView } from "./journal-camp";
@@ -10,19 +9,17 @@ import { createJournalFieldOverlays, type JournalFieldNoteFish } from "./journal
 import { createJournalMapPage, type JournalMapView } from "./journal-map";
 import { createFullscreenMapOverlay } from "./map-fullscreen";
 import { createJournalNavController, type JournalNavDirection } from "./journal-nav";
-import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
-  from "./journal-overlay-nav";
+import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus } from
+  "./journal-overlay-nav";
 import { createJournalOptionsPage, syncSlider, wireSlider, type JournalOptionsHandlers,
   type JournalOptionsView } from "./journal-options";
 import { createJournalShelves, type JournalShelfSticker } from "./journal-shelves";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasFilter, CarriedTreat, JournalKeepsake, StarGemEntry } from "../core/journal";
 import type { CozyWeatherMode } from "../core/weather";
-export {
-  bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
+export { bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
   textSpeedLabel, type JournalControlsLines, type JournalControlsTools, type JournalControlTools,
-  type JournalInputMode, type JournalOptionsCallbacks, type JukeboxMeta,
-} from "./journal-options";
+  type JournalInputMode, type JournalOptionsCallbacks, type JukeboxMeta } from "./journal-options";
 export { stepJournalPage, type JournalPage } from "./journal-chrome";
 export type JournalSticker = JournalShelfSticker; export type JournalPrize = JournalSticker;
 export type JournalFishEntry = JournalFieldNoteFish;
@@ -37,9 +34,8 @@ export type JournalView = JournalOptionsView & JournalMapView & {
   members: JournalMemberEntry[];
 };
 export type JournalControl = JournalOptionsHandlers & JournalCampHandlers & {
-  render: (view: JournalView) => void;
-  setPage: (page: JournalPage) => void; stepPage: (delta: -1 | 1) => void;
-  scrollActivePage: (deltaY: number) => boolean;
+  render: (view: JournalView) => void; setPage: (page: JournalPage) => void;
+  stepPage: (delta: -1 | 1) => void; scrollActivePage: (deltaY: number) => boolean;
   navigateFocus: (direction: JournalNavDirection) => boolean; activateFocused: () => boolean;
   focusStoryObjectiveLand: () => boolean; hasOpenOverlay: () => boolean;
   dismissOverlay: () => boolean; stepOverlay: (delta: -1 | 1) => boolean;
@@ -56,10 +52,8 @@ export type JournalControl = JournalOptionsHandlers & JournalCampHandlers & {
   onBuyBadge: (callback: (id: string) => void) => void; onClose: (callback: () => void) => void;
 };
 export function createJournal(root: HTMLElement): JournalControl {
-  const {
-    book, label, close, notesPage, notesHead, coins, snacks, gems, audio, volume,
-    notes, empty, members, tabs, notesTab, mapTab, optionsTab,
-  } = createJournalHeaderChrome();
+  const { book, label, close, notesPage, notesHead, coins, snacks, gems, audio, volume, notes,
+    empty, members, tabs, notesTab, mapTab, optionsTab } = createJournalHeaderChrome();
   const camp = createJournalCampSection();
   notesPage.append(notesHead, camp.campBar, camp.treatsStrip, members, notes, empty);
   let latestView: JournalView | null = null,

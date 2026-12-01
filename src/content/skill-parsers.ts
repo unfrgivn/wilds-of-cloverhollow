@@ -21,19 +21,10 @@ function isAnswersCommand(value: unknown): value is SkillAnswersCommand {
 }
 
 function isSkillCheckSpec(value: ReturnType<typeof faeSideCheck>): value is SkillCheckSpec {
-  return (
-    value.kind === "ring" ||
-    value.kind === "charge" ||
-    value.kind === "chain" ||
-    value.kind === "spin-snag"
-  );
+  return value.kind === "ring" || value.kind === "charge" ||
+    value.kind === "chain" || value.kind === "spin-snag";
 }
-
-function parseStatusRider(
-  value: unknown,
-  file: string,
-  label: string,
-): SkillStatusRider {
+function parseStatusRider(value: unknown, file: string, label: string): SkillStatusRider {
   field(record(value), file, label);
   const id = nonEmptyString(value, "id", file, `${label}.id`);
   field(isBattleStatusId(id), file, `${label}.id`);
@@ -42,29 +33,17 @@ function parseStatusRider(
   field(on === "great" || on === "hit", file, `${label}.on`);
   return { id, turns, on };
 }
-
-function parseGoodStatusRider(
-  value: unknown,
-  file: string,
-  label: string,
-): SkillGoodStatusRider {
+function parseGoodStatusRider(value: unknown, file: string, label: string): SkillGoodStatusRider {
   field(record(value), file, label);
   const id = nonEmptyString(value, "id", file, `${label}.id`);
   field(isBattleStatusId(id), file, `${label}.id`);
-  const turns = integerIn(value, "turns", 1, file, `${label}.turns`);
-  return { id, turns };
+  return { id, turns: integerIn(value, "turns", 1, file, `${label}.turns`) };
 }
-
-function parsePartyStatus(
-  value: unknown,
-  file: string,
-  label: string,
-): PartySupportStatus {
+function parsePartyStatus(value: unknown, file: string, label: string): PartySupportStatus {
   field(record(value), file, label);
   const id = value.id;
   field(id === "bubbled" || id === "giddy", file, `${label}.id`);
-  const turns = integerIn(value, "turns", 1, file, `${label}.turns`);
-  return { id, turns };
+  return { id, turns: integerIn(value, "turns", 1, file, `${label}.turns`) };
 }
 
 function parseOffensiveSkill(

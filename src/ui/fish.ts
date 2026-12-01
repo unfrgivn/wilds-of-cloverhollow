@@ -16,28 +16,13 @@ import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
 import type { FishCalibration, FishPhase, FishView } from "../core";
 
-export {
-  createFishCatchBook,
-  createFishStageHud,
-  type FishArtLookup,
-  type FishCatchBook,
-  type FishStageHud,
-};
-
+export { createFishCatchBook, createFishStageHud, type FishArtLookup, type FishCatchBook,
+  type FishStageHud };
 export type FishInfo = {
-  game: "fish";
-  phase: FishPhase;
-  stage: Box;
-  water: Box;
-  bobber: { x: number; y: number; visible: boolean };
-  power: number;
-  reelProgress: number;
-  inZone: boolean;
-  caught: string | null;
-  catchCard: Box | null;
-  caughtSpecies: number;
-  totalSpecies: number;
-  front: string;
+  game: "fish"; phase: FishPhase; stage: Box; water: Box;
+  bobber: { x: number; y: number; visible: boolean }; power: number; reelProgress: number;
+  inZone: boolean; caught: string | null; catchCard: Box | null; caughtSpecies: number;
+  totalSpecies: number; front: string;
 };
 
 // Bubblegum Bay fishing dock close-up (spec 8.2): painted dock vista with live

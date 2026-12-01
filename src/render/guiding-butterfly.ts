@@ -16,38 +16,21 @@ function buildButterflyTexture(): Texture | null {
   if (ctx === null) return null;
   ctx.save(); ctx.translate(32, 34); ctx.lineJoin = "round"; ctx.lineCap = "round";
   const drawWingSide = (sign: -1 | 1): void => {
-    ctx.save();
-    ctx.scale(sign, 1);
-    // Lower pastel-gold hindwing
+    ctx.save(); ctx.scale(sign, 1);
     const lowerGrad = ctx.createRadialGradient(7, 8, 1, 10, 10, 14);
-    lowerGrad.addColorStop(0, "#fff6c4");
-    lowerGrad.addColorStop(0.55, "#f7c948");
+    lowerGrad.addColorStop(0, "#fff6c4"); lowerGrad.addColorStop(0.55, "#f7c948");
     lowerGrad.addColorStop(1, "#e9a83b");
-    ctx.beginPath();
-    ctx.moveTo(2, 2);
-    ctx.bezierCurveTo(16, 1, 22, 12, 14, 18);
-    ctx.bezierCurveTo(8, 22, 2, 15, 2, 8);
-    ctx.closePath();
-    ctx.fillStyle = lowerGrad;
-    ctx.fill();
-    ctx.lineWidth = 2.2;
-    ctx.strokeStyle = "#47321f";
-    ctx.stroke();
-    // Upper buttercream -> honey-gold -> apricot forewing
+    ctx.beginPath(); ctx.moveTo(2, 2); ctx.bezierCurveTo(16, 1, 22, 12, 14, 18);
+    ctx.bezierCurveTo(8, 22, 2, 15, 2, 8); ctx.closePath();
+    ctx.fillStyle = lowerGrad; ctx.fill(); ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "#47321f"; ctx.stroke();
     const upperGrad = ctx.createRadialGradient(9, -8, 2, 15, -10, 22);
-    upperGrad.addColorStop(0, "#fff6c4");
-    upperGrad.addColorStop(0.58, "#f7c948");
+    upperGrad.addColorStop(0, "#fff6c4"); upperGrad.addColorStop(0.58, "#f7c948");
     upperGrad.addColorStop(1, "#e9a83b");
-    ctx.beginPath();
-    ctx.moveTo(2, -1);
-    ctx.bezierCurveTo(7, -18, 24, -24, 27, -11);
-    ctx.bezierCurveTo(29, -1, 18, 7, 2, 3);
-    ctx.closePath();
-    ctx.fillStyle = upperGrad;
-    ctx.fill();
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = "#47321f";
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2, -1); ctx.bezierCurveTo(7, -18, 24, -24, 27, -11);
+    ctx.bezierCurveTo(29, -1, 18, 7, 2, 3); ctx.closePath();
+    ctx.fillStyle = upperGrad; ctx.fill(); ctx.lineWidth = 2.4;
+    ctx.strokeStyle = "#47321f"; ctx.stroke();
     // Ivory wing glint dots
     ctx.fillStyle = "#fffdf4";
     ctx.beginPath();

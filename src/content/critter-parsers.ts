@@ -3,24 +3,19 @@ import { array, checkSpec, field, gradeMap, integer, integerIn, isPositive, nonE
   nonNegative, optionalString, pointField, positive, record, string, strings } from "./parsers";
 import type { Area, BattleContent, Critter, CritterBodyFrame, Den, FeelingId, FriendCommand, Grade,
   PartyContent, Recurring, StickerCatalogue, WindUp } from "../core";
-const feelingIds: FeelingId[] = ["zoomy", "curious", "bored", "grumpy", "hungry"],
-  bodyFrames: CritterBodyFrame[] = [
-    "chaos_idle_01", "chaos_burst_01", "soothed_01", "calm_idle_01"];
-export const isFeelingId = (value: unknown): value is FeelingId =>
-  feelingIds.some((id) => id === value);
-const isBodyFrame = (value: unknown): value is CritterBodyFrame =>
-  bodyFrames.some((frame) => frame === value);
+const feelingIds: FeelingId[] = ["zoomy", "curious", "bored", "grumpy", "hungry"];
+const bodyFrames: CritterBodyFrame[] = [
+  "chaos_idle_01", "chaos_burst_01", "soothed_01", "calm_idle_01"];
+export const isFeelingId = (v: unknown): v is FeelingId => feelingIds.some((id) => id === v);
+const isBodyFrame = (v: unknown): v is CritterBodyFrame => bodyFrames.some((f) => f === v);
 function critterFeelings(value: unknown, file: string): FeelingId[] {
   field(Array.isArray(value) && value.length > 0 && value.every(isFeelingId) &&
-    new Set(value).size === value.length, file, "feelings");
-  return [...value];
+    new Set(value).size === value.length, file, "feelings"); return [...value];
 }
 function critterFacesRight(value: unknown, file: string): Critter["facesRight"] {
-  if (value === undefined) return undefined;
-  if (value === "all") return "all";
+  if (value === undefined || value === "all") return value;
   field(Array.isArray(value) && value.length > 0 && value.every(isBodyFrame) &&
-    new Set(value).size === value.length, file, "facesRight");
-  return [...value];
+    new Set(value).size === value.length, file, "facesRight"); return [...value];
 }
 function facesRightKey(value: Critter["facesRight"]): string {
   return value === undefined ? "none" : value === "all" ? "all" : [...value].sort().join(",");
@@ -64,15 +59,13 @@ export function talkErrors(
     const errors: string[] = [];
     for (const knot of critter.talk.knots) {
       if (!storyHasKnot(story, knot)) {
-        errors.push(`critter ${critter.id}: unknown talk knot ${knot}`);
-        continue;
+        errors.push(`critter ${critter.id}: unknown talk knot ${knot}`); continue;
       }
       const opening = runInk(story, ink, { type: "start", knot });
       opening.choices.forEach((_, index) => {
         const answer = runInk(story, opening.ink, { type: "choose", index });
         const grades = answer.line?.tags.filter(
-          (tag) => /^grade:\s*(great|good|miss)\s*$/.test(tag.trim()),
-        ) ?? [];
+          (tag) => /^grade:\s*(great|good|miss)\s*$/.test(tag.trim())) ?? [];
         if (grades.length !== 1)
           errors.push(`critter ${critter.id}: ${knot} choice ${index} must have exactly one grade`);
       });

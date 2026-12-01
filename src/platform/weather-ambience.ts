@@ -4,13 +4,8 @@ import { weatherForArea, type CozyWeatherKind, type CozyWeatherMode } from "../c
 export type ActiveWeatherKind = CozyWeatherKind;
 
 export type WeatherAmbienceSpec = {
-  bedFilterHz: number;
-  bedQ: number;
-  bedGain: number;
-  accentCadenceMs: number;
-  accentGain: number;
-  panWidth: number;
-  notesHz: readonly number[];
+  bedFilterHz: number; bedQ: number; bedGain: number; accentCadenceMs: number;
+  accentGain: number; panWidth: number; notesHz: readonly number[];
   waveform: "sine" | "triangle";
 };
 
@@ -56,10 +51,7 @@ const WEATHER_BED_BUS_SCALE = 6;
 const WEATHER_ACCENT_BUS_SCALE = 4;
 
 const WEATHER_PAN_PHASE: Readonly<Record<Exclude<ActiveWeatherKind, "clear">, number>> = {
-  sunshower: 0.6,
-  "breeze-petals": 1.3,
-  "snow-flurry": 2.0,
-  "twilight-fireflies": 2.7,
+  sunshower: 0.6, "breeze-petals": 1.3, "snow-flurry": 2.0, "twilight-fireflies": 2.7,
 };
 
 /** Returns the cozy weather acoustic profile, or `null` for clear/sheltered skies. */

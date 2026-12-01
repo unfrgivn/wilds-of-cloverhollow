@@ -1,9 +1,7 @@
 import { applyAtlasCrop } from "./atlas";
 import { element, place, setAttribute, setStyle, svgElement } from "./dom";
-import {
-  chainIcon, clamp01, GRADE_GAP, PUFF_GAP, PUFF_SPACING, starIcon, SWOOSH_CYCLES, swooshIcon,
-  type BattleCheckView, type TimingGrade,
-} from "./battle-checks-helpers";
+import { chainIcon, clamp01, GRADE_GAP, PUFF_GAP, PUFF_SPACING, starIcon, SWOOSH_CYCLES,
+  swooshIcon, type BattleCheckView, type TimingGrade } from "./battle-checks-helpers";
 import type { ChainLook } from "../core";
 export type ClassicBattleCheckView =
   Extract<BattleCheckView, { kind: "ring" | "charge" | "chain" | "catch" | "lean" }>;
@@ -11,9 +9,8 @@ export function isClassicCheckView(view: BattleCheckView): view is ClassicBattle
   return view.kind === "ring" || view.kind === "charge" || view.kind === "chain" ||
     view.kind === "catch" || view.kind === "lean";
 }
-const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
+const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void =>
   setStyle(node, "display", hidden ? "none" : "");
-};
 const syncProgress = (
   node: HTMLElement, now: number, max: number, label: string, text: string,
 ): void => {
@@ -24,16 +21,13 @@ const syncProgress = (
 /** Builds and renders the 5 classic overlays (`ring`, `charge`, `chain`, `catch`, `lean`). */
 export function createClassicBattleChecks(): {
   layers: readonly (HTMLElement | SVGSVGElement)[];
-  render: (
-    view: ClassicBattleCheckView | null,
-    onGrade: (value: TimingGrade | null, x: number, y: number) => void,
-  ) => void;
+  render: (view: ClassicBattleCheckView | null,
+    onGrade: (value: TimingGrade | null, x: number, y: number) => void) => void;
 } {
-  const ring = svgElement("svg", "battle-ring");
-  ring.setAttribute("aria-hidden", "true");
-  const rim = svgElement("circle", "battle-ring-rim");
-  const ink = svgElement("circle", "battle-ring-ink");
-  const target = svgElement("circle", "battle-ring-target");
+  const ring = svgElement("svg", "battle-ring"); ring.setAttribute("aria-hidden", "true");
+  const rim = svgElement("circle", "battle-ring-rim"),
+    ink = svgElement("circle", "battle-ring-ink"),
+    target = svgElement("circle", "battle-ring-target");
   ring.append(rim, ink, target);
 
   const meter = element("div", "battle-charge-meter");

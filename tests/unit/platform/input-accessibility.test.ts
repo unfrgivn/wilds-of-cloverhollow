@@ -121,6 +121,8 @@ import {
   shouldShowLassoHint as shouldShowLassoHintDirect,
 } from "../../../src/ui/hud-hints-model";
 import { stepStripIndex } from "../../../src/ui/journal-camp";
+import { gridColumnCount } from "../../../src/ui/journal-encore-art";
+import { gemGridColumns } from "../../../src/ui/journal-gems-card";
 import {
   computeJournalScrollDelta,
   cycleIndex,
@@ -132,8 +134,12 @@ import {
   type ToolbarFocusable,
 } from "../../../src/ui/journal-nav";
 import {
+  computedGridColumns,
+  isElementVisible,
   stepToolbarButtonFocus as stepToolbarButtonFocusDirect,
 } from "../../../src/ui/journal-nav-keys";
+import { focusableOverlayButtons } from "../../../src/ui/journal-overlay-nav";
+import { ribbonGridColumns } from "../../../src/ui/journal-ribbons-card";
 import { isTreasuresDismissKey } from "../../../src/ui/journal-treasures-card";
 import {
   mapPanDirectionForKey,
@@ -1415,13 +1421,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc.indexOf("stepToolbarButtonFocus(hud.filterButtons")).toBeLessThan(
       mapFullscreenSrc.indexOf("const panDir = mapPanDirectionForKey(code)"),
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
     expect(mapHudSrc).toContain("filterButtons: readonly HTMLButtonElement[];");
     expect(mapHudSrc).toContain("filterButtons: filterButtonList,");
 
     const postcardsSrc = readFileSync("src/ui/journal-postcards.ts", "utf8");
-    expect(postcardsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(postcardsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(postcardsSrc).toContain("const frameDelta = modalBracketDelta(event);");
     expect(postcardsSrc).not.toContain('key === "[" || event.code === "BracketLeft"');
     expect(postcardsSrc).toContain(
@@ -1437,7 +1443,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(encoreShrineSrc).toContain('closeBtn.title = "Close Dream Memory Shrine (Esc)";');
     expect(encoreShrineSrc).toContain(
       'launchBtn.title = "Start Dream Encore rematch (Enter / Z)";',
@@ -1482,7 +1488,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const workbenchSrc = readFileSync("src/ui/workbench.ts", "utf8");
-    expect(workbenchSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(workbenchSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     const wbDismissIdx = workbenchSrc.indexOf(
       'if (code === "Escape" || code === "Backspace" || code === "KeyX" || code === "KeyB")',
     );
@@ -1505,7 +1511,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const decorPickerSrc = readFileSync("src/ui/decor-picker.ts", "utf8");
-    expect(decorPickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(decorPickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     const dpDismissIdx = decorPickerSrc.indexOf('code === "Escape" ||');
     expect(dpDismissIdx).toBeGreaterThan(-1);
     expect(decorPickerSrc.slice(dpDismissIdx, dpDismissIdx + 180)).toContain(
@@ -1562,11 +1568,11 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(src, `${file} End key`).toContain('"End"');
     }
     const badgesSrc = readFileSync("src/ui/journal-badges.ts", "utf8");
-    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(badgesSrc).toContain("modalBracketDelta(event)");
     expect(badgesSrc).not.toMatch(/if\s*\(\s*event\.code\s*===\s*"BracketLeft"/);
     const castSrc = readFileSync("src/ui/journal-cast.ts", "utf8");
-    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(castSrc).toContain("modalDigitIndex(event, CAST_EXPRESSION_ORDER.length)");
     expect(castSrc).toContain("isModalActivateKey(event)");
     const castVoiceSrc = readFileSync("src/ui/journal-cast-voice.ts", "utf8");
@@ -1620,8 +1626,8 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     const journalOptionsSrc = readFileSync("src/ui/journal-options.ts", "utf8");
     const journalOptionsDomSrc = readFileSync("src/ui/journal-options-dom.ts", "utf8");
-    expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
-    expect(journalOptionsDomSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
+    expect(journalOptionsDomSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(journalOptionsDomSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');
     expect(journalOptionsDomSrc).toContain('nextTrack.title = "Next track (] / →)";');
     expect(journalOptionsDomSrc).toContain(
@@ -1649,10 +1655,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
     const journalMapSrc = readFileSync("src/ui/journal-map.ts", "utf8");
-    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(journalMapSrc).toContain('expandBtn.title = "Open fullscreen valley map (F)";');
     const journalBlessingsSrc = readFileSync("src/ui/journal-blessings.ts", "utf8");
-    expect(journalBlessingsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(journalBlessingsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(journalBlessingsSrc).toContain(
       "chip.title = `${blessing.title} — ${blessing.effectNote}`;",
     );
@@ -1681,7 +1687,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     }
     expect(
       readFileSync("src/ui/journal-treasures-card.ts", "utf8").trimEnd().split("\n").length,
-    ).toBeLessThanOrEqual(250);
+    ).toBeLessThanOrEqual(245);
 
     const journalChromeSrc = readFileSync("src/ui/journal-chrome.ts", "utf8");
     expect(journalChromeSrc.trimEnd().split("\n").length).toBeLessThan(198);
@@ -1704,12 +1710,12 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
-    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     const saveBookmarksShellSrc = readFileSync("src/ui/save-bookmarks-shell.ts", "utf8");
-    expect(saveBookmarksShellSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(saveBookmarksShellSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(saveBookmarksShellSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
     const saveBookmarksCardSrc = readFileSync("src/ui/save-bookmarks-card.ts", "utf8");
-    expect(saveBookmarksCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(saveBookmarksCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(saveBookmarksCardSrc).toContain(
       "playBtn.title = `Play Bookmark ${slot} (Enter / ${slot})`;",
     );
@@ -1836,7 +1842,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);',
     );
     const moleSrc = readFileSync("src/ui/mole.ts", "utf8");
-    expect(moleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(moleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(moleSrc).toContain(
       'setAttribute(nodes.hit, "title", `Boop ${nodes.hole} hole (${at.key.label})`);',
     );
@@ -1850,7 +1856,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       "dot.title = `${stepLabel} (${index + 1})`;",
     );
     const travelOverlaySrc = readFileSync("src/ui/travel-overlay.ts", "utf8");
-    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(travelOverlaySrc).toContain(
       'skipButton.title = "Skip travel vignette (Enter / Space / Esc)";',
     );
@@ -1882,16 +1888,16 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     expect(battleCmdRowsSrc).toContain("formatBattleOptionTooltip(");
     const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
-    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(overworldVitalsSrc).toContain('button.title = "Open Fae\'s Journal & Camp (J)";');
     const battleSkillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
-    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(battleSkillsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
     );
     expect(battleSkillsSrc).toContain(": formatBattleOptionTooltip(");
     const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
-    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(stickerSrc).toContain(
       "const nextTitle = index < 6 ? `${choice.text} (${index + 1})` : choice.text;",
     );
@@ -1911,7 +1917,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'event.key !== "Escape") return false;';
     for (const file of selfDefendingModals) {
       const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(250);
+      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(245);
       expect(src, `${file} self-defending OS-modifier guard`).toContain(osGuard);
     }
     const chronicleSrc = readFileSync("src/ui/journal-chronicle.ts", "utf8");
@@ -2046,7 +2052,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const inputShortcutsSrc = readFileSync("src/shell/input-shortcuts.ts", "utf8");
-    expect(inputShortcutsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(inputShortcutsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(inputShortcutsSrc).toContain(
       'event.repeat && noMod && event.code === "Tab" && canBattlePeek(ctx)',
     );
@@ -2148,11 +2154,11 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(src, `${modalFile} wires stepToolbarButtonFocus`).toContain("stepToolbarButtonFocus(");
     }
     expect(readFileSync("src/ui/journal-world-atlas.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(250);
+      .toBeLessThanOrEqual(245);
     expect(readFileSync("src/ui/journal-cast.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(250);
+      .toBeLessThanOrEqual(245);
     expect(readFileSync("src/ui/journal-chronicle.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(250);
+      .toBeLessThanOrEqual(245);
     expect(readFileSync("src/ui/journal-gems-ledger.ts", "utf8").trimEnd().split("\n").length)
       .toBeLessThan(220);
 
@@ -2209,11 +2215,11 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(src, `${closedModal} avoids raw key === "[" check`).not.toContain('key === "["');
     }
     expect(readFileSync("src/ui/journal-encore.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(250);
+      .toBeLessThanOrEqual(245);
     expect(readFileSync("src/ui/journal-jukebox.ts", "utf8").trimEnd().split("\n").length)
       .toBeLessThan(240);
     expect(readFileSync("src/ui/journal-ribbons.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(250);
+      .toBeLessThanOrEqual(245);
 
     expect(DEFAULT_OVERWORLD_DEAD_RADIUS)
       .toBe(overworldPointerMathMod.DEFAULT_OVERWORLD_DEAD_RADIUS);
@@ -2257,7 +2263,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     // Milestone 595 / Track E19HN: Journal Keyboard Navigation Shift-Safe KeyB & KeyF Hardening.
-    expect(journalNavSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(journalNavSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(journalNavSrc).toContain(
       "!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&\n" +
         '      event.code === "KeyB" && host.togglePins?.() === true',
@@ -2269,7 +2275,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     // Milestone 599 / Track E19HP: Desktop Photo Mode Studio Control Bar & Postcard Album Bar
     // Horizontal Roving Keyboard Navigation via shared stepToolbarButtonFocus.
     const postcardFrameBarSrc = readFileSync("src/ui/postcard-frame-bar.ts", "utf8");
-    expect(postcardFrameBarSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(postcardFrameBarSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(postcardFrameBarSrc).toContain(
       'import { stepToolbarButtonFocus } from "./journal-nav-keys";',
     );
@@ -2293,7 +2299,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     // Milestone 601 / Track E19HQ: Clubhouse Workbench W3C ARIA 1.2 role="tablist" horizontal
     // roving keyboard navigation via shared stepToolbarButtonFocus (Shift-safe).
     const workbenchTabSrc = readFileSync("src/ui/workbench.ts", "utf8");
-    expect(workbenchTabSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(workbenchTabSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(workbenchTabSrc).toContain(
       'import { modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";',
     );
@@ -2337,7 +2343,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(journalChromeSrc).toContain("for (const t of [notesTab, mapTab, optionsTab])");
     expect(journalChromeSrc).toContain('t.setAttribute("role", "tab");');
     const titleAriaSrc = readFileSync("src/ui/title.ts", "utf8");
-    expect(titleAriaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(titleAriaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(titleAriaSrc).toContain('button.setAttribute("role", "option");');
     expect(titleAriaSrc).toContain('buttons.setAttribute("role", "listbox");');
     expect(titleAriaSrc).toContain('buttons.setAttribute("aria-label", "Confirm new game");');
@@ -2873,8 +2879,8 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       "src/ui/map-fullscreen.ts",
     ]) {
       const src = readFileSync(file, "utf8");
-      expect(src, `${file} <= 250 lines`).toBeDefined();
-      expect(src.trimEnd().split("\n").length, `${file} <= 250`).toBeLessThanOrEqual(250);
+      expect(src, `${file} <= 245 lines`).toBeDefined();
+      expect(src.trimEnd().split("\n").length, `${file} <= 245`).toBeLessThanOrEqual(245);
       expect(src, `${file} uses setStyle`).toContain("setStyle(");
       expect(src, `${file} zero direct .style.`).not.toContain(".style.");
     }
@@ -2912,7 +2918,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     ] as const;
     for (const file of setStyleM649Files) {
       const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} <= 250`).toBeLessThanOrEqual(250);
+      expect(src.trimEnd().split("\n").length, `${file} <= 245`).toBeLessThanOrEqual(245);
       expect(src, `${file} uses setStyle`).toContain("setStyle(");
       expect(src, `${file} zero direct .style.`).not.toContain(".style.");
       expect(src, `${file} zero direct .style`).not.toMatch(/\.style\b/);
@@ -3020,7 +3026,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     ] as const;
     for (const file of encoreShrineFilesM655) {
       const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} <= 250`).toBeLessThanOrEqual(250);
+      expect(src.trimEnd().split("\n").length, `${file} <= 245`).toBeLessThanOrEqual(245);
       expect(src, `${file} uses replaceChildren`).toContain(".replaceChildren()");
     }
     expect(readFileSync("src/ui/encore-shrine-detail.ts", "utf8").trimEnd().split("\n").length)
@@ -3039,13 +3045,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(unguardedWindowKeydown).toEqual([]);
 
     const discoveriesM655 = readFileSync("src/shell/discoveries.ts", "utf8");
-    expect(discoveriesM655.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(discoveriesM655.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(discoveriesM655).toContain(
       '(!event.shiftKey && (event.code === "KeyX" || event.code === "KeyB"))',
     );
     expect(discoveriesM655).toContain('(!event.shiftKey && event.code === "KeyZ")');
     const titleFlowM655 = readFileSync("src/shell/title-flow.ts", "utf8");
-    expect(titleFlowM655.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(titleFlowM655.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(titleFlowM655).toContain('if (event.code === "KeyB" && !event.shiftKey)');
 
     // Runtime Shift-safety verification for Discovery Card keyboard shortcuts.
@@ -3179,6 +3185,130 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     } finally {
       restoreGlobal("document", prevMmDoc);
       restoreGlobal("window", prevMmWin);
+    }
+
+    // Milestone 659 / Track E19IQ: Shared Headless-Safe `computedGridColumns()` Deduplication
+    // across journal-gems-card, journal-ribbons-card & journal-encore-art + `getComputedStyle`
+    // headless guards in journal-nav-keys & journal-overlay-nav.
+    const navKeysSrc = readFileSync("src/ui/journal-nav-keys.ts", "utf8");
+    const overlayNavSrc = readFileSync("src/ui/journal-overlay-nav.ts", "utf8");
+    expect(navKeysSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
+    expect(overlayNavSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
+    expect(navKeysSrc).toContain("export function computedGridColumns(");
+    expect(navKeysSrc).toContain('typeof window.getComputedStyle !== "function"');
+    expect(overlayNavSrc).toContain('typeof window.getComputedStyle !== "function"');
+    for (const [file, maxLines] of [
+      ["src/ui/journal-gems-card.ts", 170],
+      ["src/ui/journal-ribbons-card.ts", 85],
+      ["src/ui/journal-encore-art.ts", 120],
+    ] as const) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} < ${maxLines}`).toBeLessThan(maxLines);
+      expect(src, `${file} imports computedGridColumns`).toContain('from "./journal-nav-keys"');
+      expect(src, `${file} calls computedGridColumns`).toContain("computedGridColumns(");
+      expect(src, `${file} zero direct getComputedStyle`).not.toContain("getComputedStyle");
+    }
+
+    const prevGridDoc = Object.getOwnPropertyDescriptor(globalThis, "document");
+    const prevGridWin = Object.getOwnPropertyDescriptor(globalThis, "window");
+    try {
+      let colsRaw = "120px 120px 120px";
+      let displayVal = "block";
+      const makeProbeBtn = (hidden: boolean, className: string) => ({
+        hidden,
+        disabled: false,
+        isConnected: true,
+        className,
+        textContent: className.includes("close") ? "×" : "Action",
+        offsetParent: {},
+        ownerDocument: { body: { offsetWidth: 1280 } },
+        closest: () => null,
+        getAttribute: () => null,
+        getBoundingClientRect: () => ({ top: 0, width: 80, height: 32 }),
+      });
+      const fakeGrid = {
+        hidden: false,
+        isConnected: true,
+        closest: () => null,
+        getAttribute: () => null,
+        getBoundingClientRect: () => ({ top: 0, width: 0, height: 0 }),
+      };
+      const fakeTile = {
+        parentElement: fakeGrid,
+        getBoundingClientRect: () => ({ top: 0, width: 0, height: 0 }),
+      };
+      const fakeOverlay = {
+        querySelectorAll: () => [
+          makeProbeBtn(false, "modal-close"),
+          makeProbeBtn(false, "modal-action"),
+          makeProbeBtn(true, "modal-hidden"),
+        ],
+      };
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: {
+          createElement: (tag: string) =>
+            tag === "section" ? fakeOverlay : tag === "article" ? fakeTile : fakeGrid,
+        },
+      });
+      const gridEl = document.createElement("div");
+      const tileEl = document.createElement("article");
+      const overlayEl = document.createElement("section");
+
+      // 1. Completely headless (`window === undefined`).
+      Object.defineProperty(globalThis, "window", { configurable: true, value: undefined });
+      expect(computedGridColumns(gridEl)).toBeNull();
+      expect(gemGridColumns(gridEl)).toBe(2);
+      expect(ribbonGridColumns(gridEl)).toBe(5);
+      expect(gridColumnCount([tileEl])).toBe(4);
+      expect(isElementVisible(gridEl)).toBe(true);
+      expect(focusableOverlayButtons(overlayEl)).toHaveLength(2);
+
+      // 2. Minimal window stub lacking `getComputedStyle`.
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: { innerWidth: 480 },
+      });
+      expect(computedGridColumns(gridEl)).toBeNull();
+      expect(gemGridColumns(gridEl)).toBe(1);
+      expect(ribbonGridColumns(gridEl)).toBe(2);
+      expect(gridColumnCount([tileEl])).toBe(4);
+      expect(isElementVisible(gridEl)).toBe(true);
+      expect(focusableOverlayButtons(overlayEl)).toHaveLength(2);
+
+      // 3. Browser window with resolved CSS Grid tracks, unresolvable `repeat(...)`, and hidden.
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: {
+          innerWidth: 1280,
+          getComputedStyle: () => ({
+            gridTemplateColumns: colsRaw,
+            display: displayVal,
+            visibility: "visible",
+            position: "fixed",
+          }),
+        },
+      });
+      expect(computedGridColumns(gridEl)).toBe(3);
+      expect(gemGridColumns(gridEl)).toBe(3);
+      expect(ribbonGridColumns(gridEl)).toBe(3);
+      expect(gridColumnCount([tileEl])).toBe(3);
+      expect(isElementVisible(gridEl)).toBe(true);
+      expect(focusableOverlayButtons(overlayEl)).toHaveLength(2);
+
+      colsRaw = "repeat(4, 1fr)";
+      expect(computedGridColumns(gridEl)).toBeNull();
+      expect(gemGridColumns(gridEl)).toBe(2);
+      expect(ribbonGridColumns(gridEl)).toBe(5);
+
+      colsRaw = "none";
+      expect(computedGridColumns(gridEl)).toBeNull();
+      displayVal = "none";
+      expect(isElementVisible(gridEl)).toBe(false);
+      expect(focusableOverlayButtons(overlayEl)).toHaveLength(0);
+    } finally {
+      restoreGlobal("document", prevGridDoc);
+      restoreGlobal("window", prevGridWin);
     }
 
     expect(violations).toEqual([]);

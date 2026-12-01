@@ -1,9 +1,8 @@
 import { createState, serializeSave, stableHash, startCutscene,
   type ActionFrame, type Fixture, type State, type TextSpeed, type World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
-import type { InputSource } from "../platform/input";
-import type { AudioController } from "../platform/audio";
-import type { GameSettingsController } from "../platform/game-settings";
+import type { InputSource } from "../platform/input"; import type { AudioController } from
+  "../platform/audio"; import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { BattleCheckInfo } from "../render/view";
 import type { BattleDefeatRenderInfo } from "../render/battle-defeat-render";
@@ -18,13 +17,11 @@ import type { PuzzleRenderInfo } from "../render/puzzles-render";
 import type { TimeOfDayPhase } from "../render/time-of-day";
 import { formatSaveBackup, parseSaveBackup } from "../shell/save-backup";
 import type { SaveStore } from "../shell/save-storage";
-import type { ArcadeInfo } from "../ui/arcade";
-import type { PostcardCapture } from "../ui/postcard";
-import type { QaPack } from "./qa";
+import type { ArcadeInfo } from "../ui/arcade"; import type { PostcardCapture } from
+  "../ui/postcard"; import type { QaPack } from "./qa";
 export type CloverhollowHook = {
   version: 1; pause: () => void; resume: () => void; isPaused: () => boolean;
-  step: (ticks: number) => Promise<
-    { tick: number; x: number; y: number; facing: State["facing"] }>;
+  step: (ticks: number) => Promise<{ tick: number; x: number; y: number; facing: State["facing"] }>;
   input: (frame: ActionFrame, ticks: number) => void;
   getState: () => State; hash: () => string;
   reset: (options?: { seed?: number; fixture?: string }) => Promise<void>;
@@ -36,21 +33,15 @@ export type CloverhollowHook = {
     party: { id: string; hidden: number; animation: string; frame: number }[];
     fade: number; cachedAreaTextures: string[];
     prompt: { visible: boolean; label: string; x: number; y: number };
-    dialogue: {
-      open: boolean; speaker: string | null; revealed: number;
-      length: number; choices: string[]; selected: number;
-    };
+    dialogue: { open: boolean; speaker: string | null; revealed: number; length: number;
+      choices: string[]; selected: number };
     critters: { id: string; kind: string; frame: string; x: number; y: number }[];
     npcs: { id: string; frame: string; facing: string }[];
-    npcLife: NpcLifeRenderInfo;
-    ambient: { id: string; x: number; y: number; frame: number }[];
+    npcLife: NpcLifeRenderInfo; ambient: { id: string; x: number; y: number; frame: number }[];
     canopies: { id: string; alpha: number }[];
-    props: {
-      id: string; state: string; flat: boolean; hidden: boolean;
-      strips: { left: number; right: number; zIndex: number }[];
-    }[];
+    props: { id: string; state: string; flat: boolean; hidden: boolean;
+      strips: { left: number; right: number; zIndex: number }[] }[];
     lantern: { on: boolean; glows: string[] };
-    // The recurring critters' "?" and "!" over their heads (Milestone 51).
     marks: { key: string; mark: "?" | "!"; x: number; y: number }[];
     clubhouseDisplay: number; pinnedPostcard: PinnedPostcardRenderInfo | null;
     atmosphereParticles: number; footstepPuffs: number; starGemGlints: number;

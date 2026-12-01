@@ -2,21 +2,13 @@ import type { Texture } from "pixi.js";
 import type { CanvasFactory, TextureFactory } from "./keepsake-textures";
 
 export type BossChestTextureKey = "bossChestClosed" | "bossChestOpen";
-
 export const BOSS_CHEST_TEXTURE_KEYS: readonly BossChestTextureKey[] = [
-  "bossChestClosed",
-  "bossChestOpen",
+  "bossChestClosed", "bossChestOpen",
 ];
-
 const INK = "#47321F";
-
 function traceStar(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  points: number,
-  outerR: number,
-  innerR: number,
+  ctx: CanvasRenderingContext2D, cx: number, cy: number,
+  points: number, outerR: number, innerR: number,
 ): void {
   ctx.beginPath();
   for (let i = 0; i < points * 2; i += 1) {

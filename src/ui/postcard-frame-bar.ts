@@ -1,18 +1,13 @@
 import "./postcard-frame-bar.css";
 import { weatherModeLabel, type CozyWeatherMode } from "../core/weather";
 import { element, setAttribute, setStyle, setText } from "./dom";
-import {
-  getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame,
-  subscribePostcardFrame, type PostcardFrameId,
-} from "../platform/postcard-album";
-import {
-  getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp, subscribePostcardStamp,
-  type PostcardStampId,
-} from "../platform/postcard-stamps";
+import { getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame,
+  subscribePostcardFrame, type PostcardFrameId } from "../platform/postcard-album";
+import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp, subscribePostcardStamp,
+  type PostcardStampId } from "../platform/postcard-stamps";
 import { getCozyWeatherMode, subscribeCozyWeather } from "../platform/weather-prefs";
 import { stepToolbarButtonFocus } from "./journal-nav-keys";
 import { cameraIcon, gridIcon, weatherSkyIcon } from "./postcard-icons";
-
 export type PostcardFrameBar = {
   element: HTMLDivElement; sync: (active?: PostcardFrameId, stamp?: PostcardStampId) => void;
 };
@@ -20,23 +15,15 @@ export type PhotoStationeryBar = {
   element: HTMLDivElement; sync: (active?: PostcardFrameId, stamp?: PostcardStampId) => void;
   setCanWeather: (can: boolean) => void; setGridActive: (active: boolean) => void;
 };
-
 const STAMP_CHIP_LABELS: Readonly<Record<PostcardStampId, string>> = {
   none: "Stamp: None", clover: "✿ Clover", paw: "♥ Maddie", star: "★ Star", music: "♪ Melody",
 };
-
-/** Formats the concise display label for the Photo Mode & Album Stamp Cycler pill. */
-export function stampChipLabel(stamp: PostcardStampId): string {
-  return STAMP_CHIP_LABELS[stamp];
-}
-
+export function stampChipLabel(stamp: PostcardStampId): string { return STAMP_CHIP_LABELS[stamp]; }
 const PHOTO_WEATHER_CHIP_LABELS: Readonly<Record<CozyWeatherMode, string>> = {
   auto: "Sky: Auto", clear: "Sky: Clear", sunshower: "Sky: Sunshower",
   "twilight-fireflies": "Sky: Fireflies", "breeze-petals": "Sky: Petals",
   "snow-flurry": "Sky: Snow",
 };
-
-/** Formats a concise sky weather chip label for the desktop Photo Mode studio bar. */
 export function formatPhotoWeatherChipLabel(mode: CozyWeatherMode): string {
   return PHOTO_WEATHER_CHIP_LABELS[mode];
 }

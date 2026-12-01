@@ -1594,7 +1594,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         "(${idx + 1})"],
       ["src/ui/journal-encore.ts", 'closeBtn.title = "Close Dream Encore Trophy Case (Esc)";',
         "(${idx + 1})"],
-      ["src/ui/journal-hearts.ts", 'closeBtn.title = "Close Heart-to-Heart Album (Esc)";',
+      ["src/ui/journal-hearts-card.ts", 'closeBtn.title = "Close Heart-to-Heart Album (Esc)";',
         "(${idx + 1})"],
       ["src/ui/journal-ribbons.ts", 'closeBtn.title = "Close Valley Merit Ribbons (Esc)";',
         "(${idx + 1})"],
@@ -2423,6 +2423,19 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       invalidForcedColors: [],
       scaleInForcedColors: [],
     });
+
+    // Landmark Milestone 620 / Track E19HY: Permanent whole-repo WCAG 2.4.7
+    // :hover-to-:focus-visible parity gate across ALL src/ui/*.css stylesheets (>= 82, 0 missing).
+    const hoverCssFiles: string[] = [];
+    const hoverWithoutFocusVisible: string[] = [];
+    for (const cssFile of uiCssFiles) {
+      const cssSrc = readFileSync(join("src/ui", cssFile), "utf8");
+      if (!cssSrc.includes(":hover")) continue;
+      hoverCssFiles.push(cssFile);
+      if (!cssSrc.includes(":focus-visible")) hoverWithoutFocusVisible.push(cssFile);
+    }
+    expect(hoverCssFiles.length).toBeGreaterThanOrEqual(82);
+    expect(hoverWithoutFocusVisible).toEqual([]);
 
     expect(violations).toEqual([]);
   });

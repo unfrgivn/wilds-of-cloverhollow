@@ -157,6 +157,13 @@ import {
   skeeFrame,
   skeeLook,
 } from "../../../src/ui/skee-layout";
+import {
+  boardPoint as boardPointDirect,
+  boardUnit as boardUnitDirect,
+  lanePoint as lanePointDirect,
+  skeeFrame as skeeFrameDirect,
+  skeeLook as skeeLookDirect,
+} from "../../../src/ui/skee-geometry";
 import { layoutTaco } from "../../../src/ui/taco-layout";
 import { fishBookSlotTooltip } from "../../../src/ui/fish-stage";
 import { tacoCustomerCastId, tacoCustomerExpression } from "../../../src/ui/taco-stage";
@@ -2054,6 +2061,24 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(feedbackArcadeSrc).not.toMatch(/from\s+["']\.\/feedback["']/);
     expect(feedbackArcadeSrc).not.toMatch(/\b(?:document|window|HTMLElement|Element)\b/);
     expect(feedbackSrc).toContain('from "./feedback-arcade"');
+
+    // Landmark Milestone 620 / Track E19HY: Pure zero-cycle DOM-free skee-geometry.ts split.
+    expect(skeeLook).toBe(skeeLookDirect);
+    expect(lanePoint).toBe(lanePointDirect);
+    expect(boardUnit).toBe(boardUnitDirect);
+    expect(boardPoint).toBe(boardPointDirect);
+    expect(skeeFrame).toBe(skeeFrameDirect);
+    const skeeLayoutSrc = readFileSync("src/ui/skee-layout.ts", "utf8");
+    const skeeGeometrySrc = readFileSync("src/ui/skee-geometry.ts", "utf8");
+    expect(skeeLayoutSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(skeeGeometrySrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(skeeGeometrySrc).not.toMatch(/from\s+["']\.\/skee-layout["']/);
+    expect(skeeGeometrySrc).not.toMatch(/\b(?:document|window|HTMLElement|Element)\b/);
+    expect(skeeLayoutSrc).toContain('from "./skee-geometry"');
+    const matchedSkeeGeometry = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/skee-geometry.ts"));
+    expect(matchedSkeeGeometry?.name).toBe("ui-minigames");
   });
 
   it("allocates non-overlapping arcade popup lanes, 5-streak milestones & ARIA tooltips", () => {

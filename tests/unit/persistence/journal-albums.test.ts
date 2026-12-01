@@ -185,6 +185,22 @@ import {
   stepTreasuresShelfIndex as stepTreasuresShelfIndexDirect,
 } from "../../../src/ui/journal-treasures-helpers";
 import {
+  makeJournalButton,
+  makeOptionRow,
+  syncOptionToggle,
+  syncSlider,
+  textSpeedLabel,
+  wireSlider,
+} from "../../../src/ui/journal-options-controls";
+import {
+  makeJournalButton as makeJournalButtonDirect,
+  makeOptionRow as makeOptionRowDirect,
+  syncOptionToggle as syncOptionToggleDirect,
+  syncSlider as syncSliderDirect,
+  textSpeedLabel as textSpeedLabelDirect,
+  wireSlider as wireSliderDirect,
+} from "../../../src/ui/journal-options-slider";
+import {
   GEM_LEDGER_FILTERS,
   createStarGemIcon,
   emptyGemFilterMessage,
@@ -3317,5 +3333,36 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-chronicle-chrome.ts"));
     expect(matchedChronicleChrome?.name).toBe("ui-journal-modals");
+
+    // Landmark Milestone 620 / Track E19HY: Pure zero-cycle headroom splits for
+    // journal-options-slider.ts & journal-hearts-card.ts routed into ui-journal-modals.
+    expect(syncSlider).toBe(syncSliderDirect);
+    expect(wireSlider).toBe(wireSliderDirect);
+    expect(makeJournalButton).toBe(makeJournalButtonDirect);
+    expect(syncOptionToggle).toBe(syncOptionToggleDirect);
+    expect(textSpeedLabel).toBe(textSpeedLabelDirect);
+    expect(makeOptionRow).toBe(makeOptionRowDirect);
+    const optControlsM620 = readFileSync("src/ui/journal-options-controls.ts", "utf8");
+    const optSliderM620 = readFileSync("src/ui/journal-options-slider.ts", "utf8");
+    expect(optControlsM620.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(optSliderM620.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(optSliderM620).not.toMatch(/from\s+["']\.\/journal-options-controls["']/);
+    expect(optSliderM620).toContain('button.type = "button";');
+    expect(optControlsM620).toContain('from "./journal-options-slider"');
+    const matchedOptionsSlider = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-options-slider.ts"));
+    expect(matchedOptionsSlider?.name).toBe("ui-journal-modals");
+
+    const heartsM620 = readFileSync("src/ui/journal-hearts.ts", "utf8");
+    const heartsCardM620 = readFileSync("src/ui/journal-hearts-card.ts", "utf8");
+    expect(heartsM620.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(heartsCardM620.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(heartsCardM620).not.toMatch(/from\s+["']\.\/journal-hearts["']/);
+    expect(heartsM620).toContain('from "./journal-hearts-card"');
+    const matchedHeartsCard = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-hearts-card.ts"));
+    expect(matchedHeartsCard?.name).toBe("ui-journal-modals");
   });
 });

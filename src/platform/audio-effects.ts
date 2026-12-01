@@ -1,4 +1,7 @@
 import type { AudioRecipe } from "./audio-recipes";
+import { dramaEffectRecipes, type DramaAudioEffect } from "./audio-cue-recipes-drama";
+
+export type { DramaAudioEffect };
 
 export type CompanionAudioEffect =
   | "pet-cat" | "pet-pup" | "pet-squirrel" | "pet-bunny"
@@ -8,7 +11,7 @@ export type CompanionAudioEffect =
   | "toggle-on" | "toggle-off" | "tool-sparkle"
   | "paper-flip" | "sticker-peel" | "atlas-pin"
   | "beach-ball-boop" | "pebble-skip" | "shop-bell" | "arcade-bell" | "sanctuary-hop"
-  | "ribbon-earned" | "gem-found" | "heart-shared" | "party-join" | "skill-learned"
+  | "ribbon-earned" | DramaAudioEffect
   | "travel-bus" | "travel-boat" | "travel-lift"
   | "garden-water" | "garden-plant" | "workbench-craft"
   | "camp-recover" | "camp-snack" | "rest-heal";
@@ -156,38 +159,7 @@ export const effectRecipes: Record<CompanionAudioEffect, AudioRecipe> = {
     { wave: "sine", frequency: 987.8, offset: 0.18, duration: 0.17, gain: 0.074, attack: 0.004 },
     { wave: "sine", frequency: 1046.5, offset: 0.24, duration: 0.18, gain: 0.078, attack: 0.005 },
   ],
-  "gem-found": [
-    { wave: "sine", frequency: 659.25, offset: 0, duration: 0.14, gain: 0.062, attack: 0.003 },
-    { wave: "sine", frequency: 987.77, offset: 0.05, duration: 0.15, gain: 0.066, attack: 0.003 },
-    { wave: "sine", frequency: 1318.51, offset: 0.1, duration: 0.17, gain: 0.072, attack: 0.003 },
-    { wave: "sine", frequency: 1661.22, offset: 0.15, duration: 0.22, gain: 0.076, attack: 0.004 },
-    { wave: "triangle", frequency: 2637, offset: 0.16, duration: 0.2, gain: 0.028, attack: 0.004 },
-  ],
-  "heart-shared": [
-    { wave: "triangle", frequency: 349.23, offset: 0, duration: 0.26, gain: 0.06, attack: 0.014 },
-    { wave: "triangle", frequency: 440, offset: 0.06, duration: 0.25, gain: 0.062, attack: 0.012 },
-    { wave: "sine", frequency: 523.25, offset: 0.12, duration: 0.26, gain: 0.066, attack: 0.012 },
-    { wave: "sine", frequency: 659.25, offset: 0.18, duration: 0.28, gain: 0.07, attack: 0.012 },
-    { wave: "sine", frequency: 880, offset: 0.24, duration: 0.3, gain: 0.074, attack: 0.014 },
-  ],
-  "party-join": [
-    { wave: "triangle", frequency: 392, offset: 0, duration: 0.11, gain: 0.072, attack: 0.004 },
-    { wave: "triangle", frequency: 493.88, offset: 0.065, duration: 0.11, gain: 0.074,
-      attack: 0.004 },
-    { wave: "triangle", frequency: 587.33, offset: 0.13, duration: 0.11, gain: 0.076,
-      attack: 0.004 },
-    { wave: "sine", frequency: 783.99, offset: 0.195, duration: 0.24, gain: 0.08, attack: 0.004 },
-    { wave: "sine", frequency: 987.77, offset: 0.205, duration: 0.23, gain: 0.044, attack: 0.008 },
-    { wave: "triangle", frequency: 196, offset: 0.195, duration: 0.26, gain: 0.036, attack: 0.01 },
-  ],
-  "skill-learned": [
-    { wave: "sine", frequency: 523.25, offset: 0, duration: 0.13, gain: 0.06, attack: 0.003 },
-    { wave: "sine", frequency: 659.25, offset: 0.045, duration: 0.14, gain: 0.064, attack: 0.003 },
-    { wave: "sine", frequency: 783.99, offset: 0.09, duration: 0.15, gain: 0.068, attack: 0.003 },
-    { wave: "sine", frequency: 987.77, offset: 0.135, duration: 0.16, gain: 0.072, attack: 0.003 },
-    { wave: "sine", frequency: 1174.66, offset: 0.18, duration: 0.19, gain: 0.076, attack: 0.004 },
-    { wave: "sine", frequency: 1567.98, offset: 0.22, duration: 0.25, gain: 0.068, attack: 0.004 },
-  ],
+  ...dramaEffectRecipes,
   "travel-bus": [
     { wave: "triangle", frequency: 440, offset: 0, duration: 0.13, gain: 0.068, attack: 0.006 },
     { wave: "triangle", frequency: 554.37, offset: 0.11, duration: 0.21, gain: 0.072,

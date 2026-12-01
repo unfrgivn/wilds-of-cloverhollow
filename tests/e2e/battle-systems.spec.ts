@@ -738,6 +738,8 @@ test.describe("advanced battle systems", () => {
     }
 
     expect(sawPhase2Burst).toBe(true);
+    const phase2Effects = await page.evaluate(() => window.__cloverhollow?.sound.effects() ?? []);
+    expect(phase2Effects).toContain("boss-phase2");
     expect(errors).toEqual([]);
   });
 
@@ -1155,6 +1157,8 @@ test.describe("advanced battle systems", () => {
       expect(afterRevive?.phase).toBe("result");
       expect(afterRevive?.partyVitals?.sue?.life).toBe(4);
       expect((await renderInfo(page)).battle.partyPoses.sue).not.toMatch(/^pose_(sit|shock)$/);
+      const reviveEffects = await page.evaluate(() => window.__cloverhollow?.sound.effects() ?? []);
+      expect(reviveEffects).toContain("ally-revive");
 
       // Painted emerald-gold Wake-Up Revival cut-in ribbon!
       await expect(cutin).toBeVisible();
@@ -3556,6 +3560,10 @@ test.describe("advanced battle systems", () => {
         expect(battle?.command).toBe("skill:clover-shield");
         expect(battle?.burstSoften).toBeGreaterThanOrEqual(1);
         expect(battle?.statuses?.bubbled ?? 0).toBeGreaterThan(0);
+        const shieldEffects = await page.evaluate(
+          () => window.__cloverhollow?.sound.effects() ?? [],
+        );
+        expect(shieldEffects).toContain("shield-up");
 
         const info = await renderInfo(page);
         expect(info.battle?.vfxCount ?? 0).toBeGreaterThanOrEqual(6);

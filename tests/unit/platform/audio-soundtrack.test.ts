@@ -54,6 +54,10 @@ import {
   type AudioState,
 } from "../../../src/platform/audio";
 import {
+  dramaEffectRecipes,
+  type DramaAudioEffect,
+} from "../../../src/platform/audio-cue-recipes-drama";
+import {
   effectRecipe,
   effectRecipes,
   type CompanionAudioEffect,
@@ -1100,8 +1104,71 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       const audioEffectsLines = readFileSync("src/platform/audio-effects.ts", "utf8")
         .trimEnd()
         .split("\n").length;
-      expect(audioEffectsLines).toBeLessThanOrEqual(262);
+      expect(audioEffectsLines).toBeLessThanOrEqual(235);
       expect(audioEffectsLines).toBeLessThanOrEqual(265);
+    },
+  );
+
+  it("splits audio-cue-recipes-drama with zero cycles and 4 peak-safe Battle Drama fanfares",
+    () => {
+      const matched = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/platform/audio-cue-recipes-drama.ts"));
+      expect(matched?.name).toBe("audio-scores");
+
+      const dramaSrc = readFileSync("src/platform/audio-cue-recipes-drama.ts", "utf8");
+      const effectsSrc = readFileSync("src/platform/audio-effects.ts", "utf8");
+      expect(dramaSrc).not.toMatch(/from\s+["']\.\/audio-effects["']/);
+      expect(dramaSrc).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+["']\.\/audio-recipes["']/m);
+      expect(dramaSrc).toContain('import type { AudioRecipe } from "./audio-recipes";');
+      expect(effectsSrc).toContain('from "./audio-cue-recipes-drama"');
+      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(95);
+      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+      expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(235);
+      expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+
+      const battleDramaEffects = [
+        "boss-phase2",
+        "ally-revive",
+        "bubble-block",
+        "shield-up",
+      ] as const satisfies readonly DramaAudioEffect[];
+
+      const allDramaEffects = [
+        "gem-found",
+        "heart-shared",
+        "party-join",
+        "skill-learned",
+        ...battleDramaEffects,
+      ] as const satisfies readonly DramaAudioEffect[];
+      expect(Object.keys(dramaEffectRecipes).sort()).toEqual([...allDramaEffects].sort());
+
+      const signatures = new Set<string>();
+      for (const effect of allDramaEffects) {
+        const recipe = dramaEffectRecipes[effect];
+        expect(effectRecipes[effect], `${effect} spread in effectRecipes`).toBe(recipe);
+        expect(effectRecipe(effect), `${effect} lookup matches`).toBe(recipe);
+        expect(recipe.length, `${effect} segment count`).toBeGreaterThanOrEqual(4);
+        const freqs: string[] = [];
+        for (const seg of recipe) {
+          expect(seg.wave, `${effect} avoids harsh square wave`).not.toBe("square");
+          expect(seg.duration, `${effect} positive duration`).toBeGreaterThan(0);
+          expect(seg.gain, `${effect} positive gain`).toBeGreaterThan(0);
+          expect(seg.gain, `${effect} peak-safe <= 0.085`).toBeLessThanOrEqual(0.085);
+          expect(seg.attack ?? 0, `${effect} smooth attack`).toBeGreaterThan(0);
+          freqs.push(seg.wave === "noise" ? `noise:${seg.lowpass}` : `${seg.frequency}`);
+        }
+        signatures.add(`${recipe.length}:${freqs.join(",")}`);
+      }
+      expect(signatures.size).toBe(allDramaEffects.length);
+
+      const tonalFreqs = (effect: DramaAudioEffect): number[] =>
+        effectRecipes[effect].flatMap((s) => (s.wave === "noise" ? [] : [s.frequency]));
+      expect(tonalFreqs("boss-phase2")).toEqual([293.66, 349.23, 440, 587.33, 698.46, 1174.66]);
+      expect(tonalFreqs("ally-revive")).toEqual([392, 493.88, 587.33, 739.99, 987.77]);
+      expect(tonalFreqs("bubble-block")).toEqual([523.25, 783.99, 1046.5]);
+      expect(effectRecipes["bubble-block"].some((s) => s.wave === "noise")).toBe(true);
+      expect(tonalFreqs("shield-up")).toEqual([329.63, 493.88, 659.25, 783.99]);
     },
   );
 });

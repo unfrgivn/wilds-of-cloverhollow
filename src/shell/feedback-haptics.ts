@@ -58,7 +58,7 @@ function foeInBossPhase2(
   );
 }
 
-function enteredBossPhase2(
+export function enteredBossPhase2(
   previous: Battle | null,
   next: Battle | null,
   world?: Pick<World, "critters">,

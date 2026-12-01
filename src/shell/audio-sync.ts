@@ -1,5 +1,6 @@
 import {
-  soundCues, type JukeboxTrack, type SoundCue, type SoundtrackState, type State, type World,
+  soundCues, type Battle, type JukeboxTrack, type SoundCue, type SoundtrackState, type State,
+  type World,
 } from "../core";
 import {
   projectMusicMix, resolveSoundtrackWeather, type AudioController, type CompanionAudioEffect,
@@ -10,9 +11,39 @@ import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { shopBellForAreaEntry } from "../render/micro-delights";
 import type { JukeboxMeta } from "../ui/journal";
 import {
-  buildSoundContext, createToolEventChimeSync, didSwitchBattleTarget, hapticForTick,
-  resolveSoundtrack,
+  buildSoundContext, createToolEventChimeSync, didSwitchBattleTarget, enteredBossPhase2,
+  hapticForTick, resolveSoundtrack,
 } from "./feedback";
+
+export type BattleDramaState = Pick<State, "battle">;
+
+function countRestingMembers(vitals: Battle["partyVitals"]): number {
+  if (vitals === undefined) return 0;
+  return Object.values(vitals).filter((member) => member.life <= 0).length;
+}
+
+/** Projects a same-battle tick transition to its bespoke drama fanfare, or null. */
+export function battleDramaEffectForTick(
+  previous: BattleDramaState,
+  next: BattleDramaState,
+  world?: Pick<World, "critters">,
+): CompanionAudioEffect | null {
+  const prev = previous.battle;
+  const curr = next.battle;
+  if (prev === null || curr === null || prev.critterId !== curr.critterId) return null;
+  if (enteredBossPhase2(prev, curr, world)) return "boss-phase2";
+  if (
+    prev.partyVitals !== undefined && curr.partyVitals !== undefined &&
+    countRestingMembers(curr.partyVitals) < countRestingMembers(prev.partyVitals)
+  ) return "ally-revive";
+  if (
+    prev.phase !== "burstResult" && curr.phase === "burstResult" &&
+    (prev.statuses?.bubbled ?? 0) > 0 && (curr.statuses?.bubbled ?? 0) <= 0
+  ) return "bubble-block";
+  if (prev.phase !== "result" && curr.phase === "result" && curr.command === "skill:clover-shield")
+    return "shield-up";
+  return null;
+}
 
 export type AudioSyncDeps = {
   world: World; sound: AudioController; haptics: Haptics; qaEnabled: boolean;
@@ -88,6 +119,8 @@ export function createAudioSync(deps: AudioSyncDeps): AudioSyncController {
     emitTickFeedback: (previous, next, goldenCooked) => {
       const cues = emitCues(previous, next);
       if (didSwitchBattleTarget(previous, next)) sound.playEffect("atlas-pin");
+      const drama = battleDramaEffectForTick(previous, next, world);
+      if (drama !== null) sound.playEffect(drama);
       if (!isHarnessStepping()) {
         const haptic = hapticForTick(previous, next, cues, { goldenCooked, world });
         if (haptic !== null) haptics.trigger(haptic);

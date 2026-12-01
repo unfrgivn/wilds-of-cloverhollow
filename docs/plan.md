@@ -19914,5 +19914,38 @@ Sound follow-ups from Milestone 37:
   `battle-systems` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 624: 4 Bespoke Battle Drama Web-Audio Fanfares (`"boss-phase2"`, `"ally-revive"`, `"bubble-block"`, `"shield-up"`) + Zero-Cycle `src/platform/audio-cue-recipes-drama.ts` Split (`src/platform/audio-effects.ts`, `src/shell/audio-sync.ts`) **Status:** ✅ Completed (2026-12-01)
+- Gives Cloverhollow's 4 most dramatic combat turns unmistakable handcrafted
+  procedural Web-Audio fanfares paired 1-to-1 with their existing stage VFX &
+  cut-ins while giving `audio-effects.ts` ~28 lines of headroom:
+  - **Zero-Cycle Drama Recipe Split (`src/platform/audio-cue-recipes-drama.ts`
+    `74 < 95`, auto-routed cleanly into `audio-scores`, `src/platform/audio-effects.ts`
+    shrunk `255 -> 227`):** houses all 4 Milestone 623 overworld celebration
+    fanfares plus 4 new peak-safe (`gain <= 0.084`, zero square waves) Battle
+    Drama fanfares: `"boss-phase2"` (rising D-minor brass/bell crescendo),
+    `"ally-revive"` (luminous emerald Gmaj7 harp-chime revival chord),
+    `"bubble-block"` (soft aqua pop + upward glissando chime), and `"shield-up"`
+    (crystalline meadow-emerald barrier ward chord).
+  - **Pure Battle Drama Audio Detector (`src/shell/audio-sync.ts` `132 < 140`,
+    reusing `enteredBossPhase2` from `feedback-haptics.ts` / `feedback.ts`):**
+    exported pure zero-DOM `battleDramaEffectForTick` (`boss-phase2 >
+    ally-revive > bubble-block > shield-up`, strictly `null` on open/close/swap/
+    idle) wired into `emitTickFeedback` and verified live via `sound.effects()`
+    across Chromium & WebKit.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/render/`, `src/ui/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`).
+- Gates: `just check` (**25/25 domain unit suites / 418 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `184.32 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 46/46
+  Chromium & WebKit `battle-systems` + `audio-gamepad` + `battle-core` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

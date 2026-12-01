@@ -96,6 +96,7 @@ import {
   buildEncoreVictoryView as buildEncoreVictoryViewDirect,
   buildRewardStickerView as buildRewardStickerViewDirect,
 } from "../../../src/shell/view-models-rewards";
+import { battleDramaEffectForTick } from "../../../src/shell/audio-sync";
 import { hapticForTick } from "../../../src/shell/feedback";
 import type { AtlasImage } from "../../../src/ui/atlas";
 import {
@@ -3804,5 +3805,188 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       }
       expect(readFileSync("src/ui/battle-command-icons.ts", "utf8").trimEnd().split("\n").length)
         .toBeLessThan(256);
+    });
+
+  it("detects all 4 Battle Drama audio fanfares with strict priority & null guards (M624)",
+    () => {
+      const vitals = (faeLife: number, sueLife: number): NonNullable<Battle["partyVitals"]> => ({
+        fae: { life: faeLife, energy: 4, magic: 4 },
+        sue: { life: sueLife, energy: 4, magic: 4 },
+      });
+
+      // 1. Strictly null on battle open, close, critter swap, or idle ticks
+      const baseChef = baseBattle({
+        critterId: "taco-chef",
+        calm: 70,
+        partyVitals: vitals(5, 0),
+        statuses: { bubbled: 2 },
+      });
+      const phase2Chef = baseBattle({
+        critterId: "taco-chef",
+        calm: 85,
+        phase: "result",
+        command: "skill:clover-shield",
+        partyVitals: vitals(5, 4),
+      });
+      expect(battleDramaEffectForTick({ battle: null }, { battle: phase2Chef }, world)).toBeNull();
+      expect(battleDramaEffectForTick({ battle: baseChef }, { battle: null }, world)).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ critterId: "pup", calm: 0 }) },
+          { battle: phase2Chef },
+          world,
+        ),
+      ).toBeNull();
+      expect(battleDramaEffectForTick({ battle: baseChef }, { battle: baseChef }, world))
+        .toBeNull();
+
+      // 2. Boss Phase-2 Awakening (single-foe & multi-foe, once only — never re-fires steady)
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ critterId: "taco-chef", calm: 75, phase: "command" }) },
+          { battle: baseBattle({ critterId: "taco-chef", calm: 80, phase: "result" }) },
+          world,
+        ),
+      ).toBe("boss-phase2");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ critterId: "taco-chef", calm: 80, phase: "result" }) },
+          { battle: baseBattle({ critterId: "taco-chef", calm: 95, phase: "burst" }) },
+          world,
+        ),
+      ).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ critterId: "taco-chef", calm: 75, phase: "command" }) },
+          { battle: baseBattle({ critterId: "taco-chef", calm: 160, phase: "soothed" }) },
+          world,
+        ),
+      ).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          {
+            battle: baseBattle({
+              critterId: "gull",
+              foes: [
+                {
+                  critterId: "gull", calm: 50, calmMax: 120,
+                  soothed: false, feelings: [], windUp: null,
+                },
+              ],
+            }),
+          },
+          {
+            battle: baseBattle({
+              critterId: "gull",
+              phase: "result",
+              foes: [
+                {
+                  critterId: "gull", calm: 65, calmMax: 120,
+                  soothed: false, feelings: [], windUp: null,
+                },
+              ],
+            }),
+          },
+        ),
+      ).toBe("boss-phase2");
+
+      // 3. Clover Wake-Up Tea Revival (resting count drops; KO or steady standing stays null)
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ partyVitals: vitals(5, 0) }) },
+          { battle: baseBattle({ phase: "result", command: "snack", partyVitals: vitals(5, 4) }) },
+          world,
+        ),
+      ).toBe("ally-revive");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ partyVitals: vitals(5, 2) }) },
+          { battle: baseBattle({ phase: "result", command: "snack", partyVitals: vitals(5, 5) }) },
+          world,
+        ),
+      ).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ partyVitals: vitals(5, 1) }) },
+          { battle: baseBattle({ phase: "burstResult", partyVitals: vitals(5, 0) }) },
+          world,
+        ),
+      ).toBeNull();
+
+      // 4. Bubble Block Absorption (burstResult consumes bubbled > 0 -> 0; kept bubble stays null)
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "burst", statuses: { bubbled: 2 } }) },
+          { battle: baseBattle({ phase: "burstResult" }) },
+          world,
+        ),
+      ).toBe("bubble-block");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "burst", statuses: { bubbled: 2 } }) },
+          { battle: baseBattle({ phase: "burstResult", statuses: { bubbled: 2 } }) },
+          world,
+        ),
+      ).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "burstResult", statuses: { bubbled: 1 } }) },
+          { battle: baseBattle({ phase: "burstResult" }) },
+          world,
+        ),
+      ).toBeNull();
+
+      // 5. Clover Shield Ward (command -> result with skill:clover-shield; steady result is null)
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "command" }) },
+          { battle: baseBattle({ phase: "result", command: "skill:clover-shield" }) },
+          world,
+        ),
+      ).toBe("shield-up");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "result", command: "skill:clover-shield" }) },
+          {
+            battle: baseBattle({
+              phase: "result", command: "skill:clover-shield", phaseTicks: 1,
+            }),
+          },
+          world,
+        ),
+      ).toBeNull();
+
+      // 6. Strict priority order: boss-phase2 > ally-revive > bubble-block > shield-up
+      expect(battleDramaEffectForTick({ battle: baseChef }, { battle: phase2Chef }, world))
+        .toBe("boss-phase2");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "command", partyVitals: vitals(5, 0) }) },
+          {
+            battle: baseBattle({
+              phase: "result", command: "skill:clover-shield", partyVitals: vitals(5, 4),
+            }),
+          },
+          world,
+        ),
+      ).toBe("ally-revive");
+      expect(
+        battleDramaEffectForTick(
+          {
+            battle: baseBattle({
+              phase: "burst", partyVitals: vitals(5, 0), statuses: { bubbled: 2 },
+            }),
+          },
+          { battle: baseBattle({ phase: "burstResult", partyVitals: vitals(5, 4) }) },
+          world,
+        ),
+      ).toBe("ally-revive");
+
+      // 7. Line-count gate: audio-sync.ts <= 145 <= 265 lines
+      const audioSyncLines = readFileSync("src/shell/audio-sync.ts", "utf8")
+        .trimEnd()
+        .split("\n").length;
+      expect(audioSyncLines).toBeLessThanOrEqual(145);
+      expect(audioSyncLines).toBeLessThanOrEqual(265);
     });
 });

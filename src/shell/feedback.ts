@@ -12,7 +12,7 @@ export {
   resolveArcadeOutcome, type ArcadeOutcome, type ArcadeRecordsStore,
 } from "./feedback-arcade";
 export {
-  countBattleStatuses, didSwitchBattleTarget, hapticForTick, playgroundHaptic,
+  countBattleStatuses, didSwitchBattleTarget, enteredBossPhase2, hapticForTick, playgroundHaptic,
   type HapticTickState,
 } from "./feedback-haptics";
 export {

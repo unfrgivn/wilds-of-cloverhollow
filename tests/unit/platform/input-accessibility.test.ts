@@ -2203,6 +2203,24 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         "gridBtn, weatherBtn, snapBtn, closeBtn]);",
     );
 
+    // Milestone 601 / Track E19HQ: Clubhouse Workbench W3C ARIA 1.2 role="tablist" horizontal
+    // roving keyboard navigation via shared stepToolbarButtonFocus (Shift-safe).
+    const workbenchTabSrc = readFileSync("src/ui/workbench.ts", "utf8");
+    expect(workbenchTabSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(workbenchTabSrc).toContain(
+      'import { modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";',
+    );
+    expect(workbenchTabSrc).toContain(
+      'const tabButtons = [...modal.querySelectorAll<HTMLButtonElement>("[role=\'tab\']")];',
+    );
+    expect(workbenchTabSrc).toContain(
+      "!event.shiftKey &&\n      stepToolbarButtonFocus(tabButtons, document.activeElement, " +
+        "event.key ?? code)",
+    );
+    expect(workbenchTabSrc).toContain(
+      'if (!event.shiftKey && (code === "Home" || code === "End")) {',
+    );
+
     expect(violations).toEqual([]);
   });
 });

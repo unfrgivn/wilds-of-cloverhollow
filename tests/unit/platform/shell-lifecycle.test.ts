@@ -70,6 +70,8 @@ import {
   DISCOVERY_IDS as DISCOVERY_IDS_DIRECT,
   DISCOVERY_PREFS_KEY as DISCOVERY_PREFS_KEY_DIRECT,
 } from "../../../src/shell/discovery-data";
+import * as shellBindingsMod from "../../../src/shell/shell-bindings";
+import * as shellDomFlagsMod from "../../../src/shell/shell-dom-flags";
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
 import {
   createGemToast,
@@ -703,5 +705,19 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(mainSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
     expect(celebrationsSrc).toContain('chime("skill-learned")');
     expect(mainSrc).toContain("view.triggerHealBurst(k)");
+
+    // Milestone 601 / Track E19HQ: zero-cycle shell-dom-flags.ts headroom split off shell-bindings.
+    expect(shellBindingsMod.syncOpenFlag).toBe(shellDomFlagsMod.syncOpenFlag);
+    expect(shellBindingsMod.syncPlaygroundTouchFlags)
+      .toBe(shellDomFlagsMod.syncPlaygroundTouchFlags);
+    expect(shellBindingsMod.createDocumentTitleSync)
+      .toBe(shellDomFlagsMod.createDocumentTitleSync);
+    expect(shellBindingsMod.syncOverlayDomFlags).toBe(shellDomFlagsMod.syncOverlayDomFlags);
+    const shellBindingsSrc = readFileSync("src/shell/shell-bindings.ts", "utf8");
+    const shellDomFlagsSrc = readFileSync("src/shell/shell-dom-flags.ts", "utf8");
+    expect(shellBindingsSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(shellDomFlagsSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(shellDomFlagsSrc).not.toMatch(/from\s+["']\.\/shell-bindings["']/);
+    expect(shellBindingsSrc).toContain('from "./shell-dom-flags"');
   });
 });

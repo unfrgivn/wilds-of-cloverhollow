@@ -1,7 +1,7 @@
 import "./workbench.css";
 import type { State, World } from "../core";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
-import { modalDigitIndex } from "./journal-nav";
+import { modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import {
   buildWorkbenchHeader, buildWorkbenchShell, buildWorkbenchToolbar,
@@ -218,7 +218,14 @@ export function createWorkbench(root: HTMLElement, deps: WorkbenchDeps): Workben
       if (event.repeat !== true) selectTab(digitTab);
       return stop();
     }
-    if (code === "Home" || code === "End") {
+    const tabButtons = [...modal.querySelectorAll<HTMLButtonElement>("[role='tab']")];
+    if (
+      !event.shiftKey &&
+      stepToolbarButtonFocus(tabButtons, document.activeElement, event.key ?? code)
+    ) {
+      return stop();
+    }
+    if (!event.shiftKey && (code === "Home" || code === "End")) {
       if (event.repeat !== true) focusEdge(code === "Home" ? "first" : "last");
       return stop();
     }

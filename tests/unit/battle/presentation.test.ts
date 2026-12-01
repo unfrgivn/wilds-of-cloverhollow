@@ -88,6 +88,8 @@ import {
   buildEncoreVictoryView,
   buildRewardStickerView,
 } from "../../../src/shell/view-models";
+import * as battleViewModelMod from "../../../src/shell/battle-view-model";
+import * as dialogueViewModelMod from "../../../src/shell/dialogue-view-model";
 import {
   buildEncoreVictoryView as buildEncoreVictoryViewDirect,
   buildRewardStickerView as buildRewardStickerViewDirect,
@@ -3564,5 +3566,32 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(cutinCss).toContain("Canvas");
       expect(cutinCss).toContain("CanvasText");
       expect(cutinCss).toContain("Highlight");
+    });
+
+  it("re-exports dialogue view-model helpers identically from zero-cycle dialogue-view-model.ts",
+    () => {
+      expect(battleViewModelMod.extractInkCurrentTags).toBe(
+        dialogueViewModelMod.extractInkCurrentTags,
+      );
+      expect(battleViewModelMod.extractInkExpression).toBe(
+        dialogueViewModelMod.extractInkExpression,
+      );
+      expect(battleViewModelMod.levelUpNoticeMember).toBe(
+        dialogueViewModelMod.levelUpNoticeMember,
+      );
+      expect(battleViewModelMod.resolveDialogueSpeakerSide).toBe(
+        dialogueViewModelMod.resolveDialogueSpeakerSide,
+      );
+      expect(battleViewModelMod.localizeBattleActorPrompt).toBe(
+        dialogueViewModelMod.localizeBattleActorPrompt,
+      );
+      expect(battleViewModelMod.buildDialogueView).toBe(dialogueViewModelMod.buildDialogueView);
+      const battleVmSrc = readFileSync("src/shell/battle-view-model.ts", "utf8");
+      const dialogueVmSrc = readFileSync("src/shell/dialogue-view-model.ts", "utf8");
+      expect(battleVmSrc.trimEnd().split("\n").length).toBeLessThan(130);
+      expect(dialogueVmSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(dialogueVmSrc).not.toMatch(/from\s+["']\.\/battle-view-model["']/);
+      expect(dialogueVmSrc).not.toMatch(/\b(?:document|window)\b|from\s+["'][^"']*\/dom["']/);
+      expect(battleVmSrc).toContain('from "./dialogue-view-model"');
     });
 });

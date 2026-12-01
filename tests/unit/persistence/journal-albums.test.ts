@@ -145,8 +145,21 @@ import {
   stepBestiaryFilter as stepBestiaryFilterDirect,
 } from "../../../src/ui/journal-bestiary-card";
 import {
+  BESTIARY_EMBLEM_MARKUP,
+  createSilhouetteSvg,
+  formatBestiaryEncoreBadge,
+  makeBestiarySvg,
+  previewBestiaryMatchupOdds,
   resolveBestiaryDetailMastery,
 } from "../../../src/ui/journal-bestiary-detail";
+import {
+  BESTIARY_EMBLEM_MARKUP as BESTIARY_EMBLEM_MARKUP_DIRECT,
+  createSilhouetteSvg as createSilhouetteSvgDirect,
+  formatBestiaryEncoreBadge as formatBestiaryEncoreBadgeDirect,
+  makeBestiarySvg as makeBestiarySvgDirect,
+  previewBestiaryMatchupOdds as previewBestiaryMatchupOddsDirect,
+  resolveBestiaryDetailMastery as resolveBestiaryDetailMasteryDirect,
+} from "../../../src/ui/journal-bestiary-odds";
 import {
   GEM_LEDGER_FILTERS,
   createStarGemIcon,
@@ -3215,5 +3228,24 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(extraCssM610).toContain("prefers-reduced-motion: reduce");
     expect(extraCssM610).toContain('data-reduced-motion="on"');
     expect(extraCssM610).toContain("-webkit-touch-callout: none");
+
+    // Milestone 614 / Track E19HV: Zero-cycle journal-bestiary-odds.ts headroom split.
+    expect(BESTIARY_EMBLEM_MARKUP).toBe(BESTIARY_EMBLEM_MARKUP_DIRECT);
+    expect(makeBestiarySvg).toBe(makeBestiarySvgDirect);
+    expect(createSilhouetteSvg).toBe(createSilhouetteSvgDirect);
+    expect(previewBestiaryMatchupOdds).toBe(previewBestiaryMatchupOddsDirect);
+    expect(formatBestiaryEncoreBadge).toBe(formatBestiaryEncoreBadgeDirect);
+    expect(resolveBestiaryDetailMastery).toBe(resolveBestiaryDetailMasteryDirect);
+    const bestiaryDetailM614 = readFileSync("src/ui/journal-bestiary-detail.ts", "utf8");
+    const bestiaryOddsM614 = readFileSync("src/ui/journal-bestiary-odds.ts", "utf8");
+    expect(bestiaryDetailM614.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(bestiaryOddsM614.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(bestiaryOddsM614).not.toMatch(/from\s+["']\.\/journal-bestiary-detail["']/);
+    expect(bestiaryOddsM614).toContain('svg.setAttribute("aria-hidden", "true")');
+    expect(bestiaryDetailM614).toContain('from "./journal-bestiary-odds"');
+    const matchedBestiaryOdds = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-bestiary-odds.ts"));
+    expect(matchedBestiaryOdds?.name).toBe("ui-journal-modals");
   });
 });

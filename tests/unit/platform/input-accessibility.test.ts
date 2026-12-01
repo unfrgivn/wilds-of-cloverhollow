@@ -2295,6 +2295,27 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     }
     expect(meterFiles.length).toBeGreaterThanOrEqual(40);
 
+    // Milestone 614 / Track E19HV: Permanent whole-repo W3C ARIA 1.2 tablist/listbox/slider
+    // completeness gate across all src/**/*.ts declaring role="tablist", "listbox", or "slider".
+    const widgetRoleRe = /role(?:",\s*|:\s*)"(?:tablist|listbox|slider)"/;
+    const sliderRoleRe = /role(?:",\s*|:\s*)"slider"/;
+    const widgetFiles: string[] = [];
+    for (const file of walkTs("src").sort()) {
+      const code = stripComments(readFileSync(file, "utf8"));
+      if (!widgetRoleRe.test(code)) continue;
+      widgetFiles.push(file);
+      const hasName = /aria-label(?:ledby)?/.test(code);
+      const sliderComplete =
+        !sliderRoleRe.test(code) ||
+        (/aria-valuemin/.test(code) &&
+          /aria-valuemax/.test(code) &&
+          /aria-valuenow/.test(code));
+      if (!hasName || !sliderComplete) {
+        violations.push(`${file}:aria-widget-completeness`);
+      }
+    }
+    expect(widgetFiles.length).toBeGreaterThanOrEqual(12);
+
     expect(violations).toEqual([]);
   });
 });

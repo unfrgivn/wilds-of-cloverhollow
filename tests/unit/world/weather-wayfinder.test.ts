@@ -59,6 +59,8 @@ import {
   resolveWayfinder,
   resolveWayfinderObjective,
 } from "../../../src/core/wayfinder";
+import * as wayfinderAnchorsMod from "../../../src/core/wayfinder-anchors";
+import * as wayfinderGraphMod from "../../../src/core/wayfinder-graph";
 import {
   COZY_WEATHER_MODES,
   WEATHER_CYCLE_TICKS,
@@ -1551,4 +1553,24 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       );
       expect(travelSrc).toContain('weatherPill.removeAttribute("title")');
     });
+
+  it("re-exports wayfinder anchors identically from zero-cycle wayfinder-anchors.ts", () => {
+    expect(wayfinderGraphMod.STAR_GEM_ANCHORS).toBe(wayfinderAnchorsMod.STAR_GEM_ANCHORS);
+    expect(wayfinderGraphMod.polygonCentroid).toBe(wayfinderAnchorsMod.polygonCentroid);
+    expect(wayfinderGraphMod.npcPoint).toBe(wayfinderAnchorsMod.npcPoint);
+    expect(wayfinderGraphMod.interactablePoint).toBe(wayfinderAnchorsMod.interactablePoint);
+    expect(wayfinderGraphMod.critterPoint).toBe(wayfinderAnchorsMod.critterPoint);
+    expect(wayfinderGraphMod.glowPoint).toBe(wayfinderAnchorsMod.glowPoint);
+    expect(wayfinderGraphMod.lookupAnchor).toBe(wayfinderAnchorsMod.lookupAnchor);
+    const graphSrc = readFileSync("src/core/wayfinder-graph.ts", "utf8");
+    const anchorsSrc = readFileSync("src/core/wayfinder-anchors.ts", "utf8");
+    expect(graphSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(anchorsSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(anchorsSrc).not.toMatch(/from\s+["']\.\/wayfinder-graph["']/);
+    expect(graphSrc).toContain('from "./wayfinder-anchors"');
+    const matchedAnchors = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/wayfinder-anchors.ts"));
+    expect(matchedAnchors?.name).toBe("core-engine");
+  });
 });

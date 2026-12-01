@@ -5,6 +5,7 @@ import {
 } from "./journal-jukebox-card";
 import { createStingerDeck, STINGER_FILTER_LABEL } from "./journal-jukebox-stingers";
 import { createJukeboxNowEnhancer, type JukeboxNowEnhancer } from "./journal-jukebox-visualizer";
+import { createJournalMeterBar, type JournalMeterBar } from "./journal-meter-bar";
 import { JUKEBOX_ALBUM, type JukeboxTrack, type TrackCategory } from "../core/music";
 
 export type AlbumFilter = "all" | "favorites" | "stingers" | TrackCategory;
@@ -14,8 +15,8 @@ export type JukeboxShellCallbacks = {
 };
 export type JukeboxAlbumShell = {
   overlay: HTMLDivElement; card: HTMLElement; countPill: HTMLSpanElement; nowEq: HTMLSpanElement;
-  countText: HTMLSpanElement; resetBtn: HTMLButtonElement; closeBtn: HTMLButtonElement;
-  nowEnhancer: JukeboxNowEnhancer;
+  countText: HTMLSpanElement; trackMeter: JournalMeterBar; resetBtn: HTMLButtonElement;
+  closeBtn: HTMLButtonElement; nowEnhancer: JukeboxNowEnhancer;
   filterBtns: readonly { id: AlbumFilter; btn: HTMLButtonElement }[];
   favFilterBtn: HTMLButtonElement | null;
   prevBtn: HTMLButtonElement; nextBtn: HTMLButtonElement; favBtn: HTMLButtonElement;
@@ -24,11 +25,38 @@ export type JukeboxAlbumShell = {
   stingerDeck: ReturnType<typeof createStingerDeck>; treasuresBtn: HTMLButtonElement;
 };
 
+/** Counts the 40-track Soundtrack Album entries per category for live filter-chip badges. */
+export function albumCategoryCounts(): Readonly<Record<TrackCategory, number>> {
+  const counts: Record<TrackCategory, number> = {
+    town: 0, interiors: 0, wilds: 0, festive: 0, story: 0,
+  };
+  for (const entry of JUKEBOX_ALBUM) counts[entry.category] += 1;
+  return counts;
+}
+
+/** Computes 1-based album track position (`0` when inactive) and `#NN/40` progressbar label. */
+export function soundtrackTrackPosition(
+  activeTrack: JukeboxTrack | null,
+): { index: number; total: number; label: string } {
+  const total = JUKEBOX_ALBUM.length;
+  const found = activeTrack === null
+    ? -1
+    : JUKEBOX_ALBUM.findIndex((entry) => entry.track === activeTrack);
+  const index = found >= 0 ? found + 1 : 0;
+  const label = index > 0 ? `#${String(index).padStart(2, "0")}/${total}` : `0/${total}`;
+  return { index, total, label };
+}
+
+const CATEGORY_COUNTS = albumCategoryCounts();
+
 const FILTER_DEFS: readonly { id: AlbumFilter; label: string }[] = [
   { id: "all", label: `All · ${JUKEBOX_ALBUM.length}` },
-  { id: "favorites", label: "♥ Favorites" }, { id: "town", label: "Town" },
-  { id: "interiors", label: "Homes & Shops" }, { id: "wilds", label: "Wilds" },
-  { id: "festive", label: "Festive" }, { id: "story", label: "Story & Battle" },
+  { id: "favorites", label: "♥ Favorites" },
+  { id: "town", label: `Town · ${CATEGORY_COUNTS.town}` },
+  { id: "interiors", label: `Homes & Shops · ${CATEGORY_COUNTS.interiors}` },
+  { id: "wilds", label: `Wilds · ${CATEGORY_COUNTS.wilds}` },
+  { id: "festive", label: `Festive · ${CATEGORY_COUNTS.festive}` },
+  { id: "story", label: `Story & Battle · ${CATEGORY_COUNTS.story}` },
   { id: "stingers", label: STINGER_FILTER_LABEL },
 ];
 
@@ -54,6 +82,11 @@ export function buildJukeboxAlbumShell(callbacks: JukeboxShellCallbacks): Jukebo
     createCuratorMedallion(), makeSvg("journal-jukebox-emblem", HEADER_MUSIC_BOX_MARKUP),
     title, countPill,
   );
+  const trackMeter = createJournalMeterBar(
+    titleWrap, "lavender", "Soundtrack album track position",
+  );
+  trackMeter.root.classList.add("is-inline", "is-shelf");
+  trackMeter.update(0, JUKEBOX_ALBUM.length, `0/${JUKEBOX_ALBUM.length}`);
 
   const headActions = element("div", "journal-jukebox-actions", head);
   const resetBtn = makeButton("journal-album-reset", "Return to Area Theme", "Area Theme");
@@ -106,10 +139,11 @@ export function buildJukeboxAlbumShell(callbacks: JukeboxShellCallbacks): Jukebo
     "journal-album-btn", `Open Soundtrack Album, ${JUKEBOX_ALBUM.length} original themes`,
     `♫ OST · ${JUKEBOX_ALBUM.length}`,
   );
+  treasuresBtn.title = `Open Soundtrack Album (${JUKEBOX_ALBUM.length} original themes)`;
   return {
-    overlay, card, countPill, nowEq, countText, resetBtn, closeBtn, nowEnhancer, filterBtns,
-    favFilterBtn, prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn, grid, emptyState,
-    trackRefs, stingerDeck, treasuresBtn,
+    overlay, card, countPill, nowEq, countText, trackMeter, resetBtn, closeBtn, nowEnhancer,
+    filterBtns, favFilterBtn, prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn, grid,
+    emptyState, trackRefs, stingerDeck, treasuresBtn,
   };
 }
 
@@ -119,9 +153,12 @@ export function syncJukeboxShellControls(
   favTracks: readonly JukeboxTrack[], favSet: ReadonlySet<JukeboxTrack>,
   jukeboxActive: boolean, titleText: string,
 ): void {
-  const { card, countPill, nowEq, countText, resetBtn, favFilterBtn, favBtn, homeRecordBtn } =
-    shell;
+  const {
+    card, countPill, nowEq, countText, trackMeter, resetBtn, favFilterBtn, favBtn, homeRecordBtn,
+  } = shell;
   const showPlaying = jukeboxActive && titleText !== "";
+  const pos = soundtrackTrackPosition(activeTrack);
+  trackMeter.update(pos.index, pos.total, pos.label);
   setAttribute(card, "data-jukebox-active", String(jukeboxActive));
   setAttribute(card, "data-home-record", homeTrack ?? "");
   countPill.classList.toggle("is-active", jukeboxActive); nowEq.hidden = !showPlaying;

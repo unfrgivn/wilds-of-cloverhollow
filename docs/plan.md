@@ -19293,6 +19293,51 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/checks.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/presentation.test.ts`, **FULL 14-of-14 Chromium + WebKit Playwright E2E suite**, and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `405/405` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), **FULL `237/237` Chromium + WebKit Playwright E2E** (`130/130` Chromium + `107/107` WebKit, `2` skipped, `0` failed, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`), and **`just ios-device-build`** (`Release-iphoneos/App.app`).
 
+## Milestone 601: Soundtrack Album Live Category Track Counts & 40-Track Position ARIA Progressbar (`src/ui/journal-jukebox-shell.ts`, `src/ui/journal-jukebox.css`) + 100% Field Treasures Hub Shelf Launcher Desktop Hover Tooltips (`src/ui/journal-treasures-card.ts`) + Full-Suite 239/239 Chromium/WebKit E2E & iOS Device Build Certification **Status:** ✅ Completed (2026-11-30)
+- Celebrates **Grand Landmark Milestone 600** (our **183rd consecutive JRPG
+  craft milestone**) by turning the 40-track Storybook Soundtrack Album into a
+  live visual album player, closing 100% desktop hover tooltips across every
+  Field Treasures Hub shelf launcher, and certifying the entire repository end
+  to end:
+  - **Soundtrack Album Live Category Counts & Track Position Progressbar
+    (`src/ui/journal-jukebox-shell.ts` `181 < 185`, `src/ui/journal-jukebox.css`
+    `470`):** exported pure `albumCategoryCounts` (dynamic `Town · 8`,
+    `Homes & Shops · 11`, `Wilds · 10`, `Festive · 4`, `Story & Battle · 7`,
+    summing to `40`, fitting all 8 filter chips cleanly on one single row across
+    both `1280×720` and `874×402`!) and pure `soundtrackTrackPosition`
+    (`#01/40`..`#40/40`), mounted shared zero-churn lavender-to-gold
+    `createJournalMeterBar` (`.is-inline.is-shelf`, `role="progressbar"`,
+    `aria-valuemax="40"`) right inside `.journal-jukebox-title-wrap`, and added
+    `@media (forced-colors: active)` parity.
+  - **100% Field Treasures Hub Shelf Launcher Tooltips
+    (`src/ui/journal-treasures-card.ts` `265 <= 270`):** added zero-churn
+    `syncShelfButtonTitles(shelf)` mirroring every mounted `.journal-treasures-shelf`
+    launcher's live `aria-label` to its desktop hover `title` while preserving
+    bespoke tooltips (zero CSS/pixel changes).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m600-soundtrack-album-meter-1280.jpg` and
+  `m600-soundtrack-album-meter-874.jpg` independently verified via `vision`.
+- **Full-Repo Grand Certification Gates**:
+  - `just check`: **25/25 domain unit suites / 405 tests** (including
+    `purity.test.ts` global `<= 275`-line cap across all 700 `src/` modules &
+    `input-accessibility.test.ts`), all 78 recorded sims + 11 headless audits
+    (zero replay hash drift), all 24 QA save packs, `core purity`, `lint`.
+  - `just build`: production + harness (`index` `182.20 kB`, max non-vendor
+    `430.61 kB < 500 kB`, zero dev-hook leaks, zero circular chunk warnings).
+  - `bun tools/audit-elevation.ts --dist`: **`ALL E29 FINAL SHIP-READINESS
+    GATES PASSED`** (`108` CSS files guarded).
+  - Full Playwright E2E across all 12 domain specs: **239/239 active Chromium +
+    WebKit tests passed** (241 total, 2 browser-specific skips, `0` failures,
+    `0` visual baseline diffs across all 10 PNG baselines, `0` DOM churn, `0`
+    dirtied `art/review/*.jpg`).
+  - `just ios-device-build`: `Release-iphoneos/App.app` (production, unsigned).
 
 
 

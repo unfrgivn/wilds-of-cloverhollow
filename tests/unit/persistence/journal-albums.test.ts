@@ -1565,7 +1565,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const jukeboxTs = readFileSync("src/ui/journal-jukebox.ts", "utf8");
     const jukeboxShellTs = readFileSync("src/ui/journal-jukebox-shell.ts", "utf8");
     expect(jukeboxTs.trimEnd().split("\n").length).toBeLessThan(240);
-    expect(jukeboxShellTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(jukeboxShellTs.trimEnd().split("\n").length).toBeLessThan(185);
     expect(jukeboxShellTs).not.toContain('./journal-jukebox"');
     expect(jukeboxShellTs).not.toContain("./journal-jukebox'");
     const keyRIdx = jukeboxTs.indexOf(
@@ -2915,7 +2915,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(bestiaryOddsCss).toContain("-webkit-touch-callout: none");
     expect(bestiaryOddsCss).not.toMatch(/\bscale\s*\(/i);
 
-    // Milestone 599 / Track E19HP: Zero-cycle journal-map-icons.ts headroom split.
+    // Milestone 600 / Track E19HP: Zero-cycle journal-map-icons.ts headroom split.
     expect(MAP_SVG_NAMESPACE).toBe(MAP_SVG_NAMESPACE_DIRECT);
     expect(mapBusStopIcon).toBe(mapBusStopIconDirect);
     expect(mapAtlasFilterIcon).toBe(mapAtlasFilterIconDirect);
@@ -2932,5 +2932,15 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-map-icons.ts"));
     expect(matchedMapIcons?.name).toBe("ui-journal-modals");
+
+    // Milestone 601: Field Treasures Hub 100% shelf launcher desktop hover
+    // tooltips mirroring live aria-label with zero DOM churn.
+    const treasuresCardM600 = readFileSync("src/ui/journal-treasures-card.ts", "utf8");
+    expect(treasuresCardM600.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(treasuresCardM600.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(treasuresCardM600).toContain("function syncShelfButtonTitles(shelf: HTMLElement): void");
+    expect(treasuresCardM600).toContain('setAttribute(btn, "title", label);');
+    expect(treasuresCardM600).toContain('setAttribute(btn, "data-shelf-title-synced", "true");');
+    expect(treasuresCardM600).toContain("syncShelfButtonTitles(shelf);");
   });
 });

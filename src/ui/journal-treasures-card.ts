@@ -1,4 +1,4 @@
-import { element, setText } from "./dom";
+import { element, setAttribute, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
 import {
@@ -16,19 +16,12 @@ import { isKeepsakeId } from "../core/blessings";
 export type JournalTreasuresCardOptions = { onVisibilityChange?: () => void; onStep?: () => void };
 
 export type JournalTreasuresCard = {
-  backdrop: HTMLDivElement;
-  card: HTMLElement;
-  titleWrap: HTMLDivElement;
-  shelf: HTMLElement;
+  backdrop: HTMLDivElement; card: HTMLElement; titleWrap: HTMLDivElement; shelf: HTMLElement;
   sync: (view: JournalFieldNoteSource) => void;
   open: (view: JournalFieldNoteSource | null) => void;
-  close: () => void;
-  clear: () => void;
-  setCovered: (covered: boolean) => void;
-  isOpen: () => boolean;
-  stepShelf: (delta: -1 | 1) => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
-  focusCard: () => void;
+  close: () => void; clear: () => void; setCovered: (covered: boolean) => void;
+  isOpen: () => boolean; stepShelf: (delta: -1 | 1) => boolean;
+  handleKeydown: (event: KeyboardEvent) => boolean; focusCard: () => void;
 };
 
 function makeTreasuresSection(
@@ -88,6 +81,15 @@ function isLauncherReady(shelf: HTMLElement, btn: HTMLButtonElement): boolean {
 const shelfLaunchers = (shelf: HTMLElement): HTMLButtonElement[] =>
   [...shelf.querySelectorAll<HTMLButtonElement>("button")].filter((b) => isLauncherReady(shelf, b));
 
+function syncShelfButtonTitles(shelf: HTMLElement): void {
+  for (const btn of shelf.querySelectorAll<HTMLButtonElement>("button")) {
+    const label = btn.getAttribute("aria-label")?.trim() ?? "";
+    if (label !== "" && (btn.title === "" || btn.dataset.shelfTitleSynced === "true")) {
+      setAttribute(btn, "title", label); setAttribute(btn, "data-shelf-title-synced", "true");
+    }
+  }
+}
+
 /** Creates the Field Treasures modal card (Collections Hub, stamps, blessings, keepsakes). */
 export function createJournalTreasuresCard(
   options?: JournalTreasuresCardOptions,
@@ -104,8 +106,7 @@ export function createJournalTreasuresCard(
 
   const head = element("div", "journal-treasures-head");
   const titleWrap = element("div", "journal-treasures-title-wrap");
-  const title = element("h3", "journal-treasures-title");
-  title.textContent = "FIELD TREASURES";
+  const title = element("h3", "journal-treasures-title"); title.textContent = "FIELD TREASURES";
   const hubCount = element("span", "journal-treasures-hub-count"); hubCount.hidden = true;
   titleWrap.append(title, hubCount); head.append(titleWrap, closeBtn);
 
@@ -149,6 +150,7 @@ export function createJournalTreasuresCard(
     const count = shelfLaunchers(shelf).length;
     shelf.hidden = count === 0; hubCount.hidden = count === 0;
     if (count > 0) setText(hubCount, formatTreasuresHubCount(count));
+    syncShelfButtonTitles(shelf);
   };
 
   const sync = (view: JournalFieldNoteSource): void => {

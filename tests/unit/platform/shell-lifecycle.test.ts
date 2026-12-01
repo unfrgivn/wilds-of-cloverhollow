@@ -719,5 +719,15 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(shellDomFlagsSrc.trimEnd().split("\n").length).toBeLessThan(100);
     expect(shellDomFlagsSrc).not.toMatch(/from\s+["']\.\/shell-bindings["']/);
     expect(shellBindingsSrc).toContain('from "./shell-dom-flags"');
+
+    // Milestone 607: Save Bookmarks icon-only stat pill ARIA labels & hover tooltips.
+    const saveCardSrc = readFileSync("src/ui/save-bookmarks-card.ts", "utf8");
+    expect(saveCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(272);
+    expect(saveCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(saveCardSrc).toContain('setAttribute(pill, "aria-label", tip)');
+    expect(saveCardSrc).toContain('setAttribute(pill, "title", tip)');
+    expect(saveCardSrc).toContain('"Stickers collected"');
+    expect(saveCardSrc).toContain('"Rainbow Star Gems found"');
+    expect(saveCardSrc).toContain('"Valley Merit Ribbons earned"');
   });
 });

@@ -91,6 +91,10 @@ import {
 import { hapticForTick } from "../../../src/shell/feedback";
 import type { AtlasImage } from "../../../src/ui/atlas";
 import {
+  MAX_BATTLE_HUD_PINS,
+  formatOverflowPinsTooltip,
+} from "../../../src/ui/battle-loadout-strip";
+import {
   battleActionKeys,
   battleCommandPreview,
   battleMeterRemaining,
@@ -3397,4 +3401,45 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         expect(lines, `${file} <= 275 lines`).toBeLessThanOrEqual(275);
       }
     });
+
+  it(
+    "formats Battle Active Charm Pins +N overflow pill & weather pill ARIA/tooltips (M607)",
+    () => {
+    expect(MAX_BATTLE_HUD_PINS).toBe(4);
+    expect(formatOverflowPinsTooltip([])).toBe("");
+    expect(formatOverflowPinsTooltip([{ name: "Lucky Clover" }])).toBe(
+      "+1 more Charm Pin: Lucky Clover — press I for full loadout",
+    );
+    expect(
+      formatOverflowPinsTooltip([{ name: "Lucky Clover" }, { name: "Cozy Apron" }]),
+    ).toBe("+2 more Charm Pins: Lucky Clover, Cozy Apron — press I for full loadout");
+
+    const stripTs = readFileSync("src/ui/battle-loadout-strip.ts", "utf8");
+    const stripCss = readFileSync("src/ui/battle-loadout-strip.css", "utf8");
+    const weatherPillTs = readFileSync("src/ui/battle-weather-pill.ts", "utf8");
+
+    expect(stripTs.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(stripTs.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(stripTs).toContain("battle-pin-more");
+    expect(stripTs).toContain('"data-pin-overflow"');
+    expect(stripTs).toContain('extra.map((pin) => pin.id).join(",")');
+    expect(stripTs).toContain("formatOverflowPinsTooltip(extra)");
+
+    expect(stripCss).toContain(".battle-pin-pill.battle-pin-more");
+    expect(stripCss).toContain("@media (forced-colors: active)");
+    expect(stripCss).toContain("#6b9e56");
+    expect(stripCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(stripCss).toContain("prefers-reduced-motion: reduce");
+    expect(stripCss).toContain('data-reduced-motion="on"');
+    expect(stripCss).toContain("-webkit-touch-callout: none");
+
+    expect(weatherPillTs.trimEnd().split("\n").length).toBeLessThan(62);
+    expect(weatherPillTs.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(weatherPillTs).toContain(
+      "const summary = `${weather.label}: ${weather.summary} Calm resonance`;",
+    );
+    expect(weatherPillTs).toContain('setAttribute(root, "aria-label", summary);');
+    expect(weatherPillTs).toContain('setAttribute(root, "title", summary);');
+    expect(weatherPillTs).toContain('root.removeAttribute("title");');
+  });
 });

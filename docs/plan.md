@@ -19466,5 +19466,45 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `accessibility-ui` + `battle-core`, and 23/23 Chromium
   `battle-systems` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 607: Battle Active Charm Pins `+N` Overflow Summary Pill (`src/ui/battle-loadout-strip.{ts,css}`) + Battle & Minigame Weather Pill ARIA/Tooltip Parity (`src/ui/battle-weather-pill.ts`, `src/ui/minigame-weather.ts`) + Save Bookmarks Icon-Only Stat Pill Accessible Labels & Hover Tooltips (`src/ui/save-bookmarks-card.ts`) **Status:** ✅ Completed (2026-11-30)
+- Ensures late-game 5+ Charm Pin builds never silently hide equipped pins on
+  the live Battle HUD while closing ARIA/tooltip parity across Battle Weather,
+  Minigame Weather, and Save Bookmarks stat pills:
+  - **Battle Active Charm Pins `+N` Overflow Badge
+    (`src/ui/battle-loadout-strip.ts` `95 < 105`,
+    `src/ui/battle-loadout-strip.css` `95`):** exported pure
+    `formatOverflowPinsTooltip`, hashed overflow pin IDs into the zero-churn
+    render signature, and rendered a soft-lavender `.battle-pin-pill.battle-pin-more`
+    (`+N`, `data-pin-overflow`, `title` & `aria-label` listing every hidden
+    equipped pin) only when `pins.length > 4` (keeping `<= 4`-pin builds
+    100.000% pixel-identical!), cleanly verified across `1280×720` and `874×402`
+    phone touch with `@media (forced-colors: active)` parity.
+  - **Battle & Minigame Weather Pill Parity (`src/ui/battle-weather-pill.ts`
+    `57`, `src/ui/minigame-weather.ts` `189`):** mirrored `aria-label` <->
+    `title` on `.battle-weather-pill` (cleared cleanly on hide) and added
+    `role="status"` + matching `aria-label` onto `.minigame-weather-pill`.
+  - **Save Bookmarks Stat Pill Tooltips (`src/ui/save-bookmarks-card.ts` `256`,
+    `+0` net lines):** wired zero-churn `aria-label` + matching `title` onto
+    all 3 `.save-bookmark-stat` pills (`Stickers collected`, `Rainbow Star Gems
+    found`, `Valley Merit Ribbons earned`) with zero CSS/pixel changes.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/economy/minigames.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/save-slots.spec.ts`, review
+  captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review
+  captures `art/review/m607-battle-pins-overflow-1280.jpg` and
+  `m607-battle-pins-overflow-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 408 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB`, max
+  non-vendor `430.52 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 8/8
+  Chromium & WebKit `save-slots`, 29/29 Chromium `battle-systems` +
+  `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
+  `0` dirtied review shots).
+
 
 

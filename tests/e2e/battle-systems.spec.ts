@@ -3164,6 +3164,9 @@ test.describe("advanced battle systems", () => {
         const weatherPill = page.locator(".battle-weather-pill");
         await expect(weatherPill).toBeVisible();
         await expect(weatherPill).toHaveAttribute("data-weather", "sunshower");
+        const weatherTip = "Rainbow Sunshower: +2 Curious/Hungry Calm resonance";
+        await expect(weatherPill).toHaveAttribute("aria-label", weatherTip);
+        await expect(weatherPill).toHaveAttribute("title", weatherTip);
 
         // Open Field Guide Peek (I): weather pill yields while SKY row shows live resonance!
         await page.keyboard.press("KeyI");
@@ -3232,6 +3235,7 @@ test.describe("advanced battle systems", () => {
 
         await runQaCommands(page, ["weather clear"]);
         await expect(page.locator(".battle-weather-pill")).toBeHidden();
+        expect(await page.locator(".battle-weather-pill").getAttribute("title")).toBeNull();
         await page.keyboard.press("KeyI");
         await expect(page.locator(".battle-peek-card")).toBeVisible();
         await expect(page.locator(".battle-peek-row.is-sky")).toBeHidden();
@@ -3624,6 +3628,136 @@ test.describe("advanced battle systems", () => {
             quality: 90,
           });
         }
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
+
+  test(
+    "@smoke Battle Active Charm Pins +N overflow pill shows at 5+ pins (1280x720 + 874x402)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const fivePins = [
+        "steady-star",
+        "feelings-glasses",
+        "sparkle-magnet",
+        "lucky-clover",
+        "cozy-apron",
+      ];
+      const expectedTip = "+1 more Charm Pin: Cozy Apron — press I for full loadout";
+
+      const verifyOverflow = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "plaza", 2001);
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+
+        const base = await readState(page);
+        const patched = serializeSave({
+          ...base,
+          xp: 1200,
+          badges: fivePins,
+          equippedBadges: fivePins,
+        });
+        const imported = await page.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(imported).toBe(true);
+        await step(page, 2);
+
+        await enterFrogBattle(page);
+        await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+        await step(page, 6);
+
+        const strip = page.locator(".battle-pins-strip");
+        await expect(strip).toBeVisible();
+        await expect(strip.locator(".battle-pin-pill:not(.battle-pin-more)")).toHaveCount(4);
+
+        const more = strip.locator('.battle-pin-more[data-pin-overflow="1"][title][aria-label]');
+        await expect(more).toBeVisible();
+        await expect(more).toHaveText("+1");
+        await expect(more).toHaveAttribute("role", "listitem");
+        await expect(more).toHaveAttribute("title", expectedTip);
+        await expect(more).toHaveAttribute("aria-label", expectedTip);
+
+        const stripBox = await strip.boundingBox();
+        const moreBox = await more.boundingBox();
+        if (stripBox === null || moreBox === null) {
+          throw new Error(`Expected pins strip & overflow boxes at ${width}x${height}`);
+        }
+        expect(stripBox.x).toBeGreaterThanOrEqual(0);
+        expect(stripBox.y).toBeGreaterThanOrEqual(0);
+        expect(stripBox.x + stripBox.width).toBeLessThanOrEqual(width);
+        expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(height);
+        expect(moreBox.x).toBeGreaterThanOrEqual(stripBox.x - 1);
+        expect(moreBox.y).toBeGreaterThanOrEqual(stripBox.y - 1);
+        expect(moreBox.x + moreBox.width).toBeLessThanOrEqual(stripBox.x + stripBox.width + 1);
+        expect(moreBox.y + moreBox.height).toBeLessThanOrEqual(stripBox.y + stripBox.height + 1);
+
+        const guardSelectors = [
+          ".battle-portraits",
+          ".battle-energy",
+          ".battle-calm",
+          ".sticker-dialogue",
+          ...(checkTouch ? [".touch-menu"] : []),
+        ];
+        for (const selector of guardSelectors) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(stripBox, box),
+              `.battle-pins-strip overlaps ${selector} at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+
+        if (checkTouch) {
+          const docOverflow = await page.evaluate(
+            (w) => document.documentElement.scrollWidth > w,
+            width,
+          );
+          expect(docOverflow).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(160);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyOverflow(1280, 720, "art/review/m607-battle-pins-overflow-1280.jpg", false);
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyOverflow(874, 402, "art/review/m607-battle-pins-overflow-874.jpg", true);
 
         expect(errors).toEqual([]);
       } finally {

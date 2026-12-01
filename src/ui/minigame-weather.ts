@@ -136,6 +136,7 @@ export function createMinigameWeatherLayer(
   fx.setAttribute("aria-hidden", "true");
   fx.hidden = true;
   const pill = element("div", `minigame-weather-pill is-${variant}`, host);
+  pill.setAttribute("role", "status");
   pill.setAttribute("aria-live", "polite");
   pill.setAttribute("aria-atomic", "true");
   pill.hidden = true;
@@ -179,11 +180,9 @@ export function createMinigameWeatherLayer(
         flavor.hidden = tag.length === 0;
         setText(boost, boostTag);
         boost.hidden = boostTag.length === 0;
-        setAttribute(
-          pill,
-          "title",
-          `${info.label} — ${tag}${boostTag !== "" ? ` · ${boostTag}` : ""}`,
-        );
+        const summary = `${info.label} — ${tag}${boostTag !== "" ? ` · ${boostTag}` : ""}`;
+        setAttribute(pill, "title", summary);
+        setAttribute(pill, "aria-label", summary);
       }
     },
   };

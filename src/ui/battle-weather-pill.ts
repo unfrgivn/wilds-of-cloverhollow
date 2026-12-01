@@ -36,6 +36,7 @@ export function createBattleWeatherPill(hud: HTMLElement): {
           lastKey = "";
           root.removeAttribute("data-weather");
           root.removeAttribute("aria-label");
+          root.removeAttribute("title");
           iconSlot.replaceChildren();
         }
         return;
@@ -44,8 +45,10 @@ export function createBattleWeatherPill(hud: HTMLElement): {
       const key = `${weather.kind}|${weather.label}|${weather.summary}`;
       if (key === lastKey) return;
       lastKey = key;
+      const summary = `${weather.label}: ${weather.summary} Calm resonance`;
       setAttribute(root, "data-weather", weather.kind);
-      setAttribute(root, "aria-label", `${weather.label}: ${weather.summary} Calm resonance`);
+      setAttribute(root, "aria-label", summary);
+      setAttribute(root, "title", summary);
       iconSlot.replaceChildren(minigameWeatherIcon(weather.kind));
       setText(label, weather.label);
       setText(bonus, weather.summary);

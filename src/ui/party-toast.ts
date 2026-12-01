@@ -1,5 +1,5 @@
 import "./party-toast.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { createPausableToastTimer } from "./toast-pause";
 
@@ -81,7 +81,7 @@ export function createPartyToast(root: HTMLElement): PartyToast {
   };
   const hideNow = (): void => {
     active = null; toast.hidden = true; toast.removeAttribute("data-party-id");
-    toast.style.removeProperty("--party-accent"); emblemWrap.replaceChildren();
+    setStyle(toast, "--party-accent", ""); emblemWrap.replaceChildren();
     count.hidden = true; count.classList.remove("is-complete");
     setText(count, ""); setText(title, ""); setText(role, "");
   };
@@ -93,7 +93,7 @@ export function createPartyToast(root: HTMLElement): PartyToast {
     const { spec, partySize } = next;
     if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
     active = spec; setAttribute(toast, "data-party-id", spec.id);
-    toast.style.setProperty("--party-accent", spec.accent);
+    setStyle(toast, "--party-accent", spec.accent);
     emblemWrap.replaceChildren(createPortraitMedallion(spec.id, "happy", {
       size: 34, className: "party-toast-medallion", accent: spec.accent,
     }));

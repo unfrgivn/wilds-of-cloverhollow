@@ -3,7 +3,7 @@ import {
   HEART_TO_HEARTS, heartToHeartMeta,
   type HeartToHeartEntry, type HeartToHeartId, type HeartToHeartSummary,
 } from "../core/heart-to-hearts";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
 import { createPausableToastTimer } from "./toast-pause";
 
@@ -76,7 +76,7 @@ export function createHeartToast(root: HTMLElement): HeartToast {
   const hideNow = (): void => {
     active = null; toast.hidden = true;
     toast.removeAttribute("data-heart-id");
-    toast.style.removeProperty("--heart-accent");
+    setStyle(toast, "--heart-accent", "");
     emblemWrap.replaceChildren();
     count.hidden = true; count.classList.remove("is-complete");
     setText(count, ""); setText(title, ""); setText(pin, "");
@@ -91,7 +91,7 @@ export function createHeartToast(root: HTMLElement): HeartToast {
     active = entry;
     const meta = heartToHeartMeta(entry.id, revealed);
     setAttribute(toast, "data-heart-id", entry.id);
-    toast.style.setProperty("--heart-accent", meta.accent);
+    setStyle(toast, "--heart-accent", meta.accent);
     emblemWrap.replaceChildren(createPortraitMedallionStack(heartToastCastIds(entry.id), "happy", {
       size: 28, className: "heart-toast-portraits",
     }));

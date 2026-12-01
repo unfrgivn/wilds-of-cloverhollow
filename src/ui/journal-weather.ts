@@ -1,6 +1,6 @@
 import "./journal-weather.css";
 import "./journal-curator-medallions.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
   stepGridCardIndex,
@@ -111,7 +111,7 @@ export function createJournalWeatherAlmanac(options?: {
     const active = getCozyWeatherMode(); resetBtn.hidden = active === "auto";
     setText(activePill, weatherModeLabel(active)); setAttribute(card, "data-weather-mode", active);
     for (const [m, b] of modeButtons) setAttribute(b, "aria-pressed", String(m === active));
-    effectsCard.style.borderLeftColor = MODE_META[active].accent;
+    setStyle(effectsCard, "border-left-color", MODE_META[active].accent);
     setText(fishVal, weatherFishForecastNote(active));
     setText(battleVal, weatherBattleForecastNote(active));
     setText(playVal, weatherCompanionPlayNote(active));

@@ -1,5 +1,5 @@
 import type { BattleAmbush } from "../core";
-import { element, setText } from "./dom";
+import { element, setStyle, setText } from "./dom";
 import {
   classifyBattlePopup,
   type BattlePopupKind,
@@ -98,10 +98,11 @@ export function createBattlePopupsLayer(parent: HTMLElement): BattlePopupsLayer 
     node.dataset.popupKind = spec.kind;
     node.dataset.popupLane = String(lane);
     setText(node, spec.text);
-    node.style.setProperty("--popup-dx", `${dx}px`);
-    node.style.setProperty("--popup-dy", `${dy}px`);
+    setStyle(node, "--popup-dx", `${dx}px`);
+    setStyle(node, "--popup-dy", `${dy}px`);
     if (compact) {
-      Object.assign(node.style, { fontSize: "14px", padding: "2px 9px", borderWidth: "3px" });
+      setStyle(node, "font-size", "14px"); setStyle(node, "padding", "2px 9px");
+      setStyle(node, "border-width", "3px");
     }
     root.append(node);
     const entry: ActivePopup = {

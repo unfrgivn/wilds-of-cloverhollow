@@ -1610,14 +1610,18 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       "btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / ${NOTE_DIR_KEYS[note]})`;",
     );
     const journalOptionsSrc = readFileSync("src/ui/journal-options.ts", "utf8");
+    const journalOptionsDomSrc = readFileSync("src/ui/journal-options-dom.ts", "utf8");
     expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(journalOptionsSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');
-    expect(journalOptionsSrc).toContain('nextTrack.title = "Next track (] / →)";');
-    expect(journalOptionsSrc).toContain('nowPlaying.title = "Return to area music (Enter / R)";');
+    expect(journalOptionsDomSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(journalOptionsDomSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');
+    expect(journalOptionsDomSrc).toContain('nextTrack.title = "Next track (] / →)";');
+    expect(journalOptionsDomSrc).toContain(
+      'nowPlaying.title = "Return to area music (Enter / R)";',
+    );
     expect(journalOptionsSrc).toContain(
       'jukeboxBrowsing ? "Return to area music (Enter / R)" : jukeboxLabel',
     );
-    expect(journalOptionsSrc).toContain(
+    expect(journalOptionsDomSrc).toContain(
       "button.title = `${ariaLabel} (← / → · Home / End)`;",
     );
     for (const tooltip of [
@@ -1631,7 +1635,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'optReducedMotion.title = "Toggle Reduced Motion";',
       'photoBtn.title = "Enter Photo Mode (P)";',
     ]) {
-      expect(journalOptionsSrc, tooltip).toContain(tooltip);
+      expect(journalOptionsDomSrc, tooltip).toContain(tooltip);
     }
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
@@ -2881,6 +2885,48 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/pointer-hold-math.ts"));
     expect(matchedPointerMath?.name).toBe("ui-overlays");
+
+    // Milestone 649 / Track E19IL: Permanent 10-File Toast/Popup/Preview/Visualizer/Weather +
+    // journal-options-dom.ts Zero-Churn setStyle Gate & 100% 9-of-9 Whole-Game Toasts Closure.
+    const setStyleM649Files = [
+      "src/ui/blessing-toast.ts",
+      "src/ui/gem-toast.ts",
+      "src/ui/heart-toast.ts",
+      "src/ui/party-toast.ts",
+      "src/ui/ribbon-toast.ts",
+      "src/ui/battle-popups.ts",
+      "src/ui/arcade-popups.ts",
+      "src/ui/photo-frame-preview.ts",
+      "src/ui/journal-jukebox-visualizer.ts",
+      "src/ui/journal-weather.ts",
+      "src/ui/journal-options-dom.ts",
+    ] as const;
+    for (const file of setStyleM649Files) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} <= 255`).toBeLessThanOrEqual(255);
+      expect(src, `${file} uses setStyle`).toContain("setStyle(");
+      expect(src, `${file} zero direct .style.`).not.toContain(".style.");
+      expect(src, `${file} zero direct .style`).not.toMatch(/\.style\b/);
+    }
+    expect(readFileSync("src/ui/journal-weather.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(200);
+    const allNineToasts = [
+      "src/ui/ribbon-toast.ts",
+      "src/ui/blessing-toast.ts",
+      "src/ui/heart-toast.ts",
+      "src/ui/gem-toast.ts",
+      "src/ui/party-toast.ts",
+      "src/ui/skill-toast.ts",
+      "src/ui/overworld-vitals.ts",
+      "src/ui/save-toast.ts",
+      "src/ui/postcard.ts",
+    ] as const;
+    expect(allNineToasts).toHaveLength(9);
+    for (const toastFile of allNineToasts) {
+      const src = readFileSync(toastFile, "utf8");
+      expect(src, `${toastFile} zero direct .style.`).not.toContain(".style.");
+      expect(src, `${toastFile} zero direct .style`).not.toMatch(/\.style\b/);
+    }
 
     expect(violations).toEqual([]);
   });

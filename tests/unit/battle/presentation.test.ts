@@ -2941,8 +2941,8 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     expect(popupsSrc).toContain("if (active.side !== spec.side) continue;");
     expect(popupsSrc).toContain("active.burstId !== burstId");
     expect(popupsSrc).toContain("node.dataset.popupLane = String(lane);");
-    expect(popupsSrc).toContain('node.style.setProperty("--popup-dx", `${dx}px`);');
-    expect(popupsSrc).toContain('node.style.setProperty("--popup-dy", `${dy}px`);');
+    expect(popupsSrc).toContain('setStyle(node, "--popup-dx", `${dx}px`);');
+    expect(popupsSrc).toContain('setStyle(node, "--popup-dy", `${dy}px`);');
     const matchedPopups = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-popups.ts"));

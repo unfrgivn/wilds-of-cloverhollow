@@ -1,5 +1,5 @@
 import "./arcade-popups.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 
 export const ARCADE_POPUP_LANE_STRIDE_DESKTOP = 60;
 export const ARCADE_POPUP_LANE_STRIDE_COMPACT = 38;
@@ -209,10 +209,11 @@ export function createArcadePopupLayer(host: HTMLElement): ArcadePopupLayer {
     node.dataset.popupKind = spec.kind;
     node.dataset.popupLane = String(lane);
     setText(node, spec.text);
-    node.style.setProperty("--arcade-popup-dx", `${dx}px`);
-    node.style.setProperty("--arcade-popup-dy", `${dy}px`);
+    setStyle(node, "--arcade-popup-dx", `${dx}px`);
+    setStyle(node, "--arcade-popup-dy", `${dy}px`);
     if (compact) {
-      Object.assign(node.style, { fontSize: "15px", padding: "3px 11px", borderWidth: "3px" });
+      setStyle(node, "font-size", "15px"); setStyle(node, "padding", "3px 11px");
+      setStyle(node, "border-width", "3px");
     }
     layer.append(node);
     const entry: ActivePopup = { node, lane, timer: 0 };

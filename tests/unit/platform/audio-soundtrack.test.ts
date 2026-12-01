@@ -62,7 +62,22 @@ import {
   effectRecipes,
   type CompanionAudioEffect,
 } from "../../../src/platform/audio-effects";
-import { resolveCueRecipe } from "../../../src/platform/audio-playback";
+import {
+  ambientChatterSegments,
+  extractBlipChar,
+  resolveCueRecipe,
+  scaleChoiceRecipe,
+  scaleRecipePitch,
+  voiceBlipSegments,
+} from "../../../src/platform/audio-playback";
+import {
+  ambientChatterSegments as ambientChatterSegmentsDirect,
+  extractBlipChar as extractBlipCharDirect,
+  resolveCueRecipe as resolveCueRecipeDirect,
+  scaleChoiceRecipe as scaleChoiceRecipeDirect,
+  scaleRecipePitch as scaleRecipePitchDirect,
+  voiceBlipSegments as voiceBlipSegmentsDirect,
+} from "../../../src/platform/audio-cue-recipes-pitch";
 import { soundCueRecipe, soundCueRecipes } from "../../../src/platform/audio-recipes";
 import { worldCueRecipes } from "../../../src/platform/audio-cue-recipes-world";
 import { chunkGroups } from "../../../vite.config";
@@ -1178,4 +1193,26 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       expect(tonalFreqs("encore-trophy")).toEqual([392, 493.88, 587.33, 739.99, 880, 1174.66]);
     },
   );
+
+  it("splits audio-cue-recipes-pitch with zero cycles and Web-Audio-free helpers (M649)", () => {
+    expect(extractBlipChar).toBe(extractBlipCharDirect);
+    expect(voiceBlipSegments).toBe(voiceBlipSegmentsDirect);
+    expect(ambientChatterSegments).toBe(ambientChatterSegmentsDirect);
+    expect(scaleChoiceRecipe).toBe(scaleChoiceRecipeDirect);
+    expect(scaleRecipePitch).toBe(scaleRecipePitchDirect);
+    expect(resolveCueRecipe).toBe(resolveCueRecipeDirect);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/platform/audio-cue-recipes-pitch.ts"));
+    expect(matched?.name).toBe("audio-scores");
+
+    const playbackSrc = readFileSync("src/platform/audio-playback.ts", "utf8");
+    const pitchSrc = readFileSync("src/platform/audio-cue-recipes-pitch.ts", "utf8");
+    expect(playbackSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(pitchSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(pitchSrc).not.toMatch(/from\s+["']\.\/audio-playback["']/);
+    expect(pitchSrc).not.toContain("AudioContext");
+    expect(playbackSrc).toContain('from "./audio-cue-recipes-pitch"');
+  });
 });

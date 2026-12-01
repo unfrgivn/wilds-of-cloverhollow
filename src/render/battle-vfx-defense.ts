@@ -2,11 +2,9 @@ import type { Battle } from "../core";
 import type {
   BattleVfxAnchor, BattleVfxBlend, BattleVfxParticle, BattleVfxTexture,
 } from "./battle-vfx";
-
 export type BattleDefenseVfxKind =
   | "lucky-dodge" | "counter-bell" | "treat-saver"
   | "revive" | "bubble-block" | "encore-sparkle" | "shield-up";
-
 export const DEFENSE_VFX_TINTS: Readonly<Record<BattleDefenseVfxKind, readonly number[]>> = {
   "lucky-dodge": [0x9be8be, 0x8be2f7, 0xffe97a, 0xd8fff0],
   "counter-bell": [0xffe066, 0xffb84d, 0xffa6c4, 0xfff5c4],

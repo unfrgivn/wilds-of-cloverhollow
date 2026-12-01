@@ -4,9 +4,7 @@ import {
   MUSIC_HARMONY_TINTS, pickTint, ROSIE_MOTE_TINTS, SUNLIT_MOTE_TINTS, wrap,
   type AtmosphereOptions, type AtmosphereParticle,
 } from "./atmosphere-shared";
-
 type SunbeamSpec = { base: number; amp: number; freq: number; phase: number; tint: number };
-
 function addSunbeams(
   out: AtmosphereParticle[], beams: readonly [number, number, number][],
   tick: number, spec: SunbeamSpec,
@@ -19,7 +17,6 @@ function addSunbeams(
     });
   });
 }
-
 /**
  * Pure deterministic atmosphere particle evaluator for friend homes, cottages,
  * cabins, and sunlit school/clubhouse rooms. Returns `null` for other areas.
@@ -34,7 +31,6 @@ export function evaluateRoomAtmosphere(
   const tick = options?.reducedMotion === true ? 0 : rawTick;
   const out: AtmosphereParticle[] = [];
   const seed = areaSeed(areaId);
-
   if (areaId === "sue-cottage") {
     // Soft aqua-mint glow halo over Sue's sea-glass jar lamp (756, 305), emissive over dusk.
     const lampPulse = 0.22 + 0.03 * Math.sin(tick * 0.045);
@@ -79,7 +75,6 @@ export function evaluateRoomAtmosphere(
     });
     return out;
   }
-
   if (areaId === "jordan-cabin") {
     // Crisp snowy window sunbeam slanting across the cabin floorboards.
     const beamAlpha = 0.062 + 0.008 * Math.sin(tick * 0.016);

@@ -24,7 +24,6 @@ import {
 import { createPreferenceStore } from "./preference-store";
 import { applyExpressionProsody, blipFrequency, dialogueProsody } from "./voices";
 import { resolveSoundtrackWeather, type ActiveWeatherKind } from "./weather-ambience";
-
 export {
   audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
   effectRecipe, projectMusicMix, resolveSoundtrackWeather, shouldResumeAudioOnVisible,
@@ -32,7 +31,6 @@ export {
   type AudioSfxRouterDeps, type AudioState, type CompanionAudioEffect, type MusicAdaptiveState,
   type SoundLogEntry, type SoundPlayContext,
 };
-
 export type MusicDebugInfo = {
   track: MusicTrack; ambience: AmbienceBed; weather: ActiveWeatherKind;
   duck: boolean; title: string; playing: boolean; muted: boolean;
@@ -41,13 +39,11 @@ export type MusicDebugInfo = {
     journalWarm: boolean; lanternLayer: boolean; tensionLayer: boolean; filterCutoffHz: number;
   };
 };
-
 const DEFAULT_ADAPTIVE_STATE: MusicAdaptiveState = {
   journalWarm: false, lanternLayer: false, tensionLayer: false,
   filterCutoffHz: OPEN_FILTER_HZ, duckGain: 1,
   ambienceFilterHz: AMBIENCE_OPEN_FILTER_HZ, ambienceGainScale: 1,
 };
-
 export type AudioController = {
   play: (cue: SoundCue, tick: number, context?: SoundPlayContext) => SoundLogEntry;
   playAmbientChatter: (speaker: string) => void;
@@ -63,7 +59,6 @@ export type AudioController = {
   music: () => MusicDebugInfo; log: () => SoundLogEntry[];
   state: () => AudioState; dispose: () => void;
 };
-
 const preferenceKey = "cloverhollow-audio";
 
 // The context is made at boot and resumed at every chance: browsers keep it

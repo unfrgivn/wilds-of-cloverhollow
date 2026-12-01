@@ -55,18 +55,15 @@ export {
   type PartyBanterOutcome,
   type PartyLifeEntry,
 } from "./npc-party";
-
 export type ToolEventOutcome = {
   event: NpcToolEvent;
   bubble: NpcChatterBubble | null;
 };
-
 const TOOL_CYCLE_TICKS = 180;
 const TOOL_TURN0_END = 84;
 const TOOL_TURN1_START = 96;
 const TOOL_TURN1_END = 180;
 const TOOL_SINGLE_LASSO_END = 108;
-
 export function profileForNpc(world: World, npc: Npc): NpcProfile {
   return world.npcProfiles[npc.id] ?? {
     id: npc.id,
@@ -79,7 +76,6 @@ export function profileForNpc(world: World, npc: Npc): NpcProfile {
     rules: [],
   };
 }
-
 export function makeNpcBubble(
   npc: Npc,
   point: Point,
@@ -103,7 +99,6 @@ export function makeNpcBubble(
     alpha: clamp01(alpha),
   };
 }
-
 export function evaluateToolEventForTrigger(
   world: World,
   state: State,

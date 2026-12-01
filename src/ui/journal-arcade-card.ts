@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import { CHAMPION_BADGE_MARKUP, type ArcadeLedgerFilter } from "./journal-arcade-helpers";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
 import { createPortraitMedallion } from "./portrait-medallion";
@@ -50,7 +50,7 @@ export function buildGameCard(entry: ValleyGameEntry): HTMLElement {
   setAttribute(card, "data-game", entry.id); setAttribute(card, "data-stars", String(entry.stars));
   const summary = formatValleyGameCardSummary(entry);
   setAttribute(card, "aria-label", summary); setAttribute(card, "title", summary);
-  if (entry.played) card.style.borderLeftColor = entry.accent;
+  if (entry.played) setStyle(card, "border-left-color", entry.accent);
   const portraitWrap = element("div", "journal-arcade-portrait-wrap", card);
   portraitWrap.append(createPortraitMedallion(
     entry.hostCast, gameHostExpression(entry.stars),

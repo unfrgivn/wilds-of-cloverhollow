@@ -241,11 +241,7 @@ const roadScore: Score = {
         [46, 53], [45, 53], [43, 50], [48, 43], [50, 45], [46, 53], [48, 43], [41, 41],
       ], 16, 8, 6, 6, 0.62, 0.52) },
     { voice: "shaker", gain: 0.17, notes: pulseBars(16, 16, [
-        [2, 76, 1, 0.28], [6, 82, 1, 0.36], [10, 76, 1, 0.28], [14, 84, 1, 0.34],
-      ]) },
-  ],
-};
-
+        [2, 76, 1, 0.28], [6, 82, 1, 0.36], [10, 76, 1, 0.28], [14, 84, 1, 0.34] ]) } ] };
 export const expansionScores = {
   loft: loftScore, bloom: bloomScore, road: roadScore, island: islandScore,
   summit: sanctuaryScores.summit, taco: sanctuaryScores.taco, festival: sanctuaryScores.festival,

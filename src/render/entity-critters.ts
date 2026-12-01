@@ -223,16 +223,11 @@ export class OverworldCritterAmbientLayer {
       sprite.visible = texture !== undefined;
       if (texture === undefined) {
         if (shadow !== null) shadow.visible = false;
-        if (glow !== null) glow.visible = false;
-        continue;
+        if (glow !== null) glow.visible = false; continue;
       }
-      sprite.texture = texture;
-      sprite.position.set(position.x, position.y);
-      const scale = flyer.size / 96;
-      sprite.scale.set(position.flip ? -scale : scale, scale);
-      const visual = computeFlyerVisual(
-        flyer, position, reducedMotion ? 0 : tick, reducedMotion,
-      );
+      sprite.texture = texture; sprite.position.set(position.x, position.y);
+      const scale = flyer.size / 96; sprite.scale.set(position.flip ? -scale : scale, scale);
+      const visual = computeFlyerVisual(flyer, position, reducedMotion ? 0 : tick, reducedMotion);
       if (shadow !== null) {
         shadow.visible = showEffects && visual.shadow !== null;
         if (visual.shadow !== null) applyShadow(shadow, visual.shadow);

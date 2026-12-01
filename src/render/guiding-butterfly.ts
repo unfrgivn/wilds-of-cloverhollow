@@ -68,13 +68,10 @@ function buildButterflyTexture(): Texture | null {
     ctx.fill();
     ctx.lineWidth = 1.1;
     ctx.stroke();
-
     ctx.restore();
   };
-
   drawWingSide(-1);
   drawWingSide(1);
-
   // Warm cocoa ink body & head
   ctx.fillStyle = "#47321f";
   ctx.beginPath();
@@ -83,13 +80,11 @@ function buildButterflyTexture(): Texture | null {
   ctx.beginPath();
   ctx.arc(0, -10, 3.4, 0, Math.PI * 2);
   ctx.fill();
-
   // Warm cream belly highlight
   ctx.fillStyle = "#f7d58b";
   ctx.beginPath();
   ctx.ellipse(0, 1, 1.2, 5.4, 0, 0, Math.PI * 2);
   ctx.fill();
-
   ctx.restore();
   return new Texture({
     source: new CanvasSource({

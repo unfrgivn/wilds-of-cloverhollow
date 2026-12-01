@@ -1,6 +1,6 @@
 import "./journal-chronicle-puzzles.css";
 import type { PuzzleLedgerEntry, PuzzleLedgerSummary } from "../core/puzzle-ledger";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createJournalMeterBar } from "./journal-meter-bar";
 
 export type PuzzlesTabCopy = {
@@ -114,7 +114,7 @@ export function buildPuzzleCard(entry: PuzzleLedgerEntry): HTMLElement {
   setAttribute(card, "data-puzzle", entry.id); setAttribute(card, "data-puzzle-area", entry.areaId);
   setAttribute(card, "data-puzzle-solved", String(entry.solved));
   setAttribute(card, "aria-label", summary); setAttribute(card, "title", summary);
-  card.style.setProperty("--puzzle-accent", entry.accent);
+  setStyle(card, "--puzzle-accent", entry.accent);
   const head = element("div", "journal-chronicle-row", card);
   element("span", "journal-puzzle-title", head).textContent = entry.title;
   const pillCls = `journal-chronicle-pill ${entry.solved ? "is-done" : "is-muted"}`;

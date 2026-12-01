@@ -1,5 +1,5 @@
 import "./journal-jukebox-liner.css";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   JUKEBOX_ALBUM, jukeboxTracks, type JukeboxTrack, type TrackAlbumMeta,
 } from "../core/music";
@@ -95,11 +95,11 @@ export function buildTrackCard(
   setAttribute(btn, "data-track", meta.track);
   setAttribute(btn, "data-category", meta.category);
   setAttribute(btn, "aria-pressed", "false");
-  btn.style.borderLeftColor = meta.accent;
+  setStyle(btn, "border-left-color", meta.accent);
 
   const num = element("span", "journal-album-num", btn);
   num.textContent = numLabel;
-  num.style.borderColor = meta.accent;
+  setStyle(num, "border-color", meta.accent);
   const copy = element("span", "journal-album-copy", btn);
   const top = element("span", "journal-album-top", copy);
   element("span", "journal-album-name", top).textContent = meta.title;

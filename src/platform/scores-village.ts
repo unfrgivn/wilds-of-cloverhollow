@@ -1,8 +1,7 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 // 18. Lodge: "Hearth & Cocoa" — 100 BPM, 3/4 F major fireside chalet waltz (16 bars)
 const lodgeScore: Score = {
-  bpm: 100, stepsPerBar: 12, bars: 16,
-  tracks: [
+  bpm: 100, stepsPerBar: 12, bars: 16, tracks: [
     { voice: "piano", gain: 0.48, notes: waltzAccomp([
         [53, [60, 65, 69]], [52, [60, 64, 67]], // Fmaj, C/E
         [50, [57, 62, 65]], [46, [58, 62, 65]], // Dm, Bb
@@ -11,15 +10,12 @@ const lodgeScore: Score = {
         [46, [58, 62, 65, 69]], [48, [55, 60, 64, 69]], // Bbmaj7, C6
         [57, [60, 64, 67]], [50, [57, 60, 65]], // Am7, Dm7
         [55, [58, 62, 65]], [46, [55, 58, 62]], // Gm7, Bb6
-        [48, [55, 58, 62, 64]], [53, [60, 65, 69]], // C9, Fmaj
-      ], 0.5) },
+        [48, [55, 58, 62, 64]], [53, [60, 65, 69]] ], 0.5) },
     { voice: "celesta", gain: 0.58, notes: [
-        // Section A: snow on the chalet windowpane (bars 0-3)
         ...phrase(0, [
           [0, 72, 4, 0.72], [4, 69, 4, 0.68], [8, 74, 4, 0.74], [12, 72, 6, 0.76],
           [18, 70, 2, 0.66], [20, 67, 4, 0.7], [24, 69, 4, 0.72], [28, 72, 4, 0.74],
           [32, 77, 4, 0.78], [36, 74, 8, 0.76], [44, 72, 4, 0.68] ]),
-        // Section A': cocoa steam & amber lamplight (bars 4-7)
         ...phrase(48, [
           [0, 70, 4, 0.72], [4, 74, 4, 0.76], [8, 79, 4, 0.8], [12, 76, 6, 0.76],
           [18, 74, 2, 0.68], [20, 72, 4, 0.72], [24, 69, 4, 0.72], [28, 72, 4, 0.74],

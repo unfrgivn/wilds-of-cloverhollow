@@ -232,23 +232,19 @@ export function blipFrequency(
   const duration = effective.durationScale === undefined ? voice.duration
     : Number((voice.duration * effective.durationScale).toFixed(4));
   const baseGlide = effective.steadyGlide === true && voice.glide !== undefined
-    ? 1 + (voice.glide - 1) * 0.45 : (voice.glide ?? 1);
-  const hasGlide = voice.glide !== undefined || effective.glideScale !== 1;
-  const endFrequency = hasGlide
-    ? Number((frequency * baseGlide * effective.glideScale).toFixed(2)) : undefined;
-  return {
-    frequency, endFrequency, wave: voice.wave, duration, gain, harmonic: voice.harmonic,
-  };
+    ? 1 + (voice.glide - 1) * 0.45 : (voice.glide ?? 1),
+    hasGlide = voice.glide !== undefined || effective.glideScale !== 1,
+    endFrequency = hasGlide
+      ? Number((frequency * baseGlide * effective.glideScale).toFixed(2)) : undefined;
+  return { frequency, endFrequency, wave: voice.wave, duration, gain, harmonic: voice.harmonic };
 }
 export function trackScaleNotes(track: MusicTrack): readonly number[] {
   return TRACK_SCALES[track];
 }
 // Deterministic per-stride organic pitch variation in [0.94, 1.06] (zero Math.random).
 export function footstepPitchFactor(tick: number): number {
-  const step = Math.trunc(tick);
-  let hash = Math.imul(step ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+  let hash = Math.imul(Math.trunc(tick) ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
   hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35) >>> 0;
   hash = (hash ^ (hash >>> 16)) >>> 0;
-  const unit = hash / 0xffffffff;
-  return Number((0.94 + unit * 0.12).toFixed(4));
+  return Number((0.94 + (hash / 0xffffffff) * 0.12).toFixed(4));
 }

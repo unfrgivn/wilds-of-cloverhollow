@@ -209,16 +209,13 @@ function renderGalleryState(): void {
     : { visible: state === "battle-reward", title: "NEW STICKER!", name: "Fountain Frog",
       image: { src: frogAtlasSrc, frame: { x: 0, y: 512, w: 512, h: 512 },
         atlas: { w: 1536, h: 1024 } } });
-  credits.render({
-    visible: creditsState,
-    entries: creditsEntries.map((entry) => ({ ...entry, image: creditImage(entry.image) })),
-  });
+  credits.render({ visible: creditsState,
+    entries: creditsEntries.map((entry) => ({ ...entry, image: creditImage(entry.image) })) });
   if (creditsState) document.documentElement.dataset.credits = "open";
   else delete document.documentElement.dataset.credits;
   arcade.render(gameView);
-  prompt.render({
-    label: "TALK", x: window.innerWidth / 2, y: window.innerHeight / 2, visible: state === "prompt",
-  });
+  prompt.render({ label: "TALK", x: window.innerWidth / 2, y: window.innerHeight / 2,
+    visible: state === "prompt" });
   if (!dialogueShown) dialogue.hide();
   else if (battleState) dialogue.render(galleryBattleDialogue(state, galleryTalk));
   else if (gameView !== null)

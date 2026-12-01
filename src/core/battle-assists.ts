@@ -17,7 +17,6 @@ import { fluteTierBonuses, lassoTierBonuses } from "./workbench";
 export { addTreat, applyItemTags, applyPlainSnack, applyRecoverAction, applySpecialtyTreat,
   battleMessage, consumeTreat, moveOn, purchaseSnack, purchaseTreat, restTurn, stepAllyTarget,
   stepRecoverCommand, stepTreatMenu } from "./battle-items";
-
 export function stepFluteAssist(
   world: World,
   state: State,
@@ -99,7 +98,6 @@ export function stepFluteAssist(
   }
   return { ...healed.state, battle: battleMessage(updated, assist.lines[kind], "command") };
 }
-
 export function stepLassoAssist(
   world: World,
   state: State,

@@ -211,27 +211,21 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
           if (bookmarks.handleKeydown(event)) { deps.clearKeyboardTaps(); deps.invalidate(); }
           return;
         }
-        if (
-          mode === null || event.ctrlKey || event.metaKey || event.altKey ||
+        if (mode === null || event.ctrlKey || event.metaKey || event.altKey ||
           (event.target instanceof HTMLElement &&
-            event.target.closest("input, textarea, select") !== null)
-        ) return;
-        if (event.repeat && event.code === "Backspace") {
-          event.preventDefault(); event.stopPropagation(); return;
-        }
+            event.target.closest("input, textarea, select") !== null)) return;
+        const cancelInput: TitleInput = {
+          up: false, down: false, left: false, right: false, confirm: false, cancel: true,
+        };
+        if (event.repeat && event.code === "Backspace")
+          { event.preventDefault(); event.stopPropagation(); return; }
         if (event.repeat) return;
         if (event.code === "KeyB") {
           event.preventDefault(); event.stopPropagation();
-          if (mode === "confirm") applyTitle({
-            up: false, down: false, left: false, right: false, confirm: false, cancel: true });
-          else openBookmarks();
-          return;
+          if (mode === "confirm") applyTitle(cancelInput); else openBookmarks(); return;
         }
         if (mode === "confirm" && event.code === "Backspace" && !event.shiftKey) {
-          event.preventDefault(); event.stopPropagation();
-          applyTitle({
-            up: false, down: false, left: false, right: false, confirm: false, cancel: true });
-          return;
+          event.preventDefault(); event.stopPropagation(); applyTitle(cancelInput); return;
         }
         if (mode === "continue") {
           const idx = modalDigitIndex(event, 3);
@@ -242,12 +236,10 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
           }
           return;
         }
-        if (mode === "fresh" && modalDigitIndex(event, 1) === 0) {
-          event.preventDefault(); event.stopPropagation(); chooseTitle("new-game"); return;
-        }
-        if (mode === "fresh" && modalDigitIndex(event, 2) === 1) {
-          event.preventDefault(); event.stopPropagation(); openBookmarks();
-        }
+        if (mode === "fresh" && modalDigitIndex(event, 1) === 0)
+          { event.preventDefault(); event.stopPropagation(); chooseTitle("new-game"); return; }
+        if (mode === "fresh" && modalDigitIndex(event, 2) === 1)
+          { event.preventDefault(); event.stopPropagation(); openBookmarks(); }
       });
     },
   };

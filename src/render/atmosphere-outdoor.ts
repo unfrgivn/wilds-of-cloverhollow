@@ -233,15 +233,8 @@ export function evaluateOutdoorAtmosphere(
       const y = cy + Math.sin(phase * 2) * 42;
       const flutter = 0.55 + 0.45 * Math.abs(Math.sin(tick * 0.18 + i * 2));
       out.push({
-        layer: "over",
-        texture: "petal",
-        blend: "normal",
-        x,
-        y,
-        scaleX: 0.42 * flutter,
-        scaleY: 0.42,
-        rotation: Math.cos(phase) * 0.35,
-        alpha: 0.62,
+        layer: "over", texture: "petal", blend: "normal", x, y,
+        scaleX: 0.42 * flutter, scaleY: 0.42, rotation: Math.cos(phase) * 0.35, alpha: 0.62,
         tint: pickTint(BUTTERFLY_TINTS, i),
       });
     }

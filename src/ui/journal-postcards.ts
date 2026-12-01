@@ -20,36 +20,37 @@ export type JournalPostcardsAlbum = { overlay: HTMLDivElement; treasuresBtn: HTM
   open: (returnTarget?: HTMLElement | null) => void; sync: () => void; close: () => void;
   clear: () => void; isOpen: () => boolean; stepTab: (delta: -1 | 1) => boolean;
   handleKeydown: (event: KeyboardEvent) => boolean };
-const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
-  node !== null && node.isConnected && node.closest("[hidden]") === null;
+const isFocusable = (n: HTMLElement | null): n is HTMLElement =>
+  !!n && n.isConnected && n.closest("[hidden]") === null;
 export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): JournalPostcardsAlbum {
-  const options = o, overlay = element("div", "journal-postcards-overlay"),
-    card = element("article", "journal-postcards-card", overlay),
-    head = element("div", "journal-postcards-head", card),
-    titleWrap = element("div", "journal-postcards-title-wrap", head),
-    countPill = element("span", "journal-postcards-count", titleWrap), mkBtn = makePostcardButton,
+  const el = element, sa = setAttribute, options = o,
+    overlay = el("div", "journal-postcards-overlay"),
+    card = el("article", "journal-postcards-card", overlay),
+    head = el("div", "journal-postcards-head", card),
+    titleWrap = el("div", "journal-postcards-title-wrap", head),
+    countPill = el("span", "journal-postcards-count", titleWrap), mkBtn = makePostcardButton,
     closeBtn = mkBtn("journal-postcards-close", "Close Postcard Album", "×"),
     frameBar = createPostcardFrameBar(() => options?.onAction?.());
-  overlay.hidden = true; card.tabIndex = -1; setAttribute(card, "role", "dialog");
-  setAttribute(card, "aria-modal", "true"); setAttribute(card, "aria-label", "Postcard Album");
-  setAttribute(card, "data-album-mode", "grid"); setAttribute(card, "data-album-count", "0");
-  element("h3", "journal-postcards-title", titleWrap).textContent = "POSTCARD ALBUM";
-  titleWrap.append(countPill); countPill.setAttribute("aria-live", "polite");
-  countPill.setAttribute("aria-atomic", "true"); titleWrap.prepend(
+  overlay.hidden = true; card.tabIndex = -1; sa(card, "role", "dialog");
+  sa(card, "aria-modal", "true"); sa(card, "aria-label", "Postcard Album");
+  sa(card, "data-album-mode", "grid"); sa(card, "data-album-count", "0");
+  el("h3", "journal-postcards-title", titleWrap).textContent = "POSTCARD ALBUM";
+  titleWrap.append(countPill); sa(countPill, "aria-live", "polite");
+  sa(countPill, "aria-atomic", "true"); titleWrap.prepend(
     createPortraitMedallion("fae", "happy", { size: 32, className: "journal-postcards-curator" }),
     makePostcardSvg("journal-postcards-emblem", "0 0 32 32", HEADER_POSTCARD_ALBUM_MARKUP));
   head.append(closeBtn); card.append(frameBar.element);
   let activeFilter: PostcardFilterId = "all", visibleEntries: readonly SavedPostcard[] = [];
   const lb = (k: string, p: HTMLElement, t: "div" | "span" = "div") =>
-      element(t, `journal-lightbox-${k}`, p),
+      el(t, `journal-lightbox-${k}`, p),
     filterToolbar = createPostcardsFilterToolbar((nextFilter) => {
       if (activeFilter === nextFilter) return;
       activeFilter = nextFilter; lastGridSig = ""; renderState(true); options?.onStep?.();
-    }), emptyBox = element("div", "journal-postcards-empty", card),
-    grid = element("div", "journal-postcards-grid", card),
-    lightbox = element("div", "journal-postcards-lightbox", card), lbBar = lb("bar", lightbox),
+    }), emptyBox = el("div", "journal-postcards-empty", card),
+    grid = el("div", "journal-postcards-grid", card),
+    lightbox = el("div", "journal-postcards-lightbox", card), lbBar = lb("bar", lightbox),
     lbBack = mkBtn("journal-lightbox-back", "Back to Postcard Album", "← Back to Album"),
-    lbNav = element("div", "journal-lightbox-nav"), lbPos = element("span", "journal-lightbox-pos"),
+    lbNav = el("div", "journal-lightbox-nav"), lbPos = el("span", "journal-lightbox-pos"),
     lbPrev = mkBtn("journal-lightbox-prev", "Previous postcard", "‹"),
     lbNext = mkBtn("journal-lightbox-next", "Next postcard", "›"),
     lbContent = lb("content", lightbox), lbImg = document.createElement("img"),
@@ -61,19 +62,18 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
     lbRemove = mkBtn("journal-lightbox-remove", "Remove postcard from album", "Remove"),
     treasuresBtn = mkBtn("journal-postcards-btn", "Open Postcard Album", "📷 Photos");
   card.append(filterToolbar.root); emptyBox.append(makePostcardSvg("journal-postcards-empty-icon",
-    "0 0 48 48", EMPTY_ALBUM_MARKUP)); setText(element("p", "journal-postcards-empty-title",
-    emptyBox), "No postcards tucked in yet!"); element("p", "journal-postcards-empty-note",
-    emptyBox).textContent = "Press P (or tap the camera in Options) to frame and snap a " +
-    "Cloverhollow memory."; setAttribute(grid, "role", "list"); lightbox.hidden = true;
-  setAttribute(lbPos, "aria-live", "polite"); setAttribute(lbPos, "aria-atomic", "true");
-  lbNav.append(lbPrev, lbPos, lbNext); lbBar.append(lbBack, lbNav);
-  lbImg.className = "journal-lightbox-img"; lbImg.alt = ""; lbImg.draggable = false;
-  element("div", "journal-lightbox-frame", lbContent).append(lbImg);
-  setAttribute(lbStatus, "role", "status"); setAttribute(lbStatus, "aria-live", "polite");
-  setAttribute(lbStatus, "aria-atomic", "true"); lbStatus.hidden = true;
+    "0 0 48 48", EMPTY_ALBUM_MARKUP)); setText(el("p", "journal-postcards-empty-title", emptyBox),
+    "No postcards tucked in yet!"); el("p", "journal-postcards-empty-note", emptyBox).textContent =
+    "Press P (or tap the camera in Options) to frame and snap a Cloverhollow memory.";
+  sa(grid, "role", "list"); lightbox.hidden = true; sa(lbPos, "aria-live", "polite");
+  sa(lbPos, "aria-atomic", "true"); lbNav.append(lbPrev, lbPos, lbNext);
+  lbBar.append(lbBack, lbNav); lbImg.className = "journal-lightbox-img"; lbImg.alt = "";
+  lbImg.draggable = false; el("div", "journal-lightbox-frame", lbContent).append(lbImg);
+  sa(lbStatus, "role", "status"); sa(lbStatus, "aria-live", "polite");
+  sa(lbStatus, "aria-atomic", "true"); lbStatus.hidden = true;
   lbBack.title = "Back to Postcard Album (Esc)"; lbPrev.title = "Previous postcard (← / [)";
   lbNext.title = "Next postcard (→ / ])"; lbPin.title = "Pin or unpin postcard to room walls (P)";
-  setAttribute(lbPin, "aria-pressed", "false"); lbSave.title = "Save postcard as PNG (S)";
+  sa(lbPin, "aria-pressed", "false"); lbSave.title = "Save postcard as PNG (S)";
   lbRemove.title = "Remove postcard from album"; lbActions.append(lbPin, lbSave, lbRemove);
   let openState = false, entries: SavedPostcard[] = [], selectedId: string | null = null,
     lastGridSig = "", tileButtons: HTMLButtonElement[] = [],
@@ -87,32 +87,31 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
   syncPinBtn = (entryId: string, pinnedId: string | null): void => {
     const pinned = pinnedId === entryId;
     setText(lbPin, pinned ? "★ Pinned in Room" : "☆ Pin to Room");
-    setAttribute(lbPin, "aria-pressed", pinned ? "true" : "false");
-    setAttribute(lbPin, "aria-label",
+    sa(lbPin, "aria-pressed", pinned ? "true" : "false");
+    sa(lbPin, "aria-label",
       `${pinned ? "Unpin" : "Pin"} postcard ${pinned ? "from" : "to"} Bedroom and Clubhouse walls`);
     lbPin.classList.toggle("is-pinned", pinned); },
   thumb = (item: SavedPostcard, idx: number, pinnedId: string | null): HTMLButtonElement => {
-    const isPinned = item.id === pinnedId, wrap = element("span", "journal-postcard-thumb-wrap"),
+    const isPinned = item.id === pinnedId, wrap = el("span", "journal-postcard-thumb-wrap"),
       btn = mkBtn("journal-postcard-tile", `View postcard: ${item.caption}`),
-      img = document.createElement("img"), copy = element("span", "journal-postcard-tile-copy");
-    btn.append(wrap, copy); setAttribute(btn, "role", "listitem");
-    setAttribute(btn, "data-postcard-id", item.id);
-    setAttribute(btn, "data-postcard-tilt", idx % 2 === 0 ? "left" : "right");
+      img = document.createElement("img"), copy = el("span", "journal-postcard-tile-copy");
+    btn.append(wrap, copy); sa(btn, "role", "listitem"); sa(btn, "data-postcard-id", item.id);
+    sa(btn, "data-postcard-tilt", idx % 2 === 0 ? "left" : "right");
     btn.title = `View postcard: ${item.caption}`; btn.classList.toggle("is-pinned", isPinned);
     img.className = "journal-postcard-thumb"; img.src = item.dataUrl; img.alt = item.caption;
     img.draggable = false; wrap.append(img);
-    if (isPinned) element("span", "journal-postcard-pinned-tag", wrap).textContent = "★ In Room";
-    setText(element("span", "journal-postcard-tile-caption", copy), shortTileCaption(item.caption));
+    if (isPinned) el("span", "journal-postcard-pinned-tag", wrap).textContent = "★ In Room";
+    setText(el("span", "journal-postcard-tile-caption", copy), shortTileCaption(item.caption));
     if (item.subcaption.length > 0)
-      setText(element("span", "journal-postcard-tile-sub", copy), item.subcaption);
+      setText(el("span", "journal-postcard-tile-sub", copy), item.subcaption);
     btn.addEventListener("click", () => { selectedId = item.id; clearStatus(); renderState();
-      options?.onAction?.(); lbBack.focus({ preventScroll: true }); }); return btn; },
+      options?.onAction?.(); focus(lbBack); }); return btn; },
   renderState = (forceGrid = false): void => {
     const count = entries.length, pinnedId = getPinnedPostcardId();
     setText(treasuresBtn, count > 0 ? `📷 Photos · ${count}` : "📷 Photos");
-    setAttribute(treasuresBtn, "aria-label",
+    sa(treasuresBtn, "aria-label",
       `Open Postcard Album, ${count} of ${POSTCARD_ALBUM_LIMIT} saved`);
-    setAttribute(card, "data-album-count", String(count));
+    sa(card, "data-album-count", String(count));
     setText(countPill, `${count}/${POSTCARD_ALBUM_LIMIT}`);
     countPill.classList.toggle("is-full", count >= POSTCARD_ALBUM_LIMIT);
     if (!openState) { if (!overlay.hidden) { overlay.hidden = true; clearStatus(); } return; }
@@ -123,7 +122,7 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
       : pool.findIndex((e) => e.id === selectedId);
     if (selectedId !== null && activeIdx === -1) selectedId = null;
     const inLightbox = selectedId !== null && activeIdx !== -1;
-    setAttribute(card, "data-album-mode", inLightbox ? "lightbox" : "grid");
+    sa(card, "data-album-mode", inLightbox ? "lightbox" : "grid");
     frameBar.element.hidden = inLightbox; if (!inLightbox) frameBar.sync();
     filterToolbar.root.hidden = inLightbox || count === 0;
     if (!filterToolbar.root.hidden) filterToolbar.sync(entries, pinnedId, activeFilter);
@@ -143,8 +142,7 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
   }, sync = (): void => { entries = getPostcardAlbum(); renderState(); },
     backToGrid = (restoreId?: string | null): void => {
       const id = restoreId ?? selectedId; selectedId = null; clearStatus(); renderState();
-      options?.onAction?.();
-      (tileButtons.find((b) => b.dataset.postcardId === id) ?? card).focus({ preventScroll: true });
+      options?.onAction?.(); focus(tileButtons.find((b) => b.dataset.postcardId === id) ?? card);
     }, jumpLightbox = (target: SavedPostcard | undefined): void => {
       if (target === undefined || selectedId === target.id) return;
       selectedId = target.id; clearStatus(); renderState(); options?.onStep?.();
@@ -158,9 +156,10 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
     }, closeModal = (): void => {
       if (!openState && overlay.hidden) return; const target = returnFocusEl; clear();
       options?.onClose?.(); options?.onVisibilityChange?.(false);
-      if (isFocusable(target)) target.focus({ preventScroll: true });
+      if (isFocusable(target)) focus(target);
     }, close = (): void => { if (openState) (selectedId !== null ? backToGrid : closeModal)(); },
-    onClick = (el: HTMLElement, fn: () => void) => el.addEventListener("click", fn),
+    onClick = (n: HTMLElement, fn: () => void) => n.addEventListener("click", fn),
+    focus = (n?: HTMLElement | null) => n?.focus({ preventScroll: true }),
     currentSelected = () => entries.find((item) => item.id === selectedId);
   onClick(lbBack, () => backToGrid()); onClick(lbPrev, () => stepLightbox(-1));
   onClick(lbNext, () => stepLightbox(1)); onClick(closeBtn, closeModal);
@@ -169,27 +168,25 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
     const pinned = setPinnedPostcardId(getPinnedPostcardId() === cur.id ? null : cur.id) === cur.id;
     options?.onPinChange?.(pinned); lastGridSig = ""; renderState(true);
     showStatus(pinned ? "Pinned in Bedroom & Clubhouse!" : "Unpinned from room walls"); });
-  onClick(lbSave, () => { const cur = currentSelected(); if (cur === undefined) return;
-    options?.onAction?.();
+  onClick(lbSave, () => {
+    const cur = currentSelected(); if (cur === undefined) return; options?.onAction?.();
     void deliverPostcard({ dataUrl: imageToPngDataUrl(lbImg, cur.dataUrl), filename: cur.filename,
       caption: cur.caption }, { preferShare: document.documentElement.dataset.touch === "on" })
       .then((d) => { if (d === "shared" || d === "downloaded")
         showStatus(d === "shared" ? "Postcard shared!" : "PNG saved!"); }); });
-  onClick(lbRemove, () => { if (selectedId === null) return; const removedId = selectedId;
-    selectedId = null; clearStatus(); entries = removePostcardFromAlbum(removedId);
-    lastGridSig = ""; renderState(true); options?.onAction?.();
-    (tileButtons[0] ?? card).focus({ preventScroll: true }); });
+  onClick(lbRemove, () => { if (selectedId === null) return; const id = selectedId;
+    selectedId = null; clearStatus(); entries = removePostcardFromAlbum(id); lastGridSig = "";
+    renderState(true); options?.onAction?.(); focus(tileButtons[0] ?? card); });
   subscribePostcardAlbum((n) => { entries = n; lastGridSig = ""; renderState(true); }); sync();
   const open = (ret?: HTMLElement | null): void => { const wasOpen = openState;
     options?.onBeforeOpen?.(); if (!openState) returnFocusEl = ret ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     openState = true; selectedId = null; activeFilter = "all"; clearStatus();
     void preloadPortraitMedallions(); entries = getPostcardAlbum(); lastGridSig = "";
-    renderState(true); card.focus({ preventScroll: true });
-    if (!wasOpen) options?.onVisibilityChange?.(true);
+    renderState(true); focus(card); if (!wasOpen) options?.onVisibilityChange?.(true);
   }, focusFrame = (frameId: string): void => { options?.onAction?.();
-    if (selectedId === null) frameBar.element.querySelector<HTMLButtonElement>(
-      `.journal-frame-btn[data-frame-id="${frameId}"]`)?.focus({ preventScroll: true }); },
+    if (selectedId === null) focus(frameBar.element.querySelector<HTMLButtonElement>(
+      `.journal-frame-btn[data-frame-id="${frameId}"]`)); },
   stepTab = (d: -1 | 1): boolean => openState ? (focusFrame(stepPostcardFrame(d)), true) : false,
     handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
@@ -224,9 +221,8 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
           !b.hidden), i = btns.findIndex((b) => b === active), next = key === "Home" ? 0
             : key === "End" ? btns.length - 1 : key === "ArrowDown" ? (i + 1) % btns.length
             : (i <= 0 ? btns.length - 1 : i - 1);
-        if (btns.length > 0) { stop(); btns[next]?.focus({ preventScroll: true }); }
-      }
-      return true;
+        if (btns.length > 0) { stop(); focus(btns[next]); }
+      } return true;
     }
     if (noMod && key === "Backspace") { stop(); if (!event.repeat) close(); return true; }
     if (key === "PageDown" || key === "PageUp")
@@ -241,14 +237,13 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
     } else if (fIdx !== -1 && noMod && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) {
       const t = key === "Home" ? 0 : key === "End" ? fBtns.length - 1
         : (fIdx + (key === "ArrowRight" ? 1 : -1) + fBtns.length) % fBtns.length;
-      stop(); fBtns[t]?.focus({ preventScroll: true }); return true;
+      stop(); focus(fBtns[t]); return true;
     }
     const len = tileButtons.length; if (len === 0) return true;
     const idx = tileButtons.findIndex((btn) => btn === active),
       cols = window.innerWidth <= 900 || window.innerHeight <= 500 ? 2 : 3,
       next = stepGridCardIndex(idx, len, key, cols);
-    if (next !== null) { stop(); const target = tileButtons[next];
-      target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" }); }
-    return true;
+    if (next !== null) { stop(); focus(tileButtons[next]);
+      tileButtons[next]?.scrollIntoView?.({ block: "nearest" }); } return true;
   }; return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
     handleKeydown }; }

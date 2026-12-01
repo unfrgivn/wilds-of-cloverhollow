@@ -13,7 +13,6 @@ export * from "./discovery-catalog";
 export { detectUnlockedDiscoveries, diffNewDiscoveries,
   type DiscoveryWorld } from "./discoveries-detect";
 const NAV_AXIS_THRESHOLD = 0.5;
-
 export type DiscoveryControllerDeps = (
   | { uiRoot: HTMLElement; card?: undefined }
   | { uiRoot?: HTMLElement; card: DiscoveryCardOverlay }
@@ -57,7 +56,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   let tickSeeded = false; let prevTickFrame: ActionFrame = blankInput();
   let padSeeded = false; let prevPadFrame: ActionFrame = blankInput();
   void store.load((raw) => { for (const id of parseSeenDiscoveries(raw)) seenIds.add(id); });
-
   const setDomFlag = (open: boolean): void => {
     if (typeof document === "undefined") return;
     if (open) document.documentElement.dataset.discovery = "open";
@@ -74,7 +72,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (source === "all" || source === "ui" || source === "tick")
       { padSeeded = false; prevPadFrame = blankInput(); }
   };
-
   const dismiss = (): boolean => {
     if (activeId === null) return false;
     activeId = null; stepIndex = 0; resetFrameSeeds("all");
@@ -93,11 +90,9 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     deps.playCue("choice-move", lastPresentation.tick); deps.playEffect?.("page-turn");
     deps.lightHaptic(); deps.clearTaps(); deps.invalidate(); return true;
   };
-
   const nextStep = (source: StepSource = "ui"): boolean => applyStep(stepIndex + 1, source);
   const prevStep = (source: StepSource = "ui"): boolean => applyStep(stepIndex - 1, source);
   const selectStep = (index: number): boolean => applyStep(index, "ui");
-
   const primaryAction = (source: StepSource = "ui"): boolean => {
     if (activeId === null) return false;
     const total = stepCountFor(activeId);

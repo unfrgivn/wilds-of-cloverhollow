@@ -206,31 +206,25 @@ export function loadContent(
     for (const id of fixture.party ?? [])
       if (party[id] === undefined)
         throw new Error(`content/fixtures/${name}.json: unknown party member ${id}`);
+  const check = (label: string, problems: string[]): void => {
+    if (problems.length > 0) throw new Error(`${label}: ${problems.join("; ")}`);
+  };
   const surfaces = completeSurfaceMaps(areas, surfaceData);
-  const ruleProblems = propRuleErrors(areas, (name) => storyVariable(initialInk, name));
-  if (ruleProblems.length > 0) throw new Error(`content/areas: ${ruleProblems.join("; ")}`);
-  const critterProblems = critterErrors(areas, critters, stickers);
-  if (critterProblems.length > 0)
-    throw new Error(`content/critters: ${critterProblems.join("; ")}`);
-  const garden = parseGardenContent(gardenData, "content/garden.json", critters, treats);
-  const shopBadgePrices = Object.fromEntries(badges.badges.flatMap((item) =>
-    item.unlock.kind === "shop" ? [[item.id, item.unlock.price]] : []));
-  const tagProblems = storyTagErrors(storyTags(story), areas,
+  check("content/areas", propRuleErrors(areas, (name) => storyVariable(initialInk, name)));
+  check("content/critters", critterErrors(areas, critters, stickers));
+  const garden = parseGardenContent(gardenData, "content/garden.json", critters, treats),
+    shopBadgePrices = Object.fromEntries(badges.badges.flatMap((item) =>
+      item.unlock.kind === "shop" ? [[item.id, item.unlock.price]] : []));
+  check("content/story/main.ink", storyTagErrors(storyTags(story), areas,
     Object.fromEntries(arcadeGames.counter.prizes.map((item) => [item.prize, item.price])),
     Object.fromEntries(treats.map((item) => [item.id, item.price])),
     Object.fromEntries(treatBaskets.map((item) => [item.id, item.price])),
     Object.fromEntries(garden.seeds.map((item) => [item.id, item.price])),
-    shopBadgePrices, new Set(badges.badges.map((item) => item.id)));
-  if (tagProblems.length > 0) throw new Error(`content/story/main.ink: ${tagProblems.join("; ")}`);
-  const talkProblems = talkErrors(story, initialInk, Object.values(critters));
-  if (talkProblems.length > 0) throw new Error(`content/critters: ${talkProblems.join("; ")}`);
-  const endingProblems = endingContentErrors(story, areas);
-  if (endingProblems.length > 0)
-    throw new Error(`content/story/main.ink: ${endingProblems.join("; ")}`);
-  const scheduleProblems = npcScheduleErrors(areas, critters,
-    (name) => storyVariable(initialInk, name));
-  if (scheduleProblems.length > 0)
-    throw new Error(`content/areas: ${scheduleProblems.join("; ")}`);
+    shopBadgePrices, new Set(badges.badges.map((item) => item.id))));
+  check("content/critters", talkErrors(story, initialInk, Object.values(critters)));
+  check("content/story/main.ink", endingContentErrors(story, areas));
+  check("content/areas", npcScheduleErrors(areas, critters,
+    (name) => storyVariable(initialInk, name)));
   const parsedProfiles = parseNpcProfiles(npcProfilesData, characters, areas, critters, party,
     (name) => storyVariable(initialInk, name));
   const npcProfiles: Record<string, NpcProfile> = Object.fromEntries(

@@ -206,36 +206,25 @@ export function checkSpec(value: unknown, file: string, name: string): CheckSpec
     field(spinsNeeded >= 2 && spinsNeeded <= 16, file, `${name}.spinsNeeded`);
     field(spinTicks >= spinsNeeded * 8, file, `${name}.spinTicks`);
     field(0 <= greatWindow && greatWindow <= goodWindow, file, `${name}.greatWindow`);
-    field(
-      targetTick - goodWindow >= 1 && targetTick + goodWindow < snagTicks,
-      file,
-      `${name}.targetTick`,
-    );
+    field(targetTick - goodWindow >= 1 && targetTick + goodWindow < snagTicks,
+      file, `${name}.targetTick`);
     return { kind, spinsNeeded, spinTicks, snagTicks, targetTick, greatWindow, goodWindow };
   }
   const travelTicks = intField("travelTicks");
   field(travelTicks >= 1, file, `${name}.travelTicks`);
-  const arrivals = intList("arrivals");
-  const hitWindow = kind === "chain" ? intField("hitWindow") : 0;
+  const arrivals = intList("arrivals"), hitWindow = kind === "chain" ? intField("hitWindow") : 0;
   if (kind === "chain") field(hitWindow >= 1, file, `${name}.hitWindow`);
   const gap = kind === "chain" ? 2 * hitWindow + 2 : 8;
   arrivals.forEach((arrival, index) => {
-    const previous = arrivals[index - 1];
-    field(
-      previous === undefined ? arrival >= travelTicks : arrival >= previous + gap,
-      file,
-      `${name}.arrivals`,
-    );
+    const prev = arrivals[index - 1];
+    field(prev === undefined ? arrival >= travelTicks : arrival >= prev + gap,
+      file, `${name}.arrivals`);
   });
   if (kind === "catch") {
     const toys = value.toys;
-    field(
-      Array.isArray(toys) &&
-        toys.length > 0 &&
-        toys.every((item): item is string => typeof item === "string" && item.length > 0),
-      file,
-      `${name}.toys`,
-    );
+    field(Array.isArray(toys) && toys.length > 0 &&
+      toys.every((item): item is string => typeof item === "string" && item.length > 0),
+    file, `${name}.toys`);
     return { kind, travelTicks, arrivals, toys: [...toys] };
   }
   const look = value.look;

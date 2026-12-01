@@ -7,9 +7,7 @@ import {
 import {
   array, boolean, faeSideCheck, field, integerIn, nonEmptyString, nonNegative, positive, record,
 } from "./parsers";
-
 const SKILL_ID_PATTERN = /^skill:[a-z][a-z0-9-]*$/;
-
 function isSkillKind(value: unknown): value is SkillKind {
   return value === "attack" || value === "spell";
 }

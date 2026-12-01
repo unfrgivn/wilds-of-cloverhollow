@@ -1,9 +1,6 @@
 import "./fish.css";
 import {
-  classifyFishPopup,
-  createArcadePopupLayer,
-  updateArcadeBestBadge,
-  type ArcadeRecordBadge,
+  classifyFishPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import type { AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
@@ -11,10 +8,7 @@ import { element, measure, pixels, place, setStyle, setText, type Box } from "./
 import { createFishRigSvg, updateFishRigSvg } from "./fish-art";
 import { layoutFish, type FishLayout } from "./fish-layout";
 import {
-  createFishCatchBook,
-  createFishStageHud,
-  type FishArtLookup,
-  type FishCatchBook,
+  createFishCatchBook, createFishStageHud, type FishArtLookup, type FishCatchBook,
   type FishStageHud,
 } from "./fish-stage";
 import type { HudInputMode } from "./hud-hints";

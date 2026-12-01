@@ -96,26 +96,14 @@ export function isPartyCastId(id: string): id is PartyCastId {
 }
 
 export type BattleCommand = {
-  id: string;
-  label: string;
-  detail: string | null;
-  disabled: boolean;
+  id: string; label: string; detail: string | null; disabled: boolean;
   // The feeling this command answers this turn, shown as a badge.
-  feeling: FeelingId | null;
-  combo?: boolean;
-  comboCost?: number;
-  comboEmblem?: string;
-  targetScope?: "single" | "splash" | "ricochet" | "all";
-  comboArt?: AtlasImage | null;
+  feeling: FeelingId | null; combo?: boolean; comboCost?: number; comboEmblem?: string;
+  targetScope?: "single" | "splash" | "ricochet" | "all"; comboArt?: AtlasImage | null;
 };
-
 export type BattleTreatItem = {
-  id: string;
-  label: string;
-  count: number;
-  favourite: boolean;
-  description: string;
-  revives?: boolean;
+  id: string; label: string; count: number; favourite: boolean;
+  description: string; revives?: boolean;
 };
 
 export type BattleAllyTargetItem = AllyTargetItem;

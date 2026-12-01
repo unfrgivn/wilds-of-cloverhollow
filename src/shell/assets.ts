@@ -32,7 +32,6 @@ export {
   createAtlasPortraitStore, encoreBossAtlases,
   type AtlasPortraitStore, type AtlasPortraitStoreOptions,
 } from "./assets-portraits";
-
 export {
   battleCheckOverlay, buildBattleHudView, buildCommandMenuView, buildCreditsView,
   buildDialogueView, buildEncoreVictoryView, buildHudHintsView, buildJournalView,
@@ -41,19 +40,16 @@ export {
   type EncoreVictoryView, type HudHintsViewParams, type JournalArt, type JournalViewParams,
   type RewardStickerView, type StickerPrizeArt,
 } from "./view-models";
-
 type InputModeOverlay<V, I> = {
   render: (view: V | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode) => void;
   info: () => I | null;
 };
-
 export type ShellAssetsOptions = {
   world: World; uiRoot: HTMLElement; invalidate: () => void;
   onHole: (hole: MoleHole, down: boolean) => void; onConfirmHold?: (held: boolean) => void;
   onLaneStep?: (delta: -1 | 1) => void; onPickTopping?: (topping: TacoTopping) => void;
   onCancel?: () => void;
 };
-
 export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
   loadMapCentres: () => Promise<Record<string, Point>>;
   ensureClawOverlay: () => Promise<void>; ensureSkeeOverlay: () => Promise<void>;
@@ -74,7 +70,6 @@ export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
   ) => void;
   overlayInfo: () => ArcadeInfo | null;
 };
-
 /** Owns lazy DOM atlas caching, single-decode warming, frame resolvers, and close-up overlays. */
 export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   const { world, uiRoot, invalidate, onHole, onConfirmHold, onLaneStep, onPickTopping,

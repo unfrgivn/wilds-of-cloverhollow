@@ -37,7 +37,6 @@ function rampParam(param: AudioParam, target: number, now: number, seconds: numb
   param.setValueAtTime(param.value, now);
   param.linearRampToValueAtTime(target, now + seconds);
 }
-
 // Paul Kellet's pink noise filter, crossfaded at the loop boundary so looping is seamless.
 function createPinkNoiseBuffer(context: AudioContext): AudioBuffer {
   const seconds = 3;
@@ -68,7 +67,6 @@ function createPinkNoiseBuffer(context: AudioContext): AudioBuffer {
   }
   return buffer;
 }
-
 export function createAmbiencePlayer(
   context: AudioContext, destination: AudioNode,
 ): AmbiencePlayer {
@@ -85,7 +83,6 @@ export function createAmbiencePlayer(
     warmFilter.Q.value = 0.55; warmFilter.frequency.value = AMBIENCE_OPEN_FILTER_HZ;
     masterGain.connect(warmFilter).connect(warmGain).connect(destination);
   } else masterGain.connect(warmGain).connect(destination);
-
   let desiredBed: AmbienceBed = "none", desiredWeather: ActiveWeatherKind = "clear";
   let mixActive = false, mixGain = 0, lastMasterTarget = -1, warmActive = false;
   let activeBed: ActiveBed | null = null;
@@ -94,11 +91,9 @@ export function createAmbiencePlayer(
     playBirdChirp, playWaveShimmer, playHearthCrackle, playEnchantedChime,
     playCaveDrop, playCafeClink, playMountainGust, playArcadeChime,
   } = createAmbienceAccents(context, getPink);
-
   const canRunAudio = (): boolean => context.state === "running" && mixActive;
   const canRunBed = (): boolean => canRunAudio() && desiredBed !== "none";
   const hasActiveLayer = (): boolean => desiredBed !== "none" || desiredWeather !== "clear";
-
   const stopBed = (bed: ActiveBed | null, immediate = false): void => {
     if (bed === null || bed.stopped) return;
     bed.stopped = true;

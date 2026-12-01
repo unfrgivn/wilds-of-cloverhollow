@@ -54,7 +54,6 @@ export class OverworldEffectsController {
   private readonly starGemPool: StarGemPoolEntry[] = [];
   private activeStarGemGlints = 0;
   private readonly bossChests: BossChestRenderer;
-
   private readonly healBurstLayer = new Container();
   private readonly healBurstPool: Sprite[];
   private readonly healAnchors: Point[] = [];
@@ -63,11 +62,9 @@ export class OverworldEffectsController {
   private healBurstAnchor: Point | null = null;
   private healBurstActiveCount = 0;
   private restingMoteActiveCount = 0;
-
   private readonly timeOfDayTint = new Graphics();
   private readonly timeOfDaySun: Sprite;
   private timeOfDayCachedKey = "";
-
   constructor(
     private readonly world: World,
     private readonly vfx: VfxTextures,
@@ -78,13 +75,11 @@ export class OverworldEffectsController {
     this.ground = new GroundReactivityController(this.world, this.vfx);
     this.grassLayer = this.ground.grassLayer;
     this.footstepLayer = this.ground.footstepLayer;
-
     this.clubhouseDisplay = new ClubhouseDisplayRenderer(
       this.world, this.vfx, depthLayer, onAssetReady,
     );
     this.clubhouseRugLayer = this.clubhouseDisplay.rugLayer;
     this.clubhouseBannerLayer = this.clubhouseDisplay.bannerLayer;
-
     this.emotes = new OverworldEmotesRenderer(this.world, this.vfx);
     this.emoteLayer = this.emotes.layer;
 

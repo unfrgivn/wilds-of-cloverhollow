@@ -3567,5 +3567,17 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
         " — press T to cycle`);",
     );
     expect(stampPreviewM651.match(/root\.removeAttribute\("title"\);/g)?.length).toBe(2);
+
+    // Milestone 653 / Track E19IM: Permanent 100% Whole-Repo src/ui/journal-*.ts
+    // Zero Direct `.style.` Gate (all Journal modules route style writes through setStyle).
+    const allJournalFiles = readdirSync("src/ui")
+      .filter((name) => name.startsWith("journal-") && name.endsWith(".ts"))
+      .sort()
+      .map((name) => `src/ui/${name}`);
+    expect(allJournalFiles.length).toBeGreaterThanOrEqual(50);
+    const journalDirectStyle = allJournalFiles.filter((file) =>
+      readFileSync(file, "utf8").includes(".style."),
+    );
+    expect(journalDirectStyle).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import { gemMarkup } from "./icons";
 import { cycleIndex } from "./journal-nav";
 import type { StarGemEntry } from "../core/journal";
@@ -94,7 +94,7 @@ export function buildGemTile(entry: StarGemEntry): HTMLDivElement {
     : `Undiscovered Star Gem · ${entry.areaName}`;
   setAttribute(tile, "data-gem", entry.id); setAttribute(tile, "data-found", String(entry.found));
   const iconWrap = element("div", "journal-gem-icon-wrap");
-  if (entry.found) iconWrap.style.borderColor = entry.color;
+  if (entry.found) setStyle(iconWrap, "border-color", entry.color);
   iconWrap.append(createStarGemIcon(entry.color, entry.found));
   const copy = element("div", "journal-gem-copy");
   const top = element("div", "journal-gem-top");
@@ -132,7 +132,7 @@ export function buildGeodePip(
   setAttribute(pip, "data-gem", entry.id); setAttribute(pip, "data-found", String(entry.found));
   const dot = element("span", "journal-gems-geode-dot", pip);
   setAttribute(dot, "aria-hidden", "true");
-  if (entry.found) dot.style.backgroundColor = entry.color;
+  if (entry.found) setStyle(dot, "background-color", entry.color);
   pip.addEventListener("click", () => onSelect?.(entry.id));
   return pip;
 }

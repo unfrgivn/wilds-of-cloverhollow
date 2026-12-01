@@ -8,22 +8,17 @@ export type AmbienceAccentSynth = {
   playMountainGust: (target: GainNode, pan: number) => void;
   playArcadeChime: (target: GainNode, pan: number) => void;
 };
-/**
- * Periodic stereo-panned acoustic accent synthesizers layered softly over each
- * area's continuous Web Audio ambience bed.
- */
+/** Periodic stereo-panned acoustic accent synthesizers layered over each area's ambience bed. */
 export function createAmbienceAccents(
   context: AudioContext, getPink: () => AudioBuffer,
 ): AmbienceAccentSynth {
   const createAccentOutput = (
     target: GainNode, pan: number, atTime: number,
   ): { input: AudioNode; cleanup: () => void } => {
-    if (pan === 0 || typeof context.createStereoPanner !== "function") {
+    if (pan === 0 || typeof context.createStereoPanner !== "function")
       return { input: target, cleanup: () => {} };
-    }
     const panner = context.createStereoPanner();
-    panner.pan.setValueAtTime(pan, atTime);
-    panner.connect(target);
+    panner.pan.setValueAtTime(pan, atTime); panner.connect(target);
     return { input: panner, cleanup: () => { panner.disconnect(); } };
   };
   const playBirdChirp = (target: GainNode, pan: number, peakGain = 0.11): void => {
@@ -247,8 +242,6 @@ export function createAmbienceAccents(
       osc.start(start); osc.stop(start + 0.062);
     });
   };
-  return {
-    playBirdChirp, playWaveShimmer, playHearthCrackle, playEnchantedChime,
-    playCaveDrop, playCafeClink, playMountainGust, playArcadeChime,
-  };
+  return { playBirdChirp, playWaveShimmer, playHearthCrackle, playEnchantedChime,
+    playCaveDrop, playCafeClink, playMountainGust, playArcadeChime };
 }

@@ -8,7 +8,6 @@ export type EmoteTextureKey =
 export type OverworldEmote = {
   texture: EmoteTextureKey; x: number; y: number; scale: number; alpha: number; rotation: number;
 };
-
 export type OverworldEmoteInput = {
   areaId: string;
   tick: number;
@@ -51,14 +50,12 @@ export type OverworldEmoteInput = {
   }[];
   reducedMotion?: boolean;
 };
-
 const CALMED_HUM_RANGE = 185;
 const NPC_EMOTE_RANGE = 360;
 const NPC_WORRY_EMOTE_RANGE = 650;
 const NAP_STILL_TICKS = 240;
 const EXCLAIM_WINDOW_TICKS = 30;
 const RECENT_TALK_TICKS = 38;
-
 const NPC_EMOTE_TEXTURES: Record<NpcEmoteKind, EmoteTextureKey> = {
   sparkle: "emoteSparkle",
   wave: "emoteWave",
@@ -66,7 +63,6 @@ const NPC_EMOTE_TEXTURES: Record<NpcEmoteKind, EmoteTextureKey> = {
   note: "emoteNote",
   heart: "emoteHeart",
 };
-
 export function evaluateOverworldEmotes(input: OverworldEmoteInput): OverworldEmote[] {
   if (input.areaId === "harness" || input.dialogueOpen) return [];
   const reduced = input.reducedMotion === true;

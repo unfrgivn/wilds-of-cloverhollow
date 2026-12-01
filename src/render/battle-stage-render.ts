@@ -19,7 +19,6 @@ import {
   type BattlePhase2Tint, type BattleShadowLayers, type BattleUnderlayLayers,
 } from "./battle-stage-layers";
 import type { VfxTextures } from "./vfx-textures";
-
 export { makeShadowSprite, type BattleBackdropBounds } from "./battle-stage-helpers";
 export {
   createBattleShadowLayers, createBattleUnderlayLayers, paintFluteCameoActors,
@@ -27,10 +26,8 @@ export {
   type BattleBackdropSyncParams, type BattleBackdropSyncResult, type BattlePhase2Tint,
   type BattleShadowLayers, type BattleUnderlayLayers,
 } from "./battle-stage-layers";
-
 const BATTLE_VFX_POOL_SIZE = 80;
 const BATTLE_WEATHER_POOL_SIZE = 32;
-
 /**
  * Owns the battle/arcade blurred backdrop texture cache, wash scrim, painted
  * lighting waves/spotlight/sunburst, stage contact shadows, flute friend cameo
@@ -45,7 +42,6 @@ export class BattleStageRenderer {
   readonly vfxLayer = new Container();
   readonly underlaySprites: readonly Sprite[];
   readonly shadowSprites: readonly Sprite[];
-
   // Not clipped to the viewport, so the blur samples the whole painting.
   private readonly backdropBlur = new BlurFilter({
     strength: 4, quality: 2, resolution: 0.5, clipToViewport: false,
@@ -53,7 +49,6 @@ export class BattleStageRenderer {
   private backdropBounds: BattleBackdropBounds | null = null;
   private backdropTexture: Texture | undefined;
   private washKey = "";
-
   private readonly underlays: BattleUnderlayLayers;
   private readonly shadows: BattleShadowLayers;
   private readonly weatherSprites: Sprite[];

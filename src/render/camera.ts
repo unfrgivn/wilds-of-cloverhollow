@@ -225,25 +225,18 @@ export class CameraDirector {
           : camera.y + this._shakeOffset.y;
     const offsetX = Math.round((letterboxX - renderCamX * viewScale) * resolution) / resolution;
     const offsetY = Math.round((letterboxY - renderCamY * viewScale) * resolution) / resolution;
-    const tZoom =
-      area.id === "harness" || reducedMotion
-        ? 1
-        : transitionZoom(state.transition, doorFadeTicks);
-    const zoomScale = viewScale * tZoom;
-    const centerX = width / 2;
-    const centerY = height / 2;
+    const tZoom = area.id === "harness" || reducedMotion
+      ? 1 : transitionZoom(state.transition, doorFadeTicks);
+    const zoomScale = viewScale * tZoom, centerX = width / 2, centerY = height / 2;
     const zoomOffsetX = tZoom === 1 ? offsetX : centerX + (offsetX - centerX) * tZoom;
     const zoomOffsetY = tZoom === 1 ? offsetY : centerY + (offsetY - centerY) * tZoom;
-    const parallaxEnabled =
-      !paused && !reducedMotion && area.id !== "harness" &&
+    const parallaxEnabled = !paused && !reducedMotion && area.id !== "harness" &&
       state.battle === null && state.arcade === null;
-    const indoor = params.indoor ?? false;
-    const effView: Size = { width: effW, height: effH };
+    const indoor = params.indoor ?? false, effView: Size = { width: effW, height: effH };
     const parallaxOver = computeParallaxOffset(
       camera, area, effView, indoor ? 0.015 : 0.04, indoor ? 6 : 18, parallaxEnabled,
     );
-    const parallaxAmbient = indoor
-      ? { x: 0, y: 0 }
+    const parallaxAmbient = indoor ? { x: 0, y: 0 }
       : computeParallaxOffset(camera, area, effView, 0.025, 12, parallaxEnabled);
     return {
       canInterpolate, alpha, playerPos, camera, zoom: this._zoom, baseScale, zoomScale,

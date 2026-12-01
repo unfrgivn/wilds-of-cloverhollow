@@ -200,38 +200,20 @@ export function soundCues(
     next.cutscene !== undefined &&
     next.cutscene.tick === 1 &&
     (previous.cutscene?.id !== next.cutscene.id || previous.cutscene.tick === 0);
-  if (
-    (cutsceneOpened && next.cutscene?.id === "dawn-wakeup") ||
-    (previous.finale !== "morning" && next.finale === "morning")
-  ) {
-    pushUnique(cues, "stinger-dawn");
-  }
-  if (cutsceneOpened && next.cutscene !== undefined && isMysteryCutscene(next.cutscene.id)) {
+  if ((cutsceneOpened && next.cutscene?.id === "dawn-wakeup") ||
+    (previous.finale !== "morning" && next.finale === "morning")) pushUnique(cues, "stinger-dawn");
+  if (cutsceneOpened && next.cutscene !== undefined && isMysteryCutscene(next.cutscene.id))
     pushUnique(cues, "stinger-hood");
-  }
-  if (
-    next.finale === null &&
-    next.party.some(
-      (member) =>
-        (member.id === "sue" || member.id === "jordan") &&
-        !previous.party.some((prev) => prev.id === member.id),
-    )
-  ) {
+  if (next.finale === null && next.party.some((m) =>
+    (m.id === "sue" || m.id === "jordan") && !previous.party.some((p) => p.id === m.id)))
     pushUnique(cues, "stinger-party-join");
-  }
-  if (inkFlagOpened(world, previous.ink, next.ink, "seal_open")) {
+  if (inkFlagOpened(world, previous.ink, next.ink, "seal_open"))
     pushUnique(cues, "stinger-seal-open");
-  }
-  if (
-    (previous.battle?.phase !== "soothed" &&
-      next.battle?.critterId === "hooded-kid" &&
-      next.battle.phase === "soothed" &&
-      next.battle.encore === undefined &&
+  if ((previous.battle?.phase !== "soothed" && next.battle?.critterId === "hooded-kid" &&
+      next.battle.phase === "soothed" && next.battle.encore === undefined &&
       readStoryFlag(world, previous.ink, "milo_revealed") !== true) ||
-    inkFlagOpened(world, previous.ink, next.ink, "milo_revealed")
-  ) {
+    inkFlagOpened(world, previous.ink, next.ink, "milo_revealed"))
     pushUnique(cues, "stinger-milo-reveal");
-  }
   if (previous.area === next.area) {
     const prevPuzzle = previous.puzzleArea, nextPuzzle = next.puzzleArea;
     if (nextPuzzle?.lasso !== undefined && nextPuzzle.lasso.tick === 0 &&

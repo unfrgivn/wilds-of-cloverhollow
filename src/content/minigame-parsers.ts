@@ -216,15 +216,9 @@ export function parseCookCalibration(value: unknown, file: string): CookCalibrat
   const front = calibrationRect(raw, "front", bounds, file);
   field([glass, display, buttonBox].every((item) => item.y + item.h <= front.y), file,
     "front (below the glass, the display, and the button)");
-  return {
-    image,
-    size,
-    glass: { ...glass, r: radius },
-    plate: { cx: plate.cx, cy: plate.cy, rx: plate.rx, ry: plate.ry },
-    display,
-    button: { cx: button.cx, cy: button.cy, r: button.r },
-    front,
-  };
+  return { image, size, glass: { ...glass, r: radius },
+    plate: { cx: plate.cx, cy: plate.cy, rx: plate.rx, ry: plate.ry }, display,
+    button: { cx: button.cx, cy: button.cy, r: button.r }, front };
 }
 export function parseFishCalibration(value: unknown, file: string): FishCalibration {
   const { raw, image, size, bounds } = calibrationHeader(value, file, { positiveSize: true });
@@ -244,11 +238,7 @@ export function parseTacoCalibration(value: unknown, file: string): TacoCalibrat
   const placemat = calibrationRect(raw, "placemat", bounds, file);
   const front = calibrationRect(raw, "front", bounds, file);
   const counterY = number(raw, "counterY", file);
-  field(
-    counterY >= servingWindow.y + servingWindow.h && counterY <= placemat.y,
-    file,
-    "counterY",
-  );
+  field(counterY >= servingWindow.y + servingWindow.h && counterY <= placemat.y, file, "counterY");
   field(front.y >= counterY, file, "front");
   return { image, size, servingWindow, counterY, placemat, front };
 }

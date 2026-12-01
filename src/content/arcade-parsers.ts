@@ -211,19 +211,13 @@ export function parseMoleCalibration(value: unknown, file: string): MoleCalibrat
     all.up.cy < all.middle.cy && all.middle.cy < all.down.cy &&
     all.left.cx < all.middle.cx && all.middle.cx < all.right.cx,
   file, "holes (a plus, each inside the image, none touching another or the plate)");
-  return {
-    image,
-    size,
-    plate: { x: plate.x, y: plate.y, w: plate.w, h: plate.h },
-    holes: all,
-  };
+  return { image, size, plate: { x: plate.x, y: plate.y, w: plate.w, h: plate.h }, holes: all };
 }
 export function parseCometCalibration(value: unknown, file: string): CometCalibration {
   const { raw, image, size, bounds } = calibrationHeader(value, file,
     { positiveSize: true, integerSize: true });
   const parseBox = (name: "marquee" | "screen" | "field" | "deck"): Box => {
-    const item = raw[name];
-    field(integerBox(item) && insideBox(item, bounds), file, name);
+    const item = raw[name]; field(integerBox(item) && insideBox(item, bounds), file, name);
     return item;
   };
   const marquee = parseBox("marquee"), screen = parseBox("screen"),
@@ -233,9 +227,7 @@ export function parseCometCalibration(value: unknown, file: string): CometCalibr
   field(deck.y >= screen.y + screen.h, file, "deck (below screen)");
   return { image, size, marquee, screen, field: fieldBox, deck };
 }
-// The skee-ball painting's calibration (spec 8.2): every number finite; the
-// lane narrowing from its foot up to the hump; the board above the hump; the
-// board and the plate inside the image, apart.
+// Skee-ball painting calibration (spec 8.2): finite numbers, narrowing lane, board/plate apart.
 export function parseSkeeCalibration(value: unknown, file: string): SkeeCalibration {
   const { raw, image, size, bounds } = calibrationHeader(value, file);
   field(record(raw.lane) && edge(raw.lane.near) && edge(raw.lane.far) &&
@@ -247,8 +239,6 @@ export function parseSkeeCalibration(value: unknown, file: string): SkeeCalibrat
     file, "board");
   field(box(plate) && insideBox(plate, bounds) && boxesApart(plate, board), file, "plate");
   const copy = (item: Box): Box => ({ x: item.x, y: item.y, w: item.w, h: item.h });
-  return {
-    image, size, lane: { near: { ...raw.lane.near }, far: { ...raw.lane.far } },
-    board: copy(board), plate: copy(plate),
-  };
+  return { image, size, lane: { near: { ...raw.lane.near }, far: { ...raw.lane.far } },
+    board: copy(board), plate: copy(plate) };
 }

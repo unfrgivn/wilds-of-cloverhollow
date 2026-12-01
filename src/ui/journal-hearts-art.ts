@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import { cycleIndex } from "./journal-nav";
 import { createPortraitMedallionStack, heartToHeartPortraitCast } from "./portrait-medallion";
 import {
@@ -127,10 +127,10 @@ export function buildHeartTile(
   const tile = element("article", `journal-heart-tile is-${state}`);
   tile.tabIndex = 0; setAttribute(tile, "role", "listitem");
   setAttribute(tile, "data-heart", entry.id); setAttribute(tile, "data-heart-state", state);
-  if (state !== "locked") tile.style.borderLeftColor = meta.accent;
+  if (state !== "locked") setStyle(tile, "border-left-color", meta.accent);
   const header = element("div", "journal-heart-header", tile);
   const emblemWrap = element("div", "journal-heart-emblem-wrap", header);
-  if (state !== "locked") emblemWrap.style.borderColor = meta.accent;
+  if (state !== "locked") setStyle(emblemWrap, "border-color", meta.accent);
   emblemWrap.append(createHeartEmblem(state, meta.accent));
   const castIds = state === "locked" ? [] : heartToHeartPortraitCast(entry.id, true);
   if (castIds.length > 0) header.append(createPortraitMedallionStack(
@@ -204,7 +204,7 @@ export function buildHeartSpotlight(
     );
   }
   const hero = element("div", "journal-hearts-spot-hero", root);
-  hero.style.borderLeftColor = meta.accent;
+  setStyle(hero, "border-left-color", meta.accent);
   const castIds = heartToHeartPortraitCast(entry.id, revealed);
   if (castIds.length > 0) hero.append(createPortraitMedallionStack(castIds, "happy",
     { size: 54, className: "journal-hearts-spot-portraits" }));

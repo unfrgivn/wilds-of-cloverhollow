@@ -1,5 +1,5 @@
 import "./journal-skill-book-status.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import type { XpLevelProgress } from "../core/levels";
 import type { SkillBookActor } from "../core/skills";
 
@@ -131,7 +131,7 @@ export function createSkillBookStatusStrip(): SkillBookStatusStrip {
       `${actor.name} Level ${actor.level} experience: ${readout}`,
     );
     setAttribute(xpTrack, "title", `${actor.name} Lv ${actor.level}: ${readout}`);
-    xpFill.style.width = `${xp.percent}%`;
+    setStyle(xpFill, "width", `${xp.percent}%`);
     xpFill.classList.toggle("is-max", xp.isMaxLevel);
     setText(xpText, readout);
 

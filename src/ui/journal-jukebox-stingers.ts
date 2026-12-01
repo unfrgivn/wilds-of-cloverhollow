@@ -94,13 +94,13 @@ export function buildStingerCard(
   setAttribute(btn, "role", "listitem");
   setAttribute(btn, "data-stinger", meta.id);
   setAttribute(btn, "aria-pressed", "false");
-  btn.style.borderLeftColor = meta.accent;
+  setStyle(btn, "border-left-color", meta.accent);
 
   const top = element("span", "journal-stinger-top", btn);
   const lead = element("span", "journal-stinger-lead", top);
   const badge = element("span", "journal-stinger-badge", lead);
   badge.textContent = `✦ ${numLabel}`;
-  badge.style.borderColor = meta.accent;
+  setStyle(badge, "border-color", meta.accent);
   element("span", "journal-stinger-title", lead).textContent = meta.title;
 
   const badges = element("span", "journal-stinger-badges", top);

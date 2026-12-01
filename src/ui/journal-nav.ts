@@ -161,7 +161,7 @@ export function createJournalNavController(host: JournalNavHost): {
     }
     if (host.handleOverlayKeydown(event)) return;
     if (
-      !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
       event.code === "KeyB" && host.togglePins?.() === true
     ) {
       event.preventDefault(); event.stopPropagation(); return;
@@ -192,7 +192,7 @@ export function createJournalNavController(host: JournalNavHost): {
         (freshUnshifted && event.code === "End" && host.focusStoryObjectiveLand?.() === true) ||
         (freshUnshifted && event.code === "KeyC" && host.focusCurrentLand?.() === true) ||
         (freshUnshifted && event.code === "Home" && host.focusCurrentLand?.() === true) ||
-        (!event.repeat && event.code === "KeyF" && host.openFullscreenMap?.() === true)
+        (freshUnshifted && event.code === "KeyF" && host.openFullscreenMap?.() === true)
       ) { stopMap(); return; }
       const landDelta = mapLandStepDelta(event);
       if (landDelta !== 0 && host.stepMapLandFocus(landDelta)) { stopMap(); return; }

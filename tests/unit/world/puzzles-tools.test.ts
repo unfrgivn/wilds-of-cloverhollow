@@ -11,6 +11,9 @@ import {
 } from "../../../src/content/load";
 import { parsePropCatalogue } from "../../../src/content/props";
 import {
+  parseBells, parseBridges, parseGoals, parseGrapples, parseSteppingStones,
+} from "../../../src/content/puzzle-parsers-parts";
+import {
   DEFAULT_PUSHABLE_RADIUS,
   FLUTE_KNOT,
   PUSHABLE_CONFIRM_RANGE,
@@ -2256,5 +2259,22 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/core/puzzles-confirm.ts"));
     expect(matchedPuzzlesConfirm?.name).toBe("core-engine");
+
+    // Milestone 595 / Track E19HN: pure zero-cycle puzzle-parsers-parts.ts split in world-content.
+    expect(parseBells(undefined, "test.json")).toBeUndefined();
+    expect(parseGrapples(undefined, "test.json")).toBeUndefined();
+    expect(parseBridges(undefined, "test.json")).toBeUndefined();
+    expect(parseSteppingStones(undefined, "test.json")).toBeUndefined();
+    expect(parseGoals(undefined, "test.json")).toBeUndefined();
+    const puzzleParsersSrc = readFileSync("src/content/puzzle-parsers.ts", "utf8");
+    const puzzlePartsSrc = readFileSync("src/content/puzzle-parsers-parts.ts", "utf8");
+    expect(puzzleParsersSrc.trimEnd().split("\n").length).toBeLessThan(115);
+    expect(puzzlePartsSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(puzzlePartsSrc).not.toMatch(/from\s+["']\.\/puzzle-parsers["']/);
+    expect(puzzleParsersSrc).toContain('from "./puzzle-parsers-parts"');
+    const matchedPuzzleParts = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/content/puzzle-parsers-parts.ts"));
+    expect(matchedPuzzleParts?.name).toBe("world-content");
   });
 });

@@ -192,6 +192,13 @@ test.describe("save slots and persistence", () => {
         const card3 = page.locator('.save-bookmark-card[data-slot="3"]');
         await expect(card1.locator(".save-bookmark-area")).toHaveText("Kitchen");
         await expect(card1.locator(".save-bookmark-active-badge")).toHaveText("Active");
+        await expect(card1.locator(".save-bookmark-level")).toHaveAttribute(
+          "title",
+          /^Party Level \d+$/,
+        );
+        const card1Mastery = card1.locator(".save-bookmark-mastery-track[aria-valuetext][title]");
+        await expect(card1Mastery).toHaveAttribute("aria-valuetext", /^\d+% Valley Mastery$/);
+        await expect(card1Mastery).toHaveAttribute("title", /^Valley Mastery: \d+%$/);
         await expect(card2.locator(".save-bookmark-empty-title")).toHaveText("Empty Bookmark");
         await expect(card3.locator(".save-bookmark-empty-title")).toHaveText("Empty Bookmark");
 

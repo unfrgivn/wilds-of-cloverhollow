@@ -83,7 +83,8 @@ export function createJournalPostcardsAlbum(
   element("div", "journal-lightbox-frame", lbContent).append(lbImg);
   setAttribute(lbStatus, "role", "status"); setAttribute(lbStatus, "aria-live", "polite");
   setAttribute(lbStatus, "aria-atomic", "true"); lbStatus.hidden = true;
-  lbPin.title = "Pin or unpin postcard to room walls (P)";
+  lbBack.title = "Back to Postcard Album (Esc)"; lbPrev.title = "Previous postcard (← / [)";
+  lbNext.title = "Next postcard (→ / ])"; lbPin.title = "Pin or unpin postcard to room walls (P)";
   setAttribute(lbPin, "aria-pressed", "false"); lbSave.title = "Save postcard as PNG (S)";
   lbRemove.title = "Remove postcard from album"; lbActions.append(lbPin, lbSave, lbRemove);
   let openState = false, entries: SavedPostcard[] = [], selectedId: string | null = null,
@@ -109,7 +110,7 @@ export function createJournalPostcardsAlbum(
       btn = makePostcardButton("journal-postcard-tile", `View postcard: ${item.caption}`);
     setAttribute(btn, "role", "listitem"); setAttribute(btn, "data-postcard-id", item.id);
     setAttribute(btn, "data-postcard-tilt", idx % 2 === 0 ? "left" : "right");
-    btn.classList.toggle("is-pinned", isPinned);
+    btn.title = `View postcard: ${item.caption}`; btn.classList.toggle("is-pinned", isPinned);
   const img = document.createElement("img"); img.className = "journal-postcard-thumb";
     img.src = item.dataUrl; img.alt = item.caption; img.draggable = false;
     const wrap = element("span", "journal-postcard-thumb-wrap", btn); wrap.append(img);

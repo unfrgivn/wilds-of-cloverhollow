@@ -1713,7 +1713,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(discoveryCardSrc).toContain('backBtn.title = "Previous walkthrough step (← / [)";');
     expect(discoveryCardSrc).toContain('dismissBtn.title = "Next step or close (Enter / Space)";');
     expect(discoveryCardSrc).toContain(
-      'setAttribute(dot, "title", `Step ${index + 1} (${index + 1})`);',
+      "dot.title = `${stepLabel} (${index + 1})`;",
     );
     const travelOverlaySrc = readFileSync("src/ui/travel-overlay.ts", "utf8");
     expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);

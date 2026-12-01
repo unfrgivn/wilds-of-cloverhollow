@@ -2623,5 +2623,33 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/ribbons-types.ts"));
     expect(matchedRibbonsTypes?.name).toBe("core-engine");
+
+    // Milestone 588: Postcard Scrapbook shared W3C ARIA 1.2 rose-gold meter & Lightbox tooltips.
+    const pcFiltersTs = readFileSync("src/ui/journal-postcards-filters.ts", "utf8");
+    const pcFiltersCss = readFileSync("src/ui/journal-postcards-filters.css", "utf8");
+    const pcTs = readFileSync("src/ui/journal-postcards.ts", "utf8");
+    const meterSrc = readFileSync("src/ui/journal-meter-bar.ts", "utf8");
+    expect(pcFiltersTs.trimEnd().split("\n").length).toBeLessThan(250);
+    expect(pcFiltersTs.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(pcTs.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(meterSrc).not.toContain("./journal-postcards-filters");
+    expect(pcFiltersTs).toContain('import { createJournalMeterBar } from "./journal-meter-bar";');
+    expect(pcFiltersTs).toContain(
+      'const meter = createJournalMeterBar(root, "rose", "Postcard album slots filled");',
+    );
+    expect(pcFiltersTs).toContain(
+      "meter.update(entries.length, POSTCARD_ALBUM_LIMIT, " +
+        "`${entries.length}/${POSTCARD_ALBUM_LIMIT}`);",
+    );
+    expect(pcFiltersCss).not.toContain(".journal-postcards-meter");
+    expect(pcFiltersCss).toContain("@media (forced-colors: active)");
+    expect(pcFiltersCss).toContain("#6b9e56");
+    expect(pcFiltersCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(pcFiltersCss).toContain("prefers-reduced-motion: reduce");
+    expect(pcFiltersCss).toContain('data-reduced-motion="on"');
+    expect(pcTs).toContain('lbBack.title = "Back to Postcard Album (Esc)";');
+    expect(pcTs).toContain('lbPrev.title = "Previous postcard (← / [)";');
+    expect(pcTs).toContain('lbNext.title = "Next postcard (→ / ])";');
+    expect(pcTs).toContain("btn.title = `View postcard: ${item.caption}`;");
   });
 });

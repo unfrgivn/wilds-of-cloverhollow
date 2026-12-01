@@ -1,5 +1,6 @@
 import "./journal-postcards-filters.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute } from "./dom";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import { POSTCARD_ALBUM_LIMIT, type SavedPostcard } from "../platform/postcard-album";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -142,22 +143,7 @@ export function createPostcardsFilterToolbar(
   setAttribute(filtersEl, "role", "group");
   setAttribute(filtersEl, "aria-label", "Filter saved postcards");
 
-  const meter = element("div", "journal-postcards-meter", root);
-  setAttribute(meter, "role", "progressbar");
-  setAttribute(meter, "aria-valuemin", "0");
-  setAttribute(meter, "aria-valuemax", String(POSTCARD_ALBUM_LIMIT));
-  setAttribute(meter, "aria-valuenow", "0");
-  setAttribute(
-    meter,
-    "aria-label",
-    `Postcard Scrapbook capacity: 0 of ${POSTCARD_ALBUM_LIMIT} saved`,
-  );
-  const meterTrack = element("span", "journal-postcards-meter-track", meter);
-  setAttribute(meterTrack, "aria-hidden", "true");
-  const meterFill = element("span", "journal-postcards-meter-fill", meterTrack);
-  const meterLabel = element("span", "journal-postcards-meter-label", meter);
-  setAttribute(meterLabel, "aria-hidden", "true");
-  setText(meterLabel, `0/${POSTCARD_ALBUM_LIMIT}`);
+  const meter = createJournalMeterBar(root, "rose", "Postcard album slots filled");
 
   let lastChipsSig = "";
   let built: HTMLButtonElement[] = [];
@@ -183,18 +169,7 @@ export function createPostcardsFilterToolbar(
     pinnedId: string | null,
     active: PostcardFilterId,
   ): void => {
-    const count = entries.length;
-    const clamped = Math.min(count, POSTCARD_ALBUM_LIMIT);
-    const pct = POSTCARD_ALBUM_LIMIT > 0 ? Math.round((clamped / POSTCARD_ALBUM_LIMIT) * 100) : 0;
-    setAttribute(meter, "aria-valuenow", String(count));
-    setAttribute(
-      meter,
-      "aria-label",
-      `Postcard Scrapbook capacity: ${count} of ${POSTCARD_ALBUM_LIMIT} saved`,
-    );
-    meter.classList.toggle("is-full", count >= POSTCARD_ALBUM_LIMIT);
-    meterFill.style.width = `${pct}%`;
-    setText(meterLabel, `${count}/${POSTCARD_ALBUM_LIMIT}`);
+    meter.update(entries.length, POSTCARD_ALBUM_LIMIT, `${entries.length}/${POSTCARD_ALBUM_LIMIT}`);
 
     const chips = buildPostcardFilterChips(entries, pinnedId);
     const chipsSig = chips.map((chip) => `${chip.id}:${chip.count}`).join("|");

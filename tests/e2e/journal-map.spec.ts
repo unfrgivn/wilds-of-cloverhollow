@@ -4599,4 +4599,216 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Postcard Album shows shared rose-gold ARIA meter & tooltips + Soundtrack BPM tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedPostcards = async (target: Page): Promise<void> => {
+        await target.evaluate(() => {
+          const makeThumb = (top: string, bottom: string, accent: string): string => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 320;
+            canvas.height = 180;
+            const ctx = canvas.getContext("2d");
+            if (ctx !== null) {
+              const grad = ctx.createLinearGradient(0, 0, 0, 180);
+              grad.addColorStop(0, top);
+              grad.addColorStop(1, bottom);
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, 320, 180);
+              ctx.fillStyle = accent;
+              ctx.beginPath();
+              ctx.arc(240, 52, 26, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#5c8c53";
+              ctx.fillRect(0, 128, 320, 52);
+            }
+            return canvas.toDataURL("image/png");
+          };
+          const cards = [
+            {
+              id: "pc-plaza-1",
+              filename: "cloverhollow-postcard-plaza.png",
+              caption: "Cloverhollow Plaza · Wilds of Cloverhollow",
+              subcaption: "Cloverhollow · with Maddie",
+              weather: "clear",
+              dataUrl: makeThumb("#bfe5ff", "#eef7dc", "#ffe588"),
+            },
+            {
+              id: "pc-bay-2",
+              filename: "cloverhollow-postcard-bay.png",
+              caption: "Bubblegum Bay · Wilds of Cloverhollow",
+              subcaption: "Bubblegum Bay · Rainbow Sunshower",
+              weather: "sunshower",
+              dataUrl: makeThumb("#ffd8e8", "#a8e6f0", "#fff0a6"),
+            },
+            {
+              id: "pc-woods-3",
+              filename: "cloverhollow-postcard-woods.png",
+              caption: "Whispering Woods · Wilds of Cloverhollow",
+              subcaption: "Whispering Woods · with Maddie & Sue",
+              weather: "breeze-petals",
+              dataUrl: makeThumb("#d4f0cf", "#98c996", "#ffd694"),
+            },
+          ];
+          localStorage.setItem("cloverhollow-postcards", JSON.stringify(cards));
+          localStorage.setItem("cloverhollow-pinned-postcard", "pc-plaza-1");
+        });
+      };
+
+      const verifyPostcardsModal = async (
+        target: Page,
+        viewportWidth: number,
+        shotPath: string,
+      ): Promise<void> => {
+        const pcCard = target.locator(".journal-postcards-card");
+        await expect(pcCard).toBeVisible();
+        await expect(pcCard.locator(".journal-postcards-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        const meterBar = pcCard.locator('.journal-postcards-toolbar [data-meter-tone="rose"]');
+        const progress = meterBar.locator('[role="progressbar"]');
+        await expect(meterBar).toBeVisible();
+        await expect(meterBar).toHaveAttribute(
+          "title",
+          "Postcard album slots filled: 3/6 (50%)",
+        );
+        await expect(progress).toHaveAttribute("aria-valuemin", "0");
+        await expect(progress).toHaveAttribute("aria-valuemax", "6");
+        await expect(progress).toHaveAttribute("aria-valuenow", "3");
+        await expect(progress).toHaveAttribute("aria-valuetext", "3/6 (50%)");
+        await expect(progress).toHaveAttribute(
+          "aria-label",
+          "Postcard album slots filled: 3 of 6 (50%)",
+        );
+
+        const tiles = pcCard.locator(".journal-postcard-tile[title]");
+        await expect(tiles).toHaveCount(3);
+        await expect(tiles.first()).toHaveAttribute(
+          "title",
+          "View postcard: Cloverhollow Plaza · Wilds of Cloverhollow",
+        );
+
+        const layout = await pcCard.evaluate((card, vw) => {
+          const toolbar = card.querySelector<HTMLElement>(".journal-postcards-toolbar");
+          const meter = card.querySelector<HTMLElement>(".journal-meter-bar");
+          const cRect = card.getBoundingClientRect();
+          const mRect = meter?.getBoundingClientRect();
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: card.scrollWidth - card.clientWidth,
+            toolbarOverflow: toolbar === null ? -1 : toolbar.scrollWidth - toolbar.clientWidth,
+            meterInsideRight: mRect !== undefined && mRect.right <= cRect.right + 1,
+          };
+        }, viewportWidth);
+        expect(layout.docOverflow).toBe(false);
+        expect(layout.cardOverflow).toBeLessThanOrEqual(1);
+        expect(layout.toolbarOverflow).toBeLessThanOrEqual(1);
+        expect(layout.meterInsideRight).toBe(true);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: shotPath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Open Lightbox -> verify Back / Prev / Next shortcut tooltips.
+        await tiles.first().click();
+        await expect(pcCard).toHaveAttribute("data-album-mode", "lightbox");
+        await expect(pcCard.locator(".journal-lightbox-back")).toHaveAttribute(
+          "title",
+          "Back to Postcard Album (Esc)",
+        );
+        await expect(pcCard.locator(".journal-lightbox-prev")).toHaveAttribute(
+          "title",
+          "Previous postcard (← / [)",
+        );
+        await expect(pcCard.locator(".journal-lightbox-next")).toHaveAttribute(
+          "title",
+          "Next postcard (→ / ])",
+        );
+        await target.keyboard.press("Escape");
+        await expect(pcCard).toHaveAttribute("data-album-mode", "grid");
+        await target.keyboard.press("Escape");
+        await expect(pcCard).toBeHidden();
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await seedPostcards(page);
+      try {
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+        await page.locator(".journal-treasures-btn").click();
+        await expect(page.locator(".journal-treasures-card")).toBeVisible();
+
+        // 1. Postcard Album desktop 1280x720.
+        await page.locator(".journal-postcards-btn").click();
+        await verifyPostcardsModal(page, 1280, "art/review/m588-postcards-meter-1280.jpg");
+
+        // 2. Soundtrack Album 40-track BPM & transport shortcut tooltips.
+        await page.locator(".journal-album-btn").click();
+        const albumCard = page.locator(".journal-jukebox-card");
+        await expect(albumCard).toBeVisible();
+        const trackCards = albumCard.locator(".journal-album-track[title]");
+        await expect(trackCards).toHaveCount(40);
+        await expect(trackCards.first()).toHaveAttribute(
+          "title",
+          /^Play track 01: .+ \(.+ · \d+ BPM\)$/,
+        );
+        await expect(
+          albumCard.locator('.journal-jukebox-transport[data-transport="prev"][title]'),
+        ).toHaveAttribute("title", /\(,\)$/);
+        await expect(
+          albumCard.locator('.journal-jukebox-transport[data-transport="next"][title]'),
+        ).toHaveAttribute("title", /\(\.\)$/);
+        await page.keyboard.press("Escape");
+        await expect(albumCard).toBeHidden();
+
+        // 3. Postcard Album phone touch 874x402 with zero horizontal overflow.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        phonePage.on("pageerror", (error) => errors.push(error.message));
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await resetPaused(phonePage, "plaza");
+          await seedPostcards(phonePage);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-postcards-btn").click();
+          await verifyPostcardsModal(phonePage, 874, "art/review/m588-postcards-meter-874.jpg");
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-postcards");
+            localStorage.removeItem("cloverhollow-pinned-postcard");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-postcards");
+          localStorage.removeItem("cloverhollow-pinned-postcard");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

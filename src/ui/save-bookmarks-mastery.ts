@@ -34,7 +34,9 @@ export function createBookmarkMasteryNodes(): BookmarkMasteryNodes {
   setAttribute(track, "aria-valuemin", "0");
   setAttribute(track, "aria-valuemax", "100");
   setAttribute(track, "aria-valuenow", "0");
+  setAttribute(track, "aria-valuetext", "0% Valley Mastery");
   setAttribute(track, "aria-label", "Valley Mastery: 0 percent");
+  setAttribute(track, "title", "Valley Mastery: 0%");
 
   const fill = element("span", "save-bookmark-mastery-fill", track);
   const pct = element("span", "save-bookmark-mastery-pct", mastery);
@@ -58,7 +60,9 @@ export function syncBookmarkMasteryNodes(
   const showLevel = rawLevel !== undefined && Number.isFinite(rawLevel) && rawLevel > 0;
   nodes.level.hidden = !showLevel;
   if (showLevel) {
-    setText(nodes.level, `Lv ${Math.floor(rawLevel)}`);
+    const lv = Math.floor(rawLevel);
+    setText(nodes.level, `Lv ${lv}`);
+    setAttribute(nodes.level, "title", `Party Level ${lv}`);
   }
 
   const rawPct = slot.masteryPercent;
@@ -73,7 +77,9 @@ export function syncBookmarkMasteryNodes(
   setAttribute(nodes.mastery, "data-percent", String(pct));
 
   setAttribute(nodes.track, "aria-valuenow", String(pct));
+  setAttribute(nodes.track, "aria-valuetext", `${pct}% Valley Mastery`);
   setAttribute(nodes.track, "aria-label", `Valley Mastery: ${pct} percent`);
+  setAttribute(nodes.track, "title", `Valley Mastery: ${pct}%`);
   nodes.fill.style.width = `${pct}%`;
 
   nodes.pct.classList.toggle("is-complete", complete);

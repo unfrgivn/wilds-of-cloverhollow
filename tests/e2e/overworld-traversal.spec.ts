@@ -897,12 +897,26 @@ test.describe("overworld traversal and area effects", () => {
       const toast = page.locator(".overworld-heal-toast");
       await expect(toast).toBeHidden();
 
+      // Verify Overworld Vitals HUD exposes W3C ARIA 1.2 role="meter" on Life, Energy & Magic.
+      const vitalMeters = page.locator(
+        '.overworld-vitals .overworld-vitals-row[role="meter"][aria-valuetext]',
+      );
+      await expect(vitalMeters).toHaveCount(3);
+      await expect(vitalMeters.nth(0)).toHaveAttribute("aria-valuetext", "3/5");
+      await expect(vitalMeters.nth(0)).toHaveAttribute("aria-label", "Life 3 of 5");
+      await expect(vitalMeters.nth(1)).toHaveAttribute("aria-valuetext", "5/5");
+      await expect(vitalMeters.nth(1)).toHaveAttribute("aria-label", "Energy 5 of 5");
+      await expect(vitalMeters.nth(2)).toHaveAttribute("aria-valuetext", "1/4");
+      await expect(vitalMeters.nth(2)).toHaveAttribute("aria-label", "Magic 1 of 4");
+
       await page.keyboard.down("Enter");
       await page.waitForTimeout(45);
       await page.keyboard.up("Enter");
 
       await expect(toast).toBeVisible();
       await expect(toast).toHaveText("Rested! Life & Magic full");
+      await expect(vitalMeters.nth(0)).toHaveAttribute("aria-valuetext", "5/5");
+      await expect(vitalMeters.nth(2)).toHaveAttribute("aria-valuetext", "4/4");
       await expect(toast).toHaveAttribute("tabindex", "0");
       await expect(toast).toHaveAttribute("title", "Click or press Enter to dismiss");
       await expect(toast.locator(".overworld-heal-toast-fae")).toHaveAttribute(

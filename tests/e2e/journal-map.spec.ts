@@ -4811,4 +4811,221 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Field Treasures Hub shows Keepsakes & Catch Book ARIA meters, SVG emblems & tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedTreasuresState = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            buster_quest: true,
+            stamp_bay: true,
+          },
+        });
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            ink: nextInk,
+            caughtFish: { minnow: 1, perch: 1, koi: 1, starfish: 1 },
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+        await runQaCommands(target, ["keepsakes on"]);
+      };
+
+      const verifyTreasuresHub = async (
+        target: Page,
+        viewportWidth: number,
+        shotPath?: string,
+        scrollToKeepsakes = false,
+      ): Promise<void> => {
+        await openMap(target);
+        await target.locator(".journal-treasures-btn").click();
+        const card = target.locator(".journal-treasures-card");
+        await expect(card).toBeVisible();
+        await expect(card.locator(".journal-mastery-fae")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        // 1. Both Keepsakes (lavender 0..13) and Catch Book (sky 0..6) ARIA 1.2 progressbars.
+        const keepsakesBar = card.locator(
+          '.journal-treasures-section-head [data-meter-tone="lavender"] [role="progressbar"]',
+        );
+        const catchBar = card.locator(
+          '.journal-treasures-section-head [data-meter-tone="sky"] [role="progressbar"]',
+        );
+        await expect(keepsakesBar).toBeVisible();
+        await expect(keepsakesBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(keepsakesBar).toHaveAttribute("aria-valuemax", "13");
+        const unlockedCount = Number(await keepsakesBar.getAttribute("aria-valuenow"));
+        expect(unlockedCount).toBeGreaterThanOrEqual(11);
+        expect(unlockedCount).toBeLessThanOrEqual(13);
+        await expect(keepsakesBar).toHaveAttribute(
+          "aria-valuetext",
+          new RegExp(`^${unlockedCount}/13 \\(\\d+%\\)$`),
+        );
+        await expect(keepsakesBar).toHaveAttribute(
+          "aria-label",
+          new RegExp(`^Clubhouse keepsakes unlocked: ${unlockedCount} of 13 \\(\\d+%\\)$`),
+        );
+
+        await expect(catchBar).toBeVisible();
+        await expect(catchBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(catchBar).toHaveAttribute("aria-valuemax", "6");
+        await expect(catchBar).toHaveAttribute("aria-valuenow", "4");
+        await expect(catchBar).toHaveAttribute("aria-valuetext", "4/6 (67%)");
+        await expect(catchBar).toHaveAttribute(
+          "aria-label",
+          "Bubblegum Bay fish caught: 4 of 6 (67%)",
+        );
+
+        // 2. Unlocked Keepsakes show hand-inked SVG charm emblems & descriptive hover tooltips.
+        await expect(
+          card.locator(".journal-keepsake-item.is-unlocked .journal-keepsake-emblem svg"),
+        ).toHaveCount(unlockedCount);
+        await expect(
+          card.locator(".journal-keepsake-item.is-locked .journal-keepsake-emblem"),
+        ).toHaveCount(0);
+        await expect(
+          card.locator(".journal-keepsake-item.is-unlocked[title]").first(),
+        ).toHaveAttribute("title", /^.+ — .+: .+$/);
+        const lockedKeepsake = card.locator(".journal-keepsake-item.is-locked").first();
+        if ((await lockedKeepsake.count()) > 0) {
+          await expect(lockedKeepsake).toHaveAttribute("title", /^Undiscovered keepsake — .+$/);
+        }
+
+        // 3. Catch Book pills and Star-Line Stamp pills expose accessible tooltips.
+        await expect(card.locator(".journal-catch-pill.is-caught[title]")).toHaveCount(4);
+        await expect(card.locator(".journal-catch-pill.is-uncaught[title]")).toHaveCount(2);
+        await expect(
+          card.locator('.journal-catch-pill[data-fish="starfish"]'),
+        ).toHaveAttribute("title", /Rare Bubblegum Bay catch\)$/);
+        await expect(
+          card.locator('.journal-catch-pill[data-fish="starfish"]'),
+        ).toHaveAttribute("aria-label", /Rare Bubblegum Bay catch\)$/);
+        await expect(
+          card.locator('.journal-catch-pill[data-fish="minnow"]'),
+        ).toHaveAttribute("title", /Caught in Bubblegum Bay\)$/);
+        await expect(
+          card.locator(".journal-catch-pill.is-uncaught").first(),
+        ).toHaveAttribute("title", "Uncaught Bubblegum Bay fish");
+        await expect(
+          card.locator(".journal-catch-pill.is-uncaught").first(),
+        ).toHaveAttribute("aria-label", "Uncaught Bubblegum Bay fish");
+        await expect(
+          card.locator(".journal-stamp-pill.is-stamped").nth(0),
+        ).toHaveAttribute("title", /^Bay Wave Stamp: Stamped!$/);
+        await expect(
+          card.locator(".journal-stamp-pill.is-stamped").nth(1),
+        ).toHaveAttribute("title", /^Pass Pine Stamp: Stamped!$/);
+
+        // 4. Zero horizontal overflow across card, section headers, and keepsakes grid.
+        const fit = await card.evaluate((node, vw) => {
+          const heads = Array.from(node.querySelectorAll(".journal-treasures-section-head"));
+          const grid = node.querySelector(".journal-keepsakes-grid");
+          const singleRowHeads = heads.every((head) => {
+            const title = head.querySelector(".journal-treasures-section-title");
+            const meter = head.querySelector(".journal-meter-bar");
+            if (title === null || meter === null) return false;
+            const titleTop = title.getBoundingClientRect().top;
+            const meterTop = meter.getBoundingClientRect().top;
+            return Math.abs(titleTop - meterTop) <= 10;
+          });
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            gridOverflow: grid === null ? -1 : grid.scrollWidth - grid.clientWidth,
+            maxHeadOverflow: heads.reduce(
+              (max, el) => Math.max(max, el.scrollWidth - el.clientWidth),
+              0,
+            ),
+            singleRowHeads,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.gridOverflow).toBeLessThanOrEqual(1);
+        expect(fit.maxHeadOverflow).toBeLessThanOrEqual(1);
+        expect(fit.singleRowHeads).toBe(true);
+
+        if (
+          shotPath !== undefined &&
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          if (scrollToKeepsakes) {
+            await target.evaluate(() => {
+              const modal = document.querySelector(".journal-treasures-card");
+              const firstSec = modal?.querySelector(".journal-treasures-section");
+              if (modal instanceof HTMLElement && firstSec instanceof HTMLElement) {
+                const mRect = modal.getBoundingClientRect();
+                const sRect = firstSec.getBoundingClientRect();
+                modal.scrollTop += Math.max(0, sRect.top - mRect.top - 10);
+              }
+            });
+          }
+          await target.screenshot({
+            path: shotPath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      };
+
+      // Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await seedTreasuresState(page);
+      await verifyTreasuresHub(page, 1280, "art/review/m594-treasures-hub-emblems-1280.jpg", true);
+
+      // Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await seedTreasuresState(phonePage);
+        await verifyTreasuresHub(
+          phonePage,
+          874,
+          "art/review/m594-treasures-hub-emblems-874.jpg",
+          true,
+        );
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

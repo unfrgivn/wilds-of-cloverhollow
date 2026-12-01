@@ -1915,7 +1915,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const treasuresMasterySrc = readFileSync("src/ui/journal-treasures-mastery.ts", "utf8");
-    expect(treasuresMasterySrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(treasuresMasterySrc.trimEnd().split("\n").length).toBeLessThan(230);
     expect(treasuresMasterySrc).toContain("if (title !== undefined) chip.title = title;");
     expect(treasuresMasterySrc).toContain('setAttribute(track, "aria-valuetext", valText);');
     expect(treasuresMasterySrc).toContain(

@@ -19152,5 +19152,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`, `tests/unit/economy/minigames.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `minigames`, `overworld-traversal`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `407/407` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 91/91 Chromium & WebKit (`journal-map`, `minigames`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 595: Field Treasures Hub Keepsakes & Catch Book Shared ARIA 1.2 Progressbars, Hand-Inked Keepsake Charm Emblems & Tooltips (`src/ui/journal-treasures-card.ts`, `src/ui/journal-treasures-mastery.ts`, `src/ui/journal-treasures-shelf.css`) + Overworld Vitals HUD Life/Energy/Magic W3C ARIA 1.2 `role="meter"` (`src/ui/overworld-vitals.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **historic 180th consecutive JRPG craft milestone** by
+  transforming Fae's **Field Treasures Hub** into a glittering Storybook
+  Keepsake & Catch Treasury while bringing the Overworld Vitals HUD to full
+  W3C ARIA 1.2 `role="meter"` parity with Battle:
+  - **Field Treasures Hub Keepsakes & Catch Book
+    (`src/ui/journal-treasures-mastery.ts` `226`,
+    `src/ui/journal-treasures-card.ts` shrunk `269 -> 263`,
+    `src/ui/journal-treasures-shelf.css` `192`):** exported
+    `buildTreasuresKeepsakeCard` (displaying each unlocked keepsake's circular
+    hand-inked SVG charm emblem `keepsakeIcon(item.id)` beside its title +
+    descriptive hover `title`) and `buildTreasuresCatchPill` (hover `title` &
+    `aria-label`), mounted shared zero-churn `createJournalMeterBar`
+    (`lavender` `0..13` Keepsakes & `sky` `0..6` Catch Book) cleanly on single
+    rows across `1280×720` and `874×402`, added Star-Line Stamp tooltips, and
+    enforced `@media (forced-colors: active)` parity.
+  - **Overworld Vitals HUD ARIA Meters (`src/ui/overworld-vitals.ts` shrunk
+    `218 -> 213`):** mounted `role="meter"`, `aria-valuemin="0"`, and live
+    zero-churn `aria-valuemax`, `aria-valuenow`, `aria-valuetext` (`N/M`), and
+    `aria-label` across Life, Energy, and Magic rows with zero CSS/pixel
+    changes.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/battle/progression-vitals.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts` + `tests/e2e/overworld-traversal.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m594-treasures-hub-emblems-1280.jpg` and
+  `m594-treasures-hub-emblems-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 405 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB`, max
+  non-vendor `430.49 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 47/47
+  Chromium & WebKit `journal-map` + `overworld-traversal` + `accessibility-ui`
+  (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

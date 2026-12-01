@@ -21,7 +21,6 @@ export type ExpressionVoiceModifier = {
   pitchScale: number; gainScale: number; glideScale: number; durationScale: number;
   upbeatStep?: boolean; steadyGlide?: boolean;
 };
-
 const EXPRESSION_VOICE_MODIFIERS: Readonly<Record<VoiceExpression, ExpressionVoiceModifier>> = {
   neutral: { pitchScale: 1, gainScale: 1, glideScale: 1, durationScale: 1 },
   happy: { pitchScale: 1.07, gainScale: 1.05, glideScale: 1.05, durationScale: 0.94,
@@ -54,7 +53,6 @@ export function applyExpressionProsody(
     ...(mod.steadyGlide === true ? { steadyGlide: true } : {}),
   };
 }
-
 export const NEUTRAL_PROSODY: VoiceProsody = {
   mood: "neutral", pitchScale: 1, gainScale: 1, glideScale: 1,
 };
@@ -100,7 +98,6 @@ function isWordEmphasized(text: string, pos: number): boolean {
   const word = text.slice(left, right + 1);
   return word.length >= 2 && word === word.toUpperCase() && /[A-Z]{2,}/.test(word);
 }
-
 export function dialogueProsody(
   text: string | undefined, revealed: number | undefined,
 ): VoiceProsody {
@@ -137,7 +134,6 @@ export function dialogueProsody(
     }
   }
   while (start < pos && /\s/.test(text[start] ?? "")) start += 1;
-
   let end = text.length - 1;
   for (let i = Math.max(pos, start); i < text.length; i += 1) {
     const ell = ellipsisBounds(text, i);

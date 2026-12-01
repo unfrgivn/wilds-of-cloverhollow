@@ -41,7 +41,6 @@ export function buildDecorHeader(
     }),
     titleWrap,
   );
-
   const right = el("div", "decor-picker-header-right");
   const coins = el("span", "decor-currency-pill is-coins", `${state.coins} Coins`);
   coins.dataset.decorCoins = String(state.coins);
@@ -57,7 +56,6 @@ export function buildDecorHeader(
   header.append(brand, right);
   return header;
 }
-
 function makeBuySwatchButton(
   ctx: DecorSectionContext,
   id: ClubhouseSwatchId,

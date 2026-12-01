@@ -5,12 +5,10 @@ import {
   type BattleCheckView, type TimingGrade,
 } from "./battle-checks-helpers";
 import type { ChainLook } from "../core";
-
 export type ClassicBattleCheckView = Extract<
   BattleCheckView,
   { kind: "ring" | "charge" | "chain" | "catch" | "lean" }
 >;
-
 export function isClassicCheckView(view: BattleCheckView): view is ClassicBattleCheckView {
   return (
     view.kind === "ring" ||
@@ -20,11 +18,9 @@ export function isClassicCheckView(view: BattleCheckView): view is ClassicBattle
     view.kind === "lean"
   );
 }
-
 const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
   node.style.display = hidden ? "none" : "";
 };
-
 /** Builds and renders the 5 classic overlays (`ring`, `charge`, `chain`, `catch`, `lean`). */
 export function createClassicBattleChecks(): {
   layers: readonly (HTMLElement | SVGSVGElement)[];

@@ -6,7 +6,6 @@ import type {
   CookCalibration, CookContent, CookDish, CookZone, FishCalibration, FishCatchSpec,
   FishContent, FishRarity, TacoCalibration, TacoContent,
 } from "../core";
-
 // The clubhouse microwave (spec 8.2): positive integers throughout; each dish
 // frozen, then under, golden, and over in turn before it burns, and stopped
 // after that; every way out pays a snack or more, and says how many; the start
@@ -50,7 +49,6 @@ export function parseCook(value: unknown, file: string): CookContent {
       golden: said("golden"), over: said("over"), burnt: said("burnt") },
   };
 }
-
 function isFishRarity(value: unknown): value is FishRarity {
   return value === "common" || value === "uncommon" || value === "rare";
 }

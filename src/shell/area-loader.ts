@@ -5,7 +5,6 @@ import { classifyTravelVignette, shouldShowTravelVignette, travelMarkerMotion,
   type TravelVignetteSpec } from "../render/travel-vignette";
 import type { TravelOverlayView } from "../ui/travel-overlay";
 import type { createShellAssets } from "./assets";
-
 export type TravelVignetteDeps = {
   isPaused: () => boolean; isReducedMotion: () => boolean; preload: (assetUrl: string) => void;
   render: (view: TravelOverlayView) => void; hide: () => void;
@@ -56,7 +55,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     }
     globalThis.clearTimeout(handle);
   };
-
   const hideOverlay = (): void => {
     if (deps.travelVignette === undefined) return;
     overlayShown = false; deps.travelVignette.hide();
@@ -84,7 +82,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
       progressPct: motion.progressPct, bobY: motion.bobY, tiltDeg: motion.tiltDeg,
     });
   };
-
   const ensureArea = async (fresh = false): Promise<void> => {
     let reload = fresh;
     for (;;) {

@@ -4,9 +4,7 @@ export type CozyWeatherKind =
   | "breeze-petals"
   | "snow-flurry"
   | "twilight-fireflies";
-
 export type CozyWeatherMode = "auto" | CozyWeatherKind;
-
 export type WeatherBiome =
   | "indoor"
   | "town"
@@ -14,7 +12,6 @@ export type WeatherBiome =
   | "coast"
   | "alpine"
   | "enchanted";
-
 export type CozyWeatherEffects = {
   fishFlavor: string;
   fishBiteBonus: number;

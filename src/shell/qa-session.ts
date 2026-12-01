@@ -10,7 +10,6 @@ import type { TitleMode } from "./title-flow";
 export type QaBoot = {
   packs: PackState[]; slots: PackState[]; urlPack: PackState | null; error: string | null;
 };
-
 export type QaSessionSettingsDeps = {
   gentleTiming: () => boolean; toggleGentleTiming: () => void;
   keyHints: () => boolean; toggleKeyHints: () => void;
@@ -20,7 +19,6 @@ export type QaSessionSettingsDeps = {
   photoMode: () => boolean; canPhotoMode: () => boolean; setPhotoMode: (on: boolean) => void;
   navOverlay?: () => boolean; toggleNavOverlay?: () => void;
 };
-
 export type QaSessionDeps = {
   uiRoot: HTMLElement; world: World; initialReturnMode: TitleMode;
   getState: () => State; setState: (state: State) => void;

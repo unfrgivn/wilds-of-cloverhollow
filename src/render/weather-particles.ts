@@ -6,7 +6,6 @@ import {
   wrap,
   type AtmosphereParticle,
 } from "./atmosphere-shared";
-
 /** Five-band pastel watercolor rainbow palette (blush, peach, butter, mint, sky). */
 export const RAINBOW_ARC_TINTS: readonly number[] = [
   0xff9ebb,
@@ -15,7 +14,6 @@ export const RAINBOW_ARC_TINTS: readonly number[] = [
   0x9be8be,
   0x9fd8ff,
 ];
-
 const RAIN_STREAK_TINTS: readonly number[] = [0x9ad8f5, 0xc4ecff];
 const SNOW_CRYSTAL_TINTS: readonly number[] = [0xffffff, 0xd8f0ff, 0xe8f6ff];
 const BREEZE_PETAL_TINTS: readonly number[] = [0xffb8d0, 0xfff0b8, 0xb8f0cc, 0xd8c4ff];

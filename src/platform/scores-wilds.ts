@@ -1,6 +1,5 @@
 import { arp, chord, padBars, phrase, pulseBars, type Score } from "./scores-helpers";
 import { frontierScores } from "./scores-frontier";
-
 // 6. Woods: "Whispering Canopy" — 96 BPM, 4/4 A Dorian curious woodland theme (8 bars)
 const woodsScore: Score = {
   bpm: 96, stepsPerBar: 16, bars: 8,
@@ -37,7 +36,6 @@ const woodsScore: Score = {
       ] },
   ],
 };
-
 // 8. Enchanted: "Misty Dream" — 80 BPM, 4/4 F Lydian ethereal shimmer (8 bars)
 const enchantedScore: Score = {
   bpm: 80, stepsPerBar: 16, bars: 8,
@@ -66,7 +64,6 @@ const enchantedScore: Score = {
       ] },
   ],
 };
-
 // 9. Enchanted Calm: "Ancient Tree's Song" — 88 BPM, 4/4 F major radiant resolution (8 bars)
 const enchantedCalmScore: Score = {
   bpm: 88, stepsPerBar: 16, bars: 8,

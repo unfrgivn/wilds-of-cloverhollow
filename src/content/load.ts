@@ -91,7 +91,6 @@ export { parseGardenContent } from "./garden-parsers";
 export { parseAreaPuzzles } from "./puzzle-parsers";
 export { parseSkills } from "./skill-parsers";
 export * from "./story-checks";
-
 export const STORY_ASSET_PATH = "assets/story/main.ink.json";
 export type StoryFetcher = (input: string) => Promise<Response>;
 export function storyAssetUrl(baseUrl?: string): string {
@@ -113,17 +112,16 @@ export async function fetchStoryJson(
 export function loadStoryFromDisk(): Record<string, unknown> {
   if (typeof process === "undefined" || typeof process.getBuiltinModule !== "function") {
     throw new Error(
-      "loadContent() without options.story requires Node/Bun; use loadBrowserContent()",
-    );
+      "loadContent() without options.story requires Node/Bun; use loadBrowserContent()");
   }
   const fsMod = process.getBuiltinModule("node:fs"),
     pathMod = process.getBuiltinModule("node:path"), urlMod = process.getBuiltinModule("node:url");
   if (typeof fsMod?.readFileSync !== "function" || typeof pathMod?.dirname !== "function" ||
     typeof pathMod?.resolve !== "function" || typeof urlMod?.fileURLToPath !== "function")
     throw new Error("Node/Bun builtin modules unavailable for loadStoryFromDisk()");
-  const currentDir = pathMod.dirname(urlMod.fileURLToPath(import.meta.url)),
-    storyPath = pathMod.resolve(currentDir, "..", "..", "public", "assets", "story",
-      "main.ink.json");
+  const currentDir = pathMod.dirname(urlMod.fileURLToPath(import.meta.url));
+  const storyPath = pathMod.resolve(currentDir, "..", "..", "public", "assets", "story",
+    "main.ink.json");
   const raw: unknown = JSON.parse(fsMod.readFileSync(storyPath, "utf8"));
   return parseStoryJson(raw, storyPath);
 }
@@ -133,7 +131,6 @@ export async function loadBrowserContent(
   const story = await fetchStoryJson(options);
   return loadContent({ story, storyFile: storyAssetUrl(options?.baseUrl) });
 }
-
 export function loadContent(
   options?: { story?: unknown; storyFile?: string },
 ): { world: World; fixtures: Record<string, Fixture> } {
@@ -219,18 +216,14 @@ export function loadContent(
   if (critterProblems.length > 0)
     throw new Error(`content/critters: ${critterProblems.join("; ")}`);
   const garden = parseGardenContent(gardenData, "content/garden.json", critters, treats);
-  const shopBadgePrices = Object.fromEntries(
-    badges.badges.flatMap((item) =>
-      item.unlock.kind === "shop" ? [[item.id, item.unlock.price]] : []),
-  );
-  const tagProblems = storyTagErrors(
-    storyTags(story), areas,
+  const shopBadgePrices = Object.fromEntries(badges.badges.flatMap((item) =>
+    item.unlock.kind === "shop" ? [[item.id, item.unlock.price]] : []));
+  const tagProblems = storyTagErrors(storyTags(story), areas,
     Object.fromEntries(arcadeGames.counter.prizes.map((item) => [item.prize, item.price])),
     Object.fromEntries(treats.map((item) => [item.id, item.price])),
     Object.fromEntries(treatBaskets.map((item) => [item.id, item.price])),
     Object.fromEntries(garden.seeds.map((item) => [item.id, item.price])),
-    shopBadgePrices, new Set(badges.badges.map((item) => item.id)),
-  );
+    shopBadgePrices, new Set(badges.badges.map((item) => item.id)));
   if (tagProblems.length > 0) throw new Error(`content/story/main.ink: ${tagProblems.join("; ")}`);
   const talkProblems = talkErrors(story, initialInk, Object.values(critters));
   if (talkProblems.length > 0) throw new Error(`content/critters: ${talkProblems.join("; ")}`);

@@ -1,12 +1,10 @@
 import type { Area } from "../core";
 import { inkVariable, runInk, setInkVariables, storyHasKnot, type InkFacts } from "../core/ink";
 import { record } from "./parsers";
-
 export type MiloForeshadowBeatSpec = {
   readonly id: string; readonly area: string; readonly knot: string;
   readonly variable: string; readonly cutsceneId: string; readonly mode: "classmate" | "clue";
 };
-
 export const MILO_FORESHADOW_BEATS: readonly MiloForeshadowBeatSpec[] = [
   {
     id: "school", area: "classroom", knot: "milo_foreshadow_school",
@@ -29,7 +27,6 @@ export const MILO_FORESHADOW_BEATS: readonly MiloForeshadowBeatSpec[] = [
     variable: "milo_beat_loft", cutsceneId: "milo-loft-sketch", mode: "clue",
   },
 ];
-
 export type MinibossVignetteSpec = {
   readonly id: string;
   readonly bossId: string;
@@ -38,7 +35,6 @@ export type MinibossVignetteSpec = {
   readonly variable: string;
   readonly cutsceneId: string;
 };
-
 export const MINIBOSS_VIGNETTES: readonly MinibossVignetteSpec[] = [
   {
     id: "mrs-flurry", bossId: "lodge-keeper", area: "pass", knot: "vignette_mrs_flurry",

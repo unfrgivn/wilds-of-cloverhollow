@@ -6,7 +6,6 @@ import { ARRIVAL_GRACE_TICKS, BANTER_SECOND_END, CHAOS_NPC_RANGE, JUST_CALMED_WI
 import { npcLivePoint } from "./npc-stroll";
 import type { Npc, NpcAmbientRule, NpcBanterPair, NpcCondition, NpcProfile, NpcToolEvent,
   PresentCritter, State, World } from "./types";
-
 export const LANTERN_RANGE = 235, FLUTE_RANGE = 340, BANTER_SPEAK_TICKS = 105,
   BANTER_SECOND_START = 135;
 const CHAOS_CHATTER_RANGE = 280, JUST_CALMED_RANGE = 320, PARTY_CHATTER_RANGE = 210,
@@ -43,7 +42,6 @@ function bestMatchingRule(
   }
   return best;
 }
-
 export function evaluateChatter(
   world: World, state: State, situation: NpcWorldSituation, visibleNpcs: Npc[],
   chaos: PresentCritter[], banter: ActiveBanter | null, memory: NpcLifeMemory,
@@ -55,14 +53,12 @@ export function evaluateChatter(
   const recentFluteNow = isRecentFlute(state, memory);
   if (memory.areaTicks < ARRIVAL_GRACE_TICKS && !state.lantern && !justCalmedNow && !recentFluteNow)
     return EMPTY_CHATTER;
-
   const byNearest = visibleNpcs
     .map((npc) => {
       const live = npcLivePoint(state, npc);
       return { npc, live, profile: profileForNpc(world, npc), gap: dist(state.player, live) };
     })
     .sort((a, b) => a.gap - b.gap);
-
   // 1a. Interactive Lantern tool micro-event (high priority, bypasses arrival grace).
   if (state.lantern) {
     const lanternEvent = evaluateToolEventForTrigger(

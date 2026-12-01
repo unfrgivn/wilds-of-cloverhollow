@@ -16,7 +16,6 @@ export type TitleView = {
 };
 type Option = { id: TitleChoiceId; button: HTMLButtonElement };
 const svgNamespace = "http://www.w3.org/2000/svg";
-
 // A four-leaf clover sprig for the upper-right corner of the wordmark plate.
 function cloverIcon(): SVGSVGElement {
   const icon = document.createElementNS(svgNamespace, "svg");
@@ -38,7 +37,6 @@ function cloverIcon(): SVGSVGElement {
   icon.append(stem);
   return icon;
 }
-
 // A storybook wildflower and leaf sprig for the bottom-left corner of the plate.
 function blossomIcon(): SVGSVGElement {
   const icon = document.createElementNS(svgNamespace, "svg");
@@ -82,7 +80,6 @@ function blossomIcon(): SVGSVGElement {
   icon.append(center);
   return icon;
 }
-
 // A mini pastel ribbon bookmark icon for the Save Slots trigger button.
 function bookmarkRibbonIcon(): SVGSVGElement {
   const icon = document.createElementNS(svgNamespace, "svg");
@@ -101,7 +98,6 @@ function bookmarkRibbonIcon(): SVGSVGElement {
   icon.append(dot);
   return icon;
 }
-
 function optionButton(className: string, id: TitleChoiceId, label: string,
   detail: HTMLElement | null, choose: (id: TitleChoiceId) => void): Option {
   const button = element("button", className);
@@ -111,7 +107,6 @@ function optionButton(className: string, id: TitleChoiceId, label: string,
   button.addEventListener("click", () => choose(id));
   return { id, button };
 }
-
 export function createTitleScreen(root: HTMLElement): {
   render: (view: TitleView) => void; onChoose: (callback: (id: TitleChoiceId) => void) => void;
   onQa: (callback: () => void) => void; onOpenBookmarks: (callback: () => void) => void;

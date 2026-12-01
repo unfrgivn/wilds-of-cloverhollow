@@ -40,32 +40,22 @@ export {
   type BattleTreatItem, type BossPhase2BannerView, type CommandMenuView, type FeelingBubbleView,
   type RewardStickerView, type WindUpView,
 } from "./battle-overlays";
-
 export type BattleHudView = {
   visible: boolean; energy: number; energyMax: number; magic?: number; magicMax?: number;
   level: number; calm: number; critterName: string;
   sparkle: { count: number; max: number; ready: boolean } | null;
   fluteAssist: { available: boolean; label: string; kind: FluteAssistKind } | null;
-  burstSoften: number;
-  lassoAssist: { available: boolean; windUp: boolean } | null;
-  lassoSteady: boolean;
-  statuses?: readonly BattleStatusPillView[];
-  firstStrike?: FirstStrikeTool | null;
-  ambush?: BattleAmbush | null;
-  portraits?: readonly BattlePortraitItem[];
-  partyVitals?: readonly BattleMemberVitalsView[];
-  popupSnapshot?: BattlePopupSnapshot | null;
-  canPeek?: boolean; peekOpen?: boolean; peek?: BattlePeekData | null;
-  inputMode?: "keyboard" | "gamepad";
-  foes?: readonly BattleFoePlateItem[];
-  bossPhase2?: BossPhase2BannerView;
-  bossIntent?: BattleIntentItem | null;
-  equippedPins?: readonly BattleLoadoutPin[];
-  cutin?: BattleCutinView | null;
-  weatherResonance?: BattleWeatherPillView | null;
+  burstSoften: number; lassoAssist: { available: boolean; windUp: boolean } | null;
+  lassoSteady: boolean; statuses?: readonly BattleStatusPillView[];
+  firstStrike?: FirstStrikeTool | null; ambush?: BattleAmbush | null;
+  portraits?: readonly BattlePortraitItem[]; partyVitals?: readonly BattleMemberVitalsView[];
+  popupSnapshot?: BattlePopupSnapshot | null; canPeek?: boolean; peekOpen?: boolean;
+  peek?: BattlePeekData | null; inputMode?: "keyboard" | "gamepad";
+  foes?: readonly BattleFoePlateItem[]; bossPhase2?: BossPhase2BannerView;
+  bossIntent?: BattleIntentItem | null; equippedPins?: readonly BattleLoadoutPin[];
+  cutin?: BattleCutinView | null; weatherResonance?: BattleWeatherPillView | null;
   encoreChallenge?: BattleEncorePillView | null;
 };
-
 export function createBattleHud(root: HTMLElement): {
   render: (view: BattleHudView) => void;
   onTogether: (callback: () => void) => void;

@@ -4,21 +4,17 @@ import type { PortraitExpression, SpeakerAccent } from "./portraits";
 import {
   createRichTextRenderer, parseRichText, resolveRichTextProgress, type ParsedRichText,
 } from "./rich-text";
-
 export type SpeakerSide = "left" | "right" | "center";
-
 export type DialogueView = {
   speaker: string | null; text: string; subtitle?: string | null; revealed: number;
   choices: { text: string }[]; selected: number; canAdvance: boolean;
   portrait?: AtlasImage | null; accent?: SpeakerAccent; expression?: PortraitExpression;
   speakerSide?: SpeakerSide | null;
 };
-
 export type DialogueClickState = Pick<
   DialogueView,
   "canAdvance" | "choices" | "revealed" | "text"
 > & { visible: boolean };
-
 /** True when clicking or tapping the dialogue card should reveal or advance the active line. */
 export function shouldAdvanceDialogueClick(view: DialogueClickState): boolean {
   return (

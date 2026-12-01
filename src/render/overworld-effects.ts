@@ -25,7 +25,6 @@ import { computeRestingAmbientMotes } from "./overworld-rest-vfx";
 import { evaluateStarGemGlints } from "./overworld-render";
 import { storyTimeOfDay } from "./time-of-day";
 import type { VfxTextures } from "./vfx-textures";
-
 export {
   classifyFootstepEffect, clearStarGemPool, CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer,
   computeGrassTuftSway, createHealBurstPool, createLanternMotePool, FOOTSTEP_POOL_SIZE,
@@ -34,9 +33,7 @@ export {
   type FootstepVfxKind, type FootstepVfxStyle, type GrassMover, type GrassSwayResult,
   type GrassTuftPlacement, type StarGemPoolEntry,
 };
-
 export type ViewportRect = { x: number; y: number; width: number; height: number };
-
 /**
  * Owns pooled overworld visual effects: living ground reactivity (delegated to
  * `GroundReactivityController`), Clubhouse & Bedroom displays (delegated to
@@ -49,12 +46,10 @@ export class OverworldEffectsController {
   readonly clubhouseRugLayer: Container; readonly clubhouseBannerLayer: Container;
   readonly lanternMoteLayer = new Container(); readonly emoteLayer: Container;
   readonly timeOfDayLayer = new Container();
-
   private readonly ground: GroundReactivityController;
   private readonly clubhouseDisplay: ClubhouseDisplayRenderer;
   private readonly emotes: OverworldEmotesRenderer;
   private readonly lanternMotes: Sprite[];
-
   private readonly starGemLayer = new Container();
   private readonly starGemPool: StarGemPoolEntry[] = [];
   private activeStarGemGlints = 0;

@@ -17,7 +17,6 @@ import { battleParty, restingParty } from "./party";
 import { inkFacts } from "./roam";
 import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
-
 export { addTreat, consumeTreat, purchaseTreat } from "./battle-assists";
 export { ADVANCE_PHASES, stepAdvancePhase, stepCheckPhase } from "./battle-phase-step";
 export {
@@ -36,7 +35,6 @@ export {
   activeBattleActor, battleCommands, battleTurnRoster, battleView, revealCharacters,
   totalTreatCount, type TextSpeed,
 } from "./battle-view";
-
 export function stepBattle(
   world: World, state: State, input: ActionFrame, gentleTiming = false,
   textSpeed?: TextSpeed, weatherMode: CozyWeatherMode = "clear", _bossSignatureChecks = false,
@@ -44,7 +42,6 @@ export function stepBattle(
   const next = stepBattleInner(world, state, input, gentleTiming, textSpeed, weatherMode);
   return revealBattleInstant(next, textSpeed === "instant");
 }
-
 function stepBattleInner(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode,

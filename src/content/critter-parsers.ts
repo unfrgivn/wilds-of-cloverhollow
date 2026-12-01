@@ -41,7 +41,6 @@ function critterWindUp(value: unknown, file: string, feelings: number): WindUp |
     lines: { start: line("start"), puffing: line("puffing"), fizzle: line("fizzle") },
   };
 }
-
 export function parseRecurring(value: unknown, file: string): Recurring | undefined {
   if (value === undefined) return undefined;
   field(record(value), file, "recurring");
@@ -68,7 +67,6 @@ export function parseRecurring(value: unknown, file: string): Recurring | undefi
     }),
   };
 }
-
 export function talkErrors(
   story: Record<string, unknown>, ink: string, critters: Critter[],
 ): string[] {
@@ -93,7 +91,6 @@ export function talkErrors(
     return errors;
   });
 }
-
 export function parseCritter(value: unknown, file: string): Critter {
   field(record(value), file, "object");
   const text = (object: Record<string, unknown>, key: string): string => string(object, key, file);
@@ -203,7 +200,6 @@ export function feelingErrors(
     ? [] : [`content/battle.json: feelings.${id}.answer ${f.answer} isn't Soothe, ` +
       "Snack, or a friend's command"]);
 }
-
 // Critter kinds and where they're out (spec 8).
 export function critterErrors(
   areas: Record<string, Area>, critters: Record<string, Critter>, stickers: StickerCatalogue,

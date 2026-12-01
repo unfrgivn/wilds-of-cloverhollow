@@ -36,7 +36,6 @@ const bayScore: Score = {
     { voice: "shaker", gain: 0.24, notes: pulseBars(8, 16, [
         [0, 80, 1, 0.42], [4, 76, 1, 0.28], [6, 80, 1, 0.36],
         [8, 80, 1, 0.42], [12, 76, 1, 0.3], [14, 80, 1, 0.34] ]) } ] };
-
 // 5. Pass: "Pinecone Snowfall" — 86 BPM, 3/4 Eb major winter music-box (8 bars)
 const passScore: Score = {
   bpm: 86, stepsPerBar: 12, bars: 8,
@@ -67,7 +66,6 @@ const passScore: Score = {
       ...arp(30, [80, 75, 72], 2, 2.5, 0.4), ...arp(42, [77, 74, 70], 2, 2.5, 0.4),
       ...arp(54, [82, 79, 74], 2, 2.5, 0.42), ...arp(66, [79, 75, 72], 2, 2.5, 0.4),
       ...arp(78, [77, 75, 72], 2, 2.5, 0.4), ...arp(90, [74, 70, 67], 2, 2.5, 0.4) ] } ] };
-
 // 14. Cavern: "Crystal Echoes" — 88 BPM, 4/4 D Dorian / F major glowing cave wonder (8 bars)
 const cavernScore: Score = {
   bpm: 88, stepsPerBar: 16, bars: 8,
@@ -130,7 +128,6 @@ const cavernScore: Score = {
       ]) },
   ],
 };
-
 // 16. Hills: "Clover Meadow" — 110 BPM, 4/4 A major sunlit breezy hills (8 bars)
 const hillsScore: Score = {
   bpm: 110, stepsPerBar: 16, bars: 8,

@@ -45,7 +45,6 @@ export function createTaco(
     () => !overlay.hidden && (lastView?.phase === "ready" || lastView?.phase === "result"));
   const ticket = createTacoTicket(stage);
   const hud = createTacoHud(stage);
-
   // Touch-aware leave pill during ready.
   const escape = element("button", "taco-escape", stage);
   escape.type = "button";
@@ -67,7 +66,6 @@ export function createTaco(
     event.stopPropagation();
     if (!event.repeat && lastView?.phase === "ready") onCancel();
   });
-
   const orderBanner = createTacoOrderBanner(stage);
   const bestBadge = element("div", "arcade-best-badge taco-best-badge", stage);
   bestBadge.hidden = true;

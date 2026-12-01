@@ -47,13 +47,11 @@ export function discoveryCardStepJump(
   }
   return null;
 }
-
 const isStepJumpRepeatKey = (event: DiscoveryStepKeyEvent): boolean =>
   event.repeat === true && !event.ctrlKey && !event.metaKey && !event.altKey && (
     /^Digit[1-9]$/.test(event.code) || event.code === "BracketLeft" ||
     event.code === "BracketRight" || event.code === "Home" || event.code === "End"
   );
-
 /**
  * Mounts the celebratory die-cut hand-inked watercolor "New Discovery!" modal
  * card with WCAG dialog semantics, focus restoration, adaptive input badges,
@@ -62,13 +60,11 @@ const isStepJumpRepeatKey = (event: DiscoveryStepKeyEvent): boolean =>
 export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const backdrop = element("div", "sticker-ui discovery-backdrop", root);
   backdrop.hidden = true;
-
   const card = element("section", "discovery-card", backdrop);
   card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-labelledby", "discovery-card-title");
   card.setAttribute("aria-describedby", "discovery-card-desc");
   card.tabIndex = -1;
-
   const ribbon = element("div", "discovery-ribbon", card);
   const starLeft = element("span", "discovery-ribbon-star", ribbon);
   starLeft.setAttribute("aria-hidden", "true"); starLeft.textContent = "★";

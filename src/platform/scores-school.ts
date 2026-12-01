@@ -83,9 +83,7 @@ const melodyScore: Score = {
 const canvasScore: Score = {
   bpm: 88, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp", gain: 0.52,
-      notes: [
+    { voice: "harp", gain: 0.52, notes: [
         // Flowing sunlit watercolor brush arpeggios across all 16 bars in F major
         ...arp(0, [53, 60, 65, 69, 72, 69, 65, 60], 2, 2.8, 0.48), // Fmaj7
         ...arp(16, [52, 55, 60, 64, 67, 64, 60, 55], 2, 2.8, 0.48), // C/E
@@ -103,12 +101,8 @@ const canvasScore: Score = {
         ...arp(208, [46, 53, 58, 62, 69, 65, 62, 58], 2, 2.8, 0.48), // Bbmaj7
         ...arp(224, [48, 55, 58, 65, 64, 60, 58, 55], 2, 2.8, 0.48), // C7sus4 -> C7
         ...arp(240, [53, 60, 65, 69, 72, 76, 72, 69], 2, 3.2, 0.5), // Fmaj7
-      ],
-    },
-    {
-      voice: "celesta",
-      gain: 0.42,
-      notes: [
+      ] },
+    { voice: "celesta", gain: 0.42, notes: [
         // Sunlit skylight prism glints floating above the easels
         ...arp(10, [84, 81, 77], 2, 2.8, 0.44), ...arp(26, [84, 79, 76], 2, 2.8, 0.42),
         ...arp(42, [81, 77, 74], 2, 2.8, 0.42), ...arp(58, [79, 76, 72], 2, 2.8, 0.42),
@@ -118,12 +112,8 @@ const canvasScore: Score = {
         ...arp(170, [84, 79, 76], 2, 2.8, 0.44), ...arp(186, [86, 81, 77], 2, 2.8, 0.44),
         ...arp(202, [82, 79, 77], 2, 2.8, 0.44), ...arp(218, [86, 81, 77], 2, 2.8, 0.44),
         ...arp(234, [84, 79, 76], 2, 2.8, 0.44), ...arp(248, [81, 84, 89], 2, 3.4, 0.48),
-      ],
-    },
-    {
-      voice: "flute",
-      gain: 0.6,
-      notes: [
+      ] },
+    { voice: "flute", gain: 0.6, notes: [
         // Section A: dipping brushes in morning pigment (bars 0-3)
         ...phrase(0, [
           [0, 77, 6, 0.68], [6, 79, 2, 0.64], [8, 81, 6, 0.72],

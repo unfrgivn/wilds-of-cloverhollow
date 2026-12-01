@@ -18,18 +18,15 @@ import { createJournalShelves, type JournalShelfSticker } from "./journal-shelve
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasFilter, CarriedTreat, JournalKeepsake, StarGemEntry } from "../core/journal";
 import type { CozyWeatherMode } from "../core/weather";
-
 export {
   bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
   textSpeedLabel, type JournalControlsLines, type JournalControlsTools, type JournalControlTools,
   type JournalInputMode, type JournalOptionsCallbacks, type JukeboxMeta,
 } from "./journal-options";
 export { stepJournalPage, type JournalPage } from "./journal-chrome";
-
 export type JournalSticker = JournalShelfSticker; export type JournalPrize = JournalSticker;
 export type JournalFishEntry = JournalFieldNoteFish;
 export type { JournalMemberVitalsView, JournalVitalsView };
-
 export type JournalView = JournalOptionsView & JournalMapView & {
   visible: boolean; notes: string[]; vitals?: JournalVitalsView; treats?: CarriedTreat[];
   stickers: JournalSticker[]; prizes: JournalPrize[]; arcadeRecords?: MinigameRecords;
@@ -39,7 +36,6 @@ export type JournalView = JournalOptionsView & JournalMapView & {
   badges?: JournalBadgesRenderView; bestiary?: JournalBestiaryRenderView;
   members: JournalMemberEntry[];
 };
-
 export type JournalControl = JournalOptionsHandlers & JournalCampHandlers & {
   render: (view: JournalView) => void;
   setPage: (page: JournalPage) => void; stepPage: (delta: -1 | 1) => void;
@@ -59,7 +55,6 @@ export type JournalControl = JournalOptionsHandlers & JournalCampHandlers & {
   onToggleBadge: (callback: (id: string) => void) => void;
   onBuyBadge: (callback: (id: string) => void) => void; onClose: (callback: () => void) => void;
 };
-
 export function createJournal(root: HTMLElement): JournalControl {
   const {
     book, label, close, notesPage, notesHead, coins, snacks, gems, audio, volume,

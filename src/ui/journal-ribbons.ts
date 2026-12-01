@@ -31,7 +31,6 @@ function ribbonGridColumns(grid: HTMLElement): number {
     return Math.max(1, raw.split(/\s+/).length);
   return ribbonGridColumnCount(window.innerWidth);
 }
-
 function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
   const tile = element("div", `journal-ribbon-tile ${ribbon.earned ? "is-earned" : "is-locked"}`);
   tile.tabIndex = 0; setAttribute(tile, "role", "listitem");
@@ -72,14 +71,12 @@ function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
   }
   return tile;
 }
-
 function makeRibbonButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
   const button = element("button", className);
   button.type = "button"; button.setAttribute("aria-label", ariaLabel);
   if (text !== "") button.textContent = text;
   return button;
 }
-
 /** Creates the hand-stitched Valley Merit Ribbons showcase modal for Fae's Journal. */
 export function createJournalRibbonsShowcase(options?: {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -224,9 +221,8 @@ export function createJournalRibbonsShowcase(options?: {
       const key = event.key;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (isModalDismissKey(event)) { stop(); close(); return true; }
-      if (isModalActivateKey(event) && document.activeElement === closeBtn) {
-        stop(); close(); return true;
-      }
+      if (isModalActivateKey(event) && document.activeElement === closeBtn)
+        { stop(); close(); return true; }
       if (event.repeat && noMod && !event.shiftKey &&
         (event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
       const filterDelta = modalBracketDelta(event);

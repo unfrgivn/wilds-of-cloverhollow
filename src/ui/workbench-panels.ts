@@ -21,19 +21,16 @@ import {
   buildExplorerGearBanner, buildSnackKitchenBanner, buildSnackLoversStrip, buildToolPuzzleBar,
   snackFavouriteScout, toolPuzzleMastery,
 } from "./workbench-intel";
-
 export {
   applyBedSprite, buildGardenPanel, el, mkBtn,
   type WorkbenchCommit, type WorkbenchFeedback, type WorkbenchTab,
 };
-
 export const BLOOM_META: readonly { id: BloomId; name: string; color: string }[] = [
   { id: "sunberry", name: "Sunberry", color: "#f4b942" },
   { id: "mint-leaf", name: "Mint Leaf", color: "#56c9b8" },
   { id: "frost-clover", name: "Frost Clover", color: "#8cc5f2" },
   { id: "starlight-petal", name: "Starlight Petal", color: "#9f87e8" },
 ];
-
 const TOOL_BASE_NAMES: Readonly<Record<ToolId, string>> = {
   lantern: "Blacklight Lantern",
   lasso: "Rainbow Lasso",

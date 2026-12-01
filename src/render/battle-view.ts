@@ -120,7 +120,6 @@ export class BattleViewController {
       this.stage.renderWeather(weatherFrame.particles);
       this.lastWeather = { kind: weatherFrame.kind, count: weatherFrame.particles.length };
     }
-
     const slideOffset = 14 * (1 - introEase);
     const critter = this.world.critters[battle.critterId];
     if (critter === undefined) return false;
@@ -152,7 +151,6 @@ export class BattleViewController {
       critterX = placed.critterX; critterY = placed.critterY; this.lastFoeFlips = [placed.flipX];
     }
     this.stage.updateTargetIndicator(targetHead, state.tick, reducedMotion);
-
     const partyVitals = viewModel?.partyVitals ?? [];
     const restingIds = new Set(partyVitals.filter((m) => m.resting).map((m) => m.id));
     const burstTargetId =
@@ -182,12 +180,9 @@ export class BattleViewController {
       faeX + faePose.offsetX * 0.85, faeY, liftShadowScale(faePose.offsetY),
     );
     const phase2 = viewModel?.bossPhase2 ?? null;
-    this.stage.renderLighting(
-      choreo.stageMood, state.tick, viewWidth, viewHeight, faeX, faeY, critterX, critterY,
-      reducedMotion, phase2 === null ? undefined
-        : { waveA: phase2.waveATint, waveB: phase2.waveBTint, spotlight: phase2.spotlightTint },
-    );
-
+    this.stage.renderLighting(choreo.stageMood, state.tick, viewWidth, viewHeight, faeX, faeY,
+      critterX, critterY, reducedMotion, phase2 === null ? undefined
+        : { waveA: phase2.waveATint, waveB: phase2.waveBTint, spotlight: phase2.spotlightTint });
     const partyAnchors = new Map<string, Point>();
     const feetAnchors = new Map<string, Point>([["fae", { x: faeX + faePose.offsetX, y: faeY }]]);
     const actorHeads = new Map<string, Point>([[
@@ -199,7 +194,6 @@ export class BattleViewController {
       partyPoses: choreo.party, layout,
       stageX: x, stageY: y, scale, slideOffset, partyAnchors, feetAnchors, actorHeads,
     });
-
     const activeHead = battle.phase === "command" && viewModel !== null
       ? actorHeads.get(viewModel.activeActor.id) : undefined;
     this.stage.updateTurnIndicator(activeHead, state.tick, reducedMotion);

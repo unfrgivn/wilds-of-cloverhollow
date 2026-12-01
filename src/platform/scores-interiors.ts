@@ -13,7 +13,6 @@ function ragStride(
   });
   return out;
 }
-
 // 21. Market: "Pippin's Basket Waltz" — 102 BPM, 3/4 G major corner-grocer waltz (16 bars)
 const marketScore: Score = {
   bpm: 102, stepsPerBar: 12, bars: 16,
@@ -72,10 +71,7 @@ const marketScore: Score = {
       [168, 38, 5, 0.66], [176, 45, 3, 0.54], [180, 43, 9, 0.68],
     ] },
     { voice: "shaker", gain: 0.22,
-      notes: pulseBars(16, 12, [[0, 78, 1, 0.34], [4, 80, 1, 0.42], [8, 76, 1, 0.3]]) },
-  ],
-};
-
+      notes: pulseBars(16, 12, [[0, 78, 1, 0.34], [4, 80, 1, 0.42], [8, 76, 1, 0.3]]) } ] };
 // 22. Parlor: "Sweet Scoop Rag" — 112 BPM, 4/4 Bb major sparkling parlor ragtime (16 bars)
 const parlorScore: Score = {
   bpm: 112, stepsPerBar: 16, bars: 16,
@@ -253,11 +249,7 @@ const cottageScore: Score = {
         [128, 44, 8, 0.6], [138, 51, 5, 0.5], [144, 43, 8, 0.58], [154, 46, 5, 0.48],
         [160, 41, 8, 0.58], [170, 48, 5, 0.48], [176, 39, 8, 0.6], [186, 46, 5, 0.48],
         [192, 44, 8, 0.6], [202, 39, 5, 0.48], [208, 48, 8, 0.58], [218, 43, 5, 0.48],
-        [224, 41, 7, 0.58], [232, 46, 7, 0.6], [240, 39, 14, 0.62],
-      ] },
-  ],
-};
-
+        [224, 41, 7, 0.58], [232, 46, 7, 0.6], [240, 39, 14, 0.62] ] } ] };
 export const interiorScores = {
   market: marketScore, parlor: parlorScore, cottage: cottageScore,
   cabin: roomScores.cabin, hearts: roomScores.hearts, encore: roomScores.encore,

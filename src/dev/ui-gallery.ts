@@ -39,7 +39,6 @@ import moleAtlas from "../../public/assets/arcade/moles.json";
 import cometAtlas from "../../public/assets/arcade/comet.json";
 import prizeAtlas from "../../public/assets/prizes/prizes.json";
 import toysJson from "../../public/assets/battle/toys/toys.json";
-
 const content = await loadBrowserContent(), root = document.querySelector<HTMLElement>("#gallery");
 if (root === null) throw new Error("Missing gallery root");
 document.body.className = "gallery-body";
@@ -124,7 +123,6 @@ if (journalState) document.documentElement.dataset.journal = "open";
 if (arcadeState) document.documentElement.dataset.arcade = "open";
 if (gameView !== null) document.documentElement.dataset.arcadeGame = gameView.game;
 if (titleState) document.documentElement.dataset.title = "open";
-
 const battleHud = createBattleHud(stage), commands = createCommandMenu(stage),
   check = createBattleCheck(stage), feelingBubble = createFeelingBubble(stage),
   windUpBubbles = createWindUpBubbles(stage), reward = createRewardSticker(stage),
@@ -143,7 +141,6 @@ function atlasLookup(
     };
   } };
 }
-
 const prizes = atlasLookup("assets/prizes/prizes.json", prizeAtlas),
   moles = atlasLookup("assets/arcade/moles.json", moleAtlas),
   comets = atlasLookup("assets/arcade/comet.json", cometAtlas),
@@ -193,7 +190,6 @@ dialogue.onChoose((index) => { root.dataset.chosen = String(index); });
 const galleryTalk = galleryBattleTalk(state),
   tennisBall = (index: 0 | 1): AtlasImage => atlasImage(
     toysJson, toysAtlasSrc, index === 0 ? "tennis-ball-01" : "tennis-ball-02");
-
 function renderGalleryState(): void {
   title.render(buildGalleryTitleView(state, titleState));
   journal.render(buildGalleryJournalView({

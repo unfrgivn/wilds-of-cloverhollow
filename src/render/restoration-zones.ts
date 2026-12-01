@@ -233,10 +233,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   enchanted: {
-    id: "enchanted",
-    anchor: { x: 960, y: 710 },
-    ringColor: 0xd48cf2,
-    ringAccent: 0xffe07c,
+    id: "enchanted", anchor: { x: 960, y: 710 }, ringColor: 0xd48cf2, ringAccent: 0xffe07c,
     decals: [
       decal("enchanted-tree-front", 950, 740, "chaos_scribble_loop", "bloom_sunbeam_dew", {
         scale: 0.32, chaosAlpha: 0.52, bloomAlpha: 0.64, chaosRotation: -0.12, bloomTint: 0xfff2bf,

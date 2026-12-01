@@ -1,13 +1,10 @@
 import type { CheckSpec } from "../core";
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
-
 function isInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value);
 }
-
 function field(condition: boolean, file: string, name: string): asserts condition {
   if (!condition) throw new Error(`${file}: invalid ${name}`);
 }

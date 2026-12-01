@@ -15,7 +15,6 @@ import {
   type DefeatChoiceId,
 } from "../ui/battle-defeat";
 import { continueDetail, type TitleMode } from "./title-flow";
-
 export type DefeatInput = {
   up: boolean;
   down: boolean;
@@ -24,7 +23,6 @@ export type DefeatInput = {
   confirm: boolean;
   choose?: DefeatChoiceId;
 };
-
 export type DefeatAction = DefeatChoiceId | null;
 
 export type DefeatResult = {

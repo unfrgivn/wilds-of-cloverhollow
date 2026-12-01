@@ -85,6 +85,8 @@ import {
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
 import * as playgroundMod from "../../../src/core/playground";
 import * as playgroundStartMod from "../../../src/core/playground-start";
+import * as puzzlesMod from "../../../src/core/puzzles";
+import * as puzzlesConfirmMod from "../../../src/core/puzzles-confirm";
 import * as puzzlesDefsMod from "../../../src/core/puzzles-defs";
 import * as puzzlesLassoMod from "../../../src/core/puzzles-lasso";
 import * as puzzlesLassoStepMod from "../../../src/core/puzzles-lasso-step";
@@ -2239,5 +2241,20 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/core/puzzles-lasso-step.ts"));
     expect(matchedLassoStep?.name).toBe("core-engine");
+
+    // Milestone 587: pure zero-cycle puzzles-confirm.ts headroom split in core-engine.
+    expect(puzzlesMod.applyPuzzleConfirm).toBe(puzzlesConfirmMod.applyPuzzleConfirm);
+    expect(puzzlesMod.tryPuzzleConfirm).toBe(puzzlesConfirmMod.tryPuzzleConfirm);
+    expect(puzzlesMod.stepPuzzleIntercept).toBe(puzzlesConfirmMod.stepPuzzleIntercept);
+    const puzzlesSrc = readFileSync("src/core/puzzles.ts", "utf8");
+    const puzzlesConfirmSrc = readFileSync("src/core/puzzles-confirm.ts", "utf8");
+    expect(puzzlesSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(puzzlesConfirmSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(puzzlesConfirmSrc).not.toMatch(/from\s+["']\.\/puzzles["']/);
+    expect(puzzlesSrc).toContain('from "./puzzles-confirm"');
+    const matchedPuzzlesConfirm = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/puzzles-confirm.ts"));
+    expect(matchedPuzzlesConfirm?.name).toBe("core-engine");
   });
 });

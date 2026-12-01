@@ -2,8 +2,8 @@ import "./journal-ribbons.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
-  stepToolbarButtonFocus,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex, stepToolbarButtonFocus,
 } from "./journal-nav";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import {
@@ -241,18 +241,17 @@ export function createJournalRibbonsShowcase(options?: {
       if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const key = event.key;
-      const noMod = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+      const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (isModalDismissKey(event)) { stop(); close(); return true; }
       if (isModalActivateKey(event) && document.activeElement === closeBtn) {
         stop(); close(); return true;
       }
-      if (noMod && (event.code === "BracketLeft" || event.code === "BracketRight" ||
-        key === "[" || key === "]")) {
+      if (event.repeat && noMod && !event.shiftKey &&
+        (event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
+      const filterDelta = modalBracketDelta(event);
+      if (filterDelta !== 0) {
         stop();
-        if (!event.repeat) {
-          const delta: -1 | 1 = event.code === "BracketLeft" || key === "[" ? -1 : 1;
-          selectFilter(stepRibbonTapestryFilter(activeFilter, delta), true);
-        }
+        selectFilter(stepRibbonTapestryFilter(activeFilter, filterDelta), true);
         return true;
       }
       const digitIdx = modalDigitIndex(event, RIBBON_TAPESTRY_FILTERS.length);

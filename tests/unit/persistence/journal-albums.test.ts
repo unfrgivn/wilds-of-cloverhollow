@@ -232,6 +232,8 @@ import {
   drawWeatherStamp,
 } from "../../../src/ui/postcard-canvas-stamps";
 import {
+  buildTreasuresCatchPill,
+  buildTreasuresKeepsakeCard,
   evaluateTreasuresMastery,
   formatTreasuresExploredChip,
 } from "../../../src/ui/journal-treasures-mastery";
@@ -1528,7 +1530,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
 
     const masteryTs = readFileSync("src/ui/journal-treasures-mastery.ts", "utf8");
     const masteryCss = readFileSync("src/ui/journal-treasures-mastery.css", "utf8");
-    expect(masteryTs.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(masteryTs.trimEnd().split("\n").length).toBeLessThan(230);
     expect(masteryCss.trimEnd().split("\n").length).toBeLessThan(130);
     expect(masteryTs).toContain('from "../platform/visited-areas"');
     expect(masteryTs).toContain("journal-mastery-explored");
@@ -2668,7 +2670,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(pcTs).toContain('lbNext.title = "Next postcard (→ / ])";');
     expect(pcTs).toContain("btn.title = `View postcard: ${item.caption}`;");
 
-    // Milestone 592 / Track E19HM: zero-cycle journal-world-atlas-spot.ts split in
+    // Milestone 594 / Track E19HM: zero-cycle journal-world-atlas-spot.ts split in
     // ui-journal-modals.
     expect(buildAtlasAreaSpotlight).toBe(buildAtlasAreaSpotlightDirect);
     expect(ATLAS_STAR_GEM_BY_AREA).toBe(ATLAS_STAR_GEM_BY_AREA_DIRECT);
@@ -2685,5 +2687,57 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-world-atlas-spot.ts"));
     expect(matchedAtlasSpot?.name).toBe("ui-journal-modals");
+
+    // Milestone 595: Field Treasures Hub Keepsakes & Catch Book shared ARIA 1.2 progressbars,
+    // hand-inked SVG charm emblems, and Keepsake / Catch / Stamp hover tooltips.
+    expect(typeof buildTreasuresKeepsakeCard).toBe("function");
+    expect(typeof buildTreasuresCatchPill).toBe("function");
+    const treasuresCardTs = readFileSync("src/ui/journal-treasures-card.ts", "utf8");
+    const treasuresMasteryTs = readFileSync("src/ui/journal-treasures-mastery.ts", "utf8");
+    const treasuresShelfCss = readFileSync("src/ui/journal-treasures-shelf.css", "utf8");
+    expect(treasuresCardTs.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+    expect(treasuresCardTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(treasuresMasteryTs.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(treasuresMasteryTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(treasuresMasteryTs).not.toMatch(/from\s+["']\.\/journal-treasures-card["']/);
+    expect(meterSrc).not.toContain("./journal-treasures-card");
+    expect(meterSrc).not.toContain("./journal-treasures-mastery");
+    const modalGroup = chunkGroups.find((group) => group.name === "ui-journal-modals");
+    expect(modalGroup?.test.test("/src/ui/journal-treasures-card.ts")).toBe(true);
+    expect(modalGroup?.test.test("/src/ui/journal-treasures-mastery.ts")).toBe(true);
+    expect(treasuresMasteryTs).toContain('import { keepsakeIcon } from "./icons";');
+    expect(treasuresMasteryTs).toContain("if (item.unlocked && isKeepsakeId(item.id))");
+    expect(treasuresMasteryTs).toContain('element("span", "journal-keepsake-emblem", titleRow)');
+    expect(treasuresMasteryTs).toContain("emblem.append(keepsakeIcon(item.id));");
+    expect(treasuresMasteryTs).toContain(
+      "`${item.name} — ${item.source}: ${item.note}`",
+    );
+    expect(treasuresMasteryTs).toContain("`Undiscovered keepsake — ${item.source}`");
+    expect(treasuresMasteryTs).toContain('setAttribute(pill, "aria-label", label);');
+    expect(treasuresMasteryTs).toContain("pill.title = label;");
+    expect(treasuresCardTs).toContain(
+      'const meter = createJournalMeterBar(head, meterTone, meterSubject);',
+    );
+    expect(treasuresCardTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
+    expect(treasuresCardTs).toContain(
+      '"CLUBHOUSE KEEPSAKES", "journal-keepsakes-grid", "lavender", "Clubhouse keepsakes unlocked"',
+    );
+    expect(treasuresCardTs).toContain(
+      '"BUBBLEGUM BAY CATCH BOOK", "journal-catch-row", "sky", "Bubblegum Bay fish caught"',
+    );
+    expect(treasuresCardTs).toContain(
+      'pill.title = `${label}: ${stamped ? "Stamped!" : "Visit by Star-Line Bus to stamp"}`;',
+    );
+    expect(treasuresShelfCss).toContain(".journal-keepsake-title-row");
+    expect(treasuresShelfCss).toContain(".journal-keepsake-emblem");
+    expect(treasuresShelfCss).toContain(
+      ".journal-treasures-section-head .journal-meter-bar.is-shelf",
+    );
+    expect(treasuresShelfCss).toContain("#6b9e56");
+    expect(treasuresShelfCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(treasuresShelfCss).toContain("@media (forced-colors: active)");
+    expect(treasuresShelfCss).toContain("prefers-reduced-motion: reduce");
+    expect(treasuresShelfCss).toContain('data-reduced-motion="on"');
+    expect(treasuresShelfCss).toContain("-webkit-touch-callout: none");
   });
 });

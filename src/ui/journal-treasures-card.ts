@@ -1,10 +1,15 @@
-import { element, setAttribute, setText } from "./dom";
+import { element, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
 import {
+  createJournalMeterBar, type JournalMeterBar, type JournalMeterTone,
+} from "./journal-meter-bar";
+import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalDigitIndex,
 } from "./journal-nav";
-import { createTreasuresMasteryBar } from "./journal-treasures-mastery";
+import {
+  buildTreasuresCatchPill, buildTreasuresKeepsakeCard, createTreasuresMasteryBar,
+} from "./journal-treasures-mastery";
 import "./journal-treasures-shelf.css";
 import { isKeepsakeId } from "../core/blessings";
 
@@ -26,21 +31,24 @@ export type JournalTreasuresCard = {
   focusCard: () => void;
 };
 
-function makeTreasuresSection(titleText: string, bodyClass: string): {
-  section: HTMLElement; count: HTMLSpanElement; body: HTMLDivElement;
-} {
+function makeTreasuresSection(
+  titleText: string, bodyClass: string, meterTone: JournalMeterTone, meterSubject: string,
+): { section: HTMLElement; count: HTMLSpanElement; meter: JournalMeterBar; body: HTMLDivElement } {
   const section = element("section", "journal-treasures-section");
   const head = element("div", "journal-treasures-section-head");
   element("span", "journal-treasures-section-title", head).textContent = titleText;
   const count = element("span", "journal-treasures-count", head);
+  const meter = createJournalMeterBar(head, meterTone, meterSubject);
+  meter.root.classList.add("is-inline", "is-shelf");
   const body = element("div", bodyClass, section);
   section.prepend(head);
-  return { section, count, body };
+  return { section, count, meter, body };
 }
 
 function makeStampPill(label: string, stamped: boolean): HTMLSpanElement {
   const pill = element("span", stamped ? "journal-stamp-pill is-stamped" : "journal-stamp-pill");
   pill.textContent = `${stamped ? "✓" : "○"} ${label}`;
+  pill.title = `${label}: ${stamped ? "Stamped!" : "Visit by Star-Line Bus to stamp"}`;
   return pill;
 }
 
@@ -108,8 +116,12 @@ export function createJournalTreasuresCard(
 
   const stamps = element("div", "journal-treasures-stamps"); stamps.hidden = true;
   const blessings = createTreasuresBlessingsStrip();
-  const keepsakesSec = makeTreasuresSection("CLUBHOUSE KEEPSAKES", "journal-keepsakes-grid");
-  const catchSec = makeTreasuresSection("BUBBLEGUM BAY CATCH BOOK", "journal-catch-row");
+  const keepsakesSec = makeTreasuresSection(
+    "CLUBHOUSE KEEPSAKES", "journal-keepsakes-grid", "lavender", "Clubhouse keepsakes unlocked",
+  );
+  const catchSec = makeTreasuresSection(
+    "BUBBLEGUM BAY CATCH BOOK", "journal-catch-row", "sky", "Bubblegum Bay fish caught",
+  );
   card.append(
     head, masteryBar.root, shelf, stamps, blessings.root, keepsakesSec.section, catchSec.section,
   );
@@ -168,36 +180,18 @@ export function createJournalTreasuresCard(
       stamps.replaceChildren(...nodes);
     } else stamps.replaceChildren();
 
-    setText(keepsakesSec.count, `${summary.unlockedKeepsakes}/${summary.totalKeepsakes}`);
+    const keepsakesText = `${summary.unlockedKeepsakes}/${summary.totalKeepsakes}`;
+    setText(keepsakesSec.count, keepsakesText);
+    keepsakesSec.meter.update(summary.unlockedKeepsakes, summary.totalKeepsakes, keepsakesText);
     blessings.update(
       summary.keepsakes.filter((item) => item.unlocked).map((item) => item.id).filter(isKeepsakeId),
     );
-    keepsakesSec.body.replaceChildren(
-      ...summary.keepsakes.map((item) => {
-        const itemCard = element(
-          "div", `journal-keepsake-item ${item.unlocked ? "is-unlocked" : "is-locked"}`,
-        );
-        setAttribute(itemCard, "data-keepsake", item.id);
-        const itemTitle = element("div", "journal-keepsake-name");
-        itemTitle.textContent = item.unlocked ? `★ ${item.name}` : "???";
-        const detail = element("div", "journal-keepsake-detail");
-        detail.textContent = item.unlocked ? `${item.source} · ${item.note}` : item.source;
-        itemCard.append(itemTitle, detail);
-        return itemCard;
-      }),
-    );
+    keepsakesSec.body.replaceChildren(...summary.keepsakes.map(buildTreasuresKeepsakeCard));
 
-    setText(catchSec.count, `${summary.caughtFish}/${summary.totalFish}`);
-    catchSec.body.replaceChildren(
-      ...summary.catches.map((entry) => {
-        const cls = !entry.caught ? "journal-catch-pill is-uncaught"
-          : entry.rare ? "journal-catch-pill is-caught is-rare" : "journal-catch-pill is-caught";
-        const pill = element("span", cls);
-        setAttribute(pill, "data-fish", entry.id);
-        pill.textContent = entry.caught ? `${entry.rare ? "★ " : ""}${entry.name}` : "???";
-        return pill;
-      }),
-    );
+    const catchText = `${summary.caughtFish}/${summary.totalFish}`;
+    setText(catchSec.count, catchText);
+    catchSec.meter.update(summary.caughtFish, summary.totalFish, catchText);
+    catchSec.body.replaceChildren(...summary.catches.map(buildTreasuresCatchPill));
   };
 
   const open = (view: JournalFieldNoteSource | null): void => {

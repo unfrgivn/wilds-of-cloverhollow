@@ -1,7 +1,10 @@
 import "./journal-treasures-mastery.css";
+import { isKeepsakeId } from "../core/blessings";
 import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
+import type { FishCatchEntry, KeepsakeEntry } from "../core/treasures";
 import { getVisitedAreas } from "../platform/visited-areas";
 import { element, setAttribute, setText } from "./dom";
+import { keepsakeIcon } from "./icons";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
@@ -183,4 +186,41 @@ export function createTreasuresMasteryBar(): TreasuresMasteryBar {
   };
 
   return { root, sync };
+}
+
+/** Builds a Field Treasures Clubhouse Keepsake card with hand-inked SVG charm emblem & tooltip. */
+export function buildTreasuresKeepsakeCard(item: KeepsakeEntry): HTMLDivElement {
+  const itemCard = element(
+    "div", `journal-keepsake-item ${item.unlocked ? "is-unlocked" : "is-locked"}`,
+  );
+  setAttribute(itemCard, "data-keepsake", item.id);
+  itemCard.title = item.unlocked
+    ? `${item.name} — ${item.source}: ${item.note}`
+    : `Undiscovered keepsake — ${item.source}`;
+  const titleRow = element("div", "journal-keepsake-title-row", itemCard);
+  if (item.unlocked && isKeepsakeId(item.id)) {
+    const emblem = element("span", "journal-keepsake-emblem", titleRow);
+    setAttribute(emblem, "aria-hidden", "true");
+    emblem.append(keepsakeIcon(item.id));
+  }
+  const itemTitle = element("div", "journal-keepsake-name", titleRow);
+  itemTitle.textContent = item.unlocked ? `★ ${item.name}` : "???";
+  const detail = element("div", "journal-keepsake-detail", itemCard);
+  detail.textContent = item.unlocked ? `${item.source} · ${item.note}` : item.source;
+  return itemCard;
+}
+
+/** Builds a Field Treasures Bubblegum Bay Catch Book pill with accessible label & tooltip. */
+export function buildTreasuresCatchPill(entry: FishCatchEntry): HTMLSpanElement {
+  const cls = !entry.caught ? "journal-catch-pill is-uncaught"
+    : entry.rare ? "journal-catch-pill is-caught is-rare" : "journal-catch-pill is-caught";
+  const pill = element("span", cls);
+  setAttribute(pill, "data-fish", entry.id);
+  pill.textContent = entry.caught ? `${entry.rare ? "★ " : ""}${entry.name}` : "???";
+  const label = entry.caught
+    ? `${entry.name} (${entry.rare ? "Rare Bubblegum Bay catch" : "Caught in Bubblegum Bay"})`
+    : "Uncaught Bubblegum Bay fish";
+  pill.title = label;
+  setAttribute(pill, "aria-label", label);
+  return pill;
 }

@@ -977,4 +977,34 @@ describe("New Party Skill Learned celebration toast", () => {
       .find((g) => g.test.test("/src/core/vitals-math.ts"));
     expect(matched?.name).toBe("core-engine");
   });
+
+  it("exposes W3C ARIA 1.2 role=meter and live aria-valuetext on Overworld Vitals rows", () => {
+    const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
+    const lines = overworldVitalsSrc.trimEnd().split("\n").length;
+    expect(lines).toBeLessThanOrEqual(240);
+    expect(lines).toBeLessThanOrEqual(280);
+    expect(overworldVitalsSrc).toContain('row.setAttribute("role", "meter");');
+    expect(overworldVitalsSrc).toContain('row.setAttribute("aria-valuemin", "0");');
+    expect(overworldVitalsSrc).toContain('setAttribute(row, "aria-valuemax", String(max));');
+    expect(overworldVitalsSrc).toContain('setAttribute(row, "aria-valuenow", String(current));');
+    expect(overworldVitalsSrc).toContain(
+      'setAttribute(row, "aria-valuetext", `${current}/${max}`);',
+    );
+    expect(overworldVitalsSrc).toContain(
+      'setAttribute(row, "aria-label", `${label} ${current} of ${max}`);',
+    );
+    expect(overworldVitalsSrc).toContain(
+      'syncVitalsMeter(lifeRow, "Life", life.current, life.max);',
+    );
+    expect(overworldVitalsSrc).toContain(
+      'syncVitalsMeter(energyRow, "Energy", energy.current, energy.max);',
+    );
+    expect(overworldVitalsSrc).toContain(
+      'syncVitalsMeter(magicRow, "Magic", magic.current, magic.max);',
+    );
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/overworld-vitals.ts"));
+    expect(matched?.name).toBe("ui-overlays");
+  });
 });

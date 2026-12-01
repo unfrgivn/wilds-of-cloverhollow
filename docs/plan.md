@@ -19560,6 +19560,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/save-slots.test.ts`, `tests/unit/battle/checks.test.ts`, and Chromium + WebKit domain e2e (`save-slots`, `journal-map`, `battle-systems`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `408/408` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 115/115 Chromium & WebKit (`save-slots`, `journal-map`, `battle-systems`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 611: Critterpedia Field Note Tactical `Feeling → Counter` Pills & Complete Hover Tooltips (`src/ui/journal-field-note-dialog.ts`, `src/ui/journal-field-note-extra.css`) + Overworld Cozy Rest & Playground Plaque ARIA/Tooltip Parity (`src/ui/rest-plaque.ts`, `src/ui/playground-plaque.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates **Landmark Milestone 610** (our **189th consecutive JRPG craft
+  milestone**) by turning every Critterpedia Field Note card into an instant
+  field-ready tactical battle reference matching Strategy Bestiary while closing
+  zero-churn ARIA & tooltip parity across Overworld Rest & Playground plaques:
+  - **Critterpedia Field Note Tactical Counters & Tooltips
+    (`src/ui/journal-field-note-dialog.ts` `193 < 205`,
+    `src/ui/journal-field-note-extra.css` `164`):** exported canonical
+    `FIELD_NOTE_FEELING_COUNTERS` (`zoomy -> Play`, `curious -> Cast`,
+    `bored -> Juggle`, `grumpy -> Soothe`, `hungry -> Snack`, permanently
+    verified 5-of-5 against `content/battle.json`) and pure
+    `formatFieldNoteFeelingTooltip`, rendered crisp sage-emerald
+    `→ <Counter>` cues inside every `.journal-field-feeling` pill, wired hover
+    `title` tooltips across Feeling pills, Favorite Treat pills, `★ Old Friend`,
+    and Rare Fish specimens, and balanced enriched sticker width (`588 px`) for
+    zero-overflow fit across `1280×720` and `874×402` phone touch with
+    `@media (forced-colors: active)` parity.
+  - **Overworld Rest & Playground Plaques (`src/ui/rest-plaque.ts` `150`,
+    `src/ui/playground-plaque.ts` `180`):** wired zero-churn `aria-label` +
+    matching `title` on `.rest-plaque`, `aria-label` on `.playground-plaque`,
+    and `title` on `.playground-plaque-meter`, cleanly cleared on `hide()`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/world/puzzles-tools.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts` + `tests/e2e/puzzles-playground.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m610-field-note-counters-1280.jpg` and
+  `m610-field-note-counters-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 408 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB`, max
+  non-vendor `430.52 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 12/12
+  Chromium & WebKit `puzzles-playground`, 35/35 Chromium `journal-map` +
+  `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
+  `0` dirtied review shots).
 
 
 

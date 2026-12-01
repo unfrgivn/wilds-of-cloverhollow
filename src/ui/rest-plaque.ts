@@ -103,6 +103,8 @@ export function createRestPlaque(root: HTMLElement): RestPlaqueControl {
   const hide = (): void => {
     if (lastKey === "0" && plaque.hidden) return;
     lastKey = "0";
+    if (plaque.hasAttribute("aria-label")) plaque.removeAttribute("aria-label");
+    if (plaque.hasAttribute("title")) plaque.removeAttribute("title");
     plaque.hidden = true;
   };
 
@@ -134,9 +136,12 @@ export function createRestPlaque(root: HTMLElement): RestPlaqueControl {
               }),
         );
       }
+      const summary = `${title} — ${subtitle}. Rested and refreshed.`;
       setAttribute(plaque, "data-biome", biome);
       setAttribute(plaque, "data-spot", view.spot.id);
       setAttribute(plaque, "data-party-count", String(castIds.length));
+      setAttribute(plaque, "aria-label", summary);
+      setAttribute(plaque, "title", summary);
       setText(titleNode, `RESTING · ${title}`);
       setText(subNode, subtitle);
       plaque.hidden = false;

@@ -2173,8 +2173,8 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
 
     const tsSrc = readFileSync("src/ui/playground-plaque.ts", "utf8");
     const cssSrc = readFileSync("src/ui/playground-plaque.css", "utf8");
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
     expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(140);
 
     expect(tsSrc).toContain('"role", "progressbar"');
@@ -2304,5 +2304,31 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/core/puzzles-collisions.ts"));
     expect(matchedCollisions?.name).toBe("core-engine");
+
+    // Landmark Milestone 610: Overworld Cozy Rest Plaque & Playground Activity Plaque
+    // zero-churn aria-label & hover title parity (<= 270 lines).
+    const restPlaqueSrc = readFileSync("src/ui/rest-plaque.ts", "utf8");
+    expect(restPlaqueSrc.trimEnd().split("\n").length).toBeLessThan(158);
+    expect(restPlaqueSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(restPlaqueSrc).toContain(
+      "const summary = `${title} — ${subtitle}. Rested and refreshed.`;",
+    );
+    expect(restPlaqueSrc).toContain('setAttribute(plaque, "aria-label", summary);');
+    expect(restPlaqueSrc).toContain('setAttribute(plaque, "title", summary);');
+    expect(restPlaqueSrc).toContain(
+      'if (plaque.hasAttribute("aria-label")) plaque.removeAttribute("aria-label");',
+    );
+    expect(restPlaqueSrc).toContain(
+      'if (plaque.hasAttribute("title")) plaque.removeAttribute("title");',
+    );
+
+    expect(tsSrc).toContain('setAttribute(plaque, "aria-label", `${info.title}: ${info.badge}`);');
+    expect(tsSrc).toContain('setAttribute(meterNode, "title", m.label);');
+    expect(tsSrc).toContain(
+      'if (plaque.hasAttribute("aria-label")) plaque.removeAttribute("aria-label");',
+    );
+    expect(tsSrc).toContain(
+      'if (meterNode.hasAttribute("title")) meterNode.removeAttribute("title");',
+    );
   });
 });

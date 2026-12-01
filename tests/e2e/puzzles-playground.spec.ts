@@ -780,6 +780,10 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         await expect(plaque).toHaveAttribute("data-spot", "plaza-sw-bench");
         await expect(plaque).toHaveAttribute("data-biome", "town");
         await expect(plaque).toHaveAttribute("data-party-count", "4");
+        const expectedRestSummary =
+          "Fountain Bench — Resting together · Fae, Maddie, Sue & Jordan. Rested and refreshed.";
+        await expect(plaque).toHaveAttribute("aria-label", expectedRestSummary);
+        await expect(plaque).toHaveAttribute("title", expectedRestSummary);
         await expect(plaque.locator(".rest-plaque-title")).toHaveText("RESTING · Fountain Bench");
         await expect(plaque.locator(".rest-plaque-sub")).toHaveText(
           "Resting together · Fae, Maddie, Sue & Jordan",
@@ -830,6 +834,8 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         await step(target, 6);
         await target.keyboard.up("ArrowDown");
         await expect(plaque).toBeHidden();
+        expect(await plaque.getAttribute("aria-label")).toBeNull();
+        expect(await plaque.getAttribute("title")).toBeNull();
       };
 
       const errors: string[] = [];
@@ -904,12 +910,14 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         const plaque = target.locator(".playground-plaque");
         const meter = plaque.locator(".playground-plaque-meter");
         await expect(plaque).toBeVisible();
+        await expect(plaque).toHaveAttribute("aria-label", "Meadow Swings: Ready to Pump!");
         await expect(plaque).not.toHaveClass(/is-soaring/);
         await expect(meter).toBeVisible();
         await expect(meter).toHaveAttribute("role", "progressbar");
         await expect(meter).toHaveAttribute("aria-valuemin", "0");
         await expect(meter).toHaveAttribute("aria-valuemax", "3");
         await expect(meter).toHaveAttribute("aria-valuenow", "0");
+        await expect(meter).toHaveAttribute("title", "Swing momentum: 0 of 3 pumps");
 
         // Pump 3 times -> soaring golden state at 3/3!
         await tapKey(target, "z", 8);
@@ -929,6 +937,10 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         const meter = plaque.locator(".playground-plaque-meter");
         await expect(plaque).toBeVisible();
         await expect(plaque).toHaveAttribute("data-kind", "swing");
+        await expect(plaque).toHaveAttribute(
+          "aria-label",
+          "Meadow Swings: ★ Soaring High! (3 pumps)",
+        );
         await expect(plaque).toHaveClass(/is-soaring/);
         await expect(plaque.locator(".playground-plaque-title")).toHaveText(
           "PLAYING · Meadow Swings",
@@ -940,6 +952,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         await expect(meter).toHaveAttribute("aria-valuenow", "3");
         await expect(meter).toHaveAttribute("aria-valuemax", "3");
         await expect(meter).toHaveAttribute("aria-label", "Swing momentum: 3 of 3 pumps");
+        await expect(meter).toHaveAttribute("title", "Swing momentum: 3 of 3 pumps");
 
         const kbdHint = plaque.locator(".playground-plaque-hint-kbd");
         const touchHint = plaque.locator(".playground-plaque-hint-touch");
@@ -1016,6 +1029,8 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         // Hop off -> plaque hides cleanly.
         await tapKey(target, "x", 4);
         await expect(plaque).toBeHidden();
+        expect(await plaque.getAttribute("aria-label")).toBeNull();
+        expect(await meter.getAttribute("title")).toBeNull();
       };
 
       const errors: string[] = [];

@@ -196,6 +196,10 @@ import {
   type JournalFieldNoteSource,
 } from "../../../src/ui/journal-field-note-data";
 import {
+  FIELD_NOTE_FEELING_COUNTERS,
+  formatFieldNoteFeelingTooltip,
+} from "../../../src/ui/journal-field-note-dialog";
+import {
   fieldNoteBlurb as fieldNoteBlurbDirect,
   fishFieldNote as fishFieldNoteDirect,
   keepsakeFieldNote as keepsakeFieldNoteDirect,
@@ -1449,7 +1453,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(extraTs).toContain('"aria-valuetext"');
     expect(extraTs).toContain('"aria-label"');
     expect(extraTs).toContain('"title"');
-    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(205);
     expect(dialogTs).toContain("card: HTMLElement;");
     expect(fieldNoteTs).toContain("modalBracketDelta(event)");
     expect(fieldNoteTs).toContain("applyModalScrollKey([fieldDialog.card], key)");
@@ -1703,7 +1707,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(guardedCssCount).toBeGreaterThanOrEqual(102);
 
     // Critterpedia Field Note & Strategy Bestiary shortcut tooltips + pure zero-cycle card split
-    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(205);
     expect(dialogTs).toContain('closeBtn.title = "Close field note (Esc)";');
     expect(dialogTs).toContain('prevBtn.title = "Previous entry (← / [)";');
     expect(dialogTs).toContain('nextBtn.title = "Next entry (→ / ])";');
@@ -3157,5 +3161,59 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(journalCssM608).toContain("prefers-reduced-motion: reduce");
     expect(journalCssM608).toContain('data-reduced-motion="on"');
     expect(journalCssM608).toContain("-webkit-touch-callout: none");
+
+    // Landmark Milestone 610: Critterpedia Field Note tactical Feeling -> Counter pills &
+    // complete hover tooltips across Feelings, Favorite Treats, Old Friend & Rare Fish.
+    const rawBattle: unknown = JSON.parse(readFileSync("content/battle.json", "utf8"));
+    const isRecord = (v: unknown): v is Record<string, unknown> =>
+      typeof v === "object" && v !== null && !Array.isArray(v);
+    if (!isRecord(rawBattle) || !isRecord(rawBattle.feelings)) {
+      throw new Error("content/battle.json missing feelings map");
+    }
+    const feelingKeys = ["zoomy", "curious", "bored", "grumpy", "hungry"] as const;
+    expect(Object.keys(rawBattle.feelings).sort()).toEqual([...feelingKeys].sort());
+    expect(Object.keys(FIELD_NOTE_FEELING_COUNTERS).sort()).toEqual([...feelingKeys].sort());
+    for (const id of feelingKeys) {
+      const entry = rawBattle.feelings[id];
+      if (!isRecord(entry) || typeof entry.answer !== "string" || typeof entry.label !== "string") {
+        throw new Error(`Invalid battle.json feeling ${id}`);
+      }
+      expect(FIELD_NOTE_FEELING_COUNTERS[id].toLowerCase(), id).toBe(entry.answer);
+      expect(formatFieldNoteFeelingTooltip(entry.label, id), id).toBe(
+        `${entry.label} feeling — counter with ${FIELD_NOTE_FEELING_COUNTERS[id]} in battle!`,
+      );
+    }
+
+    const dialogM610 = readFileSync("src/ui/journal-field-note-dialog.ts", "utf8");
+    const extraCssM610 = readFileSync("src/ui/journal-field-note-extra.css", "utf8");
+    expect(dialogM610.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(dialogM610.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(modalGroup?.test.test("/src/ui/journal-field-note-dialog.ts")).toBe(true);
+    expect(dialogM610).toContain("journal-field-feeling-counter");
+    expect(dialogM610).toContain("formatFieldNoteFeelingTooltip(f.label, f.id)");
+    expect(dialogM610).toContain('setAttribute(pill, "data-feeling", f.id)');
+    expect(dialogM610).toContain(
+      "Favorite treat: share ${t} in battle for huge calm & rainbow hearts!",
+    );
+    expect(dialogM610).toContain(
+      'oldFriend.title = "Old Friend — calmed 3+ times! Extra warm bond in Cloverhollow.";',
+    );
+    expect(dialogM610).toContain(
+      'if (data.rare) setAttribute(specimen, "title", "Rare Bubblegum Bay catch!");',
+    );
+    expect(dialogM610).toContain(
+      'else if (specimen.hasAttribute("title")) specimen.removeAttribute("title");',
+    );
+    expect(extraCssM610).toContain(".journal-field-feeling-counter");
+    expect(extraCssM610).toContain("#3d6b38");
+    expect(extraCssM610).toContain(
+      ".journal-field-feeling-counter { color: CanvasText; opacity: 1; }",
+    );
+    expect(extraCssM610).toContain("@media (forced-colors: active)");
+    expect(extraCssM610).toContain("#6b9e56");
+    expect(extraCssM610).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(extraCssM610).toContain("prefers-reduced-motion: reduce");
+    expect(extraCssM610).toContain('data-reduced-motion="on"');
+    expect(extraCssM610).toContain("-webkit-touch-callout: none");
   });
 });

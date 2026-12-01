@@ -1,3 +1,4 @@
+import type { FeelingId } from "../core/types";
 import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText } from "./dom";
 import { feelingMarkup, heartMarkup, icon, keepsakeIcon } from "./icons";
@@ -7,6 +8,19 @@ import {
   focusRestoreSelector, inspectableShelfIds,
   type FieldNoteData, type InspectedJournalItem, type JournalFieldNoteSource,
 } from "./journal-field-note-data";
+
+export const FIELD_NOTE_FEELING_COUNTERS: Readonly<Record<FeelingId, string>> = {
+  zoomy: "Play",
+  curious: "Cast",
+  bored: "Juggle",
+  grumpy: "Soothe",
+  hungry: "Snack",
+};
+
+/** Formats a desktop hover tooltip pairing a critter feeling with its tactical battle counter. */
+export function formatFieldNoteFeelingTooltip(label: string, id: FeelingId): string {
+  return `${label} feeling — counter with ${FIELD_NOTE_FEELING_COUNTERS[id]} in battle!`;
+}
 
 export function makeOverlayButton(cls: string, label: string, text: string): HTMLButtonElement {
   const btn = element("button", cls);
@@ -65,6 +79,7 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
 
   const oldFriend = element("span", "journal-field-old-friend");
   oldFriend.textContent = "★ Old Friend"; oldFriend.hidden = true;
+  oldFriend.title = "Old Friend — calmed 3+ times! Extra warm bond in Cloverhollow.";
 
   const pager = element("div", "journal-field-pager"); pager.hidden = true;
   const prevBtn = makeOverlayButton("journal-field-nav journal-field-prev", "Previous entry", "‹");
@@ -123,6 +138,8 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
       setAttribute(card, "aria-label", data.ariaLabel);
       setAttribute(card, "data-field-kind", data.kind);
       specimen.classList.toggle("is-rare", data.rare);
+      if (data.rare) setAttribute(specimen, "title", "Rare Bubblegum Bay catch!");
+      else if (specimen.hasAttribute("title")) specimen.removeAttribute("title");
       portrait.hidden = data.portraitHidden; charm.hidden = data.charmId === null;
       if (data.portraitImage !== null) applyAtlasCrop(portrait, data.portraitImage);
       if (data.portraitAriaLabel !== null) {
@@ -140,10 +157,16 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
       lovesRow.row.hidden = data.favouriteTreats === null;
       if (data.feelings !== null) feelings.replaceChildren(...data.feelings.map((f) => {
         const pill = element("span", "journal-field-feeling");
-        pill.append(icon(feelingMarkup[f.id], "journal-field-feeling-icon"), f.label); return pill;
+        const counterTag = element("span", "journal-field-feeling-counter");
+        counterTag.textContent = `→ ${FIELD_NOTE_FEELING_COUNTERS[f.id]}`;
+        pill.title = formatFieldNoteFeelingTooltip(f.label, f.id);
+        setAttribute(pill, "data-feeling", f.id);
+        pill.append(icon(feelingMarkup[f.id], "journal-field-feeling-icon"), f.label, counterTag);
+        return pill;
       }));
       if (data.favouriteTreats !== null) loves.replaceChildren(...data.favouriteTreats.map((t) => {
         const pill = element("span", "journal-field-love-pill");
+        pill.title = `Favorite treat: share ${t} in battle for huge calm & rainbow hearts!`;
         pill.append(icon(heartMarkup, "journal-field-heart"), t); return pill;
       }));
       setText(blurb, data.blurb);

@@ -33,7 +33,7 @@
   background: linear-gradient(180deg, #f4fbf3 0%, #dff2dd 100%);
 }
 .journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden])) {
-  padding: 10px 52px 10px 16px;
+  width: min(588px, calc(100% - 20px)); padding: 9px 48px 9px 14px;
 }
 .journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
   .journal-field-name { font-size: 18px; line-height: 1.15; }
@@ -138,7 +138,12 @@
   animation: none; transition: none;
 }
 
+.journal-field-feeling-counter {
+  margin-left: 3px; opacity: 0.85; font-weight: 800; color: #3d6b38; white-space: nowrap;
+}
+
 @media (max-height: 500px) {
+  .journal-field-feeling-counter { margin-left: 2px; }
   .journal-field-extra-plaque { margin-top: 5px; padding: 4px 8px 5px; }
   .journal-field-extra-dot { width: 7px; height: 7px; }
   .journal-field-extra-eyebrow { font-size: 9px; }
@@ -150,6 +155,7 @@
 }
 
 @media (forced-colors: active) {
+  .journal-field-feeling-counter { color: CanvasText; opacity: 1; }
   .journal-field-extra-plaque {
     border-color: CanvasText; background: Canvas; color: CanvasText;
   }

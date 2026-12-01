@@ -5856,4 +5856,211 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke Critterpedia Field Note tactical Feeling → Counter pills & hover tooltips (M610)",
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedFieldNoteCalms = async (target: typeof page): Promise<void> => {
+        const cur = await readState(target);
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            calms: {
+              ...(cur.calms ?? {}),
+              frog: 3,
+            },
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkFieldNotePillFit = async (
+        target: typeof page,
+        viewportWidth: number,
+      ): Promise<void> => {
+        const fit = await target.locator(".journal-field-note").evaluate((card, vw) => {
+          const cRect = card.getBoundingClientRect();
+          const pills = Array.from(
+            card.querySelectorAll<HTMLElement>(".journal-field-feeling, .journal-field-love-pill"),
+          );
+          const allInside = pills.every((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.left >= cRect.left - 1 &&
+              r.right <= cRect.right + 1 &&
+              r.top >= cRect.top - 1 &&
+              r.bottom <= cRect.bottom + 1
+            );
+          });
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            hOverflow: card.scrollWidth - card.clientWidth,
+            vOverflow: card.scrollHeight - card.clientHeight,
+            pillCount: pills.length,
+            allInside,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.hOverflow).toBeLessThanOrEqual(1);
+        expect(fit.vOverflow).toBeLessThanOrEqual(1);
+        expect(fit.pillCount).toBeGreaterThanOrEqual(4);
+        expect(fit.allInside).toBe(true);
+      };
+
+      const verifyFountainFrogFieldNote = async (
+        target: typeof page,
+        viewportWidth: number,
+        shotPath: string,
+      ): Promise<void> => {
+        const frogSlot = target.locator(
+          '.journal-stickers .journal-slot[data-sticker="fountain-frog"]',
+        );
+        await frogSlot.scrollIntoViewIfNeeded();
+        await frogSlot.click();
+        const card = target.locator(".journal-field-note");
+        await expect(card).toBeVisible();
+        await expect(card.locator(".journal-field-name")).toHaveText("Fountain Frog");
+
+        const counters = card.locator(".journal-field-feeling-counter");
+        await expect(counters).toHaveCount(3);
+        const expectedFeelings: readonly [string, string, string][] = [
+          ["bored", "→ Juggle", "Bored feeling — counter with Juggle in battle!"],
+          ["curious", "→ Cast", "Curious feeling — counter with Cast in battle!"],
+          ["zoomy", "→ Play", "Zoomy feeling — counter with Play in battle!"],
+        ];
+        for (const [id, cue, tip] of expectedFeelings) {
+          const pill = card.locator(`.journal-field-feeling[data-feeling="${id}"]`);
+          await expect(pill).toBeVisible();
+          await expect(pill.locator(".journal-field-feeling-counter")).toHaveText(cue);
+          await expect(pill).toHaveAttribute("title", tip);
+        }
+
+        const treats = card.locator(".journal-field-love-pill[title]");
+        expect(await treats.count()).toBeGreaterThanOrEqual(3);
+        await expect(treats.first()).toHaveAttribute(
+          "title",
+          /^Favorite treat: share .+ in battle for huge calm & rainbow hearts!$/,
+        );
+
+        const oldFriend = card.locator(".journal-field-old-friend");
+        await expect(oldFriend).toBeVisible();
+        await expect(oldFriend).toHaveAttribute(
+          "title",
+          "Old Friend — calmed 3+ times! Extra warm bond in Cloverhollow.",
+        );
+        expect(await card.locator(".journal-field-specimen").getAttribute("title")).toBeNull();
+
+        await checkFieldNotePillFit(target, viewportWidth);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: shotPath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      };
+
+      // 1. Desktop 1280x720: Fountain Frog (Old Friend) + Mr. Pip (Grumpy → Soothe) + Rare Fish.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await seedFieldNoteCalms(page);
+      await runQaCommands(page, ["stickers all", "fish all"]);
+
+      await press(page, "j");
+      await expect(page.locator(".journal-book")).toBeVisible();
+      await verifyFountainFrogFieldNote(
+        page,
+        1280,
+        "art/review/m610-field-note-counters-1280.jpg",
+      );
+
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const mrPipSlot = page.locator(
+        '.journal-stickers .journal-slot[data-sticker="arcade-keeper"]',
+      );
+      await mrPipSlot.scrollIntoViewIfNeeded();
+      await mrPipSlot.click();
+      const card = page.locator(".journal-field-note");
+      await expect(card).toBeVisible();
+      const grumpyPill = card.locator('.journal-field-feeling[data-feeling="grumpy"]');
+      await expect(grumpyPill.locator(".journal-field-feeling-counter")).toHaveText("→ Soothe");
+      await expect(grumpyPill).toHaveAttribute(
+        "title",
+        "Grumpy feeling — counter with Soothe in battle!",
+      );
+      await expect(card.locator(".journal-field-love-pill[title]").first()).toHaveAttribute(
+        "title",
+        "Favorite treat: share Berry Swirl Cone in battle for huge calm & rainbow hearts!",
+      );
+      await checkFieldNotePillFit(page, 1280);
+
+      // Rare vs common Bubblegum Bay fish specimen tooltip parity.
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const starfish = page.locator(
+        '.journal-fish .journal-slot[aria-label="Inspect Golden Starfish Crown"]',
+      );
+      await starfish.scrollIntoViewIfNeeded();
+      await starfish.click();
+      await expect(card).toBeVisible();
+      await expect(card.locator(".journal-field-specimen")).toHaveAttribute(
+        "title",
+        "Rare Bubblegum Bay catch!",
+      );
+
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const minnow = page.locator('.journal-fish .journal-slot[data-fish="minnow"]');
+      await minnow.scrollIntoViewIfNeeded();
+      await minnow.click();
+      await expect(card).toBeVisible();
+      expect(await card.locator(".journal-field-specimen").getAttribute("title")).toBeNull();
+
+      // 2. Phone touch 874x402: Fountain Frog tactical pills & tooltips fit with zero clipping.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await seedFieldNoteCalms(phonePage);
+        await runQaCommands(phonePage, ["stickers all"]);
+        const menuBox = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBox === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBox.x + menuBox.width / 2,
+          menuBox.y + menuBox.height / 2,
+        );
+        await step(phonePage, 2);
+        await expect(phonePage.locator(".journal-book")).toBeVisible();
+        await verifyFountainFrogFieldNote(
+          phonePage,
+          874,
+          "art/review/m610-field-note-counters-874.jpg",
+        );
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

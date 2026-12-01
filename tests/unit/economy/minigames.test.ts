@@ -138,6 +138,9 @@ import {
 } from "../../../src/ui/claw-geometry";
 import { cometFrame, cometLook, layoutComet } from "../../../src/ui/comet-layout";
 import { cookFaeExpression } from "../../../src/ui/cook";
+import {
+  cookFaeExpression as cookFaeExpressionDirect,
+} from "../../../src/ui/cook-stage";
 import { encoreVictoryAriaLabel } from "../../../src/ui/encore-victory";
 import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
 import type { Box } from "../../../src/ui/dom";
@@ -1654,12 +1657,14 @@ describe("minigame records, popups, and trophy ledger", () => {
 
     // 2. Structural, line-budget, ARIA 1.2, CSS parity, and chunk-routing invariants.
     const cookSrc = readFileSync("src/ui/cook.ts", "utf8");
+    const cookStageSrc = readFileSync("src/ui/cook-stage.ts", "utf8");
     const cookCss = readFileSync("src/ui/cook.css", "utf8");
     const fishStageSrc = readFileSync("src/ui/fish-stage.ts", "utf8");
     const fishCss = readFileSync("src/ui/fish.css", "utf8");
-    expect(cookSrc.trimEnd().split("\n").length).toBeLessThan(265);
+    expect(cookSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(cookStageSrc.trimEnd().split("\n").length).toBeLessThan(130);
     expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(cookSrc).toContain("cook-fae-avatar");
+    expect(cookStageSrc).toContain("cook-fae-avatar");
     expect(cookSrc).toContain("cook-fae-medallion");
     expect(cookSrc).toContain("Microwave timer:");
     expect(cookCss).toContain(".cook-fae-avatar");
@@ -1948,6 +1953,7 @@ describe("minigame records, popups, and trophy ledger", () => {
       "src/ui/comet.ts",
       "src/ui/comet-stage.ts",
       "src/ui/cook.ts",
+      "src/ui/cook-stage.ts",
       "src/ui/skee.ts",
       "src/ui/skee-stage.ts",
       "src/ui/fish-stage.ts",
@@ -2028,9 +2034,19 @@ describe("minigame records, popups, and trophy ledger", () => {
       .find((g) => g.test.test("/src/ui/comet-stage.ts"));
     expect(matchedCometStage?.name).toBe("ui-minigames");
 
-    // 5. Clubhouse Microwave (`cook.ts`)
+    // 5. Clubhouse Microwave (`cook.ts` + zero-cycle `cook-stage.ts`, Milestone 647 / Track E19IK)
     const cookSrc = sources["src/ui/cook.ts"] ?? "";
-    expect(cookSrc).toContain('button.title = "Hold Confirm or Space to heat dish";');
+    const cookStageSrc = sources["src/ui/cook-stage.ts"] ?? "";
+    expect(cookFaeExpression).toBe(cookFaeExpressionDirect);
+    expect(cookStageSrc).toContain('button.title = "Hold Confirm or Space to heat dish";');
+    expect(cookSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(cookStageSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(cookStageSrc).not.toMatch(/from\s+["']\.\/cook["']/);
+    expect(cookSrc).toContain('from "./cook-stage"');
+    const matchedCookStage = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/cook-stage.ts"));
+    expect(matchedCookStage?.name).toBe("ui-minigames");
 
     // 6. Skee-Ball (`skee.ts` + zero-cycle `skee-stage.ts`)
     const skeeSrc = sources["src/ui/skee.ts"] ?? "";

@@ -58,6 +58,8 @@ import {
 import { createInkState, runInk } from "../../../src/core/ink";
 import * as geometry from "../../../src/core/geometry";
 import * as geometryPolygons from "../../../src/core/geometry-polygons";
+import * as partyOrderMod from "../../../src/core/party-order";
+import * as partySlotsMod from "../../../src/core/party-slots";
 import * as roamMod from "../../../src/core/roam";
 import * as roamStepMod from "../../../src/core/roam-step";
 import { chunkGroups } from "../../../vite.config";
@@ -1194,5 +1196,26 @@ describe("roaming critters, sneak attacks, and enemy ambushes", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/roam-step.ts"));
     expect(matchedRoamStep?.name).toBe("core-engine");
+
+    // Milestone 647 / Track E19IK: pure zero-cycle party-order.ts headroom split in core-engine.
+    expect(partySlotsMod.faeBox).toBe(partyOrderMod.faeBox);
+    expect(partySlotsMod.partyContent).toBe(partyOrderMod.partyContent);
+    expect(partySlotsMod.orderPartyContent).toBe(partyOrderMod.orderPartyContent);
+    expect(partySlotsMod.orderPartyIds).toBe(partyOrderMod.orderPartyIds);
+    expect(partySlotsMod.orderPartyMembers).toBe(partyOrderMod.orderPartyMembers);
+    expect(partySlotsMod.restingParty).toBe(partyOrderMod.restingParty);
+    expect(partySlotsMod.haltedParty).toBe(partyOrderMod.haltedParty);
+    expect(partySlotsMod.segmentClear).toBe(partyOrderMod.segmentClear);
+    expect(partySlotsMod.validFollowerPoint).toBe(partyOrderMod.validFollowerPoint);
+    const partySlotsSrc = readFileSync("src/core/party-slots.ts", "utf8");
+    const partyOrderSrc = readFileSync("src/core/party-order.ts", "utf8");
+    expect(partySlotsSrc.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(partyOrderSrc.trimEnd().split("\n").length).toBeLessThan(115);
+    expect(partyOrderSrc).not.toMatch(/from\s+["']\.\/party-slots["']/);
+    expect(partySlotsSrc).toContain('from "./party-order"');
+    const matchedPartyOrder = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/party-order.ts"));
+    expect(matchedPartyOrder?.name).toBe("core-engine");
   });
 });

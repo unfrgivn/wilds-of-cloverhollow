@@ -1,5 +1,5 @@
 import "./map-fullscreen-polish.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { ATLAS_FILTER_SPECS } from "./journal-map-helpers";
 import type { AtlasFilter } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
@@ -145,7 +145,7 @@ export function createInspectorExploreStatus(): {
       setAttribute(track, "aria-valuetext", `${p.visited} of ${p.total} (${p.percent}%)`);
       setAttribute(track, "aria-label", progressLabel);
       setAttribute(track, "title", `${progressLabel} (${p.percent}%)`);
-      const w = `${p.percent}%`; if (fill.style.width !== w) fill.style.width = w;
+      setStyle(fill, "width", `${p.percent}%`);
     },
   };
 }

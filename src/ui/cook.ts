@@ -1,54 +1,22 @@
 import "./cook.css";
 import {
-  classifyCookPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
+  classifyCookPopup, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import {
-  element, measure, pixels, place, setAttribute, setStyle, setText, type Box,
-} from "./dom";
 import { cookFront, layoutCook, type CookLayout } from "./cook-layout";
+import {
+  buildCookStage, cookFaeExpression, measureCookInfo, syncCookWisps,
+  type CookFaeExpressionView, type CookInfo,
+} from "./cook-stage";
+import { pixels, place, setAttribute, setStyle, setText } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import type { CookCalibration, CookView } from "../core";
 
-export type CookFaeExpressionView = Pick<
-  CookView, "phase" | "cooking" | "zone" | "smoke" | "darkness"
-> & Partial<Pick<CookView, "display" | "boxTime" | "goldenWindow">>;
-
-function parseCookSeconds(text: string): number | null {
-  const [m, s, extra] = text.split(":");
-  if (extra !== undefined || m === undefined || s === undefined) return null;
-  const mins = Number(m), secs = Number(s);
-  return Number.isFinite(mins) && Number.isFinite(secs) ? mins * 60 + secs : null;
-}
-
-function isCookingInGolden(view: CookFaeExpressionView): boolean {
-  if (!view.cooking || view.goldenWindow === undefined) return false;
-  if (view.display === undefined || view.boxTime === undefined) return false;
-  const sec = parseCookSeconds(view.display), boxSec = parseCookSeconds(view.boxTime);
-  const mid = (view.goldenWindow.start + view.goldenWindow.end) / 2;
-  if (sec === null || boxSec === null || boxSec <= 0 || mid <= 0) return false;
-  const ratio = (sec * mid) / boxSec;
-  return ratio >= view.goldenWindow.start - 1e-9 && ratio <= view.goldenWindow.end + 1e-9;
-}
-
-/** Resolves Fae's live taste-tester medallion expression for the clubhouse microwave. */
-export function cookFaeExpression(view: CookFaeExpressionView): PortraitExpression {
-  if (view.smoke || view.darkness >= 0.45) return view.phase === "result" ? "surprised" : "worried";
-  if (view.zone === "golden" || isCookingInGolden(view)) return "happy";
-  if (view.cooking) return "determined";
-  return view.phase === "result" ? "surprised" : "neutral";
-}
-
-// The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
-export type CookInfo = {
-  game: "cook"; phase: string; machine: Box; glass: Box; food: Box;
-  display: string; front: string; frost: number; darkness: number;
-  light: boolean; wisps: number; smoke: boolean;
-};
+export { cookFaeExpression, type CookFaeExpressionView, type CookInfo };
 
 // The clubhouse microwave's close-up (spec 8.2): the painted microwave on the
 // fridge, Mom's dish on its turntable behind the glass, and the timer, the
@@ -62,59 +30,27 @@ export function createCook(
   onConfirmHold: (held: boolean) => void = () => undefined,
 ): {
   render: (
-    view: CookView | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
+    view: CookView | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode,
   ) => void;
   info: () => CookInfo | null;
 } {
-  const overlay = element("section", "cook-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "The clubhouse microwave");
-  overlay.hidden = true;
+  const stage = buildCookStage(root, image);
+  const {
+    overlay, popups, machine, glass, food, frost, light,
+    display, button, bestBadge, front, faeAvatar, frontText,
+  } = stage;
   const pointerHold = bindPointerHold(
-    overlay,
-    (held) => onConfirmHold(held),
-    () => !overlay.hidden,
+    overlay, (held) => onConfirmHold(held), () => !overlay.hidden,
   );
-  const popups = createArcadePopupLayer(overlay);
-  const machine = element("div", "cook-machine", overlay);
-  machine.style.backgroundImage = `url("${image}")`;
-  const glass = element("div", "cook-glass", machine);
-  const food = element("div", "cook-food", glass);
-  const frost = element("div", "cook-frost", glass);
-  const light = element("div", "cook-light", glass);
-  const wisps: HTMLDivElement[] = [];
-  element("div", "cook-sheen", glass);
-  const display = element("div", "cook-display", machine);
-  setAttribute(display, "role", "status");
-  const button = element("div", "cook-button", machine);
-  button.title = "Hold Confirm or Space to heat dish";
-  const bestBadge = element("div", "arcade-best-badge cook-best-badge", machine);
-  bestBadge.hidden = true;
-  const front = element("div", "cook-front", machine);
-  const faeAvatar = element("span", "cook-fae-avatar", front);
-  setAttribute(faeAvatar, "aria-hidden", "true");
-  const frontText = element("span", "cook-front-text", front);
-  frontText.setAttribute("aria-live", "polite");
-  frontText.setAttribute("aria-atomic", "true");
-  let lastKey = "";
-  let lastFrontKey = "";
-  let lastFaeExpr: PortraitExpression | null = null;
-  let faePreloaded = false;
-  let lastView: CookView | null = null;
-  let lastLayout: CookLayout | null = null;
-  let lastRecord: ArcadeRecordBadge | null = null;
+  let lastKey = "", lastFrontKey = "", lastDish = "";
+  let lastFaeExpr: PortraitExpression | null = null, faePreloaded = false;
+  let lastView: CookView | null = null, lastLayout: CookLayout | null = null;
+  let lastRecord: ArcadeRecordBadge | null = null, prevPhase: string | null = null;
   let lastInputMode: HudInputMode = "keyboard";
-  let prevPhase: string | null = null;
-  let lastDish = "";
 
   const draw = (
-    view: CookView,
-    layout: CookLayout,
-    record: ArcadeRecordBadge | null,
-    inputMode: HudInputMode,
+    view: CookView, layout: CookLayout,
+    record: ArcadeRecordBadge | null, inputMode: HudInputMode,
   ): void => {
     place(machine, { x: 0, y: 0, width: layout.width, height: layout.height });
     machine.dataset.scale = String(layout.scale);
@@ -123,10 +59,7 @@ export function createCook(
     setStyle(glass, "border-radius", `${layout.glass.radius}px`);
     if (view.dish !== lastDish) {
       const dish = art(view.dish);
-      if (dish !== null) {
-        applyAtlasCrop(food, dish);
-        applyAtlasCrop(frost, dish);
-      }
+      if (dish !== null) { applyAtlasCrop(food, dish); applyAtlasCrop(frost, dish); }
       lastDish = view.dish;
     }
     place(food, layout.food);
@@ -145,15 +78,7 @@ export function createCook(
       : `brightness(${(1 - 0.62 * dark).toFixed(3)}) sepia(${(0.35 * dark).toFixed(3)})`);
     setStyle(frost, "opacity", (view.frost * 0.7).toFixed(3));
     light.classList.toggle("is-on", view.cooking);
-    while (wisps.length < layout.wisps.length) wisps.push(element("div", "cook-wisp", glass));
-    wisps.forEach((wisp, index) => {
-      const puff = layout.wisps[index];
-      wisp.hidden = puff === undefined;
-      if (puff === undefined) return;
-      place(wisp, { x: puff.x, y: puff.y, width: puff.size, height: puff.size });
-      setStyle(wisp, "opacity", String(puff.opacity));
-      wisp.classList.toggle("is-smoke", view.smoke);
-    });
+    syncCookWisps(stage, layout, view.smoke);
     place(display, layout.display);
     setStyle(display, "font-size", `${Math.max(10, Math.round(layout.display.height * 0.62))}px`);
     setText(display, view.display);
@@ -172,8 +97,7 @@ export function createCook(
       lastFaeExpr = faeExpr;
       if (!faePreloaded) { faePreloaded = true; void preloadPortraitMedallions(); }
       const medallion = createPortraitMedallion("fae", faeExpr, {
-        size: avatarPx,
-        className: "cook-fae-medallion",
+        size: avatarPx, className: "cook-fae-medallion",
       });
       setAttribute(medallion, "aria-hidden", "true");
       faeAvatar.replaceChildren(medallion);
@@ -206,15 +130,10 @@ export function createCook(
   return {
     render: (view, record = null, inputMode = "keyboard") => {
       overlay.hidden = view === null;
-      lastView = view;
-      lastRecord = record;
-      lastInputMode = inputMode;
+      lastView = view; lastRecord = record; lastInputMode = inputMode;
       if (view === null) {
         pointerHold.release();
-        lastKey = "";
-        prevPhase = null;
-        popups.clear();
-        bestBadge.hidden = true;
+        lastKey = ""; prevPhase = null; popups.clear(); bestBadge.hidden = true;
         return;
       }
       const popupSpec = classifyCookPopup(prevPhase, view.phase, view.zone);
@@ -233,22 +152,7 @@ export function createCook(
       lastLayout = layoutCook(view, calibration, scale);
       draw(view, lastLayout, record, inputMode);
     },
-    info: () => {
-      if (lastView === null || lastLayout === null) return null;
-      return {
-        game: "cook",
-        phase: lastView.phase,
-        machine: measure(machine),
-        glass: measure(glass),
-        food: measure(food),
-        display: display.textContent ?? "",
-        front: front.hidden ? "" : frontText.textContent ?? "",
-        frost: Number.parseFloat(frost.style.opacity || "0"),
-        darkness: lastView.darkness,
-        light: light.classList.contains("is-on"),
-        wisps: lastLayout.wisps.length,
-        smoke: lastView.smoke,
-      };
-    },
+    info: () => lastView === null || lastLayout === null
+      ? null : measureCookInfo(stage, lastView, lastLayout),
   };
 }

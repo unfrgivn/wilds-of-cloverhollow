@@ -1692,7 +1692,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
     expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(saveBookmarksSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
+    const saveBookmarksShellSrc = readFileSync("src/ui/save-bookmarks-shell.ts", "utf8");
+    expect(saveBookmarksShellSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(saveBookmarksShellSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
     const saveBookmarksCardSrc = readFileSync("src/ui/save-bookmarks-card.ts", "utf8");
     expect(saveBookmarksCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(saveBookmarksCardSrc).toContain(

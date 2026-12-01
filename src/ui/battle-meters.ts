@@ -6,7 +6,7 @@ import {
   isLowBattleLife, portraitBadgeIcon, type BattleHealthState,
 } from "./battle-meter-icons";
 import type { BattlePortraitItem } from "./battle-portraits";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 
 export { createBattleEnergyMeter, type BattleEnergyMeter } from "./battle-energy-meter";
 export {
@@ -31,9 +31,6 @@ export type BattlePortraitStrip = {
 
 const pctWidth = (current: number, max: number): string =>
   max <= 0 ? "0%" : `${Math.round(Math.max(0, Math.min(1, current / max)) * 100)}%`;
-const syncWidth = (el: HTMLElement, width: string): void => {
-  if (el.style.width !== width) el.style.width = width;
-};
 
 export type BattlePartyCardView = {
   name: string; healthState: BattleHealthState | null; resting: boolean; showAlert: boolean;
@@ -188,7 +185,8 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
           setText(slot.enBadge, cardView.enText);
           setText(slot.mpBadge, cardView.mpText);
           slot.enBadge.hidden = cardView.resting;
-          syncWidth(slot.hpFill, cardView.hpWidth); syncWidth(slot.mpFill, cardView.mpWidth);
+          setStyle(slot.hpFill, "width", cardView.hpWidth);
+          setStyle(slot.mpFill, "width", cardView.mpWidth);
           const hpNow = member.resting ? 0 : Math.max(0, member.life);
           setAttribute(slot.hpBar, "aria-valuemax", String(Math.max(1, member.lifeMax)));
           setAttribute(slot.hpBar, "aria-valuenow", String(hpNow));
@@ -222,7 +220,7 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
         if (slot.imageKey !== key) {
           slot.imageKey = key;
           if (item.image !== null) applyAtlasCrop(slot.img, item.image);
-          else slot.img.style.backgroundImage = "";
+          else setStyle(slot.img, "background-image", "");
         }
       });
       if (rendered.length === 0) {

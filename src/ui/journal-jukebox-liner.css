@@ -84,3 +84,15 @@
   padding: 0 10px;
   font-size: 19px;
 }
+@media (forced-colors: active) {
+  .journal-jukebox-transport {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-album-track-liner,
+  .journal-album-track.is-playing .journal-album-track-liner { color: CanvasText; }
+  .journal-jukebox-transport:active:not(:disabled) {
+    background: Highlight; color: HighlightText; border-color: CanvasText;
+  }
+  .journal-jukebox-transport:focus-visible { outline: 3px solid Highlight; }
+}

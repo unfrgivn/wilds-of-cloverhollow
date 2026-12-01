@@ -85,3 +85,14 @@
     padding: 2px 5px;
   }
 }
+@media (forced-colors: active) {
+  .journal-map-story-beacon {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: Highlight; box-shadow: none;
+  }
+  .journal-atlas-objectives .journal-atlas-objective.is-story-objective {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-map-story-beacon:focus-visible { outline: 3px solid Highlight; }
+}

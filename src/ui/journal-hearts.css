@@ -863,3 +863,27 @@
   font-size: 20px;
   line-height: 1;
 }
+@media (forced-colors: active) {
+  .journal-hearts-btn, .journal-hearts-card, .journal-hearts-count, .journal-hearts-close,
+  .journal-hearts-filter, .journal-hearts-empty, .journal-heart-tile, .journal-heart-emblem-wrap,
+  .journal-heart-pill, .journal-heart-pin, .journal-heart-visit, .journal-hearts-spot-back,
+  .journal-hearts-spot-nav, .journal-hearts-spot-hero, .journal-hearts-spot-pin,
+  .journal-hearts-spot-loc, .journal-hearts-spot-who, .journal-hearts-spot-quote,
+  .journal-hearts-spot-note, .journal-hearts-footer {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-hearts-title, .journal-heart-name, .journal-heart-note, .journal-heart-who,
+  .journal-heart-read, .journal-hearts-spot-index, .journal-hearts-spot-title,
+  .journal-hearts-spot-quote-text, .journal-hearts-spot-speaker { color: CanvasText; }
+  .journal-hearts-btn.is-complete, .journal-hearts-count.is-complete,
+  .journal-hearts-filter.is-active, .journal-heart-pill.is-ready,
+  .journal-hearts-footer.is-complete {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-heart-tile.is-done, .journal-hearts-spot-hero { border-left-color: Highlight; }
+  .journal-hearts-btn:focus-visible, .journal-hearts-filter:focus-visible,
+  .journal-heart-tile:focus-visible, .journal-hearts-close:focus-visible,
+  .journal-hearts-spot-back:focus-visible,
+  .journal-hearts-spot-nav:focus-visible { outline: 3px solid Highlight; }
+}

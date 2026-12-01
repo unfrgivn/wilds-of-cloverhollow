@@ -373,3 +373,29 @@
   :root[data-touch="on"] .journal-postcards-lightbox { gap: 5px; }
   :root[data-touch="on"] .journal-lightbox-img { max-height: 178px; }
 }
+@media (forced-colors: active) {
+  .journal-postcards-btn, .journal-postcards-card, .journal-postcards-count,
+  .journal-postcards-close, .journal-postcards-empty, .journal-postcards-grid,
+  .journal-postcard-tile, .journal-postcard-thumb-wrap, .journal-lightbox-back,
+  .journal-lightbox-prev, .journal-lightbox-next, .journal-postcard-pin-btn,
+  .journal-lightbox-save, .journal-lightbox-remove, .journal-lightbox-frame,
+  .journal-lightbox-img, .journal-lightbox-meta {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-postcard-tile::before { background: Canvas; border-color: CanvasText; }
+  .journal-postcards-title, .journal-postcards-empty-title, .journal-postcards-empty-note,
+  .journal-postcard-tile-caption, .journal-postcard-tile-sub, .journal-lightbox-pos,
+  .journal-lightbox-caption, .journal-lightbox-sub { color: CanvasText; }
+  .journal-postcards-count.is-full, .journal-postcard-pinned-tag,
+  .journal-postcard-pin-btn[aria-pressed="true"], .journal-lightbox-status {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-postcard-tile.is-pinned { border-color: Highlight; }
+  .journal-postcards-btn:focus-visible, .journal-postcards-close:focus-visible,
+  .journal-postcard-tile:focus-visible, .journal-lightbox-back:focus-visible,
+  .journal-lightbox-prev:focus-visible, .journal-lightbox-next:focus-visible,
+  .journal-postcard-pin-btn:focus-visible, .journal-lightbox-save:focus-visible,
+  .journal-lightbox-remove:focus-visible { outline: 3px solid Highlight; }
+}

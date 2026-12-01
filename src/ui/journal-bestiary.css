@@ -856,3 +856,28 @@
 :root[data-touch="on"] .journal-bestiary-keys {
   display: none;
 }
+@media (forced-colors: active) {
+  .journal-bestiary-banner, .journal-bestiary-banner-count, .journal-bestiary-banner-cta,
+  .journal-bestiary-card, .journal-bestiary-count, .journal-bestiary-close,
+  .journal-bestiary-filter, .journal-bestiary-roster, .journal-bestiary-item,
+  .journal-bestiary-badge, .journal-bestiary-detail, .journal-bestiary-medallion,
+  .journal-bestiary-pill, .journal-bestiary-feeling-pill, .journal-bestiary-treat-pill,
+  .journal-bestiary-hint-box, .journal-bestiary-check, .journal-bestiary-windup,
+  .journal-bestiary-phase2, .journal-bestiary-mystery-note, .journal-bestiary-empty,
+  .journal-bestiary-check-badge, .journal-bestiary-phase2-check,
+  .journal-bestiary-formation-chip, .journal-bestiary-nav {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-bestiary-banner-label, .journal-bestiary-title, .journal-bestiary-name,
+  .journal-bestiary-sub, .journal-bestiary-meta, .journal-bestiary-section-label,
+  .journal-bestiary-hint-text, .journal-bestiary-callout-text, .journal-bestiary-counter,
+  .journal-bestiary-keys { color: CanvasText; }
+  .journal-bestiary-filter.is-active, .journal-bestiary-item.is-active,
+  .journal-bestiary-phase2-badge {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-bestiary-banner:focus-visible, .journal-bestiary-close:focus-visible,
+  .journal-bestiary-filter:focus-visible, .journal-bestiary-item:focus-visible,
+  .journal-bestiary-nav:focus-visible { outline: 3px solid Highlight; }
+}

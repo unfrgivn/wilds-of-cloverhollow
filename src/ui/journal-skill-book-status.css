@@ -100,3 +100,17 @@
   .journal-skill-stat { padding: 0.5px 4.5px; font-size: 8.1px; }
   .journal-skill-unjoined { font-size: 8.6px; }
 }
+@media (forced-colors: active) {
+  .journal-skill-status, .journal-skill-xp-track, .journal-skill-stat {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-skill-xp-text, .journal-skill-unjoined { color: CanvasText; }
+  .journal-skill-xp-fill { forced-color-adjust: none; background: Highlight; }
+  .journal-skill-status.is-max { border-color: Highlight; }
+  .journal-skill-lvl-pill {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-skill-status:focus-visible { outline: 3px solid Highlight; }
+}

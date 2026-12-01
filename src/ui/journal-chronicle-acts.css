@@ -186,3 +186,16 @@
   .journal-act-beats { gap: 1px; }
   .journal-act-beat { padding: 0.5px 4px; font-size: 7.9px; line-height: 1.1; }
 }
+@media (forced-colors: active) {
+  .journal-act-card, .journal-act-num, .journal-act-bar, .journal-act-beat {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-act-title, .journal-act-count, .journal-act-mark { color: CanvasText; }
+  .journal-act-bar-fill { forced-color-adjust: none; background: Highlight; }
+  .journal-act-card.is-done, .journal-act-card.is-active { border-left-color: Highlight; }
+  .journal-act-beat.is-done {
+    background: Highlight; color: HighlightText; border-color: CanvasText;
+  }
+  .journal-act-card:focus-visible { outline: 3px solid Highlight; }
+}

@@ -72,6 +72,15 @@
   .journal-meter-track { flex: 1 1 auto; width: auto; }
 }
 @media (forced-colors: active) {
-  .journal-meter-bar, .journal-meter-track { border-color: CanvasText; background: Canvas; }
-  .journal-meter-fill { background: Highlight; }
+  .journal-meter-bar, .journal-meter-track {
+    border-color: CanvasText; background: Canvas; box-shadow: none;
+  }
+  .journal-meter-bar.is-emerald .journal-meter-fill,
+  .journal-meter-bar.is-rose .journal-meter-fill,
+  .journal-meter-bar.is-lavender .journal-meter-fill,
+  .journal-meter-bar.is-sky .journal-meter-fill,
+  .journal-meter-bar.is-complete .journal-meter-fill,
+  .journal-meter-fill {
+    forced-color-adjust: none; background: Highlight;
+  }
 }

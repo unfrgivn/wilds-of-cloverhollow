@@ -3,7 +3,6 @@ import { isArcadeGameId } from "../core/arcade";
 import { runInk, storyHasKnot, type InkFacts } from "../core/ink";
 import { isStorySound } from "../core/sound";
 import { field, record } from "./parsers";
-
 export {
   collectKnotBranches,
   endingContentErrors,
@@ -14,7 +13,6 @@ export {
   type MiloForeshadowBeatSpec,
   type MinibossVignetteSpec,
 } from "./story-milo-checks";
-
 /** Canonical dialogue portrait expressions paired with Track E3 (`# expr:`). */
 export const STORY_EXPRESSIONS = [
   "neutral",
@@ -23,7 +21,6 @@ export const STORY_EXPRESSIONS = [
   "determined",
   "surprised",
 ] as const;
-
 /** Canonical sprite action poses paired with Track E2 (`# pose:`). */
 export const STORY_POSES = [
   "idle",
@@ -35,7 +32,6 @@ export const STORY_POSES = [
   "tool_flute",
   "talk",
 ] as const;
-
 const EXPRESSION_SET: ReadonlySet<string> = new Set<string>(STORY_EXPRESSIONS);
 const POSE_SET: ReadonlySet<string> = new Set<string>(STORY_POSES);
 const POSE_TARGET_SET: ReadonlySet<string> = new Set([

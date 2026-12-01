@@ -1,7 +1,6 @@
 import type { Surface } from "../core";
 import type { AudioRecipe, AudioSegment } from "./audio-recipes";
 import { footstepPitchFactor } from "./voices";
-
 export const FOOTSTEP_SURFACES: readonly Surface[] = [
   "grass",
   "sand",
@@ -11,9 +10,7 @@ export const FOOTSTEP_SURFACES: readonly Surface[] = [
   "tile",
   "carpet",
 ];
-
 export type FootstepCue = `footstep-${Surface}`;
-
 export const FOOTSTEP_CLIP_PATHS: Readonly<Record<Surface, string>> = {
   grass: "assets/audio/footsteps/grass.mp3",
   sand: "assets/audio/footsteps/sand.mp3",
@@ -23,7 +20,6 @@ export const FOOTSTEP_CLIP_PATHS: Readonly<Record<Surface, string>> = {
   tile: "assets/audio/footsteps/tile.mp3",
   carpet: "assets/audio/footsteps/carpet.mp3",
 };
-
 const FOOTSTEP_CUE_SURFACE: Readonly<Record<FootstepCue, Surface>> = {
   "footstep-grass": "grass",
   "footstep-sand": "sand",
@@ -33,7 +29,6 @@ const FOOTSTEP_CUE_SURFACE: Readonly<Record<FootstepCue, Surface>> = {
   "footstep-tile": "tile",
   "footstep-carpet": "carpet",
 };
-
 export function isFootstepCue(value: string): value is FootstepCue {
   return Object.hasOwn(FOOTSTEP_CUE_SURFACE, value);
 }

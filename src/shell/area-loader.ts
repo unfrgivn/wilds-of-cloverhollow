@@ -101,7 +101,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
       }
       const isFresh = reload;
       reload = false;
-
       let runVignette: ActiveVignette | null = null;
       let holdPromise: Promise<void> = Promise.resolve();
       const hooks = deps.travelVignette;
@@ -140,13 +139,11 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
           renderTravelVignette(startedAtMs);
         }
       }
-
       const assetsPromise = Promise.all([
         deps.setArea(area).then(() => deps.cacheAreaNpcPortraits(area)),
         deps.warmAreaMedia(area),
         current.battle !== null ? deps.warmBattlePortraits(current) : Promise.resolve(),
       ]);
-
       areaLoad = Promise.all([assetsPromise, holdPromise])
         .then(() => {
           deps.onLoaded(deps.getState());
@@ -167,7 +164,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
         });
     }
   };
-
   const prefetch = (targetAreaId: string): void => {
     if (targetAreaId === prefetchedTarget) return;
     const targetArea = deps.getArea(targetAreaId);
@@ -177,7 +173,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     }
     prefetchedTarget = targetAreaId;
   };
-
   const clearPrefetch = (): void => { prefetchedTarget = undefined; };
   const syncTransition = (transition: State["transition"], harnessStepping: boolean): void => {
     if (transition === null) { clearPrefetch(); pendingVignette = null; return; }

@@ -223,9 +223,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
       }),
       decal("cavern-spring-edge", 1280, 650, "chaos_fizzy_doodle", "bloom_meadow_sprig", {
         scale: 0.32, chaosAlpha: 0.48, bloomAlpha: 0.8, chaosRotation: 0.1, bloomTint: 0xe0f5ff,
-      }),
-    ],
-  },
+      }) ] },
   enchanted: {
     id: "enchanted", anchor: { x: 960, y: 710 }, ringColor: 0xd48cf2, ringAccent: 0xffe07c,
     decals: [
@@ -243,8 +241,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
       }),
       decal("enchanted-east-roots", 1220, 800, "chaos_fizzy_doodle", "bloom_wildflowers", {
         scale: 0.34, chaosAlpha: 0.52, chaosRotation: -0.09, bloomRotation: 0.04,
-      }),
-    ] },
+      }) ] },
 };
 export function isRestorationZoneId(areaId: string): areaId is RestorationZoneId {
   return Object.prototype.hasOwnProperty.call(RESTORATION_ZONES, areaId);

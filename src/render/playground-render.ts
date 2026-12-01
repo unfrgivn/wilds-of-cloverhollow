@@ -29,11 +29,9 @@ const FX_POOL_SIZE = 24;
 export class PlaygroundRenderer {
   readonly groundLayer = new Container();
   readonly fxLayer = new Container();
-
   private readonly ownedSprites: Sprite[] = [];
   private readonly fxPool: Sprite[] = [];
   private mounted: MountedPlaygroundProp[] = [];
-
   constructor(
     private readonly vfx: VfxTextures,
     private readonly layers: { depth: Container; shadowLayer: Container },
@@ -42,7 +40,6 @@ export class PlaygroundRenderer {
     this.groundLayer.visible = false;
     this.fxLayer.label = "playground:fx";
     this.fxLayer.visible = false;
-
     for (let i = 0; i < FX_POOL_SIZE; i += 1) {
       const sprite = new Sprite(this.vfx.sparkle);
       sprite.label = `playground:fx:${i}`;
@@ -52,12 +49,10 @@ export class PlaygroundRenderer {
       this.fxLayer.addChild(sprite);
     }
   }
-
   private track(sprite: Sprite): Sprite {
     this.ownedSprites.push(sprite);
     return sprite;
   }
-
   clear(): void {
     for (const sprite of this.ownedSprites) sprite.destroy();
     this.ownedSprites.length = 0;

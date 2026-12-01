@@ -17,7 +17,6 @@ import { buildDecorStyleBanner } from "./decor-picker-visitors";
 import { buildAmbianceSection, decorAmbianceSignature } from "./decor-picker-ambiance";
 
 export { decorFeedbackEffect, type DecorPickerFeedback, type DecorPickerRoom };
-
 export type DecorPickerDeps = {
   world: World; getState: () => State; applyState: (next: State) => void;
   onFeedback?: (cue: DecorPickerFeedback) => void; onClose?: () => void;
@@ -30,17 +29,9 @@ export type DecorPickerController = {
   scrollBy: (deltaY: number) => boolean;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
-
-/**
- * Interactive hand-drawn storybook modal for Clubhouse decor swatches,
- * Velvet Plush Pedestals, Bedroom shelf plush curation, and visiting friends.
- */
-export function createDecorPicker(
-  root: HTMLElement,
-  deps: DecorPickerDeps,
-): DecorPickerController {
+/** Interactive storybook modal for Clubhouse decor, Velvet Pedestals, shelves, and visitors. */
+export function createDecorPicker(root: HTMLElement, deps: DecorPickerDeps): DecorPickerController {
   const { backdrop, modal, statusEl } = buildDecorPickerShell(root);
-
   let activeRoom: DecorPickerRoom | null = null;
   let bodyEl: HTMLElement | null = null;
   let lastRenderedKey = "";

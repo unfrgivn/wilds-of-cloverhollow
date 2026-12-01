@@ -66,7 +66,6 @@ export function computeBattleChoreography(
   partyIds.forEach((id, index) => {
     party[id] = idleBreathing(tick, (index + 1) * 1.4, 0.014);
   });
-
   const calmMood = battle.phase === "soothed" || battle.phase === "reward";
   const talkTheater = isTalkTheater(battle);
   let critter: MotionPose = calmMood
@@ -78,13 +77,11 @@ export function computeBattleChoreography(
         scaleY: 1 + 0.022 * Math.sin(tick / 11),
         rotation: 0,
       };
-
   let stageShake = { x: 0, y: 0 };
   let auraScaleBoost = 1;
   let hitStop = false;
   const vfx: BattleVfxParticle[] = [];
   const snackKind = classifySnackTheater(battle);
-
   // 0. Heart-to-Heart Talk climax theater: empathetic lean, warm glow, floating bridge.
   if (talkTheater) {
     const talked = applyTalkTheater(battle, tick, reducedMotion, vfx);
@@ -111,14 +108,12 @@ export function computeBattleChoreography(
     );
     fae = shared.fae; critter = shared.critter;
   }
-
   // 6b. Per-member Recover theater: cozy inhale-exhale bob + clover-meadow glow & sparkles.
   if (isRecoverTheater(battle)) {
     fae = applyRecoverTheater(
       battle, view, tick, partyIds, fae, applyParty, vfx, reducedMotion,
     );
   }
-
   // 7–8g. Interactive battle check choreography & VFX (lean, catch, peekaboo, echo,
   // trace, which-one, whack, spin-snag).
   const checked = applyInteractiveCheckChoreography({

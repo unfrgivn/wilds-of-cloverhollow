@@ -205,22 +205,13 @@ function parseStep(
       file,
       `${label}.sprite (${sprite})`,
     );
-    const at = pointField(raw, "at", file, `${label}.at`);
-    const facing = raw.facing;
+    const at = pointField(raw, "at", file, `${label}.at`), facing = raw.facing, scale = raw.scale,
+      effect = raw.effect;
     field(facing === undefined || direction(facing), file, `${label}.facing`);
-    const scale = raw.scale;
     field(scale === undefined || isPositive(scale), file, `${label}.scale`);
-    const effect = raw.effect;
     field(effect === undefined || isEffect(effect), file, `${label}.effect`);
-    return {
-      type,
-      id,
-      sprite,
-      at,
-      ...(direction(facing) ? { facing } : {}),
-      ...(isPositive(scale) ? { scale } : {}),
-      ...(isEffect(effect) ? { effect } : {}),
-    };
+    return { type, id, sprite, at, ...(direction(facing) ? { facing } : {}),
+      ...(isPositive(scale) ? { scale } : {}), ...(isEffect(effect) ? { effect } : {}) };
   }
   if (type === "despawnTempActor") {
     const id = nonEmptyString(raw, "id", file, `${label}.id`), effect = raw.effect;

@@ -1,5 +1,5 @@
 import "./journal-field-note-extra.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import type { InspectedJournalItem, JournalFieldNoteSource } from "./journal-field-note-data";
 import { bestiaryRegionHint } from "../core/bestiary";
 import { bossPhase2Profile } from "../core/boss-ai";
@@ -175,8 +175,8 @@ export function createFieldNoteExtraPlaque(): FieldNoteExtraPlaque {
       root.classList.toggle("is-critter", spec.kind === "critter");
       root.classList.toggle("is-complete", complete);
       setAttribute(root, "data-extra-kind", spec.kind);
-      root.style.borderLeftColor = spec.accent;
-      dot.style.backgroundColor = spec.accent;
+      setStyle(root, "border-left-color", spec.accent);
+      setStyle(dot, "background-color", spec.accent);
       setText(eyebrow, spec.eyebrow);
       setText(title, spec.title);
       setText(badge, spec.badge);
@@ -188,8 +188,8 @@ export function createFieldNoteExtraPlaque(): FieldNoteExtraPlaque {
         setAttribute(meter, "aria-valuetext", `${p.current}/${p.total} (${p.percent}%)`);
         setAttribute(meter, "aria-label", `${p.label}: ${p.current} of ${p.total} (${p.percent}%)`);
         setAttribute(meter, "title", `${p.label}: ${p.current}/${p.total} (${p.percent}%)`);
-        fill.style.width = `${p.percent}%`;
-        fill.style.backgroundColor = complete ? "" : spec.accent;
+        setStyle(fill, "width", `${p.percent}%`);
+        setStyle(fill, "background-color", complete ? "" : spec.accent);
       } else {
         meter.hidden = true;
       }

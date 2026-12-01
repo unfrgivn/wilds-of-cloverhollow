@@ -2,8 +2,7 @@ import { arp, chord, padBars, phrase, pulseBars, type Score } from "./scores-hel
 import { frontierScores } from "./scores-frontier";
 // 6. Woods: "Whispering Canopy" — 96 BPM, 4/4 A Dorian curious woodland theme (8 bars)
 const woodsScore: Score = {
-  bpm: 96, stepsPerBar: 16, bars: 8,
-  tracks: [
+  bpm: 96, stepsPerBar: 16, bars: 8, tracks: [
     { voice: "harp", gain: 0.56, notes: [
         ...arp(0, [57, 64, 67, 71, 67, 64, 60, 64], 2, 2.5, 0.52),
         ...arp(16, [50, 57, 62, 66, 62, 57, 60, 66], 2, 2.5, 0.52),
@@ -18,14 +17,12 @@ const woodsScore: Score = {
           [0, 69, 4, 0.68], [4, 72, 2, 0.66], [6, 74, 2, 0.7], [8, 76, 6, 0.76],
           [16, 78, 4, 0.76], [20, 76, 2, 0.7], [22, 74, 2, 0.68], [24, 72, 6, 0.72],
           [32, 74, 4, 0.74], [36, 72, 4, 0.7], [40, 69, 4, 0.68], [44, 72, 4, 0.7],
-          [48, 71, 10, 0.72],
-        ]),
+          [48, 71, 10, 0.72] ]),
         ...phrase(64, [
           [0, 76, 4, 0.76], [4, 79, 4, 0.78], [8, 78, 4, 0.76], [12, 76, 4, 0.72],
           [16, 74, 6, 0.74], [22, 71, 2, 0.66], [24, 74, 6, 0.72],
           [32, 72, 4, 0.72], [36, 69, 4, 0.7], [40, 72, 4, 0.72], [44, 74, 4, 0.74],
-          [48, 71, 6, 0.7], [54, 69, 8, 0.68],
-        ]) ] },
+          [48, 71, 6, 0.7], [54, 69, 8, 0.68] ]) ] },
     { voice: "pad", gain: 0.36, notes: padBars([
         [45, 52, 57, 60], [50, 54, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59],
         [45, 52, 57, 60], [40, 47, 52, 55], [38, 45, 50, 53], [40, 47, 52, 57],
@@ -243,12 +240,9 @@ const bossScore: Score = {
     { voice: "shaker", gain: 0.28, notes: pulseBars(8, 16, [
         [0, 80, 1, 0.46], [4, 78, 1, 0.36], [6, 80, 1, 0.4],
         [8, 80, 1, 0.46], [12, 78, 1, 0.38], [14, 80, 1, 0.42] ]) } ] };
-
 export { frontierScores };
-
 export const wildsScores = {
   hills: frontierScores.hills, sanctuary: frontierScores.sanctuary, bay: frontierScores.bay,
   pass: frontierScores.pass, cavern: frontierScores.cavern, woods: woodsScore,
   enchanted: enchantedScore, "enchanted-calm": enchantedCalmScore,
-  battle: battleScore, boss: bossScore,
-};
+  battle: battleScore, boss: bossScore };

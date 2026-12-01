@@ -233,21 +233,17 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       if (ctx.state.journalOpen && deps.journal.hasOpenOverlay())
         { deps.journal.dismissOverlay(); return consumeCancel("swallow"); }
       if (deps.getBattlePeekOpen() && ctx.titleMode === null && !ctx.qaMenuOpen &&
-        !ctx.qaConsoleOpen) {
-        deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick";
-      }
+        !ctx.qaConsoleOpen)
+        { deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick"; }
       return "none";
     }, bind: InputShortcutsController["bind"] = (target) => {
       const host: ShortcutBindTarget | undefined =
         target ?? (typeof window === "undefined" ? undefined : window);
-      if (host === undefined) return;
-      host.addEventListener("keydown", handleKeydown);
-      if (deps.qa !== undefined) {
-        host.addEventListener("keydown", handleQaKeydown);
-        host.addEventListener("keyup", handleQaKeyup); host.addEventListener("blur", handleQaBlur);
-      }
+      if (host === undefined) return; host.addEventListener("keydown", handleKeydown);
+      if (deps.qa === undefined) return;
+      host.addEventListener("keydown", handleQaKeydown);
+      host.addEventListener("keyup", handleQaKeyup); host.addEventListener("blur", handleQaBlur);
     };
   return { inputMode: () => lastInputMode, resetInputMode: () => { lastInputMode = "keyboard"; },
     handleKeydown, handleQaKeydown, handleQaKeyup, handleQaBlur, handleCancelEdge, pollGamepad,
-    bind };
-}
+    bind }; }

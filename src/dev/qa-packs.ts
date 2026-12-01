@@ -1,12 +1,10 @@
 import { Preferences } from "@capacitor/preferences";
-
 export type QaPack = {
   id: string; label: string; note: string; fixture: string; run: string;
   tick: number; interim: boolean; hash: string;
 };
 type RawModule = string | Record<string, unknown>;
 export type PackState = { pack: QaPack; save: string };
-
 // Console saves live beside the player's slot, never inside it (spec 11).
 const slotIndexKey = "cloverhollow-qa-slots";
 const slotKey = (name: string): string => `cloverhollow-qa-save:${name}`;

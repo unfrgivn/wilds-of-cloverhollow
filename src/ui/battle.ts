@@ -55,12 +55,9 @@ export type BattleHudView = {
   encoreChallenge?: BattleEncorePillView | null;
 };
 export function createBattleHud(root: HTMLElement): {
-  render: (view: BattleHudView) => void;
-  onTogether: (callback: () => void) => void;
-  onFlute: (callback: () => void) => void;
-  onLasso: (callback: () => void) => void;
-  onPeekToggle: (callback: () => void) => void;
-  onPeekClose: (callback: () => void) => void;
+  render: (view: BattleHudView) => void; onTogether: (callback: () => void) => void;
+  onFlute: (callback: () => void) => void; onLasso: (callback: () => void) => void;
+  onPeekToggle: (callback: () => void) => void; onPeekClose: (callback: () => void) => void;
   onPeekStepTarget: (callback: (delta: -1 | 1) => void) => void;
   onSelectTarget: (callback: (index: number) => void) => void;
 } {
@@ -127,10 +124,8 @@ export function createBattleHud(root: HTMLElement): {
   const phase2Banner = createPhase2Banner(hud); const cutinRibbon = createBattleCutinRibbon(hud);
   const bossIntentBadge = createBossIntentSticker(calm);
   const critterStatuses = createStatusPills(hud, "critter");
-  hud.hidden = true;
-  root.append(hud);
-  const peekCard = createBattlePeekCard(root);
-  const popups = createBattlePopupsLayer(root);
+  hud.hidden = true; root.append(hud);
+  const peekCard = createBattlePeekCard(root), popups = createBattlePopupsLayer(root);
   return {
     onTogether: (callback) => { togetherHandler = callback; },
     onFlute: (callback) => { fluteHandler = callback; },

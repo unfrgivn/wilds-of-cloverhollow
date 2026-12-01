@@ -15,21 +15,18 @@ import type {
   ActionFrame, CutsceneEmoteState, CutsceneState, CutsceneStep,
   CutsceneStepProgress, Event, State, World,
 } from "./types";
-
 export {
   CUTSCENE_EFFECT_TICKS, CUTSCENE_LETTERBOX_TICKS, CUTSCENE_SKIP_HOLD_TICKS,
   completeWaitingDialogue, cutsceneSpriteIds, cutsceneView, fastForwardCutscene, fastForwardStep,
   ffDone, findTriggeredCutscene, isCutsceneSeen, stepDone,
   type FastForwardResult, type OpenCutsceneKnot, type StepResult,
 };
-
 function advanceStep(
   world: World, state: State, step: CutsceneStep,
   progress: CutsceneStepProgress, openKnot: OpenCutsceneKnot,
 ): StepResult {
   const cs = state.cutscene;
   if (cs === undefined) return stepDone(state);
-
   if (step.type === "moveActor") {
     const pos = getActorPosition(world, state, step.actor);
     if (pos === undefined) return stepDone(state);
@@ -49,7 +46,6 @@ function advanceStep(
     const next = moveActorTo(world, state, step.actor, stepPoint, transitFacing, step.speed, true);
     return { state: next, progress: { kind: "move" }, done: false };
   }
-
   if (step.type === "face") {
     return stepDone(setActorFacing(world, state, step.actor, step.direction));
   }

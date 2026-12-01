@@ -1,14 +1,12 @@
 import { Container, type Renderer } from "pixi.js";
 import type { Area, NavField, Point, State, World } from "../core";
-import { weatherBiomeForArea } from "../core/weather";
+import { weatherBiomeForArea } from "../core/weather"; import type { AreaView } from "./area-view";
 import { isReducedMotionActive } from "../platform/reduced-motion";
-import type { NavPathSnapshot } from "../shell/nav-steer";
+import type { NavPathSnapshot } from "../shell/nav-steer"; import { fadeAlpha } from "./fade";
 import type { NpcChatterView } from "../ui/npc-chatter";
-import type { AreaView } from "./area-view";
 import type { BattleCheckGeometry, BattleCheckInfo } from "./battle-view";
 import { CameraDirector, screenToWorld, worldToScreen } from "./camera";
 import type { RestSpot } from "./companions";
-import { fadeAlpha } from "./fade";
 import type { GuidingButterflySummonMeta } from "./guiding-butterfly";
 import { scenicBenchZoom, type PebbleSkipSpot } from "./micro-delights";
 import type { NpcLifeRenderInfo } from "./npc-life";
@@ -27,9 +25,8 @@ import { computeNoticeMarkViews, computePromptScreenView, resolveActivePetReacti
 export { areaEntityAtlases, createAndMountViewScene, mountAreaIntoScene, resetSceneControllers,
   type BattleCheckGeometry, type BattleCheckInfo, type EntityAtlas, type GameViewRenderInfo,
   type GameViewSystems };
-export type RenderOptions = {
-  paused?: boolean; alpha?: number; previousState?: State; titleClock?: number;
-};
+export type RenderOptions = { paused?: boolean; alpha?: number; previousState?: State;
+  titleClock?: number };
 export class GameView {
   readonly root = new Container(); readonly ready: Promise<void>;
   private readonly sys: GameViewSystems; private readonly cameraDirector = new CameraDirector();
@@ -225,9 +222,8 @@ export class GameView {
   npcLifeInfo(): NpcLifeRenderInfo | null {
     return this.sys.npcLife.latest === null ? null : this.sys.npcLife.renderInfo();
   }
-  npcChatterScreen(
-    state: State, viewportWidth: number, viewportHeight: number, suppressNpcId: string | null,
-  ): NpcChatterView | null {
+  npcChatterScreen(state: State, viewportWidth: number, viewportHeight: number,
+    suppressNpcId: string | null): NpcChatterView | null {
     return resolveNpcChatterScreen({ world: this.world, state,
       chatter: this.sys.npcLife.latest?.chatter ?? null, activeRest: this.activeRestSpot(state),
       suppressNpcId, camera: this.cameraDirector.camera, viewWidth: this.viewWidth,
@@ -244,8 +240,8 @@ export class GameView {
     return this.sys.battleView.battleFeelingAnchor(state, w, h, this.viewWidth, this.viewHeight);
   }
   renderInfo(state: State): GameViewRenderInfo {
-    return buildGameViewRenderInfo({ ...this.sys, world: this.world, state, areaView: this.areaView,
-      prompt: this.promptView(state), marks: this.noticeMarks(state),
+    return buildGameViewRenderInfo({ ...this.sys, world: this.world, state,
+      areaView: this.areaView, prompt: this.promptView(state), marks: this.noticeMarks(state),
       petting: this.activePetReaction(state)?.id ?? null,
       resting: this.activeRestSpot(state)?.spot.id ?? null, photoMode: this.photoMode,
       sceneVisible: this.sys.scene.visible, viewWidth: this.viewWidth, viewHeight: this.viewHeight,

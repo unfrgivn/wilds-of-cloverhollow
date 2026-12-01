@@ -212,13 +212,11 @@ export function installShellHook(deps: {
     save: {
       clear: async () => {
         if (deps.isQaRestricted()) return;
-        await deps.saveStore.clear();
-        deps.clearSaveDirty();
+        await deps.saveStore.clear(); deps.clearSaveDirty();
       },
       last: () => deps.saveStore.last(),
       loaded: () => (deps.isQaRestricted() ? null : deps.saveStore.loaded()),
-      exportBackup: () =>
-        formatSaveBackup(deps.get(), deps.world, new Date().toISOString()),
+      exportBackup: () => formatSaveBackup(deps.get(), deps.world, new Date().toISOString()),
       importBackup: async (raw) => {
         if (deps.isQaRestricted()) return false;
         const imported = parseSaveBackup(
@@ -227,8 +225,7 @@ export function installShellHook(deps: {
         const wrote = await deps.saveStore.write(serializeSave(imported), {
           tick: imported.tick, hash: stableHash(imported) });
         if (!wrote) return false;
-        await deps.applyImportedSave(imported);
-        return true;
+        await deps.applyImportedSave(imported); return true;
       },
     },
     sound: {

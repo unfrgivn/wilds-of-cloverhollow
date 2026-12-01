@@ -72,7 +72,6 @@ export function evaluateChatter(
       };
     }
   }
-
   // 1b. Immediate lantern reaction for nearest NPC within 235u (staggered ripple when ticked).
   const lanternTick = memory.lanternOnTick ?? null;
   if (state.lantern) {
@@ -95,7 +94,6 @@ export function evaluateChatter(
       }
     }
   }
-
   // 2. Immediate just-calmed reaction for nearest NPC within 320u.
   if (justCalmedNow && memory.lastCalmedTick !== null) {
     const elapsed = state.tick - memory.lastCalmedTick;
@@ -114,7 +112,6 @@ export function evaluateChatter(
       }
     }
   }
-
   // 3a. Interactive Flute tool micro-event (bypasses arrival grace).
   if (recentFluteNow) {
     const fluteEvent = evaluateToolEventForTrigger(
@@ -128,7 +125,6 @@ export function evaluateChatter(
       };
     }
   }
-
   // 3b. Immediate musical delight reaction for nearest NPC within 340u.
   const fluteTick = memory.lastFluteTick ?? null;
   if (recentFluteNow && fluteTick !== null) {
@@ -148,7 +144,6 @@ export function evaluateChatter(
       }
     }
   }
-
   // 4. Chaos-nearby worry rule for nearest NPC within 280u.
   if (chaos.length > 0) {
     const phase = state.tick % AMBIENT_CYCLE_TICKS;

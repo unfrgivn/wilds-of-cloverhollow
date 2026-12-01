@@ -1,11 +1,8 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
-import { villageScores } from "./scores-village";
-export { villageScores };
+import { villageScores } from "./scores-village"; export { villageScores };
 // 1. Title: "Watercolor Morning" — 92 BPM, 3/4 F major waltz (12 bars)
-// Signature motif: F5 -> A5 -> C6 / C5 -> D5 -> C5 -> A4 -> G4
 const titleScore: Score = {
-  bpm: 92, stepsPerBar: 12, bars: 12,
-  tracks: [
+  bpm: 92, stepsPerBar: 12, bars: 12, tracks: [
     { voice: "piano", gain: 0.58, notes: waltzAccomp([
       [53, [60, 65, 69]], [50, [57, 62, 65]],
       [46, [58, 62, 65]], [48, [58, 62, 65, 67]],
@@ -232,12 +229,10 @@ const cafeScore: Score = {
         [72, 45, 5, 0.64], [80, 43, 3, 0.52], [84, 38, 5, 0.66], [92, 42, 3, 0.56],
       ] },
     { voice: "flute", gain: 0.62, notes: [
-      // A phrase (bars 0-3)
       ...phrase(0, [
         [0, 74, 4, 0.72], [4, 71, 4, 0.7], [8, 78, 4, 0.76], [12, 79, 6, 0.78],
         [18, 78, 2, 0.7], [20, 74, 4, 0.72], [24, 76, 4, 0.74], [28, 72, 4, 0.7],
         [32, 79, 4, 0.76], [36, 78, 8, 0.76], [44, 76, 4, 0.68] ]),
-      // B phrase (bars 4-7)
       ...phrase(48, [
         [0, 74, 4, 0.74], [4, 78, 4, 0.78], [8, 81, 4, 0.8], [12, 79, 6, 0.78],
         [18, 76, 2, 0.7], [20, 71, 4, 0.7], [24, 72, 4, 0.72], [28, 76, 4, 0.76],
@@ -250,5 +245,4 @@ const cafeScore: Score = {
 export const townScores = {
   title: titleScore, home: homeScore, cafe: cafeScore, school: schoolScore, arcade: arcadeScore,
   fishing: villageScores.fishing, lodge: villageScores.lodge, clubhouse: villageScores.clubhouse,
-  talk: talkScore, morning: morningScore,
-};
+  talk: talkScore, morning: morningScore };

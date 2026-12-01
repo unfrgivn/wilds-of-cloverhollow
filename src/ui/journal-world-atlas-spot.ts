@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import type { StarGemId } from "../core/journal-keepsakes";
 import type { JukeboxTrack } from "../core/music";
@@ -123,7 +123,7 @@ export function buildAtlasAreaSpotlight(
   }
   const hero = element("div", "journal-atlas-spot-hero", root),
     titleRow = element("div", "journal-atlas-spot-title-row", hero);
-  hero.style.borderLeftColor = entry.accent;
+  setStyle(hero, "border-left-color", entry.accent);
   element("h4", "journal-atlas-spot-title", titleRow).textContent = entry.name;
   if (entry.isCurrent) {
     element("span", "journal-atlas-spot-here", titleRow).textContent = "★ Here";

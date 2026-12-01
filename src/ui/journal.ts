@@ -62,7 +62,6 @@ export function createJournal(root: HTMLElement): JournalControl {
   } = createJournalHeaderChrome();
   const camp = createJournalCampSection();
   notesPage.append(notesHead, camp.campBar, camp.treatsStrip, members, notes, empty);
-
   let latestView: JournalView | null = null,
     onPageChange: (page: JournalPage) => void = () => undefined,
     onMapSelect: (selected: boolean) => void = () => undefined,
@@ -126,12 +125,10 @@ export function createJournal(root: HTMLElement): JournalControl {
     onFilterChange: (filter) => onMapFilter(filter),
     onOpenFullscreen: (trigger) => { openFullscreenMap(trigger); },
   });
-
   book.append(label, close, notesPage, shelves.root, mapPage.root, optionsPage.root, tabs,
     fieldOverlays.fieldBackdrop, fieldOverlays.treasuresBackdrop, fieldOverlays.gemsOverlay,
     fieldOverlays.ribbonsOverlay, fieldOverlays.pinsOverlay, bestiary.overlay);
   root.append(book, fullscreenMap.root);
-
   let page: JournalPage = "notes"; let wasVisible = false;
   const applyPage = (next: JournalPage, notify: boolean): void => {
     bestiary.clear(); fieldOverlays.closeAll(); fullscreenMap.close();
@@ -238,8 +235,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       setText(audio, view.muted ? "♪ off" : "♪ on"); audio.classList.toggle("is-muted", view.muted);
       syncSlider(volume.button, volume.value, view.level);
       optionsPage.render(view); camp.render(view.vitals, view.snacks, view.treats ?? []);
-      syncJournalNotes(notes, empty, view.notes);
-      syncJournalMembers(members, view.members);
+      syncJournalNotes(notes, empty, view.notes); syncJournalMembers(members, view.members);
       const shelvesResult = shelves.render(view);
       bestiary.sync(view.bestiary, shelvesResult.lastAnchor);
       fieldOverlays.syncAll(view,
@@ -247,8 +243,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       mapPage.render(view, {
         fishOwned: shelvesResult.fishOwned, fishTotal: shelvesResult.fishTotal,
         keepsakesOwned: shelvesResult.keepsakesOwned, keepsakesTotal: shelvesResult.keepsakesTotal,
-      });
-      fullscreenMap.sync(view);
+      }); fullscreenMap.sync(view);
     },
   };
 }

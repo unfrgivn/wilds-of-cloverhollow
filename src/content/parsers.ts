@@ -1,15 +1,11 @@
 import type { Direction, Grade, Point, Polygon } from "../core";
-
 export { checkSpec, faeSideCheck } from "./check-parsers";
-
 export type Box = { x: number; y: number; w: number; h: number };
 export type Edge = { y: number; left: number; right: number };
 export type RawCrossing = { id: string; polygon: Polygon; opens: string };
-
 export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
-
 export function field(
   condition: boolean,
   file: string,
@@ -17,7 +13,6 @@ export function field(
 ): asserts condition {
   if (!condition) throw new Error(`${file}: invalid ${name}`);
 }
-
 export function array(value: unknown): value is unknown[] {
   return Array.isArray(value);
 }

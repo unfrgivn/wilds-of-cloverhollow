@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   STORY_OBJECTIVE_PREFIX, createMapStoryBeacon, formatMapStoryObjectiveLine,
   resolveMapStoryObjectiveLand, type MapStoryObjective,
@@ -140,8 +140,8 @@ export function createAtlasPinTray(
 ): HTMLSpanElement {
   const tray = element("span", "journal-atlas-pin-tray");
   setAttribute(tray, "data-land", land.id);
-  tray.style.left = `${(land.x / 2400) * 100}%`;
-  tray.style.top = `${(land.y / 1610) * 100}%`;
+  setStyle(tray, "left", `${(land.x / 2400) * 100}%`);
+  setStyle(tray, "top", `${(land.y / 1610) * 100}%`);
   const appendBadge = (
     cls: string, kind: string, label: string, icon: AtlasBadgeKind,
   ): HTMLSpanElement => {

@@ -6,7 +6,6 @@ import {
   array, field, integerIn, isFiniteNumber, isInteger, isPositive, number, record, string,
 } from "./parsers";
 import { parseSurfaceMap } from "./surfaces";
-
 function parseSwatchPrice(value: unknown, file: string, label: string): SwatchPrice {
   field(record(value), file, label);
   return {
@@ -14,7 +13,6 @@ function parseSwatchPrice(value: unknown, file: string, label: string): SwatchPr
     tickets: integerIn(value, "tickets", 1, file, `${label}.tickets`),
   };
 }
-
 function parseEconomyTunables(value: unknown, file: string): EconomyTunables | undefined {
   if (value === undefined) return undefined;
   field(record(value), file, "economy");
@@ -49,7 +47,6 @@ function parseEconomyTunables(value: unknown, file: string): EconomyTunables | u
     },
   };
 }
-
 export function parseTunables(value: unknown, file: string): Tunables {
   field(record(value), file, "object");
   field(record(value.interact), file, "interact");
@@ -93,14 +90,12 @@ export function parseTunables(value: unknown, file: string): Tunables {
     ...(economy === undefined ? {} : { economy }),
   };
 }
-
 type RawLand = {
   id: string;
   name: string;
   busStop?: boolean;
   revealVariable?: string;
 };
-
 function isRawLand(value: unknown): value is RawLand {
   return (
     record(value) &&

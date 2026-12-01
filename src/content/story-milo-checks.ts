@@ -61,9 +61,7 @@ export const MINIBOSS_VIGNETTES: readonly MinibossVignetteSpec[] = [
     variable: "vignette_mateo_seen", cutsceneId: "miniboss-chef-mateo",
   },
 ];
-
 const MILO_NAME_RE = /\bMilo\b/i;
-
 const CULPRIT_SPOILER_RE = new RegExp(
   [
     "\\bpurple\\s+hood\\b", "\\bhooded\\s+kid\\b", "\\bculprit\\b", "\\bfizz(?:y|ing)?\\b",
@@ -71,16 +69,13 @@ const CULPRIT_SPOILER_RE = new RegExp(
   ].join("|"),
   "i",
 );
-
 const LOFT_SPOILER_RE = /\bhood(?:ed)?\b|\bfizz(?:y|ing)?\b|Mystic Pond/i;
-
 export type BranchSummary = {
   readonly path: string;
   readonly lines: readonly string[];
   readonly choices: readonly string[];
   readonly endInk: string;
 };
-
 export function collectKnotBranches(
   story: Record<string, unknown>,
   ink: string,

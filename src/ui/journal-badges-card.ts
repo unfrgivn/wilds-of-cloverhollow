@@ -1,5 +1,5 @@
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import type { JournalBadgeEntry, JournalBadgesView } from "../core/badges";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -70,7 +70,7 @@ export function buildEquippedChip(
   const chip = makeButton("journal-pin-chip", chipLabel);
   chip.title = chipLabel;
   setAttribute(chip, "data-equipped-badge", entry.id);
-  chip.style.borderLeftColor = entry.accent;
+  setStyle(chip, "border-left-color", entry.accent);
   const iconWrap = element("span", "journal-pin-chip-icon-wrap");
   if (entry.image !== null) {
     const art = element("span", "journal-pin-chip-icon die-cut");
@@ -162,7 +162,7 @@ export function buildPinCard(
   setAttribute(card, "data-badge", entry.id);
   setAttribute(card, "data-owned", String(entry.owned));
   setAttribute(card, "data-equipped", String(entry.equipped));
-  card.style.borderLeftColor = entry.accent;
+  setStyle(card, "border-left-color", entry.accent);
 
   const iconSlot = element("div", "journal-pin-icon");
   if (entry.image !== null && (entry.owned || isShop)) {

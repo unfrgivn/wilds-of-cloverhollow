@@ -192,23 +192,19 @@ export function createJournalNavController(host: JournalNavHost): {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if ((page === "notes" || page === "options") && !host.hasOpenOverlay()) {
       const active = typeof document !== "undefined" ? document.activeElement : null;
-      const inStickers =
-        typeof Node !== "undefined" && active instanceof Node && host.stickersPage.contains(active);
-      const inPlay =
-        typeof Node !== "undefined" && active instanceof Node && host.playPage.contains(active);
-      const scrollContainers: readonly HTMLElement[] =
-        page === "notes"
-          ? inStickers ? [host.stickersPage, host.notesPage] : [host.notesPage, host.stickersPage]
-          : inPlay
-            ? [host.playPage, host.soundPage, host.optionsPage]
-            : [host.soundPage, host.playPage, host.optionsPage];
+      const inStickers = typeof Node !== "undefined" && active instanceof Node &&
+        host.stickersPage.contains(active);
+      const inPlay = typeof Node !== "undefined" && active instanceof Node &&
+        host.playPage.contains(active);
+      const scrollContainers: readonly HTMLElement[] = page === "notes"
+        ? (inStickers ? [host.stickersPage, host.notesPage] : [host.notesPage, host.stickersPage])
+        : (inPlay ? [host.playPage, host.soundPage, host.optionsPage]
+          : [host.soundPage, host.playPage, host.optionsPage]);
       if (event.key === "PageUp" || event.key === "PageDown") {
         const before = scrollContainers.map((pane) => pane.scrollTop);
-        if (
-          scrollContainers.some((pane) => pane.scrollHeight > pane.clientHeight + 1) &&
+        if (scrollContainers.some((pane) => pane.scrollHeight > pane.clientHeight + 1) &&
           applyModalScrollKey(scrollContainers, event.key) &&
-          scrollContainers.some((pane, i) => pane.scrollTop !== before[i])
-        ) {
+          scrollContainers.some((pane, i) => pane.scrollTop !== before[i])) {
           event.preventDefault(); event.stopPropagation(); return;
         }
       }
@@ -216,11 +212,8 @@ export function createJournalNavController(host: JournalNavHost): {
         const list = page === "notes" ? inspectableSlots() : optionsControls();
         if (list.length > 0) {
           const target = event.key === "Home" ? list[0] : list[list.length - 1];
-          if (event.key === "Home") {
-            for (const pane of scrollContainers) pane.scrollTop = 0;
-          }
-          focusControl(target);
-          event.preventDefault(); event.stopPropagation(); return;
+          if (event.key === "Home") for (const pane of scrollContainers) pane.scrollTop = 0;
+          focusControl(target); event.preventDefault(); event.stopPropagation(); return;
         }
         if (applyModalScrollKey(scrollContainers, event.key)) {
           event.preventDefault(); event.stopPropagation(); return;

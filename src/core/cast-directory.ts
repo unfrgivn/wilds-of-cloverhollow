@@ -1,14 +1,10 @@
 import type { State, World } from "./types";
-
 export type CastGroup = "party" | "town" | "leaders";
-
 export type CastMemberId =
   | "fae" | "maddie" | "sue" | "jordan" | "milo" | "mom" | "dad" | "barnaby"
   | "teacher" | "nurse" | "coach" | "rosie" | "buster" | "fern" | "pippin" | "penny"
   | "arcade-keeper" | "lifeguard" | "lodge-keeper" | "art-teacher" | "principal" | "taco-chef";
-
 export type CastEntryId = CastMemberId | "mystery-friend";
-
 export type CastYearbookEntry = {
   id: CastEntryId;
   portraitId: CastMemberId | null;
@@ -21,7 +17,6 @@ export type CastYearbookEntry = {
   bio: string;
   accent: string;
 };
-
 export type CastDirectorySummary = {
   metCount: number;
   totalCount: 22;

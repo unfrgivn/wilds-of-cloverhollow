@@ -1,9 +1,7 @@
 import { arp, padBars, phrase, waltzAccomp, type Score } from "./scores-helpers";
-
 // 34. Music Room: "Ms. Willow's Recital" — 96 BPM, 3/4 C major conservatory waltz (16 bars)
 const melodyScore: Score = {
-  bpm: 96, stepsPerBar: 12, bars: 16,
-  tracks: [
+  bpm: 96, stepsPerBar: 12, bars: 16, tracks: [
     { voice: "piano", gain: 0.5, notes: waltzAccomp([
       [48, [60, 64, 67]], [47, [59, 62, 67]], // Cmaj7, G/B
       [45, [57, 60, 64]], [52, [59, 62, 67]], // Am7, Em7
@@ -247,9 +245,5 @@ const mysteryScore: Score = {
         [128, 41, 8, 0.58], [138, 48, 5, 0.48], [144, 40, 8, 0.56], [154, 48, 5, 0.46],
         [160, 38, 8, 0.58], [170, 45, 5, 0.46], [176, 46, 8, 0.56], [186, 41, 5, 0.46],
         [192, 43, 8, 0.56], [202, 50, 5, 0.46], [208, 48, 8, 0.58], [218, 43, 5, 0.46],
-        [224, 46, 8, 0.56], [234, 41, 5, 0.46], [240, 38, 14, 0.6],
-      ] },
-  ],
-};
-
+        [224, 46, 8, 0.56], [234, 41, 5, 0.46], [240, 38, 14, 0.6] ] } ] };
 export const schoolScores = { melody: melodyScore, canvas: canvasScore, mystery: mysteryScore };

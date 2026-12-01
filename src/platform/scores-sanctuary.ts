@@ -2,21 +2,15 @@ import { arp, chord, padBars, phrase, pulseBars, stepBass, waltzAccomp, type Not
   type Score } from "./scores-helpers";
 function fiestaStrum(bars: readonly (readonly number[])[]): NoteEvent[] {
   const out: NoteEvent[] = [];
-  bars.forEach((triad, bar) => {
-    const base = bar * 16;
+  bars.forEach((triad, bar) => { const base = bar * 16;
     out.push(...chord(base + 2, triad, 1.8, 0.46), ...chord(base + 6, triad, 2.2, 0.52),
-      ...chord(base + 10, triad, 1.8, 0.48), ...chord(base + 14, triad, 1.6, 0.5));
-  });
+      ...chord(base + 10, triad, 1.8, 0.48), ...chord(base + 14, triad, 1.6, 0.5)); });
   return out;
 }
-function fiestaBass(
-  bars: readonly (readonly [root: number, fifth: number, lead: number])[],
-): NoteEvent[] {
+function fiestaBass(bars: readonly (readonly [number, number, number])[]): NoteEvent[] {
   const out: NoteEvent[] = [];
-  bars.forEach(([root, fifth, lead], bar) => {
-    const base = bar * 16;
-    out.push([base, root, 3.5, 0.68], [base + 6, fifth, 3.5, 0.58], [base + 12, lead, 3, 0.62]);
-  });
+  bars.forEach(([root, fifth, lead], bar) => { const base = bar * 16;
+    out.push([base, root, 3.5, 0.68], [base + 6, fifth, 3.5, 0.58], [base + 12, lead, 3, 0.62]); });
   return out;
 }
 // 28. Summit: "Above the Pines" — 90 BPM, 3/4 G major soaring alpine vista waltz (16 bars)

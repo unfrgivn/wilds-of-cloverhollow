@@ -132,10 +132,8 @@ export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
     if (!openState) { if (!overlay.hidden) clear(); return; }
     renderModal(summary);
   };
-  const open = (
-    summary: WorldAtlasSummary | undefined, ret?: HTMLElement | null,
-    gems?: readonly StarGemEntry[],
-  ): void => {
+  const open = (summary: WorldAtlasSummary | undefined, ret?: HTMLElement | null,
+    gems?: readonly StarGemEntry[]): void => {
     if (summary === undefined || summary.totalCount === 0) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
     if (!openState) returnFocusEl = ret ??
@@ -238,16 +236,13 @@ export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
       const targetFilter = order[modalDigitIndex(event, order.length)];
       if (targetFilter !== undefined) { stop(); selectFilter(targetFilter, true); return true; }
     }
-    if (stepToolbarButtonFocus([...filterBtns.values(), unvisitedBtn], active, key)) {
-      stop(); return true;
-    }
+    if (stepToolbarButtonFocus([...filterBtns.values(), unvisitedBtn], active, key))
+      { stop(); return true; }
     if (noMod && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key) &&
       focusNextAtlasGridCard(grid, card, active, key)) { stop(); options?.onStep?.(); return true; }
-    if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key)) {
-      stop(); applyModalScrollKey([grid, card], key); options?.onStep?.();
-    }
+    if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key))
+      { stop(); applyModalScrollKey([grid, card], key); options?.onStep?.(); }
     return true;
   };
   return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState,
-    stepTab, handleKeydown };
-}
+    stepTab, handleKeydown }; }

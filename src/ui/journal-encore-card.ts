@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   BOSS_ACCENTS,
   trophyEmblemMarkup,
@@ -45,7 +45,7 @@ export function buildEncoreTile(entry: JournalEncoreEntry, revealed: boolean): H
   setAttribute(tile, "title", summary);
   setAttribute(tile, "data-encore-boss", entry.id);
   setAttribute(tile, "data-encore-state", entry.won ? "won" : "open");
-  if (entry.won) tile.style.borderLeftColor = accent;
+  if (entry.won) setStyle(tile, "border-left-color", accent);
   const castId = encoreBossPortraitCast(entry.id, revealed);
   if (castId !== null) {
     const wrap = element("div", "journal-encore-portrait-wrap", tile);
@@ -56,7 +56,7 @@ export function buildEncoreTile(entry: JournalEncoreEntry, revealed: boolean): H
     if (entry.won) wrap.append(makeSvg("journal-encore-corner-badge", WON_CORNER_BADGE_MARKUP));
   } else {
     const emblemWrap = element("div", "journal-encore-emblem-wrap", tile);
-    if (entry.won) emblemWrap.style.borderColor = accent;
+    if (entry.won) setStyle(emblemWrap, "border-color", accent);
     emblemWrap.append(makeSvg("journal-encore-svg", trophyEmblemMarkup(entry.won, accent)));
   }
   const copy = element("div", "journal-encore-copy", tile);

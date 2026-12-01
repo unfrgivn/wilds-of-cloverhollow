@@ -19,23 +19,14 @@ export type { WorkbenchFeedback, WorkbenchTab };
 export type WorkbenchOpenTab = "garden" | "workbench";
 
 export type WorkbenchDeps = {
-  world: World;
-  getState: () => State;
-  applyState: (next: State) => void;
-  onFeedback?: (cue: WorkbenchFeedback) => void;
-  onClose?: () => void;
+  world: World; getState: () => State; applyState: (next: State) => void;
+  onFeedback?: (cue: WorkbenchFeedback) => void; onClose?: () => void;
 };
-
 export type WorkbenchController = {
-  open: (tab?: WorkbenchOpenTab | WorkbenchTab) => void;
-  close: (silent?: boolean) => void;
-  isOpen: () => boolean;
-  activeTab: () => WorkbenchTab;
-  render: (canStayOpen?: boolean) => void;
-  stepTab: (delta: -1 | 1) => void;
-  stepFocus: (delta: -1 | 1) => void;
-  activateFocused: () => void;
-  scrollBy: (deltaY: number) => boolean;
+  open: (tab?: WorkbenchOpenTab | WorkbenchTab) => void; close: (silent?: boolean) => void;
+  isOpen: () => boolean; activeTab: () => WorkbenchTab; render: (canStayOpen?: boolean) => void;
+  stepTab: (delta: -1 | 1) => void; stepFocus: (delta: -1 | 1) => void;
+  activateFocused: () => void; scrollBy: (deltaY: number) => boolean;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
 

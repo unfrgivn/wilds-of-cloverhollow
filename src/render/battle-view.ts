@@ -24,21 +24,16 @@ export { buildBattleRenderInfo, FAE_BATTLE_LAYOUT_HEIGHT, FAE_BATTLE_SCALE, make
   type BattleRenderContext, type BattleRenderInfo, type BuildBattleRenderInfoParams,
   type SingleFoeRenderParams };
 export class BattleViewController {
-  readonly root = new Container();
-  private readonly battleLayer = new Container();
+  readonly root = new Container(); private readonly battleLayer = new Container();
   private readonly partyLayer = new Container();
   private readonly vitalsBars = new BattlePartyVitalsBars();
-  private readonly stage: BattleStageRenderer;
-  private readonly defeat: BattleDefeatRenderer;
-  private readonly battleCritter = new Sprite();
-  private readonly battleCritterAura = new Sprite();
+  private readonly stage: BattleStageRenderer; private readonly defeat: BattleDefeatRenderer;
+  private readonly battleCritter = new Sprite(); private readonly battleCritterAura = new Sprite();
   private readonly extraFoes: readonly [FoeSpritePair, FoeSpritePair];
   private readonly battleFae = new Sprite();
   private readonly battlePartySprites = new Map<string, Sprite>();
-  private hasRenderedBattle = false;
-  private lastFaePose: string | null = null;
-  private lastPartyPoses: Record<string, string> = {};
-  private lastFoeFlips: boolean[] = [];
+  private hasRenderedBattle = false; private lastFaePose: string | null = null;
+  private lastPartyPoses: Record<string, string> = {}; private lastFoeFlips: boolean[] = [];
   private lastWeather: { kind: CozyWeatherKind; count: number } = { kind: "clear", count: 0 };
   constructor(private readonly world: World, vfx: VfxTextures, renderer: Renderer) {
     this.stage = new BattleStageRenderer(world, vfx, renderer);

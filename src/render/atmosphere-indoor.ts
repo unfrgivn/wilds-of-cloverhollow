@@ -239,14 +239,8 @@ export function evaluateIndoorAtmosphere(
       scaleX: 1.9, scaleY: 1.05, rotation: 0.26, alpha: clamp01(tealPulse), tint: 0x6be8de,
     });
     addFloatingMotes(out, seed + 700, width, height, tick, 6, ARCADE_MOTE_TINTS, {
-      marginX: 180,
-      marginY: 220,
-      driftX: 0.06,
-      driftY: -0.06,
-      minScale: 0.18,
-      maxScale: 0.3,
-      minAlpha: 0.14,
-      maxAlpha: 0.32,
+      marginX: 180, marginY: 220, driftX: 0.06, driftY: -0.06,
+      minScale: 0.18, maxScale: 0.3, minAlpha: 0.14, maxAlpha: 0.32,
     });
     return out;
   }

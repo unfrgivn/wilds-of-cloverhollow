@@ -1,10 +1,10 @@
 import type { ActionFrame, Event, State, World } from "./types";
-import { badgeModifiers, hasEquippedBadge } from "./badges";
+import { badgeModifiers, hasEquippedBadge } from "./badges"; import { findRestSpot } from "./rest";
 import { applyItemTags, purchaseSnack } from "./battle-assists";
 import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
 import { critterSeesPlayer, isBehindFacing } from "./encounter";
 import { advanceGardenOnCalm, advanceGardenOnChapter, totalCalmsCount } from "./garden";
-import { runInk, storyHasKnot } from "./ink";
+import { runInk, storyHasKnot } from "./ink"; import { stepArcade } from "./arcade";
 import { findLullabyFluteSpot } from "./heart-to-hearts";
 import { closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision,
   resolveMove } from "./geometry";
@@ -14,12 +14,11 @@ import { BOSS_SET_PIECES, battleParty, bossesCalmedCount, calmedFact, faeBox, ha
   visibleFollowerSlot } from "./party";
 import { battleFoe, inkFacts, presentCritters, rollWild, sendHome, stepWild, targetInteractable,
   touchingCritter } from "./roam";
-import { findRestSpot } from "./rest";
 import { partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals } from "./vitals";
 import { CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
   tryToolFirstStrike, totalTreatCount, type TextSpeed } from "./battle";
-import { stepArcade } from "./arcade";
+import type { CozyWeatherMode } from "./weather";
 import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
   stepCutscene } from "./cutscene";
 export { CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds, cutsceneView, findTriggeredCutscene,
@@ -31,9 +30,7 @@ import { clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles
 import { FLUTE_KNOT, afterArrival, dialogueState, dialogueStep, openTalk, openTalkForCutscene,
   respawnAtSafeSpot, startDialogue } from "./sim-dialogue";
 import { blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
-  triggerLock } from "./sim-state";
-import type { CozyWeatherMode } from "./weather";
-import { gardenDewBonusForWeather } from "./weather-effects";
+  triggerLock } from "./sim-state"; import { gardenDewBonusForWeather } from "./weather-effects";
 export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, battleCommands,
   battleFoe, battleParty, battleTurnRoster, battleView, blankInput, bossesCalmedCount, calmedFact,
   closestPointOnPolygon, consumeTreat, createState, critterSeesPlayer, distanceToPolygon, faeBox,
@@ -58,8 +55,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
       bossSignatureChecks), events: [] };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
-    const s = stepArcade(world, state, input, gentleTiming, weatherMode);
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
+      s = stepArcade(world, state, input, gentleTiming, weatherMode);
     return { state: { ...nextBase, arcade: s.arcade, prizes: s.prizes, tickets: s.tickets,
       snacks: s.snacks, ...(s.coins === undefined ? {} : { coins: s.coins }),
       ...(s.rng === undefined ? {} : { rng: s.rng }),
@@ -99,10 +96,10 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     }
     if (lassoEdge && state.puzzleArea?.lasso === undefined &&
         world.storyVariable(state.ink, "has_lasso") === true) {
-      const puzzleResult = area.puzzles === undefined ? undefined
+      const res = area.puzzles === undefined ? undefined
         : triggerLasso(world, area, (id) => solidArea(world, state, area, id), state, input);
-      if (puzzleResult !== undefined && puzzleResult.puzzleArea?.lasso?.kind !== "miss")
-        return { state: puzzleResult, events: [] };
+      if (res !== undefined && res.puzzleArea?.lasso?.kind !== "miss")
+        return { state: res, events: [] };
       const strike = tryToolFirstStrike(world, state, area, input, "lasso", textSpeed);
       if (strike !== undefined) return strike;
     }
@@ -247,8 +244,7 @@ export function step(world: World, state: State, input: ActionFrame,
     afterGarden = afterCalmGarden.garden !== undefined
       ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden,
     levelUps = levelUpEvents(world, state, afterGarden);
-  let postLevelState = afterGarden;
+  let post = afterGarden;
   for (const ev of levelUps)
-    if (ev.type === "level-up") postLevelState = restoreMemberFullVitals(postLevelState, ev.member);
-  return { state: postLevelState, events: [...result.events, ...levelUps] };
-}
+    if (ev.type === "level-up") post = restoreMemberFullVitals(post, ev.member);
+  return { state: post, events: [...result.events, ...levelUps] }; }

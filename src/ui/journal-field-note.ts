@@ -179,22 +179,19 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
     p.banner.addEventListener("click", () => open(latestView, p.banner));
   }
   for (const [key, launch] of peerLaunchers) {
-    const p = peerModals[key];
-    p.treasuresBtn.addEventListener("click", () => {
+    const p = peerModals[key]; p.treasuresBtn.addEventListener("click", () => {
       attachOverlay(p.overlay); returnToTreasures[key] = treasures.isOpen();
-      if (treasures.isOpen()) treasures.setCovered(true); launch(p.treasuresBtn);
-    });
+      if (treasures.isOpen()) treasures.setCovered(true); launch(p.treasuresBtn); });
   }
   const closeAll = (): void => { clearPeers(); lastNotifiedOpen = false; },
     topOverlay = (): HTMLElement | null => childModals.find((m) => m.isOpen())?.overlay ??
       (treasures.isOpen() ? treasures.backdrop : inspectedItem !== null ? fieldBackdrop : null),
     dismiss = (): boolean => {
       for (const m of childModals) if (m.isOpen()) { m.close(); return true; }
-      if (treasures.isOpen()) { treasures.close(); return true; }
-      return inspectedItem !== null ? (closeFieldNote(), true) : false;
+      return treasures.isOpen() ? (treasures.close(), true)
+        : inspectedItem !== null ? (closeFieldNote(), true) : false;
     }, focusFieldAndSync = (): void => { fieldDialog.focusCard(); syncVisibility(); };
-  return {
-    fieldBackdrop, treasuresBackdrop: treasures.backdrop, gemsOverlay: gemsLedger.overlay,
+  return { fieldBackdrop, treasuresBackdrop: treasures.backdrop, gemsOverlay: gemsLedger.overlay,
     ribbonsOverlay: ribbonsShowcase.overlay, ribbonsBanner: ribbonsShowcase.banner,
     pinsOverlay: badgesShowcase.overlay, pinsBanner: badgesShowcase.banner,
     inspect: (item, view) => {
@@ -212,13 +209,12 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
     openRibbons, openPins, syncFieldNote, syncTreasures,
     syncGems: (view) => gemsLedger.sync(view.starGems), syncRibbons, syncPins, stepFieldNote,
     syncAll: (view, ribbonsAnchor) => {
-      syncFieldNote(view); gemsLedger.sync(view.starGems);
-      syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
-      encoreCase.sync(view.encoreSummary); jukeboxAlbum.sync(view); postcardsAlbum.sync();
-      chronicle.sync(view.chronicle); skillBook.sync(view.skillBook); arcade.sync(view);
-      cast.sync(view.castDirectory); worldAtlas.sync(view.worldAtlas, view.starGems);
+      syncFieldNote(view); gemsLedger.sync(view.starGems); syncRibbons(view, ribbonsAnchor);
+      heartsAlbum.sync(view.heartToHearts); encoreCase.sync(view.encoreSummary);
+      jukeboxAlbum.sync(view); postcardsAlbum.sync(); chronicle.sync(view.chronicle);
+      skillBook.sync(view.skillBook); arcade.sync(view); cast.sync(view.castDirectory);
+      worldAtlas.sync(view.worldAtlas, view.starGems); syncTreasures(view);
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
-      syncTreasures(view);
     }, navigateOverlay: (dir) => {
       if (inspectedItem !== null && (dir === "left" || dir === "right"))
         return stepFieldNote(dir === "right" ? 1 : -1);
@@ -230,14 +226,14 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
     closePins: () => badgesShowcase.close(), isPinsOpen: () => badgesShowcase.isOpen(),
     handleKeydown: (event) => {
       if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
-      if (childModals.some((modal) => modal.handleKeydown(event))) return true;
-      if (treasures.handleKeydown(event)) return true;
+      if (childModals.some((m) => m.handleKeydown(event)) || treasures.handleKeydown(event))
+        return true;
       if (inspectedItem === null) return false;
-      const unmod = !event.ctrlKey && !event.metaKey && !event.altKey, { key, code } = event;
-      const swallow = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
-      if (event.repeat && unmod && (key === "Backspace" || code === "Backspace" ||
-        key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||
-        key === "Home" || key === "End")) return swallow();
+      const unmod = !event.ctrlKey && !event.metaKey && !event.altKey, { key, code } = event,
+        swallow = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
+      if (event.repeat && unmod && (key === "Backspace" || code === "Backspace" || key === "[" ||
+        key === "]" || code === "BracketLeft" || code === "BracketRight" || key === "Home" ||
+        key === "End")) return swallow();
       const bracket = modalBracketDelta(event), delta: -1 | 1 | 0 =
         bracket !== 0 ? bracket : key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
       if (isTreasuresDismissKey(event) || (key === "Backspace" && unmod))

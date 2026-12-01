@@ -86,8 +86,7 @@ function bookmarkRibbonIcon(): SVGSVGElement {
   icon.append(shape);
   const dot = document.createElementNS(svgNamespace, "circle");
   dot.setAttribute("class", "title-bookmarks-icon-dot");
-  dot.setAttribute("cx", "10");
-  dot.setAttribute("cy", "8.6");
+  dot.setAttribute("cx", "10"); dot.setAttribute("cy", "8.6");
   dot.setAttribute("r", "2.1");
   icon.append(dot);
   return icon;
@@ -149,7 +148,6 @@ export function createTitleScreen(root: HTMLElement): {
   const newGameOption = optionButton("title-option", "new-game", "New game", null, chooseLater);
   newGameOption.button.title = "Start a new adventure in Cloverhollow";
   options.append(continueOption.button, newGameOption.button);
-
   const bookmarksButton = element("button", "title-bookmarks-btn");
   bookmarksButton.type = "button";
   bookmarksButton.hidden = true;
@@ -170,7 +168,6 @@ export function createTitleScreen(root: HTMLElement): {
   bookmarksButton.append(bookmarkRibbonIcon(), bookmarksLabel, bookmarksDots, bookmarksKey);
   bookmarksButton.addEventListener("click", () => openBookmarks());
   screen.append(plate, options, bookmarksButton);
-
   const confirm = element("section", "title-confirm");
   confirm.hidden = true;
   confirm.setAttribute("role", "alertdialog");

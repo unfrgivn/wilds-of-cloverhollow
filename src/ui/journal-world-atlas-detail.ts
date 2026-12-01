@@ -1,5 +1,5 @@
 import "./journal-world-atlas-detail.css";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   ATLAS_STAR_GEM_BY_AREA, atlasAreaGemStatus, biomeSkyLabel, buildAtlasAreaSpotlight,
   makeAtlasButton, type AtlasAreaGemStatus, type AtlasSpotlightHandlers,
@@ -63,7 +63,7 @@ export function buildAtlasAreaCard(
   setAttribute(card, "data-current", String(entry.isCurrent));
   setAttribute(card, "data-revealed", String(entry.revealed));
   if (isVisited) setAttribute(card, "data-visited", "true");
-  if (entry.revealed) card.style.borderLeftColor = entry.accent;
+  if (entry.revealed) setStyle(card, "border-left-color", entry.accent);
   const top = element("div", "journal-world-atlas-row-top", card);
   const nameWrap = element("div", "journal-world-atlas-name-wrap", top);
   element("span", "journal-world-atlas-name", nameWrap).textContent = entry.name;

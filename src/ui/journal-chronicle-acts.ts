@@ -1,7 +1,7 @@
 import "./journal-chronicle-acts.css";
 import type { CampaignActEntry, CampaignActsSummary } from "../core/campaign-acts";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import { describePuzzlesTab } from "./journal-chronicle-puzzles";
 import { createPortraitMedallionStack } from "./portrait-medallion";
 export {
@@ -38,7 +38,7 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-act", String(act.act)); setAttribute(card, "data-status", act.status);
   setAttribute(card, "aria-label", cardSummary); setAttribute(card, "title", cardSummary);
-  card.style.setProperty("--act-accent", act.accent);
+  setStyle(card, "--act-accent", act.accent);
   const head = element("div", "journal-act-head", card);
   const heading = element("div", "journal-act-heading", head);
   const titleRow = element("div", "journal-act-title-row", heading);
@@ -66,7 +66,7 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   setAttribute(bar, "aria-label", barLabel);
   setAttribute(bar, "title", `${barLabel} (${pct}%)`);
   const fill = element("span", "journal-act-bar-fill", bar);
-  fill.style.width = `${pct}%`;
+  setStyle(fill, "width", `${pct}%`);
   element("span", "journal-act-count", progress).textContent = `${act.doneCount}/${act.totalCount}`;
   const beatsList = element("ul", "journal-act-beats", card);
   for (const beat of act.beats) {

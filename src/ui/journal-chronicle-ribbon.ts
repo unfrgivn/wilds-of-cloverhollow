@@ -1,6 +1,6 @@
 import "./journal-chronicle-ribbon.css";
 import type { CampaignActsSummary } from "../core/campaign-acts";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 
 /** Formats the compact Grand Campaign progress pill label for Valley Chronicle Tab 4. */
 export function formatCampaignProgressLabel(summary: CampaignActsSummary): string {
@@ -46,7 +46,7 @@ export function buildCampaignProgressRibbon(summary: CampaignActsSummary): HTMLE
   setAttribute(track, "aria-label", trackLabel);
   setAttribute(track, "title", `${trackLabel} (${pct}%)`);
   const fill = element("span", "journal-acts-ribbon-fill", track);
-  fill.style.width = `${pct}%`;
+  setStyle(fill, "width", `${pct}%`);
 
   const pips = element("div", "journal-acts-pips", ribbon);
   for (const act of summary.acts) {

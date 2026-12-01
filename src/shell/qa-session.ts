@@ -28,7 +28,6 @@ export type QaSessionDeps = {
   onConsoleApplied: () => void; onReleasePointer: () => void; invalidate: () => void;
   settings: QaSessionSettingsDeps;
 };
-
 export type QaSession = {
   isMenuOpen: () => boolean; isConsoleOpen: () => boolean; isActive: () => boolean;
   isBlocked: () => boolean; isRestricted: () => boolean; activePack: () => QaPack | null;
@@ -37,7 +36,6 @@ export type QaSession = {
   shortcuts: () => ShortcutQaControl; render: () => void;
   stepQaMenu: (frame: ActionFrame, previousFrame: ActionFrame) => boolean; reset: () => void;
 };
-
 /** Reads the live Settings tab snapshot for the QA console. */
 export function readQaSettingsSnapshot(settings: QaSessionSettingsDeps): QaSettingsSnapshot {
   return {
@@ -51,7 +49,6 @@ export function readQaSettingsSnapshot(settings: QaSessionSettingsDeps): QaSetti
     navOverlay: settings.navOverlay?.() ?? false,
   };
 }
-
 /** Loads QA save packs, console slots, and any `?qa=<id>` boot target. */
 export async function loadQaBoot(search: string): Promise<QaBoot> {
   const packs = loadQaPacks();
@@ -65,7 +62,6 @@ export async function loadQaBoot(search: string): Promise<QaBoot> {
   }
   return { packs, slots, urlPack, error };
 }
-
 /**
  * Manages the dev/harness-only QA save menu, tabbed QA console, pack/slot
  * reloading, badge, touch trigger, and menu input stepping. Dynamically
@@ -81,7 +77,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
   let returnMode: TitleMode = deps.initialReturnMode;
   let consoleOpen = false;
   let consoleFocusInput = false;
-
   const consoleContext: ConsoleContext = {
     story: deps.world.story,
     stickerIds: deps.world.stickers.catalogue.map((sticker) => sticker.id),

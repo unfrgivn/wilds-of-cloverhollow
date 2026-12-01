@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, parseRibbonProgress, ribbonGridColumnCount,
 } from "./journal-ribbons-art";
@@ -45,9 +45,9 @@ export function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
   setAttribute(tile, "data-ribbon", ribbon.id);
   setAttribute(tile, "data-category", ribbon.category);
   setAttribute(tile, "data-earned", String(ribbon.earned));
-  if (ribbon.earned) tile.style.borderLeftColor = ribbon.color;
+  if (ribbon.earned) setStyle(tile, "border-left-color", ribbon.color);
   const emblemWrap = element("div", "journal-ribbon-emblem-wrap", tile);
-  if (ribbon.earned) emblemWrap.style.borderColor = ribbon.color;
+  if (ribbon.earned) setStyle(emblemWrap, "border-color", ribbon.color);
   emblemWrap.append(createMeritRibbonEmblem(ribbon));
   const copy = element("div", "journal-ribbon-copy", tile);
   const top = element("div", "journal-ribbon-top", copy);
@@ -72,7 +72,8 @@ export function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
     );
     const fill = element("span", "journal-ribbon-bar-fill", bar);
     setAttribute(fill, "aria-hidden", "true");
-    fill.style.width = `${progress.percent}%`; fill.style.backgroundColor = ribbon.color;
+    setStyle(fill, "width", `${progress.percent}%`);
+    setStyle(fill, "background-color", ribbon.color);
   }
   return tile;
 }

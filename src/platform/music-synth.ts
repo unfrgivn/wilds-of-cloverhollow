@@ -8,22 +8,17 @@ export function scheduleInstrumentNote(
   const amp = Math.max(0.001, Math.min(1, note.gain * note.velocity));
   const freq = midiToHz(note.midi);
   if (note.voice === "shaker") {
-    const dur = Math.min(0.05, Math.max(0.025, duration * 0.5));
-    const src = context.createBufferSource();
-    src.buffer = getNoise();
-    const hp = context.createBiquadFilter();
-    hp.type = "highpass"; hp.frequency.setValueAtTime(4800, start);
-    const bp = context.createBiquadFilter();
-    bp.type = "bandpass"; bp.frequency.setValueAtTime(7200, start);
-    bp.Q.setValueAtTime(1.4, start);
-    const env = context.createGain();
+    const dur = Math.min(0.05, Math.max(0.025, duration * 0.5)), src = context.createBufferSource(),
+      hp = context.createBiquadFilter(), bp = context.createBiquadFilter(),
+      env = context.createGain();
+    src.buffer = getNoise(); hp.type = "highpass"; hp.frequency.setValueAtTime(4800, start);
+    bp.type = "bandpass"; bp.frequency.setValueAtTime(7200, start); bp.Q.setValueAtTime(1.4, start);
     env.gain.setValueAtTime(0.0001, start);
     env.gain.linearRampToValueAtTime(amp * 0.42, start + 0.005);
     env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     src.connect(hp).connect(bp).connect(env).connect(target);
     src.onended = () => { src.disconnect(); hp.disconnect(); bp.disconnect(); env.disconnect(); };
-    src.start(start); src.stop(start + dur + 0.01);
-    return;
+    src.start(start); src.stop(start + dur + 0.01); return;
   }
   if (note.voice === "woodblock") {
     const dur = 0.065;

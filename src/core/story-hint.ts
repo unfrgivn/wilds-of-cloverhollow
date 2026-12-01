@@ -7,7 +7,6 @@ import { findAreaRoute, resolveWayfinder, type WayfinderResult } from "./wayfind
 export { formatWhereNext, type StoryHint, type StoryHintState,
   type StoryHintWorld } from "./story-hint-format";
 const guide = (chapter: string, whatToDo: string): StoryGuidance => ({ chapter, whatToDo });
-
 /**
  * Maps every main story stage in `resolveWayfinderObjective` to a chapter badge
  * and a concrete "what to do" instruction. Strictly honors §1.2 secrecy:
@@ -18,14 +17,12 @@ function resolveStoryGuidance(
 ): StoryGuidance {
   const isSet = (variable: string): boolean => world.storyVariable(state.ink, variable) === true;
   const calmed = (id: string): boolean => state.critters[id] === "calm";
-
   // 1. Morning Epilogue (post-reveal)
   if (state.finale !== null || isSet("awake")) {
     return guide("Epilogue", state.area === "kitchen"
       ? "Talk to Milo by the front door to say good morning."
       : "Head downstairs and say good morning to Milo by the front door.");
   }
-
   // 2. Post-Finale (Star Gems -> Grandpa Barnaby -> 100% Complete)
   if (isSet("festival_toast_done")) {
     if (wayfinder.complete) return guide("Complete",
@@ -63,7 +60,6 @@ function resolveStoryGuidance(
   if (isSet("found_mist_way"))
     return guide("Finale",
       "Follow the cleared Misty Path and use your tools to unseal the forest gate.");
-
   // 7. Act 3: Starey Owl, Clubhouse Fix-Up & Ancient Hollow -> Misty Path
   if (isSet("clubhouse_claimed")) {
     if (!calmed("moon-owl")) return guide("Act 3", isSet("moon_owl_out")
@@ -78,7 +74,6 @@ function resolveStoryGuidance(
     return guide("Finale",
       "Bring your lantern, lasso, and flute to the Misty Path behind the school playing field.");
   }
-
   // 8. Act 3: Whispering Woods / Clubhouse
   if (isSet("found_old_trail"))
     return guide("Act 3",

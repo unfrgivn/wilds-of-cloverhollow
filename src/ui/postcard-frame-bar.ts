@@ -14,15 +14,11 @@ import { stepToolbarButtonFocus } from "./journal-nav-keys";
 import { cameraIcon, gridIcon, weatherSkyIcon } from "./postcard-icons";
 
 export type PostcardFrameBar = {
-  element: HTMLDivElement;
-  sync: (active?: PostcardFrameId, stamp?: PostcardStampId) => void;
+  element: HTMLDivElement; sync: (active?: PostcardFrameId, stamp?: PostcardStampId) => void;
 };
-
 export type PhotoStationeryBar = {
-  element: HTMLDivElement;
-  sync: (active?: PostcardFrameId, stamp?: PostcardStampId) => void;
-  setCanWeather: (can: boolean) => void;
-  setGridActive: (active: boolean) => void;
+  element: HTMLDivElement; sync: (active?: PostcardFrameId, stamp?: PostcardStampId) => void;
+  setCanWeather: (can: boolean) => void; setGridActive: (active: boolean) => void;
 };
 
 const STAMP_CHIP_LABELS: Readonly<Record<PostcardStampId, string>> = {

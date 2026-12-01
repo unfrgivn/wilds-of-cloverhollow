@@ -28,12 +28,10 @@ function facesRightKey(value: Critter["facesRight"]): string {
 function critterWindUp(value: unknown, file: string, feelings: number): WindUp | null {
   if (value === undefined || value === null) return null;
   field(record(value), file, "windUp");
-  const start = integerIn(value, "start", 2, file, "windUp.start");
-  const every = integer(value, "every", file, "windUp.every");
-  const bubbles = integerIn(value, "bubbles", 1, file, "windUp.bubbles");
-  field(bubbles <= feelings, file, "windUp.bubbles");
-  field(every > bubbles, file, "windUp.every");
-  const lines = value.lines;
+  const start = integerIn(value, "start", 2, file, "windUp.start"),
+    every = integer(value, "every", file, "windUp.every"),
+    bubbles = integerIn(value, "bubbles", 1, file, "windUp.bubbles"), lines = value.lines;
+  field(bubbles <= feelings, file, "windUp.bubbles"); field(every > bubbles, file, "windUp.every");
   field(record(lines), file, "windUp.lines");
   const line = (key: string): string => nonEmptyString(lines, key, file, `windUp.lines.${key}`);
   return { start, every, bubbles,
@@ -45,21 +43,18 @@ export function parseRecurring(value: unknown, file: string): Recurring | undefi
   const after = optionalString(value, "after", file, "recurring.after"),
     until = optionalString(value, "until", file, "recurring.until"), dens = value.dens;
   field(array(dens) && dens.length > 0, file, "recurring.dens");
-  return {
-    ...(after === undefined ? {} : { after }), ...(until === undefined ? {} : { until }),
+  return { ...(after === undefined ? {} : { after }), ...(until === undefined ? {} : { until }),
     dens: dens.map((den: unknown, index): Den => {
-      const name = `recurring.dens.${index}`;
-      field(record(den), file, name);
+      const name = `recurring.dens.${index}`; field(record(den), file, name);
       const pt = pointField(den, "point", file, `${name}.point`),
         radius = positive(den, "radius", file, `${name}.radius`), kinds = den.kinds;
       field(strings(kinds) && kinds.length > 0, file, `${name}.kinds`);
-      const chance = den.chance ?? 1;
+      const chance = den.chance ?? 1,
+        denAfter = optionalString(den, "after", file, `${name}.after`);
       field(isPositive(chance) && chance <= 1, file, `${name}.chance`);
-      const denAfter = optionalString(den, "after", file, `${name}.after`);
       return { point: pt, radius, kinds: [...kinds], chance,
         ...(denAfter === undefined ? {} : { after: denAfter }) };
-    }),
-  };
+    }) };
 }
 export function talkErrors(
   story: Record<string, unknown>, ink: string, critters: Critter[],

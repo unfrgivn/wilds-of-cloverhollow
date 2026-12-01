@@ -63,7 +63,6 @@ export class PuzzleRenderer {
     for (const sp of this.solveSparklePool) sp.visible = false;
     for (const entry of this.props.grapples) entry.glint.visible = false;
   }
-
   private hideAll(): void {
     this.groundLayer.visible = false; this.hideFx();
     for (const sprite of this.ownedSprites) sprite.visible = false;
@@ -96,7 +95,6 @@ export class PuzzleRenderer {
       world, area, state, beams, pulse, paused, reducedMotion,
     );
   }
-
   private updateGround(
     world: World, area: Area, state: State, sheet: Spritesheet | undefined, pulse: number,
   ): void {
@@ -121,7 +119,6 @@ export class PuzzleRenderer {
         holdRing.alpha = 0.52 + 0.18 * pulse;
       }
     }
-
     const stoneTex = sheet?.textures["stepping-stone"];
     for (const entry of this.props.stones) {
       const lit = isSteppingStoneGroupLit(world, state, entry.group);
@@ -136,7 +133,6 @@ export class PuzzleRenderer {
         }
       }
     }
-
     const bridgeTex = sheet?.textures["vine-bridge"];
     for (const { def, sprite, glow } of this.props.bridges) {
       const open = isPuzzleSolved(world, state, def.opensOn);
@@ -154,7 +150,6 @@ export class PuzzleRenderer {
       }
     }
   }
-
   private updateDepthEntities(
     area: Area, state: State, sheet: Spritesheet | undefined, prev: State | undefined,
     alpha: number, shadowAlpha: number, reducedMotion: boolean, pulse: number,

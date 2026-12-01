@@ -1,5 +1,31 @@
 import "./arcade-popups.css";
-import { element, setText } from "./dom";
+import { element, setAttribute, setText } from "./dom";
+
+export const ARCADE_POPUP_LANE_STRIDE_DESKTOP = 60;
+export const ARCADE_POPUP_LANE_STRIDE_COMPACT = 38;
+
+const MAX_ARCADE_POPUP_LANES = 4;
+
+/** Returns the lowest non-negative lane index not currently occupied by an active popup. */
+export function allocateArcadePopupLane(usedLanes: ReadonlySet<number>): number {
+  let lane = 0;
+  while (usedLanes.has(lane)) lane += 1;
+  return lane;
+}
+
+/** Computes deterministic non-overlapping downward offsets for an arcade popup lane. */
+export function computeArcadePopupOffset(
+  lane: number,
+  compact = false,
+): { dx: number; dy: number } {
+  const safeLane = Math.max(0, Math.floor(lane));
+  const row = safeLane % MAX_ARCADE_POPUP_LANES;
+  const col = Math.floor(safeLane / MAX_ARCADE_POPUP_LANES);
+  const stagger = compact ? [0, 4, -4, 4] : [0, 10, -10, 6];
+  const stride = compact ? ARCADE_POPUP_LANE_STRIDE_COMPACT : ARCADE_POPUP_LANE_STRIDE_DESKTOP;
+  const dx = (stagger[row % stagger.length] ?? 0) + col * (compact ? 112 : 148);
+  return { dx, dy: row === 0 ? 0 : row * stride };
+}
 
 export type ArcadePopupKind = "normal" | "big" | "rare" | "boop" | "star";
 
@@ -40,6 +66,9 @@ export function classifyMolePopup(
   nextBoops: number,
 ): ArcadePopupSpec | null {
   if (prevBoops === null || nextBoops <= prevBoops) return null;
+  if (nextBoops >= 5 && nextBoops % 5 === 0) {
+    return { kind: "star", text: `★ ${nextBoops} BOOPS!` };
+  }
   return { kind: "boop", text: "BOOP! +2" };
 }
 
@@ -48,6 +77,9 @@ export function classifyCometPopup(
   nextCaught: number,
 ): ArcadePopupSpec | null {
   if (prevCaught === null || nextCaught <= prevCaught) return null;
+  if (nextCaught >= 5 && nextCaught % 5 === 0) {
+    return { kind: "rare", text: `★ ${nextCaught} STARS!` };
+  }
   return { kind: "star", text: "★ +1" };
 }
 
@@ -125,12 +157,22 @@ export function updateArcadeBestBadge(
   visible: boolean,
   record: ArcadeRecordBadge | null,
 ): void {
+  setAttribute(node, "role", "status");
+  setAttribute(node, "aria-live", "polite");
+  setAttribute(node, "aria-atomic", "true");
   const show = visible && record !== null && record.best > 0;
   node.hidden = !show;
-  if (!show || record === null) return;
+  if (!show || record === null) {
+    if (node.hasAttribute("title")) node.removeAttribute("title");
+    return;
+  }
   node.classList.toggle("is-new-best", record.isNewBest);
   node.dataset.newBest = record.isNewBest ? "true" : "false";
   setText(node, formatArcadeBestText(record));
+  const tip = record.isNewBest
+    ? `New personal best: ${record.best}!`
+    : `Personal best: ${record.best}`;
+  setAttribute(node, "title", tip);
 }
 
 function isReducedMotion(): boolean {
@@ -145,9 +187,8 @@ export function createArcadePopupLayer(host: HTMLElement): ArcadePopupLayer {
   const layer = element("div", "arcade-popups", host);
   layer.setAttribute("aria-live", "polite");
   layer.setAttribute("aria-atomic", "false");
-  type ActivePopup = { node: HTMLElement; timer: number };
+  type ActivePopup = { node: HTMLElement; lane: number; timer: number };
   const active = new Set<ActivePopup>();
-  let sequence = 0;
 
   const clear = (): void => {
     for (const entry of active) {
@@ -158,17 +199,23 @@ export function createArcadePopupLayer(host: HTMLElement): ArcadePopupLayer {
   };
 
   const spawn = (spec: ArcadePopupSpec): void => {
+    const usedLanes = new Set<number>();
+    for (const entry of active) usedLanes.add(entry.lane);
+    const lane = allocateArcadePopupLane(usedLanes);
+    const compact = typeof window !== "undefined" && window.innerHeight <= 500;
+    const { dx, dy } = computeArcadePopupOffset(lane, compact);
+
     const node = element("div", `arcade-popup is-${spec.kind}`);
     node.dataset.popupKind = spec.kind;
+    node.dataset.popupLane = String(lane);
     setText(node, spec.text);
-    const slot = sequence % 3;
-    sequence += 1;
-    const dx = slot === 1 ? 10 : 0;
-    const dy = slot * 46;
     node.style.setProperty("--arcade-popup-dx", `${dx}px`);
     node.style.setProperty("--arcade-popup-dy", `${dy}px`);
+    if (compact) {
+      Object.assign(node.style, { fontSize: "15px", padding: "3px 11px", borderWidth: "3px" });
+    }
     layer.append(node);
-    const entry: ActivePopup = { node, timer: 0 };
+    const entry: ActivePopup = { node, lane, timer: 0 };
     const remove = (): void => {
       if (!active.has(entry)) return;
       active.delete(entry);

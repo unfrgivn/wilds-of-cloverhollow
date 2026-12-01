@@ -19107,5 +19107,40 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 593: First-Principles Arcade Popup Active-Lane Allocator, 5-Streak Milestone Callouts & Best Badge ARIA/Tooltips (`src/ui/arcade-popups.ts`) + Arcade Challenger Progressbar `aria-valuetext` & Hover Tooltips (`src/ui/arcade-challenger.ts`) **Status:** ✅ Completed (2026-11-30)
+- Brings Milestone 592's non-overlapping active-lane popup allocator across
+  **ALL 7 Valley Minigames**, adds juicy 5-streak milestone popups for Boop-a-Mole
+  and Comet Cruise, and completes ARIA/tooltip polish on Personal Best &
+  Challenger Pace badges:
+  - **Arcade Popup Active-Lane Allocator (`src/ui/arcade-popups.ts` `231 <
+    235`):** exported `ARCADE_POPUP_LANE_STRIDE_DESKTOP` (`60`, calibrated via
+    live `vision` pixel audit so stacked `+10`, `+10`, `ORDER UP! ★` pills keep
+    crisp open sky gaps!), `ARCADE_POPUP_LANE_STRIDE_COMPACT` (`38`), pure
+    `allocateArcadePopupLane` (lowest-free gap-filling reuse replacing blind
+    `sequence % 3` drift), and pure `computeArcadePopupOffset` (`+0` on lane
+    `0`, deterministic stagger, safe 2nd-column wrap on `lane >= 4`).
+  - **5-Streak Callouts & Best Badge ARIA:** upgraded `classifyMolePopup`
+    (`★ 5 BOOPS!`, `★ 10 BOOPS!`) and `classifyCometPopup` (`★ 5 STARS!`,
+    `★ 10 STARS!`), and added `role="status"`, `aria-live="polite"`,
+    `aria-atomic="true"`, and descriptive `title` on `.arcade-best-badge`.
+  - **Arcade Challenger Pace Pill (`src/ui/arcade-challenger.ts` `134`):**
+    synced live `aria-valuetext` (`N/M (P%)`) and matching hover `title` on
+    both `.arcade-challenger-pill` and `.arcade-challenger-track`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m593-taco-popups-lanes-1280.jpg` independently verified via
+  `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 404 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB`, max
+  non-vendor `430.49 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 19/19
+  Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

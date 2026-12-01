@@ -1310,6 +1310,9 @@ test.describe("Arcade and Valley Minigames", () => {
       await expect(skeeTrack).toHaveAttribute("aria-valuemin", "0");
       await expect(skeeTrack).toHaveAttribute("aria-valuemax", "250");
       await expect(skeeTrack).toHaveAttribute("aria-valuenow", "0");
+      await expect(skeeTrack).toHaveAttribute("aria-valuetext", "0/250 (0%)");
+      await expect(skeeTrack).toHaveAttribute("title", "Skee-Ball: ☆☆☆ · Next ★: 50 pts (0%)");
+      await expect(skeePill).toHaveAttribute("title", "Skee-Ball: ☆☆☆ · Next ★: 50 pts (0%)");
       await expect(skeePill.locator(".arcade-challenger-goal")).toHaveText("Next ★: 50 pts");
       expect(
         await checkPillFit(page, 1280, 720, [".skee-frame", ".skee-plate", ".skee-board"]),
@@ -1324,6 +1327,10 @@ test.describe("Arcade and Valley Minigames", () => {
       await rollOneSkeeBall(page, 14);
       const liveNow = Number(await skeeTrack.getAttribute("aria-valuenow"));
       expect(liveNow).toBeGreaterThan(0);
+      await expect(skeeTrack).toHaveAttribute("aria-valuetext", /^\d+\/250 \(\d+%\)$/);
+      const liveTitle = await skeeTrack.getAttribute("title");
+      expect(liveTitle).toMatch(/^Skee-Ball: [★☆]{3} · .+ \(\d+%\)$/);
+      await expect(skeePill).toHaveAttribute("title", liveTitle ?? "");
       const fillPct = await skeePill
         .locator(".arcade-challenger-fill")
         .evaluate((el) => (el instanceof HTMLElement ? Number.parseFloat(el.style.width) : 0));
@@ -1345,6 +1352,17 @@ test.describe("Arcade and Valley Minigames", () => {
       for (let b = 0; b < 4; b += 1) await rollOneSkeeBall(page, 14);
       expect((await readState(page)).arcade?.phase).toBe("result");
       await expect(page.locator(".arcade-challenger-pill")).toBeHidden();
+      await expect(page.locator(".arcade-challenger-pill")).not.toHaveAttribute("title");
+      await expect(page.locator(".arcade-challenger-track")).not.toHaveAttribute("title");
+      const skeeBest = page.locator(".skee-overlay .arcade-best-badge");
+      await expect(skeeBest).toBeVisible();
+      await expect(skeeBest).toHaveAttribute("role", "status");
+      await expect(skeeBest).toHaveAttribute("aria-live", "polite");
+      await expect(skeeBest).toHaveAttribute("aria-atomic", "true");
+      await expect(skeeBest).toHaveAttribute(
+        "title",
+        /^(?:New personal best: \d+!|Personal best: \d+)$/,
+      );
       const skeeTrophy = page.locator('.arcade-trophy-pill[data-game="skee"]');
       await expect(skeeTrophy).toBeVisible();
       await expect(skeeTrophy).toHaveAttribute("aria-label", /^Skee-Ball: [1-3] of 3 stars · /);
@@ -1366,7 +1384,11 @@ test.describe("Arcade and Valley Minigames", () => {
       await expect(clawTries).toHaveAttribute("aria-valuetext", "3 of 3 tries");
       await expect(clawTries).toHaveAttribute("aria-label", "Claw tries remaining");
       const clawPill = page.locator('.arcade-challenger-pill[data-game="claw"]');
+      const clawTrack = clawPill.locator('.arcade-challenger-track[role="progressbar"]');
       await expect(clawPill).toBeVisible();
+      await expect(clawTrack).toHaveAttribute("aria-valuetext", "0/13 (0%)");
+      await expect(clawTrack).toHaveAttribute("title", "Claw Machine: ☆☆☆ · Next ★: 1 prize (0%)");
+      await expect(clawPill).toHaveAttribute("title", "Claw Machine: ☆☆☆ · Next ★: 1 prize (0%)");
       await expect(clawPill.locator(".arcade-challenger-fae")).toHaveAttribute("data-cast", "fae");
       await expect(clawPill.locator(".arcade-challenger-fae")).toHaveAttribute(
         "data-portrait-loaded",
@@ -1430,6 +1452,130 @@ test.describe("Arcade and Valley Minigames", () => {
             animations: "disabled",
           });
         }
+      } finally {
+        await touchCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "Taco Truck rapid serving stacks non-overlapping arcade popup lanes",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const setupTaco = async (target: Page): Promise<void> => {
+        await resetPaused(target, "hills");
+        await patchState(
+          target,
+          (state) => ({
+            ...state,
+            rng: 62675,
+            critters: { ...state.critters, "taco-chef": "calm" },
+            player: { x: 1410, y: 760 },
+            facing: "right",
+            wild: [],
+          }),
+          { taco_chef_out: true },
+        );
+      };
+
+      const assertPopupLanesSeparated = async (
+        target: Page,
+        width: number,
+        height: number,
+      ): Promise<void> => {
+        const popups = target.locator(".taco-overlay .arcade-popups .arcade-popup");
+        await expect.poll(() => popups.count()).toBeGreaterThanOrEqual(3);
+        const metrics = await target.evaluate(() =>
+          Array.from(
+            document.querySelectorAll<HTMLElement>(".taco-overlay .arcade-popups .arcade-popup"),
+          ).map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              text: el.textContent ?? "",
+              lane: el.dataset.popupLane ?? "",
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+            };
+          }),
+        );
+        expect(metrics.length).toBeGreaterThanOrEqual(3);
+        const lanes = metrics.map((m) => m.lane);
+        expect(lanes.slice(0, 3)).toEqual(["0", "1", "2"]);
+        expect(new Set(lanes).size).toBe(metrics.length);
+        for (const item of metrics) {
+          expect(item.left).toBeGreaterThanOrEqual(0);
+          expect(item.top).toBeGreaterThanOrEqual(0);
+          expect(item.right).toBeLessThanOrEqual(width);
+          expect(item.bottom).toBeLessThanOrEqual(height);
+        }
+        for (let i = 0; i < metrics.length; i += 1) {
+          for (let j = i + 1; j < metrics.length; j += 1) {
+            const a = metrics[i]!;
+            const b = metrics[j]!;
+            const separated =
+              a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left;
+            expect(
+              separated,
+              `"${a.text}" (L${a.lane}) & "${b.text}" (L${b.lane}) overlap at ${width}x${height}`,
+            ).toBe(true);
+          }
+        }
+      };
+
+      // 1. Desktop 1280x720: rapid 3-topping Taco Truck serve stacks lanes 0, 1, 2 cleanly.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await setupTaco(page);
+      await openMinigameDialogue(page, "taco", (choice) => choice.includes("Taco Truck"));
+      await expect(page.locator(".taco-stage")).toBeVisible();
+      await tapKey(page, "z", 2);
+      const serving = (await readState(page)).arcade;
+      if (serving?.game !== "taco") throw new Error("Expected taco serving phase");
+      const recipe = serving.orders[0]?.recipe ?? [];
+      expect(recipe.length).toBe(3);
+      for (const topping of recipe) {
+        await page.locator(`.taco-bowl[data-topping="${topping}"]`).click();
+        await step(page, 1);
+      }
+      await assertPopupLanesSeparated(page, 1280, 720);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m593-taco-popups-lanes-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // 2. Phone touch 874x402: compact 34px stride keeps all 3 stacked pills non-overlapping.
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await setupTaco(touchPage);
+        await openMinigameDialogue(touchPage, "taco", (choice) => choice.includes("Taco Truck"));
+        await expect(touchPage.locator(".taco-stage")).toBeVisible();
+        await tapKey(touchPage, "z", 2);
+        const touchServing = (await readState(touchPage)).arcade;
+        if (touchServing?.game !== "taco") throw new Error("Expected touch taco serving phase");
+        for (const topping of touchServing.orders[0]?.recipe ?? []) {
+          await touchPage.locator(`.taco-bowl[data-topping="${topping}"]`).tap();
+          await step(touchPage, 1);
+        }
+        await assertPopupLanesSeparated(touchPage, 874, 402);
       } finally {
         await touchCtx.close();
       }

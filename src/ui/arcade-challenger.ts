@@ -93,8 +93,8 @@ export function createArcadeChallengerPill(container: HTMLElement): {
     root.hidden = true;
     if (lastSig === "") return;
     lastSig = ""; lastExpr = ""; root.classList.remove("is-champion");
+    root.removeAttribute("title"); track.removeAttribute("title"); avatarSlot.replaceChildren();
     for (const attr of ["data-game", "data-stars", "data-expression"]) root.removeAttribute(attr);
-    avatarSlot.replaceChildren();
   };
   return {
     root,
@@ -121,9 +121,11 @@ export function createArcadeChallengerPill(container: HTMLElement): {
         setAttribute(pip, "aria-hidden", "true"); pip.textContent = i < data.stars ? "★" : "☆";
         return pip;
       }));
+      const summary = `${data.title}: ${data.starPips} · ${data.goalText} (${data.percent}%)`;
+      setAttribute(root, "title", summary); setAttribute(track, "title", summary);
       setAttribute(track, "aria-valuemax", `${data.targetMax}`);
       setAttribute(track, "aria-valuenow", `${data.score}`);
-      setAttribute(track, "aria-valuetext", `${data.percent}%, ${data.goalText}`);
+      setAttribute(track, "aria-valuetext", `${data.score}/${data.targetMax} (${data.percent}%)`);
       setAttribute(track, "aria-label", data.ariaLabel);
       setStyle(fill, "width", `${data.percent}%`);
       goal.classList.toggle("is-champion", data.champion); setText(goal, data.goalText);

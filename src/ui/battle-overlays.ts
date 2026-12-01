@@ -1,5 +1,5 @@
 import { drawFeeling } from "./battle-command-menu";
-import { element, setText } from "./dom";
+import { element, setStyle, setText } from "./dom";
 import { heartMarkup, icon } from "./icons";
 import type { FeelingId } from "../core";
 
@@ -90,8 +90,8 @@ export function createFeelingBubble(root: HTMLElement): {
     render: (view) => {
       bubble.hidden = view === null || view.now === null;
       if (view === null || view.now === null) return;
-      bubble.style.left = `${view.x}px`;
-      bubble.style.setProperty("--feeling-y", `${view.y}px`);
+      setStyle(bubble, "left", `${view.x}px`);
+      setStyle(bubble, "--feeling-y", `${view.y}px`);
       show(nowIcon, view.now.id);
       setText(label, view.now.label);
       show(nextIcon, view.next);
@@ -122,8 +122,8 @@ export function createWindUpBubbles(root: HTMLElement): {
     render: (view) => {
       row.hidden = view === null || view.bubbles.length === 0;
       if (view === null) return;
-      row.style.left = `${view.x}px`;
-      row.style.setProperty("--feeling-y", `${view.y}px`);
+      setStyle(row, "left", `${view.x}px`);
+      setStyle(row, "--feeling-y", `${view.y}px`);
       while (bubbles.length < view.bubbles.length) {
         const node = element("div", "battle-windup-bubble");
         const iconSlot = element("span", "battle-windup-icon");

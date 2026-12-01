@@ -944,7 +944,12 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       type = "";
       disabled = false;
       textContent: string | null = "";
-      style = { display: "", setProperty: () => undefined };
+      private readonly styles = new Map<string, string>();
+      style = {
+        display: "",
+        getPropertyValue: (name: string) => this.styles.get(name) ?? "",
+        setProperty: (name: string, value: string) => { this.styles.set(name, value); },
+      };
       dataset: Record<string, string> = {};
       private readonly attrs = new Map<string, string>();
       private readonly classes = new Set<string>();

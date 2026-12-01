@@ -1,3 +1,5 @@
+import { setStyle } from "./dom";
+
 export type PromptView = {
   label: string;
   x: number;
@@ -64,9 +66,15 @@ export function createPrompt(root: HTMLElement): {
   prompt.append(label, arrow);
   root.append(prompt);
   const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:fixed;inset:0;visibility:hidden;pointer-events:none;" +
-    "padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);";
+  setStyle(probe, "position", "fixed");
+  setStyle(probe, "inset", "0");
+  setStyle(probe, "visibility", "hidden");
+  setStyle(probe, "pointer-events", "none");
+  setStyle(
+    probe,
+    "padding",
+    "var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)",
+  );
   root.append(probe);
   const currentInsets = (): Insets => {
     const style = getComputedStyle(probe);
@@ -100,16 +108,16 @@ export function createPrompt(root: HTMLElement): {
         window.innerHeight,
         insets,
       );
-      prompt.style.left = `${position.x}px`;
-      prompt.style.top = `${position.y}px`;
-      arrow.style.left = "50%";
-      arrow.style.top = "100%";
-      arrow.style.transform = "translateX(-50%)";
+      setStyle(prompt, "left", `${position.x}px`);
+      setStyle(prompt, "top", `${position.y}px`);
+      setStyle(arrow, "left", "50%");
+      setStyle(arrow, "top", "100%");
+      setStyle(arrow, "transform", "translateX(-50%)");
       const tipRect = tip.getBoundingClientRect();
       const dx = position.x - (tipRect.left + tipRect.width / 2);
       const dy = position.y - (tipRect.top + tipRect.height / 2);
-      arrow.style.left = `calc(50% + ${dx}px)`;
-      arrow.style.top = `calc(100% + ${dy}px)`;
+      setStyle(arrow, "left", `calc(50% + ${dx}px)`);
+      setStyle(arrow, "top", `calc(100% + ${dy}px)`);
       prompt.dataset.tipX = String(position.x);
       prompt.dataset.tipY = String(position.y);
     } else {
@@ -172,8 +180,8 @@ export function createNoticeMarks(root: HTMLElement): {
         const className = `notice-mark ${item.mark === "!" ? "is-alert" : "is-wondering"}`;
         if (node.className !== className) node.className = className;
         if (node.textContent !== item.mark) node.textContent = item.mark;
-        node.style.left = `${item.x}px`;
-        node.style.top = `${item.y}px`;
+        setStyle(node, "left", `${item.x}px`);
+        setStyle(node, "top", `${item.y}px`);
       }
     },
   };

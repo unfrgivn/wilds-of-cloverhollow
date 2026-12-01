@@ -57,6 +57,8 @@ import {
   extractInkExpression,
   resolveDialogueSpeakerSide,
 } from "../../../src/shell/view-models";
+import * as portraitsCatalog from "../../../src/ui/portraits-catalog";
+import * as portraitsData from "../../../src/ui/portraits-data";
 import { parseAtlasJson } from "../../../src/ui/atlas";
 import {
   CORE_EXPRESSION_CAST_IDS,
@@ -672,5 +674,26 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/rich-text-tokens.ts"));
     expect(matchedRichTokens?.name).toBe("ui-overlays");
+
+    expect(portraitsData.PORTRAIT_EXPRESSIONS).toBe(portraitsCatalog.PORTRAIT_EXPRESSIONS);
+    expect(portraitsData.PORTRAITS_ATLAS).toBe(portraitsCatalog.PORTRAITS_ATLAS);
+    expect(portraitsData.PORTRAITS_CAST_ATLAS).toBe(portraitsCatalog.PORTRAITS_CAST_ATLAS);
+    expect(portraitsData.PORTRAIT_ATLASES).toBe(portraitsCatalog.PORTRAIT_ATLASES);
+    expect(portraitsData.EXPRESSION_CAST_IDS).toBe(portraitsCatalog.EXPRESSION_CAST_IDS);
+    expect(portraitsData.EXPRESSION_CAST_SPEAKERS).toBe(portraitsCatalog.EXPRESSION_CAST_SPEAKERS);
+    expect(portraitsData.FAMILY_SPEAKERS).toBe(portraitsCatalog.FAMILY_SPEAKERS);
+    const portraitsDataSrc = readFileSync("src/ui/portraits-data.ts", "utf8");
+    const portraitsCatalogSrc = readFileSync("src/ui/portraits-catalog.ts", "utf8");
+    expect(portraitsDataSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(portraitsCatalogSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(portraitsCatalogSrc).not.toMatch(/from\s+["']\.\/portraits-data["']/);
+    expect(portraitsCatalogSrc).not.toMatch(
+      /\b(?:document|window|HTMLElement)\b|from\s+["']\.\/dom["']/,
+    );
+    expect(portraitsDataSrc).toContain('from "./portraits-catalog"');
+    const matchedPortraitsCatalog = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/portraits-catalog.ts"));
+    expect(matchedPortraitsCatalog?.name).toBe("ui-overlays");
   });
 });

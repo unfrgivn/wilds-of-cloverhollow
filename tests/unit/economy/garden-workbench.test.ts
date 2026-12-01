@@ -13,6 +13,8 @@ import {
   visitorPortraitCast,
 } from "../../../src/ui/decor-picker-visitors";
 import { countPlantableBeds, plantAllEmptyBeds } from "../../../src/ui/workbench-actions";
+import * as workbenchCosts from "../../../src/ui/workbench-costs";
+import * as workbenchPanels from "../../../src/ui/workbench-panels";
 import { formatMissingWorkbenchCost } from "../../../src/ui/workbench-panels";
 import * as workbenchBanners from "../../../src/ui/workbench-banners";
 import * as workbenchIntel from "../../../src/ui/workbench-intel";
@@ -1301,6 +1303,7 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
 
       const ambianceSrc = readFileSync("src/ui/decor-picker-ambiance.ts", "utf8");
       const panelsSrc = readFileSync("src/ui/workbench-panels.ts", "utf8");
+      const costsSrc = readFileSync("src/ui/workbench-costs.ts", "utf8");
       const actionsCss = readFileSync("src/ui/workbench-actions.css", "utf8");
 
       expect(ambianceSrc.trimEnd().split("\n").length).toBeLessThan(230);
@@ -1309,14 +1312,26 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       expect(ambianceSrc).toContain("Remove pinned postcard from Clubhouse wall");
       expect(ambianceSrc).toContain("Reset Clubhouse room music to default");
 
-      expect(panelsSrc.trimEnd().split("\n").length).toBeLessThan(265);
-      expect(panelsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(300);
+      expect(panelsSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(costsSrc.trimEnd().split("\n").length).toBeLessThan(120);
+      expect(costsSrc).not.toMatch(/from\s+["']\.\/workbench-panels["']/);
+      expect(panelsSrc).toContain('from "./workbench-costs"');
+      expect(workbenchPanels.BLOOM_META).toBe(workbenchCosts.BLOOM_META);
+      expect(workbenchPanels.formatMissingWorkbenchCost).toBe(
+        workbenchCosts.formatMissingWorkbenchCost,
+      );
+      expect(workbenchPanels.buildBloomBar).toBe(workbenchCosts.buildBloomBar);
+      const matchedCosts = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/ui/workbench-costs.ts"));
+      expect(matchedCosts?.name).toBe("ui-overlays");
+
       expect(panelsSrc).toContain('card.classList.toggle("is-craftable", craftable)');
       expect(panelsSrc).toContain('card.classList.toggle("is-craftable", ok)');
       expect(panelsSrc).toContain("card.dataset.wbReady = String(craftable)");
       expect(panelsSrc).toContain("card.dataset.wbReady = String(ok)");
       expect(panelsSrc).toContain("is fully mastered at Tier 3!");
-      expect(panelsSrc).toContain("in pantry — harvest blooms in the Magical Garden");
+      expect(costsSrc).toContain("in pantry — harvest blooms in the Magical Garden");
 
       expect(actionsCss.trimEnd().split("\n").length).toBeLessThan(95);
       expect(actionsCss).toContain(".workbench-card.is-craftable");

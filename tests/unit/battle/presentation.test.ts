@@ -1903,7 +1903,7 @@ describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressba
         expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(95);
         expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(80);
         expect(battleSrc.trimEnd().split("\n").length).toBeLessThan(295);
-        expect(battleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+        expect(battleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
         expect(tsSrc).not.toMatch(/from\s+["']\.\/battle["']/);
 
         expect(tsSrc).toContain('"aria-hidden", "true"');
@@ -1918,6 +1918,21 @@ describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressba
         expect(battleSrc).toContain('setAttribute(sparklePill, "aria-valuemax"');
         expect(battleSrc).toContain('setAttribute(sparklePill, "aria-valuenow"');
         expect(battleSrc).toContain('"aria-valuetext"');
+        expect(battleSrc).toContain('track.setAttribute("aria-valuetext", "100% fizz");');
+        expect(battleSrc).toContain('setAttribute(track, "aria-valuetext", `${fizzPct}% fizz`);');
+        expect(battleSrc).toContain('setStyle(fill, "width", `${remainingFraction * 100}%`);');
+        expect(battleSrc).not.toContain("fill.style.width =");
+        expect(battleSrc).toContain('softenPill.setAttribute("role", "status");');
+        expect(battleSrc).toContain('softenPill.setAttribute("aria-live", "polite");');
+        expect(battleSrc).toContain('softenPill.setAttribute("aria-atomic", "true");');
+        expect(battleSrc).toContain(
+          'softenPill.title = "Harmony Flute softens the next enemy burst";',
+        );
+        expect(battleSrc).toContain('steadyPill.setAttribute("aria-live", "polite");');
+        expect(battleSrc).toContain('steadyPill.setAttribute("aria-atomic", "true");');
+        expect(battleSrc).toContain(
+          'steadyPill.title = "Rainbow Lasso steadies your next dodge timing";',
+        );
         expect(battleSrc).toContain("createTogetherButtonPolish(togetherBtn)");
         expect(battleSrc).toContain("Rainbow Lasso Snag · Bonus Calm & Tangled");
         expect(battleSrc).toContain("Harmony Flute Chime · Bonus Calm & Sparkle");

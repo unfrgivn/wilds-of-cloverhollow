@@ -100,6 +100,14 @@ import {
   whackSwingFromInput as whackSwingFromInputDirect,
 } from "../../../src/core/checks-v2-spec";
 import {
+  SOOTHED_CONFETTI_COLORS,
+  emitSoothedConfettiVfx,
+} from "../../../src/render/battle-vfx-stage";
+import {
+  SOOTHED_CONFETTI_COLORS as SOOTHED_CONFETTI_COLORS_DIRECT,
+  emitSoothedConfettiVfx as emitSoothedConfettiVfxDirect,
+} from "../../../src/render/battle-vfx-confetti";
+import {
   TRACE_BRUSH_COLORS,
   emitTraceBrushVfx,
 } from "../../../src/render/battle-vfx-checks";
@@ -947,5 +955,21 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/checks-gentle.ts"));
     expect(matchedChecksGentle?.name).toBe("core-engine");
+
+    // Milestone 631 / Track E19ID: Pure zero-cycle Pixi-free battle-vfx-confetti.ts split.
+    expect(SOOTHED_CONFETTI_COLORS).toBe(SOOTHED_CONFETTI_COLORS_DIRECT);
+    expect(emitSoothedConfettiVfx).toBe(emitSoothedConfettiVfxDirect);
+    const vfxStageSrc = readFileSync("src/render/battle-vfx-stage.ts", "utf8");
+    const vfxConfettiSrc = readFileSync("src/render/battle-vfx-confetti.ts", "utf8");
+    expect(vfxStageSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(vfxConfettiSrc.trimEnd().split("\n").length).toBeLessThan(70);
+    expect(vfxConfettiSrc).not.toMatch(/from\s+["']\.\/battle-vfx-stage["']/);
+    expect(vfxConfettiSrc).not.toContain("pixi.js");
+    expect(vfxConfettiSrc).not.toMatch(/\b(?:document|window)\b/);
+    expect(vfxStageSrc).toContain('from "./battle-vfx-confetti"');
+    const matchedVfxConfetti = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-vfx-confetti.ts"));
+    expect(matchedVfxConfetti?.name).toBe("render-engine");
   });
 });

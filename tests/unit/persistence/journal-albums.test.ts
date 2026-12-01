@@ -266,7 +266,10 @@ import {
 } from "../../../src/ui/journal-world-atlas-spot";
 import { evaluateWorldAtlas } from "../../../src/core/world-atlas";
 import { formatPhotoFrameCaption } from "../../../src/ui/photo-frame-preview";
-import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
+import {
+  formatPhotoWeatherChipLabel,
+  stampChipLabel,
+} from "../../../src/ui/postcard-frame-bar";
 import { stationeryPalette } from "../../../src/ui/postcard-frame-paint";
 import * as postcardFramePaint from "../../../src/ui/postcard-frame-paint";
 import * as postcardFrameShapes from "../../../src/ui/postcard-frame-shapes";
@@ -1975,8 +1978,8 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
 
     expect(previewTs.trimEnd().split("\n").length).toBeLessThan(95);
     expect(previewCss.trimEnd().split("\n").length).toBeLessThan(95);
-    expect(photoFlowTs.trimEnd().split("\n").length).toBeLessThanOrEqual(145);
-    expect(frameBarTs.trimEnd().split("\n").length).toBeLessThanOrEqual(190);
+    expect(photoFlowTs.trimEnd().split("\n").length).toBeLessThanOrEqual(155);
+    expect(frameBarTs.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
     expect(previewTs).not.toContain("./photo-flow");
     expect(previewTs).not.toContain("./postcard-frame-bar");
     expect(previewTs).not.toContain("./photo-stamp-preview");
@@ -2739,5 +2742,52 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(treasuresShelfCss).toContain("prefers-reduced-motion: reduce");
     expect(treasuresShelfCss).toContain('data-reduced-motion="on"');
     expect(treasuresShelfCss).toContain("-webkit-touch-callout: none");
+
+    // Milestone 596: Desktop Photo Mode Full Interactive Studio Control Bar
+    // (Grid (G), live Sky (W), Snap (Space), × Exit (Esc)) + Album Stamp hover tooltip.
+    expect(formatPhotoWeatherChipLabel("auto")).toBe("Sky: Auto");
+    expect(formatPhotoWeatherChipLabel("clear")).toBe("Sky: Clear");
+    expect(formatPhotoWeatherChipLabel("sunshower")).toBe("Sky: Sunshower");
+    expect(formatPhotoWeatherChipLabel("twilight-fireflies")).toBe("Sky: Fireflies");
+    expect(formatPhotoWeatherChipLabel("breeze-petals")).toBe("Sky: Petals");
+    expect(formatPhotoWeatherChipLabel("snow-flurry")).toBe("Sky: Snow");
+
+    const frameBarTs = readFileSync("src/ui/postcard-frame-bar.ts", "utf8");
+    const frameBarCss = readFileSync("src/ui/postcard-frame-bar.css", "utf8");
+    const photoFlowTs = readFileSync("src/shell/photo-flow.ts", "utf8");
+    expect(frameBarTs.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(frameBarTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(photoFlowTs.trimEnd().split("\n").length).toBeLessThanOrEqual(155);
+    expect(photoFlowTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(frameBarTs).toContain('stampBtn.title = "Cycle postcard corner stamp";');
+    expect(frameBarTs).toContain("setCanWeather: (can: boolean) => void;");
+    expect(frameBarTs).toContain("setGridActive: (active: boolean) => void;");
+    expect(frameBarTs).toContain('element("button", "photo-studio-btn photo-studio-grid", bar)');
+    expect(frameBarTs).toContain('element("button", "photo-studio-btn photo-studio-weather", bar)');
+    expect(frameBarTs).toContain('element("button", "photo-studio-btn photo-studio-snap", bar)');
+    expect(frameBarTs).toContain('element("button", "photo-studio-btn photo-studio-close", bar)');
+    expect(frameBarTs).toContain('gridBtn.title = "Toggle framing grid (G)";');
+    expect(frameBarTs).toContain('weatherBtn.title = "Cycle sky weather (W)";');
+    expect(frameBarTs).toContain('snapBtn.title = "Snap postcard (Space / Enter / Z)";');
+    expect(frameBarTs).toContain('closeBtn.title = "Exit photo mode (Esc / P / X)";');
+    expect(frameBarTs).toContain("subscribeCozyWeather((mode) => syncWeather(mode));");
+    expect(photoFlowTs).toContain("onGrid: toggleGrid,");
+    expect(photoFlowTs).toContain("onCycleWeather: () => cycleWeather(1),");
+    expect(photoFlowTs).toContain("onSnap: () => { void snap(); },");
+    expect(photoFlowTs).toContain("onClose: () => setMode(false),");
+    expect(photoFlowTs).toContain("stationeryBar.setCanWeather(");
+    expect(photoFlowTs).toContain("stationeryBar.setGridActive(");
+    expect(frameBarCss).toContain(".photo-studio-btn");
+    expect(frameBarCss).toContain(".photo-studio-grid.is-on");
+    expect(frameBarCss).toContain(".photo-studio-weather[hidden] { display: none; }");
+    expect(frameBarCss).toContain(".photo-studio-snap");
+    expect(frameBarCss).toContain(".photo-studio-close");
+    expect(frameBarCss).toContain(".photo-studio-btn:focus-visible");
+    expect(frameBarCss).toContain("#6b9e56");
+    expect(frameBarCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(frameBarCss).toContain("@media (forced-colors: active)");
+    expect(frameBarCss).toContain("prefers-reduced-motion: reduce");
+    expect(frameBarCss).toContain('data-reduced-motion="on"');
+    expect(frameBarCss).toContain("-webkit-touch-callout: none");
   });
 });

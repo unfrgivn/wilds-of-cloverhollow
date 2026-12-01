@@ -17,7 +17,8 @@
 .journal-frame-btn,
 .journal-stamp-btn,
 .photo-frame-chip,
-.photo-stamp-chip {
+.photo-stamp-chip,
+.photo-studio-btn {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 30px; padding: 3px 10px 3px 7px;
   border: 2px solid var(--sticker-ink); border-radius: 999px;
@@ -31,15 +32,58 @@
 
 .journal-stamp-btn,
 .photo-stamp-chip {
-  padding: 3px 11px;
+  padding: 3px 10px;
   border-style: dashed;
 }
 
+.photo-frame-chip {
+  gap: 5px;
+  padding: 3px 9px 3px 6px;
+}
+
+.photo-studio-btn {
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+}
+
+.photo-studio-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.photo-studio-label { line-height: 1.1; }
+.photo-studio-weather[hidden] { display: none; }
+
 .journal-frame-btn[aria-pressed="true"],
-.photo-frame-chip[aria-pressed="true"] {
+.photo-frame-chip[aria-pressed="true"],
+.photo-studio-grid.is-on {
   background: linear-gradient(180deg, #fff7cc 0%, #f6d56a 100%);
   box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
   font-weight: 900;
+}
+
+.photo-studio-weather {
+  background: linear-gradient(180deg, #f2faff 0%, #d8eefc 100%);
+  border-color: #244c6b;
+  color: #244c6b;
+  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 2px 0 #244c6b26;
+}
+
+.photo-studio-snap {
+  padding: 3px 10px 3px 8px;
+  background: linear-gradient(180deg, #d9f2d2 0%, #bfe6b5 100%);
+  border-color: #284d22;
+  color: #284d22;
+  box-shadow: inset 0 0 0 1.5px #f4fff0, 0 2px 0 #284d2233;
+  font-weight: 900;
+}
+
+.photo-studio-close {
+  width: 30px; min-width: 30px; height: 30px;
+  padding: 0; font-size: 16px; font-weight: 900; line-height: 1;
 }
 
 .journal-stamp-btn[data-stamp-id="clover"],
@@ -66,7 +110,8 @@
 .journal-frame-btn:focus-visible,
 .journal-stamp-btn:focus-visible,
 .photo-frame-chip:focus-visible,
-.photo-stamp-chip:focus-visible {
+.photo-stamp-chip:focus-visible,
+.photo-studio-btn:focus-visible {
   outline: 3px solid #6b9e56; outline-offset: 2px;
 }
 
@@ -77,17 +122,17 @@
 
 .journal-frame-name { line-height: 1.1; }
 
-/* Desktop Photo Mode floating stationery + stamp bar (excluded from Pixi captures). */
+/* Desktop Photo Mode floating studio control bar (excluded from Pixi captures). */
 .photo-frame-bar {
   display: none;
 }
 
 :root[data-photo="on"]:not([data-touch="on"]) .photo-frame-bar {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 5px;
   position: fixed; left: 50%; bottom: calc(16px + var(--safe-bottom));
   transform: translateX(-50%); z-index: 82;
   max-width: calc(100vw - 32px - var(--safe-left) - var(--safe-right));
-  padding: 6px 10px; border: 2.5px solid #47321f; border-radius: 999px;
+  padding: 5px 9px; border: 2.5px solid #47321f; border-radius: 999px;
   background: rgba(251, 246, 232, 0.94);
   box-shadow: inset 0 0 0 2px #fffdf7, 0 4px 0 #47321f28, 0 8px 18px #47321f28;
   pointer-events: auto;
@@ -96,33 +141,65 @@
 
 .photo-frame-divider {
   width: 1.5px; height: 20px; border-radius: 999px;
-  background: #47321f38; flex: 0 0 auto; margin: 0 2px;
+  background: #47321f38; flex: 0 0 auto; margin: 0 1px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .journal-frame-btn:hover,
   .journal-stamp-btn:hover,
   .photo-frame-chip:hover,
-  .photo-stamp-chip:hover {
+  .photo-stamp-chip:hover,
+  .photo-studio-btn:hover {
     transform: translateY(-1px);
   }
   .journal-frame-btn:hover,
-  .photo-frame-chip:hover {
+  .photo-frame-chip:hover,
+  .photo-studio-grid:hover,
+  .photo-studio-close:hover {
     background: linear-gradient(180deg, #fffef9 0%, #f7e6bf 100%);
   }
   .journal-frame-btn[aria-pressed="true"]:hover,
-  .photo-frame-chip[aria-pressed="true"]:hover {
+  .photo-frame-chip[aria-pressed="true"]:hover,
+  .photo-studio-grid.is-on:hover {
     background: linear-gradient(180deg, #fff8d4 0%, #f2cb52 100%);
   }
+  .photo-studio-weather:hover {
+    background: linear-gradient(180deg, #f6fcff 0%, #c6e6fa 100%);
+  }
+  .photo-studio-snap:hover {
+    background: linear-gradient(180deg, #e2f7dc 0%, #aee0a2 100%);
+  }
+}
+
+@media (forced-colors: active) {
+  .journal-frame-bar,
+  .photo-frame-bar {
+    background: Canvas; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-frame-btn,
+  .journal-stamp-btn,
+  .photo-frame-chip,
+  .photo-stamp-chip,
+  .photo-studio-btn {
+    background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .journal-frame-btn[aria-pressed="true"],
+  .photo-frame-chip[aria-pressed="true"],
+  .photo-studio-grid.is-on,
+  .photo-studio-snap {
+    background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  .photo-frame-divider { background: CanvasText; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .journal-frame-bar { animation: none; }
-  .journal-frame-btn, .journal-stamp-btn, .photo-frame-chip, .photo-stamp-chip {
+  .journal-frame-btn, .journal-stamp-btn, .photo-frame-chip, .photo-stamp-chip, .photo-studio-btn {
     transition: none;
   }
   .journal-frame-btn:hover, .journal-stamp-btn:hover,
-  .photo-frame-chip:hover, .photo-stamp-chip:hover {
+  .photo-frame-chip:hover, .photo-stamp-chip:hover, .photo-studio-btn:hover {
     transform: none;
   }
 }
@@ -131,11 +208,13 @@
 :root[data-reduced-motion="on"] .journal-frame-btn,
 :root[data-reduced-motion="on"] .journal-stamp-btn,
 :root[data-reduced-motion="on"] .photo-frame-chip,
-:root[data-reduced-motion="on"] .photo-stamp-chip { transition: none; }
+:root[data-reduced-motion="on"] .photo-stamp-chip,
+:root[data-reduced-motion="on"] .photo-studio-btn { transition: none; }
 :root[data-reduced-motion="on"] .journal-frame-btn:hover,
 :root[data-reduced-motion="on"] .journal-stamp-btn:hover,
 :root[data-reduced-motion="on"] .photo-frame-chip:hover,
-:root[data-reduced-motion="on"] .photo-stamp-chip:hover { transform: none; }
+:root[data-reduced-motion="on"] .photo-stamp-chip:hover,
+:root[data-reduced-motion="on"] .photo-studio-btn:hover { transform: none; }
 
 @media (max-height: 500px) {
   .journal-frame-bar { gap: 4px 5px; padding: 3px 8px; }

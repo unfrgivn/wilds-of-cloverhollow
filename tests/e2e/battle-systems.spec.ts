@@ -1804,18 +1804,24 @@ test.describe("advanced battle systems", () => {
         await expect(meter).toHaveAttribute("aria-valuemin", "0");
         await expect(meter).toHaveAttribute("aria-valuenow", "6");
         await expect(meter).toHaveAttribute("aria-valuemax", "48");
+        await expect(meter).toHaveAttribute("aria-valuetext", "6 of 48 stars (13%)");
         await expect(meter).toHaveAttribute(
           "aria-label",
           "Dream Memory Shrine mastery: 6 of 48 stars earned",
         );
+        await expect(meter).toHaveAttribute(
+          "title",
+          "Dream Memory Shrine mastery: 6 of 48 stars (13%)",
+        );
         await expect(meter.locator(".encore-mastery-label")).toHaveText("6/48 ★ · 13%");
         await expect(shrine.locator("[data-encore-boss]")).toHaveCount(16);
 
-        // Milestone 563: Clubhouse Shelf ARIA 1.2 progressbar & Boss/Mod/Pip/Launch tooltips.
+        // Milestone 563 / 645: Clubhouse Shelf ARIA 1.2 progressbar & Boss/Mod/Pip/Launch tooltips.
         const shelfPips = shrine.locator('.encore-shelf-pips[role="progressbar"]');
         await expect(shelfPips).toHaveAttribute("aria-valuemin", "0");
         await expect(shelfPips).toHaveAttribute("aria-valuemax", "16");
         await expect(shelfPips).toHaveAttribute("aria-valuenow", "3");
+        await expect(shelfPips).toHaveAttribute("aria-valuetext", "3 of 16 Clubhouse trophies");
         await expect(shelfPips).toHaveAttribute(
           "aria-label",
           "Clubhouse trophies earned: 3 of 16",

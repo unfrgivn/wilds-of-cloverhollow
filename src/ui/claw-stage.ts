@@ -57,9 +57,11 @@ export function buildClawStage(root: HTMLElement, cabinet: string): ClawStage {
   tries.setAttribute("aria-valuemin", "0");
   tries.setAttribute("aria-valuemax", "1");
   tries.setAttribute("aria-valuenow", "0");
+  tries.setAttribute("aria-valuetext", "0 of 1 tries");
   tries.setAttribute("aria-live", "polite");
   tries.setAttribute("aria-atomic", "true");
   tries.setAttribute("aria-label", "Claw tries remaining");
+  tries.title = "Claw tries remaining";
   const triesLabel = element("span", "arcade-tries-label", tries);
   triesLabel.setAttribute("aria-hidden", "true");
   setText(triesLabel, "TRIES");

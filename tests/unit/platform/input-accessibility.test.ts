@@ -2348,8 +2348,8 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(modalDialogFiles.length).toBeGreaterThanOrEqual(35);
     expect(modalDialogFiles).toContain("src/ui/journal-chrome.ts");
 
-    // Milestone 611 / 621 / 627 / 642 / Track E19HU: Permanent whole-repo 44-file W3C ARIA 1.2
-    // progressbar/meter completeness gate across all src/**/*.ts declaring progressbar/meter.
+    // Milestone 611 / 621 / 627 / 642 / 645 / Track E19HU: Permanent 100% whole-repo (>= 44 files)
+    // W3C ARIA 1.2 progressbar/meter completeness + aria-valuetext gate across all src/**/*.ts.
     const meterRoleRe = /role(?:":,\s*|:\s*|",\s*)"(?:progressbar|meter)"/;
     const meterFiles: string[] = [];
     for (const file of walkTs("src").sort()) {
@@ -2364,11 +2364,21 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ) {
         violations.push(`${file}:aria-progressbar-meter`);
       }
+      expect(code, `${file} missing aria-valuetext`).toContain("aria-valuetext");
     }
     expect(meterFiles.length).toBeGreaterThanOrEqual(44);
     expect(meterFiles).toContain("src/ui/battle-encore-pill.ts");
     expect(meterFiles).toContain("src/ui/encore-victory.ts");
     expect(meterFiles).toContain("src/ui/map-fullscreen-hud.ts");
+    expect(meterFiles).toContain("src/ui/claw-stage.ts");
+    expect(meterFiles).toContain("src/ui/encore-shrine-detail.ts");
+    expect(meterFiles).toContain("src/ui/encore-shrine-filters.ts");
+    expect(meterFiles).toContain("src/ui/journal-arcade.ts");
+    expect(meterFiles).toContain("src/ui/journal-gems-ledger.ts");
+    const clawStageM645 = readFileSync("src/ui/claw-stage.ts", "utf8");
+    expect(clawStageM645.trimEnd().split("\n").length).toBeLessThanOrEqual(133);
+    expect(clawStageM645).toContain('tries.setAttribute("aria-valuetext", "0 of 1 tries");');
+    expect(clawStageM645).toContain('tries.title = "Claw tries remaining";');
 
     // Milestone 615 / Track E19HV: Permanent whole-repo W3C ARIA 1.2 tablist/listbox/slider
     // completeness gate across all src/**/*.ts declaring role="tablist", "listbox", or "slider".

@@ -4314,5 +4314,25 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(v2RenderSrc).toContain(
         'setAttribute(spinTimer, "aria-valuetext", `${Math.round(spinRatio * 100)}% time left`)',
       );
+
+      // 14. Milestone 645: Dream Memory Shrine mastery meter & Clubhouse Shelf aria-valuetext,
+      // hover tooltips, and zero-churn setStyle closure (<= 255 lines).
+      const filtersM645 = readFileSync("src/ui/encore-shrine-filters.ts", "utf8");
+      const detailM645 = readFileSync("src/ui/encore-shrine-detail.ts", "utf8");
+      expect(filtersM645.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+      expect(detailM645.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+      expect(filtersM645).toContain('setAttribute(meter, "aria-valuetext", "0 of 48 stars (0%)");');
+      expect(filtersM645).toContain(
+        'setAttribute(meter, "aria-valuetext", `${starsOf} (${pct}%)`);',
+      );
+      expect(filtersM645).toContain(
+        'setAttribute(meter, "title", `Dream Memory Shrine mastery: ${starsOf} (${pct}%)`);',
+      );
+      expect(filtersM645).toContain('setStyle(fill, "width", `${pct}%`);');
+      expect(filtersM645).not.toContain(".style.");
+      expect(detailM645).toContain(
+        'setAttribute(shelfPips, "aria-valuetext", `${trophiesOf} Clubhouse trophies`);',
+      );
+      expect(detailM645).toContain('shelfPips, "title",');
     });
 });

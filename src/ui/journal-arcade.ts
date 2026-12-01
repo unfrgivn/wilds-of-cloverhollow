@@ -76,6 +76,7 @@ export function createJournalArcadeLedger(
   setAttribute(meter, "role", "progressbar");
   setAttribute(meter, "aria-valuemin", "0"); setAttribute(meter, "aria-valuemax", "21");
   setAttribute(meter, "aria-valuenow", "0");
+  setAttribute(meter, "aria-valuetext", "0 of 21 stars (0%)");
   setAttribute(meter, "aria-label", "Valley Games stars: 0 of 21 stars earned");
   const meterTrack = element("span", "journal-arcade-meter-track", meter);
   setAttribute(meterTrack, "aria-hidden", "true");
@@ -114,13 +115,13 @@ export function createJournalArcadeLedger(
       setAttribute(filterBtns[key], "aria-pressed", active ? "true" : "false");
     }
     const pct = Math.round((summary.starsEarned / Math.max(1, summary.starsTotal)) * 100);
+    const starsOf = `${summary.starsEarned} of ${summary.starsTotal}`;
     meter.classList.toggle("is-complete", summary.allMastered);
     setAttribute(meter, "aria-valuemax", String(summary.starsTotal));
     setAttribute(meter, "aria-valuenow", String(summary.starsEarned));
-    setAttribute(
-      meter, "aria-label",
-      `Valley Games stars: ${summary.starsEarned} of ${summary.starsTotal} stars earned`,
-    );
+    setAttribute(meter, "aria-valuetext", `${starsOf} stars (${pct}%)`);
+    setAttribute(meter, "aria-label", `Valley Games stars: ${starsOf} stars earned`);
+    setAttribute(meter, "title", `Valley Games stars: ${starsOf} (${pct}%)`);
     setStyle(meterFill, "width", `${pct}%`); setText(meterText, `${pct}%`);
 
     countPill.classList.toggle("is-complete", summary.allMastered);

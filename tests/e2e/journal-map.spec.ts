@@ -2982,6 +2982,15 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await page.locator(".journal-arcade-btn").click();
         const arcadeCard = page.locator(".journal-arcade-card");
         await expect(arcadeCard).toBeVisible();
+        const arcadeMeter = arcadeCard.locator('.journal-arcade-meter[role="progressbar"]');
+        await expect(arcadeMeter).toHaveAttribute(
+          "aria-valuetext",
+          /^\d+ of 21 stars \(\d+%\)$/,
+        );
+        await expect(arcadeMeter).toHaveAttribute(
+          "title",
+          /^Valley Games stars: \d+ of 21 \(\d+%\)$/,
+        );
         const gameCards = arcadeCard.locator(".journal-arcade-item");
         await expect(gameCards).toHaveCount(7);
         for (let i = 0; i < 7; i += 1) {
@@ -3842,6 +3851,12 @@ test.describe("Journal, Collections, and Valley Map", () => {
       ): Promise<void> => {
         const card = target.locator(".journal-gems-card");
         await expect(card).toBeVisible();
+        const geodeMeter = card.locator('.journal-gems-geode[role="progressbar"]');
+        await expect(geodeMeter).toHaveAttribute("aria-valuetext", "2 of 7 Star Gems (29%)");
+        await expect(geodeMeter).toHaveAttribute(
+          "title",
+          "Rainbow Geode charge: 2 of 7 Star Gems (29%)",
+        );
         await expect(card.locator(".journal-gems-curator")).toHaveAttribute(
           "data-portrait-loaded",
           "true",

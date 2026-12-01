@@ -56,6 +56,8 @@ import {
   type Wild,
   type World,
 } from "../../../src/core";
+import * as battleAssistsMod from "../../../src/core/battle-assists";
+import * as battleAssistsTalkMod from "../../../src/core/battle-assists-talk";
 import * as battleCommandsAssistsMod from "../../../src/core/battle-commands-assists";
 import * as battleCommandsMod from "../../../src/core/battle-commands";
 import * as battleFormations from "../../../src/core/battle-formations";
@@ -892,6 +894,22 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     const matched = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/battle-formations-combo.ts"));
+    expect(matched?.name).toBe("core-engine");
+  });
+
+  it("re-exports battle-assists-talk stepTalkPhase reference-identically with zero cycles", () => {
+    expect(battleAssistsMod.stepTalkPhase).toBe(battleAssistsTalkMod.stepTalkPhase);
+
+    const assistsSrc = readFileSync("src/core/battle-assists.ts", "utf8");
+    const talkSrc = readFileSync("src/core/battle-assists-talk.ts", "utf8");
+    expect(assistsSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(talkSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(talkSrc).not.toMatch(/from\s+["']\.\/battle-assists["']/);
+    expect(assistsSrc).toContain('from "./battle-assists-talk"');
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/battle-assists-talk.ts"));
     expect(matched?.name).toBe("core-engine");
   });
 });

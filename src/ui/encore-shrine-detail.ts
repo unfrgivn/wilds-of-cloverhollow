@@ -45,7 +45,7 @@ export function createEncoreSpotlightPanel(
   trophyStrip.append(makeTrophyImg("encore-trophy-mini"));
   const trophyLabel = element("span", "encore-trophy-label", trophyStrip);
   const sync = (boss: EncoreBossView | undefined, stickerArt: EncoreStickerArt): void => {
-    spotlightArt.innerHTML = "";
+    spotlightArt.replaceChildren();
     if (boss === undefined) return;
     const heroArt = boss.unlocked ? stickerArt(boss.critterId, boss.stickerFrame) : null;
     if (boss.unlocked && heroArt !== null)
@@ -115,7 +115,7 @@ export function renderEncoreShelfPips(
     typeof document !== "undefined" && typeof HTMLElement !== "undefined" &&
       document.activeElement instanceof HTMLElement && shelfPips.contains(document.activeElement)
       ? document.activeElement.getAttribute("data-shelf-boss") : null;
-  shelfPips.innerHTML = "";
+  shelfPips.replaceChildren();
   let refocusPip: HTMLButtonElement | null = null;
   for (const boss of view.bosses) {
     const selected = boss.critterId === selectedId;

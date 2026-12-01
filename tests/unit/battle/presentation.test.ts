@@ -2431,7 +2431,7 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(focusLog).toHaveLength(beforeFallthrough);
 
       const captureIdx = detailSrc.indexOf("const activePipId =");
-      const clearIdx = detailSrc.indexOf('shelfPips.innerHTML = "";');
+      const clearIdx = detailSrc.indexOf("shelfPips.replaceChildren();");
       const refocusIdx = detailSrc.indexOf("refocusPip?.focus({ preventScroll: true });");
       expect(captureIdx).toBeGreaterThan(-1);
       expect(clearIdx).toBeGreaterThan(captureIdx);

@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import { cycleIndex, isElementVisible } from "./journal-nav";
 import { busStopIcon, type JournalMapLand, type JournalMapView } from "./journal-map-helpers";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
@@ -62,7 +62,8 @@ export function syncMapCurrentStar(star: HTMLElement, view: JournalMapView): voi
   const here = view.lands.find((land) => land.id === view.currentLand);
   star.hidden = here === undefined; setAttribute(star, "data-land", here?.id ?? "");
   if (here === undefined) return;
-  star.style.left = `${(here.x / 2400) * 100}%`; star.style.top = `${(here.y / 1610) * 100 - 8.5}%`;
+  setStyle(star, "left", `${(here.x / 2400) * 100}%`);
+  setStyle(star, "top", `${(here.y / 1610) * 100 - 8.5}%`);
 }
 
 /** Steps keyboard/gamepad focus across revealed land pins, map actions, and filter buttons. */
@@ -92,7 +93,8 @@ export function renderMapLandPins(
   lands.forEach((land) => {
     const item = element("span", "journal-map-land");
     item.textContent = land.name;
-    item.style.left = `${(land.x / 2400) * 100}%`; item.style.top = `${(land.y / 1610) * 100}%`;
+    setStyle(item, "left", `${(land.x / 2400) * 100}%`);
+    setStyle(item, "top", `${(land.y / 1610) * 100}%`);
     setAttribute(item, "data-land", land.id);
     if (land.name !== "???") {
       item.classList.add("is-revealed");

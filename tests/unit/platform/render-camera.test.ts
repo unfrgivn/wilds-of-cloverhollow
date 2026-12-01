@@ -209,6 +209,28 @@ import { PETTABLE_IDS } from "../../../src/core/rest";
 import { animalCompanionNapPose } from "../../../src/render/companion-weather-idle";
 import { computeOverworldEmoteInputs } from "../../../src/render/overworld-vfx-glints";
 import {
+  computeLanternMote as computeLanternMoteMath,
+  facingBackVector,
+  LANTERN_MOTE_COUNT as LANTERN_MOTE_COUNT_MATH,
+  LANTERN_MOTE_TINTS,
+  PET_REACTION_DURATION,
+  PET_SPARKLE_TINTS,
+  spawnFootstepPuffs,
+  spawnNpcFootstepPuff,
+  SURFACE_PUFFS,
+} from "../../../src/render/overworld-vfx-math";
+import {
+  computeLanternMote as computeLanternMoteDirect,
+  facingBackVector as facingBackVectorDirect,
+  LANTERN_MOTE_COUNT as LANTERN_MOTE_COUNT_DIRECT,
+  LANTERN_MOTE_TINTS as LANTERN_MOTE_TINTS_DIRECT,
+  PET_REACTION_DURATION as PET_REACTION_DURATION_DIRECT,
+  PET_SPARKLE_TINTS as PET_SPARKLE_TINTS_DIRECT,
+  spawnFootstepPuffs as spawnFootstepPuffsDirect,
+  spawnNpcFootstepPuff as spawnNpcFootstepPuffDirect,
+  SURFACE_PUFFS as SURFACE_PUFFS_DIRECT,
+} from "../../../src/render/overworld-vfx-puffs";
+import {
   computeCritterShadow as computeCritterShadowDirect,
   computeNpcOverworldHeight as computeNpcOverworldHeightDirect,
   computeNpcPose as computeNpcPoseDirect,
@@ -1115,6 +1137,29 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/nav-signposts-ground.ts"));
       expect(matchedNavGround?.name).toBe("render-engine");
+
+      // Milestone 644 / Track E19IJ: pure zero-cycle Pixi-free overworld-vfx-puffs.ts split.
+      expect(PET_REACTION_DURATION).toBe(PET_REACTION_DURATION_DIRECT);
+      expect(PET_SPARKLE_TINTS).toBe(PET_SPARKLE_TINTS_DIRECT);
+      expect(LANTERN_MOTE_COUNT_MATH).toBe(LANTERN_MOTE_COUNT_DIRECT);
+      expect(LANTERN_MOTE_TINTS).toBe(LANTERN_MOTE_TINTS_DIRECT);
+      expect(SURFACE_PUFFS).toBe(SURFACE_PUFFS_DIRECT);
+      expect(facingBackVector).toBe(facingBackVectorDirect);
+      expect(spawnFootstepPuffs).toBe(spawnFootstepPuffsDirect);
+      expect(spawnNpcFootstepPuff).toBe(spawnNpcFootstepPuffDirect);
+      expect(computeLanternMoteMath).toBe(computeLanternMoteDirect);
+      const vfxMathSrc = readFileSync("src/render/overworld-vfx-math.ts", "utf8");
+      const vfxPuffsSrc = readFileSync("src/render/overworld-vfx-puffs.ts", "utf8");
+      expect(vfxMathSrc.trimEnd().split("\n").length).toBeLessThan(135);
+      expect(vfxPuffsSrc.trimEnd().split("\n").length).toBeLessThan(160);
+      expect(vfxPuffsSrc).not.toMatch(/from\s+["']\.\/overworld-vfx-math["']/);
+      expect(vfxPuffsSrc).not.toContain("pixi.js");
+      expect(vfxPuffsSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
+      expect(vfxMathSrc).toContain('from "./overworld-vfx-puffs"');
+      const matchedVfxPuffs = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/overworld-vfx-puffs.ts"));
+      expect(matchedVfxPuffs?.name).toBe("render-engine");
     },
   );
 

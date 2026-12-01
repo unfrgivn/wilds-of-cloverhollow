@@ -132,6 +132,10 @@ import {
 import { formatArcadeTrophySummary } from "../../../src/ui/arcade-trophy";
 import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
 import { clawLook, floorPoint, layoutClaw } from "../../../src/ui/claw-layout";
+import {
+  clawLook as clawLookDirect,
+  floorPoint as floorPointDirect,
+} from "../../../src/ui/claw-geometry";
 import { cometFrame, cometLook, layoutComet } from "../../../src/ui/comet-layout";
 import { cookFaeExpression } from "../../../src/ui/cook";
 import { encoreVictoryAriaLabel } from "../../../src/ui/encore-victory";
@@ -2239,5 +2243,20 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(fishArtTs).toContain('setStyle(rig.rodGroup, "display",');
     expect(fishArtTs).toContain('setStyle(rig.bobberGroup, "display",');
     expect(fishArtTs).not.toContain(".style.");
+
+    // Milestone 644 / Track E19IJ: Pure zero-cycle DOM-free claw-geometry.ts headroom split.
+    expect(clawLook).toBe(clawLookDirect);
+    expect(floorPoint).toBe(floorPointDirect);
+    const clawLayoutTs = readFileSync("src/ui/claw-layout.ts", "utf8");
+    const clawGeometryTs = readFileSync("src/ui/claw-geometry.ts", "utf8");
+    expect(clawLayoutTs.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(clawGeometryTs.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(clawGeometryTs).not.toMatch(/from\s+["']\.\/claw-layout["']/);
+    expect(clawGeometryTs).not.toMatch(/\b(?:document|window|HTMLElement|SVGElement)\b/);
+    expect(clawLayoutTs).toContain('from "./claw-geometry"');
+    const matchedClawGeometry = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/claw-geometry.ts"));
+    expect(matchedClawGeometry?.name).toBe("ui-minigames");
   });
 });

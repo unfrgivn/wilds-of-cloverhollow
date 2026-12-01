@@ -1,6 +1,6 @@
 import "./save-bookmarks-mastery.css";
 import type { SlotIndex, SlotSummary } from "../shell/save-slots";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 
 export type BookmarkMasteryNodes = {
   level: HTMLSpanElement;
@@ -80,7 +80,7 @@ export function syncBookmarkMasteryNodes(
   setAttribute(nodes.track, "aria-valuetext", `${pct}% Valley Mastery`);
   setAttribute(nodes.track, "aria-label", `Valley Mastery: ${pct} percent`);
   setAttribute(nodes.track, "title", `Valley Mastery: ${pct}%`);
-  nodes.fill.style.width = `${pct}%`;
+  setStyle(nodes.fill, "width", `${pct}%`);
 
   nodes.pct.classList.toggle("is-complete", complete);
   setText(nodes.pct, complete ? "★ 100%" : `${pct}%`);

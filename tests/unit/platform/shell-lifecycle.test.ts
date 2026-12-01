@@ -41,7 +41,18 @@ import {
   pickCelebrationBurstKind,
   type CelebrationBurstKind,
 } from "../../../src/shell/overworld-celebrations";
-import { overworldCelebrationBurstForTick } from "../../../src/shell/tick-effects";
+import {
+  clubhouseCloseBurstKind,
+  overworldCelebrationBurstForTick,
+  resetPushablePointForTick,
+  snapshotClubhouseActivity,
+} from "../../../src/shell/tick-effects";
+import {
+  clubhouseCloseBurstKind as clubhouseCloseBurstKindDirect,
+  overworldCelebrationBurstForTick as overworldCelebrationBurstForTickDirect,
+  resetPushablePointForTick as resetPushablePointForTickDirect,
+  snapshotClubhouseActivity as snapshotClubhouseActivityDirect,
+} from "../../../src/shell/tick-effects-eval";
 import {
   createRibbonCelebrationSync,
   hasNewlyFoundKeepsake,
@@ -915,5 +926,17 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       );
       expect(tickEffectsSrc).toContain('view.triggerHealBurst("encore-trophy")');
       expect(tickEffectsSrc).toContain('view.triggerHealBurst("encore-win")');
+
+      // Milestone 644 / Track E19IJ: Pure zero-cycle DOM-free tick-effects-eval.ts headroom split.
+      expect(overworldCelebrationBurstForTick).toBe(overworldCelebrationBurstForTickDirect);
+      expect(resetPushablePointForTick).toBe(resetPushablePointForTickDirect);
+      expect(snapshotClubhouseActivity).toBe(snapshotClubhouseActivityDirect);
+      expect(clubhouseCloseBurstKind).toBe(clubhouseCloseBurstKindDirect);
+      const tickEvalSrc = readFileSync("src/shell/tick-effects-eval.ts", "utf8");
+      expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(tickEvalSrc.trimEnd().split("\n").length).toBeLessThan(115);
+      expect(tickEvalSrc).not.toMatch(/from\s+["']\.\/tick-effects["']/);
+      expect(tickEvalSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
+      expect(tickEffectsSrc).toContain('from "./tick-effects-eval"');
     });
 });

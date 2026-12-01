@@ -1,14 +1,15 @@
 import "./journal-badges.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
-import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
-import { buildEquippedChip, buildPinCard, buildPinTriggers, createPinEmblem, isFocusableTarget,
-  makeButton, pinEmblemMarkup, viewSignature, type JournalBadgeRenderEntry,
-  type JournalBadgesFilter, type JournalBadgesRenderView } from "./journal-badges-card";
+import { preloadPortraitMedallions } from "./portrait-medallion";
+import {
+  buildEquippedChip, buildPinCard, isFocusableTarget, pinEmblemMarkup, viewSignature,
+  type JournalBadgeRenderEntry, type JournalBadgesFilter, type JournalBadgesRenderView,
+} from "./journal-badges-card";
+import { syncEquippedEffects } from "./journal-badges-loadout";
+import { buildBadgesShowcaseShell, restoreBadgesFocus } from "./journal-badges-shell";
 import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey,
   modalBracketDelta, modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
-import { createBadgesLoadoutPanel, createEquippedEffectsBox,
-  syncEquippedEffects } from "./journal-badges-loadout";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
 export { pinEmblemMarkup, type JournalBadgeRenderEntry, type JournalBadgesFilter,
@@ -30,59 +31,13 @@ export function createJournalBadgesShowcase(options?: {
 }): JournalBadgesShowcase {
   const onToggle = (id: string): void => options?.onToggleBadge?.(id);
   const onBuy = (id: string): void => options?.onBuyBadge?.(id);
-  const overlay = element("div", "journal-pins-overlay"); overlay.hidden = true;
-  const card = element("article", "journal-pins-card"); card.tabIndex = -1;
-  card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
-  card.setAttribute("aria-label", "Backpack Charm Pins");
-  const head = element("div", "journal-pins-head");
-  const titleWrap = element("div", "journal-pins-title-wrap");
-  const title = element("h3", "journal-pins-title"); title.textContent = "BACKPACK CHARM PINS";
-  const metaWrap = element("div", "journal-pins-meta");
-  const ppPill = element("div", "journal-pins-pp");
-  ppPill.setAttribute("aria-live", "polite"); ppPill.setAttribute("aria-atomic", "true");
-  const ppText = element("span", "journal-pins-pp-text");
-  const ppDots = element("span", "journal-pins-pp-dots");
-  ppDots.setAttribute("aria-hidden", "true"); ppPill.append(ppText, ppDots);
-  const coinsPill = element("span", "journal-pins-coins");
-  const countPill = element("span", "journal-pins-count");
-  countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
-  metaWrap.append(ppPill, coinsPill, countPill);
+  const {
+    overlay, card, metaWrap, ppText, ppDots, coinsPill, countPill, closeBtn, equippedCol,
+    equippedPp, equippedList, emptyNote, loadout, effectsBox, effectsList, filterAll, filterOwned,
+    filterShop, albumList, treasuresBtn, banner, bannerLabel, bannerPp,
+  } = buildBadgesShowcaseShell({ onToggle, onFilterChange: options?.onFilterChange });
   const meter = createJournalMeterBar(metaWrap, "rose", "Backpack Charm Pins collected");
   meter.root.classList.add("is-inline");
-  const curator = createPortraitMedallion("fae", "happy",
-    { size: 34, className: "journal-badges-curator" });
-  titleWrap.append(curator, createPinEmblem("journal-pins-emblem"), title, metaWrap);
-  const closeBtn = makeButton("journal-pins-close", "Close Backpack Charm Pins", "×");
-  head.append(titleWrap, closeBtn);
-  const body = element("div", "journal-pins-body");
-  const equippedCol = element("section", "journal-pins-equipped-col");
-  equippedCol.setAttribute("aria-label", "Equipped Charm Pins");
-  const equippedHead = element("div", "journal-pins-col-head");
-  element("h4", "journal-pins-col-title", equippedHead).textContent = "EQUIPPED";
-  const equippedPp = element("span", "journal-pins-col-count", equippedHead);
-  const equippedList = element("div", "journal-pins-equipped-list");
-  const emptyNote = element("p", "journal-pins-empty");
-  emptyNote.textContent = "No pins equipped yet. Pick a Charm Pin to boost Fae & friends!";
-  const loadout = createBadgesLoadoutPanel({ onToggle,
-    onFeedback: () => options?.onFilterChange?.() });
-  const { effectsBox, effectsList } = createEquippedEffectsBox();
-  equippedCol.append(equippedHead, equippedList, emptyNote, loadout.root, effectsBox);
-  const albumCol = element("section", "journal-pins-album-col");
-  albumCol.setAttribute("aria-label", "Charm Pin Album");
-  const albumHead = element("div", "journal-pins-album-head");
-  element("h4", "journal-pins-col-title", albumHead).textContent = "CHARM PIN ALBUM";
-  const filters = element("div", "journal-pins-filters");
-  filters.setAttribute("role", "group"); filters.setAttribute("aria-label", "Filter Charm Pins");
-  const filterAll = makeButton("journal-pins-filter", "Show all Charm Pins");
-  const filterOwned = makeButton("journal-pins-filter", "Show owned Charm Pins");
-  const filterShop = makeButton("journal-pins-filter", "Show shop Charm Pins");
-  setAttribute(filterAll, "data-pins-filter", "all");
-  setAttribute(filterOwned, "data-pins-filter", "owned");
-  setAttribute(filterShop, "data-pins-filter", "shop");
-  filters.append(filterAll, filterOwned, filterShop); albumHead.append(filters);
-  const albumList = element("div", "journal-pins-list"); albumCol.append(albumHead, albumList);
-  body.append(equippedCol, albumCol); card.append(head, body); overlay.append(card);
-  const { treasuresBtn, banner, bannerLabel, bannerPp } = buildPinTriggers();
   let openState = false; let activeFilter: JournalBadgesFilter = "all"; let signature = "";
   let latestView: JournalBadgesRenderView | undefined; let returnFocusEl: HTMLElement | null = null;
   const clear = (): void => {
@@ -147,20 +102,7 @@ export function createJournalBadgesShowcase(options?: {
       ? i.owned : activeFilter === "shop" ? i.unlock.kind === "shop" : true);
     albumList.replaceChildren(...filtered.map((i) => buildPinCard(i, view.coins, onToggle, onBuy)));
     albumList.scrollTop = savedAlbumScroll; equippedCol.scrollTop = savedEquippedScroll;
-    if (activeAlbumId !== null) {
-      const btn = albumList.querySelector<HTMLButtonElement>(
-        `[data-badge="${activeAlbumId}"] button.journal-pin-action:not(:disabled)`);
-      if (btn !== null && isFocusableTarget(btn)) btn.focus({ preventScroll: true });
-      else card.focus({ preventScroll: true });
-    } else if (activeEquippedId !== null) {
-      const sameChip = equippedList.querySelector<HTMLButtonElement>(
-        `[data-equipped-badge="${activeEquippedId}"]`);
-      const nextChip = equippedList.querySelector<HTMLButtonElement>(".journal-pin-chip");
-      const albumBtn = albumList.querySelector<HTMLButtonElement>(
-        `[data-badge="${activeEquippedId}"] button.journal-pin-action:not(:disabled)`);
-      const target = sameChip ?? nextChip ?? albumBtn ?? card;
-      if (isFocusableTarget(target)) target.focus({ preventScroll: true });
-    }
+    restoreBadgesFocus(card, albumList, equippedList, activeAlbumId, activeEquippedId);
   };
 
   const setFilter = (next: JournalBadgesFilter): void => {

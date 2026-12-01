@@ -1,6 +1,6 @@
 import type { AtlasImage } from "./atlas";
 import type { BattleCheckV2View } from "./battle-checks-v2";
-import { setAttribute, setText } from "./dom";
+import { setAttribute, setStyle, setText } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { resolveCatchDirection, resolveLeanDirection } from "./pointer-hold";
 import type { ChainLook, EchoNote, PeekabooStatus, Point } from "../core";
@@ -164,8 +164,8 @@ export function renderGrade(
 ): void {
   node.hidden = value === null;
   if (value === null) return;
-  node.style.left = `${x}px`;
-  node.style.top = `${y}px`;
+  setStyle(node, "left", `${x}px`);
+  setStyle(node, "top", `${y}px`);
   setAttribute(node, "class", `battle-grade battle-grade-${value}`);
   setText(node, gradeLabels[value]);
 }

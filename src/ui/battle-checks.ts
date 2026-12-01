@@ -1,4 +1,4 @@
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   adaptHintForInputMode, chainIcon, clamp01, echoChimeMeta, GRADE_GAP, gradeLabels,
   peekabooEyesIcon, peekabooLabels, peekabooStarIcon, PUFF_GAP, PUFF_SPACING, renderGrade,
@@ -86,7 +86,7 @@ export function createBattleCheck(root: HTMLElement): {
   hintTag.setAttribute("aria-hidden", "true");
   const hintText = element("span", "battle-check-hint-text");
   hint.append(hintTag, hintText);
-  hint.style.display = "none";
+  setStyle(hint, "display", "none");
 
   const grade = element("div", "battle-grade");
   grade.setAttribute("role", "status");
@@ -118,7 +118,7 @@ export function createBattleCheck(root: HTMLElement): {
       if (!directionalActive) dirHold.release();
       else dirHold.refresh();
 
-      hint.style.display = view === null || view.hint === null ? "none" : "";
+      setStyle(hint, "display", view === null || view.hint === null ? "none" : "");
       const isClassic = view !== null && isClassicCheckView(view);
       const isMid = view !== null && isMidCheckView(view);
       const isV2 = view !== null &&
@@ -134,8 +134,8 @@ export function createBattleCheck(root: HTMLElement): {
         setAttribute(hint, "data-check-kind", view.kind);
         setText(hintTag, battleCheckKindTag(view.kind));
         setText(hintText, adaptHintForInputMode(view.hint, inputMode));
-        hint.style.left = `${view.hintAt.x}px`;
-        hint.style.top = `${view.hintAt.y}px`;
+        setStyle(hint, "left", `${view.hintAt.x}px`);
+        setStyle(hint, "top", `${view.hintAt.y}px`);
       }
       if (isV2) {
         checksV2.render(view, showGrade, inputMode);

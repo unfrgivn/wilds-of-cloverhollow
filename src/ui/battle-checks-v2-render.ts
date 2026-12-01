@@ -4,7 +4,7 @@ import {
   bindAccessibleActionButton, clamp01, imageKey, SPIN_PETALS, spinSnagButtonLabel,
   type BattleCheckV2Callbacks, type BattleCheckV2View,
 } from "./battle-checks-v2-meta";
-import { element, setAttribute, setText, svgElement } from "./dom";
+import { element, place, setAttribute, setStyle, setText, svgElement } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 
 export type GradeRenderer = (grade: TimingGrade | null, x: number, y: number) => void;
@@ -29,7 +29,7 @@ export function syncAtlasArt(
   const nextKey = imageKey(art);
   if (prevKey === nextKey) return prevKey;
   if (art !== null) applyAtlasCrop(node, art);
-  else node.style.backgroundImage = "";
+  else setStyle(node, "background-image", "");
   return nextKey;
 }
 
@@ -38,7 +38,7 @@ export function createSpinSnagOverlay(
   callbacks: Pick<BattleCheckV2Callbacks, "onSpinArrow" | "onSnagConfirm" | "onSpinPointer">,
 ): SpinSnagOverlay {
   const layer = element("div", "battle-spin-snag");
-  layer.style.display = "none";
+  setStyle(layer, "display", "none");
   const spinHead = element("div", "battle-spin-snag-head");
   const spinBeads = element("div", "battle-spin-snag-beads");
   spinBeads.setAttribute("role", "progressbar");
@@ -126,13 +126,12 @@ export function createSpinSnagOverlay(
     layer,
     render: (view, renderGrade, reduced, inputMode) => {
       const { rect } = view;
-      layer.style.left = `${rect.x}px`; layer.style.top = `${rect.y}px`;
-      layer.style.width = `${rect.width}px`; layer.style.height = `${rect.height}px`;
+      place(layer, rect);
       setAttribute(layer, "data-phase", view.phase);
       setText(spinPhase, view.phase === "spin" ? "SPIN!" : "SNAG!");
       const spinRatio = view.phase === "spin" ? clamp01(view.spinTime) : 1;
       spinTimer.classList.toggle("is-active", view.phase === "spin");
-      spinTimeFill.style.width = `${spinRatio * 100}%`;
+      setStyle(spinTimeFill, "width", `${spinRatio * 100}%`);
       setAttribute(spinTimer, "aria-valuenow", String(Math.round(spinRatio * 100)));
       while (spinBeadNodes.length < view.spinsNeeded) {
         const bead = element("span", "battle-spin-snag-bead");
@@ -150,16 +149,17 @@ export function createSpinSnagOverlay(
         `Lasso spin progress: ${spinProgress} of ${view.spinsNeeded}`,
       );
       spinCoilKey = syncAtlasArt(spinCoil, spinCoilKey, view.coil);
-      spinCoil.style.transform = reduced
+      const coilTx = reduced
         ? "translate(-50%, -50%)"
         : `translate(-50%, -50%) rotate(${view.turns * 45}deg)`;
+      setStyle(spinCoil, "transform", coilTx);
       const inSnag = view.phase === "snag";
       spinPetalButtons.forEach((btn, idx) => {
         btn.hidden = false; btn.disabled = inSnag;
         btn.classList.toggle("is-snag", inSnag);
         btn.classList.toggle("is-lit", !inSnag && view.lastSector === idx);
       });
-      spinSvg.style.display = inSnag ? "" : "none";
+      setStyle(spinSvg, "display", inSnag ? "" : "none");
       setText(snagBtn, spinSnagButtonLabel(inSnag, inputMode));
       setAttribute(
         snagBtn,
@@ -169,8 +169,8 @@ export function createSpinSnagOverlay(
       snagBtn.hidden = !inSnag;
       if (inSnag) {
         const maxR = 86;
-        snagTargetCircle.setAttribute("r", String(maxR * (1 - clamp01(view.snagTarget))));
-        snagRingCircle.setAttribute("r", String(maxR * (1 - clamp01(view.snagProgress))));
+        setAttribute(snagTargetCircle, "r", String(maxR * (1 - clamp01(view.snagTarget))));
+        setAttribute(snagRingCircle, "r", String(maxR * (1 - clamp01(view.snagProgress))));
       }
       renderGrade(view.grade, rect.x + rect.width / 2, rect.y - 24);
     },

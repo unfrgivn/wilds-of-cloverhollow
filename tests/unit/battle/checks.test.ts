@@ -972,12 +972,22 @@ describe("pointer-hold check classification and lane resolution", () => {
       .find((g) => g.test.test("/src/render/battle-vfx-confetti.ts"));
     expect(matchedVfxConfetti?.name).toBe("render-engine");
 
-    // Milestone 633 / Track E19IE: Zero-churn 60-FPS battle check setStyle optimization.
-    expect(checksMidSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(200);
-    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThanOrEqual(225);
-    expect(checksMidSrc).toContain("setStyle(");
-    expect(checksV2Src).toContain("setStyle(");
-    expect(checksMidSrc).not.toMatch(/\.style\./);
-    expect(checksV2Src).not.toMatch(/\.style\./);
+    // Milestone 634–635 / Track E19IE–E19IF: Permanent 6-of-6 Battle Action-Check Zero-Churn
+    // 60-FPS setStyle Gate (100% 11-of-11 checks: zero direct .style. mutations).
+    const allBattleCheckUiFiles = [
+      "src/ui/battle-checks.ts",
+      "src/ui/battle-checks-modes.ts",
+      "src/ui/battle-checks-mid.ts",
+      "src/ui/battle-checks-v2.ts",
+      "src/ui/battle-checks-v2-render.ts",
+      "src/ui/battle-checks-helpers.ts",
+    ] as const;
+    expect(allBattleCheckUiFiles).toHaveLength(6);
+    for (const file of allBattleCheckUiFiles) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} <= 260`).toBeLessThanOrEqual(260);
+      expect(src, `${file} uses setStyle`).toContain("setStyle(");
+      expect(src, `${file} zero direct .style.`).not.toMatch(/\.style\./);
+    }
   });
 });

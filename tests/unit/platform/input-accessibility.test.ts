@@ -1586,7 +1586,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const modalTooltipExpectations: readonly (readonly [string, string, string | null])[] = [
-      ["src/ui/journal-chronicle.ts", 'closeBtn.title = "Close Valley Chronicle (Esc)";',
+      ["src/ui/journal-chronicle-chrome.ts", 'closeBtn.title = "Close Valley Chronicle (Esc)";',
         "btn.title = `Show ${def.label} (${idx + 1})`;"],
       ["src/ui/journal-skill-book.ts", 'closeBtn.title = "Close Party Skill Book (Esc)";',
         "btn.title = `Show ${ACTOR_LABELS[id]}'s skills (${idx + 1})`;"],
@@ -2381,6 +2381,34 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(css, `${cssPath} CanvasText`).toContain("CanvasText");
       expect(css, `${cssPath} Highlight`).toContain("Highlight");
       expect(css, `${cssPath} box-shadow: none`).toContain("box-shadow: none");
+    }
+
+    // Milestone 618 / Track E19HW: Permanent @media (forced-colors: active) high-contrast floor
+    // across src/ui/*.css (>= 81 stylesheets) plus explicit 8-file core Battle/HUD/Modal closure.
+    const uiCssFiles = readdirSync("src/ui")
+      .filter((f) => f.endsWith(".css"))
+      .sort();
+    const forcedColorsCssFiles = uiCssFiles.filter((f) =>
+      readFileSync(join("src/ui", f), "utf8").includes("@media (forced-colors: active)"),
+    );
+    expect(forcedColorsCssFiles.length).toBeGreaterThanOrEqual(81);
+    const m616ForcedColorsSheets = [
+      "battle-defeat.css",
+      "battle-defeat-coach.css",
+      "battle-party-hud.css",
+      "hud-hints.css",
+      "area-banner.css",
+      "discovery-card.css",
+      "encore-victory.css",
+      "arcade-popups.css",
+    ] as const;
+    for (const cssFile of m616ForcedColorsSheets) {
+      const cssSrc = readFileSync(join("src/ui", cssFile), "utf8");
+      const fcIdx = cssSrc.indexOf("@media (forced-colors: active)");
+      expect(fcIdx, `${cssFile} forced-colors block`).toBeGreaterThan(-1);
+      expect(cssSrc.slice(fcIdx), `${cssFile} no scale() in forced-colors`).not.toMatch(
+        /\bscale\s*\(/i,
+      );
     }
 
     expect(violations).toEqual([]);

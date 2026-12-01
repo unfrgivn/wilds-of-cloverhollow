@@ -47,10 +47,9 @@ export function overworldCelebrationBurstForTick(
   | "lantern-on" | "flute-play" | "lasso-snap" | null {
   if (next.battle === null && events?.some((e) => e.type === "level-up")) return "level-up";
   if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
-  if (
-    previous.party !== undefined && next.party !== undefined &&
-    hasNewlyJoinedPartyMember({ party: previous.party }, { party: next.party })
-  ) return "party-join";
+  if (previous.party !== undefined && next.party !== undefined &&
+    hasNewlyJoinedPartyMember({ party: previous.party }, { party: next.party }))
+    return "party-join";
   let prevGems = 0; let nextGems = 0;
   for (const v of STAR_GEM_VARIABLES) {
     if (Boolean(world.storyVariable(previous.ink, v))) prevGems += 1;
@@ -89,15 +88,13 @@ export function resetPushablePointForTick(
   return def !== undefined ? { x: def.x, y: def.y } : { x: next.player.x, y: next.player.y };
 }
 export type ClubhouseActivitySnapshot = {
-  toolTiers: string; treats: string; blooms: string; decor: string;
-};
+  toolTiers: string; treats: string; blooms: string; decor: string; };
 const countSig = (m: Readonly<Record<string, number | undefined>> | undefined): string => m ===
   undefined ? "" : Object.entries(m).filter((e): e is [string, number] => (e[1] ?? 0) > 0)
   .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}:${v}`).join(",");
 /** Builds a lightweight immutable snapshot of workbench, garden-bloom & room-decor state. */
 export function snapshotClubhouseActivity(
-  s: Pick<State, "toolTiers" | "treats" | "garden" | "decor">,
-): ClubhouseActivitySnapshot {
+  s: Pick<State, "toolTiers" | "treats" | "garden" | "decor">): ClubhouseActivitySnapshot {
   const t = s.toolTiers; const d = s.decor;
   return { toolTiers: `${t?.lantern ?? 1}|${t?.lasso ?? 1}|${t?.flute ?? 1}`,
     treats: countSig(s.treats), blooms: countSig(s.garden?.blooms),
@@ -106,9 +103,8 @@ export function snapshotClubhouseActivity(
     ].join("|") };
 }
 /** Pure detector for Clubhouse Workbench crafting or Room Decor styling bursts on overlay close. */
-export function clubhouseCloseBurstKind(
-  before: ClubhouseActivitySnapshot, after: ClubhouseActivitySnapshot,
-): "workbench-craft" | "decor-style" | null {
+export function clubhouseCloseBurstKind(before: ClubhouseActivitySnapshot,
+  after: ClubhouseActivitySnapshot): "workbench-craft" | "decor-style" | null {
   if (before.toolTiers !== after.toolTiers || before.treats !== after.treats ||
       before.blooms !== after.blooms) return "workbench-craft";
   return before.decor !== after.decor ? "decor-style" : null;
@@ -120,12 +116,12 @@ export function createTickEffects(deps: TickEffectsDeps) {
     discoveries, titleCtrl, clubhouseHub, handleCancelEdge } = deps;
   const { playEffect, lightHaptic } = audioSync;
   let arcadeRec: ArcadeRecordBadge | null = null; let fishStreak = 0;
-  let pendingArcadeBest = false; let endingSnapshot: State | null = null;
+  let pendingArcadeBest = false; let pendingEncoreTrophy = false;
   let lastFinale: State["finale"] = null; let creditsTicks = 0;
   let titlePrevious: ActionFrame = blankInput(); let cancelDown = false;
   let clubOpenSnap: ClubhouseActivitySnapshot | null = null;
   let lastClubSnap: ClubhouseActivitySnapshot | null = null; let lastClubArea: string | null = null;
-  const levelUpNotices: string[] = [];
+  let endingSnapshot: State | null = null; const levelUpNotices: string[] = [];
   return {
     activeArcadeRecord: (): ArcadeRecordBadge | null => arcadeRec,
     hasLevelUpNotice: (): boolean => levelUpNotices.length > 0,
@@ -135,7 +131,8 @@ export function createTickEffects(deps: TickEffectsDeps) {
     syncOverlayFrame: (f: ActionFrame): void => { titlePrevious = f; cancelDown = f.cancel; },
     resetCancelDown: (): void => { cancelDown = false; },
     resetTransient: (): void => { arcadeRec = null; pendingArcadeBest = false; fishStreak = 0;
-      clubOpenSnap = null; lastClubSnap = null; lastClubArea = null; levelUpNotices.length = 0; },
+      pendingEncoreTrophy = false; clubOpenSnap = null; lastClubSnap = null; lastClubArea = null;
+      levelUpNotices.length = 0; },
     resetFinale: (): void => {
       endingSnapshot = null; creditsTicks = 0; lastFinale = null; cancelDown = false; },
     filterFrame: (frame: ActionFrame, battlePeekOpen: boolean): ActionFrame | null => {
@@ -185,9 +182,8 @@ export function createTickEffects(deps: TickEffectsDeps) {
         audioSync.playAreaEntryBell(previous.area, state.area, !paused && !a.harnessStepping); }
       const sanctuaryPt = (id: string) =>
         world.areas[state.area]?.npcs.find((n) => n.id === id)?.point ?? state.player;
-      const hopSanctuary = (id: string, tick: number): void => {
-        view.triggerSanctuaryHop(id, tick); view.triggerHealBurst("sanctuary-pet", sanctuaryPt(id));
-      };
+      const hopSanctuary = (id: string, tick: number): void => { view.triggerSanctuaryHop(id, tick);
+        view.triggerHealBurst("sanctuary-pet", sanctuaryPt(id)); };
       if (previous.dialogue !== null && state.dialogue === null && sameArea) {
         const c = findSanctuaryCritterByKnot(world, state, previous.dialogue.knot);
         if (c !== null) { hopSanctuary(c.id, state.tick); playEffect("sanctuary-hop");
@@ -197,14 +193,17 @@ export function createTickEffects(deps: TickEffectsDeps) {
         minigameRecords, fishStreak, arcadeRec);
       arcadeRec = arcade.record; fishStreak = arcade.fishStreak;
       if (arcade.record?.isNewBest) pendingArcadeBest = true;
+      if ((state.encore?.trophies.length ?? 0) > (previous.encore?.trophies.length ?? 0))
+        pendingEncoreTrophy = true;
+      const encoreTrophy = previous.battle !== null && state.battle === null && pendingEncoreTrophy;
+      if (encoreTrophy) pendingEncoreTrophy = false;
       if (previous.arcade !== null && state.arcade === null && pendingArcadeBest) {
         pendingArcadeBest = false;
         if (state.battle === null && sameArea) { view.triggerHealBurst("arcade-best");
           playEffect("arcade-best"); audioSync.celebrateHaptic(); }
       }
-      if (shouldClearRest(input, previous, state)) {
-        if (view.isResting()) view.setResting(null, state.tick); vitals.setRestSpot(null);
-      }
+      if (shouldClearRest(input, previous, state)) { if (view.isResting())
+        view.setResting(null, state.tick); vitals.setRestSpot(null); }
       if (isOverworldConfirm(confirmEdge, dismissedLevelUp, previous, state)) {
         performOverworldConfirm(world, state, {
           isResting: () => view.isResting(),
@@ -244,6 +243,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
       const resetPt = burst === null ? resetPushablePointForTick(world, previous, state) : null;
       if (burst !== null) view.triggerHealBurst(burst);
       else if (clubBurst !== null) view.triggerHealBurst(clubBurst);
+      else if (encoreTrophy && sameArea) view.triggerHealBurst("encore-trophy");
       else if (previous.battle?.encore !== undefined && previous.battle.phase === "reward" &&
         state.battle === null) view.triggerHealBurst("encore-win");
       else if (resetPt !== null) view.triggerHealBurst("puzzle-reset", resetPt);

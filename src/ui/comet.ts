@@ -1,32 +1,16 @@
 import "./comet.css";
-import {
-  classifyCometPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
-} from "./arcade-popups";
+import { classifyCometPopup, updateArcadeBestBadge, type ArcadeRecordBadge } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
+import {
+  buildCometStage, measureCometInfo, syncCometLaneLines, type CometInfo,
+} from "./comet-stage";
+import { element, pixels, place, setAttribute, setStyle, setText } from "./dom";
 import { cometFrame, layoutComet, type CometLayout, type Rect } from "./comet-layout";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold, resolveCometLaneStep } from "./pointer-hold";
 import type { CometCalibration, CometView } from "../core";
-// The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
-export type CometInfo = {
-  game: "comet"; phase: string; machine: Box; field: Box; marquee: Box; hud: Box | null;
-  // The rocket's and each one's centre, frame, and opacity, as laid out.
-  rocket: { x: number; y: number; frame: string };
-  objects: { kind: string; x: number; y: number; frame: string; opacity: number }[];
-  // The keys' caps that show (none on touch).
-  keys: Box[]; score: string;
-};
-// The screen's night: tiny stars at fixed places (shares of the field), so a
-// screenshot is the same every time.
-const twinkles = Array.from({ length: 30 }, (_, index) => ({
-  x: (0.137 + index * 0.6180339887) % 1,
-  y: (0.071 + index * 0.7548776662) % 1,
-  size: index % 3 === 0 ? 3 : 2,
-}));
-const svg = "http://www.w3.org/2000/svg";
-
+export type { CometInfo };
 // The Comet Cruise close-up (spec 8.2): the painted teal cabinet, the run drawn
 // on its screen (the night, the lanes, the rocket, and the stars and rocks
 // coming down), laid out by `layoutComet` from the painting's calibration.
@@ -42,53 +26,14 @@ export function createComet(
   ) => void;
   info: () => CometInfo | null;
 } {
-  const overlay = element("section", "comet-overlay", root);
-  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Comet Cruise"); overlay.hidden = true;
-  const popups = createArcadePopupLayer(overlay),
-    machine = element("div", "comet-machine", overlay),
-    paint = element("div", "comet-paint", machine),
-    marquee = element("div", "comet-marquee", machine),
-    marqueeText = element("span", "comet-marquee-text", marquee),
-    hud = element("div", "comet-hud", machine),
-    bestBadge = element("div", "arcade-best-badge is-left-anchored", machine),
-    score = element("span", "comet-score", hud),
-    left = element("span", "comet-left", hud),
-    field = element("div", "comet-field", machine),
-    stars = element("div", "comet-stars", field);
-  paint.style.backgroundImage = `url("${image}")`;
-  marquee.setAttribute("aria-live", "polite"); marquee.setAttribute("aria-atomic", "true");
-  hud.setAttribute("role", "status"); hud.setAttribute("aria-live", "polite");
-  hud.setAttribute("aria-atomic", "true"); bestBadge.hidden = true;
-  for (const offset of [0, -100]) {
-    const layer = element("div", "comet-star-layer", stars);
-    layer.style.top = `${offset}%`;
-    for (const twinkle of twinkles) {
-      const dot = element("i", "comet-twinkle", layer);
-      dot.style.left = `${(twinkle.x * 100).toFixed(2)}%`;
-      dot.style.top = `${(twinkle.y * 100).toFixed(2)}%`;
-      dot.style.width = `${twinkle.size}px`;
-      dot.style.height = `${twinkle.size}px`;
-    }
-  }
-  const lines = document.createElementNS(svg, "svg");
-  lines.setAttribute("class", "comet-lines");
-  lines.setAttribute("aria-hidden", "true");
-  const strokes = [0, 1].map(() => {
-    const line = document.createElementNS(svg, "line");
-    lines.append(line);
-    return line;
-  });
-  field.append(lines);
+  const stage = buildCometStage(root, image);
+  const {
+    overlay, popups, machine, paint, marquee, marqueeText, hud, bestBadge,
+    score, left, field, rocket, keys,
+  } = stage;
   // Sprites: the ones on the screen (as many as are out at once), then the
   // rocket over them.
   const sprites: HTMLDivElement[] = [];
-  const rocket = element("div", "comet-sprite comet-rocket", field);
-  const keys = (["left", "right"] as const).map((side) => {
-    const key = element("span", `comet-key is-${side}`, machine);
-    key.setAttribute("aria-hidden", "true");
-    return key;
-  });
   let lastKey = "", lastMarqueeKey = "", lastView: CometView | null = null,
     lastLayout: CometLayout | null = null, lastRecord: ArcadeRecordBadge | null = null,
     lastInputMode: HudInputMode = "keyboard", prevCaught: number | null = null;
@@ -179,12 +124,7 @@ export function createComet(
     setText(score, `STARS ${view.caught}`); setText(left, `LEFT ${view.left}`);
     setAttribute(hud, "aria-label", `Stars ${view.caught}, ${view.left} left`);
     place(field, layout.field);
-    lines.setAttribute("viewBox", `0 0 ${layout.field.width} ${layout.field.height}`);
-    strokes.forEach((stroke, index) => {
-      const at = layout.lines[index]; if (at === undefined) return;
-      stroke.setAttribute("x1", String(at.x1)); stroke.setAttribute("y1", String(at.y1));
-      stroke.setAttribute("x2", String(at.x2)); stroke.setAttribute("y2", String(at.y2));
-    });
+    syncCometLaneLines(stage, layout);
     while (sprites.length < layout.objects.length)
       sprites.push(element("div", "comet-sprite comet-object", field));
     // The rocket stays on top of whatever is on the screen.
@@ -236,24 +176,7 @@ export function createComet(
       lastLayout = layoutComet(view, calibration, scale, inputMode);
       draw(view, lastLayout, record, inputMode);
     },
-    info: () => {
-      if (lastView === null || lastLayout === null) return null;
-      const origin = measure(machine);
-      const layout = lastLayout;
-      const inField = (rect: Rect): { x: number; y: number } => ({
-        x: origin.x + layout.field.x + rect.x + rect.width / 2,
-        y: origin.y + layout.field.y + rect.y + rect.height / 2,
-      });
-      return {
-        game: "comet", phase: lastView.phase, machine: origin, field: measure(field),
-        marquee: measure(marquee), hud: hud.hidden ? null : measure(hud),
-        rocket: { ...inField(layout.rocket), frame: layout.rocket.frame },
-        objects: layout.objects.map((item) => ({
-          kind: item.kind, ...inField(item), frame: item.frame, opacity: item.opacity,
-        })),
-        keys: keys.filter((node) => node.offsetParent !== null).map(measure),
-        score: score.textContent ?? "",
-      };
-    },
+    info: () => (lastView === null || lastLayout === null
+      ? null : measureCometInfo(stage, lastView, lastLayout)),
   };
 }

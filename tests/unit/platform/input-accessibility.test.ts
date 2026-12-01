@@ -88,6 +88,10 @@ import {
 } from "../../../src/shell/overworld-pointer";
 import * as overworldPointerMathMod from "../../../src/shell/overworld-pointer-math";
 import { battleDefeatDigitChoice } from "../../../src/ui/battle-defeat";
+import { DEFAULT_ENDING_POSTCARD } from "../../../src/ui/credits";
+import {
+  DEFAULT_ENDING_POSTCARD as DEFAULT_ENDING_POSTCARD_DIRECT,
+} from "../../../src/ui/credits-helpers";
 import type { DiscoveryCardOverlay } from "../../../src/ui/discovery-card";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
 import {
@@ -1901,7 +1905,19 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(matchedPostcardIcons?.name).toBe("ui-overlays");
 
     const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
-    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    const creditsHelpersSrc = readFileSync("src/ui/credits-helpers.ts", "utf8");
+    expect(DEFAULT_ENDING_POSTCARD).toBe(DEFAULT_ENDING_POSTCARD_DIRECT);
+    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(creditsHelpersSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(creditsHelpersSrc).not.toMatch(/from\s+["']\.\/credits["']/);
+    expect(creditsHelpersSrc).toContain('svg.setAttribute("aria-hidden", "true")');
+    expect(stripComments(creditsHelpersSrc)).not.toContain("<text");
+    expect(stripComments(creditsHelpersSrc)).not.toMatch(/svgElement\(\s*["']text["']/);
+    expect(creditsSrc).toContain('from "./credits-helpers"');
+    const matchedCreditsHelpers = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/credits-helpers.ts"));
+    expect(matchedCreditsHelpers?.name).toBe("ui-overlays");
     expect(creditsSrc).toContain("modalBracketDelta(event)");
     expect(creditsSrc).toContain("event.repeat && unmodified &&");
     expect(creditsSrc).toContain(

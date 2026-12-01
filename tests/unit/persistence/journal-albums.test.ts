@@ -2467,6 +2467,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     );
 
     const ribbonsArtTs = readFileSync("src/ui/journal-ribbons-art.ts", "utf8");
+    const ribbonsCardTs = readFileSync("src/ui/journal-ribbons-card.ts", "utf8");
     const ribbonsTs = readFileSync("src/ui/journal-ribbons.ts", "utf8");
     const ribbonsCss = readFileSync("src/ui/journal-ribbons.css", "utf8");
     const skillBookCardTs = readFileSync("src/ui/journal-skill-book-card.ts", "utf8");
@@ -2475,13 +2476,18 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const modalGroup = chunkGroups.find((group) => group.name === "ui-journal-modals");
 
     expect(ribbonsArtTs.trimEnd().split("\n").length).toBeLessThan(192);
-    expect(ribbonsTs.trimEnd().split("\n").length).toBeLessThan(288);
+    expect(ribbonsCardTs.trimEnd().split("\n").length).toBeLessThan(85);
+    expect(ribbonsTs.trimEnd().split("\n").length).toBeLessThan(210);
     expect(skillBookCardTs.trimEnd().split("\n").length).toBeLessThan(105);
     expect(skillBookStatusTs.trimEnd().split("\n").length).toBeLessThan(165);
     expect(encoreTs.trimEnd().split("\n").length).toBeLessThan(275);
     expect(ribbonsArtTs).not.toMatch(/from\s+["']\.\/journal-ribbons["']/);
+    expect(ribbonsCardTs).not.toMatch(/from\s+["']\.\/journal-ribbons["']/);
+    expect(ribbonsTs).toContain('from "./journal-ribbons-card"');
+    expect(ribbonsCardTs).toContain('button.type = "button";');
     for (const file of [
       "/src/ui/journal-ribbons-art.ts",
+      "/src/ui/journal-ribbons-card.ts",
       "/src/ui/journal-ribbons.ts",
       "/src/ui/journal-skill-book-card.ts",
       "/src/ui/journal-skill-book-status.ts",
@@ -2490,14 +2496,16 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       expect(modalGroup?.test.test(file), `chunk routing ${file}`).toBe(true);
     }
 
-    expect(ribbonsTs).toContain('setAttribute(tile, "aria-label", summary);');
-    expect(ribbonsTs).toContain('setAttribute(tile, "title", summary);');
-    expect(ribbonsTs).toContain('element("div", "journal-ribbon-bar", copy)');
-    expect(ribbonsTs).toContain('setAttribute(bar, "role", "progressbar");');
-    expect(ribbonsTs).toContain('setAttribute(bar, "aria-valuemin", "0");');
-    expect(ribbonsTs).toContain("aria-valuetext");
-    expect(ribbonsTs).toContain('element("span", "journal-ribbon-bar-fill", bar)');
-    expect(ribbonsTs).toContain('bar.classList.toggle("is-in-progress", progress.current > 0);');
+    expect(ribbonsCardTs).toContain('setAttribute(tile, "aria-label", summary);');
+    expect(ribbonsCardTs).toContain('setAttribute(tile, "title", summary);');
+    expect(ribbonsCardTs).toContain('element("div", "journal-ribbon-bar", copy)');
+    expect(ribbonsCardTs).toContain('setAttribute(bar, "role", "progressbar");');
+    expect(ribbonsCardTs).toContain('setAttribute(bar, "aria-valuemin", "0");');
+    expect(ribbonsCardTs).toContain("aria-valuetext");
+    expect(ribbonsCardTs).toContain('element("span", "journal-ribbon-bar-fill", bar)');
+    expect(ribbonsCardTs).toContain(
+      'bar.classList.toggle("is-in-progress", progress.current > 0);',
+    );
     expect(ribbonsCss).toContain(".journal-ribbon-bar");
     expect(ribbonsCss).toContain(".journal-ribbon-bar-fill");
     expect(ribbonsCss).toContain("@media (forced-colors: active)");

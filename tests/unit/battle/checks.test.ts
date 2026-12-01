@@ -971,5 +971,13 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/battle-vfx-confetti.ts"));
     expect(matchedVfxConfetti?.name).toBe("render-engine");
+
+    // Milestone 633 / Track E19IE: Zero-churn 60-FPS battle check setStyle optimization.
+    expect(checksMidSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(200);
+    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThanOrEqual(225);
+    expect(checksMidSrc).toContain("setStyle(");
+    expect(checksV2Src).toContain("setStyle(");
+    expect(checksMidSrc).not.toMatch(/\.style\./);
+    expect(checksV2Src).not.toMatch(/\.style\./);
   });
 });

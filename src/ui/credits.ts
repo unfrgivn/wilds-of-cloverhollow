@@ -4,48 +4,16 @@ import { getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFra
   type PostcardFrameId } from "../platform/postcard-frames";
 import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp,
   subscribePostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { element, svgElement } from "./dom";
+import {
+  cloverStampSvg, decodeCreditsMedia, DEFAULT_ENDING_POSTCARD, renderCreditsEntry,
+  renderCreditsSummaryItems, type CreditsEntryView, type CreditsOverlay,
+  type CreditsPostcardView, type CreditsSavePostcardPayload, type CreditsView,
+} from "./credits-helpers";
+import { element } from "./dom";
 import { applyModalScrollKey, modalBracketDelta, modalDigitIndex } from "./journal-nav";
-export type CreditsEntryView = {
-  section: "friends" | "met"; name: string; image: AtlasImage | null;
-};
-export type CreditsPostcardView = { src: string; alt: string; caption: string };
-export const DEFAULT_ENDING_POSTCARD: CreditsPostcardView = {
-  src: "assets/ending/morning-postcard.webp",
-  alt: "Fae, Maddie, Milo, Sue, and Jordan walking together along " +
-    "Cloverhollow's sunlit lane beneath drifting petals.",
-  caption: "Morning walk to school · Cloverhollow",
-};
-export type CreditsSavePostcardPayload = { image: HTMLImageElement; summary: readonly string[] };
-export type CreditsView = {
-  visible: boolean; entries: CreditsEntryView[];
-  summary?: readonly string[]; postcard?: CreditsPostcardView | null;
-};
-const CREDIT_PORTRAIT_SRC_RE = /(?:^|\/)portraits(?:-cast)?\.webp(?:[?#]|$)/;
-const isCreditPortraitImage = (image: AtlasImage | null): boolean =>
-  image !== null && CREDIT_PORTRAIT_SRC_RE.test(image.src);
-function cloverStampSvg(): SVGSVGElement {
-  const svg = svgElement("svg", "credits-postcard-stamp-svg");
-  svg.setAttribute("viewBox", "0 0 36 40"); svg.setAttribute("aria-hidden", "true");
-  const field = svgElement("rect", "credits-stamp-field", svg);
-  field.setAttribute("x", "3"); field.setAttribute("y", "3"); field.setAttribute("rx", "3");
-  field.setAttribute("width", "30"); field.setAttribute("height", "34");
-  const stem = svgElement("path", "credits-stamp-stem", svg);
-  stem.setAttribute("d", "M18 20 C19 26 22 30 26 33");
-  for (const [cx, cy] of [[18, 12], [25, 19], [18, 26], [11, 19]] as const) {
-    const leaf = svgElement("circle", "credits-stamp-leaf", svg);
-    leaf.setAttribute("cx", String(cx)); leaf.setAttribute("cy", String(cy));
-    leaf.setAttribute("r", "5.5");
-  }
-  const center = svgElement("circle", "credits-stamp-dot", svg);
-  center.setAttribute("cx", "18"); center.setAttribute("cy", "19");
-  center.setAttribute("r", "2.1"); return svg;
-}
-export type CreditsOverlay = {
-  render: (view: CreditsView) => void; onClose: (callback: () => void) => void;
-  onSavePostcard: (callback: (payload: CreditsSavePostcardPayload) => void) => void;
-  onFrameStep: (callback: () => void) => void; scrollStep: (delta: -1 | 1) => void;
+export {
+  DEFAULT_ENDING_POSTCARD, type CreditsEntryView, type CreditsOverlay, type CreditsPostcardView,
+  type CreditsSavePostcardPayload, type CreditsView,
 };
 export function createCredits(root: HTMLElement): CreditsOverlay {
   let closeHandler: () => void = () => undefined,
@@ -172,18 +140,13 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   const met = document.createElement("h2"); met.textContent = "MET ALONG THE WAY";
   const metList = element("ul", "credits-list");
   cast.append(friends, friendsList, met, metList);
-  const footer = element("div", "credits-footer");
-  const summaryList = element("ul", "credits-summary");
+  const footer = element("div", "credits-footer"), summaryList = element("ul", "credits-summary");
   summaryList.setAttribute("aria-label", "Journey summary"); summaryList.hidden = true;
   const thanks = element("p", "credits-thanks"); thanks.textContent = "Thank you for playing!";
   thanks.title = "Return to Title Screen (Enter / Space)";
   footer.append(summaryList, thanks); screen.append(hero, cast, footer, frameLive);
   root.append(screen);
-  // The list is rebuilt only when what it shows changes: the shell renders
-  // every frame while the credits are up, and they hold still.
-  let shown = "";
-  // The stickers' atlases and ending postcard, decoded and held while up.
-  let atlases: HTMLImageElement[] = [];
+  let shown = ""; let atlases: HTMLImageElement[] = [];
   return {
     onClose: (callback) => { closeHandler = callback; },
     onSavePostcard: (callback) => { savePostcardHandler = callback; },
@@ -219,40 +182,17 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       friends.hidden = !view.entries.some((entry) => entry.section === "friends");
       met.hidden = metCount === 0;
       summaryList.hidden = summary.length === 0;
-      summaryList.replaceChildren(...summary.map((text) => {
-        const item = document.createElement("li");
-        item.className = text.startsWith("★ ") ? "credits-summary-pill is-master"
-          : "credits-summary-pill";
-        item.textContent = text; return item;
-      }));
-      const renderEntry = (entry: CreditsEntryView): HTMLLIElement => {
-        const item = document.createElement("li"), image = document.createElement("div");
-        item.className = `credits-entry credits-entry-${entry.section}`;
-        const atlas = entry.image;
-        image.className = isCreditPortraitImage(atlas)
-          ? "credits-entry-image credits-entry-portrait" : "credits-entry-image die-cut";
-        if (atlas !== null) applyAtlasCrop(image, atlas);
-        const label = document.createElement("span");
-        label.className = "credits-entry-name"; label.textContent = entry.name;
-        item.append(image, label); return item;
-      };
+      summaryList.replaceChildren(...renderCreditsSummaryItems(summary));
       friendsList.replaceChildren(
-        ...view.entries.filter((entry) => entry.section === "friends").map(renderEntry));
+        ...view.entries.filter((entry) => entry.section === "friends").map(renderCreditsEntry));
       metList.replaceChildren(
-        ...view.entries.filter((entry) => entry.section === "met").map(renderEntry));
+        ...view.entries.filter((entry) => entry.section === "met").map(renderCreditsEntry));
       // The stickers and ending postcard show once their images are decoded.
       // A new layer's first paint in WebKit decodes a large image at draw size
       // unless a whole decode is ready, which pops in when it finishes.
-      const sources = new Set(
-        view.entries.flatMap((entry) => (entry.image === null ? [] : [entry.image.src])));
-      if (postcard !== null) sources.add(postcard.src);
-      const decoding = [...sources].map((src) => {
-        const image = new Image(); image.src = src; return image;
-      });
+      const { images: decoding, ready } = decodeCreditsMedia(view.entries, postcard, postcardImg);
       atlases = decoding; screen.dataset.stickers = "decoding";
-      const pending = decoding.map((image) => image.decode());
-      if (postcard !== null) pending.push(postcardImg.decode());
-      void Promise.allSettled(pending).then(() => {
+      void ready.then(() => {
         if (atlases === decoding) screen.dataset.stickers = "ready";
       });
     },

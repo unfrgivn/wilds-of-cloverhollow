@@ -1,5 +1,5 @@
 import "./battle-checks-mid.css";
-import { element, place, setAttribute, setText, svgElement } from "./dom";
+import { element, place, setAttribute, setStyle, setText, svgElement } from "./dom";
 import {
   clamp01, echoChimeMeta, peekabooEyesIcon, peekabooLabels, peekabooStarIcon, PUFF_SPACING,
   tracePathData, type BattleCheckView, type TimingGrade,
@@ -25,7 +25,7 @@ export function battleCheckKindTag(kind: BattleCheckView["kind"]): string {
 }
 
 const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
-  node.style.display = hidden ? "none" : "";
+  setStyle(node, "display", hidden ? "none" : "");
 };
 function makeProgress(
   cls: string, parent: HTMLElement, label: string, max = 1, now = 0,
@@ -126,30 +126,31 @@ export function createMidBattleChecks(onEchoNote: (note: EchoNote) => void): {
           if (point === undefined) return;
           const res = view.results[index];
           if (res === "hit") painted += 1;
-          dot.style.left = `${point.x / 10}%`; dot.style.top = `${point.y / 10}%`;
+          setStyle(dot, "left", `${point.x / 10}%`); setStyle(dot, "top", `${point.y / 10}%`);
           dot.classList.toggle("is-next", index === view.checkpoint);
           dot.classList.toggle("is-hit", res === "hit");
           dot.classList.toggle("is-miss", res === "miss");
         });
         setDotProgress(traceDots, painted, view.points.length, "Paint trace progress");
-        traceBrush.style.left = `${view.brush.x / 10}%`;
-        traceBrush.style.top = `${view.brush.y / 10}%`;
-        traceDry.style.setProperty("--dry", String(view.dry));
+        setStyle(traceBrush, "left", `${view.brush.x / 10}%`);
+        setStyle(traceBrush, "top", `${view.brush.y / 10}%`);
+        setStyle(traceDry, "--dry", String(view.dry));
         onGrade(view.grade, rect.x + rect.width / 2, rect.y + 52);
       } else if (view.kind === "peekaboo") {
         const { x, y, width, height } = view.track;
         setAttribute(peekabooBadge, "data-status", view.status);
         setText(peekabooStatusLabel, peekabooLabels[view.status]);
-        peekabooBadge.style.setProperty("--peekaboo-x", `${x}px`);
-        peekabooBadge.style.top = `${y - height / 2 - 6}px`;
+        setStyle(peekabooBadge, "--peekaboo-x", `${x}px`);
+        setStyle(peekabooBadge, "top", `${y - height / 2 - 6}px`);
         place(peekabooTrack, view.track);
         const ratio = clamp01(view.progress);
-        peekabooFill.style.width = `${ratio * 100}%`;
+        setStyle(peekabooFill, "width", `${ratio * 100}%`);
         setAttribute(peekabooTrack, "aria-valuenow", String(Math.round(ratio * 100)));
         const starSize = String(Math.round(Math.max(24, height * 1.7)));
         setAttribute(peekabooStar, "width", starSize);
         setAttribute(peekabooStar, "height", starSize);
-        peekabooStar.style.left = `${x + width / 2}px`; peekabooStar.style.top = `${y}px`;
+        setStyle(peekabooStar, "left", `${x + width / 2}px`);
+        setStyle(peekabooStar, "top", `${y}px`);
         syncDots(peekabooDots, peekDotNodes, view.peeks.length, "battle-peekaboo-dot");
         peekDotNodes.forEach((dot, index) => {
           const state = view.peeks[index];
@@ -157,18 +158,18 @@ export function createMidBattleChecks(onEchoNote: (note: EchoNote) => void): {
           if (state === undefined) return;
           dot.classList.toggle("is-cleared", state === "cleared");
           dot.classList.toggle("is-spotted", state === "spotted");
-          dot.style.left = `${x + (index - (view.peeks.length - 1) / 2) * PUFF_SPACING}px`;
-          dot.style.top = `${y + height / 2 + 8}px`;
+          const px = x + (index - (view.peeks.length - 1) / 2) * PUFF_SPACING;
+          setStyle(dot, "left", `${px}px`); setStyle(dot, "top", `${y + height / 2 + 8}px`);
         });
         onGrade(view.grade, x, y + height / 2 + 54);
       } else {
-        echoLayer.style.left = `${view.x}px`;
-        echoLayer.style.setProperty("--echo-y", `${view.y}px`);
+        setStyle(echoLayer, "left", `${view.x}px`);
+        setStyle(echoLayer, "--echo-y", `${view.y}px`);
         setAttribute(echoLayer, "data-phase", view.phase);
         setText(echoPhase, view.phase === "demo" ? "LISTEN..." : "YOUR TURN!");
         const timeRatio = view.phase === "input" ? clamp01(view.time) : 1;
         echoTimer.classList.toggle("is-active", view.phase === "input");
-        echoTimeFill.style.width = `${timeRatio * 100}%`;
+        setStyle(echoTimeFill, "width", `${timeRatio * 100}%`);
         setAttribute(echoTimer, "aria-valuenow", String(Math.round(timeRatio * 100)));
         syncDots(echoDots, echoDotNodes, view.sequence.length, "battle-echo-dot");
         let hits = 0;

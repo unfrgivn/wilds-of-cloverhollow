@@ -211,20 +211,19 @@ export function buildGardenQuickBar(
   return bar;
 }
 
-/** Applies live readiness pill badge and accessible label onto a Workbench tab button. */
+/** Applies live readiness pill badge, accessible label, and hover tooltip onto a Workbench tab. */
 export function applyWorkbenchTabBadge(
   button: HTMLButtonElement, label: string, tab: WorkbenchTab, readiness: WorkbenchReadiness,
 ): void {
   const badge = workbenchTabBadgeSpec(tab, readiness);
   const textNode = document.createTextNode(label);
-  if (badge === null) {
-    button.replaceChildren(textNode); button.setAttribute("aria-label", label);
-    return;
-  }
+  const accessible = badge === null ? label : `${label}, ${badge.ariaSuffix}`;
+  button.setAttribute("aria-label", accessible);
+  button.title = accessible;
+  if (badge === null) { button.replaceChildren(textNode); return; }
   const pill = document.createElement("span");
   pill.className = `workbench-tab-badge is-${badge.tone}`;
   pill.setAttribute("aria-hidden", "true");
   pill.textContent = badge.text;
   button.replaceChildren(textNode, pill);
-  button.setAttribute("aria-label", `${label}, ${badge.ariaSuffix}`);
 }

@@ -74,10 +74,20 @@ export function createTitleContinueMeta(): {
           size: 22, className: "title-continue-portraits",
         }),
       );
+      const slotTip = `Active save: Bookmark ${meta.slot}`;
+      const levelTip = `Party Level ${meta.level}`;
+      const masteryPct = Math.max(0, Math.min(100, Math.round(meta.percent)));
+      const masteryTip = `Valley Mastery: ${masteryPct}%${meta.complete ? " (Complete!)" : ""}`;
       setAttribute(slotPill, "data-slot", String(meta.slot));
+      setAttribute(slotPill, "aria-label", slotTip);
+      setAttribute(slotPill, "title", slotTip);
       setText(slotPill, `Slot ${meta.slot}`);
+      setAttribute(levelPill, "aria-label", levelTip);
+      setAttribute(levelPill, "title", levelTip);
       setText(levelPill, `Lv ${meta.level}`);
       masteryPill.classList.toggle("is-complete", meta.complete);
+      setAttribute(masteryPill, "aria-label", masteryTip);
+      setAttribute(masteryPill, "title", masteryTip);
       setText(masteryPill, formatTitleMasteryLabel(meta.percent, meta.complete));
     },
   };

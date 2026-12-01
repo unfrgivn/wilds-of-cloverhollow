@@ -758,5 +758,20 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       expect(css, `${cssFile} Canvas`).toContain("Canvas");
       expect(css, `${cssFile} CanvasText`).toContain("CanvasText");
     }
+
+    // Milestone 618: Title Continue Meta zero-churn pill ARIA labels & hover tooltips.
+    const titleMetaSrc = readFileSync("src/ui/title-continue-meta.ts", "utf8");
+    expect(titleMetaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+    expect(titleMetaSrc).toContain("const slotTip = `Active save: Bookmark ${meta.slot}`;");
+    expect(titleMetaSrc).toContain("const levelTip = `Party Level ${meta.level}`;");
+    expect(titleMetaSrc).toContain(
+      'const masteryTip = `Valley Mastery: ${masteryPct}%${meta.complete ? " (Complete!)" : ""}`;',
+    );
+    expect(titleMetaSrc).toContain('setAttribute(slotPill, "aria-label", slotTip);');
+    expect(titleMetaSrc).toContain('setAttribute(slotPill, "title", slotTip);');
+    expect(titleMetaSrc).toContain('setAttribute(levelPill, "aria-label", levelTip);');
+    expect(titleMetaSrc).toContain('setAttribute(levelPill, "title", levelTip);');
+    expect(titleMetaSrc).toContain('setAttribute(masteryPill, "aria-label", masteryTip);');
+    expect(titleMetaSrc).toContain('setAttribute(masteryPill, "title", masteryTip);');
   });
 });

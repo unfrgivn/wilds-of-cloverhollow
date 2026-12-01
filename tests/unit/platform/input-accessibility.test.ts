@@ -2490,6 +2490,34 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(css, `${cssPath} zero scale`).not.toMatch(/\bscale\s*\(/i);
     }
 
+    // Milestone 626 / Track E19IA: Permanent 100% (108-of-108) Whole-Repo iOS Touch-Callout &
+    // user-select: none CSS Hygiene Gate across ALL src/ui/*.css stylesheets (>= 108, 0 missing).
+    const missingTouchCallout: string[] = [];
+    const missingUserSelect: string[] = [];
+    for (const cssFile of uiCssFiles) {
+      const cssSrc = readFileSync(join("src/ui", cssFile), "utf8");
+      if (!cssSrc.includes("-webkit-touch-callout: none")) {
+        missingTouchCallout.push(cssFile);
+      }
+      if (!cssSrc.includes("user-select: none")) {
+        missingUserSelect.push(cssFile);
+      }
+    }
+    expect({ missingTouchCallout, missingUserSelect }).toEqual({
+      missingTouchCallout: [],
+      missingUserSelect: [],
+    });
+    for (const cssPath of [
+      "src/ui/journal-camp-polish.css",
+      "src/ui/ribbon-toast-polish.css",
+      "src/ui/toast-pause.css",
+    ]) {
+      const css = readFileSync(cssPath, "utf8");
+      expect(css, `${cssPath} touch-callout`).toContain("-webkit-touch-callout: none");
+      expect(css, `${cssPath} user-select`).toContain("user-select: none");
+      expect(css, `${cssPath} webkit-user-select`).toContain("-webkit-user-select: none");
+    }
+
     // Milestone 623 / Track E19HZ: Pure zero-cycle headroom splits for travel-overlay-icons.ts
     // & hud-hints-model.ts routed cleanly into ui-overlays.
     expect(travelPartyCastIds).toBe(travelPartyCastIdsDirect);

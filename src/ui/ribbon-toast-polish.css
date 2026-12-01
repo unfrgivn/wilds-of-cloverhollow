@@ -6,6 +6,8 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
   transition: filter 110ms ease-out;
 }
 .ribbon-toast.is-interactive:focus-visible {
@@ -35,6 +37,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .ribbon-toast-count.is-complete {

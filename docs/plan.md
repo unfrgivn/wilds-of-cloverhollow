@@ -19687,5 +19687,17 @@ Sound follow-ups from Milestone 37:
   `battle-core` + `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0`
   snapshot diffs, `0` dirtied review shots).
 
+## Milestone 615: Permanent Whole-Repo W3C ARIA 1.2 `tablist`/`listbox`/`slider`/`aria-selected` Completeness Gate (`tests/unit/platform/input-accessibility.test.ts`) + Three Pure Zero-Cycle Headroom Splits off Top `261–265`-Line `src/` Modules (`src/ui/journal-bestiary-odds.ts`, `src/shell/dialogue-view-model.ts`, `src/core/wayfinder-anchors.ts`) (Elevation Track E19HV) **Status:** ✅ Completed (2026-11-30)
+- Adds a permanent **Whole-Repo 12-File W3C ARIA 1.2 `tablist`/`listbox`/`slider` Completeness Gate** in `tests/unit/platform/input-accessibility.test.ts` scanning ALL `src/**/*.ts` files matching `/role(?:",\s*|:\s*)"(?:tablist|listbox|slider)"/` (`>= 12` floor, `12` verified), asserting an accessible name (`aria-label` or `aria-labelledby`) on every matched file and ALL THREE slider range attributes (`aria-valuemin`, `aria-valuemax`, `aria-valuenow`) on every `role="slider"` file (closing initial `aria-valuenow="100"` in `src/ui/journal-options.ts` `makeSliderButton`, `263 <= 265` lines).
+- Lands three pure zero-cycle headroom splits off top `261–265`-line `src/` modules with reference-identical (`===`) re-exports and zero behavioral or visual changes:
+  - `src/ui/journal-bestiary-odds.ts` (`125 < 145` lines, auto-routed cleanly into `ui-journal-modals`), slimming `src/ui/journal-bestiary-detail.ts` (`265 -> 151 < 160` lines), verified in `tests/unit/persistence/journal-albums.test.ts`.
+  - `src/shell/dialogue-view-model.ts` (`164 < 165` lines, 100% DOM-free), slimming `src/shell/battle-view-model.ts` (`264 -> 119 < 125` lines), verified in `tests/unit/battle/presentation.test.ts`.
+  - `src/core/wayfinder-anchors.ts` (`128 < 150` lines, 100% pure, auto-routed cleanly into `core-engine`), slimming `src/core/wayfinder-graph.ts` (`261 -> 145 < 155` lines), verified in `tests/unit/world/weather-wayfinder.test.ts`.
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/world/weather-wayfinder.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `puzzles-playground`).
+- Gates: full `just check` (`25/25` domain unit files / `413/413` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 121/121 Chromium & WebKit (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `puzzles-playground`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
+
 
 

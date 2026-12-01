@@ -1,6 +1,6 @@
 import "./postcard-frame-bar.css";
 import { weatherModeLabel, type CozyWeatherMode } from "../core/weather";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame,
   subscribePostcardFrame, type PostcardFrameId,
@@ -63,8 +63,8 @@ function makeFrameButton(
 
   const swatch = element("span", "journal-frame-swatch", btn);
   swatch.setAttribute("aria-hidden", "true");
-  swatch.style.backgroundColor = spec.swatch;
-  swatch.style.boxShadow = `inset 0 0 0 2px ${spec.accent}`;
+  setStyle(swatch, "background-color", spec.swatch);
+  setStyle(swatch, "box-shadow", `inset 0 0 0 2px ${spec.accent}`);
   element("span", "journal-frame-name", btn).textContent = spec.label;
   return btn;
 }

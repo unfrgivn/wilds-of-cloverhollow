@@ -1,6 +1,6 @@
 import { createArcadePopupLayer, type ArcadePopupLayer } from "./arcade-popups";
 import type { CookLayout } from "./cook-layout";
-import { element, measure, place, setAttribute, setStyle, type Box } from "./dom";
+import { element, getStyle, measure, place, setAttribute, setStyle, type Box } from "./dom";
 import type { PortraitExpression } from "./portraits";
 import type { CookView } from "../core";
 
@@ -107,7 +107,7 @@ export function measureCookInfo(
     game: "cook", phase: view.phase, machine: measure(stage.machine), glass: measure(stage.glass),
     food: measure(stage.food), display: stage.display.textContent ?? "",
     front: stage.front.hidden ? "" : stage.frontText.textContent ?? "",
-    frost: Number.parseFloat(stage.frost.style.opacity || "0"),
+    frost: Number.parseFloat(getStyle(stage.frost, "opacity") || "0"),
     darkness: view.darkness, light: stage.light.classList.contains("is-on"),
     wisps: layout.wisps.length, smoke: view.smoke,
   };

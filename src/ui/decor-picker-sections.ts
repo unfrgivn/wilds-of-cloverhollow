@@ -5,6 +5,7 @@ import {
 import type { DecorPickerRoom } from "./decor-picker-chrome";
 import { buildPedestalsSection, buildShelfSection } from "./decor-picker-shelves";
 import { buildVisitorsSection, type DecorSectionContext } from "./decor-picker-visitors";
+import { setStyle } from "./dom";
 import { createPortraitMedallionStack } from "./portrait-medallion";
 
 export { buildPedestalsSection, buildShelfSection, buildVisitorsSection, type DecorSectionContext };
@@ -117,7 +118,7 @@ export function buildSwatchesSection(ctx: DecorSectionContext, state: State): HT
     dots.setAttribute("aria-hidden", "true");
     for (const color of spec.previewColors) {
       const dot = el("span", "decor-swatch-dot");
-      dot.style.background = color;
+      setStyle(dot, "background", color);
       dots.append(dot);
     }
     top.append(dots);

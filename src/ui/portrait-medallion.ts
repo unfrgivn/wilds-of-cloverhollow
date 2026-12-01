@@ -5,7 +5,7 @@ import {
   applyAtlasCrop, atlasImage, atlasImagePath, parseAtlasJson, type AtlasJson,
 } from "./atlas";
 import type { DiscoveryIconKind } from "./discovery-card";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   cropPortraitFrame, expressionAtlasForCast, PORTRAIT_ATLASES,
   type ExpressionCastId, type PortraitExpression,
@@ -112,8 +112,8 @@ export function createPortraitMedallion(
   setAttribute(node, "aria-hidden", "true");
   setAttribute(node, "data-cast", castId);
   setAttribute(node, "data-expression", expression);
-  if (options?.size !== undefined) node.style.setProperty("--medallion-size", `${options.size}px`);
-  if (options?.accent !== undefined) node.style.setProperty("--medallion-accent", options.accent);
+  if (options?.size !== undefined) setStyle(node, "--medallion-size", `${options.size}px`);
+  if (options?.accent !== undefined) setStyle(node, "--medallion-accent", options.accent);
   const atlasFile = expressionAtlasForCast(castId);
   const cached = atlasCache.get(atlasFile);
   if (cached !== undefined) applyMedallionCrop(node, cached, atlasFile, castId, expression);

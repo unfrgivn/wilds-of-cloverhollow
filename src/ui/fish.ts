@@ -71,7 +71,7 @@ export function createFish(
   const popups = createArcadePopupLayer(overlay);
 
   const stage = element("div", "fish-stage", overlay);
-  stage.style.backgroundImage = `url("${image}")`;
+  setStyle(stage, "background-image", `url("${image}")`);
   const weatherLayer = createMinigameWeatherLayer(stage, "fish");
   const rig = createFishRigSvg(stage, calibration);
 

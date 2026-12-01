@@ -1,6 +1,6 @@
 import type { MoleHole } from "../core";
 import { createArcadePopupLayer, type ArcadePopupLayer } from "./arcade-popups";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 
 // A squeaky toy hammer in the sticker style: a red barrel head with yellow
 // caps on a yellow handle, its head's centre at (40, 76) of 100.
@@ -59,7 +59,7 @@ export function buildMoleStage(
   const popups = createArcadePopupLayer(overlay);
   const machine = element("div", "mole-machine", overlay);
   const paint = element("div", "mole-paint", machine);
-  paint.style.backgroundImage = `url("${image}")`;
+  setStyle(paint, "background-image", `url("${image}")`);
   const plate = element("div", "mole-plate", machine);
   plate.setAttribute("aria-live", "polite");
   plate.setAttribute("aria-atomic", "true");

@@ -32,7 +32,7 @@ export function buildSkeeStage(root: HTMLElement, image: string): SkeeStage {
   // it, holding the whole painting moved so that part shows.
   const frame = element("div", "skee-frame", overlay),
     machine = element("div", "skee-machine", frame);
-  machine.style.backgroundImage = `url("${image}")`;
+  setStyle(machine, "background-image", `url("${image}")`);
   const target = svgElement("svg", "skee-target", machine);
   target.setAttribute("aria-hidden", "true");
   const board = element("div", "skee-board", machine),

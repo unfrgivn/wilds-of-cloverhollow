@@ -1,5 +1,6 @@
 import "./workbench-intel.css";
 import { evaluatePuzzleLedger, type State, type ToolId, type World } from "../core";
+import { setStyle } from "./dom";
 
 export {
   buildExplorerGearBanner,
@@ -173,7 +174,7 @@ export function buildToolPuzzleBar(mastery: ToolPuzzleMastery): HTMLElement {
   track.className = "workbench-tool-puzzles-track";
   track.setAttribute("aria-hidden", "true");
   const fill = span("workbench-tool-puzzles-fill");
-  fill.style.width = `${mastery.percent}%`;
+  setStyle(fill, "width", `${mastery.percent}%`);
   track.append(fill);
 
   bar.append(head, track);

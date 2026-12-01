@@ -8,7 +8,7 @@ import type { JukeboxTrack } from "../core/music";
 import { getHomeRecordTrack } from "../platform/home-record-prefs";
 import { getPinnedPostcardId } from "../platform/postcard-album";
 import type { DecorPickerFeedback, DecorPickerRoom } from "./decor-picker-chrome";
-import { element } from "./dom";
+import { element, setStyle } from "./dom";
 import { createPortraitMedallion } from "./portrait-medallion";
 import type { ExpressionCastId } from "./portraits";
 
@@ -92,7 +92,7 @@ export function buildDecorStyleBanner(state: State): HTMLDivElement {
   meter.setAttribute("aria-label", styleLabel);
   meter.setAttribute("title", `${styleLabel} (${p.percent}%)`);
   const fill = element("span", "decor-style-meter-fill", meter);
-  fill.setAttribute("aria-hidden", "true"); fill.style.width = `${p.percent}%`;
+  fill.setAttribute("aria-hidden", "true"); setStyle(fill, "width", `${p.percent}%`);
 
   const count = element("span", `decor-style-count${p.complete ? " is-complete" : ""}`, top);
   count.textContent = p.complete

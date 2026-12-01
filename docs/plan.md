@@ -19550,5 +19550,16 @@ Sound follow-ups from Milestone 37:
   `journal-map`, and WebKit `@smoke` (`0` snapshot diffs, `0` dirtied review
   shots).
 
+## Landmark Milestone 610: Main Journal (`section.journal-book`) W3C ARIA 1.2 `role="dialog"` + `aria-modal="true"` Closure & Whole-Repo Modal Dialog Accessibility Gate (`src/ui/journal-chrome.ts`, `tests/unit/platform/input-accessibility.test.ts`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`270`-Line) `src/` Modules (`src/core/save-validate.ts`, `src/render/battle-vfx-trace.ts`, `src/shell/save-store.ts`) (Elevation Track E19HT) **Status:** ✅ Completed (2026-11-30)
+- Closes Main Journal (`section.journal-book`) W3C ARIA 1.2 modal dialog semantics (`src/ui/journal-chrome.ts` `143 < 150` lines: `book.setAttribute("role", "dialog"); book.setAttribute("aria-modal", "true");` right beside `book.setAttribute("aria-label", "Journal");`) with zero resting visual or layout changes, and adds a permanent **36-Dialog Whole-Repo Modal Dialog W3C ARIA 1.2 Gate** in `tests/unit/platform/input-accessibility.test.ts` scanning ALL `src/**/*.ts` files declaring `dialog`/`alertdialog` (`>= 35` floor) and enforcing BOTH `aria-modal` AND an accessible name (`aria-label` or `aria-labelledby`).
+- Lands three pure zero-cycle headroom splits off tied `#1` (`270`-line) `src/` modules:
+  1. `src/core/save-validate.ts` (`165 < 170` lines, pure `core-engine`, zero imports from `./save`) slimming `src/core/save.ts` `270 -> 88 < 125` lines with 100% identical `parseSave` / `serializeSave` / `SaveData` behavior.
+  2. `src/render/battle-vfx-trace.ts` (`91 < 95` lines, Pixi-free & DOM-free `render-engine`, zero imports from `./battle-vfx-checks`, preserving M606 WCAG 2.3.3 Reduced-Motion `rotation: 0` static parity) re-exported reference-identically (`===`) through `src/render/battle-vfx-checks.ts` `270 -> 187 < 205` lines.
+  3. `src/shell/save-store.ts` (`100 < 110` lines, preserving `try/catch`-guarded storage access, zero imports from `./save-storage`) re-exported reference-identically (`===`) through `src/shell/save-storage.ts` `270 -> 179 < 185` lines.
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/save-slots.test.ts`, `tests/unit/battle/checks.test.ts`, and Chromium + WebKit domain e2e (`save-slots`, `journal-map`, `battle-systems`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `408/408` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 115/115 Chromium & WebKit (`save-slots`, `journal-map`, `battle-systems`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

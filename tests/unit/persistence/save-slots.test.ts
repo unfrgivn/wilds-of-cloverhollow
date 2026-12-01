@@ -54,9 +54,14 @@ import { evaluateSlotMastery } from "../../../src/shell/save-slots-mastery";
 import {
   buildSpeciesXp,
   createSaveStore,
+  defaultSaveStorageAdapter,
   shouldShowSaveToast,
   type SaveStorageAdapter,
 } from "../../../src/shell/save-storage";
+import {
+  createSaveStore as createSaveStoreDirect,
+  defaultSaveStorageAdapter as defaultSaveStorageAdapterDirect,
+} from "../../../src/shell/save-store";
 import {
   continueDetail,
   titleFlow,
@@ -65,6 +70,7 @@ import {
 } from "../../../src/shell/title-flow";
 import { formatSlotMasteryAriaSuffix } from "../../../src/ui/save-bookmarks-mastery";
 import type { TitleChoiceId } from "../../../src/ui/title";
+import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const newGameFixture = fixtures["new-game"];
@@ -906,5 +912,26 @@ describe("resilient save queue, preference store, and portable save backup", () 
     expect(cardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(256);
     expect(cardSrc).not.toContain("16/16 Valley Legend");
     expect(cardSrc).toContain("`${s.ribbonTotal}/${s.ribbonTotal} Valley Legend`");
+
+    // Milestone 609 / Track E19HT: Pure zero-cycle save-validate.ts & save-store.ts splits.
+    const saveSrc = readFileSync("src/core/save.ts", "utf8");
+    const saveValidateSrc = readFileSync("src/core/save-validate.ts", "utf8");
+    expect(saveSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(saveValidateSrc.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(saveValidateSrc).not.toMatch(/from\s+["']\.\/save["']/);
+    expect(saveSrc).toContain('from "./save-validate"');
+    const matchedSaveValidate = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/save-validate.ts"));
+    expect(matchedSaveValidate?.name).toBe("core-engine");
+
+    expect(defaultSaveStorageAdapter).toBe(defaultSaveStorageAdapterDirect);
+    expect(createSaveStore).toBe(createSaveStoreDirect);
+    const saveStorageSrc = readFileSync("src/shell/save-storage.ts", "utf8");
+    const saveStoreSrc = readFileSync("src/shell/save-store.ts", "utf8");
+    expect(saveStorageSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(saveStoreSrc.trimEnd().split("\n").length).toBeLessThan(115);
+    expect(saveStoreSrc).not.toMatch(/from\s+["']\.\/save-storage["']/);
+    expect(saveStorageSrc).toContain('from "./save-store"');
   });
 });

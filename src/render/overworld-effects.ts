@@ -149,11 +149,10 @@ export class OverworldEffectsController {
     };
   }
   updateHealBurst(
-    state: State,
-    playerPos: Point,
-    reducedMotion: boolean,
+    state: State, playerPos: Point, reducedMotion: boolean,
     restingAnchor: { point: Point; biome: WeatherBiome } | null = null,
-    playgroundAnchor: { point: Point; activity: PlaygroundActivity } | null = null,
+    playgroundAnchor: { point: Point; activity: PlaygroundActivity;
+      companions?: readonly Point[] } | null = null,
   ): void {
     if (state.area === "harness" || state.battle !== null || state.arcade !== null) {
       this.clearHealBurst(); return;
@@ -189,6 +188,7 @@ export class OverworldEffectsController {
     } else if (!isBurst && playgroundAnchor !== null) {
       particles = computePlaygroundJoyMotes(
         playgroundAnchor.point, playgroundAnchor.activity, state.tick, reducedMotion,
+        playgroundAnchor.companions ?? state.party,
       );
     }
     const visibleCount = syncHealBurstPool(

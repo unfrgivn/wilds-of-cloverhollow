@@ -14,7 +14,6 @@ import { focusableOverlayButtons } from "./journal-overlay-nav";
 export { pinEmblemMarkup, type JournalBadgeRenderEntry, type JournalBadgesFilter,
   type JournalBadgesRenderView };
 const FILTER_ORDER: readonly JournalBadgesFilter[] = ["all", "owned", "shop"];
-
 export type JournalBadgesShowcase = {
   overlay: HTMLDivElement; banner: HTMLButtonElement; treasuresBtn: HTMLButtonElement;
   open: (view: JournalBadgesRenderView | undefined, returnTarget?: HTMLElement | null) => void;
@@ -82,9 +81,7 @@ export function createJournalBadgesShowcase(options?: {
   setAttribute(filterShop, "data-pins-filter", "shop");
   filters.append(filterAll, filterOwned, filterShop); albumHead.append(filters);
   const albumList = element("div", "journal-pins-list"); albumCol.append(albumHead, albumList);
-
   body.append(equippedCol, albumCol); card.append(head, body); overlay.append(card);
-
   const { treasuresBtn, banner, bannerLabel, bannerPp } = buildPinTriggers();
   let openState = false; let activeFilter: JournalBadgesFilter = "all"; let signature = "";
   let latestView: JournalBadgesRenderView | undefined; let returnFocusEl: HTMLElement | null = null;

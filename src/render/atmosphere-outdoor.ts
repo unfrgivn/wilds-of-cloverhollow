@@ -12,7 +12,6 @@ export function evaluateOutdoorAtmosphere(
   const tick = options?.reducedMotion === true ? 0 : rawTick;
   const out: AtmosphereParticle[] = [];
   const seed = areaSeed(areaId);
-
   if (areaId === "plaza") {
     // 10 sparkling aqua/white water glints dancing over the central fountain basin.
     for (let i = 0; i < 10; i += 1) {
@@ -100,7 +99,6 @@ export function evaluateOutdoorAtmosphere(
     }
     return out;
   }
-
   if (areaId === "sanctuary") {
     // 3 warm diagonal alpine pine sunbeams across the sunlit meadow.
     const shafts: readonly [number, number, number][] = [
@@ -200,7 +198,6 @@ export function evaluateOutdoorAtmosphere(
     }
     return out;
   }
-
   if (MEADOW_AREAS.has(areaId)) {
     // 16 soft drifting dandelion seeds & sunlit golden pollen motes inside the painted interior.
     const insetX = width * 0.08;
@@ -256,9 +253,7 @@ export function evaluateOutdoorAtmosphere(
     }
     return out;
   }
-
   const coastal = evaluateCoastalAtmosphere(areaId, width, height, rawTick, options);
   if (coastal !== null) return coastal;
-
   return evaluateWildsBiomeAtmosphere(areaId, width, height, rawTick, options);
 }

@@ -119,10 +119,7 @@ const schoolScore: Score = {
         [96, 45, 4, 0.64], [104, 48, 4, 0.56], [112, 50, 4, 0.66], [120, 43, 6, 0.62],
       ] },
     { voice: "woodblock", gain: 0.28,
-      notes: pulseBars(8, 16, [[4, 76, 1, 0.45], [10, 81, 1, 0.32], [12, 76, 1, 0.48]]) },
-  ],
-};
-
+      notes: pulseBars(8, 16, [[4, 76, 1, 0.45], [10, 81, 1, 0.32], [12, 76, 1, 0.48]]) } ] };
 // 7. Arcade: "Star Racer Tokens" — 132 BPM, 4/4 Bb major retro-cozy toybox (8 bars)
 const arcadeScore: Score = {
   bpm: 132, stepsPerBar: 16, bars: 8,
@@ -171,11 +168,7 @@ const arcadeScore: Score = {
       notes: pulseBars(8, 16, [[4, 79, 1, 0.5], [12, 79, 1, 0.52], [14, 84, 1, 0.36]]) },
     { voice: "shaker", gain: 0.24, notes: pulseBars(8, 16, [
         [0, 80, 1, 0.4], [2, 76, 1, 0.26], [6, 78, 1, 0.32],
-        [8, 80, 1, 0.4], [10, 76, 1, 0.28],
-      ]) },
-  ],
-};
-
+        [8, 80, 1, 0.4], [10, 76, 1, 0.28] ]) } ] };
 // 12. Talk: "Listening Heart" — 76 BPM, 3/4 F major intimate solo felt piano + soft pad (8 bars)
 // Tender slow echo of the Watercolor Morning / Milo motif
 const talkScore: Score = {

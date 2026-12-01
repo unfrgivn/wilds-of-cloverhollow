@@ -22,14 +22,12 @@ import { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitA
   TACO_ATLAS } from "./asset-touch";
 import { createAtlasPortraitStore, encoreBossAtlases,
   type AtlasPortraitStore } from "./assets-portraits";
-
 export {
   areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
   bindBattleCheckTouch, COMET_ATLAS, createMoleHoleHandler, createTacoToppingHandler, FAE_ATLAS,
   FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases, TACO_ATLAS,
   type BattleCheckBindTarget, type BattleCheckTouchSink, type MoleHoleTouch,
 } from "./asset-touch";
-
 export {
   createAtlasPortraitStore, encoreBossAtlases,
   type AtlasPortraitStore, type AtlasPortraitStoreOptions,

@@ -22,7 +22,6 @@ function parsePrizes(value: unknown): ArcadeContent["prizes"] {
   }
   return prizes;
 }
-
 // The arcade games (content/arcade.json, spec 8.2): claw, skee-ball, mole,
 // comet, microwave cooking, fishing, taco truck, and the ticket counter.
 export function parseArcade(value: unknown, prizesValue: unknown): ArcadeContent {
@@ -40,7 +39,6 @@ export function parseArcade(value: unknown, prizesValue: unknown): ArcadeContent
     counter: parseCounter(value.counter, file, prizes, claw.heap), prizes,
   };
 }
-
 // Skee-ball (spec 8.2): integers throughout; the arrow turns exactly at the
 // board's edges; held to the end of the meter, the ball flies off the top; the
 // rings smallest first, the outer one on the board; the corner holes on the
@@ -113,7 +111,6 @@ function parseSkee(value: unknown, file: string): SkeeContent {
     lines: { aim: lines.aim, power: lines.power, result: lines.result },
   };
 }
-
 // Boop-a-Mole (spec 8.2): positive integers throughout, at least two moles, a
 // window that shrinks (or holds) across the round, a boop long enough to show
 // both faces, and a result line with `{booped}`, `{moles}`, and `{tickets}`.

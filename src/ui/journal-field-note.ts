@@ -51,19 +51,17 @@ export type JournalFieldOverlays = {
 };
 export function createJournalFieldOverlays(options?: {
   focusRoot?: HTMLElement; onVisibilityChange?: (open: boolean) => void; onStep?: () => void;
-  onWeatherSelect?: (mode: CozyWeatherMode) => void;
-  onSelectTrack?: (track: JukeboxTrack) => void; onResetTrack?: () => void;
-  onJukeboxFilter?: () => void; onBadgesFilter?: () => void;
-  onPostcardPinChange?: (pinned: boolean) => void;
-  onToggleBadge?: (id: string) => void; onBuyBadge?: (id: string) => void;
+  onWeatherSelect?: (mode: CozyWeatherMode) => void; onSelectTrack?: (track: JukeboxTrack) => void;
+  onResetTrack?: () => void; onJukeboxFilter?: () => void; onBadgesFilter?: () => void;
+  onPostcardPinChange?: (pinned: boolean) => void; onToggleBadge?: (id: string) => void;
+  onBuyBadge?: (id: string) => void;
 }): JournalFieldOverlays {
   const fieldDialog = createFieldNoteDialog({ onPrev: () => { stepFieldNote(-1); },
       onNext: () => { stepFieldNote(1); }, onClose: () => { closeFieldNote(); } }),
     fieldBackdrop = fieldDialog.backdrop, onVisibilityChange = options?.onVisibilityChange,
     onStep = options?.onStep;
-  let inspectedItem: InspectedJournalItem | null = null,
-    latestView: JournalFieldNoteSource | null = null,
-    fieldReturnFocusEl: HTMLElement | null = null, lastNotifiedOpen = false;
+  let inspectedItem: InspectedJournalItem | null = null, latestView: JournalFieldNoteSource | null =
+    null, fieldReturnFocusEl: HTMLElement | null = null, lastNotifiedOpen = false;
   const clearFieldNote = (): void => {
     fieldReturnFocusEl = null; if (inspectedItem === null && fieldBackdrop.hidden) return;
     inspectedItem = null; fieldDialog.hide();
@@ -258,6 +256,4 @@ export function createJournalFieldOverlays(options?: {
       if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key))
         return swallow();
       return true;
-    },
-  };
-}
+    } }; }

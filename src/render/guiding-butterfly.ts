@@ -15,11 +15,9 @@ function buildButterflyTexture(): Texture | null {
   const ctx = canvas.getContext("2d");
   if (ctx === null) return null;
   ctx.save(); ctx.translate(32, 34); ctx.lineJoin = "round"; ctx.lineCap = "round";
-
   const drawWingSide = (sign: -1 | 1): void => {
     ctx.save();
     ctx.scale(sign, 1);
-
     // Lower pastel-gold hindwing
     const lowerGrad = ctx.createRadialGradient(7, 8, 1, 10, 10, 14);
     lowerGrad.addColorStop(0, "#fff6c4");
@@ -35,7 +33,6 @@ function buildButterflyTexture(): Texture | null {
     ctx.lineWidth = 2.2;
     ctx.strokeStyle = "#47321f";
     ctx.stroke();
-
     // Upper buttercream -> honey-gold -> apricot forewing
     const upperGrad = ctx.createRadialGradient(9, -8, 2, 15, -10, 22);
     upperGrad.addColorStop(0, "#fff6c4");
@@ -51,7 +48,6 @@ function buildButterflyTexture(): Texture | null {
     ctx.lineWidth = 2.4;
     ctx.strokeStyle = "#47321f";
     ctx.stroke();
-
     // Ivory wing glint dots
     ctx.fillStyle = "#fffdf4";
     ctx.beginPath();
@@ -59,7 +55,6 @@ function buildButterflyTexture(): Texture | null {
     ctx.arc(12.2, -5.8, 1.7, 0, Math.PI * 2);
     ctx.arc(12.5, 11.2, 1.9, 0, Math.PI * 2);
     ctx.fill();
-
     // Curled cocoa antenna with golden tip
     ctx.beginPath();
     ctx.moveTo(1.5, -9);

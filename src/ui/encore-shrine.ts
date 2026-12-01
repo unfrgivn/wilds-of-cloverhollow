@@ -28,8 +28,7 @@ export { buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPi
 export type EncoreShrineRenderParams = {
   view: EncoreShrineView; stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
   oddsFor?: (id: string, mods: readonly EncoreModifierId[]) => EncoreRematchOddsSummary | null;
-  inputMode?: HudInputMode; touchActive?: boolean;
-};
+  inputMode?: HudInputMode; touchActive?: boolean; };
 const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
   ArrowRight: [1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], KeyA: [-1, 0],
   ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1],
@@ -46,8 +45,7 @@ export type EncoreShrineOverlay = {
   onLaunch: (handler: (bossId: string, modifiers: EncoreModifierId[]) => void) => void;
   onClose: (handler: () => void) => void; onSelect: (handler: () => void) => void;
   onToggle: (handler: (active: boolean) => void) => void;
-  handleKeydown: (event: ShortcutKeyEvent) => boolean;
-};
+  handleKeydown: (event: ShortcutKeyEvent) => boolean; };
 /** Creates the tactile Dream Memory Shrine overlay and Encore battle modifier banner. */
 export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const root = element("div", "sticker-ui encore-shrine", parent); root.hidden = true;
@@ -71,8 +69,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     rosterPane = element("div", "encore-roster-pane", body);
   let activeFilter: EncoreRosterFilter = "all";
   const setFilter = (next: EncoreRosterFilter): void =>
-    { if (activeFilter !== next) { activeFilter = next; selectHandler?.(); renderAll(); } };
-  const rosterToolbar = createEncoreRosterToolbar(rosterPane, setFilter),
+    { if (activeFilter !== next) { activeFilter = next; selectHandler?.(); renderAll(); } },
+    rosterToolbar = createEncoreRosterToolbar(rosterPane, setFilter),
     rosterGrid = element("div", "encore-roster-grid", rosterPane),
     rosterEmpty = createEncoreRosterEmpty(rosterPane);
   setAttribute(rosterGrid, "role", "listbox");
@@ -104,7 +102,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   let openState = false, currentParams: EncoreShrineRenderParams | null = null, selectedId = "",
     lastRenderKey = "", launchHandler: ((bossId: string, mods: EncoreModifierId[]) => void) | null =
       null, closeHandler: (() => void) | null = null, selectHandler: (() => void) | null = null,
-    toggleHandler: ((active: boolean) => void) | null = null;
+    toggleHandler: ((active: boolean) => void) | null = null, modifierCursor = 0;
   const orderedModifiers = (): EncoreModifierId[] =>
     ENCORE_MODIFIER_IDS.filter((id) => activeModifiers.has(id)),
     visibleBosses = (): EncoreBossView[] =>
@@ -154,9 +152,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
         clearedSet.has(mod.id), starSvg, () => toggleModifier(mod.id));
     });
     syncEncoreLaunchSummary(rewardCoins, rewardStars, launchBtn, view, mods, boss);
-  };
-  let modifierCursor = 0;
-  const toggleModifier = (id: EncoreModifierId): void => {
+  }, toggleModifier = (id: EncoreModifierId): void => {
     if (activeModifiers.has(id)) activeModifiers.delete(id); else activeModifiers.add(id);
     toggleHandler?.(activeModifiers.has(id)); renderAll();
   }, setAllModifiers = (enabled: boolean): void => {
@@ -170,8 +166,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     modifierCursor = (((modifierCursor + delta) % count) + count) % count;
     const modId = ENCORE_MODIFIER_IDS[modifierCursor];
     if (modId !== undefined) toggleModifier(modId);
-  };
-  const selectedIndex = (): number =>
+  }, selectedIndex = (): number =>
     Math.max(0, visibleBosses().findIndex((item) => item.critterId === selectedId)),
     selectBossIndex = (nextIndex: number): void => {
       const bosses = visibleBosses(), clamped = Math.max(0, Math.min(bosses.length - 1, nextIndex));
@@ -213,8 +208,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   closeBtn.addEventListener("click", close); launchBtn.addEventListener("click", activateLaunch);
   root.addEventListener("click", (event) => { if (event.target === root) close(); });
   const consume = (event: ShortcutKeyEvent, run: () => void): true =>
-    { event.preventDefault(); event.stopPropagation(); run(); return true; };
-  const handleKeydown = (event: ShortcutKeyEvent): boolean => {
+    { event.preventDefault(); event.stopPropagation(); run(); return true; },
+    handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openState) return false;
     const { code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (!noMod && code !== "Escape") return false;
@@ -258,8 +253,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     return false;
   };
   return { root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
-    selectedBossId: () => selectedId, selectedModifiers: orderedModifiers,
-    stepNav, toggleModifier, cycleModifier, activateLaunch, handleKeydown,
-    onLaunch: (h) => { launchHandler = h; }, onClose: (h) => { closeHandler = h; },
-    onSelect: (h) => { selectHandler = h; }, onToggle: (h) => { toggleHandler = h; } };
-}
+    selectedBossId: () => selectedId, selectedModifiers: orderedModifiers, stepNav, toggleModifier,
+    cycleModifier, activateLaunch, handleKeydown, onLaunch: (h) => { launchHandler = h; },
+    onClose: (h) => { closeHandler = h; }, onSelect: (h) => { selectHandler = h; },
+    onToggle: (h) => { toggleHandler = h; } }; }

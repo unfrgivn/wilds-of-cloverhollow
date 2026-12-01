@@ -104,7 +104,6 @@ export type CloverhollowHook = {
     minigameRecords: () => MinigameRecords;
   };
 };
-
 export function installHook(deps: {
   input: InputSource; get: () => State; tick: (frame: ActionFrame) => void;
   ensureArea: (fresh?: boolean) => Promise<void>; render: () => void;
@@ -169,7 +168,6 @@ export function installHook(deps: {
   };
   window.__cloverhollow = hook;
 }
-
 /** Wires shell subsystems and portable backup import/export into `installHook`. */
 export function installShellHook(deps: {
   world: World; fixtures: Record<string, Fixture>; fresh: State; speciesXp: Record<string, number>;
@@ -186,12 +184,8 @@ export function installShellHook(deps: {
   minigameRecords: () => MinigameRecords; navOverlay?: (visible?: boolean) => boolean;
   previewDialogueTags?: (tags: string[] | null) => void; setCutsceneState?: (next: State) => void;
 }): void {
-  const invalidateAfter = <Args extends unknown[]>(
-    fn: (...args: Args) => void,
-  ): ((...args: Args) => void) => (...args: Args): void => {
-    fn(...args);
-    deps.invalidate();
-  };
+  const invalidateAfter = <Args extends unknown[]>(fn: (...args: Args) => void) =>
+    (...args: Args): void => { fn(...args); deps.invalidate(); };
   installHook({
     input: deps.input, get: deps.get, tick: deps.tick, ensureArea: deps.ensureArea,
     render: () => { deps.render(); deps.invalidate(); },
@@ -260,5 +254,4 @@ export function installShellHook(deps: {
     },
   });
 }
-
 declare global { interface Window { __cloverhollow?: CloverhollowHook; } }

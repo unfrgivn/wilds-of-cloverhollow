@@ -11,7 +11,6 @@ import {
   screenToWorld, smoothFollowCamera, worldToScreen,
 } from "./camera-math";
 import { transitionZoom } from "./fade";
-
 export {
   addCameraTrauma, CAMERA_ZOOM_DAMP, clampCameraToArea, clampZoomToArea, computeParallaxOffset,
   createCameraTraumaState, cutsceneCameraPoint, detectTraumaImpulse, DIALOGUE_ZOOM,
@@ -20,7 +19,6 @@ export {
   stepCameraTrauma, TRAUMA_DECAY_PER_TICK, worldToScreen,
   type CameraDirective, type CameraFraming, type CameraTraumaState, type Size,
 };
-
 export type CameraDirectorStepParams = {
   world: World; area: Area; state: State; previousState: State | undefined;
   width: number; height: number; viewWidth: number; viewHeight: number;
@@ -28,14 +26,12 @@ export type CameraDirectorStepParams = {
   alpha: number; indoor?: boolean; scenicZoom?: number;
   vistaFocus?: { point: Point; zoom: number } | null;
 };
-
 export type CameraDirectorFrame = {
   canInterpolate: boolean; alpha: number; playerPos: Point; camera: Point; zoom: number;
   baseScale: number; zoomScale: number; zoomOffsetX: number; zoomOffsetY: number;
   shakeOffset: Point; battleShake: Point; parallaxOver: Point; parallaxAmbient: Point;
   framing: CameraFraming;
 };
-
 /**
  * Pixi-free presentation camera controller: manages dialogue zoom/framing,
  * Ink camera directives, damped trauma shake, and depth parallax while keeping
@@ -50,7 +46,6 @@ export class CameraDirector {
   private lastState: State | undefined;
   private _framing: CameraFraming = "follow";
   private _shakeOffset: Point = { x: 0, y: 0 };
-
   get camera(): Point | undefined { return this._camera; }
   get zoom(): number { return this._zoom; }
   get framing(): CameraFraming { return this._framing; }

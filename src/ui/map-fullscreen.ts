@@ -19,15 +19,13 @@ import { MAP_KEY_PAN_STEP, MAP_MAX_ZOOM, MAP_WORLD_HEIGHT, MAP_WORLD_WIDTH, MAP_
   zoomMapViewportAt, type MapViewport } from "../core/map-viewport";
 export type FullscreenMapOptions = {
   onVisibilityChange?: (open: boolean) => void; onSelectLand?: (landId: string | null) => void;
-  onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void;
-};
+  onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void; };
 export type FullscreenMapOverlay = {
   root: HTMLDivElement; open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void;
   close: () => void; isOpen: () => boolean; sync: (view: JournalMapView | null) => void;
   handleKeydown: (event: KeyboardEvent) => boolean; panDirection: (dir: MapPanDirection) => boolean;
   zoomStep: (delta: -1 | 1) => boolean; stepFilter: (delta: -1 | 1) => boolean;
-  stepLand: (delta: -1 | 1) => boolean; centerOnGoal: () => boolean;
-};
+  stepLand: (delta: -1 | 1) => boolean; centerOnGoal: () => boolean; };
 const LANDMARKS_AUTO_ZOOM = 1.15;
 export function createFullscreenMapOverlay(options?: FullscreenMapOptions): FullscreenMapOverlay {
   const overlay = element("div", "map-fs-overlay"); overlay.hidden = true; overlay.tabIndex = -1;
@@ -249,16 +247,13 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     }
     return false;
   };
-  return {
-    root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync, panDirection,
-    zoomStep, stepFilter, stepLand,
-    centerOnGoal: () => (overlay.hidden ? false : (centerOnGoal(), true)),
-    open: (view, trigger) => {
+  return { root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync, panDirection,
+    zoomStep, stepFilter, stepLand, centerOnGoal: () => overlay.hidden ? false
+      : (centerOnGoal(), true), open: (view, trigger) => {
       if (view === null) return;
       returnFocus = trigger ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       landmarksOverride = null; selection = null; hud.setCollapsed(false); overlay.hidden = false;
       document.documentElement.dataset.mapFullscreen = "open"; renderWorld(view); fitAll();
       overlay.focus({ preventScroll: true }); options?.onVisibilityChange?.(true);
-    }, };
-}
+    } }; }

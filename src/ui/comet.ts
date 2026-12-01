@@ -9,7 +9,6 @@ import { cometFrame, layoutComet, type CometLayout, type Rect } from "./comet-la
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold, resolveCometLaneStep } from "./pointer-hold";
 import type { CometCalibration, CometView } from "../core";
-
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type CometInfo = {
   game: "comet"; phase: string; machine: Box; field: Box; marquee: Box; hud: Box | null;
@@ -19,7 +18,6 @@ export type CometInfo = {
   // The keys' caps that show (none on touch).
   keys: Box[]; score: string;
 };
-
 // The screen's night: tiny stars at fixed places (shares of the field), so a
 // screenshot is the same every time.
 const twinkles = Array.from({ length: 30 }, (_, index) => ({
@@ -27,7 +25,6 @@ const twinkles = Array.from({ length: 30 }, (_, index) => ({
   y: (0.071 + index * 0.7548776662) % 1,
   size: index % 3 === 0 ? 3 : 2,
 }));
-
 const svg = "http://www.w3.org/2000/svg";
 
 // The Comet Cruise close-up (spec 8.2): the painted teal cabinet, the run drawn

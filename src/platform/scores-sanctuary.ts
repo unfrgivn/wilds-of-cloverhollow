@@ -1,6 +1,5 @@
 import { arp, chord, padBars, phrase, pulseBars, stepBass, waltzAccomp, type NoteEvent,
   type Score } from "./scores-helpers";
-
 function fiestaStrum(bars: readonly (readonly number[])[]): NoteEvent[] {
   const out: NoteEvent[] = [];
   bars.forEach((triad, bar) => {
@@ -10,7 +9,6 @@ function fiestaStrum(bars: readonly (readonly number[])[]): NoteEvent[] {
   });
   return out;
 }
-
 function fiestaBass(
   bars: readonly (readonly [root: number, fifth: number, lead: number])[],
 ): NoteEvent[] {
@@ -21,7 +19,6 @@ function fiestaBass(
   });
   return out;
 }
-
 // 28. Summit: "Above the Pines" — 90 BPM, 3/4 G major soaring alpine vista waltz (16 bars)
 const summitScore: Score = {
   bpm: 90, stepsPerBar: 12, bars: 16,

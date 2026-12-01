@@ -12,7 +12,6 @@ export { bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, jour
   type JukeboxMeta, type JournalControlTools, type JournalControlsLines,
   type JournalControlsTools, type JournalInputMode, type JournalOptionsCallbacks,
   type JournalOptionsHandlers, type JournalOptionsView };
-
 export type JournalOptionsPage = {
   root: HTMLElement;
   soundPage: HTMLElement;
@@ -27,7 +26,6 @@ export type JournalOptionsPage = {
   resetJukeboxIfBrowsing: () => boolean;
   render: (view: JournalOptionsView) => void;
 };
-
 export function makeSliderButton(className: string, ariaLabel: string): {
   button: HTMLButtonElement;
   value: HTMLSpanElement;
@@ -45,7 +43,6 @@ export function makeSliderButton(className: string, ariaLabel: string): {
   button.append(value);
   return { button, value };
 }
-
 /** Creates the two-page open-book OPTIONS spread (Sound & Music on the left, Gameplay right). */
 export function createJournalOptionsPage(options: {
   sliderSteppers: Map<EventTarget, (direction: -1 | 1) => void>;
@@ -79,7 +76,6 @@ export function createJournalOptionsPage(options: {
   nextTrack.title = "Next track (] / →)";
   jukebox.append(prevTrack, nowPlaying, nextTrack);
   optionsHead.append(optionsHeading, jukebox);
-
   const soundList = element("div", "journal-options-list");
   const optSfx = makeJournalButton("journal-opt-toggle journal-opt-sfx", "Toggle sound effects");
   optSfx.title = "Toggle sound effects (M)";

@@ -44,23 +44,19 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     selected: TitleChoiceId = deps.initialMode === "continue" ? "continue" : "new-game",
     lastInputMode: "keyboard" | "gamepad" = "keyboard", lastTouchActive = false,
     prevPadFrame: ActionFrame = blankInput(), padSeeded = false, busy = false;
-
   const buildBookmarksView = (open: boolean): SaveBookmarksView => {
     const activeSlot = deps.slotManager.activeSlot();
     const summaries = deps.slotManager.summaries(deps.world, deps.minigameRecords());
     const toCard = (summary: (typeof summaries)[number]): SaveBookmarkCardView => {
       const expression: PortraitExpression = summary.crown !== "none" ? "happy" : "neutral";
-      return {
-        summary, active: summary.slot === activeSlot,
+      return { summary, active: summary.slot === activeSlot,
         portraits: summary.partyMemberIds.slice(0, 4).map((id) => ({
           id, name: partyMemberName(deps.world, id), image: deps.speakerPortrait(id, expression),
-        })),
-      };
+        })) };
     };
-    return {
-      open, activeSlot, slots: [toCard(summaries[0]), toCard(summaries[1]), toCard(summaries[2])],
-      inputMode: lastInputMode, touchActive: lastTouchActive,
-    };
+    return { open, activeSlot,
+      slots: [toCard(summaries[0]), toCard(summaries[1]), toCard(summaries[2])],
+      inputMode: lastInputMode, touchActive: lastTouchActive };
   };
   const closeBookmarksSilent = (): void => {
     if (bookmarks.isOpen()) bookmarks.close({ restoreFocus: false });
@@ -164,7 +160,6 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
   const chooseTitle = (choose: TitleChoiceId): void => applyTitle({ up: false, down: false,
     left: false, right: false, confirm: false, cancel: false, choose });
   deps.title.onChoose(chooseTitle); deps.title.onOpenBookmarks(openBookmarks);
-
   return {
     mode: () => mode,
     setMode: (nextMode) => {
@@ -229,18 +224,15 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
         if (event.repeat) return;
         if (event.code === "KeyB") {
           event.preventDefault(); event.stopPropagation();
-          if (mode === "confirm") {
-            applyTitle({
-              up: false, down: false, left: false, right: false, confirm: false, cancel: true,
-            });
-          } else openBookmarks();
+          if (mode === "confirm") applyTitle({
+            up: false, down: false, left: false, right: false, confirm: false, cancel: true });
+          else openBookmarks();
           return;
         }
         if (mode === "confirm" && event.code === "Backspace" && !event.shiftKey) {
           event.preventDefault(); event.stopPropagation();
           applyTitle({
-            up: false, down: false, left: false, right: false, confirm: false, cancel: true,
-          });
+            up: false, down: false, left: false, right: false, confirm: false, cancel: true });
           return;
         }
         if (mode === "continue") {

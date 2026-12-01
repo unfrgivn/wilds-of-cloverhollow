@@ -9,7 +9,6 @@ import {
   type MountedPlaygroundProp,
 } from "./playground-props";
 import type { VfxTextures } from "./vfx-textures";
-
 export {
   computePlaygroundEntityOverrides, playgroundRenderInfo, resolvePlaygroundVista,
   type PlaygroundActorOverride, type PlaygroundEntityOverrides, type PlaygroundRenderInfo,
@@ -18,12 +17,9 @@ export {
   mountPlaygroundProp, updateMountedPlaygroundProp,
   type MountedPlaygroundProp, type PlaygroundMountLayers,
 } from "./playground-props";
-
 export const PLAYGROUND_ATLAS_ALIAS = "playground-props-sheet";
 export const PLAYGROUND_ATLAS_URL = "assets/props/playground/playground.json";
-
 const FX_POOL_SIZE = 24;
-
 /**
  * PixiJS 8 renderer for Art Wave D3 Meadow Park Playground & Coastal/Pass World Props:
  * animated wooden swing-set with pendulum seat, coral slide, tilting companion seesaw,

@@ -27,7 +27,6 @@ export class PuzzleRenderer {
   private readonly solveSparklePool: Sprite[] = [];
   private readonly ownedSprites: Sprite[] = [];
   private props: MountedPuzzleProps = createEmptyPuzzleProps();
-
   constructor(
     private readonly vfx: VfxTextures,
     private readonly layers: { depth: Container; shadowLayer: Container },
@@ -45,14 +44,12 @@ export class PuzzleRenderer {
       this.solveSparklePool.push(sp); this.fxLayer.addChild(sp);
     }
   }
-
   private track(sprite: Sprite): Sprite { this.ownedSprites.push(sprite); return sprite; }
   clear(): void {
     for (const sprite of this.ownedSprites) sprite.destroy();
     this.ownedSprites.length = 0; this.props = createEmptyPuzzleProps();
     this.hideFx(); this.groundLayer.visible = false;
   }
-
   mountArea(area: Area): void {
     this.clear();
     if (area.puzzles === undefined) return;
@@ -60,7 +57,6 @@ export class PuzzleRenderer {
       depth: this.layers.depth, shadowLayer: this.layers.shadowLayer };
     this.props = mountAreaPuzzleProps(area.puzzles, this.vfx, layers, (s) => this.track(s));
   }
-
   private hideFx(): void {
     this.fxLayer.visible = false; this.beamGraphics.clear(); this.lassoGraphics.clear();
     for (const glow of this.beamGlowPool) glow.visible = false;

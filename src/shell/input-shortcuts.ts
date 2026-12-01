@@ -32,17 +32,14 @@ export type InputShortcutsDeps = GamepadShortcutsDeps & {
 export type ShortcutBindTarget = {
   addEventListener: {
     (type: "keydown" | "keyup", listener: (event: ShortcutKeyEvent) => void): void;
-    (type: "blur", listener: () => void): void;
-  };
-};
+    (type: "blur", listener: () => void): void; }; };
 export type InputShortcutsController = {
   inputMode: () => HudInputMode; resetInputMode: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => void;
   handleQaKeydown: (event: ShortcutKeyEvent) => void;
   handleQaKeyup: (event: ShortcutKeyEvent) => void; handleQaBlur: () => void;
   handleCancelEdge: (cancelSwallowed: boolean) => "none" | "swallow" | "consume-tick";
-  pollGamepad: () => void; bind: (target?: ShortcutBindTarget) => void;
-};
+  pollGamepad: () => void; bind: (target?: ShortcutBindTarget) => void; };
 /** Orchestrates shell keyboard, optional QA, and gamepad overlay/journal shortcuts. */
 export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsController {
   let lastInputMode: HudInputMode = "keyboard";
@@ -99,21 +96,17 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       }
     }
     if (event.repeat && noMod && event.code === "Tab" && canBattlePeek(ctx) &&
-      (ctx.state.battle?.foes?.filter((f) => !f.soothed).length ?? 0) >= 2) {
-      event.preventDefault(); event.stopPropagation(); return;
-    }
-    if (event.repeat && noMod && event.code === "Backspace" && deps.getBattlePeekOpen()) {
-      event.preventDefault(); event.stopPropagation(); return;
-    }
-    if (event.repeat) return;
-    if (!noMod && event.code !== "Escape") return;
+      (ctx.state.battle?.foes?.filter((f) => !f.soothed).length ?? 0) >= 2)
+      { event.preventDefault(); event.stopPropagation(); return; }
+    if (event.repeat && noMod && event.code === "Backspace" && deps.getBattlePeekOpen())
+      { event.preventDefault(); event.stopPropagation(); return; }
+    if (event.repeat || (!noMod && event.code !== "Escape")) return;
     if (journalActive && !deps.journal.hasOpenOverlay()) {
       const pageDelta = (!event.shiftKey && event.code === "BracketLeft") || event.code === "PageUp"
         ? -1
         : (!event.shiftKey && event.code === "BracketRight") || event.code === "PageDown" ? 1 : 0;
-      if (pageDelta !== 0) {
-        event.preventDefault(); deps.journal.stepPage(pageDelta); deps.invalidate(); return;
-      }
+      if (pageDelta !== 0)
+        { event.preventDefault(); deps.journal.stepPage(pageDelta); deps.invalidate(); return; }
     }
     if (!event.shiftKey && event.code === "KeyH" && canAskMaddie(ctx)) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.onAskMaddie?.();

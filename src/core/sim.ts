@@ -34,9 +34,8 @@ import { blankInput, createState, levelUpEvents, moveDirection, npcFacing, solid
   triggerLock } from "./sim-state";
 import type { CozyWeatherMode } from "./weather";
 import { gardenDewBonusForWeather } from "./weather-effects";
-export {
-  BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, battleCommands, battleFoe,
-  battleParty, battleTurnRoster, battleView, blankInput, bossesCalmedCount, calmedFact,
+export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, battleCommands,
+  battleFoe, battleParty, battleTurnRoster, battleView, blankInput, bossesCalmedCount, calmedFact,
   closestPointOnPolygon, consumeTreat, createState, critterSeesPlayer, distanceToPolygon, faeBox,
   hiddenFraction, inkFacts, isBehindFacing, levelUpEvents, npcFacing, npcVisible,
   orderPartyContent, orderPartyIds, orderPartyMembers, partyCommand, partyLeader, partySlots,
@@ -46,13 +45,12 @@ export {
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
 export type StepOptions = { gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
   weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean };
-function stepTick(
-  world: World, state: State, input: ActionFrame, gentleTiming: boolean,
+function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
 ): { state: State; events: Event[] } {
-  if (state.finale === "credits") return {
-    state: { ...state, tick: state.tick + 1, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [] };
+  if (state.finale === "credits") return { state: { ...state, tick: state.tick + 1,
+    previousInput: { ...input }, motion: { ...state.motion, moving: false },
+    party: restingParty(state.party) }, events: [] };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
   if (state.battle !== null)
@@ -79,10 +77,9 @@ function stepTick(
     lanternEdge = input.lantern === true && state.previousInput.lantern !== true,
     fluteEdge = input.flute === true && state.previousInput.flute !== true,
     lassoEdge = input.lasso === true && state.previousInput.lasso !== true;
-  if (state.journalOpen) return {
-    state: { ...state, tick: state.tick + 1, journalOpen: !(cancelEdge || menuEdge),
-      previousInput: { ...input }, party: restingParty(state.party),
-      motion: { ...state.motion, moving: false } }, events: [] };
+  if (state.journalOpen) return { state: { ...state, tick: state.tick + 1,
+    journalOpen: !(cancelEdge || menuEdge), previousInput: { ...input },
+    party: restingParty(state.party), motion: { ...state.motion, moving: false } }, events: [] };
   if (state.playground?.active !== undefined && state.transition === null) {
     const solid = solidArea(world, state, area),
       stepped = stepPlaygroundActivity(world, area, solid, state, input);
@@ -149,12 +146,10 @@ function stepTick(
       const revealed = afterArrival(world, arrived);
       return { state: { ...revealed, ...rollWild(world, revealed, targetArea) }, events: [] };
     }
-    return { state: {
-      ...state, tick: state.tick + 1, previousInput: { ...input },
+    return { state: { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false },
       transition: transition.phase === "in" && elapsed >= limit ? null : { ...transition, elapsed },
-      backLink: state.backLink?.direction === held ? state.backLink : undefined,
-    }, events: [] };
+      backLink: state.backLink?.direction === held ? state.backLink : undefined }, events: [] };
   }
   let restHealEvent: Extract<Event, { type: "rest-heal" }> | null = null;
   if (input.confirm && !state.previousInput.confirm) {
@@ -214,15 +209,13 @@ function stepTick(
   const party = trigger === undefined
     ? stepParty(world, solid, baseState, player, displacement > 0.0001)
     : haltedParty(baseState.party);
-  const nextState: State = {
-    ...baseState, tick: baseState.tick + 1, player, facing, previousInput: { ...input },
-    motion: { distance: baseState.motion.distance + displacement,
+  const nextState: State = { ...baseState, tick: baseState.tick + 1, player, facing,
+    previousInput: { ...input }, motion: { distance: baseState.motion.distance + displacement,
       moving: trigger === undefined && displacement > 0.0001 },
     transition: door === undefined ? null : { target: door.target, phase: "out", elapsed: 0 },
     ink: knock === undefined ? baseState.ink : knock.result.ink,
     dialogue: knock === undefined ? baseState.dialogue : dialogueState(knock.knot, knock.result),
-    party, wild: moved.wild, rng: moved.rng, backLink,
-  };
+    party, wild: moved.wild, rng: moved.rng, backLink };
   const afterPuzzles = trigger === undefined &&
     (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
     ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
@@ -233,9 +226,8 @@ function stepTick(
   return { state: knock === undefined ? resolvedState
     : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []), events };
 }
-export function step(
-  world: World, state: State, input: ActionFrame, options?: StepOptions,
-): { state: State; events: Event[] } {
+export function step(world: World, state: State, input: ActionFrame,
+  options?: StepOptions): { state: State; events: Event[] } {
   const weatherMode = options?.weatherMode ?? "clear",
     result = stepTick(world, state, input, options?.gentleTiming === true, options?.textSpeed,
       weatherMode, options?.bossSignatureChecks === true),

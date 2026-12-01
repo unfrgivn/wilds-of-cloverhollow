@@ -13,14 +13,12 @@ export type SaveBookmarksCallbacks = {
   onPlay: (slot: SlotIndex) => void; onStartFresh: (slot: SlotIndex) => void;
   onCopy: (from: SlotIndex, to: SlotIndex) => void; onErase: (slot: SlotIndex) => void;
   onClose: () => void; onNavigate?: () => void;
-  onFeedback?: (cue: SaveBookmarkFeedbackCue) => void;
-};
+  onFeedback?: (cue: SaveBookmarkFeedbackCue) => void; };
 export type SaveBookmarksOverlay = {
   render: (view: SaveBookmarksView) => void; isOpen: () => boolean;
   open: (trigger?: HTMLElement | null) => void; close: (opts?: { restoreFocus?: boolean }) => void;
   announce: (message: string) => void; handleKeydown: (event: KeyboardEvent) => boolean;
-  stepGamepad: (frame: ActionFrame, previous: ActionFrame, bumperStep?: -1 | 0 | 1) => boolean;
-};
+  stepGamepad: (frame: ActionFrame, previous: ActionFrame, bumperStep?: -1 | 0 | 1) => boolean; };
 type NavAction = "up" | "down" | "left" | "right" | "confirm" | "cancel";
 const stepSlot = (slot: SlotIndex, delta: -1 | 1): SlotIndex =>
   BOOKMARK_SLOTS[(BOOKMARK_SLOTS.indexOf(slot) + delta + 3) % 3] ?? 1;
@@ -183,15 +181,12 @@ export function createSaveBookmarks(
       else cardPrimaryButton(selectedSlot).click();
     }
   };
-  return {
-    isOpen: () => openFlag,
-    open: (trigger) => {
+  return { isOpen: () => openFlag, open: (trigger) => {
       triggerEl = trigger !== undefined ? trigger
         : document.activeElement instanceof HTMLElement ? document.activeElement : null;
       resetPrompt(); openFlag = true; needsInitialFocus = true; overlay.hidden = false;
       if (lastView !== null) nav(lastView.activeSlot);
-    },
-    close: (options) => {
+    }, close: (options) => {
       const restore = options?.restoreFocus ?? true, target = triggerEl; triggerEl = null;
       resetPrompt(); openFlag = false; needsInitialFocus = false; overlay.hidden = true;
       if (restore && target !== null && target.isConnected) target.focus({ preventScroll: true });
@@ -260,5 +255,4 @@ export function createSaveBookmarks(
       if (frame.confirm && !prev.confirm) return (performNav("confirm"), true);
       return prompt === null && frame.menu && !prev.menu
         ? (openCopyForSelected() || callbacks.onClose(), true) : false;
-    }, };
-}
+    } }; }

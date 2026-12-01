@@ -16,7 +16,6 @@ export type EntityLayerContainers = {
 };
 export type CritterFrameInfo = { id: string; kind: string; frame: string; x: number; y: number };
 export type AmbientFrameInfo = { id: string; x: number; y: number; frame: number };
-
 export function applyShadow(sprite: Sprite, shadow: ShadowTransform): void {
   sprite.position.set(shadow.x, shadow.y); sprite.width = shadow.width;
   sprite.height = shadow.height; sprite.alpha = shadow.alpha;
@@ -32,14 +31,12 @@ export function spriteFigures(sprites: readonly Sprite[]): Rect[] {
       return { x0, y0, x1: x0 + width, y1: y0 + height };
     });
 }
-
 export type CalmedCritterNpcParams = {
   world: World; state: State; npc: Area["npcs"][number]; npcIndex: number;
   sprite: Sprite; shadow: Sprite | null; livePos: Point; shadowAlpha: number;
   livingMotion: boolean; reducedMotion: boolean; overrideFacing?: Direction;
   sanctuaryHop: { npcId: string; elapsed: number } | null;
 };
-
 export function renderCalmedCritterNpc(
   p: CalmedCritterNpcParams,
 ): { id: string; frame: string; facing: string } | null {
@@ -73,7 +70,6 @@ export function renderCalmedCritterNpc(
   }
   return { id: p.npc.id, frame: "calm_idle_01", facing };
 }
-
 /**
  * Owns overworld chaos/calm critter sprites (bodies, auras, contact shadows)
  * and ambient flyer pools (sprites, butterfly shadows, fairy-light glows).
@@ -89,7 +85,6 @@ export class OverworldCritterAmbientLayer {
     glow: Sprite | null;
   }[] = [];
   private ambientFrames: AmbientFrameInfo[] = [];
-
   constructor(
     private readonly world: World,
     private readonly vfx: VfxTextures,

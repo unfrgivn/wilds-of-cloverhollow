@@ -144,11 +144,7 @@ const meadowParkScore: Score = {
       [48, 52, 55, 52], [41, 45, 48, 45], [43, 47, 50, 47], [48, 52, 55, 50],
       [45, 48, 52, 48], [50, 45, 41, 45], [43, 47, 50, 53], [48, 52, 55, 52],
       [41, 45, 48, 52], [43, 47, 50, 55], [40, 43, 47, 52], [45, 48, 52, 48],
-      [50, 45, 48, 45], [41, 45, 48, 50], [43, 47, 50, 43], [48, 52, 55, 48],
-    ]) },
-  ],
-};
-
+      [50, 45, 48, 45], [41, 45, 48, 50], [43, 47, 50, 43], [48, 52, 55, 48] ]) } ] };
 // 39. Coastal Trail: "Sea-Glass Breeze" — 102 BPM, 4/4 D major breezy boardwalk kalimba (16 bars)
 const coastalTrailScore: Score = {
   bpm: 102, stepsPerBar: 16, bars: 16,
@@ -256,8 +252,6 @@ const mistyPathScore: Score = {
         [45, 52], [45, 50], [43, 50], [40, 47], [45, 52], [48, 43], [38, 45], [40, 47],
         [42, 50], [43, 50], [45, 52], [47, 42], [48, 43], [38, 45], [40, 47], [45, 45],
       ], 12, 8, 6, 3, 0.6, 0.5) } ] };
-
 export const wave3Scores = {
   "morning-home": morningHomeScore, "meadow-park": meadowParkScore,
-  "coastal-trail": coastalTrailScore, "misty-path": mistyPathScore,
-};
+  "coastal-trail": coastalTrailScore, "misty-path": mistyPathScore };

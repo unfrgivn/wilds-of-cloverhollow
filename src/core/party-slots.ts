@@ -10,13 +10,11 @@ const CHAINED_CANDIDATE_OFFSETS: readonly (readonly [number, number])[] = [
   [72, -56], [72, 56], [96, -80], [96, 80], [108, -100], [108, 100],
   [120, -30], [120, 30], [150, -150], [150, 150], [180, -60], [180, 60],
 ];
-
 export function partyContent(world: World, id: string): PartyContent {
   const content = world.party[id];
   if (content === undefined) throw new Error(`Unknown party member: ${id}`);
   return content;
 }
-
 // Canonical party ordering (spec 5): standing/human friends (`sits === false`)
 // always walk ahead of pet/animal companions (`sits === true`), preserving
 // relative order within each group.

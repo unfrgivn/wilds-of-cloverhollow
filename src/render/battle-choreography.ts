@@ -19,7 +19,6 @@ import {
   isDualComboActive, isRecoverTheater, isTalkTheater,
   radialBurst, type BattleStageMood, type BattleVfxParticle,
 } from "./battle-vfx";
-
 export {
   applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
   applyLassoThrowChoreography, battleStageMood, puffLevel,
@@ -43,13 +42,11 @@ export {
   emitTier3UltimateVfx, isTier3SkillId, TIER3_SIGNATURE_SKILL_IDS, TIER3_SKILL_PALETTES,
   type Tier3SkillId,
 } from "./battle-skill-vfx";
-
 export type BattleChoreography = {
   fae: MotionPose & { tintFlash: number }; party: Record<string, MotionPose>;
   critter: MotionPose; stageShake: { x: number; y: number }; auraScaleBoost: number;
   hitStop: boolean; stageMood: BattleStageMood; vfx: BattleVfxParticle[];
 };
-
 export function computeBattleChoreography(
   battle: Battle, view: BattleView | null, tick: number, partyIds: readonly string[],
   partyCommands: Readonly<Record<string, string | null>>, reducedMotion = false,

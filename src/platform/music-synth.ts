@@ -7,7 +7,6 @@ export function scheduleInstrumentNote(
 ): void {
   const amp = Math.max(0.001, Math.min(1, note.gain * note.velocity));
   const freq = midiToHz(note.midi);
-
   if (note.voice === "shaker") {
     const dur = Math.min(0.05, Math.max(0.025, duration * 0.5));
     const src = context.createBufferSource();
@@ -26,7 +25,6 @@ export function scheduleInstrumentNote(
     src.start(start); src.stop(start + dur + 0.01);
     return;
   }
-
   if (note.voice === "woodblock") {
     const dur = 0.065;
     const osc = context.createOscillator();
@@ -56,7 +54,6 @@ export function scheduleInstrumentNote(
     osc.stop(start + dur + 0.01); click.stop(start + 0.025);
     return;
   }
-
   if (note.voice === "piano") {
     const end = start + duration + 0.28;
     const osc1 = context.createOscillator();

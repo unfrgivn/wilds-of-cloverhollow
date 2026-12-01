@@ -29,7 +29,6 @@ export { areaEntityAtlases, createAndMountViewScene, mountAreaIntoScene, resetSc
 export type RenderOptions = {
   paused?: boolean; alpha?: number; previousState?: State; titleClock?: number;
 };
-
 export class GameView {
   readonly root = new Container(); readonly ready: Promise<void>;
   private readonly sys: GameViewSystems; private readonly cameraDirector = new CameraDirector();
@@ -38,11 +37,8 @@ export class GameView {
   private areaView: AreaView | undefined; private viewWidth = 960; private viewHeight = 720;
   private petReaction: { id: string; startTick: number } | null = null;
   private restingSpot: { spot: RestSpot; startTick: number } | null = null;
-
-  constructor(
-    private readonly world: World,
-    options: { debugLabel: boolean; renderer: Renderer; onAssetReady?: () => void },
-  ) {
+  constructor(private readonly world: World,
+    options: { debugLabel: boolean; renderer: Renderer; onAssetReady?: () => void }) {
     this.sys = createAndMountViewScene(this.world, this.root, options);
     this.ready = this.sys.assets.loadPermanentSheets();
   }
@@ -98,10 +94,8 @@ export class GameView {
   }
   clearGuidingButterfly(): void { this.sys.guidingButterfly.clear(); }
   isGuidingButterflyActive(): boolean { return this.sys.guidingButterfly.isActive(); }
-
-  render(
-    state: State, width: number, height: number, resolution: number, options?: RenderOptions,
-  ): void {
+  render(state: State, width: number, height: number, resolution: number,
+    options?: RenderOptions): void {
     const area = this.world.areas[state.area];
     if (area === undefined) return;
     this.resize(width, height);

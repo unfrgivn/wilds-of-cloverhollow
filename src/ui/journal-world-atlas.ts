@@ -12,11 +12,8 @@ import type { StarGemEntry } from "../core/journal";
 import type { JukeboxTrack } from "../core/music";
 import type { WorldAtlasEntry, WorldAtlasSummary } from "../core/world-atlas";
 import { getVisitedAreas, subscribeVisitedAreas } from "../platform/visited-areas";
-
-export {
-  filterWorldAtlasEntries, formatExploredAtlasCount, stepWorldAtlasFilter,
-  WORLD_ATLAS_COMPASS_MARKUP, worldAtlasFilterOrder, type WorldAtlasFilter,
-};
+export { filterWorldAtlasEntries, formatExploredAtlasCount, stepWorldAtlasFilter,
+  WORLD_ATLAS_COMPASS_MARKUP, worldAtlasFilterOrder, type WorldAtlasFilter };
 export type JournalWorldAtlasOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
   onClose?: () => void; onStep?: () => void; onFilterChange?: () => void;
@@ -30,11 +27,9 @@ export type JournalWorldAtlasModal = {
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 /** Creates Fae & Jordan's illustrated 54-Area World Explorer Atlas modal in Fae's Journal. */
-export function createJournalWorldAtlas(
-  options?: JournalWorldAtlasOptions,
-): JournalWorldAtlasModal {
+export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
+  JournalWorldAtlasModal {
   const shell = buildWorldAtlasShell();
   const { overlay, card, unvisitedBtn, closeBtn, grid, spotSlot, treasuresBtn } = shell;
   let openState = false; let activeFilter: WorldAtlasFilter = "all"; let unvisitedOnly = false;
@@ -167,7 +162,6 @@ export function createJournalWorldAtlas(
   subscribeVisitedAreas(() => {
     if (openState && latestSummary !== undefined) renderModal(latestSummary);
   });
-
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;

@@ -1,5 +1,4 @@
 import { arp, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
-
 // 24. Cabin: "Timber & Tea" — 92 BPM, 3/4 A major cozy alpine folk air (16 bars)
 const cabinScore: Score = {
   bpm: 92, stepsPerBar: 12, bars: 16,
@@ -64,11 +63,7 @@ const cabinScore: Score = {
         [96, 38, 6, 0.64], [104, 45, 3, 0.52], [108, 40, 6, 0.64], [116, 47, 3, 0.52],
         [120, 49, 6, 0.62], [128, 44, 3, 0.5], [132, 42, 6, 0.62], [140, 49, 3, 0.5],
         [144, 47, 6, 0.62], [152, 42, 3, 0.5], [156, 38, 6, 0.64], [164, 45, 3, 0.52],
-        [168, 40, 6, 0.64], [176, 47, 3, 0.54], [180, 45, 10, 0.66],
-      ] },
-  ],
-};
-
+        [168, 40, 6, 0.64], [176, 47, 3, 0.54], [180, 45, 10, 0.66] ] } ] };
 // 32. Heart-to-Heart: "Warm Hearth Hearts" — 84 BPM, 3/4 Eb major storybook waltz (16 bars)
 const heartsScore: Score = {
   bpm: 84, stepsPerBar: 12, bars: 16,
@@ -136,11 +131,7 @@ const heartsScore: Score = {
         [51, 55, 58], [50, 53, 58], [48, 55, 58], [46, 55, 58],
         [56, 60, 63], [55, 58, 63], [53, 56, 60], [46, 56, 60],
         [56, 60, 63], [55, 58, 62], [48, 55, 58], [53, 56, 60],
-        [56, 60, 63], [55, 58, 63], [53, 56, 62], [51, 55, 58],
-      ], 12, 0.3) },
-  ],
-};
-
+        [56, 60, 63], [55, 58, 63], [53, 56, 62], [51, 55, 58] ], 12, 0.3) } ] };
 // 33. Boss Encore: "Starlight Encore!" — 132 BPM, 4/4 E minor / G major chamber remix (16 bars)
 const encoreScore: Score = {
   bpm: 132, stepsPerBar: 16, bars: 16,
@@ -256,9 +247,5 @@ const encoreScore: Score = {
       ] },
     { voice: "shaker", gain: 0.24, notes: pulseBars(16, 16, [
         [0, 80, 1, 0.42], [4, 78, 1, 0.34], [6, 80, 1, 0.38],
-        [8, 80, 1, 0.44], [12, 78, 1, 0.36], [14, 80, 1, 0.4],
-      ]) },
-  ],
-};
-
+        [8, 80, 1, 0.44], [12, 78, 1, 0.36], [14, 80, 1, 0.4] ]) } ] };
 export const roomScores = { cabin: cabinScore, hearts: heartsScore, encore: encoreScore };

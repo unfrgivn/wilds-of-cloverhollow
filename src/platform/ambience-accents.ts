@@ -8,7 +8,6 @@ export type AmbienceAccentSynth = {
   playMountainGust: (target: GainNode, pan: number) => void;
   playArcadeChime: (target: GainNode, pan: number) => void;
 };
-
 /**
  * Periodic stereo-panned acoustic accent synthesizers layered softly over each
  * area's continuous Web Audio ambience bed.
@@ -27,7 +26,6 @@ export function createAmbienceAccents(
     panner.connect(target);
     return { input: panner, cleanup: () => { panner.disconnect(); } };
   };
-
   const playBirdChirp = (target: GainNode, pan: number, peakGain = 0.11): void => {
     const pentatonic = [1046.5, 1174.66, 1318.51, 1567.98, 1760];
     const base = pentatonic[Math.floor(Math.random() * pentatonic.length)] ?? 1318.51;
@@ -56,7 +54,6 @@ export function createAmbienceAccents(
       osc.stop(start + 0.14);
     }
   };
-
   const playWaveShimmer = (target: GainNode, pan: number): void => {
     const now = context.currentTime + 0.02;
     const output = createAccentOutput(target, pan, now);
@@ -79,7 +76,6 @@ export function createAmbienceAccents(
     };
     src.start(now, Math.random() * 1.5, 0.9);
   };
-
   const playHearthCrackle = (target: GainNode, pan: number): void => {
     const now = context.currentTime + 0.01;
     const output = createAccentOutput(target, pan, now);
@@ -101,7 +97,6 @@ export function createAmbienceAccents(
     };
     src.start(now, Math.random() * 2, 0.04);
   };
-
   const playEnchantedChime = (target: GainNode, pan: number): void => {
     // F Lydian high twinkles (C6, D6, E6, F6, G6, A6, B6)
     const freqs = [1046.5, 1174.66, 1318.51, 1396.91, 1567.98, 1760, 1975.53];

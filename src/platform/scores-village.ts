@@ -1,5 +1,4 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
-
 // 18. Lodge: "Hearth & Cocoa" — 100 BPM, 3/4 F major fireside chalet waltz (16 bars)
 const lodgeScore: Score = {
   bpm: 100, stepsPerBar: 12, bars: 16,
@@ -55,7 +54,6 @@ const lodgeScore: Score = {
         [55, 58, 62], [48, 55, 64], [53, 60, 65], [48, 58, 62],
         [46, 53, 65], [48, 55, 64], [57, 60, 64], [50, 57, 65],
         [55, 58, 65], [46, 55, 62], [48, 55, 64], [53, 60, 65] ], 12, 0.36) } ] };
-
 // 19. Clubhouse: "Our Secret Treehouse" — 108 BPM, 4/4 C major playful bounce (16 bars)
 const clubhouseScore: Score = {
   bpm: 108, stepsPerBar: 16, bars: 16,
@@ -149,10 +147,7 @@ const clubhouseScore: Score = {
         [240, 48, 6, 0.68], [248, 43, 4, 0.58], [252, 48, 3, 0.56],
       ] },
     { voice: "woodblock", gain: 0.24,
-      notes: pulseBars(16, 16, [[4, 76, 1, 0.42], [12, 76, 1, 0.44], [14, 81, 1, 0.28]]) },
-  ],
-};
-
+      notes: pulseBars(16, 16, [[4, 76, 1, 0.42], [12, 76, 1, 0.44], [14, 81, 1, 0.28]]) } ] };
 // 20. Fishing: "Docked by the Tide" — 84 BPM, 4/4 G major lazy sunlit dock sway (16 bars)
 const fishingScore: Score = {
   bpm: 84, stepsPerBar: 16, bars: 16,
@@ -260,5 +255,4 @@ const fishingScore: Score = {
         [60, 64, 67], [59, 62, 66], [57, 60, 64], [50, 57, 62],
         [52, 59, 62], [60, 64, 67], [57, 60, 62], [55, 59, 62] ], 16, 0.34) } ] };
 export const villageScores = {
-  fishing: fishingScore, lodge: lodgeScore, clubhouse: clubhouseScore,
-};
+  fishing: fishingScore, lodge: lodgeScore, clubhouse: clubhouseScore };

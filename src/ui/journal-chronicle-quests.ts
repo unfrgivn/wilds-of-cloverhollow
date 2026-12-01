@@ -136,13 +136,10 @@ type FilterBarConfig<TEntry, TFilter extends string> = {
 function createFilterBar<TEntry, TFilter extends string>(
   cfg: FilterBarConfig<TEntry, TFilter>,
 ): ChronicleFilterBar<TEntry, TFilter> {
-  const root = element("div", "journal-puzzle-filters");
-  root.hidden = true;
-  setAttribute(root, "role", "group");
-  setAttribute(root, "aria-label", cfg.groupLabel);
+  const root = element("div", "journal-puzzle-filters"); root.hidden = true;
+  setAttribute(root, "role", "group"); setAttribute(root, "aria-label", cfg.groupLabel);
   const items = cfg.defs.map((def) => {
-    const btn = element("button", "journal-puzzle-filter", root);
-    btn.type = "button";
+    const btn = element("button", "journal-puzzle-filter", root); btn.type = "button";
     btn.title = `Filter ${def.label} ${cfg.subjectPlural} (F / Shift+F)`;
     setAttribute(btn, cfg.dataAttr, def.id);
     setAttribute(btn, "aria-pressed", String(def.id === cfg.defaultId));
@@ -202,8 +199,14 @@ export function createSceneFilterBar(
 /** Builds a single hand-inked Town Quest card with portrait medallion & step badges. */
 export function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   const card = element("article", `journal-quest-card is-${quest.status}`);
+  const statusText = quest.status === "done" ? "Completed"
+    : quest.status === "active" ? "In Progress" : "Ready to Start";
+  const doneSteps = quest.steps.filter((step) => step.done).length;
+  const summary = `${quest.title} (${quest.giver} · ${quest.startArea}) — ${statusText} · ` +
+    `${doneSteps}/${quest.steps.length} steps · Reward: ${quest.rewardNote}`;
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-quest", quest.id); setAttribute(card, "data-quest-status", quest.status);
+  setAttribute(card, "aria-label", summary); card.title = summary;
   const head = element("div", "journal-quest-head", card);
   const castId = chronicleQuestPortraitCast(quest.id);
   if (castId !== null) head.append(createPortraitMedallion(
@@ -216,8 +219,7 @@ export function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   const pillCls = quest.status === "done" ? "journal-chronicle-pill is-done"
     : quest.status === "active" ? "journal-chronicle-pill is-active"
     : "journal-chronicle-pill is-muted";
-  element("span", pillCls, row).textContent = quest.status === "done" ? "✓ Completed"
-    : quest.status === "active" ? "In Progress" : "Ready to Start";
+  element("span", pillCls, row).textContent = quest.status === "done" ? "✓ Completed" : statusText;
   element("div", "journal-quest-sub", heading).textContent = `${quest.giver} · ${quest.startArea}`;
   const stepsRow = element("div", "journal-quest-steps", card);
   for (const step of quest.steps)
@@ -230,8 +232,13 @@ export function buildQuestCard(quest: TownQuestEntry): HTMLElement {
 /** Builds a single hand-inked Mystery Clue card for the detective corkboard grid. */
 export function buildClueCard(clue: MysteryClueEntry): HTMLElement {
   const card = element("article", `journal-clue-card ${clue.found ? "is-found" : "is-unfound"}`);
+  const titleText = clue.found ? clue.title : "Undiscovered Clue";
+  const detailText = clue.found ? clue.note : clue.hint;
+  const summary = clue.found ? `${clue.title} (${clue.areaLabel}) — Found · ${clue.note}`
+    : `Undiscovered Clue (${clue.areaLabel}) — ${clue.hint}`;
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-clue", clue.id); setAttribute(card, "data-clue-found", `${clue.found}`);
+  setAttribute(card, "aria-label", summary); card.title = summary;
   const badge = element("div", "journal-clue-badge", card);
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "journal-clue-svg"); svg.setAttribute("viewBox", "0 0 32 32");
@@ -240,19 +247,21 @@ export function buildClueCard(clue: MysteryClueEntry): HTMLElement {
   badge.append(svg);
   const copy = element("div", "journal-clue-copy", card);
   const row = element("div", "journal-chronicle-row", copy);
-  element("span", "journal-clue-title", row).textContent = clue.found ? clue.title
-    : "Undiscovered Clue";
+  element("span", "journal-clue-title", row).textContent = titleText;
   element("span", `journal-chronicle-pill ${clue.found ? "is-active" : "is-muted"}`, row)
     .textContent = clue.areaLabel;
-  element("p", "journal-clue-note", copy).textContent = clue.found ? clue.note : clue.hint;
+  element("p", "journal-clue-note", copy).textContent = detailText;
   return card;
 }
 
 /** Builds a single hand-inked Story Scene card for the Chronicle scenes grid. */
 export function buildSceneCard(sc: StorySceneEntry): HTMLElement {
   const card = element("article", `journal-scene-card ${sc.seen ? "is-seen" : "is-unseen"}`);
+  const summary = sc.seen ? `${sc.title} (${sc.areaLabel}) — Witnessed`
+    : `Undiscovered Story Scene (${sc.areaLabel}) — ${sc.hint}`;
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-scene", sc.id); setAttribute(card, "data-scene-seen", `${sc.seen}`);
+  setAttribute(card, "aria-label", summary); card.title = summary;
   const row = element("div", "journal-chronicle-row", card);
   element("span", "journal-scene-title", row).textContent = sc.seen ? sc.title : "???";
   element("span", `journal-chronicle-pill ${sc.seen ? "is-done" : "is-muted"}`, row)

@@ -5343,4 +5343,262 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke Valley Chronicle story banner Maddie expression, stops badge & 5-of-5 tooltips (M602)",
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const patchChronicleState = async (
+        target: typeof page,
+        vars: Record<string, boolean>,
+      ): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: { ...inkObj.variablesState, ...vars },
+        });
+        const payload = JSON.stringify({ version: 11, state: { ...cur, ink: nextInk } });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const openChronicle = async (target: typeof page): Promise<Locator> => {
+        await openMap(target);
+        await target.locator(".journal-treasures-btn").click();
+        await target.locator(".journal-chronicle-btn").click();
+        const card = target.locator(".journal-chronicle-card");
+        await expect(card).toBeVisible();
+        return card;
+      };
+
+      const checkBannerOverflow = async (card: Locator, viewportWidth: number): Promise<void> => {
+        const fit = await card.evaluate((node, vw) => {
+          const story = node.querySelector<HTMLElement>(".journal-chronicle-story");
+          const head = node.querySelector<HTMLElement>(".journal-chronicle-story-head");
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            storyOverflow: story === null ? -1 : story.scrollWidth - story.clientWidth,
+            headOverflow: head === null ? -1 : head.scrollWidth - head.clientWidth,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.storyOverflow).toBeLessThanOrEqual(1);
+        expect(fit.headOverflow).toBeLessThanOrEqual(1);
+      };
+
+      // 1. Desktop 1280x720: same-area (★ Here! + happy) -> multi-stop (2 stops + determined)
+      //    -> complete (★ Complete! + happy) + 5-of-5 Chronicle tab card aria-label & title.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await patchChronicleState(page, { ate_breakfast: true, sue_compass: true });
+
+      const hereCard = await openChronicle(page);
+      const hereStory = hereCard.locator(".journal-chronicle-story");
+      await expect(hereStory).toBeVisible();
+      await expect(hereStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+        "data-expression",
+        "happy",
+      );
+      await expect(hereStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      const hereStops = hereStory.locator(".journal-chronicle-stops");
+      await expect(hereStops).toHaveText("★ Here!");
+      await expect(hereStops).toHaveClass(/is-here/);
+      await expect(hereStops).toHaveAttribute(
+        "title",
+        "Objective is right here in this area!",
+      );
+      await checkBannerOverflow(hereCard, 1280);
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+
+      // Multi-stop route: Bedroom with ate_breakfast=true -> Bedroom -> Kitchen -> Plaza (2 stops)
+      await resetPaused(page, "new-game");
+      await patchChronicleState(page, {
+        ate_breakfast: true,
+        sue_compass: true,
+        star_chart_quest: true,
+        milo_beat_school: true,
+      });
+
+      const routeCard = await openChronicle(page);
+      const routeStory = routeCard.locator(".journal-chronicle-story");
+      await expect(routeStory).toBeVisible();
+      await expect(routeStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+        "data-expression",
+        "determined",
+      );
+      await expect(routeStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      const routeStops = routeStory.locator(".journal-chronicle-stops");
+      await expect(routeStops).toHaveText("2 stops");
+      await expect(routeStops).not.toHaveClass(/is-here/);
+      await expect(routeStops).toHaveAttribute("title", "2 stops away along Fae's route");
+      await expect(routeStory.locator(".journal-chronicle-route")).toBeVisible();
+      await checkBannerOverflow(routeCard, 1280);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m602-chronicle-maddie-stops-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Verify 5-of-5 Valley Chronicle tabs expose accessible aria-label + matching title tooltips.
+      const firstQuest = routeCard.locator(".journal-quest-card[aria-label][title]").first();
+      await expect(firstQuest).toBeVisible();
+      const questAria = (await firstQuest.getAttribute("aria-label")) ?? "";
+      expect(questAria).toMatch(
+        /— (Completed|In Progress|Ready to Start) · \d+\/\d+ steps · Reward: /,
+      );
+      await expect(firstQuest).toHaveAttribute("title", questAria);
+
+      await routeCard.locator('[data-chronicle-tab="clues"]').click();
+      const foundClue = routeCard
+        .locator('.journal-clue-card[data-clue-found="true"][aria-label][title]')
+        .first();
+      await expect(foundClue).toBeVisible();
+      const foundClueAria = (await foundClue.getAttribute("aria-label")) ?? "";
+      expect(foundClueAria).toMatch(/^.+ \(.+\) — Found · .+$/);
+      await expect(foundClue).toHaveAttribute("title", foundClueAria);
+      const unfoundClue = routeCard
+        .locator('.journal-clue-card[data-clue-found="false"][aria-label][title]')
+        .first();
+      await expect(unfoundClue).toBeVisible();
+      const unfoundClueAria = (await unfoundClue.getAttribute("aria-label")) ?? "";
+      expect(unfoundClueAria).toMatch(/^Undiscovered Clue \(.+\) — .+$/);
+      expect(unfoundClueAria).not.toMatch(/milo/i);
+      await expect(unfoundClue).toHaveAttribute("title", unfoundClueAria);
+
+      await routeCard.locator('[data-chronicle-tab="scenes"]').click();
+      const unseenScene = routeCard
+        .locator('.journal-scene-card[data-scene-seen="false"][aria-label][title]')
+        .first();
+      await expect(unseenScene).toBeVisible();
+      const unseenSceneAria = (await unseenScene.getAttribute("aria-label")) ?? "";
+      expect(unseenSceneAria).toMatch(/^Undiscovered Story Scene \(.+\) — .+$/);
+      expect(unseenSceneAria).not.toMatch(/milo/i);
+      await expect(unseenScene).toHaveAttribute("title", unseenSceneAria);
+
+      await routeCard.locator('[data-chronicle-tab="campaign"]').click();
+      const firstAct = routeCard.locator(".journal-act-card[aria-label][title]").first();
+      await expect(firstAct).toBeVisible();
+      const actAria = (await firstAct.getAttribute("aria-label")) ?? "";
+      await expect(firstAct).toHaveAttribute("title", actAria);
+
+      await routeCard.locator('[data-chronicle-tab="puzzles"]').click();
+      const firstPuzzle = routeCard.locator(".journal-puzzle-card[aria-label][title]").first();
+      await expect(firstPuzzle).toBeVisible();
+      const puzzleAria = (await firstPuzzle.getAttribute("aria-label")) ?? "";
+      expect(puzzleAria).toMatch(/^.+ \(.+\) — (Solved|Unsolved) · .+ · .+$/);
+      await expect(firstPuzzle).toHaveAttribute("title", puzzleAria);
+
+      // Complete story state -> ★ Complete! + happy Maddie medallion.
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      await patchChronicleState(page, {
+        milo_revealed: true,
+        festival_toast_done: true,
+        gem_park: true,
+        gem_bay: true,
+        gem_trail: true,
+        gem_pass: true,
+        gem_cavern: true,
+        gem_woods: true,
+        gem_hills: true,
+        gem_reward_all: true,
+      });
+      const completeCard = await openChronicle(page);
+      const completeStory = completeCard.locator(".journal-chronicle-story");
+      await expect(completeStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+        "data-expression",
+        "happy",
+      );
+      await expect(completeStory.locator(".journal-chronicle-stops")).toHaveText("★ Complete!");
+      await expect(completeStory.locator(".journal-chronicle-stops")).toHaveClass(/is-here/);
+      await expect(completeStory.locator(".journal-chronicle-stops")).toHaveAttribute(
+        "title",
+        "Main story complete!",
+      );
+
+      // 2. Phone touch 874x402: determined Maddie medallion + 2 stops badge with 0 overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "new-game");
+        await patchChronicleState(phonePage, {
+          ate_breakfast: true,
+          sue_compass: true,
+          star_chart_quest: true,
+          milo_beat_school: true,
+        });
+        const phoneCard = await openChronicle(phonePage);
+        const phoneStory = phoneCard.locator(".journal-chronicle-story");
+        await expect(phoneStory).toBeVisible();
+        await expect(phoneStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+          "data-expression",
+          "determined",
+        );
+        await expect(phoneStory.locator(".journal-chronicle-maddie")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+        const phoneStops = phoneStory.locator(".journal-chronicle-stops");
+        await expect(phoneStops).toHaveText("2 stops");
+        await expect(phoneStops).toHaveAttribute("title", "2 stops away along Fae's route");
+        await checkBannerOverflow(phoneCard, 874);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m602-chronicle-maddie-stops-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

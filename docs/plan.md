@@ -19349,6 +19349,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, `tests/unit/platform/shell-lifecycle.test.ts`, `tests/unit/economy/minigames.test.ts`, and Chromium + WebKit domain e2e (`economy-clubhouse`, `minigames`, `puzzles-playground`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `407/407` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 53/53 Chromium & WebKit (`economy-clubhouse`, `minigames`, `puzzles-playground`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 603: Valley Chronicle Pinned Story Banner Living Maddie Polish (Expression-Reactive Medallion & Live Route Stops Badge in `src/ui/journal-chronicle-story.ts`, `src/ui/journal-chronicle.css`) + Complete 5-of-5 Valley Chronicle Tab Card Accessible Summaries & Hover Tooltips (`src/ui/journal-chronicle-puzzles.ts`, `src/ui/journal-chronicle-quests.ts`) **Status:** ✅ Completed (2026-11-30)
+- Elevates Valley Chronicle's pinned Main Story Guidance Banner to full visual
+  & living-companion parity with Ask Maddie's HUD bubble while closing
+  accessible card summaries & desktop hover tooltips across **ALL 5-of-5 Valley
+  Chronicle tabs** (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act
+  Story`, `Spatial Puzzles`):
+  - **Living Maddie Story Banner (`src/ui/journal-chronicle-story.ts` `150 <
+    155`, `src/ui/journal-chronicle.css` `802`):** exported pure
+    `chronicleMaddieExpression` (`"happy"` when here/complete, `"determined"`
+    on multi-stop routes, zero-churn portrait swap with `data-expression`) and
+    pure `formatChronicleStopsBadge` (`★ Complete!` / `★ Here!` / `N stops`,
+    honey-cream pill turning sage-emerald `.is-here` + descriptive `title`),
+    verified cleanly across `1280×720` and `874×402` phone touch with
+    `@media (forced-colors: active)` parity.
+  - **5-of-5 Chronicle Card Summaries & Tooltips
+    (`src/ui/journal-chronicle-puzzles.ts` `130 < 132`,
+    `src/ui/journal-chronicle-quests.ts` `272 <= 274`):** exported pure
+    `formatPuzzleCardSummary` wiring `aria-label` + `title` onto all 37
+    `.journal-puzzle-card` items, and mirrored strict `spec.md` §1.2
+    Milo-nameless `aria-label` + `title` summaries onto `buildQuestCard`,
+    `buildClueCard`, and `buildSceneCard`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m602-chronicle-maddie-stops-1280.jpg` and
+  `m602-chronicle-maddie-stops-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 405 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB`, max
+  non-vendor `430.61 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 28/28
+  Chromium `journal-map`, 5/5 Chromium `accessibility-ui`, and WebKit `@smoke`
+  (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
 
 

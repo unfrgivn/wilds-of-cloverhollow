@@ -96,13 +96,24 @@ export function describePuzzlesTab(puzzles: PuzzleLedgerSummary | undefined): Pu
   };
 }
 
+/** Formats a crisp accessible summary & hover tooltip for a Valley Spatial Puzzle card. */
+export function formatPuzzleCardSummary(
+  entry: Pick<PuzzleLedgerEntry, "title" | "areaName" | "solved" | "mechanics" | "rewardLabel">,
+): string {
+  const status = entry.solved ? "Solved" : "Unsolved";
+  return `${entry.title} (${entry.areaName}) — ${status} · ` +
+    `${entry.mechanics.join(", ")} · ${entry.rewardLabel}`;
+}
+
 /** Builds a single hand-inked spatial puzzle card for the 2-column Puzzles Ledger grid. */
 export function buildPuzzleCard(entry: PuzzleLedgerEntry): HTMLElement {
   const statusCls = entry.solved ? "is-solved" : "is-unsolved";
   const card = element("article", `journal-puzzle-card ${statusCls}`);
+  const summary = formatPuzzleCardSummary(entry);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-puzzle", entry.id); setAttribute(card, "data-puzzle-area", entry.areaId);
   setAttribute(card, "data-puzzle-solved", String(entry.solved));
+  setAttribute(card, "aria-label", summary); setAttribute(card, "title", summary);
   card.style.setProperty("--puzzle-accent", entry.accent);
   const head = element("div", "journal-chronicle-row", card);
   element("span", "journal-puzzle-title", head).textContent = entry.title;

@@ -230,6 +230,11 @@ import {
   QUEST_FILTERS,
   SCENE_FILTERS,
 } from "../../../src/ui/journal-chronicle-quests";
+import { formatPuzzleCardSummary } from "../../../src/ui/journal-chronicle-puzzles";
+import {
+  chronicleMaddieExpression,
+  formatChronicleStopsBadge,
+} from "../../../src/ui/journal-chronicle-story";
 import {
   drawCloverStamp,
   drawWeatherStamp,
@@ -2942,5 +2947,98 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(treasuresCardM600).toContain('setAttribute(btn, "title", label);');
     expect(treasuresCardM600).toContain('setAttribute(btn, "data-shelf-title-synced", "true");');
     expect(treasuresCardM600).toContain("syncShelfButtonTitles(shelf);");
+
+    // Milestone 602: Valley Chronicle Pinned Story Banner Living Maddie Polish
+    // (expression-reactive medallion & live route stops pill) + 5-of-5 Chronicle card
+    // accessible summaries & hover tooltips.
+    expect(chronicleMaddieExpression(undefined, false)).toBe("happy");
+    expect(chronicleMaddieExpression([], false)).toBe("happy");
+    expect(chronicleMaddieExpression(["Town Plaza"], false)).toBe("happy");
+    expect(chronicleMaddieExpression(["Town Plaza", "   "], false)).toBe("happy");
+    expect(chronicleMaddieExpression(["Town Plaza", "Meadow Park"], false)).toBe("determined");
+    expect(chronicleMaddieExpression(["Bedroom", "Kitchen", "Town Plaza"], false)).toBe(
+      "determined",
+    );
+    expect(chronicleMaddieExpression(["Bedroom", "Kitchen", "Town Plaza"], true)).toBe("happy");
+
+    expect(formatChronicleStopsBadge(undefined, true)).toBe("★ Complete!");
+    expect(formatChronicleStopsBadge(["Bedroom", "Kitchen", "Town Plaza"], true)).toBe(
+      "★ Complete!",
+    );
+    expect(formatChronicleStopsBadge(undefined, false)).toBe("★ Here!");
+    expect(formatChronicleStopsBadge(["Town Plaza"], false)).toBe("★ Here!");
+    expect(formatChronicleStopsBadge(["Town Plaza", "  "], false)).toBe("★ Here!");
+    expect(formatChronicleStopsBadge(["Town Plaza", "Meadow Park"], false)).toBe("1 stop");
+    expect(
+      formatChronicleStopsBadge(["Town Plaza", "Meadow Park", "School", "PE Gym"], false),
+    ).toBe("3 stops");
+    expect(
+      formatChronicleStopsBadge(["A", "B", "C", "D", "E", "F"], false),
+    ).toBe("5 stops");
+
+    expect(
+      formatPuzzleCardSummary({
+        title: "Cavern Prism Bridge",
+        areaName: "Crystal Cavern",
+        solved: true,
+        mechanics: ["UV Lantern", "Prism Mirrors"],
+        rewardLabel: "Story Milestone",
+      }),
+    ).toBe(
+      "Cavern Prism Bridge (Crystal Cavern) — Solved · " +
+        "UV Lantern, Prism Mirrors · Story Milestone",
+    );
+    expect(
+      formatPuzzleCardSummary({
+        title: "Bay Solar Cache",
+        areaName: "Bubblegum Bay",
+        solved: false,
+        mechanics: ["Sunlight Prism", "Sue Co-op"],
+        rewardLabel: "15 Coins & 1 Snack",
+      }),
+    ).toBe(
+      "Bay Solar Cache (Bubblegum Bay) — Unsolved · " +
+        "Sunlight Prism, Sue Co-op · 15 Coins & 1 Snack",
+    );
+
+    const chronicleStoryTs = readFileSync("src/ui/journal-chronicle-story.ts", "utf8");
+    const chronicleCss = readFileSync("src/ui/journal-chronicle.css", "utf8");
+    const chroniclePuzzlesM602 = readFileSync("src/ui/journal-chronicle-puzzles.ts", "utf8");
+    const chronicleQuestsM602 = readFileSync("src/ui/journal-chronicle-quests.ts", "utf8");
+    expect(chronicleStoryTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(chronicleStoryTs.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(chroniclePuzzlesM602.trimEnd().split("\n").length).toBeLessThan(132);
+    expect(chroniclePuzzlesM602.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(chronicleQuestsM602.trimEnd().split("\n").length).toBeLessThanOrEqual(274);
+    expect(chronicleQuestsM602.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(chronicleStoryTs).toContain("maddieNode.replaceWith(next);");
+    expect(chronicleStoryTs).toContain("node.dataset.expression = expr;");
+    expect(chronicleStoryTs).toContain('element("span", "journal-chronicle-stops", head)');
+    expect(chronicleStoryTs).toContain('stopsPill.classList.toggle("is-here", isHere);');
+    expect(chronicleStoryTs).toContain('setAttribute(stopsPill, "title", stopsTitle);');
+    expect(chronicleCss).toContain(".journal-chronicle-stops");
+    expect(chronicleCss).toContain(".journal-chronicle-stops.is-here");
+    expect(chronicleCss).toContain("@media (forced-colors: active)");
+    expect(chronicleCss).toContain("#6b9e56");
+    expect(chronicleCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(chronicleCss).toContain("prefers-reduced-motion: reduce");
+    expect(chronicleCss).toContain('data-reduced-motion="on"');
+    expect(chronicleCss).toContain("-webkit-touch-callout: none");
+    expect(chroniclePuzzlesM602).toContain("const summary = formatPuzzleCardSummary(entry);");
+    expect(chroniclePuzzlesM602).toContain(
+      'setAttribute(card, "aria-label", summary); setAttribute(card, "title", summary);',
+    );
+    expect(
+      chronicleQuestsM602.split('setAttribute(card, "aria-label", summary); card.title = summary;')
+        .length - 1,
+    ).toBe(3);
+    expect(chronicleQuestsM602).not.toMatch(/milo/i);
+    for (const file of [
+      "/src/ui/journal-chronicle-story.ts",
+      "/src/ui/journal-chronicle-puzzles.ts",
+      "/src/ui/journal-chronicle-quests.ts",
+    ]) {
+      expect(modalGroup?.test.test(file), `chunk routing ${file}`).toBe(true);
+    }
   });
 });

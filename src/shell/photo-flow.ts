@@ -60,7 +60,7 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
 
   const hidePhotoUi = (): void => {
     shutterFlash.hide(); photoToast.hide();
-    photoGrid.setVisible(false); photoBar.setGridActive(false);
+    photoGrid.setVisible(false); photoBar.setGridActive(false); stationeryBar.setGridActive(false);
     stampPreview.hide(); framePreview.hide();
   };
 
@@ -71,7 +71,8 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
     document.documentElement.dataset.photo = next ? "on" : "off";
     deps.view.setPhotoMode(next);
     if (next) {
-      deps.releasePointer(); deps.saveToast.hide(); stationeryBar.sync();
+      deps.releasePointer(); deps.saveToast.hide();
+      stationeryBar.sync(); stationeryBar.setCanWeather(canCyclePhotoWeather(deps.getState().area));
       stampPreview.sync(true); framePreview.sync(true, currentAreaTitle());
     } else hidePhotoUi();
     if (changed && !silent && !deps.isTitleOpen() && deps.getState().battle === null) {
@@ -98,7 +99,9 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
   });
   const toggleGrid = createPhotoGridToggler({
     photoGrid, playToggleFeedback: deps.playToggleFeedback, photoToast,
-    setGridActive: () => photoBar.setGridActive(photoGrid.isVisible()),
+    setGridActive: (active) => {
+      photoBar.setGridActive(active); stationeryBar.setGridActive(active);
+    },
   });
   const snap = createPostcardSnapper({
     app: deps.app, world: deps.world, getState: deps.getState, isPhotoMode: () => photoMode,
@@ -111,6 +114,10 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
       setPostcardFrame(f); deps.sound.playEffect("title-move"); deps.invalidate();
     },
     onCycleStamp: () => cycleStamp(1),
+    onGrid: toggleGrid,
+    onCycleWeather: () => cycleWeather(1),
+    onSnap: () => { void snap(); },
+    onClose: () => setMode(false),
   });
   const photoBar = createPhotoTouchBar(deps.uiRoot, {
     onSnap: snapDownload, onClose: () => setMode(false),
@@ -124,8 +131,10 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
       deps.view.setPhotoMode(false); hidePhotoUi();
     }
     if (photoMode) framePreview.sync(true, currentAreaTitle(areaId));
-    photoBar.setCanWeather(canCyclePhotoWeather(areaId));
-    photoBar.setGridActive(photoGrid.isVisible());
+    const canWeather = canCyclePhotoWeather(areaId);
+    const gridOn = photoGrid.isVisible();
+    photoBar.setCanWeather(canWeather); stationeryBar.setCanWeather(canWeather);
+    photoBar.setGridActive(gridOn); stationeryBar.setGridActive(gridOn);
     return photoMode;
   };
 

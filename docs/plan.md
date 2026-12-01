@@ -19201,5 +19201,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/world/movement-navigation.test.ts`, `tests/unit/world/content-integrity.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `puzzles-playground`, `overworld-traversal`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `404/404` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 86/86 Chromium & WebKit (`journal-map`, `puzzles-playground`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 597: Desktop Photo Mode Full Interactive Studio Control Bar (`Grid`, Live `Sky`, `Snap`, `× Exit`) + Postcard Album Stamp Hover Tooltip (`src/ui/postcard-frame-bar.{ts,css}`, `src/shell/photo-flow.ts`) **Status:** ✅ Completed (2026-11-30)
+- Elevates Desktop **Photo Mode (`P`)**'s bottom `.photo-frame-bar` into a
+  complete 1-to-1 interactive Photo Studio capsule matching the touch camera bar
+  while closing desktop hover tooltips on the Postcard Album stamp button:
+  - **Photo Studio Controls (`src/ui/postcard-frame-bar.ts` `269 < 270`,
+    `src/ui/postcard-frame-bar.css` `232`, `src/shell/photo-flow.ts` `145`):**
+    exported pure `formatPhotoWeatherChipLabel` across all 6 `CozyWeatherMode`
+    modes, added `stampBtn.title = "Cycle postcard corner stamp"` inside
+    `createPostcardFrameBar`, and appended a second hairline divider + 4
+    explicit `<button type="button">` `.photo-studio-btn` controls (`Grid (G)`
+    with live `aria-pressed` & golden `.is-on`, outdoor live `Sky: ... (W)`
+    weather cycler hidden cleanly indoors, sage-emerald `Snap (Space)` shutter
+    pill, and circular `×` exit pill) fitting on one clean horizontal row with
+    zero overlap against lower-left `.photo-frame-preview-tag` and lower-right
+    `.photo-stamp-preview`, plus `@media (forced-colors: active)` and dual
+    Reduced-Motion parity.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  or `content/` edits, zero new CSS files, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/qa-ending.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m596-photo-studio-bar-1280.jpg` independently verified via
+  `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 405 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.10 kB`, max
+  non-vendor `430.61 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 14/14
+  Chromium & WebKit `qa-ending`, and 30/30 Chromium `journal-map` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

@@ -439,6 +439,7 @@ test.describe("QA Tools and Ending Credits", () => {
       await page.evaluate(() => {
         localStorage.removeItem("cloverhollow-postcard-frame");
         localStorage.removeItem("cloverhollow-postcard-stamp");
+        localStorage.removeItem("CapacitorStorage.cloverhollow-weather");
       });
 
       const touchContext = await browser.newContext({
@@ -487,18 +488,55 @@ test.describe("QA Tools and Ending Credits", () => {
         expect(overlaps(barBox, stampBox)).toBe(false);
         expect(tagBox.x + tagBox.width).toBeLessThan(stampBox.x);
 
+        const gridBtn = page.locator(".photo-frame-bar .photo-studio-grid");
+        const weatherBtn = page.locator(".photo-frame-bar .photo-studio-weather");
+        const snapBtn = page.locator(".photo-frame-bar .photo-studio-snap");
+        const closeBtn = page.locator(".photo-frame-bar .photo-studio-close");
+        await expect(gridBtn).toBeVisible();
+        await expect(weatherBtn).toBeVisible();
+        await expect(snapBtn).toBeVisible();
+        await expect(closeBtn).toBeVisible();
+        await expect(gridBtn).toHaveAttribute("title", "Toggle framing grid (G)");
+        await expect(gridBtn).toHaveAttribute("aria-pressed", "false");
+        await expect(weatherBtn).toHaveAttribute("title", "Cycle sky weather (W)");
+        await expect(snapBtn).toHaveAttribute("title", "Snap postcard (Space / Enter / Z)");
+        await expect(closeBtn).toHaveAttribute("title", "Exit photo mode (Esc / P / X)");
+
+        await gridBtn.click();
+        await step(page, 1);
+        await expect(page.locator(".photo-grid-overlay")).toBeVisible();
+        await expect(gridBtn).toHaveAttribute("aria-pressed", "true");
+
+        const weatherBefore = (await weatherBtn.textContent())?.trim() ?? "";
+        expect(weatherBefore).toMatch(/^Sky: /);
+        await weatherBtn.click();
+        await step(page, 1);
+        const weatherAfter = (await weatherBtn.textContent())?.trim() ?? "";
+        expect(weatherAfter).toMatch(/^Sky: /);
+        expect(weatherAfter).not.toBe(weatherBefore);
+
+        const barBoxAfter = await page.locator(".photo-frame-bar").boundingBox();
+        if (barBoxAfter === null) throw new Error("Photo Mode studio bar missing bounding box");
+        expect(barBoxAfter.width).toBeLessThan(960);
+        expect(barBoxAfter.height).toBeLessThan(56);
+        expect(inViewport(barBoxAfter, 1280, 720)).toBe(true);
+        expect(overlaps(tagBox, barBoxAfter)).toBe(false);
+        expect(overlaps(barBoxAfter, stampBox)).toBe(false);
+
         if (wantShots) {
           await page.waitForTimeout(220);
           await page.screenshot({
-            path: "art/review/m529-photo-frame-preview-1280.jpg",
+            path: "art/review/m596-photo-studio-bar-1280.jpg",
             type: "jpeg",
             quality: 90,
           });
         }
 
-        await page.keyboard.press("Escape");
+        await closeBtn.click();
         await step(page, 1);
+        await expect(page.locator("html")).toHaveAttribute("data-photo", "off");
         await expect(preview).toBeHidden();
+        await expect(page.locator(".photo-grid-overlay")).toBeHidden();
 
         const touchPage = await touchContext.newPage();
         await touchPage.goto("./?touch=1");
@@ -560,6 +598,7 @@ test.describe("QA Tools and Ending Credits", () => {
         await page.evaluate(() => {
           localStorage.removeItem("cloverhollow-postcard-frame");
           localStorage.removeItem("cloverhollow-postcard-stamp");
+          localStorage.removeItem("CapacitorStorage.cloverhollow-weather");
         });
         await touchContext.close();
       }

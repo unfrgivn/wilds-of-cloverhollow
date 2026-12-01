@@ -1,7 +1,6 @@
-import "./encore-shrine.css";
-import type { AtlasImage } from "./atlas";
-import { element, setAttribute, setText } from "./dom";
-import type { HudInputMode } from "./hud-hints";
+import "./encore-shrine.css"; import type { AtlasImage } from "./atlas";
+import { element, setAttribute, setText } from "./dom"; import type { HudInputMode } from
+  "./hud-hints";
 import { ENCORE_MODIFIER_IDS, type EncoreBossView, type EncoreModifierId,
   type EncoreShrineView } from "../core";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
@@ -25,18 +24,16 @@ export { buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPi
   stepEncoreShelfPipFocus, syncEncoreLaunchSummary, type EncoreDetailIcons,
   type EncoreRosterFilter, type EncoreRosterToolbar, type EncoreShrineSession,
   type EncoreSpotlightPanel, type EncoreStickerArt, type ShelfPipFocusable, type ShelfPipStrip };
-export type EncoreShrineRenderParams = {
-  view: EncoreShrineView; stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
+export type EncoreShrineRenderParams = { view: EncoreShrineView;
+  stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
   oddsFor?: (id: string, mods: readonly EncoreModifierId[]) => EncoreRematchOddsSummary | null;
   inputMode?: HudInputMode; touchActive?: boolean; };
 const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
   ArrowRight: [1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], KeyA: [-1, 0],
-  ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1],
-};
+  ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1] };
 export type EncoreBattleBannerView = { visible: boolean; modifiers: readonly EncoreModifierId[] };
-export type EncoreShrineOverlay = {
-  root: HTMLDivElement; battleBanner: HTMLDivElement; isOpen: () => boolean;
-  open: (params: EncoreShrineRenderParams) => void;
+export type EncoreShrineOverlay = { root: HTMLDivElement; battleBanner: HTMLDivElement;
+  isOpen: () => boolean; open: (params: EncoreShrineRenderParams) => void;
   sync: (params: EncoreShrineRenderParams) => void; close: () => void;
   renderBattleBanner: (banner: EncoreBattleBannerView) => void;
   selectedBossId: () => string; selectedModifiers: () => EncoreModifierId[];
@@ -53,17 +50,16 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-label", "Dream Memory Shrine"); card.tabIndex = -1;
   const head = element("header", "encore-head", card),
-    titleWrap = element("div", "encore-title-wrap", head);
-  titleWrap.append(makeTrophyImg("encore-trophy-icon"));
-  element("h2", "encore-title", titleWrap).textContent = "DREAM MEMORY SHRINE";
-  const stats = element("div", "encore-stats", titleWrap),
+    titleWrap = element("div", "encore-title-wrap", head),
+    stats = (titleWrap.append(makeTrophyImg("encore-trophy-icon")),
+      element("h2", "encore-title", titleWrap).textContent = "DREAM MEMORY SHRINE",
+      element("div", "encore-stats", titleWrap)),
     trophyPill = element("span", "encore-stat-pill", stats),
     starsPill = element("span", "encore-stat-pill is-stars", stats);
   trophyPill.setAttribute("data-encore-trophies", "0");
   starsPill.setAttribute("data-encore-stars", "0");
-  const closeBtn = element("button", "encore-close", head);
-  closeBtn.type = "button"; closeBtn.textContent = "×";
-  closeBtn.title = "Close Dream Memory Shrine (Esc)";
+  const closeBtn = element("button", "encore-close", head); closeBtn.type = "button";
+  closeBtn.textContent = "×"; closeBtn.title = "Close Dream Memory Shrine (Esc)";
   closeBtn.setAttribute("aria-label", "Close Dream Memory Shrine");
   const body = element("div", "encore-body", card),
     rosterPane = element("div", "encore-roster-pane", body);

@@ -179,14 +179,12 @@ export function voiceBlipSegments(
   }
   return segments;
 }
-
 /** Builds the quiet two-layer voice chirp used for ambient NPC chatter bubbles. */
 export function ambientChatterSegments(speaker: string): AudioSegment[] | null {
   const blip = blipFrequency(speaker, speaker.length, speaker[0]);
   if (blip === null) return null;
   return voiceBlipSegments(blip, 0.038, blip.gain * 0.32, 0.004, 0.25);
 }
-
 /** Synthesizes scale-aligned menu cursor, battle-command, and confirm chimes for `track`. */
 export function scaleChoiceRecipe(
   track: MusicTrack,
@@ -226,7 +224,6 @@ export function scaleChoiceRecipe(
     },
   ];
 }
-
 /** Scales every tone frequency and noise lowpass cutoff in `recipe` by `factor`. */
 export function scaleRecipePitch(recipe: AudioRecipe, factor: number): AudioSegment[] {
   return recipe.map((segment) =>
@@ -240,7 +237,6 @@ export function scaleRecipePitch(recipe: AudioRecipe, factor: number): AudioSegm
         },
   );
 }
-
 /** Resolves choice, footstep-surface, and static sound cue recipes for playback. */
 export function resolveCueRecipe(
   cue: Exclude<SoundCue, "dialogue-blip">,

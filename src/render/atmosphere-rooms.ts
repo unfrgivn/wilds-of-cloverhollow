@@ -184,7 +184,6 @@ export function evaluateRoomAtmosphere(
     });
     return out;
   }
-
   if (INDOOR_SUNLIT.has(areaId)) {
     // 2 subtle diagonal warm window sunbeams + 8 slow floating sunlit dust motes.
     const beams: readonly [number, number, number][] = [
@@ -251,6 +250,5 @@ export function evaluateRoomAtmosphere(
     }
     return out;
   }
-
   return null;
 }

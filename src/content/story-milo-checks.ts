@@ -173,7 +173,6 @@ export function miloArcIntegrityErrors(
   facts?: InkFacts,
 ): string[] {
   const errors: string[] = [];
-
   for (const beat of MILO_FORESHADOW_BEATS) {
     if (inkVariable(story, ink, beat.variable) !== false) {
       errors.push(`${beat.id}: variable ${beat.variable} must start false`);
@@ -200,7 +199,6 @@ export function miloArcIntegrityErrors(
     }
     if (beat.mode === "clue") errors.push(...branchSecrecyErrors(branches));
   }
-
   const allCluesInk = setInkVariables(ink, {
     milo_beat_school: true, milo_beat_plaza: true, milo_beat_bay: true,
     milo_beat_pass: true, milo_beat_loft: true, milo_revealed: false,
@@ -220,7 +218,6 @@ export function miloArcIntegrityErrors(
       );
     }
   }
-
   for (const vignette of MINIBOSS_VIGNETTES) {
     if (inkVariable(story, ink, vignette.variable) !== false) {
       errors.push(`${vignette.id}: variable ${vignette.variable} must start false`);
@@ -240,10 +237,8 @@ export function miloArcIntegrityErrors(
     }
     errors.push(...branchSecrecyErrors(branches));
   }
-
   return errors;
 }
-
 export function endingContentErrors(
   story: Record<string, unknown>,
   areas: Record<string, Area>,

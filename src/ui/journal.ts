@@ -133,7 +133,6 @@ export function createJournal(root: HTMLElement): JournalControl {
   root.append(book, fullscreenMap.root);
 
   let page: JournalPage = "notes"; let wasVisible = false;
-
   const applyPage = (next: JournalPage, notify: boolean): void => {
     bestiary.clear(); fieldOverlays.closeAll(); fullscreenMap.close();
     const changed = page !== next;
@@ -147,13 +146,11 @@ export function createJournal(root: HTMLElement): JournalControl {
     mapPage.root.hidden = page !== "map"; optionsPage.root.hidden = page !== "options";
     if (notify && changed) onPageChange(page);
   };
-
   const setPage = (next: JournalPage): void => applyPage(next, true);
   const stepPage = (delta: -1 | 1): void => setPage(stepJournalPage(page, delta));
   notesTab.addEventListener("click", () => setPage("notes"));
   mapTab.addEventListener("click", () => setPage("map"));
   optionsTab.addEventListener("click", () => setPage("options"));
-
   const hasOpenOverlay = (): boolean =>
     fullscreenMap.isOpen() || bestiary.isOpen() || fieldOverlays.hasOpen();
   const nav = createJournalNavController({
@@ -178,7 +175,6 @@ export function createJournal(root: HTMLElement): JournalControl {
   });
   document.addEventListener("keydown", nav.handleKeydown);
   applyPage("notes", false);
-
   close.addEventListener("click", () => onClose());
   gems.root.addEventListener("click", () => {
     bestiary.clear(); fieldOverlays.openGems(latestView, gems.root);
@@ -186,7 +182,6 @@ export function createJournal(root: HTMLElement): JournalControl {
   audio.addEventListener("click", () => optionsPage.toggleAudio());
   sliderSteppers.set(volume.button, wireSlider(volume.button, volume.value,
     () => optionsPage.setAudioLevel));
-
   return {
     setPage, stepPage, hasOpenOverlay, scrollActivePage: nav.scrollActivePage,
     navigateFocus: nav.navigateFocus, activateFocused: nav.activateFocused,

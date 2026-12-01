@@ -12,7 +12,6 @@ export {
   STINGER_CUES, isSoundCue, isStingerCue, isStorySound, storySounds,
   type SoundCue, type StingerCue, type StorySound,
 } from "./sound-cues";
-
 /** Sound is a projection of state changes, never a second game state machine. */
 export function soundCues(
   previous: State,
@@ -38,7 +37,6 @@ export function soundCues(
   if (oldDialogue !== null && newDialogue !== null &&
       oldDialogue.choices.length !== newDialogue.choices.length)
     cues.push("choice-select");
-
   if (!previous.journalOpen && next.journalOpen) cues.push("journal-open");
   if (previous.journalOpen && !next.journalOpen) cues.push("journal-close");
   if (previous.transition === null && next.transition !== null) cues.push("door");
@@ -73,7 +71,6 @@ export function soundCues(
     if (map === undefined) throw new Error(`unknown area ${next.area}`);
     cues.push(`footstep-${surfaceAt(map, next.player)}`);
   }
-
   if (previous.battle === null && next.battle !== null) {
     if (next.battle.firstStrike === "lasso") cues.push("lasso-twirl");
     else if (next.battle.firstStrike === "lantern") cues.push("lantern-on");

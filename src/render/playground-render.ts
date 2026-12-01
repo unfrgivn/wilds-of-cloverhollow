@@ -140,12 +140,10 @@ export class PlaygroundRenderer {
           : "add";
       sprite.visible = true;
     };
-
     const active = state.playground?.active;
     const prop = active === undefined
       ? undefined
       : area.playground?.find((item) => item.id === active.propId);
-
     if (active !== undefined && prop !== undefined) {
       if (active.kind === "swing") {
         // Vivid drifting leaf-breeze particles flanking the swing frame.
@@ -240,17 +238,14 @@ export class PlaygroundRenderer {
         }
       }
     }
-
     const hasGlint = this.mounted.some(
       (item) => item.glint !== null && item.glint.parent === this.fxLayer && item.glint.visible,
     );
     this.fxLayer.visible = cursor > 0 || hasGlint;
   }
-
   renderInfo(area: Area | undefined, state: State): PlaygroundRenderInfo {
     return playgroundRenderInfo(area, state);
   }
-
   destroy(): void {
     this.clear();
     this.groundLayer.destroy({ children: true });

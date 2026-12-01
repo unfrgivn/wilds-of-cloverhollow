@@ -52,7 +52,6 @@ export function parseCook(value: unknown, file: string): CookContent {
 function isFishRarity(value: unknown): value is FishRarity {
   return value === "common" || value === "uncommon" || value === "rare";
 }
-
 export function parseFish(value: unknown, file: string): FishContent {
   field(record(value), file, "fish");
   const integer = (source: Record<string, unknown>, name: string, minimum: number,
@@ -130,7 +129,6 @@ export function parseFish(value: unknown, file: string): FishContent {
     },
   };
 }
-
 export function parseTaco(value: unknown, file: string): TacoContent {
   field(record(value), file, "taco");
   const integer = (source: Record<string, unknown>, name: string, minimum: number,
@@ -191,7 +189,6 @@ export function parseTaco(value: unknown, file: string): TacoContent {
     },
   };
 }
-
 // The microwave's close-up: every part inside the image; the turntable inside
 // the glass; the display and the button clear of the glass; the fridge's front
 // below everything else.
@@ -229,7 +226,6 @@ export function parseCookCalibration(value: unknown, file: string): CookCalibrat
     front,
   };
 }
-
 export function parseFishCalibration(value: unknown, file: string): FishCalibration {
   const { raw, image, size, bounds } = calibrationHeader(value, file, { positiveSize: true });
   const water = calibrationRect(raw, "water", bounds, file);
@@ -242,7 +238,6 @@ export function parseFishCalibration(value: unknown, file: string): FishCalibrat
   field(rodTip.x >= 0 && rodTip.x <= size.w && rodTip.y >= 0 && rodTip.y <= size.h, file, "rodTip");
   return { image, size, water, horizonY, dockY, rodTip, front };
 }
-
 export function parseTacoCalibration(value: unknown, file: string): TacoCalibration {
   const { raw, image, size, bounds } = calibrationHeader(value, file, { positiveSize: true });
   const servingWindow = calibrationRect(raw, "window", bounds, file);

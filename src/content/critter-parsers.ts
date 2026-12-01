@@ -36,34 +36,28 @@ function critterWindUp(value: unknown, file: string, feelings: number): WindUp |
   const lines = value.lines;
   field(record(lines), file, "windUp.lines");
   const line = (key: string): string => nonEmptyString(lines, key, file, `windUp.lines.${key}`);
-  return {
-    start, every, bubbles,
-    lines: { start: line("start"), puffing: line("puffing"), fizzle: line("fizzle") },
-  };
+  return { start, every, bubbles,
+    lines: { start: line("start"), puffing: line("puffing"), fizzle: line("fizzle") } };
 }
 export function parseRecurring(value: unknown, file: string): Recurring | undefined {
   if (value === undefined) return undefined;
   field(record(value), file, "recurring");
-  const after = optionalString(value, "after", file, "recurring.after");
-  const until = optionalString(value, "until", file, "recurring.until");
-  const dens = value.dens;
+  const after = optionalString(value, "after", file, "recurring.after"),
+    until = optionalString(value, "until", file, "recurring.until"), dens = value.dens;
   field(array(dens) && dens.length > 0, file, "recurring.dens");
   return {
     ...(after === undefined ? {} : { after }), ...(until === undefined ? {} : { until }),
     dens: dens.map((den: unknown, index): Den => {
       const name = `recurring.dens.${index}`;
       field(record(den), file, name);
-      const pt = pointField(den, "point", file, `${name}.point`);
-      const radius = positive(den, "radius", file, `${name}.radius`);
-      const kinds = den.kinds;
+      const pt = pointField(den, "point", file, `${name}.point`),
+        radius = positive(den, "radius", file, `${name}.radius`), kinds = den.kinds;
       field(strings(kinds) && kinds.length > 0, file, `${name}.kinds`);
       const chance = den.chance ?? 1;
       field(isPositive(chance) && chance <= 1, file, `${name}.chance`);
       const denAfter = optionalString(den, "after", file, `${name}.after`);
-      return {
-        point: pt, radius, kinds: [...kinds], chance,
-        ...(denAfter === undefined ? {} : { after: denAfter }),
-      };
+      return { point: pt, radius, kinds: [...kinds], chance,
+        ...(denAfter === undefined ? {} : { after: denAfter }) };
     }),
   };
 }

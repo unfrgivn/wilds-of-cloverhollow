@@ -90,8 +90,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
         events: [] };
     }
   }
-  const activePuzzleLock =
-    state.puzzleArea?.fluteWheel !== undefined || state.puzzleArea?.lasso?.kind === "swing";
+  const activePuzzleLock = state.puzzleArea?.fluteWheel !== undefined ||
+    state.puzzleArea?.lasso?.kind === "swing";
   if (!activePuzzleLock && state.finale === null && state.transition === null) {
     if (lanternEdge && !state.lantern && world.storyVariable(state.ink, "has_lantern") === true) {
       const strike = tryToolFirstStrike(world, state, area, input, "lantern", textSpeed);
@@ -142,7 +142,6 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
         safeSpot: { area: targetArea.id, spawn: transition.target.spawn },
         backLink: held === undefined ? undefined : { area: state.area, direction: held },
       }));
-      // Every arrival rolls the area's critters fresh (a rest arrives too).
       const revealed = afterArrival(world, arrived);
       return { state: { ...revealed, ...rollWild(world, revealed, targetArea) }, events: [] };
     }
@@ -158,8 +157,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
       return { state: openTalk(world, state, input, target.knot), events: [] };
     const puzzleConfirm = tryPuzzleConfirm(world, area, state, input);
     if (puzzleConfirm !== undefined) return { state: puzzleConfirm, events: [] };
-    const pgConfirm = tryPlaygroundConfirm(
-      world, area, solidArea(world, state, area), state, input);
+    const pgConfirm = tryPlaygroundConfirm(world, area, solidArea(world, state, area), state,
+      input);
     if (pgConfirm !== undefined) return { state: pgConfirm, events: [] };
     const restSpot = target === undefined ? findRestSpot(world, state) : null;
     if (restSpot !== null) {
@@ -187,7 +186,7 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     if (input[button] && !state.previousInput[button]) events.push({ type: "button", button });
   if (restHealEvent !== null) events.push(restHealEvent);
   const backLink = state.backLink?.direction === moveDirection(input.move)
-    ? state.backLink : undefined,
+      ? state.backLink : undefined,
     trigger = area.triggers.find((item) => !pointInPolygon(state.player, item.polygon) &&
       pointInPolygon(player, item.polygon) && item.target.area !== backLink?.area),
     locked = triggerLock(world, state, trigger), door = locked === undefined ? trigger : undefined,
@@ -199,7 +198,6 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     wildTouch = touched?.wildTouch, critter = touched?.critter;
   if (critter !== undefined) {
     const battle = startBattle(world, baseState, critter, wildTouch, player, textSpeed);
-    // A recurring critter met Fae where it stood; a set piece keeps her on the tick before.
     return { state: { ...baseState, tick: baseState.tick + 1, previousInput: { ...input },
       ...(wildTouch === undefined ? {} : { player }),
       wild: moved.wild.map((item) =>
@@ -207,19 +205,19 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
       rng: moved.rng, battle, motion: { ...baseState.motion, moving: false } }, events };
   }
   const party = trigger === undefined
-    ? stepParty(world, solid, baseState, player, displacement > 0.0001)
-    : haltedParty(baseState.party);
-  const nextState: State = { ...baseState, tick: baseState.tick + 1, player, facing,
-    previousInput: { ...input }, motion: { distance: baseState.motion.distance + displacement,
-      moving: trigger === undefined && displacement > 0.0001 },
-    transition: door === undefined ? null : { target: door.target, phase: "out", elapsed: 0 },
-    ink: knock === undefined ? baseState.ink : knock.result.ink,
-    dialogue: knock === undefined ? baseState.dialogue : dialogueState(knock.knot, knock.result),
-    party, wild: moved.wild, rng: moved.rng, backLink };
-  const afterPuzzles = trigger === undefined &&
-    (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
-    ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
-    : nextState,
+      ? stepParty(world, solid, baseState, player, displacement > 0.0001)
+      : haltedParty(baseState.party),
+    nextState: State = { ...baseState, tick: baseState.tick + 1, player, facing,
+      previousInput: { ...input }, motion: { distance: baseState.motion.distance + displacement,
+        moving: trigger === undefined && displacement > 0.0001 },
+      transition: door === undefined ? null : { target: door.target, phase: "out", elapsed: 0 },
+      ink: knock === undefined ? baseState.ink : knock.result.ink,
+      dialogue: knock === undefined ? baseState.dialogue : dialogueState(knock.knot, knock.result),
+      party, wild: moved.wild, rng: moved.rng, backLink },
+    afterPuzzles = trigger === undefined &&
+      (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
+      ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
+      : nextState,
     resolvedState = trigger === undefined && knock === undefined && area.playground !== undefined
       ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles)
       : afterPuzzles;
@@ -235,14 +233,13 @@ export function step(world: World, state: State, input: ActionFrame,
     joined = options?.textSpeed === "instant" && synced.dialogue !== null
       ? { ...synced, dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length } }
       : synced,
-    staged = options?.cutscenes === true && joined.cutscene === undefined
-      ? (() => {
-        const triggered = findTriggeredCutscene(world, state, joined);
-        if (triggered === undefined) return joined;
-        const base = triggered.trigger?.kind === "before-knot"
-          ? { ...joined, dialogue: null, ink: state.ink } : joined;
-        return startCutscene(world, base, triggered.id);
-      })() : joined,
+    staged = options?.cutscenes === true && joined.cutscene === undefined ? (() => {
+      const triggered = findTriggeredCutscene(world, state, joined);
+      if (triggered === undefined) return joined;
+      const base = triggered.trigger?.kind === "before-knot"
+        ? { ...joined, dialogue: null, ink: state.ink } : joined;
+      return startCutscene(world, base, triggered.id);
+    })() : joined,
     calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state),
     afterCalmGarden = calmsDelta > 0 && staged.garden !== undefined
       ? advanceGardenOnCalm(world.garden, staged, calmsDelta,

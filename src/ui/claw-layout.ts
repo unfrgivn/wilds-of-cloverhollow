@@ -147,7 +147,6 @@ export function layoutClaw(
   const mouthXs = calibration.chute.mouth.map(([x]) => x);
   const mouthYs = calibration.chute.mouth.map(([, y]) => y);
   const mouthFront = Math.max(...mouthYs) * scale;
-
   // The claw: at rest it hangs below the carriage; dropping, its tips go
   // down to the bare floor, or into the top of the plush it comes down on.
   const here = at(view.claw.x, view.claw.z);
@@ -192,7 +191,6 @@ export function layoutClaw(
     { key: clawKey, index: -1 }, ...(aiming ? [{ key: clawKey + 0.1, index: -2 }] : [])]
     .sort((a, b) => b.key - a.key || a.index - b.index);
   const layer = (index: number): number => order.findIndex((item) => item.index === index);
-
   const front = at(0, 0);
   const back = at(0, view.box.depth);
   const bar = Math.max(3, round(0.06 * here.box));

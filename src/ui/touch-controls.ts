@@ -1,5 +1,6 @@
 import type { Point } from "../core";
 import { shouldShowTouchControls, TouchInput } from "../platform/touch";
+import { place, setStyle } from "./dom";
 import "./touch-controls.css";
 import { fluteIcon, journalIcon, lanternIcon, lassoIcon } from "./touch-icons";
 
@@ -20,7 +21,7 @@ export function mountTouchControls(): TouchInput {
   document.documentElement.dataset.touch = "on";
   const root = document.createElement("div");
   root.className = "touch-controls";
-  root.style.setProperty("--stick-radius", `${STICK_RADIUS}px`);
+  setStyle(root, "--stick-radius", `${STICK_RADIUS}px`);
   root.setAttribute("role", "group");
   root.setAttribute("aria-label", "Touch controls");
   const surface = document.createElement("div");
@@ -158,8 +159,8 @@ export function mountTouchControls(): TouchInput {
     { side: "right", label: "▶\uFE0E", name: "move right", direction: { x: 1, y: 0 } },
   ], true);
   const syncKnob = (move: Point): void => {
-    if (move.x === 0 && move.y === 0) knob.style.removeProperty("transform");
-    else knob.style.transform = `translate(${move.x * KNOB_TRAVEL}px, ${move.y * KNOB_TRAVEL}px)`;
+    setStyle(knob, "transform", move.x === 0 && move.y === 0
+      ? "" : `translate(${move.x * KNOB_TRAVEL}px, ${move.y * KNOB_TRAVEL}px)`);
   };
   input.onStickChange = syncKnob;
   const releaseStick = (event: PointerEvent): void => {
@@ -219,8 +220,7 @@ export function mountTouchControls(): TouchInput {
     trace.hidden = rect === undefined;
     if (rect === undefined) { input.setTraceRect(undefined); return; }
     input.setTraceRect(rect);
-    trace.style.left = `${rect.x}px`; trace.style.top = `${rect.y}px`;
-    trace.style.width = `${rect.width}px`; trace.style.height = `${rect.height}px`;
+    place(trace, rect);
   };
   document.body.append(root);
   return input;

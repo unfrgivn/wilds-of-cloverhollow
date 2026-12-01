@@ -1,28 +1,26 @@
-import "./map-fullscreen.css";
-import { element, setAttribute } from "./dom";
+import "./map-fullscreen.css"; import { element, setAttribute } from "./dom";
 import { ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
-  resolveMapStoryObjectiveLand, type JournalMapLand,
-  type JournalMapView } from "./journal-map-helpers";
-import { cycleIndex, isModalDismissKey, modalBracketDelta, modalDigitIndex,
-  stepToolbarButtonFocus } from "./journal-nav";
+  resolveMapStoryObjectiveLand, type JournalMapLand, type JournalMapView } from
+  "./journal-map-helpers"; import { cycleIndex, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
 import { bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
   mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId,
   type MapPanDirection } from "./map-fullscreen-input";
 import { renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
-  renderFullscreenRoutes } from "./map-fullscreen-layers";
-import { stepFullscreenLandmark } from "./map-fullscreen-polish";
-import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
-import type { MapLandmark } from "../core/map-landmarks";
+  renderFullscreenRoutes } from "./map-fullscreen-layers"; import { stepFullscreenLandmark } from
+  "./map-fullscreen-polish"; import { matchesAtlasFilter, type AtlasFilter,
+  type AtlasPinSummary } from "../core/journal"; import type { MapLandmark } from
+  "../core/map-landmarks";
 import { MAP_KEY_PAN_STEP, MAP_MAX_ZOOM, MAP_WORLD_HEIGHT, MAP_WORLD_WIDTH, MAP_ZOOM_STEP,
   centerMapViewportOn, clampMapViewport, fitMapViewport, minMapZoom, panMapViewport,
   zoomMapViewportAt, type MapViewport } from "../core/map-viewport";
-export type FullscreenMapOptions = {
-  onVisibilityChange?: (open: boolean) => void; onSelectLand?: (landId: string | null) => void;
-  onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void; };
-export type FullscreenMapOverlay = {
-  root: HTMLDivElement; open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void;
-  close: () => void; isOpen: () => boolean; sync: (view: JournalMapView | null) => void;
+export type FullscreenMapOptions = { onVisibilityChange?: (open: boolean) => void;
+  onSelectLand?: (landId: string | null) => void; onFilterChange?: (filter: AtlasFilter) => void;
+  onStep?: () => void; };
+export type FullscreenMapOverlay = { root: HTMLDivElement;
+  open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void; close: () => void;
+  isOpen: () => boolean; sync: (view: JournalMapView | null) => void;
   handleKeydown: (event: KeyboardEvent) => boolean; panDirection: (dir: MapPanDirection) => boolean;
   zoomStep: (delta: -1 | 1) => boolean; stepFilter: (delta: -1 | 1) => boolean;
   stepLand: (delta: -1 | 1) => boolean; centerOnGoal: () => boolean; };
@@ -48,11 +46,10 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     selection: FullscreenSelection = null, landmarksOverride: boolean | null = null,
     returnFocus: HTMLElement | null = null, vp: MapViewport = { x: 0, y: 0, zoom: 0.5 },
     landsSig = "", routesSig = "", badgesSig = "", landmarksSig = "";
-  const viewSize = (): { w: number; h: number } => {
-    const r = viewport.getBoundingClientRect();
+  const viewSize = (): { w: number; h: number } => { const r = viewport.getBoundingClientRect();
     return { w: r.width > 0 ? r.width : window.innerWidth || 1280,
-      h: r.height > 0 ? r.height : window.innerHeight || 720 };
-  }, areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM),
+      h: r.height > 0 ? r.height : window.innerHeight || 720 }; },
+    areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM),
     syncSelectionClasses = (): void => {
     const filtering = activeFilter !== "all";
     setAttribute(world, "data-atlas-filter", activeFilter);
@@ -200,9 +197,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (overlay.hidden) return false;
     const { w, h } = viewSize(), { dx, dy } = mapPanVectorForDirection(dir, MAP_KEY_PAN_STEP);
     applyViewport(panMapViewport(vp, dx, dy, w, h), true); return true;
-  }, zoomStep = (delta: -1 | 1): boolean => {
-    if (overlay.hidden) return false; zoomCenter(delta * MAP_ZOOM_STEP); return true;
-  }, stepFilter = (delta: -1 | 1): boolean => {
+  }, zoomStep = (delta: -1 | 1): boolean => overlay.hidden ? false
+    : (zoomCenter(delta * MAP_ZOOM_STEP), true), stepFilter = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
     const i = ATLAS_FILTER_SPECS.findIndex((s) => s.id === activeFilter),
       next = ATLAS_FILTER_SPECS[cycleIndex(i < 0 ? 0 : i, ATLAS_FILTER_SPECS.length, delta)];
@@ -213,8 +209,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       lands = latestView.lands.map((land) => ({ land, id: land.id,
         revealed: latestPins.get(land.id)?.revealed ?? land.name !== "???" })),
       next = nextRevealedLandId(lands, anchor, delta);
-    if (next === null) return false; selectLand(next.land); return true;
-  };
+    if (next === null) return false; selectLand(next.land); return true; };
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (overlay.hidden) return false;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey, { code, key } = event,

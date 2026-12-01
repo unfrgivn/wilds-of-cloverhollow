@@ -121,7 +121,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
     justPicked = true;
     deps.onPickPack();
   };
-
   const openMenu = (): void => {
     const titleMode = deps.getTitleMode();
     if (blocked || entries.length === 0 || titleMode === null) return;
@@ -129,7 +128,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
     menuOpen = true;
     deps.onReleasePointer();
   };
-
   const openConsole = (
     options: { source?: "keyboard" | "pointer"; allowFromMenu?: boolean } = {},
   ): void => {
@@ -142,7 +140,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
     deps.onReleasePointer();
     deps.invalidate();
   };
-
   const consolePanel = createQaConsole(deps.uiRoot, {
     getSnapshot: snapshot,
     run: (line) => {
@@ -202,7 +199,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
       deps.invalidate();
     },
   });
-
   badge.onOpen(() => openConsole({ source: "pointer" }));
   touchTrigger.onOpen(() => openConsole({ source: "pointer" }));
   menu.onChoose(pickQa);
@@ -227,7 +223,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
     }
     return consoleOpen || blocked;
   };
-
   return {
     isMenuOpen: () => menuOpen, isConsoleOpen: () => consoleOpen,
     isActive: () => activePack !== null, isBlocked: () => blocked,

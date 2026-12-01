@@ -102,18 +102,16 @@ export function storyAssetUrl(baseUrl?: string): string {
   return `${trimmed.endsWith("/") ? trimmed : `${trimmed}/`}${STORY_ASSET_PATH}`;
 }
 export async function fetchStoryJson(
-  options?: { baseUrl?: string; fetcher?: StoryFetcher },
-): Promise<Record<string, unknown>> {
+  options?: { baseUrl?: string; fetcher?: StoryFetcher }): Promise<Record<string, unknown>> {
   const url = storyAssetUrl(options?.baseUrl), fetcher: StoryFetcher = options?.fetcher ?? fetch;
   const response = await fetcher(url);
   if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
   const data: unknown = await response.json(); return parseStoryJson(data, url);
 }
 export function loadStoryFromDisk(): Record<string, unknown> {
-  if (typeof process === "undefined" || typeof process.getBuiltinModule !== "function") {
-    throw new Error(
-      "loadContent() without options.story requires Node/Bun; use loadBrowserContent()");
-  }
+  if (typeof process === "undefined" || typeof process.getBuiltinModule !== "function")
+    throw new Error("loadContent() without options.story requires Node/Bun; " +
+      "use loadBrowserContent()");
   const fsMod = process.getBuiltinModule("node:fs"),
     pathMod = process.getBuiltinModule("node:path"), urlMod = process.getBuiltinModule("node:url");
   if (typeof fsMod?.readFileSync !== "function" || typeof pathMod?.dirname !== "function" ||
@@ -128,15 +126,14 @@ export function loadStoryFromDisk(): Record<string, unknown> {
 export async function loadBrowserContent(
   options?: { baseUrl?: string; fetcher?: StoryFetcher },
 ): Promise<{ world: World; fixtures: Record<string, Fixture> }> {
-  const story = await fetchStoryJson(options);
-  return loadContent({ story, storyFile: storyAssetUrl(options?.baseUrl) });
+  return loadContent({ story: await fetchStoryJson(options),
+    storyFile: storyAssetUrl(options?.baseUrl) });
 }
 export function loadContent(
   options?: { story?: unknown; storyFile?: string },
 ): { world: World; fixtures: Record<string, Fixture> } {
-  const levels = parseLevels(levelsData, "content/levels.json");
-  const areas: Record<string, Area> = {};
-  const surfaceData: Record<string, unknown> = {};
+  const levels = parseLevels(levelsData, "content/levels.json"),
+    areas: Record<string, Area> = {}, surfaceData: Record<string, unknown> = {};
   for (const entry of RAW_AREAS) {
     const parsed = entry.props === undefined
       ? parseArea(entry.area, `content/areas/${entry.id}.json`)

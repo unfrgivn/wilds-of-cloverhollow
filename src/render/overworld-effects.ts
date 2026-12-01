@@ -140,7 +140,6 @@ export class OverworldEffectsController {
     this.restingMoteActiveCount = 0;
     hideHealBurstPool(this.healBurstLayer, this.healBurstPool);
   }
-
   healBurstInfo(): HealBurstRenderInfo {
     const active = this.healBurstKind !== null && this.healBurstActiveCount > 0;
     return {
@@ -149,7 +148,6 @@ export class OverworldEffectsController {
       particles: active ? this.healBurstActiveCount : 0,
     };
   }
-
   updateHealBurst(
     state: State,
     playerPos: Point,
@@ -199,10 +197,8 @@ export class OverworldEffectsController {
     this.healBurstActiveCount = isBurst ? visibleCount : 0;
     this.restingMoteActiveCount = !isBurst && restingAnchor !== null ? visibleCount : 0;
   }
-
   hideClubhouseDisplay(): void { this.clubhouseDisplay.hide(); }
   invalidateTimeOfDay(): void { this.timeOfDayCachedKey = ""; }
-
   updateFootsteps(state: State, areaId: string, playerPos: Point, reducedMotion: boolean): void {
     this.ground.updateFootsteps(state, areaId, playerPos, reducedMotion);
   }
@@ -236,7 +232,6 @@ export class OverworldEffectsController {
       state, area, playerPos, previousState, alpha, activePet, activeRest, npcLife, reducedMotion,
     );
   }
-
   renderTimeOfDay(state: State, viewportRect: ViewportRect): void {
     const grade = storyTimeOfDay(this.world, state);
     const show = grade.alpha > 0 || grade.sunAlpha > 0;

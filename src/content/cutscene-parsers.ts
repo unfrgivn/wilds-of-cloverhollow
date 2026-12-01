@@ -13,7 +13,6 @@ export type CutsceneValidationContext = {
   party: Record<string, PartyContent>; story: Record<string, unknown>;
   storyVariable: (name: string) => unknown;
 };
-
 const POSES: readonly CutscenePose[] = [
   "idle", "hop", "cheer", "shock", "toss", "taunt", "wave", "sit",
 ];
@@ -28,7 +27,6 @@ const isEmote = (v: unknown): v is CutsceneEmoteKind => EMOTES.some((item) => it
 const isEffect = (v: unknown): v is CutsceneEffectKind => EFFECTS.some((item) => item === v);
 const isActorTarget = (v: string): v is `actor:${string}` =>
   v.startsWith("actor:") && v.slice("actor:".length).trim().length > 0;
-
 function parseCameraTarget(value: unknown, file: string, label: string): CutsceneCameraTarget {
   if (value === "fae") return "fae";
   if (typeof value === "string" && isActorTarget(value)) return value;
@@ -92,7 +90,6 @@ function parseTrigger(
   }
   return { kind: "area-enter", ...common };
 }
-
 function parseStep(
   raw: unknown,
   file: string,

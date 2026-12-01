@@ -165,7 +165,6 @@ export function createJournalOptionsPage(options: {
 
   let jukeboxBrowsing = false;
   const callbacks = defaultOptionsCallbacks();
-
   optSfx.addEventListener("click", () => callbacks.onToggleAudio());
   optMusic.addEventListener("click", () => callbacks.onToggleMusic());
   optAmbience.addEventListener("click", () => callbacks.onToggleAmbience());
@@ -195,7 +194,6 @@ export function createJournalOptionsPage(options: {
   optTextSpeed.addEventListener("click", () => callbacks.onCycleTextSpeed());
   optReducedMotion.addEventListener("click", () => callbacks.onToggleReducedMotion());
   photoBtn.addEventListener("click", () => callbacks.onEnterPhotoMode());
-
   options.sliderSteppers.set(
     optSfxSlider.button,
     wireSlider(optSfxSlider.button, optSfxSlider.value, () => (next) => {
@@ -207,7 +205,6 @@ export function createJournalOptionsPage(options: {
     musicSlider.button,
     wireSlider(musicSlider.button, musicSlider.value, () => callbacks.onSetMusicLevel),
   );
-
   return {
     root: optionsPage, soundPage, playPage, jukebox, handlers: bindOptionsCallbacks(callbacks),
     toggleAudio: () => callbacks.onToggleAudio(),
@@ -235,14 +232,12 @@ export function createJournalOptionsPage(options: {
       syncOptionToggle(optMusic, !view.musicMuted);
       syncSlider(musicSlider.button, musicSlider.value, view.musicLevel);
       syncOptionToggle(optAmbience, !view.ambienceMuted);
-
       syncOptionToggle(optGentle, view.gentleTiming);
       syncOptionToggle(optHints, view.keyHints);
       syncOptionToggle(optWayfinder, view.wayfinderEnabled !== false);
       setText(optTextSpeed, textSpeedLabel(view.textSpeed));
       setAttribute(optTextSpeed, "data-speed", view.textSpeed);
       syncOptionToggle(optReducedMotion, view.reducedMotion);
-
       const controls = journalControlsLines(view.inputMode ?? "keyboard", {
         hasLantern: view.hasLantern,
         hasFlute: view.hasFlute,

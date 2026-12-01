@@ -208,7 +208,6 @@ export type FootstepClipBank = {
 export function createFootstepClipBank(audio: AudioContext): FootstepClipBank {
   const buffers = new Map<Surface, AudioBuffer>();
   const loading = new Set<Surface>();
-
   const loadSurface = (surface: Surface): void => {
     if (buffers.has(surface) || loading.has(surface) || typeof fetch !== "function") return;
     loading.add(surface);
@@ -220,7 +219,6 @@ export function createFootstepClipBank(audio: AudioContext): FootstepClipBank {
       })
       .catch(() => undefined);
   };
-
   return {
     play: (surface, destination, tick) => {
       const buffer = buffers.get(surface);

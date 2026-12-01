@@ -8,18 +8,13 @@ function isInteger(value: unknown): value is number {
 function field(condition: boolean, file: string, name: string): asserts condition {
   if (!condition) throw new Error(`${file}: invalid ${name}`);
 }
-
 function positiveField(
-  source: Record<string, unknown>,
-  key: string,
-  file: string,
-  label: string,
+  source: Record<string, unknown>, key: string, file: string, label: string,
 ): number {
   const item = source[key];
   field(typeof item === "number" && Number.isFinite(item) && item > 0, file, label);
   return item;
 }
-
 // A battle check's spec (spec 8), validated by kind. Every number is an
 // integer tick count; the windows must fit inside the check.
 export function checkSpec(value: unknown, file: string, name: string): CheckSpec {

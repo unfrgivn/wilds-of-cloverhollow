@@ -61,9 +61,7 @@ const loftScore: Score = {
     { voice: "bass", gain: 0.46, notes: stepBass([
         [48, 43], [45, 40], [41, 48], [43, 50], [48, 43], [40, 47], [50, 45], [43, 47],
         [41, 48], [43, 50], [40, 47], [45, 52], [50, 45], [40, 47], [41, 43], [48, 48],
-      ], 16, 10, 8, 5) },
-  ],
-};
+      ], 16, 10, 8, 5) } ] };
 // 26. Bloom: "Rosie's Flower Window" — 94 BPM, 3/4 F major pastoral waltz (16 bars)
 const bloomScore: Score = {
   bpm: 94, stepsPerBar: 12, bars: 16,
@@ -121,10 +119,7 @@ const bloomScore: Score = {
     { voice: "bass", gain: 0.44, notes: stepBass([
         [41, 48], [40, 48], [50, 45], [46, 41], [45, 41], [43, 50], [48, 43], [48, 40],
         [46, 41], [48, 43], [45, 40], [50, 45], [43, 50], [46, 41], [48, 43], [41, 41],
-      ], 12, 8, 6, 3) },
-  ],
-};
-
+      ], 12, 8, 6, 3) } ] };
 // 27. Island: "Starlight Beacon" — 86 BPM, 4/4 D major / Lydian coastal nocturne (16 bars)
 const islandScore: Score = {
   bpm: 86, stepsPerBar: 16, bars: 16,
@@ -197,10 +192,7 @@ const islandScore: Score = {
     { voice: "bass", gain: 0.44, notes: stepBass([
         [38, 45], [38, 44], [47, 42], [43, 50], [38, 45], [42, 49], [40, 47], [45, 40],
         [43, 50], [45, 52], [42, 49], [47, 42], [40, 47], [44, 52], [45, 40], [38, 38],
-      ], 16, 10, 8, 5) },
-  ],
-};
-
+      ], 16, 10, 8, 5) } ] };
 // 31. Road: "Sunberry Road" — 104 BPM, 4/4 sunny F major country road stroll (16 bars)
 const roadScore: Score = {
   bpm: 104, stepsPerBar: 16, bars: 16,

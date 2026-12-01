@@ -23,8 +23,7 @@ export type TitleSlotControllerDeps = {
   warmPortraits: () => void; isQaOpen: () => boolean; isQaRestricted: () => boolean;
   playEffect: (effect: CompanionAudioEffect) => void; lightHaptic: () => void;
   clearKeyboardTaps: () => void; invalidate: () => void;
-  swallow: (button: "confirm" | "cancel" | "menu") => void;
-};
+  swallow: (button: "confirm" | "cancel" | "menu") => void; };
 export type TitleSlotController = {
   mode: () => TitleMode | null; setMode: (mode: TitleMode | null) => void;
   isBookmarksOpen: () => boolean; closeBookmarksSilent: () => void;
@@ -33,8 +32,7 @@ export type TitleSlotController = {
   pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
   render: (o: { qaMenuOpen: boolean; inputMode: "keyboard" | "gamepad"; touchActive: boolean })
     => void;
-  bindKeyboard: () => void;
-};
+  bindKeyboard: () => void; };
 function partyMemberName(world: World, memberId: string): string {
   return memberId === "fae" ? "Fae" : (world.party[memberId]?.name ?? memberId);
 }

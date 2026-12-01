@@ -170,14 +170,12 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     for (const atlas of areaMediaAtlases(world, area)) loads.push(decodeAtlasImage(atlas));
     await Promise.all(loads);
   };
-
   const warmJournalAssets = async (snapshot: State): Promise<void> => {
     await Promise.all([
       ...ownedJournalAtlases(world, snapshot).map((atlas) => decodeAtlasImage(atlas)),
       decodeAtlasImage(BADGES_ATLAS),
     ]);
   };
-
   const warmJournalOnRender = (
     snapshot: State, wasJournalOpen: boolean, isStillOpen: () => boolean,
   ): void => {
@@ -191,7 +189,6 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       void decodeAtlasImage(FISH_ATLAS).then(() => { if (isStillOpen()) invalidate(); });
     }
   };
-
   const warmBattlePortraits = async (snapshot: State): Promise<void> => {
     await Promise.all([
       decodeAtlasImage(BATTLE_CHECKS_V2_ATLAS),
@@ -240,13 +237,11 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     tacoOverlay.get()?.render(arcadeState?.game === "taco" ? arcadeState : null,
       arcadeState?.game === "taco" ? record : null, inputMode);
   };
-
   const overlayInfo = (): ArcadeInfo | null =>
     clawOverlay.get()?.info() ?? skeeOverlay.get()?.info() ??
     moleOverlay.get()?.info() ?? cometOverlay.get()?.info() ??
     cookOverlay.get()?.info() ?? fishOverlay.get()?.info() ??
     tacoOverlay.get()?.info() ?? null;
-
   return {
     loadMapCentres, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
     stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art, seedCoreSheets,

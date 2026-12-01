@@ -146,7 +146,6 @@ export function newlyEarnedRibbons(
   );
   return next.ribbons.filter((item) => item.earned && !previouslyEarned.has(item.id));
 }
-
 /** Evaluates all 20 canonical Valley Merit Ribbons from core world, state, and arcade records. */
 export function evaluateMeritRibbons(
   world: Pick<World, "stickers" | "arcade" | "storyVariable">,
@@ -189,7 +188,6 @@ export function evaluateMeritRibbons(
     collectiblesTotal: completion.total,
   });
 }
-
 /** Projects all 20 Valley Merit Ribbons directly from a rendered JournalView snapshot. */
 export function evaluateMeritRibbonsFromJournal(
   input: MeritRibbonJournalInput,
@@ -232,7 +230,6 @@ export function evaluateMeritRibbonsFromJournal(
       collectiblesOwned >= collectiblesTotal);
   const heartToHeartsCompleted =
     input.heartToHeartsCompleted ?? input.heartToHearts?.completed ?? 0;
-
   return buildMeritRibbonSummary({
     stickersOwned,
     hasSue: memberIds.has("sue"),

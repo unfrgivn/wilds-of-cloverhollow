@@ -51,30 +51,21 @@ function stepBattleInner(
   const critter = world.critters[battle.critterId];
   if (critter === undefined) return state;
   const confirm = input.confirm && !state.previousInput.confirm;
-  const nextBase = {
-    ...state,
-    tick: state.tick + 1,
-    previousInput: { ...input },
-    motion: { ...state.motion, moving: false },
-    party: restingParty(state.party),
-  };
+  const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
+    motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
   let next = { ...battle, phaseTicks: battle.phaseTicks + 1 };
-  if (next.phase === "talk" && next.talk !== undefined && next.talk !== null) {
+  if (next.phase === "talk" && next.talk !== undefined && next.talk !== null)
     return stepTalkPhase(
-      world, state, nextBase, next, critter, input, confirm, textSpeed, nextTurn,
-    );
-  }
+      world, state, nextBase, next, critter, input, confirm, textSpeed, nextTurn);
   if (next.revealed < next.message.length) {
     const revealed = confirm
       ? next.message.length
       : revealCharacters(world, textSpeed, next.revealed, next.message.length);
     return { ...nextBase, battle: { ...next, revealed } };
   }
-  if (ADVANCE_PHASES.has(next.phase)) {
+  if (ADVANCE_PHASES.has(next.phase))
     return stepAdvancePhase(
-      world, state, nextBase, next, critter, confirm, gentleTiming, weatherMode,
-    );
-  }
+      world, state, nextBase, next, critter, confirm, gentleTiming, weatherMode);
   if (next.phase === "command") {
     if (next.allyTarget !== undefined) {
       return stepAllyTarget(world, state, nextBase, next, critter, input, confirm, weatherMode);

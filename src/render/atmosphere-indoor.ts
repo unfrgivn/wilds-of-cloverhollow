@@ -70,7 +70,6 @@ export function evaluateIndoorAtmosphere(
     }
     return out;
   }
-
   if (areaId === "market") {
     // 2 warm golden window sunbeams streaming from the NW arched grocery window.
     const beams: readonly [number, number, number][] = [
@@ -116,7 +115,6 @@ export function evaluateIndoorAtmosphere(
     }
     return out;
   }
-
   if (areaId === "parlor") {
     // 2 pastel sunlit window sunbeams streaming from the blue-striped parlor window.
     const beams: readonly [number, number, number][] = [
@@ -186,7 +184,6 @@ export function evaluateIndoorAtmosphere(
     }
     return out;
   }
-
   if (areaId === "lodge") {
     // Warm flickering amber hearth glow over the stone fireplace (907, 455), emissive over dusk.
     const flicker = 0.18 +
@@ -229,7 +226,6 @@ export function evaluateIndoorAtmosphere(
     });
     return out;
   }
-
   if (areaId === "arcade") {
     // Subtle breathing pink ("ARCADE" left wall) & teal ("PLAY" right wall) neon glows.
     const pinkPulse = 0.13 + 0.03 * Math.sin(tick * 0.04);
@@ -254,6 +250,5 @@ export function evaluateIndoorAtmosphere(
     });
     return out;
   }
-
   return evaluateRoomAtmosphere(areaId, width, height, rawTick, options);
 }

@@ -99,7 +99,6 @@ export class CameraDirector {
     this.trauma = steppedTrauma.state;
     this._shakeOffset = steppedTrauma.offset;
     this.lastState = state;
-
     const view: Size = { width: viewWidth, height: viewHeight };
     const deadZone: Point = { x: 80, y: 60 };
     const overworldClear =
@@ -113,7 +112,6 @@ export class CameraDirector {
     const dialogueFocus = overworldClear
       ? resolveDialogueFocus(world, state, playerPos, directive)
       : null;
-
     const csCam = overworldClear ? (state.cutscene?.camera ?? null) : null;
     const vista = overworldClear && area.id !== "harness" ? (params.vistaFocus ?? null) : null;
     if (csCam !== null) {
@@ -202,7 +200,6 @@ export class CameraDirector {
         );
       }
     }
-
     const camera = this._camera;
     const baseScale = Math.min(width / viewWidth, height / viewHeight);
     const viewScale = baseScale * this._zoom;
@@ -237,7 +234,6 @@ export class CameraDirector {
     const centerY = height / 2;
     const zoomOffsetX = tZoom === 1 ? offsetX : centerX + (offsetX - centerX) * tZoom;
     const zoomOffsetY = tZoom === 1 ? offsetY : centerY + (offsetY - centerY) * tZoom;
-
     const parallaxEnabled =
       !paused && !reducedMotion && area.id !== "harness" &&
       state.battle === null && state.arcade === null;
@@ -249,7 +245,6 @@ export class CameraDirector {
     const parallaxAmbient = indoor
       ? { x: 0, y: 0 }
       : computeParallaxOffset(camera, area, effView, 0.025, 12, parallaxEnabled);
-
     return {
       canInterpolate, alpha, playerPos, camera, zoom: this._zoom, baseScale, zoomScale,
       zoomOffsetX, zoomOffsetY, shakeOffset: this._shakeOffset, battleShake, parallaxOver,

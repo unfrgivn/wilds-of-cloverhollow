@@ -185,7 +185,6 @@ export class PuzzleRenderer {
       }
       placeShadow(shadow, pos.x, pos.y, 46, 17, shadowAlpha);
     }
-
     const crystalOff = sheet?.textures["sun-crystal-off"];
     const crystalOn = sheet?.textures["sun-crystal-on"];
     for (const { kind, def, sprite, shadow } of this.props.crystals) {
@@ -200,7 +199,6 @@ export class PuzzleRenderer {
       sprite.texture = texture;
       placeShadow(shadow, def.x, def.y, 46, 18, shadowAlpha);
     }
-
     const mirrorTex = sheet?.textures["prism-mirror"];
     for (const { def, sprite, shadow } of this.props.mirrors) {
       sprite.visible = mirrorTex !== undefined;
@@ -214,7 +212,6 @@ export class PuzzleRenderer {
       sprite.rotation = tilt;
       placeShadow(shadow, def.x, def.y, 44, 17, shadowAlpha);
     }
-
     const postTex = sheet?.textures["grapple-post"], pulled = state.puzzleArea?.pulledLevers ?? [];
     for (const { def, sprite, shadow, glint } of this.props.grapples) {
       sprite.visible = postTex !== undefined; shadow.visible = postTex !== undefined;
@@ -227,7 +224,6 @@ export class PuzzleRenderer {
         def.y - 46 - (reducedMotion ? 0 : Math.sin(state.tick * 0.08) * 2.5));
       glint.scale.set(0.32 + 0.14 * pulse); glint.alpha = isPulled ? 0.72 : 0.44 + 0.25 * pulse;
     }
-
     const bellTex = sheet?.textures["resonance-bell"];
     for (const { def, sprite, shadow } of this.props.bells) {
       sprite.visible = bellTex !== undefined;
@@ -237,7 +233,6 @@ export class PuzzleRenderer {
       placeShadow(shadow, def.x, def.y, 44, 17, shadowAlpha);
     }
   }
-
   renderInfo(world: World, state: State): PuzzleRenderInfo {
     const area = world.areas[state.area];
     const overworldVisible =

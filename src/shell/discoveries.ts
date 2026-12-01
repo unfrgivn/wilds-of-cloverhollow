@@ -173,7 +173,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (!event.repeat) run?.();
     return true;
   };
-
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (activeId === null) return false;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -206,7 +205,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (digitIdx !== -1) return consume(event, () => selectStep(digitIdx));
     return true;
   };
-
   const handleFrameEdges = (
     frame: ActionFrame, previous: ActionFrame, source: "tick" | "pad",
   ): void => {
@@ -219,7 +217,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     else if (rightEdge) nextStep(source);
     else if (leftEdge) prevStep(source);
   };
-
   const stepTick = (frame: ActionFrame): boolean => {
     if (activeId === null) return false;
     if (!tickSeeded) { tickSeeded = true; prevTickFrame = frame; return true; }
@@ -237,7 +234,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (bumperStep === 1) nextStep("pad"); else if (bumperStep === -1) prevStep("pad");
     else handleFrameEdges(padFrame, previous, "pad");
   };
-
   const bindKeyboard = (): void => {
     if (typeof window === "undefined") return;
     window.addEventListener("keydown", (event: KeyboardEvent) => {
@@ -245,7 +241,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     }, true);
   };
   if (deps.autoBindKeyboard !== false) bindKeyboard();
-
   return {
     isOpen: () => activeId !== null, activeId: () => activeId,
     activeTitle: () => (activeId === null ? null : DISCOVERY_CATALOG[activeId].title),

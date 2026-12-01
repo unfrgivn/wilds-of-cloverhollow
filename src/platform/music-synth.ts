@@ -93,7 +93,6 @@ export function scheduleInstrumentNote(
     osc2.stop(end + 0.02);
     return;
   }
-
   if (note.voice === "celesta") {
     const end = start + duration + 0.42;
     const osc1 = context.createOscillator();
@@ -135,7 +134,6 @@ export function scheduleInstrumentNote(
     osc3.stop(start + 0.12);
     return;
   }
-
   if (note.voice === "marimba") {
     const end = start + Math.min(0.45, duration + 0.18);
     const osc1 = context.createOscillator();
@@ -166,7 +164,6 @@ export function scheduleInstrumentNote(
     osc2.stop(start + 0.055);
     return;
   }
-
   if (note.voice === "harp") {
     const end = start + duration + 0.36;
     const osc1 = context.createOscillator();
@@ -202,7 +199,6 @@ export function scheduleInstrumentNote(
     osc2.stop(start + 0.22);
     return;
   }
-
   if (note.voice === "flute") {
     const end = start + duration + 0.12;
     const osc1 = context.createOscillator();
@@ -254,6 +250,5 @@ export function scheduleInstrumentNote(
     breath.stop(start + 0.11);
     return;
   }
-
   scheduleSustainedNote(context, target, note.voice, freq, amp, start, duration);
 }

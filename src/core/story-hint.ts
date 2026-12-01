@@ -223,7 +223,6 @@ function resolveStoryGuidance(
   // 24. Act 1: Plaza Fountain
   if (isSet("ate_breakfast") || (state.area !== "bedroom" && state.area !== "kitchen"))
     return guide("Act 1", "Approach the fizzing pink fountain and calm the Chaos Frog.");
-
   // 25. Act 1: Morning Bedroom / Kitchen Breakfast
   return guide(
     "Act 1",
@@ -232,7 +231,6 @@ function resolveStoryGuidance(
       : "Talk to Mom at the counter to eat breakfast before heading outside.",
   );
 }
-
 /**
  * Pure structured main-story hint resolver combining the active wayfinder
  * objective, shortest unlocked area route, chapter badge, and actionable next step.
@@ -247,7 +245,6 @@ export function resolveStoryHint(world: StoryHintWorld, state: StoryHintState): 
   const routeNames = wayfinder.path.map((areaId) => areaDisplayName(world, areaId));
   const whereNext = formatWhereNext(world, state, wayfinder, firstEdge);
   const guidance = resolveStoryGuidance(world, state, wayfinder);
-
   return {
     chapter: guidance.chapter, objective: wayfinder.label, whereNext,
     whatToDo: guidance.whatToDo, maddieLine: wayfinder.maddieHint,

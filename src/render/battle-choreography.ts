@@ -219,18 +219,15 @@ export function computeBattleChoreography(
   } else if (stageMood === "together-active") {
     fae = applyTogetherActive(battle, tick, partyIds, fae, applyParty, vfx, reducedMotion);
   }
-
   // 11. Fae burstResult reaction + subtle stage shake on spent energy.
   const burst = applyFaeBurstReaction(battle, reducedMotion, fae, stageShake, vfx);
   fae = burst.fae;
   tintFlash = burst.tintFlash;
   stageShake = burst.stageShake;
-
   // 12. Wind-up micro-tremble + rising fizz bubbles; fizzle wide squash-deflate + puffs.
   critter = applyWindUpAndFizzle(
     battle, puffLevel(battle, view), calmMood, tick, critter, vfx, reducedMotion,
   );
-
   // 13. Soothed -> reward: expanding aura dissolve, celebratory burst, Relief Bloom petals,
   // and pastel victory confetti shower strictly during "soothed" (keeping "reward" untouched).
   const settled = applySoothedAndReward(battle, tick, critter, vfx, reducedMotion);
@@ -239,7 +236,6 @@ export function computeBattleChoreography(
   if (battle.phase === "soothed") {
     emitSoothedConfettiVfx(vfx, battle.phaseTicks, reducedMotion);
   }
-
   // 14. Overworld First-Strike & Ambush starbursts, Cozy Battle Statuses & Miss/Dodge VFX.
   emitFirstStrikeVfx(vfx, battle, tick, reducedMotion);
   emitAmbushVfx(vfx, battle, tick, reducedMotion);
@@ -247,7 +243,6 @@ export function computeBattleChoreography(
   emitBossPhase2AuraVfx(vfx, battle, view, tick, reducedMotion);
   emitBattleMissVfx(vfx, battle, tick, reducedMotion);
   emitBattleDefenseVfx(vfx, battle, tick, reducedMotion);
-
   // 15. Fallen-down KO poses & impact dust / Zzz VFX for 0-HP resting party members.
   const ko = applyRestingBattleKo(
     battle, view, tick, partyIds, fae, tintFlash, party, vfx, reducedMotion,

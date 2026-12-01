@@ -179,7 +179,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
   };
 
   const clearPrefetch = (): void => { prefetchedTarget = undefined; };
-
   const syncTransition = (transition: State["transition"], harnessStepping: boolean): void => {
     if (transition === null) { clearPrefetch(); pendingVignette = null; return; }
     if (transition.phase !== "out") return;
@@ -210,12 +209,10 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
       pendingVignette = null;
     }
   };
-
   const reset = (): void => {
     clearPrefetch();
     cancelTravelVignette();
   };
-
   const pollTravelGamepadSkip = (pressed: boolean, onSkip: () => void): void => {
     if (activeVignette === null) {
       padArmed = false;
@@ -226,7 +223,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     padArmed = true;
     padWasDown = pressed;
   };
-
   return {
     ensureArea, prefetch, clearPrefetch, syncTransition,
     isLoading: () => areaLoad !== undefined, reset, renderTravelVignette,
@@ -234,7 +230,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     isTravelVignetteActive: () => activeVignette !== null, pollTravelGamepadSkip,
   };
 }
-
 /** Preloads permanent core sheets, map centres, and the initial area media before first render. */
 export async function warmInitialArea(
   world: World, state: State, view: GameView, assets: ReturnType<typeof createShellAssets>,

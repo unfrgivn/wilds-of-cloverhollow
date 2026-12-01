@@ -59,10 +59,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
         scale: 0.34, chaosAlpha: 0.54, chaosRotation: 0.09, bloomRotation: -0.04,
       }),
       decal("plaza-ne-tree-edge", 1490, 500, "chaos_fizzy_doodle", "bloom_wildflowers", {
-        scale: 0.33, chaosAlpha: 0.48, chaosRotation: 0.12, bloomRotation: -0.04,
-      }),
-    ],
-  },
+        scale: 0.33, chaosAlpha: 0.48, chaosRotation: 0.12, bloomRotation: -0.04 }) ] },
   park: {
     id: "park", anchor: { x: 760, y: 610 }, ringColor: 0xdc8ee6, ringAccent: 0x6ed4a4,
     decals: [
@@ -79,10 +76,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
         scale: 0.31, chaosAlpha: 0.56, chaosRotation: -0.1, bloomRotation: 0.04,
       }),
       decal("park-upper-east-grass", 835, 525, "chaos_scribble_loop", "bloom_wildflowers", {
-        scale: 0.31, chaosAlpha: 0.54, chaosRotation: 0.15, bloomRotation: -0.04,
-      }),
-    ],
-  },
+        scale: 0.31, chaosAlpha: 0.54, chaosRotation: 0.15, bloomRotation: -0.04 }) ] },
   bay: {
     id: "bay", anchor: { x: 960, y: 690 }, ringColor: 0xdc8ee6, ringAccent: 0x74d4f8,
     decals: [
@@ -250,10 +244,8 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
       decal("enchanted-east-roots", 1220, 800, "chaos_fizzy_doodle", "bloom_wildflowers", {
         scale: 0.34, chaosAlpha: 0.52, chaosRotation: -0.09, bloomRotation: 0.04,
       }),
-    ],
-  },
+    ] },
 };
-
 export function isRestorationZoneId(areaId: string): areaId is RestorationZoneId {
   return Object.prototype.hasOwnProperty.call(RESTORATION_ZONES, areaId);
 }

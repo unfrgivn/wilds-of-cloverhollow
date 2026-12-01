@@ -134,7 +134,6 @@ function parseMole(value: unknown, file: string): MoleContent {
     lines: { ready: lines.ready, boop: lines.boop, result: lines.result },
   };
 }
-
 function parseComet(value: unknown, file: string): CometContent {
   field(record(value), file, "comet");
   const integer = (name: string, minimum = 1): number =>
@@ -160,7 +159,6 @@ function parseComet(value: unknown, file: string): CometContent {
     ticketsPerStar: integer("ticketsPerStar"),
     lines: { ready, play, result } };
 }
-
 // The ticket counter: prizes from the catalogue, each once, never one of the
 // claw machine's plushes, each at a price of at least one ticket.
 function parseCounter(
@@ -183,7 +181,6 @@ function parseCounter(
       `counter.prizes[${index}] (a duplicate prize)`));
   return { prizes: items };
 }
-
 // The Boop-a-Mole painting's calibration (spec 8.2): every number finite, the
 // plate and every hole inside the image, the holes in a plus (far over middle
 // over near, left of middle left of right), and no hole's box touching
@@ -221,7 +218,6 @@ export function parseMoleCalibration(value: unknown, file: string): MoleCalibrat
     holes: all,
   };
 }
-
 export function parseCometCalibration(value: unknown, file: string): CometCalibration {
   const { raw, image, size, bounds } = calibrationHeader(value, file,
     { positiveSize: true, integerSize: true });
@@ -237,7 +233,6 @@ export function parseCometCalibration(value: unknown, file: string): CometCalibr
   field(deck.y >= screen.y + screen.h, file, "deck (below screen)");
   return { image, size, marquee, screen, field: fieldBox, deck };
 }
-
 // The skee-ball painting's calibration (spec 8.2): every number finite; the
 // lane narrowing from its foot up to the hump; the board above the hump; the
 // board and the plate inside the image, apart.

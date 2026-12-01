@@ -243,26 +243,16 @@ export function createAmbiencePlayer(
     }
     weatherLayer.sync(mixActive);
     if (!canRunBed()) {
-      if (activeBed !== null) {
-        stopBed(activeBed, true);
-        activeBed = null;
-      }
+      if (activeBed !== null) { stopBed(activeBed, true); activeBed = null; }
       return;
     }
     if (desiredBed === "none") return;
     if (activeBed !== null && activeBed.bed === desiredBed) return;
-    if (activeBed !== null) {
-      stopBed(activeBed, false);
-      activeBed = null;
-    }
+    if (activeBed !== null) { stopBed(activeBed, false); activeBed = null; }
     activeBed = startBed(desiredBed);
   };
-
   return {
-    setBed: (bed) => {
-      if (bed !== desiredBed) desiredBed = bed;
-      sync();
-    },
+    setBed: (bed) => { if (bed !== desiredBed) desiredBed = bed; sync(); },
     setWeather: (weather) => {
       if (weather === desiredWeather) { weatherLayer.sync(mixActive); return; }
       desiredWeather = weather; weatherLayer.setWeather(weather); sync();

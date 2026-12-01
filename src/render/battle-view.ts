@@ -238,46 +238,39 @@ export class BattleViewController {
 
   // The one battle layout (spec 8), for the scene, the ring, and renderInfo.
   layoutFor(
-    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
+    state: State, w: number, h: number, viewW: number, viewH: number,
   ): BattleLayout {
-    return battleLayout(
-      width, height, viewWidth, viewHeight,
+    return battleLayout(w, h, viewW, viewH,
       this.world.critters[state.battle?.critterId ?? ""]?.battleHeight ?? 145,
-      FAE_BATTLE_LAYOUT_HEIGHT, battleParty(this.world, state.party).length,
-    );
+      FAE_BATTLE_LAYOUT_HEIGHT, battleParty(this.world, state.party).length);
   }
   // Where the battle's check is drawn, in CSS px (spec 8.1).
   battleCheckGeometry(
-    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
+    state: State, w: number, h: number, viewW: number, viewH: number,
   ): BattleCheckGeometry | null {
-    return computeBattleCheckGeometry(
-      this.world, state, battleView(this.world, state),
-      this.layoutFor(state, width, height, viewWidth, viewHeight), width, height,
-    );
+    return computeBattleCheckGeometry(this.world, state, battleView(this.world, state),
+      this.layoutFor(state, w, h, viewW, viewH), w, h);
   }
   // Where the critter's thought cloud floats (spec 8.1), in CSS px.
   battleFeelingAnchor(
-    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
+    state: State, w: number, h: number, viewW: number, viewH: number,
   ): Point | null {
     return state.battle === null ? null
-      : computeBattleFeelingAnchor(this.layoutFor(state, width, height, viewWidth, viewHeight));
+      : computeBattleFeelingAnchor(this.layoutFor(state, w, h, viewW, viewH));
   }
   renderInfo(
-    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
-    overworldVisible: boolean,
+    state: State, w: number, h: number, viewW: number, viewH: number, overworldVisible: boolean,
   ): BattleRenderInfo {
-    const layout = state.battle === null ? null
-      : this.layoutFor(state, width, height, viewWidth, viewHeight);
-    const check = buildBattleCheckInfo(this.world, state,
-      this.battleCheckGeometry(state, width, height, viewWidth, viewHeight));
+    const layout = state.battle === null ? null : this.layoutFor(state, w, h, viewW, viewH);
+    const check = buildBattleCheckInfo(
+      this.world, state, this.battleCheckGeometry(state, w, h, viewW, viewH));
     const critterSpecies = state.battle === null ? undefined
       : this.world.critters[state.battle.critterId]?.species;
     return buildBattleRenderInfo({
-      state, layout, check, backdrop: this.stage.bounds(),
-      faePose: this.lastFaePose, partyPoses: this.lastPartyPoses, overworldVisible,
-      auraAlpha: this.battleCritterAura.alpha, weather: this.lastWeather,
-      defeat: this.defeat.info(), foeFlips: this.lastFoeFlips, critterSpecies,
-      vfxCount: this.stage.vfxCount(),
+      state, layout, check, backdrop: this.stage.bounds(), faePose: this.lastFaePose,
+      partyPoses: this.lastPartyPoses, overworldVisible, auraAlpha: this.battleCritterAura.alpha,
+      weather: this.lastWeather, defeat: this.defeat.info(), foeFlips: this.lastFoeFlips,
+      critterSpecies, vfxCount: this.stage.vfxCount(),
     });
   }
 }

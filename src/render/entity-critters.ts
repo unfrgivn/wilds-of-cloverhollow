@@ -106,21 +106,13 @@ export class OverworldCritterAmbientLayer {
   ) {}
 
   clearArea(): void {
-    for (const sprite of this.critterSprites) {
-      sprite.body.destroy();
-      sprite.aura.destroy();
-      sprite.shadow.destroy();
-    }
-    this.critterSprites = [];
-    this.critterKeys = "";
+    for (const s of this.critterSprites) { s.body.destroy(); s.aura.destroy(); s.shadow.destroy(); }
+    this.critterSprites = []; this.critterKeys = "";
   }
 
   mountAmbient(area: Area): void {
-    for (const entry of this.ambientSprites) {
-      entry.sprite.destroy();
-      entry.shadow?.destroy();
-      entry.glow?.destroy();
-    }
+    for (const e of this.ambientSprites)
+      { e.sprite.destroy(); e.shadow?.destroy(); e.glow?.destroy(); }
     this.ambientSprites = ambientFor(area).map((flyer) => {
       const sprite = new Sprite();
       sprite.label = `ambient:${flyer.id}`;

@@ -178,14 +178,8 @@ export function createHudHints(root: HTMLElement): {
   photoPill.root.hidden = true;
 
   ribbon.append(
-    journalPill.root,
-    interactPill.root,
-    lanternPill.root,
-    flutePill.root,
-    lassoPill.root,
-    askMaddiePill.root,
-    mutePill.root,
-    photoPill.root,
+    journalPill.root, interactPill.root, lanternPill.root, flutePill.root,
+    lassoPill.root, askMaddiePill.root, mutePill.root, photoPill.root,
   );
 
   const battleHint = document.createElement("aside");

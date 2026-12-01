@@ -68,10 +68,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
         const matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
         node.classList.toggle("is-filter-match", filtering && matches);
         node.classList.toggle("is-filter-dim", filtering && !matches);
-        if (layer === landsLayer) {
-          const picked = selection?.kind === "land" && selection.id === landId;
-          node.classList.toggle("is-selected", picked);
-        }
+        if (layer === landsLayer) node.classList.toggle("is-selected",
+          selection?.kind === "land" && selection.id === landId);
       }
     }
     for (const node of landmarksLayer.children) {
@@ -120,8 +118,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     selection = { kind: "landmark", id: landmark.id };
     if (!areLandmarksVisible()) landmarksOverride = true;
     syncSelectionClasses(); focusPoint(landmark.x, landmark.y);
-  };
-  const stepLandmark = (delta: -1 | 1): void => {
+  }, stepLandmark = (delta: -1 | 1): void => {
     const curId = selection?.kind === "landmark" ? selection.id : null;
     const next = stepFullscreenLandmark(latestLandmarks, curId, delta);
     if (next === null) return;
@@ -129,8 +126,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     landmarksOverride = true; hud.setCollapsed(false);
     syncSelectionClasses(); focusPoint(next.x, next.y, Math.max(vp.zoom, 1.5));
     if (options?.onStep !== undefined) options.onStep(); else options?.onSelectLand?.(next.landId);
-  };
-  const centerOnFae = (): void => {
+  }, centerOnFae = (): void => {
     if (latestView === null) return;
     const currentLm = latestLandmarks.find((lm) => lm.isCurrent && lm.revealed);
     const currentLand = latestView.lands.find((land) => land.id === latestView?.currentLand);
@@ -140,32 +136,32 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (pick === null) return;
     selection = { kind: pick.kind, id: pick.id };
     syncSelectionClasses(); focusPoint(pick.x, pick.y);
-  };
-  const centerOnGoal = (): void => {
+  }, centerOnGoal = (): void => {
     const target = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
     if (target === null) return;
     selection = { kind: "land", id: target.land.id };
     syncSelectionClasses(); focusPoint(target.land.x, target.land.y);
-  };
-  const zoomCenter = (delta: number): void => {
+  }, zoomCenter = (delta: number): void => {
     const { w, h } = viewSize();
     applyViewport(zoomMapViewportAt(vp, vp.zoom + delta, w / 2, h / 2, w, h), true);
   }, fitAll = (): void => {
     const { w, h } = viewSize(); applyViewport(fitMapViewport(w, h), true);
-  }, toggleLandmarks = (): void => { landmarksOverride = !areLandmarksVisible(); syncHudState(); };
-  const close = (): void => {
+  }, toggleLandmarks = (): void => { landmarksOverride = !areLandmarksVisible(); syncHudState(); },
+    close = (): void => {
     if (overlay.hidden) return;
     overlay.hidden = true; delete document.documentElement.dataset.mapFullscreen;
     gestures.reset(); const target = returnFocus; returnFocus = null;
     if (target !== null && target.isConnected) target.focus({ preventScroll: true });
     options?.onVisibilityChange?.(false);
-  };
-  const hud = createFullscreenHud({
+  }, hud = createFullscreenHud({
     onSelectFilter: setFilter, onToggleLandmarks: toggleLandmarks, onStepLandmark: stepLandmark,
     onClose: close, onZoomIn: () => zoomCenter(MAP_ZOOM_STEP), onCenterMe: centerOnFae,
     onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP), onFit: fitAll, onCenterGoal: centerOnGoal,
   });
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
+  const sync = (view: JournalMapView | null): void => {
+    if (view !== null) { latestView = view; if (!overlay.hidden) renderWorld(view); }
+  };
   const renderWorld = (view: JournalMapView): void => {
     latestView = view; latestPins = resolveAtlasPins(view); latestLandmarks = view.landmarks ?? [];
     const nextLandsSig = view.lands
@@ -178,9 +174,10 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       { routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view); }
     const badged = view.lands.flatMap((land) => {
       const pin = latestPins.get(land.id); if (pin === undefined || !pin.revealed) return [];
-      const flags = { hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
-        hasGarden: pin.gardenReady === true,
-        hasComplete: pin.stickersComplete || pin.landComplete };
+      const flags = {
+        hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
+        hasGarden: pin.gardenReady === true, hasComplete: pin.stickersComplete || pin.landComplete,
+      };
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
     });
@@ -264,17 +261,14 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     }
     return false;
   };
-  const sync = (view: JournalMapView | null): void => {
-    if (view !== null) { latestView = view; if (!overlay.hidden) renderWorld(view); }
-  };
   return {
     root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync, panDirection,
     zoomStep, stepFilter, stepLand,
     centerOnGoal: () => { if (overlay.hidden) return false; centerOnGoal(); return true; },
     open: (view, trigger) => {
       if (view === null) return;
-      returnFocus = trigger ??
-        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      returnFocus = trigger ?? (document.activeElement instanceof HTMLElement
+        ? document.activeElement : null);
       landmarksOverride = null; selection = null; hud.setCollapsed(false); overlay.hidden = false;
       document.documentElement.dataset.mapFullscreen = "open"; renderWorld(view); fitAll();
       overlay.focus({ preventScroll: true }); options?.onVisibilityChange?.(true);

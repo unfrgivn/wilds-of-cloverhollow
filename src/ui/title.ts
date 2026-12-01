@@ -7,21 +7,16 @@ export type { TitleContinueMeta };
 export type TitleChoiceId = "continue" | "new-game" | "confirm-yes" | "confirm-no";
 
 export type TitleBookmarksTriggerView = {
-  activeSlot: 1 | 2 | 3;
-  occupiedSlots: readonly [boolean, boolean, boolean];
-  inputMode?: "keyboard" | "gamepad";
-  touchActive?: boolean;
+  activeSlot: 1 | 2 | 3; occupiedSlots: readonly [boolean, boolean, boolean];
+  inputMode?: "keyboard" | "gamepad"; touchActive?: boolean;
 };
 
 export type TitleView = {
   visible: boolean;
   /** fresh: no save (New game only); continue: a save exists; confirm: asking first. */
-  mode: "fresh" | "continue" | "confirm";
-  selected: TitleChoiceId;
+  mode: "fresh" | "continue" | "confirm"; selected: TitleChoiceId;
   /** Under Continue, e.g. "Town plaza · 1 sticker". */
-  continueDetail: string;
-  continueMeta?: TitleContinueMeta;
-  bookmarks?: TitleBookmarksTriggerView;
+  continueDetail: string; continueMeta?: TitleContinueMeta; bookmarks?: TitleBookmarksTriggerView;
 };
 
 type Option = { id: TitleChoiceId; button: HTMLButtonElement };
@@ -127,10 +122,8 @@ function optionButton(className: string, id: TitleChoiceId, label: string,
 }
 
 export function createTitleScreen(root: HTMLElement): {
-  render: (view: TitleView) => void;
-  onChoose: (callback: (id: TitleChoiceId) => void) => void;
-  onQa: (callback: () => void) => void;
-  onOpenBookmarks: (callback: () => void) => void;
+  render: (view: TitleView) => void; onChoose: (callback: (id: TitleChoiceId) => void) => void;
+  onQa: (callback: () => void) => void; onOpenBookmarks: (callback: () => void) => void;
   focusBookmarksTrigger: () => void;
 } {
   let choose: (id: TitleChoiceId) => void = () => undefined;

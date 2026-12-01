@@ -19065,5 +19065,12 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 591: 100% (14-of-14) Journal Modal Held-Repeat `[`/`]` Page-Flip Leak Closure (`src/ui/journal-skill-book.ts`, `src/ui/journal-arcade.ts`) + Final 49 Tiny Trims Enforcing a Historic 100% Global `<= 280`-Line `src/` Architecture Gate Across All 694 Non-`types.ts` Modules (Track E19HL) **Status:** ✅ Completed (2026-11-30)
+- Closes **100% (14-of-14) Journal Modal Held-Repeat `[`/`]` Page-Flip Leak Absorption** by adding the held-repeating unmodified unshifted `BracketLeft`/`BracketRight`/`[`/`]` absorption guard right beside `modalBracketDelta(event)` in the final two Journal modals (`src/ui/journal-skill-book.ts` `235 < 240` lines and `src/ui/journal-arcade.ts` `220 < 225` lines), permanently asserted across all 14 Journal modals in `tests/unit/platform/input-accessibility.test.ts`.
+- Lands the final **49 tiny zero-behavior formatting trims** across `src/` (including `src/ui/title.ts` `285 -> 278` pure whitespace/line-join compaction, `src/main.ts` `284 -> 279`, `src/core/sim.ts`, `src/core/puzzles-queries.ts`, and 45 platform/render/shell/ui/dev/content modules) enforcing the **historic 100% global `<= 280`-line `src/` architecture gate** across all `693` non-`types.ts` modules (`694` total `.ts` files, `0` files `> 280`, global maximum `280`), permanently tightened in `tests/unit/tooling/purity.test.ts` (`<= 280` lines, file floor `>= 690`, checking both `src/main.ts` and `src/ui/title.ts`) and `tests/unit/platform/input-accessibility.test.ts` (all `<= 285` caps -> `<= 280` lines).
+- Zero behavioral, resting visual, audio, musical, ARIA, tooltip, save-version, or replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `journal-map`, `save-slots`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `403/403` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `181.80 kB < 360 kB`, max app chunk `render-engine` `429.72 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 72/72 Chromium & WebKit (`onboarding-title`, `journal-map`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

@@ -241,13 +241,8 @@ export function createAmbienceAccents(
     bellEnv.gain.linearRampToValueAtTime(0.024, bellStart + 0.03);
     bellEnv.gain.exponentialRampToValueAtTime(0.0001, bellStart + 0.65);
     bell.connect(bellEnv).connect(output.input);
-    bell.onended = () => {
-      bell.disconnect();
-      bellEnv.disconnect();
-      finish();
-    };
-    bell.start(bellStart);
-    bell.stop(bellStart + 0.68);
+    bell.onended = () => { bell.disconnect(); bellEnv.disconnect(); finish(); };
+    bell.start(bellStart); bell.stop(bellStart + 0.68);
   };
 
   const playArcadeChime = (target: GainNode, pan: number): void => {
@@ -257,8 +252,7 @@ export function createAmbienceAccents(
     const output = createAccentOutput(target, pan, now);
     pair.forEach((freq, index) => {
       const start = now + index * 0.065;
-      const osc = context.createOscillator();
-      osc.type = "triangle";
+      const osc = context.createOscillator(); osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, start);
       const env = context.createGain();
       env.gain.setValueAtTime(0.0001, start);
@@ -266,13 +260,8 @@ export function createAmbienceAccents(
       env.gain.exponentialRampToValueAtTime(0.0001, start + 0.055);
       osc.connect(env).connect(output.input);
       const isLast = index === pair.length - 1;
-      osc.onended = () => {
-        osc.disconnect();
-        env.disconnect();
-        if (isLast) output.cleanup();
-      };
-      osc.start(start);
-      osc.stop(start + 0.062);
+      osc.onended = () => { osc.disconnect(); env.disconnect(); if (isLast) output.cleanup(); };
+      osc.start(start); osc.stop(start + 0.062);
     });
   };
 

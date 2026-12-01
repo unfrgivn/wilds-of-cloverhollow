@@ -166,17 +166,12 @@ export function installHook(deps: {
       await deps.reset(options);
       deps.render();
     },
-    renderInfo: deps.renderInfo,
-    save: deps.save,
-    boot: deps.boot,
-    qa: deps.qa,
+    renderInfo: deps.renderInfo, save: deps.save, boot: deps.boot, qa: deps.qa,
     ...(deps.navOverlay !== undefined ? { navOverlay: deps.navOverlay } : {}),
     ...(deps.previewDialogueTags !== undefined
-      ? { previewDialogueTags: deps.previewDialogueTags }
-      : {}),
+      ? { previewDialogueTags: deps.previewDialogueTags } : {}),
     ...(deps.cutscene !== undefined ? { cutscene: deps.cutscene } : {}),
-    sound: deps.sound,
-    settings: deps.settings,
+    sound: deps.sound, settings: deps.settings,
   };
   window.__cloverhollow = hook;
 }
@@ -274,10 +269,8 @@ export function installShellHook(deps: {
       setTextSpeed: invalidateAfter((speed: TextSpeed) => deps.gameSettings.setTextSpeed(speed)),
       reducedMotion: deps.gameSettings.reducedMotion,
       setReducedMotion: invalidateAfter((on: boolean) => deps.gameSettings.setReducedMotion(on)),
-      photoMode: deps.photoMode,
-      setPhotoMode: deps.setPhotoMode,
-      snapPostcard: deps.snapPostcard,
-      minigameRecords: deps.minigameRecords,
+      photoMode: deps.photoMode, setPhotoMode: deps.setPhotoMode,
+      snapPostcard: deps.snapPostcard, minigameRecords: deps.minigameRecords,
     },
   });
 }

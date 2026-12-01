@@ -230,11 +230,8 @@ export class GuidingButterflyRenderer {
   info(): GuidingButterflyRenderInfo | null {
     if (this.flight === null) return null;
     return {
-      active: true,
-      area: this.flight.area,
-      targetArea: this.flight.targetArea,
-      complete: this.flight.complete,
-      reducedMotion: this.latestSample?.reducedMotion ?? false,
+      active: true, area: this.flight.area, targetArea: this.flight.targetArea,
+      complete: this.flight.complete, reducedMotion: this.latestSample?.reducedMotion ?? false,
       x: Math.round(this.latestSample?.x ?? this.flight.origin.x),
       y: Math.round(this.latestSample?.y ?? this.flight.origin.y),
       progress: Number((this.latestSample?.progress ?? 0).toFixed(3)),

@@ -234,20 +234,16 @@ export function loadContent(
       item.unlock.kind === "shop" ? [[item.id, item.unlock.price]] : []),
   );
   const tagProblems = storyTagErrors(
-    storyTags(story),
-    areas,
+    storyTags(story), areas,
     Object.fromEntries(arcadeGames.counter.prizes.map((item) => [item.prize, item.price])),
     Object.fromEntries(treats.map((item) => [item.id, item.price])),
     Object.fromEntries(treatBaskets.map((item) => [item.id, item.price])),
     Object.fromEntries(garden.seeds.map((item) => [item.id, item.price])),
-    shopBadgePrices,
-    new Set(badges.badges.map((item) => item.id)),
+    shopBadgePrices, new Set(badges.badges.map((item) => item.id)),
   );
-  if (tagProblems.length > 0)
-    throw new Error(`content/story/main.ink: ${tagProblems.join("; ")}`);
+  if (tagProblems.length > 0) throw new Error(`content/story/main.ink: ${tagProblems.join("; ")}`);
   const talkProblems = talkErrors(story, initialInk, Object.values(critters));
-  if (talkProblems.length > 0)
-    throw new Error(`content/critters: ${talkProblems.join("; ")}`);
+  if (talkProblems.length > 0) throw new Error(`content/critters: ${talkProblems.join("; ")}`);
   const endingProblems = endingContentErrors(story, areas);
   if (endingProblems.length > 0)
     throw new Error(`content/story/main.ink: ${endingProblems.join("; ")}`);

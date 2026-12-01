@@ -253,29 +253,22 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
   const onPointerSkip = (event: Event): void => {
     if (!visible) return;
-    event.preventDefault(); event.stopPropagation();
-    skipHandler?.("pointer");
+    event.preventDefault(); event.stopPropagation(); skipHandler?.("pointer");
   };
   overlay.addEventListener("pointerdown", onPointerSkip);
   skipButton.addEventListener("click", onPointerSkip);
-
   if (typeof window !== "undefined") {
     window.addEventListener("keydown", (event) => {
       if (!visible || document.documentElement.dataset.qaConsole === "open") return;
       if (event.target instanceof HTMLElement &&
         event.target.closest("input, textarea, select") !== null) return;
-      if (isTravelRepeatAbsorbKey(event)) {
-        event.preventDefault(); event.stopPropagation(); return;
-      }
+      if (isTravelRepeatAbsorbKey(event))
+        { event.preventDefault(); event.stopPropagation(); return; }
       if (event.repeat || !isTravelSkipKey(event.code)) return;
       if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
-      event.preventDefault(); event.stopPropagation();
-      skipHandler?.("key");
+      event.preventDefault(); event.stopPropagation(); skipHandler?.("key");
     }, true);
   }
-
-  return {
-    preload, render, hide, isVisible: () => visible,
-    onSkip: (handler) => { skipHandler = handler; },
-  };
+  return { preload, render, hide, isVisible: () => visible,
+    onSkip: (handler) => { skipHandler = handler; } };
 }

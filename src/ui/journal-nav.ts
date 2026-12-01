@@ -239,33 +239,19 @@ export function createJournalNavController(host: JournalNavHost): {
         }
       }
     }
-    if (
-      page === "notes" &&
-      !host.hasOpenOverlay() &&
+    if (page === "notes" && !host.hasOpenOverlay() &&
       (event.key === "ArrowDown" || event.key === "ArrowUp") &&
-      (event.shiftKey || document.activeElement === host.notesPage)
-    ) {
+      (event.shiftKey || document.activeElement === host.notesPage)) {
       scrollPane(host.notesPage, event.key === "ArrowDown" ? 72 : -72);
       event.preventDefault(); event.stopPropagation(); return;
     }
-    if (
-      event.target instanceof Node &&
-      host.jukebox.contains(event.target) &&
-      (event.key === "ArrowLeft" || event.key === "ArrowRight")
-    ) return;
-    if (
-      (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
-      ownsArrowHorizontal(event.target)
-    ) return;
-    if (
-      !event.defaultPrevented &&
-      isModalActivateKey(event) &&
-      document.activeElement instanceof HTMLElement &&
-      host.book.contains(document.activeElement) &&
-      activateFocused()
-    ) {
-      event.preventDefault(); return;
-    }
+    if (event.target instanceof Node && host.jukebox.contains(event.target) &&
+      (event.key === "ArrowLeft" || event.key === "ArrowRight")) return;
+    if ((event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+      ownsArrowHorizontal(event.target)) return;
+    if (!event.defaultPrevented && isModalActivateKey(event) &&
+      document.activeElement instanceof HTMLElement && host.book.contains(document.activeElement) &&
+      activateFocused()) { event.preventDefault(); return; }
     if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
       event.preventDefault();
       const next = navPages[Math.min(navPages.length - 1, navPages.indexOf(page) + 1)];

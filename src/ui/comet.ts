@@ -265,12 +265,8 @@ export function createComet(
         y: origin.y + layout.field.y + rect.y + rect.height / 2,
       });
       return {
-        game: "comet",
-        phase: lastView.phase,
-        machine: origin,
-        field: measure(field),
-        marquee: measure(marquee),
-        hud: hud.hidden ? null : measure(hud),
+        game: "comet", phase: lastView.phase, machine: origin, field: measure(field),
+        marquee: measure(marquee), hud: hud.hidden ? null : measure(hud),
         rocket: { ...inField(layout.rocket), frame: layout.rocket.frame },
         objects: layout.objects.map((item) => ({
           kind: item.kind, ...inField(item), frame: item.frame, opacity: item.opacity,

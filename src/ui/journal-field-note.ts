@@ -87,13 +87,11 @@ export function createJournalFieldOverlays(options?: {
     if (keep !== "gems") gemsLedger.clear();
     for (const key of PEER_KEYS)
       if (keep !== key) { returnToTreasures[key] = false; peerModals[key].clear(); }
-  };
-  const peerHooks = (key: TreasuresPeer) => ({
+  }, peerHooks = (key: TreasuresPeer) => ({
     onBeforeOpen: () => clearPeers(key), onVisibilityChange: () => syncVisibility(),
     onClose: () => { if (returnToTreasures[key] && treasures.isOpen()) treasures.setCovered(false);
       returnToTreasures[key] = false; },
-  });
-  const weatherAlmanac = createJournalWeatherAlmanac({
+  }), weatherAlmanac = createJournalWeatherAlmanac({
     ...peerHooks("weather"), onSelectMode: options?.onWeatherSelect }),
     ribbonsShowcase = createJournalRibbonsShowcase(peerHooks("ribbons")),
     heartsAlbum = createJournalHeartsAlbum(peerHooks("hearts")),
@@ -130,47 +128,42 @@ export function createJournalFieldOverlays(options?: {
   };
   const childModals: readonly ChildModal[] = [
     chronicle, skillBook, arcade, cast, worldAtlas, badgesShowcase, postcardsAlbum, jukeboxAlbum,
-    encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger];
-  const hasOpen = (): boolean =>
-    treasures.isOpen() || inspectedItem !== null || childModals.some((modal) => modal.isOpen());
-  const isTreasuresCovered = (): boolean =>
-    PEER_KEYS.some((key) => returnToTreasures[key] && peerModals[key].isOpen());
-  const syncVisibility = (): void => {
-    const nowOpen = hasOpen();
-    if (nowOpen !== lastNotifiedOpen) { lastNotifiedOpen = nowOpen; onVisibilityChange?.(nowOpen); }
-  };
-  const closeFieldNote = (): void => {
-    const closingItem = inspectedItem, returnTarget = fieldReturnFocusEl;
-    clearFieldNote(); syncVisibility();
-    fieldDialog.restoreFocus(closingItem, returnTarget, options?.focusRoot);
-  };
-  const syncTreasures = (v: JournalFieldNoteSource): void =>
-    { treasures.setCovered(isTreasuresCovered()); treasures.sync(v); };
-  const syncFieldNote = (view: JournalFieldNoteSource): void => {
-    latestView = view;
-    if (inspectedItem === null) { fieldDialog.hidePager(); fieldBackdrop.hidden = true; return; }
-    const data = resolveFieldNote(view, inspectedItem);
-    if (data === null) { clearFieldNote(); return; }
-    fieldDialog.applyData(data, view, inspectedItem);
-  };
-  const stepFieldNote = (delta: -1 | 1): boolean => {
-    for (const modal of childModals) if (modal.isOpen()) return modal.stepTab?.(delta) ?? false;
-    if (treasures.isOpen()) return treasures.stepShelf(delta);
-    if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return false;
-    const stepped = stepInspectedItem(latestView, inspectedItem, delta);
-    if (stepped === null) return false;
-    inspectedItem = stepped.next; syncFieldNote(latestView); onStep?.(); return true;
-  };
-  const jumpFieldNote = (edge: "first" | "last"): void => {
-    if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return;
-    const jumped = jumpInspectedItem(latestView, inspectedItem, edge);
-    if (jumped !== null) { inspectedItem = jumped.next; syncFieldNote(latestView); onStep?.(); }
-  };
-  const syncRibbons = (view: JournalFieldNoteSource, anchor?: Element): void => {
-    const s = evaluateMeritRibbonsFromJournal(view);
-    const has = view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0);
-    ribbonsShowcase.syncTriggers(s, has, anchor);
-  };
+    encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger],
+    hasOpen = (): boolean => treasures.isOpen() || inspectedItem !== null ||
+      childModals.some((modal) => modal.isOpen()),
+    isTreasuresCovered = (): boolean =>
+      PEER_KEYS.some((key) => returnToTreasures[key] && peerModals[key].isOpen()),
+    syncVisibility = (): void => {
+      const open = hasOpen();
+      if (open !== lastNotifiedOpen) { lastNotifiedOpen = open; onVisibilityChange?.(open); }
+    }, closeFieldNote = (): void => {
+      const closingItem = inspectedItem, returnTarget = fieldReturnFocusEl;
+      clearFieldNote(); syncVisibility();
+      fieldDialog.restoreFocus(closingItem, returnTarget, options?.focusRoot);
+    }, syncTreasures = (v: JournalFieldNoteSource): void =>
+      { treasures.setCovered(isTreasuresCovered()); treasures.sync(v); },
+    syncFieldNote = (view: JournalFieldNoteSource): void => {
+      latestView = view;
+      if (inspectedItem === null) { fieldDialog.hidePager(); fieldBackdrop.hidden = true; return; }
+      const data = resolveFieldNote(view, inspectedItem);
+      if (data === null) { clearFieldNote(); return; }
+      fieldDialog.applyData(data, view, inspectedItem);
+    }, stepFieldNote = (delta: -1 | 1): boolean => {
+      for (const modal of childModals) if (modal.isOpen()) return modal.stepTab?.(delta) ?? false;
+      if (treasures.isOpen()) return treasures.stepShelf(delta);
+      if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return false;
+      const stepped = stepInspectedItem(latestView, inspectedItem, delta);
+      if (stepped === null) return false;
+      inspectedItem = stepped.next; syncFieldNote(latestView); onStep?.(); return true;
+    }, jumpFieldNote = (edge: "first" | "last"): void => {
+      if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return;
+      const jumped = jumpInspectedItem(latestView, inspectedItem, edge);
+      if (jumped !== null) { inspectedItem = jumped.next; syncFieldNote(latestView); onStep?.(); }
+    }, syncRibbons = (view: JournalFieldNoteSource, anchor?: Element): void => {
+      const s = evaluateMeritRibbonsFromJournal(view);
+      const has = view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0);
+      ribbonsShowcase.syncTriggers(s, has, anchor);
+    };
   const prepareTreasuresReturn = (
     key: TreasuresPeer, returnTarget: HTMLElement | null | undefined, btn: HTMLButtonElement,
   ): void => {
@@ -204,17 +197,17 @@ export function createJournalFieldOverlays(options?: {
     ["atlas", (b) => worldAtlas.open(latestView?.worldAtlas, b, latestView?.starGems)],
   ];
   for (const [key, launch] of peerLaunchers) {
-    const peer = peerModals[key];
-    peer.treasuresBtn.addEventListener("click", () => {
-      attachOverlay(peer.overlay); returnToTreasures[key] = treasures.isOpen();
-      if (treasures.isOpen()) treasures.setCovered(true); launch(peer.treasuresBtn);
+    const p = peerModals[key];
+    p.treasuresBtn.addEventListener("click", () => {
+      attachOverlay(p.overlay); returnToTreasures[key] = treasures.isOpen();
+      if (treasures.isOpen()) treasures.setCovered(true); launch(p.treasuresBtn);
     });
   }
   const closeAll = (): void => { clearPeers(); lastNotifiedOpen = false; },
     topOverlay = (): HTMLElement | null => childModals.find((m) => m.isOpen())?.overlay ??
       (treasures.isOpen() ? treasures.backdrop : inspectedItem !== null ? fieldBackdrop : null),
     dismiss = (): boolean => {
-      for (const modal of childModals) if (modal.isOpen()) { modal.close(); return true; }
+      for (const m of childModals) if (m.isOpen()) { m.close(); return true; }
       if (treasures.isOpen()) { treasures.close(); return true; }
       if (inspectedItem !== null) { closeFieldNote(); return true; }
       return false;

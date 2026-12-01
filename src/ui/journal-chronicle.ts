@@ -113,14 +113,10 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   };
   const questFilters = createQuestFilterBar(bindFilter(() => questFilter, (v) => {
     questFilter = v;
-  }));
-  const clueFilters = createClueFilterBar(bindFilter(() => clueFilter, (v) => { clueFilter = v; }));
-  const sceneFilters = createSceneFilterBar(bindFilter(() => sceneFilter, (v) => {
-    sceneFilter = v;
-  }));
-  const puzzleFilters = createPuzzleFilterBar(bindFilter(() => puzzleFilter, (v) => {
-    puzzleFilter = v;
-  }));
+  })), clueFilters = createClueFilterBar(bindFilter(() => clueFilter, (v) => { clueFilter = v; })),
+    sceneFilters = createSceneFilterBar(bindFilter(() => sceneFilter, (v) => { sceneFilter = v; })),
+    puzzleFilters = createPuzzleFilterBar(
+      bindFilter(() => puzzleFilter, (v) => { puzzleFilter = v; }));
   const filterBars = [questFilters, clueFilters, sceneFilters, puzzleFilters] as const;
   const activeFilterBar = () =>
     activeTab === "quests" ? questFilters : activeTab === "clues" ? clueFilters

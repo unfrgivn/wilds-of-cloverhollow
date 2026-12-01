@@ -70,20 +70,13 @@ export function puzzleSolidPolygons(
     const pos = pushablePosition(area, state, def);
     polygons.push(pushableFootprint(pos, def.radius ?? DEFAULT_PUSHABLE_RADIUS));
   }
-  for (const bridge of puzzles.bridges ?? []) {
-    if (!isPuzzleSolved(world, state, bridge.opensOn)) {
-      polygons.push(bridge.polygon);
-    }
-  }
+  for (const bridge of puzzles.bridges ?? [])
+    if (!isPuzzleSolved(world, state, bridge.opensOn)) polygons.push(bridge.polygon);
   for (const group of puzzles.steppingStones ?? []) {
     if (!isSteppingStoneGroupLit(world, state, group)) {
-      const coveredByClosedCrossing =
-        group.overridesCrossing !== undefined &&
-        (area.crossings ?? []).some(
-          (crossing) =>
-            crossing.id === group.overridesCrossing &&
-            world.storyVariable(state.ink, crossing.opens) !== true,
-        );
+      const coveredByClosedCrossing = group.overridesCrossing !== undefined &&
+        (area.crossings ?? []).some((crossing) => crossing.id === group.overridesCrossing &&
+          world.storyVariable(state.ink, crossing.opens) !== true);
       if (!coveredByClosedCrossing) polygons.push(group.gapPolygon);
     }
   }

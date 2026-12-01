@@ -22,38 +22,17 @@ export {
 };
 
 export type CameraDirectorStepParams = {
-  world: World;
-  area: Area;
-  state: State;
-  previousState: State | undefined;
-  width: number;
-  height: number;
-  viewWidth: number;
-  viewHeight: number;
-  resolution: number;
-  doorFadeTicks: number;
-  paused: boolean;
-  reducedMotion: boolean;
-  alpha: number;
-  indoor?: boolean;
-  scenicZoom?: number;
+  world: World; area: Area; state: State; previousState: State | undefined;
+  width: number; height: number; viewWidth: number; viewHeight: number;
+  resolution: number; doorFadeTicks: number; paused: boolean; reducedMotion: boolean;
+  alpha: number; indoor?: boolean; scenicZoom?: number;
   vistaFocus?: { point: Point; zoom: number } | null;
 };
 
 export type CameraDirectorFrame = {
-  canInterpolate: boolean;
-  alpha: number;
-  playerPos: Point;
-  camera: Point;
-  zoom: number;
-  baseScale: number;
-  zoomScale: number;
-  zoomOffsetX: number;
-  zoomOffsetY: number;
-  shakeOffset: Point;
-  battleShake: Point;
-  parallaxOver: Point;
-  parallaxAmbient: Point;
+  canInterpolate: boolean; alpha: number; playerPos: Point; camera: Point; zoom: number;
+  baseScale: number; zoomScale: number; zoomOffsetX: number; zoomOffsetY: number;
+  shakeOffset: Point; battleShake: Point; parallaxOver: Point; parallaxAmbient: Point;
   framing: CameraFraming;
 };
 

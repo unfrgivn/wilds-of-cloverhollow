@@ -155,14 +155,13 @@ function atlasLookup(
   };
 }
 
-const prizes = atlasLookup("assets/prizes/prizes.json", prizeAtlas);
-const moles = atlasLookup("assets/arcade/moles.json", moleAtlas);
-const comets = atlasLookup("assets/arcade/comet.json", cometAtlas);
-const foods = atlasLookup("assets/arcade/cook-food.json", foodAtlas);
-const fishes = atlasLookup("assets/arcade/fish-catches.json", fishAtlas);
-const tacos = atlasLookup("assets/arcade/taco-ingredients.json", tacoAtlas);
-const toysAtlasSrc = atlasImagePath("assets/battle/toys/toys.json", toysJson);
-
+const prizes = atlasLookup("assets/prizes/prizes.json", prizeAtlas),
+  moles = atlasLookup("assets/arcade/moles.json", moleAtlas),
+  comets = atlasLookup("assets/arcade/comet.json", cometAtlas),
+  foods = atlasLookup("assets/arcade/cook-food.json", foodAtlas),
+  fishes = atlasLookup("assets/arcade/fish-catches.json", fishAtlas),
+  tacos = atlasLookup("assets/arcade/taco-ingredients.json", tacoAtlas),
+  toysAtlasSrc = atlasImagePath("assets/battle/toys/toys.json", toysJson);
 const arcade = createArcade(stage, prizes.art, {
   calibration: parseClawCalibration(calibrationData, "public/assets/arcade/claw-machine.json"),
   image: "assets/arcade/claw-machine.webp",
@@ -186,7 +185,6 @@ const arcade = createArcade(stage, prizes.art, {
   calibration: parseTacoCalibration(tacoCalibrationData, "public/assets/arcade/taco-truck.json"),
   image: "assets/arcade/taco-truck.webp", art: tacos.art,
 });
-
 const title = createTitleScreen(stage);
 title.onChoose((id) => { root.dataset.titleChosen = id; });
 journal.onClose(() => { root.dataset.journalClosed = "true"; });
@@ -196,19 +194,16 @@ journal.onToggleAmbience(noop); journal.onToggleGentleTiming(noop); journal.onTo
 commands.onChoose((index) => { root.dataset.battleChosen = String(index); });
 battleHud.onTogether(() => { root.dataset.battleTogether = "true"; });
 battleHud.onFlute(() => { root.dataset.battleFlute = "true"; });
-const bump = (key: "echoCount" | "checkChoiceCount" | "spinArrowCount" | "snagCount") => {
-  root.dataset[key] = String(Number(root.dataset[key] ?? "0") + 1);
-};
+const bump = (key: "echoCount" | "checkChoiceCount" | "spinArrowCount" | "snagCount") =>
+  { root.dataset[key] = String(Number(root.dataset[key] ?? "0") + 1); };
 check.onEchoNote((note) => { root.dataset.echoNote = String(note); bump("echoCount"); });
 check.onCheckChoice((i) => { root.dataset.checkChoice = String(i); bump("checkChoiceCount"); });
 check.onSpinArrow((d) => { root.dataset.spinArrow = `${d.x},${d.y}`; bump("spinArrowCount"); });
 check.onSnagConfirm(() => bump("snagCount"));
 dialogue.onChoose((index) => { root.dataset.chosen = String(index); });
-
-const galleryTalk = galleryBattleTalk(state);
-const tennisBall = (index: 0 | 1): AtlasImage => atlasImage(
-  toysJson, toysAtlasSrc, index === 0 ? "tennis-ball-01" : "tennis-ball-02",
-);
+const galleryTalk = galleryBattleTalk(state),
+  tennisBall = (index: 0 | 1): AtlasImage => atlasImage(
+    toysJson, toysAtlasSrc, index === 0 ? "tennis-ball-01" : "tennis-ball-02");
 
 function renderGalleryState(): void {
   title.render(buildGalleryTitleView(state, titleState));

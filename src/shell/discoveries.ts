@@ -233,30 +233,19 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
 
   const stepTick = (frame: ActionFrame): boolean => {
     if (activeId === null) return false;
-    if (!tickSeeded) {
-      tickSeeded = true;
-      prevTickFrame = frame;
-      return true;
-    }
-    const previous = prevTickFrame;
-    prevTickFrame = frame;
-    handleFrameEdges(frame, previous, "tick");
-    return true;
+    if (!tickSeeded) { tickSeeded = true; prevTickFrame = frame; return true; }
+    const previous = prevTickFrame; prevTickFrame = frame;
+    handleFrameEdges(frame, previous, "tick"); return true;
   };
-
   const pollGamepad = (padFrame: ActionFrame, bumperStep: -1 | 0 | 1 = 0): void => {
     if (activeId === null) return;
     if (!padSeeded) {
-      padSeeded = true;
-      prevPadFrame = padFrame;
-      if (bumperStep === 1) nextStep("pad");
-      else if (bumperStep === -1) prevStep("pad");
+      padSeeded = true; prevPadFrame = padFrame;
+      if (bumperStep === 1) nextStep("pad"); else if (bumperStep === -1) prevStep("pad");
       return;
     }
-    const previous = prevPadFrame;
-    prevPadFrame = padFrame;
-    if (bumperStep === 1) nextStep("pad");
-    else if (bumperStep === -1) prevStep("pad");
+    const previous = prevPadFrame; prevPadFrame = padFrame;
+    if (bumperStep === 1) nextStep("pad"); else if (bumperStep === -1) prevStep("pad");
     else handleFrameEdges(padFrame, previous, "pad");
   };
 

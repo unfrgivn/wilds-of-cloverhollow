@@ -251,26 +251,17 @@ export function createDialogueBox(root: HTMLElement): {
     }
   };
   return {
-    render,
-    onChoose,
-    onAdvance,
+    render, onChoose, onAdvance,
     pickChoiceByIndex: (index: number): boolean => {
-      if (box.hidden || choices.hidden || index < 0 || index >= choices.children.length) {
+      if (box.hidden || choices.hidden || index < 0 || index >= choices.children.length)
         return false;
-      }
       const btn = choices.children.item(index);
       if (!(btn instanceof HTMLButtonElement) || btn.hidden || btn.disabled) return false;
-      choose(index);
-      return true;
+      choose(index); return true;
     },
     hide: () => {
-      box.hidden = true;
-      choices.hidden = true;
-      advanceTap.hidden = true;
-      if (canClickAdvance) {
-        canClickAdvance = false;
-        box.classList.remove("is-clickable");
-      }
+      box.hidden = true; choices.hidden = true; advanceTap.hidden = true;
+      if (canClickAdvance) { canClickAdvance = false; box.classList.remove("is-clickable"); }
     },
   };
 }

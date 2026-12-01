@@ -40,15 +40,8 @@ export function evaluateOutdoorAtmosphere(
       const shimmer = pulse * pulse;
       const scale = 0.5 + h2 * 0.42;
       out.push({
-        layer: "over",
-        texture: i % 2 === 0 ? "sparkle" : "waterGlint",
-        blend: "add",
-        x,
-        y,
-        scaleX: scale,
-        scaleY: scale,
-        rotation: 0,
-        alpha: clamp01(0.32 + shimmer * 0.58),
+        layer: "over", texture: i % 2 === 0 ? "sparkle" : "waterGlint", blend: "add", x, y,
+        scaleX: scale, scaleY: scale, rotation: 0, alpha: clamp01(0.32 + shimmer * 0.58),
         tint: pickTint(WATER_TINTS, i),
       });
     }

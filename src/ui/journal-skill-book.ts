@@ -196,6 +196,8 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     ) { stop(); document.activeElement.click(); return true; }
     const tabDelta = modalBracketDelta(event);
     if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
+    if (event.repeat && !event.shiftKey && (event.code === "BracketLeft" ||
+      event.code === "BracketRight" || key === "[" || key === "]")) { stop(); return true; }
     const digitIdx = modalDigitIndex(event, latestSummary?.actors.length ?? 0);
     const digitActor = digitIdx === -1 ? undefined : latestSummary?.actors[digitIdx];
     if (digitActor !== undefined) {

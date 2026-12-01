@@ -3435,6 +3435,27 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const matchedEncoreCard = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-encore-card.ts"));
-    expect(matchedEncoreCard?.name).toBe("ui-journal-modals");
+    // Milestone 635 / Track E19IF: Zero-cycle journal-badges-shell.ts headroom split
+    // off 259-line journal-badges.ts routed cleanly into ui-journal-modals alongside
+    // existing zero-cycle journal-badges-card.ts (<= 245 lines, M576 tooltips intact).
+    const badgesM635 = readFileSync("src/ui/journal-badges.ts", "utf8");
+    const badgesShellM635 = readFileSync("src/ui/journal-badges-shell.ts", "utf8");
+    const badgesCardM635 = readFileSync("src/ui/journal-badges-card.ts", "utf8");
+    expect(badgesM635.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(badgesShellM635.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(badgesCardM635.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
+    expect(badgesShellM635).not.toMatch(/from\s+["']\.\/journal-badges["']/);
+    expect(badgesCardM635).not.toMatch(/from\s+["']\.\/journal-badges["']/);
+    expect(badgesShellM635).toContain('card.setAttribute("role", "dialog")');
+    expect(badgesShellM635).toContain('card.setAttribute("aria-modal", "true")');
+    expect(badgesM635).toContain('from "./journal-badges-shell"');
+    const matchedBadgesShell = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-badges-shell.ts"));
+    expect(matchedBadgesShell?.name).toBe("ui-journal-modals");
+    const matchedBadgesCard = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-badges-card.ts"));
+    expect(matchedBadgesCard?.name).toBe("ui-journal-modals");
   });
 });

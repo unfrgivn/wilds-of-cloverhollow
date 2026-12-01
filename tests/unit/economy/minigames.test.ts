@@ -2176,11 +2176,20 @@ describe("minigame records, popups, and trophy ledger", () => {
     const trophyTs = readFileSync("src/ui/arcade-trophy.ts", "utf8");
     const trophyCss = readFileSync("src/ui/arcade-trophy.css", "utf8");
     const tacoTs = readFileSync("src/ui/taco.ts", "utf8");
+    const tacoBowlsTs = readFileSync("src/ui/taco-bowls.ts", "utf8");
     const moleStageTs = readFileSync("src/ui/mole-stage.ts", "utf8");
     const skeeStageTs = readFileSync("src/ui/skee-stage.ts", "utf8");
 
     expect(trophyTs.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(tacoTs.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(tacoTs.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(tacoBowlsTs.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(tacoBowlsTs).not.toMatch(/from\s+["']\.\/taco["']/);
+    expect(tacoBowlsTs).toContain('button.type = "button";');
+    expect(tacoTs).toContain('from "./taco-bowls"');
+    const matchedTacoBowls = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/taco-bowls.ts"));
+    expect(matchedTacoBowls?.name).toBe("ui-minigames");
     expect(moleStageTs.trimEnd().split("\n").length).toBeLessThanOrEqual(126);
     expect(skeeStageTs.trimEnd().split("\n").length).toBeLessThanOrEqual(122);
 
@@ -2209,8 +2218,8 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(trophyCss).toContain('data-reduced-motion="on"');
     expect(trophyCss).toContain("-webkit-touch-callout: none");
 
-    expect(tacoTs).toContain('setAttribute(nodes.button, "aria-label", `Add ${spec.label}`)');
-    expect(tacoTs).toContain(
+    expect(tacoBowlsTs).toContain('setAttribute(nodes.button, "aria-label", `Add ${spec.label}`)');
+    expect(tacoBowlsTs).toContain(
       'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`)',
     );
 

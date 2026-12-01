@@ -1,5 +1,5 @@
 import { applyAtlasCrop } from "./atlas";
-import { element, setAttribute, svgElement } from "./dom";
+import { element, place, setAttribute, setStyle, svgElement } from "./dom";
 import {
   chainIcon, clamp01, GRADE_GAP, PUFF_GAP, PUFF_SPACING, starIcon, SWOOSH_CYCLES, swooshIcon,
   type BattleCheckView, type TimingGrade,
@@ -19,7 +19,7 @@ export function isClassicCheckView(view: BattleCheckView): view is ClassicBattle
   );
 }
 const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
-  node.style.display = hidden ? "none" : "";
+  setStyle(node, "display", hidden ? "none" : "");
 };
 /** Builds and renders the 5 classic overlays (`ring`, `charge`, `chain`, `catch`, `lean`). */
 export function createClassicBattleChecks(): {
@@ -106,8 +106,8 @@ export function createClassicBattleChecks(): {
         setAttribute(ring, "width", String(size));
         setAttribute(ring, "height", String(size));
         setAttribute(ring, "viewBox", `0 0 ${size} ${size}`);
-        ring.style.left = `${view.x}px`;
-        ring.style.top = `${view.y}px`;
+        setStyle(ring, "left", `${view.x}px`);
+        setStyle(ring, "top", `${view.y}px`);
         const c = String(view.radius);
         for (const node of [rim, ink, target]) {
           setAttribute(node, "cx", c);
@@ -119,29 +119,26 @@ export function createClassicBattleChecks(): {
         setAttribute(target, "r", String(view.radius * (1 - clamp01(view.target))));
         onGrade(view.grade, view.x, view.y - view.radius * (1 - view.target) - GRADE_GAP);
       } else if (view.kind === "charge") {
-        meter.style.left = `${view.x}px`;
-        meter.style.top = `${view.y}px`;
-        meter.style.width = `${view.width}px`;
-        meter.style.height = `${view.height}px`;
+        place(meter, view);
         const fillRatio = clamp01(view.fill);
-        fill.style.height = `${fillRatio * 100}%`;
+        setStyle(fill, "height", `${fillRatio * 100}%`);
         setAttribute(meter, "aria-valuenow", String(Math.round(fillRatio * 100)));
-        goodBand.style.bottom = `${view.good[0] * 100}%`;
-        goodBand.style.height = `${(view.good[1] - view.good[0]) * 100}%`;
-        greatBand.style.bottom = `${view.great[0] * 100}%`;
-        greatBand.style.height = `${(view.great[1] - view.great[0]) * 100}%`;
-        tick.style.bottom = `${view.great[0] * 100}%`;
+        setStyle(goodBand, "bottom", `${view.good[0] * 100}%`);
+        setStyle(goodBand, "height", `${(view.good[1] - view.good[0]) * 100}%`);
+        setStyle(greatBand, "bottom", `${view.great[0] * 100}%`);
+        setStyle(greatBand, "height", `${(view.great[1] - view.great[0]) * 100}%`);
+        setStyle(tick, "bottom", `${view.great[0] * 100}%`);
         onGrade(view.grade, view.x + view.width / 2, view.y - GRADE_GAP);
       } else if (view.kind === "catch") {
         const laneY = (lane: number): number => view.lanes[lane] ?? view.lanes[1];
         laneDots.forEach((dot, lane) => {
-          dot.style.left = `${view.catcherX}px`;
-          dot.style.top = `${laneY(lane)}px`;
+          setStyle(dot, "left", `${view.catcherX}px`);
+          setStyle(dot, "top", `${laneY(lane)}px`);
         });
-        catcher.style.left = `${view.catcherX}px`;
-        catcher.style.top = `${laneY(view.catcher)}px`;
-        catcher.style.width = `${view.radius * 2}px`;
-        catcher.style.height = `${view.radius * 2}px`;
+        setStyle(catcher, "left", `${view.catcherX}px`);
+        setStyle(catcher, "top", `${laneY(view.catcher)}px`);
+        setStyle(catcher, "width", `${view.radius * 2}px`);
+        setStyle(catcher, "height", `${view.radius * 2}px`);
         while (toyNodes.length < view.toys.length) {
           const node = element("span", "battle-catch-toy");
           node.setAttribute("aria-hidden", "true");
@@ -160,23 +157,20 @@ export function createClassicBattleChecks(): {
           }
           item.node.classList.toggle("is-hit", toy.result === "hit");
           item.node.classList.toggle("is-miss", toy.result === "miss");
-          item.node.style.width = `${toy.width}px`;
-          item.node.style.height = `${toy.height}px`;
+          setStyle(item.node, "width", `${toy.width}px`);
+          setStyle(item.node, "height", `${toy.height}px`);
           const p = clamp01(toy.progress);
-          item.node.style.left = `${view.fromX + (view.catcherX - view.fromX) * p}px`;
-          item.node.style.top = `${laneY(toy.lane)}px`;
+          setStyle(item.node, "left", `${view.fromX + (view.catcherX - view.fromX) * p}px`);
+          setStyle(item.node, "top", `${laneY(toy.lane)}px`);
         });
         onGrade(view.grade, view.catcherX, laneY(view.catcher) - view.radius - GRADE_GAP);
       } else if (view.kind === "lean") {
         const { x, y, width, height } = view.track;
-        track.style.left = `${x}px`;
-        track.style.top = `${y}px`;
-        track.style.width = `${width}px`;
-        track.style.height = `${height}px`;
+        place(track, view.track);
         setAttribute(star, "width", String(2 * height));
         setAttribute(star, "height", String(2 * height));
-        star.style.left = `${x + Math.max(-1, Math.min(1, view.balance)) * width / 2}px`;
-        star.style.top = `${y}px`;
+        setStyle(star, "left", `${x + Math.max(-1, Math.min(1, view.balance)) * width / 2}px`);
+        setStyle(star, "top", `${y}px`);
         while (dotNodes.length < view.puffs.length) {
           const dot = element("span", "battle-lean-puff");
           dot.setAttribute("aria-hidden", "true");
@@ -192,8 +186,8 @@ export function createClassicBattleChecks(): {
           dot.classList.toggle("is-blowing", puff.blowing);
           dot.classList.toggle("is-hit", puff.result === "hit");
           dot.classList.toggle("is-miss", puff.result === "miss");
-          dot.style.left = `${x + (index - (view.puffs.length - 1) / 2) * PUFF_SPACING}px`;
-          dot.style.top = `${y - height / 2 - PUFF_GAP}px`;
+          setStyle(dot, "left", `${x + (index - (view.puffs.length - 1) / 2) * PUFF_SPACING}px`);
+          setStyle(dot, "top", `${y - height / 2 - PUFF_GAP}px`);
         });
         const puffTotal = view.puffs.length;
         setAttribute(puffDots, "aria-valuemax", String(Math.max(1, puffTotal)));
@@ -210,19 +204,19 @@ export function createClassicBattleChecks(): {
           const phase = (blowing.progress * SWOOSH_CYCLES + row * 0.29) % 1;
           setAttribute(swoosh, "width", String(view.wind.length));
           setAttribute(swoosh, "height", String(view.wind.length / 3));
-          swoosh.style.left = `${view.wind.x - phase * view.wind.length}px`;
-          swoosh.style.top = `${rowY}px`;
-          swoosh.style.opacity = String(Math.sin(Math.PI * phase));
+          setStyle(swoosh, "left", `${view.wind.x - phase * view.wind.length}px`);
+          setStyle(swoosh, "top", `${rowY}px`);
+          setStyle(swoosh, "opacity", String(Math.sin(Math.PI * phase)));
         });
         // Over Fae's head: above the track it would run into the HUD.
         onGrade(view.grade, x, y + 3 * height);
       } else {
-        chain.style.left = "0";
-        chain.style.top = "0";
-        chainTarget.style.left = `${view.to.x}px`;
-        chainTarget.style.top = `${view.to.y}px`;
-        chainTarget.style.width = `${view.radius * 2}px`;
-        chainTarget.style.height = `${view.radius * 2}px`;
+        setStyle(chain, "left", "0px");
+        setStyle(chain, "top", "0px");
+        setStyle(chainTarget, "left", `${view.to.x}px`);
+        setStyle(chainTarget, "top", `${view.to.y}px`);
+        setStyle(chainTarget, "width", `${view.radius * 2}px`);
+        setStyle(chainTarget, "height", `${view.radius * 2}px`);
         // A new chain may bring a different look, or fewer beats.
         if (iconLook !== view.look) {
           for (const icon of icons) icon.remove();
@@ -245,8 +239,8 @@ export function createClassicBattleChecks(): {
           icon.classList.toggle("is-hit", beat.result === "hit");
           icon.classList.toggle("is-miss", beat.result === "miss");
           const p = clamp01(beat.progress);
-          icon.style.left = `${view.from.x + (view.to.x - view.from.x) * p}px`;
-          icon.style.top = `${view.from.y + (view.to.y - view.from.y) * p}px`;
+          setStyle(icon, "left", `${view.from.x + (view.to.x - view.from.x) * p}px`);
+          setStyle(icon, "top", `${view.from.y + (view.to.y - view.from.y) * p}px`);
         });
         const beatTotal = view.beats.length;
         setAttribute(beats, "aria-valuemax", String(Math.max(1, beatTotal)));

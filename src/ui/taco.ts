@@ -1,18 +1,18 @@
 import "./taco.css";
 import { classifyTacoPopup, createArcadePopupLayer, updateArcadeBestBadge,
   type ArcadeRecordBadge } from "./arcade-popups";
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
+import type { AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
+import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
+import { mountTacoBowls, syncTacoBowls } from "./taco-bowls";
 import { layoutTaco, type TacoLayout } from "./taco-layout";
 import { createTacoFrameCache, createTacoHud, createTacoOrderBanner, createTacoTicket,
   renderTacoAssembly, renderTacoHud, renderTacoOrderBanner, renderTacoTicket,
   type TacoLayerNode } from "./taco-stage";
-import { tacoToppings, type TacoCalibration, type TacoPhase, type TacoTopping,
-  type TacoView } from "../core";
+import type { TacoCalibration, TacoPhase, TacoTopping, TacoView } from "../core";
 export type TacoInfo = {
   game: "taco"; phase: TacoPhase; stage: Box; ticket: Box; hud: Box; shell: Box;
   bowls: { topping: TacoTopping; box: Box }[]; orderBanner: Box | null;
@@ -75,38 +75,7 @@ export function createTaco(
   let shellLoaded = false;
   const layerNodes: TacoLayerNode[] = [];
 
-  // Four direct-click / direct-tap painted topping bowls.
-  type BowlNodes = {
-    topping: TacoTopping; button: HTMLButtonElement; key: HTMLSpanElement;
-    sprite: HTMLDivElement; label: HTMLSpanElement; loaded: boolean;
-  };
-  const bowlNodes: BowlNodes[] = tacoToppings.map((topping) => {
-    const button = element("button", "taco-bowl", stage);
-    button.type = "button";
-    button.dataset.topping = topping;
-    button.setAttribute("aria-label", `Add ${topping}`);
-    const sprite = element("div", "taco-bowl-sprite", button);
-    const foot = element("div", "taco-bowl-foot", button);
-    const key = element("span", "taco-bowl-key", foot);
-    key.setAttribute("aria-hidden", "true");
-    const label = element("span", "taco-bowl-label", foot);
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (lastView?.phase === "serving") onPickTopping(topping);
-    });
-    button.addEventListener("click", (event) => {
-      if (event.detail === 0 && lastView?.phase === "serving") onPickTopping(topping);
-    });
-    button.addEventListener("keydown", (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat && lastView?.phase === "serving") onPickTopping(topping);
-    });
-    return { topping, button, key, sprite, label, loaded: false };
-  });
+  const bowlNodes = mountTacoBowls(stage, () => lastView?.phase === "serving", onPickTopping);
 
   // Bottom counter caption bar.
   const front = element("div", "taco-front", stage);
@@ -143,29 +112,7 @@ export function createTaco(
 
     renderTacoOrderBanner(orderBanner, view, layout);
     shellLoaded = renderTacoAssembly(stage, shell, shellLoaded, layerNodes, layout, frameArt);
-
-    const hideBowls = view.phase === "result";
-    bowlNodes.forEach((nodes) => {
-      const spec = layout.bowls.find((item) => item.topping === nodes.topping);
-      if (spec === undefined || hideBowls) { nodes.button.hidden = true; return; }
-      nodes.button.hidden = false;
-      nodes.button.disabled = view.phase !== "serving";
-      place(nodes.button, spec.box);
-      const bPadX = Math.max(4, Math.round(layout.scale * 14));
-      const bPadY = Math.max(4, Math.round(layout.scale * 10));
-      setStyle(nodes.button, "padding", `${bPadY}px ${bPadX}px`);
-      setStyle(nodes.button, "border-radius", `${Math.max(12, Math.round(layout.scale * 28))}px`);
-      setText(nodes.key, spec.arrow);
-      setStyle(nodes.key, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.17))}px`);
-      setText(nodes.label, spec.label);
-      setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.185))}px`);
-      setAttribute(nodes.button, "aria-label", `Add ${spec.label}`);
-      setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);
-      if (!nodes.loaded) {
-        const crop = frameArt(nodes.topping);
-        if (crop !== null) { applyAtlasCrop(nodes.sprite, crop); nodes.loaded = true; }
-      }
-    });
+    syncTacoBowls(bowlNodes, view, layout, frameArt);
     // Bottom counter caption bar (hidden during result when dialogue takes over).
     const frontHint = touchOn && view.phase === "serving" && view.oopsTicks === 0
       ? "Tap the matching topping bowl to build each taco!"
@@ -205,18 +152,13 @@ export function createTaco(
       lastRecord = record;
       lastInputMode = inputMode;
       if (view === null) {
-        pointerHold.release();
-        lastKey = "";
-        prevPhase = null;
-        prevScore = null;
-        popups.clear();
-        bestBadge.hidden = true;
+        pointerHold.release(); lastKey = ""; prevPhase = null; prevScore = null;
+        popups.clear(); bestBadge.hidden = true;
         return;
       }
       const spotless = view.served >= view.totalOrders && view.mistakes === 0;
       const popupSpec = classifyTacoPopup(prevScore, prevPhase, view.score, view.phase, spotless);
-      prevScore = view.score;
-      prevPhase = view.phase;
+      prevScore = view.score; prevPhase = view.phase;
       if (popupSpec !== null) popups.spawn(popupSpec);
       const style = getComputedStyle(overlay);
       const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
@@ -236,22 +178,15 @@ export function createTaco(
     info: () => {
       if (lastView === null || lastLayout === null) return null;
       return {
-        game: "taco",
-        phase: lastView.phase,
-        stage: measure(stage),
-        ticket: measure(ticket.root),
-        hud: measure(hud.root),
-        shell: measure(shell),
+        game: "taco", phase: lastView.phase, stage: measure(stage), ticket: measure(ticket.root),
+        hud: measure(hud.root), shell: measure(shell),
         bowls: bowlNodes
           .filter((item) => !item.button.hidden)
           .map((item) => ({ topping: item.topping, box: measure(item.button) })),
         orderBanner: orderBanner.root.hidden ? null : measure(orderBanner.root),
-        served: lastView.served,
-        totalOrders: lastView.totalOrders,
-        orderIndex: lastView.orderIndex,
-        stepIndex: lastView.stepIndex,
-        timeLeft: lastView.timeLeft,
-        score: lastView.score,
+        served: lastView.served, totalOrders: lastView.totalOrders,
+        orderIndex: lastView.orderIndex, stepIndex: lastView.stepIndex,
+        timeLeft: lastView.timeLeft, score: lastView.score,
         front: front.hidden ? "" : frontText.textContent ?? "",
       };
     },

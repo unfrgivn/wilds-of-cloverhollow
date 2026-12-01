@@ -92,7 +92,10 @@ import { DEFAULT_ENDING_POSTCARD } from "../../../src/ui/credits";
 import {
   DEFAULT_ENDING_POSTCARD as DEFAULT_ENDING_POSTCARD_DIRECT,
 } from "../../../src/ui/credits-helpers";
-import type { DiscoveryCardOverlay } from "../../../src/ui/discovery-card";
+import { discoveryCardStepJump, type DiscoveryCardOverlay } from "../../../src/ui/discovery-card";
+import {
+  discoveryCardStepJump as discoveryCardStepJumpDirect,
+} from "../../../src/ui/discovery-card-nav";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
 import {
   hudHintKeys,
@@ -1786,9 +1789,11 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const fishSrc = readFileSync("src/ui/fish.ts", "utf8");
     expect(fishSrc).toContain('escape.title = "Pack up fishing rod (Esc / X)";');
     const tacoSrc = readFileSync("src/ui/taco.ts", "utf8");
-    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    const tacoBowlsSrc = readFileSync("src/ui/taco-bowls.ts", "utf8");
+    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(tacoBowlsSrc.trimEnd().split("\n").length).toBeLessThan(100);
     expect(tacoSrc).toContain('escape.title = "Leave taco truck (Esc / X)";');
-    expect(tacoSrc).toContain(
+    expect(tacoBowlsSrc).toContain(
       'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);',
     );
     const moleSrc = readFileSync("src/ui/mole.ts", "utf8");
@@ -2773,6 +2778,20 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         value: prevGetComputedStyle,
       });
     }
+
+    // Milestone 635 / Track E19IF: Pure zero-cycle, DOM-free discovery-card-nav.ts split.
+    expect(discoveryCardStepJump).toBe(discoveryCardStepJumpDirect);
+    const discoveryCardM635 = readFileSync("src/ui/discovery-card.ts", "utf8");
+    const discoveryNavM635 = readFileSync("src/ui/discovery-card-nav.ts", "utf8");
+    expect(discoveryCardM635.trimEnd().split("\n").length).toBeLessThan(215);
+    expect(discoveryNavM635.trimEnd().split("\n").length).toBeLessThan(75);
+    expect(discoveryNavM635).not.toMatch(/from\s+["']\.\/discovery-card["']/);
+    expect(discoveryNavM635).not.toMatch(/\b(?:document|window)\b|from\s+["']\.\/dom["']/);
+    expect(discoveryCardM635).toContain('from "./discovery-card-nav"');
+    const matchedDiscoveryNav = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/discovery-card-nav.ts"));
+    expect(matchedDiscoveryNav?.name).toBe("ui-overlays");
 
     expect(violations).toEqual([]);
   });

@@ -16,7 +16,17 @@ import {
   createSkillToast, newlyLearnedSkillToasts, type SkillToastEntry, type SkillToastProgress,
 } from "../ui/skill-toast";
 
-export type CelebrationBurstKind = "ribbon-earned" | "skill-learned";
+export type CelebrationBurstKind =
+  | "ribbon-earned" | "gem-found" | "heart-shared" | "party-join" | "skill-learned";
+const CELEBRATION_PRIORITY: Readonly<Record<CelebrationBurstKind, number>> = {
+  "ribbon-earned": 0, "skill-learned": 1, "heart-shared": 2, "gem-found": 3, "party-join": 4,
+};
+export function pickCelebrationBurstKind(
+  current: CelebrationBurstKind | null, next: CelebrationBurstKind,
+): CelebrationBurstKind {
+  return current === null || CELEBRATION_PRIORITY[next] > CELEBRATION_PRIORITY[current]
+    ? next : current;
+}
 export type RibbonCelebrationSync = {
   reset: () => void;
   observe: (
@@ -114,20 +124,22 @@ export function createRibbonCelebrationSync(
         lastSnapshot.xp === state.xp && lastSnapshot.inBattle === inBattle
       ) return null;
       let chimed: CelebrationBurstKind | null = null;
-      const chime = (kind: CelebrationBurstKind = "ribbon-earned"): void => {
-        if (chimed === null) { chimed = kind; onEarned(kind); }
+      const chime = (kind: CelebrationBurstKind): void => {
+        chimed = pickCelebrationBurstKind(chimed, kind);
       };
       const nextSummary = evaluateMeritRibbons(world, state, records);
       const earned = newlyEarnedRibbons(lastSummary, nextSummary);
       if (earned.length > 0) {
-        toast.enqueue(earned, { earned: nextSummary.earned, total: nextSummary.total }); chime();
+        toast.enqueue(earned, { earned: nextSummary.earned, total: nextSummary.total });
+        chime("ribbon-earned");
       }
       const nextBlessings = evaluateKeepsakeBlessings(world, state);
       const awakened = newlyAwakenedBlessings(lastBlessings, nextBlessings);
       if (awakened.length > 0) {
         blessingToast.enqueue(awakened, {
           active: nextBlessings.active, total: nextBlessings.total,
-        }); chime();
+        });
+        chime("ribbon-earned");
       }
       if (lastHearts === null || !cutscene) {
         const nextHearts = heartToHeartSummary(world, state);
@@ -136,7 +148,8 @@ export function createRibbonCelebrationSync(
           const revealed = world.storyVariable(state.ink, "milo_revealed") === true;
           heartToast.enqueue(shared, {
             completed: nextHearts.completed, total: nextHearts.total,
-          }, revealed); chime();
+          }, revealed);
+          chime("heart-shared");
         }
         lastHearts = nextHearts;
       }
@@ -148,10 +161,11 @@ export function createRibbonCelebrationSync(
         };
         if (cutscene) {
           pendingGems = { entries: [...(pendingGems?.entries ?? []), ...foundGems], progress };
-        } else { gemToast.enqueue(foundGems, progress); chime(); }
+        } else { gemToast.enqueue(foundGems, progress); chime("gem-found"); }
       }
       if (!cutscene && pendingGems !== null) {
-        gemToast.enqueue(pendingGems.entries, pendingGems.progress); pendingGems = null; chime();
+        gemToast.enqueue(pendingGems.entries, pendingGems.progress); pendingGems = null;
+        chime("gem-found");
       }
       const nextPartyIds = state.party.map((m) => m.id);
       const joined = newlyJoinedPartyMembers(lastPartyIds, nextPartyIds);
@@ -159,11 +173,11 @@ export function createRibbonCelebrationSync(
         const partySize = 1 + state.party.length;
         if (cutscene) {
           pendingParty = { members: [...(pendingParty?.members ?? []), ...joined], partySize };
-        } else { partyToast.enqueue(joined, partySize); chime(); }
+        } else { partyToast.enqueue(joined, partySize); chime("party-join"); }
       }
       if (!cutscene && pendingParty !== null) {
         partyToast.enqueue(pendingParty.members, pendingParty.partySize);
-        pendingParty = null; chime();
+        pendingParty = null; chime("party-join");
       }
       if (world.skills !== undefined && world.levels !== undefined) {
         const nextBook = evaluatePartySkillBook(
@@ -191,7 +205,7 @@ export function createRibbonCelebrationSync(
         ink: state.ink, party: state.party, encore: state.encore,
         decor: state.decor, puzzles: state.puzzles, taco, cutscene, xp: state.xp, inBattle,
       };
-      return chimed;
+      if (chimed !== null) onEarned(chimed); return chimed;
     },
   };
 }

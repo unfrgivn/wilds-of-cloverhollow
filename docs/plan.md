@@ -19882,5 +19882,37 @@ Sound follow-ups from Milestone 37:
   `battle-systems` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 623: 5-of-5 Bespoke Overworld Celebration Web-Audio Fanfare Closure (`"gem-found"`, `"heart-shared"`, `"party-join"`, `"skill-learned"`, `"ribbon-earned"`) (`src/platform/audio-effects.ts`, `src/shell/overworld-celebrations.ts`, `src/shell/tick-effects.ts`, `src/main.ts`) **Status:** ✅ Completed (2026-12-01)
+- Replaces the single shared `"ribbon-earned"` chime across all overworld
+  celebration toasts with **5 distinct handcrafted Web Audio musical fanfares**
+  paired 1-to-1 with their matching watercolor VFX bursts:
+  - **4 New Peak-Safe Web Audio Fanfares (`src/platform/audio-effects.ts` `255 <= 262`):**
+    `"gem-found"` (crystalline prismatic celesta shimmer `E5→B5→E6→G#6` + `E7`
+    bell overtone), `"heart-shared"` (tender campfire harp major-7th swell
+    `F4→A4→C5→E5→A5`), `"party-join"` (upbeat JRPG friendship fanfare
+    `G4→B4→D5→G5` + harmonic bloom), and `"skill-learned"` (starry ascending
+    spellbook arpeggio `C5→E5→G5→B5→D6→G6`), all `gain <= 0.08`, zero square
+    waves.
+  - **5-of-5 Audio + Burst Priority Dispatch (`src/shell/overworld-celebrations.ts`
+    `211`, `src/shell/tick-effects.ts` `254`, `src/main.ts` `265 <= 265`, `+0`
+    net lines):** exported pure `pickCelebrationBurstKind` (`party-join >
+    gem-found > heart-shared > skill-learned > ribbon-earned`), deduplicated
+    matching bursts in `tick-effects.ts`, and wired `playEffect(k)` in
+    `src/main.ts`.
+- Zero `src/core`, `src/content`, `src/render/`, `src/ui/`, or `content/` edits,
+  zero new CSS files, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts`).
+- Gates: `just check` (**25/25 domain unit suites / 416 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `183.77 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 24/24
+  Chromium & WebKit `overworld-traversal` + `audio-gamepad`, and 6/6 Chromium
+  `battle-systems` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

@@ -240,7 +240,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;
       const c = ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
       const b = liveTick ? overworldCelebrationBurstForTick(world, previous, state, events) : null;
-      const burst = b === "level-up" && c === "skill-learned" ? null : b;
+      const burst = b === c || (b === "level-up" && c === "skill-learned") ? null : b;
       const resetPt = burst === null ? resetPushablePointForTick(world, previous, state) : null;
       if (burst !== null) view.triggerHealBurst(burst);
       else if (clubBurst !== null) view.triggerHealBurst(clubBurst);

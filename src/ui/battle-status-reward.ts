@@ -80,6 +80,14 @@ export function createRewardSticker(root: HTMLElement): {
     render: (view) => {
       card.hidden = !view.visible;
       card.classList.toggle("is-visible", view.visible);
+      if (view.visible) {
+        const label = `${view.title}: ${view.name}`;
+        setAttribute(card, "aria-label", label);
+        setAttribute(card, "title", `${label} — Click or press Enter to continue`);
+      } else {
+        if (card.hasAttribute("aria-label")) card.removeAttribute("aria-label");
+        if (card.hasAttribute("title")) card.removeAttribute("title");
+      }
       setText(title, view.title);
       setText(name, view.name);
       setAttribute(image, "aria-label", view.name);

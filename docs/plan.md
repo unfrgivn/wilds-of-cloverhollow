@@ -19245,5 +19245,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`battle-systems`, `onboarding-title`, `minigames`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `406/406` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.01 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 74/74 Chromium & WebKit (`battle-systems`, `onboarding-title`, `minigames`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 599: Strategy Bestiary Detail Card Live Old Friend Bond & Dream Encore Star Mastery ARIA Progressbar + Odds/Banner Tooltips (`src/ui/journal-bestiary-detail.ts`, `src/ui/journal-bestiary-card.ts`, `src/ui/journal-bestiary-odds.css`) + Battle Reward Sticker & Multi-Foe Fizz Meter Zero-Pixel ARIA Closure (`src/ui/battle-status-reward.ts`, `src/ui/battle-foes.ts`) **Status:** ✅ Completed (2026-11-30)
+- Elevates every calmed **Strategy Bestiary** detail card with a live shared
+  W3C ARIA 1.2 mastery progressbar (`emerald` Old Friend Bond `0..3` on Wild
+  Critters & `lavender` Dream Encore Star Mastery `0..3 ★` on Encore Bosses,
+  turning radiant golden `★ 100%` at `3/3`!) while closing zero-pixel ARIA
+  semantics on `.battle-reward` and `.battle-foe-track`:
+  - **Strategy Bestiary Detail Mastery & Tooltips
+    (`src/ui/journal-bestiary-detail.ts` `271 < 275`,
+    `src/ui/journal-bestiary-card.ts` `167 < 170`,
+    `src/ui/journal-bestiary-odds.css` `116`):** exported pure
+    `resolveBestiaryDetailMastery`, mounted zero-cycle shared
+    `createJournalMeterBar` (`.is-inline.is-shelf`) cleanly below
+    `.journal-bestiary-meta` across `1280×720` and `874×402`, added matchup odds
+    & Strategy Bestiary banner hover tooltips, and ensured
+    `@media (forced-colors: active)` & dual Reduced-Motion parity.
+  - **Battle Reward & Multi-Foe ARIA Closure (`src/ui/battle-status-reward.ts`
+    `149`, `src/ui/battle-foes.ts` `154`):** added zero-churn `aria-label` +
+    `title` onto `.battle-reward` (cleared cleanly on hide) and live
+    `aria-valuetext` (`N% fizz`) onto `.battle-foe-track` with zero CSS/pixel
+    changes (`battle-reward.png` 100.000% pixel-identical!).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts` + `tests/e2e/battle-systems.spec.ts`, review
+  captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review
+  captures `art/review/m598-bestiary-mastery-1280.jpg` and
+  `m598-bestiary-mastery-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 405 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.10 kB`, max
+  non-vendor `430.61 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 10/10
+  Chromium & WebKit `battle-core` (`0` snapshot diffs!), 53/53 Chromium
+  `journal-map` + `battle-systems` + `accessibility-ui`, and WebKit `@smoke`
+  (`0` DOM churn, `0` dirtied review shots).
+
 
 

@@ -2428,6 +2428,10 @@ test.describe("advanced battle systems", () => {
         "title",
         /^Targeted: .+ \(100% fizz · Tab to switch\)$/,
       );
+      await expect(first.locator(".battle-foe-track")).toHaveAttribute(
+        "aria-valuetext",
+        "100% fizz",
+      );
 
       // Untargeted 2nd foe hides ▶ badge, displays 100% fizz, and Click/Tab tooltip.
       await expect(second).not.toHaveClass(/is-targeted/);
@@ -2437,6 +2441,10 @@ test.describe("advanced battle systems", () => {
       await expect(second).toHaveAttribute(
         "title",
         /^Target .+ \(100% fizz · Click or Tab\)$/,
+      );
+      await expect(second.locator(".battle-foe-track")).toHaveAttribute(
+        "aria-valuetext",
+        "100% fizz",
       );
 
       // Real Tab press shifts ▶ golden badge & targeted state cleanly to 2nd foe.
@@ -2467,6 +2475,10 @@ test.describe("advanced battle systems", () => {
       const droppedPct = Number.parseInt(droppedText, 10);
       expect(droppedPct).toBeGreaterThanOrEqual(0);
       expect(droppedPct).toBeLessThan(100);
+      await expect(first.locator(".battle-foe-track")).toHaveAttribute(
+        "aria-valuetext",
+        `${droppedPct}% fizz`,
+      );
       await expect(first.locator(".battle-foe-pct")).toHaveText(`${droppedPct}%`);
       await expect(first).toHaveAttribute(
         "title",

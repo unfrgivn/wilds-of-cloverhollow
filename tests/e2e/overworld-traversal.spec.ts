@@ -747,6 +747,10 @@ test.describe("overworld traversal and area effects", () => {
       await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
       await expect(hint.locator(".maddie-hint-stops")).toHaveText("1 Stop");
       await expect(hint.locator(".maddie-hint-stops")).not.toHaveClass(/is-here/);
+      await expect(hint.locator(".maddie-hint-stops")).toHaveAttribute(
+        "title",
+        "1 Stop away along Fae's route",
+      );
 
       // WCAG 2.2.1 hover pause + clean resume
       await hint.hover();
@@ -781,6 +785,10 @@ test.describe("overworld traversal and area effects", () => {
       await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
       await expect(hint.locator(".maddie-hint-stops")).toHaveText("★ Right Here");
       await expect(hint.locator(".maddie-hint-stops")).toHaveClass(/is-here/);
+      await expect(hint.locator(".maddie-hint-stops")).toHaveAttribute(
+        "title",
+        "Objective is right here in this area!",
+      );
 
       if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
         await page.waitForFunction(() => {
@@ -814,6 +822,10 @@ test.describe("overworld traversal and area effects", () => {
       await expect(medallion).toHaveAttribute("data-expression", "determined");
       await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
       await expect(hint.locator(".maddie-hint-stops")).toHaveText("1 Stop");
+      await expect(hint.locator(".maddie-hint-stops")).toHaveAttribute(
+        "title",
+        "1 Stop away along Fae's route",
+      );
 
       const hintBox = await hint.boundingBox();
       const touchMenuBox = await page.locator(".touch-menu").boundingBox();

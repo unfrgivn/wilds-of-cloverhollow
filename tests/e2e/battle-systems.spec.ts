@@ -1313,8 +1313,20 @@ test.describe("advanced battle systems", () => {
       const teaBtn = tray.locator('[data-treat="wake-up-tea"]');
       await expect(berryBtn).toHaveClass(/is-favourite/);
       await expect(berryBtn.locator(".battle-treat-fav")).toHaveText("Fav!");
+      await expect(berryBtn).toHaveAttribute(
+        "title",
+        /^Berry Swirl Cone \(2\) — ♥ Favourite · \+3 leaves/,
+      );
       await expect(teaBtn).toHaveClass(/is-revive/);
       await expect(teaBtn.locator(".battle-treat-count")).toHaveText("Revives · ×1");
+      await expect(teaBtn).toHaveAttribute(
+        "title",
+        /^Clover Wake-Up Tea \(3\) — Revives friend · /,
+      );
+      await expect(tray.locator('[data-treat="back"]')).toHaveAttribute(
+        "title",
+        "Back to battle commands (Esc)",
+      );
 
       // Detail footer starts on Plain Snack (slot 0), then steps onto Berry Swirl Cone (slot 1).
       const detail = tray.locator(".battle-treat-detail");
@@ -1570,6 +1582,18 @@ test.describe("advanced battle systems", () => {
         const sueBtn = allyTray.locator('[data-ally-target="sue"]');
         await expect(sueBtn).toHaveAttribute("aria-selected", "true");
         await expect(sueBtn).toHaveClass(/is-revive-target/);
+        await expect(sueBtn).toHaveAttribute(
+          "title",
+          /^Sue \(2\) — Resting · Revives/,
+        );
+        await expect(allyTray.locator('[data-ally-target="fae"]')).toHaveAttribute(
+          "title",
+          /^Fae \(1\) — HP \d+\/\d+/,
+        );
+        await expect(allyTray.locator('[data-ally-target="back"]')).toHaveAttribute(
+          "title",
+          "Back (Esc)",
+        );
         const detail = allyTray.locator(".battle-ally-detail");
         const detailTag = detail.locator(".battle-ally-detail-tag");
         const detailText = detail.locator(".battle-ally-detail-text");
@@ -2073,7 +2097,18 @@ test.describe("advanced battle systems", () => {
         await expect(pill).toHaveAttribute("aria-live", "polite");
         await expect(pill).toHaveAttribute("aria-atomic", "true");
         await expect(pill).toHaveAttribute("data-stars", "3");
-        await expect(pill.locator(".battle-encore-rank")).toHaveText("★★★");
+        await expect(pill).toHaveAttribute("title", /Dream Encore 3-Star Challenge/);
+        const encoreRank = pill.locator(".battle-encore-rank");
+        await expect(encoreRank).toHaveText("★★★");
+        await expect(encoreRank).toHaveAttribute("role", "progressbar");
+        await expect(encoreRank).toHaveAttribute("aria-valuemin", "0");
+        await expect(encoreRank).toHaveAttribute("aria-valuemax", "3");
+        await expect(encoreRank).toHaveAttribute("aria-valuenow", "3");
+        await expect(encoreRank).toHaveAttribute("aria-valuetext", "3/3 stars");
+        await expect(encoreRank).toHaveAttribute(
+          "aria-label",
+          "Dream Encore challenge rank: 3 of 3 stars",
+        );
         await expect(pill.locator(".battle-encore-tag")).toHaveText("ENCORE");
         await expect(pill.locator('[data-encore-mod="brisk-breeze"]')).toHaveText("⚡ Brisk");
         await expect(pill.locator('[data-encore-mod="windup-surge"]')).toHaveText("✦ Surge");
@@ -2087,7 +2122,15 @@ test.describe("advanced battle systems", () => {
           /Pure Heart:/,
         );
         await expect(pill.locator(".battle-encore-coins")).toHaveText("+45c");
+        await expect(pill.locator(".battle-encore-coins")).toHaveAttribute(
+          "title",
+          "+45 bonus coins on victory",
+        );
         await expect(pill.locator(".battle-encore-trophy")).toHaveText("🏆 Trophy");
+        await expect(pill.locator(".battle-encore-trophy")).toHaveAttribute(
+          "title",
+          "Win this Dream Encore rematch to earn the Clubhouse Trophy!",
+        );
         await expect(page.locator(".encore-battle-banner")).toBeHidden();
 
         // 3★ Grand Encore Starlight Aura renders >= 9 Pixi battle VFX particles in Phase-1 command.
@@ -3285,6 +3328,9 @@ test.describe("advanced battle systems", () => {
           page,
           (b) => b?.phase === "command" && b.revealed >= b.message.length,
         );
+        await expect(
+          page.locator(".battle-command", { hasText: "Recover" }),
+        ).toHaveAttribute("title", /^Recover \(2\) — .+\bMP\b/);
         await selectCommandSlot(page, 4);
         await tapKey(page, "Enter");
 
@@ -3295,6 +3341,14 @@ test.describe("advanced battle systems", () => {
         const mpPill = title.locator('.battle-skill-mp-pill[role="meter"]');
 
         await expect(tray).toBeVisible();
+        await expect(tray.locator(".battle-skill-item:not(.is-back)").first()).toHaveAttribute(
+          "title",
+          /\(1\) — .+ · .+/,
+        );
+        await expect(tray.locator(".battle-skill-item.is-back")).toHaveAttribute(
+          "title",
+          "Back to battle commands (Esc)",
+        );
         await expect(title).toBeVisible();
         await expect(medallion).toHaveAttribute("data-cast", "fae");
         await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");

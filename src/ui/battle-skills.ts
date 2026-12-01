@@ -1,6 +1,8 @@
 import "./battle-skill-polish.css";
 import type { FeelingId } from "../core";
-import type { BattleSkillItem, SkillTrayRenderView } from "./battle-command-icons";
+import {
+  formatBattleOptionTooltip, type BattleSkillItem, type SkillTrayRenderView,
+} from "./battle-command-icons";
 import { element, setAttribute, setText } from "./dom";
 import { feelingMarkup, icon } from "./icons";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
@@ -162,7 +164,9 @@ export function createSkillTray(
         setAttribute(entry.button, "aria-disabled", String(item.disabled));
         setAttribute(entry.button, "aria-label", formatSkillOptionLabel(item));
         setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"
-          : index < 6 ? `${item.label} (${index + 1})` : item.label);
+          : formatBattleOptionTooltip(
+            item.label, index, item.detail, item.disabledReason ?? item.description,
+          ));
         entry.button.classList.toggle("is-back", isBack);
         entry.button.classList.toggle("is-tier3", isTier3);
         entry.button.classList.toggle("is-disabled", item.disabled);

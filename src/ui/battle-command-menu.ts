@@ -2,6 +2,7 @@ import { applyAtlasCrop } from "./atlas";
 import { createAllyTrayPolish } from "./battle-ally-polish";
 import {
   allyTargetPortraitExpression, battleCommandPreview, drawFeeling, formatAllyTargetLabel,
+  formatBattleOptionTooltip,
   type BattleAllyTargetItem, type BattleCommand, type BattleTreatItem, type CommandMenuView,
 } from "./battle-command-icons";
 import {
@@ -15,6 +16,7 @@ import type { FeelingId } from "../core";
 
 export {
   allyTargetPortraitExpression, battleCommandPreview, drawFeeling, formatAllyTargetLabel,
+  formatBattleOptionTooltip,
   type BattleAllyTargetItem, type BattleCommand, type BattleTreatItem, type CommandMenuView,
 };
 
@@ -183,8 +185,10 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
         item.detail.classList.toggle("is-combo-cost", isCombo);
         setAttribute(item.button, "aria-selected", String(index === view.selected));
         setAttribute(item.button, "aria-disabled", String(command.disabled));
-        setAttribute(item.button, "title",
-          index < 6 ? `${command.label} (${index + 1})` : command.label);
+        setAttribute(item.button, "title", formatBattleOptionTooltip(
+          command.label, index, command.detail,
+          command.feeling !== null ? "Matches feeling!" : null,
+        ));
         item.button.disabled = command.disabled;
         item.button.classList.toggle("is-combo", isCombo);
         item.button.classList.toggle("is-match", command.feeling !== null);

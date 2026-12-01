@@ -3726,4 +3726,83 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(cutinLines).toBeLessThanOrEqual(180);
       expect(cutinLines).toBeLessThanOrEqual(265);
     });
+
+  it("formats rich battle tooltips across all 4 trays and guards Encore HUD ARIA (M621)",
+    () => {
+      const fmt = battleCommandIconsMod.formatBattleOptionTooltip;
+      // 1. Main commands: shortcut (1)-(6), detail, feeling match, and index >= 6 / < 0
+      expect(fmt("Soothe", 0, null, null)).toBe("Soothe (1)");
+      expect(fmt("Soothe", 0, null, "Matches feeling!")).toBe("Soothe (1) — Matches feeling!");
+      expect(fmt("Recover", 1, "2 MP", "+3 leaves")).toBe("Recover (2) — 2 MP · +3 leaves");
+      expect(fmt("Rainbow Volley", 6, "3 MP", "Hits all foes")).toBe(
+        "Rainbow Volley — 3 MP · Hits all foes",
+      );
+      expect(fmt("Custom", -1, "  ", null)).toBe("Custom");
+
+      // 2. Skill tray: ready description vs disabled reason
+      expect(fmt("Sparkle Lullaby", 0, "2 MP", "Calms a grumpy foe")).toBe(
+        "Sparkle Lullaby (1) — 2 MP · Calms a grumpy foe",
+      );
+      expect(fmt("Clover Heal", 2, "2 MP", "Needs 2 MP")).toBe(
+        "Clover Heal (3) — 2 MP · Needs 2 MP",
+      );
+
+      // 3. Treat tray: favourite vs revive vs plain snack
+      expect(fmt("Berry Swirl Cone", 1, "♥ Favourite", "+3 leaves, +1 MP, +42 calm")).toBe(
+        "Berry Swirl Cone (2) — ♥ Favourite · +3 leaves, +1 MP, +42 calm",
+      );
+      expect(fmt("Clover Wake-Up Tea", 2, "Revives friend", "Revives · +4 leaves")).toBe(
+        "Clover Wake-Up Tea (3) — Revives friend · Revives · +4 leaves",
+      );
+      expect(fmt("Plain Snack", 0, null, "+2 leaves, +1 MP, +5 calm")).toBe(
+        "Plain Snack (1) — +2 leaves, +1 MP, +5 calm",
+      );
+
+      // 4. Ally-target tray
+      expect(fmt("Fae", 0, "8/8 HP")).toBe("Fae (1) — 8/8 HP");
+      expect(fmt("All Party", 4, null)).toBe("All Party (5)");
+
+      // 5. Dream Encore Battle HUD Pill ARIA 1.2 progressbar, hover tooltips & hide cleanup
+      const encorePillSrc = readFileSync("src/ui/battle-encore-pill.ts", "utf8");
+      expect(encorePillSrc.trimEnd().split("\n").length).toBeLessThan(95);
+      expect(encorePillSrc).toContain('setAttribute(rank, "role", "progressbar")');
+      expect(encorePillSrc).toContain('setAttribute(rank, "aria-valuemin", "0")');
+      expect(encorePillSrc).toContain('setAttribute(rank, "aria-valuemax", "3")');
+      expect(encorePillSrc).toContain('setAttribute(rank, "aria-valuenow", "0")');
+      expect(encorePillSrc).toContain(
+        'setAttribute(rank, "aria-label", "Dream Encore challenge rank")',
+      );
+      expect(encorePillSrc).toContain('setAttribute(rank, "aria-valuenow", starAttr)');
+      expect(encorePillSrc).toContain(
+        'setAttribute(rank, "aria-valuetext", `${view.stars}/3 stars`)',
+      );
+      expect(encorePillSrc).toContain(
+        'setAttribute(rank, "aria-label", ' +
+          '`Dream Encore challenge rank: ${view.stars} of 3 stars`)',
+      );
+      expect(encorePillSrc).toContain('setAttribute(root, "title", view.ariaLabel)');
+      expect(encorePillSrc).toContain('root.removeAttribute("title")');
+      expect(encorePillSrc).toContain(
+        'setAttribute(coins, "title", `+${view.bonusCoins} bonus coins on victory`)',
+      );
+      expect(encorePillSrc).toContain('coins.removeAttribute("title")');
+      expect(encorePillSrc).toContain(
+        'setAttribute(trophy, "title", ' +
+          '"Win this Dream Encore rematch to earn the Clubhouse Trophy!")',
+      );
+
+      // 6. All 5 battle files strictly <= 265 lines and cleanly wired
+      for (const file of [
+        "src/ui/battle-encore-pill.ts",
+        "src/ui/battle-command-icons.ts",
+        "src/ui/battle-command-menu.ts",
+        "src/ui/battle-command-rows.ts",
+        "src/ui/battle-skills.ts",
+      ]) {
+        const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
+        expect(lines, `${file} <= 265`).toBeLessThanOrEqual(265);
+      }
+      expect(readFileSync("src/ui/battle-command-icons.ts", "utf8").trimEnd().split("\n").length)
+        .toBeLessThan(256);
+    });
 });

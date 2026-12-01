@@ -1573,4 +1573,18 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       .find((g) => g.test.test("/src/core/wayfinder-anchors.ts"));
     expect(matchedAnchors?.name).toBe("core-engine");
   });
+
+  it("syncs Ask Maddie route stops badge hover tooltips with Chronicle parity (M621)", () => {
+    const hintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
+    const lines = hintSrc.trimEnd().split("\n").length;
+    expect(lines).toBeLessThan(232);
+    expect(lines).toBeLessThanOrEqual(265);
+    expect(hintSrc).toContain('complete ? "Main story complete!"');
+    expect(hintSrc).toContain(
+      'stopsText.startsWith("★") ? "Objective is right here in this area!"',
+    );
+    expect(hintSrc).toContain("`${stopsText} away along Fae's route`");
+    expect(hintSrc).toContain('setAttribute(stopsNode, "title", stopsTitle)');
+    expect(hintSrc).toContain('stopsNode.removeAttribute("title")');
+  });
 });

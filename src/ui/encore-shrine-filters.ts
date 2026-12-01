@@ -1,5 +1,5 @@
 import "./encore-shrine-filters.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import type { EncoreBossView, EncoreShrineView } from "../core";
 
 export type EncoreRosterFilter = "all" | "to-master" | "mastered";
@@ -105,6 +105,7 @@ export function createEncoreRosterToolbar(
   setAttribute(meter, "aria-valuemin", "0");
   setAttribute(meter, "aria-valuemax", "48");
   setAttribute(meter, "aria-valuenow", "0");
+  setAttribute(meter, "aria-valuetext", "0 of 48 stars (0%)");
   setAttribute(meter, "aria-label", "Dream Memory Shrine mastery: 0 of 48 stars earned");
   const track = element("span", "encore-mastery-track", meter);
   setAttribute(track, "aria-hidden", "true");
@@ -128,15 +129,14 @@ export function createEncoreRosterToolbar(
     const earned = Math.max(0, Math.min(view.starsEarned, total));
     const pct = view.starsTotal > 0 ? Math.min(100, Math.round((earned / total) * 100)) : 0;
     const complete = view.starsTotal > 0 && view.starsEarned >= view.starsTotal;
+    const starsOf = `${view.starsEarned} of ${view.starsTotal} stars`;
     setAttribute(meter, "aria-valuemax", String(total));
     setAttribute(meter, "aria-valuenow", String(view.starsEarned));
-    setAttribute(
-      meter,
-      "aria-label",
-      `Dream Memory Shrine mastery: ${view.starsEarned} of ${view.starsTotal} stars earned`,
-    );
+    setAttribute(meter, "aria-valuetext", `${starsOf} (${pct}%)`);
+    setAttribute(meter, "aria-label", `Dream Memory Shrine mastery: ${starsOf} earned`);
+    setAttribute(meter, "title", `Dream Memory Shrine mastery: ${starsOf} (${pct}%)`);
     meter.classList.toggle("is-complete", complete);
-    fill.style.width = `${pct}%`;
+    setStyle(fill, "width", `${pct}%`);
     setText(label, `${view.starsEarned}/${view.starsTotal} ★ · ${pct}%`);
   };
 

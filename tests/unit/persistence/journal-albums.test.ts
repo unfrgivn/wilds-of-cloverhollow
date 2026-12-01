@@ -3480,5 +3480,24 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(weatherArtM637).toContain(
       '"Maddie, Sue, Jordan & pets play with petals, rain, snow, fireflies & starlight!"',
     );
+
+    // Milestone 645: 100% whole-repo progressbar/meter aria-valuetext & hover tooltip closure
+    // across Valley Games (`journal-arcade.ts`) and Star Gem Ledger (`journal-gems-ledger.ts`).
+    const arcadeM645 = readFileSync("src/ui/journal-arcade.ts", "utf8");
+    const gemsM645 = readFileSync("src/ui/journal-gems-ledger.ts", "utf8");
+    expect(arcadeM645.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(gemsM645.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(arcadeM645).toContain('setAttribute(meter, "aria-valuetext", "0 of 21 stars (0%)");');
+    expect(arcadeM645).toContain(
+      'setAttribute(meter, "aria-valuetext", `${starsOf} stars (${pct}%)`);',
+    );
+    expect(arcadeM645).toContain(
+      'setAttribute(meter, "title", `Valley Games stars: ${starsOf} (${pct}%)`);',
+    );
+    expect(gemsM645).toContain('setAttribute(geode, "aria-valuetext", "0 of 7 Star Gems (0%)");');
+    expect(gemsM645).toContain('setAttribute(geode, "aria-valuetext", `${gemsOf} (${pct}%)`);');
+    expect(gemsM645).toContain(
+      'setAttribute(geode, "title", `Rainbow Geode charge: ${gemsOf} (${pct}%)`);',
+    );
   });
 });

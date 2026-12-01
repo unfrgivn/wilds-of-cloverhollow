@@ -66,6 +66,7 @@ export function createJournalGemsLedger(options?: {
   const geode = element("div", "journal-gems-geode", toolbar);
   setAttribute(geode, "role", "progressbar"); setAttribute(geode, "aria-valuemin", "0");
   setAttribute(geode, "aria-valuemax", "7"); setAttribute(geode, "aria-valuenow", "0");
+  setAttribute(geode, "aria-valuetext", "0 of 7 Star Gems (0%)");
   setAttribute(geode, "aria-label", "Rainbow Geode charge: 0 of 7 Star Gems found");
   const geodeLabel = element("span", "journal-gems-geode-label");
   setAttribute(geodeLabel, "aria-hidden", "true"); geodeLabel.textContent = "Geode";
@@ -111,8 +112,7 @@ export function createJournalGemsLedger(options?: {
       if (!overlay.hidden) clear(); return;
     }
     overlay.hidden = false;
-    const foundCount = gems.filter((entry) => entry.found).length;
-    const total = gems.length;
+    const foundCount = gems.filter((entry) => entry.found).length; const total = gems.length;
     setText(filterBtns.all, `All · ${total}`); setText(filterBtns.found, `Found · ${foundCount}`);
     setText(filterBtns.hidden, `Hidden · ${total - foundCount}`);
     for (const key of GEM_LEDGER_FILTERS) {
@@ -127,10 +127,13 @@ export function createJournalGemsLedger(options?: {
     count.classList.toggle("is-complete", complete);
     setText(count, complete ? `★ ${foundCount}/${total} COMPLETE!` : `${foundCount}/${total}`);
     geode.classList.toggle("is-complete", complete);
+    const pct = Math.round((foundCount / Math.max(1, total)) * 100);
+    const gemsOf = `${foundCount} of ${total} Star Gems`;
     setAttribute(geode, "aria-valuemax", String(total));
     setAttribute(geode, "aria-valuenow", String(foundCount));
-    setAttribute(geode, "aria-label",
-      `Rainbow Geode charge: ${foundCount} of ${total} Star Gems found`);
+    setAttribute(geode, "aria-valuetext", `${gemsOf} (${pct}%)`);
+    setAttribute(geode, "aria-label", `Rainbow Geode charge: ${gemsOf} found`);
+    setAttribute(geode, "title", `Rainbow Geode charge: ${gemsOf} (${pct}%)`);
     geode.replaceChildren(geodeLabel, ...gems.map((entry) => buildGeodePip(entry, focusGem)));
     tiles = filterStarGems(gems, activeFilter).map(buildGemTile);
     grid.replaceChildren(...tiles); grid.hidden = tiles.length === 0;

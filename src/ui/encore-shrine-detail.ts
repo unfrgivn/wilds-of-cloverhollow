@@ -1,5 +1,5 @@
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { element, setText } from "./dom";
+import { element, setAttribute, setText } from "./dom";
 import { computeEncoreCoins, type EncoreBossView, type EncoreModifierId,
   type EncoreShrineView } from "../core";
 import { createPortraitMedallion, encoreBossPortraitCast } from "./portrait-medallion";
@@ -104,10 +104,13 @@ export function renderEncoreShelfPips(
   shelfPips.setAttribute("aria-valuemin", "0");
   shelfPips.setAttribute("aria-valuemax", String(Math.max(1, view.trophiesTotal)));
   shelfPips.setAttribute("aria-valuenow", String(view.trophiesEarned));
-  shelfPips.setAttribute(
-    "aria-label", `Clubhouse trophies earned: ${view.trophiesEarned} of ${view.trophiesTotal}`,
+  const trophiesOf = `${view.trophiesEarned} of ${view.trophiesTotal}`;
+  setAttribute(shelfPips, "aria-valuetext", `${trophiesOf} Clubhouse trophies`);
+  setAttribute(shelfPips, "aria-label", `Clubhouse trophies earned: ${trophiesOf}`);
+  setAttribute(
+    shelfPips, "title",
+    `Clubhouse Shelf: ${view.trophiesEarned}/${view.trophiesTotal} trophies earned`,
   );
-  shelfPips.title = `Clubhouse Shelf: ${view.trophiesEarned}/${view.trophiesTotal} trophies earned`;
   const activePipId =
     typeof document !== "undefined" && typeof HTMLElement !== "undefined" &&
       document.activeElement instanceof HTMLElement && shelfPips.contains(document.activeElement)

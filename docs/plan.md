@@ -20401,5 +20401,34 @@ Sound follow-ups from Milestone 37:
   + `battle-core` + `accessibility-ui`, and 16/16 Chromium & WebKit `puzzles-playground`
   (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 645: Historic 100% (45-of-45) Whole-Repo W3C ARIA 1.2 `progressbar`/`meter` `aria-valuetext` & Hover Tooltip Closure (`src/ui/journal-arcade.ts`, `src/ui/journal-gems-ledger.ts`, `src/ui/encore-shrine-filters.ts`, `src/ui/encore-shrine-detail.ts`, `src/ui/claw-stage.ts`) + Permanent Whole-Repo Gate **Status:** ✅ Completed (2026-12-01)
+- Closes the final 5 `progressbar`/`meter` modules in the entire codebase to achieve
+  **100% (45-of-45) whole-repo W3C ARIA 1.2 `aria-valuetext` completeness** permanently
+  guarded inside `tests/unit/platform/input-accessibility.test.ts`:
+  - **Final 5 `progressbar`/`meter` Closures (`journal-arcade.ts` `221`,
+    `journal-gems-ledger.ts` `219`, `encore-shrine-filters.ts` `154`, `+0` net lines +
+    zero-churn `setStyle`, `encore-shrine-detail.ts` `211`, `claw-stage.ts` `131`):**
+    wired initial & live zero-churn `aria-valuetext` and desktop hover `title` tooltips
+    across Valley Games Stars meter, Rainbow Geode charge meter, Dream Memory Shrine
+    mastery meter, Clubhouse Shelf trophy pips, and Claw Machine tries meter, with zero
+    CSS/pixel changes.
+  - **Permanent Whole-Repo 45-of-45 `aria-valuetext` Gate:** extended
+    `tests/unit/platform/input-accessibility.test.ts` so EVERY `src/**/*.ts` module
+    declaring `role="progressbar"` or `role="meter"` must also provide `aria-valuetext`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/input-accessibility.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts` + `tests/e2e/battle-systems.spec.ts` +
+  `tests/e2e/minigames.spec.ts`).
+- Gates: `just check` (**25/25 domain unit suites / 423 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.23 kB`, max non-vendor
+  `435.09 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 40/40 Chromium & 10/10 WebKit
+  e2e (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

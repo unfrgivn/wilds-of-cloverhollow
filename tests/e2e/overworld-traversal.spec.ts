@@ -459,6 +459,9 @@ test.describe("overworld traversal and area effects", () => {
     async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
 
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
@@ -514,14 +517,26 @@ test.describe("overworld traversal and area effects", () => {
         true,
       );
 
+      let sawGemBurst = false;
       for (let i = 0; i < 30; i += 1) {
         const info = await renderInfo(page);
-        if (info.healBurst.active && info.healBurst.kind === "gem-found") break;
+        if (info.healBurst.active && info.healBurst.kind === "gem-found") {
+          expect(info.healBurst).toMatchObject({ active: true, kind: "gem-found" });
+          expect(info.healBurst.particles).toBeGreaterThan(0);
+          sawGemBurst = true;
+          break;
+        }
         await page.keyboard.down("Enter");
         await page.waitForTimeout(45);
         await page.keyboard.up("Enter");
         await page.waitForTimeout(60);
       }
+      expect(sawGemBurst).toBe(true);
+      const gemAudio = await page.evaluate(() => ({
+        state: window.__cloverhollow?.sound.state(),
+        effects: [...(window.__cloverhollow?.sound.effects() ?? [])],
+      }));
+      if (gemAudio.state === "running") expect(gemAudio.effects).toContain("gem-found");
 
       await expect(toast).toBeVisible();
       await expect(toast.locator(".gem-toast-eyebrow")).toHaveText("✦ STAR GEM FOUND");
@@ -573,6 +588,9 @@ test.describe("overworld traversal and area effects", () => {
     async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
 
       const recruitSueOnDock = async (): Promise<void> => {
         await resetPaused(page, "bay");
@@ -620,6 +638,7 @@ test.describe("overworld traversal and area effects", () => {
         for (let i = 0; i < 40; i += 1) {
           const info = await renderInfo(page);
           if (info.healBurst.active && info.healBurst.kind === "party-join") {
+            expect(info.healBurst).toMatchObject({ active: true, kind: "party-join" });
             sawBurst = true;
             expect(info.healBurst.particles).toBeGreaterThan(0);
             break;
@@ -630,6 +649,11 @@ test.describe("overworld traversal and area effects", () => {
           await page.waitForTimeout(55);
         }
         expect(sawBurst).toBe(true);
+        const partyAudio = await page.evaluate(() => ({
+          state: window.__cloverhollow?.sound.state(),
+          effects: [...(window.__cloverhollow?.sound.effects() ?? [])],
+        }));
+        if (partyAudio.state === "running") expect(partyAudio.effects).toContain("party-join");
 
         if ((await page.locator("html").getAttribute("data-discovery")) === "open") {
           await page.keyboard.press("Enter");

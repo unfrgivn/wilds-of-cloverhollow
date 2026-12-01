@@ -47,7 +47,7 @@ const app = new Application(); let state: State, paused = false; async function 
       GameView(world, { debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: inv }),
     syncNpcChatter = createNpcChatterSync(world, uiRoot, view.npcChatterScreen.bind(view),
       sound.playAmbientChatter), ribbonSync = createRibbonCelebrationSync(world, uiRoot, (k) => {
-      playEffect("ribbon-earned"); haptics.trigger("celebrate"); if (!state.battle)
+      playEffect(k); haptics.trigger("celebrate"); if (!state.battle)
         view.triggerHealBurst(k); }), mw = createAskMaddieController({ world, uiRoot, wayfinderPref,
       getState: () => state, view, lightHaptic, invalidate: inv, playEffect: sound.playEffect,
       canSummon: () => isOverworldFree(ctx(), te.hasLevelUpNotice()) && !photo.isActive() &&

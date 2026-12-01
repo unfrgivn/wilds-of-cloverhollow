@@ -55,6 +55,7 @@ import {
 } from "../../../src/platform/audio";
 import {
   effectRecipe,
+  effectRecipes,
   type CompanionAudioEffect,
 } from "../../../src/platform/audio-effects";
 import { resolveCueRecipe } from "../../../src/platform/audio-playback";
@@ -1057,4 +1058,50 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     expect(jukeboxCss).toContain('data-reduced-motion="on"');
     expect(jukeboxCss).toContain("-webkit-touch-callout: none");
   });
+
+  it("crafts 5-of-5 bespoke peak-safe overworld celebration audio fanfares within <=265 lines",
+    () => {
+      const celebrationEffects = [
+        "ribbon-earned",
+        "gem-found",
+        "heart-shared",
+        "party-join",
+        "skill-learned",
+      ] as const satisfies readonly CompanionAudioEffect[];
+
+      const signatures = new Set<string>();
+      for (const effect of celebrationEffects) {
+        const recipe = effectRecipes[effect];
+        expect(recipe, `${effect} exists in effectRecipes`).toBeDefined();
+        expect(effectRecipe(effect), `${effect} lookup matches`).toBe(recipe);
+        expect(recipe.length, `${effect} note count`).toBeGreaterThanOrEqual(5);
+        const freqs: number[] = [];
+        for (const seg of recipe) {
+          expect(seg.wave, `${effect} avoids harsh square wave`).not.toBe("square");
+          expect(seg.duration, `${effect} positive duration`).toBeGreaterThan(0);
+          expect(seg.gain, `${effect} positive gain`).toBeGreaterThan(0);
+          expect(seg.gain, `${effect} peak-safe <= 0.085`).toBeLessThanOrEqual(0.085);
+          expect(seg.gain, `${effect} peak-safe <= 0.1`).toBeLessThanOrEqual(0.1);
+          if (seg.wave !== "noise") freqs.push(seg.frequency);
+        }
+        signatures.add(`${recipe.length}:${freqs.join(",")}`);
+      }
+      expect(signatures.size).toBe(5);
+
+      const tonalFreqs = (effect: CompanionAudioEffect): number[] =>
+        effectRecipes[effect].flatMap((s) => (s.wave === "noise" ? [] : [s.frequency]));
+      expect(tonalFreqs("gem-found")).toEqual([659.25, 987.77, 1318.51, 1661.22, 2637]);
+      expect(tonalFreqs("heart-shared")).toEqual([349.23, 440, 523.25, 659.25, 880]);
+      expect(tonalFreqs("party-join")).toEqual([392, 493.88, 587.33, 783.99, 987.77, 196]);
+      expect(tonalFreqs("skill-learned")).toEqual([
+        523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98,
+      ]);
+
+      const audioEffectsLines = readFileSync("src/platform/audio-effects.ts", "utf8")
+        .trimEnd()
+        .split("\n").length;
+      expect(audioEffectsLines).toBeLessThanOrEqual(262);
+      expect(audioEffectsLines).toBeLessThanOrEqual(265);
+    },
+  );
 });

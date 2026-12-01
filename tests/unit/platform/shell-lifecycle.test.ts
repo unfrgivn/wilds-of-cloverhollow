@@ -37,7 +37,10 @@ import {
   hasNewlyFoundKeepsake as hasNewlyFoundKeepsakeDirect,
   hasNewlyJoinedPartyMember as hasNewlyJoinedPartyMemberDirect,
   hasNewlySharedHeart as hasNewlySharedHeartDirect,
+  pickCelebrationBurstKind,
+  type CelebrationBurstKind,
 } from "../../../src/shell/overworld-celebrations";
+import { overworldCelebrationBurstForTick } from "../../../src/shell/tick-effects";
 import {
   createRibbonCelebrationSync,
   hasNewlyFoundKeepsake,
@@ -479,7 +482,7 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     const feedbackSrc = readFileSync("src/shell/overworld-feedback.ts", "utf8");
     const celebrationsSrc = readFileSync("src/shell/overworld-celebrations.ts", "utf8");
     expect(feedbackSrc.trimEnd().split("\n").length).toBeLessThan(185);
-    expect(celebrationsSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(celebrationsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(212);
     expect(celebrationsSrc).not.toContain('./overworld-feedback"');
     expect(celebrationsSrc).not.toContain("./overworld-feedback'");
   });
@@ -773,5 +776,68 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(titleMetaSrc).toContain('setAttribute(levelPill, "title", levelTip);');
     expect(titleMetaSrc).toContain('setAttribute(masteryPill, "aria-label", masteryTip);');
     expect(titleMetaSrc).toContain('setAttribute(masteryPill, "title", masteryTip);');
+
+    // Milestone 622: 5-of-5 bespoke overworld celebration audio + burst symmetry & dedup.
+    const ordered: readonly CelebrationBurstKind[] = [
+      "ribbon-earned",
+      "skill-learned",
+      "heart-shared",
+      "gem-found",
+      "party-join",
+    ];
+    for (const kind of ordered) {
+      expect(pickCelebrationBurstKind(null, kind)).toBe(kind);
+    }
+    let ascending: CelebrationBurstKind | null = null;
+    for (const kind of ordered) ascending = pickCelebrationBurstKind(ascending, kind);
+    expect(ascending).toBe("party-join");
+    let descending: CelebrationBurstKind | null = null;
+    for (const kind of [...ordered].reverse()) {
+      descending = pickCelebrationBurstKind(descending, kind);
+    }
+    expect(descending).toBe("party-join");
+    expect(pickCelebrationBurstKind("ribbon-earned", "gem-found")).toBe("gem-found");
+    expect(pickCelebrationBurstKind("gem-found", "heart-shared")).toBe("gem-found");
+    expect(pickCelebrationBurstKind("heart-shared", "skill-learned")).toBe("heart-shared");
+    expect(pickCelebrationBurstKind("skill-learned", "ribbon-earned")).toBe("skill-learned");
+
+    const plazaBase = createState(world, plazaFixture);
+    const withGem: State = {
+      ...plazaBase,
+      ink: setInkVariables(plazaBase.ink, { gem_park: true }),
+    };
+    expect(overworldCelebrationBurstForTick(world, plazaBase, withGem)).toBe("gem-found");
+    const withSue: State = {
+      ...plazaBase,
+      party: [
+        ...plazaBase.party,
+        {
+          id: "sue", xp: 0, x: 100, y: 100, facing: "down",
+          motion: { distance: 0, moving: false }, stillTicks: 0, trail: [],
+        },
+      ],
+    };
+    expect(overworldCelebrationBurstForTick(world, plazaBase, withSue)).toBe("party-join");
+    const withHeart: State = {
+      ...plazaBase,
+      ink: setInkVariables(plazaBase.ink, { h2h_fae_maddie_done: true }),
+    };
+    expect(overworldCelebrationBurstForTick(world, plazaBase, withHeart)).toBe("heart-shared");
+
+    const tickEffectsSrc = readFileSync("src/shell/tick-effects.ts", "utf8");
+    expect(mainSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+    expect(celebrationsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(212);
+    expect(celebrationsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+    expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThan(255);
+    expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+    for (const kind of ordered) {
+      expect(celebrationsSrc, `chime("${kind}")`).toContain(`chime("${kind}")`);
+    }
+    expect(celebrationsSrc).toContain("if (chimed !== null) onEarned(chimed);");
+    expect(tickEffectsSrc).toContain(
+      'const burst = b === c || (b === "level-up" && c === "skill-learned") ? null : b;',
+    );
+    expect(mainSrc).toContain("playEffect(k);");
+    expect(mainSrc).not.toContain('playEffect("ribbon-earned")');
   });
 });

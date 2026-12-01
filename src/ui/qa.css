@@ -134,6 +134,22 @@
   .qa-console-input { padding: 5px 9px; font-size: 13px; }
   .qa-console-run, .qa-console-close { padding: 5px 10px; font-size: 12px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .qa-card, .qa-console-card, .qa-option, .qa-console-tab, .qa-toggle, .qa-action, .qa-seg-btn {
+    animation: none;
+    transition: none;
+  }
+}
+:root[data-reduced-motion="on"] .qa-card,
+:root[data-reduced-motion="on"] .qa-console-card,
+:root[data-reduced-motion="on"] .qa-option,
+:root[data-reduced-motion="on"] .qa-console-tab,
+:root[data-reduced-motion="on"] .qa-toggle,
+:root[data-reduced-motion="on"] .qa-action,
+:root[data-reduced-motion="on"] .qa-seg-btn {
+  animation: none;
+  transition: none;
+}
 @media (forced-colors: active) {
   .qa-card, .qa-console-card, .qa-console-mode, .qa-section, .qa-settings-panel,
   .qa-console-log, .qa-console-save, .qa-slot-input, .qa-console-input, .qa-select {

@@ -185,14 +185,14 @@ export function createEncoreOddsStrip(parent?: HTMLElement): EncoreOddsStrip {
     lastSig = sig;
     setText(value, summary.oddsLine);
     root.dataset.brisk = summary.rules.includes("Brisk Odds") ? "on" : "off";
-    rulesWrap.innerHTML = "";
+    rulesWrap.replaceChildren();
     rulesWrap.hidden = summary.rules.length === 0;
     for (const rule of summary.rules) {
       const chip = element("span", "encore-odds-rule", rulesWrap);
       chip.textContent = rule;
     }
 
-    tacticsChips.innerHTML = "";
+    tacticsChips.replaceChildren();
     tacticsRow.hidden = t === null;
     if (t === null) return;
     for (const f of t.feelings) {

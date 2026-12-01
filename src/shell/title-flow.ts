@@ -220,7 +220,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
         if (event.repeat && event.code === "Backspace")
           { event.preventDefault(); event.stopPropagation(); return; }
         if (event.repeat) return;
-        if (event.code === "KeyB") {
+        if (event.code === "KeyB" && !event.shiftKey) {
           event.preventDefault(); event.stopPropagation();
           if (mode === "confirm") applyTitle(cancelInput); else openBookmarks(); return;
         }

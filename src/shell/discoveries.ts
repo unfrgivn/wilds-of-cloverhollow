@@ -175,13 +175,11 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (event.code === "Tab") { event.preventDefault(); return true; }
     if (
       event.code === "Escape" ||
-      (noMod && (event.code === "Backspace" || event.code === "KeyX" || event.code === "KeyB"))
-    ) {
-      return consume(event, dismiss);
-    }
-    if (event.code === "Enter" || event.code === "Space" || event.code === "KeyZ") {
-      return consume(event, () => primaryAction("ui"));
-    }
+      (noMod && (event.code === "Backspace" ||
+        (!event.shiftKey && (event.code === "KeyX" || event.code === "KeyB"))))
+    ) return consume(event, dismiss);
+    if (event.code === "Enter" || event.code === "Space" ||
+      (!event.shiftKey && event.code === "KeyZ")) return consume(event, () => primaryAction("ui"));
     if (
       event.code === "ArrowRight" || event.code === "PageDown" ||
       (!event.shiftKey && (event.code === "KeyD" || event.code === "BracketRight"))
@@ -190,12 +188,9 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
       event.code === "ArrowLeft" || event.code === "PageUp" ||
       (!event.shiftKey && (event.code === "KeyA" || event.code === "BracketLeft"))
     ) return consume(event, () => prevStep("ui"));
-    if (!event.shiftKey && event.code === "Home") {
-      return consume(event, () => selectStep(0));
-    }
-    if (!event.shiftKey && event.code === "End") {
+    if (!event.shiftKey && event.code === "Home") return consume(event, () => selectStep(0));
+    if (!event.shiftKey && event.code === "End")
       return consume(event, () => selectStep(stepCountFor(activeId) - 1));
-    }
     const digitIdx = modalDigitIndex(event, 9);
     if (digitIdx !== -1) return consume(event, () => selectStep(digitIdx));
     return true;
@@ -232,6 +227,8 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   const bindKeyboard = (): void => {
     if (typeof window === "undefined") return;
     window.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, select") !== null) return;
       if (activeId !== null && handleKeydown(event)) event.stopImmediatePropagation();
     }, true);
   };

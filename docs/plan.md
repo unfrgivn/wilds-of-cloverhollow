@@ -20637,5 +20637,18 @@ Sound follow-ups from Milestone 37:
   `overworld-traversal`, and 7/7 Chromium `battle-systems` + `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 656: Discovery Card Capture-Phase Text-Field Guard (`src/shell/discoveries.ts`, `src/ui/discovery-card.ts`), Title `Shift`-Safe `KeyB` Guard (`src/shell/title-flow.ts`), 100% Whole-Repo Zero `.innerHTML = ""` Closure (`encore-shrine.ts`, `encore-shrine-detail.ts`, `encore-shrine-odds.ts`), & Three Pure Zero-Cycle `src/core/` Headroom Splits (`cast-directory-specs.ts`, `battle-assists-talk.ts`, `cutscene-advance.ts`) (Elevation Track E19IO) **Status:** ✅ Completed (2026-12-01)
+- Adds capture-phase text-field guards (`event.target instanceof HTMLElement && event.target.closest("input, textarea, select") !== null`) to `src/shell/discoveries.ts` (`246 <= 250` lines) and `src/ui/discovery-card.ts` (`210 < 215` lines), guards Discovery `KeyX`/`KeyB`/`KeyZ` behind `!event.shiftKey`, and guards Title `KeyB` behind `!event.shiftKey` in `src/shell/title-flow.ts` (`246 <= 250` lines).
+- Replaces all 6 remaining `.innerHTML = ""` DOM clears across the entire repository (`src/ui/encore-shrine.ts`, `src/ui/encore-shrine-detail.ts` `211 < 215`, `src/ui/encore-shrine-odds.ts`) with DOM-native `.replaceChildren()`.
+- Adds permanent whole-repo gates in `tests/unit/platform/input-accessibility.test.ts`: **Zero `.innerHTML = ""` Gate** across all `src/**/*.ts` (`>= 750` files, `0` violations) and **`window.addEventListener("keydown")` Text-Field Safety Gate** across all `9/9` `src/**/*.ts` window keydown listeners (`100%` guarding `input, textarea, select`), plus runtime `Shift`-safety checks.
+- Executes three pure zero-cycle `src/core/` headroom splits (auto-routed to `core-engine`, zero `vite.config.ts` edits, reference-identical `===` re-exports):
+  - `src/core/cast-directory-specs.ts` (`187 < 195` lines) extracted from `src/core/cast-directory.ts` (`249 -> 78 < 80` lines), verified in `tests/unit/persistence/journal-albums.test.ts`.
+  - `src/core/battle-assists-talk.ts` (`84 < 95` lines) extracted from `src/core/battle-assists.ts` (`249 -> 170 < 185` lines), verified in `tests/unit/battle/core-loop.test.ts`.
+  - `src/core/cutscene-advance.ts` (`156 < 165` lines) extracted from `src/core/cutscene.ts` (`249 -> 99 < 110` lines; `src/core/cutscene-steps.ts` already existed and stays intact), verified in `tests/unit/story/npcs-cutscenes.test.ts`.
+- Zero behavioral, visual, save-version, or replay-hash shifts; zero `vite.config.ts`, `src/main.ts`, `src/ui/title.ts`, or snapshot edits.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/core-loop.test.ts`, `tests/unit/story/npcs-cutscenes.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `429/429` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.37 kB < 360 kB`, max app chunk `render-engine` `436.54 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 75/75 Chromium & WebKit (`onboarding-title`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

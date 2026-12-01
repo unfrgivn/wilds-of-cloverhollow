@@ -119,7 +119,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     setAttribute(trophyPill, "data-encore-trophies", String(view.trophiesEarned));
     setText(starsPill, `★ ${view.starsEarned}/${view.starsTotal}`);
     setAttribute(starsPill, "data-encore-stars", String(view.starsEarned));
-    rosterGrid.innerHTML = ""; rosterGrid.hidden = visible.length === 0;
+    rosterGrid.replaceChildren(); rosterGrid.hidden = visible.length === 0;
     rosterEmpty.hidden = visible.length > 0;
     if (visible.length === 0) setText(rosterEmpty, encoreEmptyFilterMessage(activeFilter));
     for (const item of visible) {
@@ -133,7 +133,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       ENCORE_MODIFIER_IDS.forEach((_, i) => starsRow.append(starSvg(i < item.stars)));
     }
     renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg, selectedId, jumpToBoss);
-    spotlightPanel.sync(boss, stickerArt); modList.innerHTML = "";
+    spotlightPanel.sync(boss, stickerArt); modList.replaceChildren();
     const clearedSet = new Set<EncoreModifierId>(boss?.modifiersCleared ?? []);
     view.modifiers.forEach((mod, index) => {
       const modKey = el("span", "encore-mod-key");

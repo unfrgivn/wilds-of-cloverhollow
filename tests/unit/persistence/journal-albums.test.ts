@@ -21,6 +21,8 @@ import {
   type SoundCue,
   type State,
 } from "../../../src/core";
+import * as castDirMod from "../../../src/core/cast-directory";
+import * as castDirSpecsMod from "../../../src/core/cast-directory-specs";
 import { createInkState, runInk } from "../../../src/core/ink";
 import {
   STAR_GEM_VARIABLES as STAR_GEM_VARIABLES_DIRECT,
@@ -3579,5 +3581,19 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       readFileSync(file, "utf8").includes(".style."),
     );
     expect(journalDirectStyle).toEqual([]);
+
+    // Milestone 655 / Track E19IO: Pure zero-cycle cast-directory-specs.ts headroom split
+    // with reference-identical (===) CAST_MEMBER_IDS re-export and core-engine chunk routing.
+    expect(castDirMod.CAST_MEMBER_IDS).toBe(castDirSpecsMod.CAST_MEMBER_IDS);
+    const castDirSrc = readFileSync("src/core/cast-directory.ts", "utf8");
+    const castDirSpecsSrc = readFileSync("src/core/cast-directory-specs.ts", "utf8");
+    expect(castDirSrc.trimEnd().split("\n").length).toBeLessThan(85);
+    expect(castDirSpecsSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(castDirSpecsSrc).not.toMatch(/from\s+["']\.\/cast-directory["']/);
+    expect(castDirSrc).toContain('from "./cast-directory-specs"');
+    const matchedCastSpecs = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/cast-directory-specs.ts"));
+    expect(matchedCastSpecs?.name).toBe("core-engine");
   });
 });

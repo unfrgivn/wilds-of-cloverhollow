@@ -899,6 +899,19 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       expect(cutsceneStepsTs).not.toContain('./cutscene-actors"');
       expect(cutsceneStepsTs).not.toContain("./cutscene-actors'");
 
+      // Milestone 655 / Track E19IO: Pure zero-cycle cutscene-advance.ts headroom split
+      // routed into core-engine.
+      const advanceGroup = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/core/cutscene-advance.ts"));
+      expect(advanceGroup?.name).toBe("core-engine");
+      const cutsceneTs = readFileSync("src/core/cutscene.ts", "utf8");
+      const cutsceneAdvanceTs = readFileSync("src/core/cutscene-advance.ts", "utf8");
+      expect(cutsceneTs.trimEnd().split("\n").length).toBeLessThan(115);
+      expect(cutsceneAdvanceTs.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(cutsceneAdvanceTs).not.toMatch(/from\s+["']\.\/cutscene["']/);
+      expect(cutsceneTs).toContain('from "./cutscene-advance"');
+
       // Zero-cycle npc-chatter-icons headroom split routed into ui-overlays
       const chatterGroup = [...chunkGroups]
         .sort((a, b) => b.priority - a.priority)

@@ -107,6 +107,8 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
 
   const onKeydown = (event: KeyboardEvent): void => {
     if (!openState || activeStep === null) return;
+    if (event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select") !== null) return;
     const active = document.activeElement;
     const inTablist = active instanceof HTMLElement && stepDots.contains(active);
     const nextIdx = discoveryCardStepJump(event, activeStep, inTablist);

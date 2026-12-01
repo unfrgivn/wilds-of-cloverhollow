@@ -2996,6 +2996,104 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       Object.defineProperty(globalThis, "document", { configurable: true, value: prevStyleDoc });
     }
 
+    // Milestone 655 / Track E19IO: Permanent Whole-Repo Zero `.innerHTML = ""` Gate,
+    // Whole-Repo `window.addEventListener("keydown")` Text-Field Safety Gate, & Shift-Safe
+    // Discovery/Title Key Guards.
+    const allSrcTsM655 = walkTs("src").sort();
+    expect(allSrcTsM655.length).toBeGreaterThanOrEqual(750);
+    const innerHtmlClearViolations = allSrcTsM655.filter((file) =>
+      /\.innerHTML\s*=\s*["']["']/.test(readFileSync(file, "utf8")),
+    );
+    expect(innerHtmlClearViolations).toEqual([]);
+    const encoreShrineFilesM655 = [
+      "src/ui/encore-shrine.ts",
+      "src/ui/encore-shrine-detail.ts",
+      "src/ui/encore-shrine-odds.ts",
+    ] as const;
+    for (const file of encoreShrineFilesM655) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} <= 250`).toBeLessThanOrEqual(250);
+      expect(src, `${file} uses replaceChildren`).toContain(".replaceChildren()");
+    }
+    expect(readFileSync("src/ui/encore-shrine-detail.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(215);
+
+    const windowKeydownFiles = allSrcTsM655.filter((file) =>
+      /window\.addEventListener\(\s*["']keydown["']/.test(readFileSync(file, "utf8")),
+    );
+    expect(windowKeydownFiles.length).toBeGreaterThanOrEqual(8);
+    expect(windowKeydownFiles).toContain(join("src", "shell", "discoveries.ts"));
+    expect(windowKeydownFiles).toContain(join("src", "ui", "discovery-card.ts"));
+    expect(windowKeydownFiles).toContain(join("src", "shell", "title-flow.ts"));
+    const unguardedWindowKeydown = windowKeydownFiles.filter((file) =>
+      !readFileSync(file, "utf8").includes("input, textarea, select"),
+    );
+    expect(unguardedWindowKeydown).toEqual([]);
+
+    const discoveriesM655 = readFileSync("src/shell/discoveries.ts", "utf8");
+    expect(discoveriesM655.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(discoveriesM655).toContain(
+      '(!event.shiftKey && (event.code === "KeyX" || event.code === "KeyB"))',
+    );
+    expect(discoveriesM655).toContain('(!event.shiftKey && event.code === "KeyZ")');
+    const titleFlowM655 = readFileSync("src/shell/title-flow.ts", "utf8");
+    expect(titleFlowM655.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(titleFlowM655).toContain('if (event.code === "KeyB" && !event.shiftKey)');
+
+    // Runtime Shift-safety verification for Discovery Card keyboard shortcuts.
+    const shiftPlazaFix = fixtures.plaza;
+    if (shiftPlazaFix === undefined) throw new Error("missing plaza fixture");
+    const shiftDiscState = createState(world, shiftPlazaFix);
+    const shiftDiscUnlocked: State = {
+      ...shiftDiscState,
+      ink: setInkVariables(shiftDiscState.ink, { has_lantern: true }),
+    };
+    const shiftStubCard: DiscoveryCardOverlay = {
+      isOpen: () => true,
+      open: () => undefined,
+      render: () => undefined,
+      close: () => undefined,
+      onDismiss: () => undefined,
+    };
+    const shiftDisc = createDiscoveryController({
+      world,
+      card: shiftStubCard,
+      initialState: shiftDiscState,
+      playCue: () => undefined,
+      lightHaptic: () => undefined,
+      swallow: () => undefined,
+      clearTaps: () => undefined,
+      invalidate: () => undefined,
+      autoBindKeyboard: false,
+    });
+    shiftDisc.observe(shiftDiscUnlocked, true);
+    shiftDisc.syncPresentation({
+      canShow: true, inputMode: "keyboard", touchActive: false, tick: 1,
+    });
+    expect(shiftDisc.isOpen()).toBe(true);
+    expect(shiftDisc.activeStepIndex()).toBe(0);
+    const makeDiscKey = (code: string, shiftKey = false): ShortcutKeyEvent => ({
+      code,
+      key: code,
+      repeat: false,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      shiftKey,
+      target: null,
+      preventDefault: () => undefined,
+      stopPropagation: () => undefined,
+    });
+    shiftDisc.shortcuts().handleKeydown(makeDiscKey("KeyZ", true));
+    expect(shiftDisc.activeStepIndex()).toBe(0);
+    shiftDisc.shortcuts().handleKeydown(makeDiscKey("KeyX", true));
+    shiftDisc.shortcuts().handleKeydown(makeDiscKey("KeyB", true));
+    expect(shiftDisc.isOpen()).toBe(true);
+    shiftDisc.shortcuts().handleKeydown(makeDiscKey("KeyZ", false));
+    expect(shiftDisc.activeStepIndex()).toBe(1);
+    shiftDisc.shortcuts().handleKeydown(makeDiscKey("KeyB", false));
+    expect(shiftDisc.isOpen()).toBe(false);
+
     expect(violations).toEqual([]);
   });
 });

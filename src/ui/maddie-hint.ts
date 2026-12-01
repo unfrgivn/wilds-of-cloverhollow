@@ -1,5 +1,5 @@
 import "./maddie-hint.css";
-import { element, setStyle, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   butterflyBadgeIcon, formatMaddieRouteBreadcrumbs, formatMaddieRouteStopsBadge,
   isMaddieHintDismissKey, maddieHintPortraitExpression, pawCompassIcon,
@@ -177,6 +177,14 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
     setText(stopsNode, stopsText);
     stopsNode.classList.toggle("is-here", complete || stopsText.startsWith("★"));
     stopsNode.hidden = !showStops;
+    if (showStops) {
+      const stopsTitle = complete ? "Main story complete!"
+        : stopsText.startsWith("★") ? "Objective is right here in this area!"
+        : `${stopsText} away along Fae's route`;
+      setAttribute(stopsNode, "title", stopsTitle);
+    } else {
+      stopsNode.removeAttribute("title");
+    }
 
     const whereNext = options?.whereNext?.trim() ?? "";
     setText(whereDetail, whereNext);

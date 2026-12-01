@@ -1,6 +1,6 @@
 import { parseAllyHpProgress } from "./battle-ally-polish";
 import {
-  allyTargetPortraitExpression, formatAllyTargetLabel, isPartyCastId,
+  allyTargetPortraitExpression, formatAllyTargetLabel, formatBattleOptionTooltip, isPartyCastId,
   type BattleAllyTargetItem, type BattleTreatItem,
 } from "./battle-command-icons";
 import { element, setAttribute, setStyle, setText } from "./dom";
@@ -89,7 +89,10 @@ export function syncTreatTrayRows(
     setAttribute(entry.button, "data-treat", item.id);
     setAttribute(entry.button, "aria-selected", String(index === trayView.selected));
     setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"
-      : index < 6 ? `${item.label} (${index + 1})` : item.label);
+      : formatBattleOptionTooltip(
+        item.label, index,
+        item.favourite ? "♥ Favourite" : item.revives ? "Revives friend" : null, item.description,
+      ));
   });
 }
 
@@ -161,6 +164,6 @@ export function syncAllyTargetRows(
     setAttribute(entry.button, "aria-disabled", String(item.disabled));
     setAttribute(entry.button, "aria-label", formatAllyTargetLabel(item));
     setAttribute(entry.button, "title", isBack ? "Back (Esc)"
-      : index < 6 ? `${item.label} (${index + 1})` : item.label);
+      : formatBattleOptionTooltip(item.label, index, item.detail || null));
   });
 }

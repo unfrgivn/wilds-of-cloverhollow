@@ -1796,7 +1796,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(225);
     expect(battleCmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(180);
     expect(battleCmdMenuSrc).toContain(
-      'setAttribute(item.button, "title",\n          index < 6 ? `${command.label} (${index + 1})`',
+      'setAttribute(item.button, "title", formatBattleOptionTooltip(',
     );
     expect(battleCmdRowsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
@@ -1804,6 +1804,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(battleCmdRowsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back (Esc)"',
     );
+    expect(battleCmdRowsSrc).toContain("formatBattleOptionTooltip(");
     const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
     expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
     expect(overworldVitalsSrc).toContain('button.title = "Open Fae\'s Journal & Camp (J)";');
@@ -1812,9 +1813,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(battleSkillsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
     );
-    expect(battleSkillsSrc).toContain(
-      ': index < 6 ? `${item.label} (${index + 1})` : item.label);',
-    );
+    expect(battleSkillsSrc).toContain(": formatBattleOptionTooltip(");
     const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
     expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
     expect(stickerSrc).toContain(
@@ -2276,9 +2275,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(modalDialogFiles.length).toBeGreaterThanOrEqual(35);
     expect(modalDialogFiles).toContain("src/ui/journal-chrome.ts");
 
-    // Milestone 611 / Track E19HU: Permanent whole-repo 40-file W3C ARIA 1.2 progressbar/meter
-    // completeness gate across all src/**/*.ts declaring role="progressbar" or role="meter".
-    const meterRoleRe = /role(?:",\s*|:\s*)"(?:progressbar|meter)"/;
+    // Milestone 611 / 621 / Track E19HU: Permanent whole-repo 42-file W3C ARIA 1.2 progressbar/
+    // meter completeness gate across all src/**/*.ts declaring role="progressbar" or role="meter".
+    const meterRoleRe = /role(?:":,\s*|:\s*|",\s*)"(?:progressbar|meter)"/;
     const meterFiles: string[] = [];
     for (const file of walkTs("src").sort()) {
       const code = stripComments(readFileSync(file, "utf8"));
@@ -2293,7 +2292,8 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         violations.push(`${file}:aria-progressbar-meter`);
       }
     }
-    expect(meterFiles.length).toBeGreaterThanOrEqual(40);
+    expect(meterFiles.length).toBeGreaterThanOrEqual(42);
+    expect(meterFiles).toContain("src/ui/battle-encore-pill.ts");
 
     // Milestone 615 / Track E19HV: Permanent whole-repo W3C ARIA 1.2 tablist/listbox/slider
     // completeness gate across all src/**/*.ts declaring role="tablist", "listbox", or "slider".

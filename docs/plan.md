@@ -19834,5 +19834,43 @@ Sound follow-ups from Milestone 37:
   `save-slots` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 621: Dream Encore Battle HUD Pill W3C ARIA 1.2 Star Progressbar & Tooltips (`src/ui/battle-encore-pill.ts`) + Rich Tactical Hover Tooltips Across All 4-of-4 Battle Trays (`src/ui/battle-command-icons.ts`, `src/ui/battle-command-menu.ts`, `src/ui/battle-command-rows.ts`, `src/ui/battle-skills.ts`) + Ask Maddie Route Stops Tooltip Parity (`src/ui/maddie-hint.ts`) **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **195th consecutive JRPG craft milestone** by bringing every
+  live Battle Tray button, Dream Encore Star-Challenge HUD pill, and Ask Maddie
+  Route Stops badge to rich tactical tooltip & W3C ARIA 1.2 parity with ZERO
+  CSS or pixel changes:
+  - **Dream Encore Battle Pill (`src/ui/battle-encore-pill.ts` `92 < 95`):**
+    upgraded `.battle-encore-rank` to W3C ARIA 1.2 `role="progressbar"`
+    (`0..3 ★`, `aria-valuetext`, raising permanent whole-repo progressbar/meter
+    completeness floor to **`>= 42` files** in `input-accessibility.test.ts`!),
+    and added zero-churn hover `title` tooltips on `root`, `coins`, and `trophy`
+    (cleared cleanly on hide).
+  - **4-of-4 Battle Tray Tactical Tooltips (`src/ui/battle-command-icons.ts`
+    `253`, `battle-command-menu.ts` `202`, `battle-command-rows.ts` `169`,
+    `battle-skills.ts` `217`):** exported pure `formatBattleOptionTooltip`
+    enriching every Battle Command, Skill Tray, Treat Tray, and Ally-Target Tray
+    row with live cost/effect/favourite/revive/disabled-reason details alongside
+    its `(1)`–`(6)` shortcut while keeping `"Back (Esc)"` & all 10 repo visual
+    baselines 100.000% pixel-identical.
+  - **Ask Maddie Stops Tooltip (`src/ui/maddie-hint.ts` `230`):** synced
+    `.maddie-hint-stops` hover `title` with 1-to-1 Valley Chronicle Story Banner
+    parity (`Main story complete!`, `Objective is right here in this area!`,
+    `<N> Stop(s) away along Fae's route`).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts` + `tests/e2e/overworld-traversal.spec.ts`).
+- Gates: `just check` (**25/25 domain unit suites / 415 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `183.55 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 26/26
+  Chromium & WebKit `battle-core` + `overworld-traversal`, and 31/31 Chromium
+  `battle-systems` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

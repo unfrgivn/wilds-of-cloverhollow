@@ -239,3 +239,15 @@ export function formatAllyTargetLabel(
   }
   return parts.filter((part) => part.length > 0).join(", ");
 }
+
+/** Formats a rich hover tooltip with `(1)`–`(6)` shortcut and tactical detail/effect notes. */
+export function formatBattleOptionTooltip(
+  label: string,
+  index: number,
+  detail?: string | null,
+  extra?: string | null,
+): string {
+  const head = index >= 0 && index < 6 ? `${label} (${index + 1})` : label;
+  const notes = [detail?.trim() ?? "", extra?.trim() ?? ""].filter((part) => part.length > 0);
+  return notes.length > 0 ? `${head} — ${notes.join(" · ")}` : head;
+}

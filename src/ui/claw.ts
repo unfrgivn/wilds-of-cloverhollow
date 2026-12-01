@@ -5,7 +5,7 @@ import { adaptHintForInputMode } from "./battle-checks-helpers";
 import { clawLook, layoutClaw, type ClawLayout } from "./claw-layout";
 import { buildClawStage, clawViewOutcome, drawClawGantry } from "./claw-stage";
 import {
-  element, measure, pixels, place, setAttribute, setStyle, setText, type Box,
+  element, measure, measureContentBox, place, setAttribute, setStyle, setText, type Box,
 } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
@@ -142,10 +142,7 @@ export function createClaw(
       if (popup !== null) popups.spawn(popup);
       // The cabinet is as large as the overlay's padded box allows (the safe
       // areas, and the touch buttons' column on the right), keeping its shape.
-      const style = getComputedStyle(overlay);
-      const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
-      const height = overlay.clientHeight - pixels(style.paddingTop) -
-        pixels(style.paddingBottom);
+      const { width, height } = measureContentBox(overlay);
       const key = `${width}x${height} ${inputMode} ${JSON.stringify(view)}`;
       if (key === lastKey) return;
       lastKey = key;

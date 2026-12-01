@@ -143,7 +143,7 @@ import {
 } from "../../../src/ui/cook-stage";
 import { encoreVictoryAriaLabel } from "../../../src/ui/encore-victory";
 import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
-import type { Box } from "../../../src/ui/dom";
+import { measureContentBox, type Box } from "../../../src/ui/dom";
 import { fishCell, layoutFish } from "../../../src/ui/fish-layout";
 import {
   formatValleyGameCardSummary,
@@ -2274,5 +2274,59 @@ describe("minigame records, popups, and trophy ledger", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/claw-geometry.ts"));
     expect(matchedClawGeometry?.name).toBe("ui-minigames");
+
+    // Milestone 662 / Track E19IR: Permanent 7-of-7 Valley Minigames shared headless-safe
+    // measureContentBox(overlay) deduplication gate (zero direct getComputedStyle calls).
+    const domSrc = readFileSync("src/ui/dom.ts", "utf8");
+    expect(domSrc).toContain("export function measureContentBox(");
+    expect(domSrc).toContain('typeof getComputedStyle !== "function"');
+    const valleyMinigameFiles = [
+      "src/ui/claw.ts",
+      "src/ui/skee.ts",
+      "src/ui/mole.ts",
+      "src/ui/comet.ts",
+      "src/ui/cook.ts",
+      "src/ui/fish.ts",
+      "src/ui/taco.ts",
+    ] as const;
+    for (const file of valleyMinigameFiles) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} <= 245`).toBeLessThanOrEqual(245);
+      expect(src, `${file} uses measureContentBox(overlay)`).toContain(
+        "measureContentBox(overlay)",
+      );
+      expect(src, `${file} has zero direct getComputedStyle`).not.toContain("getComputedStyle(");
+    }
+    const prevDoc = globalThis.document;
+    const prevComputed = globalThis.getComputedStyle;
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { createElement: () => ({ clientWidth: 960, clientHeight: 540 }) },
+    });
+    try {
+      const probe = document.createElement("div");
+      Object.defineProperty(globalThis, "getComputedStyle", {
+        configurable: true,
+        value: undefined,
+      });
+      expect(measureContentBox(probe)).toEqual({ width: 960, height: 540 });
+
+      Object.defineProperty(globalThis, "getComputedStyle", {
+        configurable: true,
+        value: () => ({
+          paddingLeft: "24px",
+          paddingRight: "136px",
+          paddingTop: "12px",
+          paddingBottom: "18px",
+        }),
+      });
+      expect(measureContentBox(probe)).toEqual({ width: 800, height: 510 });
+    } finally {
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevDoc });
+      Object.defineProperty(globalThis, "getComputedStyle", {
+        configurable: true,
+        value: prevComputed,
+      });
+    }
   });
 });

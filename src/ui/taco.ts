@@ -3,7 +3,7 @@ import { classifyTacoPopup, createArcadePopupLayer, updateArcadeBestBadge,
   type ArcadeRecordBadge } from "./arcade-popups";
 import type { AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
+import { element, measure, measureContentBox, place, setStyle, setText, type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
@@ -160,9 +160,7 @@ export function createTaco(
       const popupSpec = classifyTacoPopup(prevScore, prevPhase, view.score, view.phase, spotless);
       prevScore = view.score; prevPhase = view.phase;
       if (popupSpec !== null) popups.spawn(popupSpec);
-      const style = getComputedStyle(overlay);
-      const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
-      const height = overlay.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
+      const { width, height } = measureContentBox(overlay);
       const touch = document.documentElement.dataset.touch === "on" ? "1" : "0";
       const recordKey = record === null ? "" : `${record.best}:${record.isNewBest ? 1 : 0}`;
       const key = `${width}x${height} ${touch} ${inputMode} ${recordKey} ${JSON.stringify(view)}`;

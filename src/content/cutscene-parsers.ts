@@ -1,18 +1,16 @@
 import {
-  isSoundCue, storyHasKnot, type Area, type CharacterContent, type CutsceneCameraTarget,
-  type CutsceneEffectKind, type CutsceneEmoteKind, type CutscenePose, type CutsceneScript,
-  type CutsceneStep, type CutsceneTrigger, type PartyContent,
+  isSoundCue, storyHasKnot, type CutsceneEffectKind, type CutsceneEmoteKind, type CutscenePose,
+  type CutsceneScript, type CutsceneStep,
 } from "../core";
 import {
-  boolean, direction, field, integerIn, isPositive, nonEmptyString, point, pointField, positive,
-  record,
+  parseCameraTarget, parseTrigger, type CutsceneValidationContext,
+} from "./cutscene-trigger-parsers";
+import {
+  boolean, direction, field, integerIn, isPositive, nonEmptyString, pointField, positive, record,
 } from "./parsers";
 
-export type CutsceneValidationContext = {
-  areas: Record<string, Area>; characters: Record<string, CharacterContent>;
-  party: Record<string, PartyContent>; story: Record<string, unknown>;
-  storyVariable: (name: string) => unknown;
-};
+export type { CutsceneValidationContext };
+
 const POSES: readonly CutscenePose[] = [
   "idle", "hop", "cheer", "shock", "toss", "taunt", "wave", "sit",
 ];
@@ -25,76 +23,8 @@ const EFFECTS: readonly CutsceneEffectKind[] = [
 const isPose = (v: unknown): v is CutscenePose => POSES.some((item) => item === v);
 const isEmote = (v: unknown): v is CutsceneEmoteKind => EMOTES.some((item) => item === v);
 const isEffect = (v: unknown): v is CutsceneEffectKind => EFFECTS.some((item) => item === v);
-const isActorTarget = (v: string): v is `actor:${string}` =>
-  v.startsWith("actor:") && v.slice("actor:".length).trim().length > 0;
-function parseCameraTarget(value: unknown, file: string, label: string): CutsceneCameraTarget {
-  if (value === "fae") return "fae";
-  if (typeof value === "string" && isActorTarget(value)) return value;
-  field(point(value), file, label);
-  return { x: value.x, y: value.y };
-}
-function parseTrigger(
-  raw: unknown, file: string, ctx: CutsceneValidationContext,
-): CutsceneTrigger | undefined {
-  if (raw === undefined) return undefined;
-  field(record(raw), file, "trigger");
-  const kind = raw.kind;
-  if (kind === "manual") return { kind: "manual" };
-  field(kind === "area-enter" || kind === "after-knot" || kind === "after-calm" ||
-    kind === "on-variable" || kind === "before-knot", file, "trigger.kind");
-  const area = nonEmptyString(raw, "area", file, "trigger.area");
-  field(ctx.areas[area] !== undefined, file, `trigger.area (${area})`);
-  const requiresVariable = raw.requiresVariable;
-  if (requiresVariable !== undefined) {
-    field(
-      typeof requiresVariable === "string" && ctx.storyVariable(requiresVariable) !== undefined,
-      file,
-      `trigger.requiresVariable (${String(requiresVariable)})`,
-    );
-  }
-  const forbidsVariable = raw.forbidsVariable;
-  if (forbidsVariable !== undefined) {
-    field(
-      typeof forbidsVariable === "string" && ctx.storyVariable(forbidsVariable) !== undefined,
-      file,
-      `trigger.forbidsVariable (${String(forbidsVariable)})`,
-    );
-  }
-  const once = raw.once;
-  field(once === undefined || typeof once === "boolean", file, "trigger.once");
-  const common = {
-    area,
-    ...(typeof requiresVariable === "string" ? { requiresVariable } : {}),
-    ...(typeof forbidsVariable === "string" ? { forbidsVariable } : {}),
-    ...(typeof once === "boolean" ? { once } : {}),
-  };
-  if (kind === "after-knot") {
-    const knot = nonEmptyString(raw, "knot", file, "trigger.knot");
-    field(storyHasKnot(ctx.story, knot), file, `trigger.knot (${knot})`);
-    return { kind: "after-knot", knot, ...common };
-  }
-  if (kind === "before-knot") {
-    const knot = nonEmptyString(raw, "knot", file, "trigger.knot");
-    field(storyHasKnot(ctx.story, knot), file, `trigger.knot (${knot})`);
-    return { kind: "before-knot", knot, ...common };
-  }
-  if (kind === "after-calm") {
-    const critter = nonEmptyString(raw, "critter", file, "trigger.critter");
-    field(/^[a-z][a-z0-9-]*$/.test(critter), file, `trigger.critter (${critter})`);
-    return { kind: "after-calm", critter, ...common };
-  }
-  if (kind === "on-variable") {
-    const variable = nonEmptyString(raw, "variable", file, "trigger.variable");
-    field(ctx.storyVariable(variable) !== undefined, file, `trigger.variable (${variable})`);
-    return { kind: "on-variable", variable, ...common };
-  }
-  return { kind: "area-enter", ...common };
-}
 function parseStep(
-  raw: unknown,
-  file: string,
-  label: string,
-  ctx: CutsceneValidationContext,
+  raw: unknown, file: string, label: string, ctx: CutsceneValidationContext,
 ): CutsceneStep {
   field(record(raw), file, label);
   const type = raw.type;
@@ -104,13 +34,7 @@ function parseStep(
     const speed = positive(raw, "speed", file, `${label}.speed`);
     const facing = raw.facing;
     field(facing === undefined || direction(facing), file, `${label}.facing`);
-    return {
-      type,
-      actor,
-      to,
-      speed,
-      ...(direction(facing) ? { facing } : {}),
-    };
+    return { type, actor, to, speed, ...(direction(facing) ? { facing } : {}) };
   }
   if (type === "face") {
     const actor = nonEmptyString(raw, "actor", file, `${label}.actor`);
@@ -122,17 +46,13 @@ function parseStep(
     const actor = nonEmptyString(raw, "actor", file, `${label}.actor`);
     const pose = raw.pose;
     field(isPose(pose), file, `${label}.pose`);
-    const rawTicks = raw.ticks;
-    let ticks: number | undefined;
-    if (rawTicks !== undefined) {
-      ticks = integerIn(raw, "ticks", 0, file, `${label}.ticks`);
-    }
+    const ticks = raw.ticks === undefined
+      ? undefined
+      : integerIn(raw, "ticks", 0, file, `${label}.ticks`);
     const effect = raw.effect;
     field(effect === undefined || isEffect(effect), file, `${label}.effect`);
     return {
-      type,
-      actor,
-      pose,
+      type, actor, pose,
       ...(ticks === undefined ? {} : { ticks }),
       ...(isEffect(effect) ? { effect } : {}),
     };
@@ -153,12 +73,7 @@ function parseStep(
     const ticks = integerIn(raw, "ticks", 0, file, `${label}.ticks`);
     const zoom = raw.zoom;
     field(zoom === undefined || isPositive(zoom), file, `${label}.zoom`);
-    return {
-      type,
-      to,
-      ticks,
-      ...(isPositive(zoom) ? { zoom } : {}),
-    };
+    return { type, to, ticks, ...(isPositive(zoom) ? { zoom } : {}) };
   }
   if (type === "sfx") {
     const cue = nonEmptyString(raw, "cue", file, `${label}.cue`);
@@ -182,19 +97,12 @@ function parseStep(
     const flag = nonEmptyString(raw, "flag", file, `${label}.flag`);
     const value = boolean(raw, "value", file, `${label}.value`);
     const scope = raw.scope;
-    field(
-      scope === undefined || scope === "ink" || scope === "cutscene",
-      file,
-      `${label}.scope`,
-    );
+    field(scope === undefined || scope === "ink" || scope === "cutscene", file, `${label}.scope`);
     if (scope === "ink") {
       field(ctx.storyVariable(flag) !== undefined, file, `${label}.flag (${flag})`);
     }
     return {
-      type,
-      flag,
-      value,
-      ...(scope === "ink" || scope === "cutscene" ? { scope } : {}),
+      type, flag, value, ...(scope === "ink" || scope === "cutscene" ? { scope } : {}),
     };
   }
   if (type === "spawnTempActor") {

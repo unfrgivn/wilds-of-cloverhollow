@@ -4,7 +4,9 @@ import {
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
+import {
+  measure, measureContentBox, place, setAttribute, setStyle, setText, type Box,
+} from "./dom";
 import { layoutMole, moleFrame, type MoleInputMode, type MoleLayout } from "./mole-layout";
 import { buildMoleStage } from "./mole-stage";
 import type { MoleCalibration, MoleHole, MoleView } from "../core";
@@ -144,9 +146,7 @@ export function createMole(
       prevBoops = view.booped;
       if (view.phase === "result") popups.clear();
       else if (popupSpec !== null) popups.spawn(popupSpec);
-      const style = getComputedStyle(overlay);
-      const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
-      const height = overlay.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
+      const { width, height } = measureContentBox(overlay);
       const recordKey = record === null ? "" : `${record.best}:${record.isNewBest ? 1 : 0}`;
       const key = `${width}x${height} ${recordKey} ${inputMode} ${JSON.stringify(view)}`;
       if (key === lastKey) return;

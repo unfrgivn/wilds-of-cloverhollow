@@ -20205,5 +20205,77 @@ Sound follow-ups from Milestone 37:
   `puzzles-playground`, and 14/14 Chromium `overworld-traversal` + `accessibility-ui` (`0`
   DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 636: 100% (6-of-6) Whole-Repo Custom `role="button"` Keyboard-Operability Closure (`src/ui/sticker-prompts.ts` + Permanent Whole-Repo Gate) + First-Principles `SKIP` Prompt Head-Clearance Fix (`src/render/view-projections-hud.ts`) + Hand-Painted Concentric Pebble Skip Water Ripples (`src/render/micro-delights-render.ts`) **Status:** ✅ Completed (2026-12-01)
+- Closes the final non-`<button>` `role="button"` element in the entire repository
+  while directly fixing BOTH visual craft details spotted by `vision` on Milestone 635:
+  - **100% Custom `role="button"` Keyboard Closure (`src/ui/sticker-prompts.ts` `180`,
+    `tests/unit/platform/input-accessibility.test.ts`):** added `prompt.tabIndex = 0`,
+    OS-modifier/repeat-safe `Enter`/`Space` `keydown` activation, and zero-churn hover
+    `title` (`${view.label} — Click or press Enter`, cleared cleanly on hide), and locked
+    a permanent whole-repo gate verifying ALL `6` custom `role="button"` `src/**/*.ts`
+    files wire `tabIndex`/`tabindex` + `keydown` activation.
+  - **First-Principles `SKIP` Prompt Head Clearance (`src/render/view-projections-hud.ts`
+    `119`):** exported `PEBBLE_SKIP_PROMPT_LIFT_Y = 144` lifting the `SKIP` pill & curved
+    arrow cleanly above Fae's crown across all 8 Pebble Skip shores with zero overlap
+    against her face, hair, backpack, or companions (verified via `vision`!).
+  - **Hand-Painted Concentric Water Ripples (`src/render/micro-delights-render.ts`
+    `246`):** upgraded pebble-skipping water ripples with ease-out alpha visibility,
+    deep-teal contrast halos (`0x0f4d66`), warm-cream outer foam rings (`0xfffef4`),
+    vivid sky-aqua concentric inner rings (`0x98eeff`), and teal-rimmed splash droplets
+    (`0xf4fcff`).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/input-accessibility.test.ts`,
+  `tests/unit/world/puzzles-tools.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/puzzles-playground.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m636-pebble-skip-polish-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 420 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.24 kB`, max non-vendor
+  `434.29 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 16/16 Chromium & WebKit
+  `puzzles-playground`, and 9/9 Chromium `dialogue-cutscenes` + `accessibility-ui` (`0`
+  DOM churn, `0` snapshot diffs, `0` dirtied review shots).
+
+## Milestone 639: Enchanted-Forest `"starlight-gaze"` Companion Sky Play & 6-Way Staggered Companion/Animal Offsets (`src/render/companion-weather-idle.ts`, `src/render/entity-party-render.ts`) + Ranger Fern's Sky Almanac 6-Mode Card & Control Tooltips (`src/ui/journal-weather.ts`, `src/ui/journal-weather-art.ts`) **Status:** ✅ Completed (2026-12-01)
+- Brings Maddie, Sue, Jordan, and all 3 befriended animal companions (`pond-pup`,
+  `acorn-squirrel`, `ribbon-bunny`) to life across Enchanted Forest, Misty Path, Root
+  Entry, Canopy Bridges, and Starlight Nexus while wiring desktop hover tooltips across
+  Ranger Fern's Valley Sky Almanac:
+  - **Enchanted `"starlight-gaze"` & 6-Way Staggered Sky Play
+    (`src/render/companion-weather-idle.ts` `152 < 160`,
+    `src/render/entity-party-render.ts` `133 < 136`):** exported pure
+    `resolveCompanionSkyWeather(areaId, weather)` mapping `"clear"` skies in Enchanted
+    biome areas to `"enchanted"` (keeping Town/Coast/Alpine/Woods/Indoor `"clear"` scenes
+    100% untouched!), added `"starlight-gaze"` (gentle upward-gaze tilt + floating pastel
+    lavender-starlight glint `0xd8b8ff`, strictly `null` when moving or under Reduced
+    Motion!), and staggered all 6 companions evenly every 24 ticks across the 144-tick
+    cycle (`maddie: 0`, `pond-pup: 24`, `sue: 48`, `acorn-squirrel: 72`, `jordan: 96`,
+    `ribbon-bunny: 120`, reusing existing pooled `skyPlayGlints` with zero new Pixi
+    containers or idle draw calls).
+  - **Sky Almanac Tooltips (`src/ui/journal-weather.ts` `199 < 200`,
+    `src/ui/journal-weather-art.ts` `136`):** wired rich desktop hover `title` tooltips
+    onto all 6 Sky Mode cards (`${label} (${idx + 1}) — ${sub} · ${battleNote}`),
+    `resetBtn`, and `treasuresBtn`, and updated `COMPANION_PLAY_NOTES.auto` to include
+    Enchanted starlight-gazing.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts` + `tests/e2e/journal-map.spec.ts`, review
+  capture strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m637-enchanted-starlight-gaze-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 421 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.24 kB`, max non-vendor
+  `434.68 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 18/18 Chromium & WebKit
+  `overworld-traversal`, and 35/35 Chromium `journal-map` + `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

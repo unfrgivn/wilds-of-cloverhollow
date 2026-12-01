@@ -1,8 +1,8 @@
-import type { CozyWeatherKind } from "../core/weather";
+import { weatherBiomeForArea, type CozyWeatherKind } from "../core/weather";
 import type { MotionPose } from "./motion";
 
 export type CompanionSkyReactionKind =
-  | "petal-swat" | "firefly-chase" | "puddle-tap" | "snow-catch";
+  | "petal-swat" | "firefly-chase" | "puddle-tap" | "snow-catch" | "starlight-gaze";
 
 export type CompanionSkyReaction = {
   memberId: string;
@@ -19,9 +19,27 @@ export const SKY_PLAY_WINDOW_TICKS = 28;
 const FALLBACK_PHASE_OFFSET = 24;
 const MEMBER_PHASE_OFFSETS: Readonly<Record<string, number>> = {
   maddie: 0,
+  "pond-pup": 24,
   sue: 48,
+  "acorn-squirrel": 72,
   jordan: 96,
+  "ribbon-bunny": 120,
 };
+
+/**
+ * Resolves the effective companion sky-play weather for an area: explicit non-clear skies win,
+ * while Enchanted biome areas glow with `"enchanted"` starlight even under `"clear"` sky mode.
+ */
+export function resolveCompanionSkyWeather(
+  areaId: string,
+  weather: CozyWeatherKind | "enchanted",
+): CozyWeatherKind | "enchanted" {
+  return weather !== "clear"
+    ? weather
+    : weatherBiomeForArea(areaId) === "enchanted"
+      ? "enchanted"
+      : "clear";
+}
 
 /** Maps an active outdoor weather sky to its playful companion idle reaction kind. */
 export function companionSkyReactionKind(
@@ -34,8 +52,8 @@ export function companionSkyReactionKind(
     case "twilight-fireflies": return "firefly-chase";
     case "sunshower": return "puddle-tap";
     case "snow-flurry": return "snow-catch";
+    case "enchanted": return "starlight-gaze";
     case "clear":
-    case "enchanted":
       return null;
   }
 }
@@ -84,6 +102,21 @@ function buildReactionFrame(
         rotation: wave2 * 0.055,
       },
       glintTint: 0x8be2f7, glintOffsetY: -(10 + env * 15 + bounce * 4), glintAlpha: env * 0.88,
+    };
+  }
+  if (kind === "starlight-gaze") {
+    return {
+      memberId, kind,
+      pose: {
+        offsetX: wave2 * 1.1 * env,
+        offsetY: -(env * 4.4),
+        scaleX: 1 - env * 0.024,
+        scaleY: 1 + env * 0.052,
+        rotation: Math.sin(u * Math.PI) * 0.055,
+      },
+      glintTint: 0xd8b8ff,
+      glintOffsetY: -(18 + env * 16),
+      glintAlpha: Math.min(1, env * 0.94),
     };
   }
   return {

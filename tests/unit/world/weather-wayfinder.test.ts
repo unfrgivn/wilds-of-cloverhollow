@@ -98,6 +98,13 @@ import {
 } from "../../../src/platform/weather-prefs";
 import { evaluateAtmosphere } from "../../../src/render/atmosphere-recipes";
 import {
+  SKY_PLAY_CYCLE_TICKS,
+  SKY_PLAY_WINDOW_TICKS,
+  companionSkyReactionKind,
+  companionWeatherIdleReaction,
+  resolveCompanionSkyWeather,
+} from "../../../src/render/companion-weather-idle";
+import {
   GUIDING_BUTTERFLY_DURATION_MS,
   GUIDING_BUTTERFLY_MAX_REACH,
   GUIDING_BUTTERFLY_REDUCED_REACH,
@@ -828,7 +835,9 @@ describe("cozy weather schedules, time-of-day lighting, and gameplay synergies",
     expect(weatherArtSrc.trimEnd().split("\n").length).toBeLessThan(145);
     expect(weatherUiSrc).toContain('"journal-weather-reset"');
     expect(weatherUiSrc).toContain('"↺ Auto"');
-    expect(weatherUiSrc).toContain('resetBtn.title = "Return to Auto Biome Cycle (R)"');
+    expect(weatherUiSrc).toContain(
+      'resetBtn.title = "Reset sky weather to Auto biome schedule (R)"',
+    );
     expect(weatherUiSrc).toContain('resetBtn.hidden = active === "auto"');
     expect(weatherUiSrc).toContain("setText(fishVal, weatherFishForecastNote(active))");
     expect(weatherCss).toContain(".journal-weather-reset");
@@ -1624,5 +1633,89 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/weather-particles-rain.ts"));
     expect(matchedRain?.name).toBe("render-engine");
+  });
+
+  it(
+    "evaluates Enchanted starlight-gaze sky play & 6-way staggered companion offsets (M637)",
+    () => {
+    for (const enchantedArea of [
+      "mist", "root-entry", "canopy-bridges", "starlight-nexus", "enchanted",
+    ]) {
+      expect(resolveCompanionSkyWeather(enchantedArea, "clear"), enchantedArea).toBe("enchanted");
+      expect(resolveCompanionSkyWeather(enchantedArea, "sunshower"), enchantedArea).toBe(
+        "sunshower",
+      );
+      expect(resolveCompanionSkyWeather(enchantedArea, "breeze-petals"), enchantedArea).toBe(
+        "breeze-petals",
+      );
+    }
+    for (const regularArea of ["plaza", "bay", "pass", "woods", "bedroom", "harness"]) {
+      expect(resolveCompanionSkyWeather(regularArea, "clear"), regularArea).toBe("clear");
+      expect(resolveCompanionSkyWeather(regularArea, "snow-flurry"), regularArea).toBe(
+        "snow-flurry",
+      );
+    }
+
+    expect(companionSkyReactionKind("maddie", "breeze-petals")).toBe("petal-swat");
+    expect(companionSkyReactionKind("sue", "twilight-fireflies")).toBe("firefly-chase");
+    expect(companionSkyReactionKind("jordan", "sunshower")).toBe("puddle-tap");
+    expect(companionSkyReactionKind("pond-pup", "snow-flurry")).toBe("snow-catch");
+    expect(companionSkyReactionKind("ribbon-bunny", "enchanted")).toBe("starlight-gaze");
+    expect(companionSkyReactionKind("maddie", "clear")).toBeNull();
+    expect(companionSkyReactionKind("", "enchanted")).toBeNull();
+
+    const sixMembers: readonly [string, number][] = [
+      ["maddie", 0],
+      ["pond-pup", 24],
+      ["sue", 48],
+      ["acorn-squirrel", 72],
+      ["jordan", 96],
+      ["ribbon-bunny", 120],
+    ];
+    for (const [id, offset] of sixMembers) {
+      const midTick = offset + Math.floor(SKY_PLAY_WINDOW_TICKS / 2);
+      const activeIds = sixMembers
+        .map(([otherId]) => otherId)
+        .filter(
+          (otherId) =>
+            companionWeatherIdleReaction(otherId, "enchanted", false, midTick, false) !== null,
+        );
+      expect(activeIds, `midpoint tick ${midTick} for ${id}`).toEqual([id]);
+
+      const reaction = companionWeatherIdleReaction(id, "enchanted", false, midTick, false);
+      expect(reaction).not.toBeNull();
+      expect(reaction?.kind).toBe("starlight-gaze");
+      expect(reaction?.glintTint).toBe(0xd8b8ff);
+      expect(reaction?.pose.offsetY ?? 0).toBeLessThan(0);
+      expect(reaction?.pose.scaleY ?? 1).toBeGreaterThan(1);
+      expect(reaction?.pose.scaleX ?? 1).toBeLessThan(1);
+      expect(reaction?.pose.rotation ?? 0).toBeGreaterThan(0);
+      expect(reaction?.glintAlpha ?? 0).toBeGreaterThan(0.8);
+      expect(reaction?.glintAlpha ?? 2).toBeLessThanOrEqual(0.94);
+
+      // Strict null while moving, under Reduced Motion, or under clear skies
+      expect(companionWeatherIdleReaction(id, "enchanted", true, midTick, false)).toBeNull();
+      expect(companionWeatherIdleReaction(id, "enchanted", false, midTick, true)).toBeNull();
+      expect(companionWeatherIdleReaction(id, "clear", false, midTick, false)).toBeNull();
+    }
+
+    // Across the full 144-tick cycle, at most 2 of 6 companions overlap (<= 3 pooled glints)
+    let maxConcurrent = 0;
+    for (let tick = 0; tick < SKY_PLAY_CYCLE_TICKS; tick += 1) {
+      const count = sixMembers.filter(
+        ([id]) => companionWeatherIdleReaction(id, "enchanted", false, tick, false) !== null,
+      ).length;
+      if (count > maxConcurrent) maxConcurrent = count;
+    }
+    expect(maxConcurrent).toBeLessThanOrEqual(3);
+
+    const idleSrc = readFileSync("src/render/companion-weather-idle.ts", "utf8");
+    const partyRenderSrc = readFileSync("src/render/entity-party-render.ts", "utf8");
+    expect(idleSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(idleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(idleSrc).not.toMatch(/pixi\.js|\b(?:window|document|HTMLElement|Element)\b/);
+    expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThan(136);
+    expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(partyRenderSrc).toContain("resolveCompanionSkyWeather(state.area, weather)");
   });
 });

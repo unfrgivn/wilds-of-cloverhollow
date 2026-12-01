@@ -2765,14 +2765,27 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await page.locator(".journal-treasures-btn").click();
         await expect(page.locator(".journal-treasures-card")).toBeVisible();
 
-        // 1. Valley Sky Almanac: select Rainbow Sunshower -> fish boost & visible ↺ Auto chip.
-        await page.locator(".journal-weather-btn").click();
+        // 1. Valley Sky Almanac: launcher + 6 Sky Mode card tooltips, Bay fish boost & ↺ Auto.
+        const weatherLauncher = page.locator(".journal-weather-btn");
+        await expect(weatherLauncher).toHaveAttribute(
+          "title",
+          "Open Ranger Fern's Valley Sky Almanac",
+        );
+        await weatherLauncher.click();
         const weatherCard = page.locator(".journal-weather-card");
         await expect(weatherCard).toBeVisible();
         await expect(weatherCard.locator(".journal-weather-curator")).toHaveAttribute(
           "data-portrait-loaded",
           "true",
         );
+        const modeOptions = weatherCard.locator(".journal-weather-option[title]");
+        await expect(modeOptions).toHaveCount(6);
+        for (let i = 0; i < 6; i += 1) {
+          await expect(modeOptions.nth(i)).toHaveAttribute(
+            "title",
+            new RegExp(`^.+ \\(${i + 1}\\) — .+ · .+$`),
+          );
+        }
 
         await weatherCard.locator('.journal-weather-option[data-weather-mode="sunshower"]').click();
         await expect(weatherCard).toHaveAttribute("data-weather-mode", "sunshower");
@@ -2782,7 +2795,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const resetBtn = weatherCard.locator(".journal-weather-reset");
         await expect(resetBtn).toBeVisible();
         await expect(resetBtn).toHaveAttribute("type", "button");
-        await expect(resetBtn).toHaveAttribute("title", "Return to Auto Biome Cycle (R)");
+        await expect(resetBtn).toHaveAttribute(
+          "title",
+          "Reset sky weather to Auto biome schedule (R)",
+        );
         await expect(resetBtn).toHaveText("↺ Auto");
 
         const weatherDesktopFit = await weatherCard.evaluate((card) => ({

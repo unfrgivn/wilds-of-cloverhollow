@@ -171,6 +171,53 @@
   stroke: var(--sticker-ink);
   stroke-width: 1;
 }
+.credits-stamp-field-paw {
+  fill: #ffeadc;
+  stroke: #e58963;
+}
+.credits-stamp-paw {
+  fill: #e07b4f;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.3;
+}
+.credits-stamp-shine {
+  fill: #ffefe4;
+  stroke: none;
+}
+.credits-stamp-field-star {
+  fill: #fff3c4;
+  stroke: #e2b23b;
+}
+.credits-stamp-star {
+  fill: #f6c945;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.credits-stamp-star-facet {
+  fill: #fffbe6;
+  stroke: none;
+}
+.credits-stamp-field-music {
+  fill: #efe8ff;
+  stroke: #8f75d1;
+}
+.credits-stamp-music {
+  fill: #8f75d1;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.3;
+}
+.credits-stamp-music-beam {
+  fill: none;
+  stroke: var(--sticker-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.credits-stamp-music-spark {
+  fill: #f4cb5a;
+  stroke: none;
+}
 .credits-postcard-caption {
   margin: 6px 2px 0;
   color: var(--sticker-taupe);
@@ -475,8 +522,12 @@
     border-color: Highlight; box-shadow: none;
   }
   .credits-postcard-caption, .credits-entry-name, .credits-screen h2 { color: CanvasText; }
-  .credits-stamp-leaf, .credits-stamp-dot { fill: Highlight; stroke: CanvasText; }
-  .credits-stamp-field { fill: Canvas; stroke: CanvasText; }
-  .credits-stamp-stem { stroke: CanvasText; }
+  .credits-stamp-leaf, .credits-stamp-dot, .credits-stamp-paw, .credits-stamp-star,
+  .credits-stamp-music { fill: Highlight; stroke: CanvasText; }
+  .credits-stamp-field, .credits-stamp-field-paw, .credits-stamp-field-star,
+  .credits-stamp-field-music { fill: Canvas; stroke: CanvasText; }
+  .credits-stamp-stem, .credits-stamp-music-beam { stroke: CanvasText; }
+  .credits-stamp-shine, .credits-stamp-star-facet,
+  .credits-stamp-music-spark { fill: HighlightText; }
   .credits-postcard:focus-visible { outline: 3px solid Highlight; }
 }

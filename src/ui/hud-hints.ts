@@ -96,6 +96,7 @@ export function createHudHints(root: HTMLElement): {
   touchWayfinderBtn.type = "button"; touchWayfinderBtn.className = "hud-wayfinder-touch";
   touchWayfinderBtn.setAttribute("data-hint", "ask-maddie-touch");
   touchWayfinderBtn.setAttribute("aria-label", "Ask Maddie");
+  touchWayfinderBtn.title = "Ask Maddie";
   touchWayfinderBtn.hidden = true; touchWayfinderBtn.append(pawCompassIcon());
   touchWayfinderBtn.addEventListener("click", (event) => {
     event.stopPropagation(); if (!touchWayfinderBtn.hidden) fire("ask-maddie");

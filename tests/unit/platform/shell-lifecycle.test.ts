@@ -19,6 +19,16 @@ import {
 } from "../../../src/core";
 import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import {
+  POSTCARD_STAMP_IDS,
+  setPostcardStamp,
+} from "../../../src/platform/postcard-stamps";
+import { createCredits } from "../../../src/ui/credits";
+import {
+  creditsPostcardStampSvg,
+  renderCreditsEntry,
+  renderCreditsSummaryItems,
+} from "../../../src/ui/credits-helpers";
+import {
   computeOverworldHealBurst,
   HEAL_BURST_TINTS,
   OVERWORLD_HEAL_BURST_TICKS,
@@ -939,4 +949,179 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       expect(tickEvalSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
       expect(tickEffectsSrc).toContain('from "./tick-effects-eval"');
     });
+
+  it("renders live reactive Ending Credits corner stamp SVGs and summary/cast tooltips", () => {
+    type KeyEv = {
+      key: string; code: string; repeat: boolean; ctrlKey: boolean; metaKey: boolean;
+      altKey: boolean; shiftKey: boolean; target?: unknown;
+      preventDefault: () => void; stopPropagation: () => void;
+    };
+    class StubEl {
+      readonly tag: string;
+      className = ""; textContent: string | null = ""; title = ""; hidden = false;
+      tabIndex = 0; scrollTop = 0; decoding = ""; draggable = false; src = ""; alt = "";
+      dataset: Record<string, string> = {};
+      readonly children: StubEl[] = [];
+      private readonly attrs = new Map<string, string>();
+      private readonly listeners = new Map<string, ((ev: KeyEv) => void)[]>();
+      constructor(tag: string) { this.tag = tag; }
+      setAttribute(name: string, value: string): void {
+        this.attrs.set(name, value);
+        if (name === "class") this.className = value;
+      }
+      getAttribute(name: string): string | null { return this.attrs.get(name) ?? null; }
+      removeAttribute(name: string): void { this.attrs.delete(name); }
+      append(...nodes: StubEl[]): void { this.children.push(...nodes); }
+      replaceChildren(...nodes: StubEl[]): void {
+        this.children.length = 0; this.children.push(...nodes);
+      }
+      addEventListener(type: string, fn: (ev: KeyEv) => void): void {
+        this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]);
+      }
+      dispatch(type: string, ev: KeyEv): void {
+        for (const fn of this.listeners.get(type) ?? []) fn(ev);
+      }
+      focus(): void { /* noop */ }
+      contains(target: unknown): boolean {
+        return target === this || this.children.some((c) => c.contains(target));
+      }
+      closest(): null { return null; }
+    }
+    const collectTags = (node: StubEl): string[] => [
+      node.tag, ...node.children.flatMap(collectTags),
+    ];
+    const collectClasses = (node: StubEl): string[] => [
+      node.className, ...node.children.flatMap(collectClasses),
+    ];
+    const findByClass = (node: StubEl, cls: string): StubEl | null => {
+      if (node.className.split(" ").includes(cls)) return node;
+      for (const child of node.children) {
+        const hit = findByClass(child, cls);
+        if (hit !== null) return hit;
+      }
+      return null;
+    };
+    const prevDocument = globalThis.document;
+    const prevImage = globalThis.Image;
+    const docListeners = new Map<string, ((ev: KeyEv) => void)[]>();
+    const createdByTag = new Map<string, StubEl[]>();
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        activeElement: null,
+        createElement: (tag: string) => {
+          const el = new StubEl(tag);
+          createdByTag.set(tag, [...(createdByTag.get(tag) ?? []), el]);
+          return el;
+        },
+        createElementNS: (_ns: string, tag: string) => new StubEl(tag),
+        addEventListener: (type: string, fn: (ev: KeyEv) => void) => {
+          docListeners.set(type, [...(docListeners.get(type) ?? []), fn]);
+        },
+      },
+    });
+    Object.defineProperty(globalThis, "Image", {
+      configurable: true,
+      value: class StubImage {
+        src = "";
+        decode(): Promise<void> { return Promise.resolve(); }
+      },
+    });
+    try {
+      setPostcardStamp("none");
+      const stampsById = new Map<string, StubEl>();
+      for (const stamp of POSTCARD_STAMP_IDS) {
+        const raw: unknown = creditsPostcardStampSvg(stamp);
+        if (!(raw instanceof StubEl)) throw new Error(`Expected StubEl for ${stamp}`);
+        expect(raw.getAttribute("viewBox")).toBe("0 0 36 40");
+        expect(raw.getAttribute("aria-hidden")).toBe("true");
+        expect(collectTags(raw)).not.toContain("text");
+        stampsById.set(stamp, raw);
+      }
+      const mustGet = (id: string): StubEl => {
+        const found = stampsById.get(id);
+        if (found === undefined) throw new Error(`Missing rendered stamp ${id}`);
+        return found;
+      };
+      const noneClasses = collectClasses(mustGet("none"));
+      const cloverClasses = collectClasses(mustGet("clover"));
+      const pawClasses = collectClasses(mustGet("paw"));
+      const starClasses = collectClasses(mustGet("star"));
+      const musicClasses = collectClasses(mustGet("music"));
+      expect(noneClasses).toEqual(cloverClasses);
+      expect(cloverClasses).toContain("credits-stamp-leaf");
+      expect(pawClasses).toContain("credits-stamp-field credits-stamp-field-paw");
+      expect(pawClasses).toContain("credits-stamp-paw");
+      expect(starClasses).toContain("credits-stamp-field credits-stamp-field-star");
+      expect(starClasses).toContain("credits-stamp-star");
+      expect(musicClasses).toContain("credits-stamp-field credits-stamp-field-music");
+      expect(musicClasses).toContain("credits-stamp-music");
+      expect(new Set([
+        cloverClasses.join(","), pawClasses.join(","),
+        starClasses.join(","), musicClasses.join(","),
+      ]).size).toBe(4);
+
+      const pills = renderCreditsSummaryItems(["★ 100% Valley Mastery", "16/16 Bosses"]);
+      expect(pills.map((p) => p.title)).toEqual(["★ 100% Valley Mastery", "16/16 Bosses"]);
+      const friendCard = renderCreditsEntry({ section: "friends", name: "Maddie", image: null });
+      const metCard = renderCreditsEntry({ section: "met", name: "Fountain Frog", image: null });
+      expect(friendCard.title).toBe("Maddie — Cloverhollow Friend");
+      expect(metCard.title).toBe("Fountain Frog — Met along the way");
+
+      const rootEl = document.createElement("div");
+      const credits = createCredits(rootEl);
+      const section = createdByTag.get("section")?.[0];
+      if (section === undefined) throw new Error("Expected credits section");
+      const stampEl = findByClass(section, "credits-postcard-stamp");
+      if (stampEl === null) throw new Error("Expected .credits-postcard-stamp");
+      expect(stampEl.dataset.stamp).toBe("none");
+      expect(collectClasses(stampEl)).toContain("credits-stamp-leaf");
+
+      credits.render({ visible: true, entries: [], summary: ["16/16 Bosses"], postcard: null });
+      const pressT = (shiftKey = false): void => {
+        section.dispatch("keydown", {
+          key: shiftKey ? "T" : "t", code: "KeyT", repeat: false,
+          ctrlKey: false, metaKey: false, altKey: false, shiftKey,
+          preventDefault: () => undefined, stopPropagation: () => undefined,
+        });
+      };
+      pressT();
+      expect(stampEl.dataset.stamp).toBe("clover");
+      pressT();
+      expect(stampEl.dataset.stamp).toBe("paw");
+      expect(collectClasses(stampEl)).toContain("credits-stamp-paw");
+      pressT();
+      expect(stampEl.dataset.stamp).toBe("star");
+      expect(collectClasses(stampEl)).toContain("credits-stamp-star");
+      pressT();
+      expect(stampEl.dataset.stamp).toBe("music");
+      expect(collectClasses(stampEl)).toContain("credits-stamp-music");
+
+      const firstSvgRef = stampEl.children[0];
+      setPostcardStamp("music");
+      expect(stampEl.children[0]).toBe(firstSvgRef);
+      setPostcardStamp("paw");
+      expect(stampEl.dataset.stamp).toBe("paw");
+      expect(collectClasses(stampEl)).toContain("credits-stamp-paw");
+      setPostcardStamp("none");
+
+      for (const file of [
+        "src/ui/credits-helpers.ts",
+        "src/ui/credits.ts",
+        "src/ui/hud-hints.ts",
+        "src/ui/touch-controls.ts",
+      ]) {
+        const src = readFileSync(file, "utf8");
+        expect(src.trimEnd().split("\n").length, `${file} <= 255`).toBeLessThanOrEqual(255);
+      }
+      const creditsCss = readFileSync("src/ui/credits.css", "utf8");
+      expect(creditsCss).toContain(".credits-stamp-paw");
+      expect(creditsCss).toContain(".credits-stamp-star");
+      expect(creditsCss).toContain(".credits-stamp-music");
+    } finally {
+      setPostcardStamp("none");
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevDocument });
+      Object.defineProperty(globalThis, "Image", { configurable: true, value: prevImage });
+    }
+  });
 });

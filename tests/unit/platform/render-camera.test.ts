@@ -95,6 +95,7 @@ import {
   parseCameraTags as parseCameraTagsDirect,
   resolveDialogueFocus as resolveDialogueFocusDirect,
 } from "../../../src/render/camera-tags";
+import { evaluateClubhouseDisplay } from "../../../src/render/clubhouse-display";
 import {
   ENCORE_TROPHY_PERCH,
   evaluateEncoreTrophySparkles,
@@ -919,10 +920,40 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(evaluateSunberryMotes).toBe(evaluateSunberryMotesDirect);
       const decorMathSrc = readFileSync("src/render/clubhouse-decor-math.ts", "utf8");
       const decorGlowSrc = readFileSync("src/render/clubhouse-decor-glow.ts", "utf8");
+      const clubhouseDisplaySrc = readFileSync("src/render/clubhouse-display.ts", "utf8");
       expect(decorGlowSrc).not.toContain("./clubhouse-decor-math");
       expect(decorGlowSrc).not.toContain("pixi.js");
       expect(decorGlowSrc.trimEnd().split("\n").length).toBeLessThan(160);
+      expect(decorGlowSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+      expect(clubhouseDisplaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
       expect(decorMathSrc.trimEnd().split("\n").length).toBeLessThan(225);
+      expect(decorGlowSrc).toContain("complete (e.g. 16/16)");
+      expect(decorGlowSrc).not.toContain("9/9");
+
+      // Milestone 646: Clubhouse 16-Boss Trophy fallback parity when world.encore is omitted.
+      const { encore: _omittedEncore, ...worldNoEncore } = world;
+      const clubState = stateFor("clubhouse");
+      const nineTrophies = Array.from({ length: 9 }, (_, i) => `boss-${i + 1}`);
+      const sixteenTrophies = Array.from({ length: 16 }, (_, i) => `boss-${i + 1}`);
+      const partialFallback = evaluateClubhouseDisplay(worldNoEncore, {
+        ...clubState,
+        encore: { bosses: {}, trophies: nineTrophies },
+      });
+      expect(partialFallback.encoreTrophy?.total).toBe(16);
+      expect(partialFallback.encoreTrophy?.earned).toBe(9);
+      expect(partialFallback.encoreTrophy?.complete).toBe(false);
+      const fullFallback = evaluateClubhouseDisplay(worldNoEncore, {
+        ...clubState,
+        encore: { bosses: {}, trophies: sixteenTrophies },
+      });
+      expect(fullFallback.encoreTrophy?.total).toBe(16);
+      expect(fullFallback.encoreTrophy?.earned).toBe(16);
+      expect(fullFallback.encoreTrophy?.complete).toBe(true);
+      if (fullFallback.encoreTrophy === null) throw new Error("expected encore trophy");
+      const crownGlow = evaluateEncoreTrophySparkles(fullFallback.encoreTrophy, 24, true);
+      expect(crownGlow.crownGlow).toBe(true);
+      expect(crownGlow.sparkles).toHaveLength(6);
+      for (const sp of crownGlow.sparkles) expect(sp.rotation).toBe(0);
 
       expect(extractInkCurrentTags).toBe(extractInkCurrentTagsDirectives);
       expect(extractInkCurrentTagsDirectives).toBe(extractInkCurrentTagsDirect);

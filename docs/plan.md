@@ -19234,5 +19234,16 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 598: Battle Field Guide Peek Held-`Backspace` Browser-Back Guard & `Shift`-Safe `[`/`]`/`H`/`B`/`I` Global Shortcut Hardening (`src/shell/input-shortcuts.ts`) + Final 50 Tiny Trims Enforcing a Historic 100% Global `<= 275`-Line `src/` Architecture Gate Across All 700 `src/` Modules (Elevation Track E19HO) **Status:** ✅ Completed (2026-11-30)
+- Hardens global keyboard shortcuts (`src/shell/input-shortcuts.ts` `274 <= 275` lines) by:
+  - Importing `modalBracketDelta` alongside `modalDigitIndex` from `../ui/journal-nav`.
+  - Absorbing repeating unmodified `Backspace` when `deps.getBattlePeekOpen()` is true right before `if (event.repeat) return;` so holding `Backspace` inside Battle Field Guide Peek never triggers browser Back navigation.
+  - Guarding `KeyH` (Ask Maddie), `KeyB` (Room Decor), and `KeyI` (Battle Field Guide Peek) with `!event.shiftKey` (preserving Photo Mode `W`/`F`/`T` Shift-backward cycling).
+  - Routing Battle Field Guide Peek target stepping through `modalBracketDelta(event)` so `Shift+[` / `Shift+]` (`{`/`}`) never accidentally step targets.
+- Lands the final 50 tiny zero-behavior formatting trims across `src/` (including `src/main.ts` `279 -> 274`, `src/ui/title.ts` `278 -> 272`, `src/shell/input-shortcuts.ts` `277 -> 274`, and 47 core/content/dev/platform/render/shell/ui modules), enforcing a historic **100% global `<= 275`-line `src/` architecture gate across all 699 non-`types.ts` `.ts` modules (`700` total `.ts` files, `0` files `> 275`, global maximum `275`)**, permanently tightened in `tests/unit/tooling/purity.test.ts` (`<= 275` lines, file floor `>= 700`) and `tests/unit/platform/input-accessibility.test.ts` (all `<= 280` caps tightened to `<= 275`).
+- Zero behavioral changes outside the shortcut guards, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`battle-systems`, `onboarding-title`, `minigames`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `406/406` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.01 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 74/74 Chromium & WebKit (`battle-systems`, `onboarding-title`, `minigames`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

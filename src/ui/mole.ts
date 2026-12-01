@@ -9,17 +9,12 @@ import type { MoleCalibration, MoleHole, MoleView } from "../core";
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type MoleInfo = {
-  game: "mole";
-  phase: string;
-  machine: Box;
-  plate: Box;
-  hud: Box | null;
+  game: "mole"; phase: string; machine: Box; plate: Box; hud: Box | null;
   // Each hole's centre and the mole in it: its face, and how far its frame's
   // cut bottom is below the hole's near rim (0 when fully risen).
   holes: { hole: MoleHole; x: number; y: number; mole: { face: string; drop: number } | null }[];
   hammer: { x: number; y: number } | null;
-  pop: { x: number; y: number; text: string } | null;
-  score: string;
+  pop: { x: number; y: number; text: string } | null; score: string;
 };
 
 // A squeaky toy hammer in the sticker style: a red barrel head with yellow

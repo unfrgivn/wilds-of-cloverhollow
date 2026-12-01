@@ -69,33 +69,25 @@ export class PuzzleRenderer {
   }
 
   private hideAll(): void {
-    this.groundLayer.visible = false;
-    this.hideFx();
+    this.groundLayer.visible = false; this.hideFx();
     for (const sprite of this.ownedSprites) sprite.visible = false;
   }
-
   update(world: World, area: Area, state: State, options: PuzzleUpdateOptions): void {
     const overworldVisible =
       area.id !== "harness" && state.battle === null && state.arcade === null;
     const hasTransient =
       state.puzzleArea?.lasso !== undefined || state.puzzleArea?.lastSolved !== undefined;
     if (!overworldVisible || (area.puzzles === undefined && !hasTransient)) {
-      this.hideAll();
-      return;
+      this.hideAll(); return;
     }
-
     const sheet = Assets.get<Spritesheet | undefined>(PUZZLE_ATLAS_ALIAS);
     const { prev, alpha, paused, reducedMotion, shadowAlpha } = options;
     const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(state.tick * 0.09);
-
     this.groundLayer.visible =
       this.props.plates.length > 0 || this.props.stones.length > 0 || this.props.bridges.length > 0;
     this.updateGround(world, area, state, sheet, pulse);
-
-    const beams =
-      (area.puzzles?.emitters?.length ?? 0) > 0
-        ? tracePrismBeams(area, state)
-        : { segments: [], energizedReceivers: [], activeEmitters: [] };
+    const beams = (area.puzzles?.emitters?.length ?? 0) > 0
+      ? tracePrismBeams(area, state) : { segments: [], energizedReceivers: [], activeEmitters: [] };
     this.updateDepthEntities(area, state, sheet, prev, alpha, shadowAlpha, reducedMotion, pulse,
       beams);
     this.fxLayer.visible = drawPuzzleFx(

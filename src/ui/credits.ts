@@ -25,7 +25,6 @@ export type CreditsView = {
 const CREDIT_PORTRAIT_SRC_RE = /(?:^|\/)portraits(?:-cast)?\.webp(?:[?#]|$)/;
 const isCreditPortraitImage = (image: AtlasImage | null): boolean =>
   image !== null && CREDIT_PORTRAIT_SRC_RE.test(image.src);
-
 function cloverStampSvg(): SVGSVGElement {
   const svg = svgElement("svg", "credits-postcard-stamp-svg");
   svg.setAttribute("viewBox", "0 0 36 40"); svg.setAttribute("aria-hidden", "true");
@@ -49,10 +48,10 @@ export type CreditsOverlay = {
   onFrameStep: (callback: () => void) => void; scrollStep: (delta: -1 | 1) => void;
 };
 export function createCredits(root: HTMLElement): CreditsOverlay {
-  let closeHandler: () => void = () => undefined;
-  let savePostcardHandler: (payload: CreditsSavePostcardPayload) => void = () => undefined;
-  let frameStepHandler: () => void = () => undefined;
-  let latestSummary: readonly string[] = [], suppressStampAnnounce = false;
+  let closeHandler: () => void = () => undefined,
+    savePostcardHandler: (payload: CreditsSavePostcardPayload) => void = () => undefined,
+    frameStepHandler: () => void = () => undefined, latestSummary: readonly string[] = [],
+    suppressStampAnnounce = false;
   const screen = element("section", "credits-screen");
   screen.setAttribute("role", "dialog"); screen.setAttribute("aria-modal", "true");
   screen.setAttribute("aria-label", "Credits"); screen.tabIndex = -1; screen.hidden = true;
@@ -79,10 +78,8 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       event.preventDefault(); event.stopPropagation(); return;
     }
     if (event.repeat) return;
-    if (
-      unmodified &&
-      (event.key === "p" || event.key === "P" || event.key === "s" || event.key === "S")
-    ) {
+    if (unmodified && (event.key === "p" || event.key === "P" || event.key === "s" ||
+      event.key === "S")) {
       event.preventDefault(); event.stopPropagation(); triggerSavePostcard(); return;
     }
     const digitIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);

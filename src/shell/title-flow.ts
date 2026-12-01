@@ -13,7 +13,6 @@ import { buildTitleContinueMeta, continueDetail, titleEffectForTransition, title
   type TitleResult } from "./title-state";
 export { buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
   titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode, type TitleResult };
-
 export type TitleSlotControllerDeps = {
   world: World; uiRoot: HTMLElement; title: ReturnType<typeof createTitleScreen>;
   slotManager: SaveSlotManager; initialMode: TitleMode | null;
@@ -26,7 +25,6 @@ export type TitleSlotControllerDeps = {
   clearKeyboardTaps: () => void; invalidate: () => void;
   swallow: (button: "confirm" | "cancel" | "menu") => void;
 };
-
 export type TitleSlotController = {
   mode: () => TitleMode | null; setMode: (mode: TitleMode | null) => void;
   isBookmarksOpen: () => boolean; closeBookmarksSilent: () => void;
@@ -40,13 +38,12 @@ export type TitleSlotController = {
 function partyMemberName(world: World, memberId: string): string {
   return memberId === "fae" ? "Fae" : (world.party[memberId]?.name ?? memberId);
 }
-
 /** Coordinates Title Screen mode/selection with the 3-slot Save Bookmarks modal and workflows. */
 export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleSlotController {
-  let mode: TitleMode | null = deps.initialMode;
-  let selected: TitleChoiceId = deps.initialMode === "continue" ? "continue" : "new-game";
-  let lastInputMode: "keyboard" | "gamepad" = "keyboard", lastTouchActive = false;
-  let prevPadFrame: ActionFrame = blankInput(), padSeeded = false, busy = false;
+  let mode: TitleMode | null = deps.initialMode,
+    selected: TitleChoiceId = deps.initialMode === "continue" ? "continue" : "new-game",
+    lastInputMode: "keyboard" | "gamepad" = "keyboard", lastTouchActive = false,
+    prevPadFrame: ActionFrame = blankInput(), padSeeded = false, busy = false;
 
   const buildBookmarksView = (open: boolean): SaveBookmarksView => {
     const activeSlot = deps.slotManager.activeSlot();

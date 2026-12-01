@@ -1,26 +1,13 @@
 import { evaluateWildsBiomeAtmosphere, WILDS_BIOME_AREAS } from "./atmosphere-biomes";
 import { COASTAL_ATMOSPHERE_AREAS, evaluateCoastalAtmosphere } from "./atmosphere-coastal";
-import {
-  addFloatingMotes, areaSeed, BLOSSOM_TINTS, BUTTERFLY_TINTS, clamp01, hash01, MEADOW_AREAS,
+import { addFloatingMotes, areaSeed, BLOSSOM_TINTS, BUTTERFLY_TINTS, clamp01, hash01, MEADOW_AREAS,
   MEADOW_TINTS, pickTint, PLAZA_ARCHES, PLAZA_STAR_GLOW_TINTS, SANCTUARY_FESTIVAL_TINTS,
-  WATER_TINTS, wrap, type AtmosphereOptions, type AtmosphereParticle,
-} from "./atmosphere-shared";
-
-export {
-  COASTAL_ATMOSPHERE_AREAS, evaluateCoastalAtmosphere, evaluateWildsBiomeAtmosphere,
-  WILDS_BIOME_AREAS,
-};
-
-/**
- * Pure deterministic atmosphere particle evaluator for outdoor, wilds, and cavern
- * areas. Returns `null` for non-outdoor areas so the dispatcher can route indoors.
- */
+  WATER_TINTS, wrap, type AtmosphereOptions, type AtmosphereParticle } from "./atmosphere-shared";
+export { COASTAL_ATMOSPHERE_AREAS, evaluateCoastalAtmosphere, evaluateWildsBiomeAtmosphere,
+  WILDS_BIOME_AREAS };
+/** Deterministic outdoor/wilds/cavern atmosphere particle evaluator (null for indoor areas). */
 export function evaluateOutdoorAtmosphere(
-  areaId: string,
-  width: number,
-  height: number,
-  rawTick: number,
-  options?: AtmosphereOptions,
+  areaId: string, width: number, height: number, rawTick: number, options?: AtmosphereOptions,
 ): AtmosphereParticle[] | null {
   const tick = options?.reducedMotion === true ? 0 : rawTick;
   const out: AtmosphereParticle[] = [];

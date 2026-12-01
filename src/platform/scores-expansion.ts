@@ -1,9 +1,7 @@
 import { arp, padBars, phrase, pulseBars, stepBass, waltzAccomp, type Score }
   from "./scores-helpers";
 import { sanctuaryScores } from "./scores-sanctuary";
-
 export { sanctuaryScores };
-
 // 25. Loft: "Paper Plane Sketchbook" — 96 BPM, 4/4 C major / A minor daydream (16 bars)
 const loftScore: Score = {
   bpm: 96, stepsPerBar: 16, bars: 16,
@@ -66,7 +64,6 @@ const loftScore: Score = {
       ], 16, 10, 8, 5) },
   ],
 };
-
 // 26. Bloom: "Rosie's Flower Window" — 94 BPM, 3/4 F major pastoral waltz (16 bars)
 const bloomScore: Score = {
   bpm: 94, stepsPerBar: 12, bars: 16,
@@ -87,15 +84,13 @@ const bloomScore: Score = {
           [0, 72, 4, 0.7], [4, 77, 4, 0.74], [8, 81, 4, 0.78],
           [12, 79, 6, 0.76], [18, 76, 2, 0.68], [20, 72, 4, 0.7],
           [24, 74, 4, 0.72], [28, 77, 4, 0.74], [32, 76, 4, 0.72],
-          [36, 74, 8, 0.74], [44, 72, 4, 0.68],
-        ]),
+          [36, 74, 8, 0.74], [44, 72, 4, 0.68] ]),
         // Section A': ribbons & tea on the craft table (bars 4-7)
         ...phrase(48, [
           [0, 77, 4, 0.74], [4, 81, 4, 0.78], [8, 84, 4, 0.8],
           [12, 82, 6, 0.78], [18, 79, 2, 0.7], [20, 74, 4, 0.72],
           [24, 77, 4, 0.74], [28, 79, 4, 0.76], [32, 77, 4, 0.74],
-          [36, 76, 8, 0.72], [44, 72, 4, 0.68],
-        ]),
+          [36, 76, 8, 0.72], [44, 72, 4, 0.68] ]),
         // Section B: bluebells swaying in the breeze (bars 8-11)
         ...phrase(96, [
           [0, 82, 4, 0.78], [4, 81, 4, 0.76], [8, 77, 4, 0.74],

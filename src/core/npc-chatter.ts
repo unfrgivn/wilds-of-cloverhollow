@@ -1,19 +1,14 @@
-import {
-  ARRIVAL_GRACE_TICKS, BANTER_SECOND_END, CHAOS_NPC_RANGE, JUST_CALMED_WINDOW, RECENT_FLUTE_WINDOW,
-  dist, envelopeAlpha, evaluatePartyBanter, evaluateToolEventForTrigger, isJustCalmed,
-  isRecentFlute, makeNpcBubble, matchesConditionAt, profileForNpc, reactionRippleTicks,
-  type NpcChatterBubble, type NpcLifeMemory, type NpcWorldSituation, type PartyBanterOutcome,
-} from "./npc-events";
+import { ARRIVAL_GRACE_TICKS, BANTER_SECOND_END, CHAOS_NPC_RANGE, JUST_CALMED_WINDOW,
+  RECENT_FLUTE_WINDOW, dist, envelopeAlpha, evaluatePartyBanter, evaluateToolEventForTrigger,
+  isJustCalmed, isRecentFlute, makeNpcBubble, matchesConditionAt, profileForNpc,
+  reactionRippleTicks, type NpcChatterBubble, type NpcLifeMemory, type NpcWorldSituation,
+  type PartyBanterOutcome } from "./npc-events";
 import { npcLivePoint } from "./npc-stroll";
-import type {
-  Npc, NpcAmbientRule, NpcBanterPair, NpcCondition, NpcProfile, NpcToolEvent, PresentCritter,
-  State, World,
-} from "./types";
+import type { Npc, NpcAmbientRule, NpcBanterPair, NpcCondition, NpcProfile, NpcToolEvent,
+  PresentCritter, State, World } from "./types";
 
-export const LANTERN_RANGE = 235;
-export const FLUTE_RANGE = 340;
-export const BANTER_SPEAK_TICKS = 105;
-export const BANTER_SECOND_START = 135;
+export const LANTERN_RANGE = 235, FLUTE_RANGE = 340, BANTER_SPEAK_TICKS = 105,
+  BANTER_SECOND_START = 135;
 const CHAOS_CHATTER_RANGE = 280, JUST_CALMED_RANGE = 320, PARTY_CHATTER_RANGE = 210,
   AMBIENT_CHATTER_RANGE = 185, AMBIENT_CYCLE_TICKS = 240, AMBIENT_ON_TICKS = 120,
   WORRY_ON_TICKS = 150, PARTY_ON_TICKS = 140;
@@ -27,18 +22,15 @@ export type ChatterEvaluation = {
 const EMPTY_CHATTER: ChatterEvaluation = {
   chatter: null, activeToolEvent: null, activePartyBanter: null,
 };
-
 function bubbleOnly(chatter: NpcChatterBubble): ChatterEvaluation {
   return { chatter, activeToolEvent: null, activePartyBanter: null };
 }
-
 export function matchesNpcCondition(
   world: World, state: State, situation: NpcWorldSituation, npc: Npc, memory: NpcLifeMemory,
   condition: NpcCondition | undefined,
 ): boolean {
   return matchesConditionAt(world, state, situation, npcLivePoint(state, npc), memory, condition);
 }
-
 function bestMatchingRule(
   world: World, state: State, situation: NpcWorldSituation, npc: Npc, profile: NpcProfile,
   memory: NpcLifeMemory, predicate: (rule: NpcAmbientRule) => boolean,

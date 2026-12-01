@@ -1,23 +1,11 @@
 import type { ActionFrame, Battle, Critter, MemberVitals, State, World } from "./types";
 import { badgeModifiers } from "./badges";
-import {
-  activeTargetIndex,
-  allFoesSoothed,
-  applyFluteChorusToFoes,
-  syncBattleTarget,
-  updateTargetFoe,
-} from "./battle-formations";
+import { activeTargetIndex, allFoesSoothed, applyFluteChorusToFoes, syncBattleTarget,
+  updateTargetFoe } from "./battle-formations";
 import { battleMessage, moveOn } from "./battle-items";
 import { applyBattleVitals, resolveBattlePartyVitals } from "./battle-vitals";
-import {
-  calmLimit,
-  fluteAssistFriends,
-  revealCharacters,
-  taggedGrade,
-  talkContent,
-  talkLine,
-  type TextSpeed,
-} from "./battle-view";
+import { calmLimit, fluteAssistFriends, revealCharacters, taggedGrade, talkContent, talkLine,
+  type TextSpeed } from "./battle-view";
 import { activeBlessingEffects } from "./blessings";
 import { withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";
@@ -26,23 +14,9 @@ import { inkFacts } from "./roam";
 import { applyBattleStatus } from "./statuses";
 import { battleRosterIds } from "./vitals";
 import { fluteTierBonuses, lassoTierBonuses } from "./workbench";
-
-export {
-  addTreat,
-  applyItemTags,
-  applyPlainSnack,
-  applyRecoverAction,
-  applySpecialtyTreat,
-  battleMessage,
-  consumeTreat,
-  moveOn,
-  purchaseSnack,
-  purchaseTreat,
-  restTurn,
-  stepAllyTarget,
-  stepRecoverCommand,
-  stepTreatMenu,
-} from "./battle-items";
+export { addTreat, applyItemTags, applyPlainSnack, applyRecoverAction, applySpecialtyTreat,
+  battleMessage, consumeTreat, moveOn, purchaseSnack, purchaseTreat, restTurn, stepAllyTarget,
+  stepRecoverCommand, stepTreatMenu } from "./battle-items";
 
 export function stepFluteAssist(
   world: World,

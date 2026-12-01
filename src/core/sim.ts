@@ -179,18 +179,16 @@ function stepTick(
       }
     }
   }
-  // People who are there are solid, for Fae and for her party alike.
-  const solid = solidArea(world, state, area);
-  const speedBonus = activeBlessingEffects(world, state).overworldSpeedBonus;
-  const badgeSpeed = hasEquippedBadge(state, "swift-sneakers")
-    ? badgeModifiers(world, state).walkSpeedMultiplier : 1;
-  const walkPerTick = (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
-  const player = resolveOverworldMove(
-    state.player, input.move, walkPerTick, solid, world.tunables.playerRadius,
-  );
-  const dx = player.x - state.player.x, dy = player.y - state.player.y;
-  const displacement = Math.sqrt(dx * dx + dy * dy);
-  const moved = stepWild(world, state, area, player, true);
+  const solid = solidArea(world, state, area),
+    speedBonus = activeBlessingEffects(world, state).overworldSpeedBonus,
+    badgeSpeed = hasEquippedBadge(state, "swift-sneakers")
+      ? badgeModifiers(world, state).walkSpeedMultiplier : 1,
+    walkPerTick = (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60,
+    player = resolveOverworldMove(state.player, input.move, walkPerTick, solid,
+      world.tunables.playerRadius),
+    dx = player.x - state.player.x, dy = player.y - state.player.y,
+    displacement = Math.sqrt(dx * dx + dy * dy),
+    moved = stepWild(world, state, area, player, true);
   let facing = state.facing;
   if (Math.abs(input.move.x) >= Math.abs(input.move.y) && input.move.x !== 0)
     facing = input.move.x < 0 ? "left" : "right";
@@ -200,20 +198,16 @@ function stepTick(
     if (input[button] && !state.previousInput[button]) events.push({ type: "button", button });
   if (restHealEvent !== null) events.push(restHealEvent);
   const backLink = state.backLink?.direction === moveDirection(input.move)
-    ? state.backLink : undefined;
-  const trigger = area.triggers.find((item) =>
-    !pointInPolygon(state.player, item.polygon) &&
-    pointInPolygon(player, item.polygon) && item.target.area !== backLink?.area);
-  const locked = triggerLock(world, state, trigger);
-  const door = locked === undefined ? trigger : undefined;
-  const knock = locked === undefined ? undefined : {
-    knot: locked.knot,
-    result: runInk(world.story, state.ink, { type: "start", knot: locked.knot },
-      inkFacts(world, state)),
-  };
-  const baseState = restHealEvent !== null ? restoreFullVitals(state) : state;
-  const touched = touchingCritter(world, baseState, moved.wild, player);
-  const wildTouch = touched?.wildTouch, critter = touched?.critter;
+    ? state.backLink : undefined,
+    trigger = area.triggers.find((item) => !pointInPolygon(state.player, item.polygon) &&
+      pointInPolygon(player, item.polygon) && item.target.area !== backLink?.area),
+    locked = triggerLock(world, state, trigger), door = locked === undefined ? trigger : undefined,
+    knock = locked === undefined ? undefined : { knot: locked.knot,
+      result: runInk(world.story, state.ink, { type: "start", knot: locked.knot },
+        inkFacts(world, state)) },
+    baseState = restHealEvent !== null ? restoreFullVitals(state) : state,
+    touched = touchingCritter(world, baseState, moved.wild, player),
+    wildTouch = touched?.wildTouch, critter = touched?.critter;
   if (critter !== undefined) {
     const battle = startBattle(world, baseState, critter, wildTouch, player, textSpeed);
     // A recurring critter met Fae where it stood; a set piece keeps her on the tick before.

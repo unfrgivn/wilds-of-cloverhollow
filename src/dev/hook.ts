@@ -1,7 +1,5 @@
-import {
-  createState, serializeSave, stableHash, startCutscene,
-  type ActionFrame, type Fixture, type State, type TextSpeed, type World,
-} from "../core";
+import { createState, serializeSave, stableHash, startCutscene,
+  type ActionFrame, type Fixture, type State, type TextSpeed, type World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import type { InputSource } from "../platform/input";
 import type { AudioController } from "../platform/audio";
@@ -23,7 +21,6 @@ import type { SaveStore } from "../shell/save-storage";
 import type { ArcadeInfo } from "../ui/arcade";
 import type { PostcardCapture } from "../ui/postcard";
 import type { QaPack } from "./qa";
-
 export type CloverhollowHook = {
   version: 1; pause: () => void; resume: () => void; isPaused: () => boolean;
   step: (ticks: number) => Promise<
@@ -48,9 +45,6 @@ export type CloverhollowHook = {
     npcLife: NpcLifeRenderInfo;
     ambient: { id: string; x: number; y: number; frame: number }[];
     canopies: { id: string; alpha: number }[];
-    // Each prop's current state, whether it lies flat (drawn under everyone)
-    // or is hidden (not there), and its strips: world x range and the y it
-    // sorts by (spec 6).
     props: {
       id: string; state: string; flat: boolean; hidden: boolean;
       strips: { left: number; right: number; zIndex: number }[];

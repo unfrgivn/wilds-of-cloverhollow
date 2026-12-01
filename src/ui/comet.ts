@@ -48,23 +48,21 @@ export function createComet(
   const overlay = element("section", "comet-overlay", root);
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Comet Cruise"); overlay.hidden = true;
-  const popups = createArcadePopupLayer(overlay);
-  const machine = element("div", "comet-machine", overlay);
-  const paint = element("div", "comet-paint", machine);
+  const popups = createArcadePopupLayer(overlay),
+    machine = element("div", "comet-machine", overlay),
+    paint = element("div", "comet-paint", machine),
+    marquee = element("div", "comet-marquee", machine),
+    marqueeText = element("span", "comet-marquee-text", marquee),
+    hud = element("div", "comet-hud", machine),
+    bestBadge = element("div", "arcade-best-badge is-left-anchored", machine),
+    score = element("span", "comet-score", hud),
+    left = element("span", "comet-left", hud),
+    field = element("div", "comet-field", machine),
+    stars = element("div", "comet-stars", field);
   paint.style.backgroundImage = `url("${image}")`;
-  const marquee = element("div", "comet-marquee", machine);
-  marquee.setAttribute("aria-live", "polite");
-  marquee.setAttribute("aria-atomic", "true");
-  const marqueeText = element("span", "comet-marquee-text", marquee);
-  const hud = element("div", "comet-hud", machine);
+  marquee.setAttribute("aria-live", "polite"); marquee.setAttribute("aria-atomic", "true");
   hud.setAttribute("role", "status"); hud.setAttribute("aria-live", "polite");
-  hud.setAttribute("aria-atomic", "true");
-  const bestBadge = element("div", "arcade-best-badge is-left-anchored", machine);
-  bestBadge.hidden = true;
-  const score = element("span", "comet-score", hud);
-  const left = element("span", "comet-left", hud);
-  const field = element("div", "comet-field", machine);
-  const stars = element("div", "comet-stars", field);
+  hud.setAttribute("aria-atomic", "true"); bestBadge.hidden = true;
   for (const offset of [0, -100]) {
     const layer = element("div", "comet-star-layer", stars);
     layer.style.top = `${offset}%`;
@@ -183,23 +181,17 @@ export function createComet(
     hud.hidden = view.phase === "result";
     setStyle(bestBadge, "left", `${layout.hud.x}px`);
     setStyle(bestBadge, "top", `${layout.hud.y}px`);
-    setStyle(
-      bestBadge,
-      "font-size",
-      `${Math.max(12, Math.round(layout.marquee.height * 0.22))}px`,
-    );
+    setStyle(bestBadge, "font-size",
+      `${Math.max(12, Math.round(layout.marquee.height * 0.22))}px`);
     updateArcadeBestBadge(bestBadge, view.phase === "result", record);
     setText(score, `STARS ${view.caught}`); setText(left, `LEFT ${view.left}`);
     setAttribute(hud, "aria-label", `Stars ${view.caught}, ${view.left} left`);
     place(field, layout.field);
     lines.setAttribute("viewBox", `0 0 ${layout.field.width} ${layout.field.height}`);
     strokes.forEach((stroke, index) => {
-      const at = layout.lines[index];
-      if (at === undefined) return;
-      stroke.setAttribute("x1", String(at.x1));
-      stroke.setAttribute("y1", String(at.y1));
-      stroke.setAttribute("x2", String(at.x2));
-      stroke.setAttribute("y2", String(at.y2));
+      const at = layout.lines[index]; if (at === undefined) return;
+      stroke.setAttribute("x1", String(at.x1)); stroke.setAttribute("y1", String(at.y1));
+      stroke.setAttribute("x2", String(at.x2)); stroke.setAttribute("y2", String(at.y2));
     });
     while (sprites.length < layout.objects.length)
       sprites.push(element("div", "comet-sprite comet-object", field));

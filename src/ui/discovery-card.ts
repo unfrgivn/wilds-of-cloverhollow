@@ -4,26 +4,21 @@ import { createIconSvg, createPortraitBadge, type DiscoveryIconKind } from "./di
 import { element, setAttribute, setStyle, setText } from "./dom";
 import { modalBracketDelta, modalDigitIndex } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
-
 export type { DiscoveryIconKind };
-
 export type DiscoveryStepKeyEvent = {
   key: string; code: string; repeat?: boolean;
   ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean;
 };
-
 export type DiscoveryCardStepView = {
   index: number; total: number; badge: string; heading: string;
   body: string; counter: string; headings: readonly string[];
 };
-
 export type DiscoveryCardView = {
   open: boolean; id: DiscoveryIconKind; title: string; subtitle: string; description: string;
   accent: string; tint: string; inputMode: "keyboard" | "gamepad" | "touch";
   controlBadge: string; controlInstruction: string; dismissLabel: string; dismissHint: string;
   step?: DiscoveryCardStepView | null; showBack?: boolean;
 };
-
 export type DiscoveryCardOverlay = {
   isOpen: () => boolean; open: (view: DiscoveryCardView, trigger?: HTMLElement | null) => void;
   render: (view: DiscoveryCardView | null) => void;

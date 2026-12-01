@@ -51,37 +51,37 @@ export function createSkee(
   const popups = createArcadePopupLayer(overlay);
   // The close-up shows part of the painting (`skeeFrame`): a frame that clips
   // it, holding the whole painting moved so that part shows.
-  const frame = element("div", "skee-frame", overlay);
-  const machine = element("div", "skee-machine", frame);
+  const frame = element("div", "skee-frame", overlay),
+    machine = element("div", "skee-machine", frame);
   machine.style.backgroundImage = `url("${image}")`;
   const target = svgElement("svg", "skee-target", machine);
   target.setAttribute("aria-hidden", "true");
-  const board = element("div", "skee-board", machine);
-  const plate = element("div", "skee-plate", machine);
+  const board = element("div", "skee-board", machine),
+    plate = element("div", "skee-plate", machine),
+    plateText = element("span", "skee-plate-text", plate),
+    hud = element("div", "skee-hud", machine),
+    bestBadge = element("div", "arcade-best-badge", machine),
+    score = element("span", "skee-score", hud),
+    balls = element("span", "skee-balls", hud);
   plate.setAttribute("aria-live", "polite"); plate.setAttribute("aria-atomic", "true");
-  const plateText = element("span", "skee-plate-text", plate);
-  const hud = element("div", "skee-hud", machine);
-  const bestBadge = element("div", "arcade-best-badge", machine); bestBadge.hidden = true;
-  const score = element("span", "skee-score", hud);
-  const balls = element("span", "skee-balls", hud);
+  bestBadge.hidden = true;
   balls.setAttribute("role", "img"); balls.setAttribute("aria-label", "balls left");
   const meter = element("div", "skee-meter", machine);
   meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-label", "Roll power");
   meter.setAttribute("aria-valuemin", "0"); meter.setAttribute("aria-valuemax", "100");
   meter.setAttribute("aria-valuenow", "0"); meter.setAttribute("aria-valuetext", "0%");
-  const meterLabel = element("span", "skee-meter-label", meter);
+  const meterLabel = element("span", "skee-meter-label", meter),
+    meterTrack = element("div", "skee-meter-track", meter),
+    meterFill = element("div", "skee-meter-fill", meterTrack),
+    meterTop = element("div", "skee-meter-top", meterTrack);
   setText(meterLabel, "PWR");
-  const meterTrack = element("div", "skee-meter-track", meter);
-  const meterFill = element("div", "skee-meter-fill", meterTrack);
-  const meterTop = element("div", "skee-meter-top", meterTrack);
   const arrow = svgElement("svg", "skee-arrow", machine);
-  arrow.setAttribute("viewBox", "0 0 40 100");
-  arrow.setAttribute("aria-hidden", "true");
+  arrow.setAttribute("viewBox", "0 0 40 100"); arrow.setAttribute("aria-hidden", "true");
   svgElement("path", "skee-arrow-shape", arrow)
     .setAttribute("d", "M20 2 L37 34 L26 34 L26 98 L14 98 L14 34 L3 34 Z");
-  const ghost = element("div", "skee-ghost", machine);
-  const ball = element("div", "skee-ball", machine);
-  const pop = element("div", "skee-pop", machine);
+  const ghost = element("div", "skee-ghost", machine),
+    ball = element("div", "skee-ball", machine),
+    pop = element("div", "skee-pop", machine);
   const rings: TargetNodes[] = [], corners: TargetNodes[] = [];
   const floor = svgElement("text", "skee-label skee-floor", target);
   let lastKey = "", lastPlateKey = "", lastView: SkeeView | null = null;
@@ -117,15 +117,10 @@ export function createSkee(
     setStyle(machine, "height", `${layout.height}px`);
     machine.dataset.scale = String(layout.scale);
     attributes(target, { viewBox: `0 0 ${layout.width} ${layout.height}` });
-    place(board, layout.board);
-    place(plate, layout.plate);
-    // The hint (or the game's name) lettered on the marquee: one line for the
-    // name, two balanced lines for a hint, as large as fits. Sized from the
-    // plate's height first, then measured once and shrunk if it runs over.
+    place(board, layout.board); place(plate, layout.plate);
     const text = view.hint === null ? "SKEE-BALL" : adaptHintForInputMode(view.hint, inputMode);
     const lines = view.hint === null ? 1 : text.length > 16 ? 2 : 1;
-    plate.classList.toggle("is-hint", view.hint !== null);
-    setText(plateText, text);
+    plate.classList.toggle("is-hint", view.hint !== null); setText(plateText, text);
     const plateKey = `${text}|${layout.plate.width}|${layout.plate.height}`;
     if (plateKey !== lastPlateKey) {
       lastPlateKey = plateKey;
@@ -135,9 +130,7 @@ export function createSkee(
         (plate.clientHeight * 0.92) / Math.max(1, plateText.scrollHeight));
       if (room < 1) setStyle(plateText, "font-size", `${Math.floor(tall * room)}px`);
     }
-    setStyle(hud, "left", `${layout.hud.x}px`);
-    setStyle(hud, "top", `${layout.hud.y}px`);
-    // As large as the marquee's lettering allows, never under 14 px.
+    setStyle(hud, "left", `${layout.hud.x}px`); setStyle(hud, "top", `${layout.hud.y}px`);
     setStyle(hud, "font-size", `${Math.max(14, Math.round(layout.plate.height * 0.3))}px`);
     hud.hidden = view.phase === "result";
     setStyle(bestBadge, "left", `${layout.hud.x}px`);
@@ -145,7 +138,6 @@ export function createSkee(
     setStyle(bestBadge, "font-size", `${Math.max(11, Math.round(layout.plate.height * 0.24))}px`);
     updateArcadeBestBadge(bestBadge, view.phase === "result", record);
     setText(score, `SCORE ${view.score}`);
-    // A dot a ball: filled for those still to roll.
     setText(balls, "●".repeat(view.ballsLeft) + "○".repeat(view.balls - view.ballsLeft));
 
     meter.hidden = layout.meter === null;

@@ -52,42 +52,44 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   const overlay = element("div", "journal-cast-overlay"); overlay.hidden = true;
   const card = element("article", "journal-cast-card", overlay); card.tabIndex = -1;
   setAttrs(card, { role: "dialog", "aria-modal": "true", "aria-label": "Cast Yearbook" });
-  const head = element("div", "journal-cast-head", card);
-  const titleWrap = element("div", "journal-cast-title-wrap", head);
+  const head = element("div", "journal-cast-head", card),
+    titleWrap = element("div", "journal-cast-title-wrap", head),
+    countPill = element("span", "journal-cast-count", titleWrap),
+    closeBtn = makeBtn("journal-cast-close", "Close Cast Yearbook", "×"),
+    filterBar = element("div", "journal-cast-filters", card),
+    filterButtons = new Map<CastFilter, HTMLButtonElement>();
   titleWrap.append(makeSvg("journal-cast-emblem", "0 0 32 32", HEADER_CAST_MARKUP));
   textEl("h3", "journal-cast-title", "CAST YEARBOOK", titleWrap);
-  const countPill = element("span", "journal-cast-count", titleWrap);
+  titleWrap.append(countPill);
   setAttrs(countPill, { "aria-live": "polite", "aria-atomic": "true" });
-  const closeBtn = makeBtn("journal-cast-close", "Close Cast Yearbook", "×"); head.append(closeBtn);
-  const filterBar = element("div", "journal-cast-filters", card);
+  head.append(closeBtn);
   setAttrs(filterBar, { role: "group", "aria-label": "Cast Yearbook filters" });
-  const filterButtons = new Map<CastFilter, HTMLButtonElement>();
   for (const item of FILTER_META) {
     const btn = makeBtn("journal-cast-filter", item.aria, item.label);
     setAttribute(btn, "data-cast-filter", item.id);
     filterBar.append(btn); filterButtons.set(item.id, btn);
   }
-  const meter = createJournalMeterBar(filterBar, "sky", "Cloverhollow neighbors met");
-  const body = element("div", "journal-cast-body", card);
-  const roster = element("div", "journal-cast-roster", body);
+  const meter = createJournalMeterBar(filterBar, "sky", "Cloverhollow neighbors met"),
+    body = element("div", "journal-cast-body", card),
+    roster = element("div", "journal-cast-roster", body),
+    detail = element("section", "journal-cast-detail", body),
+    footer = element("div", "journal-cast-footer", card),
+    pager = element("div", "journal-cast-pager", footer),
+    prevBtn = makeBtn("journal-cast-nav journal-cast-prev", "Previous cast member", "‹"),
+    counter = element("span", "journal-cast-counter"),
+    nextBtn = makeBtn("journal-cast-nav journal-cast-next", "Next cast member", "›"),
+    treasuresBtn = makeBtn("journal-cast-btn", "Open Cast Yearbook", "☺ Cast");
   setAttrs(roster, { role: "list", "aria-label": "Cast roster" });
-  const detail = element("section", "journal-cast-detail", body);
   setAttrs(detail, { "aria-live": "polite", "aria-atomic": "true" });
-  const footer = element("div", "journal-cast-footer", card);
-  const pager = element("div", "journal-cast-pager", footer);
-  const prevBtn = makeBtn("journal-cast-nav journal-cast-prev", "Previous cast member", "‹");
-  const counter = element("span", "journal-cast-counter");
   setAttrs(counter, { "aria-live": "polite", "aria-atomic": "true" });
-  const nextBtn = makeBtn("journal-cast-nav journal-cast-next", "Next cast member", "›");
   pager.append(prevBtn, counter, nextBtn);
-  const footerKeys = "←/→ Cast · [/] Filter · 1–5 Mood · V Voice · Esc Close";
-  textEl("span", "journal-cast-keys", footerKeys, footer);
-  const treasuresBtn = makeBtn("journal-cast-btn", "Open Cast Yearbook", "☺ Cast");
+  textEl("span", "journal-cast-keys",
+    "←/→ Cast · [/] Filter · 1–5 Mood · V Voice · Esc Close", footer);
   treasuresBtn.hidden = true;
-  let openState = false, activeFilter: CastFilter = "all", activeId: CastEntryId | null = null;
-  let activeExpr: PortraitExpression = "neutral", lastSig = "", playingVoice = false;
-  let latestSummary: CastDirectorySummary | undefined, returnFocusEl: HTMLElement | null = null;
-  let voiceStatus = "", voiceTimer: ReturnType<typeof setTimeout> | null = null;
+  let openState = false, activeFilter: CastFilter = "all", activeId: CastEntryId | null = null,
+    activeExpr: PortraitExpression = "neutral", lastSig = "", playingVoice = false,
+    latestSummary: CastDirectorySummary | undefined, returnFocusEl: HTMLElement | null = null,
+    voiceStatus = "", voiceTimer: ReturnType<typeof setTimeout> | null = null;
   const stopVoicePulse = (clearStatus = false): void => {
     if (voiceTimer !== null) { clearTimeout(voiceTimer); voiceTimer = null; }
     playingVoice = false;
@@ -97,23 +99,18 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     voiceStatus = "";
     const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
     if (statusEl !== null) setText(statusEl, "");
-  };
-  const auditionCurrentVoice = (): boolean => {
+  }, auditionCurrentVoice = (): boolean => {
     if (!openState || latestSummary === undefined) return false;
     const current = latestSummary.entries.find((e) => e.id === activeId);
     if (current === undefined || !current.met || current.portraitId === null) return false;
-    stopVoicePulse(false);
-    auditionCharacterVoice(current.displayName, activeExpr);
-    playingVoice = true;
-    voiceStatus = formatVoiceAuditionStatus(current.displayName, activeExpr);
+    stopVoicePulse(false); auditionCharacterVoice(current.displayName, activeExpr);
+    playingVoice = true; voiceStatus = formatVoiceAuditionStatus(current.displayName, activeExpr);
     detail.querySelector<HTMLButtonElement>(".journal-cast-voice-btn")
       ?.classList.add("is-speaking");
     const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
     if (statusEl !== null) setText(statusEl, voiceStatus);
-    voiceTimer = setTimeout(() => { stopVoicePulse(false); }, 460);
-    return true;
-  };
-  const clear = (): void => {
+    voiceTimer = setTimeout(() => { stopVoicePulse(false); }, 460); return true;
+  }, clear = (): void => {
     stopVoicePulse(true); returnFocusEl = null;
     if (!openState && overlay.hidden) return;
     openState = false; lastSig = ""; overlay.hidden = true;
@@ -197,8 +194,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if (next === undefined) return false;
     stopVoicePulse(true); activeId = next.id; detail.scrollTop = 0;
     renderModal(latestSummary, true); options?.onStep?.(); return true;
-  };
-  const jumpEntry = (edge: "first" | "last"): boolean => {
+  }, jumpEntry = (edge: "first" | "last"): boolean => {
     const vis = latestSummary ? filterCast(latestSummary.entries, activeFilter) : [];
     if (!openState || latestSummary === undefined || vis.length < 2) return false;
     const target = edge === "first" ? vis[0] : vis[vis.length - 1];
@@ -208,40 +204,37 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const item = roster.querySelector<HTMLButtonElement>(`[data-cast-id="${target.id}"]`);
     item?.focus({ preventScroll: true }); item?.scrollIntoView?.({ block: "nearest" });
     return true;
-  };
-  const setFilter = (next: CastFilter): void => {
+  }, setFilter = (next: CastFilter): void => {
     if (activeFilter === next) return;
     stopVoicePulse(true);
     activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0; options?.onFilterChange?.();
     if (openState && latestSummary !== undefined) renderModal(latestSummary, true);
-  };
-  const stepTab = (delta: -1 | 1): boolean =>
-    !openState ? false : (setFilter(stepCastFilter(activeFilter, delta)), true);
-  const sync = (summary: CastDirectorySummary | undefined): void => {
-    latestSummary = summary;
-    if (summary === undefined) { treasuresBtn.hidden = true; if (openState) clear(); return; }
-    treasuresBtn.hidden = false; treasuresBtn.classList.toggle("is-complete", summary.complete);
-    setText(treasuresBtn, summary.metCount > 0
-      ? `☺ Cast · ${summary.metCount}/${summary.totalCount}` : "☺ Cast");
-    setAttribute(treasuresBtn, "aria-label",
-      `Open Cast Yearbook, ${summary.metCount} of ${summary.totalCount} friends met`);
-    if (!openState) { if (!overlay.hidden) clear(); return; }
-    renderModal(summary);
-  };
-  const open = (s: CastDirectorySummary | undefined, target?: HTMLElement | null): void => {
-    if (s === undefined || s.entries.length === 0) return;
-    const wasOpen = openState; options?.onBeforeOpen?.();
-    if (!openState) returnFocusEl = target ??
-      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    stopVoicePulse(true); latestSummary = s; activeFilter = "all"; activeExpr = "neutral";
-    activeId = s.entries.find((e) => e.met)?.id ?? s.entries[0]?.id ?? null;
-    openState = true; lastSig = ""; detail.scrollTop = 0;
-    void preloadPortraitMedallions(); renderModal(s, true);
-    const el = activeId
-      ? roster.querySelector<HTMLButtonElement>(`[data-cast-id="${activeId}"]`) : null;
-    (el ?? card).focus({ preventScroll: true });
-    if (!wasOpen) options?.onVisibilityChange?.(true);
-  };
+  }, stepTab = (delta: -1 | 1): boolean =>
+    !openState ? false : (setFilter(stepCastFilter(activeFilter, delta)), true),
+    sync = (summary: CastDirectorySummary | undefined): void => {
+      latestSummary = summary;
+      if (summary === undefined) { treasuresBtn.hidden = true; if (openState) clear(); return; }
+      treasuresBtn.hidden = false; treasuresBtn.classList.toggle("is-complete", summary.complete);
+      setText(treasuresBtn, summary.metCount > 0
+        ? `☺ Cast · ${summary.metCount}/${summary.totalCount}` : "☺ Cast");
+      setAttribute(treasuresBtn, "aria-label",
+        `Open Cast Yearbook, ${summary.metCount} of ${summary.totalCount} friends met`);
+      if (!openState) { if (!overlay.hidden) clear(); return; }
+      renderModal(summary);
+    }, open = (s: CastDirectorySummary | undefined, target?: HTMLElement | null): void => {
+      if (s === undefined || s.entries.length === 0) return;
+      const wasOpen = openState; options?.onBeforeOpen?.();
+      if (!openState) returnFocusEl = target ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      stopVoicePulse(true); latestSummary = s; activeFilter = "all"; activeExpr = "neutral";
+      activeId = s.entries.find((e) => e.met)?.id ?? s.entries[0]?.id ?? null;
+      openState = true; lastSig = ""; detail.scrollTop = 0;
+      void preloadPortraitMedallions(); renderModal(s, true);
+      const el = activeId
+        ? roster.querySelector<HTMLButtonElement>(`[data-cast-id="${activeId}"]`) : null;
+      (el ?? card).focus({ preventScroll: true });
+      if (!wasOpen) options?.onVisibilityChange?.(true);
+    };
   for (const [id, btn] of filterButtons) btn.addEventListener("click", () => setFilter(id));
   prevBtn.addEventListener("click", () => stepEntry(-1));
   nextBtn.addEventListener("click", () => stepEntry(1)); closeBtn.addEventListener("click", close);

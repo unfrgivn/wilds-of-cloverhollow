@@ -14,18 +14,10 @@ export {
 } from "./battle-vfx-checks-v2";
 export { applyDualComboTheater, DUAL_COMBO_PALETTES, isDualComboActive } from "./battle-vfx-combos";
 
-function clamp01(value: number): number {
-  return Math.max(0, Math.min(1, value));
-}
-
+function clamp01(value: number): number { return Math.max(0, Math.min(1, value)); }
 export const LASSO_ARC_DURATION = 32;
-
 export const SOOTHED_CONFETTI_COLORS: readonly number[] = [
-  0xff9ebb,
-  0xffe07d,
-  0x9de0ad,
-  0x92d4ff,
-  0xc9b3ff,
+  0xff9ebb, 0xffe07d, 0x9de0ad, 0x92d4ff, 0xc9b3ff,
 ];
 
 export function isLassoActionActive(battle: Battle): boolean {

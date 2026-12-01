@@ -1,16 +1,12 @@
 import "./title.css";
 import { element, setAttribute, setText } from "./dom";
 import { createTitleContinueMeta, type TitleContinueMeta } from "./title-continue-meta";
-
 export type { TitleContinueMeta };
-
 export type TitleChoiceId = "continue" | "new-game" | "confirm-yes" | "confirm-no";
-
 export type TitleBookmarksTriggerView = {
   activeSlot: 1 | 2 | 3; occupiedSlots: readonly [boolean, boolean, boolean];
   inputMode?: "keyboard" | "gamepad"; touchActive?: boolean;
 };
-
 export type TitleView = {
   visible: boolean;
   /** fresh: no save (New game only); continue: a save exists; confirm: asking first. */
@@ -18,9 +14,7 @@ export type TitleView = {
   /** Under Continue, e.g. "Town plaza · 1 sticker". */
   continueDetail: string; continueMeta?: TitleContinueMeta; bookmarks?: TitleBookmarksTriggerView;
 };
-
 type Option = { id: TitleChoiceId; button: HTMLButtonElement };
-
 const svgNamespace = "http://www.w3.org/2000/svg";
 
 // A four-leaf clover sprig for the upper-right corner of the wordmark plate.

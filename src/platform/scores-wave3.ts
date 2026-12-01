@@ -1,6 +1,5 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent, type Score }
   from "./scores-helpers";
-
 function stepBass(
   bars: readonly (readonly [first: number, second: number])[],
   stepsPerBar: number, secondOffset: number, dur1: number, dur2: number, vel1 = 0.6, vel2 = 0.5,
@@ -30,7 +29,6 @@ function halfChords(bars: readonly (readonly number[])[], vel = 0.42): NoteEvent
   });
   return out;
 }
-
 // 37. Morning Home: "Pancake Sunbeams" — 92 BPM, 4/4 G major sunlit acoustic morning (16 bars)
 const morningHomeScore: Score = {
   bpm: 92, stepsPerBar: 16, bars: 16,
@@ -44,15 +42,13 @@ const morningHomeScore: Score = {
         [47, 54, 59, 62, 66, 64, 59, 54], [52, 59, 62, 64, 67, 69, 67, 64],
         [45, 52, 57, 60, 64, 67, 64, 60], [48, 55, 59, 64, 67, 64, 60, 55],
         [50, 57, 60, 64, 66, 64, 62, 57], [55, 59, 62, 66, 69, 71, 67, 62],
-      ] as const).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)),
-    },
+      ] as const).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)) },
     { voice: "celesta", gain: 0.36, notes: ([
         [79, 83, 86], [79, 83, 88], [76, 79, 84], [78, 81, 86],
         [83, 86, 90], [83, 86, 83], [81, 84, 88], [79, 81, 86],
         [84, 83, 79], [86, 83, 81], [86, 83, 78], [88, 86, 83],
         [84, 81, 79], [83, 79, 76], [86, 81, 78], [79, 83, 91],
-      ] as const).flatMap((notes, i) => arp(i * 16 + 10, notes, 2, 2.4, 0.4)),
-    },
+      ] as const).flatMap((notes, i) => arp(i * 16 + 10, notes, 2, 2.4, 0.4)) },
     { voice: "flute", gain: 0.58, notes: [
         ...phrase(0, [
           [0, 71, 4, 0.68], [4, 74, 2, 0.7], [6, 79, 4, 0.76], [10, 78, 6, 0.72],
@@ -79,8 +75,7 @@ const morningHomeScore: Score = {
         [55, 59, 66], [54, 59, 62], [52, 57, 60], [50, 57, 62],
         [55, 60, 64], [57, 62, 66], [54, 59, 66], [55, 59, 64],
         [52, 57, 60], [55, 60, 64], [57, 60, 66], [55, 59, 62],
-      ], 0.4),
-    },
+      ], 0.4) },
     { voice: "bass", gain: 0.44, notes: stepBass([
         [43, 50], [40, 47], [48, 43], [38, 45],
         [43, 50], [47, 42], [45, 40], [38, 45],

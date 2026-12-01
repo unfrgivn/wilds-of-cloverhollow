@@ -1,27 +1,19 @@
 import "./journal-ribbons.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
-import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
-  stepGridCardIndex, stepToolbarButtonFocus,
-} from "./journal-nav";
+import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepGridCardIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { createJournalMeterBar } from "./journal-meter-bar";
-import {
-  createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
+import { createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
   filterMeritRibbons, meritRibbonEmblemMarkup, parseRibbonProgress, RIBBON_TAPESTRY_FILTERS,
   ribbonGridColumnCount, stepRibbonTapestryFilter, type RibbonNumericProgress,
-  type RibbonTapestryFilter,
-} from "./journal-ribbons-art";
+  type RibbonTapestryFilter } from "./journal-ribbons-art";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
 import type { MeritRibbonEntry, MeritRibbonSummary } from "../core/ribbons";
-
-export {
-  createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
+export { createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
   filterMeritRibbons, meritRibbonEmblemMarkup, parseRibbonProgress, RIBBON_TAPESTRY_FILTERS,
   ribbonGridColumnCount, stepRibbonTapestryFilter, type RibbonNumericProgress,
-  type RibbonTapestryFilter,
-};
-
+  type RibbonTapestryFilter };
 export type JournalRibbonsShowcase = {
   overlay: HTMLDivElement; banner: HTMLButtonElement; treasuresBtn: HTMLButtonElement;
   open: (summary: MeritRibbonSummary, returnTarget?: HTMLElement | null) => void;
@@ -30,16 +22,13 @@ export type JournalRibbonsShowcase = {
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 const isFocusableTarget = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-
 function ribbonGridColumns(grid: HTMLElement): number {
   if (typeof window === "undefined") return 5;
   const raw = window.getComputedStyle(grid).gridTemplateColumns.trim();
-  if (raw !== "" && raw !== "none" && !raw.includes("(")) {
+  if (raw !== "" && raw !== "none" && !raw.includes("("))
     return Math.max(1, raw.split(/\s+/).length);
-  }
   return ribbonGridColumnCount(window.innerWidth);
 }
 

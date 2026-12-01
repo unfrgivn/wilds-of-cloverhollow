@@ -94,7 +94,6 @@ export * from "./story-checks";
 
 export const STORY_ASSET_PATH = "assets/story/main.ink.json";
 export type StoryFetcher = (input: string) => Promise<Response>;
-
 export function storyAssetUrl(baseUrl?: string): string {
   const envBase: unknown = import.meta.env?.BASE_URL;
   const raw = baseUrl !== undefined ? baseUrl
@@ -103,7 +102,6 @@ export function storyAssetUrl(baseUrl?: string): string {
   if (trimmed === "" || trimmed === "." || trimmed === "./") return `./${STORY_ASSET_PATH}`;
   return `${trimmed.endsWith("/") ? trimmed : `${trimmed}/`}${STORY_ASSET_PATH}`;
 }
-
 export async function fetchStoryJson(
   options?: { baseUrl?: string; fetcher?: StoryFetcher },
 ): Promise<Record<string, unknown>> {
@@ -112,28 +110,23 @@ export async function fetchStoryJson(
   if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
   const data: unknown = await response.json(); return parseStoryJson(data, url);
 }
-
 export function loadStoryFromDisk(): Record<string, unknown> {
   if (typeof process === "undefined" || typeof process.getBuiltinModule !== "function") {
     throw new Error(
       "loadContent() without options.story requires Node/Bun; use loadBrowserContent()",
     );
   }
-  const fsMod = process.getBuiltinModule("node:fs");
-  const pathMod = process.getBuiltinModule("node:path");
-  const urlMod = process.getBuiltinModule("node:url");
-  if (
-    typeof fsMod?.readFileSync !== "function" || typeof pathMod?.dirname !== "function" ||
-    typeof pathMod?.resolve !== "function" || typeof urlMod?.fileURLToPath !== "function"
-  ) throw new Error("Node/Bun builtin modules unavailable for loadStoryFromDisk()");
-  const currentDir = pathMod.dirname(urlMod.fileURLToPath(import.meta.url));
-  const storyPath = pathMod.resolve(
-    currentDir, "..", "..", "public", "assets", "story", "main.ink.json",
-  );
+  const fsMod = process.getBuiltinModule("node:fs"),
+    pathMod = process.getBuiltinModule("node:path"), urlMod = process.getBuiltinModule("node:url");
+  if (typeof fsMod?.readFileSync !== "function" || typeof pathMod?.dirname !== "function" ||
+    typeof pathMod?.resolve !== "function" || typeof urlMod?.fileURLToPath !== "function")
+    throw new Error("Node/Bun builtin modules unavailable for loadStoryFromDisk()");
+  const currentDir = pathMod.dirname(urlMod.fileURLToPath(import.meta.url)),
+    storyPath = pathMod.resolve(currentDir, "..", "..", "public", "assets", "story",
+      "main.ink.json");
   const raw: unknown = JSON.parse(fsMod.readFileSync(storyPath, "utf8"));
   return parseStoryJson(raw, storyPath);
 }
-
 export async function loadBrowserContent(
   options?: { baseUrl?: string; fetcher?: StoryFetcher },
 ): Promise<{ world: World; fixtures: Record<string, Fixture> }> {

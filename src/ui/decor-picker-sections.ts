@@ -1,15 +1,11 @@
-import {
-  activeClubhouseSwatch, bedroomShelfCapacity, CLUBHOUSE_SWATCH_IDS, CLUBHOUSE_SWATCHES,
+import { activeClubhouseSwatch, bedroomShelfCapacity, CLUBHOUSE_SWATCH_IDS, CLUBHOUSE_SWATCHES,
   equipClubhouseSwatch, hasPlushPedestals, isSwatchUnlocked, plushPedestalPrice,
   resetBedroomShelfPrizes, resolvedBedroomShelfPrizes, swatchPriceFor, toggleBedroomShelfPrize,
-  unlockClubhouseSwatch, unlockPlushPedestals, type ClubhouseSwatchId, type State,
-} from "../core";
+  unlockClubhouseSwatch, unlockPlushPedestals, type ClubhouseSwatchId, type State } from "../core";
 import type { DecorPickerRoom } from "./decor-picker-chrome";
 import { buildVisitorsSection, type DecorSectionContext } from "./decor-picker-visitors";
 import { createPortraitMedallionStack } from "./portrait-medallion";
-
 export { buildVisitorsSection, type DecorSectionContext };
-
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K, className?: string, text?: string,
 ): HTMLElementTagNameMap[K] {
@@ -18,7 +14,6 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   if (text !== undefined) node.textContent = text;
   return node;
 }
-
 export function buildDecorHeader(
   state: State, room: DecorPickerRoom, onClose: () => void,
 ): HTMLElement {

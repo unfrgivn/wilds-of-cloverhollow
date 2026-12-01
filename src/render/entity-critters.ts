@@ -1,8 +1,6 @@
 import { Assets, Container, Sprite, Spritesheet, Texture } from "pixi.js";
-import {
-  npcFacing, presentCritters,
-  type Area, type Direction, type Point, type State, type World,
-} from "../core";
+import { npcFacing, presentCritters,
+  type Area, type Direction, type Point, type State, type World } from "../core";
 import { ambientFor, type AmbientFlyer } from "../content/ambient";
 import { flyerAt } from "./ambient";
 import type { Rect } from "./area-view";
@@ -10,12 +8,9 @@ import { makeShadowSprite, placeAura } from "./battle-view";
 import { interpolatePoint } from "./camera";
 import { composePose, idleBreathing, NEUTRAL_POSE } from "./motion";
 import { sanctuaryCritterHopPose } from "./micro-delights";
-import {
-  computeCritterShadow, computeFlyerVisual, computeRoamerBobAndFacing,
-  type ShadowTransform,
-} from "./overworld-render";
+import { computeCritterShadow, computeFlyerVisual, computeRoamerBobAndFacing,
+  type ShadowTransform } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
-
 export type EntityLayerContainers = {
   depth: Container; shadowLayer: Container; ambientLayer: Container; emissiveLayer: Container;
 };

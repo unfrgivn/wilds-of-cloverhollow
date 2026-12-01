@@ -1,5 +1,4 @@
 import type { Point } from "../core";
-
 export const RESTORATION_ZONE_IDS = [
   "plaza", "park", "bay", "pass", "woods", "school", "hills", "cavern", "enchanted",
 ] as const;
@@ -21,13 +20,10 @@ export type RestorationZoneSpec = {
   readonly ringColor: number; readonly ringAccent: number;
   readonly decals: readonly RestorationDecalSpec[];
 };
-
 function decal(
   id: string, x: number, y: number, chaosFrame: ChaosDecalFrame, bloomFrame: BloomDecalFrame,
-  options?: {
-    scale?: number; chaosAlpha?: number; bloomAlpha?: number;
-    chaosRotation?: number; bloomRotation?: number; chaosTint?: number; bloomTint?: number;
-  },
+  options?: { scale?: number; chaosAlpha?: number; bloomAlpha?: number; chaosRotation?: number;
+    bloomRotation?: number; chaosTint?: number; bloomTint?: number },
 ): RestorationDecalSpec {
   const isDew = bloomFrame === "bloom_sunbeam_dew";
   return {
@@ -39,13 +35,7 @@ function decal(
     bloomBlend: isDew ? "add" : "normal", bloomTint: options?.bloomTint ?? 0xffffff,
   };
 }
-
-/**
- * Curated ground decal placements across Cloverhollow's 9 signature regions.
- * Every point is verified inside its area's walkable polygon with strict
- * clearance from painted prop silhouettes, footprints, blockers, triggers,
- * spawns, NPC body boxes, and set-piece critters.
- */
+/** Curated ground decal placements across Cloverhollow's 9 signature regions (walkable). */
 export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZoneSpec>> = {
   plaza: {
     id: "plaza", anchor: { x: 960, y: 740 }, ringColor: 0xdc8ee6, ringAccent: 0x6ed4b2,

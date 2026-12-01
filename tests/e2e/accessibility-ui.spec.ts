@@ -178,7 +178,12 @@ test.describe("Accessibility, Settings, Contrast, and Responsive UI", () => {
   test(
     "Reduced Motion suppresses puffs and ambient motion, and interactive UI disables selection",
     { tag: "@smoke" },
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
+      const consoleErrors: string[] = [];
+      page.on("console", (msg) => {
+        if (msg.type() === "error") consoleErrors.push(msg.text());
+      });
+      page.on("pageerror", (err) => consoleErrors.push(String(err)));
       await page.setViewportSize({ width: 1280, height: 720 });
       const readUserSelect = async (selector: string): Promise<string> =>
         page
@@ -253,7 +258,44 @@ test.describe("Accessibility, Settings, Contrast, and Responsive UI", () => {
       await expect(page.locator(".sticker-choice").first()).toBeVisible();
       expect(await readUserSelect(".sticker-choice")).toBe("none");
 
-      await page.evaluate(() => window.__cloverhollow?.settings.setReducedMotion(false));
+      // Live battle under Reduced Motion keeps data-reduced-motion="on" and steady VFX/HUD.
+      await page.evaluate(() => {
+        window.__cloverhollow?.settings.setReducedMotion(true);
+        window.__cloverhollow?.settings.setGentleTiming(true);
+      });
+      await resetPaused(page, "plaza", 1);
+      await enterFrogBattleCommand(page);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.dataset.reducedMotion))
+        .toBe("on");
+      await page.keyboard.down("Enter");
+      await step(page, 1);
+      await page.keyboard.up("Enter");
+      await step(page, 4);
+      const rmBattle = await readBattle(page);
+      expect(rmBattle?.phase).toBe("result");
+      expect(rmBattle?.lastGrade).toBe("great");
+      const rmInfo = await renderInfo(page);
+      expect(rmInfo.battle?.vfxCount ?? 0).toBeGreaterThanOrEqual(8);
+      await expect(page.locator(".battle-hud")).toBeVisible();
+      await expect(page.locator(".battle-calm")).toBeVisible();
+      await expect(page.locator(".sticker-dialogue")).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.dataset.reducedMotion),
+      ).toBe("on");
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
+        await page.screenshot({
+          path: "art/review/m606-battle-reduced-motion-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+      expect(consoleErrors).toEqual([]);
+
+      await page.evaluate(() => {
+        window.__cloverhollow?.settings.setGentleTiming(false);
+        window.__cloverhollow?.settings.setReducedMotion(false);
+      });
     },
   );
 

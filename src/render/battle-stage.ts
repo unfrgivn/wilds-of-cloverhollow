@@ -155,8 +155,11 @@ export function evaluateFluteCameo(input: {
   faeX: number;
   faeY: number;
   party: World["party"];
+  reducedMotion?: boolean;
 }): { actors: FluteCameoActor[]; sparkles: FluteCameoSparkle[] } {
-  const { ids, showingFluteLine, cameoElapsed, tick, faeX, faeY, party } = input;
+  const {
+    ids, showingFluteLine, cameoElapsed, tick, faeX, faeY, party, reducedMotion = false,
+  } = input;
   const active =
     (showingFluteLine || (cameoElapsed >= 0 && cameoElapsed < FLUTE_CAMEO_DURATION)) &&
     ids.length > 0;
@@ -172,7 +175,7 @@ export function evaluateFluteCameo(input: {
     const content = party[id];
     if (content === undefined) return;
     const baseScale = ((content.scale ?? 0.5) / 0.5) * 0.72;
-    const hopY = -Math.abs(Math.sin((tick + idx * 4) / 6)) * 16;
+    const hopY = reducedMotion ? 0 : -Math.abs(Math.sin((tick + idx * 4) / 6)) * 16;
     const cameoX = faeX + 106 + idx * 48;
     const cameoY = faeY + 16 - idx * 8;
     const lift = liftShadowScale(hopY);
@@ -182,7 +185,7 @@ export function evaluateFluteCameo(input: {
       x: cameoX,
       y: cameoY,
       hopY,
-      rotation: Math.sin((tick + idx * 4) / 6) * 0.08,
+      rotation: reducedMotion ? 0 : Math.sin((tick + idx * 4) / 6) * 0.08,
       baseScale,
       alpha: cameoAlpha,
       shadowWidth,
@@ -190,12 +193,12 @@ export function evaluateFluteCameo(input: {
       shadowAlpha: 0.3 * cameoAlpha * lift,
     });
     for (let s = 0; s < 4; s += 1) {
-      const angle = (s / 4) * Math.PI * 2 + tick * 0.14 + idx;
+      const angle = (s / 4) * Math.PI * 2 + (reducedMotion ? 0 : tick * 0.14) + idx;
       sparkles.push({
         x: cameoX + Math.cos(angle) * 34,
         y: cameoY - 46 + hopY * 0.5 + Math.sin(angle) * 20,
         scale: 0.42 + (s % 2) * 0.16,
-        rotation: tick * 0.1 + s,
+        rotation: reducedMotion ? 0 : tick * 0.1 + s,
         alpha: 0.94 * cameoAlpha,
         tint: s % 2 === 0 ? 0x67d5c4 : 0xf5b82e,
       });

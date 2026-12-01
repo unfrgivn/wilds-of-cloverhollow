@@ -192,24 +192,15 @@ export function applySoothedAndReward(
   let auraScaleBoost = 1;
   if (battle.phase === "soothed") {
     auraScaleBoost = 1 + clamp01(battle.phaseTicks / 30) * 0.45;
-    if (reducedMotion) {
-      for (let i = 0; i < 6; i += 1) {
-        const angle = -Math.PI * 0.88 + (i / 5) * Math.PI * 0.76;
-        emitVfx(vfx, {
-          texture: "heart", anchor: "critter", offsetX: Math.cos(angle) * 68,
-          offsetY: Math.sin(angle) * 56 - 16, scale: 0.56, alpha: 0.82,
-          tint: RAINBOW_HEARTS[i % RAINBOW_HEARTS.length] ?? 0xff9bb8,
-        });
-      }
-    } else {
+    if (!reducedMotion) {
       const bounce =
         Math.abs(Math.sin(battle.phaseTicks / 7)) * Math.max(0, 1 - battle.phaseTicks / 36);
       critter = composePose(critter, {
         offsetX: 0, offsetY: -bounce * 10, scaleX: 1 - bounce * 0.03, scaleY: 1 + bounce * 0.04,
         rotation: 0,
       });
-      radialBurst(vfx, "critter", battle.phaseTicks, 7, 9, 108, 36);
     }
+    radialBurst(vfx, "critter", battle.phaseTicks, 7, 9, 108, 36, reducedMotion);
   }
   if (battle.phase === "soothed" || battle.phase === "reward") {
     for (let i = 0; i < 8; i += 1) {

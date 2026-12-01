@@ -172,8 +172,8 @@ export function computeBattleChoreography(
         },
         {
           texture: "sparkle", blend: "add", anchor: "critter", offsetX: 0, offsetY: -8,
-          scaleX: 1.35, scaleY: 1.35, rotation: battle.phaseTicks * 0.25, alpha: 0.98,
-          tint: 0xfff3a8,
+          scaleX: 1.35, scaleY: 1.35, rotation: reducedMotion ? 0 : battle.phaseTicks * 0.25,
+          alpha: 0.98, tint: 0xfff3a8,
         },
       );
     }
@@ -191,7 +191,7 @@ export function computeBattleChoreography(
       }
       const hearts = battle.answered ? 8 : 5;
       const sparkles = battle.answered ? 8 : 5;
-      radialBurst(vfx, "critter", battle.phaseTicks, hearts, sparkles, 86, 32);
+      radialBurst(vfx, "critter", battle.phaseTicks, hearts, sparkles, 86, 32, reducedMotion);
     } else if (battle.lastGrade === "good") {
       if (!hitStop) {
         critter = composePose(critter, {
@@ -203,9 +203,9 @@ export function computeBattleChoreography(
         });
       }
       const hearts = battle.answered ? 4 : 0;
-      radialBurst(vfx, "critter", battle.phaseTicks, hearts, 4, 72, 28);
+      radialBurst(vfx, "critter", battle.phaseTicks, hearts, 4, 72, 28, reducedMotion);
     } else if (battle.lastGrade === "miss") {
-      if (!hitStop) {
+      if (!hitStop && !reducedMotion) {
         const decay = Math.max(0, 1 - u);
         critter = composePose(critter, {
           offsetX: 0,

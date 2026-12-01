@@ -157,6 +157,6 @@ export function applyFaeBurstReaction(
   const nextFae = composePose(fae, {
     offsetX: 0, offsetY: -6 * arc, scaleX: 1 - 0.03 * arc, scaleY: 1 + 0.04 * arc, rotation: 0,
   });
-  radialBurst(vfx, "fae", battle.phaseTicks, 0, 4, 48, 22);
+  radialBurst(vfx, "fae", battle.phaseTicks, 0, 4, 48, 22, reducedMotion);
   return { fae: nextFae, tintFlash: 0, stageShake };
 }

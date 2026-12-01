@@ -44,9 +44,10 @@ export function emitVfx(vfx: BattleVfxParticle[], spec: VfxSpec): void {
 export function radialBurst(
   vfx: BattleVfxParticle[], anchor: BattleVfxAnchor, phaseTicks: number,
   heartCount: number, sparkleCount: number, radius: number, duration: number,
+  reducedMotion = false,
 ): void {
-  const u = clamp01((phaseTicks + 3) / duration);
-  const fade = Math.max(0, 1 - u * u);
+  const u = reducedMotion ? 0.5 : clamp01((phaseTicks + 3) / duration);
+  const fade = reducedMotion ? 0.85 : Math.max(0, 1 - u * u);
   if (fade <= 0.02) return;
   for (let i = 0; i < heartCount; i += 1) {
     const angle = -Math.PI * 0.9 + (i / Math.max(1, heartCount - 1)) * Math.PI * 0.8 +
@@ -56,7 +57,7 @@ export function radialBurst(
     emitVfx(vfx, {
       texture: "heart", anchor, offsetX: Math.cos(angle) * dist,
       offsetY: Math.sin(angle) * dist - u * 24, scale,
-      rotation: Math.sin(u * 4 + i) * 0.22, alpha: 0.92 * fade,
+      rotation: reducedMotion ? 0 : Math.sin(u * 4 + i) * 0.22, alpha: 0.92 * fade,
       tint: RAINBOW_HEARTS[i % RAINBOW_HEARTS.length] ?? 0xff9bb8,
     });
   }
@@ -66,7 +67,8 @@ export function radialBurst(
     const scale = (0.42 + (i % 3) * 0.14) * (1 - u * 0.3);
     emitVfx(vfx, {
       texture: "sparkle", blend: "add", anchor, offsetX: Math.cos(angle) * dist,
-      offsetY: Math.sin(angle) * dist * 0.8 - u * 14, scale, rotation: u * 1.2 + i * 0.7,
+      offsetY: Math.sin(angle) * dist * 0.8 - u * 14, scale,
+      rotation: reducedMotion ? 0 : u * 1.2 + i * 0.7,
       alpha: 0.95 * fade, tint: SPARKLE_TINTS[i % SPARKLE_TINTS.length] ?? 0xfff099,
     });
   }
@@ -119,7 +121,8 @@ export function applySnackTheater(
         offsetX: (i - 2) * 22 + Math.sin(su * Math.PI * 2 + i) * 7,
         offsetY: 18 - su * 82 - (i % 2) * 10,
         scale: (0.44 + (i % 3) * 0.1) * (0.7 + Math.sin(su * Math.PI) * 0.4),
-        rotation: su * 1.6 + i * 0.5, alpha: 0.94 * Math.sin(su * Math.PI), tint,
+        rotation: reducedMotion ? 0 : su * 1.6 + i * 0.5,
+        alpha: 0.94 * Math.sin(su * Math.PI), tint,
       });
     }
     return { fae, critter };
@@ -165,7 +168,11 @@ export function applySnackTheater(
       offsetX: Math.sin(progress * 5 + i) * 8,
       offsetY: -Math.sin(progress * Math.PI) * (isFav ? 62 : 44) + ((i % 3) - 1) * 12,
       scale: baseScale * (0.72 + Math.sin(progress * Math.PI) * 0.35),
-      rotation: isHeart ? Math.sin(progress * 4 + i) * 0.22 : progress * 2.2 + i,
+      rotation: reducedMotion
+        ? 0
+        : isHeart
+          ? Math.sin(progress * 4 + i) * 0.22
+          : progress * 2.2 + i,
       alpha: 0.96 * Math.sin(progress * Math.PI), tint,
     });
   }
@@ -175,16 +182,7 @@ export function applySnackTheater(
       scale: reducedMotion ? 1.5 : 1.4 + munchArc * 0.25,
       alpha: reducedMotion ? 0.34 : 0.38 * (0.35 + 0.65 * munchArc), tint: 0xffe484,
     });
-    if (reducedMotion) {
-      for (let i = 0; i < 6; i += 1) {
-        const angle = -Math.PI * 0.88 + (i / 5) * Math.PI * 0.76;
-        emitVfx(vfx, {
-          texture: "heart", anchor: "critter", offsetX: Math.cos(angle) * 62,
-          offsetY: Math.sin(angle) * 52 - 14, scale: 0.56, alpha: 0.82,
-          tint: FAVOURITE_HEART_TINTS[i % FAVOURITE_HEART_TINTS.length] ?? 0xffd859,
-        });
-      }
-    } else radialBurst(vfx, "critter", phaseTicks, 6, 6, 84, 34);
+    radialBurst(vfx, "critter", phaseTicks, 6, 6, 84, 34, reducedMotion);
   }
   return { fae, critter };
 }

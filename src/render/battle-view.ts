@@ -225,7 +225,7 @@ export class BattleViewController {
         tick: state.tick, reducedMotion,
       });
       const cameoSparkles = this.stage.renderFluteCameo(
-        state, battle, faeX, faeY, this.battlePartySprites,
+        state, battle, faeX, faeY, this.battlePartySprites, reducedMotion,
       );
       this.stage.renderVfx(choreo.vfx, cameoSparkles, {
         fae: { x: faeX, y: faeY - 72 }, critter: critterAnchor, party: partyAnchors,

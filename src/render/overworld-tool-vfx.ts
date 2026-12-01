@@ -23,7 +23,16 @@ export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly 
 };
 export const isToolBurstKind = (kind: string): kind is OverworldToolBurstKind =>
   Object.prototype.hasOwnProperty.call(TOOL_BURST_TINTS, kind);
+export const PARTY_CELEBRATION_TOOL_BURSTS: ReadonlySet<OverworldToolBurstKind> = new Set([
+  "party-join", "heart-shared", "skill-learned", "encore-trophy",
+  "encore-win", "keepsake-found", "arcade-best",
+]);
+export const CELEBRATION_COMPANION_ECHO_COUNT = 3;
+export const MAX_CELEBRATION_COMPANIONS = 3;
 type Lane = readonly [number, number, number, number, number, number, ("sparkle" | "heart")?];
+const COMPANION_ECHO_LANES: readonly Lane[] = [
+  [-34, -26, 24, -5, 0.66, 0], [34, -28, 26, 5, 0.66, 2], [0, -68, 28, 3, 0.7, 1, "heart"],
+];
 type RingSpec = readonly [number, number, number, number, number, number, number, number];
 type GlowSpec = readonly [number, number, number, number, number, number, number];
 type BurstProfile = { glow: GlowSpec; ring: RingSpec; ring2?: RingSpec; lanes: readonly Lane[] };
@@ -107,7 +116,7 @@ const pushRing = (
 /** Pure zero-Pixi evaluator for overworld tool, arcade, encore, rewind, keepsake & heart bursts. */
 export function emitToolBurst(
   out: OverworldHealParticle[], anchor: Point, elapsed: number, kind: OverworldToolBurstKind,
-  reducedMotion: boolean,
+  reducedMotion: boolean, companions?: readonly Point[],
 ): void {
   if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= TOOL_BURST_TICKS) return;
   const rem = TOOL_BURST_TICKS - elapsed; const cy = anchor.y - BODY_CENTER_OFFSET_Y;
@@ -135,5 +144,26 @@ export function emitToolBurst(
     const rot = (i % 2 === 0 ? 1 : -1) * (isLasso ? 0.22 : 0.16) * Math.sin(elapsed * 0.24 + i);
     out.push({ sprite, x: anchor.x + dx + sway, y: cy + dy0 + dy, scale: scale * wave,
       alpha: 0.96 * env, tint, rotation: rot });
+  }
+  if (companions === undefined || companions.length === 0) return;
+  if (!PARTY_CELEBRATION_TOOL_BURSTS.has(kind)) return;
+  const count = Math.min(MAX_CELEBRATION_COMPANIONS, companions.length);
+  for (let c = 0; c < count; c += 1) {
+    const comp = companions[c]; if (comp === undefined) continue;
+    const ccy = comp.y - BODY_CENTER_OFFSET_Y;
+    for (let i = 0; i < COMPANION_ECHO_LANES.length; i += 1) {
+      const l = COMPANION_ECHO_LANES[i]; if (l === undefined) continue;
+      const [dx, dy0, rise, spread, scale, tintIdx, kindSprite] = l;
+      const sprite = kindSprite ?? "sparkle";
+      const tint = tints[(tintIdx + c) % tints.length] ?? tints[0] ?? 0xc9b4f7;
+      if (reducedMotion) { out.push({ sprite, x: comp.x + dx, y: ccy + dy0 - rise * 0.35, scale,
+        alpha: 0.9 * env, tint, rotation: 0 }); continue; }
+      const phase = i * 1.6 + (c + 1) * 1.1;
+      const wave = 0.88 + 0.14 * Math.sin(elapsed * 0.34 + phase);
+      const sway = Math.sin(p * Math.PI * 2 + phase) * spread;
+      const rot = ((i + c) % 2 === 0 ? 1 : -1) * 0.14 * Math.sin(elapsed * 0.24 + phase);
+      out.push({ sprite, x: comp.x + dx + sway, y: ccy + dy0 - ease * rise, scale: scale * wave,
+        alpha: 0.94 * env, tint, rotation: rot });
+    }
   }
 }

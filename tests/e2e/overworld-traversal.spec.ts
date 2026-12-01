@@ -482,6 +482,8 @@ test.describe("overworld traversal and area effects", () => {
         if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
         inkObj.variablesState.ate_breakfast = true;
         inkObj.variablesState.has_lantern = true;
+        inkObj.variablesState.sue_joined = true;
+        inkObj.variablesState.jordan_joined = true;
         for (const key of [
           "gem_park", "gem_bay", "gem_trail", "gem_pass", "gem_cavern", "gem_woods", "gem_hills",
         ]) {
@@ -495,11 +497,44 @@ test.describe("overworld traversal and area effects", () => {
         st.dialogue = null;
         st.wild = [];
         st.stickers = [];
+        st.party = [
+          {
+            id: "maddie",
+            xp: 0,
+            x: 492,
+            y: 356,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          },
+          {
+            id: "sue",
+            xp: 0,
+            x: 590,
+            y: 356,
+            facing: "left",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          },
+          {
+            id: "jordan",
+            xp: 0,
+            x: 642,
+            y: 368,
+            facing: "left",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          },
+        ];
         const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
         return res === true;
       });
       expect(seeded).toBe(true);
       await step(page, 4);
+      await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
 
       const startTick = await page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0);
       await page.evaluate(() => window.__cloverhollow?.resume());
@@ -522,7 +557,7 @@ test.describe("overworld traversal and area effects", () => {
         const info = await renderInfo(page);
         if (info.healBurst.active && info.healBurst.kind === "gem-found") {
           expect(info.healBurst).toMatchObject({ active: true, kind: "gem-found" });
-          expect(info.healBurst.particles).toBeGreaterThan(0);
+          expect(info.healBurst.particles).toBeGreaterThanOrEqual(15);
           sawGemBurst = true;
           break;
         }
@@ -578,6 +613,115 @@ test.describe("overworld traversal and area effects", () => {
       await expect(toast).toHaveClass(/is-paused/);
       await page.keyboard.press("Enter");
       await expect(toast).toBeHidden();
+
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        await page.evaluate(() => window.__cloverhollow?.pause());
+        const passSeeded = await page.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (raw === undefined) return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          if (typeof st.ink !== "string") return false;
+          const inkObj: unknown = JSON.parse(st.ink);
+          if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+          inkObj.variablesState.has_lasso = true;
+          inkObj.variablesState.sue_joined = true;
+          inkObj.variablesState.jordan_joined = true;
+          inkObj.variablesState.gem_pass = false;
+          st.ink = JSON.stringify(inkObj);
+          st.area = "pass";
+          st.player = { x: 680, y: 908 };
+          st.facing = "down";
+          st.lantern = false;
+          st.dialogue = null;
+          st.wild = [];
+          delete st.cutscene;
+          st.cutscenesSeen = ["milo-hood-drop", "sue-bay-intro", "jordan-pass-intro"];
+          st.party = [
+            {
+              id: "maddie",
+              xp: 0,
+              x: 616,
+              y: 888,
+              facing: "down",
+              motion: { distance: 0, moving: false },
+              stillTicks: 0,
+              trail: [],
+            },
+            {
+              id: "sue",
+              xp: 0,
+              x: 550,
+              y: 884,
+              facing: "down",
+              motion: { distance: 0, moving: false },
+              stillTicks: 0,
+              trail: [],
+            },
+            {
+              id: "jordan",
+              xp: 0,
+              x: 484,
+              y: 880,
+              facing: "down",
+              motion: { distance: 0, moving: false },
+              stillTicks: 0,
+              trail: [],
+            },
+          ];
+          const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+          return res === true;
+        });
+        expect(passSeeded).toBe(true);
+        await step(page, 2);
+        await page.evaluate(() => window.__cloverhollow?.resume());
+        let sawPassBurst = false;
+        for (let i = 0; i < 30; i += 1) {
+          const info = await renderInfo(page);
+          const dlgOpen = await page.evaluate(
+            () => window.__cloverhollow?.getState().dialogue !== null,
+          );
+          if (info.healBurst.active && info.healBurst.kind === "gem-found" && !dlgOpen) {
+            expect(info.healBurst).toMatchObject({
+              active: true,
+              kind: "gem-found",
+              particles: 19,
+            });
+            sawPassBurst = true;
+            break;
+          }
+          await page.keyboard.down("Enter");
+          await page.waitForTimeout(35);
+          await page.keyboard.up("Enter");
+          await page.waitForTimeout(45);
+        }
+        expect(sawPassBurst).toBe(true);
+        await page.evaluate(() => window.__cloverhollow?.pause());
+        await page.keyboard.down("ArrowUp");
+        await step(page, 6);
+        await page.keyboard.up("ArrowUp");
+        await page.keyboard.down("ArrowDown");
+        await step(page, 1);
+        await page.keyboard.up("ArrowDown");
+        await step(page, 2);
+        const peakPassBurst = (await renderInfo(page)).healBurst;
+        expect(peakPassBurst).toMatchObject({ active: true, kind: "gem-found", particles: 19 });
+        await expect(toast).toBeVisible();
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".gem-toast");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m653-party-star-gem-burst-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
       expect(errors).toEqual([]);
     },
   );

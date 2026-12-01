@@ -20605,5 +20605,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts` and Chromium + WebKit domain e2e (`minigames`, `economy-clubhouse`, `dialogue-cutscenes`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `426/426` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.24 kB < 360 kB`, max app chunk `render-engine` `436.54 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 53/53 Chromium & WebKit (`minigames`, `economy-clubhouse`, `dialogue-cutscenes`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 655: 100% Whole-Party Overworld Celebration Echo VFX Closure Across All 8 Major Milestones (`"gem-found"`, `"party-join"`, `"heart-shared"`, `"skill-learned"`, `"encore-trophy"`, `"encore-win"`, `"keepsake-found"`, `"arcade-best"` in `src/render/overworld-tool-vfx.ts`, `src/render/overworld-heal-vfx.ts`) **Status:** ✅ Completed (2026-12-01)
+- Completes whole-party overworld celebration VFX parity so EVERY major milestone bursts
+  across Fae AND up to 3 companions standing beside her (joining `level-up`, `rest-heal`,
+  and `ribbon-earned` while keeping personal tools cleanly focused on Fae alone):
+  - **Whole-Party Celebration Echoes (`src/render/overworld-tool-vfx.ts` `169 <= 180`,
+    `src/render/overworld-heal-vfx.ts` `169 < 170`):** exported
+    `PARTY_CELEBRATION_TOOL_BURSTS` (`party-join`, `heart-shared`, `skill-learned`,
+    `encore-trophy`, `encore-win`, `keepsake-found`, `arcade-best`),
+    `CELEBRATION_COMPANION_ECHO_COUNT = 3`, and `MAX_CELEBRATION_COMPANIONS = 3`; extended
+    `emitToolBurst` & `"gem-found"` backwards-compatibly (`3` palette-matched perimeter
+    sparkles + crown heart per companion up to `19 <= 32` pooled sprites, zero companion
+    echoes on all 7 personal tools, strict `rotation: 0` & tick-invariant Reduced-Motion
+    parity, reusing the existing 32-sprite `overworld:heal-burst` pool with zero new Pixi
+    containers or idle draw calls).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`, `src/ui/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/story/party-roster.test.ts`,
+  `tests/unit/economy/garden-workbench.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts` + `tests/e2e/battle-systems.spec.ts`, review
+  capture strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m653-party-star-gem-burst-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 427 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.28 kB`, max non-vendor
+  `437.50 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 20/20 Chromium & WebKit
+  `overworld-traversal`, and 7/7 Chromium `battle-systems` + `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

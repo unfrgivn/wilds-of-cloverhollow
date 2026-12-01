@@ -798,6 +798,49 @@ describe("party joined celebration toast, party-join VFX, CSS a11y, and src gate
       expect(rmEarly[i]?.x).toBe(rmMid[i]?.x);
       expect(rmEarly[i]?.y).toBe(rmMid[i]?.y);
     }
+
+    // Milestone 653: multi-anchor party-join echoes frame newly joined friends alongside Fae.
+    const maddie = { x: 1330, y: 288 };
+    const sue = { x: 1470, y: 286 };
+    const jordan = { x: 1538, y: 294 };
+    const trio = computeOverworldHealBurst([anchor, maddie, sue], 6, "party-join", false);
+    const quartet = computeOverworldHealBurst(
+      [anchor, maddie, sue, jordan],
+      6,
+      "party-join",
+      false,
+    );
+    expect(trio).toHaveLength(15);
+    expect(quartet).toHaveLength(18);
+    expect(quartet.slice(0, 9)).toEqual(normal);
+    for (const [idx, comp] of [maddie, sue, jordan].entries()) {
+      const compEchoes = quartet.slice(9 + idx * 3, 12 + idx * 3);
+      expect(compEchoes.filter((p) => p.sprite === "sparkle")).toHaveLength(2);
+      expect(compEchoes.filter((p) => p.sprite === "heart")).toHaveLength(1);
+      const faceCenterY = comp.y - 36 - 30;
+      for (const p of compEchoes) {
+        expect(TOOL_BURST_TINTS["party-join"]).toContain(p.tint);
+        const nearFace = Math.abs(p.x - comp.x) < 26 && Math.abs(p.y - faceCenterY) < 20;
+        expect(nearFace).toBe(false);
+      }
+    }
+    const rmPartyEarly = computeOverworldHealBurst(
+      [anchor, maddie, sue, jordan],
+      4,
+      "party-join",
+      true,
+    );
+    const rmPartyMid = computeOverworldHealBurst(
+      [anchor, maddie, sue, jordan],
+      14,
+      "party-join",
+      true,
+    );
+    expect(rmPartyEarly).toHaveLength(18);
+    expect(rmPartyEarly.every((p) => p.rotation === 0)).toBe(true);
+    expect(rmPartyEarly.map((p) => [p.sprite, p.x, p.y, p.scale])).toEqual(
+      rmPartyMid.map((p) => [p.sprite, p.x, p.y, p.scale]),
+    );
   });
 
   it("routes chunks cleanly, satisfies party-toast CSS a11y, and holds <=390-line src gate", () => {

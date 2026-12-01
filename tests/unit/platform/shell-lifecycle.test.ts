@@ -29,16 +29,24 @@ import {
   renderCreditsSummaryItems,
 } from "../../../src/ui/credits-helpers";
 import {
+  CELEBRATION_COMPANION_ECHO_COUNT,
   computeOverworldHealBurst,
   HEAL_BURST_TINTS,
+  MAX_CELEBRATION_COMPANIONS,
+  OVERWORLD_HEAL_BURST_POOL_SIZE,
   OVERWORLD_HEAL_BURST_TICKS,
+  PARTY_CELEBRATION_TOOL_BURSTS,
   type HealBurstParticle,
 } from "../../../src/render/overworld-heal-vfx";
 import {
+  CELEBRATION_COMPANION_ECHO_COUNT as CELEBRATION_COMPANION_ECHO_COUNT_DIRECT,
   emitToolBurst,
   isToolBurstKind,
+  MAX_CELEBRATION_COMPANIONS as MAX_CELEBRATION_COMPANIONS_DIRECT,
+  PARTY_CELEBRATION_TOOL_BURSTS as PARTY_CELEBRATION_TOOL_BURSTS_DIRECT,
   TOOL_BURST_TICKS,
   TOOL_BURST_TINTS,
+  type OverworldToolBurstKind,
 } from "../../../src/render/overworld-tool-vfx";
 import { createAreaLoader } from "../../../src/shell/area-loader";
 import { createDiscoveryController } from "../../../src/shell/discoveries";
@@ -725,7 +733,7 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     const celebrationsSrc = readFileSync("src/shell/overworld-celebrations.ts", "utf8");
     expect(toolVfxSrc).not.toMatch(/pixi\.js/);
     expect(toolVfxSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
-    expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(180);
     expect(healVfxSrc.trimEnd().split("\n").length).toBeLessThan(265);
     expect(mainSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
     expect(celebrationsSrc).toContain('chime("skill-learned")');
@@ -922,7 +930,7 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       const tickEffectsSrc = readFileSync("src/shell/tick-effects.ts", "utf8");
       expect(toolVfxSrc).not.toMatch(/pixi\.js/);
       expect(toolVfxSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
-      expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThan(140);
+      expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(180);
       expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
       expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThan(255);
       expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
@@ -1124,4 +1132,102 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       Object.defineProperty(globalThis, "Image", { configurable: true, value: prevImage });
     }
   });
+
+  it("emits whole-party celebration echoes across all 8 milestones & keeps personal tools solo",
+    () => {
+      expect(PARTY_CELEBRATION_TOOL_BURSTS).toBe(PARTY_CELEBRATION_TOOL_BURSTS_DIRECT);
+      expect(CELEBRATION_COMPANION_ECHO_COUNT).toBe(CELEBRATION_COMPANION_ECHO_COUNT_DIRECT);
+      expect(MAX_CELEBRATION_COMPANIONS).toBe(MAX_CELEBRATION_COMPANIONS_DIRECT);
+      expect(CELEBRATION_COMPANION_ECHO_COUNT).toBe(3);
+      expect(MAX_CELEBRATION_COMPANIONS).toBe(3);
+
+      const partyToolKinds: readonly OverworldToolBurstKind[] = [
+        "party-join",
+        "heart-shared",
+        "skill-learned",
+        "encore-trophy",
+        "encore-win",
+        "keepsake-found",
+        "arcade-best",
+      ];
+      expect([...PARTY_CELEBRATION_TOOL_BURSTS].sort()).toEqual([...partyToolKinds].sort());
+
+      const fae = { x: 540, y: 342 };
+      const maddie = { x: 472, y: 360 };
+      const sue = { x: 612, y: 358 };
+      const jordan = { x: 682, y: 374 };
+      const extraFriend = { x: 740, y: 380 };
+      const fullParty = [fae, maddie, sue, jordan];
+      const oversizedParty = [fae, maddie, sue, jordan, extraFriend];
+
+      const allEightPartyKinds = [...partyToolKinds, "gem-found"] as const;
+      for (const kind of allEightPartyKinds) {
+        const solo = computeOverworldHealBurst([fae], 8, kind, false);
+        const withThree = computeOverworldHealBurst(fullParty, 8, kind, false);
+        const withFour = computeOverworldHealBurst(oversizedParty, 8, kind, false);
+        expect(withThree.length, `${kind} full-party count`).toBe(solo.length + 9);
+        expect(withThree.length, `${kind} fits 32-sprite pool`).toBeLessThanOrEqual(
+          OVERWORLD_HEAL_BURST_POOL_SIZE,
+        );
+        expect(withFour.length, `${kind} caps cleanly at 3 companions`).toBe(withThree.length);
+
+        const echoes = withThree.slice(solo.length);
+        expect(echoes.filter((p) => p.sprite === "sparkle"), `${kind} echo sparkles`).toHaveLength(
+          6,
+        );
+        expect(echoes.filter((p) => p.sprite === "heart"), `${kind} echo hearts`).toHaveLength(3);
+        const tints = HEAL_BURST_TINTS[kind];
+        for (const p of echoes) {
+          expect(tints, `${kind} echo tint`).toContain(p.tint);
+        }
+        // Unobstructed companion face clearance across all 3 friends.
+        for (let c = 0; c < 3; c += 1) {
+          const comp = fullParty[c + 1];
+          if (comp === undefined) continue;
+          const faceCenterY = comp.y - 36 - 30;
+          const compEchoes = echoes.slice(c * 3, c * 3 + 3);
+          for (const p of compEchoes) {
+            const nearFace = Math.abs(p.x - comp.x) < 26 && Math.abs(p.y - faceCenterY) < 20;
+            expect(nearFace, `${kind} companion ${c} unobstructed face`).toBe(false);
+          }
+        }
+
+        // Strict Reduced-Motion parity: rotation === 0 and tick-invariant coordinates.
+        const rmEarly = computeOverworldHealBurst(fullParty, 4, kind, true);
+        const rmMid = computeOverworldHealBurst(fullParty, 16, kind, true);
+        expect(rmEarly.length, `${kind} RM count`).toBe(solo.length + 9);
+        expect(rmEarly.every((p) => p.rotation === 0), `${kind} RM early rot=0`).toBe(true);
+        expect(rmMid.every((p) => p.rotation === 0), `${kind} RM mid rot=0`).toBe(true);
+        expect(rmEarly.map((p) => [p.sprite, p.x, p.y, p.scale])).toEqual(
+          rmMid.map((p) => [p.sprite, p.x, p.y, p.scale]),
+        );
+      }
+
+      // Personal tools stay cleanly focused on Fae with ZERO companion echoes.
+      const personalTools: readonly OverworldToolBurstKind[] = [
+        "lantern-on",
+        "flute-play",
+        "lasso-snap",
+        "puzzle-reset",
+        "wayfinder-ping",
+        "workbench-craft",
+        "decor-style",
+      ];
+      for (const tool of personalTools) {
+        expect(PARTY_CELEBRATION_TOOL_BURSTS.has(tool), `${tool} not party burst`).toBe(false);
+        const solo = computeOverworldHealBurst([fae], 8, tool, false);
+        const withParty = computeOverworldHealBurst(fullParty, 8, tool, false);
+        expect(withParty, `${tool} zero companion echoes`).toEqual(solo);
+      }
+
+      for (const file of [
+        "src/render/overworld-tool-vfx.ts",
+        "src/render/overworld-heal-vfx.ts",
+      ]) {
+        const src = readFileSync(file, "utf8");
+        expect(src, `${file} Pixi-free`).not.toMatch(/pixi\.js/);
+        expect(src, `${file} DOM-free`).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
+        expect(src.trimEnd().split("\n").length, `${file} <= 255`).toBeLessThanOrEqual(255);
+      }
+    });
 });

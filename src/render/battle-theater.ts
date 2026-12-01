@@ -200,15 +200,30 @@ export function applySoothedAndReward(
         rotation: 0,
       });
     }
-    radialBurst(vfx, "critter", battle.phaseTicks, 7, 9, 108, 36, reducedMotion);
+    const burstStart = vfx.length;
+    radialBurst(vfx, "critter", battle.phaseTicks, 7, 9, 138, 36, reducedMotion);
+    for (let i = burstStart; i < vfx.length; i += 1) {
+      const p = vfx[i];
+      if (p === undefined) continue;
+      const dist = Math.hypot(p.offsetX, p.offsetY);
+      if (dist > 0.01 && dist < 118) {
+        const lift = 118 / dist;
+        p.offsetX *= lift;
+        p.offsetY *= lift;
+      }
+    }
   }
   if (battle.phase === "soothed" || battle.phase === "reward") {
+    const soothed = battle.phase === "soothed";
     for (let i = 0; i < 8; i += 1) {
       const tint = RELIEF_PETALS[i % RELIEF_PETALS.length] ?? 0xa8e6cf;
       const scale = 0.44 + (i % 3) * 0.14;
+      const baseX = soothed
+        ? (i % 2 === 0 ? -1 : 1) * (116 + (Math.floor(i / 2) % 2) * 32)
+        : ((i % 4) - 1.5) * 44;
       if (reducedMotion) {
         emitVfx(vfx, {
-          texture: "petal", anchor: "critter", offsetX: ((i % 4) - 1.5) * 44,
+          texture: "petal", anchor: "critter", offsetX: baseX,
           offsetY: -12 - Math.floor(i / 4) * 42 - (i % 2) * 14, scale, alpha: 0.72, tint,
         });
         continue;
@@ -216,7 +231,7 @@ export function applySoothedAndReward(
       const cycle = ((tick + i * 8 + 4) % 64) / 64;
       emitVfx(vfx, {
         texture: "petal", anchor: "critter",
-        offsetX: ((i % 4) - 1.5) * 44 + Math.sin(cycle * Math.PI * 2 + i * 1.4) * 18,
+        offsetX: baseX + Math.sin(cycle * Math.PI * 2 + i * 1.4) * 18,
         offsetY: 38 - cycle * 155, scale, rotation: Math.sin(cycle * Math.PI * 2 + i) * 0.65,
         alpha: 0.78 * Math.sin(cycle * Math.PI), tint,
       });

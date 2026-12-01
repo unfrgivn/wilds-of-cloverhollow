@@ -164,6 +164,8 @@ import {
   allocatePopupLane,
   classifyBattlePopup as classifyBattlePopupReexport,
   computeBattlePopupOffset,
+  createBattlePopupsLayer,
+  isBattlePopupClearPhase,
 } from "../../../src/ui/battle-popups";
 import {
   classifyBattlePopup as classifyBattlePopupDirect,
@@ -4417,5 +4419,256 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       const confettiLines = confettiSrc.trimEnd().split("\n").length;
       expect(confettiLines).toBeLessThanOrEqual(66);
       expect(confettiLines).toBeLessThan(70);
+
+      // 18. Milestone 661: Terminal-phase popup auto-clear + unobstructed critter-face &
+      // party-spanning victory confetti framing.
+      for (const terminal of ["soothed", "reward", "rest"] as const) {
+        expect(isBattlePopupClearPhase(terminal), terminal).toBe(true);
+      }
+      for (const activePhase of [
+        "intro",
+        "command",
+        "check",
+        "result",
+        "burst",
+        "burstResult",
+        "fizzle",
+        "run",
+        "talk",
+        undefined,
+      ] as const) {
+        expect(isBattlePopupClearPhase(activePhase), String(activePhase)).toBe(false);
+      }
+
+      // Sweep all 44 ticks + Reduced Motion for unobstructed critter perimeter & party spread.
+      for (let t = 0; t < 44; t += 1) {
+        const frameVfx: BattleVfxParticle[] = [];
+        emitSoothedConfettiVfx(frameVfx, t, false);
+        expect(frameVfx).toHaveLength(17);
+        const critterPieces = frameVfx.filter(
+          (p) => p.anchor === "critter" && p.texture !== "softGlow",
+        );
+        expect(critterPieces).toHaveLength(10);
+        for (const p of critterPieces) {
+          expect(Math.abs(p.offsetX), `critter tick=${t}`).toBeGreaterThanOrEqual(98);
+        }
+        const faePieces = frameVfx.filter((p) => p.anchor === "fae" && p.texture !== "softGlow");
+        expect(faePieces).toHaveLength(5);
+        expect(Math.min(...faePieces.map((p) => p.offsetX)), `fae minX tick=${t}`)
+          .toBeLessThanOrEqual(-90);
+      }
+      const critterRmPieces = confettiRmA.filter(
+        (p) => p.anchor === "critter" && p.texture !== "softGlow",
+      );
+      for (const p of critterRmPieces) expect(Math.abs(p.offsetX)).toBeGreaterThanOrEqual(98);
+      const faeRmPieces = confettiRmA.filter(
+        (p) => p.anchor === "fae" && p.texture !== "softGlow",
+      );
+      expect(Math.min(...faeRmPieces.map((p) => p.offsetX))).toBeLessThanOrEqual(-90);
+
+      // Whole-stage "soothed" choreography keeps ALL critter petals, hearts & sparkles outside
+      // the calmed critter's smiling face (hypot >= 98) across live ticks & Reduced Motion.
+      for (const reduced of [false, true]) {
+        for (const t of [0, 2, 8, 20, 32]) {
+          const choreoSoothed = computeBattleChoreography(
+            baseBattle({ phase: "soothed", phaseTicks: t }),
+            null,
+            t + 20,
+            partyIds,
+            partyCommands,
+            reduced,
+          );
+          const critterNonGlow = choreoSoothed.vfx.filter(
+            (p) => p.anchor === "critter" && p.texture !== "softGlow",
+          );
+          expect(critterNonGlow.length).toBeGreaterThanOrEqual(18);
+          for (const p of critterNonGlow) {
+            expect(
+              Math.hypot(p.offsetX, p.offsetY),
+              `soothed critter ${p.texture} tick=${t} rm=${String(reduced)}`,
+            ).toBeGreaterThanOrEqual(98);
+          }
+        }
+      }
+
+      // Runtime createBattlePopupsLayer sweeps stale pills on soothed / reward / rest while
+      // preserving active pills across normal command/result turns.
+      class PopupStubNode {
+        className = "";
+        textContent = "";
+        dataset: Record<string, string> = {};
+        readonly children: PopupStubNode[] = [];
+        parent: PopupStubNode | null = null;
+        private readonly attrs = new Map<string, string>();
+        private readonly styles = new Map<string, string>();
+        readonly style = {
+          setProperty: (name: string, value: string): void => {
+            this.styles.set(name, value);
+          },
+          getPropertyValue: (name: string): string => this.styles.get(name) ?? "",
+          removeProperty: (name: string): string => {
+            const prev = this.styles.get(name) ?? "";
+            this.styles.delete(name);
+            return prev;
+          },
+        };
+        setAttribute(name: string, value: string): void {
+          this.attrs.set(name, value);
+        }
+        getAttribute(name: string): string | null {
+          return this.attrs.get(name) ?? null;
+        }
+        append(...nodes: PopupStubNode[]): void {
+          for (const node of nodes) {
+            node.parent = this;
+            this.children.push(node);
+          }
+        }
+        remove(): void {
+          if (this.parent === null) return;
+          const idx = this.parent.children.indexOf(this);
+          if (idx >= 0) this.parent.children.splice(idx, 1);
+          this.parent = null;
+        }
+        addEventListener(): void {
+          /* no-op */
+        }
+      }
+
+      const prevDoc = globalThis.document;
+      const prevWin = globalThis.window;
+      let nextTimerId = 1;
+      const activeTimers = new Set<number>();
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: {
+          documentElement: { dataset: {} },
+          createElement: () => new PopupStubNode(),
+        },
+      });
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: {
+          innerHeight: 720,
+          setTimeout: () => {
+            const id = nextTimerId;
+            nextTimerId += 1;
+            activeTimers.add(id);
+            return id;
+          },
+          clearTimeout: (id: number) => {
+            activeTimers.delete(id);
+          },
+        },
+      });
+      try {
+        const parent = document.createElement("div");
+        const layer = createBattlePopupsLayer(parent);
+        const snapBase: BattlePopupSnapshot = {
+          battleKey: "fountain-frog",
+          calm: 40,
+          energy: 4,
+          magic: 2,
+          poppedCount: 0,
+          message: "Go!",
+          tick: 100,
+          phase: "command",
+          lastGrade: null,
+        };
+        layer.sync(snapBase);
+        expect(layer.root.children.length).toBe(0);
+
+        // Normal combat turn spawns calm + GREAT! pills.
+        const resultSnap: BattlePopupSnapshot = {
+          ...snapBase,
+          calm: 75,
+          tick: 110,
+          phase: "result",
+          lastGrade: "great",
+        };
+        layer.sync(resultSnap);
+        expect(layer.root.children.length).toBeGreaterThanOrEqual(2);
+        expect(activeTimers.size).toBe(layer.root.children.length);
+
+        // Returning to command preserves active pills.
+        const nextCmdSnap: BattlePopupSnapshot = {
+          ...resultSnap,
+          tick: 115,
+          phase: "command",
+        };
+        layer.sync(nextCmdSnap);
+        expect(layer.root.children.length).toBeGreaterThanOrEqual(2);
+
+        // Entering "soothed" sweeps every stale pill & timer cleanly.
+        const soothedSnap: BattlePopupSnapshot = {
+          ...nextCmdSnap,
+          tick: 120,
+          phase: "soothed",
+        };
+        layer.sync(soothedSnap);
+        expect(layer.root.children.length).toBe(0);
+        expect(activeTimers.size).toBe(0);
+
+        // Direct calm gain on "soothed" (e.g. Flute finish) is swept cleanly upon "reward".
+        const directFinishSnap: BattlePopupSnapshot = {
+          ...soothedSnap,
+          battleKey: "fountain-frog-2",
+          calm: 80,
+          tick: 200,
+          phase: "command",
+        };
+        layer.sync(directFinishSnap);
+        layer.sync({
+          ...directFinishSnap,
+          calm: 100,
+          fluteUsed: true,
+          tick: 205,
+          phase: "soothed",
+        });
+        expect(layer.root.children.length).toBeGreaterThanOrEqual(1);
+        layer.sync({
+          ...directFinishSnap,
+          calm: 100,
+          fluteUsed: true,
+          tick: 210,
+          phase: "reward",
+        });
+        expect(layer.root.children.length).toBe(0);
+        expect(activeTimers.size).toBe(0);
+
+        // Entering "rest" (defeat) sweeps BIG HIT! / TUCKERED OUT! cleanly.
+        const defeatBase: BattlePopupSnapshot = {
+          ...snapBase,
+          battleKey: "fountain-frog-3",
+          tick: 300,
+          phase: "burst",
+          restingCount: 1,
+        };
+        layer.sync(defeatBase);
+        layer.sync({
+          ...defeatBase,
+          tick: 305,
+          phase: "burstResult",
+          lastGrade: "miss",
+          restingCount: 2,
+        });
+        expect(layer.root.children.length).toBeGreaterThanOrEqual(2);
+        layer.sync({
+          ...defeatBase,
+          tick: 310,
+          phase: "rest",
+          lastGrade: "miss",
+          restingCount: 2,
+        });
+        expect(layer.root.children.length).toBe(0);
+        expect(activeTimers.size).toBe(0);
+      } finally {
+        Object.defineProperty(globalThis, "document", { configurable: true, value: prevDoc });
+        Object.defineProperty(globalThis, "window", { configurable: true, value: prevWin });
+      }
+
+      const popupsM661Src = readFileSync("src/ui/battle-popups.ts", "utf8");
+      expect(popupsM661Src.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+      expect(popupsM661Src).not.toMatch(/\.style\b/);
     });
 });

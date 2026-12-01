@@ -24,6 +24,8 @@ import {
   parseAreaTriggers,
 } from "../../../src/content/area-parsers-triggers";
 import { loadContent, parseGroundManifest } from "../../../src/content/load";
+import * as progressionParsersMod from "../../../src/content/progression-parsers";
+import * as progressionTreatsMod from "../../../src/content/progression-treats";
 import { parsePropCatalogue } from "../../../src/content/props";
 import { endingContentErrors, miloArcIntegrityErrors } from "../../../src/content/story-checks";
 import {
@@ -1075,5 +1077,20 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/content/area-parsers-triggers.ts"));
     expect(matchedAreaTriggers?.name).toBe("world-content");
+
+    // Milestone 595 / Track E19HN: pure zero-cycle progression-treats.ts split in world-content.
+    expect(progressionParsersMod.parseTreats).toBe(progressionTreatsMod.parseTreats);
+    expect(progressionParsersMod.parseEncoreContent).toBe(progressionTreatsMod.parseEncoreContent);
+    expect(progressionParsersMod.parseTreatBaskets).toBe(progressionTreatsMod.parseTreatBaskets);
+    const progParsersSrc = readFileSync("src/content/progression-parsers.ts", "utf8");
+    const progTreatsSrc = readFileSync("src/content/progression-treats.ts", "utf8");
+    expect(progParsersSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(progTreatsSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(progTreatsSrc).not.toMatch(/from\s+["']\.\/progression-parsers["']/);
+    expect(progParsersSrc).toContain('from "./progression-treats"');
+    const matchedProgTreats = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/content/progression-treats.ts"));
+    expect(matchedProgTreats?.name).toBe("world-content");
   });
 });

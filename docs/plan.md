@@ -19191,5 +19191,15 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map` + `overworld-traversal` + `accessibility-ui`
   (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 596: Journal Keyboard Navigation `Shift`-Safe `KeyB` (Charm Pins) & `KeyF` (Fullscreen Map) Hardening (`src/ui/journal-nav.ts`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`280`-Line) `src/` Modules (`src/core/roam-step.ts`, `src/content/progression-treats.ts`, `src/content/puzzle-parsers-parts.ts`) (Elevation Track E19HN) **Status:** ✅ Completed (2026-11-30)
+- Hardens Journal keyboard navigation (`src/ui/journal-nav.ts` `267 <= 280` lines) by guarding `KeyB` (Charm Pins toggle) with `!event.shiftKey` and `KeyF` (Fullscreen Map open) with `freshUnshifted` so `Shift+B` and `Shift+F` never accidentally toggle Charm Pins or open Fullscreen Map, permanently asserted in `tests/unit/platform/input-accessibility.test.ts`.
+- Lands three pure zero-cycle headroom splits off tied `#1` (`280`-line) `src/` modules:
+  1. `src/core/roam-step.ts` (`74 < 80` lines, 100% pure, auto-routed into `core-engine`), slimming `src/core/roam.ts` (`280 -> 212 < 225` lines) with reference-identical (`===`) `stepWild` re-export verified in `tests/unit/world/movement-navigation.test.ts`.
+  2. `src/content/progression-treats.ts` (`125 < 135` lines, auto-routed into `world-content`), slimming `src/content/progression-parsers.ts` (`280 -> 164 < 175` lines) with reference-identical (`===`) `parseTreats`, `parseEncoreContent`, and `parseTreatBaskets` re-exports verified in `tests/unit/world/content-integrity.test.ts`.
+  3. `src/content/puzzle-parsers-parts.ts` (`199 < 205` lines, auto-routed into `world-content`), slimming `src/content/puzzle-parsers.ts` (`280 -> 93 < 110` lines) while preserving 100% identical parsing across all 37 spatial puzzles, verified in `tests/unit/world/puzzles-tools.test.ts`.
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/world/movement-navigation.test.ts`, `tests/unit/world/content-integrity.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `puzzles-playground`, `overworld-traversal`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `404/404` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 86/86 Chromium & WebKit (`journal-map`, `puzzles-playground`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

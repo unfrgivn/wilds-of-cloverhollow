@@ -58,6 +58,9 @@ import {
 import { createInkState, runInk } from "../../../src/core/ink";
 import * as geometry from "../../../src/core/geometry";
 import * as geometryPolygons from "../../../src/core/geometry-polygons";
+import * as roamMod from "../../../src/core/roam";
+import * as roamStepMod from "../../../src/core/roam-step";
+import { chunkGroups } from "../../../vite.config";
 import {
   auditAreaNavigation,
   buildNavField,
@@ -1178,5 +1181,18 @@ describe("roaming critters, sneak attacks, and enemy ambushes", () => {
     expect(geomSrc.trimEnd().split("\n").length).toBeLessThan(230);
     expect(polySrc.trimEnd().split("\n").length).toBeLessThan(165);
     expect(polySrc).not.toMatch(/from\s+["']\.\/geometry["']/);
+
+    // Milestone 595 / Track E19HN: pure zero-cycle roam-step.ts headroom split in core-engine.
+    expect(roamMod.stepWild).toBe(roamStepMod.stepWild);
+    const roamSrc = readFileSync("src/core/roam.ts", "utf8");
+    const roamStepSrc = readFileSync("src/core/roam-step.ts", "utf8");
+    expect(roamSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(roamStepSrc.trimEnd().split("\n").length).toBeLessThan(85);
+    expect(roamStepSrc).not.toMatch(/from\s+["']\.\/roam["']/);
+    expect(roamSrc).toContain('from "./roam-step"');
+    const matchedRoamStep = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/roam-step.ts"));
+    expect(matchedRoamStep?.name).toBe("core-engine");
   });
 });

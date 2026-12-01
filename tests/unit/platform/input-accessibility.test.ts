@@ -2104,6 +2104,16 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       "{ if (!event.repeat) closeFieldNote(); return swallow(); }",
     );
 
+    // Milestone 595 / Track E19HN: Journal Keyboard Navigation Shift-Safe KeyB & KeyF Hardening.
+    expect(journalNavSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(journalNavSrc).toContain(
+      "!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&\n" +
+        '      event.code === "KeyB" && host.togglePins?.() === true',
+    );
+    expect(journalNavSrc).toContain(
+      '(freshUnshifted && event.code === "KeyF" && host.openFullscreenMap?.() === true)',
+    );
+
     expect(violations).toEqual([]);
   });
 });

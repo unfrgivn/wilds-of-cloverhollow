@@ -68,19 +68,16 @@ export function createJournal(root: HTMLElement): JournalControl {
   const camp = createJournalCampSection();
   notesPage.append(notesHead, camp.campBar, camp.treatsStrip, members, notes, empty);
 
-  let latestView: JournalView | null = null;
-  let onPageChange: (page: JournalPage) => void = () => undefined;
-  let onMapSelect: (selected: boolean) => void = () => undefined;
-  let onMapFilter: (filter: AtlasFilter) => void = () => undefined;
-  let onOverlayChange: (open: boolean) => void = () => undefined;
-  let onOverlayStep: () => void = () => undefined;
-  let onWeatherSelect: (mode: CozyWeatherMode) => void = () => undefined;
-  let onJukeboxFilter: () => void = () => undefined;
-  let onBadgesFilter: () => void = () => undefined;
-  let onToggleBadge: (id: string) => void = () => undefined;
-  let onBuyBadge: (id: string) => void = () => undefined;
-  let onClose: () => void = () => undefined;
-
+  let latestView: JournalView | null = null,
+    onPageChange: (page: JournalPage) => void = () => undefined,
+    onMapSelect: (selected: boolean) => void = () => undefined,
+    onMapFilter: (filter: AtlasFilter) => void = () => undefined,
+    onOverlayChange: (open: boolean) => void = () => undefined,
+    onOverlayStep: () => void = () => undefined,
+    onWeatherSelect: (mode: CozyWeatherMode) => void = () => undefined,
+    onJukeboxFilter: () => void = () => undefined, onBadgesFilter: () => void = () => undefined,
+    onToggleBadge: (id: string) => void = () => undefined,
+    onBuyBadge: (id: string) => void = () => undefined, onClose: () => void = () => undefined;
   const sliderSteppers = new Map<EventTarget, (direction: -1 | 1) => void>();
   const optionsPage = createJournalOptionsPage({
     sliderSteppers, onMirrorAudioLevel: (next) => syncSlider(volume.button, volume.value, next),

@@ -76,15 +76,12 @@ export function createBattleHud(root: HTMLElement): {
   onPeekStepTarget: (callback: (delta: -1 | 1) => void) => void;
   onSelectTarget: (callback: (index: number) => void) => void;
 } {
-  let togetherHandler: () => void = () => undefined;
-  let fluteHandler: () => void = () => undefined;
-  let lassoHandler: () => void = () => undefined;
-  let peekToggleHandler: () => void = () => undefined;
-  let peekable = false;
-  const hud = element("div", "battle-hud");
-  const energyMeter = createBattleEnergyMeter();
-  const portraitStrip = createBattlePortraitStrip();
-  const actionsLeft = element("div", "battle-actions-left");
+  let togetherHandler: () => void = () => undefined, fluteHandler: () => void = () => undefined,
+    lassoHandler: () => void = () => undefined, peekToggleHandler: () => void = () => undefined,
+    peekable = false;
+  const hud = element("div", "battle-hud"), energyMeter = createBattleEnergyMeter(),
+    portraitStrip = createBattlePortraitStrip(),
+    actionsLeft = element("div", "battle-actions-left");
   actionsLeft.hidden = true;
   const sparklePill = element("div", "battle-sparkle-pill");
   sparklePill.setAttribute("role", "progressbar");

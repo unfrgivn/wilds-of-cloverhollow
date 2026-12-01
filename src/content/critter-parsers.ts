@@ -3,16 +3,13 @@ import { array, checkSpec, field, gradeMap, integer, integerIn, isPositive, nonE
   nonNegative, optionalString, pointField, positive, record, string, strings } from "./parsers";
 import type { Area, BattleContent, Critter, CritterBodyFrame, Den, FeelingId, FriendCommand, Grade,
   PartyContent, Recurring, StickerCatalogue, WindUp } from "../core";
-const feelingIds: FeelingId[] = ["zoomy", "curious", "bored", "grumpy", "hungry"];
-const bodyFrames: CritterBodyFrame[] = [
-  "chaos_idle_01", "chaos_burst_01", "soothed_01", "calm_idle_01",
-];
-export function isFeelingId(value: unknown): value is FeelingId {
-  return feelingIds.some((id) => id === value);
-}
-function isBodyFrame(value: unknown): value is CritterBodyFrame {
-  return bodyFrames.some((frame) => frame === value);
-}
+const feelingIds: FeelingId[] = ["zoomy", "curious", "bored", "grumpy", "hungry"],
+  bodyFrames: CritterBodyFrame[] = [
+    "chaos_idle_01", "chaos_burst_01", "soothed_01", "calm_idle_01"];
+export const isFeelingId = (value: unknown): value is FeelingId =>
+  feelingIds.some((id) => id === value);
+const isBodyFrame = (value: unknown): value is CritterBodyFrame =>
+  bodyFrames.some((frame) => frame === value);
 function critterFeelings(value: unknown, file: string): FeelingId[] {
   field(Array.isArray(value) && value.length > 0 && value.every(isFeelingId) &&
     new Set(value).size === value.length, file, "feelings");

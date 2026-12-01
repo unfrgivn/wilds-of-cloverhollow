@@ -2,14 +2,9 @@ import type { StarGemId } from "./journal-progress";
 import type { Area, Point, Polygon, State, World } from "./types";
 
 export type WayfinderEdgeKind = "door" | "transit";
-
 export type WayfinderEdge = {
-  from: string;
-  to: string;
-  point: Point;
-  kind: WayfinderEdgeKind;
-  triggerId: string;
-  label: string;
+  from: string; to: string; point: Point; kind: WayfinderEdgeKind;
+  triggerId: string; label: string;
 };
 
 export type WayfinderObjective = {

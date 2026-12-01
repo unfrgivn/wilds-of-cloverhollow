@@ -126,27 +126,17 @@ export function createJournalNavController(host: JournalNavHost): {
     if (host.book.hidden || host.hasOpenOverlay()) return false;
     const active = document.activeElement;
     if (active instanceof HTMLElement && host.book.contains(active) && isElementVisible(active)) {
-      if (
-        active instanceof HTMLButtonElement ||
-        active.matches(".journal-slot.is-inspectable, .journal-map-land.is-revealed")
-      ) {
-        active.click();
-        return true;
-      }
-    } else if (host.getPage() === "options") {
-      return focusControl(optionsControls()[0]);
-    }
+      if (active instanceof HTMLButtonElement ||
+        active.matches(".journal-slot.is-inspectable, .journal-map-land.is-revealed"))
+        { active.click(); return true; }
+    } else if (host.getPage() === "options") return focusControl(optionsControls()[0]);
     return false;
   };
-
   const ownsArrowHorizontal = (target: EventTarget | null): boolean => {
     const page = host.getPage();
     if (page === "map" && target instanceof Node && host.mapRoot.contains(target)) return true;
-    return (
-      page === "notes" &&
-      target instanceof HTMLElement &&
-      target.matches(JOURNAL_NOTES_HORIZONTAL_SELECTOR)
-    );
+    return page === "notes" && target instanceof HTMLElement &&
+      target.matches(JOURNAL_NOTES_HORIZONTAL_SELECTOR);
   };
 
   const handleKeydown = (event: KeyboardEvent): void => {

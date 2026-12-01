@@ -106,16 +106,10 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
       frameStepHandler(); return;
     }
-    if (
-      event.key === "Escape" ||
-      (unmodified &&
-        (event.key === "Enter" ||
-          event.key === " " ||
-          event.key === "Backspace" ||
-          event.key === "b" || event.key === "B" || event.key === "x" || event.key === "X"))
-    ) {
-      event.preventDefault();
-      closeHandler();
+    if (event.key === "Escape" || (unmodified && (event.key === "Enter" || event.key === " " ||
+      event.key === "Backspace" || event.key === "b" || event.key === "B" ||
+      event.key === "x" || event.key === "X"))) {
+      event.preventDefault(); closeHandler();
     }
   };
   screen.addEventListener("click", () => { if (!screen.hidden) closeHandler(); });

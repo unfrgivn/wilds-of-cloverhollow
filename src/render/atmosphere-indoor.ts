@@ -25,23 +25,12 @@ export function evaluateIndoorAtmosphere(
       tint: 0xffe4a8,
     });
     // 2 warm diagonal window sunbeams streaming from the NW arched window.
-    const beams: readonly [number, number, number][] = [
-      [445, 420, 1.85],
-      [515, 485, 1.65],
-    ];
+    const beams: readonly [number, number, number][] = [[445, 420, 1.85], [515, 485, 1.65]];
     beams.forEach(([bx, by, scale], i) => {
       const alpha = 0.058 + 0.008 * Math.sin(tick * 0.018 + i * 2.2);
       out.push({
-        layer: "over",
-        texture: "sunbeam",
-        blend: "add",
-        x: bx,
-        y: by,
-        scaleX: scale,
-        scaleY: scale,
-        rotation: 0,
-        alpha: clamp01(alpha),
-        tint: 0xfff2cf,
+        layer: "over", texture: "sunbeam", blend: "add", x: bx, y: by,
+        scaleX: scale, scaleY: scale, rotation: 0, alpha: clamp01(alpha), tint: 0xfff2cf,
       });
     });
     // 10 golden rising cocoa-steam and pastry-warmth motes.

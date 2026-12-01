@@ -104,12 +104,8 @@ function isWordEmphasized(text: string, pos: number): boolean {
 export function dialogueProsody(
   text: string | undefined, revealed: number | undefined,
 ): VoiceProsody {
-  if (
-    text === undefined || revealed === undefined || text.length === 0 ||
-    !Number.isFinite(revealed) || revealed <= 0
-  ) {
-    return NEUTRAL_PROSODY;
-  }
+  if (text === undefined || revealed === undefined || text.length === 0 ||
+    !Number.isFinite(revealed) || revealed <= 0) return NEUTRAL_PROSODY;
   const pos = Math.min(text.length - 1, Math.max(0, Math.floor(revealed) - 1));
   const posEll = ellipsisBounds(text, pos);
   let scanBack = posEll !== null ? posEll.start - 1 : pos - 1;

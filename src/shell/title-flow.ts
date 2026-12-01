@@ -70,15 +70,13 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     if (!bookmarks.isOpen()) return;
     bookmarks.close({ restoreFocus: true });
     const active = document.activeElement;
-    if (
-      active === null || active === document.body ||
-      (active instanceof HTMLElement && active.offsetParent === null)
-    ) deps.title.focusBookmarksTrigger();
+    if (active === null || active === document.body ||
+      (active instanceof HTMLElement && active.offsetParent === null))
+      deps.title.focusBookmarksTrigger();
     padSeeded = false; prevPadFrame = blankInput();
     deps.playEffect(saveBookmarkFeedbackEffect("close"));
     deps.swallow("cancel"); deps.clearKeyboardTaps(); deps.invalidate();
   };
-
   const runBusy = async (fn: () => Promise<void>): Promise<void> => {
     if (busy) return;
     busy = true;
@@ -117,7 +115,6 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     }
     deps.invalidate();
   });
-
   const handleEraseSlot = (slot: SlotIndex): Promise<void> => runBusy(async () => {
     await deps.slotManager.eraseSlot(slot);
     deps.playEffect(saveBookmarkFeedbackEffect("erase")); deps.lightHaptic();
@@ -128,7 +125,6 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     }
     deps.invalidate();
   });
-
   const bookmarks = createSaveBookmarks(deps.uiRoot, {
     onPlay: (slot) => { void handlePlaySlot(slot); },
     onStartFresh: (slot) => { void handleStartFresh(slot); },
@@ -140,7 +136,6 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       if (cue === "prompt-open" || cue === "prompt-close") deps.lightHaptic();
     },
   });
-
   const openBookmarks = (): void => {
     if (mode === null || mode === "confirm" || deps.isQaRestricted() || deps.isQaOpen()) return;
     if (bookmarks.isOpen()) return;
@@ -151,7 +146,6 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     bookmarks.open(trigger); bookmarks.render(buildBookmarksView(true));
     deps.clearKeyboardTaps(); deps.invalidate();
   };
-
   const applyTitle = (input: TitleInput): void => {
     if (mode === null || deps.isQaRestricted() || bookmarks.isOpen()) return;
     const before = { mode, selected };

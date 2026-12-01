@@ -130,15 +130,9 @@ function parseMole(value: unknown, file: string): MoleContent {
     .every((part) => typeof lines.result === "string" && lines.result.includes(part)),
   file, "mole.lines");
   return {
-    moles: integer("moles", 2),
-    readyTicks: integer("readyTicks"),
-    riseTicks: integer("riseTicks"),
-    upFirst,
-    upLast,
-    duckTicks: integer("duckTicks"),
-    boopTicks: integer("boopTicks", 2),
-    gapTicks: integer("gapTicks"),
-    hammerTicks: integer("hammerTicks"),
+    moles: integer("moles", 2), readyTicks: integer("readyTicks"), riseTicks: integer("riseTicks"),
+    upFirst, upLast, duckTicks: integer("duckTicks"), boopTicks: integer("boopTicks", 2),
+    gapTicks: integer("gapTicks"), hammerTicks: integer("hammerTicks"),
     ticketsPerBoop: integer("ticketsPerBoop"),
     lines: { ready: lines.ready, boop: lines.boop, result: lines.result },
   };

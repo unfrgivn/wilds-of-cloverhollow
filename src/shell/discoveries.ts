@@ -78,31 +78,20 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   const dismiss = (): boolean => {
     if (activeId === null) return false;
     activeId = null; stepIndex = 0; resetFrameSeeds("all");
-    card.close({ restoreFocus: true });
-    setDomFlag(false);
-    deps.playEffect?.("card-close");
-    deps.lightHaptic();
+    card.close({ restoreFocus: true }); setDomFlag(false);
+    deps.playEffect?.("card-close"); deps.lightHaptic();
     deps.swallow("confirm"); deps.swallow("cancel");
-    deps.clearTaps();
-    deps.invalidate();
-    return true;
+    deps.clearTaps(); deps.invalidate(); return true;
   };
-
   const applyStep = (nextIndex: number, source: StepSource): boolean => {
     if (activeId === null) return false;
     const total = stepCountFor(activeId);
-    if (total <= 1) return false;
-    if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= total) return false;
-    if (nextIndex === stepIndex) return false;
-    stepIndex = nextIndex;
-    resetFrameSeeds(source);
+    if (total <= 1 || !Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= total ||
+      nextIndex === stepIndex) return false;
+    stepIndex = nextIndex; resetFrameSeeds(source);
     card.render(buildDiscoveryCardView(activeId, lastPresentation, stepIndex));
-    deps.playCue("choice-move", lastPresentation.tick);
-    deps.playEffect?.("page-turn");
-    deps.lightHaptic();
-    deps.clearTaps();
-    deps.invalidate();
-    return true;
+    deps.playCue("choice-move", lastPresentation.tick); deps.playEffect?.("page-turn");
+    deps.lightHaptic(); deps.clearTaps(); deps.invalidate(); return true;
   };
 
   const nextStep = (source: StepSource = "ui"): boolean => applyStep(stepIndex + 1, source);

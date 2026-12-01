@@ -1,30 +1,11 @@
 import {
-  isBattleStatusId,
-  isSkillCommand,
-  isSkillVfxStyle,
-  type CharacterSkill,
-  type CommandTargetScope,
-  type OffensiveCharacterSkill,
-  type PartyContent,
-  type PartySupportStatus,
-  type SkillAnswersCommand,
-  type SkillCheckSpec,
-  type SkillGoodStatusRider,
-  type SkillKind,
-  type SkillStatusRider,
-  type SkillsCatalogue,
-  type SupportCharacterSkill,
+  isBattleStatusId, isSkillCommand, isSkillVfxStyle, type CharacterSkill, type CommandTargetScope,
+  type OffensiveCharacterSkill, type PartyContent, type PartySupportStatus,
+  type SkillAnswersCommand, type SkillCheckSpec, type SkillGoodStatusRider, type SkillKind,
+  type SkillStatusRider, type SkillsCatalogue, type SupportCharacterSkill,
 } from "../core";
 import {
-  array,
-  boolean,
-  faeSideCheck,
-  field,
-  integerIn,
-  nonEmptyString,
-  nonNegative,
-  positive,
-  record,
+  array, boolean, faeSideCheck, field, integerIn, nonEmptyString, nonNegative, positive, record,
 } from "./parsers";
 
 const SKILL_ID_PATTERN = /^skill:[a-z][a-z0-9-]*$/;

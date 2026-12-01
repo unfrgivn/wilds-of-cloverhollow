@@ -84,14 +84,13 @@ function stepTick(
       previousInput: { ...input }, party: restingParty(state.party),
       motion: { ...state.motion, moving: false } }, events: [] };
   if (state.playground?.active !== undefined && state.transition === null) {
-    const solid = solidArea(world, state, area);
-    const stepped = stepPlaygroundActivity(world, area, solid, state, input);
+    const solid = solidArea(world, state, area),
+      stepped = stepPlaygroundActivity(world, area, solid, state, input);
     if (stepped !== undefined) {
       const hit = resolvePlaygroundStoryTrigger(
-        world, solid, state, stepped, input, (k) => storyHasKnot(world.story, k),
-      );
-      const next = hit === undefined ? stepped : openTalk(world, hit.state, input, hit.knot);
-      return { state: next, events: [] };
+        world, solid, state, stepped, input, (k) => storyHasKnot(world.story, k));
+      return { state: hit === undefined ? stepped : openTalk(world, hit.state, input, hit.knot),
+        events: [] };
     }
   }
   const activePuzzleLock =
@@ -103,8 +102,7 @@ function stepTick(
     }
     if (lassoEdge && state.puzzleArea?.lasso === undefined &&
         world.storyVariable(state.ink, "has_lasso") === true) {
-      const puzzleResult = area.puzzles === undefined
-        ? undefined
+      const puzzleResult = area.puzzles === undefined ? undefined
         : triggerLasso(world, area, (id) => solidArea(world, state, area, id), state, input);
       if (puzzleResult !== undefined && puzzleResult.puzzleArea?.lasso?.kind !== "miss")
         return { state: puzzleResult, events: [] };
@@ -168,13 +166,11 @@ function stepTick(
     const pgConfirm = tryPlaygroundConfirm(
       world, area, solidArea(world, state, area), state, input);
     if (pgConfirm !== undefined) return { state: pgConfirm, events: [] };
-    if (target === undefined) {
-      const restSpot = findRestSpot(world, state);
-      if (restSpot !== null) {
-        const totals = partyRestHealTotals(world, state);
-        if (totals.needsHeal) restHealEvent = { type: "rest-heal", spotId: restSpot.id,
-          restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic };
-      }
+    const restSpot = target === undefined ? findRestSpot(world, state) : null;
+    if (restSpot !== null) {
+      const totals = partyRestHealTotals(world, state);
+      if (totals.needsHeal) restHealEvent = { type: "rest-heal", spotId: restSpot.id,
+        restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic };
     }
   }
   const solid = solidArea(world, state, area),
@@ -230,14 +226,13 @@ function stepTick(
   const afterPuzzles = trigger === undefined &&
     (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
     ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
-    : nextState;
-  const resolvedState = trigger === undefined && knock === undefined &&
-    area.playground !== undefined
-    ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles) : afterPuzzles;
+    : nextState,
+    resolvedState = trigger === undefined && knock === undefined && area.playground !== undefined
+      ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles)
+      : afterPuzzles;
   return { state: knock === undefined ? resolvedState
     : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []), events };
 }
-
 export function step(
   world: World, state: State, input: ActionFrame, options?: StepOptions,
 ): { state: State; events: Event[] } {

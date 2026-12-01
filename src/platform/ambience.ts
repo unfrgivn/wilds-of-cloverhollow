@@ -1,16 +1,13 @@
 import type { AmbienceBed } from "../core";
 import { createAmbienceAccents } from "./ambience-accents";
-import {
-  AMBIENCE_JOURNAL_FILTER_HZ, AMBIENCE_JOURNAL_GAIN_SCALE, AMBIENCE_OPEN_FILTER_HZ,
-} from "./music-mix";
+import { AMBIENCE_JOURNAL_FILTER_HZ, AMBIENCE_JOURNAL_GAIN_SCALE,
+  AMBIENCE_OPEN_FILTER_HZ } from "./music-mix";
 import { createWeatherAmbienceLayer, type ActiveWeatherKind } from "./weather-ambience";
-
 export type AmbiencePlayer = {
   setBed: (bed: AmbienceBed) => void; setWeather: (weather: ActiveWeatherKind) => void;
   setMix: (next: { active: boolean; gain: number }) => void;
   setWarmFilter: (warm: boolean) => void; sync: () => void;
 };
-
 type ActiveBed = {
   bed: Exclude<AmbienceBed, "none">; gain: GainNode; sources: AudioScheduledSourceNode[];
   nodes: AudioNode[]; timer: ReturnType<typeof setTimeout> | null;

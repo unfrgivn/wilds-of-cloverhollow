@@ -152,10 +152,7 @@ export class GuidingButterflyRenderer {
     this.butterfly.anchor.set(0.5);
 
     this.layer.addChild(
-      this.halo,
-      this.twinklePrimary,
-      this.twinkleSecondary,
-      this.butterfly,
+      this.halo, this.twinklePrimary, this.twinkleSecondary, this.butterfly,
     );
   }
 

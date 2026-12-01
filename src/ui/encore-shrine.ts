@@ -96,30 +96,27 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   launchBtn.type = "button"; launchBtn.textContent = "Replay Calm-Down!";
   launchBtn.title = "Start Dream Encore rematch (Enter / Z)";
   const footHint = element("p", "encore-foot-hint", card),
-    battleBanner = element("div", "sticker-ui encore-battle-banner", parent);
-  footHint.textContent = encoreFooterHint();
-  battleBanner.hidden = true; setAttribute(battleBanner, "aria-live", "polite");
+    battleBanner = element("div", "sticker-ui encore-battle-banner", parent),
+    activeModifiers = new Set<EncoreModifierId>();
+  footHint.textContent = encoreFooterHint(); battleBanner.hidden = true;
+  setAttribute(battleBanner, "aria-live", "polite");
   setAttribute(battleBanner, "aria-atomic", "true");
   let openState = false, currentParams: EncoreShrineRenderParams | null = null, selectedId = "",
-    lastRenderKey = "";
-  const activeModifiers = new Set<EncoreModifierId>();
-  let launchHandler: ((bossId: string, modifiers: EncoreModifierId[]) => void) | null = null,
-    closeHandler: (() => void) | null = null, selectHandler: (() => void) | null = null,
+    lastRenderKey = "", launchHandler: ((bossId: string, mods: EncoreModifierId[]) => void) | null =
+      null, closeHandler: (() => void) | null = null, selectHandler: (() => void) | null = null,
     toggleHandler: ((active: boolean) => void) | null = null;
   const orderedModifiers = (): EncoreModifierId[] =>
-    ENCORE_MODIFIER_IDS.filter((id) => activeModifiers.has(id));
-  const visibleBosses = (): EncoreBossView[] =>
-    currentParams === null ? [] : filterEncoreBosses(currentParams.view.bosses, activeFilter);
-  const currentBoss = (): EncoreBossView | undefined => {
-    const bosses = currentParams?.view.bosses ?? [];
-    return bosses.find((item) => item.critterId === selectedId) ?? bosses[0];
-  };
-  const pickDefaultBoss = (view: EncoreShrineView, visible: readonly EncoreBossView[]): string => {
-    const pool = visible.length > 0 ? visible : view.bosses;
-    if (pool.some((item) => item.critterId === selectedId)) return selectedId;
-    return pool.find((item) => item.unlocked)?.critterId ?? pool[0]?.critterId ?? "";
-  };
-  const renderAll = (): void => {
+    ENCORE_MODIFIER_IDS.filter((id) => activeModifiers.has(id)),
+    visibleBosses = (): EncoreBossView[] =>
+      currentParams === null ? [] : filterEncoreBosses(currentParams.view.bosses, activeFilter),
+    currentBoss = (): EncoreBossView | undefined => {
+      const bosses = currentParams?.view.bosses ?? [];
+      return bosses.find((item) => item.critterId === selectedId) ?? bosses[0];
+    }, pickDefaultBoss = (view: EncoreShrineView, visible: readonly EncoreBossView[]): string => {
+      const pool = visible.length > 0 ? visible : view.bosses;
+      return pool.some((item) => item.critterId === selectedId) ? selectedId
+        : (pool.find((item) => item.unlocked)?.critterId ?? pool[0]?.critterId ?? "");
+    }, renderAll = (): void => {
     if (currentParams === null) return;
     const { view, stickerArt } = currentParams;
     const visible = filterEncoreBosses(view.bosses, activeFilter);
@@ -162,15 +159,13 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const toggleModifier = (id: EncoreModifierId): void => {
     if (activeModifiers.has(id)) activeModifiers.delete(id); else activeModifiers.add(id);
     toggleHandler?.(activeModifiers.has(id)); renderAll();
-  };
-  const setAllModifiers = (enabled: boolean): void => {
+  }, setAllModifiers = (enabled: boolean): void => {
     if ((enabled && activeModifiers.size >= ENCORE_MODIFIER_IDS.length) ||
       (!enabled && activeModifiers.size === 0)) return;
     if (enabled) for (const id of ENCORE_MODIFIER_IDS) activeModifiers.add(id);
     else activeModifiers.clear();
     toggleHandler?.(enabled); renderAll();
-  };
-  const cycleModifier = (delta: -1 | 1): void => {
+  }, cycleModifier = (delta: -1 | 1): void => {
     const count = ENCORE_MODIFIER_IDS.length;
     modifierCursor = (((modifierCursor + delta) % count) + count) % count;
     const modId = ENCORE_MODIFIER_IDS[modifierCursor];

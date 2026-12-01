@@ -247,11 +247,8 @@ export function createTitleScreen(root: HTMLElement): {
       bookmarksButton.hidden = false;
       setAttribute(bookmarksButton, "data-slot", String(bm.activeSlot));
       setAttribute(bookmarksButton, "aria-hidden", String(hiddenByConfirm));
-      setAttribute(
-        bookmarksButton,
-        "title",
-        `Open Storybook Save Bookmarks (${mode === "gamepad" ? "Y" : "B"})`,
-      );
+      setAttribute(bookmarksButton, "title",
+        `Open Storybook Save Bookmarks (${mode === "gamepad" ? "Y" : "B"})`);
       bookmarksButton.tabIndex = hiddenByConfirm ? -1 : 0;
       setText(bookmarksLabel, `Bookmark ${bm.activeSlot} · Save Slots`);
       bookmarkDots.forEach((dot, idx) => {

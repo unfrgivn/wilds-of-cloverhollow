@@ -1,17 +1,12 @@
-import type {
-  MysteryClueEntry, StorySceneEntry, TownQuestEntry,
-} from "../core/story-chronicle";
+import type { MysteryClueEntry, StorySceneEntry, TownQuestEntry } from "../core/story-chronicle";
 import { element, setAttribute, setText } from "./dom";
 import { createJournalMeterBar, type JournalMeterTone } from "./journal-meter-bar";
 import { chronicleQuestPortraitCast, createPortraitMedallion } from "./portrait-medallion";
-
 export type QuestFilterId = "all" | "active" | "ready" | "done";
 export type ClueFilterId = "all" | "unfound" | "found";
 export type SceneFilterId = "all" | "unseen" | "seen";
-
 export type ChronicleFilterBar<TEntry, TFilter extends string> = {
-  root: HTMLElement;
-  buttons: readonly HTMLButtonElement[];
+  root: HTMLElement; buttons: readonly HTMLButtonElement[];
   sync: (entries: readonly TEntry[], active: TFilter) => void;
 };
 

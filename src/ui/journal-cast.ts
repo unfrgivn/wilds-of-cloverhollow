@@ -96,12 +96,10 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     detail.querySelector<HTMLButtonElement>(".journal-cast-voice-btn")
       ?.classList.remove("is-speaking");
     if (!clearStatus) return;
-    voiceStatus = "";
-    const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
-    if (statusEl !== null) setText(statusEl, "");
+    voiceStatus = ""; const s = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
+    if (s !== null) setText(s, "");
   }, auditionCurrentVoice = (): boolean => {
-    if (!openState || latestSummary === undefined) return false;
-    const current = latestSummary.entries.find((e) => e.id === activeId);
+    const current = !openState ? undefined : latestSummary?.entries.find((e) => e.id === activeId);
     if (current === undefined || !current.met || current.portraitId === null) return false;
     stopVoicePulse(false); auditionCharacterVoice(current.displayName, activeExpr);
     playingVoice = true; voiceStatus = formatVoiceAuditionStatus(current.displayName, activeExpr);
@@ -186,8 +184,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if (!openState || latestSummary === undefined) return false;
     const filtered = filterCast(latestSummary.entries, activeFilter);
     if (filtered.length < 2) return false;
-    const cur = filtered.findIndex((e) => e.id === activeId);
-    const next = filtered[cycleIndex(cur === -1 ? 0 : cur, filtered.length, delta)];
+    const cur = filtered.findIndex((e) => e.id === activeId),
+      next = filtered[cycleIndex(cur === -1 ? 0 : cur, filtered.length, delta)];
     if (next === undefined) return false;
     stopVoicePulse(true); activeId = next.id; detail.scrollTop = 0;
     renderModal(latestSummary, true); options?.onStep?.(); return true;
@@ -199,12 +197,11 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     stopVoicePulse(true); activeId = target.id; detail.scrollTop = 0;
     renderModal(latestSummary, true); options?.onStep?.();
     const item = roster.querySelector<HTMLButtonElement>(`[data-cast-id="${target.id}"]`);
-    item?.focus({ preventScroll: true }); item?.scrollIntoView?.({ block: "nearest" });
-    return true;
+    item?.focus({ preventScroll: true }); item?.scrollIntoView?.({ block: "nearest" }); return true;
   }, setFilter = (next: CastFilter): void => {
     if (activeFilter === next) return;
-    stopVoicePulse(true);
-    activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0; options?.onFilterChange?.();
+    stopVoicePulse(true); activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0;
+    options?.onFilterChange?.();
     if (openState && latestSummary !== undefined) renderModal(latestSummary, true);
   }, stepTab = (delta: -1 | 1): boolean =>
     !openState ? false : (setFilter(stepCastFilter(activeFilter, delta)), true),
@@ -225,9 +222,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       stopVoicePulse(true); latestSummary = s; activeFilter = "all"; activeExpr = "neutral";
       activeId = s.entries.find((e) => e.met)?.id ?? s.entries[0]?.id ?? null;
-      openState = true; lastSig = ""; detail.scrollTop = 0;
-      void preloadPortraitMedallions(); renderModal(s, true);
-      const el = activeId
+      openState = true; lastSig = ""; detail.scrollTop = 0; void preloadPortraitMedallions();
+      renderModal(s, true); const el = activeId
         ? roster.querySelector<HTMLButtonElement>(`[data-cast-id="${activeId}"]`) : null;
       (el ?? card).focus({ preventScroll: true });
       if (!wasOpen) options?.onVisibilityChange?.(true);

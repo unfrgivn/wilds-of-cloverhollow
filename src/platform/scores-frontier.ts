@@ -255,11 +255,7 @@ const sanctuaryScore: Score = {
         ...arp(56, [76, 81, 85], 2, 3, 0.44), ...arp(120, [74, 78, 81], 2, 3, 0.44),
         ...arp(136, [78, 83, 86], 2, 3, 0.46), ...arp(152, [76, 81, 85], 2, 3, 0.44),
         ...arp(168, [74, 79, 83], 2, 3, 0.44), ...arp(184, [76, 81, 85], 2, 3, 0.46),
-        ...arp(248, [74, 78, 81, 86], 2, 3.5, 0.48),
-      ] },
-  ],
-};
-
+        ...arp(248, [74, 78, 81, 86], 2, 3.5, 0.48) ] } ] };
 export const frontierScores = {
   hills: hillsScore, sanctuary: sanctuaryScore, bay: bayScore,
   pass: passScore, cavern: cavernScore,

@@ -3,12 +3,8 @@ import { inkVariable, runInk, setInkVariables, storyHasKnot, type InkFacts } fro
 import { record } from "./parsers";
 
 export type MiloForeshadowBeatSpec = {
-  readonly id: string;
-  readonly area: string;
-  readonly knot: string;
-  readonly variable: string;
-  readonly cutsceneId: string;
-  readonly mode: "classmate" | "clue";
+  readonly id: string; readonly area: string; readonly knot: string;
+  readonly variable: string; readonly cutsceneId: string; readonly mode: "classmate" | "clue";
 };
 
 export const MILO_FORESHADOW_BEATS: readonly MiloForeshadowBeatSpec[] = [

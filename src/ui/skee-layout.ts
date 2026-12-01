@@ -72,21 +72,15 @@ const lerp = (from: number, to: number, share: number): number => from + (to - f
 //                /__________\\
 //       near.left              near.right   the foot
 export function lanePoint(
-  calibration: SkeeCalibration,
-  scale: number,
-  across: number,
-  up: number,
+  calibration: SkeeCalibration, scale: number, across: number, up: number,
 ): { x: number; y: number; width: number } {
-  const { near, far } = calibration.lane;
-  const shrink = (far.right - far.left) / (near.right - near.left);
-  const u = Math.min(1, Math.max(0, up));
-  const t = u / (shrink + (1 - shrink) * u);
-  const left = lerp(near.left, far.left, t);
-  const right = lerp(near.right, far.right, t);
+  const { near, far } = calibration.lane,
+    shrink = (far.right - far.left) / (near.right - near.left),
+    u = Math.min(1, Math.max(0, up)), t = u / (shrink + (1 - shrink) * u),
+    left = lerp(near.left, far.left, t), right = lerp(near.right, far.right, t);
   return {
     x: ((left + right) / 2 + (across * (right - left)) / 2) * scale,
-    y: lerp(near.y, far.y, t) * scale,
-    width: (right - left) * scale,
+    y: lerp(near.y, far.y, t) * scale, width: (right - left) * scale,
   };
 }
 

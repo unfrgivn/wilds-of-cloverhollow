@@ -92,16 +92,11 @@ export function createComet(
     key.setAttribute("aria-hidden", "true");
     return key;
   });
-  let lastKey = "";
-  let lastMarqueeKey = "";
-  let lastView: CometView | null = null;
-  let lastLayout: CometLayout | null = null;
-  let lastRecord: ArcadeRecordBadge | null = null;
-  let lastInputMode: HudInputMode = "keyboard";
-  let prevCaught: number | null = null;
+  let lastKey = "", lastMarqueeKey = "", lastView: CometView | null = null,
+    lastLayout: CometLayout | null = null, lastRecord: ArcadeRecordBadge | null = null,
+    lastInputMode: HudInputMode = "keyboard", prevCaught: number | null = null;
   const confirmHold = bindPointerHold(
-    machine,
-    (held) => onConfirmHold(held),
+    machine, (held) => onConfirmHold(held),
     () => !overlay.hidden && (lastView?.phase === "ready" || lastView?.phase === "result"),
   );
   const [leftKey, rightKey] = keys;

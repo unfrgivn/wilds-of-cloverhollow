@@ -4,21 +4,18 @@ import { getGentleTiming } from "../platform/game-settings";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { extractInkCurrentTags as extractRawInkTags } from "../render/camera-directives";
 import type { AtlasImage } from "../ui/atlas";
-import {
-  battleCommandPreview, battlePeekData, battleTalkDialogueView, skillTrayPreview, talkChoicesShown,
-  type BattleFoePlateItem, type BattleHudView, type BattleIntentItem,
-} from "../ui/battle";
+import { battleCommandPreview, battlePeekData, battleTalkDialogueView, skillTrayPreview,
+  talkChoicesShown, type BattleFoePlateItem, type BattleHudView,
+  type BattleIntentItem } from "../ui/battle";
 import { evaluateBattlePortraits } from "../ui/battle-portraits";
 import type { HudInputMode } from "../ui/hud-hints";
 import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "../ui/portraits";
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
-import {
-  formatPeekBlessingsSummary, formatPeekEncoreSummary, formatPeekPinsSummary,
-  formatPeekWeatherSummary, projectBattleBlessings, projectBattleEncorePill,
-  projectBattlePins, projectBattleWeather,
-  type BattleEncorePillView, type BattleLoadoutPin, type BattleWeatherPillView,
-} from "./battle-loadout";
+import { formatPeekBlessingsSummary, formatPeekEncoreSummary, formatPeekPinsSummary,
+  formatPeekWeatherSummary, projectBattleBlessings, projectBattleEncorePill, projectBattlePins,
+  projectBattleWeather, type BattleEncorePillView, type BattleLoadoutPin,
+  type BattleWeatherPillView } from "./battle-loadout";
 export type { BattleCutinView, BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView };
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
 let lastInkTagsInput = "";
@@ -220,21 +217,20 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     phase: raw.phase, lastGrade: raw.lastGrade, ambush: raw.ambush ?? null,
     greatStreak: raw.greatStreak ?? 0, restingCount,
   } : null;
-  const critter = world.critters[raw?.critterId ?? ""];
-  const multiFoes: BattleFoePlateItem[] | undefined =
-    battle?.foes !== undefined && battle.foes.length > 1
-      ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => ({
-          index, critterId, name, calm, calmMax, soothed, targeted,
-          intent: resolveBattleIntent(intent, checkV2Art),
-        })) : undefined;
-  const bossIntent = bossPhase2 === null ? null : resolveBattleIntent(battle?.intent, checkV2Art);
-  const targetedFoe = multiFoes?.find((f) => f.targeted && !f.soothed) ??
-    multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0];
-  const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
-  const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
-  const equippedPins = projectBattlePins(world, state, raw?.greatStreak ?? 0);
-  const encoreChallenge = projectBattleEncorePill(raw, state.encore?.trophies);
-  const weatherResonance = projectBattleWeather(state.area, state.tick, getCozyWeatherMode());
+  const critter = world.critters[raw?.critterId ?? ""],
+    multiFoes: BattleFoePlateItem[] | undefined =
+      battle?.foes !== undefined && battle.foes.length > 1
+        ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) =>
+            ({ index, critterId, name, calm, calmMax, soothed, targeted,
+              intent: resolveBattleIntent(intent, checkV2Art) })) : undefined,
+    bossIntent = bossPhase2 === null ? null : resolveBattleIntent(battle?.intent, checkV2Art),
+    targetedFoe = multiFoes?.find((f) => f.targeted && !f.soothed) ??
+      multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0],
+    peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent,
+    critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter"),
+    equippedPins = projectBattlePins(world, state, raw?.greatStreak ?? 0),
+    encoreChallenge = projectBattleEncorePill(raw, state.encore?.trophies),
+    weatherResonance = projectBattleWeather(state.area, state.tick, getCozyWeatherMode());
   return {
     visible: showBattleHud, energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
     magic: battle?.magic, magicMax: battle?.magicMax, level: levelForXp(world.levels, state.xp),

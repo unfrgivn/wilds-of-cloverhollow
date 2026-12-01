@@ -1,5 +1,5 @@
 import "./battle.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import type { BattleAmbush, BattleMemberVitalsView, FirstStrikeTool, FluteAssistKind }
   from "../core";
 import type { BattleCutinView } from "../shell/battle-cutin";
@@ -75,11 +75,9 @@ export function createBattleHud(root: HTMLElement): {
   actionsLeft.hidden = true;
   const sparklePill = element("div", "battle-sparkle-pill");
   sparklePill.setAttribute("role", "progressbar");
-  sparklePill.setAttribute("aria-valuemin", "0");
-  sparklePill.setAttribute("aria-valuemax", "3");
-  sparklePill.setAttribute("aria-valuenow", "0");
+  sparklePill.setAttribute("aria-valuemin", "0"); sparklePill.setAttribute("aria-valuemax", "3");
+  sparklePill.setAttribute("aria-valuenow", "0"); sparklePill.hidden = true;
   sparklePill.setAttribute("aria-label", "Sparkle 0 of 3");
-  sparklePill.hidden = true;
   const { btn: togetherBtn, key: togetherKey } = makeBattleActionButton(
     "battle-together-btn", sparkleStarIcon(true), "X", () => togetherHandler(), "Together!",
   );
@@ -88,33 +86,34 @@ export function createBattleHud(root: HTMLElement): {
     "battle-flute-btn", fluteNoteIcon(), "F", () => fluteHandler(),
   );
   const softenPill = element("div", "battle-soften-pill");
+  softenPill.setAttribute("role", "status"); softenPill.setAttribute("aria-live", "polite");
+  softenPill.setAttribute("aria-atomic", "true");
+  softenPill.title = "Harmony Flute softens the next enemy burst";
   softenPill.hidden = true;
   const softenLabel = element("span", "battle-action-label");
-  softenLabel.textContent = "Softened";
-  softenPill.append(softenSparkleIcon(), softenLabel);
+  softenLabel.textContent = "Softened"; softenPill.append(softenSparkleIcon(), softenLabel);
   const { btn: lassoBtn, label: lassoLabel, key: lassoKey } = makeBattleActionButton(
     "battle-lasso-btn", battleLassoIcon(), "R", () => lassoHandler(),
   );
   const steadyPill = element("div", "battle-steady-pill");
-  steadyPill.setAttribute("role", "status");
+  steadyPill.setAttribute("role", "status"); steadyPill.setAttribute("aria-live", "polite");
+  steadyPill.setAttribute("aria-atomic", "true");
+  steadyPill.title = "Rainbow Lasso steadies your next dodge timing";
   steadyPill.hidden = true;
   const steadyLabel = element("span", "battle-action-label");
-  steadyLabel.textContent = "✦ Steady";
-  steadyPill.append(steadyLabel);
+  steadyLabel.textContent = "✦ Steady"; steadyPill.append(steadyLabel);
   actionsLeft.append(sparklePill, togetherBtn, lassoBtn, fluteBtn, softenPill, steadyPill);
   const partyStatuses = createStatusPills(actionsLeft, "party");
   const calm = element("section", "battle-meter battle-calm");
   const calmLabel = element("span", "battle-meter-label");
-  const calmRow = element("div", "battle-calm-row");
-  const calmHeart = calmHeartIcon();
+  const calmRow = element("div", "battle-calm-row"); const calmHeart = calmHeartIcon();
   const track = element("div", "battle-calm-track");
-  track.setAttribute("role", "progressbar");
-  track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
-  track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-label", "Critter fizz");
-  const fill = element("div", "battle-calm-fill");
-  track.append(fill);
-  calmRow.append(calmHeart, track);
-  calm.append(calmLabel, calmRow);
+  track.setAttribute("role", "progressbar"); track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", "100"); track.setAttribute("aria-valuenow", "100");
+  track.setAttribute("aria-valuetext", "100% fizz");
+  track.setAttribute("aria-label", "Critter fizz");
+  const fill = element("div", "battle-calm-fill"); track.append(fill);
+  calmRow.append(calmHeart, track); calm.append(calmLabel, calmRow);
   calm.addEventListener("click", () => { if (peekable) peekToggleHandler(); });
   calm.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -227,10 +226,12 @@ export function createBattleHud(root: HTMLElement): {
       setText(calmLabel, view.critterName.toUpperCase());
       const calmFraction = Math.min(1, Math.max(0, view.calm));
       const remainingFraction = battleMeterRemaining(view.calm);
+      const fizzPct = Math.round(remainingFraction * 100);
       setAttribute(track, "aria-label", `${view.critterName} fizz`);
       calmHeart.classList.toggle("is-warm", calmFraction >= 0.75);
-      setAttribute(track, "aria-valuenow", String(Math.round(remainingFraction * 100)));
-      fill.style.width = `${remainingFraction * 100}%`;
+      setAttribute(track, "aria-valuenow", String(fizzPct));
+      setAttribute(track, "aria-valuetext", `${fizzPct}% fizz`);
+      setStyle(fill, "width", `${remainingFraction * 100}%`);
       peekable = view.visible && view.canPeek === true;
       calm.classList.toggle("is-peekable", peekable);
       if (peekable) {

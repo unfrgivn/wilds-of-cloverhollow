@@ -4856,6 +4856,13 @@ test.describe("Journal, Collections, and Valley Map", () => {
           "View postcard: Cloverhollow Plaza · Wilds of Cloverhollow",
         );
 
+        const filterChips = pcCard.locator(".journal-postcards-filter[title]");
+        await expect(filterChips).toHaveCount(5);
+        await expect(filterChips.first()).toHaveAttribute(
+          "title",
+          "All (3) — press F to cycle filters",
+        );
+
         const layout = await pcCard.evaluate((card, vw) => {
           const toolbar = card.querySelector<HTMLElement>(".journal-postcards-toolbar");
           const meter = card.querySelector<HTMLElement>(".journal-meter-bar");
@@ -4899,6 +4906,12 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(pcCard.locator(".journal-lightbox-next")).toHaveAttribute(
           "title",
           "Next postcard (→ / ])",
+        );
+        const lbPos = pcCard.locator('.journal-lightbox-pos[role="status"][title]');
+        await expect(lbPos).toHaveText("1 / 3");
+        await expect(lbPos).toHaveAttribute(
+          "title",
+          "Postcard 1 of 3 — ArrowLeft / ArrowRight to browse",
         );
         await target.keyboard.press("Escape");
         await expect(pcCard).toHaveAttribute("data-album-mode", "grid");

@@ -2132,7 +2132,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(postcardFiltersSrc.trimEnd().split("\n").length).toBeLessThan(232);
     expect(postcardFiltersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
     expect(postcardFiltersSrc).toContain(
-      "btn.title = `Filter postcards: ${chip.label} (${chip.count})`;",
+      "btn.title = `${chip.label} (${chip.count}) — press F to cycle filters`;",
     );
     expect(postcardFiltersSrc).toContain('filtersEl.addEventListener("keydown", (event) => {');
     expect(postcardFiltersSrc).toContain(
@@ -3777,5 +3777,21 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       expect(count, file).toBeLessThanOrEqual(maxLines);
       expect(count, file).toBeLessThanOrEqual(250);
     }
+
+    // Landmark Milestone 660: Postcard Scrapbook Filter Chip & Lightbox Counter ARIA/Tooltip Parity
+    const pcFiltersM660 = readFileSync("src/ui/journal-postcards-filters.ts", "utf8");
+    const pcM660 = readFileSync("src/ui/journal-postcards.ts", "utf8");
+    expect(pcFiltersM660.trimEnd().split("\n").length).toBeLessThanOrEqual(212);
+    expect(pcFiltersM660.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(pcFiltersM660).not.toContain(".style.");
+    expect(pcFiltersM660).toContain(
+      "btn.title = `${chip.label} (${chip.count}) — press F to cycle filters`;",
+    );
+    expect(pcM660.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(pcM660).not.toContain(".style.");
+    expect(pcM660).toContain('sa(lbPos, "role", "status");');
+    expect(pcM660).toContain(
+      "`Postcard ${activeIdx + 1} of ${pool.length} — ArrowLeft / ArrowRight to browse`",
+    );
   });
 });

@@ -226,6 +226,7 @@ test.describe("core battle loop and scene composition", () => {
       const entry = (await readState(page)).player;
 
       const seen = new Set<string>();
+      let capturedSoothedShot = false;
       const track = page.locator(".battle-calm-track");
       const fill = page.locator(".battle-calm-fill");
       const meterValues: number[] = [];
@@ -267,6 +268,21 @@ test.describe("core battle loop and scene composition", () => {
           await expect(track).toHaveAttribute("aria-valuenow", "0");
           expect(await fill.evaluate((node) => node.getAttribute("style"))).toContain("width: 0%");
           if (meterValues.at(-1) !== 0) meterValues.push(0);
+          expect((await renderInfo(page)).battle.vfxCount).toBeGreaterThanOrEqual(17);
+        }
+        if (battle.phase === "soothed" && !capturedSoothedShot && (await shown(page))) {
+          capturedSoothedShot = true;
+          expect((await renderInfo(page)).battle.vfxCount).toBeGreaterThanOrEqual(17);
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await page.screenshot({
+              path: "art/review/m660-battle-soothed-confetti-1280.jpg",
+              type: "jpeg",
+              quality: 90,
+            });
+          }
         }
         if (battle.phase === "reward" && (await shown(page))) {
           await expect(page.locator(".battle-reward")).toBeVisible();

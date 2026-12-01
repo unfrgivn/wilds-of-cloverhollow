@@ -20649,6 +20649,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/core-loop.test.ts`, `tests/unit/story/npcs-cutscenes.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `429/429` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.37 kB < 360 kB`, max app chunk `render-engine` `436.54 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 75/75 Chromium & WebKit (`onboarding-title`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 657: Overworld Area Arrival Banner Golden `★ Area Mastered` Celebration Chip, W3C `role="status"` & Complete Feature Chip Hover Tooltips (`src/ui/area-banner-theme.ts`, `src/ui/area-banner-theme.css`, `src/ui/area-banner.ts`) + Ambient NPC Chatter `aria-label` Parity (`src/ui/npc-chatter.ts`) **Status:** ✅ Completed (2026-12-01)
+- Celebrates every 100% completed Cloverhollow area right in the Overworld Area Arrival
+  Banner while wiring informative feature-chip tooltips & ambient NPC chatter accessibility:
+  - **Golden `★ Area Mastered` Chip & 6-Kind Tooltips (`src/ui/area-banner-theme.ts` `185`,
+    `src/ui/area-banner-theme.css` `163`, `src/ui/area-banner.ts` `238`, zero `.style.`):**
+    widened `AreaBannerTagKind` with `"mastered"`, exported pure `areaBannerTagTooltip`
+    across all 6 chip kinds, appended honey-gold `★ Area Mastered` strictly when an area
+    with local objectives has all local puzzles solved, all local critters calmed (strict
+    §1.2 Milo secrecy pre-reveal in `enchanted`), and any local Star Gem found (keeping
+    all 10 repo baselines 100.000% untouched!), added `role="status"` + zero-churn
+    `aria-label` + chip `title` tooltips, and added `@media (forced-colors: active)`
+    `Highlight`/`HighlightText` parity.
+  - **Ambient NPC Chatter Accessibility (`src/ui/npc-chatter.ts` `172`, zero `.style.`):**
+    synced zero-churn `aria-label` (`${speakerName}: ${text}`) when shown and cleared it
+    cleanly when hidden.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/story/npcs-cutscenes.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m656-area-banner-mastered-1280.jpg` and
+  `m656-area-banner-mastered-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 428 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.24 kB`, max non-vendor
+  `437.50 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 22/22 Chromium & WebKit
+  `overworld-traversal`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot
+  diffs, `0` dirtied review shots).
 
 
 

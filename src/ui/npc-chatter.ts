@@ -103,13 +103,13 @@ export function createNpcChatter(root: HTMLElement): {
   let lastView: NpcChatterView | null = null;
 
   const apply = (view: NpcChatterView | null): void => {
-    const shown =
-      view !== null &&
-      view.visible &&
-      view.text !== "" &&
-      view.alpha > 0.01;
+    const shown = view !== null && view.visible && view.text !== "" && view.alpha > 0.01;
     bubble.hidden = !shown;
-    if (!shown) return;
+    if (!shown) {
+      if (bubble.hasAttribute("aria-label")) bubble.removeAttribute("aria-label");
+      return;
+    }
+    setAttribute(bubble, "aria-label", `${view.speakerName}: ${view.text}`);
     setAttribute(bubble, "data-tone", view.tone);
     setAttribute(bubble, "data-npc", view.npcId);
     const hasPortrait = portraitSlot.sync(view.npcId, view.speakerName, view.tone);

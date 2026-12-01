@@ -122,7 +122,7 @@ import {
   buildNpcLifeRenderInfo,
 } from "../../../src/render/npc-life-draw";
 import { computePromptScreenView } from "../../../src/render/view-projections";
-import { clampChatterPosition } from "../../../src/ui/npc-chatter";
+import { clampChatterPosition, createNpcChatter } from "../../../src/ui/npc-chatter";
 import { createDialogueBox } from "../../../src/ui/sticker";
 import { chunkGroups } from "../../../vite.config";
 
@@ -1082,5 +1082,107 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
     const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
     expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
     expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(256);
+  });
+
+  it("syncs zero-churn aria-label on Ambient NPC Chatter bubbles and clears on hide", () => {
+    class ChatterNode {
+      className = "";
+      hidden = false;
+      textContent: string | null = "";
+      offsetWidth = 140;
+      offsetHeight = 46;
+      dataset: Record<string, string> = {};
+      private readonly attrs = new Map<string, string>();
+      private readonly styles = new Map<string, string>();
+      private readonly classes = new Set<string>();
+      readonly style = {
+        getPropertyValue: (name: string) => this.styles.get(name) ?? "",
+        setProperty: (name: string, value: string) => { this.styles.set(name, value); },
+      };
+      readonly classList = {
+        add: (...names: string[]) => { for (const n of names) this.classes.add(n); },
+        remove: (...names: string[]) => { for (const n of names) this.classes.delete(n); },
+        toggle: (name: string, force?: boolean) => {
+          const next = force ?? !this.classes.has(name);
+          if (next) this.classes.add(name);
+          else this.classes.delete(name);
+          return next;
+        },
+      };
+      setAttribute(name: string, value: string): void { this.attrs.set(name, value); }
+      getAttribute(name: string): string | null { return this.attrs.get(name) ?? null; }
+      removeAttribute(name: string): void { this.attrs.delete(name); }
+      hasAttribute(name: string): boolean { return this.attrs.has(name); }
+      append(): void { /* no-op */ }
+      replaceChildren(): void { /* no-op */ }
+    }
+    const created: ChatterNode[] = [];
+    const prevDoc = globalThis.document;
+    const prevWin = globalThis.window;
+    const prevComputed = globalThis.getComputedStyle;
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        createElement: () => {
+          const node = new ChatterNode();
+          created.push(node);
+          return node;
+        },
+        createElementNS: () => new ChatterNode(),
+        fonts: undefined,
+      },
+    });
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        innerWidth: 1280,
+        innerHeight: 720,
+        addEventListener: () => { /* no-op */ },
+      },
+    });
+    Object.defineProperty(globalThis, "getComputedStyle", {
+      configurable: true,
+      value: () => ({ paddingTop: "0", paddingRight: "0", paddingBottom: "0", paddingLeft: "0" }),
+    });
+    try {
+      const root = document.createElement("div");
+      const chatter = createNpcChatter(root);
+      const bubble = created.find((n) => n.className.includes("npc-chatter"));
+      if (bubble === undefined) throw new Error("Missing .npc-chatter node");
+      expect(bubble.hasAttribute("aria-label")).toBe(false);
+
+      chatter.render({
+        visible: true,
+        npcId: "mom",
+        speakerName: "Mom",
+        text: "Don't forget your sweater!",
+        tone: "warm",
+        x: 420,
+        y: 300,
+        alpha: 1,
+      });
+      expect(bubble.hidden).toBe(false);
+      expect(bubble.getAttribute("aria-label")).toBe("Mom: Don't forget your sweater!");
+
+      chatter.render(null);
+      expect(bubble.hidden).toBe(true);
+      expect(bubble.hasAttribute("aria-label")).toBe(false);
+    } finally {
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevDoc });
+      Object.defineProperty(globalThis, "window", { configurable: true, value: prevWin });
+      Object.defineProperty(globalThis, "getComputedStyle", {
+        configurable: true,
+        value: prevComputed,
+      });
+    }
+
+    const chatterSrc = readFileSync("src/ui/npc-chatter.ts", "utf8");
+    expect(chatterSrc).toContain(
+      'setAttribute(bubble, "aria-label", `${view.speakerName}: ${view.text}`)',
+    );
+    expect(chatterSrc).toContain('bubble.removeAttribute("aria-label")');
+    expect(chatterSrc).not.toContain(".style.");
+    expect(chatterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(174);
+    expect(chatterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
   });
 });

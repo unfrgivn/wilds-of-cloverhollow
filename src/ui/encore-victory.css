@@ -142,3 +142,19 @@
 :root[data-reduced-motion="on"] .sticker-ui.encore-victory-card {
   animation: none; transition: none;
 }
+@media (forced-colors: active) {
+  .sticker-ui.encore-victory-card, .encore-victory-eyebrow, .encore-victory-chip {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .sticker-ui.encore-victory-card::after { border-color: CanvasText; }
+  .encore-victory-title, .encore-victory-heart,
+  .encore-victory-stars .is-empty { color: CanvasText; text-shadow: none; }
+  .encore-victory-stars .is-filled { color: Highlight; text-shadow: none; }
+  .encore-victory-trophy-banner, .is-grand .encore-victory-eyebrow,
+  .encore-victory-chip.is-trophy {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .sticker-ui.encore-victory-card:focus-visible { outline: 3px solid Highlight; }
+}

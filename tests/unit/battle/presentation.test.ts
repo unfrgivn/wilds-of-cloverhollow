@@ -67,8 +67,10 @@ import {
 } from "../../../src/render/battle-vfx-defense";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
 import {
+  TOOL_ASSIST_CUTIN_TICKS,
   buildTogetherCutin,
   projectBattleCutin,
+  projectToolAssistCutin,
   togetherCutinCastIds,
 } from "../../../src/shell/battle-cutin";
 import {
@@ -3558,8 +3560,8 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       const vmLines = readFileSync("src/shell/battle-view-model.ts", "utf8").trimEnd().split("\n");
       const cutinLines = readFileSync("src/shell/battle-cutin.ts", "utf8").trimEnd().split("\n");
       expect(vmLines.length).toBeLessThan(270);
-      expect(cutinLines.length).toBeLessThan(145);
-      expect(cutinLines.length).toBeLessThanOrEqual(270);
+      expect(cutinLines.length).toBeLessThan(175);
+      expect(cutinLines.length).toBeLessThanOrEqual(265);
       const cutinCss = readFileSync("src/ui/battle-cutin-ribbon.css", "utf8");
       expect(cutinCss).toContain("@media (forced-colors: active)");
       expect(cutinCss).toContain("forced-color-adjust: auto");
@@ -3593,5 +3595,135 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(dialogueVmSrc).not.toMatch(/from\s+["']\.\/battle-view-model["']/);
       expect(dialogueVmSrc).not.toMatch(/\b(?:document|window)\b|from\s+["'][^"']*\/dom["']/);
       expect(battleVmSrc).toContain('from "./dialogue-view-model"');
+    });
+
+  it("projects mid-battle Rainbow Lasso & Harmony Flute tool-assist cut-in ribbons (M616)",
+    () => {
+      expect(TOOL_ASSIST_CUTIN_TICKS).toBe(48);
+
+      // 1. Rainbow Lasso Snag dynamic subtitles: bubble pop, steady snag +4 coins, bonus calm
+      const lassoPop = baseBattle({
+        phase: "command",
+        phaseTicks: 0,
+        lassoUsed: true,
+        message: world.battle.lassoAssist.lines.windUp,
+      });
+      expect(projectToolAssistCutin(lassoPop)).toEqual({
+        id: "assist:lasso:Bubble popped!",
+        kind: "first-strike",
+        eyebrow: "➰ RAINBOW LASSO",
+        title: "Rainbow Lasso Snag!",
+        subtitle: "Bubble popped!",
+        castIds: ["fae"],
+        expression: "determined",
+        accentHex: "#e06da8",
+      });
+      expect(projectBattleCutin(lassoPop)).toEqual(projectToolAssistCutin(lassoPop));
+
+      const lassoSteady = baseBattle({
+        phase: "command",
+        phaseTicks: 24,
+        lassoUsed: true,
+        lassoSteady: true,
+        message: world.battle.lassoAssist.lines.snag,
+      });
+      expect(projectToolAssistCutin(lassoSteady)).toEqual({
+        id: "assist:lasso:Steady Snag · +4 Coins!",
+        kind: "first-strike",
+        eyebrow: "➰ RAINBOW LASSO",
+        title: "Rainbow Lasso Snag!",
+        subtitle: "Steady Snag · +4 Coins!",
+        castIds: ["fae"],
+        expression: "determined",
+        accentHex: "#e06da8",
+      });
+      expect(projectBattleCutin(lassoSteady)).toEqual(projectToolAssistCutin(lassoSteady));
+
+      const lassoBonus = baseBattle({
+        phase: "command",
+        phaseTicks: TOOL_ASSIST_CUTIN_TICKS - 1,
+        lassoUsed: true,
+        lassoSteady: false,
+        message: "Fae twirls her rainbow lasso for extra calm!",
+      });
+      expect(projectToolAssistCutin(lassoBonus)).toEqual({
+        id: "assist:lasso:Bonus Calm!",
+        kind: "first-strike",
+        eyebrow: "➰ RAINBOW LASSO",
+        title: "Rainbow Lasso Snag!",
+        subtitle: "Bonus Calm!",
+        castIds: ["fae"],
+        expression: "determined",
+        accentHex: "#e06da8",
+      });
+
+      // 2. Harmony Flute Chorus dynamic subtitles: solo foe vs multi-foe formation, fluteUses >= 1
+      for (const line of Object.values(world.battle.fluteAssist.lines)) {
+        const fluteSolo = baseBattle({
+          phase: "command",
+          phaseTicks: 6,
+          fluteUsed: true,
+          message: line,
+        });
+        expect(projectToolAssistCutin(fluteSolo), line).toEqual({
+          id: "assist:flute:Friends join the melody!",
+          kind: "first-strike",
+          eyebrow: "♪ HARMONY FLUTE",
+          title: "Harmony Flute Chorus!",
+          subtitle: "Friends join the melody!",
+          castIds: ["fae"],
+          expression: "happy",
+          accentHex: "#64b5a6",
+        });
+      }
+
+      const foeEntry = {
+        critterId: "pup", calm: 0, calmMax: 40, soothed: false, feelings: [], windUp: null,
+      };
+      const fluteMulti = baseBattle({
+        phase: "command",
+        phaseTicks: 10,
+        fluteUses: 1,
+        foes: [foeEntry, { ...foeEntry, critterId: "crab" }],
+        message: world.battle.fluteAssist.lines.all,
+      });
+      expect(projectToolAssistCutin(fluteMulti)).toEqual({
+        id: "assist:flute:Chorus calms every foe!",
+        kind: "first-strike",
+        eyebrow: "♪ HARMONY FLUTE",
+        title: "Harmony Flute Chorus!",
+        subtitle: "Chorus calms every foe!",
+        castIds: ["fae"],
+        expression: "happy",
+        accentHex: "#64b5a6",
+      });
+      expect(projectBattleCutin(fluteMulti)).toEqual(projectToolAssistCutin(fluteMulti));
+
+      // 3. Strictly null at phaseTicks >= TOOL_ASSIST_CUTIN_TICKS, negative ticks, normal prompts,
+      // missing assist flags, and non-command phases
+      for (const inactive of [
+        { ...lassoSteady, phaseTicks: TOOL_ASSIST_CUTIN_TICKS },
+        { ...lassoSteady, phaseTicks: -1 },
+        { ...fluteMulti, phaseTicks: TOOL_ASSIST_CUTIN_TICKS },
+        { ...lassoSteady, message: "What should Fae do?" },
+        { ...fluteMulti, message: "What should Fae do?" },
+        baseBattle({
+          phase: "command", phaseTicks: 4, message: world.battle.lassoAssist.lines.snag,
+        }),
+        baseBattle({
+          phase: "command", phaseTicks: 4, message: world.battle.fluteAssist.lines.pup,
+        }),
+        { ...lassoSteady, phase: "result" as const },
+        { ...fluteMulti, phase: "intro" as const },
+      ]) {
+        expect(projectToolAssistCutin(inactive)).toBeNull();
+        expect(projectBattleCutin(inactive)).toBeNull();
+      }
+
+      // 4. Line cap invariant (<= 180 <= 265)
+      const cutinSrc = readFileSync("src/shell/battle-cutin.ts", "utf8");
+      const cutinLines = cutinSrc.trimEnd().split("\n").length;
+      expect(cutinLines).toBeLessThanOrEqual(180);
+      expect(cutinLines).toBeLessThanOrEqual(265);
     });
 });

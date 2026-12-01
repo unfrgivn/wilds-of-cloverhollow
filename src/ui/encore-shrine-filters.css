@@ -108,3 +108,16 @@
 :root[data-touch="on"] .encore-filter-pill {
   min-width: 44px; min-height: 44px; padding: 6px 10px; font-size: 10.5px;
 }
+@media (forced-colors: active) {
+  .encore-roster-toolbar, .encore-filter-pill, .encore-mastery-meter, .encore-mastery-track,
+  .encore-roster-empty {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .encore-mastery-label { color: CanvasText; }
+  .encore-filter-pill[aria-pressed="true"], .encore-mastery-fill {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .encore-filter-pill:focus-visible { outline: 3px solid Highlight; }
+}

@@ -400,3 +400,23 @@
 :root[data-reduced-motion="on"] .battle-portrait-alert {
   animation: none;
 }
+@media (forced-colors: active) {
+  .battle-portraits .battle-portrait, .battle-portraits .battle-portrait-ring,
+  .battle-portraits .battle-portrait-resting, .battle-portraits .battle-portrait-stat.is-en,
+  .battle-party-bar {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .battle-portraits .battle-portrait.is-active,
+  .battle-portraits .battle-portrait[data-active="true"],
+  .battle-portraits .battle-portrait[data-health-state="danger"] {
+    border-color: Highlight; outline-color: Highlight; box-shadow: none;
+  }
+  .battle-portrait-name, .battle-portraits .battle-portrait-stat.is-hp,
+  .battle-portraits .battle-portrait-stat.is-mp { color: CanvasText; }
+  .battle-portrait-alert, .battle-party-bar-fill {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText;
+  }
+  .battle-portraits .battle-portrait:focus-visible { outline: 3px solid Highlight; }
+}

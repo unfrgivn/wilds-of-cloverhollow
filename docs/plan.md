@@ -19397,6 +19397,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/tooling/qa-console.test.ts`, `tests/unit/economy/minigames.test.ts`, and Chromium + WebKit domain e2e (`minigames`, `battle-systems`, `economy-clubhouse`, `qa-ending`).
 - Gates: full `just check` (`25/25` domain unit files / `405/405` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 82/82 Chromium & WebKit (`minigames`, `battle-systems`, `economy-clubhouse`, `qa-ending`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 605: First-Principles 12-of-12 Specialty Treat & Crafted Clubhouse Snack Battle Theater VFX & Favourite Popup Fix (`src/render/battle-theater-snack.ts`, `src/ui/battle-popups-classify.ts`) + Docked Valley Map Footer & Inspector Zero-Pixel Hover Tooltips (`src/ui/journal-map-routes.ts`, `src/ui/journal-map-inspector.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **185th consecutive JRPG craft milestone** by fixing a real
+  first-principles Battle VFX & Popup regression where all 4 Clubhouse Magical
+  Garden crafted snacks (`Starberry Mac & Cheese`, `Fizzy Mint Cocoa`,
+  `Snowdrop Shortbread`, `Golden Dino Nuggets`) fell back to tiny plain
+  `"snack"` VFX (and `dream dish` / `clubhouse feast` favourites missed both the
+  6-heart rainbow `"favourite"` theater AND the rosy `+N ♥` popup!):
+  - **12-of-12 Treat & Crafted Snack Battle Theater Closure
+    (`src/render/battle-theater-snack.ts` `190`, `src/ui/battle-popups-classify.ts`
+    `213`):** updated `FAVOURITE_TREAT_RE` (`favou?rite|dream dish|clubhouse
+    feast|Golden Sunberry`), `SPECIALTY_TREAT_RE` (`...|mac\s*&\s*cheese|cocoa|
+    shortbread|nuggets`), and `isFav` popup classification, permanently locked
+    by a data-driven unit gate iterating all 8 `content/treats.json` treats and
+    all 4 `content/garden.json` crafted snacks.
+  - **Docked Valley Map Footer & Inspector Hover Tooltips
+    (`src/ui/journal-map-routes.ts` `163`, `src/ui/journal-map-inspector.ts`
+    `192`):** wired zero-churn desktop hover `title` tooltips across `stickers`,
+    `prizes`, `fish`, `keepsakes`, `Treasures`, `Bus` legend, and inspector stat
+    badges with zero CSS/pixel changes (`journal-map-routes-1280.png` 100.000%
+    pixel-identical!).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `src/ui/battle.css`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts` + `tests/e2e/journal-map.spec.ts`,
+  review capture strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review capture `art/review/m604-crafted-snack-favourite-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 406 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB`, max
+  non-vendor `430.69 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 56/56
+  Chromium `battle-systems` + `journal-map` + `accessibility-ui`, and WebKit
+  `@smoke` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
 
 

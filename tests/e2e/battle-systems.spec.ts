@@ -3543,4 +3543,92 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Crafted Golden Dino Nuggets triggers 6-heart favourite theater VFX & rosy ♥ popup",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await resetPaused(page, "plaza");
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+
+        const base = await readState(page);
+        const patched = serializeSave({
+          ...base,
+          snacks: 1,
+          stickers: base.stickers.includes("fountain-frog")
+            ? base.stickers
+            : [...base.stickers, "fountain-frog"],
+          treats: { "golden-dino-nuggets": 1 },
+        });
+        const imported = await page.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(imported).toBe(true);
+        await step(page, 2);
+
+        await enterFrogBattle(page);
+        await advanceUntil(
+          page,
+          (b) =>
+            b?.phase === "command" &&
+            b.revealed >= b.message.length &&
+            b.allyTarget === undefined &&
+            b.treatMenu !== true,
+        );
+        await step(page, 4);
+
+        // Open Snack / Treat tray and select crafted Golden Dino Nuggets.
+        await selectCommandSlot(page, 2);
+        await tapKey(page, "Enter", 2);
+        const tray = page.locator(".battle-treat-tray");
+        await expect(tray).toBeVisible();
+        const nuggetsBtn = tray.locator('[data-treat="golden-dino-nuggets"]');
+        await expect(nuggetsBtn).toBeVisible();
+        await expect(nuggetsBtn).toHaveClass(/is-favourite/);
+        for (let tries = 0; tries < 8; tries += 1) {
+          if ((await nuggetsBtn.getAttribute("aria-selected")) === "true") break;
+          await tapKey(page, "ArrowDown", 1);
+        }
+        await expect(nuggetsBtn).toHaveAttribute("aria-selected", "true");
+        await tapKey(page, "Enter", 2);
+
+        // Confirm ally target (Fae) and step into peak 6-heart rainbow favourite theater VFX.
+        await expect(page.locator('[data-ally-target-tray="open"]')).toBeVisible();
+        await tapKey(page, "Enter", 8);
+
+        const afterShare = await readBattle(page);
+        expect(afterShare?.phase).toBe("result");
+        expect(afterShare?.message).toContain("Golden Dino Nuggets! A legendary clubhouse feast!");
+        const vfxCount = (await renderInfo(page)).battle?.vfxCount ?? 0;
+        expect(vfxCount).toBeGreaterThanOrEqual(10);
+
+        const favPopup = page.locator(".battle-popups .battle-popup.is-fav");
+        await expect(favPopup.first()).toBeVisible();
+        await expect(favPopup.first()).toContainText("♥");
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(120);
+          await page.screenshot({
+            path: "art/review/m604-crafted-snack-favourite-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

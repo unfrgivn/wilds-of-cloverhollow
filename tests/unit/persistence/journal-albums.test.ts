@@ -3040,5 +3040,33 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     ]) {
       expect(modalGroup?.test.test(file), `chunk routing ${file}`).toBe(true);
     }
+
+    // Milestone 604: Docked Valley Map Footer & Inspector zero-pixel, zero-churn hover tooltips.
+    const mapRoutesM604 = readFileSync("src/ui/journal-map-routes.ts", "utf8");
+    const mapInspectorM604 = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
+    expect(mapRoutesM604.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(mapRoutesM604.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(mapInspectorM604.trimEnd().split("\n").length).toBeLessThan(198);
+    expect(mapInspectorM604.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(mapRoutesM604).toContain('legend.title = "Star-Line Bus route stop";');
+    expect(mapRoutesM604).toContain(
+      'setAttribute(pill, "title", `${subject}: ${owned} of ${total}`);',
+    );
+    expect(mapRoutesM604).toContain('"Stickers collected"');
+    expect(mapRoutesM604).toContain('"Arcade prizes won"');
+    expect(mapRoutesM604).toContain('"Bubblegum Bay fish caught"');
+    expect(mapRoutesM604).toContain('"Clubhouse keepsakes found"');
+    expect(mapRoutesM604).toContain(
+      "`Open Field Treasures Hub — ${kept} of ${total} keepsakes unlocked`",
+    );
+    expect(mapInspectorM604).toContain(
+      'if (stat.length > 0) setAttribute(statNode, "title", `${title}: ${stat}`);',
+    );
+    expect(mapInspectorM604).toContain(
+      'else if (statNode.hasAttribute("title")) statNode.removeAttribute("title");',
+    );
+    for (const file of ["/src/ui/journal-map-routes.ts", "/src/ui/journal-map-inspector.ts"]) {
+      expect(modalGroup?.test.test(file), `chunk routing ${file}`).toBe(true);
+    }
   });
 });

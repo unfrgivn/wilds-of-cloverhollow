@@ -12,9 +12,12 @@ const SNACK_SPARKLE_TINTS: readonly number[] = [0x9be38a, 0xffe58a];
 const FAVOURITE_HEART_TINTS: readonly number[] = [
   0xffd859, 0xf27ea3, 0xf5b82e, 0xf69a5c, 0x6bc7b4, 0xb68cf0,
 ];
-const FAVOURITE_TREAT_RE = /favou?rite|Golden Sunberry/i;
-const SPECIALTY_TREAT_RE =
-  /\b(?:treat|apple|fish crackers?|cone|sundae|taffy|brittle|sunberry|tea)\b/i;
+const FAVOURITE_TREAT_RE = /favou?rite|dream dish|clubhouse feast|Golden Sunberry/i;
+const SPECIALTY_TREAT_RE = new RegExp(
+  "\\b(?:treat|apple|fish crackers?|cone|sundae|taffy|brittle|sunberry|tea|" +
+    "mac\\s*&\\s*cheese|cocoa|shortbread|nuggets)\\b",
+  "i",
+);
 
 export type SnackTheaterKind = "none" | "snack" | "treat" | "favourite";
 export type VfxSpec = {

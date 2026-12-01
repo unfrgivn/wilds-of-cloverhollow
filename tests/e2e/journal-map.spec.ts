@@ -225,9 +225,18 @@ test.describe("Journal, Collections, and Valley Map", () => {
       await page.locator(".journal-map-tab").click();
       await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "map");
       await expect(page.locator(".journal-master-crest")).toHaveText("★ 100% Valley Explorer!");
-      await expect(page.locator('.journal-map-pill[data-stat="fish"]')).toHaveText("Fish 6/6");
-      await expect(page.locator('.journal-map-pill[data-stat="keepsakes"]')).toHaveText(
-        "Keepsakes 13/13",
+      const fishPill = page.locator('.journal-map-pill[data-stat="fish"]');
+      const keepsakesPill = page.locator('.journal-map-pill[data-stat="keepsakes"]');
+      await expect(fishPill).toHaveText("Fish 6/6");
+      await expect(fishPill).toHaveAttribute("title", "Bubblegum Bay fish caught: 6 of 6");
+      await expect(keepsakesPill).toHaveText("Keepsakes 13/13");
+      await expect(keepsakesPill).toHaveAttribute(
+        "title",
+        "Clubhouse keepsakes found: 13 of 13",
+      );
+      await expect(page.locator(".journal-treasures-btn")).toHaveAttribute(
+        "title",
+        "Open Field Treasures Hub — 13 of 13 keepsakes unlocked",
       );
       expect(errors).toEqual([]);
     },
@@ -251,14 +260,30 @@ test.describe("Journal, Collections, and Valley Map", () => {
 
       const footer = page.locator(".journal-map-footer");
       await expect(footer).toBeVisible();
-      await expect(page.locator('.journal-map-pill[data-stat="stickers"]')).toContainText(
-        "Stickers",
+      const stickersPill = page.locator('.journal-map-pill[data-stat="stickers"]');
+      const prizesPill = page.locator('.journal-map-pill[data-stat="prizes"]');
+      await expect(stickersPill).toContainText("Stickers");
+      await expect(stickersPill).toHaveAttribute("title", /^Stickers collected: \d+ of \d+$/);
+      await expect(prizesPill).toContainText("Prizes");
+      await expect(prizesPill).toHaveAttribute("title", /^Arcade prizes won: \d+ of \d+$/);
+      await expect(page.locator(".journal-map-legend")).toHaveAttribute(
+        "title",
+        "Star-Line Bus route stop",
       );
-      await expect(page.locator('.journal-map-pill[data-stat="prizes"]')).toContainText("Prizes");
+      if (await page.locator(".journal-treasures-btn").isVisible()) {
+        await expect(page.locator(".journal-treasures-btn")).toHaveAttribute(
+          "title",
+          /^Open Field Treasures Hub — \d+ of \d+ keepsakes unlocked$/,
+        );
+      }
 
       await page.locator('.journal-map-land[data-land="bay"]').click();
       await expect(page.locator(".journal-map-detail")).toContainText("Bubblegum Bay");
       await expect(page.locator(".journal-map-detail")).toContainText(/\/\d+ stickers/);
+      await expect(page.locator(".journal-atlas-inspector-stat")).toHaveAttribute(
+        "title",
+        /^Bubblegum Bay: /,
+      );
       if (testInfo.project.name === "chromium") {
         await expect(page.locator(".journal-book")).toHaveScreenshot("journal-map-routes-1280.png");
       }
@@ -446,6 +471,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
         // Open Field Treasures -> World Atlas and verify Explored · 2/54 + ✓ Visited stamp.
         await runQaCommands(page, ["keepsakes on"]);
         await openMap(page);
+        await expect(page.locator(".journal-treasures-btn")).toHaveAttribute(
+          "title",
+          /^Open Field Treasures Hub — \d+ of \d+ keepsakes unlocked$/,
+        );
         await page.locator(".journal-treasures-btn").click();
         await expect(page.locator(".journal-treasures-card")).toBeVisible();
         await page.locator(".journal-world-atlas-btn").click();

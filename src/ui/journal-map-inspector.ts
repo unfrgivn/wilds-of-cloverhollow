@@ -139,6 +139,8 @@ export function createAtlasInspector(): AtlasInspector {
       setText(titleNode, title);
       setText(statNode, stat);
       statNode.hidden = stat.length === 0;
+      if (stat.length > 0) setAttribute(statNode, "title", `${title}: ${stat}`);
+      else if (statNode.hasAttribute("title")) statNode.removeAttribute("title");
       const nextSig = items.map((item) => `${item.kind}:${item.text}`).join("|");
       if (nextSig !== signature) {
         signature = nextSig;

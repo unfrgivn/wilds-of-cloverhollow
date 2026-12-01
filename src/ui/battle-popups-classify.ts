@@ -86,7 +86,7 @@ export function classifyBattlePopup(
   const popups: BattlePopupSpec[] = [];
   const deltaCalm = Math.round(next.calm - prev.calm);
   if (deltaCalm > 0) {
-    const isFav = deltaCalm >= 45 || /favou?rite/i.test(next.message);
+    const isFav = deltaCalm >= 45 || /favou?rite|dream dish|clubhouse feast/i.test(next.message);
     if (isFav) {
       popups.push({ kind: "fav", text: `+${deltaCalm} ♥`, side: "critter" });
     } else if (deltaCalm >= 28) {

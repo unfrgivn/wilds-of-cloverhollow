@@ -126,6 +126,8 @@ export function createPlaygroundPlaque(root: HTMLElement): PlaygroundPlaqueContr
   const hide = (): void => {
     if (lastKey === "0" && plaque.hidden) return;
     lastKey = "0"; plaque.classList.remove("is-soaring");
+    if (plaque.hasAttribute("aria-label")) plaque.removeAttribute("aria-label");
+    if (meterNode.hasAttribute("title")) meterNode.removeAttribute("title");
     meterNode.hidden = true; plaque.hidden = true;
   };
 
@@ -153,6 +155,7 @@ export function createPlaygroundPlaque(root: HTMLElement): PlaygroundPlaqueContr
         );
       }
       setAttribute(plaque, "data-kind", info.kind);
+      setAttribute(plaque, "aria-label", `${info.title}: ${info.badge}`);
       plaque.classList.toggle("is-soaring", m?.soaring === true);
       setText(titleNode, `PLAYING · ${info.title}`);
       setText(chipNode, info.badge);
@@ -164,9 +167,11 @@ export function createPlaygroundPlaque(root: HTMLElement): PlaygroundPlaqueContr
         setAttribute(meterNode, "aria-valuenow", String(m.value));
         setAttribute(meterNode, "aria-label", m.label);
         setAttribute(meterNode, "aria-valuetext", `${m.value}/${m.max}`);
+        setAttribute(meterNode, "title", m.label);
         if (meterFill.style.width !== width) meterFill.style.width = width;
         meterNode.hidden = false;
       } else {
+        if (meterNode.hasAttribute("title")) meterNode.removeAttribute("title");
         meterNode.hidden = true;
       }
       plaque.hidden = false;

@@ -62,7 +62,7 @@ export function evaluateClubhouseDisplay(world: World, state: State): ClubhouseD
     if (rule.unlocked(world, state)) keepsakes.push(rule.placement);
   }
 
-  const total = world.encore?.bosses.length ?? 9;
+  const total = world.encore?.bosses.length ?? 16;
   const rawEarned = state.encore?.trophies.length ?? 0;
   const earned = Math.min(total, rawEarned);
   const encoreTrophy: ClubhouseEncoreTrophy | null =

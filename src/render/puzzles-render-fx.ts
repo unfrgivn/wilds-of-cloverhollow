@@ -5,15 +5,17 @@ import {
   type State, type World,
 } from "../core";
 import {
-  BEAM_GLOW_POOL_SIZE, goalAnchor, LANTERN_BEAM_COLOR, LASSO_RAINBOW, mirrorArms, NOTE_COLORS,
-  polygonCenter, prismBeamColor, pushableFrame, SOLAR_BEAM_COLOR, SOLVE_BURST_TICKS,
-  SOLVE_SPARKLE_COUNT, SPARKLE_TINTS, type PrismBeamsSnapshot,
+  BEAM_GLOW_POOL_SIZE, evaluateSolveBurstParticles, goalAnchor, LANTERN_BEAM_COLOR, LASSO_RAINBOW,
+  mirrorArms, NOTE_COLORS, polygonCenter, prismBeamColor, pushableFrame, SOLAR_BEAM_COLOR,
+  SOLVE_BURST_TICKS, SOLVE_SPARKLE_COUNT, SPARKLE_TINTS, type PrismBeamsSnapshot,
+  type SolveBurstParticle,
 } from "./puzzles-render-geom";
 
 export {
-  BEAM_GLOW_POOL_SIZE, goalAnchor, LANTERN_BEAM_COLOR, LASSO_RAINBOW, mirrorArms, NOTE_COLORS,
-  polygonCenter, prismBeamColor, pushableFrame, SOLAR_BEAM_COLOR, SOLVE_BURST_TICKS,
-  SOLVE_SPARKLE_COUNT, SPARKLE_TINTS, type PrismBeamsSnapshot,
+  BEAM_GLOW_POOL_SIZE, evaluateSolveBurstParticles, goalAnchor, LANTERN_BEAM_COLOR, LASSO_RAINBOW,
+  mirrorArms, NOTE_COLORS, polygonCenter, prismBeamColor, pushableFrame, SOLAR_BEAM_COLOR,
+  SOLVE_BURST_TICKS, SOLVE_SPARKLE_COUNT, SPARKLE_TINTS, type PrismBeamsSnapshot,
+  type SolveBurstParticle,
 };
 
 export type PuzzleFxDrawContext = {
@@ -108,6 +110,14 @@ export function drawFluteResonance(
       (area.puzzles?.goals ?? []).some(
         (g) => (g.requireBells ?? []).includes(def.id) && isPuzzleSolved(world, state, g.id),
       );
+    if (bellSolved) {
+      const cx = def.x, cy = def.y - 34;
+      beamGraphics
+        .circle(cx, cy, 24 + (reducedMotion ? 0 : 2.8 * pulse))
+        .stroke({ width: 3.0, color: 0xffe58a, alpha: 0.58 + 0.18 * pulse })
+        .circle(cx, cy, 17 + (reducedMotion ? 0 : 1.6 * pulse))
+        .stroke({ width: 1.8, color: 0xfff8dc, alpha: 0.72 + 0.15 * pulse });
+    }
     const startX = def.x - ((def.sequence.length - 1) * 14) * 0.5;
     for (let i = 0; i < def.sequence.length; i += 1) {
       const note = def.sequence[i];
@@ -131,28 +141,27 @@ export function drawSolveBurst(
 ): boolean {
   const solved = state.puzzleArea?.lastSolved;
   const age = solved === undefined ? -1 : state.tick - solved.tick;
-  if (solved === undefined || reducedMotion || paused || age < 0 || age >= SOLVE_BURST_TICKS) {
+  if (solved === undefined || paused || age < 0 || age >= SOLVE_BURST_TICKS) {
     for (const sp of solveSparklePool) sp.visible = false;
     return false;
   }
-  const u = age / SOLVE_BURST_TICKS;
   const center = goalAnchor(area, state, solved.id);
+  const particles = evaluateSolveBurstParticles(
+    center, age, solveSparklePool.length, reducedMotion,
+  );
   for (let i = 0; i < solveSparklePool.length; i += 1) {
     const sp = solveSparklePool[i];
+    const particle = particles[i];
     if (sp === undefined) continue;
-    const angle = (i / SOLVE_SPARKLE_COUNT) * Math.PI * 2 + u * 0.85;
-    const radius = 14 + u * (54 + (i % 3) * 14);
+    if (particle === undefined) { sp.visible = false; continue; }
     sp.visible = true;
-    sp.position.set(
-      center.x + Math.cos(angle) * radius,
-      center.y + Math.sin(angle) * radius * 0.72 - u * 16,
-    );
-    sp.scale.set((0.46 + (i % 3) * 0.14) * (1 - u * 0.45));
-    sp.rotation = angle + u * 2.2;
-    sp.tint = SPARKLE_TINTS[i % SPARKLE_TINTS.length] ?? 0xffe885;
-    sp.alpha = Math.sin(u * Math.PI) * 0.95;
+    sp.position.set(particle.x, particle.y);
+    sp.scale.set(particle.scale);
+    sp.rotation = particle.rotation;
+    sp.tint = particle.tint;
+    sp.alpha = particle.alpha;
   }
-  return true;
+  return particles.length > 0;
 }
 
 export function drawLassoArc(

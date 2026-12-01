@@ -635,7 +635,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
   test(
     "Harmony Flute Shrine Wheel exposes ARIA 1.2 role=progressbar & live melody progress pill",
     { tag: "@smoke" },
-    async ({ page, browser }) => {
+    async ({ page, browser }, testInfo) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
@@ -707,6 +707,92 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       await expect(orbs).toHaveAttribute("aria-valuenow", "3");
       await expect(pill).toHaveText("♪ Matched!");
       await expect(pill).toHaveClass(/is-matched/);
+
+      // Milestone 646: Solve Whispering Woods Resonance Bell from clear vantage (102 px away ->
+      // inside 130 px flute radius, clear of 72 px PLAY prompt & companion overlap) and verify
+      // solved-bell warm-gold double resonance halo + normal & Reduced-Motion solve burst!
+      const seededWoods = await page.evaluate(async () => {
+        const isObj = (v: unknown): v is Record<string, unknown> =>
+          typeof v === "object" && v !== null && !Array.isArray(v);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (typeof raw !== "string") return false;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return false;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return false;
+        const st = payload.state;
+        st.area = "woods";
+        st.player = { x: 440, y: 800 };
+        st.facing = "left";
+        st.wild = [];
+        st.puzzles = {};
+        delete st.puzzleArea;
+        const makeFriend = (id: string, dx: number, dy: number): Record<string, unknown> => ({
+          id, xp: 360, x: 440 + dx, y: 800 + dy, facing: "left",
+          motion: { distance: 0, moving: false }, stillTicks: 0, trail: [],
+        });
+        st.party = [
+          makeFriend("maddie", 40, 8),
+          makeFriend("sue", 82, 16),
+          makeFriend("jordan", 122, 10),
+        ];
+        const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+        return res === true;
+      });
+      expect(seededWoods).toBe(true);
+      await step(page, 4);
+
+      await tapKey(page, "f", 2);
+      await expect(wheel).toBeVisible();
+      await tapKey(page, "ArrowUp", 2);
+      await tapKey(page, "ArrowDown", 2);
+      await tapKey(page, "ArrowRight", 2);
+      await expect(pill).toHaveText("♪ Matched!");
+      await tapKey(page, "Escape", 2);
+      await expect(wheel).toBeHidden();
+
+      const solvedState = await readState(page);
+      expect(solvedState.puzzles?.["woods-vine-harmony"]).toBe(true);
+      expect(solvedState.puzzleArea?.solvedBells).toContain("woods-bell");
+      expect(solvedState.puzzleArea?.lastSolved?.id).toBe("woods-vine-harmony");
+      const solvedInfo = await renderInfo(page);
+      expect(solvedInfo.puzzles.fluteWheelOpen).toBe(false);
+      expect(solvedInfo.puzzles.solved).toContain("woods-vine-harmony");
+      expect(solvedInfo.prompt.visible).toBe(false);
+
+      await step(page, 8);
+      try {
+        await page.evaluate(() => window.__cloverhollow?.resume());
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        );
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m646-solved-flute-bell-halo-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+        await page.evaluate(() => window.__cloverhollow?.settings.setReducedMotion(true));
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        );
+        expect((await renderInfo(page)).puzzles.solved).toContain("woods-vine-harmony");
+      } finally {
+        await page.evaluate(() => {
+          window.__cloverhollow?.settings.setReducedMotion(false);
+          window.__cloverhollow?.pause();
+        });
+      }
       expect(errors).toEqual([]);
 
       // Phone touch 874x402: verify compact pill & clean clearance

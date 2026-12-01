@@ -2351,16 +2351,67 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(puzzlesRenderFxMod.pushableFrame).toBe(puzzlesRenderGeomMod.pushableFrame);
     expect(puzzlesRenderFxMod.mirrorArms).toBe(puzzlesRenderGeomMod.mirrorArms);
     expect(puzzlesRenderFxMod.goalAnchor).toBe(puzzlesRenderGeomMod.goalAnchor);
+    expect(puzzlesRenderFxMod.evaluateSolveBurstParticles).toBe(
+      puzzlesRenderGeomMod.evaluateSolveBurstParticles,
+    );
     const puzzlesFxSrc = readFileSync("src/render/puzzles-render-fx.ts", "utf8");
     const puzzlesGeomSrc = readFileSync("src/render/puzzles-render-geom.ts", "utf8");
-    expect(puzzlesFxSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(puzzlesFxSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(puzzlesFxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(puzzlesGeomSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(puzzlesGeomSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(puzzlesGeomSrc).not.toMatch(/from\s+["']pixi\.js["']/);
     expect(puzzlesGeomSrc).not.toMatch(/from\s+["']\.\/puzzles-render-fx["']/);
     const matchedPuzzlesGeom = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/render/puzzles-render-geom.ts"));
     expect(matchedPuzzlesGeom?.name).toBe("render-engine");
+
+    // Milestone 646: Solved-Bell Golden Resonance Halo & WCAG 2.3.3 Reduced-Motion Solve Crown
+    const burstCenter = { x: 470, y: 471 };
+    const {
+      evaluateSolveBurstParticles,
+      SOLVE_BURST_TICKS,
+      SOLVE_SPARKLE_COUNT,
+    } = puzzlesRenderGeomMod;
+    expect(evaluateSolveBurstParticles(burstCenter, -1, SOLVE_SPARKLE_COUNT, false)).toEqual([]);
+    expect(
+      evaluateSolveBurstParticles(burstCenter, SOLVE_BURST_TICKS, SOLVE_SPARKLE_COUNT, false),
+    ).toEqual([]);
+    expect(evaluateSolveBurstParticles(burstCenter, 10, 0, true)).toEqual([]);
+
+    const liveEarly = evaluateSolveBurstParticles(burstCenter, 4, SOLVE_SPARKLE_COUNT, false);
+    const liveMid = evaluateSolveBurstParticles(burstCenter, 18, SOLVE_SPARKLE_COUNT, false);
+    expect(liveEarly).toHaveLength(SOLVE_SPARKLE_COUNT);
+    expect(liveMid).toHaveLength(SOLVE_SPARKLE_COUNT);
+    const radiusOf = (pt: { x: number; y: number }): number =>
+      Math.hypot(pt.x - burstCenter.x, pt.y - burstCenter.y);
+    expect(radiusOf(liveMid[0]!)).toBeGreaterThan(radiusOf(liveEarly[0]!));
+    expect(liveMid[0]!.rotation).not.toBe(liveEarly[0]!.rotation);
+    expect(liveMid[0]!.alpha).toBeCloseTo(0.95, 5);
+
+    const rmEarly = evaluateSolveBurstParticles(burstCenter, 4, SOLVE_SPARKLE_COUNT, true);
+    const rmMid = evaluateSolveBurstParticles(burstCenter, 18, SOLVE_SPARKLE_COUNT, true);
+    const rmLate = evaluateSolveBurstParticles(burstCenter, 30, SOLVE_SPARKLE_COUNT, true);
+    expect(rmEarly).toHaveLength(SOLVE_SPARKLE_COUNT);
+    expect(rmMid).toHaveLength(SOLVE_SPARKLE_COUNT);
+    for (let i = 0; i < SOLVE_SPARKLE_COUNT; i += 1) {
+      expect(rmEarly[i]!.x).toBeCloseTo(rmMid[i]!.x, 6);
+      expect(rmEarly[i]!.y).toBeCloseTo(rmMid[i]!.y, 6);
+      expect(rmMid[i]!.x).toBeCloseTo(rmLate[i]!.x, 6);
+      expect(rmMid[i]!.y).toBeCloseTo(rmLate[i]!.y, 6);
+      expect(rmEarly[i]!.rotation).toBe(0);
+      expect(rmMid[i]!.rotation).toBe(0);
+      expect(rmLate[i]!.rotation).toBe(0);
+      expect(rmMid[i]!.scale).toBe(0.52);
+      expect(rmMid[i]!.alpha).toBeCloseTo(0.92, 5);
+      expect(rmMid[i]!.alpha).toBeGreaterThan(rmEarly[i]!.alpha);
+    }
+    expect(puzzlesFxSrc).toContain("color: 0xffe58a, alpha: 0.58 + 0.18 * pulse");
+    expect(puzzlesFxSrc).toContain("color: 0xfff8dc, alpha: 0.72 + 0.15 * pulse");
+    expect(puzzlesFxSrc).toContain("const cx = def.x, cy = def.y - 34;");
+    expect(puzzlesFxSrc).toContain("evaluateSolveBurstParticles(");
+    expect(puzzlesFxSrc).not.toContain("solved === undefined || reducedMotion");
 
     // Milestone 585: pure zero-cycle puzzles-lasso-step.ts headroom split in core-engine.
     expect(puzzlesLassoMod.stepLassoSwing).toBe(puzzlesLassoStepMod.stepLassoSwing);

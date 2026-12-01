@@ -44,7 +44,7 @@ const ENCORE_SPARKLE_CROWN: readonly (readonly [number, number])[] = [
 /**
  * Pure evaluator for the Clubhouse Dream Encore Star Trophy's golden aura and
  * twinkling star sparkles: 2 sparkles at 1..4 trophies, 4 at 5..8, and a grand
- * 6-sparkle radiant crown glow at 9/9 complete. Calm steady zero-rotation glow
+ * 6-sparkle radiant crown glow when complete (e.g. 16/16). Calm steady zero-rotation glow
  * under `reducedMotion === true`.
  */
 export function evaluateEncoreTrophySparkles(

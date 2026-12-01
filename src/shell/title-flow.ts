@@ -194,30 +194,26 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     pollGamepad: (padFrame, bumperStep = 0) => {
       if (!bookmarks.isOpen()) { padSeeded = false; return; }
       if (!padSeeded) {
-        prevPadFrame = padFrame;
-        padSeeded = true;
-        if (bumperStep !== 0 && bookmarks.stepGamepad(padFrame, prevPadFrame, bumperStep)) {
+        prevPadFrame = padFrame; padSeeded = true;
+        if (bumperStep !== 0 && bookmarks.stepGamepad(padFrame, prevPadFrame, bumperStep))
           deps.invalidate();
-        }
         return;
       }
       const handled = bookmarks.stepGamepad(padFrame, prevPadFrame, bumperStep);
-      prevPadFrame = padFrame;
-      if (handled) deps.invalidate();
+      prevPadFrame = padFrame; if (handled) deps.invalidate();
     },
     render: ({ qaMenuOpen, inputMode, touchActive }) => {
       lastInputMode = inputMode; lastTouchActive = touchActive;
       if (qaMenuOpen && bookmarks.isOpen()) closeBookmarksSilent();
       const activeSlot = deps.slotManager.activeSlot();
-      const saved = deps.slotManager.getState(activeSlot); const recs = deps.minigameRecords();
+      const saved = deps.slotManager.getState(activeSlot), recs = deps.minigameRecords();
       deps.title.render({
         visible: mode !== null && !qaMenuOpen, mode: mode ?? "fresh", selected,
         continueDetail: continueDetail(deps.world, deps.getState(), recs),
         continueMeta: saved !== null
           ? buildTitleContinueMeta(deps.world, saved, activeSlot, recs) : undefined,
-        bookmarks: {
-          activeSlot, occupiedSlots: deps.slotManager.occupiedFlags(), inputMode, touchActive,
-        },
+        bookmarks: { activeSlot, occupiedSlots: deps.slotManager.occupiedFlags(),
+          inputMode, touchActive },
       });
       if (bookmarks.isOpen()) bookmarks.render(buildBookmarksView(true));
     },

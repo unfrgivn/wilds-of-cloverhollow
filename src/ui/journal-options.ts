@@ -212,24 +212,15 @@ export function createJournalOptionsPage(options: {
   );
 
   return {
-    root: optionsPage,
-    soundPage,
-    playPage,
-    jukebox,
-    handlers: bindOptionsCallbacks(callbacks),
+    root: optionsPage, soundPage, playPage, jukebox, handlers: bindOptionsCallbacks(callbacks),
     toggleAudio: () => callbacks.onToggleAudio(),
     setAudioLevel: (next) => {
-      syncSlider(optSfxSlider.button, optSfxSlider.value, next);
-      callbacks.onSetAudioLevel(next);
+      syncSlider(optSfxSlider.button, optSfxSlider.value, next); callbacks.onSetAudioLevel(next);
     },
     stepTrack: (delta) => callbacks.onStepTrack(delta),
     selectTrack: (track) => callbacks.onSelectJukeboxTrack(track),
     resetJukebox: () => callbacks.onResetJukebox(),
-    resetJukeboxIfBrowsing: () => {
-      if (!jukeboxBrowsing) return false;
-      callbacks.onResetJukebox();
-      return true;
-    },
+    resetJukeboxIfBrowsing: () => !jukeboxBrowsing ? false : (callbacks.onResetJukebox(), true),
     render: (view) => {
       setText(nowPlaying, `♫ ${view.nowPlaying}`);
       jukeboxBrowsing = view.jukebox?.active === true;

@@ -208,26 +208,18 @@ export function installShellHook(deps: {
     renderInfo: deps.renderInfo, boot: deps.boot, qa: deps.qa,
     ...(deps.navOverlay !== undefined ? { navOverlay: deps.navOverlay } : {}),
     ...(deps.previewDialogueTags !== undefined
-      ? { previewDialogueTags: deps.previewDialogueTags }
-      : {}),
-    ...(deps.setCutsceneState !== undefined
-      ? {
-          cutscene: {
-            play: async (id: string) => {
-              if (deps.world.cutscenes[id] === undefined) return false;
-              const next = startCutscene(deps.world, deps.get(), id);
-              if (next.cutscene === undefined) return false;
-              deps.setCutsceneState?.(next);
-              await deps.ensureArea();
-              deps.render();
-              deps.invalidate();
-              return true;
-            },
-            active: () => deps.get().cutscene?.id ?? null,
-            list: () => Object.keys(deps.world.cutscenes).sort(),
-          },
-        }
-      : {}),
+      ? { previewDialogueTags: deps.previewDialogueTags } : {}),
+    ...(deps.setCutsceneState !== undefined ? { cutscene: {
+      play: async (id: string) => {
+        if (deps.world.cutscenes[id] === undefined) return false;
+        const next = startCutscene(deps.world, deps.get(), id);
+        if (next.cutscene === undefined) return false;
+        deps.setCutsceneState?.(next); await deps.ensureArea();
+        deps.render(); deps.invalidate(); return true;
+      },
+      active: () => deps.get().cutscene?.id ?? null,
+      list: () => Object.keys(deps.world.cutscenes).sort(),
+    } } : {}),
     save: {
       clear: async () => {
         if (deps.isQaRestricted()) return;

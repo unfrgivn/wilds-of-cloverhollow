@@ -186,8 +186,7 @@ export function createClueFilterBar(
 
 /** Creates the Sky-Gold filter bar & ARIA mastery progressbar for Story Scenes (`0..26`). */
 export function createSceneFilterBar(
-  onChange: (filter: SceneFilterId) => void,
-): ChronicleFilterBar<StorySceneEntry, SceneFilterId> {
+  onChange: (filter: SceneFilterId) => void): ChronicleFilterBar<StorySceneEntry, SceneFilterId> {
   return createFilterBar({
     defs: SCENE_FILTERS, defaultId: "all", groupLabel: "Filter story scenes",
     dataAttr: "data-scene-filter", subjectPlural: "story scenes", tone: "sky",
@@ -195,7 +194,6 @@ export function createSceneFilterBar(
     filterFn: filterSceneEntries, isDone: (sc) => sc.seen, onChange,
   });
 }
-
 /** Builds a single hand-inked Town Quest card with portrait medallion & step badges. */
 export function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   const card = element("article", `journal-quest-card is-${quest.status}`);
@@ -207,14 +205,13 @@ export function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-quest", quest.id); setAttribute(card, "data-quest-status", quest.status);
   setAttribute(card, "aria-label", summary); card.title = summary;
-  const head = element("div", "journal-quest-head", card);
-  const castId = chronicleQuestPortraitCast(quest.id);
-  if (castId !== null) head.append(createPortraitMedallion(
-    castId, quest.status === "done" ? "happy" : "neutral",
-    { size: 34, className: "journal-quest-medallion" },
-  ));
-  const heading = element("div", "journal-quest-heading", head);
-  const row = element("div", "journal-chronicle-row", heading);
+  const head = element("div", "journal-quest-head", card),
+    castId = chronicleQuestPortraitCast(quest.id);
+  if (castId !== null) head.append(createPortraitMedallion(castId,
+    quest.status === "done" ? "happy" : "neutral",
+    { size: 34, className: "journal-quest-medallion" }));
+  const heading = element("div", "journal-quest-heading", head),
+    row = element("div", "journal-chronicle-row", heading);
   element("span", "journal-quest-title", row).textContent = quest.title;
   const pillCls = quest.status === "done" ? "journal-chronicle-pill is-done"
     : quest.status === "active" ? "journal-chronicle-pill is-active"

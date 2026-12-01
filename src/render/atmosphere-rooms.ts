@@ -236,35 +236,17 @@ export function evaluateRoomAtmosphere(
     if (areaId === "music" && options?.musicRoomHarmony === true) {
       // 5 warm golden-lavender acoustic sparkles drifting above the piano & chimes.
       addBoundedSparkles(out, seed, tick, options.reducedMotion === true, {
-        count: 5,
-        tints: MUSIC_HARMONY_TINTS,
-        blend: "normal",
-        minX: 420,
-        spanX: 440,
-        minY: 240,
-        spanY: 180,
-        minAlpha: 0.24,
-        alphaSpan: 0.18,
-        minScale: 0.42,
-        scaleSpan: 0.22,
-        stride: 79,
+        count: 5, tints: MUSIC_HARMONY_TINTS, blend: "normal", minX: 420, spanX: 440,
+        minY: 240, spanY: 180, minAlpha: 0.24, alphaSpan: 0.18, minScale: 0.42,
+        scaleSpan: 0.22, stride: 79,
       });
     }
     if (areaId === "art-room" && options?.artRoomPaletteGlow === true) {
       // 5 pastel watercolor-palette sparkles floating softly inside the skylight studio.
       addBoundedSparkles(out, seed, tick, options.reducedMotion === true, {
-        count: 5,
-        tints: ART_PALETTE_TINTS,
-        blend: "normal",
-        minX: 360,
-        spanX: 500,
-        minY: 230,
-        spanY: 210,
-        minAlpha: 0.24,
-        alphaSpan: 0.18,
-        minScale: 0.42,
-        scaleSpan: 0.22,
-        stride: 83,
+        count: 5, tints: ART_PALETTE_TINTS, blend: "normal", minX: 360, spanX: 500,
+        minY: 230, spanY: 210, minAlpha: 0.24, alphaSpan: 0.18, minScale: 0.42,
+        scaleSpan: 0.22, stride: 83,
       });
     }
     return out;

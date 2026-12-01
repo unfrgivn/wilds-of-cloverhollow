@@ -113,8 +113,7 @@ function stepTick(
     }
   }
   const intercepted = stepPuzzleIntercept(
-    world, area, (s, id) => solidArea(world, s, area, id), state, input,
-  );
+    world, area, (s, id) => solidArea(world, s, area, id), state, input);
   if (intercepted !== undefined) return { state: intercepted, events: [] };
   if (fluteEdge && state.finale === null && state.transition === null &&
       world.storyVariable(state.ink, "has_flute") === true) {
@@ -126,13 +125,12 @@ function stepTick(
     if (storyHasKnot(world.story, FLUTE_KNOT))
       return { state: openTalk(world, state, input, FLUTE_KNOT), events: [] };
   }
-  if (menuEdge && state.transition === null) return {
-    state: { ...state, tick: state.tick + 1, journalOpen: true, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [],
-  };
+  if (menuEdge && state.transition === null) return { state: { ...state, tick: state.tick + 1,
+    journalOpen: true, previousInput: { ...input }, motion: { ...state.motion, moving: false },
+    party: restingParty(state.party) }, events: [] };
   if (state.transition !== null) {
-    const transition = state.transition, elapsed = transition.elapsed + 1;
-    const held = moveDirection(input.move), limit = world.tunables.doorFadeTicks;
+    const transition = state.transition, elapsed = transition.elapsed + 1,
+      held = moveDirection(input.move), limit = world.tunables.doorFadeTicks;
     if (transition.phase === "out" && elapsed >= limit) {
       const targetArea = world.areas[transition.target.area];
       if (targetArea === undefined) throw new Error("Unknown transition area");
@@ -243,29 +241,29 @@ function stepTick(
 export function step(
   world: World, state: State, input: ActionFrame, options?: StepOptions,
 ): { state: State; events: Event[] } {
-  const weatherMode = options?.weatherMode ?? "clear";
-  const result = stepTick(world, state, input, options?.gentleTiming === true, options?.textSpeed,
-    weatherMode, options?.bossSignatureChecks === true);
-  const synced = syncParty(world, result.state);
-  const joined = options?.textSpeed === "instant" && synced.dialogue !== null
-    ? { ...synced, dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length } }
-    : synced;
-  const staged = options?.cutscenes === true && joined.cutscene === undefined
-    ? (() => {
+  const weatherMode = options?.weatherMode ?? "clear",
+    result = stepTick(world, state, input, options?.gentleTiming === true, options?.textSpeed,
+      weatherMode, options?.bossSignatureChecks === true),
+    synced = syncParty(world, result.state),
+    joined = options?.textSpeed === "instant" && synced.dialogue !== null
+      ? { ...synced, dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length } }
+      : synced,
+    staged = options?.cutscenes === true && joined.cutscene === undefined
+      ? (() => {
         const triggered = findTriggeredCutscene(world, state, joined);
         if (triggered === undefined) return joined;
         const base = triggered.trigger?.kind === "before-knot"
           ? { ...joined, dialogue: null, ink: state.ink } : joined;
         return startCutscene(world, base, triggered.id);
-      })() : joined;
-  const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);
-  const afterCalmGarden = calmsDelta > 0 && staged.garden !== undefined
-    ? advanceGardenOnCalm(
-        world.garden, staged, calmsDelta, gardenDewBonusForWeather(staged.tick, weatherMode))
-    : staged;
-  const afterGarden = afterCalmGarden.garden !== undefined
-    ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
-  const levelUps = levelUpEvents(world, state, afterGarden); let postLevelState = afterGarden;
+      })() : joined,
+    calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state),
+    afterCalmGarden = calmsDelta > 0 && staged.garden !== undefined
+      ? advanceGardenOnCalm(world.garden, staged, calmsDelta,
+        gardenDewBonusForWeather(staged.tick, weatherMode)) : staged,
+    afterGarden = afterCalmGarden.garden !== undefined
+      ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden,
+    levelUps = levelUpEvents(world, state, afterGarden);
+  let postLevelState = afterGarden;
   for (const ev of levelUps)
     if (ev.type === "level-up") postLevelState = restoreMemberFullVitals(postLevelState, ev.member);
   return { state: postLevelState, events: [...result.events, ...levelUps] };

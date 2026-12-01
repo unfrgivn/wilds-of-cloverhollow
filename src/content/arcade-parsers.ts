@@ -232,18 +232,15 @@ export function parseMoleCalibration(value: unknown, file: string): MoleCalibrat
 }
 
 export function parseCometCalibration(value: unknown, file: string): CometCalibration {
-  const { raw, image, size, bounds } = calibrationHeader(value, file, {
-    positiveSize: true, integerSize: true,
-  });
+  const { raw, image, size, bounds } = calibrationHeader(value, file,
+    { positiveSize: true, integerSize: true });
   const parseBox = (name: "marquee" | "screen" | "field" | "deck"): Box => {
     const item = raw[name];
     field(integerBox(item) && insideBox(item, bounds), file, name);
     return item;
   };
-  const marquee = parseBox("marquee");
-  const screen = parseBox("screen");
-  const fieldBox = parseBox("field");
-  const deck = parseBox("deck");
+  const marquee = parseBox("marquee"), screen = parseBox("screen"),
+    fieldBox = parseBox("field"), deck = parseBox("deck");
   field(insideBox(fieldBox, screen), file, "field (inside screen)");
   field(marquee.y + marquee.h <= screen.y, file, "marquee (above screen)");
   field(deck.y >= screen.y + screen.h, file, "deck (below screen)");

@@ -208,17 +208,9 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
   badge.onOpen(() => openConsole({ source: "pointer" }));
   touchTrigger.onOpen(() => openConsole({ source: "pointer" }));
   menu.onChoose(pickQa);
-  menu.onCancel(() => {
-    menuOpen = false;
-    activePack = null;
-    deps.setTitleMode(returnMode);
-  });
-
+  menu.onCancel(() => { menuOpen = false; activePack = null; deps.setTitleMode(returnMode); });
   const stepQaMenu = (frame: ActionFrame, previousFrame: ActionFrame): boolean => {
-    if (justPicked) {
-      justPicked = false;
-      return true;
-    }
+    if (justPicked) { justPicked = false; return true; }
     if (menuOpen) {
       const result = qaFlow(entries.length, selected, {
         up: frame.move.y < -0.5 && previousFrame.move.y >= -0.5,
@@ -227,11 +219,7 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
         cancel: frame.cancel && !previousFrame.cancel,
       });
       selected = result.selected;
-      if (!result.open) {
-        menuOpen = false;
-        deps.setTitleMode(returnMode);
-        activePack = null;
-      }
+      if (!result.open) { menuOpen = false; deps.setTitleMode(returnMode); activePack = null; }
       if (result.action !== null) {
         const chosen = entries[result.action];
         if (chosen === undefined) throw new Error("QA selection disappeared");

@@ -182,15 +182,12 @@ export function parseCritter(value: unknown, file: string): Critter {
     overworldHeight: nonNeg(value, "overworldHeight"), battleHeight: nonNeg(value, "battleHeight"),
     touchRadius: nonNeg(value, "touchRadius"), calmMax: nonNeg(value, "calmMax"),
     energyMax: nonNeg(value, "energyMax"), coins: nonNeg(value, "coins"),
-    sticker: {
-      id: text(sticker, "id"), name: text(sticker, "name"), frame: text(sticker, "frame"),
-    },
+    sticker: { id: text(sticker, "id"), name: text(sticker, "name"),
+      frame: text(sticker, "frame") },
     calmKnot: text(value, "calmKnot"), calmPrompt, feelings,
     commands: {
-      soothe: {
-        calm: nonNeg(sootheRaw, "calm"), great: nonNeg(sootheRaw, "great"),
-        good: nonNeg(sootheRaw, "good"),
-      },
+      soothe: { calm: nonNeg(sootheRaw, "calm"), great: nonNeg(sootheRaw, "great"),
+        good: nonNeg(sootheRaw, "good") },
       snack: { calm: nonNeg(snackRaw, "calm"), energy: nonNeg(snackRaw, "energy") }, friends,
     },
     burst: burstValue, windUp: critterWindUp(value.windUp, file, feelings.length), talk, canRun,
@@ -198,14 +195,10 @@ export function parseCritter(value: unknown, file: string): Critter {
       intro: line("intro"), command: line("command"), snack: line("snack"), burst: line("burst"),
       soothe: gradeMap(lines.soothe, file, "lines.soothe"), friends: friendLines,
       burstResult: gradeMap(lines.burstResult, file, "lines.burstResult"),
-      soothed: line("soothed"), rest: line("rest"), run: line("run"),
-    },
-  };
+      soothed: line("soothed"), rest: line("rest"), run: line("run") } };
 }
-
 export function feelingErrors(
-  battle: BattleContent, party: Record<string, PartyContent>,
-): string[] {
+  battle: BattleContent, party: Record<string, PartyContent>): string[] {
   const friends = Object.values(party)
     .flatMap((member) => member.command === null ? [] : [member.command.id]);
   const commands = ["soothe", "snack", ...friends];

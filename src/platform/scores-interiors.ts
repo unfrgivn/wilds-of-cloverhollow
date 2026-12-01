@@ -185,12 +185,8 @@ const parlorScore: Score = {
       [224, 41, 3, 0.66], [228, 46, 3, 0.6], [232, 41, 3, 0.64], [236, 45, 3, 0.58],
       [240, 46, 4, 0.68], [244, 50, 3, 0.6], [248, 53, 3, 0.62], [252, 41, 3, 0.58],
     ] },
-    { voice: "woodblock", gain: 0.26, notes: pulseBars(16, 16, [
-        [4, 77, 1, 0.44], [10, 82, 1, 0.3], [12, 77, 1, 0.48], [14, 84, 1, 0.28],
-      ]) },
-  ],
-};
-
+    { voice: "woodblock", gain: 0.26, notes: pulseBars(16, 16,
+      [[4, 77, 1, 0.44], [10, 82, 1, 0.3], [12, 77, 1, 0.48], [14, 84, 1, 0.28]]) } ] };
 // 23. Cottage: "Sea-Glass Sunroom" — 88 BPM, 4/4 Eb major sunlit coastal lullaby (16 bars)
 const cottageScore: Score = {
   bpm: 88, stepsPerBar: 16, bars: 16,

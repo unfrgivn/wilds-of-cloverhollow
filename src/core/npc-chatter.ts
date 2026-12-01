@@ -254,19 +254,13 @@ export function evaluateChatter(
       if (rule !== undefined) {
         const isFinaleRule =
           rule.when?.notVariable === "forest_fizzy" || rule.when?.calmed === "hooded-kid";
-        const tone: NpcChatterBubble["tone"] =
-          rule.when?.hasTreats === true ||
-          rule.when?.minBossesCalmed !== undefined ||
-          isFinaleRule
-            ? "warm"
-            : "normal";
+        const tone: NpcChatterBubble["tone"] = rule.when?.hasTreats === true ||
+          rule.when?.minBossesCalmed !== undefined || isFinaleRule ? "warm" : "normal";
         return bubbleOnly(makeNpcBubble(
           item.npc, item.live, item.profile, rule.text, tone, rule.emote ?? null,
-          phase / AMBIENT_ON_TICKS, envelopeAlpha(phase, AMBIENT_ON_TICKS),
-        ));
+          phase / AMBIENT_ON_TICKS, envelopeAlpha(phase, AMBIENT_ON_TICKS)));
       }
     }
   }
-
   return EMPTY_CHATTER;
 }

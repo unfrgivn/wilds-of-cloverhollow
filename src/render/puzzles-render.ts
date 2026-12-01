@@ -219,26 +219,17 @@ export class PuzzleRenderer {
       placeShadow(shadow, def.x, def.y, 44, 17, shadowAlpha);
     }
 
-    const postTex = sheet?.textures["grapple-post"];
-    const pulled = state.puzzleArea?.pulledLevers ?? [];
+    const postTex = sheet?.textures["grapple-post"], pulled = state.puzzleArea?.pulledLevers ?? [];
     for (const { def, sprite, shadow, glint } of this.props.grapples) {
-      sprite.visible = postTex !== undefined;
-      shadow.visible = postTex !== undefined;
-      if (postTex === undefined) {
-        glint.visible = false;
-        continue;
-      }
+      sprite.visible = postTex !== undefined; shadow.visible = postTex !== undefined;
+      if (postTex === undefined) { glint.visible = false; continue; }
       const isPulled = pulled.includes(def.id);
-      sprite.texture = postTex;
-      sprite.rotation = isPulled ? 0.16 : 0;
+      sprite.texture = postTex; sprite.rotation = isPulled ? 0.16 : 0;
       placeShadow(shadow, def.x, def.y, 36, 14, shadowAlpha);
       glint.visible = true;
-      glint.position.set(
-        def.x + (isPulled ? 6 : 0),
-        def.y - 46 - (reducedMotion ? 0 : Math.sin(state.tick * 0.08) * 2.5),
-      );
-      glint.scale.set(0.32 + 0.14 * pulse);
-      glint.alpha = isPulled ? 0.72 : 0.44 + 0.25 * pulse;
+      glint.position.set(def.x + (isPulled ? 6 : 0),
+        def.y - 46 - (reducedMotion ? 0 : Math.sin(state.tick * 0.08) * 2.5));
+      glint.scale.set(0.32 + 0.14 * pulse); glint.alpha = isPulled ? 0.72 : 0.44 + 0.25 * pulse;
     }
 
     const bellTex = sheet?.textures["resonance-bell"];

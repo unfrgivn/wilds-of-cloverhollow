@@ -255,17 +255,14 @@ export class OverworldCritterAmbientLayer {
         glow.visible = showEffects && visual.glow !== null;
         if (visual.glow !== null) {
           glow.position.set(visual.glow.x, visual.glow.y);
-          glow.width = visual.glow.width;
-          glow.height = visual.glow.height;
-          glow.alpha = visual.glow.alpha;
-          glow.tint = visual.glow.tint;
+          glow.width = visual.glow.width; glow.height = visual.glow.height;
+          glow.alpha = visual.glow.alpha; glow.tint = visual.glow.tint;
         }
       }
       frames.push({ id: flyer.id, x: position.x, y: position.y, frame: position.frame });
     }
     this.ambientFrames = frames;
   }
-
   get critters(): CritterFrameInfo[] { return this.critterFrames; }
   get ambient(): AmbientFrameInfo[] { return this.ambientFrames; }
 }

@@ -248,25 +248,20 @@ export function loadContent(
     (name) => storyVariable(initialInk, name));
   const npcProfiles: Record<string, NpcProfile> = Object.fromEntries(
     parsedProfiles.profiles.map((profile) => [profile.id, profile]));
-  const cutsceneCtx = {
-    areas, characters, party, story,
-    storyVariable: (name: string) => storyVariable(initialInk, name),
-  };
+  const cutsceneCtx = { areas, characters, party, story,
+    storyVariable: (name: string) => storyVariable(initialInk, name) };
   const cutscenes: Record<string, CutsceneScript> = {};
   for (const [data, name] of CUTSCENE_FILES) {
     const parsed = parseCutscene(data, `content/cutscenes/${name}.json`, cutsceneCtx);
     cutscenes[parsed.id] = parsed;
   }
-  return {
-    world: {
-      tunables: parseTunables(tunableData, "content/tunables.json"),
-      areas, surfaces, lands, story, critters, battle, stickers, characters, party, storyVariable,
-      arcade: arcadeGames, levels, treats, treatBaskets, npcProfiles,
-      npcBanter: parsedProfiles.banter, partyBanter: parsedProfiles.partyBanter ?? [],
-      toolEvents: parsedProfiles.toolEvents ?? [], cutscenes,
-      encore: parseEncoreContent(encoreData, "content/encore.json", critters),
-      garden, badges, skills,
-    },
-    fixtures,
-  };
+  return { world: {
+    tunables: parseTunables(tunableData, "content/tunables.json"),
+    areas, surfaces, lands, story, critters, battle, stickers, characters, party, storyVariable,
+    arcade: arcadeGames, levels, treats, treatBaskets, npcProfiles,
+    npcBanter: parsedProfiles.banter, partyBanter: parsedProfiles.partyBanter ?? [],
+    toolEvents: parsedProfiles.toolEvents ?? [], cutscenes,
+    encore: parseEncoreContent(encoreData, "content/encore.json", critters),
+    garden, badges, skills,
+  }, fixtures };
 }

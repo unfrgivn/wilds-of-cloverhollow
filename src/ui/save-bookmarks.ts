@@ -37,18 +37,18 @@ export function createSaveBookmarks(
     { role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title" });
   const card = element("div", "save-bookmarks-card", overlay),
     head = element("div", "save-bookmarks-head", card),
-    titleWrap = element("div", "save-bookmarks-title-wrap", head);
-  card.tabIndex = -1; titleWrap.append(iconSvg("ribbon"));
-  const titleEl = element("h2", "save-bookmarks-title", titleWrap),
+    titleWrap = element("div", "save-bookmarks-title-wrap", head),
+    titleEl = element("h2", "save-bookmarks-title", titleWrap),
     countPill = element("span", "save-bookmarks-count", titleWrap),
-    closeBtn = element("button", "save-bookmarks-close", head);
-  titleEl.id = "save-bookmarks-title"; titleEl.textContent = "SAVE BOOKMARKS";
-  closeBtn.type = "button"; closeBtn.setAttribute("aria-label", "Close save bookmarks");
-  closeBtn.textContent = "×"; closeBtn.title = "Close Save Bookmarks (Esc / B)";
-  const list = element("div", "save-bookmarks-list", card),
+    closeBtn = element("button", "save-bookmarks-close", head),
+    list = element("div", "save-bookmarks-list", card),
     foot = element("div", "save-bookmarks-foot", card),
     statusEl = element("p", "save-bookmarks-status", foot),
     hintEl = element("p", "save-bookmarks-hint", foot);
+  card.tabIndex = -1; titleWrap.append(iconSvg("ribbon"));
+  titleEl.id = "save-bookmarks-title"; titleEl.textContent = "SAVE BOOKMARKS";
+  closeBtn.type = "button"; closeBtn.setAttribute("aria-label", "Close save bookmarks");
+  closeBtn.textContent = "×"; closeBtn.title = "Close Save Bookmarks (Esc / B)";
   list.setAttribute("role", "list");
   attrs(statusEl, { role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const promptOverlay = hiddenEl("div", "save-bookmarks-prompt", card);
@@ -114,26 +114,22 @@ export function createSaveBookmarks(
       callbacks.onFeedback?.("prompt-open");
     }, resetPrompt = (): void => {
       prompt = null; promptTriggerEl = null; promptOverlay.hidden = true; lastSignature = null;
-    };
-  const dismissPrompt = (restore = true): void => {
-    const restoreTarget = promptTriggerEl; resetPrompt();
-    if (!restore) return;
-    callbacks.onFeedback?.("prompt-close");
-    if (restoreTarget !== null && !restoreTarget.hidden && restoreTarget.isConnected)
-      focusNode(restoreTarget); else focusNode(cardPrimaryButton(selectedSlot));
-  };
-  const onCardAction = (slot: SlotIndex, act: CardAction, btn: HTMLButtonElement): void => {
-    selectedSlot = slot; syncSelected();
-    if (act === "play") callbacks.onPlay(slot);
-    else if (act === "start-fresh") callbacks.onStartFresh(slot);
-    else openPrompt(act === "copy" ? { kind: "copy", from: slot } : { kind: "erase", slot }, btn);
-  };
-  const onCardSelect = (slot: SlotIndex): void => {
-    const changed = openFlag && !needsInitialFocus && prompt === null && slot !== selectedSlot;
-    selectedSlot = slot; syncSelected(); if (changed) callbacks.onFeedback?.("select");
-  };
-  const mkCard = (s: SlotIndex): CardNodes => buildCardNodes(s, list, onCardSelect, onCardAction);
-  const cards: readonly [CardNodes, CardNodes, CardNodes] = [mkCard(1), mkCard(2), mkCard(3)];
+    }, dismissPrompt = (restore = true): void => {
+      const restoreTarget = promptTriggerEl; resetPrompt();
+      if (!restore) return;
+      callbacks.onFeedback?.("prompt-close");
+      if (restoreTarget !== null && !restoreTarget.hidden && restoreTarget.isConnected)
+        focusNode(restoreTarget); else focusNode(cardPrimaryButton(selectedSlot));
+    }, onCardAction = (slot: SlotIndex, act: CardAction, btn: HTMLButtonElement): void => {
+      selectedSlot = slot; syncSelected();
+      if (act === "play") callbacks.onPlay(slot);
+      else if (act === "start-fresh") callbacks.onStartFresh(slot);
+      else openPrompt(act === "copy" ? { kind: "copy", from: slot } : { kind: "erase", slot }, btn);
+    }, onCardSelect = (slot: SlotIndex): void => {
+      const changed = openFlag && !needsInitialFocus && prompt === null && slot !== selectedSlot;
+      selectedSlot = slot; syncSelected(); if (changed) callbacks.onFeedback?.("select");
+    }, mkCard = (s: SlotIndex): CardNodes => buildCardNodes(s, list, onCardSelect, onCardAction),
+    cards: readonly [CardNodes, CardNodes, CardNodes] = [mkCard(1), mkCard(2), mkCard(3)];
   closeBtn.addEventListener("click", () => callbacks.onClose());
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) { if (prompt !== null) dismissPrompt(); else callbacks.onClose(); }
@@ -239,15 +235,14 @@ export function createSaveBookmarks(
       const navMap: Record<string, NavAction> = {
         Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
         ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm",
-        Space: "confirm", KeyZ: "confirm",
-      }, unshiftedNav: Record<string, NavAction> = {
-        KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right",
-        BracketLeft: "up", BracketRight: "down",
-      }, nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
+        Space: "confirm", KeyZ: "confirm" }, unshiftedNav: Record<string, NavAction> = {
+        KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right", BracketLeft: "up",
+        BracketRight: "down" };
+      const nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
       if (nav !== undefined) { performNav(nav); return stop(); }
-      const slotMap: Record<string, SlotIndex> =
-        { Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3 },
-        nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
+      const slotMap: Record<string, SlotIndex> = { Home: 1, End: 3, Digit1: 1, Digit2: 2,
+        Digit3: 3 }, nextSlot = prompt === null && !event.shiftKey
+        ? slotMap[event.code] : undefined;
       if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;
         selectedSlot = nextSlot; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
@@ -267,8 +262,7 @@ export function createSaveBookmarks(
       if (frame.move.x > 0.5 && prev.move.x <= 0.5) return (performNav("right"), true);
       if (frame.move.x < -0.5 && prev.move.x >= -0.5) return (performNav("left"), true);
       if (frame.confirm && !prev.confirm) return (performNav("confirm"), true);
-      if (prompt === null && frame.menu && !prev.menu)
-        return (openCopyForSelected() || callbacks.onClose(), true);
-      return false;
+      return prompt === null && frame.menu && !prev.menu
+        ? (openCopyForSelected() || callbacks.onClose(), true) : false;
     }, };
 }

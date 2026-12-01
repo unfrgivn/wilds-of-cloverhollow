@@ -191,9 +191,8 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
     setAttribute(card, "data-discovery-id", view.id);
     setAttribute(card, "data-input-mode", view.inputMode);
     setAttribute(card, "data-walkthrough", step !== null ? "true" : "false");
-    setAttribute(
-      card, "aria-describedby", step !== null ? "discovery-step-body" : "discovery-card-desc",
-    );
+    setAttribute(card, "aria-describedby",
+      step !== null ? "discovery-step-body" : "discovery-card-desc");
     setStyle(card, "--disc-accent", view.accent); setStyle(card, "--disc-tint", view.tint);
     if (lastIcon !== view.id) {
       lastIcon = view.id;
@@ -203,13 +202,11 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
     setAttribute(control, "data-input-mode", view.inputMode);
     setText(controlBadge, view.controlBadge); setText(controlText, view.controlInstruction);
     setText(dismissBtn, view.dismissLabel); setText(dismissHint, view.dismissHint);
-
     if (step !== null) {
       desc.hidden = true; control.hidden = true;
-      stepCounter.hidden = false; setText(stepCounter, step.counter);
-      stepPanel.hidden = false;
-      const total = Math.max(1, step.total), current = step.index + 1;
-      const stepTitle = `Walkthrough step ${current} of ${total}`;
+      stepCounter.hidden = false; setText(stepCounter, step.counter); stepPanel.hidden = false;
+      const total = Math.max(1, step.total), current = step.index + 1,
+        stepTitle = `Walkthrough step ${current} of ${total}`;
       stepProgress.hidden = false;
       setAttribute(stepProgress, "aria-valuemax", String(total));
       setAttribute(stepProgress, "aria-valuenow", String(current));
@@ -221,14 +218,11 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
       setText(stepBadge, step.badge); setText(stepHeading, step.heading);
       setText(stepBody, step.body);
       const showBack = view.showBack === true;
-      if (!showBack && document.activeElement === backBtn) {
+      if (!showBack && document.activeElement === backBtn)
         dismissBtn.focus({ preventScroll: true });
-      }
-      backBtn.hidden = !showBack; stepDots.hidden = false;
-      syncDotCount(step.total);
+      backBtn.hidden = !showBack; stepDots.hidden = false; syncDotCount(step.total);
       for (let index = 0; index < dotButtons.length; index += 1) {
-        const dot = dotButtons[index];
-        if (dot === undefined) continue;
+        const dot = dotButtons[index]; if (dot === undefined) continue;
         setAttribute(dot, "aria-selected", index === step.index ? "true" : "false");
         const stepLabel = step.headings[index] ?? `Step ${index + 1}`;
         setAttribute(dot, "aria-label", `Step ${index + 1} of ${step.total}: ${stepLabel}`);

@@ -206,10 +206,8 @@ export function createComet(
     });
     drawSprite(rocket, layout.rocket);
     keys.forEach((node, index) => {
-      const at = layout.keys[index];
-      if (at === undefined) return;
-      setStyle(node, "left", `${at.x}px`);
-      setStyle(node, "top", `${at.y}px`);
+      const at = layout.keys[index]; if (at === undefined) return;
+      setStyle(node, "left", `${at.x}px`); setStyle(node, "top", `${at.y}px`);
       setText(node, at.label);
     });
   };
@@ -217,11 +215,9 @@ export function createComet(
   // when it loads (spec 7.1): what's shown is drawn again then.
   document.fonts.addEventListener("loadingdone", () => {
     lastMarqueeKey = "";
-    if (lastView !== null && lastLayout !== null) {
+    if (lastView !== null && lastLayout !== null)
       draw(lastView, lastLayout, lastRecord, lastInputMode);
-    }
   });
-
   return {
     render: (view, record = null, inputMode = "keyboard") => {
       overlay.hidden = view === null;

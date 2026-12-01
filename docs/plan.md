@@ -19506,5 +19506,16 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
 
+## Milestone 608: 100% Whole-Game W3C ARIA 1.2 `aria-selected` `tablist`/`listbox` Closure (`src/ui/journal-chrome.ts` `role="tablist"`/`role="tab"`, `src/ui/title.ts` `role="option"`/`role="listbox"`) + Final 55 Tiny Trims Enforcing a Historic 100% Global `<= 270`-Line `src/` Architecture Gate Across All 708 Non-`types.ts` Modules (Elevation Track E19HS) **Status:** ✅ Completed (2026-11-30)
+- Closes 100% whole-game W3C ARIA 1.2 `aria-selected` `tablist`/`listbox` semantics with zero resting visual, layout, or text changes:
+  1. `src/ui/journal-chrome.ts` (`142 < 150` lines): sets `role="tablist"` and `aria-label="Journal sections"` on `div.journal-tabs`, and sets `role="tab"` + initial `aria-selected` across `[notesTab, mapTab, optionsTab]` so `journal.ts`'s live `aria-selected` toggles are 100% W3C ARIA 1.2 valid and activate `[role="tab"][aria-selected="true"]` Forced-Colors styling.
+  2. `src/ui/title.ts` (`266 <= 270` lines): sets `role="option"` in `optionButton(...)` across all 4 Title choices (`Continue`, `New game`, `Yes, start over`, `No, go back`) and sets `role="listbox"` + `aria-label="Confirm new game"` on `div.title-confirm-buttons`, matching `div.title-options` and activating `[role="option"][aria-selected="true"]` Forced-Colors styling.
+- Lands the final 55 tiny zero-behavior formatting trims across `src/` (including `src/main.ts` `274 -> 268` lines preserving tree-shakeable QA imports & `wayfinderPref`, `src/ui/title.ts` `272 -> 266` lines, 6 pure `src/core/` modules, and 47 platform/render/shell/ui/dev/content modules) enforcing a **historic 100% global `<= 270`-line `src/` architecture gate across ALL 708 non-`types.ts` `.ts` modules (`709` total `.ts` files, `0` files `> 270`, global max `270`)**.
+- Permanently tightens domain gates in `tests/unit/tooling/purity.test.ts` (`<= 270` lines, file floor `>= 705`, including `src/main.ts` and `src/ui/title.ts`) and `tests/unit/platform/input-accessibility.test.ts` (W3C ARIA 1.2 `tablist`/`tab` & `listbox`/`option` assertions + all `<= 275` caps -> `<= 270` lines).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `408/408` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 84/84 Chromium & WebKit (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

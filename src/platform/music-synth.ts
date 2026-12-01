@@ -17,11 +17,9 @@ export function scheduleInstrumentNote(
     const src = context.createBufferSource();
     src.buffer = getNoise();
     const hp = context.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.setValueAtTime(4800, start);
+    hp.type = "highpass"; hp.frequency.setValueAtTime(4800, start);
     const bp = context.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(7200, start);
+    bp.type = "bandpass"; bp.frequency.setValueAtTime(7200, start);
     bp.Q.setValueAtTime(1.4, start);
     const env = context.createGain();
     env.gain.setValueAtTime(0.0001, start);
@@ -53,20 +51,13 @@ export function scheduleInstrumentNote(
     env.gain.setValueAtTime(0.0001, start);
     env.gain.linearRampToValueAtTime(amp * 0.6, start + 0.003);
     env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    osc.connect(bp);
-    click.connect(clickGain).connect(bp);
-    bp.connect(env).connect(target);
+    osc.connect(bp); click.connect(clickGain).connect(bp); bp.connect(env).connect(target);
     osc.onended = () => {
-      osc.disconnect();
-      click.disconnect();
-      clickGain.disconnect();
-      bp.disconnect();
-      env.disconnect();
+      osc.disconnect(); click.disconnect(); clickGain.disconnect();
+      bp.disconnect(); env.disconnect();
     };
-    osc.start(start);
-    click.start(start);
-    osc.stop(start + dur + 0.01);
-    click.stop(start + 0.025);
+    osc.start(start); click.start(start);
+    osc.stop(start + dur + 0.01); click.stop(start + 0.025);
     return;
   }
 

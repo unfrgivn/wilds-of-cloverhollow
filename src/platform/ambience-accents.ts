@@ -186,20 +186,12 @@ export function createAmbienceAccents(
     env.gain.setValueAtTime(0.0001, now);
     env.gain.linearRampToValueAtTime(0.045, now + 0.003);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-    osc.connect(env);
-    over.connect(overGain).connect(env);
-    env.connect(output.input);
+    osc.connect(env); over.connect(overGain).connect(env); env.connect(output.input);
     osc.onended = () => {
-      osc.disconnect();
-      over.disconnect();
-      overGain.disconnect();
-      env.disconnect();
-      output.cleanup();
+      osc.disconnect(); over.disconnect(); overGain.disconnect();
+      env.disconnect(); output.cleanup();
     };
-    osc.start(now);
-    over.start(now);
-    osc.stop(now + 0.065);
-    over.stop(now + 0.05);
+    osc.start(now); over.start(now); osc.stop(now + 0.065); over.stop(now + 0.05);
   };
 
   const playMountainGust = (target: GainNode, pan: number): void => {

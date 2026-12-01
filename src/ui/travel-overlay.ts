@@ -33,10 +33,9 @@ export type TravelOverlayView = {
 };
 /** Adapts the Travel Vignette skip button label for touch, gamepad, and keyboard input. */
 export function travelSkipButtonLabel(
-  options: { touchActive?: boolean; inputMode?: HudInputMode },
-): string {
-  if (options.touchActive === true) return "Skip";
-  return options.inputMode === "gamepad" ? "Skip · A" : "Skip · Z";
+  options: { touchActive?: boolean; inputMode?: HudInputMode }): string {
+  return options.touchActive === true
+    ? "Skip" : options.inputMode === "gamepad" ? "Skip · A" : "Skip · Z";
 }
 export type TravelOverlayController = {
   preload: (assetUrl: string) => void; render: (view: TravelOverlayView) => void;
@@ -53,18 +52,14 @@ export function isTravelRepeatAbsorbKey(event: {
   return event.repeat === true && !event.ctrlKey && !event.metaKey && !event.altKey &&
     event.code === "Backspace";
 }
-function addSvgShape(
-  tag: "rect" | "circle" | "path", className: string, parent: SVGElement,
-  attrs: Readonly<Record<string, string>>,
-): void {
+function addSvgShape(tag: "rect" | "circle" | "path", className: string, parent: SVGElement,
+  attrs: Readonly<Record<string, string>>): void {
   const node = svgElement(tag, className, parent);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
 }
-
 function makeIconSvg(className: string, viewBox: string): SVGSVGElement {
   const svg = svgElement("svg", className);
-  svg.setAttribute("viewBox", viewBox); svg.setAttribute("aria-hidden", "true");
-  return svg;
+  svg.setAttribute("viewBox", viewBox); svg.setAttribute("aria-hidden", "true"); return svg;
 }
 
 const ICON_FILL = "travel-icon-fill", ICON_ACCENT = "travel-icon-accent",

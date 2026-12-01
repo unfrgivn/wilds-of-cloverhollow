@@ -182,8 +182,7 @@ export function dialogueProsody(
 
   let mood: VoiceProsodyMood = "neutral";
   let pitchScale = 1;
-  let gainScale = 1;
-  let glideScale = 1;
+  let gainScale = 1, glideScale = 1;
   if (tailChar === "?") {
     mood = "question";
     const span = end - start;
@@ -192,17 +191,12 @@ export function dialogueProsody(
     pitchScale = Number((1 + tail * 0.11).toFixed(4));
     glideScale = tail > 0 ? Number((1 + tail * 0.08).toFixed(4)) : 1;
   } else if (tailChar === "!") {
-    mood = "exclaim";
-    pitchScale = 1.07;
-    gainScale = 1.1;
-    glideScale = 1.04;
+    mood = "exclaim"; pitchScale = 1.07; gainScale = 1.1; glideScale = 1.04;
   }
   if (isWordEmphasized(text, pos)) {
     pitchScale = Number(Math.min(1.25, Math.max(0.85, pitchScale * 1.05)).toFixed(4));
     gainScale = Number(Math.min(1.25, Math.max(0.65, gainScale * 1.06)).toFixed(4));
-  } else if (mood === "neutral") {
-    return NEUTRAL_PROSODY;
-  }
+  } else if (mood === "neutral") return NEUTRAL_PROSODY;
   return { mood, pitchScale, gainScale, glideScale };
 }
 

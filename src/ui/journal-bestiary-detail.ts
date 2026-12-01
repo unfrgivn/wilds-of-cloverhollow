@@ -209,8 +209,7 @@ export function buildSilhouetteDetail(entry: BestiaryEntry): DocumentFragment {
 
 /** Builds live odds row plus feelings, treats, battle checks, tells, Phase-2, and formations. */
 export function buildTacticalSections(
-  entry: BestiaryEntry, odds: BestiaryMatchupOdds,
-): DocumentFragment {
+  entry: BestiaryEntry, odds: BestiaryMatchupOdds): DocumentFragment {
   const frag = document.createDocumentFragment(); frag.append(buildBestiaryMatchupRow(odds));
   if (entry.feelings.length > 0 || entry.favouriteTreats.length > 0) {
     const grid = element("div", "journal-bestiary-tactics-grid");
@@ -218,20 +217,15 @@ export function buildTacticalSections(
       const sec = element("div", "journal-bestiary-section", grid);
       textEl("div", "journal-bestiary-section-label", "FEELINGS & COUNTERS", sec);
       const row = element("div", "journal-bestiary-feelings", sec);
-      for (const f of entry.feelings) {
-        element("span", "journal-bestiary-feeling-pill", row).append(
-          icon(feelingMarkup[f.id], "journal-bestiary-icon"), `${f.label} → ${f.answerLabel}`,
-        );
-      }
+      for (const f of entry.feelings) element("span", "journal-bestiary-feeling-pill", row).append(
+        icon(feelingMarkup[f.id], "journal-bestiary-icon"), `${f.label} → ${f.answerLabel}`);
     }
     if (entry.favouriteTreats.length > 0) {
       const sec = element("div", "journal-bestiary-section", grid);
       textEl("div", "journal-bestiary-section-label", "FAVORITE TREATS", sec);
       const row = element("div", "journal-bestiary-treats", sec);
-      for (const treat of entry.favouriteTreats) {
-        element("span", "journal-bestiary-treat-pill", row)
-          .append(icon(heartMarkup, "journal-bestiary-icon"), treat);
-      }
+      for (const treat of entry.favouriteTreats) element("span", "journal-bestiary-treat-pill", row)
+        .append(icon(heartMarkup, "journal-bestiary-icon"), treat);
     }
     frag.append(grid);
   }

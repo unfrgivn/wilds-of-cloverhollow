@@ -34,8 +34,7 @@ export function stepJournalPage(current: JournalPage, delta: -1 | 1): JournalPag
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 const supplyMarkup = {
-  coins: coinMarkup, snacks: cookieMarkup, gems: gemMarkup, tickets: ticketMarkup,
-} as const;
+  coins: coinMarkup, snacks: cookieMarkup, gems: gemMarkup, tickets: ticketMarkup } as const;
 
 export function createSupplyPill(kind: keyof typeof supplyMarkup, label: string):
   JournalSupplyPill {
@@ -47,8 +46,7 @@ export function createSupplyPill(kind: keyof typeof supplyMarkup, label: string)
   setAttribute(root, "data-supply", kind);
   const svg = document.createElementNS(svgNamespace, "svg");
   svg.setAttribute("viewBox", "0 0 20 20"); svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = supplyMarkup[kind];
-  const count = element("span", `${pill}-count`);
+  svg.innerHTML = supplyMarkup[kind]; const count = element("span", `${pill}-count`);
   root.append(svg, `${label} `, count);
   return { root, count };
 }
@@ -63,9 +61,8 @@ export function createJournalHeaderChrome(): JournalHeaderChrome {
   notesPage.setAttribute("tabindex", "0"); notesPage.setAttribute("aria-label", "Journal notes");
   const notesHead = element("div", "journal-notes-head");
   const notesHeading = element("h2", "journal-heading"); notesHeading.textContent = "NOTES";
-  const supplies = element("div", "journal-supplies");
+  const supplies = element("div", "journal-supplies"), gems = createSupplyPill("gems", "Gems");
   const coins = createSupplyPill("coins", "Coins"), snacks = createSupplyPill("snacks", "Snacks");
-  const gems = createSupplyPill("gems", "Gems");
   const audio = makeJournalButton("journal-audio", "Toggle sound");
   audio.title = "Toggle sound (M)";
   const volumeLabel = element("label", "journal-volume");
@@ -73,10 +70,10 @@ export function createJournalHeaderChrome(): JournalHeaderChrome {
   const volume = makeSliderButton("journal-volume-slider", "Sound volume");
   volumeLabel.append(volume.button); supplies.append(coins.root, snacks.root, audio, volumeLabel);
   notesHead.append(notesHeading, supplies);
-  const notes = element("ul", "journal-notes");
+  const notes = element("ul", "journal-notes"), members = element("div", "journal-members");
   const empty = element("p", "journal-empty"); empty.textContent = "Nothing yet. Look around!";
-  const members = element("div", "journal-members");
   const tabs = element("div", "journal-tabs");
+  tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Journal sections");
   const notesTab = makeJournalButton(
     "journal-tab journal-notes-tab", "Notes and stickers", "NOTES");
   notesTab.title = "Notes & Stickers (1)";
@@ -84,16 +81,16 @@ export function createJournalHeaderChrome(): JournalHeaderChrome {
   mapTab.title = "Valley Map (2)";
   const optionsTab = makeJournalButton("journal-tab journal-options-tab", "Options", "OPTIONS");
   optionsTab.title = "Options & Music Box (3)";
+  for (const t of [notesTab, mapTab, optionsTab]) {
+    t.setAttribute("role", "tab"); t.setAttribute("aria-selected", String(t === notesTab));
+  }
   tabs.append(notesTab, mapTab, optionsTab);
-  return {
-    book, label, close, notesPage, notesHead, coins, snacks, gems, audio, volume,
-    notes, empty, members, tabs, notesTab, mapTab, optionsTab,
-  };
+  return { book, label, close, notesPage, notesHead, coins, snacks, gems, audio, volume,
+    notes, empty, members, tabs, notesTab, mapTab, optionsTab };
 }
 
 export function syncJournalNotes(
-  list: HTMLElement, empty: HTMLElement, notes: readonly string[],
-): void {
+  list: HTMLElement, empty: HTMLElement, notes: readonly string[]): void {
   while (list.children.length < notes.length) list.append(element("li", "journal-note"));
   while (list.children.length > notes.length) list.lastElementChild?.remove();
   notes.forEach((n, i) => { const item = list.children.item(i); if (item) setText(item, n); });
@@ -101,8 +98,7 @@ export function syncJournalNotes(
 }
 
 export function syncJournalMembers(
-  container: HTMLElement, entries: readonly JournalMemberEntry[],
-): void {
+  container: HTMLElement, entries: readonly JournalMemberEntry[]): void {
   while (container.children.length < entries.length) {
     const card = element("article", "journal-member");
     const xp = element("div", "journal-xp");

@@ -201,30 +201,23 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       const wasHidden = screen.hidden;
       screen.hidden = !view.visible;
       if (!view.visible) {
-        shown = ""; latestSummary = []; atlases = [];
-        frameLive.textContent = "";
-        return;
+        shown = ""; latestSummary = []; atlases = []; frameLive.textContent = ""; return;
       }
       if (wasHidden) {
-        screen.scrollTop = 0;
-        syncPostcardFrame(getPostcardFrame());
+        screen.scrollTop = 0; syncPostcardFrame(getPostcardFrame());
         if (document.activeElement !== screen) screen.focus({ preventScroll: true });
       }
-      const summary = view.summary ?? [];
-      latestSummary = summary;
+      const summary = view.summary ?? []; latestSummary = summary;
       const postcard = view.postcard === undefined ? DEFAULT_ENDING_POSTCARD : view.postcard;
       const key = JSON.stringify({ entries: view.entries, summary, postcard });
       if (key === shown) return;
       shown = key;
-
       if (postcard === null) {
-        postcardFigure.hidden = true;
-        postcardImg.removeAttribute("src"); postcardImg.alt = "";
+        postcardFigure.hidden = true; postcardImg.removeAttribute("src"); postcardImg.alt = "";
         postcardCaption.textContent = "";
       } else {
-        postcardFigure.hidden = false;
-        postcardImg.src = postcard.src; postcardImg.alt = postcard.alt;
-        postcardCaption.textContent = postcard.caption;
+        postcardFigure.hidden = false; postcardImg.src = postcard.src;
+        postcardImg.alt = postcard.alt; postcardCaption.textContent = postcard.caption;
       }
 
       const metCount = view.entries.filter((entry) => entry.section === "met").length;

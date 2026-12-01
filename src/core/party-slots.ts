@@ -206,24 +206,13 @@ export function visibleFollowerSlot(
 // door): member 0 at Fae's heel, member i at member i-1's. The chain stops at
 // the first member without a slot.
 export function partySlots(
-  area: Area,
-  fae: Point,
-  follow: FollowTunables,
-  members: PartyContent[],
+  area: Area, fae: Point, follow: FollowTunables, members: PartyContent[],
 ): { id: string; slot: Point | undefined }[] {
   const slots: { id: string; slot: Point | undefined }[] = [];
   const ahead = [{ point: fae, box: faeBox }];
   let leader = fae;
   for (const [index, member] of members.entries()) {
-    const slot = visibleFollowerSlot(
-      area,
-      leader,
-      leader,
-      follow,
-      member.box,
-      ahead,
-      index > 0,
-    );
+    const slot = visibleFollowerSlot(area, leader, leader, follow, member.box, ahead, index > 0);
     slots.push({ id: member.id, slot });
     if (slot === undefined) break;
     ahead.push({ point: slot, box: member.box });

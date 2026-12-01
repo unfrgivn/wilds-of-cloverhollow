@@ -76,3 +76,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .battle-defeat-key { transition: none; } }
 :root[data-reduced-motion="on"] .battle-defeat-key { transition: none; }
+@media (forced-colors: active) {
+  .battle-defeat-tip, .battle-defeat-key {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .battle-defeat-tip-eyebrow, .battle-defeat-tip-text { color: CanvasText; }
+  .battle-defeat-tip:focus-visible { outline: 3px solid Highlight; }
+}

@@ -86,12 +86,44 @@ const BATTLE_CUTINS: Readonly<Record<string, BattleCutinView>> = {
 };
 
 const REVIVE_TEA_RE = /Clover Wake-Up Tea/i;
+const LASSO_ASSIST_RE = /\blasso\b/i;
+const LASSO_POP_RE = /pop|bubble/i;
+const FLUTE_ASSIST_RE = /\bflute\b/i;
+
+/** Ticks a mid-battle Explorer Tool Assist portrait cut-in ribbon stays visible (`0..47`). */
+export const TOOL_ASSIST_CUTIN_TICKS = 48;
 
 const REVIVE_CUTIN: BattleCutinView = {
   id: "revive:wake-up-tea", kind: "revive", eyebrow: "☕ WAKE-UP REVIVAL!",
   title: "Clover Wake-Up Tea!", subtitle: "Back in the fight!",
   castIds: ["fae"], expression: "happy", accentHex: "#4f9e66",
 };
+
+/** Pure projector for Fae's Rainbow Lasso Snag (R) & Harmony Flute Chorus (F) tool assists. */
+export function projectToolAssistCutin(battle: Battle): BattleCutinView | null {
+  if (battle.phase !== "command" || battle.phaseTicks < 0 ||
+      battle.phaseTicks >= TOOL_ASSIST_CUTIN_TICKS) return null;
+  if (battle.lassoUsed === true && LASSO_ASSIST_RE.test(battle.message)) {
+    const subtitle = LASSO_POP_RE.test(battle.message) ? "Bubble popped!"
+      : battle.lassoSteady === true ? "Steady Snag · +4 Coins!" : "Bonus Calm!";
+    return {
+      id: `assist:lasso:${subtitle}`, kind: "first-strike", eyebrow: "➰ RAINBOW LASSO",
+      title: "Rainbow Lasso Snag!", subtitle, castIds: ["fae"], expression: "determined",
+      accentHex: "#e06da8",
+    };
+  }
+  if ((battle.fluteUsed === true || (battle.fluteUses ?? 0) > 0) &&
+      FLUTE_ASSIST_RE.test(battle.message)) {
+    const subtitle = battle.foes !== undefined && battle.foes.length > 1
+      ? "Chorus calms every foe!" : "Friends join the melody!";
+    return {
+      id: `assist:flute:${subtitle}`, kind: "first-strike", eyebrow: "♪ HARMONY FLUTE",
+      title: "Harmony Flute Chorus!", subtitle, castIds: ["fae"], expression: "happy",
+      accentHex: "#64b5a6",
+    };
+  }
+  return null;
+}
 
 const TOGETHER_CAST_ORDER: readonly BattleCutinCastId[] = ["fae", "maddie", "sue", "jordan"];
 const CAST_NAMES: Readonly<Record<BattleCutinCastId, string>> = {
@@ -119,7 +151,7 @@ export function buildTogetherCutin(partyIds?: readonly string[]): BattleCutinVie
 
 /**
  * Pure zero-DOM projector mapping opening First-Strikes / Sneak-Up / Ambush intros,
- * Wake-Up Tea revivals, Together! Friendship Finishers, Combos & Tier-3 Ultimates.
+ * mid-battle Tool Assists, Wake-Up Tea revivals, Together! Finishers, Combos & Ultimates.
  */
 export function projectBattleCutin(
   battle: Battle | null, partyIds?: readonly string[],
@@ -131,6 +163,8 @@ export function projectBattleCutin(
     return null;
   }
   if (battle.phase === "result" && REVIVE_TEA_RE.test(battle.message)) return REVIVE_CUTIN;
+  const assistCutin = projectToolAssistCutin(battle);
+  if (assistCutin !== null) return assistCutin;
   if (battle.command === null) return null;
   if (battle.phase !== "check" && battle.phase !== "result") return null;
   if (battle.phase === "check" && battle.check?.side === "critter") return null;

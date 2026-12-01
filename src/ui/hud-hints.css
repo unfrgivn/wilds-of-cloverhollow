@@ -242,3 +242,20 @@
 :root[data-reduced-motion="on"] .hud-wayfinder-touch:active {
   transform: none;
 }
+@media (forced-colors: active) {
+  .hud-hints, .hud-hint, .hud-hint-key, .hud-battle-hint, .hud-wayfinder-touch {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .hud-hint-label { color: CanvasText; }
+  .hud-hint.is-active, .hud-hint.is-on, .hud-hint.is-muted,
+  .hud-hint.is-wayfinder-active, .hud-wayfinder-touch.is-active {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .hud-hint.is-active .hud-hint-label, .hud-hint.is-on .hud-hint-label,
+  .hud-hint.is-muted .hud-hint-label, .hud-hint.is-wayfinder-active .hud-hint-label {
+    color: HighlightText;
+  }
+  .hud-hint:focus-visible, .hud-battle-hint:focus-visible,
+  .hud-wayfinder-touch:focus-visible { outline: 3px solid Highlight; }
+}

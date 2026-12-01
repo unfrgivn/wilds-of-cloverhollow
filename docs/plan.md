@@ -19697,7 +19697,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/world/weather-wayfinder.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `puzzles-playground`).
 - Gates: full `just check` (`25/25` domain unit files / `413/413` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 121/121 Chromium & WebKit (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `puzzles-playground`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
-
+## Milestone 616: Mid-Battle Tool-Assist Portrait Cut-In Ribbons — Harmony Flute Chorus (`F`) & Rainbow Lasso Snag (`R`) (`src/shell/battle-cutin.ts`) + 10-File Overworld & Battle Core `@media (forced-colors: active)` High-Contrast Wave **Status:** ✅ Completed (2026-11-30)
+- Gives Fae's mid-battle **Harmony Flute Chorus** (`F`) and **Rainbow Lasso
+  Snag** (`R`) assists crisp painted watercolor Portrait Cut-In Ribbons during
+  their `0..47` tick activation window while expanding Windows High Contrast
+  Mode (`@media (forced-colors: active)`) across 10 flagship Overworld & Battle
+  stylesheets:
+  - **Mid-Battle Tool-Assist Cut-Ins (`src/shell/battle-cutin.ts` `173 < 175`):**
+    exported `TOOL_ASSIST_CUTIN_TICKS` (`48`) and pure zero-DOM
+    `projectToolAssistCutin`, wired directly inside `projectBattleCutin` with
+    zero changes to `battle-view-model.ts` or `src/core/`, displaying dynamic
+    subtitles (`Bubble popped!` / `Steady Snag · +4 Coins!` / `Bonus Calm!` for
+    Rainbow Lasso; `Chorus calms every foe!` / `Friends join the melody!` for
+    Harmony Flute) and staying strictly `null` on normal turns & resting
+    baselines.
+  - **10-File `@media (forced-colors: active)` Wave:** added zero-normal-mode-diff
+    Forced Colors high-contrast parity across `area-banner.css`,
+    `battle-party-hud.css`, `battle-defeat.css`, `battle-defeat-coach.css`,
+    `arcade-popups.css`, `hud-hints.css`, `discovery-card.css`,
+    `discovery-card-polish.css`, `encore-victory.css`, and
+    `encore-shrine-filters.css`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/battle-view-model.ts`, `src/ui/battle.css`, or `content/` edits,
+  zero new CSS files, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m615-assist-cutin-1280.jpg` and `m615-assist-cutin-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 411 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `183.55 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 10/10
+  Chromium & WebKit `battle-core`, 31/31 Chromium `battle-systems` +
+  `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
+  `0` dirtied review shots).
 
 
 

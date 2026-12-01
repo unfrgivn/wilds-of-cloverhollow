@@ -2295,7 +2295,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     }
     expect(meterFiles.length).toBeGreaterThanOrEqual(40);
 
-    // Milestone 614 / Track E19HV: Permanent whole-repo W3C ARIA 1.2 tablist/listbox/slider
+    // Milestone 615 / Track E19HV: Permanent whole-repo W3C ARIA 1.2 tablist/listbox/slider
     // completeness gate across all src/**/*.ts declaring role="tablist", "listbox", or "slider".
     const widgetRoleRe = /role(?:",\s*|:\s*)"(?:tablist|listbox|slider)"/;
     const sliderRoleRe = /role(?:",\s*|:\s*)"slider"/;
@@ -2315,6 +2315,30 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       }
     }
     expect(widgetFiles.length).toBeGreaterThanOrEqual(12);
+
+    // Milestone 616: 10-file Overworld & Battle Core @media (forced-colors: active) wave.
+    const m615ForcedColorsCss = [
+      "src/ui/area-banner.css",
+      "src/ui/battle-party-hud.css",
+      "src/ui/battle-defeat.css",
+      "src/ui/battle-defeat-coach.css",
+      "src/ui/arcade-popups.css",
+      "src/ui/hud-hints.css",
+      "src/ui/discovery-card.css",
+      "src/ui/discovery-card-polish.css",
+      "src/ui/encore-victory.css",
+      "src/ui/encore-shrine-filters.css",
+    ];
+    expect(m615ForcedColorsCss).toHaveLength(10);
+    for (const cssPath of m615ForcedColorsCss) {
+      const css = readFileSync(cssPath, "utf8");
+      expect(css, `${cssPath} forced-colors media`).toContain("@media (forced-colors: active)");
+      expect(css, `${cssPath} forced-color-adjust`).toContain("forced-color-adjust: auto");
+      expect(css, `${cssPath} Canvas`).toContain("Canvas");
+      expect(css, `${cssPath} CanvasText`).toContain("CanvasText");
+      expect(css, `${cssPath} Highlight`).toContain("Highlight");
+      expect(css, `${cssPath} box-shadow: none`).toContain("box-shadow: none");
+    }
 
     expect(violations).toEqual([]);
   });

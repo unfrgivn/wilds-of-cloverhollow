@@ -49,3 +49,10 @@
 :root[data-reduced-motion="on"] .discovery-step-progress-fill {
   transition: none;
 }
+@media (forced-colors: active) {
+  .discovery-step-progress {
+    forced-color-adjust: auto; background: Canvas; border-color: CanvasText; box-shadow: none;
+  }
+  .discovery-step-progress-fill { forced-color-adjust: auto; background: Highlight; }
+  .discovery-step-progress:focus-visible { outline: 3px solid Highlight; }
+}

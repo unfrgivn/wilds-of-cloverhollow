@@ -191,3 +191,20 @@
 :root[data-reduced-motion="on"] .battle-defeat-option:not([aria-selected="true"]):hover {
   transform: none;
 }
+@media (forced-colors: active) {
+  .battle-defeat-option {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .battle-defeat-option[aria-selected="true"] {
+    background: Highlight; color: HighlightText; border-color: Highlight;
+    outline-color: HighlightText; box-shadow: none;
+  }
+  .battle-defeat-option[aria-selected="true"] .battle-defeat-option-detail { color: HighlightText; }
+  .battle-defeat-option[aria-selected="true"]::before {
+    background: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .battle-defeat-message { color: CanvasText; text-shadow: none; }
+  .battle-defeat-option-detail { color: CanvasText; }
+  .battle-defeat-option:focus-visible { outline: 3px solid Highlight; }
+}

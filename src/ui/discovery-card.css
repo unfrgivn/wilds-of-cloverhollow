@@ -589,3 +589,22 @@
 :root[data-reduced-motion="on"] .discovery-back-btn,
 :root[data-reduced-motion="on"] .discovery-dismiss-btn,
 :root[data-reduced-motion="on"] .discovery-step-dot-pip { transition: none; }
+@media (forced-colors: active) {
+  .discovery-card, .discovery-medallion, .discovery-subtitle, .discovery-step-counter,
+  .discovery-control, .discovery-step-panel, .discovery-control-badge, .discovery-step-badge,
+  .discovery-back-btn, .discovery-step-dot-pip {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .discovery-card::after { border-color: CanvasText; }
+  .discovery-title, .discovery-desc, .discovery-control-text,
+  .discovery-step-heading, .discovery-step-body, .discovery-dismiss-hint { color: CanvasText; }
+  .discovery-ribbon, .discovery-dismiss-btn,
+  .discovery-step-dot[aria-selected="true"] .discovery-step-dot-pip {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .discovery-ribbon-star { color: HighlightText; }
+  .discovery-back-btn:focus-visible, .discovery-dismiss-btn:focus-visible,
+  .discovery-step-dot:focus-visible { outline: 3px solid Highlight; }
+}

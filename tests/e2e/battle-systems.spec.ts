@@ -3916,4 +3916,159 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Mid-battle Harmony Flute (F) & Rainbow Lasso (R) cut-in ribbons (1280x720 + 874x402)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const assertCutinClear = async (
+        width: number,
+        height: number,
+        checkTouch: boolean,
+        label: string,
+      ): Promise<void> => {
+        const cutin = page.locator(".battle-cutin-ribbon");
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".battle-cutin-ribbon");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        const cutinBox = await cutin.boundingBox();
+        if (cutinBox === null) {
+          throw new Error(
+            `Expected .battle-cutin-ribbon bounding box (${label} ${width}x${height})`,
+          );
+        }
+        expect(cutinBox.x).toBeGreaterThanOrEqual(0);
+        expect(cutinBox.y).toBeGreaterThanOrEqual(0);
+        expect(cutinBox.x + cutinBox.width).toBeLessThanOrEqual(width);
+        expect(cutinBox.y + cutinBox.height).toBeLessThanOrEqual(height);
+
+        const clipped = await page.evaluate(() => {
+          const el = document.querySelector(".battle-cutin-ribbon");
+          if (!(el instanceof HTMLElement)) return true;
+          const copy = el.querySelector(".battle-cutin-copy");
+          if (!(copy instanceof HTMLElement)) return true;
+          const cr = el.getBoundingClientRect();
+          const tr = copy.getBoundingClientRect();
+          return tr.right > cr.right + 1 || copy.scrollWidth > copy.clientWidth + 1;
+        });
+        expect(clipped, `cut-in text clipped (${label} ${width}x${height})`).toBe(false);
+
+        const hudSelectors = [
+          ".battle-portraits",
+          ".battle-energy",
+          ".battle-calm",
+          ".battle-foes",
+          ".battle-feeling",
+          ".sticker-dialogue",
+          ...(checkTouch ? [".touch-menu"] : []),
+        ];
+        for (const selector of hudSelectors) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(cutinBox, box),
+              `.battle-cutin-ribbon overlaps ${selector} (${label} ${width}x${height})`,
+            ).toBe(false);
+          }
+        }
+      };
+
+      const verifyToolAssistCutins = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "bay-duo", 25);
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+        await step(page, 4);
+
+        const cutin = page.locator(".battle-cutin-ribbon");
+        await expect(cutin).toBeHidden();
+
+        // 1. Trigger Harmony Flute Chorus (F) during command phase.
+        await page.keyboard.down("f");
+        await step(page, 2);
+        await page.keyboard.up("f");
+        await step(page, 6);
+
+        await expect(cutin).toBeVisible();
+        await expect(cutin).toHaveAttribute("data-cutin", /^assist:flute:/);
+        await expect(cutin).toHaveAttribute("data-cutin-kind", "first-strike");
+        await expect(cutin.locator(".battle-cutin-eyebrow")).toHaveText("♪ HARMONY FLUTE");
+        await expect(cutin.locator(".battle-cutin-title")).toHaveText("Harmony Flute Chorus!");
+        await expect(cutin.locator(".battle-cutin-sub")).toHaveText("Chorus calms every foe!");
+        const fluteMedallion = cutin.locator(".battle-cutin-portraits .portrait-medallion");
+        await expect(fluteMedallion).toHaveCount(1);
+        await expect(fluteMedallion).toHaveAttribute("data-cast", "fae");
+        await expect(fluteMedallion).toHaveAttribute("data-expression", "happy");
+        await expect(fluteMedallion).toHaveAttribute("data-portrait-loaded", "true");
+        await assertCutinClear(width, height, checkTouch, "flute");
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        // Stepping past the 48-tick window hides the Flute cut-in cleanly.
+        await step(page, 46);
+        await expect(cutin).toBeHidden();
+
+        // 2. Trigger Rainbow Lasso Snag (R) during command phase.
+        await page.keyboard.down("r");
+        await step(page, 2);
+        await page.keyboard.up("r");
+        await step(page, 6);
+
+        await expect(cutin).toBeVisible();
+        await expect(cutin).toHaveAttribute("data-cutin", /^assist:lasso:/);
+        await expect(cutin).toHaveAttribute("data-cutin-kind", "first-strike");
+        await expect(cutin.locator(".battle-cutin-eyebrow")).toHaveText("➰ RAINBOW LASSO");
+        await expect(cutin.locator(".battle-cutin-title")).toHaveText("Rainbow Lasso Snag!");
+        await expect(cutin.locator(".battle-cutin-sub")).toHaveText("Steady Snag · +4 Coins!");
+        const lassoMedallion = cutin.locator(".battle-cutin-portraits .portrait-medallion");
+        await expect(lassoMedallion).toHaveCount(1);
+        await expect(lassoMedallion).toHaveAttribute("data-cast", "fae");
+        await expect(lassoMedallion).toHaveAttribute("data-expression", "determined");
+        await expect(lassoMedallion).toHaveAttribute("data-portrait-loaded", "true");
+        await assertCutinClear(width, height, checkTouch, "lasso");
+
+        // Stepping past the 48-tick window hides the Lasso cut-in cleanly.
+        await step(page, 46);
+        await expect(cutin).toBeHidden();
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyToolAssistCutins(1280, 720, "art/review/m615-assist-cutin-1280.jpg", false);
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyToolAssistCutins(874, 402, "art/review/m615-assist-cutin-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

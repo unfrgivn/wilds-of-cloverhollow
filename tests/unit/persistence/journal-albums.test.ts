@@ -341,6 +341,7 @@ import {
   atlasRenderSignature,
   biomeSkyLabel,
   buildAtlasAreaSpotlight,
+  isAtlasAreaMastered,
   makeAtlasButton,
 } from "../../../src/ui/journal-world-atlas-detail";
 import {
@@ -348,6 +349,7 @@ import {
   atlasAreaGemStatus as atlasAreaGemStatusDirect,
   biomeSkyLabel as biomeSkyLabelDirect,
   buildAtlasAreaSpotlight as buildAtlasAreaSpotlightDirect,
+  isAtlasAreaMastered as isAtlasAreaMasteredDirect,
   makeAtlasButton as makeAtlasButtonDirect,
 } from "../../../src/ui/journal-world-atlas-spot";
 import { evaluateWorldAtlas } from "../../../src/core/world-atlas";
@@ -2246,7 +2248,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const mapObjectiveTs = readFileSync("src/ui/journal-map-objective.ts", "utf8");
 
     expect(atlasDetailTs.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(atlasSpotTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(atlasSpotTs.trimEnd().split("\n").length).toBeLessThanOrEqual(195);
     expect(atlasCardTs2.trimEnd().split("\n").length).toBeLessThanOrEqual(225);
     expect(mapControlsTs.trimEnd().split("\n").length).toBeLessThan(130);
     expect(mapObjectiveTs.trimEnd().split("\n").length).toBeLessThan(126);
@@ -2257,7 +2259,8 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(shelfMeterTs).not.toContain("./journal-world-atlas-detail");
     expect(atlasSpotTs).toContain('import { createJournalMeterBar } from "./journal-meter-bar"');
     expect(atlasDetailTs).toContain(
-      'card.title = `Inspect ${entry.name} (${entry.landName})${isVisited ? " · Visited" : ""}`;',
+      'card.title = `Inspect ${entry.name} (${entry.landName})` +\n' +
+        '    `${isVisited ? " · Visited" : ""}${mastered ? " · ★ Mastered" : ""}`;',
     );
     expect(atlasSpotTs).toContain(
       'createJournalMeterBar(head, "emerald", `${entry.name} spatial puzzles solved`)',
@@ -2806,7 +2809,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const atlasDetailM592 = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
     const atlasSpotM592 = readFileSync("src/ui/journal-world-atlas-spot.ts", "utf8");
     expect(atlasDetailM592.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(atlasSpotM592.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(atlasSpotM592.trimEnd().split("\n").length).toBeLessThanOrEqual(195);
     expect(atlasSpotM592).not.toMatch(/from\s+["']\.\/journal-world-atlas-detail["']/);
     expect(atlasDetailM592).toContain('from "./journal-world-atlas-spot"');
     const matchedAtlasSpot = [...chunkGroups]
@@ -3595,5 +3598,184 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/cast-directory-specs.ts"));
     expect(matchedCastSpecs?.name).toBe("core-engine");
+
+    // Milestone 658: World Explorer Atlas golden ★ Mastered chips, card highlights & complete
+    // land filter, header pill & spotlight hover tooltips.
+    expect(isAtlasAreaMastered).toBe(isAtlasAreaMasteredDirect);
+
+    // Pure mastery predicate edge cases
+    expect(
+      isAtlasAreaMastered(
+        {
+          id: "bay",
+          revealed: false,
+          puzzlesSolved: 1,
+          puzzlesTotal: 1,
+          critters: [{ id: "lifeguard", name: "Lifeguard", calmed: true }],
+        },
+        new Set(["gem_bay"]),
+      ),
+    ).toBe(false);
+    expect(
+      isAtlasAreaMastered(
+        { id: "bedroom", revealed: true, puzzlesSolved: 0, puzzlesTotal: 0, critters: [] },
+        new Set(["gem_bay"]),
+      ),
+    ).toBe(false);
+    expect(
+      isAtlasAreaMastered(
+        {
+          id: "bay",
+          revealed: true,
+          puzzlesSolved: 0,
+          puzzlesTotal: 1,
+          critters: [{ id: "lifeguard", name: "Lifeguard", calmed: true }],
+        },
+        new Set(["gem_bay"]),
+      ),
+    ).toBe(false);
+    expect(
+      isAtlasAreaMastered(
+        {
+          id: "bay",
+          revealed: true,
+          puzzlesSolved: 1,
+          puzzlesTotal: 1,
+          critters: [
+            { id: "lifeguard", name: "Lifeguard", calmed: true },
+            { id: "bay-bluebird", name: "???", calmed: false },
+          ],
+        },
+        new Set(["gem_bay"]),
+      ),
+    ).toBe(false);
+    expect(
+      isAtlasAreaMastered(
+        {
+          id: "bay",
+          revealed: true,
+          puzzlesSolved: 1,
+          puzzlesTotal: 1,
+          critters: [{ id: "lifeguard", name: "Lifeguard", calmed: true }],
+        },
+        new Set(),
+      ),
+    ).toBe(false);
+    expect(
+      isAtlasAreaMastered(
+        {
+          id: "bay",
+          revealed: true,
+          puzzlesSolved: 1,
+          puzzlesTotal: 1,
+          critters: [{ id: "lifeguard", name: "Lifeguard", calmed: true }],
+        },
+        new Set(["gem_bay"]),
+      ),
+    ).toBe(true);
+    expect(
+      isAtlasAreaMastered({
+        id: "plaza",
+        revealed: true,
+        puzzlesSolved: 0,
+        puzzlesTotal: 0,
+        critters: [{ id: "fountain-frog", name: "Fountain Frog", calmed: true }],
+      }),
+    ).toBe(true);
+
+    // Live world integration + strict §1.2 Milo secrecy in enchanted before milo_revealed
+    const m658State = withStory(
+      createState(world, plazaFixture),
+      {
+        gem_bay: true,
+        sue_joined: true,
+        bay_road_open: true,
+        found_old_trail: true,
+        found_enchanted: true,
+      },
+      {
+        stickers: ["pond-pup", "bay-bluebird", "fountain-frog", "lifeguard"],
+        puzzles: { "bay-solar-cache": true },
+      },
+    );
+    const m658Atlas = evaluateWorldAtlas(world, m658State);
+    const m658Gems = new Set(
+      journalStarGems(world, m658State).filter((g) => g.found).map((g) => g.id),
+    );
+    const m658Bay = m658Atlas.entries.find((e) => e.id === "bay");
+    const m658Park = m658Atlas.entries.find((e) => e.id === "park");
+    const m658Bedroom = m658Atlas.entries.find((e) => e.id === "bedroom");
+    const m658Enchanted = m658Atlas.entries.find((e) => e.id === "enchanted");
+    expect(m658Bay).toBeDefined();
+    expect(m658Park).toBeDefined();
+    expect(m658Bedroom).toBeDefined();
+    expect(m658Enchanted).toBeDefined();
+    if (
+      m658Bay === undefined ||
+      m658Park === undefined ||
+      m658Bedroom === undefined ||
+      m658Enchanted === undefined
+    ) {
+      throw new Error("Missing expected atlas entries");
+    }
+    expect(isAtlasAreaMastered(m658Bay, m658Gems)).toBe(true);
+    expect(isAtlasAreaMastered(m658Bay, new Set())).toBe(false);
+    expect(isAtlasAreaMastered(m658Park, m658Gems)).toBe(false);
+    expect(isAtlasAreaMastered(m658Bedroom, m658Gems)).toBe(false);
+    expect(isAtlasAreaMastered(m658Enchanted, m658Gems)).toBe(false);
+    expect(JSON.stringify(m658Atlas)).not.toMatch(/milo/i);
+
+    const spotM658 = readFileSync("src/ui/journal-world-atlas-spot.ts", "utf8");
+    const detailM658 = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
+    const cardM658 = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
+    const atlasCssM658 = readFileSync("src/ui/journal-world-atlas.css", "utf8");
+    const detailCssM658 = readFileSync("src/ui/journal-world-atlas-detail.css", "utf8");
+
+    expect(spotM658).toContain("export function isAtlasAreaMastered(");
+    expect(spotM658).toContain('"journal-atlas-spot-tag is-mastered"');
+    expect(spotM658).toContain('setAttribute(masteredTag, "data-atlas-mastered", "true");');
+    expect(spotM658).toContain('masteredTag.textContent = "★ Area Mastered";');
+    expect(spotM658).toContain(
+      '`${puzzle.title} — ${puzzle.solved ? "Solved" : "Unsolved"} · ${puzzle.rewardLabel}`',
+    );
+    expect(spotM658).toContain("`${critter.name} — calmed!`");
+    expect(spotM658).toContain('"Uncalmed wild critter — explore this area to meet them!"');
+    expect(spotM658).not.toContain(".style.");
+
+    expect(detailM658).toContain('card.classList.toggle("is-mastered", mastered);');
+    expect(detailM658).toContain('if (mastered) setAttribute(card, "data-mastered", "true");');
+    expect(detailM658).toContain('const masteredAria = mastered ? ", 100% mastered" : "";');
+    expect(detailM658).toContain('" · ★ Mastered"');
+    expect(detailM658).toContain('"journal-world-atlas-tag is-mastered"');
+    expect(detailM658).toContain('setAttribute(mTag, "data-atlas-mastered", "true");');
+    expect(detailM658).toContain('mTag.textContent = "★ Mastered";');
+    expect(detailM658).not.toContain(".style.");
+
+    expect(cardM658).toContain('treasuresBtn.title = "Open World Explorer Atlas";');
+    expect(cardM658).toContain("btn.title = aria;");
+    expect(cardM658).toContain(
+      'shell.countPill, "title", `${summary.revealedCount} of ${n} playable areas charted`',
+    );
+    expect(cardM658).toContain(
+      'setAttribute(shell.exploredPill, "title", ' +
+        "`${visitedCount} of ${n} areas visited & stamped`);",
+    );
+    expect(cardM658).not.toContain(".style.");
+
+    expect(atlasCssM658).toContain(".journal-world-atlas-item.is-mastered");
+    expect(atlasCssM658).toContain(".journal-world-atlas-tag.is-mastered");
+    expect(atlasCssM658).toContain("forced-color-adjust: none; background: Highlight;");
+    expect(detailCssM658).toContain(".journal-atlas-spot-tag.is-mastered");
+    expect(detailCssM658).toContain("forced-color-adjust: none; background: Highlight;");
+
+    for (const [file, maxLines] of [
+      ["src/ui/journal-world-atlas-spot.ts", 195],
+      ["src/ui/journal-world-atlas-detail.ts", 132],
+      ["src/ui/journal-world-atlas-card.ts", 232],
+    ] as const) {
+      const count = readFileSync(file, "utf8").trimEnd().split("\n").length;
+      expect(count, file).toBeLessThanOrEqual(maxLines);
+      expect(count, file).toBeLessThanOrEqual(250);
+    }
   });
 });

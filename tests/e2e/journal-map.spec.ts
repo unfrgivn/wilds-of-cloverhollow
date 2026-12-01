@@ -6246,4 +6246,249 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "World Explorer Atlas displays golden ★ Mastered badges, card highlights & complete tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const masteredTitle =
+        "100% mastered! Every puzzle, critter & Star Gem in this area is complete.";
+
+      const seedMasteredBay = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            gem_bay: true,
+            gem_park: false,
+            bay_road_open: true,
+            sue_joined: true,
+            club_open: true,
+          },
+        });
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            ink: nextInk,
+            stickers: ["pond-pup", "bay-bluebird", "fountain-frog", "lifeguard"],
+            puzzles: { ...(cur.puzzles ?? {}), "bay-solar-cache": true },
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          localStorage.setItem(
+            "cloverhollow-visited-areas",
+            JSON.stringify(["plaza", "park", "bay"]),
+          );
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkAtlasFit = async (
+        atlasCard: Locator,
+        viewportWidth: number,
+        inSpotlight: boolean,
+      ): Promise<void> => {
+        const fit = await atlasCard.evaluate(
+          (card, cfg) => {
+            const inner = card.querySelector(
+              cfg.inSpotlight ? ".journal-world-atlas-spot-slot" : ".journal-world-atlas-grid",
+            );
+            return {
+              docOverflow: document.documentElement.scrollWidth > cfg.viewportWidth,
+              cardOverflow: card.scrollWidth - card.clientWidth,
+              innerOverflow: inner === null ? -1 : inner.scrollWidth - inner.clientWidth,
+            };
+          },
+          { viewportWidth, inSpotlight },
+        );
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.innerOverflow).toBeLessThanOrEqual(1);
+      };
+
+      const verifyMasteredAtlas = async (
+        target: Page,
+        viewportWidth: number,
+        captureShots: boolean,
+      ): Promise<void> => {
+        await openMap(target);
+        await target.locator(".journal-treasures-btn").click();
+        await target.locator(".journal-world-atlas-btn").click();
+
+        const atlasCard = target.locator(".journal-world-atlas-card");
+        await expect(atlasCard).toBeVisible();
+        await expect(atlasCard.locator(".journal-world-atlas-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        // Header pill & land filter hover tooltips.
+        await expect(atlasCard.locator(".journal-world-atlas-count")).toHaveAttribute(
+          "title",
+          /^\d+ of 54 playable areas charted$/,
+        );
+        await expect(atlasCard.locator(".journal-world-atlas-explored")).toHaveAttribute(
+          "title",
+          /^\d+ of 54 areas visited & stamped$/,
+        );
+        await expect(atlasCard.locator('[data-atlas-filter="all"]')).toHaveAttribute(
+          "title",
+          "Show all 54 areas",
+        );
+        await expect(atlasCard.locator('[data-atlas-filter="bay"]')).toHaveAttribute(
+          "title",
+          "Show Bubblegum Bay",
+        );
+
+        // Mastered Bubblegum Bay card: golden .is-mastered highlight + ★ Mastered chip & tooltips.
+        const bayCard = atlasCard.locator(
+          '.journal-world-atlas-item[data-area="bay"][data-mastered="true"]',
+        );
+        await bayCard.scrollIntoViewIfNeeded();
+        await expect(bayCard).toBeVisible();
+        await expect(bayCard).toHaveClass(/is-mastered/);
+        await expect(bayCard).toHaveAttribute(
+          "aria-label",
+          /Bubblegum Bay, Bubblegum Bay, visited, 100% mastered\./,
+        );
+        await expect(bayCard).toHaveAttribute(
+          "title",
+          "Inspect Bubblegum Bay (Bubblegum Bay) · Visited · ★ Mastered",
+        );
+        const bayMasteredTag = bayCard.locator(
+          '.journal-world-atlas-tag.is-mastered[data-atlas-mastered="true"]',
+        );
+        await expect(bayMasteredTag).toHaveText("★ Mastered");
+        await expect(bayMasteredTag).toHaveAttribute("title", masteredTitle);
+
+        // Incomplete Meadow Park & peaceful Bedroom cards remain unmastered.
+        const parkCard = atlasCard.locator('.journal-world-atlas-item[data-area="park"]');
+        await expect(parkCard).not.toHaveClass(/is-mastered/);
+        expect(await parkCard.getAttribute("data-mastered")).toBeNull();
+        await expect(parkCard.locator(".journal-world-atlas-tag.is-mastered")).toHaveCount(0);
+
+        const bedroomCard = atlasCard.locator('.journal-world-atlas-item[data-area="bedroom"]');
+        await expect(bedroomCard).not.toHaveClass(/is-mastered/);
+        await expect(bedroomCard.locator(".journal-world-atlas-tag.is-mastered")).toHaveCount(0);
+        await checkAtlasFit(atlasCard, viewportWidth, false);
+
+        if (captureShots) {
+          await target.evaluate(() => {
+            const grid = document.querySelector(".journal-world-atlas-grid");
+            const bay = grid?.querySelector('.journal-world-atlas-item[data-area="bay"]');
+            if (grid instanceof HTMLElement && bay instanceof HTMLElement) {
+              const gRect = grid.getBoundingClientRect();
+              const bRect = bay.getBoundingClientRect();
+              grid.scrollTop += bRect.top - gRect.top - 6;
+            }
+          });
+          await target.screenshot({
+            path: "art/review/m658-world-atlas-mastered-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Open Bubblegum Bay Area Field Spotlight -> golden ★ Area Mastered + item tooltips.
+        await bayCard.scrollIntoViewIfNeeded();
+        await bayCard.click();
+        const spot = atlasCard.locator(".journal-world-atlas-spotlight");
+        await expect(spot).toBeVisible();
+        await expect(spot).toHaveAttribute("data-spotlight-area", "bay");
+        const spotMastered = spot.locator(
+          '.journal-atlas-spot-tag.is-mastered[data-atlas-mastered="true"]',
+        );
+        await expect(spotMastered).toBeVisible();
+        await expect(spotMastered).toHaveText("★ Area Mastered");
+        await expect(spotMastered).toHaveAttribute("title", masteredTitle);
+
+        const solvedPuzzle = spot.locator(".journal-atlas-spot-puzzle.is-solved").first();
+        await expect(solvedPuzzle).toHaveAttribute("title", /^.+ — Solved · .+$/);
+        const calmedCritter = spot.locator(".journal-atlas-spot-chip.is-calmed").first();
+        await expect(calmedCritter).toHaveAttribute("title", /^.+ — calmed!$/);
+        await checkAtlasFit(atlasCard, viewportWidth, true);
+
+        if (captureShots) {
+          await target.screenshot({
+            path: "art/review/m658-world-atlas-spotlight-mastered-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Verify unmastered Meadow Park Spotlight omits ★ Area Mastered and shows mystery tooltip.
+        await target.keyboard.press("Escape");
+        await expect(spot).toBeHidden();
+        await parkCard.scrollIntoViewIfNeeded();
+        await parkCard.click();
+        await expect(spot).toHaveAttribute("data-spotlight-area", "park");
+        await expect(spot.locator(".journal-atlas-spot-tag.is-mastered")).toHaveCount(0);
+        const mysteryCritter = spot.locator(".journal-atlas-spot-chip.is-mystery").first();
+        await expect(mysteryCritter).toHaveAttribute(
+          "title",
+          "Uncalmed wild critter — explore this area to meet them!",
+        );
+      };
+
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "park");
+      try {
+        await seedMasteredBay(page);
+        await runQaCommands(page, ["keepsakes on"]);
+        await verifyMasteredAtlas(
+          page,
+          1280,
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium",
+        );
+
+        // 2. Phone touch 874x402 with zero horizontal overflow
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        phonePage.on("pageerror", (error) => errors.push(error.message));
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await resetPaused(phonePage, "park");
+          await seedMasteredBay(phonePage);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await verifyMasteredAtlas(phonePage, 874, false);
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

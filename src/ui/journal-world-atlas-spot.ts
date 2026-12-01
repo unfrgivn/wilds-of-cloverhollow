@@ -14,6 +14,8 @@ export const ATLAS_STAR_GEM_BY_AREA: Readonly<Record<string, StarGemId>> = {
   park: "gem_park", bay: "gem_bay", trail: "gem_trail", pass: "gem_pass",
   cavern: "gem_cavern", woods: "gem_woods", hills: "gem_hills",
 };
+export const ATLAS_MASTERED_TITLE =
+  "100% mastered! Every puzzle, critter & Star Gem in this area is complete.";
 export type AtlasAreaGemStatus = "hidden" | "found" | null;
 /** Pure zero-DOM Star Gem status resolver for any Cloverhollow World Explorer Atlas area. */
 export function atlasAreaGemStatus(areaId: string, foundGemIds?: ReadonlySet<string>):
@@ -21,6 +23,18 @@ export function atlasAreaGemStatus(areaId: string, foundGemIds?: ReadonlySet<str
   const gemId = Object.hasOwn(ATLAS_STAR_GEM_BY_AREA, areaId)
     ? ATLAS_STAR_GEM_BY_AREA[areaId] : undefined;
   return gemId === undefined ? null : foundGemIds?.has(gemId) === true ? "found" : "hidden";
+}
+/** Pure zero-DOM resolver returning true when a revealed area's local objectives are 100% done. */
+export function isAtlasAreaMastered(
+  entry: Pick<WorldAtlasEntry, "id" | "revealed" | "puzzlesSolved" | "puzzlesTotal" | "critters">,
+  foundGemIds?: ReadonlySet<string>,
+): boolean {
+  if (!entry.revealed) return false;
+  const gem = atlasAreaGemStatus(entry.id, foundGemIds);
+  const hasObjectives = entry.puzzlesTotal > 0 || entry.critters.length > 0 || gem !== null;
+  if (!hasObjectives) return false;
+  return entry.puzzlesSolved >= entry.puzzlesTotal &&
+    entry.critters.every((c) => c.calmed) && gem !== "hidden";
 }
 /** Human-friendly storybook sky description for any area weather biome. */
 export function biomeSkyLabel(biome: WeatherBiome): string { return BIOME_SKY_LABELS[biome]; }
@@ -51,6 +65,8 @@ function buildPuzzlesColumn(entry: WorldAtlasEntry): HTMLElement {
     const row = element("div",
       `journal-atlas-spot-puzzle ${puzzle.solved ? "is-solved" : "is-unsolved"}`, list);
     setAttribute(row, "role", "listitem"); setAttribute(row, "data-atlas-puzzle", puzzle.id);
+    row.title =
+      `${puzzle.title} — ${puzzle.solved ? "Solved" : "Unsolved"} · ${puzzle.rewardLabel}`;
     const top = element("div", "journal-atlas-spot-puzzle-top", row);
     element("span", "journal-atlas-spot-puzzle-name", top).textContent =
       `${puzzle.solved ? "✓" : "○"} ${puzzle.title}`;
@@ -83,6 +99,9 @@ function buildCrittersColumn(entry: WorldAtlasEntry): HTMLElement {
     const chip = element("span",
       `journal-atlas-spot-chip ${critter.calmed ? "is-calmed" : "is-mystery"}`, list);
     setAttribute(chip, "role", "listitem"); setAttribute(chip, "data-atlas-critter", critter.id);
+    chip.title = critter.calmed
+      ? `${critter.name} — calmed!`
+      : "Uncalmed wild critter — explore this area to meet them!";
     chip.textContent = critter.calmed ? `✓ ${critter.name}` : "? Mystery Critter";
   }
   return col;
@@ -144,6 +163,12 @@ export function buildAtlasAreaSpotlight(
   const gem = atlasAreaGemStatus(entry.id, foundGemIds);
   if (gem !== null) addPill(gem === "found" ? "is-gem is-done" : "is-gem",
     gem === "found" ? "✓ Star Gem Found" : "💎 Star Gem Hidden");
+  if (isAtlasAreaMastered(entry, foundGemIds)) {
+    const masteredTag = element("span", "journal-atlas-spot-tag is-mastered", pills);
+    setAttribute(masteredTag, "data-atlas-mastered", "true");
+    masteredTag.title = ATLAS_MASTERED_TITLE;
+    masteredTag.textContent = "★ Area Mastered";
+  }
   const music = element("div", "journal-atlas-spot-music", root);
   element("span", "journal-atlas-spot-track", music).textContent = `♪ Theme: ${entry.trackTitle}`;
   if (entry.trackId !== null && handlers.onPlayTrack !== undefined) {

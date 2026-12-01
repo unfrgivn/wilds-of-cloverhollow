@@ -20691,6 +20691,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/world/content-integrity.test.ts`, `tests/unit/story/ink-dialogue.test.ts`, plus Chromium + WebKit domain e2e (`battle-systems`, `minigames`, `harness-input`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `430/430` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.45 kB < 360 kB`, max app chunk `render-engine` `437.56 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 100/100 Chromium & WebKit (`battle-systems`, `minigames`, `harness-input`, `accessibility-ui`, `2` platform skips, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 659: World Explorer Atlas Golden `★ Mastered` Chips & Card Highlights on Grid & Field Spotlight + Complete Land Filter, Header & Spotlight Hover Tooltips (`src/ui/journal-world-atlas-spot.ts`, `src/ui/journal-world-atlas-detail.ts`, `src/ui/journal-world-atlas-card.ts`, `src/ui/journal-world-atlas.css`, `src/ui/journal-world-atlas-detail.css`) **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **215th consecutive JRPG craft milestone** by bringing 1-to-1 golden
+  mastery parity with Milestone 657's Overworld Area Arrival Banner across all 54 World
+  Explorer Atlas Grid Cards and Area Field Spotlights:
+  - **Pure `isAtlasAreaMastered` & Golden Badges (`journal-world-atlas-spot.ts` `189`,
+    `journal-world-atlas-detail.ts` `122`, `journal-world-atlas.css` `375`,
+    `journal-world-atlas-detail.css` `224`, zero `.style.`):** exported pure zero-DOM
+    `isAtlasAreaMastered` (strictly `true` for revealed areas with local objectives where
+    all puzzles, wild critters — strict §1.2 Milo secrecy preserved! — and local Star Gem
+    are 100% completed), mounted honey-gold `★ Mastered` chips + warm honey-gold card
+    highlights on Grid cards and `★ Area Mastered` chips on Area Field Spotlights, with
+    `@media (forced-colors: active)` `Highlight`/`HighlightText` parity.
+  - **Complete Land Filter, Header & Spotlight Tooltips (`journal-world-atlas-card.ts`
+    `224`, `journal-world-atlas-spot.ts`):** wired desktop hover `title` tooltips onto all
+    land filter chips, header `Areas`/`Explored` pills, `treasuresBtn`, and Spotlight puzzle
+    rows & critter chips.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m658-world-atlas-mastered-1280.jpg` and
+  `m658-world-atlas-spotlight-mastered-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 429 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.37 kB`, max non-vendor
+  `437.50 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 36/36 Chromium `journal-map` +
+  `accessibility-ui`, and 7/7 WebKit `World Explorer Atlas` (`0` DOM churn, `0` snapshot
+  diffs, `0` dirtied review shots).
 
 
 

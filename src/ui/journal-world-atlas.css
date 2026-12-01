@@ -162,6 +162,13 @@
 .journal-world-atlas-item.is-visited:not(.is-current) {
   background: linear-gradient(180deg, #fffef9 0%, #f3f7e8 100%);
 }
+.journal-world-atlas-item.is-mastered {
+  border-color: #c98f22;
+  box-shadow: inset 0 0 0 1px #fffdf2, 0 1.5px 0 #c98f2240;
+}
+.journal-world-atlas-item.is-mastered:not(.is-current) {
+  background: linear-gradient(180deg, #fffef4 0%, #fdf2c7 100%);
+}
 .journal-world-atlas-item.is-current {
   border-width: 2px; border-left-width: 6px;
   background: linear-gradient(180deg, #fffef2 0%, #fbe7a8 100%);
@@ -234,6 +241,12 @@
 .journal-world-atlas-tag.is-gem.is-done {
   background: linear-gradient(180deg, #f3fbf0 0%, #eaf7e2 100%);
   border-color: #6b9e56; box-shadow: inset 0 0 0 1px #f2c652aa; color: #26481e;
+}
+.journal-world-atlas-tag.is-mastered {
+  border-color: #c98f22;
+  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
+  box-shadow: inset 0 0 0 1px #fffdf2, 0 1px 0 #47321f28;
+  color: #47321f; font-weight: 900;
 }
 .journal-world-atlas-tag.is-music {
   background: #fbf2de; color: #5f452c; max-width: 100%;
@@ -333,6 +346,9 @@
 }
 
 @media (forced-colors: active) {
+  .journal-world-atlas-item.is-mastered {
+    border-color: Highlight; background: Canvas; box-shadow: none; color: CanvasText;
+  }
   .journal-world-atlas-tag.is-critters,
   .journal-world-atlas-tag.is-gem,
   .journal-world-atlas-tag.is-done,
@@ -341,6 +357,10 @@
   }
   .journal-world-atlas-tag.is-gem,
   .journal-world-atlas-tag.is-done { border-color: Highlight; color: Highlight; }
+  .journal-world-atlas-tag.is-mastered {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
 }
 
 :root[data-touch="on"] .journal-world-atlas-btn,

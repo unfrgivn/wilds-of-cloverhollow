@@ -85,6 +85,14 @@
   background: linear-gradient(180deg, #f3fbf0 0%, #eaf7e2 100%);
   border-color: #6b9e56; box-shadow: inset 0 0 0 1px #f2c652aa; color: #26481e;
 }
+.journal-atlas-spot-tag.is-mastered {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border: 1.5px solid #c98f22; border-radius: 999px;
+  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
+  box-shadow: inset 0 0 0 1px #fffdf2, 0 1px 0 #47321f28;
+  color: #47321f; font-size: 10px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
 .journal-atlas-spot-music {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   padding: 6px 10px; border: 1.5px solid #47321f55; border-radius: 13px;
@@ -179,7 +187,8 @@
   .journal-atlas-spot-title { font-size: 13.5px; }
   .journal-atlas-spot-here,
   .journal-atlas-spot-visit { padding: 1px 6.5px; font-size: 8.8px; }
-  .journal-atlas-spot-pill { padding: 1px 6px; font-size: 8.8px; }
+  .journal-atlas-spot-pill,
+  .journal-atlas-spot-tag.is-mastered { padding: 1px 6px; font-size: 8.8px; }
   .journal-atlas-spot-music { padding: 4px 8px; border-radius: 11px; }
   .journal-atlas-spot-track { font-size: 10px; }
   .journal-atlas-spot-cols { gap: 5px; }
@@ -202,6 +211,10 @@
   .journal-atlas-spot-visit.is-visited,
   .journal-atlas-spot-pill.is-gem,
   .journal-atlas-spot-pill.is-gem.is-done { border-color: Highlight; color: Highlight; }
+  .journal-atlas-spot-tag.is-mastered {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
 }
 :root[data-touch="on"] .journal-atlas-spot-back,
 :root[data-touch="on"] .journal-atlas-spot-nav,

@@ -65,12 +65,12 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
     "0 0 48 48", EMPTY_ALBUM_MARKUP)); setText(el("p", "journal-postcards-empty-title", emptyBox),
     "No postcards tucked in yet!"); el("p", "journal-postcards-empty-note", emptyBox).textContent =
     "Press P (or tap the camera in Options) to frame and snap a Cloverhollow memory.";
-  sa(grid, "role", "list"); lightbox.hidden = true; sa(lbPos, "aria-live", "polite");
-  sa(lbPos, "aria-atomic", "true"); lbNav.append(lbPrev, lbPos, lbNext);
-  lbBar.append(lbBack, lbNav); lbImg.className = "journal-lightbox-img"; lbImg.alt = "";
-  lbImg.draggable = false; el("div", "journal-lightbox-frame", lbContent).append(lbImg);
-  sa(lbStatus, "role", "status"); sa(lbStatus, "aria-live", "polite");
-  sa(lbStatus, "aria-atomic", "true"); lbStatus.hidden = true;
+  sa(grid, "role", "list"); lightbox.hidden = true; sa(lbPos, "role", "status");
+  sa(lbPos, "aria-live", "polite"); sa(lbPos, "aria-atomic", "true");
+  lbNav.append(lbPrev, lbPos, lbNext); lbBar.append(lbBack, lbNav);
+  lbImg.className = "journal-lightbox-img"; lbImg.alt = ""; lbImg.draggable = false;
+  el("div", "journal-lightbox-frame", lbContent).append(lbImg); sa(lbStatus, "role", "status");
+  sa(lbStatus, "aria-live", "polite"); sa(lbStatus, "aria-atomic", "true"); lbStatus.hidden = true;
   lbBack.title = "Back to Postcard Album (Esc)"; lbPrev.title = "Previous postcard (← / [)";
   lbNext.title = "Next postcard (→ / ])"; lbPin.title = "Pin or unpin postcard to room walls (P)";
   sa(lbPin, "aria-pressed", "false"); lbSave.title = "Save postcard as PNG (S)";
@@ -122,18 +122,19 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
       : pool.findIndex((e) => e.id === selectedId);
     if (selectedId !== null && activeIdx === -1) selectedId = null;
     const inLightbox = selectedId !== null && activeIdx !== -1;
-    sa(card, "data-album-mode", inLightbox ? "lightbox" : "grid");
+    sa(card, "data-album-mode", inLightbox ? "lightbox" : "grid"); lightbox.hidden = !inLightbox;
     frameBar.element.hidden = inLightbox; if (!inLightbox) frameBar.sync();
     filterToolbar.root.hidden = inLightbox || count === 0;
     if (!filterToolbar.root.hidden) filterToolbar.sync(entries, pinnedId, activeFilter);
     emptyBox.hidden = inLightbox || count > 0; grid.hidden = inLightbox || count === 0;
-    lightbox.hidden = !inLightbox;
     if (inLightbox) { const cur = pool[activeIdx]; if (cur === undefined) return;
-      if (lbImg.src !== cur.dataUrl) lbImg.src = cur.dataUrl;
-      lbImg.alt = cur.caption; setText(lbCaption, cur.caption);
-      lbSub.hidden = cur.subcaption.length === 0; setText(lbSub, cur.subcaption);
-      setText(lbPos, `${activeIdx + 1} / ${pool.length}`); lbPrev.disabled = pool.length < 2;
-      lbNext.disabled = pool.length < 2; syncPinBtn(cur.id, pinnedId); return; }
+      if (lbImg.src !== cur.dataUrl) lbImg.src = cur.dataUrl; lbImg.alt = cur.caption;
+      setText(lbCaption, cur.caption); lbSub.hidden = cur.subcaption.length === 0;
+      setText(lbSub, cur.subcaption); setText(lbPos, `${activeIdx + 1} / ${pool.length}`);
+      sa(lbPos, "title",
+        `Postcard ${activeIdx + 1} of ${pool.length} — ArrowLeft / ArrowRight to browse`);
+      lbPrev.disabled = pool.length < 2; lbNext.disabled = pool.length < 2;
+      syncPinBtn(cur.id, pinnedId); return; }
     const sig = `${activeFilter}|${pinnedId ?? ""}|${visibleEntries.map((e) =>
       `${e.id}:${e.caption}:${e.subcaption}`).join("|")}`;
     if (!forceGrid && sig === lastGridSig) return;
@@ -188,8 +189,7 @@ export function createJournalPostcardsAlbum(o?: JournalPostcardsOptions): Journa
     if (selectedId === null) focus(frameBar.element.querySelector<HTMLButtonElement>(
       `.journal-frame-btn[data-frame-id="${frameId}"]`)); },
   stepTab = (d: -1 | 1): boolean => openState ? (focusFrame(stepPostcardFrame(d)), true) : false,
-    handleKeydown = (event: KeyboardEvent): boolean => {
-    if (!openState) return false;
+    handleKeydown = (event: KeyboardEvent): boolean => { if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); }, { key } = event,
       noMod = !event.ctrlKey && !event.metaKey && !event.altKey, active = document.activeElement;

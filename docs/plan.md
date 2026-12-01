@@ -20723,5 +20723,38 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and 7/7 WebKit `World Explorer Atlas` (`0` DOM churn, `0` snapshot
   diffs, `0` dirtied review shots).
 
+## Landmark Milestone 660: Whole-Stage Battle `"soothed"` Victory Confetti Shower (`src/render/battle-vfx-confetti.ts`) + Postcard Scrapbook Filter Chip & Lightbox Position ARIA/Tooltips (`src/ui/journal-postcards-filters.ts`, `src/ui/journal-postcards.ts`) + Unsigned iOS Device Build **Status:** ✅ Completed (2026-12-01)
+- Celebrates **Landmark Milestone 660** (our **216th consecutive JRPG craft milestone**)
+  by bringing full-stage pastel watercolor victory confetti to BOTH the calmed critter AND
+  cheering Fae + party strictly during `battle.phase === "soothed"`, closing Postcard
+  Scrapbook filter/lightbox ARIA & tooltip parity, and certifying the unsigned iOS device
+  build:
+  - **Whole-Stage Battle Soothed Confetti (`src/render/battle-vfx-confetti.ts` `59 < 70`):**
+    preserved all `11` `anchor: "critter"` particles and added `6` `anchor: "fae"`
+    celebratory victory particles (warm gold-mint `softGlow` + `3` pastel petals + `2`
+    4-point sparkles cleanly framing Fae's perimeter with unobstructed face and strict
+    `rotation: 0` static tick-invariant Reduced-Motion parity, strictly leaving
+    `phase === "reward"` & `battle-reward-chromium-darwin.png` 100.000% untouched!).
+  - **Postcard Scrapbook Filter & Lightbox Parity (`src/ui/journal-postcards-filters.ts`
+    `203`, `src/ui/journal-postcards.ts` `249 <= 250`, zero `.style.`):** wired live
+    `${chip.label} (${chip.count}) — press F to cycle filters` tooltips across filter
+    chips and `role="status"` + live browsing `title` onto `.journal-lightbox-pos`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-core.spec.ts` + `tests/e2e/journal-map.spec.ts`, review capture
+  strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m660-battle-soothed-confetti-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 429 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.45 kB`, max non-vendor
+  `438.13 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), `just ios-device-build`
+  (`Release-iphoneos/App.app`), 10/10 Chromium & WebKit `battle-core` (`0` snapshot diffs!),
+  and 36/36 Chromium `journal-map` + `accessibility-ui` (`0` DOM churn, `0` dirtied review
+  shots).
+
 
 

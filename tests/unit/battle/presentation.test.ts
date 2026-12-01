@@ -55,6 +55,7 @@ import {
   partyFormationSlots,
 } from "../../../src/render/battle-layout";
 import type { BattleVfxParticle } from "../../../src/render/battle-vfx";
+import { emitSoothedConfettiVfx } from "../../../src/render/battle-vfx-confetti";
 import {
   ENCORE_STAGE_AURA_TINTS,
   emitBossPhase2AuraVfx,
@@ -616,7 +617,7 @@ describe("battle stage mood, choreography, snack theater, and Recover hit-stop g
       ).hitStop,
     ).toBe(false);
 
-    // Relief Bloom petals on soothed/reward
+    // Relief Bloom petals + whole-stage critter & Fae/party soothed victory confetti petals
     const soothed = computeBattleChoreography(
       baseBattle({ phase: "soothed", phaseTicks: 8 }),
       null,
@@ -624,7 +625,7 @@ describe("battle stage mood, choreography, snack theater, and Recover hit-stop g
       partyIds,
       partyCommands,
     );
-    expect(soothed.vfx.filter((p) => p.texture === "petal")).toHaveLength(13);
+    expect(soothed.vfx.filter((p) => p.texture === "petal")).toHaveLength(16);
 
     // Command previews
     const cmd: BattleCommand = {
@@ -4368,5 +4369,53 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/battle-vfx-defense-tints.ts"));
       expect(matchedDefTints?.name).toBe("render-engine");
+
+      // 17. Landmark Milestone 660: Whole-Stage Battle "soothed" Victory Confetti Shower —
+      // BOTH critter side (11) & cheering Fae/party side (6) = 17 total, strict rotation === 0
+      // static Reduced-Motion parity, untouched "reward" phase, and < 70 lines.
+      const confettiLive: BattleVfxParticle[] = [];
+      emitSoothedConfettiVfx(confettiLive, 12, false);
+      expect(confettiLive).toHaveLength(17);
+      const critterConfetti = confettiLive.filter((p) => p.anchor === "critter");
+      const faeConfetti = confettiLive.filter((p) => p.anchor === "fae");
+      expect(critterConfetti).toHaveLength(11);
+      expect(faeConfetti).toHaveLength(6);
+      expect(faeConfetti.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(faeConfetti.filter((p) => p.texture === "petal")).toHaveLength(3);
+      expect(faeConfetti.filter((p) => p.texture === "sparkle")).toHaveLength(2);
+      for (const p of faeConfetti) {
+        if (p.texture === "softGlow") {
+          expect(p.offsetX).toBe(0);
+          expect(p.offsetY).toBe(-18);
+          expect(p.tint).toBe(0xffe07d);
+        } else {
+          expect(Math.abs(p.offsetX)).toBeGreaterThanOrEqual(50);
+        }
+      }
+
+      const confettiRmA: BattleVfxParticle[] = [];
+      const confettiRmB: BattleVfxParticle[] = [];
+      emitSoothedConfettiVfx(confettiRmA, 8, true);
+      emitSoothedConfettiVfx(confettiRmB, 31, true);
+      expect(confettiRmA).toHaveLength(17);
+      expect(confettiRmA).toEqual(confettiRmB);
+      for (const [idx, p] of confettiRmA.entries()) {
+        expect(p.rotation, `confettiRm[${idx}] (${p.anchor}/${p.texture})`).toBe(0);
+      }
+
+      const rewardOnly = computeBattleChoreography(
+        baseBattle({ phase: "reward", phaseTicks: 8 }),
+        null,
+        20,
+        partyIds,
+        partyCommands,
+      );
+      expect(rewardOnly.vfx.filter((p) => p.anchor === "fae")).toHaveLength(0);
+      expect(rewardOnly.vfx.filter((p) => p.texture === "petal")).toHaveLength(8);
+
+      const confettiSrc = readFileSync("src/render/battle-vfx-confetti.ts", "utf8");
+      const confettiLines = confettiSrc.trimEnd().split("\n").length;
+      expect(confettiLines).toBeLessThanOrEqual(66);
+      expect(confettiLines).toBeLessThan(70);
     });
 });

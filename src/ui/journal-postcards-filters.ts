@@ -183,7 +183,7 @@ export function createPostcardsFilterToolbar(
           `Filter postcards: ${chip.label} (${chip.count})`,
           `${chip.label} · ${chip.count}`,
         );
-        btn.title = `Filter postcards: ${chip.label} (${chip.count})`;
+        btn.title = `${chip.label} (${chip.count}) — press F to cycle filters`;
         setAttribute(btn, "data-postcard-filter", chip.id);
         btn.classList.toggle("is-pinned-chip", chip.id === "pinned");
         btn.addEventListener("click", () => onChange(chip.id));

@@ -116,6 +116,13 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
           ? `Resume from last save: ${view.resumeDetail}`
           : "Resume from last save",
       );
+      setAttribute(
+        resume.button,
+        "title",
+        view.resumeDetail
+          ? `Resume from last save: ${view.resumeDetail} (1)`
+          : "Resume from last save (1)",
+      );
       setAttribute(title.button, "aria-label", "Main menu: Return to title screen");
       setAttribute(resume.button, "aria-selected", String(view.selected === "resume"));
       setAttribute(title.button, "aria-selected", String(view.selected === "title"));

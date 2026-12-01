@@ -20320,5 +20320,42 @@ Sound follow-ups from Milestone 37:
   `dialogue-cutscenes`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot
   diffs, `0` dirtied review shots).
 
+## Milestone 642: Fullscreen Valley Map `Explored N/54` Live Sky-Blue W3C ARIA 1.2 Progressbar & Complete Filter/Story/Tour/Inspector Tooltips (`src/ui/map-fullscreen-hud.ts`, `src/ui/map-fullscreen-inspector.ts`, `src/ui/map-fullscreen-polish.css`) + Battle Defeat Dynamic Save-Detail Resume Tooltip (`src/ui/battle-defeat.ts`) **Status:** ✅ Completed (2026-12-01)
+- Elevates the **Fullscreen Interactive Valley Map** with a live inline exploration
+  progressbar inside `Explored N/54` and complete desktop hover tooltips while syncing
+  Battle Defeat's Resume tooltip live with Fae's saved area & level:
+  - **Fullscreen Map `Explored N/54` ARIA Progressbar & Top-Bar Tooltips
+    (`src/ui/map-fullscreen-hud.ts` `213 < 222`, `src/ui/map-fullscreen-polish.css` `224`):**
+    upgraded `.map-fs-explored-pill` to W3C ARIA 1.2 `role="progressbar"` (raising the
+    permanent whole-repo progressbar/meter completeness gate to **`>= 44` files**!),
+    mounted `.map-fs-explored-text` (keeping `textContent` identical) beside a crisp
+    `38×6 px` (`26×5 px` phone) sky-blue-to-emerald `.map-fs-explored-track`/`.map-fs-explored-fill`
+    bar turning radiant gold at `54/54`, added zero-churn `title` tooltips on Maddie's
+    Story Objective banner & all 4 filter pills, and ensured `@media (forced-colors: active)`
+    & dual Reduced-Motion parity.
+  - **Fullscreen Map Inspector & Battle Defeat Tooltips (`src/ui/map-fullscreen-inspector.ts`
+    `130 < 140`, `src/ui/battle-defeat.ts` `135 < 136`):** added `role="status"` & live
+    `title` onto `.map-fs-tour-pos`, hover `title` onto `‹`/`›` tour buttons, inspector
+    collapse toggle, and stat badge, and synced Battle Defeat `Resume from last save` `title`
+    dynamically with `view.resumeDetail`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/battle/presentation.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m642-fullscreen-map-explored-meter-1280.jpg` and
+  `m642-fullscreen-map-explored-meter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 423 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.23 kB`, max non-vendor
+  `435.09 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 35/35 Chromium `journal-map` +
+  `accessibility-ui`, and 3/3 WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

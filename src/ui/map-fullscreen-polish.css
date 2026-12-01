@@ -24,6 +24,7 @@
 .map-fs-explored-pill {
   display: inline-flex;
   align-items: center;
+  gap: 7px;
   min-height: 36px;
   box-sizing: border-box;
   padding: 4px 11px;
@@ -39,10 +40,21 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.map-fs-explored-track {
+  display: inline-block; width: 38px; height: 6px; border-radius: 999px; overflow: hidden;
+  background: #47321f22; border: 1px solid #47321f44; flex: 0 0 auto;
+}
+.map-fs-explored-fill {
+  display: block; height: 100%; width: 0%; border-radius: inherit;
+  background: linear-gradient(90deg, #5eaed9 0%, #58b88a 100%); transition: width 180ms ease;
+}
 .map-fs-explored-pill.is-complete {
   background: linear-gradient(180deg, #fff8ce 0%, #f6cf4f 100%);
   box-shadow: inset 0 0 0 1.5px #fffaf0, 0 3px 0 #47321f28;
   color: #4c3309;
+}
+.map-fs-explored-pill.is-complete .map-fs-explored-fill {
+  background: linear-gradient(90deg, #e5a428 0%, #f8d45a 100%);
 }
 .map-fs-explored-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 .map-fs-kbd { border-radius: 5px; box-shadow: inset 0 -1.5px 0 #47321f2e; }
@@ -170,18 +182,22 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .map-fs-landmark.is-selected { animation: none; }
-  .map-fs-tour-btn, .map-fs-land-progress-fill { transition: none; }
+  .map-fs-tour-btn, .map-fs-land-progress-fill, .map-fs-explored-fill { transition: none; }
   .map-fs-tour-btn:not(:disabled):hover { transform: none; }
 }
 :root[data-reduced-motion="on"] .map-fs-landmark.is-selected { animation: none; }
 :root[data-reduced-motion="on"] .map-fs-tour-btn,
-:root[data-reduced-motion="on"] .map-fs-land-progress-fill { transition: none; }
+:root[data-reduced-motion="on"] .map-fs-land-progress-fill,
+:root[data-reduced-motion="on"] .map-fs-explored-fill { transition: none; }
 :root[data-reduced-motion="on"] .map-fs-tour-btn:not(:disabled):hover { transform: none; }
 @media (max-height: 500px) {
   .portrait-medallion.map-fs-story-maddie { width: 22px; height: 22px; }
   .portrait-medallion.map-fs-me-fae { width: 18px; height: 18px; }
   .map-fs-divider { height: 18px; }
-  .map-fs-explored-pill { min-height: 28px; padding: 2px 8px; border-width: 2px; font-size: 10px; }
+  .map-fs-explored-pill {
+    gap: 5px; min-height: 28px; padding: 2px 8px; border-width: 2px; font-size: 10px;
+  }
+  .map-fs-explored-track { width: 26px; height: 5px; }
   .map-fs-inspector-wrap {
     width: min(312px, calc(100vw - 336px - var(--safe-left) - var(--safe-right)));
   }
@@ -194,6 +210,8 @@
   .map-fs-landmark-check { width: 13px; height: 13px; font-size: 8.5px; }
 }
 @media (forced-colors: active) {
+  .map-fs-explored-track { background: Canvas; border-color: CanvasText; }
+  .map-fs-explored-fill { forced-color-adjust: none; background: Highlight; }
   .map-fs-land-progress-fill { background: Highlight; }
   .map-fs-landmark.is-visited:not(.is-current):not(.is-selected) { border-color: Highlight; }
   .map-fs-landmark-check { background: Canvas; border-color: Highlight; color: Highlight; }

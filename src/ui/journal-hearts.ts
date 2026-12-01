@@ -1,26 +1,20 @@
 import "./journal-hearts.css";
-import { element, setAttribute, setText } from "./dom";
-import {
-  buildHeartSpotlight, buildHeartTile, createHeartEmblem, emptyHeartFilterMessage,
-  filterHeartEntries, HEADER_HEART_MARKUP, HEART_ALBUM_FILTERS, heartEmblemMarkup,
-  heartMemoryKeepsake, makeHeartButton, makeHeartSvg, stepHeartAlbumFilter,
-  type HeartAlbumFilter, type HeartEmblemState, type HeartMemoryKeepsake,
-} from "./journal-hearts-art";
-import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex, stepGridCardIndex,
-} from "./journal-nav";
+import { element, setAttribute } from "./dom";
+import { createHeartEmblem, filterHeartEntries, HEART_ALBUM_FILTERS, heartEmblemMarkup,
+  heartMemoryKeepsake, stepHeartAlbumFilter, type HeartAlbumFilter, type HeartEmblemState,
+  type HeartMemoryKeepsake } from "./journal-hearts-art";
+import { createHeartsCardChrome, heartsSummarySignature, renderHeartsContent, syncHeartsFilterBar,
+  syncHeartsLauncher } from "./journal-hearts-card";
+import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey,
+  modalBracketDelta, modalDigitIndex, stepGridCardIndex } from "./journal-nav";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import { preloadPortraitMedallions } from "./portrait-medallion";
-import type {
-  HeartToHeartEntry, HeartToHeartId, HeartToHeartSummary,
-} from "../core/heart-to-hearts";
+import type { HeartToHeartEntry, HeartToHeartId, HeartToHeartSummary }
+  from "../core/heart-to-hearts";
 
-export {
-  createHeartEmblem, filterHeartEntries, HEART_ALBUM_FILTERS, heartEmblemMarkup,
-  heartMemoryKeepsake, stepHeartAlbumFilter,
-  type HeartAlbumFilter, type HeartEmblemState, type HeartMemoryKeepsake,
-};
+export { createHeartEmblem, filterHeartEntries, HEART_ALBUM_FILTERS, heartEmblemMarkup,
+  heartMemoryKeepsake, stepHeartAlbumFilter, type HeartAlbumFilter, type HeartEmblemState,
+  type HeartMemoryKeepsake };
 
 export type JournalHeartsAlbum = {
   overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
@@ -42,42 +36,12 @@ export function createJournalHeartsAlbum(options?: {
   const card = element("article", "journal-hearts-card", overlay); card.tabIndex = -1;
   setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "Heart-to-Hearts");
-  const head = element("div", "journal-hearts-head", card);
-  const titleWrap = element("div", "journal-hearts-title-wrap", head);
-  const title = element("h3", "journal-hearts-title"); title.textContent = "HEART-TO-HEARTS";
-  const count = element("span", "journal-hearts-count");
-  setAttribute(count, "aria-live", "polite"); setAttribute(count, "aria-atomic", "true");
-  titleWrap.append(makeHeartSvg("journal-hearts-emblem", HEADER_HEART_MARKUP), title, count);
-  const closeBtn = makeHeartButton("journal-hearts-close", "Close Heart-to-Hearts", "×");
-  closeBtn.title = "Close Heart-to-Heart Album (Esc)";
-  head.append(closeBtn);
-  const filterBar = element("div", "journal-hearts-filters", card);
-  setAttribute(filterBar, "role", "group");
-  setAttribute(filterBar, "aria-label", "Filter Heart-to-Hearts");
-  const filterBtns: Record<HeartAlbumFilter, HTMLButtonElement> = {
-    all: makeHeartButton("journal-hearts-filter", "Show all Heart-to-Hearts", "All · 6"),
-    done: makeHeartButton("journal-hearts-filter", "Show shared Heart-to-Hearts", "Shared · 0"),
-    ready: makeHeartButton("journal-hearts-filter", "Show ready Heart-to-Hearts", "Ready · 0"),
-  };
-  HEART_ALBUM_FILTERS.forEach((key, idx) => {
-    const btn = filterBtns[key];
-    setAttribute(btn, "data-heart-filter", key);
-    setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
-    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
-    filterBar.append(btn);
-  });
+  const chrome = createHeartsCardChrome(card);
+  const { closeBtn, filterBar, filterBtns, grid, spotSlot, treasuresBtn } = chrome;
   const meter = createJournalMeterBar(filterBar, "rose", "Heart-to-Heart memories shared");
-  const grid = element("div", "journal-hearts-grid", card); setAttribute(grid, "role", "list");
-  const emptyNote = element("p", "journal-hearts-empty", card); emptyNote.hidden = true;
-  const spotSlot = element("div", "journal-hearts-spot-slot", card); spotSlot.hidden = true;
-  const footer = element("p", "journal-hearts-footer", card);
-  const treasuresBtn = makeHeartButton(
-    "journal-hearts-btn", "Open Heart-to-Hearts", "♥ Hearts · 0/6",
-  );
-  treasuresBtn.hidden = true;
-  let openState = false; let lastSig = ""; let activeFilter: HeartAlbumFilter = "all";
-  let spotlightId: HeartToHeartId | null = null; let tiles: HTMLElement[] = [];
-  let latestSummary: HeartToHeartSummary | undefined; let returnFocusEl: HTMLElement | null = null;
+  let openState = false, lastSig = "", activeFilter: HeartAlbumFilter = "all";
+  let spotlightId: HeartToHeartId | null = null, tiles: HTMLElement[] = [];
+  let latestSummary: HeartToHeartSummary | undefined, returnFocusEl: HTMLElement | null = null;
   const clear = (): void => {
     returnFocusEl = null; activeFilter = "all"; spotlightId = null; lastSig = "";
     if (!openState && overlay.hidden) return;
@@ -107,11 +71,10 @@ export function createJournalHeartsAlbum(options?: {
     (origin ?? card).focus({ preventScroll: true }); origin?.scrollIntoView?.({ block: "nearest" });
   };
   const stepSpotlight = (delta: -1 | 1): boolean => {
-    if (spotlightId === null || latestSummary === undefined) return false;
-    const shared = latestSummary.entries.filter((entry) => entry.completed);
-    if (shared.length <= 1) return false;
-    const cur = shared.findIndex((e) => e.id === spotlightId);
-    const next = shared[cycleIndex(cur, shared.length, delta)];
+    const shared = (latestSummary?.entries ?? []).filter((e) => e.completed);
+    if (spotlightId === null || shared.length <= 1) return false;
+    const next = shared[cycleIndex(shared.findIndex((e) => e.id === spotlightId),
+      shared.length, delta)];
     if (next === undefined) return false;
     const prevNav = document.activeElement instanceof HTMLElement
       ? document.activeElement.getAttribute("data-spot-nav") : null;
@@ -121,60 +84,26 @@ export function createJournalHeartsAlbum(options?: {
     const shared = (latestSummary?.entries ?? []).filter((e) => e.completed);
     if (spotlightId === null || shared.length < 2) return false;
     const target = edge === "first" ? shared[0] : shared[shared.length - 1];
-    if (target === undefined || target.id === spotlightId) return false;
-    return applySpotlight(target.id);
+    return target !== undefined && target.id !== spotlightId ? applySpotlight(target.id) : false;
   };
   const sync = (summary: HeartToHeartSummary | undefined): void => {
     latestSummary = summary;
     if (summary === undefined) { treasuresBtn.hidden = true; if (openState) clear(); return; }
     const complete = summary.total > 0 && summary.completed >= summary.total;
     const readyCount = summary.entries.filter((e) => e.unlocked && !e.completed).length;
-    treasuresBtn.hidden = false; treasuresBtn.classList.toggle("is-complete", complete);
-    setText(treasuresBtn, `♥ Hearts · ${summary.completed}/${summary.total}`);
-    setAttribute(treasuresBtn, "aria-label",
-      `Open Heart-to-Hearts, ${summary.completed} of ${summary.total} shared`);
+    syncHeartsLauncher(treasuresBtn, summary, complete);
     if (!openState) { if (!overlay.hidden) clear(); return; }
     overlay.hidden = false;
-    setText(filterBtns.all, `All · ${summary.total}`);
-    setText(filterBtns.done, `Shared · ${summary.completed}`);
-    setText(filterBtns.ready, `Ready · ${readyCount}`);
-    for (const key of HEART_ALBUM_FILTERS) {
-      const active = key === activeFilter;
-      filterBtns[key].classList.toggle("is-active", active);
-      setAttribute(filterBtns[key], "aria-pressed", active ? "true" : "false");
-    }
+    syncHeartsFilterBar(filterBtns, summary, activeFilter, readyCount);
     const shared = summary.entries.filter((e) => e.completed);
     if (spotlightId !== null && !shared.some((e) => e.id === spotlightId)) spotlightId = null;
-    const nextSig = `${activeFilter}:${spotlightId ?? ""}::${summary.entries
-      .map((e) => `${e.id}:${e.unlocked ? 1 : 0}:${e.completed ? 1 : 0}`).join("|")}`;
+    const nextSig = heartsSummarySignature(activeFilter, spotlightId, summary);
     if (nextSig === lastSig) return;
     lastSig = nextSig;
     meter.update(summary.completed, summary.total, `${summary.completed}/${summary.total}`);
-    count.classList.toggle("is-complete", complete);
-    setText(count, complete ? `♥ ${summary.completed}/${summary.total} ALL HEARTS SHARED!`
-      : `${summary.completed}/${summary.total}`);
-    footer.classList.toggle("is-complete", complete);
-    const spot = spotlightId === null ? undefined : shared.find((e) => e.id === spotlightId);
-    if (spot !== undefined) {
-      filterBar.hidden = true; grid.hidden = true; emptyNote.hidden = true; spotSlot.hidden = false;
-      spotSlot.replaceChildren(buildHeartSpotlight(
-        spot, shared, { onBack: closeSpotlight, onStep: stepSpotlight },
-      ));
-      setText(footer, shared.length > 1
-        ? "Use ← / → or [ / ] to browse shared memories · Esc to return to album"
-        : "Press Esc to return to the Heart-to-Hearts album");
-      return;
-    }
-    filterBar.hidden = false; spotSlot.hidden = true; spotSlot.replaceChildren();
-    tiles = filterHeartEntries(summary.entries, activeFilter).map((entry) => {
-      const tile = buildHeartTile(entry, openSpotlight);
-      setAttribute(tile, "role", "listitem"); return tile;
-    });
-    grid.replaceChildren(...tiles); grid.hidden = tiles.length === 0;
-    emptyNote.hidden = tiles.length > 0;
-    if (tiles.length === 0) setText(emptyNote, emptyHeartFilterMessage(activeFilter));
-    setText(footer, complete ? "♥ All 6 Heart-to-Hearts Shared — True Cloverhollow Best Friends!"
-      : "Look for floating heart bubbles in the valley to share Heart-to-Hearts!");
+    const nextTiles = renderHeartsContent(chrome, summary, shared, activeFilter, spotlightId,
+      complete, { onInspect: openSpotlight, onBack: closeSpotlight, onStep: stepSpotlight });
+    if (nextTiles !== null) tiles = nextTiles;
   };
   const selectFilter = (next: HeartAlbumFilter, focusPill: boolean): void => {
     const changed = activeFilter !== next; activeFilter = next;
@@ -207,10 +136,8 @@ export function createJournalHeartsAlbum(options?: {
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const { key, code } = event;
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const bDelta = modalBracketDelta(event);
-    const active = document.activeElement;
+    const { key, code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const bDelta = modalBracketDelta(event), active = document.activeElement;
     if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
     if (spotlightId !== null) {
       if (isModalDismissKey(event)) { stop(); if (!event.repeat) closeSpotlight(); return true; }
@@ -247,10 +174,8 @@ export function createJournalHeartsAlbum(options?: {
     if (noMod && (key === "PageDown" || key === "PageUp")) {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
-    if (!noMod) return true;
-    const len = tiles.length; if (len === 0) return true;
-    const idx = tiles.findIndex((tile) => tile === active);
-    const next = stepGridCardIndex(idx, len, key, 2);
+    if (!noMod || tiles.length === 0) return true;
+    const next = stepGridCardIndex(tiles.findIndex((t) => t === active), tiles.length, key, 2);
     if (next !== null) {
       stop(); const target = tiles[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });

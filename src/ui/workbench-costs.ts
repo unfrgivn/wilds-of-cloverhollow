@@ -1,4 +1,5 @@
 import { availableStarScraps, bloomCount, type BloomId, type State } from "../core";
+import { setStyle } from "./dom";
 import { el } from "./workbench-garden";
 
 export const BLOOM_META: readonly { id: BloomId; name: string; color: string }[] = [
@@ -82,7 +83,7 @@ export function buildBloomBar(state: State): HTMLElement {
     const chip = el("span", "workbench-bloom-chip");
     chip.title = `${item.name}: ${count} in pantry — harvest blooms in the Magical Garden`;
     const dot = el("span", "workbench-bloom-dot");
-    dot.style.backgroundColor = item.color;
+    setStyle(dot, "background-color", item.color);
     chip.append(dot, document.createTextNode(`${item.name}: ${count}`));
     blooms.append(chip);
   }

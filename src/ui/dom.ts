@@ -33,6 +33,10 @@ export function setAttribute(node: Element, name: string, value: string): void {
   if (node.getAttribute(name) !== value) node.setAttribute(name, value);
 }
 
+export function getStyle(node: HTMLElement | SVGElement, name: string): string {
+  return node.style.getPropertyValue(name);
+}
+
 export function setStyle(node: HTMLElement | SVGElement, name: string, value: string): void {
   if (node.style.getPropertyValue(name) !== value) node.style.setProperty(name, value);
 }

@@ -1,7 +1,7 @@
 import type { CometView } from "../core";
 import { createArcadePopupLayer, type ArcadePopupLayer } from "./arcade-popups";
 import type { CometLayout, Rect } from "./comet-layout";
-import { element, measure, setAttribute, type Box } from "./dom";
+import { element, measure, setAttribute, setStyle, type Box } from "./dom";
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type CometInfo = {
@@ -43,19 +43,19 @@ export function buildCometStage(root: HTMLElement, image: string): CometStage {
     left = element("span", "comet-left", hud),
     field = element("div", "comet-field", machine),
     stars = element("div", "comet-stars", field);
-  paint.style.backgroundImage = `url("${image}")`;
+  setStyle(paint, "background-image", `url("${image}")`);
   marquee.setAttribute("aria-live", "polite"); marquee.setAttribute("aria-atomic", "true");
   hud.setAttribute("role", "status"); hud.setAttribute("aria-live", "polite");
   hud.setAttribute("aria-atomic", "true"); bestBadge.hidden = true;
   for (const offset of [0, -100]) {
     const layer = element("div", "comet-star-layer", stars);
-    layer.style.top = `${offset}%`;
+    setStyle(layer, "top", `${offset}%`);
     for (const twinkle of twinkles) {
       const dot = element("i", "comet-twinkle", layer);
-      dot.style.left = `${(twinkle.x * 100).toFixed(2)}%`;
-      dot.style.top = `${(twinkle.y * 100).toFixed(2)}%`;
-      dot.style.width = `${twinkle.size}px`;
-      dot.style.height = `${twinkle.size}px`;
+      setStyle(dot, "left", `${(twinkle.x * 100).toFixed(2)}%`);
+      setStyle(dot, "top", `${(twinkle.y * 100).toFixed(2)}%`);
+      setStyle(dot, "width", `${twinkle.size}px`);
+      setStyle(dot, "height", `${twinkle.size}px`);
     }
   }
   const lines = document.createElementNS(svg, "svg");

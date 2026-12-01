@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 import {
   SVG_NAMESPACE, busRoutePath, busStopIcon, createAtlasPinTray,
   type JournalMapLand, type JournalMapView,
@@ -44,8 +44,8 @@ export function renderFullscreenLands(
     const revealed = land.name !== "???";
     if (!revealed) {
       const hidden = element("span", "map-fs-land is-hidden");
-      hidden.style.left = `${land.x}px`;
-      hidden.style.top = `${land.y}px`;
+      setStyle(hidden, "left", `${land.x}px`);
+      setStyle(hidden, "top", `${land.y}px`);
       setAttribute(hidden, "data-land", land.id);
       const hiddenName = element("span", "map-fs-land-name");
       hiddenName.textContent = land.name;
@@ -56,8 +56,8 @@ export function renderFullscreenLands(
     const pin = pins.get(land.id);
     const btn = element("button", "map-fs-land is-revealed");
     btn.type = "button";
-    btn.style.left = `${land.x}px`;
-    btn.style.top = `${land.y}px`;
+    setStyle(btn, "left", `${land.x}px`);
+    setStyle(btn, "top", `${land.y}px`);
     setAttribute(btn, "data-land", land.id);
     const landLabel = formatLandPinAriaLabel(land, pin);
     setAttribute(btn, "aria-label", landLabel);
@@ -116,8 +116,8 @@ export function renderFullscreenBadges(
     ...badged.map(({ land, pin, flags }) => {
       const tray = createAtlasPinTray(land, pin, flags);
       tray.classList.add("map-fs-badge-tray");
-      tray.style.left = `${land.x}px`;
-      tray.style.top = `${land.y}px`;
+      setStyle(tray, "left", `${land.x}px`);
+      setStyle(tray, "top", `${land.y}px`);
       return tray;
     }),
   );
@@ -135,8 +135,8 @@ export function renderFullscreenLandmarks(
       const visited = lm.isCurrent || visitedSet.has(lm.areaId);
       const btn = element("button", `map-fs-landmark is-${lm.kind}`);
       btn.type = "button";
-      btn.style.left = `${lm.x}px`;
-      btn.style.top = `${lm.y}px`;
+      setStyle(btn, "left", `${lm.x}px`);
+      setStyle(btn, "top", `${lm.y}px`);
       setAttribute(btn, "data-landmark", lm.id);
       setAttribute(btn, "data-land", lm.landId);
       setAttribute(btn, "data-kind", lm.kind);

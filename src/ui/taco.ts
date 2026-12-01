@@ -38,7 +38,7 @@ export function createTaco(
   overlay.setAttribute("aria-label", "Chef Mateo's Taco Truck Kitchen"); overlay.hidden = true;
   const popups = createArcadePopupLayer(overlay);
   const stage = element("div", "taco-stage", overlay);
-  stage.style.backgroundImage = `url("${image}")`;
+  setStyle(stage, "background-image", `url("${image}")`);
   const weatherLayer = createMinigameWeatherLayer(stage, "taco");
   let lastView: TacoView | null = null;
   const pointerHold = bindPointerHold(stage, (held) => onConfirmHold(held),

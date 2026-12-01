@@ -5,6 +5,7 @@ import {
 import { weatherForArea } from "../core/weather";
 import { assetUrl } from "../platform/assets";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
+import { setStyle } from "./dom";
 import { buildGardenQuickBar } from "./workbench-actions";
 
 export type WorkbenchTab = "garden" | "snacks" | "upgrades";
@@ -56,9 +57,13 @@ export function mkBtn(
 export function applyBedSprite(node: HTMLElement, frameName: string): void {
   const [fx, fy] = BED_FRAME_RECTS[frameName] ?? [204, 0];
   const s = 64 / 160;
-  node.style.backgroundImage = `url("${assetUrl(ATLAS_IMG)}")`;
-  node.style.backgroundSize = `${Math.round(864 * s)}px ${Math.round(528 * s)}px`;
-  node.style.backgroundPosition = `${Math.round(-fx * s + 2)}px ${Math.round(-fy * s + 2)}px`;
+  setStyle(node, "background-image", `url("${assetUrl(ATLAS_IMG)}")`);
+  setStyle(node, "background-size", `${Math.round(864 * s)}px ${Math.round(528 * s)}px`);
+  setStyle(
+    node,
+    "background-position",
+    `${Math.round(-fx * s + 2)}px ${Math.round(-fy * s + 2)}px`,
+  );
 }
 
 function dewDropIcon(): SVGSVGElement {

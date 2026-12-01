@@ -69,7 +69,7 @@ export function buildClawStage(root: HTMLElement, cabinet: string): ClawStage {
   triesDots.setAttribute("role", "img");
   triesDots.setAttribute("aria-label", "tries left");
   const machine = element("div", "arcade-machine", overlay);
-  machine.style.backgroundImage = `url("${cabinet}")`;
+  setStyle(machine, "background-image", `url("${cabinet}")`);
   const scene = element("div", "arcade-scene", machine);
   const marker = element("div", "arcade-marker", scene);
   const cable = element("div", "arcade-cable", scene);

@@ -79,9 +79,15 @@ export function createNpcChatter(root: HTMLElement): {
   bubble.append(buildTail());
 
   const probe = element("div", "", root);
-  probe.style.cssText =
-    "position:fixed;inset:0;visibility:hidden;pointer-events:none;" +
-    "padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);";
+  setStyle(probe, "position", "fixed");
+  setStyle(probe, "inset", "0");
+  setStyle(probe, "visibility", "hidden");
+  setStyle(probe, "pointer-events", "none");
+  setStyle(
+    probe,
+    "padding",
+    "var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)",
+  );
   const currentInsets = (): Insets => {
     const style = getComputedStyle(probe);
     const parse = (value: string): number => Number.parseFloat(value) || 0;

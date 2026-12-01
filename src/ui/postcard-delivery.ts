@@ -1,3 +1,5 @@
+import { setStyle } from "./dom";
+
 export type PostcardShareApi = {
   canShare?: (data: { files: File[] }) => boolean;
   share?: (data: { files: File[]; title?: string; text?: string }) => Promise<void>;
@@ -18,7 +20,7 @@ export function triggerPostcardDownload(dataUrl: string, filename: string): void
   const link = document.createElement("a");
   link.href = dataUrl;
   link.download = filename;
-  link.style.display = "none";
+  setStyle(link, "display", "none");
   document.body.append(link);
   link.click();
   link.remove();

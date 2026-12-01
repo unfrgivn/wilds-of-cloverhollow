@@ -2,6 +2,7 @@ import {
   bloomCount, canCraftSnack, evaluatePuzzleLedger, TOOL_IDS, toolTierOf,
   type State, type World,
 } from "../core";
+import { setStyle } from "./dom";
 import { createPortraitMedallion } from "./portrait-medallion";
 
 export type ExplorerGearMastery = {
@@ -84,7 +85,7 @@ export function buildExplorerGearBanner(world: World, state: State): HTMLElement
   meter.title = `Explorer Gear Mastery: ${gearSummary}`;
   const fill = span("workbench-gear-fill");
   fill.setAttribute("aria-hidden", "true");
-  fill.style.width = `${mastery.percent}%`;
+  setStyle(fill, "width", `${mastery.percent}%`);
   meter.append(fill);
 
   main.append(head, meter);
@@ -153,7 +154,7 @@ export function buildSnackKitchenBanner(world: World, state: State): HTMLElement
   meter.title = `Bloom Pantry: ${pantryRatio} stocked (${kitchen.percent}%)`;
   const fill = span("workbench-snack-fill");
   fill.setAttribute("aria-hidden", "true");
-  fill.style.width = `${kitchen.percent}%`;
+  setStyle(fill, "width", `${kitchen.percent}%`);
   meter.append(fill);
 
   main.append(head, meter);

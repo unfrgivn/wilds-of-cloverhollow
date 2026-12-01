@@ -2,6 +2,7 @@
 // Track E3). Never uses innerHTML; creates only text nodes and <span> elements
 // from a closed set of inline tags.
 
+import { setStyle } from "./dom";
 import type { ParsedRichText, RichTextStyle } from "./rich-text-parser";
 
 export {
@@ -110,7 +111,7 @@ export function createRichTextRenderer(
       }
       const glyph = document.createElement("span");
       glyph.className = `rt-char ${styleClasses(style, true).join(" ")}`;
-      glyph.style.setProperty("--rt-i", String(plainIndex));
+      setStyle(glyph, "--rt-i", String(plainIndex));
       glyph.textContent = char;
       activeWordEl.append(glyph);
       return;

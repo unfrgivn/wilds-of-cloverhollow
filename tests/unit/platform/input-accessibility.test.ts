@@ -96,6 +96,7 @@ import { discoveryCardStepJump, type DiscoveryCardOverlay } from "../../../src/u
 import {
   discoveryCardStepJump as discoveryCardStepJumpDirect,
 } from "../../../src/ui/discovery-card-nav";
+import { getStyle, setStyle } from "../../../src/ui/dom";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
 import {
   hudHintKeys,
@@ -2951,6 +2952,49 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(shellDomFlagsSrc).toContain(
       'rideExitButton.title = isVista ? "Back (Esc / X)" : "Hop off (Esc / X)";',
     );
+
+    // Milestone 654 / Track E19IN: Permanent 100% Whole-Game src/ui/*.ts Zero Direct `.style.`
+    // Closure (all UI modules route style reads/writes through getStyle/setStyle/place in dom.ts).
+    const domHelperSrc = readFileSync("src/ui/dom.ts", "utf8");
+    expect(domHelperSrc).toContain("export function getStyle(");
+    expect(domHelperSrc).toContain("export function setStyle(");
+    const uiStyleCheckedFiles = walkTs("src/ui")
+      .filter((file) => file !== join("src/ui", "dom.ts"))
+      .sort();
+    expect(uiStyleCheckedFiles.length).toBeGreaterThanOrEqual(200);
+    const directStyleViolations = uiStyleCheckedFiles.filter((file) =>
+      readFileSync(file, "utf8").includes(".style."),
+    );
+    expect(directStyleViolations).toEqual([]);
+    const prevStyleDoc = globalThis.document;
+    const styleStore = new Map<string, string>();
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        createElement: () => ({
+          style: {
+            getPropertyValue: (name: string): string => styleStore.get(name) ?? "",
+            setProperty: (name: string, value: string): void => {
+              if (value === "") styleStore.delete(name);
+              else styleStore.set(name, value);
+            },
+          },
+        }),
+      },
+    });
+    try {
+      const styleProbe = document.createElement("div");
+      expect(getStyle(styleProbe, "opacity")).toBe("");
+      expect(getStyle(styleProbe, "--rt-i")).toBe("");
+      setStyle(styleProbe, "opacity", "0.75");
+      setStyle(styleProbe, "--rt-i", "4");
+      expect(getStyle(styleProbe, "opacity")).toBe("0.75");
+      expect(getStyle(styleProbe, "--rt-i")).toBe("4");
+      setStyle(styleProbe, "opacity", "");
+      expect(getStyle(styleProbe, "opacity")).toBe("");
+    } finally {
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevStyleDoc });
+    }
 
     expect(violations).toEqual([]);
   });

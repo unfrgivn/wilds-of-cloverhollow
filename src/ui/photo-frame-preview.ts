@@ -50,6 +50,7 @@ export function createPhotoFramePreview(rootParent: HTMLElement): PhotoFramePrev
       root.hidden = true;
       root.removeAttribute("data-frame");
       tag.removeAttribute("aria-label");
+      tag.removeAttribute("title");
       lastSig = "";
     }
   };
@@ -72,6 +73,7 @@ export function createPhotoFramePreview(rootParent: HTMLElement): PhotoFramePrev
     setStyle(root, "--photo-frame-accent", spec.accent);
     setStyle(root, "--photo-frame-ink", spec.ink);
     setAttribute(tag, "aria-label", `Postcard frame preview: ${captionText}`);
+    setAttribute(tag, "title", `Postcard frame preview: ${captionText} — press F to switch`);
     setText(caption, captionText);
   };
 

@@ -20523,5 +20523,38 @@ Sound follow-ups from Milestone 37:
   `qa-ending` (`0` snapshot diffs!), 5/5 Chromium `accessibility-ui` (`0` DOM churn,
   `0` dirtied review shots), and `just ios-device-build` (`Release-iphoneos/App.app`).
 
+## Milestone 651: Whole-Party Cozy Rest Ambient Motes Across All 55 Valley Rest Spots (`src/render/overworld-rest-vfx.ts`, `src/render/overworld-effects.ts`) + Photo Mode Viewfinder Frame & Corner Stamp Preview Hover Tooltips (`src/ui/photo-frame-preview.ts`, `src/ui/photo-stamp-preview.ts`) **Status:** ✅ Completed (2026-12-01)
+- Envelops Fae AND up to 3 seated friends (`Maddie`, `Sue`, `Jordan`, adopted pets) in
+  biome-tinted warm sparkles, floating hearts, and alpine hot-spring steam wisps whenever
+  the party rests together on any of Cloverhollow's 55 Cozy Rest Spots while closing
+  desktop hover tooltips across Photo Mode's live viewfinder preview chips:
+  - **Whole-Party Cozy Rest Motes (`src/render/overworld-rest-vfx.ts` `145 < 155`,
+    `src/render/overworld-effects.ts` `254`, `+0` net lines):** exported
+    `REST_COMPANION_MOTE_COUNT = 2` & `MAX_REST_COMPANIONS = 3`, extended
+    `computeRestingAmbientMotes` backwards-compatibly (`6` solo, `6 + 2 * N` up to `12 <=
+    32` pooled sprites for `1..3` seated companions, unobstructed perimeter lanes, alpine
+    `mistWisp` steam vs non-alpine `heart`, strict `rotation: 0` & static tick-invariant
+    Reduced-Motion parity, zero new Pixi containers or idle draw calls), verified live via
+    `vision` across all 4 seated friends at Alpine Hot Springs.
+  - **Photo Mode Viewfinder Preview Tooltips (`src/ui/photo-frame-preview.ts` `94 < 95`,
+    `src/ui/photo-stamp-preview.ts` `103 < 108`):** wired zero-churn hover `title` onto
+    `.photo-frame-preview-tag` and `.photo-stamp-preview` (cleanly cleared on hide/`"none"`)
+    with zero CSS/pixel changes.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/render-camera.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/puzzles-playground.spec.ts` + `tests/e2e/qa-ending.spec.ts`, review capture
+  strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m651-party-rest-motes-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 426 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.23 kB`, max non-vendor
+  `435.95 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 30/30 Chromium & WebKit
+  `puzzles-playground` + `qa-ending`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn,
+  `0` snapshot diffs, `0` dirtied review shots).
+
 
 

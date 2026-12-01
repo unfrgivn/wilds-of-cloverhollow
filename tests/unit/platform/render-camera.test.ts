@@ -208,6 +208,12 @@ import {
 } from "../../../src/render/overworld-render";
 import { PETTABLE_IDS } from "../../../src/core/rest";
 import { animalCompanionNapPose } from "../../../src/render/companion-weather-idle";
+import {
+  computeRestingAmbientMotes,
+  MAX_REST_COMPANIONS,
+  REST_AMBIENT_MOTE_COUNT,
+  REST_COMPANION_MOTE_COUNT,
+} from "../../../src/render/overworld-rest-vfx";
 import { computeOverworldEmoteInputs } from "../../../src/render/overworld-vfx-glints";
 import {
   computeLanternMote as computeLanternMoteMath,
@@ -1288,5 +1294,80 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
     expect(emotesSrc).toContain('member.id === "maddie" && member.stillTicks >= 240');
     expect(partySrc).toContain("animalCompanionNapPose(");
     expect(partySrc).toContain("napPose === null &&");
+  });
+
+  it("whole-party cozy rest ambient motes envelope Fae and up to 3 companions (M651)", () => {
+    const fae = { x: 845, y: 555 };
+    const companions = [
+      { x: 803, y: 577 },
+      { x: 887, y: 575 },
+      { x: 925, y: 581 },
+      { x: 960, y: 585 },
+    ];
+
+    expect(REST_AMBIENT_MOTE_COUNT).toBe(6);
+    expect(REST_COMPANION_MOTE_COUNT).toBe(2);
+    expect(MAX_REST_COMPANIONS).toBe(3);
+
+    // Solo (omitted or empty) stays strictly 6 motes, bit-for-bit identical.
+    const soloOmitted = computeRestingAmbientMotes(fae, "town", 48, false);
+    const soloEmpty = computeRestingAmbientMotes(fae, "town", 48, false, []);
+    expect(soloOmitted).toHaveLength(6);
+    expect(soloEmpty).toEqual(soloOmitted);
+
+    // 1..3 companions emit 6 + 2*N motes; >= 4 companions cap cleanly at 12 (<= 32 pool).
+    const three = companions.slice(0, 3);
+    expect(computeRestingAmbientMotes(fae, "town", 48, false, companions.slice(0, 1)))
+      .toHaveLength(8);
+    expect(computeRestingAmbientMotes(fae, "town", 48, false, companions.slice(0, 2)))
+      .toHaveLength(10);
+    const fullPartyTown = computeRestingAmbientMotes(fae, "town", 48, false, three);
+    const overCapTown = computeRestingAmbientMotes(fae, "town", 48, false, companions);
+    expect(fullPartyTown).toHaveLength(12);
+    expect(overCapTown).toEqual(fullPartyTown);
+
+    // Alpine biome emits steam mistWisps for both Fae and seated companions (no hearts).
+    const alpineParty = computeRestingAmbientMotes(fae, "alpine", 48, false, three);
+    expect(alpineParty).toHaveLength(12);
+    expect(alpineParty.filter((m) => m.sprite === "mistWisp")).toHaveLength(5);
+    expect(alpineParty.filter((m) => m.sprite === "sparkle")).toHaveLength(6);
+    expect(alpineParty.filter((m) => m.sprite === "softGlow")).toHaveLength(1);
+    expect(alpineParty.filter((m) => m.sprite === "heart")).toHaveLength(0);
+
+    // Non-alpine biome emits warm hearts for both Fae and seated companions.
+    expect(fullPartyTown.filter((m) => m.sprite === "heart")).toHaveLength(5);
+    expect(fullPartyTown.filter((m) => m.sprite === "mistWisp")).toHaveLength(0);
+
+    // Reduced Motion keeps strict rotation === 0 and tick-invariant coordinates for all 12 motes.
+    const rmTickA = computeRestingAmbientMotes(fae, "alpine", 12, true, three);
+    const rmTickB = computeRestingAmbientMotes(fae, "alpine", 240, true, three);
+    expect(rmTickA).toHaveLength(12);
+    expect(rmTickA).toEqual(rmTickB);
+    for (const mote of rmTickA) {
+      expect(mote.rotation).toBe(0);
+    }
+
+    // Companion motes stay centered around each companion's unobstructed perimeter (-28 / +28).
+    const companionMotes = rmTickA.slice(6);
+    expect(companionMotes).toHaveLength(6);
+    for (let i = 0; i < 3; i += 1) {
+      const c = companions[i];
+      const sparkle = companionMotes[i * 2];
+      const wisp = companionMotes[i * 2 + 1];
+      expect(c).toBeDefined();
+      expect(sparkle?.sprite).toBe("sparkle");
+      expect(wisp?.sprite).toBe("mistWisp");
+      expect(sparkle?.x).toBe((c?.x ?? 0) - 28);
+      expect(wisp?.x).toBe((c?.x ?? 0) + 28);
+    }
+
+    const restVfxSrc = readFileSync("src/render/overworld-rest-vfx.ts", "utf8");
+    const effectsSrc = readFileSync("src/render/overworld-effects.ts", "utf8");
+    expect(restVfxSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(restVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(effectsSrc).toContain(
+      "restingAnchor.point, restingAnchor.biome, state.tick, reducedMotion, state.party,",
+    );
   });
 });

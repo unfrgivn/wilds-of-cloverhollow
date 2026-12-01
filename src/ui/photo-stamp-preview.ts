@@ -69,12 +69,14 @@ export function createPhotoStampPreview(rootParent: HTMLElement): PhotoStampPrev
       root.hidden = true;
       root.removeAttribute("data-stamp");
       root.removeAttribute("aria-label");
+      root.removeAttribute("title");
       return;
     }
     const meta = POSTCARD_STAMP_META[stamp];
     root.hidden = false;
     setAttribute(root, "data-stamp", stamp);
     setAttribute(root, "aria-label", `Postcard corner stamp preview: ${meta.label}`);
+    setAttribute(root, "title", `Postcard corner stamp preview: ${meta.label} — press T to cycle`);
     setText(label, meta.label);
     if (paintedStamp !== stamp) {
       paintStampPreview(canvas, stamp);
@@ -95,6 +97,7 @@ export function createPhotoStampPreview(rootParent: HTMLElement): PhotoStampPrev
       root.hidden = true;
       root.removeAttribute("data-stamp");
       root.removeAttribute("aria-label");
+      root.removeAttribute("title");
     },
   };
 }

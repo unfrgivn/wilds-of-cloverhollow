@@ -16,9 +16,12 @@ import {
   createSkillToast, newlyLearnedSkillToasts, type SkillToastEntry, type SkillToastProgress,
 } from "../ui/skill-toast";
 
+export type CelebrationBurstKind = "ribbon-earned" | "skill-learned";
 export type RibbonCelebrationSync = {
   reset: () => void;
-  observe: (state: State, previousTick: number, records: { taco?: number }, live: boolean) => void;
+  observe: (
+    state: State, previousTick: number, records: { taco?: number }, live: boolean,
+  ) => CelebrationBurstKind | null;
 };
 
 export function hasNewlyFoundKeepsake(
@@ -66,7 +69,7 @@ export function hasNewlyJoinedPartyMember(
 export function createRibbonCelebrationSync(
   world: Pick<World, "stickers" | "arcade" | "storyVariable"> &
     Partial<Pick<World, "skills" | "levels" | "party">>,
-  uiRoot: HTMLElement, onEarned: () => void,
+  uiRoot: HTMLElement, onEarned: (kind: CelebrationBurstKind) => void,
 ): RibbonCelebrationSync {
   const toast = createRibbonToast(uiRoot); const blessingToast = createBlessingToast(uiRoot);
   const heartToast = createHeartToast(uiRoot); const gemToast = createGemToast(uiRoot);
@@ -98,7 +101,7 @@ export function createRibbonCelebrationSync(
   return {
     reset,
     observe: (state, previousTick, records, live) => {
-      if (!live || state.tick <= previousTick) return;
+      if (!live || state.tick <= previousTick) return null;
       const taco = records.taco ?? 0;
       const cutscene = state.cutscene !== undefined; const inBattle = state.battle !== null;
       if (
@@ -109,9 +112,11 @@ export function createRibbonCelebrationSync(
         lastSnapshot.decor === state.decor && lastSnapshot.puzzles === state.puzzles &&
         lastSnapshot.taco === taco && lastSnapshot.cutscene === cutscene &&
         lastSnapshot.xp === state.xp && lastSnapshot.inBattle === inBattle
-      ) return;
-      let chimed = false;
-      const chime = (): void => { if (!chimed) { chimed = true; onEarned(); } };
+      ) return null;
+      let chimed: CelebrationBurstKind | null = null;
+      const chime = (kind: CelebrationBurstKind = "ribbon-earned"): void => {
+        if (chimed === null) { chimed = kind; onEarned(kind); }
+      };
       const nextSummary = evaluateMeritRibbons(world, state, records);
       const earned = newlyEarnedRibbons(lastSummary, nextSummary);
       if (earned.length > 0) {
@@ -171,11 +176,11 @@ export function createRibbonCelebrationSync(
           };
           if (cutscene || inBattle) {
             pendingSkills = { entries: [...(pendingSkills?.entries ?? []), ...learned], progress };
-          } else { skillToast.enqueue(learned, progress); chime(); }
+          } else { skillToast.enqueue(learned, progress); chime("skill-learned"); }
         }
         if (!cutscene && !inBattle && pendingSkills !== null) {
           skillToast.enqueue(pendingSkills.entries, pendingSkills.progress);
-          pendingSkills = null; chime();
+          pendingSkills = null; chime("skill-learned");
         }
         lastSkillBook = nextBook;
       }
@@ -186,6 +191,7 @@ export function createRibbonCelebrationSync(
         ink: state.ink, party: state.party, encore: state.encore,
         decor: state.decor, puzzles: state.puzzles, taco, cutscene, xp: state.xp, inBattle,
       };
+      return chimed;
     },
   };
 }

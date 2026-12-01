@@ -4,12 +4,8 @@ import type {
 } from "./battle-vfx";
 
 export type BattleDefenseVfxKind =
-  | "lucky-dodge"
-  | "counter-bell"
-  | "treat-saver"
-  | "revive"
-  | "bubble-block"
-  | "encore-sparkle";
+  | "lucky-dodge" | "counter-bell" | "treat-saver"
+  | "revive" | "bubble-block" | "encore-sparkle" | "shield-up";
 
 export const DEFENSE_VFX_TINTS: Readonly<Record<BattleDefenseVfxKind, readonly number[]>> = {
   "lucky-dodge": [0x9be8be, 0x8be2f7, 0xffe97a, 0xd8fff0],
@@ -18,19 +14,19 @@ export const DEFENSE_VFX_TINTS: Readonly<Record<BattleDefenseVfxKind, readonly n
   revive: [0x8ee0a8, 0xffe478, 0xc8f7dc, 0xffa8c8, 0xfff5c4],
   "bubble-block": [0x9fd8ff, 0xd4b6fa, 0xb8f4e8, 0xfff5ff],
   "encore-sparkle": [0xffe478, 0xff9ec4, 0xffc668, 0xd4b6fa, 0xfff5c4],
+  "shield-up": [0x8ee0a8, 0x9fd8ff, 0xffe478, 0xd8fff0],
 };
 
-const DEFENSE_VFX_TICKS = 28;
-const DEFENSE_FADE_START = 20;
+const DEFENSE_VFX_TICKS = 28; const DEFENSE_FADE_START = 20;
 const COUNTER_BELL_RE = /Counter Bell/i;
 const TREAT_SAVER_RE = /Treat Saver/i;
 const REVIVE_TEA_RE = /Clover Wake-Up Tea/i;
 const BUBBLE_BLOCK_RE = /\bBubble\s+(?:Block|Guard|Shield|Charm)\b/i;
 const ENCORE_SPARKLE_RE = /\bEncore\s+(?:Ribbon|Sparkle)\b/i;
+const SHIELD_UP_RE = /\bshield\b/i;
 type DefenseBattleSlice = Pick<
-  Battle,
-  "phase" | "phaseTicks" | "lastGrade" | "message" | "statuses" | "greatStreak"
->;
+  Battle, "phase" | "phaseTicks" | "lastGrade" | "message" | "statuses" | "greatStreak"
+> & { command?: Battle["command"]; shieldActive?: boolean };
 type DefenseCtx = {
   vfx: BattleVfxParticle[]; phaseTicks: number; u: number; easeOut: number;
   tick: number; fade: number; reducedMotion: boolean;
@@ -113,6 +109,10 @@ export function classifyDefenseVfx(battle: DefenseBattleSlice): readonly BattleD
     if (TREAT_SAVER_RE.test(battle.message)) kinds.push("treat-saver");
     if (REVIVE_TEA_RE.test(battle.message)) kinds.push("revive");
     if (hasEncoreSparkle) kinds.push("encore-sparkle");
+    if (
+      battle.command === "skill:clover-shield" ||
+      (battle.shieldActive === true && SHIELD_UP_RE.test(battle.message))
+    ) kinds.push("shield-up");
     return kinds;
   }
   return [];
@@ -198,13 +198,10 @@ function emitRevive(ctx: DefenseCtx): void {
 }
 
 function emitBubbleBlock(ctx: DefenseCtx): void {
-  const { u, easeOut, reducedMotion } = ctx;
-  const tints = DEFENSE_VFX_TINTS["bubble-block"];
+  const { u, easeOut, reducedMotion } = ctx; const tints = DEFENSE_VFX_TINTS["bubble-block"];
   pushGlow(ctx, "fae", -18, [1.62, 1.5], [1.34, 1.24], [0.46, 0.42], 0.38, 0.46, tints[0] ?? 0);
-  pushRing(
-    ctx, "fae", -14, reducedMotion ? 1.62 : 0.94 + easeOut * 1.18, 0.92, -0.04,
-    reducedMotion ? 0.88 : (1 - u * 0.24) * 0.96, tints[1] ?? 0xd4b6fa,
-  );
+  pushRing(ctx, "fae", -14, reducedMotion ? 1.62 : 0.94 + easeOut * 1.18, 0.92, -0.04,
+    reducedMotion ? 0.88 : (1 - u * 0.24) * 0.96, tints[1] ?? 0xd4b6fa);
   emitAscendingSparkles(ctx, [[-60, -48], [62, -44], [-52, 8], [54, 10]], tints, 18);
 }
 
@@ -212,19 +209,23 @@ function emitEncoreSparkle(ctx: DefenseCtx): void {
   const { vfx, u, easeOut, tick, fade, reducedMotion } = ctx;
   const tints = DEFENSE_VFX_TINTS["encore-sparkle"];
   pushGlow(ctx, "fae", -20, [1.74, 1.6], [1.46, 1.34], [0.48, 0.44], 0.42, 0.5, tints[0] ?? 0);
-  pushRing(
-    ctx, "fae", -16, reducedMotion ? 1.68 : 1.0 + easeOut * 1.24, 0.86, 0.05,
-    reducedMotion ? 0.9 : (1 - u * 0.22) * 0.98, tints[1] ?? 0xff9ec4,
-  );
+  pushRing(ctx, "fae", -16, reducedMotion ? 1.68 : 1.0 + easeOut * 1.24, 0.86, 0.05,
+    reducedMotion ? 0.9 : (1 - u * 0.22) * 0.98, tints[1] ?? 0xff9ec4);
   emitAscendingSparkles(ctx, [[-62, -52], [64, -48], [-52, 10], [54, 8]], tints, 22);
   const hs = reducedMotion ? 0.88 : 0.8 + Math.sin(u * Math.PI) * 0.16;
-  pushDefense(
-    vfx, "heart", "normal", "fae", 0, reducedMotion ? -156 : -146 - u * 20, hs, hs,
-    reducedMotion ? 0 : Math.sin(tick * 0.16) * 0.14, 0.98 * fade, tints[1] ?? 0xff9ec4,
-  );
+  pushDefense(vfx, "heart", "normal", "fae", 0, reducedMotion ? -156 : -146 - u * 20, hs, hs,
+    reducedMotion ? 0 : Math.sin(tick * 0.16) * 0.14, 0.98 * fade, tints[1] ?? 0xff9ec4);
 }
 
-/** Emits face-unobstructing watercolor VFX for battle defense, charm pins, and revival triggers. */
+function emitShieldUp(ctx: DefenseCtx): void {
+  const { u, easeOut, reducedMotion } = ctx; const tints = DEFENSE_VFX_TINTS["shield-up"];
+  pushGlow(ctx, "fae", -20, [1.72, 1.62], [1.4, 1.32], [0.5, 0.46], 0.42, 0.5, tints[0] ?? 0);
+  pushRing(ctx, "fae", -16, reducedMotion ? 1.72 : 0.98 + easeOut * 1.26, 0.94, 0.045,
+    reducedMotion ? 0.9 : (1 - u * 0.22) * 0.98, tints[1] ?? 0x9fd8ff);
+  emitAscendingSparkles(ctx, [[-64, -52], [66, -48], [-54, 10], [56, 12]], tints, 20);
+}
+
+/** Emits face-unobstructing watercolor VFX for battle defense, charm pins, shields & revival. */
 export function emitBattleDefenseVfx(
   vfx: BattleVfxParticle[], battle: DefenseBattleSlice, tick: number, reducedMotion = false,
 ): void {
@@ -244,6 +245,7 @@ export function emitBattleDefenseVfx(
     else if (kind === "treat-saver") emitTreatSaver(ctx);
     else if (kind === "revive") emitRevive(ctx);
     else if (kind === "bubble-block") emitBubbleBlock(ctx);
-    else emitEncoreSparkle(ctx);
+    else if (kind === "encore-sparkle") emitEncoreSparkle(ctx);
+    else emitShieldUp(ctx);
   }
 }

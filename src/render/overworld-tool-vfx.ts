@@ -4,7 +4,7 @@ import type { OverworldHealParticle } from "./overworld-affection-vfx";
 export type OverworldToolBurstKind =
   | "lantern-on" | "flute-play" | "lasso-snap" | "arcade-best" | "encore-win"
   | "puzzle-reset" | "keepsake-found" | "heart-shared" | "party-join"
-  | "workbench-craft" | "decor-style" | "wayfinder-ping";
+  | "workbench-craft" | "decor-style" | "wayfinder-ping" | "skill-learned";
 export const TOOL_BURST_TICKS = 32; const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
 export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly number[]>> = {
   "lantern-on": [0xc9b4f7, 0xffe478, 0x9fd8ff, 0xefe0ff],
@@ -19,6 +19,7 @@ export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly 
   "workbench-craft": [0xffe478, 0x9be8be, 0xffc668, 0x8be2f7, 0xfff5c4],
   "decor-style": [0xffa8c8, 0xffe478, 0xd4b6fa, 0xfff5c4, 0x9be8be],
   "wayfinder-ping": [0xffe478, 0xffd084, 0x9fd8ff, 0x9be8be, 0xfff5c4],
+  "skill-learned": [0x8eb8ff, 0xc9a8ff, 0xffe478, 0xa8f0ff, 0xfff5c4],
 };
 export function isToolBurstKind(kind: string): kind is OverworldToolBurstKind {
   return Object.prototype.hasOwnProperty.call(TOOL_BURST_TINTS, kind);
@@ -85,6 +86,11 @@ const PROFILES: Readonly<Record<OverworldToolBurstKind, BurstProfile>> = {
     glow: [6, 0, 0.94, 0.8, 0.24, 0.26, 0.3], ring: [12, 1, 1.06, 0.58, 0.9, 0.64, 0.86, 0.36],
     lanes: [[-54, -14, 28, -9, 0.76, 0], [54, -16, 30, 9, 0.76, 2], [-40, -64, 32, -6, 0.74, 1],
       [40, -66, 32, 6, 0.74, 3], [-22, -82, 34, -4, 0.72, 4], [0, -88, 36, 0, 0.76, 0, "heart"]] },
+  "skill-learned": {
+    glow: [6, 0, 0.94, 0.8, 0.22, 0.24, 0.28], ring: [12, 0, 1.08, 0.58, 0.92, 0.62, 0.84, 0.36],
+    ring2: [8, 2, 0.72, 0.4, 0.56, 0.66, 0.88, 0.36],
+    lanes: [[-56, -16, 30, -9, 0.74, 0], [56, -18, 32, 9, 0.74, 2], [-42, -68, 34, -6, 0.72, 1],
+      [42, -70, 34, 6, 0.72, 3], [-20, -86, 36, -4, 0.74, 2], [20, -88, 36, 4, 0.74, 4]] },
 };
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const pushRing = (

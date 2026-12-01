@@ -57,9 +57,16 @@ import {
   type HapticKind,
   type RumbleParams,
 } from "../../../src/platform/haptics";
-import { isReducedMotionActive } from "../../../src/platform/reduced-motion";
+import {
+  isReducedMotionActive,
+  isUiReducedMotion,
+} from "../../../src/platform/reduced-motion";
 import { stickVector } from "../../../src/platform/stick";
-import { TouchInput, tracePointer } from "../../../src/platform/touch";
+import {
+  shouldShowTouchControls,
+  TouchInput,
+  tracePointer,
+} from "../../../src/platform/touch";
 import { computePromptScreenView } from "../../../src/render/view-projections";
 import { createDiscoveryController } from "../../../src/shell/discoveries";
 import { createGamepadShortcutsPoller } from "../../../src/shell/input-gamepad";
@@ -88,6 +95,7 @@ import {
 } from "../../../src/shell/overworld-pointer";
 import * as overworldPointerMathMod from "../../../src/shell/overworld-pointer-math";
 import { battleDefeatDigitChoice } from "../../../src/ui/battle-defeat";
+import { reducedMotionOn } from "../../../src/ui/battle-checks-v2-meta";
 import { DEFAULT_ENDING_POSTCARD } from "../../../src/ui/credits";
 import {
   DEFAULT_ENDING_POSTCARD as DEFAULT_ENDING_POSTCARD_DIRECT,
@@ -3093,6 +3101,85 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(shiftDisc.activeStepIndex()).toBe(1);
     shiftDisc.shortcuts().handleKeydown(makeDiscKey("KeyB", false));
     expect(shiftDisc.isOpen()).toBe(false);
+
+    // Milestone 657 / Track E19IP: Permanent Whole-Repo `matchMedia` Safety Gate & Shared
+    // `isUiReducedMotion()` Deduplication across battle-popups, arcade-popups & checks-v2-meta.
+    const matchMediaFiles = allSrcTsM655.filter((file) =>
+      /\.matchMedia\(/.test(readFileSync(file, "utf8")),
+    );
+    expect(matchMediaFiles).toEqual([
+      join("src", "platform", "reduced-motion.ts"),
+      join("src", "platform", "touch.ts"),
+    ]);
+    for (const file of matchMediaFiles) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} guards window`).toContain('typeof window !== "undefined"');
+      expect(src, `${file} guards window.matchMedia`).toContain(
+        'typeof window.matchMedia === "function"',
+      );
+    }
+    for (const file of [
+      "src/ui/battle-popups.ts",
+      "src/ui/arcade-popups.ts",
+      "src/ui/battle-checks-v2-meta.ts",
+    ] as const) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} uses shared isUiReducedMotion`).toContain(
+        'from "../platform/reduced-motion"',
+      );
+      expect(src, `${file} calls isUiReducedMotion()`).toContain("isUiReducedMotion()");
+      expect(src, `${file} zero direct matchMedia`).not.toContain(".matchMedia(");
+    }
+
+    // Runtime verification of DOM-safe isUiReducedMotion(), reducedMotionOn(), & touch guard.
+    const prevMmDoc = Object.getOwnPropertyDescriptor(globalThis, "document");
+    const prevMmWin = Object.getOwnPropertyDescriptor(globalThis, "window");
+    const restoreGlobal = (
+      key: "document" | "window",
+      desc: PropertyDescriptor | undefined,
+    ): void => {
+      if (desc === undefined) Reflect.deleteProperty(globalThis, key);
+      else Object.defineProperty(globalThis, key, desc);
+    };
+    try {
+      Object.defineProperty(globalThis, "document", { configurable: true, value: undefined });
+      Object.defineProperty(globalThis, "window", { configurable: true, value: undefined });
+      expect(isUiReducedMotion()).toBe(false);
+      expect(reducedMotionOn()).toBe(false);
+      expect(shouldShowTouchControls()).toBe(false);
+
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: { location: { search: "" } },
+      });
+      expect(isUiReducedMotion()).toBe(false);
+      expect(shouldShowTouchControls()).toBe(false);
+
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: { documentElement: { dataset: { reducedMotion: "on" } } },
+      });
+      expect(isUiReducedMotion()).toBe(true);
+      expect(reducedMotionOn()).toBe(true);
+
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: { documentElement: { dataset: { reducedMotion: "off" } } },
+      });
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: {
+          location: { search: "" },
+          matchMedia: (query: string) => ({ matches: query.includes("reduced-motion") }),
+        },
+      });
+      expect(isUiReducedMotion()).toBe(true);
+      expect(reducedMotionOn()).toBe(true);
+      expect(shouldShowTouchControls()).toBe(false);
+    } finally {
+      restoreGlobal("document", prevMmDoc);
+      restoreGlobal("window", prevMmWin);
+    }
 
     expect(violations).toEqual([]);
   });

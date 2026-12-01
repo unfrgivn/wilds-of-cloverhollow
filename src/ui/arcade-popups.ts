@@ -1,4 +1,5 @@
 import "./arcade-popups.css";
+import { isUiReducedMotion } from "../platform/reduced-motion";
 import { element, setAttribute, setStyle, setText } from "./dom";
 
 export const ARCADE_POPUP_LANE_STRIDE_DESKTOP = 60;
@@ -175,14 +176,6 @@ export function updateArcadeBestBadge(
   setAttribute(node, "title", tip);
 }
 
-function isReducedMotion(): boolean {
-  return (
-    document.documentElement.dataset.reducedMotion === "on" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-  );
-}
-
 export function createArcadePopupLayer(host: HTMLElement): ArcadePopupLayer {
   const layer = element("div", "arcade-popups", host);
   layer.setAttribute("aria-live", "polite");
@@ -224,7 +217,7 @@ export function createArcadePopupLayer(host: HTMLElement): ArcadePopupLayer {
       node.remove();
     };
     node.addEventListener("animationend", remove, { once: true });
-    entry.timer = window.setTimeout(remove, isReducedMotion() ? 520 : 900);
+    entry.timer = window.setTimeout(remove, isUiReducedMotion() ? 520 : 900);
     active.add(entry);
   };
 

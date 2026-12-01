@@ -1,4 +1,5 @@
 import type { BattleAmbush } from "../core";
+import { isUiReducedMotion } from "../platform/reduced-motion";
 import { element, setStyle, setText } from "./dom";
 import {
   classifyBattlePopup,
@@ -72,13 +73,8 @@ export function createBattlePopupsLayer(parent: HTMLElement): BattlePopupsLayer 
     activePopups.clear();
   };
 
-  const isReducedMotion = (): boolean =>
-    document.documentElement.dataset.reducedMotion === "on" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
   const spawnPopup = (spec: BattlePopupSpec, burstId: number, tick: number | null): void => {
-    const reduced = isReducedMotion();
+    const reduced = isUiReducedMotion();
     const usedLanes = new Set<number>();
     for (const active of activePopups) {
       if (active.side !== spec.side) continue;

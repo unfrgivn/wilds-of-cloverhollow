@@ -184,6 +184,7 @@ export class TouchInput {
 }
 
 function touchForced(): boolean | undefined {
+  if (typeof window === "undefined") return undefined;
   const value = new URLSearchParams(window.location.search).get("touch");
   return value === "1" ? true : value === "0" ? false : undefined;
 }
@@ -191,5 +192,10 @@ function touchForced(): boolean | undefined {
 export function shouldShowTouchControls(): boolean {
   const forced = touchForced();
   if (forced !== undefined) return forced;
-  return Capacitor.isNativePlatform() || window.matchMedia("(pointer: coarse)").matches;
+  return (
+    Capacitor.isNativePlatform() ||
+    (typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches)
+  );
 }

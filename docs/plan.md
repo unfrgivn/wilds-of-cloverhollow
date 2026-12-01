@@ -20681,5 +20681,16 @@ Sound follow-ups from Milestone 37:
   `overworld-traversal`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot
   diffs, `0` dirtied review shots).
 
+## Milestone 658: Whole-Repo `matchMedia` Safety Guard (`src/platform/touch.ts`), Shared `isUiReducedMotion()` Deduplication (`src/platform/reduced-motion.ts`, `battle-popups.ts`, `arcade-popups.ts`, `battle-checks-v2-meta.ts`), & Three Pure Zero-Cycle Headroom Splits off Top `249`-Line `src/` Modules (`src/render/battle-vfx-defense-tints.ts`, `src/content/world-tunables-parsers.ts`, `src/content/story-milo-specs.ts`) (Elevation Track E19IP) **Status:** ✅ Completed (2026-12-01)
+- Guards `window.matchMedia("(pointer: coarse)")` (and `touchForced()`) in `src/platform/touch.ts` (`201 <= 250` lines) with `typeof window !== "undefined"` and `typeof window.matchMedia === "function"`, exports shared DOM-safe `isUiReducedMotion()` from `src/platform/reduced-motion.ts` (`27 <= 250` lines), and deduplicates all 3 UI `matchMedia("(prefers-reduced-motion: reduce)")` checks (`src/ui/battle-popups.ts` `155`, `src/ui/arcade-popups.ts` `225`, `src/ui/battle-checks-v2-meta.ts` `177` keeping `reducedMotionOn()` backwards-compatible).
+- Adds a permanent **Whole-Repo `matchMedia` Safety Gate** (`2/2` files guarded: `src/platform/reduced-motion.ts` and `src/platform/touch.ts`) plus `isUiReducedMotion()` deduplication and runtime headless/minimal-window coverage in `tests/unit/platform/input-accessibility.test.ts`.
+- Executes three pure zero-cycle headroom splits off top `249`-line `src/` modules (zero `vite.config.ts` edits, reference-identical `===` re-exports, zero `src/core` changes, zero visual/save/replay-hash shifts):
+  - `src/render/battle-vfx-defense-tints.ts` (`122 < 125` lines, Pixi-free & DOM-free, `render-engine`) extracted from `src/render/battle-vfx-defense.ts` (`249 -> 142 < 150` lines), verified in `tests/unit/battle/presentation.test.ts`.
+  - `src/content/world-tunables-parsers.ts` (`118 < 130` lines, `world-content`) extracted from `src/content/world-parsers.ts` (`249 -> 137 < 150` lines), verified in `tests/unit/world/content-integrity.test.ts`.
+  - `src/content/story-milo-specs.ts` (`74 < 85` lines, `world-content`) extracted from `src/content/story-milo-checks.ts` (`249 -> 182 < 185` lines), verified in `tests/unit/story/ink-dialogue.test.ts`.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/world/content-integrity.test.ts`, `tests/unit/story/ink-dialogue.test.ts`, plus Chromium + WebKit domain e2e (`battle-systems`, `minigames`, `harness-input`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `430/430` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.45 kB < 360 kB`, max app chunk `render-engine` `437.56 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 100/100 Chromium & WebKit (`battle-systems`, `minigames`, `harness-input`, `accessibility-ui`, `2` platform skips, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

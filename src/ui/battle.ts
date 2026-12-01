@@ -7,39 +7,29 @@ import type { BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView }
   from "../shell/battle-loadout";
 import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
 import { createBattleEncorePill } from "./battle-encore-pill";
-import {
-  battleActionKeys, battleMeterRemaining, battlePathIcon, battleTalkDialogueView, calmHeartIcon,
-  fluteNoteIcon, makeBattleActionButton, softenSparkleIcon, sparkleStarIcon, talkChoicesShown,
-  type BattleActionKeys,
-} from "./battle-hud-icons";
+import { battleActionKeys, battleMeterRemaining, battlePathIcon, battleTalkDialogueView,
+  calmHeartIcon, fluteNoteIcon, makeBattleActionButton, softenSparkleIcon, sparkleStarIcon,
+  talkChoicesShown, type BattleActionKeys } from "./battle-hud-icons";
 import { createBattlePinsStrip } from "./battle-loadout-strip";
 import { createTogetherButtonPolish, formatTogetherComboTooltip } from "./battle-together-polish";
 import { createBattleWeatherPill } from "./battle-weather-pill";
 import { battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip }
   from "./battle-meters";
 import type { BattlePortraitItem } from "./battle-portraits";
-import {
-  classifyBattlePopup, createBattlePopupsLayer, type BattlePopupKind, type BattlePopupSide,
-  type BattlePopupSnapshot, type BattlePopupSpec,
-} from "./battle-popups";
-import {
-  battlePeekData, checkMechanicLabel, formatPeekOddsNote, formatPeekStatusNote,
+import { classifyBattlePopup, createBattlePopupsLayer, type BattlePopupKind, type BattlePopupSide,
+  type BattlePopupSnapshot, type BattlePopupSpec } from "./battle-popups";
+import { battlePeekData, checkMechanicLabel, formatPeekOddsNote, formatPeekStatusNote,
   stepMultiFoeTargetIndex, type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus,
-  type CheckKind,
-} from "./battle-peek";
-import {
-  createBattlePeekCard, createBossIntentSticker, createFoeFormationHud, createPhase2Banner,
+  type CheckKind } from "./battle-peek";
+import { createBattlePeekCard, createBossIntentSticker, createFoeFormationHud, createPhase2Banner,
   createStatusPills, type BattleFoePlateItem, type BattleIntentItem, type BattleStatusPillView,
-  type BossPhase2BannerView,
-} from "./battle-overlays";
-
-export {
-  battleActionKeys, battleMeterRemaining, battlePathIcon, battlePeekData, battleTalkDialogueView,
-  checkMechanicLabel, classifyBattlePopup, fluteNoteIcon, formatPeekOddsNote, formatPeekStatusNote,
-  stepMultiFoeTargetIndex, talkChoicesShown, type BattleActionKeys, type BattlePeekData,
-  type BattlePeekOptions, type BattlePeekStatus, type BattlePopupKind, type BattlePopupSide,
-  type BattlePopupSnapshot, type BattlePopupSpec, type CheckKind,
-};
+  type BossPhase2BannerView } from "./battle-overlays";
+export { battleActionKeys, battleMeterRemaining, battlePathIcon, battlePeekData,
+  battleTalkDialogueView, checkMechanicLabel, classifyBattlePopup, fluteNoteIcon,
+  formatPeekOddsNote, formatPeekStatusNote, stepMultiFoeTargetIndex, talkChoicesShown,
+  type BattleActionKeys, type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus,
+  type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot, type BattlePopupSpec,
+  type CheckKind };
 export { createBattleCheck, type BattleCheckView, type TimingGrade } from "./battle-checks";
 export { skillTrayPreview, type BattleSkillItem, type SkillTrayRenderView } from "./battle-skills";
 export {

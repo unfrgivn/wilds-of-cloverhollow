@@ -1,15 +1,11 @@
-import type {
-  Area, Box, FollowTunables, PartyContent, PartyMember, Point, Spawn, World,
-} from "./types";
+import type { Area, Box, FollowTunables, PartyContent, PartyMember, Point, Spawn,
+  World } from "./types";
 import { distance, distanceToPolygon, pointInPolygon } from "./geometry";
 import { sceneryArea } from "./props";
-
 // Fae's feet-anchored body box (spec 5): what her followers hide behind.
 export const faeBox: Box = { width: 50, height: 140 };
 // Extra diagonal heels give tall chained members a visible, natural fallback.
-const chainedHeelX = 36;
-const chainedHeelUp = -40;
-const chainedHeelDown = 36;
+const chainedHeelX = 36, chainedHeelUp = -40, chainedHeelDown = 36;
 const CHAINED_CANDIDATE_OFFSETS: readonly (readonly [number, number])[] = [
   [72, -56], [72, 56], [96, -80], [96, 80], [108, -100], [108, 100],
   [120, -30], [120, 30], [150, -150], [150, 150], [180, -60], [180, 60],

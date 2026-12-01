@@ -1,21 +1,13 @@
 import type { MoleHole } from "../core/mole";
-import {
-  array, box, boxesApart, calibrationHeader, edge, field, insideBox, integerBox, integerIn,
-  isFiniteNumber, isPositive, record, type Box,
-} from "./parsers";
+import { array, box, boxesApart, calibrationHeader, edge, field, insideBox, integerBox, integerIn,
+  isFiniteNumber, isPositive, record, type Box } from "./parsers";
 import { parseClaw, parseClawCalibration } from "./claw-parser";
-import {
-  parseCook, parseCookCalibration, parseFish, parseFishCalibration, parseTaco, parseTacoCalibration,
-} from "./minigame-parsers";
-import type {
-  ArcadeContent, CometCalibration, CometContent, CounterContent, HeapPlush, MoleCalibration,
-  MoleContent, SkeeCalibration, SkeeContent,
-} from "../core";
-export {
-  parseClawCalibration, parseCook, parseCookCalibration, parseFish, parseFishCalibration,
-  parseTaco, parseTacoCalibration,
-};
-
+import { parseCook, parseCookCalibration, parseFish, parseFishCalibration, parseTaco,
+  parseTacoCalibration } from "./minigame-parsers";
+import type { ArcadeContent, CometCalibration, CometContent, CounterContent, HeapPlush,
+  MoleCalibration, MoleContent, SkeeCalibration, SkeeContent } from "../core";
+export { parseClawCalibration, parseCook, parseCookCalibration, parseFish, parseFishCalibration,
+  parseTaco, parseTacoCalibration };
 // The prize catalogue (content/prizes.json): its atlas and one entry a prize.
 function parsePrizes(value: unknown): ArcadeContent["prizes"] {
   const file = "content/prizes.json";

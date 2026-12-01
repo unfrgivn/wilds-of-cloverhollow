@@ -1,22 +1,17 @@
 import { element, setAttribute, setText } from "./dom";
-import {
-  bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
+import { bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
   makeJournalButton, makeOptionRow, syncOptionToggle, syncSlider, textSpeedLabel, wireSlider,
   type JukeboxMeta, type JournalControlTools, type JournalControlsLines,
   type JournalControlsTools, type JournalInputMode, type JournalOptionsCallbacks,
-  type JournalOptionsHandlers, type JournalOptionsView,
-} from "./journal-options-controls";
+  type JournalOptionsHandlers, type JournalOptionsView } from "./journal-options-controls";
 import { cameraIcon } from "./postcard";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { JukeboxTrack } from "../core/music";
-
-export {
-  bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
+export { bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
   makeJournalButton, makeOptionRow, syncOptionToggle, syncSlider, textSpeedLabel, wireSlider,
   type JukeboxMeta, type JournalControlTools, type JournalControlsLines,
   type JournalControlsTools, type JournalInputMode, type JournalOptionsCallbacks,
-  type JournalOptionsHandlers, type JournalOptionsView,
-};
+  type JournalOptionsHandlers, type JournalOptionsView };
 
 export type JournalOptionsPage = {
   root: HTMLElement;

@@ -2,7 +2,8 @@ import { POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame,
   type PostcardFrameId } from "../platform/postcard-album";
 import { stepPostcardStamp } from "../platform/postcard-stamps";
 import type { HudInputMode } from "../ui/hud-hints";
-import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalDigitIndex } from "../ui/journal-nav";
+import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalBracketDelta,
+  modalDigitIndex } from "../ui/journal-nav";
 import { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
   type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl } from "./input-gamepad";
@@ -14,9 +15,8 @@ export { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadSh
   type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl };
 export type ShortcutTimer = {
-  now: () => number;
+  now: () => number; clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
   set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
-  clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
 };
 export type ShortcutQaControl = {
   openMenu: () => void; isConsoleOpen: () => boolean; setConsoleOpen: (open: boolean) => void;
@@ -48,18 +48,15 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   let lastInputMode: HudInputMode = "keyboard";
   const timer: ShortcutTimer = deps.qaTimer ?? {
     now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
-    set: (callback, ms) => globalThis.setTimeout(callback, ms),
-    clear: (handle) => globalThis.clearTimeout(handle),
+    set: (cb, ms) => globalThis.setTimeout(cb, ms), clear: (h) => globalThis.clearTimeout(h),
   };
   let qHold: { startedAt: number; handle: ReturnType<typeof globalThis.setTimeout> } | null = null;
   const cancelQHold = (): void => {
     if (qHold !== null) { timer.clear(qHold.handle); qHold = null; }
   };
-
   const canAskMaddie = (ctx: OverlayGateContext): boolean =>
     deps.onAskMaddie !== undefined && isOverworldFree(ctx, false) &&
     !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined;
-
   const onFrameOrStamp = (kind: "frame" | "stamp", delta: -1 | 1): void => {
     deps.clearKeyboardTaps();
     if (kind === "frame") (deps.onCyclePhotoFrame ?? stepPostcardFrame)(delta);
@@ -94,22 +91,23 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     if (journalActive && !deps.journal.hasOpenOverlay() && noMod) {
       const inSlider = matchesClosest(event.target, ".journal-opt-slider, .journal-volume-slider");
       if ((event.code === "ArrowUp" || event.code === "ArrowDown") && !inSlider) {
-        if (deps.journal.navigateFocus(event.code === "ArrowUp" ? "up" : "down")) {
-          event.preventDefault(); deps.invalidate();
-        }
+        if (deps.journal.navigateFocus(event.code === "ArrowUp" ? "up" : "down"))
+          { event.preventDefault(); deps.invalidate(); }
         return;
       }
       if (!event.repeat && (event.code === "ArrowLeft" || event.code === "ArrowRight") &&
         !inSlider && !matchesClosest(event.target, ".journal-jukebox") &&
         matchesClosest(event.target, `.journal-map-page, ${JOURNAL_NOTES_HORIZONTAL_SELECTOR}`)) {
-        if (deps.journal.navigateFocus(event.code === "ArrowLeft" ? "left" : "right")) {
-          event.preventDefault(); deps.invalidate();
-        }
+        if (deps.journal.navigateFocus(event.code === "ArrowLeft" ? "left" : "right"))
+          { event.preventDefault(); deps.invalidate(); }
         return;
       }
     }
     if (event.repeat && noMod && event.code === "Tab" && canBattlePeek(ctx) &&
       (ctx.state.battle?.foes?.filter((f) => !f.soothed).length ?? 0) >= 2) {
+      event.preventDefault(); event.stopPropagation(); return;
+    }
+    if (event.repeat && noMod && event.code === "Backspace" && deps.getBattlePeekOpen()) {
       event.preventDefault(); event.stopPropagation(); return;
     }
     if (event.repeat) return;
@@ -122,13 +120,13 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         event.preventDefault(); deps.journal.stepPage(pageDelta); deps.invalidate(); return;
       }
     }
-    if (event.code === "KeyH" && canAskMaddie(ctx)) {
+    if (!event.shiftKey && event.code === "KeyH" && canAskMaddie(ctx)) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.onAskMaddie?.();
       deps.invalidate(); return;
     }
-    if (event.code === "KeyB" && deps.decorPicker !== undefined && isOverworldFree(ctx, false) &&
-      !ctx.photoMode && ctx.state.transition === null && ctx.state.area !== undefined &&
-      deps.decorPicker.openForArea(ctx.state.area)) {
+    if (!event.shiftKey && event.code === "KeyB" && deps.decorPicker !== undefined &&
+      isOverworldFree(ctx, false) && !ctx.photoMode && ctx.state.transition === null &&
+      ctx.state.area !== undefined && deps.decorPicker.openForArea(ctx.state.area)) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.invalidate(); return;
     }
     if (event.code === "Tab" && canBattlePeek(ctx) &&
@@ -136,7 +134,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       event.preventDefault(); event.stopPropagation(); deps.clearKeyboardTaps();
       deps.invalidate(); return;
     }
-    if (event.code === "KeyI" && canBattlePeek(ctx)) {
+    if (!event.shiftKey && event.code === "KeyI" && canBattlePeek(ctx)) {
       event.preventDefault(); deps.setBattlePeek(!deps.getBattlePeekOpen()); return;
     }
     const peekCancel = event.code === "Escape" ||
@@ -146,9 +144,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       deps.setBattlePeek(false); deps.swallow("cancel"); deps.clearKeyboardTaps(); return;
     }
     if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
-      const d: -1 | 0 | 1 =
-        event.code === "ArrowRight" || (noMod && event.code === "BracketRight") ? 1
-        : event.code === "ArrowLeft" || (noMod && event.code === "BracketLeft") ? -1 : 0;
+      const d: -1 | 0 | 1 = event.code === "ArrowRight" ? 1
+        : event.code === "ArrowLeft" ? -1 : modalBracketDelta(event);
       if (d !== 0) {
         event.preventDefault(); event.stopPropagation();
         if (deps.stepBattleTarget?.(d) === true) { deps.clearKeyboardTaps(); deps.invalidate(); }
@@ -228,8 +225,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     if (event.code === "Escape" && qa.isConsoleOpen()) {
       cancelQHold(); event.preventDefault(); qa.setConsoleOpen(false); deps.invalidate();
     }
-  };
-  const handleQaKeyup = (event: ShortcutKeyEvent): void => {
+  }, handleQaKeyup = (event: ShortcutKeyEvent): void => {
     const qa = deps.qa;
     if (qa === undefined || event.code !== "KeyQ" || qHold === null) return;
     const elapsed = (event.timeStamp ?? timer.now()) - qHold.startedAt; cancelQHold();
@@ -257,9 +253,10 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       if (ctx.state.journalOpen && deps.journal.hasOpenOverlay()) {
         deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
       }
-      if (deps.getBattlePeekOpen() && ctx.titleMode === null &&
-        !ctx.qaMenuOpen && !ctx.qaConsoleOpen)
-        { deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick"; }
+      if (deps.getBattlePeekOpen() && ctx.titleMode === null && !ctx.qaMenuOpen &&
+        !ctx.qaConsoleOpen) {
+        deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick";
+      }
       return "none";
     }, bind: InputShortcutsController["bind"] = (target) => {
       const host: ShortcutBindTarget | undefined =

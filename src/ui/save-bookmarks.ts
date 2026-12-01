@@ -35,89 +35,86 @@ export function createSaveBookmarks(
   const overlay = hiddenEl("section", "save-bookmarks-overlay", root);
   attrs(overlay,
     { role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title" });
-  const card = element("div", "save-bookmarks-card", overlay); card.tabIndex = -1;
-  const head = element("div", "save-bookmarks-head", card);
-  const titleWrap = element("div", "save-bookmarks-title-wrap", head);
-  titleWrap.append(iconSvg("ribbon"));
-  const titleEl = element("h2", "save-bookmarks-title", titleWrap);
+  const card = element("div", "save-bookmarks-card", overlay),
+    head = element("div", "save-bookmarks-head", card),
+    titleWrap = element("div", "save-bookmarks-title-wrap", head);
+  card.tabIndex = -1; titleWrap.append(iconSvg("ribbon"));
+  const titleEl = element("h2", "save-bookmarks-title", titleWrap),
+    countPill = element("span", "save-bookmarks-count", titleWrap),
+    closeBtn = element("button", "save-bookmarks-close", head);
   titleEl.id = "save-bookmarks-title"; titleEl.textContent = "SAVE BOOKMARKS";
-  const countPill = element("span", "save-bookmarks-count", titleWrap);
-  const closeBtn = element("button", "save-bookmarks-close", head);
   closeBtn.type = "button"; closeBtn.setAttribute("aria-label", "Close save bookmarks");
   closeBtn.textContent = "×"; closeBtn.title = "Close Save Bookmarks (Esc / B)";
-  const list = element("div", "save-bookmarks-list", card); list.setAttribute("role", "list");
-  const foot = element("div", "save-bookmarks-foot", card);
-  const statusEl = element("p", "save-bookmarks-status", foot);
+  const list = element("div", "save-bookmarks-list", card),
+    foot = element("div", "save-bookmarks-foot", card),
+    statusEl = element("p", "save-bookmarks-status", foot),
+    hintEl = element("p", "save-bookmarks-hint", foot);
+  list.setAttribute("role", "list");
   attrs(statusEl, { role: "status", "aria-live": "polite", "aria-atomic": "true" });
-  const hintEl = element("p", "save-bookmarks-hint", foot);
   const promptOverlay = hiddenEl("div", "save-bookmarks-prompt", card);
   attrs(promptOverlay, { role: "alertdialog", "aria-modal": "true",
     "aria-labelledby": "save-bookmarks-prompt-title" });
-  const promptCard = element("div", "save-bookmarks-prompt-card", promptOverlay);
-  const promptTitle = element("h3", "save-bookmarks-prompt-title", promptCard);
+  const promptCard = element("div", "save-bookmarks-prompt-card", promptOverlay),
+    promptTitle = element("h3", "save-bookmarks-prompt-title", promptCard),
+    promptBody = element("p", "save-bookmarks-prompt-body", promptCard),
+    promptActions = element("div", "save-bookmarks-prompt-actions", promptCard);
   promptTitle.id = "save-bookmarks-prompt-title";
-  const promptBody = element("p", "save-bookmarks-prompt-body", promptCard);
-  const promptActions = element("div", "save-bookmarks-prompt-actions", promptCard);
   const makePromptBtn = (cls: string, action: string, label: string): HTMLButtonElement => {
     const btn = hiddenEl("button", `save-bookmarks-prompt-btn ${cls}`, promptActions, label);
     btn.type = "button"; btn.dataset.promptAction = action; return btn;
   };
-  const keepBtn = makePromptBtn("is-primary", "cancel", "Keep bookmark");
-  const confirmEraseBtn = makePromptBtn("is-danger", "confirm-erase", "Yes, clear it");
-  const copyTargetBtns: readonly [HTMLButtonElement, HTMLButtonElement] = [
-    makePromptBtn("is-primary", "copy-target", ""), makePromptBtn("is-primary", "copy-target", "")];
-  const cancelCopyBtn = makePromptBtn("", "cancel", "Cancel");
-  const focusNode = (node: HTMLElement | null): void => {
-    if (node !== null && !node.hidden && node.isConnected) node.focus({ preventScroll: true });
-  };
-  const cardNodesFor = (slot: SlotIndex): CardNodes => cards[slot - 1] ?? cards[0];
-  const cardPrimaryButton = (slot: SlotIndex): HTMLButtonElement => {
-    const n = cardNodesFor(slot); return n.occupiedActions.hidden ? n.freshBtn : n.playBtn;
-  };
-  const cardVisibleButtons = (slot: SlotIndex): HTMLButtonElement[] => {
-    const n = cardNodesFor(slot);
-    return n.occupiedActions.hidden ? [n.freshBtn] : [n.playBtn, n.copyBtn, n.eraseBtn];
-  };
-  const promptVisibleButtons = (): HTMLButtonElement[] =>
-    [keepBtn, confirmEraseBtn, copyTargetBtns[0], copyTargetBtns[1], cancelCopyBtn]
-      .filter((b) => !b.hidden);
-  const syncSelected = (): void => {
-    for (const item of cards) item.root.classList.toggle("is-selected", item.slot === selectedSlot);
-  };
-  const renderPrompt = (): void => {
-    if (prompt === null || lastView === null) { promptOverlay.hidden = true; return; }
-    promptOverlay.hidden = false;
-    if (prompt.kind === "erase") {
-      const s = cardForSlot(lastView, prompt.slot).summary;
-      setText(promptTitle, `Clear Bookmark ${prompt.slot}?`);
-      setText(promptBody, `Your adventure in ${s.areaLabel} (${s.stickerCount} ` +
-        `sticker${s.stickerCount === 1 ? "" : "s"}) will be cleared. ` +
-        "Your other bookmarks stay safe!");
-      promptActions.classList.add("is-row"); keepBtn.hidden = false; confirmEraseBtn.hidden = false;
-      copyTargetBtns[0].hidden = true; copyTargetBtns[1].hidden = true; cancelCopyBtn.hidden = true;
-      return;
-    }
-    const fromSlot = prompt.from, fromLabel = cardForSlot(lastView, fromSlot).summary.areaLabel;
-    setText(promptTitle, `Copy Bookmark ${fromSlot}`);
-    setText(promptBody, `Choose a bookmark page to copy ${fromLabel} onto:`);
-    promptActions.classList.remove("is-row"); keepBtn.hidden = true; confirmEraseBtn.hidden = true;
-    BOOKMARK_SLOTS.filter((s) => s !== fromSlot).forEach((targetSlot, idx) => {
-      const btn = copyTargetBtns[idx]; if (btn === undefined || lastView === null) return;
-      const target = cardForSlot(lastView, targetSlot).summary;
-      btn.hidden = false; btn.dataset.target = String(targetSlot);
-      setText(btn, target.occupied ? `Bookmark ${targetSlot} · Replace (${target.areaLabel})`
-        : `Bookmark ${targetSlot} · Empty page`);
-    });
-    cancelCopyBtn.hidden = false;
-  };
-  const openPrompt = (next: Exclude<PromptState, null>, btn: HTMLButtonElement | null): void => {
-    prompt = next; promptTriggerEl = btn; lastSignature = null; renderPrompt();
-    focusNode(next.kind === "erase" ? keepBtn : copyTargetBtns[0]);
-    callbacks.onFeedback?.("prompt-open");
-  };
-  const resetPrompt = (): void => {
-    prompt = null; promptTriggerEl = null; promptOverlay.hidden = true; lastSignature = null;
-  };
+  const keepBtn = makePromptBtn("is-primary", "cancel", "Keep bookmark"),
+    confirmEraseBtn = makePromptBtn("is-danger", "confirm-erase", "Yes, clear it"),
+    copyTargetBtns: readonly [HTMLButtonElement, HTMLButtonElement] = [
+      makePromptBtn("is-primary", "copy-target", ""),
+      makePromptBtn("is-primary", "copy-target", "")],
+    cancelCopyBtn = makePromptBtn("", "cancel", "Cancel"),
+    focusNode = (node: HTMLElement | null): void => {
+      if (node !== null && !node.hidden && node.isConnected) node.focus({ preventScroll: true });
+    }, cardNodesFor = (slot: SlotIndex): CardNodes => cards[slot - 1] ?? cards[0],
+    cardPrimaryButton = (slot: SlotIndex): HTMLButtonElement => {
+      const n = cardNodesFor(slot); return n.occupiedActions.hidden ? n.freshBtn : n.playBtn;
+    }, cardVisibleButtons = (slot: SlotIndex): HTMLButtonElement[] => {
+      const n = cardNodesFor(slot);
+      return n.occupiedActions.hidden ? [n.freshBtn] : [n.playBtn, n.copyBtn, n.eraseBtn];
+    }, promptVisibleButtons = (): HTMLButtonElement[] =>
+      [keepBtn, confirmEraseBtn, copyTargetBtns[0], copyTargetBtns[1], cancelCopyBtn]
+        .filter((b) => !b.hidden),
+    syncSelected = (): void => {
+      for (const c of cards) c.root.classList.toggle("is-selected", c.slot === selectedSlot);
+    }, renderPrompt = (): void => {
+      if (prompt === null || lastView === null) { promptOverlay.hidden = true; return; }
+      promptOverlay.hidden = false;
+      if (prompt.kind === "erase") {
+        const s = cardForSlot(lastView, prompt.slot).summary;
+        setText(promptTitle, `Clear Bookmark ${prompt.slot}?`);
+        setText(promptBody, `Your adventure in ${s.areaLabel} (${s.stickerCount} ` +
+          `sticker${s.stickerCount === 1 ? "" : "s"}) will be cleared. ` +
+          "Your other bookmarks stay safe!");
+        promptActions.classList.add("is-row"); keepBtn.hidden = false;
+        confirmEraseBtn.hidden = false; copyTargetBtns[0].hidden = true;
+        copyTargetBtns[1].hidden = true; cancelCopyBtn.hidden = true; return;
+      }
+      const fromSlot = prompt.from, fromLabel = cardForSlot(lastView, fromSlot).summary.areaLabel;
+      setText(promptTitle, `Copy Bookmark ${fromSlot}`);
+      setText(promptBody, `Choose a bookmark page to copy ${fromLabel} onto:`);
+      promptActions.classList.remove("is-row"); keepBtn.hidden = true;
+      confirmEraseBtn.hidden = true;
+      BOOKMARK_SLOTS.filter((s) => s !== fromSlot).forEach((targetSlot, idx) => {
+        const btn = copyTargetBtns[idx]; if (btn === undefined || lastView === null) return;
+        const target = cardForSlot(lastView, targetSlot).summary;
+        btn.hidden = false; btn.dataset.target = String(targetSlot);
+        setText(btn, target.occupied ? `Bookmark ${targetSlot} · Replace (${target.areaLabel})`
+          : `Bookmark ${targetSlot} · Empty page`);
+      });
+      cancelCopyBtn.hidden = false;
+    }, openPrompt = (next: Exclude<PromptState, null>, btn: HTMLButtonElement | null): void => {
+      prompt = next; promptTriggerEl = btn; lastSignature = null; renderPrompt();
+      focusNode(next.kind === "erase" ? keepBtn : copyTargetBtns[0]);
+      callbacks.onFeedback?.("prompt-open");
+    }, resetPrompt = (): void => {
+      prompt = null; promptTriggerEl = null; promptOverlay.hidden = true; lastSignature = null;
+    };
   const dismissPrompt = (restore = true): void => {
     const restoreTarget = promptTriggerEl; resetPrompt();
     if (!restore) return;
@@ -167,13 +164,11 @@ export function createSaveBookmarks(
   };
   const moveSlot = (delta: -1 | 1): void => {
     nav(stepSlot(selectedSlot, delta)); callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
-  };
-  const openCopyForSelected = (): boolean => {
+  }, openCopyForSelected = (): boolean => {
     if (lastView === null || !cardForSlot(lastView, selectedSlot).summary.occupied) return false;
     openPrompt({ kind: "copy", from: selectedSlot }, cardNodesFor(selectedSlot).copyBtn);
     return true;
-  };
-  const performNav = (action: NavAction): void => {
+  }, performNav = (action: NavAction): void => {
     if (prompt !== null) {
       if (action === "cancel") dismissPrompt();
       else if (action === "left" || action === "up") cycleButtons(promptVisibleButtons(), -1);

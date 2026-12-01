@@ -1,16 +1,10 @@
 import { evaluateRoomAtmosphere } from "./atmosphere-rooms";
-import {
-  addBoundedSparkles, addFloatingMotes, ARCADE_MOTE_TINTS, areaSeed, CAFE_MOTE_TINTS, clamp01,
-  hash01, HEARTH_MOTE_TINTS, MARKET_MOTE_TINTS, MARKET_ORCHARD_TINTS, PARLOR_MOTE_TINTS,
-  PARLOR_SUNDAE_TINTS, pickTint, wrap, type AtmosphereOptions, type AtmosphereParticle,
-} from "./atmosphere-shared";
-
+import { addBoundedSparkles, addFloatingMotes, ARCADE_MOTE_TINTS, areaSeed, CAFE_MOTE_TINTS,
+  clamp01, hash01, HEARTH_MOTE_TINTS, MARKET_MOTE_TINTS, MARKET_ORCHARD_TINTS, PARLOR_MOTE_TINTS,
+  PARLOR_SUNDAE_TINTS, pickTint, wrap, type AtmosphereOptions,
+  type AtmosphereParticle } from "./atmosphere-shared";
 export { evaluateRoomAtmosphere };
-
-/**
- * Pure deterministic atmosphere particle evaluator for indoor and cozy areas.
- * Returns `null` for non-indoor areas so the dispatcher can handle fallbacks.
- */
+/** Deterministic indoor/cozy atmosphere particle evaluator (null for non-indoor areas). */
 export function evaluateIndoorAtmosphere(
   areaId: string, width: number, height: number, rawTick: number, options?: AtmosphereOptions,
 ): AtmosphereParticle[] | null {

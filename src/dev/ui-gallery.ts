@@ -2,15 +2,13 @@ import "../ui/sticker.css";
 import { createDialogueBox, createPrompt, type DialogueView, type PromptView } from "../ui/sticker";
 import { mountTouchControls } from "../ui/touch-controls";
 import { atlasImage, atlasImagePath, type AtlasImage, type AtlasJson } from "../ui/atlas";
-import {
-  createBattleHud, createCommandMenu, createRewardSticker, createBattleCheck,
+import { createBattleHud, createCommandMenu, createRewardSticker, createBattleCheck,
   createFeelingBubble, createWindUpBubbles, type BattleCheckView } from "../ui/battle";
 import { createJournal } from "../ui/journal";
 import { createArcade } from "../ui/arcade";
 import { createTitleScreen } from "../ui/title";
 import { createCredits } from "../ui/credits";
-import {
-  loadBrowserContent, parseClawCalibration, parseCookCalibration, parseFishCalibration,
+import { loadBrowserContent, parseClawCalibration, parseCookCalibration, parseFishCalibration,
   parseMoleCalibration, parseCometCalibration, parseSkeeCalibration,
   parseTacoCalibration } from "../content/load";
 import { createState } from "../core";
@@ -22,12 +20,11 @@ import { moleGalleryView } from "./mole-gallery";
 import { cometGalleryView } from "./comet-gallery";
 import { skeeGalleryView } from "./skee-gallery";
 import { tacoGalleryView } from "./taco-gallery";
-import {
-  GALLERY_DEFAULT_DIALOGUE, GALLERY_DIALOGUE_VIEWS, buildGalleryBattleCheck,
+import { GALLERY_DEFAULT_DIALOGUE, GALLERY_DIALOGUE_VIEWS, buildGalleryBattleCheck,
   buildGalleryBattleHudView, buildGalleryCommandMenuView, buildGalleryCreditsEntries,
   buildGalleryFeelingBubble, buildGalleryJournalView, buildGalleryTitleView,
-  buildGalleryWindUpBubbles, galleryBattleDialogue, galleryBattleTalk,
-} from "./ui-gallery-fixtures";
+  buildGalleryWindUpBubbles, galleryBattleDialogue,
+  galleryBattleTalk } from "./ui-gallery-fixtures";
 import calibrationData from "../../public/assets/arcade/claw-machine.json";
 import skeeCalibrationData from "../../public/assets/arcade/skee-lane.json";
 import moleCalibrationData from "../../public/assets/arcade/mole-cabinet.json";
@@ -43,9 +40,7 @@ import cometAtlas from "../../public/assets/arcade/comet.json";
 import prizeAtlas from "../../public/assets/prizes/prizes.json";
 import toysJson from "../../public/assets/battle/toys/toys.json";
 
-// Load runtime story before mounting gallery DOM so tests observe rendered state.
-const content = await loadBrowserContent();
-const root = document.querySelector<HTMLElement>("#gallery");
+const content = await loadBrowserContent(), root = document.querySelector<HTMLElement>("#gallery");
 if (root === null) throw new Error("Missing gallery root");
 document.body.className = "gallery-body";
 document.body.style.backgroundColor = "#b8d5c0"; document.body.style.backgroundSize = "cover";

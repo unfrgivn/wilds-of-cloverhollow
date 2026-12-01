@@ -54,29 +54,26 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const r = viewport.getBoundingClientRect();
     return { w: r.width > 0 ? r.width : window.innerWidth || 1280,
       h: r.height > 0 ? r.height : window.innerHeight || 720 };
-  };
-  const areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM);
-  const syncSelectionClasses = (): void => {
+  }, areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM),
+    syncSelectionClasses = (): void => {
     const filtering = activeFilter !== "all";
     setAttribute(world, "data-atlas-filter", activeFilter);
     routesSvg.classList.toggle("is-bus-focus", activeFilter === "bus");
-    for (const layer of [landsLayer, badgesLayer]) {
-      for (const node of layer.children) {
-        if (!(node instanceof HTMLElement)) continue;
-        const landId = node.getAttribute("data-land");
-        const pin = landId === null ? undefined : latestPins.get(landId);
-        const matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
-        node.classList.toggle("is-filter-match", filtering && matches);
-        node.classList.toggle("is-filter-dim", filtering && !matches);
-        if (layer === landsLayer) node.classList.toggle("is-selected",
-          selection?.kind === "land" && selection.id === landId);
-      }
+    for (const layer of [landsLayer, badgesLayer]) for (const node of layer.children) {
+      if (!(node instanceof HTMLElement)) continue;
+      const landId = node.getAttribute("data-land"),
+        pin = landId === null ? undefined : latestPins.get(landId),
+        matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
+      node.classList.toggle("is-filter-match", filtering && matches);
+      node.classList.toggle("is-filter-dim", filtering && !matches);
+      if (layer === landsLayer) node.classList.toggle("is-selected",
+        selection?.kind === "land" && selection.id === landId);
     }
     for (const node of landmarksLayer.children) {
       if (!(node instanceof HTMLElement)) continue;
-      const lmId = node.getAttribute("data-landmark"), landId = node.getAttribute("data-land");
-      const pin = landId === null ? undefined : latestPins.get(landId);
-      const matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
+      const lmId = node.getAttribute("data-landmark"), landId = node.getAttribute("data-land"),
+        pin = landId === null ? undefined : latestPins.get(landId),
+        matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
       node.classList.toggle("is-filter-dim", filtering && !matches);
       node.classList.toggle("is-selected", selection?.kind === "landmark" && selection.id === lmId);
     }

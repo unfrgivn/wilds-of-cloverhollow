@@ -45,14 +45,12 @@ export const HEADER_CHRONICLE_MARKUP =
 function makeSvg(className: string, markup: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
-  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = markup;
-  return svg;
+  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = markup; return svg;
 }
 function makeButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
   const btn = element("button", className);
   btn.type = "button"; btn.setAttribute("aria-label", ariaLabel);
-  if (text !== "") btn.textContent = text;
-  return btn;
+  if (text !== "") btn.textContent = text; return btn;
 }
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
@@ -74,16 +72,18 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "Valley Chronicle");
   setAttribute(card, "data-chronicle-tab", "quests");
-  const head = element("div", "journal-chronicle-head", card);
-  const titleWrap = element("div", "journal-chronicle-title-wrap", head);
-  const title = element("h3", "journal-chronicle-title"); title.textContent = "VALLEY CHRONICLE";
-  const countPill = element("span", "journal-chronicle-count");
+  const head = element("div", "journal-chronicle-head", card),
+    titleWrap = element("div", "journal-chronicle-title-wrap", head),
+    title = element("h3", "journal-chronicle-title"),
+    countPill = element("span", "journal-chronicle-count"),
+    closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
+  title.textContent = "VALLEY CHRONICLE";
   countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(makeSvg("journal-chronicle-emblem", HEADER_CHRONICLE_MARKUP), title, countPill);
-  const closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
   closeBtn.title = "Close Valley Chronicle (Esc)"; head.append(closeBtn);
-  const storyBanner = createChronicleStoryBanner(); card.append(storyBanner.root);
-  const tabBar = element("div", "journal-chronicle-tabs", card);
+  const storyBanner = createChronicleStoryBanner(),
+    tabBar = element("div", "journal-chronicle-tabs", card);
+  card.append(storyBanner.root);
   setAttribute(tabBar, "role", "group"); setAttribute(tabBar, "aria-label", "Chronicle sections");
   const tabDefs: readonly { id: ChronicleTabId; label: string }[] = [
     { id: "quests", label: "Town Quests" }, { id: "clues", label: "Mystery Clues" },
@@ -97,27 +97,25 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     setAttribute(btn, "aria-pressed", String(def.id === "quests"));
     tabBar.append(btn); return { id: def.id, btn };
   });
-  let openState = false; let activeTab: ChronicleTabId = "quests";
-  let questFilter: QuestFilterId = "all"; let clueFilter: ClueFilterId = "all";
-  let sceneFilter: SceneFilterId = "all"; let puzzleFilter: PuzzleFilterId = "all";
-  let lastSig = ""; let latestSummary: StoryChronicleSummary | undefined;
-  let tiles: HTMLElement[] = []; let returnFocusEl: HTMLElement | null = null;
+  let openState = false, activeTab: ChronicleTabId = "quests", questFilter: QuestFilterId = "all",
+    clueFilter: ClueFilterId = "all", sceneFilter: SceneFilterId = "all",
+    puzzleFilter: PuzzleFilterId = "all", lastSig = "",
+    latestSummary: StoryChronicleSummary | undefined, tiles: HTMLElement[] = [],
+    returnFocusEl: HTMLElement | null = null;
   const resetFilters = (): void => {
     questFilter = "all"; clueFilter = "all"; sceneFilter = "all"; puzzleFilter = "all";
-  };
-  const bindFilter = <T extends string>(get: () => T, set: (v: T) => void) => (next: T): void => {
+  }, bindFilter = <T extends string>(get: () => T, set: (v: T) => void) => (next: T): void => {
     if (next === get()) return;
     set(next); lastSig = "";
     if (openState && latestSummary !== undefined) sync(latestSummary);
     grid.scrollTop = 0; (options?.onStep ?? options?.onTabChange)?.();
-  };
-  const questFilters = createQuestFilterBar(bindFilter(() => questFilter, (v) => {
+  }, questFilters = createQuestFilterBar(bindFilter(() => questFilter, (v) => {
     questFilter = v;
   })), clueFilters = createClueFilterBar(bindFilter(() => clueFilter, (v) => { clueFilter = v; })),
     sceneFilters = createSceneFilterBar(bindFilter(() => sceneFilter, (v) => { sceneFilter = v; })),
     puzzleFilters = createPuzzleFilterBar(
-      bindFilter(() => puzzleFilter, (v) => { puzzleFilter = v; }));
-  const filterBars = [questFilters, clueFilters, sceneFilters, puzzleFilters] as const;
+      bindFilter(() => puzzleFilter, (v) => { puzzleFilter = v; })),
+    filterBars = [questFilters, clueFilters, sceneFilters, puzzleFilters] as const;
   const activeFilterBar = () =>
     activeTab === "quests" ? questFilters : activeTab === "clues" ? clueFilters
       : activeTab === "scenes" ? sceneFilters : activeTab === "puzzles" ? puzzleFilters : null;
@@ -187,21 +185,19 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       `Open Valley Chronicle, ${summary.questsDone} of ${summary.questsTotal} town quests done`);
     if (!openState) { if (!overlay.hidden) clear(); return; }
     overlay.hidden = false;
-    const fSig = `${questFilter}:${clueFilter}:${sceneFilter}:${puzzleFilter}`;
-    const nextSig = chronicleSignature(activeTab, fSig, summary);
+    const fSig = `${questFilter}:${clueFilter}:${sceneFilter}:${puzzleFilter}`,
+      nextSig = chronicleSignature(activeTab, fSig, summary);
     if (nextSig === lastSig) return;
     lastSig = nextSig; renderContent(summary);
-  };
-  const selectTab = (next: ChronicleTabId, notify = true): void => {
+  }, selectTab = (next: ChronicleTabId, notify = true): void => {
     const changed = next !== activeTab; activeTab = next; lastSig = "";
     if (changed) resetFilters();
     if (openState && latestSummary !== undefined) sync(latestSummary);
     grid.scrollTop = 0; if (notify && changed) options?.onTabChange?.();
-  };
-  const stepTab = (delta: -1 | 1): boolean => {
+  }, stepTab = (delta: -1 | 1): boolean => {
     if (!openState) return false;
-    const cur = tabBtns.findIndex((item) => item.id === activeTab);
-    const target = tabBtns[(cur + delta + tabBtns.length) % tabBtns.length];
+    const cur = tabBtns.findIndex((item) => item.id === activeTab),
+      target = tabBtns[(cur + delta + tabBtns.length) % tabBtns.length];
     if (target === undefined) return false;
     selectTab(target.id); target.btn.focus({ preventScroll: true }); return true;
   };
@@ -218,8 +214,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     void preloadPortraitMedallions(); sync(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
-  };
-  const handleKeydown = (event: KeyboardEvent): boolean => {
+  }, handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
@@ -240,11 +235,11 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
-    const activeBar = activeFilterBar();
-    const pBtns = activeBar === null || activeBar.root.hidden ? [] : activeBar.buttons;
-    const inPuzBar = pBtns.some((b) => b === activeEl);
-    const inTabBar = tabBtns.some((t) => t.btn === activeEl);
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey, pLen = pBtns.length;
+    const activeBar = activeFilterBar(),
+      pBtns = activeBar === null || activeBar.root.hidden ? [] : activeBar.buttons,
+      inPuzBar = pBtns.some((b) => b === activeEl),
+      inTabBar = tabBtns.some((t) => t.btn === activeEl),
+      noMod = !event.ctrlKey && !event.metaKey && !event.altKey, pLen = pBtns.length;
     if (pLen > 0) {
       const pIdx = pBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
       if ((key === "f" || key === "F") && !event.repeat && noMod) {

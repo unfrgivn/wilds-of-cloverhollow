@@ -1,8 +1,6 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 import { villageScores } from "./scores-village";
-
 export { villageScores };
-
 // 1. Title: "Watercolor Morning" — 92 BPM, 3/4 F major waltz (12 bars)
 // Signature motif: F5 -> A5 -> C6 / C5 -> D5 -> C5 -> A4 -> G4
 const titleScore: Score = {
@@ -28,8 +26,7 @@ const titleScore: Score = {
       ...arp(96, [65, 69, 74, 77, 74, 69], 2, 2.5, 0.56),
       ...arp(108, [64, 69, 72, 76, 72, 69], 2, 2.5, 0.52),
       ...arp(120, [62, 65, 70, 74, 70, 65], 2, 2.5, 0.5),
-      ...arp(132, [64, 67, 70, 72, 76, 72], 2, 2.5, 0.48),
-    ] },
+      ...arp(132, [64, 67, 70, 72, 76, 72], 2, 2.5, 0.48) ] },
     { voice: "flute", gain: 0.62, notes: [
       ...phrase(0, [
         [0, 65, 4, 0.65], [4, 69, 4, 0.72], [8, 72, 4, 0.76], [12, 74, 6, 0.78],

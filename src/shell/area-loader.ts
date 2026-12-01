@@ -61,37 +61,20 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     if (deps.travelVignette === undefined) return;
     overlayShown = false; deps.travelVignette.hide();
   };
-
   const skipTravelVignette = (): boolean => {
     if (activeVignette === null) return false;
-    const current = activeVignette;
-    activeVignette = null;
+    const current = activeVignette; activeVignette = null;
     if (current.timerHandle !== null) {
-      cancelTimer(current.timerHandle);
-      current.timerHandle = null;
+      cancelTimer(current.timerHandle); current.timerHandle = null;
     }
-    current.resolveHold();
-    hideOverlay();
-    deps.invalidate();
-    return true;
+    current.resolveHold(); hideOverlay(); deps.invalidate(); return true;
   };
-
-  const cancelTravelVignette = (): void => {
-    pendingVignette = null;
-    skipTravelVignette();
-  };
-
+  const cancelTravelVignette = (): void => { pendingVignette = null; skipTravelVignette(); };
   const renderTravelVignette = (nowMs?: number): void => {
     const hooks = deps.travelVignette;
     if (hooks === undefined) return;
-    if (activeVignette === null) {
-      if (overlayShown) hideOverlay();
-      return;
-    }
-    if (hooks.isPaused() || hooks.isReducedMotion()) {
-      cancelTravelVignette();
-      return;
-    }
+    if (activeVignette === null) { if (overlayShown) hideOverlay(); return; }
+    if (hooks.isPaused() || hooks.isReducedMotion()) { cancelTravelVignette(); return; }
     const elapsedMs = Math.max(0, (nowMs ?? now()) - activeVignette.startedAtMs);
     const env = vignetteEnvelope(elapsedMs, activeVignette.spec.holdMs);
     const motion = travelMarkerMotion(activeVignette.spec.mode, env.progress);

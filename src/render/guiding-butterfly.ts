@@ -1,31 +1,20 @@
 import { CanvasSource, Container, Sprite, Texture } from "pixi.js";
 import type { Point } from "../core";
-import {
-  BUTTERFLY_BASE_SCALE, computeButterflyDestination, GUIDING_BUTTERFLY_DURATION_MS,
+import { BUTTERFLY_BASE_SCALE, computeButterflyDestination, GUIDING_BUTTERFLY_DURATION_MS,
   GUIDING_BUTTERFLY_MAX_REACH, GUIDING_BUTTERFLY_REDUCED_REACH, sampleGuidingButterfly,
   TRAIL_POOL_SIZE, TRAIL_STEP_MS, type GuidingButterflyFlight, type GuidingButterflyRenderInfo,
-  type GuidingButterflySample, type GuidingButterflySummonMeta,
-} from "./guiding-butterfly-math";
+  type GuidingButterflySample, type GuidingButterflySummonMeta } from "./guiding-butterfly-math";
 import type { VfxTextures } from "./vfx-textures";
-
-export {
-  computeButterflyDestination, GUIDING_BUTTERFLY_DURATION_MS, GUIDING_BUTTERFLY_MAX_REACH,
+export { computeButterflyDestination, GUIDING_BUTTERFLY_DURATION_MS, GUIDING_BUTTERFLY_MAX_REACH,
   GUIDING_BUTTERFLY_REDUCED_REACH, sampleGuidingButterfly, type GuidingButterflyFlight,
-  type GuidingButterflyRenderInfo, type GuidingButterflySample, type GuidingButterflySummonMeta,
-};
-
+  type GuidingButterflyRenderInfo, type GuidingButterflySample, type GuidingButterflySummonMeta };
 function buildButterflyTexture(): Texture | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
+  canvas.width = 64; canvas.height = 64;
   const ctx = canvas.getContext("2d");
   if (ctx === null) return null;
-
-  ctx.save();
-  ctx.translate(32, 34);
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
+  ctx.save(); ctx.translate(32, 34); ctx.lineJoin = "round"; ctx.lineCap = "round";
 
   const drawWingSide = (sign: -1 | 1): void => {
     ctx.save();

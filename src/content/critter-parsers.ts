@@ -1,13 +1,8 @@
 import { runInk, storyHasKnot } from "../core/ink";
-import {
-  array, checkSpec, field, gradeMap, integer, integerIn, isPositive, nonEmptyString, nonNegative,
-  optionalString, pointField, positive, record, string, strings,
-} from "./parsers";
-import type {
-  Area, BattleContent, Critter, CritterBodyFrame, Den, FeelingId, FriendCommand, Grade,
-  PartyContent, Recurring, StickerCatalogue, WindUp,
-} from "../core";
-
+import { array, checkSpec, field, gradeMap, integer, integerIn, isPositive, nonEmptyString,
+  nonNegative, optionalString, pointField, positive, record, string, strings } from "./parsers";
+import type { Area, BattleContent, Critter, CritterBodyFrame, Den, FeelingId, FriendCommand, Grade,
+  PartyContent, Recurring, StickerCatalogue, WindUp } from "../core";
 const feelingIds: FeelingId[] = ["zoomy", "curious", "bored", "grumpy", "hungry"];
 const bodyFrames: CritterBodyFrame[] = [
   "chaos_idle_01", "chaos_burst_01", "soothed_01", "calm_idle_01",

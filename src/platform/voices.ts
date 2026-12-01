@@ -61,11 +61,9 @@ export const NEUTRAL_PROSODY: VoiceProsody = {
 const WHISPER_PROSODY: VoiceProsody = {
   mood: "whisper", pitchScale: 0.94, gainScale: 0.74, glideScale: 0.97,
 };
-
 const SILENT_CHAR = /^[\s.,!?;:\u2014\u2013-]$/;
 const TRAILING_CLOSER = /^["'\u201d\u2019)\]]$/;
 const LEADING_OPENER = /^["'\u201c\u2018([]$/;
-
 function ellipsisBounds(text: string, index: number): { start: number; end: number } | null {
   if (text[index] === "\u2026") return { start: index, end: index };
   if (text[index] !== "." || (text[index - 1] !== "." && text[index + 1] !== ".")) return null;
@@ -75,34 +73,29 @@ function ellipsisBounds(text: string, index: number): { start: number; end: numb
   while (end + 1 < text.length && text[end + 1] === ".") end += 1;
   return { start, end };
 }
-
 function isTerminatingEllipsis(text: string, ellStart: number, ellEnd: number): boolean {
   let left = ellStart - 1;
   while (left >= 0 && (text[left] === " " || LEADING_OPENER.test(text[left] ?? ""))) left -= 1;
   if (left < 0) return false;
   const prev = text[left] ?? "";
   if (prev === "!" || prev === "?" || prev === "." || prev === "\u2026") return false;
-  let right = ellEnd + 1;
-  let sawCloser = false;
+  let right = ellEnd + 1, sawCloser = false;
   while (right < text.length && TRAILING_CLOSER.test(text[right] ?? "")) {
-    sawCloser = true;
-    right += 1;
+    sawCloser = true; right += 1;
   }
   while (right < text.length && /\s/.test(text[right] ?? "")) right += 1;
   if (right >= text.length || sawCloser) return true;
   const next = text[right] ?? "";
   return /[A-Z]/.test(next) || LEADING_OPENER.test(next);
 }
-
 function isWordEmphasized(text: string, pos: number): boolean {
   const isLetter = (idx: number): boolean => /[A-Za-z]/.test(text[idx] ?? "");
   const isWordChar = (idx: number): boolean =>
     isLetter(idx) ||
     ((text[idx] === "'" || text[idx] === "\u2019") && isLetter(idx - 1) && isLetter(idx + 1));
   if (!isWordChar(pos)) return false;
-  let left = pos;
+  let left = pos, right = pos;
   while (left > 0 && isWordChar(left - 1)) left -= 1;
-  let right = pos;
   while (right + 1 < text.length && isWordChar(right + 1)) right += 1;
   const word = text.slice(left, right + 1);
   return word.length >= 2 && word === word.toUpperCase() && /[A-Z]{2,}/.test(word);

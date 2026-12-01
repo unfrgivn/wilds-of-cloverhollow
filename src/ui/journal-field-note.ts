@@ -58,36 +58,33 @@ export function createJournalFieldOverlays(options?: {
   onToggleBadge?: (id: string) => void; onBuyBadge?: (id: string) => void;
 }): JournalFieldOverlays {
   const fieldDialog = createFieldNoteDialog({ onPrev: () => { stepFieldNote(-1); },
-    onNext: () => { stepFieldNote(1); }, onClose: () => { closeFieldNote(); } });
-  const fieldBackdrop = fieldDialog.backdrop;
+      onNext: () => { stepFieldNote(1); }, onClose: () => { closeFieldNote(); } }),
+    fieldBackdrop = fieldDialog.backdrop, onVisibilityChange = options?.onVisibilityChange,
+    onStep = options?.onStep;
   let inspectedItem: InspectedJournalItem | null = null,
     latestView: JournalFieldNoteSource | null = null,
     fieldReturnFocusEl: HTMLElement | null = null, lastNotifiedOpen = false;
-  const onVisibilityChange = options?.onVisibilityChange, onStep = options?.onStep;
   const clearFieldNote = (): void => {
     fieldReturnFocusEl = null; if (inspectedItem === null && fieldBackdrop.hidden) return;
     inspectedItem = null; fieldDialog.hide();
-  };
-  const PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
+  }, PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
     "encore", "hearts", "weather", "ribbons", "postcards", "pins"] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
   const returnToTreasures: Record<TreasuresPeer, boolean> = {
     chronicle: false, skills: false, arcade: false, cast: false, atlas: false, weather: false,
     ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
-  };
-  const treasures = createJournalTreasuresCard(
-    { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep });
-  const attachOverlay = (overlay: HTMLElement): void => {
-    const host = options?.focusRoot ?? treasures.backdrop.parentElement;
-    if (host !== null && overlay.parentElement !== host) host.append(overlay);
-  };
-  const clearPeers = (keep?: TreasuresPeer | "gems"): void => {
-    clearFieldNote();
-    if (keep === "gems" || keep === undefined) treasures.clear();
-    if (keep !== "gems") gemsLedger.clear();
-    for (const key of PEER_KEYS)
-      if (keep !== key) { returnToTreasures[key] = false; peerModals[key].clear(); }
-  }, peerHooks = (key: TreasuresPeer) => ({
+  }, treasures = createJournalTreasuresCard(
+    { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep }),
+    attachOverlay = (overlay: HTMLElement): void => {
+      const host = options?.focusRoot ?? treasures.backdrop.parentElement;
+      if (host !== null && overlay.parentElement !== host) host.append(overlay);
+    }, clearPeers = (keep?: TreasuresPeer | "gems"): void => {
+      clearFieldNote();
+      if (keep === "gems" || keep === undefined) treasures.clear();
+      if (keep !== "gems") gemsLedger.clear();
+      for (const key of PEER_KEYS)
+        if (keep !== key) { returnToTreasures[key] = false; peerModals[key].clear(); }
+    }, peerHooks = (key: TreasuresPeer) => ({
     onBeforeOpen: () => clearPeers(key), onVisibilityChange: () => syncVisibility(),
     onClose: () => { if (returnToTreasures[key] && treasures.isOpen()) treasures.setCovered(false);
       returnToTreasures[key] = false; },

@@ -23,7 +23,6 @@ export { buildBattleRenderInfo, FAE_BATTLE_LAYOUT_HEIGHT, FAE_BATTLE_SCALE, make
   type BattleCheckInfo, type BattleDefeatRenderInfo, type BattlePartyRenderParams,
   type BattleRenderContext, type BattleRenderInfo, type BuildBattleRenderInfoParams,
   type SingleFoeRenderParams };
-
 export class BattleViewController {
   readonly root = new Container();
   private readonly battleLayer = new Container();
@@ -69,8 +68,8 @@ export class BattleViewController {
   }
   invalidateBackdrop(): void { this.stage.invalidateBackdrop(); }
   render(context: BattleRenderContext): boolean {
-    const { state, areaView, width, height, viewWidth, viewHeight, reducedMotion } = context;
-    const { battle, arcade } = state;
+    const { state, areaView, width, height, viewWidth, viewHeight, reducedMotion } = context,
+      { battle, arcade } = state;
     if (battle === null && arcade === null) {
       if (state.transition?.tone === "dark" && state.transition.phase === "out" &&
         this.hasRenderedBattle) return false;
@@ -81,10 +80,9 @@ export class BattleViewController {
     }
     this.battleLayer.visible = battle !== null;
     const introProgress = reducedMotion || battle?.phase !== "intro"
-      ? 1 : Math.min(1, Math.max(0, battle.phaseTicks / 18));
-    const introEase = introProgress * (2 - introProgress);
-    const backdropZoom = !reducedMotion && battle?.phase === "intro"
-      ? 1 + 0.05 * (1 - introEase) : 1;
+      ? 1 : Math.min(1, Math.max(0, battle.phaseTicks / 18)),
+      introEase = introProgress * (2 - introProgress),
+      backdropZoom = !reducedMotion && battle?.phase === "intro" ? 1 + 0.05 * (1 - introEase) : 1;
     this.stage.renderBackdrop(state, areaView, width, height, viewWidth, viewHeight, backdropZoom);
     const scale = Math.min(width / viewWidth, height / viewHeight);
     const x = (width - viewWidth * scale) / 2, y = (height - viewHeight * scale) / 2;

@@ -1,7 +1,6 @@
 import "./taco.css";
-import {
-  classifyTacoPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
-} from "./arcade-popups";
+import { classifyTacoPopup, createArcadePopupLayer, updateArcadeBestBadge,
+  type ArcadeRecordBadge } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
 import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
@@ -9,21 +8,17 @@ import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
 import { layoutTaco, type TacoLayout } from "./taco-layout";
-import {
-  createTacoFrameCache, createTacoHud, createTacoOrderBanner, createTacoTicket,
-  renderTacoAssembly, renderTacoHud, renderTacoOrderBanner, renderTacoTicket, type TacoLayerNode,
-} from "./taco-stage";
-import {
-  tacoToppings, type TacoCalibration, type TacoPhase, type TacoTopping, type TacoView,
-} from "../core";
-
+import { createTacoFrameCache, createTacoHud, createTacoOrderBanner, createTacoTicket,
+  renderTacoAssembly, renderTacoHud, renderTacoOrderBanner, renderTacoTicket,
+  type TacoLayerNode } from "./taco-stage";
+import { tacoToppings, type TacoCalibration, type TacoPhase, type TacoTopping,
+  type TacoView } from "../core";
 export type TacoInfo = {
   game: "taco"; phase: TacoPhase; stage: Box; ticket: Box; hud: Box; shell: Box;
   bowls: { topping: TacoTopping; box: Box }[]; orderBanner: Box | null;
   served: number; totalOrders: number; orderIndex: number; stepIndex: number;
   timeLeft: number; score: number; front: string;
 };
-
 // Chef Mateo's Taco Truck Kitchen close-up (spec 8.2): painted serving counter,
 // hanging customer order ticket, shift timer & score pill, live taco assembly
 // on the woven placemat, four direct-click/tap painted topping bowls, and the
@@ -42,18 +37,12 @@ export function createTaco(
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Chef Mateo's Taco Truck Kitchen"); overlay.hidden = true;
   const popups = createArcadePopupLayer(overlay);
-
   const stage = element("div", "taco-stage", overlay);
   stage.style.backgroundImage = `url("${image}")`;
   const weatherLayer = createMinigameWeatherLayer(stage, "taco");
-
   let lastView: TacoView | null = null;
-  const pointerHold = bindPointerHold(
-    stage,
-    (held) => onConfirmHold(held),
-    () => !overlay.hidden && (lastView?.phase === "ready" || lastView?.phase === "result"),
-  );
-
+  const pointerHold = bindPointerHold(stage, (held) => onConfirmHold(held),
+    () => !overlay.hidden && (lastView?.phase === "ready" || lastView?.phase === "result"));
   const ticket = createTacoTicket(stage);
   const hud = createTacoHud(stage);
 

@@ -15,24 +15,17 @@ import type { NpcLifeRenderInfo } from "./npc-life";
 import type { HealBurstKind } from "./overworld-heal-vfx";
 import { areaEntityAtlases, INDOOR_AREAS, type EntityAtlas } from "./overworld-render";
 import { computePlaygroundEntityOverrides, resolvePlaygroundVista } from "./playground-render";
-import {
-  createAndMountViewScene, mountAreaIntoScene, resetSceneControllers, type GameViewSystems,
-} from "./view-area-mount";
-import {
-  buildGameViewRenderInfo, resolveNpcChatterScreen, syncDevRenderDiagnostics,
-} from "./view-diagnostics";
+import { createAndMountViewScene, mountAreaIntoScene, resetSceneControllers,
+  type GameViewSystems } from "./view-area-mount";
+import { buildGameViewRenderInfo, resolveNpcChatterScreen,
+  syncDevRenderDiagnostics } from "./view-diagnostics";
 import { resolveWeatherAtmosphereOptions } from "./view-helpers";
-import {
-  computeNoticeMarkViews, computePromptScreenView, resolveActivePetReaction,
-  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView,
-} from "./view-projections";
-
-export {
-  areaEntityAtlases, createAndMountViewScene, mountAreaIntoScene, resetSceneControllers,
+import { computeNoticeMarkViews, computePromptScreenView, resolveActivePetReaction,
+  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView,
+  type PromptScreenView } from "./view-projections";
+export { areaEntityAtlases, createAndMountViewScene, mountAreaIntoScene, resetSceneControllers,
   type BattleCheckGeometry, type BattleCheckInfo, type EntityAtlas, type GameViewRenderInfo,
-  type GameViewSystems,
-};
-
+  type GameViewSystems };
 export type RenderOptions = {
   paused?: boolean; alpha?: number; previousState?: State; titleClock?: number;
 };

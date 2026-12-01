@@ -66,6 +66,8 @@ import {
   emitBattleDefenseVfx,
 } from "../../../src/render/battle-vfx-defense";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
+import { computeOverworldHealBurst } from "../../../src/render/overworld-heal-vfx";
+import { TOOL_BURST_TINTS } from "../../../src/render/overworld-tool-vfx";
 import {
   TOOL_ASSIST_CUTIN_TICKS,
   buildTogetherCutin,
@@ -4202,5 +4204,17 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(tickEffectsSrc).toContain('view.triggerHealBurst("arcade-best")');
       expect(tickEffectsSrc).toContain('playEffect("arcade-best")');
       expect(tickEffectsSrc).toContain("audioSync.celebrateHaptic()");
+
+      // 11. Milestone 629: encore-trophy audio + haptic + Sanctuary overworld VFX trinity symmetry.
+      expect(TOOL_BURST_TINTS["encore-trophy"]).toEqual([
+        0xc8a4ff, 0xffe478, 0xf2b8e8, 0x9fd8ff, 0xfff5c4,
+      ]);
+      const sanctuaryBurst = computeOverworldHealBurst([{ x: 768, y: 440 }], 6, "encore-trophy");
+      expect(sanctuaryBurst).toHaveLength(10);
+      expect(sanctuaryBurst.filter((p) => p.sprite === "energyRing").map((r) => r.tint)).toEqual([
+        0xc8a4ff, 0xffe478,
+      ]);
+      expect(tickEffectsSrc).toContain("pendingEncoreTrophy");
+      expect(tickEffectsSrc).toContain('view.triggerHealBurst("encore-trophy")');
     });
 });

@@ -20058,5 +20058,47 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
 
+## Milestone 631: Historic 200th Consecutive Craft Milestone — Dream Memory Shrine Overworld Sanctuary Trophy Burst VFX (`"encore-trophy"` in `src/render/overworld-tool-vfx.ts`, `src/shell/tick-effects.ts`) + Full-Repo 140/140 Chromium E2E & iOS Device Build Certification **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **historic 200th consecutive JRPG craft milestone** by closing
+  the full Dream Memory Shrine rematch celebration loop (13th bespoke Audio +
+  Haptic + Sanctuary Overworld Watercolor VFX trinity!) and certifying the
+  entire repository end to end:
+  - **Sanctuary Overworld Trophy Burst (`"encore-trophy"`,
+    `src/render/overworld-tool-vfx.ts` `139 < 140`, `src/shell/tick-effects.ts`
+    `254 < 255`, `+0` net lines):** extended `OverworldToolBurstKind` with
+    `"encore-trophy"` (`10` pooled watercolor sprites: lavender soft glow +
+    dual concentric outer lavender & inner starlight-gold energy rings + `5`
+    ascending perimeter sparkles + `2` pastel crown hearts framing Fae with
+    unobstructed smiling face and strict `rotation: 0` static Reduced-Motion
+    parity, reusing the existing 32-sprite `overworld:heal-burst` pool with zero
+    extra Pixi containers or idle draw calls), armed via `pendingEncoreTrophy`
+    whenever a new Clubhouse Boss Trophy is won and blooming automatically the
+    instant Fae steps back into the Wildlife Sanctuary overworld.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/ui/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m629-encore-trophy-overworld-1280.jpg` independently verified via
+  `vision`.
+- **200th-Milestone Grand Certification Gates**:
+  - `just check`: **25/25 domain unit suites / 419 tests** (727 `src/` modules
+    all `<= 265` lines, `108/108` Forced-Colors + Dual Reduced-Motion + iOS
+    Touch-Callout, `43`-file ARIA 1.2 progressbar/meter, `36`-dialog, `82`-file
+    WCAG 2.4.7 hover-to-focus-visible, all 78 sims + 11 audits deterministic,
+    24 QA packs, purity, lint).
+  - `just build`: production + harness (`index` `185.24 kB`, max non-vendor
+    `430.90 kB < 500 kB`, zero dev-hook leaks, zero circular chunk warnings).
+  - `bun tools/audit-elevation.ts --dist`: **`ALL E29 FINAL SHIP-READINESS
+    GATES PASSED`**.
+  - Full Chromium Playwright E2E across all 12 domain specs: **140/140 active
+    tests passed** (`1` WebKit-only skip, `0` failures, `0` visual baseline
+    diffs across all 10 PNG baselines, `0` DOM churn, `0` dirtied
+    `art/review/*.jpg`) + WebKit `@smoke` passed.
+  - `just ios-device-build`: `Release-iphoneos/App.app` (production, unsigned).
+
 
 

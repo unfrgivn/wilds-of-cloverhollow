@@ -4305,6 +4305,29 @@ test.describe("advanced battle systems", () => {
         expect(afterState.encore?.trophies ?? []).toContain("pip-star-token");
         const effects = await page.evaluate(() => window.__cloverhollow?.sound.effects() ?? []);
         expect(effects).toContain("encore-trophy");
+
+        // Milestone 629: Sanctuary Dream Memory Shrine lavender-gold dual-ring trophy burst!
+        const overworldBurst = (await renderInfo(page)).healBurst;
+        expect(overworldBurst.active).toBe(true);
+        expect(overworldBurst.kind).toBe("encore-trophy");
+        expect(overworldBurst.particles).toBeGreaterThanOrEqual(8);
+        if (
+          !isTouch &&
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          // Step into peak burst bloom (elapsed ~12/32) clear of companions & shrine LOOK pill.
+          await hold(page, "ArrowRight", 6);
+          await hold(page, "ArrowDown", 6);
+          const peakBurst = (await renderInfo(page)).healBurst;
+          expect(peakBurst).toMatchObject({ active: true, kind: "encore-trophy", particles: 10 });
+          await page.waitForTimeout(80);
+          await page.screenshot({
+            path: "art/review/m629-encore-trophy-overworld-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
       };
 
       try {

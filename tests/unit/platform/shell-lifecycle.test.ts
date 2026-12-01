@@ -21,6 +21,7 @@ import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import {
   computeOverworldHealBurst,
   HEAL_BURST_TINTS,
+  OVERWORLD_HEAL_BURST_TICKS,
   type HealBurstParticle,
 } from "../../../src/render/overworld-heal-vfx";
 import {
@@ -840,4 +841,79 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(mainSrc).toContain("playEffect(k);");
     expect(mainSrc).not.toContain('playEffect("ribbon-earned")');
   });
+
+  it("emits 10-sprite lavender-gold encore-trophy Sanctuary burst with Reduced-Motion & wiring",
+    () => {
+      const tints = [0xc8a4ff, 0xffe478, 0xf2b8e8, 0x9fd8ff, 0xfff5c4];
+      expect(isToolBurstKind("encore-trophy")).toBe(true);
+      expect(TOOL_BURST_TINTS["encore-trophy"]).toEqual(tints);
+      expect(HEAL_BURST_TINTS["encore-trophy"]).toEqual(tints);
+
+      const anchor = { x: 768, y: 440 };
+      const direct: HealBurstParticle[] = [];
+      emitToolBurst(direct, anchor, 6, "encore-trophy", false);
+      const viaHeal = computeOverworldHealBurst([anchor], 6, "encore-trophy", false);
+      expect(viaHeal).toEqual(direct);
+      expect(direct).toHaveLength(10);
+
+      const glows = direct.filter((p) => p.sprite === "softGlow");
+      const rings = direct.filter((p) => p.sprite === "energyRing");
+      const sparkles = direct.filter((p) => p.sprite === "sparkle");
+      const hearts = direct.filter((p) => p.sprite === "heart");
+      expect(glows).toHaveLength(1);
+      expect(glows[0]?.tint).toBe(0xc8a4ff);
+      expect(rings).toHaveLength(2);
+      expect(rings.map((r) => r.tint)).toEqual([0xc8a4ff, 0xffe478]);
+      expect(sparkles).toHaveLength(5);
+      expect(hearts).toHaveLength(2);
+      expect(sparkles.length + hearts.length).toBe(7);
+      for (const p of direct) expect(tints).toContain(p.tint);
+
+      // Perimeter framing keeps Fae's face zone unobstructed across the burst window.
+      const faceCenterY = anchor.y - 36 - 30;
+      for (const p of [...sparkles, ...hearts]) {
+        const nearFace = Math.abs(p.x - anchor.x) < 26 && Math.abs(p.y - faceCenterY) < 20;
+        expect(nearFace).toBe(false);
+      }
+
+      for (const badTick of [
+        -1,
+        TOOL_BURST_TICKS,
+        OVERWORLD_HEAL_BURST_TICKS,
+        OVERWORLD_HEAL_BURST_TICKS + 4,
+        Number.NaN,
+      ]) {
+        expect(computeOverworldHealBurst([anchor], badTick, "encore-trophy", false)).toEqual([]);
+      }
+
+      // Strict Reduced-Motion parity: rotation === 0 and static geometry across ticks.
+      const rmEarly = computeOverworldHealBurst([anchor], 4, "encore-trophy", true);
+      const rmMid = computeOverworldHealBurst([anchor], 16, "encore-trophy", true);
+      expect(rmEarly).toHaveLength(10);
+      expect(rmEarly.every((p) => p.rotation === 0)).toBe(true);
+      expect(rmMid.every((p) => p.rotation === 0)).toBe(true);
+      expect(rmEarly.map((p) => [p.sprite, p.x, p.y, p.scale])).toEqual(
+        rmMid.map((p) => [p.sprite, p.x, p.y, p.scale]),
+      );
+
+      // Purity, line-count ceiling (<= 265), and Sanctuary return trigger/reset wiring.
+      const toolVfxSrc = readFileSync("src/render/overworld-tool-vfx.ts", "utf8");
+      const tickEffectsSrc = readFileSync("src/shell/tick-effects.ts", "utf8");
+      expect(toolVfxSrc).not.toMatch(/pixi\.js/);
+      expect(toolVfxSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
+      expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThan(140);
+      expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+      expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThan(255);
+      expect(tickEffectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+      expect(tickEffectsSrc).toContain("let pendingEncoreTrophy = false;");
+      expect(tickEffectsSrc).toContain("pendingEncoreTrophy = false;");
+      expect(tickEffectsSrc).toContain(
+        "(state.encore?.trophies.length ?? 0) > (previous.encore?.trophies.length ?? 0)",
+      );
+      expect(tickEffectsSrc).toContain(
+        "previous.battle !== null && state.battle === null && pendingEncoreTrophy",
+      );
+      expect(tickEffectsSrc).toContain('view.triggerHealBurst("encore-trophy")');
+      expect(tickEffectsSrc).toContain('view.triggerHealBurst("encore-win")');
+    });
 });

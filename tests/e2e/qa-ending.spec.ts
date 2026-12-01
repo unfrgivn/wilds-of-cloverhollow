@@ -391,6 +391,55 @@ test.describe("QA Tools and Ending Credits", () => {
         await expect(page).toHaveScreenshot("ending-credits-1280.png");
       }
 
+      // Milestone 648: Live reactive corner postage stamp SVGs + summary/cast hover tooltips.
+      const creditsStamp = page.locator(".credits-postcard-stamp");
+      await expect(creditsStamp).toHaveAttribute("data-stamp", "none");
+      await expect(page.locator(".credits-summary-pill").first()).toHaveAttribute("title", /.+/);
+      await expect(
+        page.locator(".credits-entry-friends", { hasText: "Maddie" }),
+      ).toHaveAttribute("title", "Maddie — Cloverhollow Friend");
+      await expect(
+        page.locator(".credits-entry-met", { hasText: "Milo" }),
+      ).toHaveAttribute("title", "Milo — Met along the way");
+
+      await page.keyboard.press("t");
+      await expect(creditsStamp).toHaveAttribute("data-stamp", "clover");
+      await page.keyboard.press("t");
+      await expect(creditsStamp).toHaveAttribute("data-stamp", "paw");
+      await expect(creditsStamp.locator(".credits-stamp-paw")).toHaveCount(5);
+      await expect(creditsStamp.locator(".credits-stamp-field-paw")).toHaveCount(1);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.keyboard.press("3");
+        await expect(page.locator(".credits-postcard-frame")).toHaveAttribute(
+          "data-frame",
+          "starlight",
+        );
+        await page.waitForTimeout(160);
+        await page.screenshot({
+          path: "art/review/m648-credits-reactive-stamp-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+        await page.keyboard.press("1");
+      }
+
+      await page.keyboard.press("t");
+      await expect(creditsStamp).toHaveAttribute("data-stamp", "star");
+      await expect(creditsStamp.locator(".credits-stamp-star")).toHaveCount(1);
+      await page.keyboard.press("t");
+      await expect(creditsStamp).toHaveAttribute("data-stamp", "music");
+      await expect(creditsStamp.locator(".credits-stamp-music")).toHaveCount(2);
+      await page.keyboard.press("t");
+      await expect(creditsStamp).toHaveAttribute("data-stamp", "none");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-postcard-frame");
+        localStorage.removeItem("cloverhollow-postcard-stamp");
+      });
+
       // Credits slot still holds the dream save; after beat, Continue returns to Enchanted Forest.
       expect(marks.dream).not.toBeNull();
       expect(await lastSave(page)).toEqual(marks.dream);

@@ -5,7 +5,7 @@ import { getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFra
 import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp,
   subscribePostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
 import {
-  cloverStampSvg, decodeCreditsMedia, DEFAULT_ENDING_POSTCARD, renderCreditsEntry,
+  creditsPostcardStampSvg, decodeCreditsMedia, DEFAULT_ENDING_POSTCARD, renderCreditsEntry,
   renderCreditsSummaryItems, type CreditsEntryView, type CreditsOverlay,
   type CreditsPostcardView, type CreditsSavePostcardPayload, type CreditsView,
 } from "./credits-helpers";
@@ -109,6 +109,17 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   frameLive.setAttribute("role", "status"); frameLive.setAttribute("aria-live", "polite");
   frameLive.setAttribute("aria-atomic", "true");
   const postcardFrame = element("div", "credits-postcard-frame");
+  const postcardImg = element("img", "credits-postcard-img");
+  postcardImg.decoding = "sync"; postcardImg.draggable = false;
+  const postcardStamp = element("span", "credits-postcard-stamp");
+  postcardStamp.setAttribute("aria-hidden", "true");
+  postcardFrame.append(postcardImg, postcardStamp);
+  let lastStamp: PostcardStampId | null = null;
+  const syncPostcardStamp = (stamp: PostcardStampId): void => {
+    if (stamp === lastStamp) return;
+    lastStamp = stamp; postcardStamp.dataset.stamp = stamp;
+    postcardStamp.replaceChildren(creditsPostcardStampSvg(stamp));
+  };
   const syncPostcardAriaLabel = (frame: PostcardFrameId, stamp: PostcardStampId): void => {
     const label = stamp === "none"
       ? `Save commemorative ending postcard (${postcardFrameSpec(frame).label} frame)`
@@ -120,18 +131,13 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     postcardFrame.dataset.frame = frame; syncPostcardAriaLabel(frame, getPostcardStamp());
     if (announce) frameLive.textContent = `Postcard frame: ${postcardFrameSpec(frame).label}`;
   };
-  syncPostcardFrame(getPostcardFrame());
+  syncPostcardFrame(getPostcardFrame()); syncPostcardStamp(getPostcardStamp());
   subscribePostcardFrame((frame) => syncPostcardFrame(frame, !screen.hidden));
   subscribePostcardStamp((stamp) => {
-    syncPostcardAriaLabel(getPostcardFrame(), stamp);
+    syncPostcardStamp(stamp); syncPostcardAriaLabel(getPostcardFrame(), stamp);
     if (!screen.hidden && !suppressStampAnnounce)
       frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
   });
-  const postcardImg = element("img", "credits-postcard-img");
-  postcardImg.decoding = "sync"; postcardImg.draggable = false;
-  const postcardStamp = element("span", "credits-postcard-stamp");
-  postcardStamp.setAttribute("aria-hidden", "true"); postcardStamp.append(cloverStampSvg());
-  postcardFrame.append(postcardImg, postcardStamp);
   const postcardCaption = element("figcaption", "credits-postcard-caption");
   postcardFigure.append(postcardFrame, postcardCaption); hero.append(title, postcardFigure);
   const cast = element("div", "credits-cast");
@@ -162,6 +168,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       }
       if (wasHidden) {
         screen.scrollTop = 0; syncPostcardFrame(getPostcardFrame());
+        syncPostcardStamp(getPostcardStamp());
         if (document.activeElement !== screen) screen.focus({ preventScroll: true });
       }
       const summary = view.summary ?? []; latestSummary = summary;

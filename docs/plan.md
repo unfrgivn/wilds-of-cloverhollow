@@ -20481,5 +20481,47 @@ Sound follow-ups from Milestone 37:
 - Evidence: folded directly into domain suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, `tests/unit/battle/presentation.test.ts`, plus Chromium + WebKit `audio-gamepad`, `journal-map`, `minigames`, and `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `424/424` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.23 kB < 360 kB`, max app chunk `render-engine` `435.67 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 99/99 Chromium & WebKit (`audio-gamepad`, `journal-map`, `minigames`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 647 (Recorded Retrospectively): Spatial Puzzles Solved-Bell Luminous Golden Resonance Halo & WCAG 2.3.3 Reduced-Motion Static Solve Celebration Crown (`src/render/puzzles-render-geom.ts`, `src/render/puzzles-render-fx.ts`) + Clubhouse 16-Boss Trophy Fallback Parity (`src/render/clubhouse-display.ts`, `src/render/clubhouse-decor-glow.ts`) **Status:** ✅ Completed (2026-12-01)
+- Elevates every solved Harmony Flute Resonance Bell across Cloverhollow's 37 Spatial Puzzles
+  with a glowing warm-gold double resonance halo ring, gives Reduced-Motion players a serene
+  non-rotating static solve celebration crown instead of blanking solve sparkles, and aligns
+  Clubhouse Dream Encore trophy fallbacks with all 16 bosses (`puzzles-render-geom.ts` `95`,
+  `puzzles-render-fx.ts` `213`, `clubhouse-display.ts` `82`, `clubhouse-decor-glow.ts` `136`),
+  with review capture `art/review/m646-solved-flute-bell-halo-1280.jpg` verified via `vision`
+  and full `just check` / `just build` / `audit-elevation` / Chromium+WebKit e2e passing.
+
+## Grand Landmark Milestone 650: Ending Credits Live Reactive Commemorative Postcard Corner Stamp SVGs (`clover`, `paw`, `star`, `music` in `src/ui/credits-helpers.ts`, `src/ui/credits.ts`, `src/ui/credits.css`) + Credits Summary/Cast & Touch-Button Hover Tooltips (`src/ui/hud-hints.ts`, `src/ui/touch-controls.ts`) + Unsigned iOS Device Build **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **historic 210th consecutive JRPG craft milestone** by fixing the real
+  visual omission where pressing `T` / `Shift+T` on Ending Credits announced & saved Maddie
+  Paw / Star Gem / Melody Note stamps while the visible `.credits-postcard-stamp` stayed
+  frozen on the hardcoded Clover stamp:
+  - **Live Reactive Postcard Corner Stamps (`src/ui/credits-helpers.ts` `158 < 165`,
+    `src/ui/credits.ts` `207 < 210`, `src/ui/credits.css` `533`):** exported pure zero-`<text>`
+    `creditsPostcardStampSvg(stamp)` keeping `"none"` & `"clover"` pixel-identical to
+    `cloverStampSvg()` (`ending-credits-1280-chromium-darwin.png` 100.000% untouched!) and
+    rendering crisp hand-inked `36×40` postage stamp SVGs for `"paw"` (peach Maddie Paw),
+    `"star"` (butter-gold Star Gem), and `"music"` (lavender Melody Note) with zero-churn
+    `lastStamp` caching and `@media (forced-colors: active)` parity.
+  - **Credits & Overworld Touch Tooltips (`src/ui/credits-helpers.ts`,
+    `src/ui/hud-hints.ts` `164`, `src/ui/touch-controls.ts` `227`):** added desktop hover
+    `title` tooltips across `.credits-summary-pill`, `.credits-entry`, `.hud-wayfinder-touch`,
+    and all 4 touch action buttons (`Journal`, `Blacklight Lantern`, `Harmony Flute`,
+    `Rainbow Lasso`).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/qa-ending.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m648-credits-reactive-stamp-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 424 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.23 kB`, max non-vendor
+  `435.67 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 14/14 Chromium & WebKit
+  `qa-ending` (`0` snapshot diffs!), 5/5 Chromium `accessibility-ui` (`0` DOM churn,
+  `0` dirtied review shots), and `just ios-device-build` (`Release-iphoneos/App.app`).
+
 
 

@@ -1944,7 +1944,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const creditsHelpersSrc = readFileSync("src/ui/credits-helpers.ts", "utf8");
     expect(DEFAULT_ENDING_POSTCARD).toBe(DEFAULT_ENDING_POSTCARD_DIRECT);
     expect(creditsSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(creditsHelpersSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(creditsHelpersSrc.trimEnd().split("\n").length).toBeLessThan(165);
     expect(creditsHelpersSrc).not.toMatch(/from\s+["']\.\/credits["']/);
     expect(creditsHelpersSrc).toContain('svg.setAttribute("aria-hidden", "true")');
     expect(stripComments(creditsHelpersSrc)).not.toContain("<text");
@@ -2926,6 +2926,20 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       const src = readFileSync(toastFile, "utf8");
       expect(src, `${toastFile} zero direct .style.`).not.toContain(".style.");
       expect(src, `${toastFile} zero direct .style`).not.toMatch(/\.style\b/);
+    }
+
+    // Grand Landmark Milestone 650: Overworld touch wayfinder & 4 touch action buttons tooltips.
+    const hudHintsM648 = readFileSync("src/ui/hud-hints.ts", "utf8");
+    expect(hudHintsM648.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(hudHintsM648).toContain('touchWayfinderBtn.title = "Ask Maddie";');
+    expect(touchControlsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    for (const tip of [
+      'element.title = "Journal";',
+      'element.title = "Blacklight Lantern";',
+      'element.title = "Harmony Flute";',
+      'element.title = "Rainbow Lasso";',
+    ]) {
+      expect(touchControlsSrc, tip).toContain(tip);
     }
 
     expect(violations).toEqual([]);

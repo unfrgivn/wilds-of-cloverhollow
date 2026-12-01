@@ -52,19 +52,19 @@ export function mountTouchControls(): TouchInput {
     element.type = "button";
     element.setAttribute("aria-label", button);
     if (button === "menu") {
-      element.setAttribute("aria-label", "journal");
+      element.setAttribute("aria-label", "journal"); element.title = "Journal";
       element.append(journalIcon());
     } else if (button === "lantern") {
       element.hidden = true;
-      element.setAttribute("aria-label", "lantern");
+      element.setAttribute("aria-label", "lantern"); element.title = "Blacklight Lantern";
       element.append(lanternIcon());
     } else if (button === "flute") {
       element.hidden = true;
-      element.setAttribute("aria-label", "flute");
+      element.setAttribute("aria-label", "flute"); element.title = "Harmony Flute";
       element.append(fluteIcon());
     } else {
       element.hidden = true;
-      element.setAttribute("aria-label", "lasso");
+      element.setAttribute("aria-label", "lasso"); element.title = "Rainbow Lasso";
       element.append(lassoIcon());
     }
     element.addEventListener("pointerdown", (event) => {

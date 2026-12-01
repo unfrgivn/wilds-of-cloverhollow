@@ -19736,6 +19736,17 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
 
+## Milestone 618: 8-File Core Battle, HUD & Modal `@media (forced-colors: active)` High-Contrast Closure (`battle-defeat.css`, `battle-defeat-coach.css`, `battle-party-hud.css`, `hud-hints.css`, `area-banner.css`, `discovery-card.css`, `encore-victory.css`, `arcade-popups.css`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`265`-Line) Journal Modals (`src/ui/journal-treasures-helpers.ts`, `src/ui/journal-cast-card.ts`, `src/ui/journal-chronicle-chrome.ts`) (Elevation Track E19HW) **Status:** ✅ Completed (2026-11-30)
+- Closes `@media (forced-colors: active)` Windows High Contrast Mode rules (standard CSS system colors `Canvas`, `CanvasText`, `Highlight`, `HighlightText`, `ButtonFace`, `ButtonText`, `forced-color-adjust: auto`, plus `forced-color-adjust: none` on progress bar fills, zero `scale(...)`, zero normal-mode resting visual diffs) across 8 core Battle, HUD & Modal stylesheets (`battle-defeat.css`, `battle-defeat-coach.css`, `battle-party-hud.css`, `hud-hints.css`, `area-banner.css`, `discovery-card.css`, `encore-victory.css`, `arcade-popups.css`), guarded by a permanent `>= 81` Forced-Colors CSS floor gate in `tests/unit/platform/input-accessibility.test.ts` (`81` of `108` `src/ui/*.css` verified).
+- Lands three pure zero-cycle headroom splits off tied `#1` (`265`-line) Journal modals, each auto-routed cleanly into `ui-journal-modals` with reference-identical (`===`) re-exports and zero behavioral or visual changes:
+  - `src/ui/journal-treasures-helpers.ts` (`94 < 100` lines), slimming `src/ui/journal-treasures-card.ts` (`265 -> 181 < 195` lines).
+  - `src/ui/journal-cast-card.ts` (`114 < 115` lines), slimming `src/ui/journal-cast.ts` (`265 -> 192 < 195` lines).
+  - `src/ui/journal-chronicle-chrome.ts` (`99 < 110` lines), slimming `src/ui/journal-chronicle.ts` (`265 -> 197 < 200` lines).
+- Zero `src/core` changes, zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-core`, `minigames`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `412/412` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.70 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 101/101 Chromium & WebKit (`journal-map`, `battle-core`, `minigames`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 ## Milestone 617: 100% Journal & Field Treasures Encyclopedia `@media (forced-colors: active)` High-Contrast Closure (All 35-of-35 `src/ui/journal*.css` Files + Shared Meter Fill Specificity Fix) + Soundtrack Studio Liner ARIA `role="status"` & Tooltips (`src/ui/journal-jukebox-visualizer.ts`) **Status:** ✅ Completed (2026-11-30)
 - Closes **100% (35-of-35)** Windows High Contrast Mode
   (`@media (forced-colors: active)`) parity across EVERY `src/ui/journal*.css`

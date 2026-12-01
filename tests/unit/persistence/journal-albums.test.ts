@@ -161,6 +161,30 @@ import {
   resolveBestiaryDetailMastery as resolveBestiaryDetailMasteryDirect,
 } from "../../../src/ui/journal-bestiary-odds";
 import {
+  CAST_FILTERS,
+  filterCast,
+  stepCastFilter,
+} from "../../../src/ui/journal-cast";
+import {
+  CAST_FILTERS as CAST_FILTERS_DIRECT,
+  filterCast as filterCastDirect,
+  stepCastFilter as stepCastFilterDirect,
+} from "../../../src/ui/journal-cast-card";
+import { HEADER_CHRONICLE_MARKUP } from "../../../src/ui/journal-chronicle";
+import {
+  HEADER_CHRONICLE_MARKUP as HEADER_CHRONICLE_MARKUP_DIRECT,
+} from "../../../src/ui/journal-chronicle-chrome";
+import {
+  formatTreasuresHubCount,
+  isTreasuresDismissKey,
+  stepTreasuresShelfIndex,
+} from "../../../src/ui/journal-treasures-card";
+import {
+  formatTreasuresHubCount as formatTreasuresHubCountDirect,
+  isTreasuresDismissKey as isTreasuresDismissKeyDirect,
+  stepTreasuresShelfIndex as stepTreasuresShelfIndexDirect,
+} from "../../../src/ui/journal-treasures-helpers";
+import {
   GEM_LEDGER_FILTERS,
   createStarGemIcon,
   emptyGemFilterMessage,
@@ -2611,6 +2635,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const badgesCardTs = readFileSync("src/ui/journal-badges-card.ts", "utf8");
     const bestiaryTs = readFileSync("src/ui/journal-bestiary.ts", "utf8");
     const castTs = readFileSync("src/ui/journal-cast.ts", "utf8");
+    const castCardTs = readFileSync("src/ui/journal-cast-card.ts", "utf8");
 
     expect(badgesCardTs).toContain("const chipLabel = `Unequip ${entry.name} (${entry.pp} PP)`;");
     expect(badgesCardTs).toContain("chip.title = chipLabel;");
@@ -2624,8 +2649,9 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     );
     expect(bestiaryTs).not.toMatch(/milo/i);
 
-    expect(castTs).toContain("btn.title = entry.met ? `${entry.displayName} — ${entry.role}`");
-    expect(castTs).toContain("`Unmet neighbor (${entry.homeArea})`");
+    expect(castCardTs).toContain("btn.title = entry.met ? `${entry.displayName} — ${entry.role}`");
+    expect(castCardTs).toContain("`Unmet neighbor (${entry.homeArea})`");
+    expect(castCardTs).not.toMatch(/milo/i);
     expect(castTs).not.toMatch(/milo/i);
 
     for (const [file, maxLines] of [
@@ -2739,6 +2765,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(typeof buildTreasuresKeepsakeCard).toBe("function");
     expect(typeof buildTreasuresCatchPill).toBe("function");
     const treasuresCardTs = readFileSync("src/ui/journal-treasures-card.ts", "utf8");
+    const treasuresHelpersTs = readFileSync("src/ui/journal-treasures-helpers.ts", "utf8");
     const treasuresMasteryTs = readFileSync("src/ui/journal-treasures-mastery.ts", "utf8");
     const treasuresShelfCss = readFileSync("src/ui/journal-treasures-shelf.css", "utf8");
     expect(treasuresCardTs.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
@@ -2761,17 +2788,17 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(treasuresMasteryTs).toContain("`Undiscovered keepsake — ${item.source}`");
     expect(treasuresMasteryTs).toContain('setAttribute(pill, "aria-label", label);');
     expect(treasuresMasteryTs).toContain("pill.title = label;");
-    expect(treasuresCardTs).toContain(
-      'const meter = createJournalMeterBar(head, meterTone, meterSubject);',
+    expect(treasuresHelpersTs).toContain(
+      "const meter = createJournalMeterBar(head, meterTone, meterSubject);",
     );
-    expect(treasuresCardTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
+    expect(treasuresHelpersTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
     expect(treasuresCardTs).toContain(
       '"CLUBHOUSE KEEPSAKES", "journal-keepsakes-grid", "lavender", "Clubhouse keepsakes unlocked"',
     );
     expect(treasuresCardTs).toContain(
       '"BUBBLEGUM BAY CATCH BOOK", "journal-catch-row", "sky", "Bubblegum Bay fish caught"',
     );
-    expect(treasuresCardTs).toContain(
+    expect(treasuresHelpersTs).toContain(
       'pill.title = `${label}: ${stamped ? "Stamped!" : "Visit by Star-Line Bus to stamp"}`;',
     );
     expect(treasuresShelfCss).toContain(".journal-keepsake-title-row");
@@ -2962,11 +2989,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     // Milestone 601: Field Treasures Hub 100% shelf launcher desktop hover
     // tooltips mirroring live aria-label with zero DOM churn.
     const treasuresCardM600 = readFileSync("src/ui/journal-treasures-card.ts", "utf8");
+    const treasuresHelpersM600 = readFileSync("src/ui/journal-treasures-helpers.ts", "utf8");
     expect(treasuresCardM600.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
     expect(treasuresCardM600.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
-    expect(treasuresCardM600).toContain("function syncShelfButtonTitles(shelf: HTMLElement): void");
-    expect(treasuresCardM600).toContain('setAttribute(btn, "title", label);');
-    expect(treasuresCardM600).toContain('setAttribute(btn, "data-shelf-title-synced", "true");');
+    expect(treasuresHelpersM600).toContain(
+      "export function syncShelfButtonTitles(shelf: HTMLElement): void",
+    );
+    expect(treasuresHelpersM600).toContain('setAttribute(btn, "title", label);');
+    expect(treasuresHelpersM600).toContain('setAttribute(btn, "data-shelf-title-synced", "true");');
     expect(treasuresCardM600).toContain("syncShelfButtonTitles(shelf);");
 
     // Milestone 602: Valley Chronicle Pinned Story Banner Living Maddie Polish
@@ -3247,5 +3277,45 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-bestiary-odds.ts"));
     expect(matchedBestiaryOdds?.name).toBe("ui-journal-modals");
+
+    // Milestone 616 / Track E19HW: Three pure zero-cycle headroom splits off tied #1 (265-line)
+    // Journal modals (journal-treasures-helpers, journal-cast-card, journal-chronicle-chrome).
+    expect(formatTreasuresHubCount).toBe(formatTreasuresHubCountDirect);
+    expect(isTreasuresDismissKey).toBe(isTreasuresDismissKeyDirect);
+    expect(stepTreasuresShelfIndex).toBe(stepTreasuresShelfIndexDirect);
+    expect(treasuresCardTs.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(treasuresHelpersTs.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(treasuresHelpersTs).not.toMatch(/from\s+["']\.\/journal-treasures-card["']/);
+    expect(treasuresCardTs).toContain('from "./journal-treasures-helpers"');
+    const matchedTreasuresHelpers = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-treasures-helpers.ts"));
+    expect(matchedTreasuresHelpers?.name).toBe("ui-journal-modals");
+
+    expect(CAST_FILTERS).toBe(CAST_FILTERS_DIRECT);
+    expect(stepCastFilter).toBe(stepCastFilterDirect);
+    expect(filterCast).toBe(filterCastDirect);
+    const castM616 = readFileSync("src/ui/journal-cast.ts", "utf8");
+    const castCardM616 = readFileSync("src/ui/journal-cast-card.ts", "utf8");
+    expect(castM616.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(castCardM616.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(castCardM616).not.toMatch(/from\s+["']\.\/journal-cast["']/);
+    expect(castM616).toContain('from "./journal-cast-card"');
+    const matchedCastCard = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-cast-card.ts"));
+    expect(matchedCastCard?.name).toBe("ui-journal-modals");
+
+    expect(HEADER_CHRONICLE_MARKUP).toBe(HEADER_CHRONICLE_MARKUP_DIRECT);
+    const chronicleM616 = readFileSync("src/ui/journal-chronicle.ts", "utf8");
+    const chronicleChromeM616 = readFileSync("src/ui/journal-chronicle-chrome.ts", "utf8");
+    expect(chronicleM616.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(chronicleChromeM616.trimEnd().split("\n").length).toBeLessThan(115);
+    expect(chronicleChromeM616).not.toMatch(/from\s+["']\.\/journal-chronicle["']/);
+    expect(chronicleM616).toContain('from "./journal-chronicle-chrome"');
+    const matchedChronicleChrome = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-chronicle-chrome.ts"));
+    expect(matchedChronicleChrome?.name).toBe("ui-journal-modals");
   });
 });

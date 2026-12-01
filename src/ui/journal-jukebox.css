@@ -113,9 +113,12 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
+  row-gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
 }
+
+.journal-jukebox-title-wrap .journal-meter-bar.is-shelf { margin-left: 0; }
 
 .journal-jukebox-emblem { width: 26px; height: 26px; flex: 0 0 auto; display: block; }
 .journal-jukebox-title {
@@ -205,7 +208,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex: 0 0 auto;
 }
 
@@ -219,6 +222,8 @@
   box-shadow: 0 1.5px 0 #47321f22;
   font: 900 11px/1.2 var(--sticker-font);
 }
+
+.journal-album-filter { padding: 3px 8px; font-size: 10.5px; }
 
 .journal-album-filter[aria-pressed="true"] {
   background: linear-gradient(180deg, #fff5be 0%, #f7d96c 100%);
@@ -428,9 +433,11 @@
   .journal-jukebox-overlay { inset: 8px; }
   .journal-album-btn { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
   .journal-jukebox-card { gap: 5px; padding: 5px 10px 6px; }
+  .journal-jukebox-head { gap: 6px; }
+  .journal-jukebox-title-wrap { gap: 5px; row-gap: 3px; }
   .journal-jukebox-emblem { width: 21px; height: 21px; }
   .journal-jukebox-title { font-size: 13px; }
-  .journal-jukebox-count { max-width: 195px; padding: 1px 8px; font-size: 9.8px; }
+  .journal-jukebox-count { max-width: 185px; padding: 1px 8px; font-size: 9.8px; }
   .journal-album-reset { min-height: 28px; padding: 2px 9px; font-size: 9.8px; }
   .journal-album-filters, .journal-album-tools { gap: 4px; }
   .journal-album-filter, .journal-album-shuffle,
@@ -452,3 +459,12 @@
 :root[data-touch="on"] .journal-album-shuffle,
 :root[data-touch="on"] .journal-album-home-btn,
 :root[data-touch="on"] .journal-jukebox-fav-btn { min-height: 44px; padding: 4px 10px; }
+
+@media (forced-colors: active) {
+  .journal-jukebox-card, .journal-jukebox-count, .journal-album-btn,
+  .journal-album-reset, .journal-album-filter, .journal-album-shuffle,
+  .journal-album-home-btn, .journal-jukebox-fav-btn, .journal-album-track,
+  .journal-jukebox-close { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .journal-album-filter[aria-pressed="true"],
+  .journal-album-track.is-playing { border-color: Highlight; }
+}

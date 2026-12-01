@@ -136,6 +136,10 @@ import {
   weatherAmbienceSpec,
 } from "../../../src/platform/weather-ambience";
 import { resolveSoundtrack, stepJukeboxTrack } from "../../../src/shell/feedback";
+import {
+  albumCategoryCounts,
+  soundtrackTrackPosition,
+} from "../../../src/ui/journal-jukebox-shell";
 import { postcardMetadata, postcardWeatherLabel } from "../../../src/ui/postcard";
 
 const content = loadContent();
@@ -981,5 +985,61 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     );
     expect(jukeboxCardSrc).toContain('prevBtn.title = "Previous soundtrack track (,)";');
     expect(jukeboxCardSrc).toContain('nextBtn.title = "Next soundtrack track (.)";');
+
+    // Grand Landmark Milestone 600: Soundtrack Album live category track counts & 40-track
+    // position ARIA progressbar.
+    const counts = albumCategoryCounts();
+    const categoryKeys = ["town", "interiors", "wilds", "festive", "story"] as const;
+    let sum = 0;
+    for (const cat of categoryKeys) {
+      expect(counts[cat], `category ${cat}`).toBeGreaterThan(0);
+      sum += counts[cat];
+    }
+    expect(sum).toBe(JUKEBOX_ALBUM.length);
+    expect(sum).toBe(40);
+
+    expect(soundtrackTrackPosition(null)).toEqual({ index: 0, total: 40, label: "0/40" });
+    const firstTrack = JUKEBOX_ALBUM[0]?.track;
+    const lastTrack = JUKEBOX_ALBUM[JUKEBOX_ALBUM.length - 1]?.track;
+    expect(firstTrack).toBeDefined();
+    expect(lastTrack).toBeDefined();
+    if (firstTrack !== undefined) {
+      expect(soundtrackTrackPosition(firstTrack)).toEqual({
+        index: 1,
+        total: 40,
+        label: "#01/40",
+      });
+    }
+    if (lastTrack !== undefined) {
+      expect(soundtrackTrackPosition(lastTrack)).toEqual({
+        index: 40,
+        total: 40,
+        label: "#40/40",
+      });
+    }
+
+    const jukeboxShellSrc = readFileSync("src/ui/journal-jukebox-shell.ts", "utf8");
+    const jukeboxCss = readFileSync("src/ui/journal-jukebox.css", "utf8");
+    expect(jukeboxShellSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(jukeboxShellSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(jukeboxShellSrc).toContain(
+      'import { createJournalMeterBar, type JournalMeterBar } from "./journal-meter-bar";',
+    );
+    expect(jukeboxShellSrc).toContain(
+      'titleWrap, "lavender", "Soundtrack album track position"',
+    );
+    expect(jukeboxShellSrc).toContain('trackMeter.root.classList.add("is-inline", "is-shelf");');
+    expect(jukeboxShellSrc).toContain(
+      "treasuresBtn.title = `Open Soundtrack Album (${JUKEBOX_ALBUM.length} original themes)`;",
+    );
+    expect(jukeboxShellSrc).toContain("const pos = soundtrackTrackPosition(activeTrack);");
+    expect(jukeboxShellSrc).toContain("trackMeter.update(pos.index, pos.total, pos.label);");
+    expect(jukeboxCss).toContain(".journal-jukebox-title-wrap .journal-meter-bar.is-shelf");
+    expect(jukeboxCss).toContain("#6b9e56");
+    expect(jukeboxCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(jukeboxCss).toContain("@media (forced-colors: active)");
+    expect(jukeboxCss).toContain("prefers-reduced-motion: reduce");
+    expect(jukeboxCss).toContain('data-reduced-motion="on"');
+    expect(jukeboxCss).toContain("-webkit-touch-callout: none");
   });
 });

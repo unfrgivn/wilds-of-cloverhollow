@@ -5196,4 +5196,151 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke Soundtrack Album counts & 40-track ARIA meter + Treasures shelf tooltips (M600)",
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const verifySoundtrackAndShelf = async (
+        target: typeof page,
+        viewportWidth: number,
+        shotPath: string,
+      ): Promise<void> => {
+        await runQaCommands(target, ["keepsakes on"]);
+        await openMap(target);
+        await target.locator(".journal-treasures-btn").click();
+        const treasures = target.locator(".journal-treasures-card");
+        await expect(treasures).toBeVisible();
+
+        // 1. Every visible Field Treasures Hub shelf launcher carries a live hover title tooltip.
+        const shelfReport = await treasures.evaluate((card) => {
+          const shelf = card.querySelector(".journal-treasures-shelf");
+          if (shelf === null) return { visible: 0, missing: ["missing-shelf"] };
+          const btns = Array.from(shelf.querySelectorAll<HTMLButtonElement>("button")).filter(
+            (btn) => !btn.hidden && btn.offsetParent !== null,
+          );
+          const missing = btns
+            .filter((btn) => (btn.getAttribute("title")?.trim() ?? "") === "")
+            .map((btn) => btn.className || btn.textContent?.trim() || "unnamed");
+          return { visible: btns.length, missing };
+        });
+        expect(shelfReport.visible).toBeGreaterThanOrEqual(10);
+        expect(shelfReport.missing).toEqual([]);
+        await expect(treasures.locator(".journal-album-btn")).toHaveAttribute(
+          "title",
+          "Open Soundtrack Album (40 original themes)",
+        );
+
+        // 2. Open Soundtrack Album -> live category counts & lavender 40-track ARIA progressbar.
+        await treasures.locator(".journal-album-btn").click();
+        const albumCard = target.locator(".journal-jukebox-card");
+        await expect(albumCard).toBeVisible();
+        await expect(albumCard.locator('[data-album-category="town"]')).toHaveText("Town · 8");
+        await expect(albumCard.locator('[data-album-category="interiors"]')).toHaveText(
+          "Homes & Shops · 11",
+        );
+        await expect(albumCard.locator('[data-album-category="wilds"]')).toHaveText("Wilds · 10");
+        await expect(albumCard.locator('[data-album-category="festive"]')).toHaveText(
+          "Festive · 4",
+        );
+        await expect(albumCard.locator('[data-album-category="story"]')).toHaveText(
+          "Story & Battle · 7",
+        );
+
+        const meterRoot = albumCard.locator(
+          '.journal-jukebox-title-wrap [data-meter-tone="lavender"]',
+        );
+        const progressBar = meterRoot.locator('[role="progressbar"]');
+        await expect(meterRoot).toBeVisible();
+        await expect(progressBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(progressBar).toHaveAttribute("aria-valuemax", "40");
+
+        // Click track #01, then step next with real '.' key -> verify live valuenow advancement.
+        await albumCard.locator(".journal-album-track").first().click();
+        await step(target, 2);
+        await expect(progressBar).toHaveAttribute("aria-valuenow", "1");
+        await expect(progressBar).toHaveAttribute("aria-valuetext", /^#01\/40 /);
+        await target.keyboard.press(".");
+        await step(target, 2);
+        await expect(progressBar).toHaveAttribute("aria-valuenow", "2");
+        await expect(progressBar).toHaveAttribute("aria-valuetext", /^#02\/40 /);
+
+        // Step to mid-album track (#15 -> '.' -> #16) so meter fill is rich & unmistakable.
+        await albumCard.locator(".journal-album-track").nth(14).click();
+        await step(target, 2);
+        await expect(progressBar).toHaveAttribute("aria-valuenow", "15");
+        await target.keyboard.press(".");
+        await step(target, 2);
+        await expect(progressBar).toHaveAttribute("aria-valuenow", "16");
+        await expect(progressBar).toHaveAttribute("aria-valuetext", /^#16\/40 /);
+
+        const fit = await albumCard.evaluate((node, vw) => {
+          const meter = node.querySelector<HTMLElement>(
+            '.journal-jukebox-title-wrap [data-meter-tone="lavender"]',
+          );
+          const actions = node.querySelector<HTMLElement>(".journal-jukebox-actions");
+          const cRect = node.getBoundingClientRect();
+          const mRect = meter?.getBoundingClientRect();
+          const aRect = actions?.getBoundingClientRect();
+          const noCollision =
+            mRect !== undefined &&
+            aRect !== undefined &&
+            (mRect.right <= aRect.left + 1 ||
+              mRect.top >= aRect.bottom - 1 ||
+              mRect.bottom <= aRect.top + 1);
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            meterInside: mRect !== undefined && mRect.right <= cRect.right + 1,
+            noCollision,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.meterInside).toBe(true);
+        expect(fit.noCollision).toBe(true);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: shotPath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      };
+
+      // Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await verifySoundtrackAndShelf(page, 1280, "art/review/m600-soundtrack-album-meter-1280.jpg");
+
+      // Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await verifySoundtrackAndShelf(
+          phonePage,
+          874,
+          "art/review/m600-soundtrack-album-meter-874.jpg",
+        );
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

@@ -1,4 +1,4 @@
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import type { TimingGrade } from "./battle-checks-helpers";
 import type { HudInputMode } from "./hud-hints";
 import {
@@ -26,24 +26,21 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
 } {
   // 1. Which-One cup-shuffle board.
   const whichLayer = element("div", "battle-which-one");
-  whichLayer.style.display = "none";
+  setStyle(whichLayer, "display", "none");
   const whichHead = element("div", "battle-which-one-head");
   const whichPhase = element("span", "battle-which-one-phase");
   whichPhase.setAttribute("role", "status");
   whichPhase.setAttribute("aria-live", "polite"); whichPhase.setAttribute("aria-atomic", "true");
   const whichTimer = element("div", "battle-which-one-timer");
   whichTimer.setAttribute("role", "progressbar");
-  whichTimer.setAttribute("aria-valuemin", "0");
-  whichTimer.setAttribute("aria-valuemax", "100");
+  whichTimer.setAttribute("aria-valuemin", "0"); whichTimer.setAttribute("aria-valuemax", "100");
   whichTimer.setAttribute("aria-valuenow", "100");
   whichTimer.setAttribute("aria-label", "Cup pick time remaining");
-  const whichTimeFill = element("div", "battle-which-one-time-fill");
-  whichTimer.append(whichTimeFill);
+  const whichTimeFill = element("div", "battle-which-one-time-fill", whichTimer);
   whichHead.append(whichPhase, whichTimer);
   const whichStage = element("div", "battle-which-one-stage");
-  const whichStar = element("span", "battle-which-one-star");
+  const whichStar = element("span", "battle-which-one-star", whichStage);
   whichStar.setAttribute("aria-hidden", "true");
-  whichStage.append(whichStar);
   let whichStarKey = "";
   const cupCurrentSlot: [number, number, number] = [0, 1, 2];
   const cupNodes = [0, 1, 2].map((cupIdx) => {
@@ -65,11 +62,10 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
 
   // 2. Whack-a-Ticket 5-slot arcade board.
   const whackLayer = element("div", "battle-whack");
-  whackLayer.style.display = "none";
+  setStyle(whackLayer, "display", "none");
   const whackDots = element("div", "battle-whack-dots");
   whackDots.setAttribute("role", "progressbar");
-  whackDots.setAttribute("aria-valuemin", "0");
-  whackDots.setAttribute("aria-valuemax", "1");
+  whackDots.setAttribute("aria-valuemin", "0"); whackDots.setAttribute("aria-valuemax", "1");
   whackDots.setAttribute("aria-valuenow", "0");
   whackDots.setAttribute("aria-label", "Whack hits: 0 of 1");
   const whackDotNodes: HTMLElement[] = [];
@@ -97,23 +93,24 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
 
   return {
     render: (view, renderGrade, inputMode = "keyboard") => {
-      whichLayer.style.display = view?.kind === "which-one" ? "" : "none";
-      whackLayer.style.display = view?.kind === "whack" ? "" : "none";
-      spin.layer.style.display = view?.kind === "spin-snag" ? "" : "none";
+      setStyle(whichLayer, "display", view?.kind === "which-one" ? "" : "none");
+      setStyle(whackLayer, "display", view?.kind === "whack" ? "" : "none");
+      setStyle(spin.layer, "display", view?.kind === "spin-snag" ? "" : "none");
       if (view === null) return;
       const reduced = reducedMotionOn();
 
       if (view.kind === "which-one") {
-        whichLayer.style.left = `${view.x}px`; whichLayer.style.top = `${view.y}px`;
+        setStyle(whichLayer, "left", `${view.x}px`); setStyle(whichLayer, "top", `${view.y}px`);
         setAttribute(whichLayer, "data-phase", view.phase);
         setText(whichPhase, whichOnePhaseLabel(view.phase));
         const timeRatio = view.phase === "pick" ? clamp01(view.time) : 1;
         whichTimer.classList.toggle("is-active", view.phase === "pick");
-        whichTimeFill.style.width = `${timeRatio * 100}%`;
+        setStyle(whichTimeFill, "width", `${timeRatio * 100}%`);
         setAttribute(whichTimer, "aria-valuenow", String(Math.round(timeRatio * 100)));
         const stageW = view.cupSpacing * 2 + view.cupSize + 24;
         const stageH = view.cupSize + 52;
-        whichStage.style.width = `${stageW}px`; whichStage.style.height = `${stageH}px`;
+        setStyle(whichStage, "width", `${stageW}px`);
+        setStyle(whichStage, "height", `${stageH}px`);
         const slotX = (slot: number): number => stageW / 2 + (slot - 1) * view.cupSpacing;
         const baseY = stageH / 2 + 12;
         whichStarKey = syncAtlasArt(whichStar, whichStarKey, view.star);
@@ -124,8 +121,10 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
             ? (view.cupSlots[view.hidingCup] ?? view.hidingCup)
             : view.targetSlot;
           const starSize = Math.round(view.cupSize * 0.54);
-          whichStar.style.width = `${starSize}px`; whichStar.style.height = `${starSize}px`;
-          whichStar.style.left = `${slotX(starSlot)}px`; whichStar.style.top = `${baseY + 8}px`;
+          setStyle(whichStar, "width", `${starSize}px`);
+          setStyle(whichStar, "height", `${starSize}px`);
+          setStyle(whichStar, "left", `${slotX(starSlot)}px`);
+          setStyle(whichStar, "top", `${baseY + 8}px`);
         }
         cupNodes.forEach((node, cupIdx) => {
           const slot = view.cupSlots[cupIdx] ?? cupIdx;
@@ -149,8 +148,9 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
             cy = baseY - 26;
           }
           const btnSize = Math.max(64, view.cupSize);
-          node.button.style.width = `${btnSize}px`; node.button.style.height = `${btnSize}px`;
-          node.button.style.left = `${cx}px`; node.button.style.top = `${cy}px`;
+          setStyle(node.button, "width", `${btnSize}px`);
+          setStyle(node.button, "height", `${btnSize}px`);
+          setStyle(node.button, "left", `${cx}px`); setStyle(node.button, "top", `${cy}px`);
           const pickable = view.phase === "pick" && view.picked === null;
           node.button.disabled = !pickable;
           node.button.classList.toggle("is-cursor", pickable && slot === view.cursor);
@@ -169,7 +169,7 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
       }
 
       if (view.kind === "whack") {
-        whackLayer.style.left = `${view.x}px`; whackLayer.style.top = `${view.y}px`;
+        setStyle(whackLayer, "left", `${view.x}px`); setStyle(whackLayer, "top", `${view.y}px`);
         while (whackDotNodes.length < view.results.length) {
           const dot = element("span", "battle-whack-dot");
           dot.setAttribute("aria-hidden", "true");
@@ -189,15 +189,17 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
         setAttribute(whackDots, "aria-label", `Whack hits: ${hits} of ${view.results.length}`);
         const slotPx = Math.max(48, view.slotSize);
         const boardPx = view.spread * 2 + slotPx + 18;
-        whackBoard.style.width = `${boardPx}px`; whackBoard.style.height = `${boardPx}px`;
+        setStyle(whackBoard, "width", `${boardPx}px`);
+        setStyle(whackBoard, "height", `${boardPx}px`);
         const center = boardPx / 2;
         whackSlots.forEach((entry) => {
           const isActive = view.activeSlot === entry.meta.slot;
           const isHit = view.lastSwing?.slot === entry.meta.slot && view.lastSwing.hit;
           const isMiss = view.lastSwing?.slot === entry.meta.slot && !view.lastSwing.hit;
-          entry.button.style.width = `${slotPx}px`; entry.button.style.height = `${slotPx}px`;
-          entry.button.style.left = `${center + entry.meta.dx * view.spread}px`;
-          entry.button.style.top = `${center + entry.meta.dy * view.spread}px`;
+          setStyle(entry.button, "width", `${slotPx}px`);
+          setStyle(entry.button, "height", `${slotPx}px`);
+          setStyle(entry.button, "left", `${center + entry.meta.dx * view.spread}px`);
+          setStyle(entry.button, "top", `${center + entry.meta.dy * view.spread}px`);
           entry.button.classList.toggle("is-active", isActive);
           entry.button.classList.toggle("is-hit", isHit);
           entry.button.classList.toggle("is-miss", isMiss);

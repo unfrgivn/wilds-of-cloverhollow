@@ -1942,6 +1942,7 @@ describe("minigame records, popups, and trophy ledger", () => {
       "src/ui/mole.ts",
       "src/ui/mole-stage.ts",
       "src/ui/comet.ts",
+      "src/ui/comet-stage.ts",
       "src/ui/cook.ts",
       "src/ui/skee.ts",
       "src/ui/skee-stage.ts",
@@ -2004,14 +2005,24 @@ describe("minigame records, popups, and trophy ledger", () => {
       .find((g) => g.test.test("/src/ui/mole-stage.ts"));
     expect(matchedMoleStage?.name).toBe("ui-minigames");
 
-    // 4. Comet Cruise (`comet.ts`)
+    // 4. Comet Cruise (`comet.ts` + zero-cycle `comet-stage.ts`, Milestone 633 / Track E19IE)
     const cometSrc = sources["src/ui/comet.ts"] ?? "";
-    expect(cometSrc).toContain('hud.setAttribute("role", "status")');
-    expect(cometSrc).toContain('hud.setAttribute("aria-live", "polite")');
-    expect(cometSrc).toContain('hud.setAttribute("aria-atomic", "true")');
+    const cometStageSrc = sources["src/ui/comet-stage.ts"] ?? "";
+    expect(cometStageSrc).toContain('hud.setAttribute("role", "status")');
+    expect(cometStageSrc).toContain('hud.setAttribute("aria-live", "polite")');
+    expect(cometStageSrc).toContain('hud.setAttribute("aria-atomic", "true")');
+    expect(cometStageSrc).toContain('lines.setAttribute("aria-hidden", "true")');
     expect(cometSrc).toContain(
       'setAttribute(hud, "aria-label", `Stars ${view.caught}, ${view.left} left`)',
     );
+    expect(cometSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(cometStageSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(cometStageSrc).not.toMatch(/from\s+["']\.\/comet["']/);
+    expect(cometSrc).toContain('from "./comet-stage"');
+    const matchedCometStage = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/comet-stage.ts"));
+    expect(matchedCometStage?.name).toBe("ui-minigames");
 
     // 5. Clubhouse Microwave (`cook.ts`)
     const cookSrc = sources["src/ui/cook.ts"] ?? "";

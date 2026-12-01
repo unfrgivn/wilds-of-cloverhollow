@@ -20796,5 +20796,35 @@ Sound follow-ups from Milestone 37:
   `battle-core` (`0` snapshot diffs!), and 32/32 Chromium `battle-systems` +
   `accessibility-ui` (`0` DOM churn, `0` dirtied review shots).
 
+## Milestone 663: Expand Live Valley Games Challenger Pace Pill to Chef Mateo's Taco Truck (`"taco"` — 5/7 Live Pace + Expression-Reactive Fae Medallion) & Star-Rank ARIA 1.2 Progressbar Parity (`src/ui/arcade-challenger.ts`, `src/ui/arcade-challenger.css`) **Status:** ✅ Completed (2026-12-01)
+- Brings Fae's live top-right Challenger Pace Pill out of Cloverhollow Arcade and into
+  Town Plaza's **Chef Mateo's Taco Truck** (5/7 live Valley Games pace tracking: Skee-Ball,
+  Boop-a-Mole, Comet Cruise, Claw Machine, and Taco Truck) while unifying all 4-of-4
+  star-rank surfaces onto W3C ARIA 1.2 `role="progressbar"`:
+  - **Taco Truck Live Challenger Pace & Star-Rank ARIA Progressbar (`arcade-challenger.ts`
+    `144 <= 165`, `arcade-challenger.css` `104`, zero `.style.`):** widened
+    `ArcadeChallengerGame` (`| "taco"`), wired live `view.score` against `[100, 300, 500]`
+    thresholds with concise `"Taco Truck"` title & full `"Chef Mateo's Taco Truck"`
+    `ariaLabel`, live Fae expressions (`ready -> neutral`, `serving -> determined`,
+    `oopsTicks > 0` / low timer -> `worried`, `order-clear` / `score >= 500` -> `happy` +
+    `★ 3-Star Pace!`), clean hide on `phase === "result"`, and upgraded
+    `.arcade-challenger-stars` to W3C ARIA 1.2 `role="progressbar"` (`0..3 ★`,
+    `aria-valuetext`), verified non-overlapping across `1280×720` and `874×402` via `vision`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m663-taco-challenger-pace-1280.jpg` and
+  `m663-taco-challenger-pace-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 429 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.44 kB`, max non-vendor
+  `438.44 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 21/21 Chromium & WebKit
+  `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs,
+  `0` dirtied review shots).
+
 
 

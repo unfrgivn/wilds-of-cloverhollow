@@ -1692,15 +1692,13 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
   });
 
-  it("projects Live Arcade Challenger Pace Pill across all 4 Arcade Cabinets cleanly", () => {
+  it("projects Live Challenger Pace Pill across all 4 Arcade Cabinets & Taco Truck", () => {
     const baseState = createState(world, { area: "arcade", spawn: "door", seed: 1 });
-    // 1. Strictly null on null, phase === "result", and non-arcade minigames (fish/cook/taco).
+    // 1. Strictly null on null, phase === "result", and cook/fish minigames.
     expect(projectArcadeChallenger(null)).toBeNull();
     expect(projectArcadeChallenger(cookView(world, newCook("nuggets")))).toBeNull();
     expect(projectArcadeChallenger(fishView(world, baseState, newFish(world.arcade.fish))))
       .toBeNull();
-    const [tacoGame] = newTaco(world.arcade.taco, baseState);
-    expect(projectArcadeChallenger(tacoView(world, tacoGame))).toBeNull();
 
     // 2. Skee-Ball (thresholds 50 / 150 / 250 pts): 0★ -> worried last ball -> 1★ -> 2★ -> 3★.
     const skee0 = skeeView(world, newSkee(world.arcade.skee));
@@ -1787,20 +1785,71 @@ describe("minigame records, popups, and trophy ledger", () => {
     });
     expect(projectArcadeChallenger({ ...clawReady, phase: "result" }, 1, 13)).toBeNull();
 
-    // 6. Architecture, chunk routing, CSS a11y floor (104 CSS files), and non-shrinking keyframes.
+    // 6. Chef Mateo's Taco Truck (thresholds 100 / 300 / 500 pts): ready -> serving -> oops/low
+    // timer -> order-clear -> 2★ -> 3★ champion -> null on result.
+    const [tacoGame] = newTaco(world.arcade.taco, baseState);
+    const tacoReady = tacoView(world, tacoGame);
+    expect(projectArcadeChallenger(tacoReady)).toEqual({
+      game: "taco", title: "Taco Truck", score: 0, targetMax: 500, stars: 0, starPips: "☆☆☆",
+      goalText: "Next ★: 100 pts", percent: 0, expression: "neutral", champion: false,
+      ariaLabel: "Chef Mateo's Taco Truck star pace: 0 of 500 pts (0 of 3 stars)",
+    });
+    expect(projectArcadeChallenger({ ...tacoReady, phase: "serving" })?.expression)
+      .toBe("determined");
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "serving", score: 120, oopsTicks: 10,
+    })?.expression).toBe("worried");
+    const lowThreshold = Math.ceil(tacoReady.timeMax * 0.25);
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "serving", timeLeft: lowThreshold,
+    })?.expression).toBe("worried");
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "serving", timeLeft: lowThreshold + 1,
+    })?.expression).toBe("determined");
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "serving", score: 100, timeLeft: lowThreshold,
+    })?.expression).toBe("determined");
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "order-clear", score: 120,
+    })).toMatchObject({
+      stars: 1, starPips: "★☆☆", percent: 24, goalText: "Next ★★: 300 pts",
+      expression: "happy", champion: false,
+    });
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "serving", score: 350,
+    })).toMatchObject({
+      stars: 2, starPips: "★★☆", percent: 70, goalText: "Next ★★★: 500 pts",
+      expression: "determined", champion: false,
+    });
+    expect(projectArcadeChallenger({
+      ...tacoReady, phase: "serving", score: 500, oopsTicks: 5,
+    })).toMatchObject({
+      stars: 3, starPips: "★★★", percent: 100, goalText: "★ 3-Star Pace!",
+      expression: "happy", champion: true,
+    });
+    expect(projectArcadeChallenger({ ...tacoReady, phase: "result", score: 500 })).toBeNull();
+
+    // 7. Architecture, ARIA 1.2 star progressbar, zero .style., chunk routing, CSS a11y floor.
     const tsSrc = readFileSync("src/ui/arcade-challenger.ts", "utf8");
     const cssSrc = readFileSync("src/ui/arcade-challenger.css", "utf8");
     const arcadeSrc = readFileSync("src/ui/arcade.ts", "utf8");
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
     expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(105);
     expect(arcadeSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(148);
+    expect(tsSrc).not.toMatch(/\.style\./);
+    expect(tsSrc).toContain('setAttribute(starsNode, "role", "progressbar")');
+    expect(tsSrc).toContain('setAttribute(starsNode, "aria-valuemax", "3")');
+    expect(tsSrc).toContain('setAttribute(starsNode, "aria-valuetext", `${data.stars}/3 stars`)');
     expect(tsSrc).toContain('"role", "progressbar"');
     expect(tsSrc).toContain('"aria-valuemin"');
     expect(tsSrc).toContain('"aria-valuemax"');
     expect(tsSrc).toContain('"aria-valuenow"');
     expect(tsSrc).toContain('"aria-valuetext"');
     expect(tsSrc).toContain('"aria-label"');
-    expect(tsSrc).not.toMatch(/from\s+["']\.\/(?:arcade|skee|mole|comet|claw|arcade-trophy)["']/);
+    expect(tsSrc).not.toMatch(
+      /from\s+["']\.\/(?:arcade|skee|mole|comet|claw|taco|arcade-trophy)["']/,
+    );
     expect(arcadeSrc).toContain("createArcadeChallengerPill");
 
     const uiCssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));

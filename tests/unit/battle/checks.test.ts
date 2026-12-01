@@ -66,6 +66,18 @@ import {
   type Wild,
 } from "../../../src/core";
 import {
+  stepEcho as stepEchoSteps,
+  stepPeekaboo as stepPeekabooSteps,
+  stepTrace as stepTraceSteps,
+  toEchoNote as toEchoNoteSteps,
+} from "../../../src/core/checks-steps";
+import {
+  stepEcho as stepEchoMidDirect,
+  stepPeekaboo as stepPeekabooMidDirect,
+  stepTrace as stepTraceMidDirect,
+  toEchoNote as toEchoNoteMidDirect,
+} from "../../../src/core/checks-steps-mid";
+import {
   WHACK_SLOTS,
   checkDrawsV2,
   gentleCheckV2Spec,
@@ -875,5 +887,21 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/checks-v2-spec.ts"));
     expect(matchedChecksV2Spec?.name).toBe("core-engine");
+
+    // Milestone 599 / Track E19HP: Pure zero-cycle checks-steps-mid.ts headroom split.
+    expect(stepPeekabooSteps).toBe(stepPeekabooMidDirect);
+    expect(stepEchoSteps).toBe(stepEchoMidDirect);
+    expect(toEchoNoteSteps).toBe(toEchoNoteMidDirect);
+    expect(stepTraceSteps).toBe(stepTraceMidDirect);
+    const checksStepsSrc = readFileSync("src/core/checks-steps.ts", "utf8");
+    const checksStepsMidSrc = readFileSync("src/core/checks-steps-mid.ts", "utf8");
+    expect(checksStepsSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(checksStepsMidSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(checksStepsMidSrc).not.toMatch(/from\s+["']\.\/checks-steps["']/);
+    expect(checksStepsSrc).toContain('from "./checks-steps-mid"');
+    const matchedChecksStepsMid = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/checks-steps-mid.ts"));
+    expect(matchedChecksStepsMid?.name).toBe("core-engine");
   });
 });

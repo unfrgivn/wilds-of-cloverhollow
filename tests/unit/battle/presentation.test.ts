@@ -108,6 +108,18 @@ import {
   fluteNoteIcon as fluteNoteIconDirect,
   talkChoicesShown as talkChoicesShownDirect,
 } from "../../../src/ui/battle-hud-icons";
+import {
+  checkMechanicLabel as checkMechanicLabelReexport,
+  formatPeekOddsNote as formatPeekOddsNoteReexport,
+  formatPeekStatusNote as formatPeekStatusNoteReexport,
+  stepMultiFoeTargetIndex as stepMultiFoeTargetIndexReexport,
+} from "../../../src/ui/battle-peek";
+import {
+  checkMechanicLabel as checkMechanicLabelDirect,
+  formatPeekOddsNote as formatPeekOddsNoteDirect,
+  formatPeekStatusNote as formatPeekStatusNoteDirect,
+  stepMultiFoeTargetIndex as stepMultiFoeTargetIndexDirect,
+} from "../../../src/ui/battle-peek-format";
 import { createBattlePeekCard, formatFoePlateTooltip } from "../../../src/ui/battle-foes";
 import {
   createBattlePeekCard as createBattlePeekCardDirect,
@@ -2919,5 +2931,22 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     expect(rewardSrc).toContain('if (card.hasAttribute("title")) card.removeAttribute("title");');
     expect(foesSrc).toContain('track.setAttribute("aria-valuetext", "100% fizz");');
     expect(foesSrc).toContain('setAttribute(plate.track, "aria-valuetext", `${fizzPct}% fizz`);');
+
+    // Milestone 599 / Track E19HP: Pure zero-cycle, DOM-free battle-peek-format.ts split.
+    expect(formatPeekStatusNoteReexport).toBe(formatPeekStatusNoteDirect);
+    expect(formatPeekOddsNoteReexport).toBe(formatPeekOddsNoteDirect);
+    expect(stepMultiFoeTargetIndexReexport).toBe(stepMultiFoeTargetIndexDirect);
+    expect(checkMechanicLabelReexport).toBe(checkMechanicLabelDirect);
+    const peekModSrc = readFileSync("src/ui/battle-peek.ts", "utf8");
+    const peekFormatSrc = readFileSync("src/ui/battle-peek-format.ts", "utf8");
+    expect(peekModSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(peekFormatSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(peekFormatSrc).not.toMatch(/from\s+["']\.\/battle-peek["']/);
+    expect(peekFormatSrc).not.toMatch(/\b(?:window|document|HTMLElement|Element)\b/);
+    expect(peekModSrc).toContain('from "./battle-peek-format"');
+    const matchedPeekFormat = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-peek-format.ts"));
+    expect(matchedPeekFormat?.name).toBe("ui-overlays");
   });
 });

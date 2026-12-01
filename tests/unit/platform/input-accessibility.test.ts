@@ -2179,6 +2179,30 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       '(freshUnshifted && event.code === "KeyF" && host.openFullscreenMap?.() === true)',
     );
 
+    // Milestone 599 / Track E19HP: Desktop Photo Mode Studio Control Bar & Postcard Album Bar
+    // Horizontal Roving Keyboard Navigation via shared stepToolbarButtonFocus.
+    const postcardFrameBarSrc = readFileSync("src/ui/postcard-frame-bar.ts", "utf8");
+    expect(postcardFrameBarSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(postcardFrameBarSrc).toContain(
+      'import { stepToolbarButtonFocus } from "./journal-nav-keys";',
+    );
+    expect(postcardFrameBarSrc).toContain(
+      "function wireBarRovingFocus(bar: HTMLElement, buttons: readonly HTMLButtonElement[]): void",
+    );
+    expect(postcardFrameBarSrc).toContain(
+      "if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;",
+    );
+    expect(postcardFrameBarSrc).toContain(
+      "if (stepToolbarButtonFocus(buttons, document.activeElement, event.key)) {",
+    );
+    expect(postcardFrameBarSrc).toContain(
+      "wireBarRovingFocus(bar, [...buttons.values(), stampBtn]);",
+    );
+    expect(postcardFrameBarSrc).toContain(
+      "wireBarRovingFocus(bar, [...chips.values(), stampChip, " +
+        "gridBtn, weatherBtn, snapBtn, closeBtn]);",
+    );
+
     expect(violations).toEqual([]);
   });
 });

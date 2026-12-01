@@ -26,6 +26,8 @@ import {
 import { loadContent, parseGroundManifest } from "../../../src/content/load";
 import * as progressionParsersMod from "../../../src/content/progression-parsers";
 import * as progressionTreatsMod from "../../../src/content/progression-treats";
+import * as worldParsersMod from "../../../src/content/world-parsers";
+import * as worldTunablesParsersMod from "../../../src/content/world-tunables-parsers";
 import { parsePropCatalogue } from "../../../src/content/props";
 import { endingContentErrors, miloArcIntegrityErrors } from "../../../src/content/story-checks";
 import {
@@ -1092,5 +1094,19 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/content/progression-treats.ts"));
     expect(matchedProgTreats?.name).toBe("world-content");
+
+    // Milestone 657 / Track E19IP: pure zero-cycle world-tunables-parsers.ts split.
+    expect(worldParsersMod.parseTunables).toBe(worldTunablesParsersMod.parseTunables);
+    expect(worldParsersMod.parseLands).toBe(worldTunablesParsersMod.parseLands);
+    const worldParsersSrc = readFileSync("src/content/world-parsers.ts", "utf8");
+    const worldTunablesSrc = readFileSync("src/content/world-tunables-parsers.ts", "utf8");
+    expect(worldParsersSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(worldTunablesSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(worldTunablesSrc).not.toMatch(/from\s+["']\.\/world-parsers["']/);
+    expect(worldParsersSrc).toContain('from "./world-tunables-parsers"');
+    const matchedWorldTunables = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/content/world-tunables-parsers.ts"));
+    expect(matchedWorldTunables?.name).toBe("world-content");
   });
 });

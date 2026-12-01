@@ -65,6 +65,7 @@ import {
   classifyDefenseVfx,
   emitBattleDefenseVfx,
 } from "../../../src/render/battle-vfx-defense";
+import * as battleVfxDefenseTints from "../../../src/render/battle-vfx-defense-tints";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
 import { computeOverworldHealBurst } from "../../../src/render/overworld-heal-vfx";
 import { TOOL_BURST_TINTS } from "../../../src/render/overworld-tool-vfx";
@@ -4352,5 +4353,20 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         expect(src, `${file} uses setStyle(`).toContain("setStyle(");
         expect(src, `${file} zero direct .style.`).not.toContain(".style.");
       }
+
+      // 16. Milestone 657 / Track E19IP: pure zero-cycle battle-vfx-defense-tints.ts split.
+      expect(DEFENSE_VFX_TINTS).toBe(battleVfxDefenseTints.DEFENSE_VFX_TINTS);
+      expect(classifyDefenseVfx).toBe(battleVfxDefenseTints.classifyDefenseVfx);
+      const defMainSrc = readFileSync("src/render/battle-vfx-defense.ts", "utf8");
+      const defTintsSrc = readFileSync("src/render/battle-vfx-defense-tints.ts", "utf8");
+      expect(defMainSrc.trimEnd().split("\n").length).toBeLessThan(155);
+      expect(defTintsSrc.trimEnd().split("\n").length).toBeLessThan(130);
+      expect(defTintsSrc).not.toMatch(/from\s+["']\.\/battle-vfx-defense["']/);
+      expect(defTintsSrc).not.toMatch(/pixi\.js|\b(?:document|window|HTMLElement)\b/);
+      expect(defMainSrc).toContain('from "./battle-vfx-defense-tints"');
+      const matchedDefTints = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/battle-vfx-defense-tints.ts"));
+      expect(matchedDefTints?.name).toBe("render-engine");
     });
 });

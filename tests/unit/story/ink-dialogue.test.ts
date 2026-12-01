@@ -15,6 +15,8 @@ import {
   type StoryFetcher,
 } from "../../../src/content/load";
 import { parseScript } from "../../../src/content/script";
+import * as storyMiloChecksMod from "../../../src/content/story-milo-checks";
+import * as storyMiloSpecsMod from "../../../src/content/story-milo-specs";
 import {
   blankInput,
   createInkState,
@@ -695,5 +697,19 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/portraits-catalog.ts"));
     expect(matchedPortraitsCatalog?.name).toBe("ui-overlays");
+
+    // Milestone 657 / Track E19IP: pure zero-cycle story-milo-specs.ts split.
+    expect(storyMiloChecksMod.MILO_FORESHADOW_BEATS).toBe(storyMiloSpecsMod.MILO_FORESHADOW_BEATS);
+    expect(storyMiloChecksMod.MINIBOSS_VIGNETTES).toBe(storyMiloSpecsMod.MINIBOSS_VIGNETTES);
+    const storyMiloChecksSrc = readFileSync("src/content/story-milo-checks.ts", "utf8");
+    const storyMiloSpecsSrc = readFileSync("src/content/story-milo-specs.ts", "utf8");
+    expect(storyMiloChecksSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(storyMiloSpecsSrc.trimEnd().split("\n").length).toBeLessThan(90);
+    expect(storyMiloSpecsSrc).not.toMatch(/from\s+["']\.\/story-milo-checks["']/);
+    expect(storyMiloChecksSrc).toContain('from "./story-milo-specs"');
+    const matchedStoryMiloSpecs = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/content/story-milo-specs.ts"));
+    expect(matchedStoryMiloSpecs?.name).toBe("world-content");
   });
 });

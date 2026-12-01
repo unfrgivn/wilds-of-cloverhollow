@@ -1,4 +1,5 @@
 import type { Point, WhackSlot } from "../core";
+import { isUiReducedMotion } from "../platform/reduced-motion";
 import type { AtlasImage } from "./atlas";
 import type { TimingGrade } from "./battle-checks-helpers";
 import type { HudInputMode } from "./hud-hints";
@@ -124,9 +125,7 @@ export function imageKey(image: AtlasImage | null): string {
 }
 
 export function reducedMotionOn(): boolean {
-  return document.documentElement.dataset.reducedMotion === "on" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  return isUiReducedMotion();
 }
 
 export type AccessiblePointerEvent = { preventDefault: () => void; stopPropagation: () => void };

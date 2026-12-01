@@ -94,6 +94,14 @@ import {
   whackSwingFromInput as whackSwingFromInputDirect,
 } from "../../../src/core/checks-v2-spec";
 import {
+  TRACE_BRUSH_COLORS,
+  emitTraceBrushVfx,
+} from "../../../src/render/battle-vfx-checks";
+import {
+  TRACE_BRUSH_COLORS as TRACE_BRUSH_COLORS_DIRECT,
+  emitTraceBrushVfx as emitTraceBrushVfxDirect,
+} from "../../../src/render/battle-vfx-trace";
+import {
   WHACK_VFX_COLORS,
   emitWhackVfx,
 } from "../../../src/render/battle-vfx-checks-v2";
@@ -903,5 +911,21 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/checks-steps-mid.ts"));
     expect(matchedChecksStepsMid?.name).toBe("core-engine");
+
+    // Milestone 609 / Track E19HT: Pure zero-cycle Pixi-free battle-vfx-trace.ts headroom split.
+    expect(TRACE_BRUSH_COLORS).toBe(TRACE_BRUSH_COLORS_DIRECT);
+    expect(emitTraceBrushVfx).toBe(emitTraceBrushVfxDirect);
+    const vfxChecksSrc = readFileSync("src/render/battle-vfx-checks.ts", "utf8");
+    const vfxTraceSrc = readFileSync("src/render/battle-vfx-trace.ts", "utf8");
+    expect(vfxChecksSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(vfxTraceSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(vfxTraceSrc).not.toMatch(/from\s+["']\.\/battle-vfx-checks["']/);
+    expect(vfxTraceSrc).not.toContain("pixi.js");
+    expect(vfxTraceSrc).not.toMatch(/\b(?:document|window)\b/);
+    expect(vfxChecksSrc).toContain('from "./battle-vfx-trace"');
+    const matchedVfxTrace = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-vfx-trace.ts"));
+    expect(matchedVfxTrace?.name).toBe("render-engine");
   });
 });

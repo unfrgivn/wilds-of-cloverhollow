@@ -76,6 +76,7 @@ export function createSupplyPill(kind: keyof typeof supplyMarkup, label: string)
 
 export function createJournalHeaderChrome(): JournalHeaderChrome {
   const book = element("section", "journal-book");
+  book.setAttribute("role", "dialog"); book.setAttribute("aria-modal", "true");
   book.setAttribute("aria-label", "Journal"); book.hidden = true;
   const label = element("div", "journal-label"); label.textContent = "JOURNAL";
   const close = makeJournalButton("journal-close", "Close journal", "×");

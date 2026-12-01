@@ -2255,6 +2255,27 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(titleAriaSrc).toContain('buttons.setAttribute("role", "listbox");');
     expect(titleAriaSrc).toContain('buttons.setAttribute("aria-label", "Confirm new game");');
 
+    // Milestone 609 / Track E19HT: Main Journal W3C ARIA 1.2 role="dialog" + aria-modal="true"
+    // closure & permanent whole-repo modal dialog accessibility gate across all src/**/*.ts.
+    expect(journalChromeSrc).toContain('book.setAttribute("role", "dialog");');
+    expect(journalChromeSrc).toContain('book.setAttribute("aria-modal", "true");');
+    expect(journalChromeSrc).toContain('book.setAttribute("aria-label", "Journal");');
+    const modalDialogRe = new RegExp(
+      'role",\\s*"(?:alert)?dialog"|role:\\s*"(?:alert)?dialog"|' +
+        'setRegion\\([^)]*,\\s*"(?:alert)?dialog"',
+    );
+    const modalDialogFiles: string[] = [];
+    for (const file of walkTs("src").sort()) {
+      const code = stripComments(readFileSync(file, "utf8"));
+      if (!modalDialogRe.test(code)) continue;
+      modalDialogFiles.push(file);
+      if (!/aria-modal/.test(code) || !/aria-label(?:ledby)?/.test(code)) {
+        violations.push(`${file}:aria-modal-dialog`);
+      }
+    }
+    expect(modalDialogFiles.length).toBeGreaterThanOrEqual(35);
+    expect(modalDialogFiles).toContain("src/ui/journal-chrome.ts");
+
     expect(violations).toEqual([]);
   });
 });

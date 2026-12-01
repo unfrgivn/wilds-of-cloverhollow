@@ -103,12 +103,12 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const stepPanel = element("div", "discovery-step-panel", card);
   stepPanel.hidden = true;
   const stepProgress = element("div", "discovery-step-progress", stepPanel);
-  stepProgress.setAttribute("role", "progressbar");
+  stepProgress.setAttribute("role", "progressbar"); stepProgress.hidden = true;
   stepProgress.setAttribute("aria-valuemin", "1");
   stepProgress.setAttribute("aria-valuemax", "3");
   stepProgress.setAttribute("aria-valuenow", "1");
+  stepProgress.setAttribute("aria-valuetext", "Step 1 of 3");
   stepProgress.setAttribute("aria-label", "Walkthrough step 1 of 3");
-  stepProgress.hidden = true;
   const stepProgressFill = element("span", "discovery-step-progress-fill", stepProgress);
   stepProgressFill.setAttribute("aria-hidden", "true");
   const stepHeader = element("div", "discovery-step-header", stepPanel);
@@ -123,9 +123,8 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   backBtn.type = "button"; backBtn.textContent = "← Back"; backBtn.hidden = true;
   backBtn.title = "Previous walkthrough step (← / [)";
   const stepDots = element("div", "discovery-step-dots", navRow);
-  stepDots.setAttribute("role", "tablist");
+  stepDots.setAttribute("role", "tablist"); stepDots.hidden = true;
   stepDots.setAttribute("aria-label", "Walkthrough steps");
-  stepDots.hidden = true;
   const dismissBtn = element("button", "discovery-dismiss-btn", navRow);
   dismissBtn.type = "button"; dismissBtn.textContent = "Got it!";
   dismissBtn.title = "Next step or close (Enter / Space)";
@@ -214,12 +213,14 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
       desc.hidden = true; control.hidden = true;
       stepCounter.hidden = false; setText(stepCounter, step.counter);
       stepPanel.hidden = false;
-      const total = Math.max(1, step.total);
-      const current = step.index + 1;
+      const total = Math.max(1, step.total), current = step.index + 1;
+      const stepTitle = `Walkthrough step ${current} of ${total}`;
       stepProgress.hidden = false;
       setAttribute(stepProgress, "aria-valuemax", String(total));
       setAttribute(stepProgress, "aria-valuenow", String(current));
-      setAttribute(stepProgress, "aria-label", `Walkthrough step ${current} of ${total}`);
+      setAttribute(stepProgress, "aria-valuetext", `Step ${current} of ${total}`);
+      setAttribute(stepProgress, "aria-label", stepTitle);
+      setAttribute(stepProgress, "title", stepTitle);
       setStyle(stepProgressFill, "width", `${Math.round((current / total) * 100)}%`);
       setAttribute(stepPanel, "data-input-mode", view.inputMode);
       setText(stepBadge, step.badge); setText(stepHeading, step.heading);
@@ -236,7 +237,7 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
         setAttribute(dot, "aria-selected", index === step.index ? "true" : "false");
         const stepLabel = step.headings[index] ?? `Step ${index + 1}`;
         setAttribute(dot, "aria-label", `Step ${index + 1} of ${step.total}: ${stepLabel}`);
-        setAttribute(dot, "title", `Step ${index + 1} (${index + 1})`);
+        dot.title = `${stepLabel} (${index + 1})`;
       }
     } else {
       desc.hidden = false; control.hidden = false;

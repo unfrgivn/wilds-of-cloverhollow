@@ -630,5 +630,25 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(creditsSrc).toContain(
       'postcardFigure.title = "Click or press P/S to save · 1–4 / [/] Frame · T Stamp";',
     );
+
+    // Milestone 588: Save Bookmarks & Discovery Walkthrough aria-valuetext & step-dot tooltips.
+    const masterySrc = readFileSync("src/ui/save-bookmarks-mastery.ts", "utf8");
+    const discoverySrc = readFileSync("src/ui/discovery-card.ts", "utf8");
+    expect(masterySrc.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(masterySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(discoverySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(masterySrc).toContain('setAttribute(track, "aria-valuetext", "0% Valley Mastery");');
+    expect(masterySrc).toContain('setAttribute(track, "title", "Valley Mastery: 0%");');
+    expect(masterySrc).toContain('setAttribute(nodes.level, "title", `Party Level ${lv}`);');
+    expect(masterySrc).toContain(
+      'setAttribute(nodes.track, "aria-valuetext", `${pct}% Valley Mastery`);',
+    );
+    expect(masterySrc).toContain('setAttribute(nodes.track, "title", `Valley Mastery: ${pct}%`);');
+    expect(discoverySrc).toContain('stepProgress.setAttribute("aria-valuetext", "Step 1 of 3");');
+    expect(discoverySrc).toContain(
+      'setAttribute(stepProgress, "aria-valuetext", `Step ${current} of ${total}`);',
+    );
+    expect(discoverySrc).toContain('setAttribute(stepProgress, "title", stepTitle);');
+    expect(discoverySrc).toContain("dot.title = `${stepLabel} (${index + 1})`;");
   });
 });

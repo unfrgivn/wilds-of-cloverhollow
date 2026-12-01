@@ -971,5 +971,15 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     expect(vizSrc).toContain("const jumpLabel = `Play pinned room record: ${title} (R)`;");
     expect(vizSrc).toContain('setAttribute(jumpBtn, "aria-label", jumpLabel);');
     expect(vizSrc).toContain('setAttribute(jumpBtn, "title", jumpLabel);');
+
+    // Milestone 588: Soundtrack Album 40-track BPM & transport hover tooltips.
+    const jukeboxCardSrc = readFileSync("src/ui/journal-jukebox-card.ts", "utf8");
+    expect(jukeboxCardSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(jukeboxCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(jukeboxCardSrc).toContain(
+      "btn.title = `Play track ${numLabel}: ${meta.title} (${meta.region} · ${liner.bpm} BPM)`;",
+    );
+    expect(jukeboxCardSrc).toContain('prevBtn.title = "Previous soundtrack track (,)";');
+    expect(jukeboxCardSrc).toContain('nextBtn.title = "Next soundtrack track (.)";');
   });
 });

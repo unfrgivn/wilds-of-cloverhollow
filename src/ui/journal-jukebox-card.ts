@@ -85,10 +85,12 @@ export function buildTrackCard(
   onSelect: (track: JukeboxTrack) => void,
 ): TrackCardRef {
   const numLabel = String(meta.number).padStart(2, "0");
+  const liner = scoreLinerNote(meta.track);
   const btn = makeButton(
     "journal-album-track",
     `Play track ${numLabel}: ${meta.title} (${meta.region})`,
   );
+  btn.title = `Play track ${numLabel}: ${meta.title} (${meta.region} · ${liner.bpm} BPM)`;
   setAttribute(btn, "role", "listitem");
   setAttribute(btn, "data-track", meta.track);
   setAttribute(btn, "data-category", meta.category);
@@ -115,8 +117,7 @@ export function buildTrackCard(
   favTag.hidden = true;
   element("span", "journal-album-region", badges).textContent = meta.region;
   element("span", "journal-album-mood", copy).textContent = meta.mood;
-  element("span", "journal-album-track-liner", copy).textContent =
-    scoreLinerNote(meta.track).summary;
+  element("span", "journal-album-track-liner", copy).textContent = liner.summary;
   btn.addEventListener("click", () => onSelect(meta.track));
   return { meta, btn, playingPill, homeTag, favTag };
 }
@@ -138,9 +139,11 @@ export function createAlbumTransportButtons(
   onStep: (delta: -1 | 1) => void,
 ): { prevBtn: HTMLButtonElement; nextBtn: HTMLButtonElement } {
   const prevBtn = makeButton("journal-jukebox-transport", "Previous soundtrack track", "‹");
+  prevBtn.title = "Previous soundtrack track (,)";
   setAttribute(prevBtn, "data-transport", "prev");
   prevBtn.addEventListener("click", () => onStep(-1));
   const nextBtn = makeButton("journal-jukebox-transport", "Next soundtrack track", "›");
+  nextBtn.title = "Next soundtrack track (.)";
   setAttribute(nextBtn, "data-transport", "next");
   nextBtn.addEventListener("click", () => onStep(1));
   return { prevBtn, nextBtn };

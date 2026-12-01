@@ -18987,5 +18987,43 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 589: Postcard Scrapbook Shared Rose-Gold ARIA 1.2 Capacity Progressbar & Lightbox/Tile Tooltips (`src/ui/journal-postcards-filters.{ts,css}`, `src/ui/journal-postcards.ts`) + Soundtrack Album 40-Track BPM & Transport Tooltips (`src/ui/journal-jukebox-card.ts`) + Save Bookmarks & Discovery Walkthrough `aria-valuetext` & Step-Dot Tooltips (`src/ui/save-bookmarks-mastery.ts`, `src/ui/discovery-card.ts`) **Status:** ✅ Completed (2026-11-30)
+- Unifies **Postcard Scrapbook (`0..6`)** onto our shared zero-churn rose-gold
+  `createJournalMeterBar` (shrinking both `journal-postcards-filters.ts`
+  `228 -> 203` lines and CSS bundle size!) while closing desktop hover shortcut
+  tooltips & W3C ARIA 1.2 `aria-valuetext` across Postcard Lightbox, Soundtrack
+  Album, Save Bookmarks, and Discovery Walkthroughs:
+  - **Postcard Scrapbook (`src/ui/journal-postcards-filters.{ts,css}` `203` /
+    `83`, `src/ui/journal-postcards.ts` `283`):** replaced bespoke meter DOM
+    with shared `createJournalMeterBar(root, "rose", "Postcard album slots
+    filled")` aligned cleanly beside all 5 filter chips on ONE row across both
+    `1280×720` and `874×402`, added `@media (forced-colors: active)`, and wired
+    exact Lightbox (`(Esc)`, `(← / [)`, `(→ / ])`) & tile hover tooltips.
+  - **Soundtrack Album (`src/ui/journal-jukebox-card.ts` `191`):** wired BPM
+    hover tooltips across all 40 OST tracks (`Play track NN: <Title> (<Region>
+    · <BPM> BPM)`) and live `,` / `.` transport shortcut tooltips.
+  - **Save Bookmarks & Discovery Walkthrough (`src/ui/save-bookmarks-mastery.ts`
+    `101`, `src/ui/discovery-card.ts` `284`):** added live `aria-valuetext` &
+    matching `title` on both progressbars, Party Level badge tooltip, and
+    numbered walkthrough step-dot tooltips (`<Heading> (N)`).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts` + `tests/e2e/save-slots.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m588-postcards-meter-1280.jpg` and
+  `m588-postcards-meter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 401 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.80 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 38/38
+  Chromium & WebKit `journal-map` + `save-slots` + `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

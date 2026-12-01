@@ -31,9 +31,17 @@ export function createPrompt(root: HTMLElement): {
   const prompt = document.createElement("div");
   prompt.className = "sticker-ui sticker-prompt";
   prompt.setAttribute("role", "button");
+  prompt.tabIndex = 0;
   prompt.hidden = true;
   prompt.addEventListener("click", () => {
     if (!prompt.hidden) activateHandler();
+  });
+  prompt.addEventListener("keydown", (event) => {
+    if (prompt.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== "Enter" && event.key !== " " && event.code !== "Space") return;
+    event.preventDefault();
+    event.stopPropagation();
+    activateHandler();
   });
   const label = document.createElement("span");
   const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -81,6 +89,7 @@ export function createPrompt(root: HTMLElement): {
     else delete prompt.dataset.tone;
     if (view.visible) {
       prompt.setAttribute("aria-label", view.label);
+      prompt.setAttribute("title", `${view.label} — Click or press Enter`);
       const insets = currentInsets();
       const position = clampPromptPosition(
         view.x,
@@ -105,6 +114,7 @@ export function createPrompt(root: HTMLElement): {
       prompt.dataset.tipY = String(position.y);
     } else {
       prompt.removeAttribute("aria-label");
+      prompt.removeAttribute("title");
     }
   };
   const invalidate = (): void => {

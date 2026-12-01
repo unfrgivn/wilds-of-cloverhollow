@@ -109,6 +109,7 @@ import {
   type StandardGamepad,
 } from "../../../src/platform/gamepad";
 import { BOSS_CHEST_SPECS, evaluateBossChests } from "../../../src/render/boss-chest-math";
+import { worldToScreen } from "../../../src/render/camera";
 import { findRestSpot } from "../../../src/render/companions";
 import {
   BEACH_BALL_HOME,
@@ -152,6 +153,10 @@ import {
   BOSS_CHEST_TEXTURE_KEYS,
   type VfxTextureKey,
 } from "../../../src/render/vfx-textures";
+import {
+  computePromptScreenView,
+  PEBBLE_SKIP_PROMPT_LIFT_Y,
+} from "../../../src/render/view-projections-hud";
 import {
   buildFluteWheelView,
   fluteNoteGlyph,
@@ -1187,12 +1192,38 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
         `${spot.id} launches over water`,
       ).toBe(true);
       expect(findPebbleSkipSpot(world, st)?.id).toBe(spot.id);
+      const cam = { x: Math.max(0, spot.x - 640), y: Math.max(0, spot.y - 360) };
+      const skipPrompt = computePromptScreenView(world, st, cam, 1280, 720, 1280, 720);
+      const footScreen = worldToScreen(stand, cam, 1280, 720, 1280, 720);
+      const liftedScreen = worldToScreen(
+        { x: spot.x, y: spot.y - PEBBLE_SKIP_PROMPT_LIFT_Y },
+        cam,
+        1280,
+        720,
+        1280,
+        720,
+      );
+      expect(skipPrompt.visible, `${spot.id} SKIP prompt visible`).toBe(true);
+      expect(skipPrompt.label, `${spot.id} SKIP prompt label`).toBe("SKIP");
+      expect(skipPrompt.y, `${spot.id} SKIP lifted above feet`).toBeCloseTo(liftedScreen.y, 4);
+      expect(skipPrompt.y, `${spot.id} SKIP clear of crown`).toBeLessThan(footScreen.y - 120);
       const skip = createPebbleSkip(spot, 100, false);
       expect(stepPebbleSkip(skip, 100 + PEBBLE_SKIP_DURATION).active).toBe(false);
       const calm = stepPebbleSkip(createPebbleSkip(spot, 200, true), 215);
       expect(calm.stone).toBeNull();
       expect(calm.ripples).toHaveLength(1);
     }
+    expect(PEBBLE_SKIP_PROMPT_LIFT_Y).toBe(144);
+    const microRenderSrc = readFileSync("src/render/micro-delights-render.ts", "utf8");
+    const viewProjHudSrc = readFileSync("src/render/view-projections-hud.ts", "utf8");
+    const stickerPromptsSrc = readFileSync("src/ui/sticker-prompts.ts", "utf8");
+    expect(microRenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(viewProjHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(stickerPromptsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(microRenderSrc).toContain("color: 0x0f4d66");
+    expect(microRenderSrc).toContain("color: 0xfffef4, width: 3.0");
+    expect(microRenderSrc).toContain("if (r.radius > 6)");
+    expect(microRenderSrc).toContain("color: 0x98eeff, width: 2.2");
 
     // Shop/arcade/conservatory bells, 16-spot scenic bench zoom, zero-cycle split & chatter
     expect(shopBellForAreaEntry("plaza", "cafe")).toBe("shop-bell");

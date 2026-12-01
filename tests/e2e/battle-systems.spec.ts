@@ -3370,14 +3370,91 @@ test.describe("advanced battle systems", () => {
   );
 
   test(
-    "@smoke Clover Shield casts emerald-aqua protective dome battle VFX (1280x720)",
+    "@smoke Clover Shield casts dome VFX & non-overlapping popup lanes (1280x720 + 874x402)",
     async ({ page }, testInfo) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
-      try {
-        await page.setViewportSize({ width: 1280, height: 720 });
-        await openHarness(page);
+      const assertPopupsSeparated = async (
+        width: number,
+        height: number,
+        minCount: number,
+      ): Promise<string[]> => {
+        const faePopups = page.locator(".battle-popups .battle-popup.is-fae");
+        await expect.poll(() => faePopups.count()).toBeGreaterThanOrEqual(minCount);
+        const popupMetrics = await page.evaluate(() => {
+          const nodes = Array.from(
+            document.querySelectorAll<HTMLElement>(".battle-popups .battle-popup.is-fae"),
+          );
+          return nodes
+            .filter((el) => {
+              const style = getComputedStyle(el);
+              return style.display !== "none" && style.visibility !== "hidden";
+            })
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              return {
+                text: el.textContent ?? "",
+                lane: el.dataset.popupLane ?? "",
+                left: r.left,
+                right: r.right,
+                top: r.top,
+                bottom: r.bottom,
+                width: r.width,
+                height: r.height,
+              };
+            });
+        });
+
+        expect(
+          popupMetrics.length,
+          `Expected >=${minCount} simultaneous fae popups at ${width}x${height}`,
+        ).toBeGreaterThanOrEqual(minCount);
+        const lanes = popupMetrics.map((item) => item.lane);
+        expect(
+          new Set(lanes).size,
+          `Distinct lanes at ${width}x${height}: ${JSON.stringify(popupMetrics)}`,
+        ).toBe(popupMetrics.length);
+        for (const item of popupMetrics) {
+          expect(item.lane, `valid lane on ${item.text}`).toMatch(/^\d+$/);
+          expect(
+            item.top,
+            `${item.text} top inside viewport at ${width}x${height}`,
+          ).toBeGreaterThanOrEqual(0);
+          expect(
+            item.bottom,
+            `${item.text} bottom inside viewport at ${width}x${height}`,
+          ).toBeLessThanOrEqual(height);
+          expect(
+            item.left,
+            `${item.text} left inside viewport at ${width}x${height}`,
+          ).toBeGreaterThanOrEqual(0);
+          expect(
+            item.right,
+            `${item.text} right inside viewport at ${width}x${height}`,
+          ).toBeLessThanOrEqual(width);
+        }
+        for (let i = 0; i < popupMetrics.length; i += 1) {
+          for (let j = i + 1; j < popupMetrics.length; j += 1) {
+            const a = popupMetrics[i]!;
+            const b = popupMetrics[j]!;
+            const separated =
+              a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left;
+            expect(
+              separated,
+              `"${a.text}" (L${a.lane}) & "${b.text}" (L${b.lane}) overlap at ${width}x${height}`,
+            ).toBe(true);
+          }
+        }
+        return lanes;
+      };
+
+      const verifyCloverShield = async (
+        width: number,
+        height: number,
+        capturePath: string | null,
+        clearCheatPopup: boolean,
+      ): Promise<void> => {
         await resetPaused(page, "bay-duo");
         await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
         await runQaCommands(page, ["level fae 8", "level maddie 8"]);
@@ -3385,6 +3462,10 @@ test.describe("advanced battle systems", () => {
           page,
           (b) => b?.phase === "command" && b.revealed >= b.message.length,
         );
+        if (clearCheatPopup) {
+          await step(page, 40);
+          await expect(page.locator(".battle-popups .battle-popup")).toHaveCount(0);
+        }
 
         await selectCommandSlot(page, 4);
         await tapKey(page, "Enter");
@@ -3409,17 +3490,40 @@ test.describe("advanced battle systems", () => {
         const info = await renderInfo(page);
         expect(info.battle?.vfxCount ?? 0).toBeGreaterThanOrEqual(6);
 
+        const lanes = await assertPopupsSeparated(width, height, 3);
+        if (clearCheatPopup) {
+          expect(lanes).toEqual(["0", "1", "2"]);
+        }
+
         if (
+          capturePath !== null &&
           process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
           testInfo.project.name === "chromium"
         ) {
           await page.waitForTimeout(150);
+          const shotPath =
+            process.env.CAPTURE_M590_REVIEW === "1" && width === 1280
+              ? "art/review/m590-battle-shield-vfx-1280.jpg"
+              : capturePath;
           await page.screenshot({
-            path: "art/review/m590-battle-shield-vfx-1280.jpg",
+            path: shotPath,
             type: "jpeg",
             quality: 90,
           });
         }
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyCloverShield(1280, 720, "art/review/m591-battle-popups-stack-1280.jpg", true);
+        // Also verify cross-tick rising-lane non-overlap when an earlier popup (+3 MP ★) is live.
+        await verifyCloverShield(1280, 720, null, false);
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyCloverShield(874, 402, "art/review/m591-battle-popups-stack-874.jpg", true);
 
         expect(errors).toEqual([]);
       } finally {

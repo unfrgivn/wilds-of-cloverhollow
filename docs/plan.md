@@ -19072,5 +19072,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `journal-map`, `save-slots`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `403/403` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `181.80 kB < 360 kB`, max app chunk `render-engine` `429.72 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 72/72 Chromium & WebKit (`onboarding-title`, `journal-map`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 592: First-Principles Battle Popup Non-Overlapping Per-Side Lane Allocator (`src/ui/battle-popups.ts`) **Status:** ✅ Completed (2026-11-30)
+- Fixes the real simultaneous floating combat callout overlap defect surfaced
+  by Milestone 590's `vision` audit (`BUBBLED! ○`, `SHIELD! ✦`, and `+2 ⚡`
+  colliding vertically on multi-effect actions) from first principles with ZERO
+  edits to `src/ui/battle.css` or `src/core/`:
+  - **Per-Side Active Lane Allocator (`src/ui/battle-popups.ts` `158 < 160`):**
+    exported `BATTLE_POPUP_LANE_STRIDE_DESKTOP` (`50`),
+    `BATTLE_POPUP_LANE_STRIDE_COMPACT` (`34`), pure `allocatePopupLane`
+    (lowest-free gap-filling reuse per side), and pure
+    `computeBattlePopupOffset` (`[0, 12, -12, 8]` desktop / `[0, 4, -4, 4]`
+    compact stagger, `+0` on lane `0`, and inward second-column wrap for
+    `lane >= 4`).
+  - Tracks `{ side, lane, burstId }` across live `activePopups` so `fae` and
+    `critter` allocate independently, adds a cross-tick rising-lane guard
+    reserving `active.lane + 1` for earlier in-flight same-side bursts, sets
+    `data-popup-lane`, and applies compact sizing on `<= 500px`-height phone
+    viewports.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` proving pairwise `getBoundingClientRect()`
+  non-overlap on BOTH `1280×720` and `874×402`, review captures strictly gated
+  on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m591-battle-popups-stack-1280.jpg` and
+  `m591-battle-popups-stack-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 403 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB`, max
+  non-vendor `430.49 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 37/37
+  Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

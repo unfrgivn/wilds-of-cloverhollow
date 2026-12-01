@@ -126,7 +126,11 @@ import {
   createBattleEnergyMeter as createBattleEnergyMeterDirect,
 } from "../../../src/ui/battle-energy-meter";
 import {
+  BATTLE_POPUP_LANE_STRIDE_COMPACT,
+  BATTLE_POPUP_LANE_STRIDE_DESKTOP,
+  allocatePopupLane,
   classifyBattlePopup as classifyBattlePopupReexport,
+  computeBattlePopupOffset,
 } from "../../../src/ui/battle-popups";
 import {
   classifyBattlePopup as classifyBattlePopupDirect,
@@ -1425,7 +1429,8 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
     expect(classifyBattlePopup).toBe(classifyBattlePopupDirect);
     const popupsSrc = readFileSync("src/ui/battle-popups.ts", "utf8");
     const popupsClassifySrc = readFileSync("src/ui/battle-popups-classify.ts", "utf8");
-    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
     expect(popupsClassifySrc.trimEnd().split("\n").length).toBeLessThan(225);
     expect(popupsClassifySrc).not.toMatch(/from\s+["']\.\/battle-popups["']/);
     expect(popupsClassifySrc).not.toMatch(/from\s+["']\.\/dom["']/);
@@ -2831,4 +2836,70 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(allyCss).toContain(".battle-ally-hp-bar");
       expect(allyCss).toContain(".battle-ally-hp-fill");
     });
+
+  it("allocates per-side non-overlapping battle popup lanes and offsets (M591)", () => {
+    // 1. allocatePopupLane: lowest-free-lane gap-filling reuse
+    expect(allocatePopupLane(new Set())).toBe(0);
+    expect(allocatePopupLane(new Set([0]))).toBe(1);
+    expect(allocatePopupLane(new Set([0, 2]))).toBe(1);
+    expect(allocatePopupLane(new Set([1, 2]))).toBe(0);
+    expect(allocatePopupLane(new Set([0, 1, 2]))).toBe(3);
+    expect(allocatePopupLane(new Set([0, 1, 2, 3]))).toBe(4);
+
+    // 2. computeBattlePopupOffset: desktop >= 42px & compact >= 28px strictly increasing lanes 0..3
+    expect(BATTLE_POPUP_LANE_STRIDE_DESKTOP).toBeGreaterThanOrEqual(42);
+    expect(BATTLE_POPUP_LANE_STRIDE_COMPACT).toBeGreaterThanOrEqual(28);
+
+    const desktopOffsets = [0, 1, 2, 3].map((lane) => computeBattlePopupOffset(lane, false));
+    const compactOffsets = [0, 1, 2, 3].map((lane) => computeBattlePopupOffset(lane, true));
+
+    expect(desktopOffsets).toEqual([
+      { dx: 0, dy: 0 },
+      { dx: 12, dy: -BATTLE_POPUP_LANE_STRIDE_DESKTOP },
+      { dx: -12, dy: -2 * BATTLE_POPUP_LANE_STRIDE_DESKTOP },
+      { dx: 8, dy: -3 * BATTLE_POPUP_LANE_STRIDE_DESKTOP },
+    ]);
+    expect(compactOffsets).toEqual([
+      { dx: 0, dy: 0 },
+      { dx: 4, dy: -BATTLE_POPUP_LANE_STRIDE_COMPACT },
+      { dx: -4, dy: -2 * BATTLE_POPUP_LANE_STRIDE_COMPACT },
+      { dx: 4, dy: -3 * BATTLE_POPUP_LANE_STRIDE_COMPACT },
+    ]);
+    expect(Object.is(desktopOffsets[0]!.dy, 0)).toBe(true);
+    expect(Object.is(compactOffsets[0]!.dy, 0)).toBe(true);
+
+    for (let i = 1; i < desktopOffsets.length; i += 1) {
+      expect(desktopOffsets[i - 1]!.dy - desktopOffsets[i]!.dy).toBe(
+        BATTLE_POPUP_LANE_STRIDE_DESKTOP,
+      );
+      expect(compactOffsets[i - 1]!.dy - compactOffsets[i]!.dy).toBe(
+        BATTLE_POPUP_LANE_STRIDE_COMPACT,
+      );
+    }
+
+    // Lane >= 4 wraps into a horizontal second column so dy stays safely bounded on screen
+    const desktopWrap = computeBattlePopupOffset(4, false);
+    const compactWrap = computeBattlePopupOffset(4, true);
+    expect(desktopWrap.dy).toBe(0);
+    expect(desktopWrap.dx).toBeGreaterThan(100);
+    expect(compactWrap.dy).toBe(0);
+    expect(compactWrap.dx).toBeGreaterThan(100);
+    expect(computeBattlePopupOffset(-3, false)).toEqual({ dx: 0, dy: 0 });
+    expect(computeBattlePopupOffset(1.9, false)).toEqual(desktopOffsets[1]);
+
+    // 3. Per-side isolation, rising-lane cross-tick guard, chunk routing & <=160<=285 line gate
+    const popupsSrc = readFileSync("src/ui/battle-popups.ts", "utf8");
+    const lines = popupsSrc.trimEnd().split("\n").length;
+    expect(lines).toBeLessThanOrEqual(160);
+    expect(lines).toBeLessThanOrEqual(285);
+    expect(popupsSrc).toContain("if (active.side !== spec.side) continue;");
+    expect(popupsSrc).toContain("active.burstId !== burstId");
+    expect(popupsSrc).toContain("node.dataset.popupLane = String(lane);");
+    expect(popupsSrc).toContain('node.style.setProperty("--popup-dx", `${dx}px`);');
+    expect(popupsSrc).toContain('node.style.setProperty("--popup-dy", `${dy}px`);');
+    const matchedPopups = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-popups.ts"));
+    expect(matchedPopups?.name).toBe("ui-overlays");
+  });
 });

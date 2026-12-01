@@ -3,7 +3,7 @@ import type { CutsceneActorOverride, State, World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import { makeShadowSprite } from "./battle-view";
 import {
-  companionWeatherIdleReaction, resolveCompanionSkyWeather,
+  animalCompanionNapPose, companionWeatherIdleReaction, resolveCompanionSkyWeather,
 } from "./companion-weather-idle";
 import { computeCutscenePoseTransform } from "./cutscene-render";
 import { applyShadow, type EntityLayerContainers } from "./entity-critters";
@@ -85,8 +85,12 @@ export function applyPartyMemberRender(params: PartyMemberRenderParams): PartyMe
     ? computeCutscenePoseTransform(csMember.pose, csMember.poseTicks ?? 0, !livingMotion)
     : null;
   const isPetting = activePet !== null && activePet.id === member.id;
-  const skyPlay = !isPetting && !activeRest && csPose === null && titleClock === 0 &&
-    state.cutscene === undefined
+  const napPose = !isPetting && !activeRest && csPose === null && titleClock === 0 &&
+    state.cutscene === undefined && state.dialogue === null && state.battle === null
+    ? animalCompanionNapPose(member.id, member.stillTicks, state.tick, !livingMotion)
+    : null;
+  const skyPlay = napPose === null && !isPetting && !activeRest && csPose === null &&
+    titleClock === 0 && state.cutscene === undefined
     ? companionWeatherIdleReaction(
         member.id, resolveCompanionSkyWeather(state.area, weather),
         member.motion.moving, state.tick, !livingMotion,
@@ -104,9 +108,9 @@ export function applyPartyMemberRender(params: PartyMemberRenderParams): PartyMe
     : null;
   const baseExtra = csPose !== null && extra !== null
     ? composePose(csPose, extra) : (csPose ?? extra);
-  const skyPose = skyPlay?.pose ?? null;
-  const extraPose = baseExtra !== null && skyPose !== null
-    ? composePose(baseExtra, skyPose) : (baseExtra ?? skyPose);
+  const idlePose = napPose ?? skyPlay?.pose ?? null;
+  const extraPose = baseExtra !== null && idlePose !== null
+    ? composePose(baseExtra, idlePose) : (baseExtra ?? idlePose);
   sprite.texture = texture;
   if (texture.defaultAnchor === undefined) throw new Error(`${member.id} anchor missing`);
   sprite.anchor.copyFrom(texture.defaultAnchor);

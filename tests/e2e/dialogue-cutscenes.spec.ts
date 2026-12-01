@@ -613,4 +613,51 @@ test.describe("dialogue and cutscenes", () => {
     await tapKey(page, "j");
     expect(errors).toEqual([]);
   });
+
+  test(
+    "Storybook dialogue box exposes advance hover tooltips and clears title on choices and hide",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "new-game");
+      await walkToWindow(page);
+
+      const { box, choices } = dialogueParts(page);
+      const advanceTap = page.locator(".dialogue-advance-tap");
+      const advanceIcon = page.locator(".sticker-advance");
+
+      // Open window dialogue with real Enter key.
+      await tapKey(page, "Enter");
+      await expect(box).toBeVisible();
+      await expect(advanceTap).toHaveAttribute("title", "Click or press Enter to continue");
+      await expect(advanceIcon).toHaveAttribute("title", "Ready to advance (Enter / Space / Z)");
+      await expect(box).toHaveAttribute("title", "Click or press Enter to continue");
+
+      // Advance with real Enter presses until choices appear; title clears on choice screen.
+      for (let i = 0; i < 16; i += 1) {
+        if ((await choices.count()) > 0) break;
+        await tapKey(page, "Enter");
+      }
+      await expect(choices.first()).toBeVisible();
+      await expect(box).not.toHaveAttribute("title");
+      await expect(advanceTap).toBeHidden();
+
+      // Choose the first option and finish dialogue; box hides with no lingering title.
+      await tapKey(page, "Enter");
+      for (let i = 0; i < 16; i += 1) {
+        if (!(await box.isVisible())) break;
+        await tapKey(page, "Enter");
+      }
+      await expect(box).toBeHidden();
+      await expect(box).not.toHaveAttribute("title");
+      expect(errors).toEqual([]);
+    },
+  );
 });

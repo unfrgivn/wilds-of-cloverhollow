@@ -195,6 +195,9 @@ import {
   resolveNpcTextureFrame,
   resolveNpcWalkOrIdleFrame,
 } from "../../../src/render/overworld-render";
+import { PETTABLE_IDS } from "../../../src/core/rest";
+import { animalCompanionNapPose } from "../../../src/render/companion-weather-idle";
+import { computeOverworldEmoteInputs } from "../../../src/render/overworld-vfx-glints";
 import {
   computeCritterShadow as computeCritterShadowDirect,
   computeNpcOverworldHeight as computeNpcOverworldHeightDirect,
@@ -1089,4 +1092,100 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(matchedNavHeatmap?.name).toBe("render-engine");
     },
   );
+
+  it("includes all 4 pettable animal companions in staggered nap Zzz emotes & snooze poses", () => {
+    const base = stateFor("park");
+    const makeMember = (id: string, x: number, y: number, stillTicks: number) => ({
+      id, xp: 0, x, y, facing: "down" as const,
+      motion: { distance: 0, moving: false }, stillTicks, trail: [],
+    });
+    const fullPartyState: State = {
+      ...base,
+      tick: 320,
+      party: [
+        makeMember("maddie", 400, 420, 260),
+        makeMember("sue", 450, 420, 260),
+        makeMember("pond-pup", 500, 420, 260),
+        makeMember("jordan", 550, 420, 260),
+        makeMember("acorn-squirrel", 600, 420, 260),
+        makeMember("ribbon-bunny", 650, 420, 260),
+      ],
+    };
+
+    const inputs = computeOverworldEmoteInputs(world, fullPartyState, [], undefined, 1);
+    const napIds = inputs.nappingMembers.map((m) => m.id);
+    expect(napIds).toEqual(["maddie", "pond-pup", "acorn-squirrel", "ribbon-bunny"]);
+    expect(napIds.every((id) => PETTABLE_IDS.has(id))).toBe(true);
+    expect(napIds).not.toContain("sue");
+    expect(napIds).not.toContain("jordan");
+
+    const liveEmotes = evaluateOverworldEmotes({
+      areaId: "park", tick: 320, player: fullPartyState.player, dialogueOpen: false,
+      roamers: [], calmedCritters: [], nappingMembers: inputs.nappingMembers, reducedMotion: false,
+    });
+    expect(liveEmotes).toHaveLength(4);
+    expect(liveEmotes.every((e) => e.texture === "emoteZzz")).toBe(true);
+    // Distinct staggered bubble cycles across indices (rotations/scales differ across pets).
+    expect(new Set(liveEmotes.map((e) => e.rotation.toFixed(4))).size).toBe(4);
+
+    const rmEmotes = evaluateOverworldEmotes({
+      areaId: "park", tick: 320, player: fullPartyState.player, dialogueOpen: false,
+      roamers: [], calmedCritters: [], nappingMembers: inputs.nappingMembers, reducedMotion: true,
+    });
+    expect(rmEmotes).toHaveLength(4);
+    for (const e of rmEmotes) {
+      expect(e.texture).toBe("emoteZzz");
+      expect(e.rotation).toBe(0);
+      expect(e.scale).toBe(0.66);
+      expect(e.alpha).toBe(0.85);
+    }
+
+    // Awake pets (< 240 ticks) emit zero nap Zzz bubbles.
+    const awakeInputs = computeOverworldEmoteInputs(
+      world,
+      { ...fullPartyState, party: fullPartyState.party.map((m) => ({ ...m, stillTicks: 239 })) },
+      [], undefined, 1,
+    );
+    expect(
+      evaluateOverworldEmotes({
+        areaId: "park", tick: 320, player: fullPartyState.player, dialogueOpen: false,
+        roamers: [], calmedCritters: [], nappingMembers: awakeInputs.nappingMembers,
+      }),
+    ).toEqual([]);
+
+    // Cozy snooze pose applies strictly to adopted Sanctuary pets at stillTicks >= 240.
+    for (const id of ["pond-pup", "acorn-squirrel", "ribbon-bunny"]) {
+      expect(animalCompanionNapPose(id, 239, 320, false)).toBeNull();
+      const rmPose = animalCompanionNapPose(id, 240, 320, true);
+      expect(rmPose).toEqual({ offsetX: 0, offsetY: 2.5, scaleX: 1.04, scaleY: 0.94, rotation: 0 });
+      const livePoseA = animalCompanionNapPose(id, 260, 10, false);
+      const livePoseB = animalCompanionNapPose(id, 260, 40, false);
+      expect(livePoseA).not.toBeNull();
+      expect(livePoseB).not.toBeNull();
+      expect(livePoseA?.rotation).toBe(0);
+      expect(livePoseB?.rotation).toBe(0);
+      expect(livePoseA?.offsetY).not.toBe(livePoseB?.offsetY);
+      expect(livePoseA?.scaleX).toBeGreaterThan(1);
+      expect(livePoseA?.scaleY).toBeLessThan(1);
+    }
+    for (const excluded of ["maddie", "sue", "jordan", "unknown-pet"]) {
+      expect(animalCompanionNapPose(excluded, 300, 320, false)).toBeNull();
+      expect(animalCompanionNapPose(excluded, 300, 320, true)).toBeNull();
+    }
+
+    const glintsSrc = readFileSync("src/render/overworld-vfx-glints.ts", "utf8");
+    const emotesSrc = readFileSync("src/render/overworld-emotes.ts", "utf8");
+    const idleSrc = readFileSync("src/render/companion-weather-idle.ts", "utf8");
+    const partySrc = readFileSync("src/render/entity-party-render.ts", "utf8");
+    expect(glintsSrc.trimEnd().split("\n").length).toBeLessThan(228);
+    expect(emotesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(160);
+    expect(idleSrc.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(partySrc.trimEnd().split("\n").length).toBeLessThan(144);
+    for (const src of [glintsSrc, emotesSrc, idleSrc, partySrc]) {
+      expect(src.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    }
+    expect(emotesSrc).toContain('member.id === "maddie" && member.stillTicks >= 240');
+    expect(partySrc).toContain("animalCompanionNapPose(");
+    expect(partySrc).toContain("napPose === null &&");
+  });
 });

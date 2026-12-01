@@ -96,7 +96,9 @@ export class OverworldEmotesRenderer {
     const { roamers, calmedCritters, nappingMembers } = computeOverworldEmoteInputs(
       this.world, state, present, previousState, alpha,
     );
-    const maddieNapping = nappingMembers.some((member) => member.stillTicks >= 240);
+    const maddieNapping = nappingMembers.some(
+      (member) => member.id === "maddie" && member.stillTicks >= 240,
+    );
     const npcEmotes = collectNpcEmoteEntries(
       this.world, state, area, previousState, alpha, npcLife,
       recentTalkNpcId, maddieNapping, reducedMotion,

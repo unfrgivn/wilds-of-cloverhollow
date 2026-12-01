@@ -37,6 +37,7 @@ import * as battleDefeat from "../../../src/render/battle-defeat";
 import * as battleDefeatMath from "../../../src/render/battle-defeat-math";
 import * as battleSkillVfx from "../../../src/render/battle-skill-vfx";
 import * as battleSkillVfxEmit from "../../../src/render/battle-skill-vfx-emit";
+import { evaluateFluteCameo } from "../../../src/render/battle-stage";
 import * as battleStageLayers from "../../../src/render/battle-stage-layers";
 import * as battleStageRender from "../../../src/render/battle-stage-render";
 import {
@@ -45,7 +46,7 @@ import {
   computeBattleChoreography,
   isDualComboActive,
 } from "../../../src/render/battle-choreography";
-import { applySnackTheater } from "../../../src/render/battle-theater-snack";
+import { applySnackTheater, radialBurst } from "../../../src/render/battle-theater-snack";
 import {
   battleLayout,
   computeBattleCheckGeometry,
@@ -3095,5 +3096,305 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       const popupsClassifyM604 = readFileSync("src/ui/battle-popups-classify.ts", "utf8");
       expect(snackTheaterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
       expect(popupsClassifyM604.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    });
+
+  it("enforces 100% WCAG 2.3.3 Reduced-Motion rotation: 0 & zero-shake across battle stage (M606)",
+    () => {
+      const ringCheck = createCheck(
+        { kind: "ring", ticks: 60, targetTick: 40, greatWindow: 6, goodWindow: 12 },
+        "critter",
+      );
+      const chargeCheck = {
+        ...createCheck(
+          {
+            kind: "charge",
+            waitTicks: 8,
+            maxTicks: 60,
+            targetTick: 36,
+            greatWindow: 6,
+            goodWindow: 12,
+          },
+          "critter",
+        ),
+        held: 30,
+      };
+      const chainCheck = createCheck(
+        { kind: "chain", travelTicks: 24, hitWindow: 8, arrivals: [12, 30, 48], look: "star" },
+        "critter",
+      );
+
+      const scenarios: readonly { label: string; battle: Battle; expectVfx?: boolean }[] = [
+        {
+          label: "soothe great hit-stop tick 1",
+          battle: baseBattle({
+            phase: "result",
+            command: "soothe",
+            lastGrade: "great",
+            answered: true,
+            phaseTicks: 1,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "soothe great result tick 10",
+          battle: baseBattle({
+            phase: "result",
+            command: "soothe",
+            lastGrade: "great",
+            answered: true,
+            phaseTicks: 10,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "soothe good result",
+          battle: baseBattle({
+            phase: "result",
+            command: "soothe",
+            lastGrade: "good",
+            answered: true,
+            phaseTicks: 8,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "soothe miss result",
+          battle: baseBattle({
+            phase: "result",
+            command: "soothe",
+            lastGrade: "miss",
+            phaseTicks: 6,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "play check",
+          battle: baseBattle({
+            phase: "check",
+            command: "play",
+            check: ringCheck,
+            phaseTicks: 8,
+          }),
+        },
+        {
+          label: "play result",
+          battle: baseBattle({
+            phase: "result",
+            command: "play",
+            lastGrade: "great",
+            phaseTicks: 7,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "cast check",
+          battle: baseBattle({
+            phase: "check",
+            command: "cast",
+            check: chargeCheck,
+            phaseTicks: 10,
+          }),
+        },
+        {
+          label: "cast result",
+          battle: baseBattle({
+            phase: "result",
+            command: "cast",
+            lastGrade: "great",
+            phaseTicks: 8,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "juggle check",
+          battle: baseBattle({
+            phase: "check",
+            command: "juggle",
+            check: chainCheck,
+            phaseTicks: 12,
+          }),
+        },
+        {
+          label: "juggle result",
+          battle: baseBattle({
+            phase: "result",
+            command: "juggle",
+            lastGrade: "good",
+            phaseTicks: 8,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "plain snack",
+          battle: baseBattle({
+            phase: "result",
+            command: "snack",
+            phaseTicks: 8,
+            message: "Fae shares a snack. Energy up!",
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "specialty treat",
+          battle: baseBattle({
+            phase: "result",
+            command: "snack",
+            phaseTicks: 8,
+            message: "Fae shares a chilly Berry Swirl Cone.",
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "favourite treat",
+          battle: baseBattle({
+            phase: "result",
+            command: "snack",
+            phaseTicks: 8,
+            message: "Crunchy Fish Crackers! Their favourite!",
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "recover",
+          battle: baseBattle({
+            phase: "result",
+            command: "recover",
+            phaseTicks: 8,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "soothed",
+          battle: baseBattle({ phase: "soothed", phaseTicks: 8 }),
+          expectVfx: true,
+        },
+        {
+          label: "together check",
+          battle: baseBattle({ phase: "check", command: "together", phaseTicks: 10 }),
+          expectVfx: true,
+        },
+        {
+          label: "together result",
+          battle: baseBattle({
+            phase: "result",
+            command: "together",
+            lastGrade: "great",
+            phaseTicks: 6,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "combo:cloverhollow-harmony check",
+          battle: baseBattle({
+            phase: "check",
+            command: "combo:cloverhollow-harmony",
+            phaseTicks: 10,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "combo:cloverhollow-harmony result",
+          battle: baseBattle({
+            phase: "result",
+            command: "combo:cloverhollow-harmony",
+            lastGrade: "great",
+            phaseTicks: 6,
+          }),
+          expectVfx: true,
+        },
+        {
+          label: "burstResult great dodge",
+          battle: baseBattle({ phase: "burstResult", lastGrade: "great", phaseTicks: 6 }),
+          expectVfx: true,
+        },
+        {
+          label: "burstResult miss recoil",
+          battle: baseBattle({ phase: "burstResult", lastGrade: "miss", phaseTicks: 5 }),
+          expectVfx: true,
+        },
+      ];
+
+      for (const { label, battle, expectVfx } of scenarios) {
+        const choreo = computeBattleChoreography(battle, null, 24, partyIds, partyCommands, true);
+        if (expectVfx === true) {
+          expect(choreo.vfx.length, `${label} emits VFX`).toBeGreaterThan(0);
+        }
+        expect(choreo.fae.rotation, `${label} fae.rotation`).toBe(0);
+        expect(choreo.critter.rotation, `${label} critter.rotation`).toBe(0);
+        for (const [id, pose] of Object.entries(choreo.party)) {
+          expect(pose.rotation, `${label} party.${id}.rotation`).toBe(0);
+        }
+        expect(choreo.stageShake, `${label} stageShake`).toEqual({ x: 0, y: 0 });
+        for (const [idx, particle] of choreo.vfx.entries()) {
+          expect(particle.rotation, `${label} vfx[${idx}] (${particle.texture})`).toBe(0);
+        }
+      }
+
+      // Non-reduced-motion preserves lively rotations & wobble intact
+      const liveHitStop = computeBattleChoreography(
+        baseBattle({ phase: "result", command: "soothe", lastGrade: "great", phaseTicks: 2 }),
+        null, 24, partyIds, partyCommands, false,
+      );
+      expect(liveHitStop.vfx.some((p) => p.rotation !== 0)).toBe(true);
+      const liveMiss = computeBattleChoreography(
+        baseBattle({ phase: "result", command: "soothe", lastGrade: "miss", phaseTicks: 5 }),
+        null, 24, partyIds, partyCommands, false,
+      );
+      expect(liveMiss.critter.rotation).not.toBe(0);
+      const liveCast = computeBattleChoreography(
+        baseBattle({ phase: "check", command: "cast", check: chargeCheck, phaseTicks: 10 }),
+        null, 24, partyIds, partyCommands, false,
+      );
+      expect(liveCast.party.sue?.rotation).not.toBe(0);
+
+      // radialBurst reducedMotion static parity vs normal motion
+      const burstRmA: BattleVfxParticle[] = [];
+      const burstRmB: BattleVfxParticle[] = [];
+      radialBurst(burstRmA, "critter", 2, 5, 5, 84, 32, true);
+      radialBurst(burstRmB, "critter", 20, 5, 5, 84, 32, true);
+      expect(burstRmA).toHaveLength(10);
+      expect(burstRmA.every((p) => p.rotation === 0)).toBe(true);
+      expect(burstRmA).toEqual(burstRmB);
+
+      const burstLive: BattleVfxParticle[] = [];
+      radialBurst(burstLive, "critter", 8, 5, 5, 84, 32, false);
+      expect(burstLive).toHaveLength(10);
+      expect(burstLive.some((p) => p.rotation !== 0)).toBe(true);
+
+      // evaluateFluteCameo reducedMotion static parity (tick 10 vs tick 45) vs normal motion
+      const cameoBase = {
+        ids: ["pond-pup", "acorn-squirrel", "ribbon-bunny"],
+        showingFluteLine: true,
+        cameoElapsed: 4,
+        faeX: 320,
+        faeY: 420,
+        party: world.party,
+      };
+      const cameoRmA = evaluateFluteCameo({ ...cameoBase, tick: 10, reducedMotion: true });
+      const cameoRmB = evaluateFluteCameo({ ...cameoBase, tick: 45, reducedMotion: true });
+      expect(cameoRmA.actors.length).toBeGreaterThan(0);
+      expect(cameoRmA.sparkles.length).toBeGreaterThan(0);
+      expect(cameoRmA.actors.every((a) => a.hopY === 0 && a.rotation === 0)).toBe(true);
+      expect(cameoRmA.sparkles.every((s) => s.rotation === 0)).toBe(true);
+      expect(cameoRmA).toEqual(cameoRmB);
+
+      const cameoLive = evaluateFluteCameo({ ...cameoBase, tick: 10, reducedMotion: false });
+      expect(cameoLive.actors.some((a) => a.hopY !== 0 && a.rotation !== 0)).toBe(true);
+      expect(cameoLive.sparkles.some((s) => s.rotation !== 0)).toBe(true);
+
+      // All modified battle render modules stay strictly <= 275 lines
+      for (const file of [
+        "src/render/battle-theater-snack.ts",
+        "src/render/battle-theater.ts",
+        "src/render/battle-choreography.ts",
+        "src/render/battle-choreography-actors.ts",
+        "src/render/battle-check-choreography-skills.ts",
+        "src/render/battle-stage.ts",
+        "src/render/battle-stage-render.ts",
+        "src/render/battle-view.ts",
+      ]) {
+        const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
+        expect(lines, `${file} <= 275 lines`).toBeLessThanOrEqual(275);
+      }
     });
 });

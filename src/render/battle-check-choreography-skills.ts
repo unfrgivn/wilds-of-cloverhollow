@@ -44,7 +44,9 @@ export function shiftPose(
  * choreography and stage VFX particles.
  */
 export function applyPartySkillChoreography(input: PartySkillChoreographyInput): MotionPose {
-  const { battle, view, partyIds, partyCommands, snackKind, applyParty, vfx } = input;
+  const {
+    battle, view, partyIds, partyCommands, snackKind, applyParty, vfx, reducedMotion = false,
+  } = input;
   let { fae } = input;
 
   // Soothe check & result.
@@ -83,7 +85,7 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
           texture: "sparkle", blend: "add", anchor: "between", t: 0.12 + su * 0.86,
           offsetX: Math.sin(su * 6 + i) * 10,
           offsetY: -Math.sin(su * Math.PI) * 32 + ((i % 3) - 1) * 14,
-          scaleX: scale, scaleY: scale, rotation: su * 2 + i,
+          scaleX: scale, scaleY: scale, rotation: reducedMotion ? 0 : su * 2 + i,
           alpha: (1 - su) * 0.92, tint: i % 2 === 0 ? 0xfff099 : 0xd4fcf2,
         });
       }
@@ -93,15 +95,25 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
   // Maddie play (crouch anticipation -> pounce arc).
   const playActor = actorForCommand(partyIds, partyCommands, "play");
   if (battle.command === "play" && battle.phase === "check" && battle.check?.side === "critter") {
-    applyParty(playActor, { offsetX: -4, offsetY: 0, scaleX: 1.08, scaleY: 0.9, rotation: -0.04 });
+    applyParty(
+      playActor,
+      reducedMotion
+        ? { offsetX: -4, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0 }
+        : { offsetX: -4, offsetY: 0, scaleX: 1.08, scaleY: 0.9, rotation: -0.04 },
+    );
   }
   if (battle.command === "play" && battle.phase === "result" && snackKind === "none") {
     const u = clamp01(battle.phaseTicks / 24);
     const arc = Math.sin(u * Math.PI);
-    applyParty(playActor, {
-      offsetX: 34 * arc, offsetY: -20 * arc, scaleX: 1 - 0.04 * arc,
-      scaleY: 1 + 0.06 * arc, rotation: 0.08 * Math.sin(u * Math.PI * 2),
-    });
+    applyParty(
+      playActor,
+      reducedMotion
+        ? { offsetX: 14, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0 }
+        : {
+            offsetX: 34 * arc, offsetY: -20 * arc, scaleX: 1 - 0.04 * arc,
+            scaleY: 1 + 0.06 * arc, rotation: 0.08 * Math.sin(u * Math.PI * 2),
+          },
+    );
   }
 
   // Sue cast (charge lean-back -> snappy forward cast + pastel sparkle arc).
@@ -115,14 +127,16 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
       : clamp01(battle.check.held / Math.max(1, battle.check.spec.maxTicks));
     applyParty(castActor, {
       offsetX: -10 * fill, offsetY: 0,
-      scaleX: 1 + 0.03 * fill, scaleY: 1 - 0.02 * fill, rotation: -0.16 * fill,
+      scaleX: 1 + 0.03 * fill, scaleY: 1 - 0.02 * fill,
+      rotation: reducedMotion ? 0 : -0.16 * fill,
     });
   }
   if (battle.command === "cast" && battle.phase === "result" && snackKind === "none") {
     const u = Math.max(0, 1 - battle.phaseTicks / 20);
     applyParty(castActor, {
       offsetX: 14 * u, offsetY: -4 * u,
-      scaleX: 1 - 0.03 * u, scaleY: 1 + 0.04 * u, rotation: 0.1 * u,
+      scaleX: 1 - 0.03 * u, scaleY: 1 + 0.04 * u,
+      rotation: reducedMotion ? 0 : 0.1 * u,
     });
     const arcCount = battle.lastGrade === "great" ? 6 : 4;
     for (let i = 0; i < arcCount; i += 1) {
@@ -132,7 +146,7 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
         texture: "sparkle", blend: "add", anchor: "between", t: 0.1 + su * 0.88,
         offsetX: 0, offsetY: -Math.sin(su * Math.PI) * 56 + ((i % 2) * 10 - 5),
         scaleX: 0.48 * (1 - su * 0.3), scaleY: 0.48 * (1 - su * 0.3),
-        rotation: su * 2.4 + i, alpha: (1 - su) * 0.9,
+        rotation: reducedMotion ? 0 : su * 2.4 + i, alpha: (1 - su) * 0.9,
         tint: RAINBOW_HEARTS[(i + 2) % RAINBOW_HEARTS.length] ?? 0xa8e6cf,
       });
     }
@@ -172,7 +186,7 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
   if (view?.activeSkill !== null && view?.activeSkill !== undefined) {
     fae = applyLearnedSkillChoreography({
       battle, view, skill: view.activeSkill,
-      tick: input.tick ?? 0, reducedMotion: input.reducedMotion ?? false,
+      tick: input.tick ?? 0, reducedMotion,
       fae, applyParty, vfx,
     });
   }

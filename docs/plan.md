@@ -19434,5 +19434,37 @@ Sound follow-ups from Milestone 37:
   Chromium `battle-systems` + `journal-map` + `accessibility-ui`, and WebKit
   `@smoke` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 606: 100% Battle Stage VFX, Choreography & Flute Cameo WCAG 2.3.3 Reduced-Motion `rotation: 0` Static Parity Closure (`src/render/battle-theater-snack.ts`, `src/render/battle-theater.ts`, `src/render/battle-choreography.ts`, `src/render/battle-choreography-actors.ts`, `src/render/battle-check-choreography-skills.ts`, `src/render/battle-stage.ts`, `src/render/battle-stage-render.ts`, `src/render/battle-view.ts`) **Status:** ✅ Completed (2026-11-30)
+- Fixes every remaining WCAG 2.3.3 Reduced-Motion rotation/wobble leak across
+  the entire Pixi Battle Render Pipeline while keeping normal non-reduced-motion
+  visuals **100.000% identical** and locking it with a permanent 21-scenario
+  invariant gate:
+  - **Reduced-Motion `rotation: 0` & Tick-Invariance Closure
+    (`battle-theater-snack.ts` `188`, `battle-theater.ts` shrunk `235 -> 226`,
+    `battle-choreography.ts` `270`, `battle-choreography-actors.ts` `162`,
+    `battle-check-choreography-skills.ts` `195`, `battle-stage.ts` `238`,
+    `battle-stage-render.ts` `258`, `battle-view.ts` `274`):** threaded
+    `reducedMotion` cleanly into `radialBurst(...)` (steady `u = 0.5`,
+    `fade = 0.85`, `rotation: 0`), `applySnackTheater`, `applySoothedAndReward`,
+    hit-stop impact star, critter miss wobble, `soothe`/`play`/`cast` poses &
+    sparkle arcs, `applyFaeBurstReaction`, and `evaluateFluteCameo` (`hopY = 0`,
+    `rotation: 0`, tick-invariant sparkle angles).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `src/ui/`, or `content/` edits, zero new CSS files, zero save-version bumps,
+  and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` permanent 21-scenario `rotation === 0`
+  & tick-invariance gate + `@smoke` Chromium + WebKit
+  `tests/e2e/accessibility-ui.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m606-battle-reduced-motion-1280.jpg` independently verified via
+  `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 407 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB`, max
+  non-vendor `430.52 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 20/20
+  Chromium & WebKit `accessibility-ui` + `battle-core`, and 23/23 Chromium
+  `battle-systems` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

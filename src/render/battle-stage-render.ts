@@ -191,7 +191,7 @@ export class BattleStageRenderer {
   /** Renders Flute Friend on-stage cameo sprites + shadows and returns cameo sparkle particles. */
   renderFluteCameo(
     state: State, battle: NonNullable<State["battle"]>, faeX: number, faeY: number,
-    partySprites: ReadonlyMap<string, Sprite>,
+    partySprites: ReadonlyMap<string, Sprite>, reducedMotion = false,
   ): FluteCameoSparkle[] {
     if (this.fluteCameoStartTick !== undefined && state.tick < this.fluteCameoStartTick) {
       this.resetFluteCameo();
@@ -208,9 +208,11 @@ export class BattleStageRenderer {
       this.fluteCameoStartTick === undefined ? -1 : state.tick - this.fluteCameoStartTick;
     const cameo = evaluateFluteCameo({
       ids: this.fluteCameoIds, showingFluteLine, cameoElapsed,
-      tick: state.tick, faeX, faeY, party: this.world.party,
+      tick: state.tick, faeX, faeY, party: this.world.party, reducedMotion,
     });
-    paintFluteCameoActors(cameo.actors, state.tick, partySprites, this.shadows.party);
+    paintFluteCameoActors(
+      cameo.actors, reducedMotion ? 0 : state.tick, partySprites, this.shadows.party,
+    );
     return cameo.sparkles;
   }
 

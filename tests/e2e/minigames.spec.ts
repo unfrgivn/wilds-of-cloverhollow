@@ -158,6 +158,11 @@ test.describe("Arcade and Valley Minigames", () => {
     await tapKey(page, "ArrowRight", 1);
     await openMinigameDialogue(page, "skee");
     await expect(page.locator(".skee-overlay")).toBeVisible();
+    const skeeHud = page.locator(".skee-hud");
+    await expect(skeeHud).toHaveAttribute("role", "status");
+    await expect(skeeHud).toHaveAttribute("aria-live", "polite");
+    await expect(skeeHud).toHaveAttribute("aria-atomic", "true");
+    await expect(skeeHud).toHaveAttribute("aria-label", "Skee-Ball score and balls");
     for (let ball = 0; ball < 5; ball += 1) {
       for (let wait = 0; wait < 40; wait += 1) {
         const cur = (await readState(page)).arcade;
@@ -185,6 +190,15 @@ test.describe("Arcade and Valley Minigames", () => {
     await walk(page, "y", 480);
     await openMinigameDialogue(page, "mole");
     await expect(page.locator(".mole-overlay")).toBeVisible();
+    await expect(page.locator(".mole-hit[title]")).toHaveCount(5);
+    await expect(page.locator('.mole-hit[data-hole="up"]')).toHaveAttribute(
+      "aria-label",
+      "Boop the up hole",
+    );
+    await expect(page.locator('.mole-hit[data-hole="up"]')).toHaveAttribute(
+      "title",
+      /^Boop up hole \(.+\)$/,
+    );
     const moleKey: Record<string, string> = {
       up: "ArrowUp",
       left: "ArrowLeft",
@@ -478,14 +492,25 @@ test.describe("Arcade and Valley Minigames", () => {
         "aria-label",
         "Claw Machine: 1 of 3 stars · Next ★: 6 prizes",
       );
+      await expect(pill).toHaveAttribute(
+        "title",
+        "Claw Machine: 1 of 3 stars · Next ★: 6 prizes",
+      );
+      await expect(pill.locator(".arcade-trophy-best")).toBeHidden();
       await expect(pill.locator(".arcade-trophy-host")).toHaveAttribute(
         "data-portrait-loaded",
         "true",
       );
-      await expect(pill.locator(".arcade-trophy-stars")).toHaveText("★☆☆");
-      await expect(pill.locator(".arcade-trophy-stars")).toHaveAttribute(
+      const pillStars = pill.locator(".arcade-trophy-stars");
+      await expect(pillStars).toHaveText("★☆☆");
+      await expect(pillStars).toHaveAttribute("role", "progressbar");
+      await expect(pillStars).toHaveAttribute("aria-valuemin", "0");
+      await expect(pillStars).toHaveAttribute("aria-valuemax", "3");
+      await expect(pillStars).toHaveAttribute("aria-valuenow", "1");
+      await expect(pillStars).toHaveAttribute("aria-valuetext", "1/3 stars");
+      await expect(pillStars).toHaveAttribute(
         "aria-label",
-        "1 of 3 stars",
+        "Claw Machine trophy rank: 1 of 3 stars",
       );
       await expect(pill.locator(".arcade-trophy-title")).toHaveText("Claw Machine");
       await expect(pill.locator(".arcade-trophy-goal")).toHaveText("Next ★: 6 prizes");
@@ -528,6 +553,7 @@ test.describe("Arcade and Valley Minigames", () => {
       await dismissArcadeResult(page);
       await expect(page.locator(".arcade-trophy-pill")).toBeHidden();
       await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("aria-label");
+      await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("title");
       expect(errors).toEqual([]);
     },
   );
@@ -1296,6 +1322,11 @@ test.describe("Arcade and Valley Minigames", () => {
       await tapKey(page, "ArrowRight", 1);
       await openMinigameDialogue(page, "skee");
       await expect(page.locator(".skee-overlay")).toBeVisible();
+      const skeeHud = page.locator(".skee-hud");
+      await expect(skeeHud).toHaveAttribute("role", "status");
+      await expect(skeeHud).toHaveAttribute("aria-live", "polite");
+      await expect(skeeHud).toHaveAttribute("aria-atomic", "true");
+      await expect(skeeHud).toHaveAttribute("aria-label", "Skee-Ball score and balls");
       const skeeMeter = page.locator(".skee-meter");
       await expect(skeeMeter).toHaveAttribute("role", "progressbar");
       await expect(skeeMeter).toHaveAttribute("aria-valuetext", /^\d+%$/);
@@ -1365,9 +1396,21 @@ test.describe("Arcade and Valley Minigames", () => {
       );
       const skeeTrophy = page.locator('.arcade-trophy-pill[data-game="skee"]');
       await expect(skeeTrophy).toBeVisible();
-      await expect(skeeTrophy).toHaveAttribute("aria-label", /^Skee-Ball: [1-3] of 3 stars · /);
+      await expect(skeeTrophy).toHaveAttribute(
+        "aria-label",
+        /^Skee-Ball: [1-3] of 3 stars(?: \(New Best!\))? · /,
+      );
+      await expect(skeeTrophy).toHaveAttribute(
+        "title",
+        /^Skee-Ball: [1-3] of 3 stars(?: \(New Best!\))? · /,
+      );
+      await expect(skeeTrophy.locator(".arcade-trophy-stars")).toHaveAttribute(
+        "role",
+        "progressbar",
+      );
       await dismissArcadeResult(page);
       await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("aria-label");
+      await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("title");
       await expect(page.locator(".skee-overlay")).toBeHidden();
 
       // 2. Desktop 1280x720: Claw Machine clears .arcade-tries & .arcade-machine.
@@ -1579,6 +1622,236 @@ test.describe("Arcade and Valley Minigames", () => {
       } finally {
         await touchCtx.close();
       }
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "Star-Trophy Ribbon shows ★ NEW BEST! & ARIA star progressbar plus live minigame tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const setupTaco = async (target: Page): Promise<void> => {
+        await target.evaluate(() => {
+          localStorage.removeItem("cloverhollow-minigame-records");
+          localStorage.removeItem("CapacitorStorage.cloverhollow-minigame-records");
+        });
+        await resetPaused(target, "hills");
+        await patchState(
+          target,
+          (state) => ({
+            ...state,
+            rng: 62675,
+            critters: { ...state.critters, "taco-chef": "calm" },
+            player: { x: 1410, y: 760 },
+            facing: "right",
+            wild: [],
+          }),
+          { taco_chef_out: true },
+        );
+      };
+
+      const finishFirstTacoShift = async (target: Page, useTap: boolean): Promise<void> => {
+        await openMinigameDialogue(target, "taco", (choice) => choice.includes("Taco Truck"));
+        await expect(target.locator(".taco-stage")).toBeVisible();
+        await tapKey(target, "z", 2);
+        const serving = (await readState(target)).arcade;
+        if (serving?.game !== "taco") throw new Error("Expected taco serving phase");
+        // Verify all 4 topping bowls expose live topping + key-hint tooltips.
+        await expect(target.locator('.taco-bowl[data-topping="beans"]')).toHaveAttribute(
+          "title",
+          "Add Beans (↑)",
+        );
+        await expect(target.locator('.taco-bowl[data-topping="cheese"]')).toHaveAttribute(
+          "title",
+          "Add Cheese (→)",
+        );
+        await expect(target.locator('.taco-bowl[data-topping="salsa"]')).toHaveAttribute(
+          "title",
+          "Add Salsa (↓)",
+        );
+        await expect(target.locator('.taco-bowl[data-topping="avocado"]')).toHaveAttribute(
+          "title",
+          "Add Avocado (←)",
+        );
+        for (let guard = 0; guard < 120; guard += 1) {
+          const cur = (await readState(target)).arcade;
+          if (cur?.game !== "taco" || cur.phase === "result") break;
+          if (cur.phase === "serving") {
+            const nextTop = cur.orders[cur.orderIndex]?.recipe[cur.stepIndex];
+            if (nextTop === undefined) break;
+            const bowl = target.locator(`.taco-bowl[data-topping="${nextTop}"]`);
+            if (useTap) await bowl.tap();
+            else await bowl.click();
+            await step(target, 2);
+          } else {
+            await step(target, 6);
+          }
+        }
+        await step(target, 10);
+        expect((await readState(target)).arcade?.phase).toBe("result");
+      };
+
+      const checkTrophyFit = (target: Page, vw: number, vh: number) =>
+        target.evaluate(
+          ({ width, height }) => {
+            const pill = document.querySelector<HTMLElement>(
+              '.arcade-trophy-pill[data-game="taco"]',
+            );
+            const best = document.querySelector<HTMLElement>(".arcade-trophy-best");
+            const stage = document.querySelector<HTMLElement>(".taco-stage");
+            const dialogue = document.querySelector<HTMLElement>(".sticker-dialogue");
+            if (pill === null || best === null || pill.hidden || best.hidden) return null;
+            const pr = pill.getBoundingClientRect();
+            const br = best.getBoundingClientRect();
+            const hits = (el: HTMLElement | null): boolean => {
+              if (el === null || el.hidden) return false;
+              const r = el.getBoundingClientRect();
+              return (
+                r.width > 0 &&
+                r.height > 0 &&
+                pr.left < r.right &&
+                pr.right > r.left &&
+                pr.top < r.bottom &&
+                pr.bottom > r.top
+              );
+            };
+            return {
+              inViewport: pr.left >= 0 && pr.top >= 0 && pr.right <= width && pr.bottom <= height,
+              bestInsidePill:
+                br.left >= pr.left &&
+                br.right <= pr.right + 1 &&
+                br.top >= pr.top &&
+                br.bottom <= pr.bottom + 1,
+              noHOverflow: document.documentElement.scrollWidth <= width,
+              hitsStage: hits(stage),
+              hitsDialogue: hits(dialogue),
+            };
+          },
+          { width: vw, height: vh },
+        );
+
+      // 1. Desktop 1280x720: Taco Truck bowls + ★ NEW BEST! Star-Trophy Result Ribbon.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await setupTaco(page);
+      await finishFirstTacoShift(page, false);
+
+      const pill = page.locator('.arcade-trophy-pill[data-game="taco"]');
+      await expect(pill).toBeVisible();
+      await expect(pill).toHaveClass(/has-new-best/);
+      await expect(pill).toHaveAttribute(
+        "aria-label",
+        /^Chef Mateo's Taco Truck: [1-3] of 3 stars \(New Best!\) · /,
+      );
+      const pillSummary = await pill.getAttribute("aria-label");
+      await expect(pill).toHaveAttribute("title", pillSummary ?? "");
+      const stars = pill.locator(".arcade-trophy-stars");
+      await expect(stars).toHaveAttribute("role", "progressbar");
+      await expect(stars).toHaveAttribute("aria-valuemin", "0");
+      await expect(stars).toHaveAttribute("aria-valuemax", "3");
+      await expect(stars).toHaveAttribute("aria-valuetext", /^[1-3]\/3 stars$/);
+      await expect(stars).toHaveAttribute(
+        "aria-label",
+        /^Chef Mateo's Taco Truck trophy rank: [1-3] of 3 stars$/,
+      );
+      await expect(pill.locator(".arcade-trophy-best")).toBeVisible();
+      await expect(pill.locator(".arcade-trophy-best")).toHaveText("★ NEW BEST!");
+      await expect(pill.locator(".arcade-trophy-host")).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      expect(await checkTrophyFit(page, 1280, 720)).toEqual({
+        inViewport: true,
+        bestInsidePill: true,
+        noHOverflow: true,
+        hitsStage: false,
+        hitsDialogue: false,
+      });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m612-trophy-new-best-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      await dismissArcadeResult(page);
+      await expect(page.locator(".arcade-trophy-pill")).toBeHidden();
+      await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("title");
+
+      // 2. Phone touch 874x402: compact ★ NEW BEST! Star-Trophy Ribbon clears stage & dialogue.
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await setupTaco(touchPage);
+        await finishFirstTacoShift(touchPage, true);
+        const touchPill = touchPage.locator('.arcade-trophy-pill[data-game="taco"]');
+        await expect(touchPill).toBeVisible();
+        await expect(touchPill).toHaveClass(/has-new-best/);
+        await expect(touchPill.locator(".arcade-trophy-best")).toBeVisible();
+        await expect(touchPill.locator(".arcade-trophy-best")).toHaveText("★ NEW BEST!");
+        await expect(touchPill.locator(".arcade-trophy-stars")).toHaveAttribute(
+          "role",
+          "progressbar",
+        );
+        await expect(touchPill.locator(".arcade-trophy-host")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+        expect(await checkTrophyFit(touchPage, 874, 402)).toEqual({
+          inViewport: true,
+          bestInsidePill: true,
+          noHOverflow: true,
+          hitsStage: false,
+          hitsDialogue: false,
+        });
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await touchPage.screenshot({
+            path: "art/review/m612-trophy-new-best-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await touchCtx.close();
+      }
+
+      // 3. Boop-a-Mole hole live tooltips (.mole-hit[title]) & aria-labels.
+      await page.goto("./?qa=arcade-open");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 2);
+      await walk(page, "y", 540);
+      await walk(page, "x", 305);
+      await walk(page, "y", 480);
+      await openMinigameDialogue(page, "mole");
+      await expect(page.locator(".mole-overlay")).toBeVisible();
+      await expect(page.locator(".mole-hit[title]")).toHaveCount(5);
+      await expect(page.locator('.mole-hit[data-hole="up"]')).toHaveAttribute(
+        "aria-label",
+        "Boop the up hole",
+      );
+      await expect(page.locator('.mole-hit[data-hole="up"]')).toHaveAttribute(
+        "title",
+        "Boop up hole (↑)",
+      );
       expect(errors).toEqual([]);
     },
   );

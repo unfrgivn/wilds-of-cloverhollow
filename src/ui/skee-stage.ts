@@ -44,6 +44,10 @@ export function buildSkeeStage(root: HTMLElement, image: string): SkeeStage {
     balls = element("span", "skee-balls", hud);
   plate.setAttribute("aria-live", "polite");
   plate.setAttribute("aria-atomic", "true");
+  hud.setAttribute("role", "status");
+  hud.setAttribute("aria-live", "polite");
+  hud.setAttribute("aria-atomic", "true");
+  hud.setAttribute("aria-label", "Skee-Ball score and balls");
   bestBadge.hidden = true;
   balls.setAttribute("role", "img");
   balls.setAttribute("aria-label", "balls left");

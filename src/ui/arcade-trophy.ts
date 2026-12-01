@@ -18,10 +18,21 @@ export function arcadeTrophyHostCast(hostCast: ValleyGameHostCast): ExpressionCa
   }
 }
 
+/** Formats the accessible aria-label & hover tooltip summary for the Valley Games trophy ribbon. */
+export function formatArcadeTrophySummary(
+  title: string,
+  stars: number,
+  nextGoalLabel: string,
+  isNewBest: boolean,
+): string {
+  const bestNote = isNewBest ? " (New Best!)" : "";
+  return `${title}: ${stars} of 3 stars${bestNote} · ${nextGoalLabel}`;
+}
+
 /**
  * Die-cut top-center Valley Games Star-Trophy result ribbon displaying the Game Host's
- * expression-reactive watercolor medallion, 3 star pips, game title, and next-star goal
- * across all 7 Valley Games (including Claw Machine prize progress).
+ * expression-reactive watercolor medallion, 3 star pips, game title, live New Best chip,
+ * and next-star goal across all 7 Valley Games (including Claw Machine prize progress).
  * Strictly hidden whenever best <= 0 or outside `phase === "result"`.
  */
 export function createArcadeTrophyPill(container: HTMLElement): {
@@ -42,8 +53,13 @@ export function createArcadeTrophyPill(container: HTMLElement): {
   const hostSlot = element("span", "arcade-trophy-host-slot", root);
   setAttribute(hostSlot, "aria-hidden", "true");
   const stars = element("span", "arcade-trophy-stars", root);
-  setAttribute(stars, "role", "img");
+  setAttribute(stars, "role", "progressbar");
+  setAttribute(stars, "aria-valuemin", "0");
+  setAttribute(stars, "aria-valuemax", "3");
   const title = element("span", "arcade-trophy-title", root);
+  const bestChip = element("span", "arcade-trophy-best", root);
+  bestChip.hidden = true;
+  setText(bestChip, "★ NEW BEST!");
   const goal = element("span", "arcade-trophy-goal", root);
 
   let lastKey = "";
@@ -53,10 +69,12 @@ export function createArcadeTrophyPill(container: HTMLElement): {
     root.hidden = true;
     if (lastKey === "") return;
     lastKey = "";
-    root.classList.remove("is-champion");
+    root.classList.remove("is-champion", "has-new-best");
     root.removeAttribute("data-game");
     root.removeAttribute("data-stars");
     root.removeAttribute("aria-label");
+    root.removeAttribute("title");
+    bestChip.hidden = true;
     hostSlot.replaceChildren();
   };
 
@@ -69,19 +87,24 @@ export function createArcadeTrophyPill(container: HTMLElement): {
       const entry = evaluateMinigameTrophy(view.game, best, prizesTotal);
       if (entry === null) { hide(); return; }
       root.hidden = false;
-      const key = `${entry.id}|${entry.stars}|${entry.nextGoalLabel}`;
+      const isNewBest = view.game !== "claw" && record?.isNewBest === true;
+      const key = `${entry.id}|${entry.stars}|${entry.nextGoalLabel}|${isNewBest ? 1 : 0}`;
       if (key === lastKey) return;
       lastKey = key;
       if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
       const champion = entry.stars === 3;
       root.classList.toggle("is-champion", champion);
+      root.classList.toggle("has-new-best", isNewBest);
       setAttribute(root, "data-game", entry.id);
       setAttribute(root, "data-stars", String(entry.stars));
-      setAttribute(
-        root,
-        "aria-label",
-        `${entry.title}: ${entry.stars} of 3 stars · ${entry.nextGoalLabel}`,
+      const summary = formatArcadeTrophySummary(
+        entry.title,
+        entry.stars,
+        entry.nextGoalLabel,
+        isNewBest,
       );
+      setAttribute(root, "aria-label", summary);
+      setAttribute(root, "title", summary);
       root.style.setProperty("--trophy-accent", entry.accent);
 
       hostSlot.replaceChildren(createPortraitMedallion(
@@ -89,7 +112,9 @@ export function createArcadeTrophyPill(container: HTMLElement): {
         gameHostExpression(entry.stars),
         { size: 28, className: "arcade-trophy-host", accent: entry.accent },
       ));
-      setAttribute(stars, "aria-label", `${entry.stars} of 3 stars`);
+      setAttribute(stars, "aria-valuenow", String(entry.stars));
+      setAttribute(stars, "aria-valuetext", `${entry.stars}/3 stars`);
+      setAttribute(stars, "aria-label", `${entry.title} trophy rank: ${entry.stars} of 3 stars`);
       const pips: HTMLSpanElement[] = [];
       for (let i = 0; i < 3; i += 1) {
         const filled = i < entry.stars;
@@ -100,6 +125,7 @@ export function createArcadeTrophyPill(container: HTMLElement): {
       }
       stars.replaceChildren(...pips);
       setText(title, entry.title);
+      bestChip.hidden = !isNewBest;
       goal.classList.toggle("is-champion", champion);
       setText(goal, entry.nextGoalLabel);
     },

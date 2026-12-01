@@ -66,6 +66,12 @@ import {
   type Wild,
 } from "../../../src/core";
 import {
+  gentleCheckSpec as gentleCheckSpecChecks,
+} from "../../../src/core/checks";
+import {
+  gentleCheckSpec as gentleCheckSpecDirect,
+} from "../../../src/core/checks-gentle";
+import {
   stepEcho as stepEchoSteps,
   stepPeekaboo as stepPeekabooSteps,
   stepTrace as stepTraceSteps,
@@ -927,5 +933,19 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/battle-vfx-trace.ts"));
     expect(matchedVfxTrace?.name).toBe("render-engine");
+
+    // Milestone 626 / Track E19IA: Pure zero-cycle checks-gentle.ts headroom split.
+    expect(gentleCheckSpecChecks).toBe(gentleCheckSpecDirect);
+    expect(gentleCheckSpec).toBe(gentleCheckSpecDirect);
+    const checksCoreSrc = readFileSync("src/core/checks.ts", "utf8");
+    const checksGentleSrc = readFileSync("src/core/checks-gentle.ts", "utf8");
+    expect(checksCoreSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(checksGentleSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(checksGentleSrc).not.toMatch(/from\s+["']\.\/checks["']/);
+    expect(checksCoreSrc).toContain('from "./checks-gentle"');
+    const matchedChecksGentle = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/checks-gentle.ts"));
+    expect(matchedChecksGentle?.name).toBe("core-engine");
   });
 });

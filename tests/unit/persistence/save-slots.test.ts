@@ -52,6 +52,30 @@ import {
 } from "../../../src/shell/save-slots";
 import { evaluateSlotMastery } from "../../../src/shell/save-slots-mastery";
 import {
+  ACTIVE_SLOT_KEY as ACTIVE_SLOT_KEY_SUMMARY,
+  formatSavedTimestamp as formatSavedTimestampSummary,
+  isSlotIndex as isSlotIndexSummary,
+  landAccentColor as landAccentColorSummary,
+  LEGACY_SAVE_KEY as LEGACY_SAVE_KEY_SUMMARY,
+  parseSlotIndex as parseSlotIndexSummary,
+  SLOT_INDICES as SLOT_INDICES_SUMMARY,
+  SLOT_META_KEY as SLOT_META_KEY_SUMMARY,
+  SLOT_THEMES as SLOT_THEMES_SUMMARY,
+  slotStorageKey as slotStorageKeySummary,
+} from "../../../src/shell/save-slots-summary";
+import {
+  ACTIVE_SLOT_KEY as ACTIVE_SLOT_KEY_DIRECT,
+  formatSavedTimestamp as formatSavedTimestampDirect,
+  isSlotIndex as isSlotIndexDirect,
+  landAccentColor as landAccentColorDirect,
+  LEGACY_SAVE_KEY as LEGACY_SAVE_KEY_DIRECT,
+  parseSlotIndex as parseSlotIndexDirect,
+  SLOT_INDICES as SLOT_INDICES_DIRECT,
+  SLOT_META_KEY as SLOT_META_KEY_DIRECT,
+  SLOT_THEMES as SLOT_THEMES_DIRECT,
+  slotStorageKey as slotStorageKeyDirect,
+} from "../../../src/shell/save-slots-themes";
+import {
   buildSpeciesXp,
   createSaveStore,
   defaultSaveStorageAdapter,
@@ -933,5 +957,24 @@ describe("resilient save queue, preference store, and portable save backup", () 
     expect(saveStoreSrc.trimEnd().split("\n").length).toBeLessThan(115);
     expect(saveStoreSrc).not.toMatch(/from\s+["']\.\/save-storage["']/);
     expect(saveStorageSrc).toContain('from "./save-store"');
+
+    // Milestone 626 / Track E19IA: Pure zero-cycle DOM-free save-slots-themes.ts headroom split.
+    expect(SLOT_INDICES_SUMMARY).toBe(SLOT_INDICES_DIRECT);
+    expect(LEGACY_SAVE_KEY_SUMMARY).toBe(LEGACY_SAVE_KEY_DIRECT);
+    expect(ACTIVE_SLOT_KEY_SUMMARY).toBe(ACTIVE_SLOT_KEY_DIRECT);
+    expect(SLOT_META_KEY_SUMMARY).toBe(SLOT_META_KEY_DIRECT);
+    expect(SLOT_THEMES_SUMMARY).toBe(SLOT_THEMES_DIRECT);
+    expect(slotStorageKeySummary).toBe(slotStorageKeyDirect);
+    expect(isSlotIndexSummary).toBe(isSlotIndexDirect);
+    expect(parseSlotIndexSummary).toBe(parseSlotIndexDirect);
+    expect(landAccentColorSummary).toBe(landAccentColorDirect);
+    expect(formatSavedTimestampSummary).toBe(formatSavedTimestampDirect);
+    const saveSummarySrc = readFileSync("src/shell/save-slots-summary.ts", "utf8");
+    const saveThemesSrc = readFileSync("src/shell/save-slots-themes.ts", "utf8");
+    expect(saveSummarySrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(saveThemesSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(saveThemesSrc).not.toMatch(/from\s+["']\.\/save-slots-summary["']/);
+    expect(saveThemesSrc).not.toMatch(/\b(?:document|window|HTMLElement|localStorage)\b/);
+    expect(saveSummarySrc).toContain('from "./save-slots-themes"');
   });
 });

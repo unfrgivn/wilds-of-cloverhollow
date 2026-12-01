@@ -157,6 +157,16 @@ import {
   buildKeepsakePin as buildKeepsakePinDirect,
 } from "../../../src/render/keepsake-textures-core";
 import {
+  HEAL_BURST_TINTS,
+  OVERWORLD_HEAL_BURST_POOL_SIZE,
+  OVERWORLD_HEAL_BURST_TICKS,
+} from "../../../src/render/overworld-heal-vfx";
+import {
+  HEAL_BURST_TINTS as HEAL_BURST_TINTS_DIRECT,
+  OVERWORLD_HEAL_BURST_POOL_SIZE as OVERWORLD_HEAL_BURST_POOL_SIZE_DIRECT,
+  OVERWORLD_HEAL_BURST_TICKS as OVERWORLD_HEAL_BURST_TICKS_DIRECT,
+} from "../../../src/render/overworld-heal-tints";
+import {
   companionIdlePose,
   fairyHover,
   idleBreathing,
@@ -1029,6 +1039,23 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/view-projections-hud.ts"));
       expect(matchedViewProjHud?.name).toBe("render-engine");
+
+      // Milestone 626 / Track E19IA: pure zero-cycle Pixi-free overworld-heal-tints.ts split.
+      expect(OVERWORLD_HEAL_BURST_TICKS).toBe(OVERWORLD_HEAL_BURST_TICKS_DIRECT);
+      expect(OVERWORLD_HEAL_BURST_POOL_SIZE).toBe(OVERWORLD_HEAL_BURST_POOL_SIZE_DIRECT);
+      expect(HEAL_BURST_TINTS).toBe(HEAL_BURST_TINTS_DIRECT);
+      const healVfxSrc = readFileSync("src/render/overworld-heal-vfx.ts", "utf8");
+      const healTintsSrc = readFileSync("src/render/overworld-heal-tints.ts", "utf8");
+      expect(healVfxSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(healTintsSrc.trimEnd().split("\n").length).toBeLessThan(145);
+      expect(healTintsSrc).not.toMatch(/from\s+["']\.\/overworld-heal-vfx["']/);
+      expect(healTintsSrc).not.toContain("pixi.js");
+      expect(healTintsSrc).not.toMatch(/\b(?:document|window)\b/);
+      expect(healVfxSrc).toContain('from "./overworld-heal-tints"');
+      const matchedHealTints = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/overworld-heal-tints.ts"));
+      expect(matchedHealTints?.name).toBe("render-engine");
     },
   );
 });

@@ -2,6 +2,8 @@
 .party-toast, .skill-toast, .overworld-heal-toast, .save-toast, .photo-toast {
   overflow: hidden;
   -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .toast-pause-bar {

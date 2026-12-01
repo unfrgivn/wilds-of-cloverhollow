@@ -3,6 +3,8 @@
   align-items: center;
   gap: 5px;
   -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .journal-camp-target:not(.is-all) {
@@ -62,6 +64,8 @@
   background: #eef9f1;
   box-shadow: inset 4px 0 0 #4f9e66, 0 2px 0 #b8d8c2;
   -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .journal-treat-pill.is-revive .journal-treat-detail {

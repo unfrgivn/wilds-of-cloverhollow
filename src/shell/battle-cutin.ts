@@ -93,11 +93,37 @@ const REVIVE_CUTIN: BattleCutinView = {
   castIds: ["fae"], expression: "happy", accentHex: "#4f9e66",
 };
 
+const TOGETHER_CAST_ORDER: readonly BattleCutinCastId[] = ["fae", "maddie", "sue", "jordan"];
+const CAST_NAMES: Readonly<Record<BattleCutinCastId, string>> = {
+  fae: "Fae", maddie: "Maddie", sue: "Sue", jordan: "Jordan",
+};
+
+/** Canonical active cast IDs for Together! cut-in (always starts with Fae; §1.2 Milo-free). */
+export function togetherCutinCastIds(partyIds?: readonly string[]): readonly BattleCutinCastId[] {
+  const joined = new Set(partyIds ?? []);
+  return TOGETHER_CAST_ORDER.filter((id) => id === "fae" || joined.has(id));
+}
+
+/** Builds the radiant golden-rainbow Together! 3-Star Friendship Finisher cut-in ribbon. */
+export function buildTogetherCutin(partyIds?: readonly string[]): BattleCutinView {
+  const castIds = togetherCutinCastIds(partyIds);
+  const names = castIds.map((id) => CAST_NAMES[id]);
+  const subtitle = castIds.length === 1
+    ? "Fae's Starlight Burst!"
+    : castIds.length === 2 ? `${names[0] ?? "Fae"} & ${names[1] ?? "Maddie"}` : names.join(" · ");
+  return {
+    id: `together:${castIds.join("-")}`, kind: "harmony-combo", eyebrow: "★ FRIENDSHIP FINISHER",
+    title: "Together!", subtitle, castIds, expression: "happy", accentHex: "#d9a22b",
+  };
+}
+
 /**
- * Pure zero-DOM projector mapping opening First-Strikes / Sneak-Up / Ambush
- * intros, Wake-Up Tea revivals, Friendship Synergy Combos & Tier-3 Ultimates.
+ * Pure zero-DOM projector mapping opening First-Strikes / Sneak-Up / Ambush intros,
+ * Wake-Up Tea revivals, Together! Friendship Finishers, Combos & Tier-3 Ultimates.
  */
-export function projectBattleCutin(battle: Battle | null): BattleCutinView | null {
+export function projectBattleCutin(
+  battle: Battle | null, partyIds?: readonly string[],
+): BattleCutinView | null {
   if (battle === null) return null;
   if (battle.phase === "intro") {
     if (battle.firstStrike !== undefined) return FIRST_STRIKE_CUTINS[battle.firstStrike];
@@ -108,5 +134,6 @@ export function projectBattleCutin(battle: Battle | null): BattleCutinView | nul
   if (battle.command === null) return null;
   if (battle.phase !== "check" && battle.phase !== "result") return null;
   if (battle.phase === "check" && battle.check?.side === "critter") return null;
+  if (battle.command === "together") return buildTogetherCutin(partyIds);
   return BATTLE_CUTINS[battle.command] ?? null;
 }

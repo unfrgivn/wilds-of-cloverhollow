@@ -3765,4 +3765,155 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Together! 3-Star Finisher painted portrait cut-in ribbon (1280x720 + 874x402)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const verifyTogetherCutin = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "bay-duo", 25);
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+
+        const cutin = page.locator(".battle-cutin-ribbon");
+        await expect(cutin).toBeHidden();
+
+        await advanceUntil(
+          page,
+          (b) => b?.sparkle === 3 && b.phase === "command" && b.revealed >= b.message.length,
+          160,
+        );
+        await step(page, 4);
+        await expect(cutin).toBeHidden();
+        await expect(page.locator(".battle-together-btn")).toBeVisible();
+
+        await page.keyboard.down("x");
+        await step(page, 2);
+        await page.keyboard.up("x");
+        await step(page, 8);
+
+        const afterTogether = await readBattle(page);
+        expect(afterTogether?.phase).toBe("result");
+        expect(afterTogether?.command).toBe("together");
+
+        await expect(cutin).toBeVisible();
+        await expect(cutin).toHaveAttribute("data-cutin", "together:fae-maddie-sue-jordan");
+        await expect(cutin).toHaveAttribute("data-cutin-kind", "harmony-combo");
+        await expect(cutin.locator(".battle-cutin-eyebrow")).toHaveText("★ FRIENDSHIP FINISHER");
+        await expect(cutin.locator(".battle-cutin-title")).toHaveText("Together!");
+        await expect(cutin.locator(".battle-cutin-sub")).toHaveText("Fae · Maddie · Sue · Jordan");
+        await expect(cutin).toHaveAttribute(
+          "aria-label",
+          "★ FRIENDSHIP FINISHER Together!: Fae · Maddie · Sue · Jordan",
+        );
+
+        const medallions = cutin.locator(".battle-cutin-portraits .portrait-medallion");
+        await expect(medallions).toHaveCount(4);
+        const expectedCast = ["fae", "maddie", "sue", "jordan"] as const;
+        for (let i = 0; i < expectedCast.length; i += 1) {
+          const item = medallions.nth(i);
+          await expect(item).toHaveAttribute("data-cast", expectedCast[i]!);
+          await expect(item).toHaveAttribute("data-expression", "happy");
+          await expect(item).toHaveAttribute("data-portrait-loaded", "true");
+        }
+
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".battle-cutin-ribbon");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+
+        const cutinBox = await cutin.boundingBox();
+        if (cutinBox === null) {
+          throw new Error(`Expected .battle-cutin-ribbon bounding box at ${width}x${height}`);
+        }
+        expect(cutinBox.x).toBeGreaterThanOrEqual(0);
+        expect(cutinBox.y).toBeGreaterThanOrEqual(0);
+        expect(cutinBox.x + cutinBox.width).toBeLessThanOrEqual(width);
+        expect(cutinBox.y + cutinBox.height).toBeLessThanOrEqual(height);
+
+        const clipped = await page.evaluate(() => {
+          const el = document.querySelector(".battle-cutin-ribbon");
+          if (!(el instanceof HTMLElement)) return true;
+          const copy = el.querySelector(".battle-cutin-copy");
+          if (!(copy instanceof HTMLElement)) return true;
+          const cr = el.getBoundingClientRect();
+          const tr = copy.getBoundingClientRect();
+          return tr.right > cr.right + 1 || copy.scrollWidth > copy.clientWidth + 1;
+        });
+        expect(clipped, `.battle-cutin-ribbon text clipped at ${width}x${height}`).toBe(false);
+
+        const hudSelectors = [
+          ".battle-portraits",
+          ".battle-energy",
+          ".battle-calm",
+          ".battle-foes",
+          ".battle-feeling",
+          ".sticker-dialogue",
+          ...(checkTouch ? [".touch-menu"] : []),
+        ];
+        for (const selector of hudSelectors) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(cutinBox, box),
+              `.battle-cutin-ribbon overlaps ${selector} at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+        const livePopups = page.locator(".battle-popups .battle-popup");
+        const popupCount = await livePopups.count();
+        for (let i = 0; i < popupCount; i += 1) {
+          const p = livePopups.nth(i);
+          if (!(await p.isVisible())) continue;
+          const pBox = await p.boundingBox();
+          if (pBox !== null) {
+            expect(
+              overlaps(cutinBox, pBox),
+              `.battle-cutin-ribbon overlaps .battle-popup[${i}] at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyTogetherCutin(1280, 720, "art/review/m613-together-cutin-1280.jpg", false);
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyTogetherCutin(874, 402, "art/review/m613-together-cutin-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

@@ -66,7 +66,11 @@ import {
   emitBattleDefenseVfx,
 } from "../../../src/render/battle-vfx-defense";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
-import { projectBattleCutin } from "../../../src/shell/battle-cutin";
+import {
+  buildTogetherCutin,
+  projectBattleCutin,
+  togetherCutinCastIds,
+} from "../../../src/shell/battle-cutin";
 import {
   formatPeekEncoreSummary,
   formatPeekWeatherSummary,
@@ -3440,6 +3444,125 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     );
     expect(weatherPillTs).toContain('setAttribute(root, "aria-label", summary);');
     expect(weatherPillTs).toContain('setAttribute(root, "title", summary);');
-    expect(weatherPillTs).toContain('root.removeAttribute("title");');
+    expect(weatherPillTs).toContain('root.removeAttribute(\"title\");');
   });
+
+  it("projects Together! 3-Star Friendship Finisher painted cut-in ribbon & forced-colors (M613)",
+    () => {
+      // 1. Canonical cast IDs (1..4 friends, ordering, animals, strict §1.2 Milo-free)
+      expect(togetherCutinCastIds()).toEqual(["fae"]);
+      expect(togetherCutinCastIds([])).toEqual(["fae"]);
+      expect(togetherCutinCastIds(["maddie"])).toEqual(["fae", "maddie"]);
+      expect(togetherCutinCastIds(["sue", "maddie"])).toEqual(["fae", "maddie", "sue"]);
+      expect(togetherCutinCastIds(["jordan", "sue", "maddie", "fae"])).toEqual([
+        "fae", "maddie", "sue", "jordan",
+      ]);
+      expect(
+        togetherCutinCastIds([
+          "maddie", "milo", "pond-pup", "acorn-squirrel", "ribbon-bunny", "sue",
+        ]),
+      ).toEqual(["fae", "maddie", "sue"]);
+
+      // 2. buildTogetherCutin across 1, 2, 3, and 4 active friends
+      expect(buildTogetherCutin([])).toEqual({
+        id: "together:fae",
+        kind: "harmony-combo",
+        eyebrow: "★ FRIENDSHIP FINISHER",
+        title: "Together!",
+        subtitle: "Fae's Starlight Burst!",
+        castIds: ["fae"],
+        expression: "happy",
+        accentHex: "#d9a22b",
+      });
+      expect(buildTogetherCutin(["maddie"])).toMatchObject({
+        id: "together:fae-maddie",
+        kind: "harmony-combo",
+        subtitle: "Fae & Maddie",
+        castIds: ["fae", "maddie"],
+      });
+      expect(buildTogetherCutin(["maddie", "sue"])).toMatchObject({
+        id: "together:fae-maddie-sue",
+        subtitle: "Fae · Maddie · Sue",
+        castIds: ["fae", "maddie", "sue"],
+      });
+      expect(buildTogetherCutin(["maddie", "sue", "jordan"])).toMatchObject({
+        id: "together:fae-maddie-sue-jordan",
+        kind: "harmony-combo",
+        eyebrow: "★ FRIENDSHIP FINISHER",
+        title: "Together!",
+        subtitle: "Fae · Maddie · Sue · Jordan",
+        castIds: ["fae", "maddie", "sue", "jordan"],
+        expression: "happy",
+        accentHex: "#d9a22b",
+      });
+
+      // 3. projectBattleCutin fires on Together! result/check and stays null on normal turns
+      expect(
+        projectBattleCutin(
+          baseBattle({ phase: "result", command: "together", message: "Together!" }),
+          ["maddie", "sue", "jordan"],
+        ),
+      ).toEqual(buildTogetherCutin(["maddie", "sue", "jordan"]));
+      expect(
+        projectBattleCutin(baseBattle({ phase: "check", command: "together", check: null }), [
+          "maddie",
+        ]),
+      ).toEqual(buildTogetherCutin(["maddie"]));
+      expect(
+        projectBattleCutin(baseBattle({ phase: "result", command: "together" })),
+      ).toEqual(buildTogetherCutin());
+      expect(
+        projectBattleCutin(baseBattle({ phase: "command", command: "together" }), ["maddie"]),
+      ).toBeNull();
+      expect(
+        projectBattleCutin(baseBattle({ phase: "intro", command: "together" }), ["maddie"]),
+      ).toBeNull();
+      expect(
+        projectBattleCutin(baseBattle({ phase: "reward", command: "together" }), ["maddie"]),
+      ).toBeNull();
+
+      // 4. Live buildBattleHudView forwards state.party member IDs into projectBattleCutin
+      const base = createState(world, plazaFixture, 1);
+      const b = startBattle(world, base, world.critters["fountain-frog"]!);
+      const togetherBattle: Battle = { ...b, phase: "result", command: "together" };
+      const makeMember = (id: string, x: number): State["party"][number] => ({
+        id,
+        xp: 0,
+        x,
+        y: 100,
+        facing: "right",
+        motion: { distance: 0, moving: false },
+        stillTicks: 0,
+        trail: [],
+      });
+      const st: State = {
+        ...base,
+        party: [makeMember("maddie", 100), makeMember("sue", 110), makeMember("jordan", 120)],
+        battle: togetherBattle,
+      };
+      const hud = buildBattleHudView({
+        world,
+        state: st,
+        battle: baseBattleView(togetherBattle),
+        partyCommands,
+        paused: false,
+        canPeek: true,
+        peekOpen: false,
+        speakerPortrait: () => null,
+      });
+      expect(hud.cutin).toEqual(buildTogetherCutin(["maddie", "sue", "jordan"]));
+
+      // 5. Line-count & forced-colors CSS invariants
+      const vmLines = readFileSync("src/shell/battle-view-model.ts", "utf8").trimEnd().split("\n");
+      const cutinLines = readFileSync("src/shell/battle-cutin.ts", "utf8").trimEnd().split("\n");
+      expect(vmLines.length).toBeLessThan(270);
+      expect(cutinLines.length).toBeLessThan(145);
+      expect(cutinLines.length).toBeLessThanOrEqual(270);
+      const cutinCss = readFileSync("src/ui/battle-cutin-ribbon.css", "utf8");
+      expect(cutinCss).toContain("@media (forced-colors: active)");
+      expect(cutinCss).toContain("forced-color-adjust: auto");
+      expect(cutinCss).toContain("Canvas");
+      expect(cutinCss).toContain("CanvasText");
+      expect(cutinCss).toContain("Highlight");
+    });
 });

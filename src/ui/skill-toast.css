@@ -46,9 +46,7 @@
 .skill-toast.is-interactive:focus-visible { outline: 3px solid #6b9e56; outline-offset: 3px; }
 .skill-toast-emblem { display: inline-flex; align-items: center; flex: 0 0 auto; }
 .skill-toast-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.skill-toast-head, .skill-toast-main {
-  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
-}
+.skill-toast-head, .skill-toast-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .skill-toast-eyebrow {
   color: #5b3b8c; font-size: 9.5px; font-weight: 900; letter-spacing: 0.11em;
   line-height: 1.15; text-transform: uppercase; white-space: nowrap;
@@ -57,8 +55,7 @@
 .skill-toast-count {
   flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6px;
   border: 1.5px solid #7d62ad; border-radius: 999px; background: #f6f1ff; color: #472d70;
-  font-size: 9.5px; font-weight: 900; line-height: 1.15;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+  font-size: 9.5px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .skill-toast-count.is-complete, .skill-toast.is-tier3 .skill-toast-count {
   border-color: #b77e16; color: #472909; box-shadow: inset 0 0 0 1px #fffdf4;
@@ -73,19 +70,14 @@
   border: 1.5px solid var(--skill-accent, #d4749d); background: #fffaf2; color: var(--sticker-ink);
   font-size: 9.5px; font-weight: 900; line-height: 1.15; white-space: nowrap;
 }
-.skill-toast-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; min-width: 0;
-}
+.skill-toast-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; min-width: 0; }
 .skill-toast-chip {
   flex: 0 0 auto; padding: 0.5px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
-  line-height: 1.2; white-space: nowrap; border: 1.5px solid #6b91c9; background: #eef5ff;
-  color: #244675;
+  line-height: 1.2; white-space: nowrap; border: 1.5px solid #6b91c9; background: #eef5ff; color: #244675;
 }
 .skill-toast-chip.is-free { border-color: #5b9652; background: #eef9ed; color: #24572d; }
 .skill-toast-chip.is-scope { border-color: #c28a3d; background: #fff7e6; color: #5c3a0d; }
-.skill-toast-summary {
-  flex: 1 1 100%; color: #543d29; font-size: 10px; font-weight: 700; line-height: 1.22;
-}
+.skill-toast-summary { flex: 1 1 100%; color: #543d29; font-size: 10px; font-weight: 700; line-height: 1.22; }
 
 :root[data-touch="on"] .skill-toast {
   top: calc(12px + var(--safe-top)); left: 50%; right: auto; padding: 5px 12px 5px 8px;
@@ -121,3 +113,14 @@
 }
 :root[data-reduced-motion="on"] .skill-toast { animation: none; }
 :root[data-reduced-motion="on"] .skill-toast.is-interactive { transition: none; }
+@media (forced-colors: active) {
+  .skill-toast, .skill-toast.is-tier3, .skill-toast-count, .skill-toast-owner, .skill-toast-chip {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .skill-toast::after { border-color: CanvasText; }
+  .skill-toast-eyebrow, .skill-toast-title, .skill-toast-summary { color: CanvasText; }
+  .skill-toast-count.is-complete, .skill-toast.is-tier3 .skill-toast-count {
+    background: Highlight; color: HighlightText;
+  }
+}

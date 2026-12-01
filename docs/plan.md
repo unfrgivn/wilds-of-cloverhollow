@@ -19644,6 +19644,48 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `battle-core`, `minigames`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `411/411` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 47/47 Chromium & WebKit (`onboarding-title`, `battle-core`, `minigames`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 614: `TOGETHER!` 3-Star Friendship Finisher Painted Portrait Cut-In Ribbon (`src/shell/battle-cutin.ts`, `src/shell/battle-view-model.ts`, `src/ui/battle-cutin-ribbon.css`) + Star Gem Toast 7-Pip Geode ARIA 1.2 `role="progressbar"` (`src/ui/gem-toast.ts`) + Forced-Colors High-Contrast Closure Across Cut-In Ribbon & All 6 Celebration Toasts **Status:** ✅ Completed (2026-11-30)
+- Gives Fae's signature **`TOGETHER!`** 3-Star Friendship Finisher its own
+  radiant golden-rainbow painted watercolor **Battle Portrait Cut-In Ribbon**
+  while upgrading Star Gem Toast's 7-pip Geode strip to W3C ARIA 1.2
+  `role="progressbar"` and closing `@media (forced-colors: active)` across 7
+  flagship drama/celebration CSS files:
+  - **`TOGETHER!` Friendship Finisher Cut-In Ribbon (`src/shell/battle-cutin.ts`
+    `139 < 145`, `src/shell/battle-view-model.ts` `268 < 270`, `+0` net lines,
+    `src/ui/battle-cutin-ribbon.css` `117`):** exported pure
+    `togetherCutinCastIds` (canonical `fae`/`maddie`/`sue`/`jordan`, strict
+    §1.2 Milo-free) and `buildTogetherCutin` (`★ FRIENDSHIP FINISHER` /
+    `Together!` / live active-party subtitle), wired optional `partyIds` into
+    `projectBattleCutin`, yielded `.battle-feeling` and nudged live popups clear
+    of the cut-in ribbon on `1280×720` and `874×402` phone touch with zero
+    impact on normal turns or resting baselines.
+  - **Star Gem Toast 7-Pip ARIA Progressbar (`src/ui/gem-toast.ts` `154`):**
+    upgraded `.gem-toast-pips` to W3C ARIA 1.2 `role="progressbar"` (`0..7`,
+    `aria-valuetext="N/7 Star Gems"`) with individual pips marked
+    `aria-hidden="true"`.
+  - **7-File `@media (forced-colors: active)` Closure:** added crisp Windows
+    High Contrast Mode rules (`forced-color-adjust: auto`, `Canvas`,
+    `CanvasText`, `Highlight`, `HighlightText`) across `battle-cutin-ribbon.css`,
+    `ribbon-toast.css`, `blessing-toast.css`, `gem-toast.css`,
+    `heart-toast.css`, `party-toast.css`, and `skill-toast.css` with zero
+    normal-mode pixel changes.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle.css`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/overworld-traversal.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m613-together-cutin-1280.jpg` and
+  `m613-together-cutin-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 410 tests!**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.70 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 16/16
+  Chromium & WebKit `overworld-traversal`, 35/35 Chromium `battle-systems` +
+  `battle-core` + `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0`
+  snapshot diffs, `0` dirtied review shots).
 
 
 

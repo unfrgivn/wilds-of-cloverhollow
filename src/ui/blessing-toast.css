@@ -111,3 +111,14 @@
 }
 :root[data-reduced-motion="on"] .blessing-toast { animation: none; }
 :root[data-reduced-motion="on"] .blessing-toast.is-interactive { transition: none; }
+@media (forced-colors: active) {
+  .blessing-toast, .blessing-toast-emblem, .blessing-toast-count, .blessing-toast-effect {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .blessing-toast::after { border-color: CanvasText; }
+  .blessing-toast-eyebrow, .blessing-toast-title { color: CanvasText; }
+  .blessing-toast-count.is-complete {
+    background: Highlight; color: HighlightText; border-color: CanvasText;
+  }
+}

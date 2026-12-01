@@ -530,6 +530,14 @@ test.describe("overworld traversal and area effects", () => {
       await expect(toast.locator(".gem-toast-area")).toHaveText("Meadow Park");
       await expect(toast.locator(".gem-toast-pip")).toHaveCount(7);
       await expect(toast.locator(".gem-toast-pip.is-found")).toHaveCount(1);
+      const pips = toast.locator('.gem-toast-pips[role="progressbar"]');
+      await expect(pips).toBeVisible();
+      await expect(pips).toHaveAttribute("aria-valuemin", "0");
+      await expect(pips).toHaveAttribute("aria-valuemax", "7");
+      await expect(pips).toHaveAttribute("aria-valuenow", "1");
+      await expect(pips).toHaveAttribute("aria-valuetext", "1/7 Star Gems");
+      await expect(pips).toHaveAttribute("aria-label", "Rainbow Star Gems collected");
+      await expect(pips.locator('.gem-toast-pip[aria-hidden="true"]')).toHaveCount(7);
       await expect(toast.locator(".toast-pause-bar")).toBeVisible();
       await expect(toast.locator(".toast-pause-fill")).toHaveCount(1);
 

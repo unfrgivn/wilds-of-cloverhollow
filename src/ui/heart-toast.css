@@ -113,3 +113,15 @@
 }
 :root[data-reduced-motion="on"] .heart-toast { animation: none; }
 :root[data-reduced-motion="on"] .heart-toast.is-interactive { transition: none; }
+@media (forced-colors: active) {
+  .heart-toast, .heart-toast-count, .heart-toast-pin,
+  .heart-toast-portraits .portrait-medallion {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .heart-toast::after { border-color: CanvasText; }
+  .heart-toast-eyebrow, .heart-toast-title { color: CanvasText; }
+  .heart-toast-count.is-complete {
+    background: Highlight; color: HighlightText; border-color: CanvasText;
+  }
+}

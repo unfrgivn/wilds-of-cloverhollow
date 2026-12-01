@@ -24,24 +24,13 @@
   content: ""; position: absolute; inset: 4px; border-radius: 17px;
   border: 1.5px dashed #3d633840; pointer-events: none;
 }
-:root:has(.ribbon-toast:not([hidden])) .party-toast,
-:root:has(.blessing-toast:not([hidden])) .party-toast,
-:root:has(.heart-toast:not([hidden])) .party-toast,
-:root:has(.gem-toast:not([hidden])) .party-toast { top: calc(92px + var(--safe-top)); }
-:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])) .party-toast,
-:root:has(.ribbon-toast:not([hidden])):has(.heart-toast:not([hidden])) .party-toast,
-:root:has(.ribbon-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast,
-:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .party-toast,
-:root:has(.blessing-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast,
-:root:has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast {
-  top: calc(166px + var(--safe-top));
-}
-:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .party-toast,
-:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast,
+:root:has(.ribbon-toast:not([hidden]), .blessing-toast:not([hidden]), .heart-toast:not([hidden]), .gem-toast:not([hidden])) .party-toast { top: calc(92px + var(--safe-top)); }
+:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden]), .heart-toast:not([hidden]), .gem-toast:not([hidden])) .party-toast,
+:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden]), .gem-toast:not([hidden])) .party-toast,
+:root:has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast { top: calc(166px + var(--safe-top)); }
+:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden]), .gem-toast:not([hidden])) .party-toast,
 :root:has(.ribbon-toast:not([hidden])):has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast,
-:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast {
-  top: calc(240px + var(--safe-top));
-}
+:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden])) .party-toast { top: calc(240px + var(--safe-top)); }
 .party-toast.is-interactive {
   pointer-events: auto; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent; transition: filter 110ms ease-out;
@@ -121,3 +110,12 @@
 }
 :root[data-reduced-motion="on"] .party-toast { animation: none; }
 :root[data-reduced-motion="on"] .party-toast.is-interactive { transition: none; }
+@media (forced-colors: active) {
+  .party-toast, .party-toast-count, .party-toast-role, .party-toast-medallion {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .party-toast::after { border-color: CanvasText; }
+  .party-toast-eyebrow, .party-toast-title { color: CanvasText; }
+  .party-toast-count.is-complete { background: Highlight; color: HighlightText; }
+}

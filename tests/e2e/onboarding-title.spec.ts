@@ -286,6 +286,21 @@ test.describe("onboarding and title flow", () => {
         "title",
         "Continue saved adventure (Enter)",
       );
+      const slotPill = page.locator(".title-continue-pill.is-slot");
+      const levelPill = page.locator(".title-continue-pill.is-level");
+      const masteryPill = page.locator(".title-continue-pill.is-mastery");
+      await expect(slotPill).toHaveAttribute("aria-label", "Active save: Bookmark 1");
+      await expect(slotPill).toHaveAttribute("title", "Active save: Bookmark 1");
+      await expect(levelPill).toHaveAttribute("aria-label", /^Party Level \d+$/);
+      await expect(levelPill).toHaveAttribute("title", /^Party Level \d+$/);
+      await expect(masteryPill).toHaveAttribute(
+        "aria-label",
+        /^Valley Mastery: \d+%( \(Complete!\))?$/,
+      );
+      await expect(masteryPill).toHaveAttribute(
+        "title",
+        /^Valley Mastery: \d+%( \(Complete!\))?$/,
+      );
       await expect(page.locator('.title-option[data-id="new-game"]')).toHaveAttribute(
         "title",
         "Start a new adventure in Cloverhollow",

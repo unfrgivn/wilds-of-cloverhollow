@@ -1044,6 +1044,10 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       const plantAllBtn = wb.locator('.workbench-quick-btn.is-plant[data-wb-quick="plant-all"]');
       await expect(plantAllBtn).toBeVisible();
       await expect(plantAllBtn).toHaveText("🌱 Plant All (4)");
+      await expect(plantAllBtn).toHaveAttribute(
+        "title",
+        "Plant 4 empty beds with seeds from pouch",
+      );
       await expect(wb.locator('[data-wb-plant="0:sunberry"]')).toHaveAttribute(
         "title",
         "Plant Sunberry Seed in Bed 1 (2 calms to bloom)",
@@ -1051,7 +1055,20 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       await plantAllBtn.click();
 
       await expect(plantAllBtn).toHaveCount(0);
-      await expect(wb.locator('[data-wb-quick="water-all"]')).toHaveText("💧 Water All (4)");
+      const waterAllBtn = wb.locator('.workbench-quick-btn[data-wb-quick="water-all"]');
+      await expect(waterAllBtn).toHaveText("💧 Water All (4)");
+      await expect(waterAllBtn).toHaveAttribute(
+        "title",
+        "Water 4 thirsty beds in the Magical Garden",
+      );
+      const wbTabs = wb.locator(".workbench-tab");
+      await expect(wbTabs).toHaveCount(3);
+      for (let t = 0; t < 3; t += 1) {
+        const tabBtn = wbTabs.nth(t);
+        const tabAria = (await tabBtn.getAttribute("aria-label")) ?? "";
+        expect(tabAria.length).toBeGreaterThan(0);
+        await expect(tabBtn).toHaveAttribute("title", tabAria);
+      }
       for (let i = 0; i < 4; i += 1) {
         const bed = wb.locator(`[data-wb-bed="${i}"]`);
         await expect(bed).toHaveAttribute("data-wb-stage", "seedling");
@@ -1125,6 +1142,43 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
           quality: 90,
           animations: "disabled",
         });
+      }
+
+      // Milestone 618: verify Windows High Contrast forced-colors on active Inventor Workbench.
+      if (testInfo.project.name === "chromium") {
+        await page.emulateMedia({ forcedColors: "active" });
+        try {
+          const fcCheck = await page.evaluate(() => {
+            const modal = document.querySelector<HTMLElement>(".workbench-modal");
+            const fill = document.querySelector<HTMLElement>(".workbench-gear-fill");
+            const fillBg = fill === null ? "" : getComputedStyle(fill).backgroundColor;
+            const tabs = [...document.querySelectorAll<HTMLElement>(".workbench-tab")];
+            return {
+              forcedMatches: window.matchMedia("(forced-colors: active)").matches,
+              modalShadow: modal === null ? "" : getComputedStyle(modal).boxShadow,
+              hasGearFill: fill !== null && fillBg !== "" && fillBg !== "rgba(0, 0, 0, 0)",
+              hasTabTitles:
+                tabs.length === 3 &&
+                tabs.every((btn) => (btn.getAttribute("title") ?? "").length > 0),
+            };
+          });
+          expect(fcCheck).toEqual({
+            forcedMatches: true,
+            modalShadow: "none",
+            hasGearFill: true,
+            hasTabTitles: true,
+          });
+          if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+            await page.screenshot({
+              path: "art/review/m618-workbench-forced-colors-1280.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+        } finally {
+          await page.emulateMedia({ forcedColors: "none" });
+        }
       }
 
       // Phone touch (874x402): verify mastered 9/9 golden banner & zero horizontal overflow.

@@ -19794,5 +19794,45 @@ Sound follow-ups from Milestone 37:
   Chromium `journal-map` + `accessibility-ui`, and WebKit `@smoke` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 620: Landmark Milestone 620 — Clubhouse Workbench Live Chromium Forced-Colors Backplate & Specificity Fix (`src/ui/workbench.css`, `src/ui/workbench-intel.css`) + Workbench Quick-Garden & Tab-Readiness Tooltips (`src/ui/workbench-actions.ts`) + Title Continue Meta ARIA/Tooltips (`src/ui/title-continue-meta.ts`) **Status:** ✅ Completed (2026-12-01)
+- Closes **100%** of Clubhouse, Minigame, Save Bookmark, and Title stylesheets
+  under Windows High Contrast Mode (`@media (forced-colors: active)`, lifting
+  repo-wide parity to **`95/108`**!) while adding live hover tooltips on
+  Workbench Quick Garden Care / Tabs and Title Screen Continue metadata:
+  - **14-File Wave-B `@media (forced-colors: active)` Closure:** appended
+    zero-normal-mode-diff Forced Colors rules (`forced-color-adjust: none` on
+    `Highlight`-filled pills/tabs/buttons/progressbars eliminating macOS
+    Chromium backplate washout, plus explicit specificity overrides over
+    `sticker.css`'s `[role="progressbar"] > *`) across `claw.css`, `comet.css`,
+    `mole.css`, `skee.css`, `decor-picker.css`, `decor-picker-ambiance.css`,
+    `decor-picker-visitors.css`, `workbench.css`, `workbench-intel.css`,
+    `save-bookmarks.css`, `save-bookmarks-mastery.css`, `save-toast.css`,
+    `title.css`, and `title-continue-meta.css` (`title-continue-chromium-darwin.png`
+    100.000% pixel-identical!).
+  - **Workbench & Title Meta Tooltips (`src/ui/workbench-actions.ts` shrunk
+    `230 -> 229`, `src/ui/title-continue-meta.ts` `94`):** synced live
+    readiness `button.title` on all 3 Workbench tabs alongside Quick Garden
+    Care buttons (`Plant All`, `Water All`, `Harvest All`), and added zero-churn
+    `aria-label` + `title` across Title Screen's `Slot N`, `Lv N`, and `Valley
+    Mastery` pills.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/input-accessibility.test.ts`,
+  `tests/unit/economy/garden-workbench.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/economy-clubhouse.spec.ts` + `tests/e2e/onboarding-title.spec.ts`,
+  review capture strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  real Forced-Colors capture `art/review/m618-workbench-forced-colors-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 413 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `183.55 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 20/20
+  Chromium & WebKit `economy-clubhouse` + `onboarding-title`, and 9/9 Chromium
+  `save-slots` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

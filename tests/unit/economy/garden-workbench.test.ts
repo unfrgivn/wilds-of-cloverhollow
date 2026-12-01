@@ -1390,5 +1390,15 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       expect(decorSectionsSrc).toContain(
         "const ticketsLabel = `Buy Velvet Plush Pedestals for ${price.tickets} Tickets`;",
       );
+
+      // Milestone 618: Workbench Quick Garden Care & live Tab Readiness hover tooltips.
+      const actionsSrc = readFileSync("src/ui/workbench-actions.ts", "utf8");
+      expect(actionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+      expect(actionsSrc).toContain("btn.title = ariaLabel;");
+      expect(actionsSrc).toContain(
+        "const accessible = badge === null ? label : `${label}, ${badge.ariaSuffix}`;",
+      );
+      expect(actionsSrc).toContain('button.setAttribute("aria-label", accessible);');
+      expect(actionsSrc).toContain("button.title = accessible;");
     });
 });

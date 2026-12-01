@@ -672,24 +672,33 @@
 }
 @media (forced-colors: active) {
   .workbench-modal, .workbench-header, .workbench-toolbar, .workbench-pill,
-  .workbench-bloom-chip, .workbench-toast, .workbench-dew-pill, .workbench-card,
-  .workbench-sprite, .workbench-badge, .workbench-pip, .workbench-section,
-  .workbench-seed-card, .workbench-stat-pill, .workbench-cost-chip {
+  .workbench-close-btn, .workbench-tab, .workbench-bloom-chip, .workbench-toast,
+  .workbench-dew-pill, .workbench-card, .workbench-sprite, .workbench-badge,
+  .workbench-btn, .workbench-section, .workbench-seed-card, .workbench-stat-pill,
+  .workbench-cost-chip, .workbench-pip {
     forced-color-adjust: auto; background: Canvas; color: CanvasText;
     border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
   }
-  .workbench-card.is-blooming, .workbench-card.is-mastered,
-  .workbench-badge--bloom, .workbench-badge--tier { border-color: Highlight; }
+  .workbench-title, .workbench-subtitle, .workbench-card-title, .workbench-card-desc,
+  .workbench-pips, .workbench-section-title, .workbench-dew-text { color: CanvasText; }
+  .workbench-tab.is-active, .workbench-badge--bloom, .workbench-badge--tier,
+  .workbench-btn--primary, .workbench-btn--water, .workbench-cost-chip.is-ok {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .workbench-tab.is-active .workbench-tab-badge {
+    forced-color-adjust: none; background: Canvas; color: CanvasText; border-color: CanvasText;
+  }
+  .workbench-card.is-blooming, .workbench-card.is-mastered { border-color: Highlight; }
+  .workbench-cost-chip.is-short { border-style: dashed; border-color: CanvasText; }
   .workbench-pip.is-filled { forced-color-adjust: none; background: Highlight; }
-  .workbench-close-btn, .workbench-tab, .workbench-btn {
-    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
-    border-color: ButtonText; box-shadow: none;
+  .workbench-bloom-dot { forced-color-adjust: none; border-color: CanvasText; }
+  .workbench-btn:disabled, .workbench-btn--primary:disabled, .workbench-btn--water:disabled {
+    forced-color-adjust: auto; background: Canvas; color: GrayText;
+    border-color: GrayText; opacity: 1;
   }
-  .workbench-tab.is-active {
-    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  .workbench-modal:focus-visible, .workbench-close-btn:focus-visible,
+  .workbench-tab:focus-visible, .workbench-btn:focus-visible:not(:disabled) {
+    outline: 3px solid Highlight;
   }
-  .workbench-btn:disabled { background: Canvas; color: GrayText; border-color: GrayText; opacity: 1; }
-  .workbench-subtitle, .workbench-card-desc, .workbench-pips { color: CanvasText; }
-  .workbench-close-btn:focus-visible, .workbench-tab:focus-visible,
-  .workbench-btn:focus-visible:not(:disabled) { outline: 3px solid Highlight; }
 }

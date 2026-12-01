@@ -3,7 +3,7 @@ import { element, setAttribute } from "./dom";
 import {
   BESTIARY_EMBLEM_MARKUP, buildTacticalHeaderCopy, buildTacticalSections, createSilhouetteSvg,
   formatBestiaryEncoreBadge, makeBestiarySvg, previewBestiaryMatchupOdds,
-  type BestiaryEncoreRecord,
+  resolveBestiaryDetailMastery, type BestiaryEncoreRecord,
 } from "./journal-bestiary-detail";
 import { createJournalMeterBar, type JournalMeterBar } from "./journal-meter-bar";
 import { cycleIndex } from "./journal-nav";
@@ -84,10 +84,11 @@ export function buildTacticalDetail(
     setAttrs(portrait, { role: "img", "aria-label": entry.displayName });
     applyAtlasCrop(portrait, entry.image);
   } else medallion.append(createSilhouetteSvg(entry.category));
-  const encoreBadge = formatBestiaryEncoreBadge(
-    view.encoreByCritter?.[entry.critterId], view.encoreUnlocked === true,
-  );
-  head.append(buildTacticalHeaderCopy(entry, encoreBadge));
+  const encoreRecord = view.encoreByCritter?.[entry.critterId];
+  const shrineUnlocked = view.encoreUnlocked === true;
+  const encoreBadge = formatBestiaryEncoreBadge(encoreRecord, shrineUnlocked);
+  const mastery = resolveBestiaryDetailMastery(entry, encoreRecord, shrineUnlocked);
+  head.append(buildTacticalHeaderCopy(entry, encoreBadge, mastery));
   const odds = previewBestiaryMatchupOdds(
     entry.level ?? 1, view.equippedBadgeIds ?? [], gentleTiming,
   );
@@ -150,6 +151,7 @@ export function buildBestiaryShell(): BestiaryShell {
   nextBtn.title = "Next critter (→)"; pager.append(prevBtn, counter, nextBtn);
   textEl("span", "journal-bestiary-keys", "←/→ Entry · [/] Filter · Esc Close", footer);
   const banner = makeButton("journal-bestiary-banner", "Open Strategy Bestiary");
+  banner.title = "Open Strategy Bestiary — field notes, weaknesses, and matchup odds";
   banner.hidden = true;
   const bannerMain = element("span", "journal-bestiary-banner-main", banner);
   bannerMain.append(makeBestiarySvg(

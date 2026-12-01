@@ -2168,7 +2168,9 @@ test.describe("Journal, Collections, and Valley Map", () => {
           const phoneBestiary = phonePage.locator(".journal-bestiary-card");
           await expect(phoneBestiary).toBeVisible();
           await expect(
-            phoneBestiary.locator('[data-meter-tone="emerald"] [role="progressbar"]'),
+            phoneBestiary.locator(
+              '.journal-bestiary-filters [data-meter-tone="emerald"] [role="progressbar"]',
+            ),
           ).toHaveAttribute("aria-valuemax", "36");
           await checkMeterFit(
             phoneBestiary,
@@ -5022,6 +5024,172 @@ test.describe("Journal, Collections, and Valley Map", () => {
           "art/review/m594-treasures-hub-emblems-874.jpg",
           true,
         );
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "@smoke Strategy Bestiary detail card mastery progressbars and odds tooltips (M598)",
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedBestiaryMastery = async (target: typeof page): Promise<void> => {
+        const patched = await target.evaluate(() => {
+          const isObj = (value: unknown): value is Record<string, unknown> =>
+            typeof value === "object" && value !== null && !Array.isArray(value);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (raw === undefined) return null;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return null;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return null;
+          const prevStickers = Array.isArray(payload.state.stickers)
+            ? payload.state.stickers.filter((s): s is string => typeof s === "string")
+            : [];
+          payload.state.stickers = Array.from(
+            new Set([...prevStickers, "fountain-frog", "pond-pup", "arcade-keeper"]),
+          );
+          payload.state.calms = { frog: 2, pup: 3, "arcade-keeper": 1 };
+          payload.state.encore = {
+            bosses: {
+              "arcade-keeper": {
+                clears: 2,
+                bestStars: 2,
+                modifiersCleared: ["brisk-breeze", "windup-surge"],
+              },
+            },
+            trophies: ["pip-star-token"],
+          };
+          return JSON.stringify(payload);
+        });
+        expect(patched).not.toBeNull();
+        const ok = await target.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined || saveJson === null) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyBestiaryMastery = async (
+        target: typeof page,
+        viewportWidth: number,
+        shotPath: string,
+      ): Promise<void> => {
+        await press(target, "j");
+        await expect(target.locator(".journal-book")).toBeVisible();
+        const banner = target.locator(".journal-bestiary-banner");
+        await expect(banner).toBeVisible();
+        await expect(banner).toHaveAttribute(
+          "title",
+          "Open Strategy Bestiary — field notes, weaknesses, and matchup odds",
+        );
+        await banner.click();
+
+        const card = target.locator(".journal-bestiary-card");
+        await expect(card).toBeVisible();
+        const detail = card.locator(".journal-bestiary-detail");
+        const masteryRow = detail.locator(".journal-bestiary-mastery-row");
+        const masteryLabel = masteryRow.locator(".journal-bestiary-mastery-label");
+        const masteryMeter = masteryRow.locator(".journal-meter-bar");
+        const masteryBar = masteryRow.locator('[role="progressbar"]');
+        const oddsRow = detail.locator(".journal-bestiary-odds");
+
+        // 1. Calmed Wild Critter (Fountain Frog, 2/3 Bond -> emerald progressbar).
+        await card.locator('.journal-bestiary-item[data-bestiary-id="fountain-frog"]').click();
+        await expect(detail.locator(".journal-bestiary-name")).toHaveText("Fountain Frog");
+        await expect(masteryLabel).toHaveText("Bond 2/3");
+        await expect(masteryMeter).toHaveAttribute("data-meter-tone", "emerald");
+        await expect(masteryMeter).toHaveAttribute("data-complete", "false");
+        await expect(masteryBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(masteryBar).toHaveAttribute("aria-valuemax", "3");
+        await expect(masteryBar).toHaveAttribute("aria-valuenow", "2");
+        await expect(masteryBar).toHaveAttribute("aria-valuetext", "2/3 (67%)");
+        await expect(oddsRow).toHaveAttribute(
+          "title",
+          /^Your Lv \d+ check odds \(.+\) — equip Steady Star or Lucky Clover pins to boost!$/,
+        );
+
+        // 2. Old Friend Wild Critter (Pond Pup, 3/3 -> radiant golden ★ 100%).
+        await card.locator('.journal-bestiary-item[data-bestiary-id="pond-pup"]').click();
+        await expect(masteryLabel).toHaveText("Old Friend 3/3");
+        await expect(masteryMeter).toHaveAttribute("data-meter-tone", "emerald");
+        await expect(masteryMeter).toHaveAttribute("data-complete", "true");
+        await expect(masteryMeter).toHaveClass(/is-complete/);
+        await expect(masteryMeter.locator(".journal-meter-pct")).toHaveText("★ 100%");
+        await expect(masteryBar).toHaveAttribute("aria-valuemax", "3");
+        await expect(masteryBar).toHaveAttribute("aria-valuenow", "3");
+
+        // 3. Calmed Encore Boss (Fizzy Mr. Pip, 2/3 ★ -> lavender progressbar).
+        await card.locator('.journal-bestiary-item[data-bestiary-id="arcade-keeper"]').click();
+        await expect(detail.locator(".journal-bestiary-name")).toHaveText(/Mr\. Pip/);
+        await expect(masteryLabel).toHaveText("Encore 2/3 ★");
+        await expect(masteryMeter).toHaveAttribute("data-meter-tone", "lavender");
+        await expect(masteryMeter).toHaveAttribute("data-complete", "false");
+        await expect(masteryBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(masteryBar).toHaveAttribute("aria-valuemax", "3");
+        await expect(masteryBar).toHaveAttribute("aria-valuenow", "2");
+        await expect(masteryBar).toHaveAttribute("aria-valuetext", "2/3 (67%)");
+        await expect(oddsRow).toHaveAttribute(
+          "title",
+          /^Your Lv \d+ check odds \(.+\) — equip Steady Star or Lucky Clover pins to boost!$/,
+        );
+
+        const fit = await card.evaluate((node, vw) => {
+          const det = node.querySelector<HTMLElement>(".journal-bestiary-detail");
+          const mRow = node.querySelector<HTMLElement>(".journal-bestiary-mastery-row");
+          const cRect = node.getBoundingClientRect();
+          const mRect = mRow?.getBoundingClientRect();
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            detailOverflow: det === null ? -1 : det.scrollWidth - det.clientWidth,
+            masteryInside: mRect !== undefined && mRect.right <= cRect.right + 1,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.detailOverflow).toBeLessThanOrEqual(1);
+        expect(fit.masteryInside).toBe(true);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: shotPath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      };
+
+      // Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await seedBestiaryMastery(page);
+      await verifyBestiaryMastery(page, 1280, "art/review/m598-bestiary-mastery-1280.jpg");
+
+      // Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await seedBestiaryMastery(phonePage);
+        await verifyBestiaryMastery(phonePage, 874, "art/review/m598-bestiary-mastery-874.jpg");
       } finally {
         await phoneCtx.close();
       }

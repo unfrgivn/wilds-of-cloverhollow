@@ -2901,5 +2901,23 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-popups.ts"));
     expect(matchedPopups?.name).toBe("ui-overlays");
+
+    // Milestone 598: Battle Reward Sticker & Multi-Foe Fizz Meter zero-pixel ARIA closure.
+    const rewardSrc = readFileSync("src/ui/battle-status-reward.ts", "utf8");
+    const foesSrc = readFileSync("src/ui/battle-foes.ts", "utf8");
+    expect(rewardSrc.trimEnd().split("\n").length).toBeLessThan(152);
+    expect(rewardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(foesSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(foesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(rewardSrc).toContain('setAttribute(card, "aria-label", label);');
+    expect(rewardSrc).toContain(
+      'setAttribute(card, "title", `${label} — Click or press Enter to continue`);',
+    );
+    expect(rewardSrc).toContain(
+      'if (card.hasAttribute("aria-label")) card.removeAttribute("aria-label");',
+    );
+    expect(rewardSrc).toContain('if (card.hasAttribute("title")) card.removeAttribute("title");');
+    expect(foesSrc).toContain('track.setAttribute("aria-valuetext", "100% fizz");');
+    expect(foesSrc).toContain('setAttribute(plate.track, "aria-valuetext", `${fizzPct}% fizz`);');
   });
 });

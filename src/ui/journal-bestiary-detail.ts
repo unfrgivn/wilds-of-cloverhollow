@@ -1,11 +1,15 @@
 import "./journal-bestiary-odds.css";
 import { element, setAttribute } from "./dom";
 import { feelingMarkup, heartMarkup, icon } from "./icons";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import type { BestiaryCategory, BestiaryEntry } from "../core";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export type BestiaryEncoreRecord = { won: boolean; bestStars: number };
+export type BestiaryDetailMastery = {
+  tone: "emerald" | "lavender"; current: number; total: number; label: string; ariaSubject: string;
+};
 export type BestiaryMatchupOdds = {
   level: number; greatPct: number; missPct: number; dodgePct: number;
   boosted: boolean; gentleTiming: boolean; summary: string;
@@ -75,13 +79,11 @@ function computeLevelOdds(
   great += greatBonus * 0.4; miss -= goodBonus * 0.1;
   const clampedGreat = clamp(great, 0.02, 0.85);
   const clampedMiss = clamp(miss, 0, Math.min(0.5, 1 - clampedGreat));
-  let enemyMiss = clamp(0.3 - (level - 1) * 0.015, 0.12, 0.75);
-  if (gentleTiming) enemyMiss += 0.1;
-  enemyMiss += greatBonus * 0.4;
-  const dodge = clamp(enemyMiss, 0.05, 0.85);
+  const enemyMiss = clamp(0.3 - (level - 1) * 0.015, 0.12, 0.75) +
+    (gentleTiming ? 0.1 : 0) + greatBonus * 0.4;
   return {
     greatPct: Math.round(clampedGreat * 100), missPct: Math.round(clampedMiss * 100),
-    dodgePct: Math.round(dodge * 100),
+    dodgePct: Math.round(clamp(enemyMiss, 0.05, 0.85) * 100),
   };
 }
 
@@ -91,9 +93,8 @@ export function previewBestiaryMatchupOdds(
 ): BestiaryMatchupOdds {
   const safeLevel = Math.max(1, Math.trunc(level));
   const bare = computeLevelOdds(safeLevel, [], false);
-  const { greatPct, missPct, dodgePct } = computeLevelOdds(
-    safeLevel, equippedBadgeIds, gentleTiming,
-  );
+  const live = computeLevelOdds(safeLevel, equippedBadgeIds, gentleTiming);
+  const { greatPct, missPct, dodgePct } = live;
   const boosted = greatPct > bare.greatPct || missPct < bare.missPct || dodgePct > bare.dodgePct;
   return {
     level: safeLevel, greatPct, missPct, dodgePct, boosted, gentleTiming,
@@ -110,12 +111,35 @@ export function formatBestiaryEncoreBadge(
   return null;
 }
 
+/** Resolves the live bond or Dream Encore star mastery progressbar model for a calmed entry. */
+export function resolveBestiaryDetailMastery(
+  entry: Pick<BestiaryEntry, "category" | "calms" | "oldFriend">,
+  encoreRecord: BestiaryEncoreRecord | undefined, shrineUnlocked: boolean,
+): BestiaryDetailMastery {
+  const showEncore =
+    entry.category === "boss" && encoreRecord !== undefined && (encoreRecord.won || shrineUnlocked);
+  if (showEncore) {
+    const stars = clamp(Math.floor(encoreRecord.bestStars), 0, 3);
+    return {
+      tone: "lavender", current: stars, total: 3, label: `Encore ${stars}/3 ★`,
+      ariaSubject: "Dream Encore star mastery",
+    };
+  }
+  const calms = entry.oldFriend ? 3 : clamp(Math.floor(entry.calms), 0, 3);
+  return {
+    tone: "emerald", current: calms, total: 3,
+    label: calms >= 3 ? "Old Friend 3/3" : `Bond ${calms}/3`,
+    ariaSubject: "Old Friend bond progress",
+  };
+}
+
 /** Builds the live pin-adjusted Seeded-RNG matchup odds pill row for a calmed Bestiary entry. */
 export function buildBestiaryMatchupRow(odds: BestiaryMatchupOdds): HTMLElement {
   const row = element("div", "journal-bestiary-odds");
+  row.title = `Your Lv ${odds.level} check odds (${odds.summary}) — ` +
+    "equip Steady Star or Lucky Clover pins to boost!";
   setAttribute(row, "data-boosted", odds.boosted ? "on" : "off");
-  setAttribute(row, "role", "group");
-  setAttribute(row, "aria-label", "Your matchup odds");
+  setAttribute(row, "role", "group"); setAttribute(row, "aria-label", "Your matchup odds");
   const main = element("div", "journal-bestiary-odds-main", row);
   textEl("span", "journal-bestiary-odds-label", "YOUR ODDS", main);
   textEl("span", "journal-bestiary-odds-value", odds.summary, main);
@@ -128,9 +152,10 @@ export function buildBestiaryMatchupRow(odds: BestiaryMatchupOdds): HTMLElement 
   return row;
 }
 
-/** Builds the calmed Bestiary detail header copy block with optional Dream Encore badge. */
+/** Builds the calmed Bestiary detail header copy block with optional Encore badge & mastery bar. */
 export function buildTacticalHeaderCopy(
   entry: BestiaryEntry, encoreBadge: { text: string; won: boolean } | null,
+  mastery?: BestiaryDetailMastery,
 ): HTMLDivElement {
   const copy = element("div", "journal-bestiary-detail-copy");
   const titleRow = element("div", "journal-bestiary-title-row", copy);
@@ -146,13 +171,20 @@ export function buildTacticalHeaderCopy(
     textEl("span", cls, encoreBadge.text, titleRow);
   }
   const dodge = entry.baseDodgePct !== null ? ` · Base Dodge ${entry.baseDodgePct}%` : "";
-  const sub = `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}${dodge}`;
-  textEl("div", "journal-bestiary-sub", sub, copy);
+  textEl("div", "journal-bestiary-sub",
+    `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}${dodge}`, copy);
   const knownLands = entry.lands.filter((land) => land !== "???");
   const foundText = knownLands.length > 0 ? ` · ${knownLands.join(", ")}` : "";
   const calmCount = entry.calms > 0
     ? `Calmed ${entry.calms} ${entry.calms === 1 ? "time" : "times"}` : "Sticker collected";
   textEl("div", "journal-bestiary-meta", `${calmCount}${foundText}`, copy);
+  if (mastery !== undefined) {
+    const row = element("div", "journal-bestiary-mastery-row", copy);
+    textEl("span", "journal-bestiary-mastery-label", mastery.label, row);
+    const meter = createJournalMeterBar(row, mastery.tone, mastery.ariaSubject);
+    meter.root.classList.add("is-inline", "is-shelf");
+    meter.update(mastery.current, mastery.total, `${mastery.current}/${mastery.total}`);
+  }
   return copy;
 }
 
@@ -170,20 +202,16 @@ export function buildSilhouetteDetail(entry: BestiaryEntry): DocumentFragment {
   const hintBox = element("div", "journal-bestiary-hint-box");
   textEl("div", "journal-bestiary-section-label", "WHERE TO LOOK", hintBox);
   textEl("p", "journal-bestiary-hint-text", entry.regionHint, hintBox);
-  const prompt = textEl(
-    "p", "journal-bestiary-mystery-note",
-    "Calm this friend in the valley to unlock feelings, favorite treats, and battle tips!",
-  );
-  frag.append(head, hintBox, prompt);
-  return frag;
+  const prompt = textEl("p", "journal-bestiary-mystery-note",
+    "Calm this friend in the valley to unlock feelings, favorite treats, and battle tips!");
+  frag.append(head, hintBox, prompt); return frag;
 }
 
 /** Builds live odds row plus feelings, treats, battle checks, tells, Phase-2, and formations. */
 export function buildTacticalSections(
   entry: BestiaryEntry, odds: BestiaryMatchupOdds,
 ): DocumentFragment {
-  const frag = document.createDocumentFragment();
-  frag.append(buildBestiaryMatchupRow(odds));
+  const frag = document.createDocumentFragment(); frag.append(buildBestiaryMatchupRow(odds));
   if (entry.feelings.length > 0 || entry.favouriteTreats.length > 0) {
     const grid = element("div", "journal-bestiary-tactics-grid");
     if (entry.feelings.length > 0) {

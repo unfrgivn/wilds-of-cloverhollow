@@ -95,7 +95,8 @@ export function createFoeFormationHud(hud: HTMLElement): {
     const track = element("div", "battle-foe-track");
     track.setAttribute("role", "progressbar");
     track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
-    track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-label", "Critter fizz");
+    track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-valuetext", "100% fizz");
+    track.setAttribute("aria-label", "Critter fizz");
     const fill = element("div", "battle-foe-fill"); track.append(fill);
     const intent = makeIntentSticker(); button.append(head, track, intent.root);
     const node: FoePlateNode = {
@@ -135,6 +136,7 @@ export function createFoeFormationHud(hud: HTMLElement): {
           `${foe.name}${foe.targeted ? " (targeted)" : ""}, ${fizzPct}% fizz`);
         setAttribute(plate.track, "aria-label", `${foe.name} fizz`);
         setAttribute(plate.track, "aria-valuenow", String(fizzPct));
+        setAttribute(plate.track, "aria-valuetext", `${fizzPct}% fizz`);
         plate.fill.style.width = `${remaining * 100}%`;
         syncIntentSticker(plate.intent, foe.soothed ? null : foe.intent);
       });

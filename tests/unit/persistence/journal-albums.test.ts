@@ -145,6 +145,9 @@ import {
   stepBestiaryFilter as stepBestiaryFilterDirect,
 } from "../../../src/ui/journal-bestiary-card";
 import {
+  resolveBestiaryDetailMastery,
+} from "../../../src/ui/journal-bestiary-detail";
+import {
   GEM_LEDGER_FILTERS,
   createStarGemIcon,
   emptyGemFilterMessage,
@@ -2789,5 +2792,113 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(frameBarCss).toContain("prefers-reduced-motion: reduce");
     expect(frameBarCss).toContain('data-reduced-motion="on"');
     expect(frameBarCss).toContain("-webkit-touch-callout: none");
+
+    // Milestone 598: Strategy Bestiary Detail Card live Old Friend Bond & Dream Encore Star Mastery
+    // ARIA progressbar + odds & banner hover tooltips.
+    expect(
+      resolveBestiaryDetailMastery(
+        { category: "wild", calms: 1, oldFriend: false }, undefined, false,
+      ),
+    ).toEqual({
+      tone: "emerald",
+      current: 1,
+      total: 3,
+      label: "Bond 1/3",
+      ariaSubject: "Old Friend bond progress",
+    });
+    expect(
+      resolveBestiaryDetailMastery(
+        { category: "wild", calms: 2, oldFriend: true }, undefined, false,
+      ),
+    ).toEqual({
+      tone: "emerald",
+      current: 3,
+      total: 3,
+      label: "Old Friend 3/3",
+      ariaSubject: "Old Friend bond progress",
+    });
+    expect(
+      resolveBestiaryDetailMastery(
+        { category: "boss", calms: 1, oldFriend: false },
+        { won: true, bestStars: 2 },
+        true,
+      ),
+    ).toEqual({
+      tone: "lavender",
+      current: 2,
+      total: 3,
+      label: "Encore 2/3 ★",
+      ariaSubject: "Dream Encore star mastery",
+    });
+    expect(
+      resolveBestiaryDetailMastery(
+        { category: "boss", calms: 1, oldFriend: false },
+        { won: false, bestStars: 0 },
+        true,
+      ),
+    ).toEqual({
+      tone: "lavender",
+      current: 0,
+      total: 3,
+      label: "Encore 0/3 ★",
+      ariaSubject: "Dream Encore star mastery",
+    });
+    expect(
+      resolveBestiaryDetailMastery(
+        { category: "boss", calms: 1, oldFriend: false },
+        { won: false, bestStars: 0 },
+        false,
+      ),
+    ).toEqual({
+      tone: "emerald",
+      current: 1,
+      total: 3,
+      label: "Bond 1/3",
+      ariaSubject: "Old Friend bond progress",
+    });
+
+    const bestiaryDetailTs = readFileSync("src/ui/journal-bestiary-detail.ts", "utf8");
+    const bestiaryCardTs = readFileSync("src/ui/journal-bestiary-card.ts", "utf8");
+    const bestiaryOddsCss = readFileSync("src/ui/journal-bestiary-odds.css", "utf8");
+    expect(bestiaryDetailTs.trimEnd().split("\n").length).toBeLessThan(275);
+    expect(bestiaryDetailTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(bestiaryCardTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(bestiaryCardTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(bestiaryDetailTs).toContain(
+      'import { createJournalMeterBar } from "./journal-meter-bar";',
+    );
+    expect(bestiaryDetailTs).not.toMatch(/from\s+["']\.\/journal-bestiary(?:-card)?["']/);
+    expect(bestiaryDetailTs).toContain('element("div", "journal-bestiary-mastery-row", copy)');
+    expect(bestiaryDetailTs).toContain(
+      'textEl("span", "journal-bestiary-mastery-label", mastery.label, row);',
+    );
+    expect(bestiaryDetailTs).toContain(
+      "const meter = createJournalMeterBar(row, mastery.tone, mastery.ariaSubject);",
+    );
+    expect(bestiaryDetailTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
+    expect(bestiaryDetailTs).toContain(
+      "meter.update(mastery.current, mastery.total, `${mastery.current}/${mastery.total}`);",
+    );
+    expect(bestiaryDetailTs).toContain(
+      "row.title = `Your Lv ${odds.level} check odds (${odds.summary}) — ` +",
+    );
+    expect(bestiaryCardTs).toContain(
+      "const mastery = resolveBestiaryDetailMastery(entry, encoreRecord, shrineUnlocked);",
+    );
+    expect(bestiaryCardTs).toContain(
+      "head.append(buildTacticalHeaderCopy(entry, encoreBadge, mastery));",
+    );
+    expect(bestiaryCardTs).toContain(
+      'banner.title = "Open Strategy Bestiary — field notes, weaknesses, and matchup odds";',
+    );
+    expect(bestiaryOddsCss).toContain(".journal-bestiary-mastery-row");
+    expect(bestiaryOddsCss).toContain(".journal-bestiary-mastery-label");
+    expect(bestiaryOddsCss).toContain("#6b9e56");
+    expect(bestiaryOddsCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(bestiaryOddsCss).toContain("@media (forced-colors: active)");
+    expect(bestiaryOddsCss).toContain("prefers-reduced-motion: reduce");
+    expect(bestiaryOddsCss).toContain('data-reduced-motion="on"');
+    expect(bestiaryOddsCss).toContain("-webkit-touch-callout: none");
+    expect(bestiaryOddsCss).not.toMatch(/\bscale\s*\(/i);
   });
 });

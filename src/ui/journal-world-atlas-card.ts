@@ -135,7 +135,7 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
   const spotSlot = element("div", "journal-world-atlas-spot-slot", card); spotSlot.hidden = true;
   const footer = element("p", "journal-world-atlas-footer", card); setLive(footer);
   const treasuresBtn = makeAtlasButton("journal-world-atlas-btn", "Open World Atlas", "🧭 Atlas");
-  treasuresBtn.hidden = true;
+  treasuresBtn.title = "Open World Explorer Atlas"; treasuresBtn.hidden = true;
   return { overlay, card, countPill, exploredPill, meter, unvisitedBtn, closeBtn, filterBar, grid,
     emptyNote, spotSlot, footer, treasuresBtn };
 }
@@ -149,8 +149,12 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
   shell.countPill.classList.toggle("is-complete", complete);
   setText(shell.countPill, complete ? `★ ${n}/${n} EXPLORED!`
     : `${summary.revealedCount}/${n} Areas`);
+  setAttribute(
+    shell.countPill, "title", `${summary.revealedCount} of ${n} playable areas charted`,
+  );
   shell.exploredPill.classList.toggle("is-complete", n > 0 && visitedCount >= n);
   setText(shell.exploredPill, formatExploredAtlasCount(visitedCount, n));
+  setAttribute(shell.exploredPill, "title", `${visitedCount} of ${n} areas visited & stamped`);
   shell.meter.update(visitedCount, n, `${visitedCount}/${n}`);
   const allUnvisitedDone = unvisitedInLandCount === 0;
   shell.unvisitedBtn.classList.toggle("is-active", unvisitedOnly);
@@ -178,7 +182,7 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
   const makeFilter = (id: WorldAtlasFilter, label: string, aria: string, fog: boolean) => {
     const sel = activeFilter === id;
     const cls = `journal-world-atlas-filter${sel ? " is-active" : ""}${fog ? " is-fog" : ""}`;
-    const btn = makeAtlasButton(cls, aria, label);
+    const btn = makeAtlasButton(cls, aria, label); btn.title = aria;
     setAttribute(btn, "data-atlas-filter", id); setAttribute(btn, "aria-pressed", String(sel));
     btn.addEventListener("click", () => ctx.onSelectFilter(id, false));
     filterBtns.set(id, btn); return btn;

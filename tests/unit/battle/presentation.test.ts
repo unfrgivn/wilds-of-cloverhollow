@@ -4252,5 +4252,14 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       ]);
       expect(tickEffectsSrc).toContain("pendingEncoreTrophy");
       expect(tickEffectsSrc).toContain('view.triggerHealBurst("encore-trophy")');
+
+      // 12. Milestone 642: Battle Defeat dynamic save-detail Resume hover tooltip parity.
+      const battleDefeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
+      const battleDefeatUiLines = battleDefeatUiSrc.trimEnd().split("\n").length;
+      expect(battleDefeatUiLines).toBeLessThan(136);
+      expect(battleDefeatUiLines).toBeLessThanOrEqual(255);
+      expect(battleDefeatUiSrc).toContain('"title",');
+      expect(battleDefeatUiSrc).toContain("`Resume from last save: ${view.resumeDetail} (1)`");
+      expect(battleDefeatUiSrc).toContain('"Resume from last save (1)"');
     });
 });

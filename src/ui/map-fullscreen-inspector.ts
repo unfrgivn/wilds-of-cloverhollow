@@ -1,8 +1,7 @@
 import { element, setAttribute, setText } from "./dom";
 import { STORY_OBJECTIVE_PREFIX, type JournalMapView } from "./journal-map-helpers";
-import {
-  resolveFullscreenInspectorContent, type FullscreenSelection,
-} from "./map-fullscreen-icons";
+import { resolveFullscreenInspectorContent } from "./map-fullscreen-icons";
+import type { FullscreenSelection } from "./map-fullscreen-icons";
 import { createInspectorExploreStatus, formatLandmarkPosition } from "./map-fullscreen-polish";
 import type { AtlasFilter, AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
@@ -35,20 +34,23 @@ export function createFullscreenInspector(
   tourGroup.setAttribute("aria-label", "Tour revealed landmarks");
   const tourPrevBtn = element("button", "map-fs-tour-btn map-fs-tour-prev");
   tourPrevBtn.type = "button"; tourPrevBtn.textContent = "‹";
-  setAttribute(tourPrevBtn, "aria-label", "Previous revealed landmark (Shift+P)");
+  tourPrevBtn.title = "Previous revealed landmark (Shift+P)";
+  setAttribute(tourPrevBtn, "aria-label", tourPrevBtn.title);
   tourPrevBtn.addEventListener("click", () => onStepLandmark(-1));
   const tourPosNode = element("span", "map-fs-tour-pos");
-  setAttribute(tourPosNode, "aria-live", "polite");
+  setAttribute(tourPosNode, "role", "status"); setAttribute(tourPosNode, "aria-live", "polite");
   setAttribute(tourPosNode, "aria-atomic", "true"); tourPosNode.textContent = "0/0";
   const tourNextBtn = element("button", "map-fs-tour-btn map-fs-tour-next");
   tourNextBtn.type = "button"; tourNextBtn.textContent = "›";
-  setAttribute(tourNextBtn, "aria-label", "Next revealed landmark (P)");
+  tourNextBtn.title = "Next revealed landmark (P)";
+  setAttribute(tourNextBtn, "aria-label", tourNextBtn.title);
   tourNextBtn.addEventListener("click", () => onStepLandmark(1));
   tourGroup.append(tourPrevBtn, tourPosNode, tourNextBtn);
   const inspectorToggleBtn = element("button", "map-fs-inspector-toggle");
   inspectorToggleBtn.type = "button"; inspectorToggleBtn.textContent = "▾";
+  inspectorToggleBtn.title = "Collapse map inspector";
   setAttribute(inspectorToggleBtn, "aria-expanded", "true");
-  setAttribute(inspectorToggleBtn, "aria-label", "Collapse map inspector");
+  setAttribute(inspectorToggleBtn, "aria-label", inspectorToggleBtn.title);
   const exploreStatus = createInspectorExploreStatus();
   const titleRow = element("div", "map-fs-title-row");
   titleRow.append(titleNode, exploreStatus.badge);
@@ -70,8 +72,9 @@ export function createFullscreenInspector(
     inspectorBody.hidden = collapsed;
     setText(inspectorToggleBtn, collapsed ? "▴" : "▾");
     setAttribute(inspectorToggleBtn, "aria-expanded", String(!collapsed));
-    setAttribute(inspectorToggleBtn, "aria-label",
-      collapsed ? "Expand map inspector" : "Collapse map inspector");
+    const toggleLabel = collapsed ? "Expand map inspector" : "Collapse map inspector";
+    setAttribute(inspectorToggleBtn, "aria-label", toggleLabel);
+    setAttribute(inspectorToggleBtn, "title", toggleLabel);
   };
   inspectorToggleBtn.addEventListener("click", () => setCollapsed(!collapsed));
 
@@ -82,7 +85,9 @@ export function createFullscreenInspector(
       const content = resolveFullscreenInspectorContent(params);
       tourPrevBtn.disabled = !content.hasRevealed;
       tourNextBtn.disabled = !content.hasRevealed;
-      setText(tourPosNode, formatLandmarkPosition(params.landmarks, content.pickedLandmarkId));
+      const posText = formatLandmarkPosition(params.landmarks, content.pickedLandmarkId);
+      setText(tourPosNode, posText);
+      setAttribute(tourPosNode, "title", `Landmark tour position: ${posText} revealed`);
 
       const pickedLandmark = content.pickedLandmarkId === null
         ? null : (params.landmarks.find((lm) => lm.id === content.pickedLandmarkId) ?? null);
@@ -102,6 +107,8 @@ export function createFullscreenInspector(
       setText(titleNode, content.title); setText(statNode, content.stat);
       statNode.hidden = content.stat.length === 0 ||
         (pickedLandmark !== null && content.stat === "★ Here");
+      if (!statNode.hidden) setAttribute(statNode, "title", `${content.title}: ${content.stat}`);
+      else if (statNode.hasAttribute("title")) statNode.removeAttribute("title");
       summaryNode.hidden = content.summary.length === 0;
       if (content.summary.length > 0) setText(summaryNode, content.summary);
 

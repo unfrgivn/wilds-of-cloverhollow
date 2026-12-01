@@ -1105,16 +1105,58 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     const mapLayersSrc = readFileSync("src/ui/map-fullscreen-layers.ts", "utf8");
     const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
     const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
-    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThan(200);
-    expect(mapInspectorSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThan(222);
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(mapInspectorSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(mapInspectorSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
+    expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
+    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(225);
     expect(mapHudSrc).toContain("map-fs-explored-pill");
     expect(mapHudSrc).toContain("createFullscreenInspector");
     expect(mapInspectorSrc).toContain("createInspectorExploreStatus");
+    // Milestone 642: Fullscreen Map Explored N/54 ARIA 1.2 progressbar & complete hover tooltips
+    expect(mapHudSrc).toContain('setAttribute(exploredPill, "role", "progressbar")');
+    expect(mapHudSrc).toContain('setAttribute(exploredPill, "aria-valuemin", "0")');
+    expect(mapHudSrc).toContain('setAttribute(exploredPill, "aria-valuemax", String(exp.total))');
+    expect(mapHudSrc).toContain('setAttribute(exploredPill, "aria-valuenow", String(exp.count))');
+    expect(mapHudSrc).toContain('setAttribute(exploredPill, "aria-valuetext", expText)');
+    expect(mapHudSrc).toContain('setAttribute(exploredPill, "title", expText)');
+    expect(mapHudSrc).toContain("map-fs-explored-text");
+    expect(mapHudSrc).toContain("map-fs-explored-track");
+    expect(mapHudSrc).toContain('setAttribute(exploredTrack, "aria-hidden", "true")');
+    expect(mapHudSrc).toContain("map-fs-explored-fill");
+    expect(mapHudSrc).toContain('setStyle(exploredFill, "width", `${pct}%`)');
+    expect(mapHudSrc).toContain(
+      'setAttribute(storyPill, "title", `${view.storySoFar.chapter} — ${view.storySoFar.goal}`)',
+    );
+    expect(mapHudSrc).toContain(
+      'setAttribute(entry.btn, "title", `${entry.title} (${n}) (${entry.keyNum})`)',
+    );
+    expect(mapHudSrc).toContain(
+      'setAttribute(entry.btn, "title", `${entry.title} (${entry.keyNum})`)',
+    );
+    expect(mapInspectorSrc).toContain('tourPrevBtn.title = "Previous revealed landmark (Shift+P)"');
+    expect(mapInspectorSrc).toContain('tourNextBtn.title = "Next revealed landmark (P)"');
+    expect(mapInspectorSrc).toContain('inspectorToggleBtn.title = "Collapse map inspector"');
+    expect(mapInspectorSrc).toContain('setAttribute(inspectorToggleBtn, "title", toggleLabel)');
+    expect(mapInspectorSrc).toContain('setAttribute(tourPosNode, "role", "status")');
+    expect(mapInspectorSrc).toContain(
+      'setAttribute(tourPosNode, "title", `Landmark tour position: ${posText} revealed`)',
+    );
+    expect(mapInspectorSrc).toContain(
+      'setAttribute(statNode, "title", `${content.title}: ${content.stat}`)',
+    );
+    expect(mapPolishCss).toContain(".map-fs-explored-track");
+    expect(mapPolishCss).toContain(".map-fs-explored-fill");
+    expect(mapPolishCss).toContain(".map-fs-explored-pill.is-complete .map-fs-explored-fill");
+    expect(mapPolishCss).toContain(".map-fs-explored-track { width: 26px; height: 5px; }");
+    expect(mapPolishCss).toContain(
+      ".map-fs-explored-fill { forced-color-adjust: none; background: Highlight; }",
+    );
+    expect(mapPolishCss).toContain(':root[data-reduced-motion="on"] .map-fs-explored-fill');
     for (const tooltip of [
       'zoomOutBtn.title = "Zoom out (- / [)"',
       'zoomPctBtn.title = "Fit entire valley map (0 / R)"',

@@ -312,6 +312,35 @@ test.describe("Journal, Collections, and Valley Map", () => {
     await expect(overlay).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-map-fullscreen", "open");
 
+    // Milestone 642: Fullscreen Map Explored ARIA 1.2 progressbar & filter/tour/inspector tooltips.
+    const exploredPill = overlay.locator(".map-fs-explored-pill");
+    await expect(exploredPill).toHaveAttribute("role", "progressbar");
+    await expect(exploredPill).toHaveAttribute("aria-valuetext", /valley areas explored \(\d+%\)$/);
+    await expect(exploredPill).toHaveAttribute("title", /valley areas explored \(\d+%\)$/);
+    await expect(exploredPill.locator(".map-fs-explored-fill")).toBeVisible();
+    const filterBtns = overlay.locator(".map-fs-filter-btn");
+    await expect(filterBtns).toHaveCount(4);
+    for (let i = 0; i < 4; i += 1) {
+      await expect(filterBtns.nth(i)).toHaveAttribute("title", new RegExp(`\\(${i + 1}\\)$`));
+    }
+    await expect(overlay.locator(".map-fs-tour-prev")).toHaveAttribute(
+      "title",
+      "Previous revealed landmark (Shift+P)",
+    );
+    await expect(overlay.locator(".map-fs-tour-next")).toHaveAttribute(
+      "title",
+      "Next revealed landmark (P)",
+    );
+    await expect(overlay.locator(".map-fs-tour-pos")).toHaveAttribute("role", "status");
+    await expect(overlay.locator(".map-fs-tour-pos")).toHaveAttribute(
+      "title",
+      /^Landmark tour position: .+ revealed$/,
+    );
+    await expect(overlay.locator(".map-fs-inspector-toggle")).toHaveAttribute(
+      "title",
+      "Collapse map inspector",
+    );
+
     const fit = await readViewportAttrs(overlay);
     expect(fit.zoom).toBeCloseTo(720 / 1610, 2);
     expect(fit.landmarks).toBe("off");
@@ -384,6 +413,16 @@ test.describe("Journal, Collections, and Valley Map", () => {
       await openMap(phonePage);
       await phonePage.locator(".journal-map-expand-btn").click();
       await expect(phonePage.locator(".map-fs-overlay")).toBeVisible();
+      await expect(phonePage.locator(".map-fs-explored-pill")).toHaveAttribute(
+        "role",
+        "progressbar",
+      );
+      const phoneClearClose = await phonePage.locator(".map-fs-overlay").evaluate((root) => {
+        const exp = root.querySelector(".map-fs-explored-pill")?.getBoundingClientRect();
+        const close = root.querySelector(".map-fs-close-btn")?.getBoundingClientRect();
+        return exp !== undefined && close !== undefined && exp.right <= close.left - 4;
+      });
+      expect(phoneClearClose).toBe(true);
       for (const selector of [
         ".map-fs-close-btn",
         ".map-fs-landmarks-btn",
@@ -810,10 +849,41 @@ test.describe("Journal, Collections, and Valley Map", () => {
 
         const pill = overlay.locator(".map-fs-explored-pill");
         await expect(pill).toBeVisible();
-        await expect(pill).toHaveAttribute("role", "status");
+        await expect(pill).toHaveAttribute("role", "progressbar");
+        await expect(pill).toHaveAttribute("aria-valuemin", "0");
+        await expect(pill).toHaveAttribute("aria-valuemax", "54");
+        await expect(pill).toHaveAttribute("aria-valuenow", "2");
+        await expect(pill).toHaveAttribute("aria-valuetext", "2 of 54 valley areas explored (4%)");
+        await expect(pill).toHaveAttribute("title", "2 of 54 valley areas explored (4%)");
+        await expect(pill.locator(".map-fs-explored-fill")).toBeVisible();
         await expect(pill).toHaveAttribute("data-explored", "2");
         await expect(pill).toHaveAttribute("aria-label", "2 of 54 valley areas explored");
         await expect(pill).toHaveText("Explored 2/54");
+        await expect(overlay.locator(".map-fs-story")).toHaveAttribute("title", / — /);
+        const filterPills = overlay.locator(".map-fs-filter-btn");
+        await expect(filterPills).toHaveCount(4);
+        for (let i = 0; i < 4; i += 1) {
+          await expect(filterPills.nth(i)).toHaveAttribute("title", new RegExp(`\\(${i + 1}\\)$`));
+        }
+        await expect(overlay.locator(".map-fs-tour-prev")).toHaveAttribute(
+          "title",
+          "Previous revealed landmark (Shift+P)",
+        );
+        await expect(overlay.locator(".map-fs-tour-next")).toHaveAttribute(
+          "title",
+          "Next revealed landmark (P)",
+        );
+        await expect(overlay.locator(".map-fs-tour-pos")).toHaveAttribute("role", "status");
+        await expect(overlay.locator(".map-fs-tour-pos")).toHaveAttribute(
+          "title",
+          /^Landmark tour position: .+ revealed$/,
+        );
+        const toggleBtn = overlay.locator(".map-fs-inspector-toggle");
+        await expect(toggleBtn).toHaveAttribute("title", "Collapse map inspector");
+        await toggleBtn.click();
+        await expect(toggleBtn).toHaveAttribute("title", "Expand map inspector");
+        await toggleBtn.click();
+        await expect(toggleBtn).toHaveAttribute("title", "Collapse map inspector");
         await expect(overlay.locator(".map-fs-story-maddie")).toHaveAttribute(
           "data-portrait-loaded",
           "true",
@@ -840,7 +910,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
           testInfo.project.name === "chromium"
         ) {
           await page.screenshot({
-            path: "art/review/m499-map-fullscreen-explored-1280.jpg",
+            path: "art/review/m642-fullscreen-map-explored-meter-1280.jpg",
             type: "jpeg",
             quality: 90,
             animations: "disabled",
@@ -866,6 +936,13 @@ test.describe("Journal, Collections, and Valley Map", () => {
           await expect(phoneOverlay).toBeVisible();
           const phonePill = phoneOverlay.locator(".map-fs-explored-pill");
           await expect(phonePill).toBeVisible();
+          await expect(phonePill).toHaveAttribute("role", "progressbar");
+          await expect(phonePill).toHaveAttribute(
+            "aria-valuetext",
+            "2 of 54 valley areas explored (4%)",
+          );
+          await expect(phonePill).toHaveAttribute("title", "2 of 54 valley areas explored (4%)");
+          await expect(phonePill.locator(".map-fs-explored-fill")).toBeVisible();
           await expect(phonePill).toHaveText("Explored 2/54");
 
           const phoneFit = await phoneOverlay.evaluate((root) => {
@@ -883,6 +960,17 @@ test.describe("Journal, Collections, and Valley Map", () => {
             clearsClose: true,
             withinViewport: true,
           });
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m642-fullscreen-map-explored-meter-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
         } finally {
           await phoneCtx.close();
         }

@@ -1,10 +1,8 @@
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { ATLAS_FILTER_SPECS, atlasFilterIcon, type JournalMapView } from "./journal-map-helpers";
 import { compassIcon, pinToggleIcon, type FullscreenSelection } from "./map-fullscreen-icons";
-import {
-  createFullscreenInspector,
-  type FullscreenInspectorSyncParams,
-} from "./map-fullscreen-inspector";
+import { createFullscreenInspector } from "./map-fullscreen-inspector";
+import type { FullscreenInspectorSyncParams } from "./map-fullscreen-inspector";
 import { formatFullscreenExploredChip } from "./map-fullscreen-polish";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
@@ -50,9 +48,9 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   const topLeft = element("div", "map-fs-hud map-fs-top-left");
   const storyPill = element("div", "map-fs-story"); storyPill.hidden = true;
   storyPill.setAttribute("role", "region"); storyPill.setAttribute("aria-label", "Story objective");
-  const storyMaddie = createPortraitMedallion(
-    "maddie", "happy", { size: 26, className: "map-fs-story-maddie" },
-  );
+  const storyMaddie = createPortraitMedallion("maddie", "happy", {
+    size: 26, className: "map-fs-story-maddie",
+  });
   const storyChapter = element("span", "map-fs-story-chapter");
   const storyGoal = element("span", "map-fs-story-goal");
   storyPill.append(storyMaddie, storyChapter, storyGoal);
@@ -60,14 +58,15 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   const filterGroup = element("div", "map-fs-filters");
   setAttribute(filterGroup, "role", "group");
   setAttribute(filterGroup, "aria-label", "Atlas filters");
-  const filterButtons = new Map<
-    AtlasFilter, { btn: HTMLButtonElement; count: HTMLSpanElement | null; title: string }
-  >();
+  const filterButtons = new Map<AtlasFilter, {
+    btn: HTMLButtonElement; count: HTMLSpanElement | null; title: string; keyNum: number;
+  }>();
   const filterButtonList: HTMLButtonElement[] = [];
   ATLAS_FILTER_SPECS.forEach((spec, idx) => {
     const btn = element("button", "map-fs-pill-btn map-fs-filter-btn"); btn.type = "button";
     setAttribute(btn, "data-filter", spec.id);
     setAttribute(btn, "aria-pressed", String(spec.id === "all"));
+    btn.title = `${spec.title} (${idx + 1})`;
     const lbl = element("span", "map-fs-pill-label"); lbl.textContent = spec.label;
     const key = element("span", "map-fs-kbd");
     setAttribute(key, "aria-hidden", "true"); key.textContent = String(idx + 1);
@@ -78,15 +77,14 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
     } else btn.append(atlasFilterIcon(spec.id), lbl, key);
     btn.addEventListener("click", () => handlers.onSelectFilter(spec.id));
     filterGroup.append(btn);
-    filterButtons.set(spec.id, { btn, count, title: spec.title });
+    filterButtons.set(spec.id, { btn, count, title: spec.title, keyNum: idx + 1 });
     filterButtonList.push(btn);
   });
 
   const toolbarDivider = element("span", "map-fs-divider");
   setAttribute(toolbarDivider, "aria-hidden", "true");
   const landmarksBtn = element("button", "map-fs-pill-btn map-fs-landmarks-btn");
-  landmarksBtn.type = "button";
-  landmarksBtn.title = "Toggle landmark labels (L)";
+  landmarksBtn.type = "button"; landmarksBtn.title = "Toggle landmark labels (L)";
   setAttribute(landmarksBtn, "aria-pressed", "false");
   const landmarksLbl = element("span", "map-fs-pill-label"); landmarksLbl.textContent = "Landmarks";
   const landmarksCount = element("span", "map-fs-pill-count map-fs-landmarks-count");
@@ -97,8 +95,17 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   landmarksBtn.addEventListener("click", handlers.onToggleLandmarks);
 
   const exploredPill = element("span", "map-fs-explored-pill");
-  setAttribute(exploredPill, "role", "status"); setAttribute(exploredPill, "aria-live", "polite");
-  setAttribute(exploredPill, "aria-atomic", "true"); exploredPill.textContent = "Explored 0/54";
+  setAttribute(exploredPill, "role", "progressbar");
+  setAttribute(exploredPill, "aria-valuemin", "0");
+  setAttribute(exploredPill, "aria-valuemax", "54");
+  setAttribute(exploredPill, "aria-valuenow", "0");
+  setAttribute(exploredPill, "aria-valuetext", "0 of 54 valley areas explored (0%)");
+  setAttribute(exploredPill, "aria-label", "0 of 54 valley areas explored");
+  const exploredText = element("span", "map-fs-explored-text", exploredPill);
+  exploredText.textContent = "Explored 0/54";
+  const exploredTrack = element("span", "map-fs-explored-track", exploredPill);
+  setAttribute(exploredTrack, "aria-hidden", "true");
+  const exploredFill = element("span", "map-fs-explored-fill", exploredTrack);
 
   toolbar.append(filterGroup, toolbarDivider, landmarksBtn, exploredPill);
   topLeft.append(storyPill, toolbar);
@@ -155,7 +162,11 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
       if (view.storySoFar !== undefined) {
         storyPill.hidden = false;
         setText(storyChapter, view.storySoFar.chapter); setText(storyGoal, view.storySoFar.goal);
-      } else storyPill.hidden = true;
+        setAttribute(storyPill, "title", `${view.storySoFar.chapter} — ${view.storySoFar.goal}`);
+      } else {
+        storyPill.hidden = true;
+        if (storyPill.hasAttribute("title")) storyPill.removeAttribute("title");
+      }
       for (const [id, entry] of filterButtons) {
         const active = activeFilter === id;
         entry.btn.classList.toggle("is-active", active);
@@ -164,7 +175,11 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
           const n = pins.filter((pin) => matchesAtlasFilter(pin, id)).length;
           setText(entry.count, String(n));
           setAttribute(entry.btn, "aria-label", `${entry.title} (${n})`);
-        } else setAttribute(entry.btn, "aria-label", entry.title);
+          setAttribute(entry.btn, "title", `${entry.title} (${n}) (${entry.keyNum})`);
+        } else {
+          setAttribute(entry.btn, "aria-label", entry.title);
+          setAttribute(entry.btn, "title", `${entry.title} (${entry.keyNum})`);
+        }
       }
       setText(landmarksCount, String(revealedLandmarks));
       landmarksBtn.classList.toggle("is-active", landmarksVisible);
@@ -173,10 +188,16 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
         `Toggle valley landmarks (${revealedLandmarks} revealed)`);
       const { currentArea, totalAreas } = readExploredContext(view);
       const exp = formatFullscreenExploredChip(getVisitedAreas(), currentArea, totalAreas);
-      setText(exploredPill, exp.text);
+      const pct = exp.total > 0 ? Math.round((exp.count / exp.total) * 100) : 0;
+      const expLabel = `${exp.count} of ${exp.total} valley areas explored`;
+      const expText = `${expLabel} (${pct}%)`;
+      setText(exploredText, exp.text); setStyle(exploredFill, "width", `${pct}%`);
       setAttribute(exploredPill, "data-explored", String(exp.count));
-      setAttribute(exploredPill, "aria-label",
-        `${exp.count} of ${exp.total} valley areas explored`);
+      setAttribute(exploredPill, "aria-valuemax", String(exp.total));
+      setAttribute(exploredPill, "aria-valuenow", String(exp.count));
+      setAttribute(exploredPill, "aria-valuetext", expText);
+      setAttribute(exploredPill, "aria-label", expLabel);
+      setAttribute(exploredPill, "title", expText);
       exploredPill.classList.toggle("is-complete", exp.complete);
     },
     syncZoom: (zoom, minZoom, maxZoom, hasGoal) => {

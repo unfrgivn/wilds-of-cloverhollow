@@ -7,7 +7,11 @@ import {
   type CozyWeatherKind,
   type WeatherBiome,
 } from "../core/weather";
-import { areaBannerThemeKey, type AreaBannerTag } from "./area-banner-theme";
+import {
+  areaBannerTagTooltip,
+  areaBannerThemeKey,
+  type AreaBannerTag,
+} from "./area-banner-theme";
 import { element, setAttribute, setStyle, setText, svgElement } from "./dom";
 
 export type AreaBannerContext = {
@@ -131,6 +135,7 @@ export function createAreaBanner(root: HTMLElement): {
   render: (view: AreaBannerView) => void;
 } {
   const banner = element("aside", "sticker-ui area-banner", root);
+  banner.setAttribute("role", "status");
   banner.setAttribute("aria-live", "polite");
   banner.setAttribute("aria-atomic", "true");
   banner.hidden = true;
@@ -183,6 +188,7 @@ export function createAreaBanner(root: HTMLElement): {
       }
       if (!shown) {
         banner.classList.remove("is-first-visit");
+        if (banner.hasAttribute("aria-label")) banner.removeAttribute("aria-label");
         discovery.hidden = true;
         delete document.documentElement.dataset.banner;
         return;
@@ -196,6 +202,7 @@ export function createAreaBanner(root: HTMLElement): {
       }
 
       const hasRegion = view.region !== null && view.region !== "";
+      setAttribute(banner, "aria-label", hasRegion ? `${view.region}: ${view.title}` : view.title);
       eyebrow.hidden = !hasRegion;
       leftTitleSprig.classList.toggle("is-hidden", hasRegion);
       rightTitleSprig.classList.toggle("is-hidden", hasRegion);
@@ -218,6 +225,7 @@ export function createAreaBanner(root: HTMLElement): {
           );
           setAttribute(chip, "role", "listitem");
           setAttribute(chip, "data-tag-kind", tag.kind);
+          setAttribute(chip, "title", areaBannerTagTooltip(tag));
           setText(chip, tag.label);
         }
       }

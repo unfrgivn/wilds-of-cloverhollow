@@ -1663,4 +1663,179 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Area Arrival Banner celebrates 100% mastered area with golden chip, role=status & tooltips",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const enterMasteredBay = async (): Promise<void> => {
+        await resetPaused(page, "bay");
+        const seeded = await page.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (raw === undefined) return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          if (typeof st.ink !== "string") return false;
+          const inkObj: unknown = JSON.parse(st.ink);
+          if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+          inkObj.variablesState.gem_bay = true;
+          inkObj.variablesState.sue_joined = true;
+          st.ink = JSON.stringify(inkObj);
+          st.area = "sue-cottage";
+          st.player = { x: 255, y: 510 };
+          st.facing = "left";
+          st.dialogue = null;
+          st.wild = [];
+          st.puzzles = { "bay-solar-cache": true };
+          st.stickers = ["lifeguard", "bay-bluebird", "fountain-frog"];
+          st.cutscenesSeen = ["sue-bay-intro"];
+          delete st.cutscene;
+          const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+          return res === true;
+        });
+        expect(seeded).toBe(true);
+        await step(page, 2);
+        await hold(page, "ArrowLeft", 30);
+        for (let i = 0; i < 60; i += 1) {
+          const st = await readState(page);
+          if (st.area === "bay" && st.transition === null) break;
+          await step(page, 1);
+        }
+        expect((await readState(page)).area).toBe("bay");
+        await step(page, 24);
+      };
+
+      const assertMasteredBanner = async (viewportWidth: number): Promise<void> => {
+        const banner = page.locator('.area-banner[role="status"][aria-label]');
+        await expect(banner).toBeVisible();
+        await expect(banner).toHaveAttribute("aria-label", /Bubblegum Bay/);
+        await expect(banner.locator('.area-banner-tag[data-tag-kind="gem"]')).toHaveCount(0);
+
+        const expectedTooltips: readonly [string, string, string][] = [
+          ["rest", "☕ Rest", "Cozy Rest Spot — press Z or Enter to sit & refresh"],
+          ["bus", "🚌 Bus", "Star-Line Bus Stop — fast travel across Cloverhollow"],
+          ["puzzles", "✓ 1/1 Puzzles", "All spatial puzzles solved in this area!"],
+          ["critters", "✓ 3/3 Critters", "All wild critters calmed in this area!"],
+          [
+            "mastered",
+            "★ Area Mastered",
+            "100% mastered! Every puzzle, critter & Star Gem in this area is complete.",
+          ],
+        ];
+        for (const [kind, text, tip] of expectedTooltips) {
+          const chip = banner.locator(`.area-banner-tag[data-tag-kind="${kind}"]`);
+          await expect(chip).toHaveText(text);
+          await expect(chip).toHaveAttribute("title", tip);
+        }
+        await expect(banner.locator('.area-banner-tag[data-tag-kind="mastered"]')).toHaveClass(
+          /is-done/,
+        );
+
+        const bannerBox = await banner.boundingBox();
+        if (bannerBox === null) throw new Error("Expected mastered .area-banner bounding box");
+        expect(bannerBox.x).toBeGreaterThanOrEqual(0);
+        expect(bannerBox.x + bannerBox.width).toBeLessThanOrEqual(viewportWidth);
+        const overflowX = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflowX).toBe(false);
+
+        const tagBoxes = await banner.locator(".area-banner-tag").evaluateAll((nodes) =>
+          nodes.map((n) => {
+            const r = n.getBoundingClientRect();
+            return { x: r.x, y: r.y, width: r.width, height: r.height };
+          }),
+        );
+        expect(tagBoxes).toHaveLength(5);
+        for (let i = 0; i < tagBoxes.length; i += 1) {
+          const a = tagBoxes[i];
+          if (a === undefined) continue;
+          expect(a.x).toBeGreaterThanOrEqual(bannerBox.x - 1);
+          expect(a.x + a.width).toBeLessThanOrEqual(bannerBox.x + bannerBox.width + 1);
+          for (let j = i + 1; j < tagBoxes.length; j += 1) {
+            const b = tagBoxes[j];
+            if (b === undefined) continue;
+            expect(overlaps(a, b), `chips ${i} & ${j} overlap at ${viewportWidth}`).toBe(false);
+          }
+        }
+        for (const sel of [".overworld-vitals", ".qa-badge", ".touch-menu"]) {
+          const other = page.locator(sel);
+          if (await other.isVisible()) {
+            const box = await other.boundingBox();
+            if (box !== null) {
+              expect(overlaps(bannerBox, box), `banner overlaps ${sel} at ${viewportWidth}`).toBe(
+                false,
+              );
+            }
+          }
+        }
+      };
+
+      // 1. Desktop 1280x720: 100% mastered Bubblegum Bay banner + golden chip + tooltips.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await enterMasteredBay();
+      await assertMasteredBanner(1280);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".area-banner");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m656-area-banner-mastered-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // Banner hides cleanly after ~150 ticks and removes aria-label.
+      await step(page, 140);
+      await expect(page.locator(".area-banner")).toBeHidden();
+      await expect(page.locator(".area-banner")).not.toHaveAttribute("aria-label");
+
+      // 2. Phone touch 874x402: golden chip wraps cleanly with zero HUD/touch overlap.
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await enterMasteredBay();
+      await assertMasteredBanner(874);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".area-banner");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m656-area-banner-mastered-874.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

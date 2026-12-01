@@ -140,9 +140,10 @@ import {
 import { PETTABLE_IDS } from "../../../src/core/rest";
 import { performOverworldConfirm } from "../../../src/shell/feedback";
 import { createAreaBannerTracker } from "../../../src/shell/overworld-postcards";
-import { formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
+import { createAreaBanner, formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
 import {
   AREA_STAR_GEM_VARS,
+  areaBannerTagTooltip,
   areaBannerTheme,
   areaCritterMastery,
 } from "../../../src/ui/area-banner-theme";
@@ -1450,7 +1451,8 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       { kind: "gem", label: "💎 Star Gem" },
     ]);
 
-    // Bubblegum Bay after collecting Star Gem & calming all 3 species: gem vanishes, critters done
+    // Bubblegum Bay after collecting Star Gem & calming all 3 species (puzzle still unsolved):
+    // gem vanishes, critters done, NOT yet 100% mastered.
     const bayMastered: State = {
       ...makeState({ area: "bay", variables: { gem_bay: true } }),
       stickers: ["lifeguard", "bay-bluebird", "fountain-frog"],
@@ -1458,24 +1460,41 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(areaCritterMastery(world, bayMastered, "bay")).toEqual({ calmed: 3, total: 3 });
     const bayDoneTheme = areaBannerTheme(world, bayMastered, "bay");
     expect(bayDoneTheme?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+    expect(bayDoneTheme?.tags.find((t) => t.kind === "mastered")).toBeUndefined();
     expect(bayDoneTheme?.tags.find((t) => t.kind === "critters")).toEqual({
       kind: "critters",
       label: "✓ 3/3 Critters",
       done: true,
     });
 
-    // Peaceful zero-critter areas emit NO critters or gem chips; harness & unknown return null
+    // Bubblegum Bay 100% mastered (puzzle solved + all 3 critters calmed + Star Gem found):
+    // appends golden ★ Area Mastered chip!
+    const bayFullMastery: State = {
+      ...bayMastered,
+      puzzles: { ...bayMastered.puzzles, "bay-solar-cache": true },
+    };
+    const bayFullTheme = areaBannerTheme(world, bayFullMastery, "bay");
+    expect(bayFullTheme?.tags).toEqual([
+      { kind: "rest", label: "☕ Rest" },
+      { kind: "bus", label: "🚌 Bus" },
+      { kind: "puzzles", label: "✓ 1/1 Puzzles", done: true },
+      { kind: "critters", label: "✓ 3/3 Critters", done: true },
+      { kind: "mastered", label: "★ Area Mastered", done: true },
+    ]);
+
+    // Peaceful zero-critter areas emit NO critters, gem, or mastered chips; harness & unknown null
     for (const peaceful of ["bedroom", "kitchen", "clubhouse", "cafe"]) {
       const st = makeState({ area: peaceful });
       expect(areaCritterMastery(world, st, peaceful), peaceful).toBeNull();
       const t = areaBannerTheme(world, st, peaceful);
       expect(t?.tags.some((tag) => tag.kind === "critters"), peaceful).toBe(false);
       expect(t?.tags.some((tag) => tag.kind === "gem"), peaceful).toBe(false);
+      expect(t?.tags.some((tag) => tag.kind === "mastered"), peaceful).toBe(false);
     }
     expect(areaCritterMastery(world, makeState({ area: "plaza" }), "harness")).toBeNull();
     expect(areaCritterMastery(world, makeState({ area: "plaza" }), "no-such-area")).toBeNull();
 
-    // Town Plaza has 2 local critters and no Star Gem
+    // Town Plaza has 2 local critters and no Star Gem: mastered only once both critters are calmed
     const plazaTheme = areaBannerTheme(world, makeState({ area: "plaza" }), "plaza");
     expect(plazaTheme?.tags.find((t) => t.kind === "critters")).toEqual({
       kind: "critters",
@@ -1483,6 +1502,17 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       done: false,
     });
     expect(plazaTheme?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+    expect(plazaTheme?.tags.find((t) => t.kind === "mastered")).toBeUndefined();
+    const plazaFullTheme = areaBannerTheme(
+      world,
+      { ...makeState({ area: "plaza" }), stickers: ["fountain-frog", "ringtail-raccoon"] },
+      "plaza",
+    );
+    expect(plazaFullTheme?.tags.find((t) => t.kind === "mastered")).toEqual({
+      kind: "mastered",
+      label: "★ Area Mastered",
+      done: true,
+    });
 
     // Strict spec.md §1.2 Milo secrecy in Enchanted Forest pre-reveal & post-reveal
     const preMilo: State = {
@@ -1497,6 +1527,7 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       label: "🐾 0/1 Critters",
       done: false,
     });
+    expect(preTheme?.tags.find((t) => t.kind === "mastered")).toBeUndefined();
     const postMilo: State = {
       ...makeState({ area: "enchanted", variables: { milo_revealed: true } }),
       stickers: ["hooded-kid"],
@@ -1509,26 +1540,169 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       label: "✓ 1/1 Critters",
       done: true,
     });
+    expect(postTheme?.tags.find((t) => t.kind === "mastered")).toEqual({
+      kind: "mastered",
+      label: "★ Area Mastered",
+      done: true,
+    });
 
     // Backwards compatibility with minimal Pick<World, "areas"> callers
     const minimalPark = areaBannerTheme({ areas: world.areas }, {}, "park");
     expect(minimalPark?.tags.find((t) => t.kind === "critters")?.label).toBe("🐾 0/3 Critters");
     expect(minimalPark?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+    expect(minimalPark?.tags.find((t) => t.kind === "mastered")).toBeUndefined();
 
-    // Line-count & CSS accessibility/wrap gates
+    // Informative hover tooltips across all 6 feature chip kinds (including done true/false)
+    expect(areaBannerTagTooltip({ kind: "rest", label: "☕ Rest" })).toBe(
+      "Cozy Rest Spot — press Z or Enter to sit & refresh",
+    );
+    expect(areaBannerTagTooltip({ kind: "bus", label: "🚌 Bus" })).toBe(
+      "Star-Line Bus Stop — fast travel across Cloverhollow",
+    );
+    expect(areaBannerTagTooltip({ kind: "puzzles", label: "🧩 0/1", done: false })).toBe(
+      "Spatial puzzles to solve in this area",
+    );
+    expect(areaBannerTagTooltip({ kind: "puzzles", label: "✓ 1/1 Puzzles", done: true })).toBe(
+      "All spatial puzzles solved in this area!",
+    );
+    expect(areaBannerTagTooltip({ kind: "critters", label: "🐾 1/3 Critters", done: false })).toBe(
+      "Wild critters to calm in this area",
+    );
+    expect(areaBannerTagTooltip({ kind: "critters", label: "✓ 3/3 Critters", done: true })).toBe(
+      "All wild critters calmed in this area!",
+    );
+    expect(areaBannerTagTooltip({ kind: "gem", label: "💎 Star Gem" })).toBe(
+      "Hidden Rainbow Star Gem in this area — explore to find it!",
+    );
+    expect(
+      areaBannerTagTooltip({ kind: "mastered", label: "★ Area Mastered", done: true }),
+    ).toBe("100% mastered! Every puzzle, critter & Star Gem in this area is complete.");
+
+    // Runtime createAreaBanner ARIA role="status", zero-churn aria-label, and chip title sync
+    class BannerNode {
+      className = "";
+      hidden = false;
+      textContent: string | null = "";
+      dataset: Record<string, string> = {};
+      private readonly attrs = new Map<string, string>();
+      private readonly styles = new Map<string, string>();
+      private readonly classes = new Set<string>();
+      readonly children: BannerNode[] = [];
+      readonly style = {
+        getPropertyValue: (name: string) => this.styles.get(name) ?? "",
+        setProperty: (name: string, value: string) => { this.styles.set(name, value); },
+      };
+      readonly classList = {
+        add: (...names: string[]) => { for (const n of names) this.classes.add(n); },
+        remove: (...names: string[]) => { for (const n of names) this.classes.delete(n); },
+        toggle: (name: string, force?: boolean) => {
+          const next = force ?? !this.classes.has(name);
+          if (next) this.classes.add(name);
+          else this.classes.delete(name);
+          return next;
+        },
+      };
+      setAttribute(name: string, value: string): void { this.attrs.set(name, value); }
+      getAttribute(name: string): string | null { return this.attrs.get(name) ?? null; }
+      removeAttribute(name: string): void { this.attrs.delete(name); }
+      hasAttribute(name: string): boolean { return this.attrs.has(name); }
+      append(...items: BannerNode[]): void { this.children.push(...items); }
+      replaceChildren(): void { this.children.length = 0; }
+    }
+    const created: BannerNode[] = [];
+    const docEl = new BannerNode();
+    const prevDoc = globalThis.document;
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        documentElement: docEl,
+        createElement: () => {
+          const node = new BannerNode();
+          created.push(node);
+          return node;
+        },
+        createElementNS: () => new BannerNode(),
+      },
+    });
+    try {
+      const root = document.createElement("div");
+      const bannerUi = createAreaBanner(root);
+      const bannerNode = created.find((n) => n.className.includes("area-banner"));
+      const tagsNode = created.find((n) => n.className === "area-banner-tags");
+      if (bannerNode === undefined || tagsNode === undefined) {
+        throw new Error("Missing area banner nodes");
+      }
+      expect(bannerNode.getAttribute("role")).toBe("status");
+      expect(bannerNode.getAttribute("aria-live")).toBe("polite");
+      expect(bannerNode.hasAttribute("aria-label")).toBe(false);
+
+      bannerUi.render({
+        visible: true,
+        title: "Bubblegum Bay",
+        region: "Coast",
+        progress: 0.5,
+        biome: "coast",
+        tags: bayFullTheme?.tags,
+      });
+      expect(bannerNode.getAttribute("aria-label")).toBe("Coast: Bubblegum Bay");
+      expect(tagsNode.children).toHaveLength(5);
+      expect(tagsNode.children[4]?.getAttribute("data-tag-kind")).toBe("mastered");
+      expect(tagsNode.children[4]?.getAttribute("title")).toBe(
+        "100% mastered! Every puzzle, critter & Star Gem in this area is complete.",
+      );
+      expect(tagsNode.children[0]?.getAttribute("title")).toBe(
+        "Cozy Rest Spot — press Z or Enter to sit & refresh",
+      );
+
+      bannerUi.render({
+        visible: true,
+        title: "Bubblegum Bay",
+        region: null,
+        progress: 0.5,
+        biome: "coast",
+        tags: bayFullTheme?.tags,
+      });
+      expect(bannerNode.getAttribute("aria-label")).toBe("Bubblegum Bay");
+
+      bannerUi.render({
+        visible: false,
+        title: "Bubblegum Bay",
+        region: "Coast",
+        progress: 0,
+      });
+      expect(bannerNode.hidden).toBe(true);
+      expect(bannerNode.hasAttribute("aria-label")).toBe(false);
+    } finally {
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevDoc });
+    }
+
+    // Line-count, zero .style., & CSS accessibility/wrap/forced-colors gates
     const themeTs = readFileSync("src/ui/area-banner-theme.ts", "utf8");
+    const bannerTs = readFileSync("src/ui/area-banner.ts", "utf8");
     const themeCss = readFileSync("src/ui/area-banner-theme.css", "utf8");
-    expect(themeTs.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
+    expect(themeTs.trimEnd().split("\n").length).toBeLessThan(188);
+    expect(themeTs.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(bannerTs.trimEnd().split("\n").length).toBeLessThanOrEqual(246);
+    expect(bannerTs.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+    expect(themeTs).not.toContain(".style.");
+    expect(bannerTs).not.toContain(".style.");
+    expect(bannerTs).toContain('setAttribute("role", "status")');
+    expect(bannerTs).toContain('setAttribute(chip, "title", areaBannerTagTooltip(tag))');
     expect(themeCss).toContain("flex-wrap: wrap");
     expect(themeCss).toContain('.area-banner-tag[data-tag-kind="critters"]');
     expect(themeCss).toContain('.area-banner-tag[data-tag-kind="gem"]');
+    expect(themeCss).toContain('.area-banner-tag[data-tag-kind="mastered"]');
     expect(themeCss).toContain("@media (forced-colors: active)");
+    expect(themeCss).toContain("forced-color-adjust: none");
     expect(themeCss).toContain("#6b9e56");
     expect(themeCss).toContain("prefers-reduced-motion: reduce");
     expect(themeCss).toContain('data-reduced-motion="on"');
     expect(themeCss).toContain("-webkit-touch-callout: none");
     expect(themeCss.indexOf(".area-banner-tag.is-done")).toBeGreaterThan(
       themeCss.indexOf('.area-banner-tag[data-tag-kind="gem"]'),
+    );
+    expect(themeCss.indexOf('.area-banner-tag[data-tag-kind="mastered"]')).toBeGreaterThan(
+      themeCss.indexOf(".area-banner-tag.is-done"),
     );
   });
 

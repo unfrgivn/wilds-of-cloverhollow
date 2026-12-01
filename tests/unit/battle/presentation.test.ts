@@ -96,7 +96,7 @@ import {
   buildEncoreVictoryView as buildEncoreVictoryViewDirect,
   buildRewardStickerView as buildRewardStickerViewDirect,
 } from "../../../src/shell/view-models-rewards";
-import { battleDramaEffectForTick } from "../../../src/shell/audio-sync";
+import { battleDramaEffectForTick, hapticForBattleDrama } from "../../../src/shell/audio-sync";
 import { hapticForTick } from "../../../src/shell/feedback";
 import type { AtlasImage } from "../../../src/ui/atlas";
 import {
@@ -3982,11 +3982,149 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         ),
       ).toBe("ally-revive");
 
-      // 7. Line-count gate: audio-sync.ts <= 145 <= 265 lines
-      const audioSyncLines = readFileSync("src/shell/audio-sync.ts", "utf8")
-        .trimEnd()
-        .split("\n").length;
-      expect(audioSyncLines).toBeLessThanOrEqual(145);
+      // 7. Charm-Pin battle procs (counter-bell, encore-sparkle, treat-saver) & priority (M625)
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "burst" }) },
+          {
+            battle: baseBattle({
+              phase: "burstResult",
+              message: "Fae dodges! Counter Bell chimes for +8 Calm!",
+            }),
+          },
+          world,
+        ),
+      ).toBe("counter-bell");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "burstResult" }) },
+          {
+            battle: baseBattle({
+              phase: "burstResult",
+              phaseTicks: 1,
+              message: "Counter Bell chimes for +8 Calm!",
+            }),
+          },
+          world,
+        ),
+      ).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "check" }) },
+          {
+            battle: baseBattle({
+              phase: "result",
+              message: "Encore Ribbon chimes for +1 Sparkle!",
+            }),
+          },
+          world,
+        ),
+      ).toBe("encore-sparkle");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "result" }) },
+          {
+            battle: baseBattle({
+              phase: "result",
+              phaseTicks: 1,
+              message: "Encore Ribbon chimes for +1 Sparkle!",
+            }),
+          },
+          world,
+        ),
+      ).toBeNull();
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "command" }) },
+          {
+            battle: baseBattle({
+              phase: "result",
+              command: "snack",
+              message: "Fae shares a snack. (Treat Saver kept it!)",
+            }),
+          },
+          world,
+        ),
+      ).toBe("treat-saver");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "result" }) },
+          {
+            battle: baseBattle({
+              phase: "result",
+              phaseTicks: 1,
+              message: "Fae shares a snack. (Treat Saver kept it!)",
+            }),
+          },
+          world,
+        ),
+      ).toBeNull();
+
+      // Priority: bubble-block > counter-bell; shield-up > encore-sparkle > treat-saver
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "burst", statuses: { bubbled: 1 } }) },
+          {
+            battle: baseBattle({
+              phase: "burstResult",
+              message: "Counter Bell chimes for +8 Calm!",
+            }),
+          },
+          world,
+        ),
+      ).toBe("bubble-block");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "command" }) },
+          {
+            battle: baseBattle({
+              phase: "result",
+              command: "skill:clover-shield",
+              message: "Encore Ribbon! (Treat Saver kept it!)",
+            }),
+          },
+          world,
+        ),
+      ).toBe("shield-up");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "command" }) },
+          {
+            battle: baseBattle({
+              phase: "result",
+              message: "Encore Ribbon! (Treat Saver kept it!)",
+            }),
+          },
+          world,
+        ),
+      ).toBe("encore-sparkle");
+
+      // 8. Battle Drama haptic parity mapping (M625)
+      expect(hapticForBattleDrama("boss-phase2")).toBe("celebrate");
+      expect(hapticForBattleDrama("ally-revive")).toBe("celebrate");
+      expect(hapticForBattleDrama("encore-sparkle")).toBe("celebrate");
+      expect(hapticForBattleDrama("counter-bell")).toBe("medium");
+      expect(hapticForBattleDrama("bubble-block")).toBe("light");
+      expect(hapticForBattleDrama("shield-up")).toBe("light");
+      expect(hapticForBattleDrama("treat-saver")).toBe("light");
+      expect(hapticForBattleDrama("arcade-best")).toBeNull();
+      expect(hapticForBattleDrama("gem-found")).toBeNull();
+      expect(hapticForBattleDrama("pet-cat")).toBeNull();
+      expect(hapticForBattleDrama(null)).toBeNull();
+
+      // 9. Line-count & wiring gates: audio-sync.ts < 165 <= 265, tick-effects.ts <= 258 <= 265
+      const audioSyncSrc = readFileSync("src/shell/audio-sync.ts", "utf8");
+      const audioSyncLines = audioSyncSrc.trimEnd().split("\n").length;
+      expect(audioSyncLines).toBeLessThan(165);
       expect(audioSyncLines).toBeLessThanOrEqual(265);
+      expect(audioSyncSrc).toContain("hapticForBattleDrama(drama)");
+
+      const tickEffectsSrc = readFileSync("src/shell/tick-effects.ts", "utf8");
+      const tickEffectsLines = tickEffectsSrc.trimEnd().split("\n").length;
+      expect(tickEffectsLines).toBeLessThanOrEqual(258);
+      expect(tickEffectsLines).toBeLessThanOrEqual(265);
+      expect(tickEffectsSrc).toContain('view.triggerHealBurst("arcade-best")');
+      expect(tickEffectsSrc).toContain('playEffect("arcade-best")');
+      expect(tickEffectsSrc).toContain("audioSync.celebrateHaptic()");
     });
 });

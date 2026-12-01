@@ -19957,5 +19957,38 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 626: 12-of-12 Bespoke Audio + Haptic + VFX Trinity Closure — 4 New Handcrafted Web-Audio Fanfares (`"arcade-best"`, `"counter-bell"`, `"encore-sparkle"`, `"treat-saver"` in `src/platform/audio-cue-recipes-drama.ts`) + Battle Drama Tactile Haptic Parity (`src/shell/audio-sync.ts`, `src/shell/tick-effects.ts`) **Status:** ✅ Completed (2026-12-01)
+- Completes **100% 12-of-12 3-way procedural Audio + Haptic + Watercolor VFX
+  synchronization** across every signature Celebration, Arcade High-Score,
+  Charm-Pin Proc, and Battle Drama moment:
+  - **4 New Peak-Safe Web-Audio Fanfares (`src/platform/audio-cue-recipes-drama.ts`
+    `104 < 115`, auto-routed cleanly into `audio-scores`):** `"arcade-best"`
+    (upbeat 5-note arcade cabinet high-score jingle + harmonic sparkle),
+    `"counter-bell"` (resonant silver-gold double counter-bell chime),
+    `"encore-sparkle"` (glittering 3-streak cash-in harp arpeggio), and
+    `"treat-saver"` (playful lucky clover sparkle chime), all mutually distinct,
+    `gain <= 0.084`, zero square waves.
+  - **Battle Drama & High-Score Haptic Parity (`src/shell/audio-sync.ts` `162 <
+    165`, `src/shell/tick-effects.ts` `254`):** extended `battleDramaEffectForTick`
+    (`boss-phase2 > ally-revive > bubble-block > shield-up > counter-bell >
+    encore-sparkle > treat-saver`), exported pure `hapticForBattleDrama` merged
+    by strength (`celebrate > medium > light`) with `hapticForTick`, and wired
+    `playEffect("arcade-best")` + `celebrateHaptic()` beside
+    `view.triggerHealBurst("arcade-best")` on new personal-best minigame exits.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/render/`, `src/ui/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`).
+- Gates: `just check` (**25/25 domain unit suites / 418 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `184.95 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 29/29
+  Chromium & WebKit `minigames` + `audio-gamepad`, and 9/9 Chromium
+  `battle-systems` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

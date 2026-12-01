@@ -14,9 +14,8 @@ import { collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, res
   shouldClearRest, type AreaBannerTracker, type RibbonCelebrationSync } from "./feedback";
 import type { InputShortcutsController } from "./input-shortcuts";
 import type { NavPathFollower } from "./nav-steer";
-import {
-  hasNewlyFoundKeepsake, hasNewlyJoinedPartyMember, hasNewlySharedHeart,
-} from "./overworld-feedback";
+import { hasNewlyFoundKeepsake, hasNewlyJoinedPartyMember,
+  hasNewlySharedHeart } from "./overworld-feedback";
 import type { SaveSession } from "./save-storage";
 import type { TitleSlotController } from "./title-flow";
 import type { VitalsController } from "./vitals-flow";
@@ -200,7 +199,8 @@ export function createTickEffects(deps: TickEffectsDeps) {
       if (arcade.record?.isNewBest) pendingArcadeBest = true;
       if (previous.arcade !== null && state.arcade === null && pendingArcadeBest) {
         pendingArcadeBest = false;
-        if (state.battle === null && sameArea) view.triggerHealBurst("arcade-best");
+        if (state.battle === null && sameArea) { view.triggerHealBurst("arcade-best");
+          playEffect("arcade-best"); audioSync.celebrateHaptic(); }
       }
       if (shouldClearRest(input, previous, state)) {
         if (view.isResting()) view.setResting(null, state.tick); vitals.setRestSpot(null);

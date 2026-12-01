@@ -5,7 +5,7 @@ import {
 import {
   projectMusicMix, resolveSoundtrackWeather, type AudioController, type CompanionAudioEffect,
 } from "../platform/audio";
-import type { Haptics } from "../platform/haptics";
+import type { HapticKind, Haptics } from "../platform/haptics";
 import { getHomeRecordTrack, subscribeHomeRecord } from "../platform/home-record-prefs";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { shopBellForAreaEntry } from "../render/micro-delights";
@@ -20,6 +20,17 @@ export type BattleDramaState = Pick<State, "battle">;
 function countRestingMembers(vitals: Battle["partyVitals"]): number {
   if (vitals === undefined) return 0;
   return Object.values(vitals).filter((member) => member.life <= 0).length;
+}
+
+const COUNTER_BELL_RE = /Counter Bell/i;
+const ENCORE_RIBBON_RE = /Encore Ribbon/i;
+const TREAT_SAVER_RE = /Treat Saver/i;
+const HAPTIC_RANK: Readonly<Record<HapticKind, number>> = { light: 1, medium: 2, celebrate: 3 };
+
+function strongerHaptic(a: HapticKind | null, b: HapticKind | null): HapticKind | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return HAPTIC_RANK[b] > HAPTIC_RANK[a] ? b : a;
 }
 
 /** Projects a same-battle tick transition to its bespoke drama fanfare, or null. */
@@ -42,6 +53,22 @@ export function battleDramaEffectForTick(
   ) return "bubble-block";
   if (prev.phase !== "result" && curr.phase === "result" && curr.command === "skill:clover-shield")
     return "shield-up";
+  if (prev.phase !== "burstResult" && curr.phase === "burstResult" &&
+    COUNTER_BELL_RE.test(curr.message)) return "counter-bell";
+  if (prev.phase !== "result" && curr.phase === "result" && ENCORE_RIBBON_RE.test(curr.message))
+    return "encore-sparkle";
+  if (prev.phase !== "result" && curr.phase === "result" && TREAT_SAVER_RE.test(curr.message))
+    return "treat-saver";
+  return null;
+}
+
+/** Projects a Battle Drama audio effect to its matching tactile haptic, or null. */
+export function hapticForBattleDrama(effect: CompanionAudioEffect | null): HapticKind | null {
+  if (effect === "boss-phase2" || effect === "ally-revive" || effect === "encore-sparkle")
+    return "celebrate";
+  if (effect === "counter-bell") return "medium";
+  if (effect === "bubble-block" || effect === "shield-up" || effect === "treat-saver")
+    return "light";
   return null;
 }
 
@@ -122,7 +149,10 @@ export function createAudioSync(deps: AudioSyncDeps): AudioSyncController {
       const drama = battleDramaEffectForTick(previous, next, world);
       if (drama !== null) sound.playEffect(drama);
       if (!isHarnessStepping()) {
-        const haptic = hapticForTick(previous, next, cues, { goldenCooked, world });
+        const haptic = strongerHaptic(
+          hapticForTick(previous, next, cues, { goldenCooked, world }),
+          hapticForBattleDrama(drama),
+        );
         if (haptic !== null) haptics.trigger(haptic);
       }
       return cues;

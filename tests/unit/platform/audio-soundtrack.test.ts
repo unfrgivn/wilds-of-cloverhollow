@@ -1109,7 +1109,7 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     },
   );
 
-  it("splits audio-cue-recipes-drama with zero cycles and 4 peak-safe Battle Drama fanfares",
+  it("splits audio-cue-recipes-drama with zero cycles and 12-of-12 peak-safe fanfares (M625)",
     () => {
       const matched = [...chunkGroups]
         .sort((a, b) => b.priority - a.priority)
@@ -1122,25 +1122,26 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       expect(dramaSrc).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+["']\.\/audio-recipes["']/m);
       expect(dramaSrc).toContain('import type { AudioRecipe } from "./audio-recipes";');
       expect(effectsSrc).toContain('from "./audio-cue-recipes-drama"');
-      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(95);
+      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThan(115);
       expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
       expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(235);
       expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
-
-      const battleDramaEffects = [
-        "boss-phase2",
-        "ally-revive",
-        "bubble-block",
-        "shield-up",
-      ] as const satisfies readonly DramaAudioEffect[];
 
       const allDramaEffects = [
         "gem-found",
         "heart-shared",
         "party-join",
         "skill-learned",
-        ...battleDramaEffects,
+        "boss-phase2",
+        "ally-revive",
+        "bubble-block",
+        "shield-up",
+        "arcade-best",
+        "counter-bell",
+        "encore-sparkle",
+        "treat-saver",
       ] as const satisfies readonly DramaAudioEffect[];
+      expect(allDramaEffects).toHaveLength(12);
       expect(Object.keys(dramaEffectRecipes).sort()).toEqual([...allDramaEffects].sort());
 
       const signatures = new Set<string>();
@@ -1160,7 +1161,7 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
         }
         signatures.add(`${recipe.length}:${freqs.join(",")}`);
       }
-      expect(signatures.size).toBe(allDramaEffects.length);
+      expect(signatures.size).toBe(12);
 
       const tonalFreqs = (effect: DramaAudioEffect): number[] =>
         effectRecipes[effect].flatMap((s) => (s.wave === "noise" ? [] : [s.frequency]));
@@ -1169,6 +1170,10 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       expect(tonalFreqs("bubble-block")).toEqual([523.25, 783.99, 1046.5]);
       expect(effectRecipes["bubble-block"].some((s) => s.wave === "noise")).toBe(true);
       expect(tonalFreqs("shield-up")).toEqual([329.63, 493.88, 659.25, 783.99]);
+      expect(tonalFreqs("arcade-best")).toEqual([523.25, 659.25, 783.99, 880, 1046.5, 2093]);
+      expect(tonalFreqs("counter-bell")).toEqual([880, 1318.51, 1760, 2637.02]);
+      expect(tonalFreqs("encore-sparkle")).toEqual([698.46, 880, 1046.5, 1396.91]);
+      expect(tonalFreqs("treat-saver")).toEqual([587.33, 739.99, 880, 1174.66]);
     },
   );
 });

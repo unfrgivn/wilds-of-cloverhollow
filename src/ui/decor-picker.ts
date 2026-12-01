@@ -220,6 +220,7 @@ export function createDecorPicker(
       (code === "BracketLeft" || code === "Comma" || key === "[" || key === ","));
     const isNext = key === "MediaTrackNext" || (!event.shiftKey &&
       (code === "BracketRight" || code === "Period" || key === "]" || key === "."));
+    if (event.repeat && noMod && (isPrev || isNext)) return consume();
     if (!event.repeat && noMod && (isPrev || isNext) && stepRecord(isPrev ? -1 : 1)) {
       return consume();
     }
@@ -229,8 +230,12 @@ export function createDecorPicker(
     if (code === "ArrowLeft" || code === "ArrowUp" || code === "KeyA" || code === "KeyW") {
       stepFocus(-1); return consume();
     }
-    if (!event.repeat && code === "Home") { focusEdge("first"); return consume(); }
-    if (!event.repeat && code === "End") { focusEdge("last"); return consume(); }
+    if (!event.repeat && !event.shiftKey && code === "Home") {
+      focusEdge("first"); return consume();
+    }
+    if (!event.repeat && !event.shiftKey && code === "End") {
+      focusEdge("last"); return consume();
+    }
     if (code === "PageUp" || code === "PageDown" || key === "PageUp" || key === "PageDown") {
       applyModalScrollKey([bodyEl, modal], key === "PageUp" || key === "PageDown" ? key : code);
       return consume();

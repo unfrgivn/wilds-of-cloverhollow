@@ -1,17 +1,12 @@
 import "./skee.css";
-import { classifySkeePopup, createArcadePopupLayer, updateArcadeBestBadge,
-  type ArcadeRecordBadge } from "./arcade-popups";
+import { classifySkeePopup, updateArcadeBestBadge, type ArcadeRecordBadge } from "./arcade-popups";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setAttribute, setStyle, setText, svgElement,
-  type Box } from "./dom";
+import { measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
-import { layoutSkee, skeeFrame, type SkeeLayout, type Target } from "./skee-layout";
+import { layoutSkee, skeeFrame, type SkeeLayout } from "./skee-layout";
+import { attributes, buildSkeeStage, drawSkeeTargets } from "./skee-stage";
 import type { SkeeCalibration, SkeeView } from "../core";
-
-function attributes(node: Element, values: Record<string, string | number>): void {
-  for (const [name, value] of Object.entries(values)) setAttribute(node, name, String(value));
-}
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type SkeeInfo = {
@@ -27,9 +22,6 @@ export type SkeeInfo = {
   pop: { x: number; y: number; text: string } | null; score: string;
 };
 
-// One drawn target: its collar and, for the holes, the dark mouth inside.
-type TargetNodes = { collar: SVGEllipseElement; label: SVGTextElement };
-
 // The skee-ball close-up (spec 8.2): the painted lane and its board, with the
 // rings, the arrow, the ghost of the meter, and the ball drawn over it by
 // `layoutSkee` from the painting's calibration. Like the claw machine, the DOM
@@ -43,78 +35,24 @@ export function createSkee(
   ) => void;
   info: () => SkeeInfo | null;
 } {
-  const overlay = element("section", "skee-overlay", root);
-  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Skee-ball"); overlay.hidden = true;
+  const stage = buildSkeeStage(root, image);
+  const {
+    overlay, popups, frame, machine, target, board, plate, plateText, hud, bestBadge,
+    score, balls, meter, meterLabel, meterFill, meterTop, arrow, ghost, ball, pop,
+  } = stage;
   const pointerHold = bindPointerHold(overlay, (held) => onConfirmHold(held),
     () => !overlay.hidden);
-  const popups = createArcadePopupLayer(overlay);
-  // The close-up shows part of the painting (`skeeFrame`): a frame that clips
-  // it, holding the whole painting moved so that part shows.
-  const frame = element("div", "skee-frame", overlay),
-    machine = element("div", "skee-machine", frame);
-  machine.style.backgroundImage = `url("${image}")`;
-  const target = svgElement("svg", "skee-target", machine);
-  target.setAttribute("aria-hidden", "true");
-  const board = element("div", "skee-board", machine),
-    plate = element("div", "skee-plate", machine),
-    plateText = element("span", "skee-plate-text", plate),
-    hud = element("div", "skee-hud", machine),
-    bestBadge = element("div", "arcade-best-badge", machine),
-    score = element("span", "skee-score", hud),
-    balls = element("span", "skee-balls", hud);
-  plate.setAttribute("aria-live", "polite"); plate.setAttribute("aria-atomic", "true");
-  bestBadge.hidden = true;
-  balls.setAttribute("role", "img"); balls.setAttribute("aria-label", "balls left");
-  const meter = element("div", "skee-meter", machine);
-  meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-label", "Roll power");
-  meter.setAttribute("aria-valuemin", "0"); meter.setAttribute("aria-valuemax", "100");
-  meter.setAttribute("aria-valuenow", "0"); meter.setAttribute("aria-valuetext", "0%");
-  const meterLabel = element("span", "skee-meter-label", meter),
-    meterTrack = element("div", "skee-meter-track", meter),
-    meterFill = element("div", "skee-meter-fill", meterTrack),
-    meterTop = element("div", "skee-meter-top", meterTrack);
-  setText(meterLabel, "PWR");
-  const arrow = svgElement("svg", "skee-arrow", machine);
-  arrow.setAttribute("viewBox", "0 0 40 100"); arrow.setAttribute("aria-hidden", "true");
-  svgElement("path", "skee-arrow-shape", arrow)
-    .setAttribute("d", "M20 2 L37 34 L26 34 L26 98 L14 98 L14 34 L3 34 Z");
-  const ghost = element("div", "skee-ghost", machine),
-    ball = element("div", "skee-ball", machine),
-    pop = element("div", "skee-pop", machine);
-  const rings: TargetNodes[] = [], corners: TargetNodes[] = [];
-  const floor = svgElement("text", "skee-label skee-floor", target);
   let lastKey = "", lastPlateKey = "", lastView: SkeeView | null = null;
   let lastLayout: SkeeLayout | null = null, lastRecord: ArcadeRecordBadge | null = null;
   let lastInputMode: HudInputMode = "keyboard", prevScore: number | null = null;
-
-  const targetNodes = (list: TargetNodes[], count: number, className: string): void => {
-    while (list.length < count)
-      list.push({
-        collar: svgElement("ellipse", `skee-collar ${className}`, target),
-        label: svgElement("text", "skee-label", target),
-      });
-  };
-  // A target's collar, its points lettered at the top of its band (or, for a
-  // hole, just above it), and its glow when lit.
-  const drawTarget = (nodes: TargetNodes, item: Target, labelY: number, band: number): void => {
-    attributes(nodes.collar, { cx: item.cx, cy: item.cy, rx: item.rx, ry: item.ry });
-    nodes.collar.classList.toggle("is-lit", item.lit);
-    attributes(nodes.label, { x: item.cx, y: labelY });
-    setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(band))}px`);
-    setText(nodes.label, String(item.points));
-    nodes.label.classList.toggle("is-lit", item.lit);
-  };
 
   const draw = (
     view: SkeeView, layout: SkeeLayout, record: ArcadeRecordBadge | null, inputMode: HudInputMode,
   ): void => {
     setStyle(frame, "width", `${layout.frame.width}px`);
     setStyle(frame, "height", `${layout.frame.height}px`);
-    setStyle(machine, "left", `${-layout.frame.x}px`);
-    setStyle(machine, "top", `${-layout.frame.y}px`);
-    setStyle(machine, "width", `${layout.width}px`);
-    setStyle(machine, "height", `${layout.height}px`);
+    place(machine, { x: -layout.frame.x, y: -layout.frame.y,
+      width: layout.width, height: layout.height });
     machine.dataset.scale = String(layout.scale);
     attributes(target, { viewBox: `0 0 ${layout.width} ${layout.height}` });
     place(board, layout.board); place(plate, layout.plate);
@@ -139,13 +77,12 @@ export function createSkee(
     updateArcadeBestBadge(bestBadge, view.phase === "result", record);
     setText(score, `SCORE ${view.score}`);
     setText(balls, "●".repeat(view.ballsLeft) + "○".repeat(view.balls - view.ballsLeft));
-
     meter.hidden = layout.meter === null;
     if (layout.meter !== null) {
-      const clampedFill = Math.min(1, Math.max(0, layout.meter.fill));
-      const clampedTop = Math.min(1, Math.max(0, layout.meter.top));
-      const padX = Math.max(2, Math.round(layout.meter.width * 0.08));
-      const padY = Math.max(4, Math.round(layout.meter.width * 0.12));
+      const clampedFill = Math.min(1, Math.max(0, layout.meter.fill)),
+        clampedTop = Math.min(1, Math.max(0, layout.meter.top));
+      const padX = Math.max(2, Math.round(layout.meter.width * 0.08)),
+        padY = Math.max(4, Math.round(layout.meter.width * 0.12));
       place(meter, layout.meter);
       setStyle(meter, "padding", `${padY}px ${padX}px ${padY + 1}px`);
       setStyle(meterLabel, "font-size",
@@ -158,52 +95,28 @@ export function createSkee(
       meter.classList.toggle("is-active", layout.meter.active);
       meter.classList.toggle("is-over", layout.meter.over);
     }
-
-    // The rings from the outside in; each band's number at its top.
-    targetNodes(rings, layout.rings.length, "skee-ring");
-    layout.rings.forEach((item, index) => {
-      const nodes = rings[index];
-      if (nodes === undefined) return;
-      const inner = layout.rings[index + 1];
-      const band = item.ry - (inner?.ry ?? 0);
-      drawTarget(nodes, item, item.cy - item.ry + band * 0.62, band * 0.55);
-      nodes.collar.classList.toggle("is-hole", inner === undefined);
-    });
-    targetNodes(corners, layout.corners.length, "skee-corner is-hole");
-    layout.corners.forEach((item, index) => {
-      const nodes = corners[index];
-      if (nodes !== undefined)
-        drawTarget(nodes, item, item.cy - item.ry - item.ry * 0.25, item.ry * 0.7);
-    });
-    attributes(floor, { x: layout.floor.x, y: layout.floor.y - 4 });
-    setText(floor, String(layout.floor.points));
-    floor.classList.toggle("is-lit", layout.floor.lit);
-    setStyle(floor, "font-size", `${Math.max(9, Math.round(layout.board.height * 0.07))}px`);
-
-    arrow.classList.toggle("is-hidden", layout.arrow === null);
-    if (layout.arrow !== null) {
-      const width = Math.round(layout.arrow.length * 0.4);
-      setStyle(arrow, "left", `${layout.arrow.x - Math.round(width / 2)}px`);
-      setStyle(arrow, "top", `${layout.arrow.y - layout.arrow.length}px`);
-      setStyle(arrow, "width", `${width}px`);
-      setStyle(arrow, "height", `${layout.arrow.length}px`);
-      setStyle(arrow, "transform", `rotate(${layout.arrow.angle}rad)`);
-      arrow.classList.toggle("is-set", layout.arrow.set);
+    drawSkeeTargets(stage, layout);
+    const a = layout.arrow;
+    arrow.classList.toggle("is-hidden", a === null);
+    if (a !== null) {
+      const width = Math.round(a.length * 0.4);
+      place(arrow, { x: a.x - Math.round(width / 2), y: a.y - a.length, width, height: a.length });
+      setStyle(arrow, "transform", `rotate(${a.angle}rad)`);
+      arrow.classList.toggle("is-set", a.set);
     }
-    ghost.hidden = layout.ghost === null;
-    if (layout.ghost !== null) {
-      const size = layout.ghost.radius * 2;
-      place(ghost, { x: layout.ghost.x - layout.ghost.radius,
-        y: layout.ghost.y - layout.ghost.radius, width: size, height: size });
-      ghost.classList.toggle("is-over", layout.ghost.over);
+    const g = layout.ghost;
+    ghost.hidden = g === null;
+    if (g !== null) {
+      place(ghost, { x: g.x - g.radius, y: g.y - g.radius, width: g.radius * 2,
+        height: g.radius * 2 });
+      ghost.classList.toggle("is-over", g.over);
     }
-    ball.hidden = layout.ball === null;
+    const b = layout.ball;
+    ball.hidden = b === null;
     ball.classList.toggle("is-hopping", view.phase === "hopping");
-    if (layout.ball !== null) {
-      const size = layout.ball.radius * 2;
-      place(ball, { x: layout.ball.x - layout.ball.radius,
-        y: layout.ball.y - layout.ball.radius, width: size, height: size });
-    }
+    if (b !== null)
+      place(ball, { x: b.x - b.radius, y: b.y - b.radius, width: b.radius * 2,
+        height: b.radius * 2 });
     pop.hidden = layout.pop === null;
     if (layout.pop !== null) {
       setStyle(pop, "left", `${layout.pop.x}px`); setStyle(pop, "top", `${layout.pop.y}px`);

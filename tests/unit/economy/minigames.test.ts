@@ -1930,9 +1930,11 @@ describe("minigame records, popups, and trophy ledger", () => {
       "src/ui/claw.ts",
       "src/ui/claw-stage.ts",
       "src/ui/mole.ts",
+      "src/ui/mole-stage.ts",
       "src/ui/comet.ts",
       "src/ui/cook.ts",
       "src/ui/skee.ts",
+      "src/ui/skee-stage.ts",
       "src/ui/fish-stage.ts",
     ] as const;
     const sources: Record<string, string> = {};
@@ -1974,14 +1976,23 @@ describe("minigame records, popups, and trophy ledger", () => {
       .find((g) => g.test.test("/src/ui/claw-stage.ts"));
     expect(matchedClawStage?.name).toBe("ui-minigames");
 
-    // 3. Boop-a-Mole (`mole.ts`)
+    // 3. Boop-a-Mole (`mole.ts` + zero-cycle `mole-stage.ts`)
     const moleSrc = sources["src/ui/mole.ts"] ?? "";
-    expect(moleSrc).toContain('setAttribute(hud, "role", "status")');
-    expect(moleSrc).toContain('setAttribute(hud, "aria-live", "polite")');
-    expect(moleSrc).toContain('setAttribute(hud, "aria-atomic", "true")');
+    const moleStageSrc = sources["src/ui/mole-stage.ts"] ?? "";
+    expect(moleStageSrc).toContain('setAttribute(hud, "role", "status")');
+    expect(moleStageSrc).toContain('setAttribute(hud, "aria-live", "polite")');
+    expect(moleStageSrc).toContain('setAttribute(hud, "aria-atomic", "true")');
     expect(moleSrc).toContain(
       'setAttribute(hud, "aria-label", `Booped ${view.booped}, ${view.molesLeft} left`)',
     );
+    expect(moleSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(moleStageSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(moleStageSrc).not.toMatch(/from\s+["']\.\/mole["']/);
+    expect(moleSrc).toContain('from "./mole-stage"');
+    const matchedMoleStage = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/mole-stage.ts"));
+    expect(matchedMoleStage?.name).toBe("ui-minigames");
 
     // 4. Comet Cruise (`comet.ts`)
     const cometSrc = sources["src/ui/comet.ts"] ?? "";
@@ -1996,11 +2007,20 @@ describe("minigame records, popups, and trophy ledger", () => {
     const cookSrc = sources["src/ui/cook.ts"] ?? "";
     expect(cookSrc).toContain('button.title = "Hold Confirm or Space to heat dish";');
 
-    // 6. Skee-Ball (`skee.ts`)
+    // 6. Skee-Ball (`skee.ts` + zero-cycle `skee-stage.ts`)
     const skeeSrc = sources["src/ui/skee.ts"] ?? "";
-    expect(skeeSrc).toContain('meter.setAttribute("role", "progressbar")');
-    expect(skeeSrc).toContain('meter.setAttribute("aria-valuetext", "0%")');
+    const skeeStageSrc = sources["src/ui/skee-stage.ts"] ?? "";
+    expect(skeeStageSrc).toContain('meter.setAttribute("role", "progressbar")');
+    expect(skeeStageSrc).toContain('meter.setAttribute("aria-valuetext", "0%")');
     expect(skeeSrc).toContain('setAttribute(meter, "aria-valuetext", `${pct}%`)');
+    expect(skeeSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(skeeStageSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(skeeStageSrc).not.toMatch(/from\s+["']\.\/skee["']/);
+    expect(skeeSrc).toContain('from "./skee-stage"');
+    const matchedSkeeStage = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/skee-stage.ts"));
+    expect(matchedSkeeStage?.name).toBe("ui-minigames");
 
     // 7. Bubblegum Bay Fishing (`fish-stage.ts`)
     const fishSrc = sources["src/ui/fish-stage.ts"] ?? "";

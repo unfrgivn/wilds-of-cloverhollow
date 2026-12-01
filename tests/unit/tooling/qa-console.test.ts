@@ -32,6 +32,11 @@ import {
   thresholdForLevel,
   type ConsoleContext,
 } from "../../../src/dev/console";
+import {
+  levelForThresholds as levelForThresholdsDirect,
+  readQaCheatSnapshot as readQaCheatSnapshotDirect,
+  thresholdForLevel as thresholdForLevelDirect,
+} from "../../../src/dev/console-snapshot";
 
 const content = loadContent();
 const context: ConsoleContext = {
@@ -455,5 +460,16 @@ describe("QA console commands", () => {
     expect(updated.keepsakesOn).toBe(true);
     expect(updated.gemsAll).toBe(true);
     expect(updated.fishAll).toBe(true);
+
+    // Milestone 603 / Track E19HR: pure zero-cycle console-snapshot.ts headroom split.
+    expect(levelForThresholds).toBe(levelForThresholdsDirect);
+    expect(thresholdForLevel).toBe(thresholdForLevelDirect);
+    expect(readQaCheatSnapshot).toBe(readQaCheatSnapshotDirect);
+    const consoleSrc = readFileSync("src/dev/console.ts", "utf8");
+    const snapshotSrc = readFileSync("src/dev/console-snapshot.ts", "utf8");
+    expect(consoleSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(snapshotSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(snapshotSrc).not.toMatch(/from\s+["']\.\/console["']/);
+    expect(consoleSrc).toContain('from "./console-snapshot"');
   });
 });

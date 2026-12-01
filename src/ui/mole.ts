@@ -1,10 +1,12 @@
 import "./mole.css";
-import { classifyMolePopup, createArcadePopupLayer, updateArcadeBestBadge,
-  type ArcadeRecordBadge } from "./arcade-popups";
+import {
+  classifyMolePopup, updateArcadeBestBadge, type ArcadeRecordBadge,
+} from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
+import { measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
 import { layoutMole, moleFrame, type MoleInputMode, type MoleLayout } from "./mole-layout";
+import { buildMoleStage } from "./mole-stage";
 import type { MoleCalibration, MoleHole, MoleView } from "../core";
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
@@ -16,20 +18,6 @@ export type MoleInfo = {
   hammer: { x: number; y: number } | null;
   pop: { x: number; y: number; text: string } | null; score: string;
 };
-
-// A squeaky toy hammer in the sticker style: a red barrel head with yellow
-// caps on a yellow handle, its head's centre at (40, 76) of 100.
-const hammerMarkup =
-  '<path d="M44 66 L86 10" stroke="#47321f" stroke-width="13" stroke-linecap="round"/>' +
-  '<path d="M44 66 L86 10" stroke="#f2c94c" stroke-width="8" stroke-linecap="round"/>' +
-  '<rect x="14" y="62" width="52" height="28" rx="9" fill="#e86a5c" stroke="#47321f" ' +
-  'stroke-width="3"/>' +
-  '<rect x="8" y="64" width="10" height="24" rx="4" fill="#f2c94c" stroke="#47321f" ' +
-  'stroke-width="3"/>' +
-  '<rect x="62" y="64" width="10" height="24" rx="4" fill="#f2c94c" stroke="#47321f" ' +
-  'stroke-width="3"/>' +
-  '<path d="M24 69 L50 69" stroke="#ffffff" stroke-width="3" stroke-linecap="round" ' +
-  'opacity=".7"/>';
 
 // The Boop-a-Mole close-up (spec 8.2): the painted cabinet, a mole rising
 // out of its hole (clipped so the near rim hides its waist), the hammer, and
@@ -49,79 +37,13 @@ export function createMole(
   ) => void;
   info: () => MoleInfo | null;
 } {
-  const overlay = element("section", "mole-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Boop-a-Mole");
-  overlay.hidden = true;
-  const popups = createArcadePopupLayer(overlay);
-  const machine = element("div", "mole-machine", overlay);
-  const paint = element("div", "mole-paint", machine);
-  paint.style.backgroundImage = `url("${image}")`;
-  const plate = element("div", "mole-plate", machine);
-  plate.setAttribute("aria-live", "polite");
-  plate.setAttribute("aria-atomic", "true");
-  const plateText = element("span", "mole-plate-text", plate);
-  const hud = element("div", "mole-hud", machine);
-  setAttribute(hud, "role", "status");
-  setAttribute(hud, "aria-live", "polite");
-  setAttribute(hud, "aria-atomic", "true");
-  const bestBadge = element("div", "arcade-best-badge is-left-anchored", machine);
-  bestBadge.hidden = true;
-  const score = element("span", "mole-score", hud);
-  const left = element("span", "mole-left", hud);
-  type HoleNodes = { hole: MoleHole; box: HTMLDivElement; sprite: HTMLDivElement;
-    hit: HTMLButtonElement; key: HTMLSpanElement; face: string };
-  const holes: HoleNodes[] = (["up", "left", "middle", "right", "down"] as const).map((hole) => {
-    const box = element("div", "mole-hole", machine);
-    box.dataset.hole = hole;
-    const sprite = element("div", "mole-sprite", box);
-    const key = element("span", "mole-key", machine);
-    key.setAttribute("aria-hidden", "true");
-    const hit = element("button", "mole-hit", machine);
-    hit.type = "button";
-    hit.setAttribute("aria-label", `boop the ${hole} hole`);
-    hit.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      try { hit.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-      onHole(hole, true);
-    });
-    const release = (): void => onHole(hole, false);
-    hit.addEventListener("pointerup", release);
-    hit.addEventListener("pointercancel", release);
-    hit.addEventListener("lostpointercapture", release);
-    const tapHole = (): void => {
-      if (overlay.hidden) return;
-      onHole(hole, true);
-      onHole(hole, false);
-    };
-    hit.addEventListener("click", (event) => {
-      if (event.detail === 0) tapHole();
-    });
-    hit.addEventListener("keydown", (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) tapHole();
-    });
-    return { hole, box, sprite, hit, key, face: "" };
-  });
-  const hammer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  hammer.setAttribute("class", "mole-hammer");
-  hammer.setAttribute("viewBox", "0 0 100 100");
-  hammer.setAttribute("aria-hidden", "true");
-  hammer.innerHTML = hammerMarkup;
-  machine.append(hammer);
-  const pop = element("div", "mole-pop", machine);
-  pop.textContent = "Boop!";
-  let lastKey = "";
-  let lastPlateKey = "";
-  let lastView: MoleView | null = null;
-  let lastLayout: MoleLayout | null = null;
-  let lastRecord: ArcadeRecordBadge | null = null;
-  let lastInputMode: MoleInputMode = "keyboard";
-  let prevBoops: number | null = null;
+  const {
+    overlay, popups, machine, paint, plate, plateText, hud, bestBadge,
+    score, left, holes, hammer, pop,
+  } = buildMoleStage(root, image, onHole);
+  let lastKey = "", lastPlateKey = "", lastView: MoleView | null = null;
+  let lastLayout: MoleLayout | null = null, lastRecord: ArcadeRecordBadge | null = null;
+  let lastInputMode: MoleInputMode = "keyboard", prevBoops: number | null = null;
   const frames = new Map<string, AtlasImage | null>();
   const frameArt = (name: string): AtlasImage | null => {
     if (!frames.has(name)) frames.set(name, art(name));
@@ -129,15 +51,11 @@ export function createMole(
   };
 
   const draw = (
-    view: MoleView,
-    layout: MoleLayout,
-    record: ArcadeRecordBadge | null,
-    inputMode: MoleInputMode,
+    view: MoleView, layout: MoleLayout, record: ArcadeRecordBadge | null, inputMode: MoleInputMode,
   ): void => {
     setStyle(machine, "width", `${layout.width}px`);
     setStyle(machine, "height", `${layout.height}px`);
-    setStyle(paint, "background-size",
-      `${layout.painting.width}px ${layout.painting.height}px`);
+    setStyle(paint, "background-size", `${layout.painting.width}px ${layout.painting.height}px`);
     setStyle(paint, "background-position", `0 ${layout.painting.y}px`);
     setStyle(paint, "--fade", `${Math.round(layout.fade * 1000) / 10}%`);
     machine.dataset.scale = String(layout.scale);
@@ -172,8 +90,7 @@ export function createMole(
       place(nodes.box, at.box);
       setStyle(nodes.box, "clip-path", `path("${at.clip}")`);
       // The tap target: the opening, at least 48 px each way.
-      const width = Math.max(48, 2 * at.rx);
-      const height = Math.max(48, 2.6 * at.ry);
+      const width = Math.max(48, 2 * at.rx), height = Math.max(48, 2.6 * at.ry);
       place(nodes.hit, { x: Math.round(at.cx - width / 2), y: Math.round(at.cy - height / 2),
         width: Math.round(width), height: Math.round(height) });
       setStyle(nodes.key, "left", `${at.key.x}px`);
@@ -212,23 +129,16 @@ export function createMole(
   // when it loads (spec 7.1): what's shown is drawn again then.
   document.fonts.addEventListener("loadingdone", () => {
     lastPlateKey = "";
-    if (lastView !== null && lastLayout !== null) {
+    if (lastView !== null && lastLayout !== null)
       draw(lastView, lastLayout, lastRecord, lastInputMode);
-    }
   });
 
   return {
     render: (view, record = null, inputMode = "keyboard") => {
       overlay.hidden = view === null;
-      lastView = view;
-      lastRecord = record;
-      lastInputMode = inputMode;
+      lastView = view; lastRecord = record; lastInputMode = inputMode;
       if (view === null) {
-        lastKey = "";
-        prevBoops = null;
-        popups.clear();
-        bestBadge.hidden = true;
-        return;
+        lastKey = ""; prevBoops = null; popups.clear(); bestBadge.hidden = true; return;
       }
       const popupSpec = classifyMolePopup(prevBoops, view.booped);
       prevBoops = view.booped;
@@ -236,8 +146,7 @@ export function createMole(
       else if (popupSpec !== null) popups.spawn(popupSpec);
       const style = getComputedStyle(overlay);
       const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
-      const height = overlay.clientHeight - pixels(style.paddingTop) -
-        pixels(style.paddingBottom);
+      const height = overlay.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
       const recordKey = record === null ? "" : `${record.best}:${record.isNewBest ? 1 : 0}`;
       const key = `${width}x${height} ${recordKey} ${inputMode} ${JSON.stringify(view)}`;
       if (key === lastKey) return;
@@ -254,10 +163,7 @@ export function createMole(
         ({ x: origin.x + x, y: origin.y + y });
       const layout = lastLayout;
       return {
-        game: "mole",
-        phase: lastView.phase,
-        machine: origin,
-        plate: measure(plate),
+        game: "mole", phase: lastView.phase, machine: origin, plate: measure(plate),
         hud: hud.hidden ? null : measure(hud),
         holes: layout.holes.map((item) => ({
           hole: item.hole, ...at(item.cx, item.cy),

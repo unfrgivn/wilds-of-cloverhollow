@@ -49,6 +49,7 @@ export function createEncoreVictoryCard(root: HTMLElement): {
   setAttribute(card, "role", "status");
   setAttribute(card, "aria-live", "polite");
   setAttribute(card, "aria-atomic", "true");
+  card.tabIndex = 0;
   card.hidden = true;
 
   const head = element("div", "encore-victory-head", card);
@@ -62,12 +63,28 @@ export function createEncoreVictoryCard(root: HTMLElement): {
   const titleRow = element("div", "encore-victory-title-row", card);
   const title = element("h2", "encore-victory-title", titleRow);
   const starsEl = element("span", "encore-victory-stars", titleRow);
-  setAttribute(starsEl, "role", "img");
+  setAttribute(starsEl, "role", "progressbar");
+  setAttribute(starsEl, "aria-valuemin", "0");
+  setAttribute(starsEl, "aria-valuemax", "3");
+  setAttribute(starsEl, "aria-valuenow", "0");
+  setAttribute(starsEl, "aria-label", "Dream Encore stars earned");
   const chips = element("div", "encore-victory-chips", card);
   setAttribute(chips, "role", "list");
   setAttribute(chips, "aria-label", "Encore Victory rewards");
+  const continueHint = element("div", "encore-victory-continue", card);
+  setAttribute(continueHint, "aria-hidden", "true");
+  const continueKbd = element("span", "encore-victory-continue-kbd", continueHint);
+  setText(continueKbd, "Press Enter or Click to continue");
+  const continueTouch = element("span", "encore-victory-continue-touch", continueHint);
+  setText(continueTouch, "Tap to continue");
 
   card.addEventListener("click", () => { if (!card.hidden) confirmHandler(); });
+  card.addEventListener("keydown", (event) => {
+    if (card.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault(); event.stopPropagation(); confirmHandler();
+    }
+  });
 
   const hide = (): void => {
     card.hidden = true;
@@ -78,6 +95,10 @@ export function createEncoreVictoryCard(root: HTMLElement): {
     card.removeAttribute("data-stars");
     card.removeAttribute("data-trophy");
     card.removeAttribute("aria-label");
+    card.removeAttribute("title");
+    setAttribute(starsEl, "aria-valuenow", "0");
+    starsEl.removeAttribute("aria-valuetext");
+    setAttribute(starsEl, "aria-label", "Dream Encore stars earned");
     portraits.replaceChildren();
     chips.replaceChildren();
   };
@@ -102,6 +123,11 @@ export function createEncoreVictoryCard(root: HTMLElement): {
       setAttribute(card, "data-stars", String(view.stars));
       setAttribute(card, "data-trophy", view.wonTrophy ? "new" : "none");
       setAttribute(card, "aria-label", encoreVictoryAriaLabel(view));
+      setAttribute(
+        card,
+        "title",
+        `${encoreVictoryAriaLabel(view)} — Click or press Enter to continue`,
+      );
       setText(eyebrow, encoreVictoryEyebrow(view.stars));
       trophyBanner.hidden = !view.wonTrophy;
 
@@ -120,6 +146,8 @@ export function createEncoreVictoryCard(root: HTMLElement): {
       } else portraits.replaceChildren(partyStack);
 
       setText(title, `${view.bossName} — Soothed!`);
+      setAttribute(starsEl, "aria-valuenow", String(view.stars));
+      setAttribute(starsEl, "aria-valuetext", `${view.stars}/3 stars`);
       setAttribute(starsEl, "aria-label", `${view.stars} of 3 Star Challenges cleared`);
       const pips: HTMLSpanElement[] = [];
       for (let i = 0; i < 3; i += 1) {

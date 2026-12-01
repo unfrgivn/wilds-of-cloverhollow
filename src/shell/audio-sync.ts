@@ -15,7 +15,7 @@ import {
   hapticForTick, resolveSoundtrack,
 } from "./feedback";
 
-export type BattleDramaState = Pick<State, "battle">;
+export type BattleDramaState = Pick<State, "battle"> & { encore?: State["encore"] };
 
 function countRestingMembers(vitals: Battle["partyVitals"]): number {
   if (vitals === undefined) return 0;
@@ -33,12 +33,15 @@ function strongerHaptic(a: HapticKind | null, b: HapticKind | null): HapticKind 
   return HAPTIC_RANK[b] > HAPTIC_RANK[a] ? b : a;
 }
 
-/** Projects a same-battle tick transition to its bespoke drama fanfare, or null. */
+/** Projects a battle/encore tick transition to its bespoke drama fanfare, or null. */
 export function battleDramaEffectForTick(
   previous: BattleDramaState,
   next: BattleDramaState,
   world?: Pick<World, "critters">,
 ): CompanionAudioEffect | null {
+  if ((next.encore?.trophies.length ?? 0) > (previous.encore?.trophies.length ?? 0)) {
+    return "encore-trophy";
+  }
   const prev = previous.battle;
   const curr = next.battle;
   if (prev === null || curr === null || prev.critterId !== curr.critterId) return null;
@@ -64,8 +67,10 @@ export function battleDramaEffectForTick(
 
 /** Projects a Battle Drama audio effect to its matching tactile haptic, or null. */
 export function hapticForBattleDrama(effect: CompanionAudioEffect | null): HapticKind | null {
-  if (effect === "boss-phase2" || effect === "ally-revive" || effect === "encore-sparkle")
-    return "celebrate";
+  if (
+    effect === "encore-trophy" || effect === "boss-phase2" ||
+    effect === "ally-revive" || effect === "encore-sparkle"
+  ) return "celebrate";
   if (effect === "counter-bell") return "medium";
   if (effect === "bubble-block" || effect === "shield-up" || effect === "treat-saver")
     return "light";

@@ -3,7 +3,8 @@ import type { AudioRecipe } from "./audio-recipes";
 export type DramaAudioEffect =
   | "gem-found" | "heart-shared" | "party-join" | "skill-learned"
   | "boss-phase2" | "ally-revive" | "bubble-block" | "shield-up"
-  | "arcade-best" | "counter-bell" | "encore-sparkle" | "treat-saver";
+  | "arcade-best" | "counter-bell" | "encore-sparkle" | "treat-saver"
+  | "encore-trophy";
 
 // Bespoke overworld celebration & battle drama Web Audio fanfares (zero-cycle split).
 export const dramaEffectRecipes: Record<DramaAudioEffect, AudioRecipe> = {
@@ -100,5 +101,14 @@ export const dramaEffectRecipes: Record<DramaAudioEffect, AudioRecipe> = {
     { wave: "sine", frequency: 739.99, offset: 0.05, duration: 0.13, gain: 0.066, attack: 0.003 },
     { wave: "sine", frequency: 880, offset: 0.1, duration: 0.15, gain: 0.07, attack: 0.003 },
     { wave: "sine", frequency: 1174.66, offset: 0.15, duration: 0.22, gain: 0.074, attack: 0.004 },
+  ],
+  "encore-trophy": [
+    { wave: "triangle", frequency: 392, offset: 0, duration: 0.16, gain: 0.066, attack: 0.004 },
+    { wave: "triangle", frequency: 493.88, offset: 0.055, duration: 0.17, gain: 0.07,
+      attack: 0.004 },
+    { wave: "sine", frequency: 587.33, offset: 0.11, duration: 0.19, gain: 0.074, attack: 0.004 },
+    { wave: "sine", frequency: 739.99, offset: 0.165, duration: 0.21, gain: 0.078, attack: 0.004 },
+    { wave: "sine", frequency: 880, offset: 0.22, duration: 0.24, gain: 0.08, attack: 0.005 },
+    { wave: "sine", frequency: 1174.66, offset: 0.275, duration: 0.3, gain: 0.084, attack: 0.005 },
   ],
 };

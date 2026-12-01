@@ -1928,8 +1928,8 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(trophySrc).toContain('root.removeAttribute("aria-label");');
     expect(trophySrc).toContain('root.removeAttribute("title");');
 
-    expect(victorySrc.trimEnd().split("\n").length).toBeLessThan(152);
-    expect(victorySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(victorySrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(victorySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
     expect(victorySrc).toContain('setAttribute(card, "aria-label", encoreVictoryAriaLabel(view));');
     expect(victorySrc).toContain('card.removeAttribute("aria-label");');
   });

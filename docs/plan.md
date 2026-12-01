@@ -20000,5 +20000,46 @@ Sound follow-ups from Milestone 37:
   `battle-systems` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 628: Dream Encore Victory Trophy Card Upgrade — W3C ARIA 1.2 Star Progressbar, Touch-Aware Continue Prompt Cue & Keyboard Focus (`src/ui/encore-victory.{ts,css}`) + Bespoke Clubhouse Boss Trophy Web-Audio Fanfare (`"encore-trophy"` in `src/platform/audio-cue-recipes-drama.ts`, `src/shell/audio-sync.ts`) **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **199th consecutive JRPG craft milestone** by completing
+  **100% 3-of-3 Star-Rank W3C ARIA 1.2 `role="progressbar"` parity** across
+  Valley Games Star-Trophy Ribbon, Dream Encore Battle Pill, and Dream Encore
+  Victory Trophy Card while adding a bespoke Clubhouse Trophy fanfare:
+  - **Dream Encore Victory Trophy Card (`src/ui/encore-victory.ts` `177 < 180`,
+    `src/ui/encore-victory.css` `174`):** upgraded `.encore-victory-stars` to
+    W3C ARIA 1.2 `role="progressbar"` (`0..3 ★`, raising permanent whole-repo
+    progressbar/meter completeness gate in `input-accessibility.test.ts` to
+    **`>= 43` files**!), added `tabIndex = 0` + `Enter`/`Space` keyboard
+    confirmation, zero-churn hover `title` (cleared cleanly on `hide()`), and a
+    crisp dashed cream touch-aware `.encore-victory-continue` pill (`Press Enter
+    or Click to continue` / `Tap to continue`) cleanly fitting both `1280×720`
+    and `874×402` phone touch with `@media (forced-colors: active)` parity.
+  - **13th Bespoke Drama Fanfare (`"encore-trophy"`,
+    `src/platform/audio-cue-recipes-drama.ts` `114 < 122`,
+    `src/shell/audio-sync.ts` `167 < 175`):** handcrafted lavender-gold victory
+    harp + harmonic bell chord (`gain <= 0.084`, zero square waves), prioritized
+    at top of `battleDramaEffectForTick` on `next.encore.trophies.length >
+    previous.encore.trophies.length` (mapped to `"celebrate"` haptic) and
+    verified live via `sound.effects()` across Chromium & WebKit.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/render/`, `src/ui/battle.css`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`,
+  `tests/unit/economy/minigames.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m627-encore-victory-card-1280.jpg` and
+  `m627-encore-victory-card-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 418 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `185.06 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 41/41
+  Chromium `battle-systems` + `battle-core` + `audio-gamepad` +
+  `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
+  `0` dirtied review shots).
+
 
 

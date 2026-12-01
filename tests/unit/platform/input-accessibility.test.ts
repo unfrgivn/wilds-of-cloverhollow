@@ -2302,8 +2302,8 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(modalDialogFiles.length).toBeGreaterThanOrEqual(35);
     expect(modalDialogFiles).toContain("src/ui/journal-chrome.ts");
 
-    // Milestone 611 / 621 / Track E19HU: Permanent whole-repo 42-file W3C ARIA 1.2 progressbar/
-    // meter completeness gate across all src/**/*.ts declaring role="progressbar" or role="meter".
+    // Milestone 611 / 621 / 627 / Track E19HU: Permanent whole-repo 43-file W3C ARIA 1.2
+    // progressbar/meter completeness gate across all src/**/*.ts declaring progressbar/meter.
     const meterRoleRe = /role(?:":,\s*|:\s*|",\s*)"(?:progressbar|meter)"/;
     const meterFiles: string[] = [];
     for (const file of walkTs("src").sort()) {
@@ -2319,8 +2319,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         violations.push(`${file}:aria-progressbar-meter`);
       }
     }
-    expect(meterFiles.length).toBeGreaterThanOrEqual(42);
+    expect(meterFiles.length).toBeGreaterThanOrEqual(43);
     expect(meterFiles).toContain("src/ui/battle-encore-pill.ts");
+    expect(meterFiles).toContain("src/ui/encore-victory.ts");
 
     // Milestone 615 / Track E19HV: Permanent whole-repo W3C ARIA 1.2 tablist/listbox/slider
     // completeness gate across all src/**/*.ts declaring role="tablist", "listbox", or "slider".

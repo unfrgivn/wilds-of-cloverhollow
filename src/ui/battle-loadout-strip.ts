@@ -4,6 +4,16 @@ import { element, setAttribute } from "./dom";
 
 export const MAX_BATTLE_HUD_PINS = 4;
 
+/** Formats a hover/ARIA summary for equipped Charm Pins beyond the 4-pill HUD strip. */
+export function formatOverflowPinsTooltip(
+  extraPins: readonly Pick<BattleLoadoutPin, "name">[],
+): string {
+  if (extraPins.length === 0) return "";
+  const noun = extraPins.length === 1 ? "Pin" : "Pins";
+  const names = extraPins.map((pin) => pin.name).join(", ");
+  return `+${extraPins.length} more Charm ${noun}: ${names} — press I for full loadout`;
+}
+
 /**
  * Renders Fae's equipped Backpack Charm Pins as compact die-cut pastel badges on the
  * live Battle HUD. Strictly hidden whenever 0 pins are equipped so empty-build visuals
@@ -33,11 +43,13 @@ export function createBattlePinsStrip(hud: HTMLElement): {
         return;
       }
       const shown = pins.slice(0, MAX_BATTLE_HUD_PINS);
-      const sig = shown
+      const extra = pins.slice(MAX_BATTLE_HUD_PINS);
+      const shownSig = shown
         .map((pin) =>
           `${pin.id}|${pin.name}|${pin.icon}|${pin.color}|${pin.summary}|${pin.badge ?? ""}`,
         )
         .join(";");
+      const sig = `${shownSig}#${extra.map((pin) => pin.id).join(",")}`;
       root.hidden = false;
       if (sig === lastSig) return;
       lastSig = sig;
@@ -67,6 +79,16 @@ export function createBattlePinsStrip(hud: HTMLElement): {
         }
         return pill;
       });
+      if (extra.length > 0) {
+        const more = element("span", "battle-pin-pill battle-pin-more");
+        const tip = formatOverflowPinsTooltip(extra);
+        setAttribute(more, "role", "listitem");
+        setAttribute(more, "data-pin-overflow", String(extra.length));
+        setAttribute(more, "title", tip);
+        setAttribute(more, "aria-label", tip);
+        more.textContent = `+${extra.length}`;
+        nodes.push(more);
+      }
       root.replaceChildren(...nodes);
     },
   };

@@ -199,6 +199,15 @@ test.describe("save slots and persistence", () => {
         const card1Mastery = card1.locator(".save-bookmark-mastery-track[aria-valuetext][title]");
         await expect(card1Mastery).toHaveAttribute("aria-valuetext", /^\d+% Valley Mastery$/);
         await expect(card1Mastery).toHaveAttribute("title", /^Valley Mastery: \d+%$/);
+        for (const [statKind, pattern] of [
+          ["stickers", /^Stickers collected: \d+ of \d+$/],
+          ["gems", /^Rainbow Star Gems found: \d+ of \d+$/],
+          ["ribbons", /^Valley Merit Ribbons earned: \d+ of \d+$/],
+        ] as const) {
+          const statPill = card1.locator(`.save-bookmark-stat[data-stat="${statKind}"]`);
+          await expect(statPill).toHaveAttribute("aria-label", pattern);
+          await expect(statPill).toHaveAttribute("title", pattern);
+        }
         await expect(card2.locator(".save-bookmark-empty-title")).toHaveText("Empty Bookmark");
         await expect(card3.locator(".save-bookmark-empty-title")).toHaveText("Empty Bookmark");
 

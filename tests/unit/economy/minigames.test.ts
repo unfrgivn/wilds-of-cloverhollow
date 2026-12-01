@@ -1432,10 +1432,13 @@ describe("minigame records, popups, and trophy ledger", () => {
 
     const weatherTs = readFileSync("src/ui/minigame-weather.ts", "utf8");
     const weatherCss = readFileSync("src/ui/minigame-weather.css", "utf8");
-    expect(weatherTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
-    expect(weatherTs.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(weatherTs.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(weatherTs.trimEnd().split("\n").length).toBeLessThan(198);
     expect(weatherCss.trimEnd().split("\n").length).toBeLessThan(250);
     expect(weatherTs).toContain("minigame-weather-boost");
+    expect(weatherTs).toContain('pill.setAttribute("role", "status");');
+    expect(weatherTs).toContain('setAttribute(pill, "title", summary);');
+    expect(weatherTs).toContain('setAttribute(pill, "aria-label", summary);');
     expect(weatherCss).toContain(".minigame-weather-boost");
     expect(weatherCss).toContain(":focus-visible");
     expect(weatherCss).toContain("#6b9e56");

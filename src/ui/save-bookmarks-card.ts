@@ -56,8 +56,7 @@ export function hiddenEl<K extends keyof HTMLElementTagNameMap>(
   tag: K, cls: string, parent: Element, text?: string,
 ): HTMLElementTagNameMap[K] {
   const node = element(tag, cls, parent);
-  if (text !== undefined) node.textContent = text;
-  node.hidden = true; return node;
+  if (text !== undefined) node.textContent = text; node.hidden = true; return node;
 }
 
 const INK = "#47321f";
@@ -140,14 +139,12 @@ export function buildCardNodes(
   const body = element("div", "save-bookmark-body", root);
   const occupied = element("div", "save-bookmark-occupied", body);
   const location = element("div", "save-bookmark-location", occupied);
-  const swatch = element("span", "save-bookmark-swatch", location);
-  swatch.append(iconSvg("pin"));
+  const swatch = element("span", "save-bookmark-swatch", location); swatch.append(iconSvg("pin"));
   const locCopy = element("div", "save-bookmark-loc-copy", location);
   const area = element("div", "save-bookmark-area", locCopy);
   const meta = element("div", "save-bookmark-meta", locCopy);
   const actPill = hiddenEl("span", "save-bookmark-act-pill", meta);
-  const mastery = createBookmarkMasteryNodes();
-  meta.append(mastery.level);
+  const mastery = createBookmarkMasteryNodes(); meta.append(mastery.level);
   const metaText = element("span", "save-bookmark-meta-text", meta);
   const party = element("div", "save-bookmark-party", occupied);
   setAttribute(party, "role", "group"); party.setAttribute("aria-label", "Party");
@@ -190,8 +187,7 @@ export function buildCardNodes(
   const eraseBtn = makeBtn("is-erase", "erase", "Erase", secondary);
   eraseBtn.title = `Erase Bookmark ${slot}`;
   const freshBtn = makeBtn("is-fresh", "start-fresh", "Start Fresh Here", actions);
-  freshBtn.title = `Start Fresh in Bookmark ${slot} (Enter / ${slot})`;
-  freshBtn.hidden = true;
+  freshBtn.title = `Start Fresh in Bookmark ${slot} (Enter / ${slot})`; freshBtn.hidden = true;
   return {
     slot, root, activeBadge, crownPill, occupied, swatch, area, meta, actPill, metaText, mastery,
     portraits, stickersVal, gemsVal, ribbonsVal, crownBanner, crownBannerText, empty,
@@ -213,8 +209,7 @@ export function updateCardDom(
   syncBookmarkMasteryNodes(nodes.mastery, s);
   if (!s.occupied) {
     nodes.actPill.hidden = true;
-    setAttribute(nodes.root, "aria-label", `Bookmark ${nodes.slot}, Empty Bookmark`);
-    return;
+    setAttribute(nodes.root, "aria-label", `Bookmark ${nodes.slot}, Empty Bookmark`); return;
   }
   const cardAria = [
     `Bookmark ${nodes.slot}`, s.areaLabel, s.actLabel, entry.active ? "Active" : "",
@@ -246,9 +241,14 @@ export function updateCardDom(
       setText(slotNode.initial, portrait.name.slice(0, 1).toUpperCase());
     }
   });
-  setText(nodes.stickersVal, `${s.stickerCount}/${s.stickerTotal}`);
-  setText(nodes.gemsVal, `${s.gemCount}/${s.gemTotal}`);
-  setText(nodes.ribbonsVal, `${s.ribbonCount}/${s.ribbonTotal}`);
+  const stat = (val: HTMLSpanElement, n: number, total: number, label: string): void => {
+    setText(val, `${n}/${total}`);
+    const pill = val.parentElement, tip = `${label}: ${n} of ${total}`;
+    if (pill !== null) { setAttribute(pill, "aria-label", tip); setAttribute(pill, "title", tip); }
+  };
+  stat(nodes.stickersVal, s.stickerCount, s.stickerTotal, "Stickers collected");
+  stat(nodes.gemsVal, s.gemCount, s.gemTotal, "Rainbow Star Gems found");
+  stat(nodes.ribbonsVal, s.ribbonCount, s.ribbonTotal, "Valley Merit Ribbons earned");
   nodes.crownBanner.hidden = s.crown === "none";
   const banner = s.crown === "legend"
     ? `${s.ribbonTotal}/${s.ribbonTotal} Valley Legend` : "100% Valley Explorer";

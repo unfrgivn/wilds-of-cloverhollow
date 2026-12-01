@@ -251,7 +251,17 @@ import {
   ATLAS_STAR_GEM_BY_AREA,
   atlasAreaGemStatus,
   atlasRenderSignature,
+  biomeSkyLabel,
+  buildAtlasAreaSpotlight,
+  makeAtlasButton,
 } from "../../../src/ui/journal-world-atlas-detail";
+import {
+  ATLAS_STAR_GEM_BY_AREA as ATLAS_STAR_GEM_BY_AREA_DIRECT,
+  atlasAreaGemStatus as atlasAreaGemStatusDirect,
+  biomeSkyLabel as biomeSkyLabelDirect,
+  buildAtlasAreaSpotlight as buildAtlasAreaSpotlightDirect,
+  makeAtlasButton as makeAtlasButtonDirect,
+} from "../../../src/ui/journal-world-atlas-spot";
 import { evaluateWorldAtlas } from "../../../src/core/world-atlas";
 import { formatPhotoFrameCaption } from "../../../src/ui/photo-frame-preview";
 import { stampChipLabel } from "../../../src/ui/postcard-frame-bar";
@@ -2113,44 +2123,47 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(matchedMapObjective?.name).toBe("ui-journal-modals");
 
     const atlasDetailTs = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
+    const atlasSpotTs = readFileSync("src/ui/journal-world-atlas-spot.ts", "utf8");
     const atlasDetailCss = readFileSync("src/ui/journal-world-atlas-detail.css", "utf8");
     const atlasCardTs2 = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
     const mapControlsTs = readFileSync("src/ui/journal-map-controls.ts", "utf8");
     const mapObjectiveTs = readFileSync("src/ui/journal-map-objective.ts", "utf8");
 
-    expect(atlasDetailTs.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(atlasDetailTs.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(atlasSpotTs.trimEnd().split("\n").length).toBeLessThan(170);
     expect(atlasCardTs2.trimEnd().split("\n").length).toBeLessThanOrEqual(225);
     expect(mapControlsTs.trimEnd().split("\n").length).toBeLessThan(130);
     expect(mapObjectiveTs.trimEnd().split("\n").length).toBeLessThan(126);
 
     expect(atlasDetailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas["']/);
     expect(atlasDetailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas-card["']/);
+    expect(atlasSpotTs).not.toMatch(/from\s+["']\.\/journal-world-atlas-detail["']/);
     expect(shelfMeterTs).not.toContain("./journal-world-atlas-detail");
-    expect(atlasDetailTs).toContain('import { createJournalMeterBar } from "./journal-meter-bar"');
+    expect(atlasSpotTs).toContain('import { createJournalMeterBar } from "./journal-meter-bar"');
     expect(atlasDetailTs).toContain(
       'card.title = `Inspect ${entry.name} (${entry.landName})${isVisited ? " · Visited" : ""}`;',
     );
-    expect(atlasDetailTs).toContain(
+    expect(atlasSpotTs).toContain(
       'createJournalMeterBar(head, "emerald", `${entry.name} spatial puzzles solved`)',
     );
-    expect(atlasDetailTs).toContain(
+    expect(atlasSpotTs).toContain(
       'createJournalMeterBar(head, "sky", `${entry.name} wild critters calmed`)',
     );
-    expect(atlasDetailTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
-    expect(atlasDetailTs).toContain('root.dataset.spotlightVisit = "here";');
-    expect(atlasDetailTs).toContain(
+    expect(atlasSpotTs).toContain('meter.root.classList.add("is-inline", "is-shelf");');
+    expect(atlasSpotTs).toContain('root.dataset.spotlightVisit = "here";');
+    expect(atlasSpotTs).toContain(
       'element("span", "journal-atlas-spot-visit is-visited", titleRow).textContent = "✓ Visited";',
     );
-    expect(atlasDetailTs).toContain('root.dataset.spotlightVisit = "visited";');
-    expect(atlasDetailTs).toContain(
+    expect(atlasSpotTs).toContain('root.dataset.spotlightVisit = "visited";');
+    expect(atlasSpotTs).toContain(
       'element("span", "journal-atlas-spot-visit is-unvisited", titleRow).textContent = ' +
         '"◇ Unvisited";',
     );
-    expect(atlasDetailTs).toContain('root.dataset.spotlightVisit = "unvisited";');
-    expect(atlasDetailTs).toContain('backBtn.title = "Back to World Explorer Atlas (Esc)";');
-    expect(atlasDetailTs).toContain('"Previous revealed area (← / [)"');
-    expect(atlasDetailTs).toContain('"Next revealed area (→ / ])"');
-    expect(atlasDetailTs).toContain("playBtn.title = `Preview ${entry.trackTitle} (L)`;");
+    expect(atlasSpotTs).toContain('root.dataset.spotlightVisit = "unvisited";');
+    expect(atlasSpotTs).toContain('backBtn.title = "Back to World Explorer Atlas (Esc)";');
+    expect(atlasSpotTs).toContain('"Previous revealed area (← / [)"');
+    expect(atlasSpotTs).toContain('"Next revealed area (→ / ])"');
+    expect(atlasSpotTs).toContain("playBtn.title = `Preview ${entry.trackTitle} (L)`;");
     expect(atlasCardTs2).toContain("isAtlasVisited(spot, visitedSet)");
 
     expect(atlasDetailCss).toContain(".journal-atlas-spot-visit.is-visited");
@@ -2500,6 +2513,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(sigBay).not.toBe(sigBoth);
 
     const detailTs = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
+    const spotTs = readFileSync("src/ui/journal-world-atlas-spot.ts", "utf8");
     const cardTs = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
     const atlasTs = readFileSync("src/ui/journal-world-atlas.ts", "utf8");
     const fieldNoteTs = readFileSync("src/ui/journal-field-note.ts", "utf8");
@@ -2509,12 +2523,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(detailTs).not.toContain("./area-banner-theme");
     expect(detailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas["']/);
     expect(detailTs).not.toMatch(/from\s+["']\.\/journal-world-atlas-card["']/);
+    expect(spotTs).not.toContain("./area-banner-theme");
+    expect(spotTs).not.toMatch(/from\s+["']\.\/journal-world-atlas-detail["']/);
     expect(detailTs).toContain("is-critters is-done");
     expect(detailTs).toContain("is-gem is-done");
     expect(detailTs).toContain("💎 Star Gem");
     expect(detailTs).toContain("✓ Star Gem");
-    expect(detailTs).toContain("💎 Star Gem Hidden");
-    expect(detailTs).toContain("✓ Star Gem Found");
+    expect(spotTs).toContain("💎 Star Gem Hidden");
+    expect(spotTs).toContain("✓ Star Gem Found");
     expect(cardTs).toContain("foundGemIds?: ReadonlySet<string>");
     expect(atlasTs).toContain("foundGemIds: latestFoundGems");
     expect(fieldNoteTs).toContain(
@@ -2651,5 +2667,23 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(pcTs).toContain('lbPrev.title = "Previous postcard (← / [)";');
     expect(pcTs).toContain('lbNext.title = "Next postcard (→ / ])";');
     expect(pcTs).toContain("btn.title = `View postcard: ${item.caption}`;");
+
+    // Milestone 592 / Track E19HM: zero-cycle journal-world-atlas-spot.ts split in
+    // ui-journal-modals.
+    expect(buildAtlasAreaSpotlight).toBe(buildAtlasAreaSpotlightDirect);
+    expect(ATLAS_STAR_GEM_BY_AREA).toBe(ATLAS_STAR_GEM_BY_AREA_DIRECT);
+    expect(atlasAreaGemStatus).toBe(atlasAreaGemStatusDirect);
+    expect(biomeSkyLabel).toBe(biomeSkyLabelDirect);
+    expect(makeAtlasButton).toBe(makeAtlasButtonDirect);
+    const atlasDetailM592 = readFileSync("src/ui/journal-world-atlas-detail.ts", "utf8");
+    const atlasSpotM592 = readFileSync("src/ui/journal-world-atlas-spot.ts", "utf8");
+    expect(atlasDetailM592.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(atlasSpotM592.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(atlasSpotM592).not.toMatch(/from\s+["']\.\/journal-world-atlas-detail["']/);
+    expect(atlasDetailM592).toContain('from "./journal-world-atlas-spot"');
+    const matchedAtlasSpot = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-world-atlas-spot.ts"));
+    expect(matchedAtlasSpot?.name).toBe("ui-journal-modals");
   });
 });

@@ -213,7 +213,7 @@ export function createJournalHeartsAlbum(options?: {
     const active = document.activeElement;
     if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
     if (spotlightId !== null) {
-      if (isModalDismissKey(event)) { stop(); closeSpotlight(); return true; }
+      if (isModalDismissKey(event)) { stop(); if (!event.repeat) closeSpotlight(); return true; }
       if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
         spotSlot.contains(active)) { stop(); active.click(); return true; }
       const stepD = noMod && key === "ArrowLeft" ? -1 : noMod && key === "ArrowRight" ? 1 : bDelta;
@@ -228,7 +228,7 @@ export function createJournalHeartsAlbum(options?: {
       }
       return true;
     }
-    if (isModalDismissKey(event)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); if (!event.repeat) close(); return true; }
     if (isModalActivateKey(event) && active instanceof HTMLElement) {
       if (active instanceof HTMLButtonElement && filterBar.contains(active)) {
         stop(); active.click(); return true;

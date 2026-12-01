@@ -1,4 +1,5 @@
 import type { FishCalibration, FishView } from "../core";
+import { setStyle } from "./dom";
 import type { FishLayout } from "./fish-layout";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -143,7 +144,7 @@ export function createReelFishIcon(): SVGSVGElement {
 /** Updates SVG rod flex, Bezier line, submerged shadow, ripple rings, and cork bobber pose. */
 export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLayout): void {
   const rodVisible = view.phase !== "result";
-  rig.rodGroup.style.display = rodVisible ? "" : "none";
+  setStyle(rig.rodGroup, "display", rodVisible ? "" : "none");
   if (rodVisible) {
     const flex = view.phase === "bite" ? 54
       : view.phase === "reeling" ? (view.holding ? 62 : 42)
@@ -174,8 +175,8 @@ export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLa
   }
 
   const lineVisible = layout.bobber.visible;
-  rig.lineShadow.style.display = lineVisible ? "" : "none";
-  rig.lineGlow.style.display = lineVisible ? "" : "none";
+  setStyle(rig.lineShadow, "display", lineVisible ? "" : "none");
+  setStyle(rig.lineGlow, "display", lineVisible ? "" : "none");
   if (lineVisible) {
     const linePath = `M ${layout.rodTip.x.toFixed(1)} ${layout.rodTip.y.toFixed(1)} ` +
       `Q ${layout.lineControl.x.toFixed(1)} ${layout.lineControl.y.toFixed(1)} ` +
@@ -184,7 +185,7 @@ export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLa
     rig.lineGlow.setAttribute("d", linePath);
   }
 
-  rig.shadowGroup.style.display = layout.shadow.visible ? "" : "none";
+  setStyle(rig.shadowGroup, "display", layout.shadow.visible ? "" : "none");
   if (layout.shadow.visible) {
     rig.shadowGroup.setAttribute(
       "transform",
@@ -196,8 +197,8 @@ export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLa
 
   rig.rippleNodes.forEach((node, index) => {
     const ripple = layout.ripples[index];
-    if (ripple === undefined) { node.style.display = "none"; return; }
-    node.style.display = "";
+    if (ripple === undefined) { setStyle(node, "display", "none"); return; }
+    setStyle(node, "display", "");
     node.setAttribute("cx", ripple.cx.toFixed(1));
     node.setAttribute("cy", ripple.cy.toFixed(1));
     node.setAttribute("rx", ripple.rx.toFixed(1));
@@ -205,7 +206,7 @@ export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLa
     node.setAttribute("opacity", ripple.opacity.toFixed(2));
   });
 
-  rig.bobberGroup.style.display = layout.bobber.visible ? "" : "none";
+  setStyle(rig.bobberGroup, "display", layout.bobber.visible ? "" : "none");
   if (layout.bobber.visible) {
     const bobberScale = layout.bobber.submerged ? 0.88 : 1;
     rig.bobberGroup.setAttribute(
@@ -213,7 +214,10 @@ export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLa
       `translate(${layout.bobber.x.toFixed(1)} ${layout.bobber.y.toFixed(1)}) ` +
         `scale(${bobberScale})`,
     );
-    rig.splashGroup.style.display =
-      view.phase === "bite" || view.phase === "reeling" ? "" : "none";
+    setStyle(
+      rig.splashGroup,
+      "display",
+      view.phase === "bite" || view.phase === "reeling" ? "" : "none",
+    );
   }
 }

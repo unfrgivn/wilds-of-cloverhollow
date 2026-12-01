@@ -1,6 +1,6 @@
 import "./battle-foes-polish.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import type { EnemyIntentKind } from "../core";
 export { createBattlePeekCard } from "./battle-peek-card";
 export { createPhase2Banner, type BossPhase2BannerView } from "./battle-phase2-banner";
@@ -53,7 +53,7 @@ function syncIntentSticker(slot: IntentBadgeSlot, intent: BattleIntentItem | nul
   if (slot.artKey !== key) {
     slot.artKey = key;
     if (intent.art !== null) applyAtlasCrop(slot.art, intent.art);
-    else slot.art.style.backgroundImage = "";
+    else setStyle(slot.art, "background-image", "");
   }
   slot.art.hidden = intent.art === null;
 }
@@ -137,7 +137,7 @@ export function createFoeFormationHud(hud: HTMLElement): {
         setAttribute(plate.track, "aria-label", `${foe.name} fizz`);
         setAttribute(plate.track, "aria-valuenow", String(fizzPct));
         setAttribute(plate.track, "aria-valuetext", `${fizzPct}% fizz`);
-        plate.fill.style.width = `${remaining * 100}%`;
+        setStyle(plate.fill, "width", `${remaining * 100}%`);
         syncIntentSticker(plate.intent, foe.soothed ? null : foe.intent);
       });
     },

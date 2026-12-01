@@ -1074,6 +1074,19 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/overworld-heal-tints.ts"));
       expect(matchedHealTints?.name).toBe("render-engine");
+
+      // Milestone 638 / Track E19IG: zero-cycle nav-overlay-heatmap.ts headroom split.
+      const navOverlaySrc = readFileSync("src/render/nav-overlay.ts", "utf8");
+      const navHeatmapSrc = readFileSync("src/render/nav-overlay-heatmap.ts", "utf8");
+      expect(navOverlaySrc.trimEnd().split("\n").length).toBeLessThan(230);
+      expect(navHeatmapSrc.trimEnd().split("\n").length).toBeLessThan(65);
+      expect(navHeatmapSrc).not.toMatch(/from\s+["']\.\/nav-overlay["']/);
+      expect(navHeatmapSrc).toContain("export function drawHeatmap(");
+      expect(navOverlaySrc).toContain('from "./nav-overlay-heatmap"');
+      const matchedNavHeatmap = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/nav-overlay-heatmap.ts"));
+      expect(matchedNavHeatmap?.name).toBe("render-engine");
     },
   );
 });

@@ -115,9 +115,16 @@ export function createMapFooterBar(onOpenTreasures: () => void): MapFooterBar {
   treasuresBtn.setAttribute("aria-label", "Open field treasures");
   treasuresBtn.addEventListener("click", onOpenTreasures);
   const legend = element("span", "journal-map-legend");
+  legend.title = "Star-Line Bus route stop";
   legend.append(busStopIcon(), "Bus");
   summary.append(stickersPill, prizesPill, treasuresBtn, legend);
   root.append(detail, summary);
+  const syncPill = (
+    pill: HTMLSpanElement, tag: string, subject: string, owned: number, total: number,
+  ): void => {
+    setText(pill, `${tag} ${owned}/${total}`);
+    setAttribute(pill, "title", `${subject}: ${owned} of ${total}`);
+  };
   return {
     root, detail, treasuresBtn,
     syncCounts: (view, counts) => {
@@ -125,23 +132,31 @@ export function createMapFooterBar(onOpenTreasures: () => void): MapFooterBar {
       if (showMasterCrest && !masterCrest.isConnected) summary.prepend(masterCrest);
       else if (!showMasterCrest && masterCrest.isConnected) masterCrest.remove();
       root.classList.toggle("has-master-crest", showMasterCrest);
-      setText(stickersPill, `Stickers ${view.stickersOwned}/${view.stickersTotal}`);
-      setText(prizesPill, `Prizes ${view.prizesOwned}/${view.prizesTotal}`);
+      syncPill(
+        stickersPill, "Stickers", "Stickers collected", view.stickersOwned, view.stickersTotal,
+      );
+      syncPill(prizesPill, "Prizes", "Arcade prizes won", view.prizesOwned, view.prizesTotal);
       const showFish = counts.fishOwned > 0;
       syncAttachedAfter(prizesPill, fishPill, showFish);
-      if (showFish) setText(fishPill, `Fish ${counts.fishOwned}/${counts.fishTotal}`);
+      if (showFish)
+        syncPill(fishPill, "Fish", "Bubblegum Bay fish caught", counts.fishOwned, counts.fishTotal);
       const showKeepsakes = counts.keepsakesOwned > 0;
       syncAttachedAfter(showFish ? fishPill : prizesPill, keepsakesPill, showKeepsakes);
       if (showKeepsakes) {
-        setText(keepsakesPill, `Keepsakes ${counts.keepsakesOwned}/${counts.keepsakesTotal}`);
+        syncPill(keepsakesPill, "Keepsakes", "Clubhouse keepsakes found",
+          counts.keepsakesOwned, counts.keepsakesTotal);
       }
       const treasures = view.treasures;
       const showTreasures = treasures !== undefined && treasures.hasAny;
       root.classList.toggle("is-dense", showTreasures && (showKeepsakes || showFish));
       treasuresBtn.hidden = !showTreasures;
       if (showTreasures) {
-        const label = `Treasures · ${treasures.unlockedKeepsakes}/${treasures.totalKeepsakes}`;
-        setText(treasuresBtn, label);
+        const { unlockedKeepsakes: kept, totalKeepsakes: total } = treasures;
+        setText(treasuresBtn, `Treasures · ${kept}/${total}`);
+        setAttribute(
+          treasuresBtn, "title",
+          `Open Field Treasures Hub — ${kept} of ${total} keepsakes unlocked`,
+        );
       }
     },
   };

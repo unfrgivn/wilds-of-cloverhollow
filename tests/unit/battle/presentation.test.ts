@@ -45,6 +45,7 @@ import {
   computeBattleChoreography,
   isDualComboActive,
 } from "../../../src/render/battle-choreography";
+import { applySnackTheater } from "../../../src/render/battle-theater-snack";
 import {
   battleLayout,
   computeBattleCheckGeometry,
@@ -2949,4 +2950,150 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       .find((g) => g.test.test("/src/ui/battle-peek-format.ts"));
     expect(matchedPeekFormat?.name).toBe("ui-overlays");
   });
+
+  it("classifies 12-of-12 specialty treats & crafted snacks for theater VFX and fav popups (M604)",
+    () => {
+      const treatsRaw: unknown = JSON.parse(readFileSync("content/treats.json", "utf8"));
+      const gardenRaw: unknown = JSON.parse(readFileSync("content/garden.json", "utf8"));
+      const isTreatEntry = (
+        value: unknown,
+      ): value is { id: string; useLine: string; favouriteLine: string } =>
+        typeof value === "object" &&
+        value !== null &&
+        "id" in value &&
+        typeof value.id === "string" &&
+        "useLine" in value &&
+        typeof value.useLine === "string" &&
+        "favouriteLine" in value &&
+        typeof value.favouriteLine === "string";
+
+      const storeTreats =
+        typeof treatsRaw === "object" &&
+        treatsRaw !== null &&
+        "treats" in treatsRaw &&
+        Array.isArray(treatsRaw.treats)
+          ? treatsRaw.treats.filter(isTreatEntry)
+          : [];
+      const craftedSnacks =
+        typeof gardenRaw === "object" &&
+        gardenRaw !== null &&
+        "snacks" in gardenRaw &&
+        Array.isArray(gardenRaw.snacks)
+          ? gardenRaw.snacks.filter(isTreatEntry)
+          : [];
+
+      expect(storeTreats).toHaveLength(8);
+      expect(craftedSnacks).toHaveLength(4);
+      const allTwelve = [...storeTreats, ...craftedSnacks];
+      expect(allTwelve).toHaveLength(12);
+
+      // 1 & 2. Permanent data-driven 12-of-12 gate over content/treats.json + content/garden.json
+      for (const item of allTwelve) {
+        const useKind = classifySnackTheater(
+          baseBattle({ phase: "result", command: null, lastGrade: null, message: item.useLine }),
+        );
+        expect(
+          useKind === "treat" || useKind === "favourite",
+          `${item.id} useLine should classify as treat/favourite, got ${useKind}`,
+        ).toBe(true);
+
+        const favKind = classifySnackTheater(
+          baseBattle({
+            phase: "result",
+            command: null,
+            lastGrade: null,
+            message: item.favouriteLine,
+          }),
+        );
+        expect(favKind, `${item.id} favouriteLine theater`).toBe("favourite");
+
+        const prevSnap: BattlePopupSnapshot = {
+          battleKey: "fountain-frog",
+          calm: 88,
+          energy: 5,
+          poppedCount: 0,
+          message: "What should Fae do?",
+          tick: 100,
+          phase: "command",
+        };
+        const nextSnap: BattlePopupSnapshot = {
+          ...prevSnap,
+          calm: 100,
+          message: item.favouriteLine,
+          tick: 101,
+          phase: "result",
+        };
+        expect(classifyBattlePopup(prevSnap, nextSnap), `${item.id} fav popup (<45 calm)`).toEqual([
+          { kind: "fav", text: "+12 ♥", side: "critter" },
+        ]);
+      }
+
+      // Plain snacks & non-snack commands remain strictly isolated
+      expect(
+        classifySnackTheater(
+          baseBattle({
+            phase: "result",
+            command: "snack",
+            lastGrade: null,
+            message: "Fae shares a snack. Energy up!",
+          }),
+        ),
+      ).toBe("snack");
+      expect(
+        classifySnackTheater(
+          baseBattle({
+            phase: "result",
+            command: "recover",
+            lastGrade: null,
+            message: "Fae shares Golden Dino Nuggets!",
+          }),
+        ),
+      ).toBe("none");
+      expect(
+        classifySnackTheater(
+          baseBattle({
+            phase: "result",
+            command: "skill:clover-shield",
+            lastGrade: null,
+            message: "Their favourite!",
+          }),
+        ),
+      ).toBe("none");
+      expect(
+        classifySnackTheater(
+          baseBattle({
+            phase: "command",
+            command: "snack",
+            lastGrade: null,
+            message: "Golden Dino Nuggets! A legendary clubhouse feast!",
+          }),
+        ),
+      ).toBe("none");
+
+      // 3. applySnackTheater("favourite", ...) emits >= 6 rainbow heart/sparkle particles
+      // with strict rotation: 0 static Reduced-Motion parity
+      const zeroPose = { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0 };
+      const liveVfx: BattleVfxParticle[] = [];
+      applySnackTheater("favourite", 8, false, zeroPose, zeroPose, liveVfx);
+      expect(liveVfx.length).toBeGreaterThanOrEqual(14);
+      expect(
+        liveVfx.filter((p) => p.texture === "heart" || p.texture === "sparkle").length,
+      ).toBeGreaterThanOrEqual(12);
+
+      const rmA: BattleVfxParticle[] = [];
+      const rmB: BattleVfxParticle[] = [];
+      applySnackTheater("favourite", 4, true, zeroPose, zeroPose, rmA);
+      applySnackTheater("favourite", 20, true, zeroPose, zeroPose, rmB);
+      expect(
+        rmA.filter((p) => p.texture === "heart" || p.texture === "sparkle").length,
+      ).toBeGreaterThanOrEqual(6);
+      expect(rmA.every((p) => p.rotation === 0)).toBe(true);
+      expect(rmA).toEqual(rmB);
+
+      // 4. All modified battle theater / popup files stay strictly <= 275 lines
+      const snackTheaterSrc = readFileSync("src/render/battle-theater-snack.ts", "utf8");
+      const popupsClassifyM604 = readFileSync("src/ui/battle-popups-classify.ts", "utf8");
+      expect(snackTheaterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+      expect(popupsClassifyM604.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    });
 });

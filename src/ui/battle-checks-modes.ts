@@ -5,21 +5,21 @@ import {
   type BattleCheckView, type TimingGrade,
 } from "./battle-checks-helpers";
 import type { ChainLook } from "../core";
-export type ClassicBattleCheckView = Extract<
-  BattleCheckView,
-  { kind: "ring" | "charge" | "chain" | "catch" | "lean" }
->;
+export type ClassicBattleCheckView =
+  Extract<BattleCheckView, { kind: "ring" | "charge" | "chain" | "catch" | "lean" }>;
 export function isClassicCheckView(view: BattleCheckView): view is ClassicBattleCheckView {
-  return (
-    view.kind === "ring" ||
-    view.kind === "charge" ||
-    view.kind === "chain" ||
-    view.kind === "catch" ||
-    view.kind === "lean"
-  );
+  return view.kind === "ring" || view.kind === "charge" || view.kind === "chain" ||
+    view.kind === "catch" || view.kind === "lean";
 }
 const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
   setStyle(node, "display", hidden ? "none" : "");
+};
+const syncProgress = (
+  node: HTMLElement, now: number, max: number, label: string, text: string,
+): void => {
+  setAttribute(node, "aria-valuemax", String(max));
+  setAttribute(node, "aria-valuenow", String(now));
+  setAttribute(node, "aria-label", label); setAttribute(node, "aria-valuetext", text);
 };
 /** Builds and renders the 5 classic overlays (`ring`, `charge`, `chain`, `catch`, `lean`). */
 export function createClassicBattleChecks(): {
@@ -37,10 +37,9 @@ export function createClassicBattleChecks(): {
   ring.append(rim, ink, target);
 
   const meter = element("div", "battle-charge-meter");
-  meter.setAttribute("role", "progressbar");
-  meter.setAttribute("aria-valuemin", "0");
-  meter.setAttribute("aria-valuemax", "100");
-  meter.setAttribute("aria-valuenow", "0");
+  meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", "100"); meter.setAttribute("aria-valuenow", "0");
+  meter.setAttribute("aria-valuetext", "0% charged");
   meter.setAttribute("aria-label", "Charge meter");
   const fill = element("div", "battle-charge-fill");
   const goodBand = element("div", "battle-charge-good");
@@ -51,10 +50,9 @@ export function createClassicBattleChecks(): {
   const chain = element("div", "battle-chain");
   const chainTarget = element("div", "battle-chain-target");
   const beats = element("div", "battle-chain-beats");
-  beats.setAttribute("role", "progressbar");
-  beats.setAttribute("aria-valuemin", "0");
-  beats.setAttribute("aria-valuemax", "1");
-  beats.setAttribute("aria-valuenow", "0");
+  beats.setAttribute("role", "progressbar"); beats.setAttribute("aria-valuemin", "0");
+  beats.setAttribute("aria-valuemax", "1"); beats.setAttribute("aria-valuenow", "0");
+  beats.setAttribute("aria-valuetext", "0 of 1 beats hit");
   beats.setAttribute("aria-label", "Beat chain progress: 0 of 1");
   chain.append(chainTarget, beats);
 
@@ -74,10 +72,9 @@ export function createClassicBattleChecks(): {
   const track = element("div", "battle-lean-track");
   const star = starIcon();
   const puffDots = element("div", "battle-lean-puffs");
-  puffDots.setAttribute("role", "progressbar");
-  puffDots.setAttribute("aria-valuemin", "0");
-  puffDots.setAttribute("aria-valuemax", "1");
-  puffDots.setAttribute("aria-valuenow", "0");
+  puffDots.setAttribute("role", "progressbar"); puffDots.setAttribute("aria-valuemin", "0");
+  puffDots.setAttribute("aria-valuemax", "1"); puffDots.setAttribute("aria-valuenow", "0");
+  puffDots.setAttribute("aria-valuetext", "0 of 1 gusts held");
   puffDots.setAttribute("aria-label", "Wind balance progress: 0 of 1");
   leanLayer.append(...swooshes, track, star, puffDots);
 
@@ -103,26 +100,23 @@ export function createClassicBattleChecks(): {
 
       if (view.kind === "ring") {
         const size = view.radius * 2;
-        setAttribute(ring, "width", String(size));
-        setAttribute(ring, "height", String(size));
+        setAttribute(ring, "width", String(size)); setAttribute(ring, "height", String(size));
         setAttribute(ring, "viewBox", `0 0 ${size} ${size}`);
-        setStyle(ring, "left", `${view.x}px`);
-        setStyle(ring, "top", `${view.y}px`);
+        setStyle(ring, "left", `${view.x}px`); setStyle(ring, "top", `${view.y}px`);
         const c = String(view.radius);
         for (const node of [rim, ink, target]) {
-          setAttribute(node, "cx", c);
-          setAttribute(node, "cy", c);
+          setAttribute(node, "cx", c); setAttribute(node, "cy", c);
         }
         const r = view.radius * (1 - clamp01(view.progress));
-        setAttribute(rim, "r", String(r));
-        setAttribute(ink, "r", String(r));
+        setAttribute(rim, "r", String(r)); setAttribute(ink, "r", String(r));
         setAttribute(target, "r", String(view.radius * (1 - clamp01(view.target))));
         onGrade(view.grade, view.x, view.y - view.radius * (1 - view.target) - GRADE_GAP);
       } else if (view.kind === "charge") {
         place(meter, view);
         const fillRatio = clamp01(view.fill);
+        const pct = Math.round(fillRatio * 100);
         setStyle(fill, "height", `${fillRatio * 100}%`);
-        setAttribute(meter, "aria-valuenow", String(Math.round(fillRatio * 100)));
+        syncProgress(meter, pct, 100, "Charge meter", `${pct}% charged`);
         setStyle(goodBand, "bottom", `${view.good[0] * 100}%`);
         setStyle(goodBand, "height", `${(view.good[1] - view.good[0]) * 100}%`);
         setStyle(greatBand, "bottom", `${view.great[0] * 100}%`);
@@ -190,9 +184,10 @@ export function createClassicBattleChecks(): {
           setStyle(dot, "top", `${y - height / 2 - PUFF_GAP}px`);
         });
         const puffTotal = view.puffs.length;
-        setAttribute(puffDots, "aria-valuemax", String(Math.max(1, puffTotal)));
-        setAttribute(puffDots, "aria-valuenow", String(held));
-        setAttribute(puffDots, "aria-label", `Wind balance progress: ${held} of ${puffTotal}`);
+        syncProgress(
+          puffDots, held, Math.max(1, puffTotal),
+          `Wind balance progress: ${held} of ${puffTotal}`, `${held} of ${puffTotal} gusts held`,
+        );
         // The puff blowing now: three swooshes, four when it pushes harder,
         // each drifting its length in toward Fae and fading as it goes.
         const blowing = view.puffs.find((puff) => puff.blowing);
@@ -243,9 +238,10 @@ export function createClassicBattleChecks(): {
           setStyle(icon, "top", `${view.from.y + (view.to.y - view.from.y) * p}px`);
         });
         const beatTotal = view.beats.length;
-        setAttribute(beats, "aria-valuemax", String(Math.max(1, beatTotal)));
-        setAttribute(beats, "aria-valuenow", String(hits));
-        setAttribute(beats, "aria-label", `Beat chain progress: ${hits} of ${beatTotal}`);
+        syncProgress(
+          beats, hits, Math.max(1, beatTotal),
+          `Beat chain progress: ${hits} of ${beatTotal}`, `${hits} of ${beatTotal} beats hit`,
+        );
         onGrade(view.grade, view.to.x, view.to.y - view.radius - GRADE_GAP);
       }
     },

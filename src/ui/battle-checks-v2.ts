@@ -35,6 +35,7 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
   whichTimer.setAttribute("role", "progressbar");
   whichTimer.setAttribute("aria-valuemin", "0"); whichTimer.setAttribute("aria-valuemax", "100");
   whichTimer.setAttribute("aria-valuenow", "100");
+  whichTimer.setAttribute("aria-valuetext", "100% time left");
   whichTimer.setAttribute("aria-label", "Cup pick time remaining");
   const whichTimeFill = element("div", "battle-which-one-time-fill", whichTimer);
   whichHead.append(whichPhase, whichTimer);
@@ -45,8 +46,8 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
   const cupCurrentSlot: [number, number, number] = [0, 1, 2];
   const cupNodes = [0, 1, 2].map((cupIdx) => {
     const button = element("button", `battle-which-one-cup is-cup-${cupIdx}`);
-    button.type = "button";
-    button.dataset.cup = String(cupIdx);
+    button.type = "button"; button.dataset.cup = String(cupIdx);
+    button.title = `Cup ${cupIdx + 1}`;
     const art = element("span", "battle-which-one-cup-art");
     art.setAttribute("aria-hidden", "true");
     const badge = element("span", "battle-which-one-cup-num");
@@ -67,19 +68,19 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
   whackDots.setAttribute("role", "progressbar");
   whackDots.setAttribute("aria-valuemin", "0"); whackDots.setAttribute("aria-valuemax", "1");
   whackDots.setAttribute("aria-valuenow", "0");
+  whackDots.setAttribute("aria-valuetext", "0 of 1 targets booped");
   whackDots.setAttribute("aria-label", "Whack hits: 0 of 1");
   const whackDotNodes: HTMLElement[] = [];
   const whackBoard = element("div", "battle-whack-board");
   const whackSlots = WHACK_SLOT_META.map((meta) => {
     const button = element("button", `battle-whack-slot is-${meta.slot}`);
-    button.type = "button";
-    button.dataset.slot = meta.slot;
+    button.type = "button"; button.dataset.slot = meta.slot;
     button.setAttribute("aria-label", meta.label);
+    button.title = `${meta.label} (${whackKeyCap(meta.slot)})`;
     const art = element("span", "battle-whack-art");
     art.setAttribute("aria-hidden", "true");
     const key = element("span", "battle-whack-key");
-    key.setAttribute("aria-hidden", "true");
-    key.textContent = whackKeyCap(meta.slot);
+    key.setAttribute("aria-hidden", "true"); key.textContent = whackKeyCap(meta.slot);
     button.append(art, key);
     bindAccessibleActionButton(button, () => callbacks.onWhackSlot(meta.index));
     whackBoard.append(button);
@@ -107,10 +108,10 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
         whichTimer.classList.toggle("is-active", view.phase === "pick");
         setStyle(whichTimeFill, "width", `${timeRatio * 100}%`);
         setAttribute(whichTimer, "aria-valuenow", String(Math.round(timeRatio * 100)));
+        setAttribute(whichTimer, "aria-valuetext", `${Math.round(timeRatio * 100)}% time left`);
         const stageW = view.cupSpacing * 2 + view.cupSize + 24;
         const stageH = view.cupSize + 52;
-        setStyle(whichStage, "width", `${stageW}px`);
-        setStyle(whichStage, "height", `${stageH}px`);
+        setStyle(whichStage, "width", `${stageW}px`); setStyle(whichStage, "height", `${stageH}px`);
         const slotX = (slot: number): number => stageW / 2 + (slot - 1) * view.cupSpacing;
         const baseY = stageH / 2 + 12;
         whichStarKey = syncAtlasArt(whichStar, whichStarKey, view.star);
@@ -156,8 +157,7 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
           node.button.classList.toggle("is-cursor", pickable && slot === view.cursor);
           setAttribute(node.button, "aria-label", `Pick cup ${slot + 1}`);
           setAttribute(
-            node.button,
-            "title",
+            node.button, "title",
             pickable ? `Pick cup ${slot + 1} (${slot + 1})` : `Cup ${slot + 1}`,
           );
           node.badge.hidden = !pickable;
@@ -187,6 +187,9 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
         setAttribute(whackDots, "aria-valuemax", String(Math.max(1, view.results.length)));
         setAttribute(whackDots, "aria-valuenow", String(hits));
         setAttribute(whackDots, "aria-label", `Whack hits: ${hits} of ${view.results.length}`);
+        setAttribute(
+          whackDots, "aria-valuetext", `${hits} of ${view.results.length} targets booped`,
+        );
         const slotPx = Math.max(48, view.slotSize);
         const boardPx = view.spread * 2 + slotPx + 18;
         setStyle(whackBoard, "width", `${boardPx}px`);
@@ -205,8 +208,7 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
           entry.button.classList.toggle("is-miss", isMiss);
           setText(entry.key, whackKeyCap(entry.meta.slot, inputMode));
           setAttribute(
-            entry.button,
-            "title",
+            entry.button, "title",
             `${entry.meta.label} (${whackKeyCap(entry.meta.slot, inputMode)})`,
           );
           const art = isHit ? view.art.hit : isActive ? view.art.pop : view.art.slot;

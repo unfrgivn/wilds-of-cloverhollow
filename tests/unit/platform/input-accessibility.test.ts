@@ -1606,7 +1606,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     ).toBeLessThan(150);
     const fluteWheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
     expect(fluteWheelSrc).toContain('closeBtn.title = "Close Harmony Flute (Esc / B)";');
-    expect(fluteWheelSrc).toContain("btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)`;");
+    expect(fluteWheelSrc).toContain(
+      "btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / ${NOTE_DIR_KEYS[note]})`;",
+    );
     const journalOptionsSrc = readFileSync("src/ui/journal-options.ts", "utf8");
     expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
     expect(journalOptionsSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');

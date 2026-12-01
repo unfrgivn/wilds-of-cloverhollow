@@ -2221,6 +2221,28 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'if (!event.shiftKey && (code === "Home" || code === "End")) {',
     );
 
+    // Milestone 603 / Track E19HR: Dream Memory Shrine filter-bar horizontal roving keyboard nav
+    // via shared stepToolbarButtonFocus (Shift-safe) & Room Decor Shift-safe Home/End + held
+    // [/]/,/. repeat absorption.
+    expect(encoreShrineSrc).toContain(
+      'import { modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";',
+    );
+    expect(encoreShrineSrc).toContain(
+      "if (!event.shiftKey && stepToolbarButtonFocus(\n" +
+        '      [...rosterToolbar.root.querySelectorAll<HTMLButtonElement>(".encore-filter-pill")' +
+        "],\n      document.activeElement, event.key ?? code,\n" +
+        "    )) return consume(event, () => {});",
+    );
+    expect(decorPickerSrc).toContain(
+      "if (event.repeat && noMod && (isPrev || isNext)) return consume();",
+    );
+    expect(decorPickerSrc).toContain(
+      'if (!event.repeat && !event.shiftKey && code === "Home") {',
+    );
+    expect(decorPickerSrc).toContain(
+      'if (!event.repeat && !event.shiftKey && code === "End") {',
+    );
+
     expect(violations).toEqual([]);
   });
 });

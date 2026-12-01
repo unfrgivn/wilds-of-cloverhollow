@@ -6,7 +6,7 @@ import { ENCORE_MODIFIER_IDS, type EncoreBossView, type EncoreModifierId,
   type EncoreShrineView } from "../core";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
 import { preloadPortraitMedallions } from "./portrait-medallion";
-import { modalDigitIndex } from "./journal-nav";
+import { modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { createEncoreOddsStrip, type EncoreRematchOddsSummary } from "./encore-shrine-odds";
 import { createEncoreRosterEmpty, createEncoreRosterToolbar, ENCORE_ROSTER_FILTERS,
   encoreBossJumpIndex, encoreEmptyFilterMessage, filterEncoreBosses, stepEncoreRosterFilter,
@@ -70,9 +70,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const body = element("div", "encore-body", card),
     rosterPane = element("div", "encore-roster-pane", body);
   let activeFilter: EncoreRosterFilter = "all";
-  const setFilter = (next: EncoreRosterFilter): void => {
-    if (activeFilter !== next) { activeFilter = next; selectHandler?.(); renderAll(); }
-  };
+  const setFilter = (next: EncoreRosterFilter): void =>
+    { if (activeFilter !== next) { activeFilter = next; selectHandler?.(); renderAll(); } };
   const rosterToolbar = createEncoreRosterToolbar(rosterPane, setFilter),
     rosterGrid = element("div", "encore-roster-grid", rosterPane),
     rosterEmpty = createEncoreRosterEmpty(rosterPane);
@@ -181,11 +180,10 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     Math.max(0, visibleBosses().findIndex((item) => item.critterId === selectedId)),
     selectBossIndex = (nextIndex: number): void => {
       const bosses = visibleBosses(), clamped = Math.max(0, Math.min(bosses.length - 1, nextIndex));
-      const nextBoss = bosses[clamped]; if (nextBoss === undefined) return;
-      if (nextBoss.critterId !== selectedId)
-        { selectedId = nextBoss.critterId; selectHandler?.(); renderAll(); }
-      const btn = rosterGrid.querySelector<HTMLElement>(
-        `[data-encore-boss="${nextBoss.critterId}"]`);
+      const next = bosses[clamped]; if (next === undefined) return;
+      if (next.critterId !== selectedId)
+        { selectedId = next.critterId; selectHandler?.(); renderAll(); }
+      const btn = rosterGrid.querySelector<HTMLElement>(`[data-encore-boss="${next.critterId}"]`);
       btn?.focus({ preventScroll: true }); if (clamped === 0) rosterPane.scrollTop = 0;
       btn?.scrollIntoView?.({ block: "nearest" });
     }, jumpToBoss = (bossId: string): void => {
@@ -219,9 +217,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     };
   closeBtn.addEventListener("click", close); launchBtn.addEventListener("click", activateLaunch);
   root.addEventListener("click", (event) => { if (event.target === root) close(); });
-  const consume = (event: ShortcutKeyEvent, run: () => void): true => {
-    event.preventDefault(); event.stopPropagation(); run(); return true;
-  };
+  const consume = (event: ShortcutKeyEvent, run: () => void): true =>
+    { event.preventDefault(); event.stopPropagation(); run(); return true; };
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openState) return false;
     const { code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -240,12 +237,14 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (!event.shiftKey && code === "KeyC") return consume(event, () => {
       if (!event.repeat) setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length);
     });
-    if (!event.shiftKey && (code === "BracketLeft" || code === "BracketRight"))
-      return consume(event, () => {
-        if (!event.repeat) cycleModifier(code === "BracketLeft" ? -1 : 1);
-      });
+    if (!event.shiftKey && (code === "BracketLeft" || code === "BracketRight")) return consume(
+      event, () => { if (!event.repeat) cycleModifier(code === "BracketLeft" ? -1 : 1); });
     if (!event.shiftKey && stepEncoreShelfPipFocus(shelfPips, document.activeElement, code))
       return consume(event, () => {});
+    if (!event.shiftKey && stepToolbarButtonFocus(
+      [...rosterToolbar.root.querySelectorAll<HTMLButtonElement>(".encore-filter-pill")],
+      document.activeElement, event.key ?? code,
+    )) return consume(event, () => {});
     const dir = Object.hasOwn(NAV_DIRS, code) ? NAV_DIRS[code] : undefined;
     if (dir !== undefined) return consume(event, () => stepNav(dir[0], dir[1]));
     const jumpIdx = encoreBossJumpIndex(code, selectedIndex(), visibleBosses().length);

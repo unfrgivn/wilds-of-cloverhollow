@@ -19386,5 +19386,17 @@ Sound follow-ups from Milestone 37:
   Chromium `journal-map`, 5/5 Chromium `accessibility-ui`, and WebKit `@smoke`
   (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 604: Dream Memory Shrine Boss Filter-Bar Horizontal Roving Keyboard Navigation (`src/ui/encore-shrine.ts`), Room Decor `Shift`-Safe `Home`/`End` & Held-`[`/`]`/`,`/`.` Absorption (`src/ui/decor-picker.ts`), & Three Pure Zero-Cycle Headroom Splits (`src/dev/console-snapshot.ts`, `src/ui/mole-stage.ts`, `src/ui/skee-stage.ts`) (Elevation Track E19HR) **Status:** ✅ Completed (2026-11-30)
+- Wires horizontal roving keyboard navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End` via shared `stepToolbarButtonFocus` from `./journal-nav`, guarded with `!event.shiftKey`) across Dream Memory Shrine boss roster filter pills (`.encore-filter-pill`) in `src/ui/encore-shrine.ts` (`272 <= 275` lines), keeping `ArrowDown` stepping down cleanly into the boss roster grid.
+- Hardens Room Decor Picker (`src/ui/decor-picker.ts` `256 < 260` lines) with `!event.shiftKey`-guarded `Home`/`End` and held repeating unshifted `[`/`]`/`,`/`.` absorption (`if (event.repeat && noMod && (isPrev || isNext)) return consume();`), permanently verified in `tests/unit/platform/input-accessibility.test.ts`.
+- Lands three pure zero-cycle headroom splits with zero `src/core` edits and zero `vite.config.ts` edits:
+  1. `src/dev/console-snapshot.ts` (`82 < 95` lines, harness-only, zero imports from `./console`), slimming `src/dev/console.ts` (`274 -> 190 < 195` lines) with reference-identical (`===`) re-exports of `levelForThresholds`, `thresholdForLevel`, and `readQaCheatSnapshot` verified in `tests/unit/tooling/qa-console.test.ts`.
+  2. `src/ui/mole-stage.ts` (`116 < 135` lines, preserving explicit `.type = "button"`, `try/catch` `.setPointerCapture(`, `<svg aria-hidden="true">`, and M585 ARIA `role="status"`, auto-routed cleanly into `ui-minigames`), slimming `src/ui/mole.ts` (`273 -> 179 < 185` lines) verified in `tests/unit/economy/minigames.test.ts`.
+  3. `src/ui/skee-stage.ts` (`117 < 125` lines, preserving `<svg aria-hidden="true">`, M585 `role="progressbar"` + `aria-valuetext`, and `role="img"`, auto-routed cleanly into `ui-minigames`), slimming `src/ui/skee.ts` (`271 -> 184 < 185` lines) verified in `tests/unit/economy/minigames.test.ts`.
+- Zero `src/core` edits, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/tooling/qa-console.test.ts`, `tests/unit/economy/minigames.test.ts`, and Chromium + WebKit domain e2e (`minigames`, `battle-systems`, `economy-clubhouse`, `qa-ending`).
+- Gates: full `just check` (`25/25` domain unit files / `405/405` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 82/82 Chromium & WebKit (`minigames`, `battle-systems`, `economy-clubhouse`, `qa-ending`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

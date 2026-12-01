@@ -19,22 +19,16 @@ const svgNamespace = "http://www.w3.org/2000/svg";
 // A four-leaf clover sprig for the upper-right corner of the wordmark plate.
 function cloverIcon(): SVGSVGElement {
   const icon = document.createElementNS(svgNamespace, "svg");
-  icon.setAttribute("class", "title-clover");
-  icon.setAttribute("viewBox", "0 0 40 44");
+  icon.setAttribute("class", "title-clover"); icon.setAttribute("viewBox", "0 0 40 44");
   icon.setAttribute("aria-hidden", "true");
-  const leaves = [[20, 11], [29, 20], [20, 29], [11, 20]];
-  for (const [x = 0, y = 0] of leaves) {
+  for (const [x = 0, y = 0] of [[20, 11], [29, 20], [20, 29], [11, 20]]) {
     const leaf = document.createElementNS(svgNamespace, "circle");
-    leaf.setAttribute("class", "title-clover-leaf");
-    leaf.setAttribute("cx", String(x));
-    leaf.setAttribute("cy", String(y));
-    leaf.setAttribute("r", "8");
-    icon.append(leaf);
+    leaf.setAttribute("class", "title-clover-leaf"); leaf.setAttribute("cx", String(x));
+    leaf.setAttribute("cy", String(y)); leaf.setAttribute("r", "8"); icon.append(leaf);
   }
   const stem = document.createElementNS(svgNamespace, "path");
   stem.setAttribute("class", "title-clover-stem");
-  stem.setAttribute("d", "M20 21 C21 30 25 37 31 42");
-  icon.append(stem);
+  stem.setAttribute("d", "M20 21 C21 30 25 37 31 42"); icon.append(stem);
   return icon;
 }
 // A storybook wildflower and leaf sprig for the bottom-left corner of the plate.

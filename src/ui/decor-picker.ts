@@ -202,7 +202,6 @@ export function createDecorPicker(
     }
     return false;
   };
-
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (activeRoom === null) return false;
     const { code, key } = event;
@@ -248,7 +247,6 @@ export function createDecorPicker(
     }
     return false;
   };
-
   return {
     open, openForArea, close, isOpen: () => activeRoom !== null,
     render, stepFocus, stepRecord, activateFocused, scrollBy, handleKeydown,

@@ -56,16 +56,10 @@ export function evaluateOutdoorAtmosphere(
       const y = insetY + wrap(h1 * spanY + tick * (0.16 + h3 * 0.14), spanY);
       const scale = 0.44 + h2 * 0.3;
       out.push({
-        layer: "over",
-        texture: "petal",
-        blend: "normal",
-        x,
-        y,
-        scaleX: scale,
+        layer: "over", texture: "petal", blend: "normal", x, y, scaleX: scale,
         scaleY: scale * (0.7 + 0.3 * Math.abs(Math.cos(tick * 0.04 + h3 * 6.28))),
         rotation: tick * (0.015 + h3 * 0.02) + h0 * Math.PI * 2,
-        alpha: clamp01(0.55 + h1 * 0.28),
-        tint: pickTint(BLOSSOM_TINTS, i),
+        alpha: clamp01(0.55 + h1 * 0.28), tint: pickTint(BLOSSOM_TINTS, i),
       });
     }
     if (options?.plazaStarGlow === true) {

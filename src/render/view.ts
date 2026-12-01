@@ -110,37 +110,33 @@ export class GameView {
     });
     if (!ready || loaded === undefined) return;
     const indoor = INDOOR_AREAS.has(area.id);
-    const activePet = this.activePetReaction(state); const activeRest = this.activeRestSpot(state);
-    const requestedScenicZoom = scenicBenchZoom(
-      activeRest?.spot.id ?? null, activeRest?.elapsed ?? 0, reducedMotion,
-    );
-    const vistaFocus = resolvePlaygroundVista(state, state.player, reducedMotion);
-    const frame = this.cameraDirector.step({
-      world: this.world, area, state, previousState, width, height, viewWidth: this.viewWidth,
-      viewHeight: this.viewHeight, resolution, doorFadeTicks: this.world.tunables.doorFadeTicks,
-      paused, reducedMotion, alpha: options?.alpha ?? 1, indoor, scenicZoom: requestedScenicZoom,
-      vistaFocus,
-    });
+    const activePet = this.activePetReaction(state), activeRest = this.activeRestSpot(state),
+      requestedScenicZoom = scenicBenchZoom(
+        activeRest?.spot.id ?? null, activeRest?.elapsed ?? 0, reducedMotion),
+      vistaFocus = resolvePlaygroundVista(state, state.player, reducedMotion),
+      frame = this.cameraDirector.step({
+        world: this.world, area, state, previousState, width, height, viewWidth: this.viewWidth,
+        viewHeight: this.viewHeight, resolution, doorFadeTicks: this.world.tunables.doorFadeTicks,
+        paused, reducedMotion, alpha: options?.alpha ?? 1, indoor, scenicZoom: requestedScenicZoom,
+        vistaFocus });
     s.microDelights.setScenicZoom(requestedScenicZoom < 1 ? frame.zoom : 1);
-    const { canInterpolate, alpha, playerPos, zoomScale, zoomOffsetX, zoomOffsetY } = frame;
-    const tl = s.titleLife.prepareFrame({
-      requestedClock: options?.titleClock, areaId: area.id, area, viewWidth: this.viewWidth,
-      viewHeight: this.viewHeight, camera: frame.camera, zoom: frame.zoom, zoomScale, zoomOffsetX,
-      zoomOffsetY, stateTick: state.tick, paused, reducedMotion,
-    });
-    const prev = canInterpolate ? previousState : undefined;
+    const { canInterpolate, alpha, playerPos, zoomScale, zoomOffsetX, zoomOffsetY } = frame,
+      tl = s.titleLife.prepareFrame({
+        requestedClock: options?.titleClock, areaId: area.id, area, viewWidth: this.viewWidth,
+        viewHeight: this.viewHeight, camera: frame.camera, zoom: frame.zoom, zoomScale, zoomOffsetX,
+        zoomOffsetY, stateTick: state.tick, paused, reducedMotion }),
+      prev = canInterpolate ? previousState : undefined;
     for (const layer of [s.scene, s.emissiveLayer]) {
       layer.scale.set(zoomScale); layer.position.set(tl.offsetX, tl.offsetY);
     }
     s.lantern.syncTransform(tl.offsetX, tl.offsetY, zoomScale);
     s.atmosphere.over.position.set(frame.parallaxOver.x, frame.parallaxOver.y);
     s.ambientLayer.position.set(frame.parallaxAmbient.x, frame.parallaxAmbient.y);
-    const shadowAlpha = indoor ? 0.24 : 0.3;
-    const livingMotion = area.id !== "harness" && !reducedMotion;
+    const shadowAlpha = indoor ? 0.24 : 0.3, livingMotion = area.id !== "harness" && !reducedMotion;
     if (state.dialogue === null) this.previewDialogueTags = null;
-    const npcLife = s.npcLife.update(state, livingMotion, reducedMotion);
-    const flipOn = livingMotion && !paused;
-    const tags = state.dialogue === null ? undefined : (this.previewDialogueTags ?? undefined);
+    const npcLife = s.npcLife.update(state, livingMotion, reducedMotion),
+      flipOn = livingMotion && !paused,
+      tags = state.dialogue === null ? undefined : (this.previewDialogueTags ?? undefined);
     s.shadowLayer.visible = area.id !== "harness";
     const pgOverrides = computePlaygroundEntityOverrides(area, state, reducedMotion);
     s.entities.renderPlayer(state, playerPos, shadowAlpha, livingMotion, activeRest, activePet,

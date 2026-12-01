@@ -183,11 +183,9 @@ export class BattleStageRenderer {
   updateTurnIndicator(head: Point | undefined, tick: number, reducedMotion: boolean): void {
     updateStageIndicator(this.turnIndicator, head, tick, reducedMotion, 0, 10);
   }
-
   updateTargetIndicator(head: Point | undefined, tick: number, reducedMotion: boolean): void {
     updateStageIndicator(this.targetIndicator, head, tick, reducedMotion, -8, 8);
   }
-
   /** Renders Flute Friend on-stage cameo sprites + shadows and returns cameo sparkle particles. */
   renderFluteCameo(
     state: State, battle: NonNullable<State["battle"]>, faeX: number, faeY: number,
@@ -215,7 +213,6 @@ export class BattleStageRenderer {
     );
     return cameo.sparkles;
   }
-
   /** Updates pooled outdoor cozy weather sprites behind combatants (zero allocations). */
   renderWeather(particles: readonly BattleWeatherParticle[]): void {
     let slot = 0;
@@ -229,7 +226,6 @@ export class BattleStageRenderer {
     }
     hideTail(this.weatherSprites, slot);
   }
-
   /** Updates pooled battle VFX sprites from choreography particles and flute cameo sparkles. */
   renderVfx(
     particles: readonly BattleVfxParticle[], sparkles: readonly FluteCameoSparkle[],

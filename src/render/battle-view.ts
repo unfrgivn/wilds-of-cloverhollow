@@ -1,7 +1,7 @@
 import { Assets, Container, Sprite, Spritesheet, type Renderer } from "pixi.js";
 import { battleParty, battleView, faeBox, type Point, type State, type World } from "../core";
-import type { CozyWeatherKind } from "../core/weather";
-import { getCozyWeatherMode } from "../platform/weather-prefs";
+import type { CozyWeatherKind } from "../core/weather"; import { getCozyWeatherMode } from
+  "../platform/weather-prefs";
 import { buildBattleCheckInfo, computeBattleFeelingAnchor, critterFrameForBattle, placeAura,
   resolveBattleActorFrame, type BattleCheckInfo, type BattleRenderContext,
   type BattleRenderInfo } from "./battle-aura";
@@ -177,17 +177,15 @@ export class BattleViewController {
     this.battleFae.zIndex = Math.round(faeY);
     this.battleFae.alpha = 1;
     this.stage.updateFaeShadow(
-      faeX + faePose.offsetX * 0.85, faeY, liftShadowScale(faePose.offsetY),
-    );
+      faeX + faePose.offsetX * 0.85, faeY, liftShadowScale(faePose.offsetY));
     const phase2 = viewModel?.bossPhase2 ?? null;
     this.stage.renderLighting(choreo.stageMood, state.tick, viewWidth, viewHeight, faeX, faeY,
       critterX, critterY, reducedMotion, phase2 === null ? undefined
         : { waveA: phase2.waveATint, waveB: phase2.waveBTint, spotlight: phase2.spotlightTint });
-    const partyAnchors = new Map<string, Point>();
-    const feetAnchors = new Map<string, Point>([["fae", { x: faeX + faePose.offsetX, y: faeY }]]);
-    const actorHeads = new Map<string, Point>([[
-      "fae", { x: faeX + faePose.offsetX, y: faeY - faeBox.height * (FAE_BATTLE_SCALE / 0.5) - 10 },
-    ]]);
+    const partyAnchors = new Map<string, Point>(),
+      feetAnchors = new Map<string, Point>([["fae", { x: faeX + faePose.offsetX, y: faeY }]]),
+      actorHeads = new Map<string, Point>([["fae", {
+        x: faeX + faePose.offsetX, y: faeY - faeBox.height * (FAE_BATTLE_SCALE / 0.5) - 10 }]]);
     this.lastPartyPoses = renderBattlePartyMembers({
       world: this.world, stage: this.stage, battle, fighting,
       partySprites: this.battlePartySprites, restingIds, burstTargetId,
@@ -205,9 +203,8 @@ export class BattleViewController {
       const rendered = this.defeat.render({
         phaseTicks: battle.phaseTicks, tick: state.tick, faeX, faeY,
         x, y, scale, width, height, viewWidth, viewHeight, reducedMotion,
-        faeScale: FAE_BATTLE_SCALE, battleFae: this.battleFae,
-        faeSheet, fallbackTexture: faeFallback,
-      });
+        faeScale: FAE_BATTLE_SCALE, battleFae: this.battleFae, faeSheet,
+        fallbackTexture: faeFallback });
       this.lastFaePose = this.defeat.info()?.frame ?? "faint_down";
       this.stage.renderVfx(rendered.vfx, [],
         { fae: rendered.faeAnchor, critter: critterAnchor, party: partyAnchors });

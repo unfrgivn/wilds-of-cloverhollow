@@ -46,7 +46,6 @@ function createSpeechTail(): SVGSVGElement {
   svg.append(outer, rim, fill);
   return svg;
 }
-
 export function createDialogueBox(root: HTMLElement): {
   render: (view: DialogueView) => void;
   onChoose: (callback: ChoiceCallback) => void;
@@ -118,12 +117,10 @@ export function createDialogueBox(root: HTMLElement): {
   let lastTailSide: SpeakerSide | null = null;
   let lastRawText = "";
   let cachedParsed: ParsedRichText = parseRichText("");
-
   advanceTap.addEventListener("click", () => {
     if (box.hidden || !canClickAdvance) return;
     advanceHandler();
   });
-
   box.addEventListener("click", (event) => {
     if (box.hidden || !canClickAdvance) return;
     if (
@@ -134,7 +131,6 @@ export function createDialogueBox(root: HTMLElement): {
     }
     advanceHandler();
   });
-
   const onChoose = (callback: ChoiceCallback): void => { choose = callback; };
   const onAdvance = (callback: () => void): void => { advanceHandler = callback; };
   const render = (view: DialogueView): void => {
@@ -252,7 +248,6 @@ export function createDialogueBox(root: HTMLElement): {
     },
   };
 }
-
 export {
   clampPromptPosition, createNoticeMarks, createPrompt,
   type Insets, type NoticeMarkView, type PromptView,

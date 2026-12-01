@@ -163,7 +163,6 @@ export function createAmbienceAccents(
       osc.stop(start + 0.07);
     });
   };
-
   const playCafeClink = (target: GainNode, pan: number): void => {
     const scale = 0.96 + Math.random() * 0.08;
     const now = context.currentTime + 0.02;
@@ -188,7 +187,6 @@ export function createAmbienceAccents(
     };
     osc.start(now); over.start(now); osc.stop(now + 0.065); over.stop(now + 0.05);
   };
-
   const playMountainGust = (target: GainNode, pan: number): void => {
     const now = context.currentTime + 0.02;
     const output = createAccentOutput(target, pan, now);
@@ -217,7 +215,6 @@ export function createAmbienceAccents(
       finish();
     };
     src.start(now, Math.random() * 1.5, 1.0);
-
     // Whisper-soft alpine frost-bell harmonic (D6 or F6, matching Pinecone Pass).
     const bellStart = now + 0.14;
     const bell = context.createOscillator();
@@ -231,7 +228,6 @@ export function createAmbienceAccents(
     bell.onended = () => { bell.disconnect(); bellEnv.disconnect(); finish(); };
     bell.start(bellStart); bell.stop(bellStart + 0.68);
   };
-
   const playArcadeChime = (target: GainNode, pan: number): void => {
     const pair: readonly [number, number] =
       Math.random() < 0.5 ? [880, 1318.51] : [1046.5, 1567.98];
@@ -251,7 +247,6 @@ export function createAmbienceAccents(
       osc.start(start); osc.stop(start + 0.062);
     });
   };
-
   return {
     playBirdChirp, playWaveShimmer, playHearthCrackle, playEnchantedChime,
     playCaveDrop, playCafeClink, playMountainGust, playArcadeChime,

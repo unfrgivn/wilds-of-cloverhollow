@@ -172,7 +172,6 @@ export function evaluateChatter(
       }
     }
   }
-
   // 5. Interactive Lasso tool micro-event (after arrival grace).
   if (situation.hasLasso && memory.areaTicks >= ARRIVAL_GRACE_TICKS) {
     const lassoEvent = evaluateToolEventForTrigger(
@@ -186,7 +185,6 @@ export function evaluateChatter(
       };
     }
   }
-
   // 6. Companion recognition rule for nearest NPC within 210u.
   {
     const phase = state.tick % AMBIENT_CYCLE_TICKS;
@@ -206,7 +204,6 @@ export function evaluateChatter(
       }
     }
   }
-
   // 7. Active social banter pair turn (360-tick cycle).
   if (banter !== null && banter.phase < BANTER_SECOND_END) {
     if (banter.speakerIndex === null) return EMPTY_CHATTER;
@@ -222,7 +219,6 @@ export function evaluateChatter(
       local / BANTER_SPEAK_TICKS, envelopeAlpha(local, BANTER_SPEAK_TICKS),
     ));
   }
-
   // 8. Traveling party companion banter (staggered cleanly around area NPC banter).
   const partyBanter = evaluatePartyBanter(
     world, state, situation, banter === null ? null : banter.phase, memory,
@@ -230,7 +226,6 @@ export function evaluateChatter(
   if (partyBanter !== null) {
     return { chatter: partyBanter.bubble, activeToolEvent: null, activePartyBanter: partyBanter };
   }
-
   // 9. Nearest NPC's highest-priority matching ambient story/treats/bosses rule within 185u.
   const phase = state.tick % AMBIENT_CYCLE_TICKS;
   if (phase < AMBIENT_ON_TICKS) {

@@ -14,25 +14,20 @@ export * from "./overlay-gates";
 export { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
   type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl };
-export type ShortcutTimer = {
-  now: () => number; clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
-  set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
-};
-export type ShortcutQaControl = {
-  openMenu: () => void; isConsoleOpen: () => boolean; setConsoleOpen: (open: boolean) => void;
-  openConsole: (options?: { allowFromMenu?: boolean }) => void;
-};
+export type ShortcutTimer = { now: () => number;
+  clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
+  set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>; };
+export type ShortcutQaControl = { openMenu: () => void; isConsoleOpen: () => boolean;
+  setConsoleOpen: (open: boolean) => void;
+  openConsole: (options?: { allowFromMenu?: boolean }) => void; };
 export type InputShortcutsDeps = GamepadShortcutsDeps & {
   pickBattleMenuByIndex?: (index: number) => boolean;
   pickDialogueChoiceByIndex?: (index: number) => boolean;
-  onSelectPhotoFrame?: (frame: PostcardFrameId) => void;
-  clearKeyboardTaps: () => void; onToggleMute?: () => void;
-  qa?: ShortcutQaControl; qaTimer?: ShortcutTimer;
-};
-export type ShortcutBindTarget = {
-  addEventListener: {
-    (type: "keydown" | "keyup", listener: (event: ShortcutKeyEvent) => void): void;
-    (type: "blur", listener: () => void): void; }; };
+  onSelectPhotoFrame?: (frame: PostcardFrameId) => void; clearKeyboardTaps: () => void;
+  onToggleMute?: () => void; qa?: ShortcutQaControl; qaTimer?: ShortcutTimer; };
+export type ShortcutBindTarget = { addEventListener: {
+  (type: "keydown" | "keyup", listener: (event: ShortcutKeyEvent) => void): void;
+  (type: "blur", listener: () => void): void; }; };
 export type InputShortcutsController = {
   inputMode: () => HudInputMode; resetInputMode: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => void;

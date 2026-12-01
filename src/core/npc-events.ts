@@ -171,7 +171,6 @@ export function evaluateToolEventForTrigger(
     candidates.push({ event, minNpcGap: effectiveGap });
   }
   if (candidates.length === 0) return null;
-
   candidates.sort((a, b) => {
     if (b.event.turns.length !== a.event.turns.length) {
       return b.event.turns.length - a.event.turns.length;
@@ -180,7 +179,6 @@ export function evaluateToolEventForTrigger(
   });
   const chosen = candidates[0];
   if (chosen === undefined) return null;
-
   const { event, minNpcGap } = chosen;
   const ripple = reactionRippleTicks(minNpcGap);
   const startTick =
@@ -196,7 +194,6 @@ export function evaluateToolEventForTrigger(
   const elapsed = Math.max(0, state.tick - startTick);
   const phase = elapsed % TOOL_CYCLE_TICKS;
   const emote = emoteForTone(event.tone);
-
   const buildSpeakerBubble = (
     turnIndex: number,
     progress: number,
@@ -217,7 +214,6 @@ export function evaluateToolEventForTrigger(
     }
     return null;
   };
-
   if (event.turns.length === 1) {
     if (trigger === "lantern") {
       const alpha = lanternTick !== null ? clamp01((elapsed + 1) / FADE_IN_TICKS) : 1;
@@ -240,7 +236,6 @@ export function evaluateToolEventForTrigger(
     }
     return null;
   }
-
   if (phase < TOOL_TURN0_END) {
     return {
       event,

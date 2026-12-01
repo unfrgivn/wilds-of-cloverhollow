@@ -1,37 +1,31 @@
-import { createJournalArcadeLedger } from "./journal-arcade";
-import { createJournalBadgesShowcase } from "./journal-badges";
-import { createJournalCastYearbook } from "./journal-cast";
+import { createJournalArcadeLedger } from "./journal-arcade"; import { createJournalBadgesShowcase }
+  from "./journal-badges"; import { createJournalCastYearbook } from "./journal-cast";
 import { jumpInspectedItem, prizeFieldNoteData, resolveFieldNote, stepInspectedItem,
   type InspectedJournalItem, type JournalFieldNotePrize, type JournalFieldNoteSource }
   from "./journal-field-note-data";
 import { activeFocusElement, createFieldNoteDialog } from "./journal-field-note-dialog";
-import { createJournalChronicle } from "./journal-chronicle";
-import { createJournalEncoreCase } from "./journal-encore";
-import { createJournalGemsLedger } from "./journal-gems-ledger";
-import { createJournalHeartsAlbum } from "./journal-hearts";
-import { createJournalJukeboxAlbum } from "./journal-jukebox";
-import { createJournalPostcardsAlbum } from "./journal-postcards";
+import { createJournalChronicle } from "./journal-chronicle"; import { createJournalEncoreCase }
+  from "./journal-encore"; import { createJournalGemsLedger } from "./journal-gems-ledger";
+import { createJournalHeartsAlbum } from "./journal-hearts"; import { createJournalJukeboxAlbum }
+  from "./journal-jukebox"; import { createJournalPostcardsAlbum } from "./journal-postcards";
 import { applyModalScrollKey, modalBracketDelta, type JournalNavDirection } from "./journal-nav";
-import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
-  from "./journal-overlay-nav";
-import { createJournalRibbonsShowcase } from "./journal-ribbons";
-import { createJournalSkillBook } from "./journal-skill-book";
-import { createJournalTreasuresCard, isTreasuresDismissKey } from "./journal-treasures-card";
-import { createJournalWeatherAlmanac } from "./journal-weather";
+import { activateOverlayButton, scrollOverlayContainer,
+  stepOverlayFocus } from "./journal-overlay-nav";
+import { createJournalRibbonsShowcase } from "./journal-ribbons"; import { createJournalSkillBook }
+  from "./journal-skill-book"; import { createJournalTreasuresCard, isTreasuresDismissKey } from
+  "./journal-treasures-card"; import { createJournalWeatherAlmanac } from "./journal-weather";
 import { createJournalWorldAtlas } from "./journal-world-atlas";
-import type { JukeboxTrack } from "../core/music";
-import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
-import type { CozyWeatherMode } from "../core/weather";
+import type { JukeboxTrack } from "../core/music"; import { evaluateMeritRibbonsFromJournal } from
+  "../core/ribbons"; import type { CozyWeatherMode } from "../core/weather";
 export { fieldNoteBlurb, fishFieldNote, focusRestoreSelector, inspectableShelfIds,
   jumpInspectedItem, keepsakeFieldNote, prizeFieldNote, prizeFieldNoteData, resolveFieldNote,
   stepInspectedItem, stickerFieldNote, treasuresSignature, type FieldNoteData,
   type InspectedJournalItem, type JournalFieldNoteFish, type JournalFieldNotePrize,
   type JournalFieldNoteSource, type JournalFieldNoteSticker,
   type PrizeFieldNoteMeta } from "./journal-field-note-data";
-export type JournalFieldOverlays = {
-  fieldBackdrop: HTMLDivElement; treasuresBackdrop: HTMLDivElement;
-  gemsOverlay: HTMLDivElement; ribbonsOverlay: HTMLDivElement; ribbonsBanner: HTMLButtonElement;
-  pinsOverlay: HTMLDivElement; pinsBanner: HTMLButtonElement;
+export type JournalFieldOverlays = { fieldBackdrop: HTMLDivElement;
+  treasuresBackdrop: HTMLDivElement; gemsOverlay: HTMLDivElement; ribbonsOverlay: HTMLDivElement;
+  ribbonsBanner: HTMLButtonElement; pinsOverlay: HTMLDivElement; pinsBanner: HTMLButtonElement;
   inspect: (item: InspectedJournalItem, view: JournalFieldNoteSource | null) => void;
   openPrize: (prize: JournalFieldNotePrize, view?: JournalFieldNoteSource | null) => void;
   openTreasures: (view: JournalFieldNoteSource | null) => void;
@@ -47,15 +41,14 @@ export type JournalFieldOverlays = {
   activateOverlay: () => boolean; scrollOverlay: (deltaY: number) => boolean;
   closeFieldNote: () => void; closeTreasures: () => void; closeGems: () => void;
   closeRibbons: () => void; closePins: () => void; isPinsOpen: () => boolean; closeAll: () => void;
-  hasOpen: () => boolean; dismiss: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
-};
-export function createJournalFieldOverlays(options?: {
-  focusRoot?: HTMLElement; onVisibilityChange?: (open: boolean) => void; onStep?: () => void;
+  hasOpen: () => boolean; dismiss: () => boolean;
+  handleKeydown: (event: KeyboardEvent) => boolean; };
+export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
+  onVisibilityChange?: (open: boolean) => void; onStep?: () => void;
   onWeatherSelect?: (mode: CozyWeatherMode) => void; onSelectTrack?: (track: JukeboxTrack) => void;
   onResetTrack?: () => void; onJukeboxFilter?: () => void; onBadgesFilter?: () => void;
   onPostcardPinChange?: (pinned: boolean) => void; onToggleBadge?: (id: string) => void;
-  onBuyBadge?: (id: string) => void;
-}): JournalFieldOverlays {
+  onBuyBadge?: (id: string) => void; }): JournalFieldOverlays {
   const fieldDialog = createFieldNoteDialog({ onPrev: () => { stepFieldNote(-1); },
       onNext: () => { stepFieldNote(1); }, onClose: () => { closeFieldNote(); } }),
     fieldBackdrop = fieldDialog.backdrop, onVisibilityChange = options?.onVisibilityChange,
@@ -68,11 +61,11 @@ export function createJournalFieldOverlays(options?: {
   }, PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
     "encore", "hearts", "weather", "ribbons", "postcards", "pins"] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
-  const returnToTreasures: Record<TreasuresPeer, boolean> = {
-    chronicle: false, skills: false, arcade: false, cast: false, atlas: false, weather: false,
-    ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
-  }, treasures = createJournalTreasuresCard(
-    { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep }),
+  const returnToTreasures: Record<TreasuresPeer, boolean> = { chronicle: false, skills: false,
+    arcade: false, cast: false, atlas: false, weather: false, ribbons: false, hearts: false,
+    encore: false, jukebox: false, postcards: false, pins: false },
+    treasures = createJournalTreasuresCard(
+      { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep }),
     attachOverlay = (overlay: HTMLElement): void => {
       const host = options?.focusRoot ?? treasures.backdrop.parentElement;
       if (host !== null && overlay.parentElement !== host) host.append(overlay);

@@ -44,7 +44,6 @@ const titleScore: Score = {
       [0, 41, 10, 0.6], [12, 38, 10, 0.58], [24, 34, 10, 0.58], [36, 36, 10, 0.58],
       [48, 41, 10, 0.6], [60, 45, 10, 0.56], [72, 43, 10, 0.56], [84, 36, 10, 0.58],
       [96, 34, 10, 0.6], [108, 45, 10, 0.56], [120, 43, 10, 0.56], [132, 36, 10, 0.58] ] } ] };
-
 // 2. Home: "Cloverhollow Town" — 104 BPM, 4/4 C major warm stroll (8 bars)
 const homeScore: Score = {
   bpm: 104, stepsPerBar: 16, bars: 8,
@@ -80,7 +79,6 @@ const homeScore: Score = {
         [0, 79, 6, 0.6], [8, 76, 6, 0.58], [16, 81, 6, 0.64], [24, 79, 6, 0.6],
         [32, 77, 4, 0.6], [36, 76, 4, 0.58], [40, 74, 6, 0.6],
         [48, 74, 4, 0.58], [52, 79, 4, 0.62], [56, 76, 6, 0.6] ]) } ] };
-
 // 3. School: "Bell & Chalk" — 114 BPM, 4/4 G major daytime melody (8 bars)
 const schoolScore: Score = {
   bpm: 114, stepsPerBar: 16, bars: 8,
@@ -217,7 +215,6 @@ const morningScore: Score = {
     ] },
   ],
 };
-
 // 15. Cafe: "Cinnamon Waltz" — 102 BPM, 3/4 G major sunlit bistro waltz (8 bars)
 const cafeScore: Score = {
   bpm: 102, stepsPerBar: 12, bars: 8,
@@ -250,7 +247,6 @@ const cafeScore: Score = {
       [28, 67, 2, 0.52], [32, 72, 2, 0.5], [40, 72, 2, 0.54], [44, 74, 2, 0.5],
       [52, 74, 2, 0.54], [56, 78, 2, 0.56], [64, 74, 2, 0.52], [68, 67, 2, 0.48],
       [76, 72, 2, 0.54], [80, 76, 2, 0.54], [88, 72, 2, 0.52], [92, 69, 2, 0.5] ] } ] };
-
 export const townScores = {
   title: titleScore, home: homeScore, cafe: cafeScore, school: schoolScore, arcade: arcadeScore,
   fishing: villageScores.fishing, lodge: villageScores.lodge, clubhouse: villageScores.clubhouse,

@@ -154,7 +154,6 @@ export function dialogueProsody(
       break;
     }
   }
-
   let lead = start;
   while (lead <= end && LEADING_OPENER.test(text[lead] ?? "")) lead += 1;
   const leadEll = lead <= end ? ellipsisBounds(text, lead) : null;
@@ -171,7 +170,6 @@ export function dialogueProsody(
   const isTrailingWhisper =
     tailChar === "\u2026" || (tailIdx >= start && ellipsisBounds(text, tailIdx) !== null);
   if (isLeadingWhisper || isTrailingWhisper) return WHISPER_PROSODY;
-
   let mood: VoiceProsodyMood = "neutral";
   let pitchScale = 1;
   let gainScale = 1, glideScale = 1;
@@ -191,7 +189,6 @@ export function dialogueProsody(
   } else if (mood === "neutral") return NEUTRAL_PROSODY;
   return { mood, pitchScale, gainScale, glideScale };
 }
-
 export function voiceForSpeaker(speaker: string | null): VoiceProfile {
   if (speaker === null) return NARRATION_VOICE;
   const key = speaker.trim().toLowerCase();
@@ -209,7 +206,6 @@ export function voiceForSpeaker(speaker: string | null): VoiceProfile {
   if (BOUNCY_KEYWORDS.some((word) => key.includes(word))) return BOUNCY_CRITTER_VOICE;
   return FALLBACK_VOICE;
 }
-
 export function blipFrequency(
   speaker: string | null, stepIndex: number, char?: string,
   prosody?: VoiceProsody, expression?: VoiceExpression,
@@ -247,7 +243,6 @@ export function blipFrequency(
 export function trackScaleNotes(track: MusicTrack): readonly number[] {
   return TRACK_SCALES[track];
 }
-
 // Deterministic per-stride organic pitch variation in [0.94, 1.06] (zero Math.random).
 export function footstepPitchFactor(tick: number): number {
   const step = Math.trunc(tick);

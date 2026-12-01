@@ -32,14 +32,12 @@ export { battleActionKeys, battleMeterRemaining, battlePathIcon, battlePeekData,
   type CheckKind };
 export { createBattleCheck, type BattleCheckView, type TimingGrade } from "./battle-checks";
 export { skillTrayPreview, type BattleSkillItem, type SkillTrayRenderView } from "./battle-skills";
-export {
-  battleCommandPreview, createBattlePeekCard, createBossIntentSticker, createCommandMenu,
+export { battleCommandPreview, createBattlePeekCard, createBossIntentSticker, createCommandMenu,
   createFeelingBubble, createFoeFormationHud, createPhase2Banner, createRewardSticker,
   createStatusPills, createWindUpBubbles, statusIconMarkup, type BattleAllyTargetItem,
   type BattleCommand, type BattleFoePlateItem, type BattleIntentItem, type BattleStatusPillView,
   type BattleTreatItem, type BossPhase2BannerView, type CommandMenuView, type FeelingBubbleView,
-  type RewardStickerView, type WindUpView,
-} from "./battle-overlays";
+  type RewardStickerView, type WindUpView } from "./battle-overlays";
 export type BattleHudView = {
   visible: boolean; energy: number; energyMax: number; magic?: number; magicMax?: number;
   level: number; calm: number; critterName: string;

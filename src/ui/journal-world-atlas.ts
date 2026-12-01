@@ -1,11 +1,10 @@
 import "./journal-world-atlas.css";
 import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
   modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
-import {
-  buildWorldAtlasShell, filterWorldAtlasEntries, focusNextAtlasGridCard, formatExploredAtlasCount,
-  isAtlasFocusable, isAtlasVisited, pickUnvisitedAtlasTarget, renderWorldAtlasBody,
-  stepWorldAtlasFilter, syncWorldAtlasTrigger, worldAtlasFilterOrder, type WorldAtlasFilter,
-} from "./journal-world-atlas-card";
+import { buildWorldAtlasShell, filterWorldAtlasEntries, focusNextAtlasGridCard,
+  formatExploredAtlasCount, isAtlasFocusable, isAtlasVisited, pickUnvisitedAtlasTarget,
+  renderWorldAtlasBody, stepWorldAtlasFilter, syncWorldAtlasTrigger, worldAtlasFilterOrder,
+  type WorldAtlasFilter } from "./journal-world-atlas-card";
 import { atlasRenderSignature, WORLD_ATLAS_COMPASS_MARKUP } from "./journal-world-atlas-detail";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type { StarGemEntry } from "../core/journal";
@@ -14,19 +13,15 @@ import type { WorldAtlasEntry, WorldAtlasSummary } from "../core/world-atlas";
 import { getVisitedAreas, subscribeVisitedAreas } from "../platform/visited-areas";
 export { filterWorldAtlasEntries, formatExploredAtlasCount, stepWorldAtlasFilter,
   WORLD_ATLAS_COMPASS_MARKUP, worldAtlasFilterOrder, type WorldAtlasFilter };
-export type JournalWorldAtlasOptions = {
-  onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
-  onClose?: () => void; onStep?: () => void; onFilterChange?: () => void;
-  onSelectTrack?: (track: JukeboxTrack) => void;
-};
-export type JournalWorldAtlasModal = {
-  overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
+export type JournalWorldAtlasOptions = { onBeforeOpen?: () => void;
+  onVisibilityChange?: (open: boolean) => void; onClose?: () => void; onStep?: () => void;
+  onFilterChange?: () => void; onSelectTrack?: (track: JukeboxTrack) => void; };
+export type JournalWorldAtlasModal = { overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
   open: (summary: WorldAtlasSummary | undefined, returnTarget?: HTMLElement | null,
     starGems?: readonly StarGemEntry[]) => void;
   sync: (summary: WorldAtlasSummary | undefined, starGems?: readonly StarGemEntry[]) => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
-  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
-};
+  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean; };
 /** Creates Fae & Jordan's illustrated 54-Area World Explorer Atlas modal in Fae's Journal. */
 export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
   JournalWorldAtlasModal {

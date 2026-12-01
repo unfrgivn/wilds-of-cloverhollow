@@ -84,7 +84,6 @@ export function segmentClear(area: Area, start: Point, end: Point): boolean {
   }
   return true;
 }
-
 export function validFollowerPoint(area: Area, point: Point, radius: number): boolean {
   return (
     pointInPolygon(point, area.walkable) &&
@@ -96,7 +95,6 @@ export function validFollowerPoint(area: Area, point: Point, radius: number): bo
     )
   );
 }
-
 // How much of the follower's body box its leader's box covers, when the
 // follower's feet are north of the leader's (drawn behind). Beside or in
 // front is zero.
@@ -115,7 +113,6 @@ export function hiddenFraction(
   const height = Math.max(0, bottom - top);
   return (width * height) / (followerBox.width * followerBox.height);
 }
-
 export function visibleFollowerSlot(
   area: Area,
   leader: Point,
@@ -199,7 +196,6 @@ export function visibleFollowerSlot(
     });
   });
 }
-
 // Where each member stands when the party is placed fresh (a new game, or a
 // door): member 0 at Fae's heel, member i at member i-1's. The chain stops at
 // the first member without a slot.
@@ -218,7 +214,6 @@ export function partySlots(
   }
   return slots;
 }
-
 export function spawnParty(
   world: World,
   ink: string,

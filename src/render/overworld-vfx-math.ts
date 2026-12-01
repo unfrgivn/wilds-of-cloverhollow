@@ -126,7 +126,6 @@ export function spawnNpcFootstepPuff(
     rotation: (stride * 0.9 + 0.5) % (Math.PI * 2),
   };
 }
-
 export function computeLanternMote(
   index: number,
   count: number,
@@ -157,7 +156,6 @@ export function computeLanternMote(
     alpha: (0.24 + 0.36 * twinkle) * blend,
   };
 }
-
 export function computeCompanionEmoteSpecs(
   petPos: Point | null,
   petHeight: number,

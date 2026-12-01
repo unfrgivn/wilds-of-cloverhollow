@@ -57,20 +57,15 @@ if (params.get("touch") === "1") mountTouchControls();
 const stage = document.createElement("div"); stage.className = "gallery-stage"; root.append(stage);
 const dialogue = createDialogueBox(stage); const credits = createCredits(root);
 const prompt = createPrompt(stage);
-declare global {
-  interface Window {
-    __stickerGallery: {
-      render: (view: DialogueView) => void; renderPrompt: (view: PromptView) => void;
-      renderCheck: (view: BattleCheckView | null) => void; renderState: () => void;
-    };
-  }
-}
+declare global { interface Window { __stickerGallery: {
+  render: (view: DialogueView) => void; renderPrompt: (view: PromptView) => void;
+  renderCheck: (view: BattleCheckView | null) => void; renderState: () => void;
+}; } }
 const state = params.get("state") ?? "short",
   creditsState = state === "credits" || state === "credits-short",
   creditsFixture = content.fixtures["new-game"];
 if (creditsFixture === undefined) throw new Error("Missing new-game fixture");
-const creditsBase = createState(content.world, creditsFixture);
-const atlasFiles = {
+const creditsBase = createState(content.world, creditsFixture), atlasFiles = {
   ...import.meta.glob<AtlasJson>("../../public/assets/characters/*/*.json",
     { eager: true, import: "default" }),
   ...import.meta.glob<AtlasJson>("../../public/assets/critters/*/*.json",
@@ -226,12 +221,10 @@ function renderGalleryState(): void {
   });
   if (!dialogueShown) dialogue.hide();
   else if (battleState) dialogue.render(galleryBattleDialogue(state, galleryTalk));
-  else if (gameView !== null) {
-    dialogue.render({
-      speaker: null, text: gameView.message, revealed: gameView.revealed,
-      choices: [], selected: -1, canAdvance: true,
-    });
-  } else dialogue.render(GALLERY_DIALOGUE_VIEWS[state] ?? GALLERY_DEFAULT_DIALOGUE);
+  else if (gameView !== null)
+    dialogue.render({ speaker: null, text: gameView.message, revealed: gameView.revealed,
+      choices: [], selected: -1, canAdvance: true });
+  else dialogue.render(GALLERY_DIALOGUE_VIEWS[state] ?? GALLERY_DEFAULT_DIALOGUE);
 }
 window.__stickerGallery = {
   render: (view) => dialogue.render(view), renderPrompt: (view) => prompt.render(view),

@@ -95,7 +95,6 @@ export class OverworldCritterAmbientLayer {
     for (const s of this.critterSprites) { s.body.destroy(); s.aura.destroy(); s.shadow.destroy(); }
     this.critterSprites = []; this.critterKeys = "";
   }
-
   mountAmbient(area: Area): void {
     for (const e of this.ambientSprites)
       { e.sprite.destroy(); e.shadow?.destroy(); e.glow?.destroy(); }
@@ -122,11 +121,9 @@ export class OverworldCritterAmbientLayer {
       return { flyer, sprite, shadow, glow };
     });
   }
-
   figures(): Rect[] {
     return spriteFigures(this.critterSprites.flatMap(({ body, aura }) => [body, aura]));
   }
-
   syncCritters(present: ReturnType<typeof presentCritters>): void {
     const keys = present.map((critter) => `${critter.key}=${critter.kind.id}`).join("|");
     if (keys === this.critterKeys) return;
@@ -147,7 +144,6 @@ export class OverworldCritterAmbientLayer {
       return { id: critter.key, body, aura, shadow };
     });
   }
-
   renderCritters(
     state: State,
     hasArea: boolean,
@@ -203,7 +199,6 @@ export class OverworldCritterAmbientLayer {
     }
     this.critterFrames = frames;
   }
-
   renderAmbient(state: State, area: Area, reducedMotion: boolean, tickOverride?: number): void {
     const sheet = Assets.get<Spritesheet>("ambient-sheet");
     const visible = state.battle === null && state.arcade === null;

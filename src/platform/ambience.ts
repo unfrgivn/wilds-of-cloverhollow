@@ -135,10 +135,8 @@ export function createAmbiencePlayer(
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(1, now + FADE_SEC);
     gain.connect(masterGain);
-
     const sources: AudioScheduledSourceNode[] = [];
     const nodes: AudioNode[] = [];
-
     const addPink = (): AudioBufferSourceNode => {
       const src = context.createBufferSource(); src.buffer = getPink(); src.loop = true;
       sources.push(src); return src;
@@ -156,11 +154,9 @@ export function createAmbiencePlayer(
       const lfo = context.createOscillator(); lfo.type = "sine";
       lfo.frequency.setValueAtTime(freq, now); sources.push(lfo); return [lfo, makeGain(depth)];
     };
-
     const bed: ActiveBed = {
       bed: kind, gain, sources, nodes, timer: null, accentSeed: 0, stopped: false,
     };
-
     if (kind === "town-breeze") {
       const src = addPink();
       src.connect(makeFilter("bandpass", 750, 0.7)).connect(makeGain(0.55)).connect(gain);
@@ -219,7 +215,6 @@ export function createAmbiencePlayer(
     }
     return bed;
   };
-
   const sync = (): void => {
     const now = context.currentTime;
     const targetGain = canRunAudio() && hasActiveLayer() ? mixGain : 0;

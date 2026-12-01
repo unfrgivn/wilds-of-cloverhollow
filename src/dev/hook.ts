@@ -120,9 +120,7 @@ export function installHook(deps: {
   settings: CloverhollowHook["settings"];
 }): void {
   const hook: CloverhollowHook = {
-    version: 1,
-    pause: () => deps.setPaused(true),
-    resume: () => deps.setPaused(false),
+    version: 1, pause: () => deps.setPaused(true), resume: () => deps.setPaused(false),
     isPaused: deps.paused,
     step: async (ticks) => {
       deps.setPaused(true);
@@ -154,10 +152,7 @@ export function installHook(deps: {
     getState: () => structuredClone(deps.get()),
     hash: () => stableHash(deps.get()),
     reset: async (options = {}) => {
-      deps.setPaused(true);
-      deps.input.clear();
-      await deps.reset(options);
-      deps.render();
+      deps.setPaused(true); deps.input.clear(); await deps.reset(options); deps.render();
     },
     renderInfo: deps.renderInfo, save: deps.save, boot: deps.boot, qa: deps.qa,
     ...(deps.navOverlay !== undefined ? { navOverlay: deps.navOverlay } : {}),

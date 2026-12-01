@@ -200,14 +200,12 @@ export class GuidingButterflyRenderer {
     this.twinkleSecondary.position.set(sample.x - 17, sample.y + 13);
     this.twinkleSecondary.scale.set(starBase * 0.82);
     this.twinkleSecondary.alpha = sample.twinkle * sample.alpha * 0.78;
-
     if (reducedMotion) {
       this.hideTrail();
       return;
     }
     this.updateDeterministicTrail(this.flight, nowMs, sample.alpha);
   }
-
   info(): GuidingButterflyRenderInfo | null {
     if (this.flight === null) return null;
     return {
@@ -218,16 +216,13 @@ export class GuidingButterflyRenderer {
       progress: Number((this.latestSample?.progress ?? 0).toFixed(3)),
     };
   }
-
   destroy(): void {
     this.clear();
     this.ownedTexture?.destroy(true);
   }
-
   private hideTrail(): void {
     for (const sprite of this.trail) sprite.visible = false;
   }
-
   private updateDeterministicTrail(
     flight: GuidingButterflyFlight,
     nowMs: number,

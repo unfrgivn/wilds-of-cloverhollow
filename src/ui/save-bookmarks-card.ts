@@ -123,7 +123,6 @@ export function viewSignature(
   return `${view.activeSlot}#${view.inputMode ?? "keyboard"}#${view.touchActive ? 1 : 0}#` +
     `${selectedSlot}#${pKind}#${statusText}#${slotsSig}`;
 }
-
 export function buildCardNodes(
   slot: SlotIndex, list: HTMLElement, onSelect: (slot: SlotIndex) => void,
   onAction: (slot: SlotIndex, action: CardAction, btn: HTMLButtonElement) => void,
@@ -194,7 +193,6 @@ export function buildCardNodes(
     occupiedActions, playBtn, copyBtn, eraseBtn, freshBtn,
   };
 }
-
 export function updateCardDom(
   nodes: CardNodes, entry: SaveBookmarkCardView, selected: SlotIndex,
 ): void {

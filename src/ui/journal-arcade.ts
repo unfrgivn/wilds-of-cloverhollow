@@ -1,5 +1,5 @@
 import "./journal-arcade.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   buildGameCard, formatValleyGameCardSummary, ledgerSignature, makeButton, makeSvg,
   summarizeFromView,
@@ -121,7 +121,7 @@ export function createJournalArcadeLedger(
       meter, "aria-label",
       `Valley Games stars: ${summary.starsEarned} of ${summary.starsTotal} stars earned`,
     );
-    meterFill.style.width = `${pct}%`; setText(meterText, `${pct}%`);
+    setStyle(meterFill, "width", `${pct}%`); setText(meterText, `${pct}%`);
 
     countPill.classList.toggle("is-complete", summary.allMastered);
     setText(countPill, summary.allMastered

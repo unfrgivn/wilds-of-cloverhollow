@@ -76,7 +76,6 @@ const summitScore: Score = {
         [43, 50], [42, 50], [40, 47], [48, 43], [47, 43], [45, 40], [38, 45], [38, 42],
         [48, 43], [50, 45], [47, 42], [40, 47], [45, 40], [48, 43], [38, 45], [43, 43],
       ], 12, 8, 6, 3) } ] };
-
 // 29. Taco: "Mateo's Fiesta Truck" — 120 BPM, 4/4 A major festive kitchen groove (16 bars)
 const tacoScore: Score = {
   bpm: 120, stepsPerBar: 16, bars: 16,
@@ -171,10 +170,7 @@ const tacoScore: Score = {
       ]) },
     { voice: "shaker", gain: 0.22, notes: pulseBars(16, 16, [
         [2, 78, 1, 0.34], [4, 82, 1, 0.42], [8, 76, 1, 0.32], [10, 80, 1, 0.38], [14, 84, 1, 0.4],
-      ]) },
-  ],
-};
-
+      ]) } ] };
 // 30. Festival: "Cloverhollow Jubilee" — 108 BPM, 4/4 D major / G major celebration (16 bars)
 const festivalScore: Score = {
   bpm: 108, stepsPerBar: 16, bars: 16,
@@ -255,5 +251,4 @@ const festivalScore: Score = {
       ], 16, 8, 6, 6, 0.6, 0.5) },
     { voice: "shaker", gain: 0.18, notes: pulseBars(16, 16, [
         [2, 78, 1, 0.3], [6, 82, 1, 0.36], [10, 78, 1, 0.28], [14, 84, 1, 0.34] ]) } ] };
-
 export const sanctuaryScores = { summit: summitScore, taco: tacoScore, festival: festivalScore };

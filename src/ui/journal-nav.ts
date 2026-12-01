@@ -121,7 +121,6 @@ export function createJournalNavController(host: JournalNavHost): {
     }
     return false;
   };
-
   const activateFocused = (): boolean => {
     if (host.book.hidden || host.hasOpenOverlay()) return false;
     const active = document.activeElement;
@@ -138,7 +137,6 @@ export function createJournalNavController(host: JournalNavHost): {
     return page === "notes" && target instanceof HTMLElement &&
       target.matches(JOURNAL_NOTES_HORIZONTAL_SELECTOR);
   };
-
   const handleKeydown = (event: KeyboardEvent): void => {
     if (host.book.hidden) return;
     if (
@@ -252,6 +250,5 @@ export function createJournalNavController(host: JournalNavHost): {
       if (prev !== undefined) host.setPage(prev);
     }
   };
-
   return { scrollActivePage, navigateFocus, activateFocused, handleKeydown };
 }

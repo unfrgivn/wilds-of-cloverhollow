@@ -1,5 +1,5 @@
 import "./journal-blessings.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { cycleIndex } from "./journal-nav";
 import {
   evaluateKeepsakeBlessingsFromIds, KEEPSAKE_BLESSING_IDS, keepsakeBlessingFor,
@@ -67,7 +67,7 @@ export function createBlessingPlaque(): JournalBlessingPlaque {
       root.hidden = false;
       setAttribute(root, "data-blessing", blessing.id);
       setAttribute(root, "data-category", blessing.category);
-      root.style.borderLeftColor = blessing.accent;
+      setStyle(root, "border-left-color", blessing.accent);
       starSlot.replaceChildren(createBlessingStarIcon(blessing.accent));
       setText(eyebrow, `DREAM BLESSING · ${blessing.category.toUpperCase()}`);
       setText(title, blessing.title);
@@ -130,7 +130,7 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
     inspector.hidden = false;
     setAttribute(inspector, "data-blessing", chosen.id);
     setAttribute(inspector, "data-category", chosen.category);
-    inspector.style.borderLeftColor = chosen.accent;
+    setStyle(inspector, "border-left-color", chosen.accent);
     inspectorStar.replaceChildren(createBlessingStarIcon(chosen.accent));
     setText(inspectorCat, chosen.category.toUpperCase());
     setText(inspectorTitle, chosen.title);
@@ -187,7 +187,7 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
       const progressLabel = formatBlessingsProgressLabel(summary.active, summary.total);
       setAttribute(meter, "aria-label", progressLabel);
       setAttribute(meter, "title", progressLabel);
-      meterFill.style.width = `${pct}%`;
+      setStyle(meterFill, "width", `${pct}%`);
 
       activeEntries = activeBlessings;
       if (selectedId !== null && !activeBlessings.some((e) => e.id === selectedId))
@@ -204,7 +204,7 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
             setAttribute(chip, "aria-pressed", String(selectedId === blessing.id));
             setAttribute(chip, "aria-label", `Inspect ${blessing.title}: ${blessing.effectNote}`);
             chip.title = `${blessing.title} — ${blessing.effectNote}`;
-            chip.style.setProperty("--blessing-accent", blessing.accent);
+            setStyle(chip, "--blessing-accent", blessing.accent);
             const dot = element("span", "journal-blessing-dot");
             dot.setAttribute("aria-hidden", "true");
             chip.append(dot, blessing.title);

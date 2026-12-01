@@ -20430,5 +20430,20 @@ Sound follow-ups from Milestone 37:
   SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 40/40 Chromium & 10/10 WebKit
   e2e (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 646: 6-File Journal Map, Shrine, Blessings, Passport & Save Bookmarks Zero-Churn `setStyle` Optimization (`journal-map-controls.ts`, `journal-map-objective.ts`, `encore-shrine-filters.ts`, `journal-blessings.ts`, `journal-treasures-mastery.ts`, `save-bookmarks-mastery.ts`) + Three Pure Zero-Cycle Headroom Splits off Top `254`-Line `src/` Modules (`src/ui/claw-geometry.ts`, `src/shell/tick-effects-eval.ts`, `src/render/overworld-vfx-puffs.ts`) (Elevation Track E19IJ) **Status:** ✅ Completed (2026-12-01)
+- Eliminates every direct inline `.style.` mutation across 6 UI sync modules by routing all style writes through zero-churn `setStyle(...)` from `./dom` (`0` direct `.style.` mutations remaining across all 6 files, permanently gated in `tests/unit/persistence/journal-albums.test.ts`):
+  - `src/ui/journal-map-controls.ts` (`125 < 130` lines): `star` and `item` `left`/`top` -> `setStyle(...)`.
+  - `src/ui/journal-map-objective.ts` (`118 < 126` lines): `root` `left`/`top` -> `setStyle(...)`.
+  - `src/ui/encore-shrine-filters.ts` (`154 < 160` lines): `fill` `width` -> `setStyle(...)`.
+  - `src/ui/journal-blessings.ts` (`224 < 230` lines): `root`/`inspector` `border-left-color`, `meterFill` `width`, and `chip` `--blessing-accent` -> `setStyle(...)`.
+  - `src/ui/journal-treasures-mastery.ts` (`188 < 190` lines): `fill` `width` -> `setStyle(...)`.
+  - `src/ui/save-bookmarks-mastery.ts` (`101 < 110` lines): `nodes.fill` `width` -> `setStyle(...)`.
+- Lands three pure zero-cycle headroom splits off top `254`-line `src/` modules with zero `vite.config.ts` edits, reference-identical (`===`) public re-exports, and zero behavioral, visual, save-version, or replay-hash shifts:
+  - Pure DOM-free zero-cycle `src/ui/claw-geometry.ts` (`135 < 145` lines, auto-routed cleanly into `ui-minigames`), slimming `src/ui/claw-layout.ts` (`254 -> 130 < 135` lines) while re-exporting `clawLook`, `floorPoint`, `restTop`, `markerAt`, and all geometry types identically (`===`).
+  - Pure DOM-free zero-cycle `src/shell/tick-effects-eval.ts` (`98 < 110` lines), slimming `src/shell/tick-effects.ts` (`254 -> 163 < 165` lines) while re-exporting `SwallowButton`, `PostStepInput`, `overworldCelebrationBurstForTick`, `resetPushablePointForTick`, `ClubhouseActivitySnapshot`, `snapshotClubhouseActivity`, and `clubhouseCloseBurstKind` identically (`===`).
+  - Pure Pixi-free & DOM-free zero-cycle `src/render/overworld-vfx-puffs.ts` (`144 < 155` lines, auto-routed cleanly into `render-engine`), slimming `src/render/overworld-vfx-math.ts` (`254 -> 127 < 130` lines) while re-exporting `PET_REACTION_DURATION`, `PET_SPARKLE_TINTS`, `LANTERN_MOTE_COUNT`, `LANTERN_MOTE_TINTS`, `SURFACE_PUFFS`, `FootstepPuff`, `CompanionEmoteSpec`, `facingBackVector`, `spawnFootstepPuffs`, `spawnNpcFootstepPuff`, and `computeLanternMote` identically (`===`).
+- Evidence: folded directly into domain suites (`tests/unit/persistence/journal-albums.test.ts`, `tests/unit/economy/minigames.test.ts`, `tests/unit/platform/shell-lifecycle.test.ts`, `tests/unit/platform/render-camera.test.ts`, plus Chromium + WebKit `minigames`, `save-slots`, `overworld-traversal`, and `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `425/425` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.23 kB < 360 kB`, max app chunk `render-engine` `435.09 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 59/59 Chromium & WebKit (`minigames`, `save-slots`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

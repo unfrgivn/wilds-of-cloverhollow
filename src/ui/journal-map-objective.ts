@@ -1,4 +1,4 @@
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -111,8 +111,8 @@ export function createMapStoryBeacon(): {
       setAttribute(root, "aria-label", label);
       setAttribute(root, "title", label);
       root.classList.toggle("is-same-land", sameLand);
-      root.style.left = `${(target.land.x / 2400) * 100}%`;
-      root.style.top = `${(target.land.y / 1610) * 100}%`;
+      setStyle(root, "left", `${(target.land.x / 2400) * 100}%`);
+      setStyle(root, "top", `${(target.land.y / 1610) * 100}%`);
     },
   };
 }

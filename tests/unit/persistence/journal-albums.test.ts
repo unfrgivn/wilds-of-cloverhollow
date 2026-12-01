@@ -3499,5 +3499,22 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(gemsM645).toContain(
       'setAttribute(geode, "title", `Rainbow Geode charge: ${gemsOf} (${pct}%)`);',
     );
+
+    // Milestone 646 / Track E19IJ: 6-file Journal Map, Shrine, Blessings, Passport & Save
+    // Bookmarks zero-churn setStyle optimization (zero direct `.style.` mutations remaining).
+    const setStyleTargets: readonly (readonly [string, number])[] = [
+      ["src/ui/journal-map-controls.ts", 130],
+      ["src/ui/journal-map-objective.ts", 126],
+      ["src/ui/encore-shrine-filters.ts", 160],
+      ["src/ui/journal-blessings.ts", 230],
+      ["src/ui/journal-treasures-mastery.ts", 190],
+      ["src/ui/save-bookmarks-mastery.ts", 110],
+    ];
+    for (const [file, maxLines] of setStyleTargets) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThan(maxLines);
+      expect(src, `${file} setStyle call`).toContain("setStyle(");
+      expect(src, `${file} zero direct .style.`).not.toContain(".style.");
+    }
   });
 });

@@ -1,6 +1,6 @@
 import "./gem-toast.css";
 import type { StarGemEntry, StarGemId } from "../core/journal-progress";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createPausableToastTimer } from "./toast-pause";
 
 export const GEM_TOAST_DURATION_MS = 3800;
@@ -62,7 +62,7 @@ function buildGeodePips(
       : "gem-toast-pip is-missing";
     setAttribute(pip, "aria-hidden", "true");
     setAttribute(pip, "data-gem-pip", gem.id);
-    if (gem.found) pip.style.setProperty("--pip-color", gem.color);
+    if (gem.found) setStyle(pip, "--pip-color", gem.color);
     return pip;
   });
 }
@@ -92,7 +92,7 @@ export function createGemToast(root: HTMLElement): GemToast {
   let active: StarGemEntry | null = null;
   const hideNow = (): void => {
     active = null; toast.hidden = true;
-    toast.removeAttribute("data-gem-id"); toast.style.removeProperty("--gem-accent");
+    toast.removeAttribute("data-gem-id"); setStyle(toast, "--gem-accent", "");
     emblemWrap.replaceChildren(); pips.replaceChildren();
     count.hidden = true; count.classList.remove("is-complete");
     pips.hidden = true; pips.classList.remove("is-complete");
@@ -107,7 +107,7 @@ export function createGemToast(root: HTMLElement): GemToast {
     const { entry, progress } = next;
     active = entry;
     setAttribute(toast, "data-gem-id", entry.id);
-    toast.style.setProperty("--gem-accent", entry.color);
+    setStyle(toast, "--gem-accent", entry.color);
     emblemWrap.replaceChildren(buildCrystalSvg(entry.color));
     if (progress !== undefined) {
       const complete = progress.total > 0 && progress.found >= progress.total;

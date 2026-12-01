@@ -39,8 +39,12 @@ import {
   storySoFar as storySoFarDirect,
 } from "../../../src/core/journal-story-summary";
 import { jukeboxTracks, type JukeboxTrack } from "../../../src/core/music";
+import * as ribbonsMod from "../../../src/core/ribbons";
+import * as ribbonsMasteryMod from "../../../src/core/ribbons-mastery";
 import * as ribbonsSpecsMod from "../../../src/core/ribbons-specs";
 import * as ribbonsTypesMod from "../../../src/core/ribbons-types";
+import { makeSliderButton } from "../../../src/ui/journal-options";
+import { makeSliderButton as makeSliderButtonDirect } from "../../../src/ui/journal-options-dom";
 import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import {
   createJukeboxFavoritesController,
@@ -3516,5 +3520,35 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       expect(src, `${file} setStyle call`).toContain("setStyle(");
       expect(src, `${file} zero direct .style.`).not.toContain(".style.");
     }
+
+    // Milestone 649 / Track E19IL: Pure zero-cycle ribbons-mastery.ts & journal-options-dom.ts
+    // headroom splits with reference-identical (===) public re-exports and chunk routing.
+    expect(ribbonsMod.evaluateExpansionMastery).toBe(ribbonsMasteryMod.evaluateExpansionMastery);
+    expect(ribbonsMod.countEncoreTrophies).toBe(ribbonsMasteryMod.countEncoreTrophies);
+    expect(ribbonsMod.countDecorCustomizations).toBe(ribbonsMasteryMod.countDecorCustomizations);
+    expect(ribbonsMod.countSolvedPuzzles).toBe(ribbonsMasteryMod.countSolvedPuzzles);
+    const ribbonsM649 = readFileSync("src/core/ribbons.ts", "utf8");
+    const ribbonsMasteryM649 = readFileSync("src/core/ribbons-mastery.ts", "utf8");
+    expect(ribbonsM649.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(ribbonsMasteryM649.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(ribbonsMasteryM649).not.toMatch(/from\s+["']\.\/ribbons["']/);
+    expect(ribbonsM649).toContain('from "./ribbons-mastery"');
+    const matchedRibbonsMastery = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/ribbons-mastery.ts"));
+    expect(matchedRibbonsMastery?.name).toBe("core-engine");
+
+    expect(makeSliderButton).toBe(makeSliderButtonDirect);
+    const journalOptsM649 = readFileSync("src/ui/journal-options.ts", "utf8");
+    const journalOptsDomM649 = readFileSync("src/ui/journal-options-dom.ts", "utf8");
+    expect(journalOptsM649.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(journalOptsDomM649.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(journalOptsDomM649).not.toMatch(/from\s+["']\.\/journal-options["']/);
+    expect(journalOptsM649).toContain('from "./journal-options-dom"');
+    expect(journalOptsDomM649).not.toContain(".style.");
+    const matchedOptionsDom = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-options-dom.ts"));
+    expect(matchedOptionsDom?.name).toBe("ui-journal-modals");
   });
 });

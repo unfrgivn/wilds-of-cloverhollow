@@ -1,5 +1,5 @@
 import "./journal-jukebox-visualizer.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { trackTitles, type JukeboxTrack } from "../core/music";
 import { scoreLinerNote } from "../platform/score-liner-notes";
 
@@ -69,7 +69,7 @@ export function createJukeboxNowEnhancer(
   const bars: HTMLSpanElement[] = [];
   for (let i = 0; i < JUKEBOX_VIZ_BAR_COUNT; i += 1) {
     const bar = element("span", "journal-jukebox-viz-bar", viz);
-    bar.style.setProperty("--bar-h", `${RESTING_HEIGHTS[i] ?? 48}%`);
+    setStyle(bar, "--bar-h", `${RESTING_HEIGHTS[i] ?? 48}%`);
     bars.push(bar);
   }
   const tempo = element("span", "journal-jukebox-tempo", studio);
@@ -94,14 +94,14 @@ export function createJukeboxNowEnhancer(
     const profile = jukeboxVizProfile(activeTrack);
     setAttribute(viz, "data-bpm", String(profile.bpm));
     setAttribute(viz, "data-active", String(profile.active));
-    viz.style.setProperty("--jukebox-beat-ms", `${profile.beatMs > 0 ? profile.beatMs : 550}ms`);
+    setStyle(viz, "--jukebox-beat-ms", `${profile.beatMs > 0 ? profile.beatMs : 550}ms`);
     for (let i = 0; i < bars.length; i += 1) {
       const bar = bars[i];
       if (bar === undefined) continue;
-      bar.style.setProperty("--bar-h", `${profile.heights[i] ?? 48}%`);
+      setStyle(bar, "--bar-h", `${profile.heights[i] ?? 48}%`);
       const delay = profile.beatMs > 0
         ? -Math.round((i / JUKEBOX_VIZ_BAR_COUNT) * profile.beatMs) : 0;
-      bar.style.setProperty("--bar-delay", `${delay}ms`);
+      setStyle(bar, "--bar-delay", `${delay}ms`);
     }
     if (activeTrack !== null) {
       const note = scoreLinerNote(activeTrack);

@@ -1,5 +1,5 @@
 import "./blessing-toast.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createPausableToastTimer } from "./toast-pause";
 import type { KeepsakeBlessingEntry, KeepsakeBlessingSummary } from "../core/blessings";
 import type { KeepsakeId } from "../core/journal";
@@ -67,7 +67,7 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
   const hideNow = (): void => {
     active = null; toast.hidden = true;
     toast.removeAttribute("data-blessing-id");
-    toast.style.removeProperty("--blessing-accent");
+    setStyle(toast, "--blessing-accent", "");
     count.hidden = true; count.classList.remove("is-complete");
     setText(count, ""); setText(title, ""); setText(effect, "");
   };
@@ -81,7 +81,7 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
     const { entry, progress } = next;
     active = entry;
     setAttribute(toast, "data-blessing-id", entry.id);
-    toast.style.setProperty("--blessing-accent", entry.accent);
+    setStyle(toast, "--blessing-accent", entry.accent);
     emblemWrap.replaceChildren(blessingToastStarSvg(entry.accent));
     if (progress !== undefined) {
       const complete = progress.total > 0 && progress.active >= progress.total;

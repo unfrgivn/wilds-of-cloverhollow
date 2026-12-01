@@ -1,6 +1,6 @@
 import "./ribbon-toast.css";
 import "./ribbon-toast-polish.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createMeritRibbonEmblem } from "./journal-ribbons";
 import { createPausableToastTimer } from "./toast-pause";
 import type { MeritRibbonEntry, MeritRibbonId } from "../core/ribbons";
@@ -52,7 +52,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
   const hideNow = (): void => {
     active = null; toast.hidden = true;
     toast.removeAttribute("data-ribbon-id");
-    toast.style.removeProperty("--ribbon-accent");
+    setStyle(toast, "--ribbon-accent", "");
     count.hidden = true; count.classList.remove("is-complete"); setText(count, "");
   };
 
@@ -66,7 +66,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
     const earnedRibbon: MeritRibbonEntry = ribbon.earned ? ribbon : { ...ribbon, earned: true };
     active = earnedRibbon;
     setAttribute(toast, "data-ribbon-id", earnedRibbon.id);
-    toast.style.setProperty("--ribbon-accent", earnedRibbon.color);
+    setStyle(toast, "--ribbon-accent", earnedRibbon.color);
     emblemWrap.replaceChildren(createMeritRibbonEmblem(earnedRibbon));
     if (progress !== undefined) {
       const badge = formatRibbonToastProgress(progress);

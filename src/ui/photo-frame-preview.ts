@@ -5,7 +5,7 @@ import {
   subscribePostcardFrame,
   type PostcardFrameId,
 } from "../platform/postcard-frames";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 
 export type PhotoFramePreview = {
   root: HTMLDivElement;
@@ -67,10 +67,10 @@ export function createPhotoFramePreview(rootParent: HTMLElement): PhotoFramePrev
     const captionText = formatPhotoFrameCaption(trimmedArea, frame);
     root.hidden = false;
     setAttribute(root, "data-frame", frame);
-    root.style.setProperty("--photo-frame-paper", spec.paper);
-    root.style.setProperty("--photo-frame-swatch", spec.swatch);
-    root.style.setProperty("--photo-frame-accent", spec.accent);
-    root.style.setProperty("--photo-frame-ink", spec.ink);
+    setStyle(root, "--photo-frame-paper", spec.paper);
+    setStyle(root, "--photo-frame-swatch", spec.swatch);
+    setStyle(root, "--photo-frame-accent", spec.accent);
+    setStyle(root, "--photo-frame-ink", spec.ink);
     setAttribute(tag, "aria-label", `Postcard frame preview: ${captionText}`);
     setText(caption, captionText);
   };

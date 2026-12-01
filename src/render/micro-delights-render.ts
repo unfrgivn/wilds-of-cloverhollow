@@ -163,15 +163,25 @@ export class MicroDelightsRenderer {
         if (!frame.active) continue;
         remaining.push(skip);
         for (const r of frame.ripples) {
-          this.pebbleGraphic.ellipse(r.x, r.y, r.radius, r.radius * 0.48)
-            .stroke({ color: 0xfdf7e4, width: 1.8, alpha: r.alpha });
-          if (r.radius > 10) {
-            this.pebbleGraphic.ellipse(r.x, r.y, r.radius * 0.62, r.radius * 0.3)
-              .stroke({ color: 0x7fd4e6, width: 1.2, alpha: r.alpha * 0.72 });
+          const rx = r.radius * 1.45;
+          const ry = rx * 0.48;
+          const vis = Math.min(1, Math.pow(Math.max(0, r.alpha) / 0.65, 0.55));
+          this.pebbleGraphic.ellipse(r.x, r.y + 0.8, rx + 2.2, ry + 1.1)
+            .stroke({ color: 0x0f4d66, width: 3.2, alpha: vis * 0.68 });
+          this.pebbleGraphic.ellipse(r.x, r.y, rx, ry)
+            .stroke({ color: 0xfffef4, width: 3.0, alpha: vis * 0.96 });
+          if (r.radius > 6) {
+            this.pebbleGraphic.ellipse(r.x, r.y + 0.5, rx * 0.58 + 1.2, ry * 0.58 + 0.6)
+              .stroke({ color: 0x165f7a, width: 2.2, alpha: vis * 0.56 });
+            this.pebbleGraphic.ellipse(r.x, r.y, rx * 0.56, ry * 0.56)
+              .stroke({ color: 0x98eeff, width: 2.2, alpha: vis * 0.92 });
           }
         }
         for (const d of frame.droplets) {
-          this.pebbleGraphic.circle(d.x, d.y, 2.2).fill({ color: 0xebfaff, alpha: d.alpha });
+          this.pebbleGraphic.circle(d.x, d.y + 0.8, 3.6)
+            .fill({ color: 0x165e78, alpha: Math.min(0.72, d.alpha * 0.95) });
+          this.pebbleGraphic.circle(d.x, d.y, 2.7)
+            .fill({ color: 0xf4fcff, alpha: Math.min(1, d.alpha * 1.25) });
         }
         if (frame.stone !== null) {
           this.pebbleGraphic.ellipse(frame.stone.x, frame.stone.y + 1, 4.2, 2.1)

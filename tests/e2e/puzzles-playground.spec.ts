@@ -1233,8 +1233,18 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         expect(readyInfo.prompt.visible).toBe(true);
         expect(readyInfo.prompt.label).toBe("SKIP");
         expect(readyInfo.microDelights.activeSkips).toBe(0);
-        await expect(page.locator(".sticker-prompt")).toBeVisible();
-        await expect(page.locator(".sticker-prompt")).toContainText("SKIP");
+        const promptEl = page.locator(".sticker-prompt");
+        await expect(promptEl).toBeVisible();
+        await expect(promptEl).toContainText("SKIP");
+        await expect(promptEl).toHaveAttribute("role", "button");
+        await expect(promptEl).toHaveAttribute("tabindex", "0");
+        await expect(promptEl).toHaveAttribute("title", "SKIP — Click or press Enter");
+
+        // Verify SKIP prompt floats cleanly above Fae's crown/torso (tip lifted 144 world px
+        // above feet; pill bottom sits at least 40 CSS px above the lifted arrow tip).
+        const promptBox = await promptEl.boundingBox();
+        if (promptBox === null) throw new Error("Expected SKIP prompt bounding box");
+        expect(promptBox.y + promptBox.height).toBeLessThan(readyInfo.prompt.y - 38);
 
         // Press real Enter to skip a flat stone across Willowbrook, then step 23 ticks.
         await tapKey(page, "Enter", 2);
@@ -1247,18 +1257,20 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
           testInfo.project.name === "chromium"
         ) {
           await page.screenshot({
-            path: "art/review/m634-valley-pebble-skip-1280.jpg",
+            path: "art/review/m636-pebble-skip-polish-1280.jpg",
             type: "jpeg",
             quality: 90,
           });
         }
 
-        // Complete the 54-tick skip cleanly and verify Reduced Motion still emits calm ripple.
+        // Complete the 54-tick skip cleanly and verify focused .sticker-prompt Space activation
+        // plus Reduced Motion calm ripple emission.
         await step(page, 40);
         expect((await renderInfo(page)).microDelights.activeSkips).toBe(0);
 
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await tapKey(page, "Enter", 2);
+        await promptEl.focus();
+        await page.keyboard.press("Space");
         await step(page, 14);
         expect((await renderInfo(page)).microDelights.activeSkips).toBeGreaterThanOrEqual(1);
         expect(errors).toEqual([]);

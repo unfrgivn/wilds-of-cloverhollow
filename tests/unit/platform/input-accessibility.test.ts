@@ -138,6 +138,7 @@ import {
   gridIcon as gridIconDirect,
   weatherSkyIcon as weatherSkyIconDirect,
 } from "../../../src/ui/postcard-icons";
+import { createPrompt } from "../../../src/ui/sticker-prompts";
 import {
   fluteIcon,
   journalIcon,
@@ -2580,6 +2581,198 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/hud-hints-model.ts"));
     expect(matchedHudHintsModel?.name).toBe("ui-overlays");
+
+    // Milestone 636: Permanent 100% (6-of-6) whole-repo custom role="button" keyboard-operability
+    // gate across ALL src/**/*.ts files declaring role="button".
+    const roleButtonRe = /role(?:[",:\s]+)"button"/;
+    const roleButtonFiles: string[] = [];
+    for (const file of walkTs("src").sort()) {
+      const code = stripComments(readFileSync(file, "utf8"));
+      if (!roleButtonRe.test(code)) continue;
+      roleButtonFiles.push(file);
+      const hasTabIndex = /\btabIndex\s*=\s*0\b|["']tabindex["']/.test(code);
+      const hasKeyActivate =
+        /addEventListener\(\s*["']keydown["']/.test(code) &&
+        (/(?:Enter|Space|["'] ["'])/.test(code) || /isModalActivateKey/.test(code));
+      if (!hasTabIndex || !hasKeyActivate) {
+        violations.push(`${file}:role-button-keyboard`);
+      }
+    }
+    expect(roleButtonFiles.length).toBeGreaterThanOrEqual(6);
+    for (const expectedFile of [
+      "src/ui/battle.ts",
+      "src/ui/credits.ts",
+      "src/ui/hud-hints.ts",
+      "src/ui/journal-map-controls.ts",
+      "src/ui/journal-shelves-slots.ts",
+      "src/ui/sticker-prompts.ts",
+    ]) {
+      expect(roleButtonFiles).toContain(expectedFile);
+    }
+
+    // Direct runtime verification of createPrompt (src/ui/sticker-prompts.ts) keyboard
+    // operability, OS-modifier/repeat safety, and zero-churn title lifecycle.
+    type MiniKeyEvent = {
+      key: string;
+      code: string;
+      repeat: boolean;
+      ctrlKey: boolean;
+      metaKey: boolean;
+      altKey: boolean;
+      preventDefault: () => void;
+      stopPropagation: () => void;
+    };
+    class MiniNode {
+      className = "";
+      hidden = false;
+      tabIndex = -1;
+      textContent: string | null = "";
+      offsetWidth = 84;
+      offsetHeight = 32;
+      style: Record<string, string> = { cssText: "", left: "", top: "", transform: "" };
+      dataset: Record<string, string> = {};
+      private readonly attrs = new Map<string, string>();
+      private readonly classes = new Set<string>();
+      private readonly listeners = new Map<string, ((ev: MiniKeyEvent) => void)[]>();
+      readonly children: MiniNode[] = [];
+      readonly classList = {
+        add: (...names: string[]) => { for (const n of names) this.classes.add(n); },
+        remove: (...names: string[]) => { for (const n of names) this.classes.delete(n); },
+        toggle: (name: string, force?: boolean) => {
+          const next = force ?? !this.classes.has(name);
+          if (next) this.classes.add(name);
+          else this.classes.delete(name);
+          return next;
+        },
+      };
+      setAttribute(name: string, value: string): void { this.attrs.set(name, value); }
+      getAttribute(name: string): string | null { return this.attrs.get(name) ?? null; }
+      removeAttribute(name: string): void { this.attrs.delete(name); }
+      hasAttribute(name: string): boolean { return this.attrs.has(name); }
+      append(...nodes: MiniNode[]): void { this.children.push(...nodes); }
+      addEventListener(type: string, fn: (ev: MiniKeyEvent) => void): void {
+        this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]);
+      }
+      dispatch(type: string, ev: MiniKeyEvent): void {
+        for (const fn of this.listeners.get(type) ?? []) fn(ev);
+      }
+      getBoundingClientRect(): { left: number; top: number; width: number; height: number } {
+        return { left: 0, top: 0, width: 2, height: 2 };
+      }
+      cloneNode(): MiniNode { return new MiniNode(); }
+    }
+    class MiniSvgPath extends MiniNode {
+      override cloneNode(): MiniSvgPath { return new MiniSvgPath(); }
+    }
+    const createdDivs: MiniNode[] = [];
+    const prevWindow = globalThis.window;
+    const prevDocument = globalThis.document;
+    const prevSvgPath = globalThis.SVGPathElement;
+    const prevGetComputedStyle = globalThis.getComputedStyle;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { innerWidth: 1280, innerHeight: 720, addEventListener: () => undefined },
+    });
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        createElement: (tag: string) => {
+          const node = new MiniNode();
+          if (tag === "div") createdDivs.push(node);
+          return node;
+        },
+        createElementNS: (_ns: string, tag: string) =>
+          tag === "path" ? new MiniSvgPath() : new MiniNode(),
+        fonts: { addEventListener: () => undefined },
+      },
+    });
+    Object.defineProperty(globalThis, "SVGPathElement", {
+      configurable: true,
+      value: MiniSvgPath,
+    });
+    Object.defineProperty(globalThis, "getComputedStyle", {
+      configurable: true,
+      value: () => ({
+        paddingTop: "0px", paddingRight: "0px", paddingBottom: "0px", paddingLeft: "0px",
+      }),
+    });
+    try {
+      const root = document.createElement("div");
+      const promptCtrl = createPrompt(root);
+      const promptNode = createdDivs[1];
+      if (promptNode === undefined) throw new Error("Expected created prompt node");
+      let activations = 0;
+      promptCtrl.onActivate(() => { activations += 1; });
+      expect(promptNode.getAttribute("role")).toBe("button");
+      expect(promptNode.tabIndex).toBe(0);
+      expect(promptNode.hidden).toBe(true);
+
+      const fireKey = (patch: Partial<MiniKeyEvent>): { prevented: boolean; stopped: boolean } => {
+        let prevented = false;
+        let stopped = false;
+        promptNode.dispatch("keydown", {
+          key: "Enter",
+          code: "Enter",
+          repeat: false,
+          ctrlKey: false,
+          metaKey: false,
+          altKey: false,
+          preventDefault: () => { prevented = true; },
+          stopPropagation: () => { stopped = true; },
+          ...patch,
+        });
+        return { prevented, stopped };
+      };
+
+      // Hidden prompt ignores activation.
+      expect(fireKey({})).toEqual({ prevented: false, stopped: false });
+      expect(activations).toBe(0);
+
+      promptCtrl.render({ label: "SKIP", x: 520, y: 360, visible: true });
+      expect(promptNode.hidden).toBe(false);
+      expect(promptNode.getAttribute("aria-label")).toBe("SKIP");
+      expect(promptNode.getAttribute("title")).toBe("SKIP — Click or press Enter");
+
+      expect(fireKey({ key: "Enter", code: "Enter" })).toEqual({ prevented: true, stopped: true });
+      expect(activations).toBe(1);
+      expect(fireKey({ key: " ", code: "Space" })).toEqual({ prevented: true, stopped: true });
+      expect(activations).toBe(2);
+      expect(fireKey({ key: "", code: "Space" })).toEqual({ prevented: true, stopped: true });
+      expect(activations).toBe(3);
+
+      // Held repeat and OS-modifier chords are ignored cleanly.
+      expect(fireKey({ repeat: true })).toEqual({ prevented: false, stopped: false });
+      expect(fireKey({ ctrlKey: true })).toEqual({ prevented: false, stopped: false });
+      expect(fireKey({ metaKey: true })).toEqual({ prevented: false, stopped: false });
+      expect(fireKey({ altKey: true })).toEqual({ prevented: false, stopped: false });
+      expect(fireKey({ key: "Escape", code: "Escape" })).toEqual({
+        prevented: false,
+        stopped: false,
+      });
+      expect(activations).toBe(3);
+
+      // Hiding clears both aria-label and title cleanly and blocks key activation.
+      promptCtrl.render({ label: "", x: 0, y: 0, visible: false });
+      expect(promptNode.hidden).toBe(true);
+      expect(promptNode.getAttribute("aria-label")).toBeNull();
+      expect(promptNode.getAttribute("title")).toBeNull();
+      expect(fireKey({ key: "Enter", code: "Enter" })).toEqual({
+        prevented: false,
+        stopped: false,
+      });
+      expect(activations).toBe(3);
+    } finally {
+      Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevDocument });
+      Object.defineProperty(globalThis, "SVGPathElement", {
+        configurable: true,
+        value: prevSvgPath,
+      });
+      Object.defineProperty(globalThis, "getComputedStyle", {
+        configurable: true,
+        value: prevGetComputedStyle,
+      });
+    }
 
     expect(violations).toEqual([]);
   });

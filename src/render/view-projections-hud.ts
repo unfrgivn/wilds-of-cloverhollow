@@ -16,6 +16,8 @@ export type DialogueRenderInfo = {
   length: number; choices: string[]; selected: number;
 };
 
+export const PEBBLE_SKIP_PROMPT_LIFT_Y = 144;
+
 /** Projects the active overworld interaction prompt into CSS screen coordinates. */
 export function computePromptScreenView(
   world: World, state: State, camera: Point | undefined,
@@ -49,7 +51,9 @@ export function computePromptScreenView(
     if (companion !== null) return show("PET", { x: companion.x, y: companion.y });
   } else if (companion !== null || restSpot !== null) return hidden;
   const skipSpot = findPebbleSkipSpot(world, state);
-  if (skipSpot !== null) return show("SKIP", { x: skipSpot.x, y: skipSpot.y });
+  if (skipSpot !== null) {
+    return show("SKIP", { x: skipSpot.x, y: skipSpot.y - PEBBLE_SKIP_PROMPT_LIFT_Y });
+  }
   const critter = touchUi ? findNearbySanctuaryCritter(world, state) : null;
   return critter !== null ? show("PET", critter.point) : hidden;
 }

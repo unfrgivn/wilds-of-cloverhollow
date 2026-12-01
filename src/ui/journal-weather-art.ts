@@ -68,7 +68,7 @@ const EMBLEM_MARKUP: Readonly<Record<CozyWeatherMode, string>> = {
 
 const COMPANION_PLAY_NOTES: Readonly<Record<CozyWeatherMode, string>> = {
   clear: "Fae & friends stroll calmly (try an active sky for playful reactions!).",
-  auto: "Maddie, Sue & Jordan play with petals, rain, snow & fireflies outdoors!",
+  auto: "Maddie, Sue, Jordan & pets play with petals, rain, snow, fireflies & starlight!",
   sunshower: "Sue & friends splash and puddle-tap with aqua raindrop sparkles!",
   "breeze-petals": "Maddie & friends swat floating cherry petals with pink sparkles!",
   "snow-flurry": "Jordan & friends hop to catch alpine snowflakes with ice-blue glints!",

@@ -3435,7 +3435,9 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const matchedEncoreCard = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-encore-card.ts"));
-    // Milestone 635 / Track E19IF: Zero-cycle journal-badges-shell.ts headroom split
+    expect(matchedEncoreCard?.name).toBe("ui-journal-modals");
+
+    // Milestone 637 / Track E19IF: Zero-cycle journal-badges-shell.ts headroom split
     // off 259-line journal-badges.ts routed cleanly into ui-journal-modals alongside
     // existing zero-cycle journal-badges-card.ts (<= 245 lines, M576 tooltips intact).
     const badgesM635 = readFileSync("src/ui/journal-badges.ts", "utf8");
@@ -3457,5 +3459,26 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-badges-card.ts"));
     expect(matchedBadgesCard?.name).toBe("ui-journal-modals");
+
+    // Milestone 639: Ranger Fern's Sky Almanac 6-mode card & control tooltips + starlight note.
+    const weatherM637 = readFileSync("src/ui/journal-weather.ts", "utf8");
+    const weatherArtM637 = readFileSync("src/ui/journal-weather-art.ts", "utf8");
+    expect(weatherM637.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(weatherM637.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(weatherArtM637.trimEnd().split("\n").length).toBeLessThan(142);
+    expect(weatherArtM637.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(weatherM637).toContain(
+      "`${weatherModeLabel(mode)} (${idx + 1}) — ${MODE_META[mode].sub}`",
+    );
+    expect(weatherM637).toContain("` · ${weatherBattleForecastNote(mode)}`");
+    expect(weatherM637).toContain(
+      'resetBtn.title = "Reset sky weather to Auto biome schedule (R)";',
+    );
+    expect(weatherM637).toContain(
+      'treasuresBtn.title = "Open Ranger Fern\'s Valley Sky Almanac";',
+    );
+    expect(weatherArtM637).toContain(
+      '"Maddie, Sue, Jordan & pets play with petals, rain, snow, fireflies & starlight!"',
+    );
   });
 });

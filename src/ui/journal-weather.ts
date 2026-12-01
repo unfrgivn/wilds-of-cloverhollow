@@ -55,7 +55,7 @@ export function createJournalWeatherAlmanac(options?: {
   const title = element("h3", "journal-weather-title"); title.textContent = "VALLEY SKY ALMANAC";
   const activePill = element("span", "journal-weather-pill");
   const resetBtn = makeButton("journal-weather-reset", "Return to Auto Biome Cycle", "↺ Auto");
-  resetBtn.title = "Return to Auto Biome Cycle (R)"; resetBtn.hidden = true;
+  resetBtn.title = "Reset sky weather to Auto biome schedule (R)"; resetBtn.hidden = true;
   const curator = createPortraitMedallion("fern", "happy",
     { size: 34, className: "journal-weather-curator" });
   titleWrap.append(curator, createWeatherEmblem("auto"), title, activePill, resetBtn);
@@ -67,8 +67,9 @@ export function createJournalWeatherAlmanac(options?: {
   COZY_WEATHER_MODES.forEach((mode, idx) => {
     const btn = makeButton("journal-weather-option");
     setAttribute(btn, "data-weather-mode", mode); setAttribute(btn, "aria-pressed", "false");
-    btn.title = mode === "auto"
-      ? "Auto Biome Cycle (1 / R)" : `${weatherModeLabel(mode)} (${idx + 1})`;
+    btn.title =
+      `${weatherModeLabel(mode)} (${idx + 1}) — ${MODE_META[mode].sub}` +
+      ` · ${weatherBattleForecastNote(mode)}`;
     const copy = element("span", "journal-weather-option-copy");
     element("span", "journal-weather-option-label", copy).textContent = weatherModeLabel(mode);
     element("span", "journal-weather-option-sub", copy).textContent = MODE_META[mode].sub;
@@ -92,6 +93,7 @@ export function createJournalWeatherAlmanac(options?: {
   const playVal = makeEffectRow(effectsCard, "Party Play");
   const treasuresBtn = makeButton("journal-weather-btn",
     "Open Valley Sky Almanac", "☀ Sky Almanac");
+  treasuresBtn.title = "Open Ranger Fern's Valley Sky Almanac";
   let openState = false; let returnFocusEl: HTMLElement | null = null;
   const selectMode = (mode: CozyWeatherMode): void => {
     if (getCozyWeatherMode() !== mode) { setCozyWeatherMode(mode); options?.onSelectMode?.(mode); }

@@ -1556,8 +1556,16 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain("applyModalScrollKey([card], key)");
     expect(weatherSrc).toContain('!event.repeat && !event.shiftKey && noMod && code === "KeyR"');
     expect(weatherSrc).toContain('selectMode("auto")');
-    expect(weatherSrc).toContain('"Auto Biome Cycle (1 / R)"');
-    expect(weatherSrc).toContain("`${weatherModeLabel(mode)} (${idx + 1})`");
+    expect(weatherSrc).toContain(
+      "`${weatherModeLabel(mode)} (${idx + 1}) — ${MODE_META[mode].sub}`",
+    );
+    expect(weatherSrc).toContain("` · ${weatherBattleForecastNote(mode)}`");
+    expect(weatherSrc).toContain(
+      'resetBtn.title = "Reset sky weather to Auto biome schedule (R)";',
+    );
+    expect(weatherSrc).toContain(
+      'treasuresBtn.title = "Open Ranger Fern\'s Valley Sky Almanac";',
+    );
     expect(weatherSrc).toContain('closeBtn.title = "Close Valley Sky Almanac (Esc)";');
     expect(weatherSrc).toContain("const hadFocus = document.activeElement === resetBtn;");
     expect(weatherSrc).toContain(

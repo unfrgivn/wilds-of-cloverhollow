@@ -1287,4 +1287,119 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Enchanted Forest triggers starlight-gaze sky play under clear sky & stops on Reduced Motion",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-weather-mode");
+        localStorage.removeItem("CapacitorStorage.cloverhollow-weather");
+      });
+
+      const seeded = await page.evaluate(async () => {
+        const isObj = (v: unknown): v is Record<string, unknown> =>
+          typeof v === "object" && v !== null && !Array.isArray(v);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return false;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return false;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return false;
+        const st = payload.state;
+        if (typeof st.ink !== "string") return false;
+        const inkObj: unknown = JSON.parse(st.ink);
+        if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+        inkObj.variablesState.sue_joined = true;
+        inkObj.variablesState.jordan_joined = true;
+        inkObj.variablesState.seal_open = true;
+        inkObj.variablesState.found_mist_way = true;
+        st.ink = JSON.stringify(inkObj);
+        st.area = "enchanted";
+        st.tick = 12;
+        st.player = { x: 760, y: 550 };
+        st.facing = "down";
+        st.dialogue = null;
+        st.wild = [];
+        delete st.cutscene;
+        st.cutscenesSeen = ["milo-hood-drop", "sue-bay-intro", "jordan-pass-intro"];
+        st.party = [
+          {
+            id: "sue",
+            xp: 0,
+            x: 708,
+            y: 550,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 40,
+            trail: [],
+          },
+          {
+            id: "jordan",
+            xp: 0,
+            x: 656,
+            y: 550,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 40,
+            trail: [],
+          },
+          {
+            id: "maddie",
+            xp: 0,
+            x: 604,
+            y: 550,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 40,
+            trail: [],
+          },
+        ];
+        const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+        return res === true;
+      });
+      expect(seeded).toBe(true);
+
+      // Step to tick 14 (peak of Maddie's starlight-gaze window in Enchanted Forest clear sky)
+      await step(page, 2);
+      const liveState = await readState(page);
+      expect(liveState.area).toBe("enchanted");
+      expect(liveState.tick).toBe(14);
+      const liveInfo = await renderInfo(page);
+      expect(liveInfo.microDelights.activeCompanionSkyPlays).toBeGreaterThanOrEqual(1);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m637-enchanted-starlight-gaze-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // Under Reduced Motion (still inside tick 15 of Maddie's [0..27] window), sky play is 0!
+      try {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await step(page, 1);
+        const rmInfo = await renderInfo(page);
+        expect(rmInfo.microDelights.activeCompanionSkyPlays).toBe(0);
+
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await step(page, 1);
+        const restoredInfo = await renderInfo(page);
+        expect(restoredInfo.microDelights.activeCompanionSkyPlays).toBeGreaterThanOrEqual(1);
+      } finally {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

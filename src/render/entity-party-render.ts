@@ -2,7 +2,9 @@ import { Sprite } from "pixi.js";
 import type { CutsceneActorOverride, State, World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import { makeShadowSprite } from "./battle-view";
-import { companionWeatherIdleReaction } from "./companion-weather-idle";
+import {
+  companionWeatherIdleReaction, resolveCompanionSkyWeather,
+} from "./companion-weather-idle";
 import { computeCutscenePoseTransform } from "./cutscene-render";
 import { applyShadow, type EntityLayerContainers } from "./entity-critters";
 import { hasCharacterPoseAnimation, resolveCharacterTexture } from "./entity-npcs";
@@ -86,7 +88,8 @@ export function applyPartyMemberRender(params: PartyMemberRenderParams): PartyMe
   const skyPlay = !isPetting && !activeRest && csPose === null && titleClock === 0 &&
     state.cutscene === undefined
     ? companionWeatherIdleReaction(
-        member.id, weather, member.motion.moving, state.tick, !livingMotion,
+        member.id, resolveCompanionSkyWeather(state.area, weather),
+        member.motion.moving, state.tick, !livingMotion,
       ) : null;
   if (skyPlay !== null && skyPlayGlint !== undefined) {
     skyPlayGlint.visible = true; skyPlayGlint.width = 28; skyPlayGlint.height = 28;

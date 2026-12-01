@@ -597,6 +597,24 @@ describe("camera director, trauma shake, parallax, ground VFX, and paper grain",
       expect(classifyFootstepEffect(surfaceAt(parkMap, { x: 745, y: 585 }), "park",
         { x: 745, y: 585 })).toBe("grass-fleck");
       expect(isNearWaterShore("sanctuary", { x: 320, y: 340 }, "grass")).toBe(true);
+      expect(isNearWaterShore("enchanted", { x: 875, y: 785 }, "grass")).toBe(true);
+      expect(isNearWaterShore("enchanted", { x: 620, y: 675 }, "grass")).toBe(true);
+      expect(isNearWaterShore("enchanted", { x: 1200, y: 760 }, "grass")).toBe(false);
+      expect(isNearWaterShore("crossing", { x: 885, y: 685 }, "grass")).toBe(true);
+      expect(isNearWaterShore("crossing", { x: 1450, y: 810 }, "grass")).toBe(true);
+      expect(isNearWaterShore("crossing", { x: 500, y: 500 }, "grass")).toBe(false);
+      expect(isNearWaterShore("tidal-market", { x: 520, y: 705 }, "wood")).toBe(true);
+      expect(isNearWaterShore("tidal-market", { x: 1195, y: 700 }, "wood")).toBe(true);
+      expect(isNearWaterShore("tidal-market", { x: 825, y: 920 }, "wood")).toBe(false);
+      expect(isNearWaterShore("grotto-heart", { x: 1010, y: 600 }, "sand")).toBe(true);
+      expect(isNearWaterShore("grotto-heart", { x: 560, y: 720 }, "sand")).toBe(false);
+      expect(classifyFootstepEffect("grass", "crossing", { x: 885, y: 685 })).toBe("water-ripple");
+      expect(classifyFootstepEffect("wood", "tidal-market", { x: 520, y: 705 })).toBe(
+        "water-ripple",
+      );
+      expect(classifyFootstepEffect("sand", "grotto-heart", { x: 1010, y: 600 })).toBe(
+        "water-ripple",
+      );
       expect(Object.keys(FOOTSTEP_VFX_STYLES)).toHaveLength(5);
 
       const tufts = sampleNearbyGrassTufts(parkMap, parkArea, { x: 745, y: 585 });

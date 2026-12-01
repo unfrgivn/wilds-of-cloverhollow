@@ -109,6 +109,7 @@ import {
   type StandardGamepad,
 } from "../../../src/platform/gamepad";
 import { BOSS_CHEST_SPECS, evaluateBossChests } from "../../../src/render/boss-chest-math";
+import { findRestSpot } from "../../../src/render/companions";
 import {
   BEACH_BALL_HOME,
   BEACH_BALL_SANDBOX,
@@ -1159,13 +1160,32 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
     expect(calmBall.z).toBe(0);
     expect(calmBall.spin).toBe(0);
 
-    // Shoreline pebble-skipping spots & reducedMotion collapse
-    expect(PEBBLE_SKIP_SPOTS.map((s) => s.area).sort()).toEqual(["bay", "island", "park"]);
+    // Shoreline pebble-skipping spots (8 valley shores) & permanent geometry invariant
+    expect(PEBBLE_SKIP_SPOTS.map((s) => s.area).sort()).toEqual([
+      "bay", "boardwalk", "crossing", "enchanted", "island", "kelp-cove", "park", "tidal-market",
+    ]);
     for (const spot of PEBBLE_SKIP_SPOTS) {
-      const st = makeState(spot.area, Object.keys(areaFor(spot.area).spawns)[0] ?? "door", {
-        player: { x: spot.x, y: spot.y },
+      const spotArea = areaFor(spot.area);
+      const stand: Point = { x: spot.x, y: spot.y };
+      expect(pointInPolygon(stand, spotArea.walkable), `${spot.id} in walkable`).toBe(true);
+      expect(
+        spotArea.blockers.some((b) => pointInPolygon(stand, b)),
+        `${spot.id} clear of blockers`,
+      ).toBe(false);
+      const st = makeState(spot.area, Object.keys(spotArea.spawns)[0] ?? "door", {
+        player: stand,
         party: [],
       });
+      expect(targetInteractable(world, st), `${spot.id} clear of interactables`).toBeUndefined();
+      expect(findRestSpot(world, st), `${spot.id} clear of rest spots`).toBeNull();
+      const launchInProp = spotArea.props.some(
+        (p) =>
+          p.states.default?.footprint.some((poly) => pointInPolygon(spot.launch, poly)) ?? false,
+      );
+      expect(
+        !pointInPolygon(spot.launch, spotArea.walkable) || launchInProp,
+        `${spot.id} launches over water`,
+      ).toBe(true);
       expect(findPebbleSkipSpot(world, st)?.id).toBe(spot.id);
       const skip = createPebbleSkip(spot, 100, false);
       expect(stepPebbleSkip(skip, 100 + PEBBLE_SKIP_DURATION).active).toBe(false);
@@ -1174,8 +1194,10 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
       expect(calm.ripples).toHaveLength(1);
     }
 
-    // Shop/arcade bells, 16-spot scenic bench zoom, zero-cycle split & spoiler-free chatter
+    // Shop/arcade/conservatory bells, 16-spot scenic bench zoom, zero-cycle split & chatter
     expect(shopBellForAreaEntry("plaza", "cafe")).toBe("shop-bell");
+    expect(shopBellForAreaEntry("bay", "tidal-market")).toBe("shop-bell");
+    expect(shopBellForAreaEntry("park", "greenhouse")).toBe("shop-bell");
     expect(shopBellForAreaEntry("plaza", "arcade")).toBe("arcade-bell");
     expect(shopBellForAreaEntry("plaza", "park")).toBeNull();
     expect(SCENIC_REST_SPOTS).toBe(microDelightsScenicMod.SCENIC_REST_SPOTS);

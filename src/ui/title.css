@@ -403,3 +403,25 @@
     gap: 8px;
   }
 }
+@media (forced-colors: active) {
+  .title-plate, .title-confirm-card, .title-bookmarks-key, .title-bookmarks-dot {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .title-plate::after, .title-confirm-card::after { border-color: CanvasText; opacity: 1; }
+  .title-option, .title-confirm-button, .title-bookmarks-btn {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; outline-color: ButtonText; box-shadow: none;
+  }
+  .title-option[aria-selected="true"], .title-confirm-button[aria-selected="true"] {
+    background: Highlight; color: HighlightText; border-color: Highlight;
+    outline-color: HighlightText; box-shadow: none;
+  }
+  .title-option[aria-selected="true"] .title-option-detail { color: HighlightText; }
+  .title-option-detail, .title-confirm-text { color: CanvasText; }
+  .title-bookmarks-dot.is-filled { forced-color-adjust: none; background: Highlight; }
+  .title-clover-leaf, .title-blossom-leaf, .title-blossom-center,
+  .title-bookmarks-icon-fill { fill: Highlight; stroke: CanvasText; }
+  .title-option:focus-visible, .title-confirm-button:focus-visible,
+  .title-bookmarks-btn:focus-visible { outline: 3px solid Highlight; }
+}

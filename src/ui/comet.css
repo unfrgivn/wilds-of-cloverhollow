@@ -218,3 +218,18 @@ body:not(.gallery-body) .comet-rocket[data-frame="rocket-wobble"] {
   .comet-rocket[data-frame="rocket-wobble"] {
   animation: none;
 }
+@media (forced-colors: active) {
+  .comet-hud, .comet-marquee {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .comet-key {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .comet-left, .comet-marquee-text { color: CanvasText; }
+  .comet-lines line { stroke: CanvasText; stroke-opacity: 1; }
+  .comet-machine:focus-visible, .comet-key:focus-visible, .comet-lane:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

@@ -903,3 +903,27 @@
     grid-template-columns: 1fr;
   }
 }
+@media (forced-colors: active) {
+  .save-bookmarks-card, .save-bookmark-card, .save-bookmark-ribbon, .save-bookmarks-count,
+  .save-bookmark-active-badge, .save-bookmark-crown-pill, .save-bookmark-swatch,
+  .save-bookmark-act-pill, .save-bookmark-portrait, .save-bookmark-stat,
+  .save-bookmark-crown-banner, .save-bookmark-empty, .save-bookmarks-prompt-card {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .save-bookmark-card.is-active, .save-bookmark-card.is-selected {
+    border-color: Highlight; outline: 2px solid Highlight; box-shadow: none;
+  }
+  .save-bookmark-active-badge, .save-bookmark-crown-pill, .save-bookmark-crown-banner {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .save-bookmarks-title, .save-bookmark-area, .save-bookmark-meta, .save-bookmark-empty-title,
+  .save-bookmark-empty-sub, .save-bookmarks-status, .save-bookmarks-hint,
+  .save-bookmarks-prompt-title, .save-bookmarks-prompt-body { color: CanvasText; }
+  .save-bookmarks-close, .save-bookmark-btn, .save-bookmarks-prompt-btn {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; outline-color: ButtonText; box-shadow: none;
+  }
+  .save-bookmarks-close:focus-visible, .save-bookmark-btn:focus-visible,
+  .save-bookmarks-prompt-btn:focus-visible { outline: 3px solid Highlight; }
+}

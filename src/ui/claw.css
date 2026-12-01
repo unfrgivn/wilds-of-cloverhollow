@@ -289,3 +289,15 @@
 :root[data-reduced-motion="on"] .arcade-claw {
   transition: none;
 }
+@media (forced-colors: active) {
+  .arcade-tries, .arcade-plate, .arcade-marker {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .arcade-tries-dots, .arcade-plate-text { color: CanvasText; }
+  .arcade-cable { forced-color-adjust: none; background: CanvasText; }
+  .arcade-claw-head, .arcade-claw-collar, .arcade-carriage { fill: Highlight; stroke: CanvasText; }
+  .arcade-prong-ink, .arcade-rail-ink, .arcade-crossbar-ink { stroke: CanvasText; }
+  .arcade-prong, .arcade-rail, .arcade-crossbar { stroke: Highlight; }
+  .arcade-machine:focus-visible, .claw-cabinet:focus-visible { outline: 3px solid Highlight; }
+}

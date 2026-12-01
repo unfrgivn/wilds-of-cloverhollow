@@ -144,3 +144,13 @@
 :root[data-reduced-motion="on"] .save-toast {
   animation: none;
 }
+@media (forced-colors: active) {
+  .save-toast, .save-toast-slot {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .save-toast-label { color: CanvasText; }
+  .save-toast-quill-vane { fill: Highlight; stroke: CanvasText; }
+  .save-toast-quill-shaft { stroke: CanvasText; }
+  .save-toast:focus-visible { outline: 3px solid Highlight; }
+}

@@ -463,3 +463,20 @@
     letter-spacing: -0.015em;
   }
 }
+@media (forced-colors: active) {
+  .credits-screen, .credits-title, .credits-postcard, .credits-postcard-frame,
+  .credits-postcard-stamp, .credits-entry, .credits-entry-portrait,
+  .credits-summary-pill, .credits-thanks {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .credits-summary-pill.is-master {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: Highlight; box-shadow: none;
+  }
+  .credits-postcard-caption, .credits-entry-name, .credits-screen h2 { color: CanvasText; }
+  .credits-stamp-leaf, .credits-stamp-dot { fill: Highlight; stroke: CanvasText; }
+  .credits-stamp-field { fill: Canvas; stroke: CanvasText; }
+  .credits-stamp-stem { stroke: CanvasText; }
+  .credits-postcard:focus-visible { outline: 3px solid Highlight; }
+}

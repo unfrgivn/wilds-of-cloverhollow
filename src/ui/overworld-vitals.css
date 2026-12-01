@@ -361,3 +361,20 @@
   min-height: 44px;
   justify-content: center;
 }
+@media (forced-colors: active) {
+  .overworld-vitals, .overworld-vitals-lv, .overworld-heal-toast {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .overworld-vitals[data-low-life="on"] { outline-color: Highlight; border-color: Highlight; }
+  .overworld-vitals-count, .overworld-vitals-en, .overworld-vitals-mp { color: CanvasText; }
+  .overworld-leaf-path, .overworld-energy-bolt-path, .overworld-magic-star-path {
+    fill: Canvas; stroke: CanvasText;
+  }
+  .overworld-leaf.is-full .overworld-leaf-path,
+  .overworld-energy-bolt.is-full .overworld-energy-bolt-path,
+  .overworld-magic-star.is-full .overworld-magic-star-path {
+    fill: Highlight; stroke: CanvasText;
+  }
+  .overworld-vitals:focus-visible { outline: 3px solid Highlight; }
+}

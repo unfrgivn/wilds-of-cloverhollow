@@ -150,3 +150,16 @@
   .encore-odds-strip,
   .encore-tactic-chip { transition: none; }
 }
+@media (forced-colors: active) {
+  .encore-odds-strip, .encore-odds-rule, .encore-tactic-chip, .encore-mod-key {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .encore-odds-label, .encore-tactics-label, .encore-odds-value { color: CanvasText; }
+  .encore-tactics-row { border-top-color: CanvasText; }
+  .encore-tactic-chip.is-feeling.is-boosted {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .encore-tactic-chip.is-treat.is-blocked { color: GrayText; border-color: GrayText; opacity: 1; }
+  .encore-odds-strip:focus-visible, .encore-mod-pill:focus-visible { outline: 3px solid Highlight; }
+}

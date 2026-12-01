@@ -47,3 +47,14 @@
   .npc-chatter-portrait .npc-chatter-medallion { transition: none; }
 }
 :root[data-reduced-motion="on"] .npc-chatter-portrait .npc-chatter-medallion { transition: none; }
+@media (forced-colors: active) {
+  .npc-chatter-portrait .npc-chatter-medallion {
+    forced-color-adjust: auto; background-color: Canvas;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .npc-chatter-portrait .npc-chatter-medallion[data-expression="worried"],
+  .npc-chatter-portrait .npc-chatter-medallion[data-expression="surprised"] {
+    border-color: Highlight; box-shadow: none;
+  }
+  .npc-chatter-portrait:focus-visible { outline: 3px solid Highlight; }
+}

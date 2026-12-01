@@ -670,3 +670,26 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (forced-colors: active) {
+  .workbench-modal, .workbench-header, .workbench-toolbar, .workbench-pill,
+  .workbench-bloom-chip, .workbench-toast, .workbench-dew-pill, .workbench-card,
+  .workbench-sprite, .workbench-badge, .workbench-pip, .workbench-section,
+  .workbench-seed-card, .workbench-stat-pill, .workbench-cost-chip {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .workbench-card.is-blooming, .workbench-card.is-mastered,
+  .workbench-badge--bloom, .workbench-badge--tier { border-color: Highlight; }
+  .workbench-pip.is-filled { forced-color-adjust: none; background: Highlight; }
+  .workbench-close-btn, .workbench-tab, .workbench-btn {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .workbench-tab.is-active {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .workbench-btn:disabled { background: Canvas; color: GrayText; border-color: GrayText; opacity: 1; }
+  .workbench-subtitle, .workbench-card-desc, .workbench-pips { color: CanvasText; }
+  .workbench-close-btn:focus-visible, .workbench-tab:focus-visible,
+  .workbench-btn:focus-visible:not(:disabled) { outline: 3px solid Highlight; }
+}

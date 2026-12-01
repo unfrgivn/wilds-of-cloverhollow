@@ -201,3 +201,11 @@
 :root[data-reduced-motion="on"] .mole-pop:not([hidden]) {
   animation: none;
 }
+@media (forced-colors: active) {
+  .mole-hud, .mole-pop, .mole-key, .mole-plate {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .mole-left, .mole-plate-text { color: CanvasText; }
+  .mole-hit:focus-visible { outline: 3px solid Highlight; }
+}

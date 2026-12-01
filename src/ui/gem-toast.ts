@@ -60,6 +60,7 @@ function buildGeodePips(
     pip.className = gem.found
       ? (gem.id === activeId ? "gem-toast-pip is-found is-current" : "gem-toast-pip is-found")
       : "gem-toast-pip is-missing";
+    setAttribute(pip, "aria-hidden", "true");
     setAttribute(pip, "data-gem-pip", gem.id);
     if (gem.found) pip.style.setProperty("--pip-color", gem.color);
     return pip;
@@ -83,7 +84,9 @@ export function createGemToast(root: HTMLElement): GemToast {
   const foot = element("span", "gem-toast-foot", copy);
   const area = element("span", "gem-toast-area", foot);
   const pips = element("span", "gem-toast-pips", foot);
-  pips.setAttribute("aria-hidden", "true"); pips.hidden = true;
+  pips.setAttribute("role", "progressbar"); pips.setAttribute("aria-valuemin", "0");
+  pips.setAttribute("aria-valuemax", "7"); pips.setAttribute("aria-valuenow", "0");
+  pips.setAttribute("aria-label", "Rainbow Star Gems collected"); pips.hidden = true;
 
   const queue: QueuedGem[] = [];
   let active: StarGemEntry | null = null;
@@ -93,6 +96,7 @@ export function createGemToast(root: HTMLElement): GemToast {
     emblemWrap.replaceChildren(); pips.replaceChildren();
     count.hidden = true; count.classList.remove("is-complete");
     pips.hidden = true; pips.classList.remove("is-complete");
+    setAttribute(pips, "aria-valuenow", "0"); pips.removeAttribute("aria-valuetext");
     setText(count, ""); setText(title, ""); setText(area, "");
   };
   const timer = createPausableToastTimer(toast, () => showNext());
@@ -107,14 +111,20 @@ export function createGemToast(root: HTMLElement): GemToast {
     emblemWrap.replaceChildren(buildCrystalSvg(entry.color));
     if (progress !== undefined) {
       const complete = progress.total > 0 && progress.found >= progress.total;
+      const max = Math.max(1, progress.total);
+      const now = Math.max(0, Math.min(progress.total, progress.found));
       setText(count, formatGemToastProgress(progress.found, progress.total));
       count.classList.toggle("is-complete", complete); count.hidden = false;
       pips.classList.toggle("is-complete", complete);
+      setAttribute(pips, "aria-valuemax", String(max));
+      setAttribute(pips, "aria-valuenow", String(now));
+      setAttribute(pips, "aria-valuetext", `${progress.found}/${progress.total} Star Gems`);
       pips.replaceChildren(...buildGeodePips(progress.gems, entry.id));
       pips.hidden = progress.gems.length === 0;
     } else {
       count.hidden = true; count.classList.remove("is-complete"); setText(count, "");
       pips.hidden = true; pips.classList.remove("is-complete"); pips.replaceChildren();
+      setAttribute(pips, "aria-valuenow", "0"); pips.removeAttribute("aria-valuetext");
     }
     setText(title, entry.name); setText(area, entry.areaName); toast.hidden = false;
     timer.start(GEM_TOAST_DURATION_MS);

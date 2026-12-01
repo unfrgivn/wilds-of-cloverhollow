@@ -729,5 +729,34 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(saveCardSrc).toContain('"Stickers collected"');
     expect(saveCardSrc).toContain('"Rainbow Star Gems found"');
     expect(saveCardSrc).toContain('"Valley Merit Ribbons earned"');
+
+    // Milestone 613: Star Gem Toast 7-pip Geode ARIA 1.2 role="progressbar" & 6-of-6 forced-colors.
+    const gemToastSrc = readFileSync("src/ui/gem-toast.ts", "utf8");
+    expect(gemToastSrc.trimEnd().split("\n").length).toBeLessThan(158);
+    expect(gemToastSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(gemToastSrc).not.toContain('pips.setAttribute("aria-hidden", "true")');
+    expect(gemToastSrc).toContain('pips.setAttribute("role", "progressbar")');
+    expect(gemToastSrc).toContain('pips.setAttribute("aria-valuemin", "0")');
+    expect(gemToastSrc).toContain('pips.setAttribute("aria-valuemax", "7")');
+    expect(gemToastSrc).toContain('pips.setAttribute("aria-valuenow", "0")');
+    expect(gemToastSrc).toContain('pips.setAttribute("aria-label", "Rainbow Star Gems collected")');
+    expect(gemToastSrc).toContain('setAttribute(pip, "aria-hidden", "true")');
+    expect(gemToastSrc).toContain(
+      'setAttribute(pips, "aria-valuetext", `${progress.found}/${progress.total} Star Gems`)',
+    );
+    for (const cssFile of [
+      "src/ui/ribbon-toast.css",
+      "src/ui/blessing-toast.css",
+      "src/ui/gem-toast.css",
+      "src/ui/heart-toast.css",
+      "src/ui/party-toast.css",
+      "src/ui/skill-toast.css",
+    ]) {
+      const css = readFileSync(cssFile, "utf8");
+      expect(css, `${cssFile} forced-colors`).toContain("@media (forced-colors: active)");
+      expect(css, `${cssFile} forced-color-adjust`).toContain("forced-color-adjust: auto");
+      expect(css, `${cssFile} Canvas`).toContain("Canvas");
+      expect(css, `${cssFile} CanvasText`).toContain("CanvasText");
+    }
   });
 });

@@ -243,7 +243,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
     ambush: battle?.ambush ?? null, portraits, equippedPins, weatherResonance,
-    cutin: projectBattleCutin(raw),
+    cutin: projectBattleCutin(raw, state.party.map((m) => m.id)),
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode, encoreChallenge,
     peek: peekOpen ? battlePeekData(world, state, {

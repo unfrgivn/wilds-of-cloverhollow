@@ -124,3 +124,16 @@
 }
 :root[data-reduced-motion="on"] .gem-toast { animation: none; }
 :root[data-reduced-motion="on"] .gem-toast.is-interactive { transition: none; }
+@media (forced-colors: active) {
+  .gem-toast, .gem-toast-emblem, .gem-toast-count, .gem-toast-area, .gem-toast-pips {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .gem-toast::after { border-color: CanvasText; }
+  .gem-toast-eyebrow, .gem-toast-title { color: CanvasText; }
+  .gem-toast-count.is-complete, .gem-toast-pips.is-complete {
+    background: Highlight; color: HighlightText; border-color: CanvasText;
+  }
+  .gem-toast-pip.is-found { background: Highlight; border-color: CanvasText; box-shadow: none; }
+  .gem-toast-pip.is-missing { background: Canvas; border-color: CanvasText; }
+}

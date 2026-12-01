@@ -1928,6 +1928,7 @@ describe("minigame records, popups, and trophy ledger", () => {
     const minigameFiles = [
       "src/ui/taco-stage.ts",
       "src/ui/claw.ts",
+      "src/ui/claw-stage.ts",
       "src/ui/mole.ts",
       "src/ui/comet.ts",
       "src/ui/cook.ts",
@@ -1953,16 +1954,25 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(tacoSrc).toContain('setAttribute(root, "aria-live", "polite")');
     expect(tacoSrc).toContain('setAttribute(root, "aria-atomic", "true")');
 
-    // 2. Claw Machine (`claw.ts`)
+    // 2. Claw Machine (`claw.ts` + zero-cycle `claw-stage.ts`)
     const clawSrc = sources["src/ui/claw.ts"] ?? "";
-    expect(clawSrc).toContain('tries.setAttribute("role", "progressbar")');
-    expect(clawSrc).toContain('tries.setAttribute("aria-valuemin", "0")');
-    expect(clawSrc).toContain('tries.setAttribute("aria-label", "Claw tries remaining")');
+    const clawStageSrc = sources["src/ui/claw-stage.ts"] ?? "";
+    expect(clawStageSrc).toContain('tries.setAttribute("role", "progressbar")');
+    expect(clawStageSrc).toContain('tries.setAttribute("aria-valuemin", "0")');
+    expect(clawStageSrc).toContain('tries.setAttribute("aria-label", "Claw tries remaining")');
     expect(clawSrc).toContain(
       'setAttribute(tries, "aria-valuemax", String(Math.max(1, view.tries)))',
     );
     expect(clawSrc).toContain('setAttribute(tries, "aria-valuenow", String(triesLeft))');
     expect(clawSrc).toContain('setAttribute(tries, "aria-valuetext", triesValueText)');
+    expect(clawSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(clawStageSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(clawStageSrc).not.toMatch(/from\s+["']\.\/claw["']/);
+    expect(clawSrc).toContain('from "./claw-stage"');
+    const matchedClawStage = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/claw-stage.ts"));
+    expect(matchedClawStage?.name).toBe("ui-minigames");
 
     // 3. Boop-a-Mole (`mole.ts`)
     const moleSrc = sources["src/ui/mole.ts"] ?? "";

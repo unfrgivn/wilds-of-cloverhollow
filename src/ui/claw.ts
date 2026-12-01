@@ -1,48 +1,15 @@
 import "./claw.css";
-import { classifyClawPopup, createArcadePopupLayer, type ArcadeRecordBadge,
-  type ClawPopupOutcome } from "./arcade-popups";
+import { classifyClawPopup, type ArcadeRecordBadge } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { clawLook, layoutClaw, type ClawLayout, type Line } from "./claw-layout";
-import { element, measure, pixels, place, setAttribute, setStyle, setText, svgElement,
-  type Box } from "./dom";
+import { clawLook, layoutClaw, type ClawLayout } from "./claw-layout";
+import { buildClawStage, clawViewOutcome, drawClawGantry } from "./claw-stage";
+import {
+  element, measure, pixels, place, setAttribute, setStyle, setText, type Box,
+} from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
 import type { ClawCalibration, ClawView } from "../core";
-
-function clawViewOutcome(view: ClawView): ClawPopupOutcome | null {
-  if (view.prize !== null || view.plushes.some((item) => item.held)) return "grabbed";
-  if (view.plushes.some((item) => item.tug)) return "stuck";
-  if (view.phase === "lifting" || view.phase === "returning" ||
-    view.phase === "releasing" || view.phase === "result") return "empty";
-  return null;
-}
-
-function drawLine(node: SVGLineElement, line: Line): void {
-  setAttribute(node, "x1", String(line.x1));
-  setAttribute(node, "y1", String(line.y1));
-  setAttribute(node, "x2", String(line.x2));
-  setAttribute(node, "y2", String(line.y2));
-}
-
-function attributes(node: Element, values: Record<string, string | number>): void {
-  for (const [name, value] of Object.entries(values)) setAttribute(node, name, String(value));
-}
-
-// The claw in a 100 x 100 box: its head and collar at the top, three prongs
-// whose tips touch the box's bottom edge, spread open or curled shut.
-const prongs = {
-  spread: [
-    "M45 40 Q24 46 16 72 Q12 88 22 97",
-    "M50 40 L50 97",
-    "M55 40 Q76 46 84 72 Q88 88 78 97",
-  ],
-  curled: [
-    "M45 40 Q32 52 34 74 Q35 90 44 97",
-    "M50 40 L50 97",
-    "M55 40 Q68 52 66 74 Q65 90 56 97",
-  ],
-};
 
 // The close-up as drawn, in CSS px (spec 11, renderInfo().arcade): the claw's
 // prong tips, and where each plush stands (its base point) and its box's side.
@@ -60,63 +27,16 @@ export function createClaw(
   ) => void;
   info: () => ClawInfo | null;
 } {
-  const overlay = element("section", "arcade-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Claw machine");
-  overlay.hidden = true;
+  const stage = buildClawStage(root, cabinet);
+  const {
+    overlay, popups, tries, triesDots, machine, scene, marker, cable, claw,
+    glass, chute, plate, plateText,
+  } = stage;
   const pointerHold = bindPointerHold(
     overlay,
     (held) => onConfirmHold(held),
     () => !overlay.hidden,
   );
-  const popups = createArcadePopupLayer(overlay);
-  const tries = element("div", "arcade-tries", overlay);
-  tries.setAttribute("role", "progressbar");
-  tries.setAttribute("aria-valuemin", "0");
-  tries.setAttribute("aria-live", "polite");
-  tries.setAttribute("aria-atomic", "true");
-  tries.setAttribute("aria-label", "Claw tries remaining");
-  const triesLabel = element("span", "arcade-tries-label", tries);
-  triesLabel.setAttribute("aria-hidden", "true");
-  setText(triesLabel, "TRIES");
-  const triesDots = element("span", "arcade-tries-dots", tries);
-  triesDots.setAttribute("role", "img");
-  triesDots.setAttribute("aria-label", "tries left");
-  const machine = element("div", "arcade-machine", overlay);
-  machine.style.backgroundImage = `url("${cabinet}")`;
-  const scene = element("div", "arcade-scene", machine);
-  const marker = element("div", "arcade-marker", scene);
-  const cable = element("div", "arcade-cable", scene);
-  const claw = svgElement("svg", "arcade-claw", scene);
-  claw.setAttribute("viewBox", "0 0 100 100");
-  claw.setAttribute("aria-hidden", "true");
-  for (const [state, paths] of Object.entries(prongs)) {
-    const group = svgElement("g", `arcade-prongs arcade-prongs-${state}`, claw);
-    for (const d of paths) {
-      svgElement("path", "arcade-prong-ink", group).setAttribute("d", d);
-      svgElement("path", "arcade-prong", group).setAttribute("d", d);
-    }
-  }
-  attributes(svgElement("rect", "arcade-claw-collar", claw),
-    { x: 40, y: 28, width: 20, height: 13, rx: 4 });
-  attributes(svgElement("circle", "arcade-claw-head", claw), { cx: 50, cy: 17, r: 13 });
-  const gantry = svgElement("svg", "arcade-gantry", scene);
-  gantry.setAttribute("aria-hidden", "true");
-  const railInk = [svgElement("line", "arcade-rail-ink", gantry),
-    svgElement("line", "arcade-rail-ink", gantry)];
-  const rails = [svgElement("line", "arcade-rail", gantry),
-    svgElement("line", "arcade-rail", gantry)];
-  const crossbarInk = svgElement("line", "arcade-crossbar-ink", gantry);
-  const crossbar = svgElement("line", "arcade-crossbar", gantry);
-  const carriage = svgElement("rect", "arcade-carriage", gantry);
-  element("div", "arcade-reflections", scene);
-  const glass = element("div", "arcade-glass", machine);
-  const chute = element("div", "arcade-chute", machine);
-  const plate = element("div", "arcade-plate", machine);
-  plate.setAttribute("aria-live", "polite");
-  plate.setAttribute("aria-atomic", "true");
-  const plateText = element("span", "arcade-plate-text", plate);
   const plushes = new Map<string, HTMLDivElement>();
   let lastKey = "";
   let lastView: ClawView | null = null;
@@ -203,24 +123,7 @@ export function createClaw(
       width: cableWidth, height: Math.max(0, layout.cable.y2 - layout.cable.y1),
     });
     setStyle(cable, "z-index", clawZ);
-
-    setAttribute(gantry, "viewBox", `0 0 ${layout.width} ${layout.height}`);
-    layout.rails.forEach((line, index) => {
-      const ink = railInk[index];
-      const rail = rails[index];
-      if (ink === undefined || rail === undefined) return;
-      drawLine(ink, line);
-      drawLine(rail, line);
-      setStyle(ink, "stroke-width", `${Math.max(4, layout.bar)}px`);
-      setStyle(rail, "stroke-width", `${Math.max(2, layout.bar - 3)}px`);
-    });
-    drawLine(crossbarInk, layout.crossbar);
-    drawLine(crossbar, layout.crossbar);
-    setStyle(crossbarInk, "stroke-width", `${layout.bar + 3}px`);
-    setStyle(crossbar, "stroke-width", `${layout.bar}px`);
-    const c = layout.carriage;
-    attributes(carriage,
-      { x: c.x, y: c.y, width: c.width, height: c.height, rx: Math.round(c.height / 3) });
+    drawClawGantry(stage, layout);
   };
 
   return {

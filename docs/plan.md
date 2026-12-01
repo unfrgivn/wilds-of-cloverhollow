@@ -19339,5 +19339,16 @@ Sound follow-ups from Milestone 37:
     dirtied `art/review/*.jpg`).
   - `just ios-device-build`: `Release-iphoneos/App.app` (production, unsigned).
 
+## Milestone 602: Clubhouse Workbench W3C ARIA 1.2 `role="tablist"` Horizontal Roving Keyboard Navigation (`stepToolbarButtonFocus` in `src/ui/workbench.ts`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` (`275`-Line) `src/` Modules (`src/core/puzzles-collisions.ts`, `src/shell/shell-dom-flags.ts`, `src/ui/claw-stage.ts`) (Elevation Track E19HQ) **Status:** ✅ Completed (2026-11-30)
+- Wires W3C ARIA 1.2 `role="tablist"` horizontal roving keyboard navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End` via shared `stepToolbarButtonFocus` from `./journal-nav`, guarded with `!event.shiftKey`) across Clubhouse Workbench tabs (`[role='tab']`) in `src/ui/workbench.ts` (`254 <= 255` lines), while keeping `ArrowDown` stepping down into the active tabpanel's buttons and guarding fallback modal-wide `Home`/`End` with `!event.shiftKey`, permanently verified in `tests/unit/platform/input-accessibility.test.ts`.
+- Lands three pure zero-cycle headroom splits off tied `#1` (`275`-line) `src/` modules:
+  1. `src/core/puzzles-collisions.ts` (`107 < 120` lines, 100% pure, auto-routed cleanly into `core-engine`), slimming `src/core/puzzles-queries.ts` (`275 -> 182 < 185` lines) with reference-identical (`===`) re-exports of `PUSHABLE_CONFIRM_RANGE`, `PUSHABLE_RESET_EPSILON`, `isSteppingStoneGroupLit`, `pushableFootprint`, `overriddenCrossingIds`, `puzzleSolidPolygons`, `availableHoldCompanion`, and `areaWithoutOverriddenCrossings` verified in `tests/unit/world/puzzles-tools.test.ts`.
+  2. `src/shell/shell-dom-flags.ts` (`90 < 95` lines, zero imports from `./shell-bindings`), slimming `src/shell/shell-bindings.ts` (`275 -> 185 < 195` lines) with reference-identical (`===`) re-exports of `syncOpenFlag`, `syncPlaygroundTouchFlags`, `createDocumentTitleSync`, and `syncOverlayDomFlags` verified in `tests/unit/platform/shell-lifecycle.test.ts`.
+  3. `src/ui/claw-stage.ts` (`129 < 130` lines, `<svg aria-hidden="true">` & M585 Claw Machine ARIA `role="progressbar"` / `role="img"` / `aria-live="polite"`, auto-routed cleanly into `ui-minigames`), slimming `src/ui/claw.ts` (`275 -> 178 < 185` lines) verified in `tests/unit/economy/minigames.test.ts`.
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, `tests/unit/platform/shell-lifecycle.test.ts`, `tests/unit/economy/minigames.test.ts`, and Chromium + WebKit domain e2e (`economy-clubhouse`, `minigames`, `puzzles-playground`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `407/407` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 53/53 Chromium & WebKit (`economy-clubhouse`, `minigames`, `puzzles-playground`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

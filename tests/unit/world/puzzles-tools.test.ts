@@ -89,11 +89,13 @@ import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src
 import * as playgroundMod from "../../../src/core/playground";
 import * as playgroundStartMod from "../../../src/core/playground-start";
 import * as puzzlesMod from "../../../src/core/puzzles";
+import * as puzzlesCollisionsMod from "../../../src/core/puzzles-collisions";
 import * as puzzlesConfirmMod from "../../../src/core/puzzles-confirm";
 import * as puzzlesDefsMod from "../../../src/core/puzzles-defs";
 import * as puzzlesLassoMod from "../../../src/core/puzzles-lasso";
 import * as puzzlesLassoStepMod from "../../../src/core/puzzles-lasso-step";
 import * as puzzlesPrismMod from "../../../src/core/puzzles-prism";
+import * as puzzlesQueriesMod from "../../../src/core/puzzles-queries";
 import {
   areaWayfinderEdges,
   findAreaRoute,
@@ -2276,5 +2278,31 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/content/puzzle-parsers-parts.ts"));
     expect(matchedPuzzleParts?.name).toBe("world-content");
+
+    // Milestone 601 / Track E19HQ: pure zero-cycle puzzles-collisions.ts split in core-engine.
+    expect(puzzlesQueriesMod.PUSHABLE_CONFIRM_RANGE)
+      .toBe(puzzlesCollisionsMod.PUSHABLE_CONFIRM_RANGE);
+    expect(puzzlesQueriesMod.PUSHABLE_RESET_EPSILON)
+      .toBe(puzzlesCollisionsMod.PUSHABLE_RESET_EPSILON);
+    expect(puzzlesQueriesMod.isSteppingStoneGroupLit)
+      .toBe(puzzlesCollisionsMod.isSteppingStoneGroupLit);
+    expect(puzzlesQueriesMod.pushableFootprint).toBe(puzzlesCollisionsMod.pushableFootprint);
+    expect(puzzlesQueriesMod.overriddenCrossingIds)
+      .toBe(puzzlesCollisionsMod.overriddenCrossingIds);
+    expect(puzzlesQueriesMod.puzzleSolidPolygons).toBe(puzzlesCollisionsMod.puzzleSolidPolygons);
+    expect(puzzlesQueriesMod.availableHoldCompanion)
+      .toBe(puzzlesCollisionsMod.availableHoldCompanion);
+    expect(puzzlesQueriesMod.areaWithoutOverriddenCrossings)
+      .toBe(puzzlesCollisionsMod.areaWithoutOverriddenCrossings);
+    const queriesSrc = readFileSync("src/core/puzzles-queries.ts", "utf8");
+    const collisionsSrc = readFileSync("src/core/puzzles-collisions.ts", "utf8");
+    expect(queriesSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(collisionsSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(collisionsSrc).not.toMatch(/from\s+["']\.\/puzzles-queries["']/);
+    expect(queriesSrc).toContain('from "./puzzles-collisions"');
+    const matchedCollisions = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/puzzles-collisions.ts"));
+    expect(matchedCollisions?.name).toBe("core-engine");
   });
 });

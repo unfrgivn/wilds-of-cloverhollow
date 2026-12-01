@@ -507,6 +507,10 @@ test.describe("QA Tools and Ending Credits", () => {
         await expect(preview).toBeVisible();
         await expect(preview).toHaveAttribute("data-frame", "classic");
         await expect(caption).toHaveText("Town plaza · Classic Cream");
+        await expect(tag).toHaveAttribute(
+          "title",
+          "Postcard frame preview: Town plaza · Classic Cream — press F to switch",
+        );
 
         const starlightChip = page.locator('.photo-frame-chip[data-frame-id="starlight"]');
         await expect(starlightChip).toHaveAttribute(
@@ -519,9 +523,17 @@ test.describe("QA Tools and Ending Credits", () => {
 
         await expect(preview).toHaveAttribute("data-frame", "starlight");
         await expect(caption).toHaveText("Town plaza · Starlight Night");
+        await expect(tag).toHaveAttribute(
+          "title",
+          "Postcard frame preview: Town plaza · Starlight Night — press F to switch",
+        );
         const stamp = page.locator(".photo-stamp-preview");
         await expect(stamp).toBeVisible();
         await expect(stamp).toHaveAttribute("data-stamp", "clover");
+        await expect(stamp).toHaveAttribute(
+          "title",
+          "Postcard corner stamp preview: Clover Seal — press T to cycle",
+        );
 
         const tagBox = await tag.boundingBox();
         const barBox = await page.locator(".photo-frame-bar").boundingBox();
@@ -585,6 +597,8 @@ test.describe("QA Tools and Ending Credits", () => {
         await step(page, 1);
         await expect(page.locator("html")).toHaveAttribute("data-photo", "off");
         await expect(preview).toBeHidden();
+        await expect(tag).not.toHaveAttribute("title", /.+/);
+        await expect(stamp).not.toHaveAttribute("title", /.+/);
         await expect(page.locator(".photo-grid-overlay")).toBeHidden();
 
         const touchPage = await touchContext.newPage();

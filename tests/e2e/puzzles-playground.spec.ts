@@ -1240,6 +1240,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         await step(page, 48);
         const info = await renderInfo(page);
         expect(info.resting).toBe("hot-springs-bench");
+        expect(info.restingMotes).toBe(12);
         expect(info.microDelights.scenicZoom).toBeLessThan(0.95);
         expect(info.microDelights.scenicZoom).toBeGreaterThanOrEqual(0.9);
 
@@ -1265,7 +1266,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
           });
           await step(page, 8);
           await page.screenshot({
-            path: "art/review/m632-scenic-bench-chatter-1280.jpg",
+            path: "art/review/m651-party-rest-motes-1280.jpg",
             type: "jpeg",
             quality: 90,
           });
@@ -1277,16 +1278,20 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         await page.keyboard.up("ArrowDown");
         await expect(plaque).toBeHidden();
         await expect(chatter).toBeHidden();
-        expect((await renderInfo(page)).microDelights.scenicZoom).toBe(1);
+        const stoodInfo = await renderInfo(page);
+        expect(stoodInfo.microDelights.scenicZoom).toBe(1);
+        expect(stoodInfo.restingMotes).toBe(0);
 
-        // Reduced Motion keeps scenic zoom strictly at 1 while preserving warm companion chatter.
+        // Reduced Motion keeps scenic zoom strictly at 1 while preserving whole-party rest motes.
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.keyboard.down("ArrowUp");
         await step(page, 6);
         await page.keyboard.up("ArrowUp");
         await tapKey(page, "Enter", 4);
         await step(page, 48);
-        expect((await renderInfo(page)).microDelights.scenicZoom).toBe(1);
+        const rmInfo = await renderInfo(page);
+        expect(rmInfo.microDelights.scenicZoom).toBe(1);
+        expect(rmInfo.restingMotes).toBe(12);
         await expect(chatter).toBeVisible();
         expect(errors).toEqual([]);
       } finally {

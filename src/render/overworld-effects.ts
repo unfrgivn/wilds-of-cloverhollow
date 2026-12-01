@@ -184,7 +184,7 @@ export class OverworldEffectsController {
     }
     if (!isBurst && restingAnchor !== null) {
       particles = computeRestingAmbientMotes(
-        restingAnchor.point, restingAnchor.biome, state.tick, reducedMotion,
+        restingAnchor.point, restingAnchor.biome, state.tick, reducedMotion, state.party,
       );
     } else if (!isBurst && playgroundAnchor !== null) {
       particles = computePlaygroundJoyMotes(

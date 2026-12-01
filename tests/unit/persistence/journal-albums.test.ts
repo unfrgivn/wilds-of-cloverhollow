@@ -3550,5 +3550,22 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-options-dom.ts"));
     expect(matchedOptionsDom?.name).toBe("ui-journal-modals");
+
+    // Milestone 651: Photo Mode viewfinder frame & corner stamp preview hover tooltips.
+    const framePreviewM651 = readFileSync("src/ui/photo-frame-preview.ts", "utf8");
+    const stampPreviewM651 = readFileSync("src/ui/photo-stamp-preview.ts", "utf8");
+    expect(framePreviewM651.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(framePreviewM651.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(stampPreviewM651.trimEnd().split("\n").length).toBeLessThan(108);
+    expect(stampPreviewM651.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(framePreviewM651).toContain(
+      'setAttribute(tag, "title", `Postcard frame preview: ${captionText} — press F to switch`);',
+    );
+    expect(framePreviewM651).toContain('tag.removeAttribute("title");');
+    expect(stampPreviewM651).toContain(
+      'setAttribute(root, "title", `Postcard corner stamp preview: ${meta.label}' +
+        " — press T to cycle`);",
+    );
+    expect(stampPreviewM651.match(/root\.removeAttribute\("title"\);/g)?.length).toBe(2);
   });
 });

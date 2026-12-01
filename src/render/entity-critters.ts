@@ -18,21 +18,17 @@ export type CritterFrameInfo = { id: string; kind: string; frame: string; x: num
 export type AmbientFrameInfo = { id: string; x: number; y: number; frame: number };
 
 export function applyShadow(sprite: Sprite, shadow: ShadowTransform): void {
-  sprite.position.set(shadow.x, shadow.y);
-  sprite.width = shadow.width;
-  sprite.height = shadow.height;
-  sprite.alpha = shadow.alpha;
+  sprite.position.set(shadow.x, shadow.y); sprite.width = shadow.width;
+  sprite.height = shadow.height; sprite.alpha = shadow.alpha;
 }
-
 export function spriteFigures(sprites: readonly Sprite[]): Rect[] {
   return sprites
     .filter((sprite) => sprite.visible && sprite.texture !== Texture.EMPTY)
     .map((sprite) => {
-      const { width, height } = sprite;
-      const anchorX = sprite.scale.x < 0 ? 1 - sprite.anchor.x : sprite.anchor.x;
-      const anchorY = sprite.scale.y < 0 ? 1 - sprite.anchor.y : sprite.anchor.y;
-      const x0 = sprite.x - anchorX * width;
-      const y0 = sprite.y - anchorY * height;
+      const { width, height } = sprite,
+        anchorX = sprite.scale.x < 0 ? 1 - sprite.anchor.x : sprite.anchor.x,
+        anchorY = sprite.scale.y < 0 ? 1 - sprite.anchor.y : sprite.anchor.y,
+        x0 = sprite.x - anchorX * width, y0 = sprite.y - anchorY * height;
       return { x0, y0, x1: x0 + width, y1: y0 + height };
     });
 }

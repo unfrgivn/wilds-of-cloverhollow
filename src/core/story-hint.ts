@@ -100,26 +100,15 @@ function resolveStoryGuidance(
   }
 
   // 10. Act 3: Meet Jordan & Calm Hamster
-  if (isSet("visited_pass") || isSet("rode_bus")) {
-    if (isSet("jordan_joined")) {
-      return guide(
-        "Act 3",
-        "Calm the fizzy Hiker Hamster in Pinecone Pass to earn Jordan's blacklight lantern.",
-      );
-    }
-    return guide("Act 3", "Explore Pinecone Pass and talk to Jordan to team up.");
-  }
-
+  if (isSet("visited_pass") || isSet("rode_bus"))
+    return guide("Act 3", isSet("jordan_joined")
+      ? "Calm the fizzy Hiker Hamster in Pinecone Pass to earn Jordan's blacklight lantern."
+      : "Explore Pinecone Pass and talk to Jordan to team up.");
   // 11. Act 2: Cliffside Trail & Lookout Gull
-  if (isSet("bay_trail_open")) {
-    if (isSet("gull_calmed") || calmed("gull")) {
-      return guide("Act 2", "Follow Cliffside Trail north into Pinecone Pass and meet Jordan.");
-    }
-    return guide(
-      "Act 2",
-      "Climb Cliffside Trail from Bubblegum Bay and calm Lookout Gull at the lookout.",
-    );
-  }
+  if (isSet("bay_trail_open"))
+    return guide("Act 2", isSet("gull_calmed") || calmed("gull")
+      ? "Follow Cliffside Trail north into Pinecone Pass and meet Jordan."
+      : "Climb Cliffside Trail from Bubblegum Bay and calm Lookout Gull at the lookout.");
 
   // 12. Act 2: Bubblegum Bay Chapter
   if (isSet("sue_joined")) {

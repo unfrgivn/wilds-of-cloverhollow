@@ -77,40 +77,35 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const starRight = element("span", "discovery-ribbon-star", ribbon);
   starRight.setAttribute("aria-hidden", "true"); starRight.textContent = "★";
 
-  const hero = element("div", "discovery-hero", card);
-  const medallion = element("div", "discovery-medallion", hero);
-  const copy = element("div", "discovery-copy", hero);
-  const meta = element("div", "discovery-meta", copy);
-  const subtitle = element("span", "discovery-subtitle", meta);
-  const stepCounter = element("span", "discovery-step-counter", meta);
+  const hero = element("div", "discovery-hero", card),
+    medallion = element("div", "discovery-medallion", hero),
+    copy = element("div", "discovery-copy", hero),
+    meta = element("div", "discovery-meta", copy),
+    subtitle = element("span", "discovery-subtitle", meta),
+    stepCounter = element("span", "discovery-step-counter", meta),
+    title = element("h2", "discovery-title", copy),
+    desc = element("p", "discovery-desc", copy);
   stepCounter.setAttribute("aria-live", "polite");
-  stepCounter.setAttribute("aria-atomic", "true");
-  stepCounter.hidden = true;
-  const title = element("h2", "discovery-title", copy);
-  title.id = "discovery-card-title";
-  const desc = element("p", "discovery-desc", copy);
-  desc.id = "discovery-card-desc";
+  stepCounter.setAttribute("aria-atomic", "true"); stepCounter.hidden = true;
+  title.id = "discovery-card-title"; desc.id = "discovery-card-desc";
 
   const control = element("div", "discovery-control", card);
   const controlBadge = element("kbd", "discovery-control-badge", control);
   const controlText = element("span", "discovery-control-text", control);
 
-  const stepPanel = element("div", "discovery-step-panel", card);
-  stepPanel.hidden = true;
-  const stepProgress = element("div", "discovery-step-progress", stepPanel);
-  stepProgress.setAttribute("role", "progressbar"); stepProgress.hidden = true;
-  stepProgress.setAttribute("aria-valuemin", "1");
-  stepProgress.setAttribute("aria-valuemax", "3");
-  stepProgress.setAttribute("aria-valuenow", "1");
+  const stepPanel = element("div", "discovery-step-panel", card),
+    stepProgress = element("div", "discovery-step-progress", stepPanel),
+    stepProgressFill = element("span", "discovery-step-progress-fill", stepProgress),
+    stepHeader = element("div", "discovery-step-header", stepPanel),
+    stepBadge = element("kbd", "discovery-step-badge", stepHeader),
+    stepHeading = element("h3", "discovery-step-heading", stepHeader),
+    stepBody = element("p", "discovery-step-body", stepPanel);
+  stepPanel.hidden = true; stepProgress.setAttribute("role", "progressbar");
+  stepProgress.hidden = true; stepProgress.setAttribute("aria-valuemin", "1");
+  stepProgress.setAttribute("aria-valuemax", "3"); stepProgress.setAttribute("aria-valuenow", "1");
   stepProgress.setAttribute("aria-valuetext", "Step 1 of 3");
   stepProgress.setAttribute("aria-label", "Walkthrough step 1 of 3");
-  const stepProgressFill = element("span", "discovery-step-progress-fill", stepProgress);
-  stepProgressFill.setAttribute("aria-hidden", "true");
-  const stepHeader = element("div", "discovery-step-header", stepPanel);
-  const stepBadge = element("kbd", "discovery-step-badge", stepHeader);
-  const stepHeading = element("h3", "discovery-step-heading", stepHeader);
-  const stepBody = element("p", "discovery-step-body", stepPanel);
-  stepBody.id = "discovery-step-body";
+  stepProgressFill.setAttribute("aria-hidden", "true"); stepBody.id = "discovery-step-body";
 
   const actions = element("div", "discovery-actions", card);
   const navRow = element("div", "discovery-nav-row", actions);

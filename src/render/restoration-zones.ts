@@ -184,10 +184,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   hills: {
-    id: "hills",
-    anchor: { x: 960, y: 680 },
-    ringColor: 0xdc8ee6,
-    ringAccent: 0x76db98,
+    id: "hills", anchor: { x: 960, y: 680 }, ringColor: 0xdc8ee6, ringAccent: 0x76db98,
     decals: [
       decal("hills-west-meadow", 530, 620, "chaos_scribble_loop", "bloom_wildflowers", {
         scale: 0.34, chaosAlpha: 0.54, chaosRotation: -0.12, bloomRotation: 0.04,
@@ -213,10 +210,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   cavern: {
-    id: "cavern",
-    anchor: { x: 860, y: 580 },
-    ringColor: 0xc292f2,
-    ringAccent: 0x7ce0ff,
+    id: "cavern", anchor: { x: 860, y: 580 }, ringColor: 0xc292f2, ringAccent: 0x7ce0ff,
     decals: [
       decal("cavern-west-bank", 620, 620, "chaos_scribble_loop", "bloom_sunbeam_dew", {
         scale: 0.3, chaosAlpha: 0.5, bloomAlpha: 0.6, chaosRotation: -0.14, bloomTint: 0xd4f2ff,

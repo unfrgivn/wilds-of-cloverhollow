@@ -91,36 +91,28 @@ export function computeBattleChoreography(
   // 0. Heart-to-Heart Talk climax theater: empathetic lean, warm glow, floating bridge.
   if (talkTheater) {
     const talked = applyTalkTheater(battle, tick, reducedMotion, vfx);
-    fae = talked.fae;
-    critter = talked.critter;
+    fae = talked.fae; critter = talked.critter;
   }
-
   const applyParty = (actorId: string | null, delta: MotionPose): void => {
     if (actorId === null) return;
     const base = party[actorId];
     if (base !== undefined) party[actorId] = composePose(base, delta);
   };
-
   // 1. Command menu: active actor steps eagerly forward toward the critter.
   fae = applyCommandStepForward(battle, view, partyIds, partyCommands, fae, applyParty);
-
   // 1b. Rainbow Lasso throw choreography: forward lean + pastel rainbow arc & loop.
   const lassoed = applyLassoThrowChoreography(battle, reducedMotion, fae, critter, vfx);
-  fae = lassoed.fae;
-  critter = lassoed.critter;
-
+  fae = lassoed.fae; critter = lassoed.critter;
   // 2–5. Soothe, Maddie Play, Sue Cast, Jordan Juggle, and learned skill choreography.
   fae = applyPartySkillChoreography({
     battle, view, partyIds, partyCommands, snackKind, tick, reducedMotion, fae, applyParty, vfx,
   });
-
   // 6. Fae snack & specialty treat sharing theater.
   if (snackKind !== "none") {
     const shared = applySnackTheater(
       snackKind, battle.phaseTicks, reducedMotion, fae, critter, vfx,
     );
-    fae = shared.fae;
-    critter = shared.critter;
+    fae = shared.fae; critter = shared.critter;
   }
 
   // 6b. Per-member Recover theater: cozy inhale-exhale bob + clover-meadow glow & sparkles.

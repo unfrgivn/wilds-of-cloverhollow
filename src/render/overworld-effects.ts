@@ -45,12 +45,9 @@ export type ViewportRect = { x: number; y: number; width: number; height: number
  * glints, and time-of-day grading.
  */
 export class OverworldEffectsController {
-  readonly grassLayer: Container;
-  readonly footstepLayer: Container;
-  readonly clubhouseRugLayer: Container;
-  readonly clubhouseBannerLayer: Container;
-  readonly lanternMoteLayer = new Container();
-  readonly emoteLayer: Container;
+  readonly grassLayer: Container; readonly footstepLayer: Container;
+  readonly clubhouseRugLayer: Container; readonly clubhouseBannerLayer: Container;
+  readonly lanternMoteLayer = new Container(); readonly emoteLayer: Container;
   readonly timeOfDayLayer = new Container();
 
   private readonly ground: GroundReactivityController;

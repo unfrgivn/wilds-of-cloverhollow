@@ -58,11 +58,11 @@ function chronicleSignature(
   tab: ChronicleTabId, filterSig: string, s: StoryChronicleSummary,
 ): string {
   const qSig = s.quests.map((q) =>
-    `${q.id}:${q.status}:${q.steps.map((st) => (st.done ? 1 : 0)).join("")}`).join(",");
-  const cSig = s.clues.map((c) => `${c.id}:${c.found ? 1 : 0}`).join(",");
-  const sSig = s.scenes.map((sc) => `${sc.id}:${sc.seen ? 1 : 0}`).join(",");
-  const hSig = storyHintSignature(s.storyHint), aSig = campaignSignature(s.campaign);
-  const pSig = puzzlesSignature(s.puzzles), solved = s.mysterySolved ? 1 : 0;
+    `${q.id}:${q.status}:${q.steps.map((st) => (st.done ? 1 : 0)).join("")}`).join(","),
+    cSig = s.clues.map((c) => `${c.id}:${c.found ? 1 : 0}`).join(","),
+    sSig = s.scenes.map((sc) => `${sc.id}:${sc.seen ? 1 : 0}`).join(","),
+    hSig = storyHintSignature(s.storyHint), aSig = campaignSignature(s.campaign),
+    pSig = puzzlesSignature(s.puzzles), solved = s.mysterySolved ? 1 : 0;
   return `${tab}|${filterSig}|${solved}|${hSig}|${aSig}|${pSig}|${qSig}|${cSig}|${sSig}`;
 }
 /** Creates the hand-inked Valley Chronicle modal (Town Quests, Mystery Clues, Story Scenes). */
@@ -88,9 +88,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   const tabDefs: readonly { id: ChronicleTabId; label: string }[] = [
     { id: "quests", label: "Town Quests" }, { id: "clues", label: "Mystery Clues" },
     { id: "scenes", label: "Story Scenes" }, { id: "campaign", label: "4-Act Story" },
-    { id: "puzzles", label: "Puzzles" },
-  ];
-  const tabBtns = tabDefs.map((def, idx) => {
+    { id: "puzzles", label: "Puzzles" }], tabBtns = tabDefs.map((def, idx) => {
     const btn = makeButton("journal-chronicle-tab", `Show ${def.label}`, def.label);
     btn.title = `Show ${def.label} (${idx + 1})`;
     setAttribute(btn, "data-chronicle-tab", def.id);
@@ -115,26 +113,24 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     sceneFilters = createSceneFilterBar(bindFilter(() => sceneFilter, (v) => { sceneFilter = v; })),
     puzzleFilters = createPuzzleFilterBar(
       bindFilter(() => puzzleFilter, (v) => { puzzleFilter = v; })),
-    filterBars = [questFilters, clueFilters, sceneFilters, puzzleFilters] as const;
-  const activeFilterBar = () =>
-    activeTab === "quests" ? questFilters : activeTab === "clues" ? clueFilters
-      : activeTab === "scenes" ? sceneFilters : activeTab === "puzzles" ? puzzleFilters : null;
-  const grid = element("div", "journal-chronicle-grid", card);
+    filterBars = [questFilters, clueFilters, sceneFilters, puzzleFilters] as const,
+    activeFilterBar = () =>
+      activeTab === "quests" ? questFilters : activeTab === "clues" ? clueFilters
+        : activeTab === "scenes" ? sceneFilters : activeTab === "puzzles" ? puzzleFilters : null;
+  const grid = element("div", "journal-chronicle-grid", card),
+    footer = element("p", "journal-chronicle-footer", card),
+    treasuresBtn = makeButton("journal-chronicle-btn", "Open Valley Chronicle", "📖 Quests");
   setAttribute(grid, "role", "list"); setAttribute(grid, "data-view", "quests");
-  const footer = element("p", "journal-chronicle-footer", card);
-  const treasuresBtn = makeButton("journal-chronicle-btn", "Open Valley Chronicle", "📖 Quests");
   treasuresBtn.hidden = true;
   const clear = (): void => {
     returnFocusEl = null; resetFilters();
     if (openState || !overlay.hidden) { openState = false; overlay.hidden = true; }
-  };
-  const close = (): void => {
+  }, close = (): void => {
     if (!openState && overlay.hidden) return;
-    const target = returnFocusEl; clear();
-    options?.onClose?.(); options?.onVisibilityChange?.(false);
+    const target = returnFocusEl; clear(); options?.onClose?.();
+    options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
-  };
-  const renderContent = (summary: StoryChronicleSummary): void => {
+  }, renderContent = (summary: StoryChronicleSummary): void => {
     setAttribute(card, "data-chronicle-tab", activeTab);
     setAttribute(grid, "data-view", activeTab); storyBanner.sync(summary.storyHint);
     const copy = describeChronicleTab(activeTab, summary);
@@ -247,13 +243,12 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       }
       if (inTabBar && key === "ArrowDown")
         { stop(); (pBtns[pIdx] ?? pBtns[0])?.focus({ preventScroll: true }); return true; }
-      if (inPuzBar && key === "ArrowUp") {
-        stop(); tabBtns.find((t) => t.id === activeTab)?.btn.focus({ preventScroll: true });
-        return true;
-      }
+      if (inPuzBar && key === "ArrowUp")
+        { stop(); tabBtns.find((t) => t.id === activeTab)?.btn.focus({ preventScroll: true });
+          return true; }
     }
-    if (stepToolbarButtonFocus(pBtns, activeEl, key)) { stop(); return true; }
-    if (stepToolbarButtonFocus(tabBtns.map((t) => t.btn), activeEl, key)) { stop(); return true; }
+    if (stepToolbarButtonFocus(pBtns, activeEl, key) ||
+      stepToolbarButtonFocus(tabBtns.map((t) => t.btn), activeEl, key)) { stop(); return true; }
     const len = tiles.length; if (len === 0) return true;
     const cols = activeTab === "scenes" ? 3 : 2,
       idx = tiles.findIndex((tile) => tile === activeEl),

@@ -184,27 +184,24 @@ export function loadContent(
       field(levelData.level === critter.level, file, "level must match content/levels.json");
     critters[critter.id] = critter;
   }
-  const battle = parseBattleContent(battleData, "content/battle.json");
-  const treats = parseTreats(treatsData, "content/treats.json", critters);
-  const treatBaskets = parseTreatBaskets(treatsData, "content/treats.json", treats);
-  const arcadeGames = parseArcade(arcadeGameData, prizesData);
-  const stickers = parseStickers(stickerData, "content/stickers.json");
-  const characters = parseCharacters(charactersData, "content/characters.json");
-  const partyFiles: [unknown, string][] = [
-    [maddieData, "maddie"], [sueData, "sue"], [jordanData, "jordan"],
-    [pondPupData, "pond-pup"], [acornSquirrelData, "acorn-squirrel"],
-    [ribbonBunnyData, "ribbon-bunny"],
-  ];
-  const party: Record<string, PartyContent> = {};
+  const battle = parseBattleContent(battleData, "content/battle.json"),
+    treats = parseTreats(treatsData, "content/treats.json", critters),
+    treatBaskets = parseTreatBaskets(treatsData, "content/treats.json", treats),
+    arcadeGames = parseArcade(arcadeGameData, prizesData),
+    stickers = parseStickers(stickerData, "content/stickers.json"),
+    characters = parseCharacters(charactersData, "content/characters.json"),
+    partyFiles: [unknown, string][] = [
+      [maddieData, "maddie"], [sueData, "sue"], [jordanData, "jordan"], [pondPupData, "pond-pup"],
+      [acornSquirrelData, "acorn-squirrel"], [ribbonBunnyData, "ribbon-bunny"],
+    ], party: Record<string, PartyContent> = {};
   for (const [data, name] of partyFiles) {
     const member = parsePartyMember(data, `content/party/${name}.json`); party[member.id] = member;
   }
-  const storyVariable = createStoryReader(story), initialInk = createInkState(story, 1);
-  const badges = parseBadges(
-    badgesData, "content/badges.json", stickers, (name) => storyVariable(initialInk, name),
-  );
-  const skills = parseSkills(skillsData, "content/skills.json", party);
-  const joinProblems = partyJoinErrors(party, (name) => storyVariable(initialInk, name));
+  const storyVariable = createStoryReader(story), initialInk = createInkState(story, 1),
+    badges = parseBadges(
+      badgesData, "content/badges.json", stickers, (name) => storyVariable(initialInk, name)),
+    skills = parseSkills(skillsData, "content/skills.json", party),
+    joinProblems = partyJoinErrors(party, (name) => storyVariable(initialInk, name));
   if (joinProblems.length > 0) throw new Error(`content/party: ${joinProblems.join("; ")}`);
   const partyProblems = [...partyErrors(party, critters), ...feelingErrors(battle, party)];
   if (partyProblems.length > 0) throw new Error(`content/party: ${partyProblems.join("; ")}`);

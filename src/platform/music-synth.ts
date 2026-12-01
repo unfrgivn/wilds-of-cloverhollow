@@ -1,10 +1,6 @@
 import { midiToHz, scheduleSustainedNote, type ScheduledNote } from "./scores-synth";
-
-export {
-  VOICE_PAN, createReverbImpulse, hasMicroTiming, midiToHz, phraseDynamics, rampParam,
-  scheduleSustainedNote, type PhraseDynamics, type ScheduledNote,
-} from "./scores-synth";
-
+export { VOICE_PAN, createReverbImpulse, hasMicroTiming, midiToHz, phraseDynamics, rampParam,
+  scheduleSustainedNote, type PhraseDynamics, type ScheduledNote } from "./scores-synth";
 export function scheduleInstrumentNote(
   context: AudioContext, target: AudioNode, note: ScheduledNote, start: number, duration: number,
   getNoise: () => AudioBuffer,

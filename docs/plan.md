@@ -19636,5 +19636,14 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 613: Permanent Whole-Repo 40-File W3C ARIA 1.2 `progressbar`/`meter` Completeness Gate (`tests/unit/platform/input-accessibility.test.ts`) & Final 55 Tiny Trims Enforcing a Historic 100% Global `<= 265`-Line `src/` Architecture Gate Across All 712 `src/` Modules (Elevation Track E19HU) **Status:** ✅ Completed (2026-11-30)
+- Adds a permanent **Whole-Repo 40-File W3C ARIA 1.2 `progressbar`/`meter` Completeness Gate** in `tests/unit/platform/input-accessibility.test.ts` scanning ALL `src/**/*.ts` files matching `/role(?:",\s*|:\s*)"(?:progressbar|meter)"/` (`>= 40` floor, `40` verified) and verifying every matched file declares ALL FOUR required W3C ARIA 1.2 attributes: `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, AND an accessible name (`aria-label` or `aria-labelledby`).
+- Lands the final 55 tiny zero-behavior formatting trims across `src/` (including `src/main.ts` `268 -> 265` preserving tree-shakeable QA imports & `wayfinderPref`, `src/ui/title.ts` `266 -> 263`, 5 pure `src/core/` modules: `sim.ts`, `story-hint.ts`, `battle.ts`, `wayfinder-graph.ts`, `npc-chatter.ts`, and 48 platform/render/shell/ui/dev/content modules) enforcing a **historic 100% global `<= 265`-line `src/` architecture gate across ALL 711 non-`types.ts` `.ts` modules (`712` total `.ts` files, `0` files `> 265`, global max `265`)**.
+- Permanently tightens domain gates in `tests/unit/tooling/purity.test.ts` (`<= 265` lines, file floor `>= 710`, including `src/main.ts` and `src/ui/title.ts`) and `tests/unit/platform/input-accessibility.test.ts` (all `<= 270` caps -> `<= 265` lines).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `battle-core`, `minigames`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `411/411` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.57 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 47/47 Chromium & WebKit (`onboarding-title`, `battle-core`, `minigames`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

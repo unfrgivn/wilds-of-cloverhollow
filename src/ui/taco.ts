@@ -119,19 +119,11 @@ export function createTaco(
 
   const frameArt = createTacoFrameCache(art);
 
-  let lastKey = "";
-  let lastFrontKey = "";
-  let lastLayout: TacoLayout | null = null;
-  let lastRecord: ArcadeRecordBadge | null = null;
-  let lastInputMode: HudInputMode = "keyboard";
-  let prevPhase: string | null = null;
-  let prevScore: number | null = null;
-
+  let lastKey = "", lastFrontKey = "", lastLayout: TacoLayout | null = null,
+    lastRecord: ArcadeRecordBadge | null = null, lastInputMode: HudInputMode = "keyboard",
+    prevPhase: string | null = null, prevScore: number | null = null;
   const draw = (
-    view: TacoView,
-    layout: TacoLayout,
-    record: ArcadeRecordBadge | null,
-    inputMode: HudInputMode,
+    view: TacoView, layout: TacoLayout, record: ArcadeRecordBadge | null, inputMode: HudInputMode,
   ): void => {
     place(stage, { x: 0, y: 0, width: layout.width, height: layout.height });
     setStyle(stage, "border-radius", `${layout.radius}px`);

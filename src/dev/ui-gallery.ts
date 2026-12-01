@@ -66,9 +66,9 @@ declare global {
     };
   }
 }
-const state = params.get("state") ?? "short";
-const creditsState = state === "credits" || state === "credits-short";
-const creditsFixture = content.fixtures["new-game"];
+const state = params.get("state") ?? "short",
+  creditsState = state === "credits" || state === "credits-short",
+  creditsFixture = content.fixtures["new-game"];
 if (creditsFixture === undefined) throw new Error("Missing new-game fixture");
 const creditsBase = createState(content.world, creditsFixture);
 const atlasFiles = {
@@ -92,28 +92,25 @@ if (frogAtlasSheet === undefined) throw new Error("Missing gallery frog atlas");
 const frogAtlasSrc = atlasImagePath("assets/critters/frog/frog.json", frogAtlasSheet);
 const arcadeFixture = content.fixtures.arcade;
 if (arcadeFixture === undefined) throw new Error("Missing the arcade fixture");
-const clawView = clawGalleryView(content.world, arcadeFixture, state);
-const skeeView = skeeGalleryView(content.world, arcadeFixture, state);
-const moleView = moleGalleryView(content.world, arcadeFixture, state);
-const cometView = cometGalleryView(content.world, arcadeFixture, state);
-const cookView = cookGalleryView(content.world, arcadeFixture, state);
-const fishView = fishGalleryView(content.world, arcadeFixture, state);
-const tacoView = tacoGalleryView(content.world, arcadeFixture, state);
-const gameView = clawView ?? skeeView ?? moleView ?? cometView ?? cookView ?? fishView ?? tacoView;
-const battleState = state.startsWith("battle-");
-const journalState = state.startsWith("journal-");
-const arcadeState = state.startsWith("arcade-") || state.startsWith("skee-") ||
-  state.startsWith("mole-") || state.startsWith("comet-") || state.startsWith("cook-");
-const titleState = state.startsWith("title-");
-const dialogueShown = battleState
-  ? state === "battle-command" || state === "battle-feelings" || state === "battle-windup" ||
-    state === "battle-together" ||
-    state === "battle-talk" || state === "battle-talk-reply" || state === "battle-level-up" ||
-    state === "battle-reward"
-  : state !== "prompt" && !journalState && !titleState && !creditsState &&
-    (!arcadeState || state === "arcade-result" || state === "skee-result" ||
-    state === "mole-result" || state === "comet-result" || state === "cook-result" ||
-    state === "cook-burnt" || state === "arcade-fish-catch");
+const clawView = clawGalleryView(content.world, arcadeFixture, state),
+  skeeView = skeeGalleryView(content.world, arcadeFixture, state),
+  moleView = moleGalleryView(content.world, arcadeFixture, state),
+  cometView = cometGalleryView(content.world, arcadeFixture, state),
+  cookView = cookGalleryView(content.world, arcadeFixture, state),
+  fishView = fishGalleryView(content.world, arcadeFixture, state),
+  tacoView = tacoGalleryView(content.world, arcadeFixture, state),
+  gameView = clawView ?? skeeView ?? moleView ?? cometView ?? cookView ?? fishView ?? tacoView,
+  battleState = state.startsWith("battle-"), journalState = state.startsWith("journal-"),
+  arcadeState = state.startsWith("arcade-") || state.startsWith("skee-") ||
+    state.startsWith("mole-") || state.startsWith("comet-") || state.startsWith("cook-"),
+  titleState = state.startsWith("title-"), dialogueShown = battleState
+    ? state === "battle-command" || state === "battle-feelings" || state === "battle-windup" ||
+      state === "battle-together" || state === "battle-talk" || state === "battle-talk-reply" ||
+      state === "battle-level-up" || state === "battle-reward"
+    : state !== "prompt" && !journalState && !titleState && !creditsState &&
+      (!arcadeState || state === "arcade-result" || state === "skee-result" ||
+      state === "mole-result" || state === "comet-result" || state === "cook-result" ||
+      state === "cook-burnt" || state === "arcade-fish-catch");
 if (battleState) document.documentElement.dataset.battle = "open";
 if (state === "battle-talk" || state === "battle-talk-reply")
   document.documentElement.dataset.talk = "open";
@@ -128,26 +125,23 @@ if (arcadeState) document.documentElement.dataset.arcade = "open";
 if (gameView !== null) document.documentElement.dataset.arcadeGame = gameView.game;
 if (titleState) document.documentElement.dataset.title = "open";
 
-const battleHud = createBattleHud(stage), commands = createCommandMenu(stage);
-const check = createBattleCheck(stage), feelingBubble = createFeelingBubble(stage);
-const windUpBubbles = createWindUpBubbles(stage), reward = createRewardSticker(stage);
-const journal = createJournal(stage);
+const battleHud = createBattleHud(stage), commands = createCommandMenu(stage),
+  check = createBattleCheck(stage), feelingBubble = createFeelingBubble(stage),
+  windUpBubbles = createWindUpBubbles(stage), reward = createRewardSticker(stage),
+  journal = createJournal(stage);
 function atlasLookup(
   atlasPath: string,
   atlas: AtlasJson & { meta: { image: string; size: { w: number; h: number } } },
 ): { src: string; art: (frame: string) => AtlasImage | null } {
-  const src = atlasImagePath(atlasPath, atlas);
-  const frames = new Map(Object.entries(atlas.frames).map(([name, entry]) => [name, entry.frame]));
-  return {
-    src,
-    art: (frame) => {
-      const rect = frames.get(frame);
-      return rect === undefined ? null : {
-        src, frame: { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
-        atlas: { w: atlas.meta.size.w, h: atlas.meta.size.h },
-      };
-    },
-  };
+  const src = atlasImagePath(atlasPath, atlas),
+    frames = new Map(Object.entries(atlas.frames).map(([name, entry]) => [name, entry.frame]));
+  return { src, art: (frame) => {
+    const rect = frames.get(frame);
+    return rect === undefined ? null : {
+      src, frame: { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
+      atlas: { w: atlas.meta.size.w, h: atlas.meta.size.h },
+    };
+  } };
 }
 
 const prizes = atlasLookup("assets/prizes/prizes.json", prizeAtlas),

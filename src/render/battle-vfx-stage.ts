@@ -218,22 +218,13 @@ export function emitRainbowLassoVfx(
 }
 
 export function emitSoothedConfettiVfx(
-  vfx: BattleVfxParticle[],
-  phaseTicks: number,
-  reducedMotion = false,
+  vfx: BattleVfxParticle[], phaseTicks: number, reducedMotion = false,
 ): void {
   const glowPulse = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(phaseTicks * 0.18);
   vfx.push({
-    texture: "softGlow",
-    blend: "normal",
-    anchor: "critter",
-    offsetX: 0,
-    offsetY: -12,
-    scaleX: 2.3 + glowPulse * 0.2,
-    scaleY: 1.95 + glowPulse * 0.18,
-    rotation: 0,
-    alpha: 0.3 + glowPulse * 0.08,
-    tint: 0xffe07d,
+    texture: "softGlow", blend: "normal", anchor: "critter", offsetX: 0, offsetY: -12,
+    scaleX: 2.3 + glowPulse * 0.2, scaleY: 1.95 + glowPulse * 0.18, rotation: 0,
+    alpha: 0.3 + glowPulse * 0.08, tint: 0xffe07d,
   });
 
   for (let i = 0; i < 10; i += 1) {

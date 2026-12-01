@@ -46,13 +46,11 @@ export class GameView {
     this.sys = createAndMountViewScene(this.world, this.root, options);
     this.ready = this.sys.assets.loadPermanentSheets();
   }
-
   async setArea(area: Area): Promise<void> {
     this.areaView = await mountAreaIntoScene(this.sys, area, this.areaView,
       () => this.resetCamera());
     this.navField = null; this.navSnapshot = null;
   }
-
   prefetch(area: Area): void { this.sys.assets.prefetch(area); }
   resize(width: number, height: number): void {
     this.viewWidth = Math.max(960, Math.min(1600, (720 * width) / height)); this.viewHeight = 720;
@@ -208,7 +206,6 @@ export class GameView {
     syncDevRenderDiagnostics(s.label, state, width, this.photoMode, devTelemetry);
     s.frame.applyFade(fadeAlpha(state.transition, this.world.tunables.doorFadeTicks));
   }
-
   /** Fae's current feet anchor in CSS pixels, or null before the first render. */
   playerScreenPoint(state: State): Point | null {
     const cam = this.cameraDirector.camera;

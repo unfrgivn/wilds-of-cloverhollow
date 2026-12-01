@@ -177,19 +177,14 @@ export function createJournalRibbonsShowcase(options?: {
       : "Earn Merit Ribbons across Cloverhollow's stories, wilds, and arcades!");
   };
   const selectFilter = (next: RibbonTapestryFilter, focusPill: boolean): void => {
-    const changed = activeFilter !== next;
-    activeFilter = next;
+    const changed = activeFilter !== next; activeFilter = next;
     if (changed) { card.scrollTop = 0; options?.onStep?.(); }
     if (latestSummary !== undefined) sync(latestSummary);
     if (focusPill) filterBtns[next].focus({ preventScroll: true });
-  };
-  const stepTab = (delta: -1 | 1): boolean => {
+  }, stepTab = (delta: -1 | 1): boolean => {
     if (!openState) return false;
     selectFilter(stepRibbonTapestryFilter(activeFilter, delta), true); return true;
-  };
-  const syncTriggers = (
-    summary: MeritRibbonSummary, showBanner: boolean, anchor?: Element,
-  ): void => {
+  }, syncTriggers = (summary: MeritRibbonSummary, showBanner: boolean, anchor?: Element): void => {
     const aria = `Inspect Valley Merit Ribbons, ${summary.earned} of ${summary.total} earned`;
     treasuresBtn.classList.toggle("is-complete", summary.complete);
     setText(treasuresBtn, `★ Ribbons · ${summary.earned}/${summary.total}`);

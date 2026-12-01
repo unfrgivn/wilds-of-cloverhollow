@@ -115,53 +115,48 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   overlay.setAttribute("aria-live", "polite"); overlay.setAttribute("aria-atomic", "true");
   overlay.hidden = true;
 
-  const card = element("div", "travel-card", overlay);
-  const artWrap = element("div", "travel-art-wrap", card);
-  const art = element("img", "travel-art", artWrap);
-  art.alt = ""; art.decoding = "async";
-
-  const weatherFx = element("div", "travel-weather-fx", artWrap);
-  weatherFx.setAttribute("aria-hidden", "true"); weatherFx.hidden = true;
-  const badge = element("div", "travel-badge", artWrap);
-  const badgeIcons = mountModeIcons(element("span", "travel-badge-icon", badge));
-  const badgeLabel = element("span", "travel-badge-label", badge);
-  const weatherPill = element("div", "travel-weather-pill", artWrap); weatherPill.hidden = true;
-  const weatherIconSlot = element("span", "travel-weather-icon", weatherPill);
+  const card = element("div", "travel-card", overlay),
+    artWrap = element("div", "travel-art-wrap", card),
+    art = element("img", "travel-art", artWrap),
+    weatherFx = element("div", "travel-weather-fx", artWrap),
+    badge = element("div", "travel-badge", artWrap),
+    badgeIcons = mountModeIcons(element("span", "travel-badge-icon", badge)),
+    badgeLabel = element("span", "travel-badge-label", badge),
+    weatherPill = element("div", "travel-weather-pill", artWrap),
+    weatherIconSlot = element("span", "travel-weather-icon", weatherPill),
+    weatherLabelEl = element("span", "travel-weather-label", weatherPill),
+    partyStrip = element("div", "travel-party-strip", artWrap);
+  art.alt = ""; art.decoding = "async"; weatherFx.hidden = true; weatherPill.hidden = true;
+  weatherFx.setAttribute("aria-hidden", "true");
   weatherIconSlot.setAttribute("aria-hidden", "true");
-  const weatherLabelEl = element("span", "travel-weather-label", weatherPill);
-  const partyStrip = element("div", "travel-party-strip", artWrap);
   partyStrip.setAttribute("role", "img"); partyStrip.hidden = true;
 
-  const footer = element("div", "travel-footer", card);
-  const headerRow = element("div", "travel-header-row", footer);
-  const caption = element("p", "travel-caption", headerRow);
+  const footer = element("div", "travel-footer", card),
+    headerRow = element("div", "travel-header-row", footer),
+    caption = element("p", "travel-caption", headerRow),
+    skipButton = element("button", "travel-skip-btn", headerRow);
   caption.setAttribute("aria-live", "polite"); caption.setAttribute("aria-atomic", "true");
-  const skipButton = element("button", "travel-skip-btn", headerRow);
-  skipButton.type = "button";
-  skipButton.setAttribute("aria-label", "Skip travel vignette");
+  skipButton.type = "button"; skipButton.setAttribute("aria-label", "Skip travel vignette");
   skipButton.title = "Skip travel vignette (Enter / Space / Esc)";
+  const route = element("div", "travel-route", footer),
+    originEnd = element("div", "travel-endpoint is-origin", route),
+    originDot = element("span", "travel-dot is-origin", originEnd),
+    originLabel = element("span", "travel-stop-label", originEnd);
+  originDot.setAttribute("aria-hidden", "true");
 
-  const route = element("div", "travel-route", footer);
-  const originEnd = element("div", "travel-endpoint is-origin", route);
-  element("span", "travel-dot is-origin", originEnd).setAttribute("aria-hidden", "true");
-  const originLabel = element("span", "travel-stop-label", originEnd);
-
-  const track = element("div", "travel-track", route);
-  track.setAttribute("role", "progressbar");
-  track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
-  track.setAttribute("aria-valuenow", "0"); track.setAttribute("aria-valuetext", "0%");
-  track.setAttribute("aria-label", "Travel progress");
-  const trackLine = element("div", "travel-track-line", track);
-  trackLine.setAttribute("aria-hidden", "true");
-  const trackFill = element("div", "travel-track-fill", track);
-  trackFill.setAttribute("aria-hidden", "true");
-  const marker = element("div", "travel-marker", track);
-  marker.setAttribute("aria-hidden", "true");
-  const markerIcons = mountModeIcons(marker);
-  const destEnd = element("div", "travel-endpoint is-destination", route);
-  const destLabel = element("span", "travel-stop-label", destEnd);
-  const destDot = element("span", "travel-dot is-destination", destEnd);
-  destDot.setAttribute("aria-hidden", "true");
+  const track = element("div", "travel-track", route),
+    trackLine = element("div", "travel-track-line", track),
+    trackFill = element("div", "travel-track-fill", track),
+    marker = element("div", "travel-marker", track),
+    markerIcons = mountModeIcons(marker),
+    destEnd = element("div", "travel-endpoint is-destination", route),
+    destLabel = element("span", "travel-stop-label", destEnd),
+    destDot = element("span", "travel-dot is-destination", destEnd);
+  track.setAttribute("role", "progressbar"); track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", "100"); track.setAttribute("aria-valuenow", "0");
+  track.setAttribute("aria-valuetext", "0%"); track.setAttribute("aria-label", "Travel progress");
+  trackLine.setAttribute("aria-hidden", "true"); trackFill.setAttribute("aria-hidden", "true");
+  marker.setAttribute("aria-hidden", "true"); destDot.setAttribute("aria-hidden", "true");
   destDot.append(makeStarPin());
 
   const preloaded = new Set<string>();

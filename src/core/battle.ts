@@ -1,20 +1,15 @@
 import type { ActionFrame, Battle, State, World } from "./types";
-import {
-  applyPlainSnack, battleMessage, restTurn, stepAllyTarget, stepFluteAssist,
-  stepLassoAssist, stepRecoverCommand, stepTalkPhase, stepTreatMenu,
-} from "./battle-assists";
-import {
-  activeFoeIndices, activeTargetIndex, cycleTargetIndex, syncBattleTarget,
-} from "./battle-formations";
+import { applyPlainSnack, battleMessage, restTurn, stepAllyTarget, stepFluteAssist,
+  stepLassoAssist, stepRecoverCommand, stepTalkPhase, stepTreatMenu } from "./battle-assists";
+import { activeFoeIndices, activeTargetIndex, cycleTargetIndex,
+  syncBattleTarget } from "./battle-formations";
 import { ADVANCE_PHASES, stepAdvancePhase, stepCheckPhase } from "./battle-phase-step";
 import { rollAttackGrade } from "./battle-rng";
 import { nextTurn, revealBattleInstant } from "./battle-setup";
 import { firstEnabledSkillIndex, skillTrayItems, stepSkillMenu } from "./battle-skills";
-import {
-  answerFeeling, battleCommands, defaultAllyTargetIndex, inTalkMode, nextCommand,
+import { answerFeeling, battleCommands, defaultAllyTargetIndex, inTalkMode, nextCommand,
   resolveCritterCheck, revealCharacters, talkContent, talkLine, totalTreatCount,
-  type TextSpeed,
-} from "./battle-view";
+  type TextSpeed } from "./battle-view";
 import { dualComboById, isDualComboCommand } from "./combos";
 import { hasEncoreModifier, withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";

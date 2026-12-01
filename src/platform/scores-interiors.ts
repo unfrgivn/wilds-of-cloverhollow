@@ -1,10 +1,7 @@
-import {
-  arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent, type Score,
-} from "./scores-helpers";
+import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent,
+  type Score } from "./scores-helpers";
 import { roomScores } from "./scores-rooms";
-
 export { roomScores };
-
 function ragStride(
   bars: readonly (readonly [number, number, readonly number[], readonly number[]])[],
 ): NoteEvent[] {

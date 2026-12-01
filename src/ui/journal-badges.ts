@@ -170,21 +170,16 @@ export function createJournalBadgesShowcase(options?: {
     if (activeFilter === next) return;
     activeFilter = next; albumList.scrollTop = 0; options?.onFilterChange?.();
     if (latestView !== undefined) sync(latestView);
-  };
-  const focusFilter = (next: JournalBadgesFilter): void => {
+  }, focusFilter = (next: JournalBadgesFilter): void => {
     setFilter(next);
     (next === "all" ? filterAll : next === "owned" ? filterOwned : filterShop)
       .focus({ preventScroll: true });
-  };
-  const stepFilter = (delta: -1 | 1): void => {
+  }, stepFilter = (delta: -1 | 1): void => {
     const idx = cycleIndex(FILTER_ORDER.indexOf(activeFilter), FILTER_ORDER.length, delta);
     const next = FILTER_ORDER[idx]; if (next !== undefined) focusFilter(next);
-  };
-  const stepTab = (delta: -1 | 1): boolean => {
+  }, stepTab = (delta: -1 | 1): boolean => {
     if (!openState) return false; stepFilter(delta); return true;
-  };
-
-  const syncTriggers = (view: JournalBadgesRenderView | undefined, anchor?: Element): void => {
+  }, syncTriggers = (view: JournalBadgesRenderView | undefined, anchor?: Element): void => {
     const show = view !== undefined;
     treasuresBtn.hidden = !show; banner.hidden = !show;
     if (anchor !== undefined) syncAttachedAfter(anchor, banner, show);

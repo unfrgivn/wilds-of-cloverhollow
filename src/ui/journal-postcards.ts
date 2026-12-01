@@ -177,20 +177,17 @@ export function createJournalPostcardsAlbum(
     const pinned = setPinnedPostcardId(getPinnedPostcardId() === cur.id ? null : cur.id) === cur.id;
     options?.onPinChange?.(pinned); lastGridSig = ""; renderState(true);
     showStatus(pinned ? "Pinned in Bedroom & Clubhouse!" : "Unpinned from room walls");
-  });
-  onClick(lbSave, () => {
+  }); onClick(lbSave, () => {
     const cur = currentSelected(); if (cur === undefined) return; options?.onAction?.();
     void deliverPostcard({ dataUrl: imageToPngDataUrl(lbImg, cur.dataUrl), filename: cur.filename,
       caption: cur.caption }, { preferShare: document.documentElement.dataset.touch === "on" })
       .then((d) => { if (d === "shared" || d === "downloaded")
         showStatus(d === "shared" ? "Postcard shared!" : "PNG saved!"); });
-  });
-  onClick(lbRemove, () => {
+  }); onClick(lbRemove, () => {
     if (selectedId === null) return; const removedId = selectedId; selectedId = null; clearStatus();
     entries = removePostcardFromAlbum(removedId); lastGridSig = ""; renderState(true);
     options?.onAction?.(); (tileButtons[0] ?? card).focus({ preventScroll: true });
-  });
-  subscribePostcardAlbum((n) => { entries = n; lastGridSig = ""; renderState(true); }); sync();
+  }); subscribePostcardAlbum((n) => { entries = n; lastGridSig = ""; renderState(true); }); sync();
   const open = (returnTarget?: HTMLElement | null): void => {
     const wasOpen = openState; options?.onBeforeOpen?.();
     if (!openState) returnFocusEl = returnTarget ??
@@ -251,8 +248,7 @@ export function createJournalPostcardsAlbum(
       const cur = Math.max(0, fBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true"));
       stop(); fBtns[(cur + (event.shiftKey ? -1 : 1) + fBtns.length) % fBtns.length]?.click();
       return true;
-    }
-    if (fIdx !== -1 && noMod && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) {
+    } else if (fIdx !== -1 && noMod && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) {
       const t = key === "Home" ? 0 : key === "End" ? fBtns.length - 1
         : (fIdx + (key === "ArrowRight" ? 1 : -1) + fBtns.length) % fBtns.length;
       stop(); fBtns[t]?.focus({ preventScroll: true }); return true;
@@ -264,7 +260,6 @@ export function createJournalPostcardsAlbum(
     if (next !== null) { stop(); const target = tileButtons[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" }); }
     return true;
-  };
-  return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
+  }; return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
     handleKeydown };
 }

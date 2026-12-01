@@ -53,31 +53,26 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   let qHold: { startedAt: number; handle: ReturnType<typeof globalThis.setTimeout> } | null = null;
   const cancelQHold = (): void => {
     if (qHold !== null) { timer.clear(qHold.handle); qHold = null; }
-  };
-  const canAskMaddie = (ctx: OverlayGateContext): boolean =>
+  }, canAskMaddie = (ctx: OverlayGateContext): boolean =>
     deps.onAskMaddie !== undefined && isOverworldFree(ctx, false) &&
-    !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined;
-  const onFrameOrStamp = (kind: "frame" | "stamp", delta: -1 | 1): void => {
-    deps.clearKeyboardTaps();
-    if (kind === "frame") (deps.onCyclePhotoFrame ?? stepPostcardFrame)(delta);
-    else (deps.onCyclePhotoStamp ?? stepPostcardStamp)(delta);
-    deps.playChoiceMove(); deps.invalidate();
-  };
-  const handleKeydown = (event: ShortcutKeyEvent): void => {
+    !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined,
+    onFrameOrStamp = (kind: "frame" | "stamp", delta: -1 | 1): void => {
+      deps.clearKeyboardTaps();
+      if (kind === "frame") (deps.onCyclePhotoFrame ?? stepPostcardFrame)(delta);
+      else (deps.onCyclePhotoStamp ?? stepPostcardStamp)(delta);
+      deps.playChoiceMove(); deps.invalidate();
+    }, handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea, select")) return;
     if (lastInputMode !== "keyboard") { lastInputMode = "keyboard"; deps.invalidate(); }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (event.repeat && noMod && (event.code === "Backspace" || event.key === "Backspace")) {
-      event.preventDefault(); event.stopPropagation(); return;
-    }
-    if (!event.repeat && noMod && event.code === "KeyM" && deps.onToggleMute !== undefined) {
-      event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return;
-    }
+    if (event.repeat && noMod && (event.code === "Backspace" || event.key === "Backspace"))
+      { event.preventDefault(); event.stopPropagation(); return; }
+    if (!event.repeat && noMod && event.code === "KeyM" && deps.onToggleMute !== undefined)
+      { event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return; }
     const ctx = deps.getContext();
     if (deps.encoreShrine?.isOpen() === true) {
-      if (!event.repeat && deps.encoreShrine.handleKeydown(event)) {
-        deps.clearKeyboardTaps(); deps.invalidate();
-      }
+      if (!event.repeat && deps.encoreShrine.handleKeydown(event))
+        { deps.clearKeyboardTaps(); deps.invalidate(); }
       return;
     }
     if (deps.decorPicker?.isOpen() === true) {

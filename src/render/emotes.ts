@@ -1,29 +1,12 @@
 import type { NpcEmoteKind, Point } from "../core";
-
 export {
-  collectNpcEmoteEntries,
-  resolveDialoguePartner,
-  type DialogueEmotePartner,
-  type NpcEmoteEntry,
+  collectNpcEmoteEntries, resolveDialoguePartner, type DialogueEmotePartner, type NpcEmoteEntry,
 } from "./emotes-dialogue";
-
 export type EmoteTextureKey =
-  | "emoteQuestion"
-  | "emoteExclaim"
-  | "emoteNote"
-  | "emoteZzz"
-  | "emoteHeart"
-  | "emoteSparkle"
-  | "emoteWave"
-  | "emoteWorry";
-
+  | "emoteQuestion" | "emoteExclaim" | "emoteNote" | "emoteZzz"
+  | "emoteHeart" | "emoteSparkle" | "emoteWave" | "emoteWorry";
 export type OverworldEmote = {
-  texture: EmoteTextureKey;
-  x: number;
-  y: number;
-  scale: number;
-  alpha: number;
-  rotation: number;
+  texture: EmoteTextureKey; x: number; y: number; scale: number; alpha: number; rotation: number;
 };
 
 export type OverworldEmoteInput = {

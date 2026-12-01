@@ -48,12 +48,9 @@ export function evaluateChatter(
   world: World, state: State, situation: NpcWorldSituation, visibleNpcs: Npc[],
   chaos: PresentCritter[], banter: ActiveBanter | null, memory: NpcLifeMemory,
 ): ChatterEvaluation {
-  if (
-    state.area === "harness" || state.dialogue !== null || state.battle !== null ||
+  if (state.area === "harness" || state.dialogue !== null || state.battle !== null ||
     state.arcade !== null || state.journalOpen || state.transition !== null ||
-    state.finale === "credits"
-  )
-    return EMPTY_CHATTER;
+    state.finale === "credits") return EMPTY_CHATTER;
   const justCalmedNow = isJustCalmed(state, memory);
   const recentFluteNow = isRecentFlute(state, memory);
   if (memory.areaTicks < ARRIVAL_GRACE_TICKS && !state.lantern && !justCalmedNow && !recentFluteNow)

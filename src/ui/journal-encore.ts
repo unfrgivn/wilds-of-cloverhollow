@@ -1,25 +1,16 @@
 import "./journal-encore.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  BOSS_ACCENTS, emptyFilterMessage, ENCORE_CASE_FILTERS, filterEncoreCaseBosses, gridColumnCount,
-  HEADER_TROPHY_MARKUP, stepEncoreCaseFilter, trophyEmblemMarkup, WON_CORNER_BADGE_MARKUP,
-  type EncoreCaseFilter,
-} from "./journal-encore-art";
+import { BOSS_ACCENTS, emptyFilterMessage, ENCORE_CASE_FILTERS, filterEncoreCaseBosses,
+  gridColumnCount, HEADER_TROPHY_MARKUP, stepEncoreCaseFilter, trophyEmblemMarkup,
+  WON_CORNER_BADGE_MARKUP, type EncoreCaseFilter } from "./journal-encore-art";
 import { createJournalMeterBar } from "./journal-meter-bar";
-import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
-  stepGridCardIndex, stepToolbarButtonFocus,
-} from "./journal-nav";
-import {
-  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
-} from "./portrait-medallion";
+import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepGridCardIndex, stepToolbarButtonFocus } from "./journal-nav";
+import { createPortraitMedallion, encoreBossPortraitCast,
+  preloadPortraitMedallions } from "./portrait-medallion";
 import type { JournalEncoreEntry, JournalEncoreSummary } from "../core/encore";
-
-export {
-  ENCORE_CASE_FILTERS, filterEncoreCaseBosses, HEADER_TROPHY_MARKUP, stepEncoreCaseFilter,
-  trophyEmblemMarkup, type EncoreCaseFilter,
-};
-
+export { ENCORE_CASE_FILTERS, filterEncoreCaseBosses, HEADER_TROPHY_MARKUP, stepEncoreCaseFilter,
+  trophyEmblemMarkup, type EncoreCaseFilter };
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export type JournalEncoreCase = {

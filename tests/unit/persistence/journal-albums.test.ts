@@ -1899,14 +1899,25 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const journalCampRenderTs = readFileSync("src/ui/journal-camp-render.ts", "utf8");
     const journalCampPolishCss = readFileSync("src/ui/journal-camp-polish.css", "utf8");
     expect(journalCampTs.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(195);
-    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
+    expect(journalCampTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(188);
+    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
     expect(journalCampRenderTs).not.toContain('./journal-camp"');
     expect(journalCampRenderTs).not.toContain("./journal-camp'");
     expect(journalCampRenderTs).toContain('setAttribute(node, "role", "meter")');
     expect(journalCampRenderTs).toContain('setAttribute(node, "aria-valuemin", "0")');
     expect(journalCampRenderTs).toContain('setAttribute(node, "aria-valuemax", String(max))');
     expect(journalCampRenderTs).toContain('setAttribute(node, "aria-valuenow", String(current))');
+    expect(journalCampRenderTs).toContain(
+      'setAttribute(node, "aria-valuetext", `${current} of ${max} ${label}`)',
+    );
+    expect(journalCampRenderTs).toContain(
+      'setAttribute(node, "title", `${label}: ${current}/${max}`)',
+    );
+    expect(journalCampTs).toContain('setAttribute(recover.button, "aria-label", recTip)');
+    expect(journalCampTs).toContain('setAttribute(recover.button, "title", recTip)');
+    expect(journalCampTs).toContain('setAttribute(snack.button, "aria-label", snkTip)');
+    expect(journalCampTs).toContain('setAttribute(snack.button, "title", snkTip)');
     expect(journalCampRenderTs).toContain('syncMeter(pills.life.node, "Life", v.life, v.lifeMax)');
     expect(journalCampRenderTs).toContain(
       'syncMeter(pills.energy.node, "Energy", v.energy, v.energyMax)',

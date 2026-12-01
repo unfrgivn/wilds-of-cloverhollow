@@ -20109,5 +20109,40 @@ Sound follow-ups from Milestone 37:
     `art/review/*.jpg`) + WebKit `@smoke` passed.
   - `just ios-device-build`: `Release-iphoneos/App.app` (production, unsigned).
 
+## Milestone 633: 16-Spot Scenic Camera-Pullback Rest Benches & Warm Companion Chatter (`src/render/micro-delights-scenic.ts` Zero-Cycle Split + `src/render/micro-delights.ts`) + Journal Camp Kitchen Vitals `aria-valuetext` & Recover/Snack Tooltips (`src/ui/journal-camp-render.ts`, `src/ui/journal-camp.ts`) **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **201st consecutive JRPG craft milestone** by expanding Cloverhollow's
+  beloved `0.91×` scenic camera-pullback rest benches & warm companion speech bubbles
+  from **6 -> 16 iconic valley landmarks** while closing W3C ARIA 1.2 & desktop tooltip
+  parity across Journal Camp Kitchen:
+  - **Zero-Cycle Scenic Rest Split (`src/render/micro-delights-scenic.ts` `156 < 165`,
+    auto-routed cleanly into `render-engine`, `src/render/micro-delights.ts` shrunk
+    `244 -> 146`):** preserved all 6 original spots and added 10 signature valley spots
+    (`plaza-sw-bench`, `plaza-ne-bench`, `hills-wildflower-overlook`, `hot-springs-bench`,
+    `boardwalk-marsh-lookout`, `tidal-market-promenade`, `kelp-cove-driftwood`,
+    `canopy-bridges-bough-bench`, `starlight-nexus-clover-ring`, `cavern-crystal-bank`),
+    every ID verified against `REST_SPOTS` and every Sue/Jordan/Maddie line strictly §1.2
+    Milo-nameless, plus lifted `scenicBenchChatterBubble` anchor height so Maddie's warm
+    speech bubble floats cleanly above all 4 seated sprites' heads with zero face occlusion
+    (verified via `vision`!) and keeps `zoom === 1` under Reduced Motion.
+  - **Camp Kitchen ARIA & Tooltips (`src/ui/journal-camp-render.ts` `183`,
+    `src/ui/journal-camp.ts` `204`):** wired zero-churn `aria-valuetext` + `title` on Life,
+    Energy, and Magic Camp `role="meter"` pills and `aria-label` + `title` on Recover &
+    Snack buttons with zero CSS or pixel changes.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `vite.config.ts`, or
+  `content/` edits, zero new CSS files, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/puzzles-tools.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/puzzles-playground.spec.ts` + `tests/e2e/journal-map.spec.ts`, review capture
+  strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m632-scenic-bench-chatter-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 420 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.24 kB`, max non-vendor
+  `433.15 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 14/14 Chromium & WebKit
+  `puzzles-playground`, and 35/35 Chromium `journal-map` + `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

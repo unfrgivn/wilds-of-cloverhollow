@@ -270,6 +270,20 @@ import {
 import { evaluateWorldAtlas } from "../../../src/core/world-atlas";
 import { formatPhotoFrameCaption } from "../../../src/ui/photo-frame-preview";
 import {
+  SVG_NAMESPACE as MAP_SVG_NAMESPACE,
+  atlasBadgeIcon as mapAtlasBadgeIcon,
+  atlasFilterIcon as mapAtlasFilterIcon,
+  busRoutePath as mapBusRoutePath,
+  busStopIcon as mapBusStopIcon,
+} from "../../../src/ui/journal-map-helpers";
+import {
+  SVG_NAMESPACE as MAP_SVG_NAMESPACE_DIRECT,
+  atlasBadgeIcon as mapAtlasBadgeIconDirect,
+  atlasFilterIcon as mapAtlasFilterIconDirect,
+  busRoutePath as mapBusRoutePathDirect,
+  busStopIcon as mapBusStopIconDirect,
+} from "../../../src/ui/journal-map-icons";
+import {
   formatPhotoWeatherChipLabel,
   stampChipLabel,
 } from "../../../src/ui/postcard-frame-bar";
@@ -2900,5 +2914,23 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(bestiaryOddsCss).toContain('data-reduced-motion="on"');
     expect(bestiaryOddsCss).toContain("-webkit-touch-callout: none");
     expect(bestiaryOddsCss).not.toMatch(/\bscale\s*\(/i);
+
+    // Milestone 599 / Track E19HP: Zero-cycle journal-map-icons.ts headroom split.
+    expect(MAP_SVG_NAMESPACE).toBe(MAP_SVG_NAMESPACE_DIRECT);
+    expect(mapBusStopIcon).toBe(mapBusStopIconDirect);
+    expect(mapAtlasFilterIcon).toBe(mapAtlasFilterIconDirect);
+    expect(mapAtlasBadgeIcon).toBe(mapAtlasBadgeIconDirect);
+    expect(mapBusRoutePath).toBe(mapBusRoutePathDirect);
+    const mapHelpersSrc = readFileSync("src/ui/journal-map-helpers.ts", "utf8");
+    const mapIconsSrc = readFileSync("src/ui/journal-map-icons.ts", "utf8");
+    expect(mapHelpersSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(mapIconsSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(mapIconsSrc).not.toMatch(/from\s+["']\.\/journal-map-helpers["']/);
+    expect(mapIconsSrc).toContain('svg.setAttribute("aria-hidden", "true")');
+    expect(mapHelpersSrc).toContain('from "./journal-map-icons"');
+    const matchedMapIcons = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-map-icons.ts"));
+    expect(matchedMapIcons?.name).toBe("ui-journal-modals");
   });
 });

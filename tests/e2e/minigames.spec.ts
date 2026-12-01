@@ -1784,6 +1784,9 @@ test.describe("Arcade and Valley Minigames", () => {
       }
 
       await dismissArcadeResult(page);
+      const bestBurst = (await renderInfo(page)).healBurst;
+      expect(bestBurst).toMatchObject({ active: true, kind: "arcade-best" });
+      expect(bestBurst.particles).toBeGreaterThan(0);
       await expect(page.locator(".arcade-trophy-pill")).toBeHidden();
       await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("title");
 

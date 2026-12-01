@@ -85,3 +85,15 @@
   .title-continue-portraits .portrait-medallion + .portrait-medallion { margin-left: -4px; }
   .title-continue-pill { padding: 1px 5px; font-size: 9.5px; }
 }
+@media (forced-colors: active) {
+  .title-continue-meta { border-top-color: CanvasText; color: CanvasText; }
+  .title-continue-pill {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .title-continue-pill.is-mastery.is-complete {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .title-continue-portraits .portrait-medallion { border-color: CanvasText; box-shadow: none; }
+  .title-continue-meta:focus-visible { outline: 3px solid Highlight; }
+}

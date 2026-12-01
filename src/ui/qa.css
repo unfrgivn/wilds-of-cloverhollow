@@ -134,3 +134,28 @@
   .qa-console-input { padding: 5px 9px; font-size: 13px; }
   .qa-console-run, .qa-console-close { padding: 5px 10px; font-size: 12px; }
 }
+@media (forced-colors: active) {
+  .qa-card, .qa-console-card, .qa-console-mode, .qa-section, .qa-settings-panel,
+  .qa-console-log, .qa-console-save, .qa-slot-input, .qa-console-input, .qa-select {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .qa-option, .qa-back, .qa-badge, .qa-touch-trigger, .qa-console-tab, .qa-console-pack,
+  .qa-toggle, .qa-action, .qa-seg-btn, .qa-reset-btn, .qa-console-run, .qa-console-close {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .qa-option[aria-selected="true"], .qa-console-tab[aria-selected="true"],
+  .qa-toggle[aria-pressed="true"], .qa-seg-btn[aria-pressed="true"],
+  .qa-console-pack[aria-current="true"], .qa-console-mode.is-qa {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .qa-toggle:disabled, .qa-action:disabled { color: GrayText; border-color: GrayText; opacity: 1; }
+  .qa-heading, .qa-option-note, .qa-section-title, .qa-slider-label, .qa-slider-value,
+  .qa-console-pack-note, .qa-console-cmd, .qa-console-ok, .qa-console-error { color: CanvasText; }
+  .qa-option:focus-visible, .qa-back:focus-visible, .qa-badge:focus-visible,
+  .qa-touch-trigger:focus-visible, .qa-console-tab:focus-visible, .qa-console-pack:focus-visible,
+  .qa-toggle:focus-visible, .qa-action:focus-visible, .qa-seg-btn:focus-visible,
+  .qa-reset-btn:focus-visible, .qa-console-run:focus-visible, .qa-console-close:focus-visible,
+  .qa-select:focus-visible, .qa-slider:focus-visible { outline: 3px solid Highlight; }
+}

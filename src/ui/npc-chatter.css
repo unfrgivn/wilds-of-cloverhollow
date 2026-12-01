@@ -246,3 +246,16 @@
 :root[data-reduced-motion="on"] .npc-chatter {
   transition: none;
 }
+@media (forced-colors: active) {
+  .npc-chatter {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .npc-chatter-speaker, .npc-chatter-text { color: CanvasText; }
+  .npc-chatter-tail-rim, .npc-chatter-tail-fill, .npc-chatter-tail-cover {
+    fill: Canvas; stroke: CanvasText;
+  }
+  .npc-chatter-icon-star, .npc-chatter-icon-heart, .npc-chatter-icon-clover,
+  .npc-chatter-icon-note-head { fill: Highlight; stroke: CanvasText; }
+  .npc-chatter-icon-worry, .npc-chatter-icon-note-stem { stroke: CanvasText; }
+}

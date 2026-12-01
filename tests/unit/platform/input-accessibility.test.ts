@@ -2383,33 +2383,46 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(css, `${cssPath} box-shadow: none`).toContain("box-shadow: none");
     }
 
-    // Milestone 618 / Track E19HW: Permanent @media (forced-colors: active) high-contrast floor
-    // across src/ui/*.css (>= 81 stylesheets) plus explicit 8-file core Battle/HUD/Modal closure.
+    // Milestone 619 / Track E19HX: Permanent 100% whole-repo @media (forced-colors: active)
+    // Windows High-Contrast Mode gate across ALL src/ui/*.css stylesheets (>= 108, 0 missing).
     const uiCssFiles = readdirSync("src/ui")
       .filter((f) => f.endsWith(".css"))
       .sort();
-    const forcedColorsCssFiles = uiCssFiles.filter((f) =>
-      readFileSync(join("src/ui", f), "utf8").includes("@media (forced-colors: active)"),
-    );
-    expect(forcedColorsCssFiles.length).toBeGreaterThanOrEqual(81);
-    const m616ForcedColorsSheets = [
-      "battle-defeat.css",
-      "battle-defeat-coach.css",
-      "battle-party-hud.css",
-      "hud-hints.css",
-      "area-banner.css",
-      "discovery-card.css",
-      "encore-victory.css",
-      "arcade-popups.css",
-    ] as const;
-    for (const cssFile of m616ForcedColorsSheets) {
+    expect(uiCssFiles.length).toBeGreaterThanOrEqual(108);
+    const systemColorRe =
+      /\b(?:Canvas|CanvasText|Highlight|HighlightText|ButtonFace|ButtonText|GrayText)\b/;
+    const missingForcedColors: string[] = [];
+    const invalidForcedColors: string[] = [];
+    const scaleInForcedColors: string[] = [];
+    let forcedColorsCount = 0;
+    for (const cssFile of uiCssFiles) {
       const cssSrc = readFileSync(join("src/ui", cssFile), "utf8");
       const fcIdx = cssSrc.indexOf("@media (forced-colors: active)");
-      expect(fcIdx, `${cssFile} forced-colors block`).toBeGreaterThan(-1);
-      expect(cssSrc.slice(fcIdx), `${cssFile} no scale() in forced-colors`).not.toMatch(
-        /\bscale\s*\(/i,
-      );
+      if (fcIdx === -1) {
+        missingForcedColors.push(cssFile);
+        continue;
+      }
+      forcedColorsCount += 1;
+      const openIdx = cssSrc.indexOf("{", fcIdx);
+      let depth = 0;
+      let endIdx = openIdx;
+      for (let i = openIdx; i < cssSrc.length; i += 1) {
+        if (cssSrc[i] === "{") depth += 1;
+        else if (cssSrc[i] === "}" && --depth === 0) {
+          endIdx = i + 1;
+          break;
+        }
+      }
+      const fcBlock = cssSrc.slice(fcIdx, endIdx);
+      if (!systemColorRe.test(fcBlock)) invalidForcedColors.push(cssFile);
+      if (/\bscale\s*\(/i.test(fcBlock)) scaleInForcedColors.push(cssFile);
     }
+    expect(forcedColorsCount).toBe(uiCssFiles.length);
+    expect({ missingForcedColors, invalidForcedColors, scaleInForcedColors }).toEqual({
+      missingForcedColors: [],
+      invalidForcedColors: [],
+      scaleInForcedColors: [],
+    });
 
     expect(violations).toEqual([]);
   });

@@ -96,3 +96,12 @@
 :root[data-reduced-motion="on"] .photo-grid-overlay {
   animation: none;
 }
+@media (forced-colors: active) {
+  .photo-grid-overlay { forced-color-adjust: auto; }
+  .photo-grid-line {
+    forced-color-adjust: none; background: CanvasText; box-shadow: none;
+  }
+  .photo-grid-corner {
+    forced-color-adjust: auto; border-color: Highlight; filter: none; box-shadow: none;
+  }
+}

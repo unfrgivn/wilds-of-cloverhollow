@@ -51,3 +51,13 @@
   .ribbon-toast.is-interactive { transition: none; }
 }
 :root[data-reduced-motion="on"] .ribbon-toast.is-interactive { transition: none; }
+@media (forced-colors: active) {
+  .ribbon-toast-count {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .ribbon-toast-count.is-complete {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .ribbon-toast.is-interactive:focus-visible { outline: 3px solid Highlight; }
+}

@@ -330,3 +330,19 @@
 :root[data-reduced-motion="on"] .skee-pop:not([hidden]) {
   animation: none;
 }
+@media (forced-colors: active) {
+  .skee-hud, .skee-meter, .skee-meter-track, .skee-pop, .skee-plate, .skee-ghost, .skee-ball {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .skee-meter.is-active, .skee-meter.is-over, .skee-ghost.is-over {
+    border-color: Highlight; outline-color: Highlight; box-shadow: none;
+  }
+  .skee-meter-fill, .skee-meter.is-over .skee-meter-fill {
+    forced-color-adjust: none; background: Highlight; box-shadow: none;
+  }
+  .skee-balls, .skee-plate-text, .skee-meter-label { color: CanvasText; }
+  .skee-collar, .skee-arrow-shape { fill: Canvas; stroke: CanvasText; }
+  .skee-collar.is-lit, .skee-arrow.is-set .skee-arrow-shape { fill: Highlight; stroke: Highlight; }
+  .skee-frame:focus-visible, .skee-cabinet:focus-visible { outline: 3px solid Highlight; }
+}

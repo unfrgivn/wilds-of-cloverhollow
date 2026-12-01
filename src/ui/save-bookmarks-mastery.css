@@ -79,3 +79,16 @@
   .save-bookmark-mastery-pct { font-size: 9.5px; }
   .save-bookmark-mastery-track { height: 7px; min-width: 28px; }
 }
+@media (forced-colors: active) {
+  .save-bookmark-key, .save-bookmark-level, .save-bookmark-mastery,
+  .save-bookmark-mastery-track {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .save-bookmark-mastery.is-complete { border-color: Highlight; }
+  .save-bookmark-mastery-fill, .save-bookmark-mastery.is-complete .save-bookmark-mastery-fill {
+    forced-color-adjust: none; background: Highlight;
+  }
+  .save-bookmark-mastery-label, .save-bookmark-mastery-pct { color: CanvasText; }
+  .save-bookmark-mastery:focus-visible { outline: 3px solid Highlight; }
+}

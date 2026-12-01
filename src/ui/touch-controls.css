@@ -696,3 +696,23 @@
 :root[data-reduced-motion="on"] .photo-touch-grid:active {
   transform: none;
 }
+@media (forced-colors: active) {
+  .touch-stick, .touch-stick-knob {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .touch-button, .touch-pill, .photo-touch-frame, .photo-touch-stamp,
+  .photo-touch-weather, .photo-touch-grid {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .touch-lantern.is-on, .photo-touch-grid.is-on,
+  :root[data-active-weather]:not([data-active-weather="clear"]) .photo-touch-weather {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .lantern-icon-outline, .lantern-icon-handle, .flute-icon-outline, .lasso-icon-loop,
+  .photo-frame-icon-mat, .photo-stamp-icon-edge, .photo-grid-icon-frame { stroke: CanvasText; }
+  .touch-button:focus-visible, .touch-pill:focus-visible, .photo-touch-btn:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

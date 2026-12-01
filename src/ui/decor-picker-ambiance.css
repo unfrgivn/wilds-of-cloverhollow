@@ -134,3 +134,21 @@
 }
 :root[data-touch="on"] .decor-ambiance-btn { min-width: 44px; min-height: 44px; padding: 6px 12px; }
 :root[data-touch="on"] .decor-ambiance-btn.is-step { font-size: 18px; }
+@media (forced-colors: active) {
+  .decor-ambiance-card, .decor-ambiance-pill, .decor-wall-thumb {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .decor-ambiance-card.is-active, .decor-ambiance-pill.is-gold,
+  .decor-ambiance-pill.is-favorites {
+    border-color: Highlight; box-shadow: none;
+  }
+  .decor-ambiance-eyebrow, .decor-ambiance-name, .decor-ambiance-meta { color: CanvasText; }
+  .decor-record-eq > span { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .decor-ambiance-btn {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .decor-ambiance-btn:disabled { background: Canvas; color: GrayText; border-color: GrayText; }
+  .decor-ambiance-btn:focus-visible { outline: 3px solid Highlight; }
+}

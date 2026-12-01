@@ -64,3 +64,13 @@
   .photo-stamp-preview { animation: none; transition: none; }
 }
 :root[data-reduced-motion="on"] .photo-stamp-preview { animation: none; transition: none; }
+@media (forced-colors: active) {
+  .photo-stamp-preview, .photo-stamp-preview-label {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .photo-stamp-preview[data-stamp] .photo-stamp-preview-label {
+    background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  .photo-stamp-preview:focus-visible { outline: 3px solid Highlight; }
+}

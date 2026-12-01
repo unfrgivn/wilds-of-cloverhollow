@@ -703,3 +703,19 @@
   transition: none;
   animation: none;
 }
+@media (forced-colors: active) {
+  .sticker-ui.travel-overlay, .travel-card, .travel-art-wrap, .travel-weather-pill,
+  .travel-badge, .travel-party-strip, .travel-dot, .travel-marker {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .travel-card::after, .travel-track-line { border-color: CanvasText; opacity: 1; }
+  .travel-caption, .travel-stop-label { color: CanvasText; }
+  .travel-track-fill { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .travel-icon-accent, .travel-star-path { fill: Highlight; stroke: CanvasText; }
+  .travel-skip-btn {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; outline-color: ButtonText; box-shadow: none;
+  }
+  .travel-skip-btn:focus-visible { outline: 3px solid Highlight; }
+}

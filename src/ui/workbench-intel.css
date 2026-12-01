@@ -4,71 +4,53 @@
   background: linear-gradient(180deg, #fff9fb 0%, #fceef2 100%); color: #54313c;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-
 .workbench-lovers-row.is-mystery {
   border-style: dashed; border-color: #d6b6bf; background: #fdf6f8; color: #6c4d57;
 }
-
-.workbench-lovers-heart {
-  flex: 0 0 auto; color: #d65a7e; font-size: 12px; line-height: 1.3;
-}
-
-.workbench-lovers-text {
-  min-width: 0; font-size: 11.5px; font-weight: 700; line-height: 1.3;
-}
-
+.workbench-lovers-heart { flex: 0 0 auto; color: #d65a7e; font-size: 12px; line-height: 1.3; }
+.workbench-lovers-text { min-width: 0; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
 .workbench-tool-puzzles {
   display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 8px;
   border-radius: 10px; border: 1.5px solid #9ab58a;
   background: linear-gradient(180deg, #f8fdf5 0%, #eef7e8 100%); color: #2f4627;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-
 .workbench-tool-puzzles.is-complete {
   border-color: #c29228;
   background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%); color: #4c3309;
 }
-
 .workbench-lovers-row:focus-visible,
 .workbench-tool-puzzles:focus-visible,
 .workbench-gear-banner:focus-visible,
 .workbench-snack-banner:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
-
 .workbench-tool-puzzles-head {
   display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
 }
-
 .workbench-tool-puzzles-label {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 11px; font-weight: 800; line-height: 1.2;
 }
-
 .workbench-tool-puzzles-count {
   flex: 0 0 auto; padding: 1px 6px; border-radius: 999px; border: 1.2px solid #6b9e56;
   background: #fffdf7; color: #294d26; font-size: 10.5px; font-weight: 800; line-height: 1.2;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-
 .workbench-tool-puzzles.is-complete .workbench-tool-puzzles-count {
   border-color: #b7851c; background: #fff6c9; color: #543707;
 }
-
 .workbench-tool-puzzles-track {
   height: 8px; overflow: hidden; box-sizing: border-box; border-radius: 999px;
   border: 1.5px solid var(--sticker-ink); background: #f5eedb;
   box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
 }
-
 .workbench-tool-puzzles-fill {
   display: block; height: 100%; width: 0%; border-radius: 999px;
   background: linear-gradient(90deg, #68b057 0%, #9fcb53 56%, #f0c243 100%);
   transition: width 220ms ease-out;
 }
-
 .workbench-tool-puzzles.is-complete .workbench-tool-puzzles-fill {
   background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
 }
-
 .workbench-gear-banner {
   display: flex; align-items: center; gap: 10px; min-width: 0; box-sizing: border-box;
   padding: 8px 11px; border-radius: 14px; border: 2px solid #88a872;
@@ -116,7 +98,6 @@
 .workbench-gear-banner.is-complete .workbench-gear-fill {
   background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
 }
-
 .workbench-snack-banner {
   display: flex; align-items: center; gap: 10px; min-width: 0; box-sizing: border-box;
   padding: 8px 11px; border-radius: 14px; border: 2px solid #d4899e;
@@ -151,24 +132,17 @@
 .workbench-snack-banner.is-complete .workbench-snack-fill {
   background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
 }
-
 @media (hover: hover) and (pointer: fine) {
   .workbench-lovers-row:hover { border-color: #cf7d95; }
   .workbench-snack-banner:hover { border-color: #c96d88; }
-  .workbench-tool-puzzles:hover,
-  .workbench-gear-banner:hover { border-color: #6b9e56; }
+  .workbench-tool-puzzles:hover, .workbench-gear-banner:hover { border-color: #6b9e56; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .workbench-tool-puzzles-fill,
-  .workbench-gear-fill,
-  .workbench-snack-fill { transition: none; }
+  .workbench-tool-puzzles-fill, .workbench-gear-fill, .workbench-snack-fill { transition: none; }
 }
-
 :root[data-reduced-motion="on"] .workbench-tool-puzzles-fill,
 :root[data-reduced-motion="on"] .workbench-gear-fill,
 :root[data-reduced-motion="on"] .workbench-snack-fill { transition: none; }
-
 @media (max-height: 500px) {
   .workbench-lovers-row { padding: 3px 6px; gap: 4px; border-radius: 8px; }
   .workbench-lovers-heart { font-size: 10.5px; }
@@ -177,15 +151,32 @@
   .workbench-tool-puzzles-label { font-size: 10px; }
   .workbench-tool-puzzles-count { padding: 0.5px 5px; font-size: 9.5px; }
   .workbench-tool-puzzles-track { height: 6px; }
-  .workbench-gear-banner,
-  .workbench-snack-banner { padding: 5px 8px; gap: 7px; border-radius: 11px; }
+  .workbench-gear-banner, .workbench-snack-banner { padding: 5px 8px; gap: 7px; border-radius: 11px; }
   .workbench-gear-jordan { --medallion-size: 24px; }
   .workbench-gear-main { gap: 3px; }
   .workbench-gear-eyebrow { font-size: 9.5px; }
-  .workbench-gear-tier,
-  .workbench-gear-puzzles,
-  .workbench-snack-ready,
-  .workbench-snack-pack { padding: 1px 6px; font-size: 9.5px; }
-  .workbench-gear-meter,
-  .workbench-snack-meter { height: 7px; }
+  .workbench-gear-tier, .workbench-gear-puzzles,
+  .workbench-snack-ready, .workbench-snack-pack { padding: 1px 6px; font-size: 9.5px; }
+  .workbench-gear-meter, .workbench-snack-meter { height: 7px; }
+}
+@media (forced-colors: active) {
+  .workbench-lovers-row, .workbench-tool-puzzles, .workbench-tool-puzzles-count,
+  .workbench-tool-puzzles-track, .workbench-gear-banner, .workbench-gear-tier,
+  .workbench-gear-puzzles, .workbench-gear-meter, .workbench-snack-banner,
+  .workbench-snack-ready, .workbench-snack-pack, .workbench-snack-meter {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .workbench-tool-puzzles.is-complete, .workbench-gear-banner.is-complete,
+  .workbench-snack-banner.is-complete { border-color: Highlight; }
+  .workbench-tool-puzzles-fill, .workbench-tool-puzzles.is-complete .workbench-tool-puzzles-fill,
+  .workbench-gear-fill, .workbench-gear-banner.is-complete .workbench-gear-fill,
+  .workbench-snack-fill, .workbench-snack-banner.is-complete .workbench-snack-fill {
+    forced-color-adjust: none; background: Highlight;
+  }
+  .workbench-lovers-heart, .workbench-gear-eyebrow { color: CanvasText; }
+  .workbench-lovers-row:focus-visible, .workbench-tool-puzzles:focus-visible,
+  .workbench-gear-banner:focus-visible, .workbench-snack-banner:focus-visible {
+    outline: 3px solid Highlight;
+  }
 }

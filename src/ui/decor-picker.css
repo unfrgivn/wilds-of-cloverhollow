@@ -556,3 +556,26 @@
   justify-content: center;
   touch-action: manipulation;
 }
+@media (forced-colors: active) {
+  .decor-picker-modal, .decor-picker-header, .decor-section, .decor-swatch-card,
+  .decor-currency-pill, .decor-shelf-count, .decor-badge {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .decor-swatch-card.is-equipped, .decor-badge.is-equipped, .decor-badge.is-unlocked {
+    border-color: Highlight; box-shadow: none;
+  }
+  .decor-picker-title, .decor-picker-subtitle, .decor-swatch-tagline,
+  .decor-pedestal-desc, .decor-visitor-blurb, .decor-empty-hint { color: CanvasText; }
+  .decor-close-btn, .decor-btn, .decor-prize-pill {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .decor-prize-pill.is-active {
+    background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
+  }
+  .decor-btn:disabled { background: Canvas; color: GrayText; border-color: GrayText; }
+  .decor-btn:focus-visible, .decor-close-btn:focus-visible, .decor-prize-pill:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

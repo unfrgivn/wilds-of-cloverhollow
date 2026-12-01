@@ -6,13 +6,10 @@
   color: var(--sticker-ink);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-
 .decor-style-banner.is-complete {
-  border-color: #c98f22;
-  background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%);
+  border-color: #c98f22; background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%);
   box-shadow: inset 0 0 0 1.5px #fffaf0, 0 1px 0 #47321f33;
 }
-
 .decor-style-top {
   display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; min-width: 0;
 }
@@ -26,53 +23,42 @@
   border-radius: 999px; background: #f5eedb;
   box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
 }
-
 .decor-style-meter-fill {
   display: block; height: 100%; width: 0%; border-radius: 999px;
   background: linear-gradient(90deg, #68b057 0%, #9fcb53 56%, #f0c243 100%);
   transition: width 200ms ease-out;
 }
-
 .decor-style-banner.is-complete .decor-style-meter-fill {
   background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
 }
-
 .decor-style-count {
   flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px 9px;
   border: 1.5px solid #7ea166; border-radius: 999px; background: #fffdf5;
   color: var(--sticker-ink); font-size: 11px; font-weight: 900; line-height: 1.2;
   white-space: nowrap;
 }
-
 .decor-style-count.is-complete { border-color: var(--sticker-ink); background: #f6cf4f; }
-
 .decor-style-chips {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0;
 }
-
 .decor-style-chip {
   display: inline-flex; align-items: center; padding: 1.5px 8px;
   border: 1.5px solid #c9b894; border-radius: 999px; background: #fffdf6;
   color: #5b432b; font-size: 10.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
 }
-
 .decor-style-chip.is-done {
-  border-color: #b7851c;
-  background: linear-gradient(180deg, #f4f9e4 0%, #fae8a5 100%);
+  border-color: #b7851c; background: linear-gradient(180deg, #f4f9e4 0%, #fae8a5 100%);
   color: var(--sticker-ink);
 }
-
 .decor-visitor-count {
   padding: 2px 9px; border: 1.5px solid var(--sticker-ink); border-radius: 999px;
   background: #eef6e4; color: var(--sticker-ink); font-size: 11.5px; font-weight: 900;
   line-height: 1.2; white-space: nowrap;
 }
-
 .decor-visitor-lead {
   display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 260px;
 }
-.decor-visitor-medallion,
-.decor-visitor-chip-medallion { flex: 0 0 auto; }
+.decor-visitor-medallion, .decor-visitor-chip-medallion { flex: 0 0 auto; }
 .decor-visitor-chips {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 2px;
 }
@@ -92,23 +78,18 @@
 }
 .decor-visitor-chip:active { transform: translateY(1px); }
 .decor-visitor-chip:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
-
 @media (hover: hover) and (pointer: fine) {
   .decor-visitor-chip:hover {
-    background: linear-gradient(180deg, #fffef9 0%, #f8dd9c 100%);
-    transform: translateY(-1px);
+    background: linear-gradient(180deg, #fffef9 0%, #f8dd9c 100%); transform: translateY(-1px);
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .decor-style-meter-fill, .decor-visitor-chip { transition: none; }
   .decor-visitor-chip:hover { transform: none; }
 }
-
 :root[data-reduced-motion="on"] .decor-style-meter-fill,
 :root[data-reduced-motion="on"] .decor-visitor-chip { transition: none; }
 :root[data-reduced-motion="on"] .decor-visitor-chip:hover { transform: none; }
-
 @media (min-height: 600px) {
   .decor-style-banner {
     position: sticky; top: 0; z-index: 2;
@@ -119,7 +100,6 @@
     background: #fffdf6; pointer-events: none;
   }
 }
-
 @media (max-height: 500px) {
   .decor-style-banner { gap: 4px; padding: 5px 9px 6px; border-radius: 12px; }
   .decor-style-label, .decor-style-count { font-size: 10px; }
@@ -132,7 +112,26 @@
   .decor-visitor-chips { gap: 5px; }
   .decor-visitor-chip { font-size: 11px; padding: 3px 9px 3px 4px; }
 }
-
 :root[data-touch="on"] .decor-visitor-chip {
   min-width: 44px; min-height: 44px; padding: 6px 12px 6px 8px;
+}
+@media (forced-colors: active) {
+  .decor-style-banner, .decor-style-meter, .decor-style-count, .decor-style-chip,
+  .decor-visitor-count {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .decor-style-banner::before { background: Canvas; }
+  .decor-style-meter-fill, .decor-style-banner.is-complete .decor-style-meter-fill {
+    forced-color-adjust: none; background: Highlight;
+  }
+  .decor-style-count.is-complete, .decor-style-chip.is-done, .decor-visitor-chip.is-active {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: Highlight; box-shadow: none;
+  }
+  .decor-visitor-chip {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; box-shadow: none;
+  }
+  .decor-visitor-chip:focus-visible { outline: 3px solid Highlight; }
 }

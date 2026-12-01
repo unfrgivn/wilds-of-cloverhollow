@@ -3522,3 +3522,52 @@
 :root[data-reduced-motion="on"][data-touch="on"] .battle-skill-item:active:not([aria-disabled="true"]) {
   transform: none;
 }
+@media (forced-colors: active) {
+  .battle-meter, .battle-sparkle-pill, .battle-soften-pill, .battle-steady-pill,
+  .battle-status-pill, .battle-turn-header, .battle-treat-tray, .battle-ally-target-tray,
+  .battle-skill-tray, .battle-treat-title, .battle-ally-target-title, .battle-skill-title,
+  .battle-grade, .battle-reward, .battle-charge-meter, .battle-echo, .battle-feeling-cloud,
+  .battle-windup-bubble, .battle-peek-card, .battle-foe-plate, .battle-phase2-banner,
+  .battle-which-one, .battle-whack, .battle-spin-snag-head, .battle-spin-snag-pad,
+  .battle-check-hint, .battle-popup, .battle-calm-track, .battle-foe-track,
+  .battle-peekaboo-track, .battle-echo-timer, .battle-which-one-timer, .battle-spin-snag-timer {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .battle-command, .battle-treat-item, .battle-skill-item, .battle-together-btn,
+  .battle-flute-btn, .battle-lasso-btn, .battle-echo-chime, .battle-peek-step,
+  .battle-peek-close, .battle-whack-slot, .battle-spin-snag-petal, .battle-spin-snag-btn {
+    forced-color-adjust: auto; background: ButtonFace; color: ButtonText;
+    border-color: ButtonText; outline-color: ButtonText; box-shadow: none;
+  }
+  .battle-command[aria-selected="true"], .battle-treat-item[aria-selected="true"],
+  .battle-skill-item[aria-selected="true"], .battle-foe-plate.is-targeted,
+  .battle-echo-chime.is-lit, .battle-whack-slot.is-active, .battle-spin-snag-petal.is-lit,
+  .battle-which-one-cup.is-cursor, .battle-phase2-crest {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: Highlight; outline-color: HighlightText; box-shadow: none;
+  }
+  .battle-command[aria-disabled="true"], .battle-skill-item[aria-disabled="true"],
+  .battle-ally-target-item:disabled, .battle-ally-target-item[aria-disabled="true"] {
+    background: Canvas; color: GrayText; border-color: GrayText; box-shadow: none;
+  }
+  .battle-calm-fill, .battle-foe-fill, .battle-charge-fill, .battle-peekaboo-fill,
+  .battle-echo-timer.is-active .battle-echo-time-fill,
+  .battle-which-one-timer.is-active .battle-which-one-time-fill,
+  .battle-spin-snag-timer.is-active .battle-spin-snag-time-fill {
+    forced-color-adjust: none; background: Highlight; box-shadow: none;
+  }
+  .battle-leaf.is-full path, .battle-stamina-bolt.is-full .battle-stamina-bolt-path,
+  .battle-magic-star.is-full .battle-magic-star-path,
+  .battle-sparkle-star.is-full .battle-sparkle-star-path,
+  .battle-calm-heart.is-warm .battle-calm-heart-path { fill: Highlight; stroke: CanvasText; }
+  .battle-command:focus-visible, .battle-treat-item:focus-visible,
+  .battle-skill-item:focus-visible, .battle-together-btn:focus-visible,
+  .battle-flute-btn:focus-visible, .battle-lasso-btn:focus-visible,
+  .battle-foe-plate:focus-visible, .battle-calm.is-peekable:focus-visible,
+  .battle-peek-step:focus-visible, .battle-peek-close:focus-visible,
+  .battle-which-one-cup:focus-visible, .battle-whack-slot:focus-visible,
+  .battle-spin-snag-petal:focus-visible, .battle-spin-snag-btn:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

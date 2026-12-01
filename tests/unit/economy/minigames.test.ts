@@ -115,11 +115,15 @@ import {
 } from "../../../src/platform/minigame-records";
 import { projectArcadeChallenger } from "../../../src/ui/arcade-challenger";
 import {
+  ARCADE_POPUP_LANE_STRIDE_COMPACT,
+  ARCADE_POPUP_LANE_STRIDE_DESKTOP,
+  allocateArcadePopupLane,
   classifyCometPopup,
   classifyFishPopup,
   classifyMolePopup,
   classifySkeePopup,
   classifyTacoPopup,
+  computeArcadePopupOffset,
   formatArcadeBestText,
 } from "../../../src/ui/arcade-popups";
 import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
@@ -2004,5 +2008,75 @@ describe("minigame records, popups, and trophy ledger", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/fish-view.ts"));
     expect(matchedFishView?.name).toBe("core-engine");
+  });
+
+  it("allocates non-overlapping arcade popup lanes, 5-streak milestones & ARIA tooltips", () => {
+    // 1. Active-lane allocator: starts at 0 and fills gaps deterministically.
+    expect(ARCADE_POPUP_LANE_STRIDE_DESKTOP).toBe(60);
+    expect(ARCADE_POPUP_LANE_STRIDE_COMPACT).toBe(38);
+    expect(allocateArcadePopupLane(new Set())).toBe(0);
+    expect(allocateArcadePopupLane(new Set([0]))).toBe(1);
+    expect(allocateArcadePopupLane(new Set([0, 2]))).toBe(1);
+    expect(allocateArcadePopupLane(new Set([0, 1, 2]))).toBe(3);
+
+    // 2. Deterministic desktop (48px) & compact (34px) downward offsets + column wrap.
+    const d0 = computeArcadePopupOffset(0, false);
+    expect(d0).toEqual({ dx: 0, dy: 0 });
+    expect(Object.is(d0.dy, 0)).toBe(true);
+    expect(computeArcadePopupOffset(1, false)).toEqual({ dx: 10, dy: 60 });
+    expect(computeArcadePopupOffset(2, false)).toEqual({ dx: -10, dy: 120 });
+    expect(computeArcadePopupOffset(3, false)).toEqual({ dx: 6, dy: 180 });
+    const d4 = computeArcadePopupOffset(4, false);
+    expect(d4).toEqual({ dx: 148, dy: 0 });
+    expect(Object.is(d4.dy, 0)).toBe(true);
+    expect(computeArcadePopupOffset(5, false)).toEqual({ dx: 158, dy: 60 });
+
+    const c0 = computeArcadePopupOffset(0, true);
+    expect(c0).toEqual({ dx: 0, dy: 0 });
+    expect(Object.is(c0.dy, 0)).toBe(true);
+    expect(computeArcadePopupOffset(1, true)).toEqual({ dx: 4, dy: 38 });
+    expect(computeArcadePopupOffset(2, true)).toEqual({ dx: -4, dy: 76 });
+    expect(computeArcadePopupOffset(3, true)).toEqual({ dx: 4, dy: 114 });
+    expect(computeArcadePopupOffset(4, true)).toEqual({ dx: 112, dy: 0 });
+    expect(computeArcadePopupOffset(-2, false)).toEqual({ dx: 0, dy: 0 });
+
+    // 3. 5-streak milestone popups for Boop-a-Mole & Comet Cruise (1..4 backwards-compatible).
+    expect(classifyMolePopup(null, 5)).toBeNull();
+    expect(classifyMolePopup(0, 1)).toEqual({ kind: "boop", text: "BOOP! +2" });
+    expect(classifyMolePopup(3, 4)).toEqual({ kind: "boop", text: "BOOP! +2" });
+    expect(classifyMolePopup(4, 5)).toEqual({ kind: "star", text: "★ 5 BOOPS!" });
+    expect(classifyMolePopup(9, 10)).toEqual({ kind: "star", text: "★ 10 BOOPS!" });
+    expect(classifyCometPopup(null, 5)).toBeNull();
+    expect(classifyCometPopup(0, 1)).toEqual({ kind: "star", text: "★ +1" });
+    expect(classifyCometPopup(3, 4)).toEqual({ kind: "star", text: "★ +1" });
+    expect(classifyCometPopup(4, 5)).toEqual({ kind: "rare", text: "★ 5 STARS!" });
+    expect(classifyCometPopup(9, 10)).toEqual({ kind: "rare", text: "★ 10 STARS!" });
+
+    // 4. Best badge ARIA status + tooltips & Arcade Challenger progressbar aria-valuetext/title.
+    const popupsSrc = readFileSync("src/ui/arcade-popups.ts", "utf8");
+    const challengerSrc = readFileSync("src/ui/arcade-challenger.ts", "utf8");
+    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThan(235);
+    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(challengerSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(challengerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+
+    expect(popupsSrc).toContain('setAttribute(node, "role", "status")');
+    expect(popupsSrc).toContain('setAttribute(node, "aria-live", "polite")');
+    expect(popupsSrc).toContain('setAttribute(node, "aria-atomic", "true")');
+    expect(popupsSrc).toContain('setAttribute(node, "title", tip)');
+    expect(popupsSrc).toContain('node.removeAttribute("title")');
+    expect(popupsSrc).toContain("node.dataset.popupLane = String(lane);");
+    expect(popupsSrc).not.toContain("sequence % 3");
+
+    expect(challengerSrc).toContain(
+      'setAttribute(track, "aria-valuetext", `${data.score}/${data.targetMax} (${data.percent}%)`)',
+    );
+    expect(challengerSrc).toContain(
+      "const summary = `${data.title}: ${data.starPips} · ${data.goalText} (${data.percent}%)`;",
+    );
+    expect(challengerSrc).toContain('setAttribute(root, "title", summary)');
+    expect(challengerSrc).toContain('setAttribute(track, "title", summary)');
+    expect(challengerSrc).toContain('root.removeAttribute("title")');
+    expect(challengerSrc).toContain('track.removeAttribute("title")');
   });
 });

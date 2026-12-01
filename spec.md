@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 592 + Milestone 591 + Landmark Milestone 590 + Milestone 589 + Milestone 587 + Milestone 585 + Milestone 583 + Milestone 582 + Landmark Milestone 580 + Landmark Milestone 570 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: First-Principles Battle Popup Per-Side Non-Overlapping Lane Allocator (`BATTLE_POPUP_LANE_STRIDE_DESKTOP = 50`, `BATTLE_POPUP_LANE_STRIDE_COMPACT = 34`, `allocatePopupLane`, `computeBattlePopupOffset`, cross-tick rising-lane guard in `src/ui/battle-popups.ts`), 100% 14-of-14 Journal Modal Held-Repeat `[`/`]` Absorption Closure + Historic 100% Global `<= 280`-Line `src/` Architecture Gate Across All 694 Non-`types.ts` Modules + iOS Device Build, 100% 6-of-6 Overworld Celebration Toast Bespoke VFX Closure (`"skill-learned"` Starry Spellbook Burst) + Battle `"shield-up"` Protective Emerald-Aqua Watercolor Dome VFX, Postcard Scrapbook Shared Rose-Gold ARIA Progressbar & Lightbox Tooltips + Soundtrack 40-Track BPM/Transport Tooltips + Save Bookmarks & Discovery ARIA `aria-valuetext`, 100% 14-of-14 Journal Modal `modalBracketDelta` `Shift`-Safe `[`/`]` Closure, Complete 3-of-3 Battle Sub-Tray Live Header Summary Pills (`✦ N/M MP`, `🍪 N Treats`, `☕/♥ Party Triage`) & Inline 4 px Ally Triage HP Progressbars, Complete 7-of-7 Valley Minigames ARIA Closure, Fullscreen Map Filter Toolbar Roving Keyboard Nav, Critterpedia Field Note Enrichment Plaques Live ARIA 1.2 Progressbars + Trophy & Victory Card Summaries, 100% Clubhouse Magical Garden / Workbench / Room Decor ARIA `aria-valuetext`, Tooltips & Affordable Seed Highlights, Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (9/9 Tactical Intel Rows) + Title Screen & Ending Credits Tooltips, 12-of-12 Journal Modal Filter/Tab-Bar Roving Keyboard Nav Closure, Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge + Battle Cut-In ARIA Summary + Travel Vignette `aria-valuetext` & Pill Tooltips, 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX, World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`), Overworld Area Arrival Banner Live Discovery Micro-Chips (`💎 Star Gem` & `🐾 N/M Critters`), Dream Memory Shrine 16-Boss Shelf Jump-Bar & Roving Keyboard Nav, Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E, Battle `TOGETHER!` Active-Party Medallion Stack + ARIA Sparkle Progressbar, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 593 + Milestone 592 + Milestone 591 + Landmark Milestone 590 + Milestone 589 + Milestone 587 + Milestone 585 + Milestone 583 + Milestone 582 + Landmark Milestone 580 + Landmark Milestone 570 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: First-Principles Arcade Popup Active-Lane Allocator (`ARCADE_POPUP_LANE_STRIDE_DESKTOP = 60`, `ARCADE_POPUP_LANE_STRIDE_COMPACT = 38`, `allocateArcadePopupLane`, `computeArcadePopupOffset`, `data-popup-lane`), 5-Streak Milestone Popups (`★ N BOOPS!` / `★ N STARS!`) & `.arcade-best-badge` `role="status"` + Tooltips (`src/ui/arcade-popups.ts`) + Arcade Challenger Progressbar `aria-valuetext` & Hover Tooltips (`src/ui/arcade-challenger.ts`), First-Principles Battle Popup Per-Side Non-Overlapping Lane Allocator (`BATTLE_POPUP_LANE_STRIDE_DESKTOP = 50`, `BATTLE_POPUP_LANE_STRIDE_COMPACT = 34`, `allocatePopupLane`, `computeBattlePopupOffset`, cross-tick rising-lane guard in `src/ui/battle-popups.ts`), 100% 14-of-14 Journal Modal Held-Repeat `[`/`]` Absorption Closure + Historic 100% Global `<= 280`-Line `src/` Architecture Gate Across All 694 Non-`types.ts` Modules + iOS Device Build, 100% 6-of-6 Overworld Celebration Toast Bespoke VFX Closure (`"skill-learned"` Starry Spellbook Burst) + Battle `"shield-up"` Protective Emerald-Aqua Watercolor Dome VFX, Postcard Scrapbook Shared Rose-Gold ARIA Progressbar & Lightbox Tooltips + Soundtrack 40-Track BPM/Transport Tooltips + Save Bookmarks & Discovery ARIA `aria-valuetext`, 100% 14-of-14 Journal Modal `modalBracketDelta` `Shift`-Safe `[`/`]` Closure, Complete 3-of-3 Battle Sub-Tray Live Header Summary Pills (`✦ N/M MP`, `🍪 N Treats`, `☕/♥ Party Triage`) & Inline 4 px Ally Triage HP Progressbars, Complete 7-of-7 Valley Minigames ARIA Closure, Fullscreen Map Filter Toolbar Roving Keyboard Nav, Critterpedia Field Note Enrichment Plaques Live ARIA 1.2 Progressbars + Trophy & Victory Card Summaries, 100% Clubhouse Magical Garden / Workbench / Room Decor ARIA `aria-valuetext`, Tooltips & Affordable Seed Highlights, Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (9/9 Tactical Intel Rows) + Title Screen & Ending Credits Tooltips, 12-of-12 Journal Modal Filter/Tab-Bar Roving Keyboard Nav Closure, Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge + Battle Cut-In ARIA Summary + Travel Vignette `aria-valuetext` & Pill Tooltips, 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX, World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`), Overworld Area Arrival Banner Live Discovery Micro-Chips (`💎 Star Gem` & `🐾 N/M Critters`), Dream Memory Shrine 16-Boss Shelf Jump-Bar & Roving Keyboard Nav, Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E, Battle `TOGETHER!` Active-Party Medallion Stack + ARIA Sparkle Progressbar, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8595,15 +8595,28 @@ trunks keep its two exits.
   `classifyCookPopup`, `classifyClawPopup`, `classifyTacoPopup`) stay silent on
   initial open, reset, or static `ui-gallery` renders, and spawn crisp
   `#47321f`-inked `.arcade-popup` pills (`+N`, `+50!`, `+100 ★!`, `BOOP! +2`,
-  `★ +1`, `NICE CATCH!`, `★ RARE!`, `★ GOLDEN!`, `GOT IT! ★`, `TUG!`,
-  `★ PRIZE!`, `ORDER UP! ★`, `★ SPOTLESS!`) in the upper-right margin inside
-  `.arcade-popups` (`aria-live="polite"`, `aria-atomic="false"`, Milestone 138)
-  on live gains or minigame clear/prize transitions.
+  `★ N BOOPS!` on every 5th Boop-a-Mole hit, `★ +1`, `★ N STARS!` rare gold on
+  every 5th Comet Cruise star, `NICE CATCH!`, `★ RARE!`, `★ GOLDEN!`,
+  `GOT IT! ★`, `TUG!`, `★ PRIZE!`, `ORDER UP! ★`, `★ SPOTLESS!`) in the
+  upper-right margin inside `.arcade-popups` (`aria-live="polite"`,
+  `aria-atomic="false"`, Milestone 138) on live gains or minigame clear/prize
+  transitions. In **Milestone 593**, `src/ui/arcade-popups.ts` replaces blind
+  `sequence % 3` vertical drift with an active-lane allocator across all 7
+  Valley Minigames (`ARCADE_POPUP_LANE_STRIDE_DESKTOP = 60`,
+  `ARCADE_POPUP_LANE_STRIDE_COMPACT = 38`, pure `allocateArcadePopupLane`, and
+  pure `computeArcadePopupOffset` fanning lanes `0..3` downward with
+  deterministic `[0, 10, -10, 6]` desktop / `[0, 4, -4, 4]` compact horizontal
+  stagger, `+0` on lane `0`, and inward second-column wrap on `lane >= 4`,
+  annotating each live pill with `data-popup-lane` and compact pill sizing when
+  `window.innerHeight <= 500`).
   When a live round enters `phase === "result"`, the minigame renders a die-cut
-  `.arcade-best-badge` pill (`★ NEW BEST! <best>` in gold when beating a
-  non-zero record, or `Best: <best>` in warm cream otherwise) in the vacated
-  HUD/escape slot (centered on the mint bezel above the glass in `src/ui/cook.ts`
-  and centered on the striped awning header in `src/ui/taco.ts`);
+  `.arcade-best-badge` pill (`role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, zero-churn `title` `"New personal best: <best>!"` /
+  `"Personal best: <best>"` removed cleanly when hidden; `★ NEW BEST! <best>`
+  in gold when beating a non-zero record, or `Best: <best>` in warm cream
+  otherwise) in the vacated HUD/escape slot (centered on the mint bezel above
+  the glass in `src/ui/cook.ts` and centered on the striped awning header in
+  `src/ui/taco.ts`);
   static gallery callers omit the optional second `record`
   argument so gallery baselines stay pixel-identical. In Milestone 456, all 6
   score-tracked Valley Games (`skee`, `mole`, `comet`, `cook`, `fish`, `taco`)
@@ -8663,10 +8676,13 @@ trunks keep its two exits.
   (`☆☆☆`..`★★★`), next star target (`Next ★:`..`Next ★★★:` or golden
   `★ 3-Star Pace!`), and an emerald-to-gold `role="progressbar"` pace meter
   filling smoothly from `0` to the 3-Star threshold (`aria-valuemin="0"`,
-  `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, `aria-label`, turning
-  radiant gold `.is-champion` at 3-Star pace), hiding cleanly on
-  `phase === "result"` when `.arcade-trophy-pill` takes over and strictly hidden
-  on `fish`, `cook`, `taco`, overworld, battle, and Photo Mode.
+  `aria-valuemax`, `aria-valuenow`, `aria-valuetext="<score>/<targetMax> (<percent>%)"`,
+  `aria-label`, and matching zero-churn `title="<Title>: <starPips> · <goalText> (<percent>%)"`
+  mirrored on both `.arcade-challenger-pill` and `.arcade-challenger-track` and
+  cleared on `hide()`, Milestone 593; turning radiant gold `.is-champion` at
+  3-Star pace), hiding cleanly on `phase === "result"` when
+  `.arcade-trophy-pill` takes over and strictly hidden on `fish`, `cook`,
+  `taco`, overworld, battle, and Photo Mode.
   All popup, badge, challenger-pill, and trophy-ribbon animations respect both
   `@media (prefers-reduced-motion: reduce)` and
   `:root[data-reduced-motion="on"]`.

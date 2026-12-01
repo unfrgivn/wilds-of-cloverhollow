@@ -222,6 +222,29 @@
   white-space: nowrap;
 }
 
+.journal-chronicle-stops {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1.5px solid #b67c2c;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #5c390c;
+  font-size: 9.2px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.journal-chronicle-stops.is-here {
+  border-color: #3f7836;
+  background: #e3f4db;
+  color: #204a1e;
+}
+
 .journal-chronicle-whisper {
   flex: 1 1 200px;
   min-width: 0;
@@ -708,6 +731,7 @@
   .journal-chronicle-maddie { width: 26px; height: 26px; }
   .journal-chronicle-story-body { gap: 2px; }
   .journal-chronicle-chapter { padding: 0.5px 6px; font-size: 8.4px; }
+  .journal-chronicle-stops { padding: 0.5px 6px; font-size: 8.2px; }
   .journal-chronicle-whisper { display: none; }
   .journal-chronicle-story-steps {
     flex-direction: row;
@@ -747,4 +771,32 @@
 :root[data-touch="on"] .journal-chronicle-btn,
 :root[data-touch="on"] .journal-chronicle-tab {
   min-height: 44px;
+}
+
+@media (forced-colors: active) {
+  .journal-chronicle-card,
+  .journal-chronicle-story,
+  .journal-chronicle-chapter,
+  .journal-chronicle-stops,
+  .journal-chronicle-tab,
+  .journal-chronicle-close,
+  .journal-chronicle-btn {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+  .journal-chronicle-stops.is-here,
+  .journal-chronicle-tab[aria-pressed="true"] {
+    border-color: Highlight;
+    color: Highlight;
+  }
+  .journal-chronicle-btn:focus-visible,
+  .journal-chronicle-tab:focus-visible,
+  .journal-chronicle-close:focus-visible,
+  .journal-quest-card:focus-visible,
+  .journal-clue-card:focus-visible,
+  .journal-scene-card:focus-visible {
+    outline-color: Highlight;
+  }
 }

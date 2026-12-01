@@ -242,20 +242,12 @@ export function createCheck(
 
 /** Advances a check one tick and returns a grade only when it ends. */
 export function stepCheck(
-  check: CheckState,
-  input: CheckInput,
-): { check: CheckState; grade: Grade | null } {
+  check: CheckState, input: CheckInput): { check: CheckState; grade: Grade | null } {
   const tick = check.tick + 1;
   if (check.kind === "ring") {
     const grade = input.confirmEdge
-      ? gradeAim(
-          tick - check.spec.targetTick,
-          check.spec.greatWindow,
-          check.spec.goodWindow,
-        )
-      : tick >= check.spec.ticks
-        ? "miss"
-        : null;
+      ? gradeAim(tick - check.spec.targetTick, check.spec.greatWindow, check.spec.goodWindow)
+      : tick >= check.spec.ticks ? "miss" : null;
     return { check: { ...check, tick }, grade };
   }
   if (check.kind === "charge")
@@ -265,8 +257,7 @@ export function stepCheck(
   if (check.kind === "trace") return stepTrace(check, tick, input.pointer, input.move);
   if (check.kind === "peekaboo") return stepPeekaboo(check, tick, input.confirmHeld);
   if (check.kind === "echo") return stepEcho(check, tick, input.echoNote ?? null);
-  if (check.kind === "which-one" || check.kind === "whack" || check.kind === "spin-snag") {
+  if (check.kind === "which-one" || check.kind === "whack" || check.kind === "spin-snag")
     return stepCheckV2(check, tick, input);
-  }
   return stepChain(check, tick, input.confirmEdge);
 }

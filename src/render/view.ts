@@ -241,12 +241,10 @@ export class GameView {
   npcChatterScreen(
     state: State, viewportWidth: number, viewportHeight: number, suppressNpcId: string | null,
   ): NpcChatterView | null {
-    return resolveNpcChatterScreen({
-      world: this.world, state, chatter: this.sys.npcLife.latest?.chatter ?? null,
-      activeRest: this.activeRestSpot(state), suppressNpcId, camera: this.cameraDirector.camera,
-      viewWidth: this.viewWidth, viewHeight: this.viewHeight, viewportWidth, viewportHeight,
-      zoom: this.cameraDirector.zoom,
-    });
+    return resolveNpcChatterScreen({ world: this.world, state,
+      chatter: this.sys.npcLife.latest?.chatter ?? null, activeRest: this.activeRestSpot(state),
+      suppressNpcId, camera: this.cameraDirector.camera, viewWidth: this.viewWidth,
+      viewHeight: this.viewHeight, viewportWidth, viewportHeight, zoom: this.cameraDirector.zoom });
   }
   noticeMarks(state: State): NoticeMarkView[] {
     return computeNoticeMarkViews(this.world, state, this.cameraDirector.camera, this.viewWidth,
@@ -259,13 +257,11 @@ export class GameView {
     return this.sys.battleView.battleFeelingAnchor(state, w, h, this.viewWidth, this.viewHeight);
   }
   renderInfo(state: State): GameViewRenderInfo {
-    return buildGameViewRenderInfo({
-      ...this.sys, world: this.world, state, areaView: this.areaView,
+    return buildGameViewRenderInfo({ ...this.sys, world: this.world, state, areaView: this.areaView,
       prompt: this.promptView(state), marks: this.noticeMarks(state),
       petting: this.activePetReaction(state)?.id ?? null,
       resting: this.activeRestSpot(state)?.spot.id ?? null, photoMode: this.photoMode,
       sceneVisible: this.sys.scene.visible, viewWidth: this.viewWidth, viewHeight: this.viewHeight,
-      viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
-    });
+      viewportWidth: window.innerWidth, viewportHeight: window.innerHeight });
   }
 }

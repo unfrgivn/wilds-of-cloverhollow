@@ -232,9 +232,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       stop(); const changed = digitTab.id !== activeTab; selectTab(digitTab.id);
       if (changed) digitTab.btn.focus({ preventScroll: true }); return true;
     }
-    if (key === "PageDown" || key === "PageUp") {
-      stop(); applyModalScrollKey([grid, card], key); return true;
-    }
+    if (key === "PageDown" || key === "PageUp")
+      { stop(); applyModalScrollKey([grid, card], key); return true; }
     const activeBar = activeFilterBar(),
       pBtns = activeBar === null || activeBar.root.hidden ? [] : activeBar.buttons,
       inPuzBar = pBtns.some((b) => b === activeEl),
@@ -246,9 +245,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
         stop(); pBtns[(Math.max(0, pIdx) + (event.shiftKey ? -1 : 1) + pLen) % pLen]?.click();
         return true;
       }
-      if (inTabBar && key === "ArrowDown") {
-        stop(); (pBtns[pIdx] ?? pBtns[0])?.focus({ preventScroll: true }); return true;
-      }
+      if (inTabBar && key === "ArrowDown")
+        { stop(); (pBtns[pIdx] ?? pBtns[0])?.focus({ preventScroll: true }); return true; }
       if (inPuzBar && key === "ArrowUp") {
         stop(); tabBtns.find((t) => t.id === activeTab)?.btn.focus({ preventScroll: true });
         return true;
@@ -257,9 +255,9 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     if (stepToolbarButtonFocus(pBtns, activeEl, key)) { stop(); return true; }
     if (stepToolbarButtonFocus(tabBtns.map((t) => t.btn), activeEl, key)) { stop(); return true; }
     const len = tiles.length; if (len === 0) return true;
-    const cols = activeTab === "scenes" ? 3 : 2;
-    const idx = tiles.findIndex((tile) => tile === activeEl);
-    const next = stepGridCardIndex(idx, len, key, cols);
+    const cols = activeTab === "scenes" ? 3 : 2,
+      idx = tiles.findIndex((tile) => tile === activeEl),
+      next = stepGridCardIndex(idx, len, key, cols);
     if (next !== null) {
       stop(); const target = tiles[next]; target?.focus({ preventScroll: true });
       target?.scrollIntoView?.({ block: "nearest" });
@@ -267,8 +265,6 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     }
     return true;
   };
-  return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
-    handleKeydown,
-  };
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
+    handleKeydown };
 }

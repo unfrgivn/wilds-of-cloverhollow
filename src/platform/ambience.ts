@@ -184,13 +184,11 @@ export function createAmbiencePlayer(
       lfo.start(now);
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playWaveShimmer(gain, pan));
     } else if (kind === "mountain-wind") {
-      const src = addPink();
-      const bp = makeFilter("bandpass", 580, 1.6);
+      const src = addPink(), bp = makeFilter("bandpass", 580, 1.6);
       const [lfo, depth] = makeLfo(0.09, 220);
       lfo.connect(depth).connect(bp.frequency);
       src.connect(bp).connect(makeGain(0.7)).connect(gain);
-      src.start(now);
-      lfo.start(now);
+      src.start(now); lfo.start(now);
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playMountainGust(gain, pan));
     } else if (kind === "hearth") {
       const src = addPink();
@@ -202,9 +200,7 @@ export function createAmbiencePlayer(
       src.connect(makeFilter("bandpass", 1100, 0.9)).connect(makeGain(0.5)).connect(gain);
       src.connect(makeFilter("lowpass", 320)).connect(makeGain(0.35)).connect(gain);
       src.start(now);
-      scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) =>
-        playBirdChirp(gain, pan, 0.085),
-      );
+      scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (p) => playBirdChirp(gain, p, 0.085));
     } else if (kind === "enchanted-shimmer") {
       const src = addPink();
       src.connect(makeFilter("bandpass", 1300, 1)).connect(makeGain(0.38)).connect(gain);
@@ -223,12 +219,10 @@ export function createAmbiencePlayer(
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playCafeClink(gain, pan));
     } else {
       // "arcade-hum": soft warm indoor room tone
-      const src = addPink();
-      const [hum, humGain] = makeLfo(120, 0.06);
+      const src = addPink(), [hum, humGain] = makeLfo(120, 0.06);
       src.connect(makeFilter("lowpass", 300)).connect(makeGain(0.45)).connect(gain);
       hum.connect(humGain).connect(gain);
-      src.start(now);
-      hum.start(now);
+      src.start(now); hum.start(now);
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playArcadeChime(gain, pan));
     }
     return bed;

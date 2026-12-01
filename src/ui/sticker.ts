@@ -182,25 +182,16 @@ export function createDialogueBox(root: HTMLElement): {
         box.dataset.tail = tailSide;
       }
     }
-    const portraitImage = view.portrait ?? null;
-    const showPortrait = portraitImage !== null;
-    portrait.hidden = !showPortrait;
-    box.classList.toggle("has-portrait", showPortrait);
-    portrait.classList.toggle(
-      "is-talking",
-      showPortrait && !progress.complete && !progress.inPause,
-    );
+    const portraitImage = view.portrait ?? null, showPortrait = portraitImage !== null;
+    portrait.hidden = !showPortrait; box.classList.toggle("has-portrait", showPortrait);
+    portrait.classList.toggle("is-talking",
+      showPortrait && !progress.complete && !progress.inPause);
     if (showPortrait) {
-      const key =
-        `${portraitImage.src}#${portraitImage.frame.x},${portraitImage.frame.y},` +
+      const key = `${portraitImage.src}#${portraitImage.frame.x},${portraitImage.frame.y},` +
         `${portraitImage.frame.w},${portraitImage.frame.h}`;
-      if (key !== lastPortraitKey) {
-        applyAtlasCrop(portraitImg, portraitImage);
-        lastPortraitKey = key;
-      }
-    } else {
-      lastPortraitKey = "";
-    }
+      if (key !== lastPortraitKey)
+        { applyAtlasCrop(portraitImg, portraitImage); lastPortraitKey = key; }
+    } else lastPortraitKey = "";
     const nextSpeaker = view.speaker ?? "";
     if (speaker.textContent !== nextSpeaker) speaker.textContent = nextSpeaker;
     speaker.hidden = view.speaker === null;

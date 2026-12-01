@@ -33,16 +33,16 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const overlay = element("div", "map-fs-overlay"); overlay.hidden = true; overlay.tabIndex = -1;
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Fullscreen Valley Map");
-  const viewport = element("div", "map-fs-viewport"), world = element("div", "map-fs-world");
+  const viewport = element("div", "map-fs-viewport"), world = element("div", "map-fs-world"),
+    routesSvg = document.createElementNS(SVG_NAMESPACE, "svg"),
+    landsLayer = element("div", "map-fs-lands"), badgesLayer = element("div", "map-fs-badges"),
+    landmarksLayer = element("div", "map-fs-landmarks"), star = element("div", "map-fs-star"),
+    storyBeacon = createMapStoryBeacon();
   world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
-  const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
   routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
   routesSvg.setAttribute("viewBox", `0 0 ${MAP_WORLD_WIDTH} ${MAP_WORLD_HEIGHT}`);
-  const landsLayer = element("div", "map-fs-lands"), badgesLayer = element("div", "map-fs-badges"),
-    landmarksLayer = element("div", "map-fs-landmarks"), star = element("div", "map-fs-star");
   star.textContent = "★"; star.setAttribute("role", "img");
-  star.setAttribute("aria-label", "You are here");
-  const storyBeacon = createMapStoryBeacon(); storyBeacon.root.className = "map-fs-beacon";
+  star.setAttribute("aria-label", "You are here"); storyBeacon.root.className = "map-fs-beacon";
   world.append(routesSvg, landsLayer, badgesLayer, landmarksLayer, star, storyBeacon.root);
   viewport.append(world);
   let latestView: JournalMapView | null = null, latestLandmarks: readonly MapLandmark[] = [],
@@ -153,17 +153,14 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   }, hud = createFullscreenHud({
     onSelectFilter: setFilter, onToggleLandmarks: toggleLandmarks, onStepLandmark: stepLandmark,
     onClose: close, onZoomIn: () => zoomCenter(MAP_ZOOM_STEP), onCenterMe: centerOnFae,
-    onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP), onFit: fitAll, onCenterGoal: centerOnGoal,
-  });
+    onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP), onFit: fitAll, onCenterGoal: centerOnGoal });
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
   const sync = (view: JournalMapView | null): void => {
     if (view !== null) { latestView = view; if (!overlay.hidden) renderWorld(view); }
-  };
-  const renderWorld = (view: JournalMapView): void => {
+  }, renderWorld = (view: JournalMapView): void => {
     latestView = view; latestPins = resolveAtlasPins(view); latestLandmarks = view.landmarks ?? [];
-    const nextLandsSig = view.lands
-      .map((l) => `${l.id}:${l.name}:${l.busStop}:${l.x}:${l.y}:${latestPins.get(l.id)?.busStop}`)
-      .join("|");
+    const nextLandsSig = view.lands.map((l) =>
+      `${l.id}:${l.name}:${l.busStop}:${l.x}:${l.y}:${latestPins.get(l.id)?.busStop}`).join("|");
     if (nextLandsSig !== landsSig) { landsSig = nextLandsSig; renderFullscreenLands(
       landsLayer, view.lands, latestPins, gestures.shouldSuppressClick, selectLand); }
     const nextRoutesSig = view.busRoutes.map((r) => `${r.from}-${r.to}:${r.open}`).join("|");
@@ -171,10 +168,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       { routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view); }
     const badged = view.lands.flatMap((land) => {
       const pin = latestPins.get(land.id); if (pin === undefined || !pin.revealed) return [];
-      const flags = {
-        hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
-        hasGarden: pin.gardenReady === true, hasComplete: pin.stickersComplete || pin.landComplete,
-      };
+      const flags = { hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
+        hasGarden: pin.gardenReady === true,
+        hasComplete: pin.stickersComplete || pin.landComplete };
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
     });
@@ -261,7 +257,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   return {
     root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync, panDirection,
     zoomStep, stepFilter, stepLand,
-    centerOnGoal: () => { if (overlay.hidden) return false; centerOnGoal(); return true; },
+    centerOnGoal: () => overlay.hidden ? false : (centerOnGoal(), true),
     open: (view, trigger) => {
       if (view === null) return;
       returnFocus = trigger ?? (document.activeElement instanceof HTMLElement
@@ -269,6 +265,5 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       landmarksOverride = null; selection = null; hud.setCollapsed(false); overlay.hidden = false;
       document.documentElement.dataset.mapFullscreen = "open"; renderWorld(view); fitAll();
       overlay.focus({ preventScroll: true }); options?.onVisibilityChange?.(true);
-    },
-  };
+    }, };
 }

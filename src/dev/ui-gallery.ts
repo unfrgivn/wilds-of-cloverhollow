@@ -208,26 +208,22 @@ function renderGalleryState(): void {
   }));
   if (state === "journal-options") journal.setPage("options");
   battleHud.render(buildGalleryBattleHudView(state, battleState, galleryTalk));
-  const friends = Math.max(1, Number(params.get("party") ?? "1"));
-  const commandMenuView = buildGalleryCommandMenuView(state, friends);
+  const friends = Math.max(1, Number(params.get("party") ?? "1")),
+    commandMenuView = buildGalleryCommandMenuView(state, friends);
   commands.render(commandMenuView);
   if (commandMenuView.visible) document.documentElement.dataset.battleCommands = "open";
   else delete document.documentElement.dataset.battleCommands;
   const cloudAt = { x: Math.round(innerWidth * 0.36), y: 96 };
   feelingBubble.render(buildGalleryFeelingBubble(state, cloudAt));
   windUpBubbles.render(buildGalleryWindUpBubbles(state, cloudAt));
-  check.render(buildGalleryBattleCheck(
-    state, { width: innerWidth, height: innerHeight }, tennisBall,
-  ));
+  check.render(buildGalleryBattleCheck(state, { width: innerWidth, height: innerHeight },
+    tennisBall));
   const prize = clawView?.prize ?? null;
-  reward.render(prize !== null ? {
-    visible: true, title: prize.title, name: prize.name, image: prizes.art(prize.frame),
-  } : {
-    visible: state === "battle-reward", title: "NEW STICKER!", name: "Fountain Frog",
-    image: {
-      src: frogAtlasSrc, frame: { x: 0, y: 512, w: 512, h: 512 }, atlas: { w: 1536, h: 1024 },
-    },
-  });
+  reward.render(prize !== null
+    ? { visible: true, title: prize.title, name: prize.name, image: prizes.art(prize.frame) }
+    : { visible: state === "battle-reward", title: "NEW STICKER!", name: "Fountain Frog",
+      image: { src: frogAtlasSrc, frame: { x: 0, y: 512, w: 512, h: 512 },
+        atlas: { w: 1536, h: 1024 } } });
   credits.render({
     visible: creditsState,
     entries: creditsEntries.map((entry) => ({ ...entry, image: creditImage(entry.image) })),

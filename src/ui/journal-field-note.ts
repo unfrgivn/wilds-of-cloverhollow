@@ -119,10 +119,8 @@ export function createJournalFieldOverlays(options?: {
     jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn);
   const gemsLedger = createJournalGemsLedger({
     onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility() });
-  type ChildModal = {
-    overlay: HTMLElement; isOpen: () => boolean; close: () => void;
-    handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean;
-  };
+  type ChildModal = { overlay: HTMLElement; isOpen: () => boolean; close: () => void;
+    handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean };
   const childModals: readonly ChildModal[] = [
     chronicle, skillBook, arcade, cast, worldAtlas, badgesShowcase, postcardsAlbum, jukeboxAlbum,
     encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger],
@@ -158,20 +156,19 @@ export function createJournalFieldOverlays(options?: {
       if (jumped !== null) { inspectedItem = jumped.next; syncFieldNote(latestView); onStep?.(); }
     }, syncRibbons = (view: JournalFieldNoteSource, anchor?: Element): void => {
       const s = evaluateMeritRibbonsFromJournal(view);
-      const has = view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0);
-      ribbonsShowcase.syncTriggers(s, has, anchor);
-    };
-  const prepareTreasuresReturn = (
-    key: TreasuresPeer, returnTarget: HTMLElement | null | undefined, btn: HTMLButtonElement,
-  ): void => {
-    const from = treasures.isOpen() && returnTarget === btn; returnToTreasures[key] = from;
-    if (from) treasures.setCovered(true); else treasures.clear();
-  }, openRibbons = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
-    const source = view ?? latestView; if (source === null) return;
-    prepareTreasuresReturn("ribbons", target, ribbonsShowcase.treasuresBtn);
-    ribbonsShowcase.open(evaluateMeritRibbonsFromJournal(source), target);
-  }, syncPins = (v: JournalFieldNoteSource, a?: Element): void =>
-    badgesShowcase.syncTriggers(v.badges, a),
+      ribbonsShowcase.syncTriggers(s,
+        view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0), anchor);
+    }, prepareTreasuresReturn = (
+      key: TreasuresPeer, returnTarget: HTMLElement | null | undefined, btn: HTMLButtonElement,
+    ): void => {
+      const from = treasures.isOpen() && returnTarget === btn; returnToTreasures[key] = from;
+      if (from) treasures.setCovered(true); else treasures.clear();
+    }, openRibbons = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
+      const source = view ?? latestView; if (source === null) return;
+      prepareTreasuresReturn("ribbons", target, ribbonsShowcase.treasuresBtn);
+      ribbonsShowcase.open(evaluateMeritRibbonsFromJournal(source), target);
+    }, syncPins = (v: JournalFieldNoteSource, a?: Element): void =>
+      badgesShowcase.syncTriggers(v.badges, a),
     openPins = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
       const source = view ?? latestView; if (source?.badges === undefined) return;
       attachOverlay(badgesShowcase.overlay);
@@ -191,8 +188,7 @@ export function createJournalFieldOverlays(options?: {
     ["chronicle", (b) => chronicle.open(latestView?.chronicle, b)],
     ["skills", (b) => skillBook.open(latestView?.skillBook, b)],
     ["cast", (b) => cast.open(latestView?.castDirectory, b)],
-    ["atlas", (b) => worldAtlas.open(latestView?.worldAtlas, b, latestView?.starGems)],
-  ];
+    ["atlas", (b) => worldAtlas.open(latestView?.worldAtlas, b, latestView?.starGems)]];
   for (const [key, launch] of peerLaunchers) {
     const p = peerModals[key];
     p.treasuresBtn.addEventListener("click", () => {
@@ -206,8 +202,7 @@ export function createJournalFieldOverlays(options?: {
     dismiss = (): boolean => {
       for (const m of childModals) if (m.isOpen()) { m.close(); return true; }
       if (treasures.isOpen()) { treasures.close(); return true; }
-      if (inspectedItem !== null) { closeFieldNote(); return true; }
-      return false;
+      return inspectedItem !== null ? (closeFieldNote(), true) : false;
     }, focusFieldAndSync = (): void => { fieldDialog.focusCard(); syncVisibility(); };
   return {
     fieldBackdrop, treasuresBackdrop: treasures.backdrop, gemsOverlay: gemsLedger.overlay,

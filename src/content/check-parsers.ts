@@ -247,25 +247,16 @@ export function checkSpec(value: unknown, file: string, name: string): CheckSpec
     return { kind, travelTicks, arrivals, toys: [...toys] };
   }
   const look = value.look;
-  field(
-    look === "pinecone" || look === "bubble" || look === "dust" || look === "star",
-    file,
-    `${name}.look`,
-  );
+  field(look === "pinecone" || look === "bubble" || look === "dust" || look === "star",
+    file, `${name}.look`);
   return { kind, travelTicks, hitWindow, arrivals, look };
 }
-
 // Soothe's and a friend's check: a catch or a lean is only ever a burst's,
-// since its toys' lanes and its puffs' forces come from the burst's roll
-// (spec 8).
+// since its toys' lanes and its puffs' forces come from the burst's roll (spec 8).
 export function faeSideCheck(value: unknown, file: string, name: string): CheckSpec {
   const spec = checkSpec(value, file, name);
-  field(
-    spec.kind !== "catch" && spec.kind !== "lean" && spec.kind !== "trace" &&
-      spec.kind !== "peekaboo" && spec.kind !== "echo" &&
-      spec.kind !== "which-one" && spec.kind !== "whack",
-    file,
-    `${name}.kind`,
-  );
+  field(spec.kind !== "catch" && spec.kind !== "lean" && spec.kind !== "trace" &&
+    spec.kind !== "peekaboo" && spec.kind !== "echo" &&
+    spec.kind !== "which-one" && spec.kind !== "whack", file, `${name}.kind`);
   return spec;
 }

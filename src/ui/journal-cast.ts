@@ -114,14 +114,12 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     stopVoicePulse(true); returnFocusEl = null;
     if (!openState && overlay.hidden) return;
     openState = false; lastSig = ""; overlay.hidden = true;
-  };
-  const close = (): void => {
+  }, close = (): void => {
     if (!openState && overlay.hidden) return;
     const target = returnFocusEl; clear();
     options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
-  };
-  const selectExpression = (nextExpr: PortraitExpression, restoreExprFocus = false): void => {
+  }, selectExpression = (nextExpr: PortraitExpression, restoreExprFocus = false): void => {
     if (!openState || latestSummary === undefined) return;
     const cur = latestSummary.entries.find((e) => e.id === activeId);
     if (cur === undefined || !cur.met || nextExpr === activeExpr) return;
@@ -129,8 +127,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     options?.onStep?.(); renderModal(latestSummary, false);
     if (restoreExprFocus) detail.querySelector<HTMLButtonElement>(`[data-cast-expr="${nextExpr}"]`)
       ?.focus({ preventScroll: true });
-  };
-  const renderModal = (summary: CastDirectorySummary, scrollActive = false): void => {
+  }, renderModal = (summary: CastDirectorySummary, scrollActive = false): void => {
     overlay.hidden = false;
     const filtered = filterCast(summary.entries, activeFilter);
     const current = filtered.find((e) => e.id === activeId) ?? filtered[0] ?? null;
@@ -242,13 +239,13 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
-    const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const active = document.activeElement; const bDelta = modalBracketDelta(event);
-    const exprIdx = modalDigitIndex(event, CAST_EXPRESSION_ORDER.length);
+    const stop = (): void => { event.preventDefault(); event.stopPropagation(); },
+      { key, code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey,
+      active = document.activeElement, bDelta = modalBracketDelta(event),
+      exprIdx = modalDigitIndex(event, CAST_EXPRESSION_ORDER.length);
     if (isModalDismissKey(event)) { stop(); close(); }
-    else if (isModalActivateKey(event) &&
-      active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
+    else if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
+      card.contains(active)) { stop(); active.click(); }
     else if (noMod && !event.repeat && (code === "KeyV" || key === "v" || key === "V"))
       { stop(); auditionCurrentVoice(); }
     else if (exprIdx !== -1) {

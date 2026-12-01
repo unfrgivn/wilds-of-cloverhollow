@@ -105,12 +105,9 @@ function bookmarkRibbonIcon(): SVGSVGElement {
 function optionButton(className: string, id: TitleChoiceId, label: string,
   detail: HTMLElement | null, choose: (id: TitleChoiceId) => void): Option {
   const button = element("button", className);
-  button.type = "button";
-  button.dataset.id = id;
-  const text = element("span", `${className}-label`);
-  text.textContent = label;
-  button.append(text);
-  if (detail !== null) button.append(detail);
+  button.type = "button"; button.dataset.id = id; button.setAttribute("role", "option");
+  const text = element("span", `${className}-label`); text.textContent = label;
+  button.append(text); if (detail !== null) button.append(detail);
   button.addEventListener("click", () => choose(id));
   return { id, button };
 }
@@ -198,6 +195,7 @@ export function createTitleScreen(root: HTMLElement): {
     if (event.target === confirm) chooseLater("confirm-no");
   });
   const buttons = element("div", "title-confirm-buttons");
+  buttons.setAttribute("role", "listbox"); buttons.setAttribute("aria-label", "Confirm new game");
   const yes = optionButton("title-confirm-button", "confirm-yes", "Yes, start over", null,
     chooseLater);
   yes.button.title = "Replace current save and start over";
@@ -205,15 +203,11 @@ export function createTitleScreen(root: HTMLElement): {
     chooseLater);
   no.button.title = "Keep current save and go back (Esc)";
   buttons.append(yes.button, no.button);
-  card.append(confirmText, buttons);
-  confirm.append(card);
-  root.append(screen, confirm);
+  card.append(confirmText, buttons); confirm.append(card); root.append(screen, confirm);
   const all = [continueOption, newGameOption, yes, no];
   let lastBookmarksSig: string | null = null;
   return {
-    onChoose: (callback) => {
-      choose = callback;
-    },
+    onChoose: (callback) => { choose = callback; },
     onQa: (callback) => { qa = callback; },
     onOpenBookmarks: (callback) => { openBookmarks = callback; },
     focusBookmarksTrigger: () => {

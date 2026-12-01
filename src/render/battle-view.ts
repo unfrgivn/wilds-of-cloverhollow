@@ -215,44 +215,34 @@ export class BattleViewController {
         faeSheet, fallbackTexture: faeFallback,
       });
       this.lastFaePose = this.defeat.info()?.frame ?? "faint_down";
-      this.stage.renderVfx(rendered.vfx, [], {
-        fae: rendered.faeAnchor, critter: critterAnchor, party: partyAnchors,
-      });
+      this.stage.renderVfx(rendered.vfx, [],
+        { fae: rendered.faeAnchor, critter: critterAnchor, party: partyAnchors });
     } else {
       this.defeat.hide();
-      this.vitalsBars.render({
-        visible: battle.phase !== "reward", anchors: feetAnchors, partyVitals,
-        tick: state.tick, reducedMotion,
-      });
+      this.vitalsBars.render({ visible: battle.phase !== "reward", anchors: feetAnchors,
+        partyVitals, tick: state.tick, reducedMotion });
       const cameoSparkles = this.stage.renderFluteCameo(
-        state, battle, faeX, faeY, this.battlePartySprites, reducedMotion,
-      );
-      this.stage.renderVfx(choreo.vfx, cameoSparkles, {
-        fae: { x: faeX, y: faeY - 72 }, critter: critterAnchor, party: partyAnchors,
-      });
+        state, battle, faeX, faeY, this.battlePartySprites, reducedMotion);
+      this.stage.renderVfx(choreo.vfx, cameoSparkles,
+        { fae: { x: faeX, y: faeY - 72 }, critter: critterAnchor, party: partyAnchors });
     }
     this.battleLayer.alpha = introEase; this.hasRenderedBattle = true; return false;
   }
-
   // The one battle layout (spec 8), for the scene, the ring, and renderInfo.
-  layoutFor(
-    state: State, w: number, h: number, viewW: number, viewH: number,
-  ): BattleLayout {
+  layoutFor(state: State, w: number, h: number, viewW: number, viewH: number): BattleLayout {
     return battleLayout(w, h, viewW, viewH,
       this.world.critters[state.battle?.critterId ?? ""]?.battleHeight ?? 145,
       FAE_BATTLE_LAYOUT_HEIGHT, battleParty(this.world, state.party).length);
   }
   // Where the battle's check is drawn, in CSS px (spec 8.1).
   battleCheckGeometry(
-    state: State, w: number, h: number, viewW: number, viewH: number,
-  ): BattleCheckGeometry | null {
+    state: State, w: number, h: number, viewW: number, viewH: number): BattleCheckGeometry | null {
     return computeBattleCheckGeometry(this.world, state, battleView(this.world, state),
       this.layoutFor(state, w, h, viewW, viewH), w, h);
   }
   // Where the critter's thought cloud floats (spec 8.1), in CSS px.
-  battleFeelingAnchor(
-    state: State, w: number, h: number, viewW: number, viewH: number,
-  ): Point | null {
+  battleFeelingAnchor(state: State, w: number, h: number, viewW: number, viewH: number):
+    Point | null {
     return state.battle === null ? null
       : computeBattleFeelingAnchor(this.layoutFor(state, w, h, viewW, viewH));
   }

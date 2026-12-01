@@ -226,11 +226,7 @@ export function rawCrossing(value: unknown): value is RawCrossing {
   );
 }
 
-export function gradeMap(
-  value: unknown,
-  file: string,
-  name: string,
-): Record<Grade, string> {
+export function gradeMap(value: unknown, file: string, name: string): Record<Grade, string> {
   field(record(value), file, name);
   return {
     great: string(value, "great", file, `${name}.great`),
@@ -238,32 +234,18 @@ export function gradeMap(
     miss: string(value, "miss", file, `${name}.miss`),
   };
 }
-
 export function calibrationHeader(
-  value: unknown,
-  file: string,
-  options?: { positiveSize?: boolean; integerSize?: boolean },
+  value: unknown, file: string, options?: { positiveSize?: boolean; integerSize?: boolean },
 ): { raw: Record<string, unknown>; image: string; size: { w: number; h: number }; bounds: Box } {
   field(record(value) && typeof value.image === "string", file, "image");
   const check = options?.integerSize === true ? isInteger : isFiniteNumber;
-  field(
-    record(value.size) &&
-      check(value.size.w) &&
-      check(value.size.h) &&
-      (options?.positiveSize !== true || (value.size.w > 0 && value.size.h > 0)),
-    file,
-    "size",
-  );
+  field(record(value.size) && check(value.size.w) && check(value.size.h) &&
+    (options?.positiveSize !== true || (value.size.w > 0 && value.size.h > 0)), file, "size");
   const size = { w: value.size.w, h: value.size.h };
   return { raw: value, image: value.image, size, bounds: { x: 0, y: 0, w: size.w, h: size.h } };
 }
-
 export function calibrationRect(
-  source: Record<string, unknown>,
-  key: string,
-  bounds: Box,
-  file: string,
-): Box {
+  source: Record<string, unknown>, key: string, bounds: Box, file: string): Box {
   const item = source[key];
   field(box(item), file, key);
   const result = { x: item.x, y: item.y, w: item.w, h: item.h };

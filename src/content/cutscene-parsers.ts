@@ -226,14 +226,9 @@ function parseStep(
     };
   }
   if (type === "despawnTempActor") {
-    const id = nonEmptyString(raw, "id", file, `${label}.id`);
-    const effect = raw.effect;
+    const id = nonEmptyString(raw, "id", file, `${label}.id`), effect = raw.effect;
     field(effect === undefined || isEffect(effect), file, `${label}.effect`);
-    return {
-      type,
-      id,
-      ...(isEffect(effect) ? { effect } : {}),
-    };
+    return { type, id, ...(isEffect(effect) ? { effect } : {}) };
   }
   if (type === "propState") {
     const propId = nonEmptyString(raw, "propId", file, `${label}.propId`);
@@ -242,17 +237,12 @@ function parseStep(
   }
   throw new Error(`${file}: invalid ${label}.type (${String(type)})`);
 }
-
 function fileStem(file: string): string {
   const base = file.split("/").pop() ?? "";
   return base.endsWith(".json") ? base.slice(0, -5) : base;
 }
-
 export function parseCutscene(
-  raw: unknown,
-  file: string,
-  ctx: CutsceneValidationContext,
-): CutsceneScript {
+  raw: unknown, file: string, ctx: CutsceneValidationContext): CutsceneScript {
   field(record(raw), file, "cutscene");
   const id = nonEmptyString(raw, "id", file, "id");
   field(/^[a-z][a-z0-9-]*$/.test(id), file, `id (${id})`);
@@ -260,14 +250,8 @@ export function parseCutscene(
   field(stem.length === 0 || id === stem, file, `id (must match filename ${stem})`);
   const area = nonEmptyString(raw, "area", file, "area");
   field(ctx.areas[area] !== undefined, file, `area (${area})`);
-  const trigger = parseTrigger(raw.trigger, file, ctx);
-  const rawSteps = raw.steps;
+  const trigger = parseTrigger(raw.trigger, file, ctx), rawSteps = raw.steps;
   field(Array.isArray(rawSteps) && rawSteps.length > 0, file, "steps");
   const steps = rawSteps.map((step, index) => parseStep(step, file, `steps[${index}]`, ctx));
-  return {
-    id,
-    area,
-    ...(trigger === undefined ? {} : { trigger }),
-    steps,
-  };
+  return { id, area, ...(trigger === undefined ? {} : { trigger }), steps };
 }

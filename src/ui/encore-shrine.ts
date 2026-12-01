@@ -262,11 +262,9 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     }
     return false;
   };
-  return {
-    root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
+  return { root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
     selectedBossId: () => selectedId, selectedModifiers: orderedModifiers,
     stepNav, toggleModifier, cycleModifier, activateLaunch, handleKeydown,
     onLaunch: (h) => { launchHandler = h; }, onClose: (h) => { closeHandler = h; },
-    onSelect: (h) => { selectHandler = h; }, onToggle: (h) => { toggleHandler = h; },
-  };
+    onSelect: (h) => { selectHandler = h; }, onToggle: (h) => { toggleHandler = h; } };
 }

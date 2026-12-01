@@ -21,22 +21,15 @@ function resolveStoryGuidance(
 
   // 1. Morning Epilogue (post-reveal)
   if (state.finale !== null || isSet("awake")) {
-    return guide(
-      "Epilogue",
-      state.area === "kitchen"
-        ? "Talk to Milo by the front door to say good morning."
-        : "Head downstairs and say good morning to Milo by the front door.",
-    );
+    return guide("Epilogue", state.area === "kitchen"
+      ? "Talk to Milo by the front door to say good morning."
+      : "Head downstairs and say good morning to Milo by the front door.");
   }
 
   // 2. Post-Finale (Star Gems -> Grandpa Barnaby -> 100% Complete)
   if (isSet("festival_toast_done")) {
-    if (wayfinder.complete) {
-      return guide(
-        "Complete",
-        "Every main goal and Star Gem is done — roam, fish, garden, or visit friends!",
-      );
-    }
+    if (wayfinder.complete) return guide("Complete",
+      "Every main goal and Star Gem is done — roam, fish, garden, or visit friends!");
     const uncollectedGems = journalStarGems(world, state).filter((gem) => !gem.found);
     if (uncollectedGems.length > 0) {
       const matched =

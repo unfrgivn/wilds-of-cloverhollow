@@ -229,30 +229,26 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     const qa = deps.qa;
     if (qa === undefined || event.code !== "KeyQ" || qHold === null) return;
     const elapsed = (event.timeStamp ?? timer.now()) - qHold.startedAt; cancelQHold();
-    if (elapsed >= QA_HOLD_MS && !qa.isConsoleOpen()) {
-      qa.openConsole({ allowFromMenu: true }); deps.invalidate();
-    }
+    if (elapsed >= QA_HOLD_MS && !qa.isConsoleOpen())
+      { qa.openConsole({ allowFromMenu: true }); deps.invalidate(); }
   }, handleQaBlur = (): void => { cancelQHold(); },
     pollGamepad = createGamepadShortcutsPoller({ deps, canAskMaddie,
       onGamepadActivity: () => {
         if (lastInputMode !== "gamepad") { lastInputMode = "gamepad"; deps.invalidate(); }
       },
-      stepDecorTab: (bumperStep) => {
-        if (deps.decorPicker?.stepTab === undefined) return false;
-        deps.decorPicker.stepTab(bumperStep); return true;
-      },
+      stepDecorTab: (bumperStep) => deps.decorPicker?.stepTab === undefined
+        ? false : (deps.decorPicker.stepTab(bumperStep), true),
     }), handleCancelEdge: InputShortcutsController["handleCancelEdge"] = (cancelSwallowed) => {
       if (cancelSwallowed) return "none";
-      if (deps.encoreShrine?.isOpen() === true) {
-        deps.encoreShrine.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
-      }
+      const consumeCancel = (kind: "consume-tick" | "swallow") =>
+        { deps.swallow("cancel"); deps.invalidate(); return kind; };
+      if (deps.encoreShrine?.isOpen() === true)
+        { deps.encoreShrine.close(); return consumeCancel("consume-tick"); }
       const ctx = deps.getContext();
-      if (deps.decorPicker?.isOpen() === true) {
-        deps.decorPicker.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
-      }
-      if (ctx.state.journalOpen && deps.journal.hasOpenOverlay()) {
-        deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
-      }
+      if (deps.decorPicker?.isOpen() === true)
+        { deps.decorPicker.close(); return consumeCancel("consume-tick"); }
+      if (ctx.state.journalOpen && deps.journal.hasOpenOverlay())
+        { deps.journal.dismissOverlay(); return consumeCancel("swallow"); }
       if (deps.getBattlePeekOpen() && ctx.titleMode === null && !ctx.qaMenuOpen &&
         !ctx.qaConsoleOpen) {
         deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick";

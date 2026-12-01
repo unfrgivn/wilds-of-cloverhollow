@@ -236,35 +236,21 @@ export function soundCues(
     pushUnique(cues, "stinger-milo-reveal");
   }
   if (previous.area === next.area) {
-    const prevPuzzle = previous.puzzleArea;
-    const nextPuzzle = next.puzzleArea;
-    if (
-      nextPuzzle?.lasso !== undefined &&
-      nextPuzzle.lasso.tick === 0 &&
-      (prevPuzzle?.lasso === undefined || prevPuzzle.lasso.tick !== 0)
-    ) {
-      cues.push("lasso-twirl");
-    }
-    const nextChime = nextPuzzle?.recentChime;
-    const prevChime = prevPuzzle?.recentChime;
-    if (
-      nextChime !== undefined &&
-      (prevChime?.tick !== nextChime.tick || prevChime.note !== nextChime.note)
-    ) {
+    const prevPuzzle = previous.puzzleArea, nextPuzzle = next.puzzleArea;
+    if (nextPuzzle?.lasso !== undefined && nextPuzzle.lasso.tick === 0 &&
+      (prevPuzzle?.lasso === undefined || prevPuzzle.lasso.tick !== 0)) cues.push("lasso-twirl");
+    const nextChime = nextPuzzle?.recentChime, prevChime = prevPuzzle?.recentChime;
+    if (nextChime !== undefined &&
+      (prevChime?.tick !== nextChime.tick || prevChime.note !== nextChime.note))
       cues.push(fluteChimeCue(nextChime.note));
-    }
     const mirrorChanged = recordDiffers(prevPuzzle?.mirrors, nextPuzzle?.mirrors);
     const holdChanged = recordDiffers(prevPuzzle?.heldPlates, nextPuzzle?.heldPlates);
     const reset = pushableReset(prevPuzzle?.pushables, nextPuzzle?.pushables);
     if (mirrorChanged || holdChanged || reset) cues.push("choice-select");
-    const nextSolved = nextPuzzle?.lastSolved;
-    const prevSolved = prevPuzzle?.lastSolved;
-    if (
-      nextSolved !== undefined &&
-      (prevSolved?.id !== nextSolved.id || prevSolved.tick !== nextSolved.tick)
-    ) {
+    const nextSolved = nextPuzzle?.lastSolved, prevSolved = prevPuzzle?.lastSolved;
+    if (nextSolved !== undefined &&
+      (prevSolved?.id !== nextSolved.id || prevSolved.tick !== nextSolved.tick))
       cues.push(cues.includes("sticker") ? "chime-yellow" : "sticker");
-    }
     cues.push(...playgroundSoundCues(previous, next));
   }
   return cues;

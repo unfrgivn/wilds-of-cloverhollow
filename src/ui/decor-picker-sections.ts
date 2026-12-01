@@ -236,31 +236,20 @@ export function buildShelfSection(ctx: DecorSectionContext, state: State): HTMLE
   const ownedSet = new Set(state.prizes);
   const ownedPrizes = ctx.world.arcade.prizes.filter((entry) => ownedSet.has(entry.id));
   if (ownedPrizes.length === 0) {
-    section.append(
-      el(
-        "p",
-        "decor-empty-hint",
-        "Win plushes at the Arcade Claw Machine or Ticket Counter to display them " +
-          "on Fae's Bedroom shelf!",
-      ),
-    );
+    section.append(el("p", "decor-empty-hint",
+      "Win plushes at the Arcade Claw Machine or Ticket Counter to display them " +
+      "on Fae's Bedroom shelf!"));
     return section;
   }
-
   const list = el("div", "decor-prize-list");
   for (const prize of ownedPrizes) {
     const active = displayedSet.has(prize.id);
-    const pill = el(
-      "button",
-      active ? "decor-prize-pill is-active" : "decor-prize-pill",
-      prize.name,
-    );
-    pill.type = "button";
-    pill.dataset.shelfPrize = prize.id;
+    const pill = el("button", active ? "decor-prize-pill is-active" : "decor-prize-pill",
+      prize.name);
+    pill.type = "button"; pill.dataset.shelfPrize = prize.id;
     pill.setAttribute("aria-pressed", active ? "true" : "false");
     pill.addEventListener("click", () => {
-      const current = ctx.getState();
-      const next = toggleBedroomShelfPrize(ctx.world, current, prize.id);
+      const current = ctx.getState(), next = toggleBedroomShelfPrize(ctx.world, current, prize.id);
       if (next !== current) {
         const action = active ? "removed from" : "placed on";
         ctx.applyAndRefresh(next, "toggle", `${prize.name} ${action} bedroom shelf.`);
@@ -268,6 +257,5 @@ export function buildShelfSection(ctx: DecorSectionContext, state: State): HTMLE
     });
     list.append(pill);
   }
-  section.append(list);
-  return section;
+  section.append(list); return section;
 }

@@ -190,25 +190,17 @@ export function createHudHints(root: HTMLElement): {
   battleHint.append(battleGuidePill.root);
 
   const touchWayfinderBtn = document.createElement("button");
-  touchWayfinderBtn.type = "button";
-  touchWayfinderBtn.className = "hud-wayfinder-touch";
+  touchWayfinderBtn.type = "button"; touchWayfinderBtn.className = "hud-wayfinder-touch";
   touchWayfinderBtn.setAttribute("data-hint", "ask-maddie-touch");
   touchWayfinderBtn.setAttribute("aria-label", "Ask Maddie");
-  touchWayfinderBtn.hidden = true;
-  touchWayfinderBtn.append(pawCompassIcon());
+  touchWayfinderBtn.hidden = true; touchWayfinderBtn.append(pawCompassIcon());
   touchWayfinderBtn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (!touchWayfinderBtn.hidden) fire("ask-maddie");
+    event.stopPropagation(); if (!touchWayfinderBtn.hidden) fire("ask-maddie");
   });
-
   root.append(ribbon, battleHint, touchWayfinderBtn);
-
   let lastSignature = "";
-
   return {
-    onAction: (callback) => {
-      actionHandler = callback;
-    },
+    onAction: (callback) => { actionHandler = callback; },
     render: (view) => {
       const mode: HudInputMode = view.inputMode ?? "keyboard";
       const resolved = resolveHudHintVisibility(view);

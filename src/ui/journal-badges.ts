@@ -205,7 +205,6 @@ export function createJournalBadgesShowcase(options?: {
   filterShop.addEventListener("click", () => setFilter("shop"));
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-
   return {
     overlay, banner, treasuresBtn,
     open: (view, returnTarget) => {
@@ -221,28 +220,25 @@ export function createJournalBadgesShowcase(options?: {
     handleKeydown: (event) => {
       if (!openState) return false;
       if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
-      const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-      const { key, code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      const active = document.activeElement;
+      const stop = (): void => { event.preventDefault(); event.stopPropagation(); },
+        { key, code } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey,
+        active = document.activeElement;
       if (isModalDismissKey(event)) { stop(); close(); return true; }
-      if (isModalActivateKey(event) &&
-        active instanceof HTMLButtonElement && card.contains(active))
+      if (isModalActivateKey(event) && active instanceof HTMLButtonElement && card.contains(active))
         { stop(); active.click(); return true; }
       const bDelta = modalBracketDelta(event);
       if (bDelta !== 0) { stop(); stepFilter(bDelta); return true; }
       if (event.repeat && noMod && (key === "[" || key === "]" ||
         code === "BracketLeft" || code === "BracketRight")) { stop(); return true; }
-      const digitIdx = modalDigitIndex(event, FILTER_ORDER.length);
-      const digitFilter = digitIdx === -1 ? undefined : FILTER_ORDER[digitIdx];
+      const digitIdx = modalDigitIndex(event, FILTER_ORDER.length),
+        digitFilter = digitIdx === -1 ? undefined : FILTER_ORDER[digitIdx];
       if (digitFilter !== undefined) { stop(); focusFilter(digitFilter); return true; }
       if (noMod && (key === "u" || key === "U")) {
         const clearBtn = overlay.querySelector<HTMLButtonElement>(".journal-pins-clear-btn");
-        if (clearBtn !== null && !clearBtn.disabled) {
-          stop(); if (!event.repeat) clearBtn.click(); return true;
-        }
+        if (clearBtn !== null && !clearBtn.disabled)
+          { stop(); if (!event.repeat) clearBtn.click(); return true; }
       }
-      const low = key.toLowerCase();
-      const preset = !noMod || event.repeat ? ""
+      const low = key.toLowerCase(), preset = !noMod || event.repeat ? ""
         : low === "l" ? "lucky" : low === "s" ? "sparkle" : low === "c" ? "cozy" : "";
       if (preset !== "") {
         const btn = overlay.querySelector<HTMLButtonElement>(`[data-pins-preset="${preset}"]`);
@@ -256,11 +252,10 @@ export function createJournalBadgesShowcase(options?: {
         ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) {
         const buttons = focusableOverlayButtons(overlay);
         if (buttons.length > 0) {
-          const idx = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1;
-          const delta: -1 | 1 = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
-          const nextIdx = key === "Home" ? 0 : key === "End" ? buttons.length - 1
-            : cycleIndex(idx, buttons.length, delta);
-          const target = buttons[nextIdx];
+          const idx = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1,
+            delta: -1 | 1 = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1,
+            nextIdx = key === "Home" ? 0 : key === "End" ? buttons.length - 1
+              : cycleIndex(idx, buttons.length, delta), target = buttons[nextIdx];
           if (target !== undefined) {
             stop(); target.focus({ preventScroll: true });
             target.scrollIntoView?.({ block: "nearest" }); return true;
@@ -268,6 +263,5 @@ export function createJournalBadgesShowcase(options?: {
         }
       }
       return true;
-    },
-  };
+    }, };
 }

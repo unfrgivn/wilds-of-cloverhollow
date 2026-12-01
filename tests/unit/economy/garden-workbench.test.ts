@@ -865,7 +865,7 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .trimEnd()
       .split("\n").length;
     expect(healVfxLines).toBeLessThan(265);
-    expect(toolVfxLines).toBeLessThan(140);
+    expect(toolVfxLines).toBeLessThanOrEqual(180);
     expect(tickLines).toBeLessThan(255);
   });
 

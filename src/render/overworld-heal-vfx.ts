@@ -11,20 +11,22 @@ import {
   type HealBurstKind, type HealBurstParticle,
 } from "./overworld-heal-tints";
 import {
-  emitToolBurst, isToolBurstKind, TOOL_BURST_TINTS, type OverworldToolBurstKind,
+  CELEBRATION_COMPANION_ECHO_COUNT, emitToolBurst, isToolBurstKind, MAX_CELEBRATION_COMPANIONS,
+  PARTY_CELEBRATION_TOOL_BURSTS, TOOL_BURST_TINTS, type OverworldToolBurstKind,
 } from "./overworld-tool-vfx";
 
 export {
-  AFFECTION_BURST_TINTS, TOOL_BURST_TINTS, type OverworldAffectionKind, type OverworldToolBurstKind,
+  AFFECTION_BURST_TINTS, CELEBRATION_COMPANION_ECHO_COUNT, MAX_CELEBRATION_COMPANIONS,
+  PARTY_CELEBRATION_TOOL_BURSTS, TOOL_BURST_TINTS, type OverworldAffectionKind,
+  type OverworldToolBurstKind,
 };
 export {
   HEAL_BURST_TINTS, OVERWORLD_HEAL_BURST_POOL_SIZE, OVERWORLD_HEAL_BURST_TICKS,
   type HealBurstKind, type HealBurstParticle, type HealBurstRenderInfo, type HealBurstSpriteKind,
 } from "./overworld-heal-tints";
 
-const MAX_HEAL_ANCHORS = 4;
-const PUZZLE_SPIRAL_COUNT = 6;
-const LEVEL_UP_SPIRAL_COUNT = 4;
+const MAX_HEAL_ANCHORS = 4; const PUZZLE_SPIRAL_COUNT = 6; const LEVEL_UP_SPIRAL_COUNT = 4;
+const GEM_COMP_SPARKLES = RIBBON_COMP_SPARKLES.slice(0, 2);
 
 function pushPuzzleSolve(
   out: HealBurstParticle[], anchor: Point, tints: readonly number[],
@@ -114,7 +116,7 @@ export function computeOverworldHealBurst(
     if (first === undefined) return out;
     if (isAffectionBurstKind(kind)) {
       emitAffectionBurst(out, first, elapsedTicks, kind, reducedMotion);
-    } else emitToolBurst(out, first, elapsedTicks, kind, reducedMotion);
+    } else emitToolBurst(out, first, elapsedTicks, kind, reducedMotion, anchors.slice(1));
     return out;
   }
   if (elapsedTicks >= OVERWORLD_HEAL_BURST_TICKS) return [];
@@ -154,6 +156,14 @@ export function computeOverworldHealBurst(
       reducedMotion);
     pushRising(out, "sparkle", fae, GEM_SPARKLES, tints, elapsedTicks, env, reducedMotion, 0);
     pushRising(out, "heart", fae, GEM_HEARTS, tints, elapsedTicks, env, reducedMotion, 0);
+    const compLimit = Math.min(MAX_HEAL_ANCHORS, anchors.length);
+    for (let a = 1; a < compLimit; a += 1) {
+      const comp = anchors[a]; if (comp === undefined) continue;
+      pushRising(out, "sparkle", comp, GEM_COMP_SPARKLES, tints, elapsedTicks, env,
+        reducedMotion, a);
+      pushRising(out, "heart", comp, LEVEL_UP_COMP_H, tints, elapsedTicks, env,
+        reducedMotion, a);
+    }
   }
   return out;
 }

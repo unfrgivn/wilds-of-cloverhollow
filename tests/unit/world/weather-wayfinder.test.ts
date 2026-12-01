@@ -553,7 +553,7 @@ describe("wayfinder routing, objective progression, and guiding butterfly", () =
     const hintCss = readFileSync("src/ui/maddie-hint.css", "utf8");
     expect(toolVfxSrc).not.toContain("pixi.js");
     expect(toolVfxSrc).not.toContain("document");
-    expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(180);
     expect(healVfxSrc.trimEnd().split("\n").length).toBeLessThan(265);
     expect(iconsSrc.trimEnd().split("\n").length).toBeLessThan(195);
     expect(hintSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);

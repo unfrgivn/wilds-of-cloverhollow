@@ -143,35 +143,24 @@ export function createJournalBadgesShowcase(options?: {
       .map((id) => view.entries.find((item) => item.id === id))
       .filter((item): item is JournalBadgeRenderEntry => item !== undefined);
     emptyNote.hidden = equippedEntries.length > 0;
-    equippedList.replaceChildren(
-      ...equippedEntries.map((item) => buildEquippedChip(item, onToggle)));
+    equippedList.replaceChildren(...equippedEntries.map((e) => buildEquippedChip(e, onToggle)));
     syncEquippedEffects(effectsBox, effectsList, view.activeEffects);
     syncFilterButtons(view);
-    const filtered = view.entries.filter((item) => {
-      if (activeFilter === "owned") return item.owned;
-      if (activeFilter === "shop") return item.unlock.kind === "shop";
-      return true;
-    });
-    albumList.replaceChildren(
-      ...filtered.map((item) => buildPinCard(item, view.coins, onToggle, onBuy)));
-
-    albumList.scrollTop = savedAlbumScroll;
-    equippedCol.scrollTop = savedEquippedScroll;
-
+    const filtered = view.entries.filter((i) => activeFilter === "owned"
+      ? i.owned : activeFilter === "shop" ? i.unlock.kind === "shop" : true);
+    albumList.replaceChildren(...filtered.map((i) => buildPinCard(i, view.coins, onToggle, onBuy)));
+    albumList.scrollTop = savedAlbumScroll; equippedCol.scrollTop = savedEquippedScroll;
     if (activeAlbumId !== null) {
       const btn = albumList.querySelector<HTMLButtonElement>(
-        `[data-badge="${activeAlbumId}"] button.journal-pin-action:not(:disabled)`,
-      );
+        `[data-badge="${activeAlbumId}"] button.journal-pin-action:not(:disabled)`);
       if (btn !== null && isFocusableTarget(btn)) btn.focus({ preventScroll: true });
       else card.focus({ preventScroll: true });
     } else if (activeEquippedId !== null) {
       const sameChip = equippedList.querySelector<HTMLButtonElement>(
-        `[data-equipped-badge="${activeEquippedId}"]`,
-      );
+        `[data-equipped-badge="${activeEquippedId}"]`);
       const nextChip = equippedList.querySelector<HTMLButtonElement>(".journal-pin-chip");
       const albumBtn = albumList.querySelector<HTMLButtonElement>(
-        `[data-badge="${activeEquippedId}"] button.journal-pin-action:not(:disabled)`,
-      );
+        `[data-badge="${activeEquippedId}"] button.journal-pin-action:not(:disabled)`);
       const target = sameChip ?? nextChip ?? albumBtn ?? card;
       if (isFocusableTarget(target)) target.focus({ preventScroll: true });
     }

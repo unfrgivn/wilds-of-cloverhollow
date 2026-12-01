@@ -1299,13 +1299,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc.indexOf("stepToolbarButtonFocus(hud.filterButtons")).toBeLessThan(
       mapFullscreenSrc.indexOf("const panDir = mapPanDirectionForKey(code)"),
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
     expect(mapHudSrc).toContain("filterButtons: readonly HTMLButtonElement[];");
     expect(mapHudSrc).toContain("filterButtons: filterButtonList,");
 
     const postcardsSrc = readFileSync("src/ui/journal-postcards.ts", "utf8");
-    expect(postcardsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(postcardsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(postcardsSrc).toContain("const frameDelta = modalBracketDelta(event);");
     expect(postcardsSrc).not.toContain('key === "[" || event.code === "BracketLeft"');
     expect(postcardsSrc).toContain(
@@ -1321,7 +1321,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(encoreShrineSrc).toContain('closeBtn.title = "Close Dream Memory Shrine (Esc)";');
     expect(encoreShrineSrc).toContain(
       'launchBtn.title = "Start Dream Encore rematch (Enter / Z)";',
@@ -1366,7 +1366,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const workbenchSrc = readFileSync("src/ui/workbench.ts", "utf8");
-    expect(workbenchSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(workbenchSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     const wbDismissIdx = workbenchSrc.indexOf(
       'if (code === "Escape" || code === "Backspace" || code === "KeyX" || code === "KeyB")',
     );
@@ -1446,11 +1446,11 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(src, `${file} End key`).toContain('"End"');
     }
     const badgesSrc = readFileSync("src/ui/journal-badges.ts", "utf8");
-    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(badgesSrc).toContain("modalBracketDelta(event)");
     expect(badgesSrc).not.toMatch(/if\s*\(\s*event\.code\s*===\s*"BracketLeft"/);
     const castSrc = readFileSync("src/ui/journal-cast.ts", "utf8");
-    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(castSrc).toContain("modalDigitIndex(event, CAST_EXPRESSION_ORDER.length)");
     expect(castSrc).toContain("isModalActivateKey(event)");
     const castVoiceSrc = readFileSync("src/ui/journal-cast-voice.ts", "utf8");
@@ -1493,7 +1493,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(fluteWheelSrc).toContain('closeBtn.title = "Close Harmony Flute (Esc / B)";');
     expect(fluteWheelSrc).toContain("btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)`;");
     const journalOptionsSrc = readFileSync("src/ui/journal-options.ts", "utf8");
-    expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(journalOptionsSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');
     expect(journalOptionsSrc).toContain('nextTrack.title = "Next track (] / →)";');
     expect(journalOptionsSrc).toContain('nowPlaying.title = "Return to area music (Enter / R)";');
@@ -1519,10 +1519,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
     const journalMapSrc = readFileSync("src/ui/journal-map.ts", "utf8");
-    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(journalMapSrc).toContain('expandBtn.title = "Open fullscreen valley map (F)";');
     const journalBlessingsSrc = readFileSync("src/ui/journal-blessings.ts", "utf8");
-    expect(journalBlessingsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(journalBlessingsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(journalBlessingsSrc).toContain(
       "chip.title = `${blessing.title} — ${blessing.effectNote}`;",
     );
@@ -1574,10 +1574,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
-    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(saveBookmarksSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
     const saveBookmarksCardSrc = readFileSync("src/ui/save-bookmarks-card.ts", "utf8");
-    expect(saveBookmarksCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(saveBookmarksCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(saveBookmarksCardSrc).toContain(
       "playBtn.title = `Play Bookmark ${slot} (Enter / ${slot})`;",
     );
@@ -1696,13 +1696,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const fishSrc = readFileSync("src/ui/fish.ts", "utf8");
     expect(fishSrc).toContain('escape.title = "Pack up fishing rod (Esc / X)";');
     const tacoSrc = readFileSync("src/ui/taco.ts", "utf8");
-    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(tacoSrc).toContain('escape.title = "Leave taco truck (Esc / X)";');
     expect(tacoSrc).toContain(
       'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);',
     );
     const moleSrc = readFileSync("src/ui/mole.ts", "utf8");
-    expect(moleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(moleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(moleSrc).toContain(
       'setAttribute(nodes.hit, "title", `Boop ${nodes.hole} hole (${at.key.label})`);',
     );
@@ -1716,7 +1716,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       "dot.title = `${stepLabel} (${index + 1})`;",
     );
     const travelOverlaySrc = readFileSync("src/ui/travel-overlay.ts", "utf8");
-    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(travelOverlaySrc).toContain(
       'skipButton.title = "Skip travel vignette (Enter / Space / Esc)";',
     );
@@ -1747,10 +1747,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(entry.button, "title", isBack ? "Back (Esc)"',
     );
     const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
-    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(overworldVitalsSrc).toContain('button.title = "Open Fae\'s Journal & Camp (J)";');
     const battleSkillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
-    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(battleSkillsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
     );
@@ -1758,7 +1758,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ': index < 6 ? `${item.label} (${index + 1})` : item.label);',
     );
     const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
-    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(stickerSrc).toContain(
       "const nextTitle = index < 6 ? `${choice.text} (${index + 1})` : choice.text;",
     );
@@ -1778,7 +1778,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'event.key !== "Escape") return false;';
     for (const file of selfDefendingModals) {
       const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(285);
+      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(280);
       expect(src, `${file} self-defending OS-modifier guard`).toContain(osGuard);
     }
     const chronicleSrc = readFileSync("src/ui/journal-chronicle.ts", "utf8");
@@ -1817,7 +1817,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(matchedPostcardIcons?.name).toBe("ui-overlays");
 
     const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
-    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(creditsSrc).toContain("modalBracketDelta(event)");
     expect(creditsSrc).toContain("event.repeat && unmodified &&");
     expect(creditsSrc).toContain(
@@ -1901,7 +1901,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
 
     const inputShortcutsSrc = readFileSync("src/shell/input-shortcuts.ts", "utf8");
-    expect(inputShortcutsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(inputShortcutsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
     expect(inputShortcutsSrc).toContain(
       'event.repeat && noMod && event.code === "Tab" && canBattlePeek(ctx)',
     );
@@ -1998,14 +1998,14 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(readFileSync("src/ui/journal-world-atlas.ts", "utf8").trimEnd().split("\n").length)
       .toBeLessThanOrEqual(265);
     expect(readFileSync("src/ui/journal-cast.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(285);
+      .toBeLessThanOrEqual(280);
     expect(readFileSync("src/ui/journal-chronicle.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(285);
+      .toBeLessThanOrEqual(280);
     expect(readFileSync("src/ui/journal-gems-ledger.ts", "utf8").trimEnd().split("\n").length)
       .toBeLessThan(220);
 
-    // Milestone 587 / Track E19HK: Permanent 14-of-14 (100%) Journal modal modalBracketDelta
-    // Shift-safe [/] closure + pure zero-cycle overworld-pointer-math.ts headroom split.
+    // Milestone 588–589 / Track E19HK–E19HL: Permanent 14-of-14 (100%) Journal modal
+    // modalBracketDelta Shift-safe [/] + held-repeat BracketLeft/BracketRight absorption closure.
     const bracketDeltaJournalModals = [
       "src/ui/journal-badges.ts",
       "src/ui/journal-bestiary.ts",
@@ -2028,7 +2028,23 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(src, `${modalFile} wires modalBracketDelta(event)`).toContain(
         "modalBracketDelta(event)",
       );
+      expect(src, `${modalFile} absorbs held-repeating brackets`).toMatch(
+        /event\.repeat[\s\S]{0,160}"BracketLeft"[\s\S]{0,60}"BracketRight"/,
+      );
     }
+    for (const repeatClosedModal of [
+      "src/ui/journal-skill-book.ts",
+      "src/ui/journal-arcade.ts",
+    ]) {
+      const src = readFileSync(repeatClosedModal, "utf8");
+      expect(src, `${repeatClosedModal} absorbs held unshifted brackets`).toContain(
+        'if (event.repeat && !event.shiftKey && (event.code === "BracketLeft" ||',
+      );
+    }
+    expect(readFileSync("src/ui/journal-skill-book.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(240);
+    expect(readFileSync("src/ui/journal-arcade.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(225);
     for (const closedModal of [
       "src/ui/journal-encore.ts",
       "src/ui/journal-jukebox.ts",
@@ -2045,7 +2061,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(readFileSync("src/ui/journal-jukebox.ts", "utf8").trimEnd().split("\n").length)
       .toBeLessThan(240);
     expect(readFileSync("src/ui/journal-ribbons.ts", "utf8").trimEnd().split("\n").length)
-      .toBeLessThanOrEqual(285);
+      .toBeLessThanOrEqual(280);
 
     expect(DEFAULT_OVERWORLD_DEAD_RADIUS)
       .toBe(overworldPointerMathMod.DEFAULT_OVERWORLD_DEAD_RADIUS);

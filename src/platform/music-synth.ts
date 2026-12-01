@@ -28,14 +28,8 @@ export function scheduleInstrumentNote(
     env.gain.linearRampToValueAtTime(amp * 0.42, start + 0.005);
     env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     src.connect(hp).connect(bp).connect(env).connect(target);
-    src.onended = () => {
-      src.disconnect();
-      hp.disconnect();
-      bp.disconnect();
-      env.disconnect();
-    };
-    src.start(start);
-    src.stop(start + dur + 0.01);
+    src.onended = () => { src.disconnect(); hp.disconnect(); bp.disconnect(); env.disconnect(); };
+    src.start(start); src.stop(start + dur + 0.01);
     return;
   }
 

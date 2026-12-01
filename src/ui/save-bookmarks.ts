@@ -179,8 +179,8 @@ export function createSaveBookmarks(
       else if (action === "left" || action === "up") cycleButtons(promptVisibleButtons(), -1);
       else if (action === "right" || action === "down") cycleButtons(promptVisibleButtons(), 1);
       else {
-        const btns = promptVisibleButtons();
-        (btns.find((b) => b === document.activeElement) ?? btns[0])?.click();
+        const b = promptVisibleButtons();
+        (b.find((el) => el === document.activeElement) ?? b[0])?.click();
       }
       return;
     }
@@ -190,9 +190,8 @@ export function createSaveBookmarks(
       const delta: -1 | 1 = action === "right" ? 1 : -1, btns = cardVisibleButtons(selectedSlot);
       if (btns.length <= 1) moveSlot(delta); else cycleButtons(btns, delta);
     } else {
-      const active = document.activeElement;
-      if (active instanceof HTMLButtonElement && card.contains(active) && !active.hidden)
-        active.click();
+      const a = document.activeElement;
+      if (a instanceof HTMLButtonElement && card.contains(a) && !a.hidden) a.click();
       else cardPrimaryButton(selectedSlot).click();
     }
   };
@@ -205,9 +204,8 @@ export function createSaveBookmarks(
       if (lastView !== null) nav(lastView.activeSlot);
     },
     close: (options) => {
-      const restore = options?.restoreFocus ?? true;
+      const restore = options?.restoreFocus ?? true, target = triggerEl; triggerEl = null;
       resetPrompt(); openFlag = false; needsInitialFocus = false; overlay.hidden = true;
-      const target = triggerEl; triggerEl = null;
       if (restore && target !== null && target.isConnected) target.focus({ preventScroll: true });
       else if (document.activeElement instanceof HTMLElement &&
         overlay.contains(document.activeElement)) document.activeElement.blur();
@@ -247,16 +245,14 @@ export function createSaveBookmarks(
         Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
         ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm",
         Space: "confirm", KeyZ: "confirm",
-      };
-      const unshiftedNav: Record<string, NavAction> = {
+      }, unshiftedNav: Record<string, NavAction> = {
         KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right",
         BracketLeft: "up", BracketRight: "down",
-      };
-      const nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
+      }, nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
       if (nav !== undefined) { performNav(nav); return stop(); }
       const slotMap: Record<string, SlotIndex> =
-        { Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3 };
-      const nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
+        { Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3 },
+        nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
       if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;
         selectedSlot = nextSlot; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
@@ -268,7 +264,7 @@ export function createSaveBookmarks(
     },
     stepGamepad: (frame, prev, bumperStep = 0) => {
       if (!openFlag) return false;
-      if (frame.cancel && !prev.cancel) { performNav("cancel"); return true; }
+      if (frame.cancel && !prev.cancel) return (performNav("cancel"), true);
       if (bumperStep === 1 || (frame.move.y > 0.5 && prev.move.y <= 0.5))
         return (performNav("down"), true);
       if (bumperStep === -1 || (frame.move.y < -0.5 && prev.move.y >= -0.5))
@@ -279,6 +275,5 @@ export function createSaveBookmarks(
       if (prompt === null && frame.menu && !prev.menu)
         return (openCopyForSelected() || callbacks.onClose(), true);
       return false;
-    },
-  };
+    }, };
 }

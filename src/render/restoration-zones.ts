@@ -172,10 +172,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   school: {
-    id: "school",
-    anchor: { x: 560, y: 650 },
-    ringColor: 0xdc8ee6,
-    ringAccent: 0xffd28a,
+    id: "school", anchor: { x: 560, y: 650 }, ringColor: 0xdc8ee6, ringAccent: 0xffd28a,
     // Indoor tiled school hallway: chaos crayons/crumples peel back into warm sunlit
     // window sunbeam & dew flourishes (no outdoor grass growing on indoor tiles!).
     decals: [

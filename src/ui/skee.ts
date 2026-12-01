@@ -214,8 +214,7 @@ export function createSkee(
     }
     pop.hidden = layout.pop === null;
     if (layout.pop !== null) {
-      setStyle(pop, "left", `${layout.pop.x}px`);
-      setStyle(pop, "top", `${layout.pop.y}px`);
+      setStyle(pop, "left", `${layout.pop.x}px`); setStyle(pop, "top", `${layout.pop.y}px`);
       setText(pop, `+${layout.pop.points}`);
     }
   };
@@ -234,14 +233,12 @@ export function createSkee(
         pointerHold.release(); lastKey = ""; prevScore = null;
         popups.clear(); bestBadge.hidden = true; return;
       }
-      const popupSpec = classifySkeePopup(prevScore, view.score);
-      prevScore = view.score;
+      const popupSpec = classifySkeePopup(prevScore, view.score); prevScore = view.score;
       if (view.phase === "result") popups.clear();
       else if (popupSpec !== null) popups.spawn(popupSpec);
       const style = getComputedStyle(overlay);
       const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
-      const height = overlay.clientHeight - pixels(style.paddingTop) -
-        pixels(style.paddingBottom);
+      const height = overlay.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
       const recordKey = record === null ? "" : `${record.best}:${record.isNewBest ? 1 : 0}`;
       const key = `${width}x${height} ${recordKey} ${inputMode} ${JSON.stringify(view)}`;
       if (key === lastKey) return;

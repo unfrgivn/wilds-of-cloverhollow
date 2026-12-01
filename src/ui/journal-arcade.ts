@@ -195,6 +195,8 @@ export function createJournalArcadeLedger(
     if (bDelta !== 0) {
       stop(); selectFilter(stepArcadeLedgerFilter(activeFilter, bDelta), true); return true;
     }
+    if (event.repeat && !event.shiftKey && (event.code === "BracketLeft" ||
+      event.code === "BracketRight" || key === "[" || key === "]")) { stop(); return true; }
     const dFilter = ARCADE_LEDGER_FILTERS[modalDigitIndex(event, ARCADE_LEDGER_FILTERS.length)];
     if (dFilter !== undefined) { stop(); selectFilter(dFilter, true); return true; }
     if (key === "PageDown" || key === "PageUp") {

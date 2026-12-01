@@ -66,9 +66,8 @@ export class GameView {
   }
   private clearCompanionActions(): void { this.petReaction = null; this.restingSpot = null; }
   triggerPet(id: string, tick: number): void { this.petReaction = { id, startTick: tick }; }
-  setResting(spot: RestSpot | null, tick: number): void {
-    this.restingSpot = spot === null ? null : { spot, startTick: tick };
-  }
+  setResting(spot: RestSpot | null, tick: number): void
+    { this.restingSpot = spot === null ? null : { spot, startTick: tick }; }
   isResting(): boolean { return this.restingSpot !== null; }
   private activePetReaction(state: State): { id: string; elapsed: number } | null {
     const active = resolveActivePetReaction(this.petReaction, state);
@@ -79,18 +78,14 @@ export class GameView {
     if (active === null) this.restingSpot = null; return active;
   }
   observeNpcTick(state: State): void { this.sys.npcLife.observeTick(state); }
-  stepMicroDelights(state: State): { beachBallKicked: boolean } {
-    return this.sys.microDelights.stepOverworldTick(state, isReducedMotionActive());
-  }
-  triggerPebbleSkip(spot: PebbleSkipSpot, tick: number): void {
-    this.sys.microDelights.triggerPebbleSkip(spot, tick, isReducedMotionActive());
-  }
-  triggerSanctuaryHop(npcId: string, tick: number): void {
-    this.sys.microDelights.triggerSanctuaryHop(npcId, tick);
-  }
-  triggerHealBurst(kind: HealBurstKind, anchor?: Point | null): void {
-    this.sys.effects.triggerHealBurst(kind, anchor);
-  }
+  stepMicroDelights(state: State): { beachBallKicked: boolean }
+    { return this.sys.microDelights.stepOverworldTick(state, isReducedMotionActive()); }
+  triggerPebbleSkip(spot: PebbleSkipSpot, tick: number): void
+    { this.sys.microDelights.triggerPebbleSkip(spot, tick, isReducedMotionActive()); }
+  triggerSanctuaryHop(npcId: string, tick: number): void
+    { this.sys.microDelights.triggerSanctuaryHop(npcId, tick); }
+  triggerHealBurst(kind: HealBurstKind, anchor?: Point | null): void
+    { this.sys.effects.triggerHealBurst(kind, anchor); }
   resetCamera(): void {
     this.cameraDirector.reset(); this.previewDialogueTags = null;
     resetSceneControllers(this.sys); this.clearCompanionActions();

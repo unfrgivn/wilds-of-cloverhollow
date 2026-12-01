@@ -273,10 +273,7 @@ export function parseSkeeCalibration(value: unknown, file: string): SkeeCalibrat
   field(box(plate) && insideBox(plate, bounds) && boxesApart(plate, board), file, "plate");
   const copy = (item: Box): Box => ({ x: item.x, y: item.y, w: item.w, h: item.h });
   return {
-    image,
-    size,
-    lane: { near: { ...raw.lane.near }, far: { ...raw.lane.far } },
-    board: copy(board),
-    plate: copy(plate),
+    image, size, lane: { near: { ...raw.lane.near }, far: { ...raw.lane.far } },
+    board: copy(board), plate: copy(plate),
   };
 }

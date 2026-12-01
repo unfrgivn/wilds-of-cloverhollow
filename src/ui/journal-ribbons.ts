@@ -118,18 +118,15 @@ export function createJournalRibbonsShowcase(options?: {
   const filterBtns: Record<RibbonTapestryFilter, HTMLButtonElement> = {
     all: makeRibbonButton("journal-ribbons-filter", "Show all Valley Merit Ribbons", "All · 20"),
     earned: makeRibbonButton(
-      "journal-ribbons-filter", "Show earned Valley Merit Ribbons", "Earned · 0",
-    ),
+      "journal-ribbons-filter", "Show earned Valley Merit Ribbons", "Earned · 0"),
     unearned: makeRibbonButton(
-      "journal-ribbons-filter", "Show ribbons still to earn", "To Earn · 20",
-    ),
+      "journal-ribbons-filter", "Show ribbons still to earn", "To Earn · 20"),
   };
   RIBBON_TAPESTRY_FILTERS.forEach((key, idx) => {
     const btn = filterBtns[key];
     setAttribute(btn, "data-ribbon-filter", key);
     setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
-    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
-    filterBar.append(btn);
+    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`; filterBar.append(btn);
   });
   const meter = createJournalMeterBar(filterBar, "emerald", "Valley Merit Ribbons earned");
   const grid = element("div", "journal-ribbons-grid", card); setAttribute(grid, "role", "list");

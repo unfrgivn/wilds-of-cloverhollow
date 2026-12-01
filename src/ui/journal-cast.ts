@@ -215,9 +215,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0; options?.onFilterChange?.();
     if (openState && latestSummary !== undefined) renderModal(latestSummary, true);
   };
-  const stepTab = (delta: -1 | 1): boolean => {
-    if (!openState) return false; setFilter(stepCastFilter(activeFilter, delta)); return true;
-  };
+  const stepTab = (delta: -1 | 1): boolean =>
+    !openState ? false : (setFilter(stepCastFilter(activeFilter, delta)), true);
   const sync = (summary: CastDirectorySummary | undefined): void => {
     latestSummary = summary;
     if (summary === undefined) { treasuresBtn.hidden = true; if (openState) clear(); return; }
@@ -232,16 +231,14 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   const open = (s: CastDirectorySummary | undefined, target?: HTMLElement | null): void => {
     if (s === undefined || s.entries.length === 0) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
-    if (!openState)
-      returnFocusEl = target ??
-        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    stopVoicePulse(true);
-    latestSummary = s; activeFilter = "all"; activeExpr = "neutral";
+    if (!openState) returnFocusEl = target ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    stopVoicePulse(true); latestSummary = s; activeFilter = "all"; activeExpr = "neutral";
     activeId = s.entries.find((e) => e.met)?.id ?? s.entries[0]?.id ?? null;
     openState = true; lastSig = ""; detail.scrollTop = 0;
     void preloadPortraitMedallions(); renderModal(s, true);
-    const el = activeId ? roster.querySelector<HTMLButtonElement>(`[data-cast-id="${activeId}"]`)
-      : null;
+    const el = activeId
+      ? roster.querySelector<HTMLButtonElement>(`[data-cast-id="${activeId}"]`) : null;
     (el ?? card).focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
@@ -249,7 +246,6 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   prevBtn.addEventListener("click", () => stepEntry(-1));
   nextBtn.addEventListener("click", () => stepEntry(1)); closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;

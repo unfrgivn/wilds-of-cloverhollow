@@ -65,57 +65,55 @@ const app = new Application(); let state: State, paused = false; async function 
         ctx(), te.hasLevelUpNotice()) && !photo.isActive() && state.transition === null &&
         !al.isTravelVignetteActive() }), initialFixture = fixtures["new-game"];
   app.stage.addChild(view.root); if (!initialFixture) throw new Error("Missing new-game fixture");
-  const qaUrlPack = qaBoot?.urlPack ?? null, qaBlocked = qaBoot?.error != null,
-    { fresh, slotManager, saveStore, restored } = await restoreBootSlot(world, initialFixture,
-      qaUrlPack?.save ?? null, qaBlocked); state = restored ?? fresh; let previousState = state;
-  const getState = (): State => state, isTitleOpen = (): boolean => tc.mode() !== null,
-    isPaused = () => paused, renderNow = () => render(), rel = () => releasePointer(),
-    isTouchOn = () => document.documentElement.dataset.touch === "on",
-    applyState = (next: State): void => { state = next; previousState = next; },
-    freshState = () => createState(world, initialFixture), isQaOpen = () => qa !== null &&
-      (qa.isMenuOpen() || qa.isConsoleOpen()), isQaRestricted = () => qa?.isRestricted() ?? false,
-    initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack ? null : restored === null
-      ? "fresh" : "continue", photo = createPhotoModeController({ app, world, uiRoot, view, sound,
-      saveToast, getState, applyState, isTitleOpen, lightHaptic, invalidate: inv,
-      getOverlayContext: () => ctx(), releasePointer: rel, playToggleFeedback,
+  const qaUrlPack = qaBoot?.urlPack ?? null, qaBlocked = qaBoot?.error != null, { fresh,
+    slotManager, saveStore, restored } = await restoreBootSlot(world, initialFixture,
+    qaUrlPack?.save ?? null, qaBlocked); state = restored ?? fresh; let previousState = state;
+  const getState = (): State => state, isTitleOpen = (): boolean => tc.mode() !== null, isPaused =
+    () => paused, renderNow = () => render(), rel = () => releasePointer(), isTouchOn = () =>
+    document.documentElement.dataset.touch === "on", applyState = (next: State): void => {
+    state = next; previousState = next; }, freshState = () => createState(world, initialFixture),
+    isQaOpen = () => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen()), isQaRestricted = () =>
+      qa?.isRestricted() ?? false, initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack
+      ? null : restored === null ? "fresh" : "continue", photo = createPhotoModeController({ app,
+      world, uiRoot, view, sound, saveToast, getState, applyState, isTitleOpen, lightHaptic,
+      invalidate: inv, getOverlayContext: () => ctx(), releasePointer: rel, playToggleFeedback,
       renderNow: () => render(1) }), discoveries = createDiscoveryController({ world, uiRoot,
-      initialState: state, playCue, playEffect, lightHaptic, swallow: swallowButton,
-      clearTaps: clearAllTaps, invalidate: inv }), tc = createTitleSlotController({ world, uiRoot,
-      title, slotManager, getState, isQaOpen, initialMode: initialTitleMode, applyState, playEffect,
-      onPlaySlot: () => resetTransient(true), createFreshState: freshState,
-      minigameRecords: getRecords, onStartNewGame: (clear = true) => { if (clear) ss.clear();
-        resetTransient(view.loadedAreaId() !== state.area); }, isQaRestricted,
-      onPreviewAreaChanged: () => void al.ensureArea(true), lightHaptic, invalidate: inv,
-      speakerPortrait: (s, e) => assets.speakerPortrait(s, e), swallow: swallowButton,
-      warmPortraits: () => void Promise.all(PORTRAIT_ATLASES.map(assets.decodeAtlasImage))
-        .then(inv), clearKeyboardTaps: () => keyboard.clearTaps() }), ss = createSaveSession({
-      store: saveStore, world, fresh, getState, isTitleOpen, isQaRestricted,
-      isDocumentHidden: () => document.hidden, isPaused, isQaOverlayOpen: isQaOpen,
-      isHarnessStepping: () => harnessStepping, isPhotoMode: photo.isActive,
-      showSaveToast: () => saveToast.show(slotManager.activeSlot()) }), resetTransient = (r = true,
-      k = false): void => shellReset.resetTransient(r, k), defeat = createDefeatController({ world,
-      uiRoot, getState, applyState, isTitleOpen, isQaRestricted, playEffect, lightHaptic,
-      createFreshState: freshState, lastSaved: ss.lastSaved, minigameRecords: getRecords,
-      invalidate: inv, isQaOverlayOpen: isQaOpen, resetQa: () => qa?.reset(), swallowFromFrame,
-      onResume: (changed) => { view.triggerDarkReveal(); resetTransient(changed, true); },
-      openTitle: (mode, frame) => { tc.openFromOverlay(mode, frame);
-        te.syncOverlayFrame(frame); resetTransient(true); } }), vitals = createVitalsController({
-      world, uiRoot, journal, getState, applyState, lightHaptic, celebrateHaptic,
-      openJournal: () => touch.tapButton("menu"), playEffect, invalidate: inv,
-      markDirty: ss.markDirty, onHealBurst: (k) => view.triggerHealBurst(k),
-      isOverworldFree: () => isOverworldFree(ctx(), te.hasLevelUpNotice()) }); tc.bindKeyboard();
-  qa = !qaModule || !qaBoot ? null : qaModule.createQaSession(qaBoot, { uiRoot, world, getState,
-    setState: applyState, invalidate: inv, parseSave: ss.parse, getTitleMode: tc.mode,
-    initialReturnMode: restored === null ? "fresh" : "continue", setTitleMode: tc.setMode,
-    onEnterSandbox: ss.clearDirty, onPickPack: () => { swallowed.add("confirm"); resetTransient();
-    }, onResetGame: () => { applyState(freshState()); tc.setMode(null); te.resetFinale();
-      clearAllTaps(); touch.releaseArrows(); swallowed.clear(); ss.clear();
-      view.invalidateBackdrop(); resetTransient(); }, onConsoleApplied: () => {
-      bannerTracker.clear(); ribbonSync.reset(); discoveries.syncBaseline(state); inv(); },
-    onReleasePointer: rel, settings: createQaSettingsBindings({ gameSettings: gs, sound, bindToggle,
-      playToggleFeedback, invalidate: inv, photoMode: photo.isActive, setPhotoMode: photo.setMode,
-      canPhotoMode: () => canPhotoMode({ ...ctx(), qaConsoleOpen: false }), isNavOverlayVisible:
-      () => view.isNavHeatmapVisible(), setNavOverlayVisible: (v) => view.setNavHeatmap(v) }) });
+      initialState: state, playCue, playEffect, lightHaptic, swallow: swallowButton, clearTaps:
+      clearAllTaps, invalidate: inv }), tc = createTitleSlotController({ world, uiRoot, title,
+      slotManager, getState, isQaOpen, initialMode: initialTitleMode, applyState, playEffect,
+      onPlaySlot: () => resetTransient(true), createFreshState: freshState, minigameRecords:
+      getRecords, onStartNewGame: (clear = true) => { if (clear) ss.clear(); resetTransient(
+        view.loadedAreaId() !== state.area); }, isQaRestricted, onPreviewAreaChanged: () => void
+        al.ensureArea(true), lightHaptic, invalidate: inv, speakerPortrait: (s, e) =>
+        assets.speakerPortrait(s, e), swallow: swallowButton, warmPortraits: () => void Promise.all(
+        PORTRAIT_ATLASES.map(assets.decodeAtlasImage)).then(inv), clearKeyboardTaps: () =>
+        keyboard.clearTaps() }), ss = createSaveSession({ store: saveStore, world, fresh, getState,
+      isTitleOpen, isQaRestricted, isPaused, isDocumentHidden: () => document.hidden,
+      isQaOverlayOpen: isQaOpen, isHarnessStepping: () => harnessStepping, isPhotoMode:
+      photo.isActive, showSaveToast: () => saveToast.show(slotManager.activeSlot()) }),
+    resetTransient = (r = true, k = false): void => shellReset.resetTransient(r, k), defeat =
+      createDefeatController({ world, uiRoot, getState, applyState, isTitleOpen, isQaRestricted,
+        playEffect, lightHaptic, createFreshState: freshState, lastSaved: ss.lastSaved,
+        minigameRecords: getRecords, invalidate: inv, isQaOverlayOpen: isQaOpen, resetQa: () =>
+          qa?.reset(), swallowFromFrame, onResume: (c) => { view.triggerDarkReveal();
+          resetTransient(c, true); }, openTitle: (m, f) => { tc.openFromOverlay(m, f);
+          te.syncOverlayFrame(f); resetTransient(true); } }), vitals = createVitalsController({
+        world, uiRoot, journal, getState, applyState, lightHaptic, celebrateHaptic, openJournal:
+          () => touch.tapButton("menu"), playEffect, invalidate: inv, markDirty: ss.markDirty,
+        onHealBurst: (k) => view.triggerHealBurst(k), isOverworldFree: () => isOverworldFree(ctx(),
+          te.hasLevelUpNotice()) }); tc.bindKeyboard(); qa = !qaModule || !qaBoot ? null
+    : qaModule.createQaSession(qaBoot, { uiRoot, world, getState, setState: applyState, invalidate:
+        inv, parseSave: ss.parse, getTitleMode: tc.mode, initialReturnMode: restored === null
+          ? "fresh" : "continue", setTitleMode: tc.setMode, onEnterSandbox: ss.clearDirty,
+        onPickPack: () => { swallowed.add("confirm"); resetTransient(); }, onResetGame: () => {
+          applyState(freshState()); tc.setMode(null); te.resetFinale(); clearAllTaps();
+          touch.releaseArrows(); swallowed.clear(); ss.clear(); view.invalidateBackdrop();
+          resetTransient(); }, onConsoleApplied: () => { bannerTracker.clear(); ribbonSync.reset();
+          discoveries.syncBaseline(state); inv(); }, onReleasePointer: rel, settings:
+          createQaSettingsBindings({ gameSettings: gs, sound, bindToggle, playToggleFeedback,
+            invalidate: inv, photoMode: photo.isActive, setPhotoMode: photo.setMode, canPhotoMode:
+              () => canPhotoMode({ ...ctx(), qaConsoleOpen: false }), isNavOverlayVisible: () =>
+              view.isNavHeatmapVisible(), setNavOverlayVisible: (v) => view.setNavHeatmap(v) }) });
   if (qa) title.onQa(qa.openMenu); const assets = createShellAssets({ world, uiRoot, invalidate:
     inv, onConfirmHold: handleConfirmHold, onHole: createMoleHoleHandler(touch), onLaneStep: (d) =>
       touch.tapArrow({ x: d, y: 0 }), onPickTopping: createTacoToppingHandler(touch), onCancel:
@@ -123,35 +121,33 @@ const app = new Application(); let state: State, paused = false; async function 
       world, state, view, assets), devLog = qaEnabled ? (await import("./dev/state-log"))
       .createDevLoggers(world, uiRoot, state) : null, ch = mountClubhouseHub(uiRoot, { world,
       getState, playEffect, lightHaptic, celebrateHaptic, onClose: () => { swallowed.add("cancel");
-        inv(); }, applyState: (n) => { applyState(n); ss.markDirty();
-        if (!isQaRestricted()) void ss.save(); inv(); } }),
-    ctx = (): OverlayGateContext => ({ state, titleMode: tc.mode(), photoMode: photo.isActive(),
-      shrineOpen: encoreShrine?.isOpen() ?? false, decorPickerOpen: ch.isAnyOpen(), discoveryOpen:
-      discoveries.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false, qaConsoleOpen:
-      qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false, loading: al.isLoading() }),
-    bp = createBattlePeekController({ inBattle: () => state.battle !== null, invalidate: inv,
-      canPeek: () => canBattlePeek(ctx()), playEffect: sound.playEffect, lightHaptic }),
-    { overworldPointer, releasePointer, input } = mountOverworldInput({ canvas: app.canvas, world,
-      view, keyboard, touch, gamepad, navFollower, getState, isPhotoMode: photo.isActive, canSteer:
-      () => canOverworldSteer(ctx()), onPhotoSnap: photo.snapDownload, onPhotoExit: () =>
-        photo.setMode(false), invalidate: inv });
-  journal.onEnterPhotoMode(photo.enterFromJournal); bindShellUiControls({ world, sound, getState,
-    gameSettings: gs, ui: { journal, touch, battleCheck, dialogueBox, prompt, commandMenu,
-      rewardSticker, battleHud, credits, hudHints, photoToast: photo.toast }, applyBadgeState:
-    (n) => { applyState(n); ss.markDirty(); }, getJukeboxTrack: () => jukeboxTrack,
-    setJukeboxTrack: (t) => { jukeboxTrack = t; }, isTitleOrQaOpen: () => isTitleOpen() ||
-      (qa?.isMenuOpen() ?? false), lightHaptic, bindToggle, canPhotoMode: () => canPhotoMode(ctx()),
-    setPhotoMode: photo.setMode, invalidate: inv, canBattlePeek: () => canBattlePeek(ctx()),
-    onAskMaddie: mw.summon, getBattlePeekOpen: bp.isOpen, setBattlePeek: bp.set, playToggleFeedback,
-    onToggleWayfinder: bindToggle(mw.togglePref, mw.isEnabled), onConfirmHold: handleConfirmHold });
-  encoreShrine = mountEncoreShrineSession({ uiRoot, world, getState, setState: applyState,
-    stickerArt: assets.stickerArt, playEffect, warmEncoreArt: assets.warmEncoreArt,
-    warmBattlePortraits: assets.warmBattlePortraits, playCue, textSpeed: gs.textSpeed,
-    ensureCritterAtlas: (id) => view.ensureCritterAtlas(id), lightHaptic, swallow: swallowButton,
-    clearTaps: clearAllTaps, releasePointer, invalidate: inv });
-  const inputShortcuts = createInputShortcuts({ getContext: ctx, journal, gamepad,
-    getBattlePeekOpen: bp.isOpen, setBattlePeek: bp.set, stepBattleTarget, pickBattleMenuByIndex:
-    commandMenu.pickByIndex, setPhotoMode: photo.setMode, invalidate: inv,
+        inv(); }, applyState: (n) => { applyState(n); ss.markDirty(); if (!isQaRestricted()) void
+          ss.save(); inv(); } }), ctx = (): OverlayGateContext => ({ state, titleMode: tc.mode(),
+      photoMode: photo.isActive(), shrineOpen: encoreShrine?.isOpen() ?? false, decorPickerOpen:
+      ch.isAnyOpen(), discoveryOpen: discoveries.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
+      qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false, loading:
+      al.isLoading() }), bp = createBattlePeekController({ inBattle: () => state.battle !== null,
+      invalidate: inv, canPeek: () => canBattlePeek(ctx()), playEffect: sound.playEffect,
+      lightHaptic }), { overworldPointer, releasePointer, input } = mountOverworldInput({ canvas:
+      app.canvas, world, view, keyboard, touch, gamepad, navFollower, getState, isPhotoMode:
+      photo.isActive, canSteer: () => canOverworldSteer(ctx()), onPhotoSnap: photo.snapDownload,
+      onPhotoExit: () => photo.setMode(false), invalidate: inv }); journal.onEnterPhotoMode(
+    photo.enterFromJournal); bindShellUiControls({ world, sound, getState, gameSettings: gs, ui: {
+      journal, touch, battleCheck, dialogueBox, prompt, commandMenu, rewardSticker, battleHud,
+      credits, hudHints, photoToast: photo.toast }, applyBadgeState: (n) => { applyState(n);
+      ss.markDirty(); }, getJukeboxTrack: () => jukeboxTrack, setJukeboxTrack: (t) => {
+      jukeboxTrack = t; }, isTitleOrQaOpen: () => isTitleOpen() || (qa?.isMenuOpen() ?? false),
+    lightHaptic, bindToggle, canPhotoMode: () => canPhotoMode(ctx()), setPhotoMode: photo.setMode,
+    invalidate: inv, canBattlePeek: () => canBattlePeek(ctx()), onAskMaddie: mw.summon,
+    getBattlePeekOpen: bp.isOpen, setBattlePeek: bp.set, playToggleFeedback, onToggleWayfinder:
+      bindToggle(mw.togglePref, mw.isEnabled), onConfirmHold: handleConfirmHold }); encoreShrine =
+    mountEncoreShrineSession({ uiRoot, world, getState, setState: applyState, stickerArt:
+      assets.stickerArt, playEffect, warmEncoreArt: assets.warmEncoreArt, warmBattlePortraits:
+      assets.warmBattlePortraits, playCue, textSpeed: gs.textSpeed, ensureCritterAtlas: (id) =>
+      view.ensureCritterAtlas(id), lightHaptic, swallow: swallowButton, clearTaps: clearAllTaps,
+      releasePointer, invalidate: inv }); const inputShortcuts = createInputShortcuts({ getContext:
+    ctx, journal, gamepad, getBattlePeekOpen: bp.isOpen, setBattlePeek: bp.set, stepBattleTarget,
+    pickBattleMenuByIndex: commandMenu.pickByIndex, setPhotoMode: photo.setMode, invalidate: inv,
     pickDialogueChoiceByIndex: dialogueBox.pickChoiceByIndex, onTogglePhotoGrid: photo.toggleGrid,
     onCyclePhotoWeather: photo.cycleWeather, onAskMaddie: mw.summon, snapPostcard:
     photo.snapDownload, ...(qa !== null ? { qa: qa.shortcuts() } : {}), encoreShrine:
@@ -259,26 +255,25 @@ const app = new Application(); let state: State, paused = false; async function 
   travelOverlay.onSkip(skipTravel); startLiveLoop({ app, isPaused, isAreaLoading: al.isLoading,
     invalidate: inv, isDrawPending: () => drawPending, clearDrawPending: () => { drawPending =
       false; }, onPollFrame: () => { inputShortcuts.pollGamepad(); const g = gamepad, f = g.frame();
-      if (tc.isBookmarksOpen()) tc.pollGamepad(f, g.consumeBumperStep());
-      if (discoveries.isOpen()) discoveries.pollGamepad(f, g.consumeBumperStep());
-      al.pollTravelGamepadSkip(al.isTravelVignetteActive() && (f.confirm || f.cancel), skipTravel);
-    }, onStepTitleClock: (dt, hidden) => titleClock.step(dt, { titleOpen: isTitleOpen(), paused,
-      reducedMotion: isReducedMotionActive(), hidden }), onRender: render, onTick: () => {
-      tick(input.next()); if (view.loadedAreaId() === state.area) return false;
-      void al.ensureArea(); return true; }, onPageHide: ss.flushOnHide, onSuspend: () => {
-      keyboard.clearAll(); gamepad.clearTaps(); releasePointer(); touch.releaseArrows();
-      touch.resetStick(); ss.flushOnHide(); }, onContextRestored: () => { view.invalidateBackdrop();
-      void al.ensureArea(true); inv(); } }); render(); app.render(); uiRoot.hidden = false;
-  dismissBootLoader(document); inputShortcuts.bind(); if (!qaEnabled) return;
-  (await import("./dev/hook")).installShellHook({ world, fixtures, fresh, speciesXp: ss.speciesXp,
-    input, get: getState, tick, render: renderNow, ensureArea: al.ensureArea, invalidate: inv,
-    paused: isPaused, isQaRestricted, saveStore, sound, gameSettings: gs, setCutsceneState:
-      applyState, clearSaveDirty: ss.clearDirty, setStepping: (v) => { harnessStepping = v; },
-    setPaused: (v) => { paused = v; if (v) al.cancelTravelVignette(); }, applyResetState:
-      shellReset.applyResetState, applyImportedSave: shellReset.applyImportedSave, photoMode:
-      photo.isActive, renderInfo: () => ({ ...view.renderInfo(state),
-      arcade: assets.overlayInfo() }), qa: { active: () => qa?.isActive() ?? false,
-      packs: () => qa?.packs() ?? [] }, snapPostcard: photo.snap, setPhotoMode: photo.setMode,
-    minigameRecords: getRecords, boot: { title: tc.mode }, navOverlay: (v) => { const on =
-      view.setNavHeatmap(v); inv(); return on; }, previewDialogueTags: (t) => {
+    if (tc.isBookmarksOpen()) tc.pollGamepad(f, g.consumeBumperStep());
+    if (discoveries.isOpen()) discoveries.pollGamepad(f, g.consumeBumperStep());
+    al.pollTravelGamepadSkip(al.isTravelVignetteActive() && (f.confirm || f.cancel), skipTravel);
+  }, onStepTitleClock: (dt, hidden) => titleClock.step(dt, { titleOpen: isTitleOpen(), paused,
+    reducedMotion: isReducedMotionActive(), hidden }), onRender: render, onTick: () => {
+    tick(input.next()); if (view.loadedAreaId() === state.area) return false; void al.ensureArea();
+    return true; }, onPageHide: ss.flushOnHide, onSuspend: () => { keyboard.clearAll();
+    gamepad.clearTaps(); releasePointer(); touch.releaseArrows(); touch.resetStick();
+    ss.flushOnHide(); }, onContextRestored: () => { view.invalidateBackdrop();
+    void al.ensureArea(true); inv(); } }); render(); app.render(); uiRoot.hidden = false;
+  dismissBootLoader(document); inputShortcuts.bind(); if (!qaEnabled) return; (await import(
+    "./dev/hook")).installShellHook({ world, fixtures, fresh, speciesXp: ss.speciesXp, input, get:
+    getState, tick, render: renderNow, ensureArea: al.ensureArea, invalidate: inv, paused: isPaused,
+    isQaRestricted, saveStore, sound, gameSettings: gs, setCutsceneState: applyState,
+    clearSaveDirty: ss.clearDirty, setStepping: (v) => { harnessStepping = v; }, setPaused: (v) => {
+      paused = v; if (v) al.cancelTravelVignette(); }, applyResetState: shellReset.applyResetState,
+    applyImportedSave: shellReset.applyImportedSave, photoMode: photo.isActive, renderInfo: () => ({
+      ...view.renderInfo(state), arcade: assets.overlayInfo() }), qa: { active: () => qa?.isActive()
+      ?? false, packs: () => qa?.packs() ?? [] }, snapPostcard: photo.snap, setPhotoMode:
+      photo.setMode, minigameRecords: getRecords, boot: { title: tc.mode }, navOverlay: (v) => {
+      const o = view.setNavHeatmap(v); inv(); return o; }, previewDialogueTags: (t) => {
       view.setPreviewDialogueTags(t); render(); inv(); } }); } boot().catch(reportBootFailure);

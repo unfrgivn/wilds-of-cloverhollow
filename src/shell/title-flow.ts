@@ -159,25 +159,20 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     if (mode === null || deps.isQaRestricted() || bookmarks.isOpen()) return;
     const before = { mode, selected };
     const result = titleFlow(mode, selected, input);
-    mode = result.mode;
-    selected = result.selected;
+    mode = result.mode; selected = result.selected;
     const effect = titleEffectForTransition(before, result);
     if (effect !== null) {
       deps.playEffect(effect);
       if (effect === "title-start") deps.lightHaptic();
     }
     if (result.action === "new-game") {
-      deps.applyState(deps.createFreshState());
-      deps.onStartNewGame(true);
+      deps.applyState(deps.createFreshState()); deps.onStartNewGame(true);
     }
     if (effect !== null || result.action !== null) deps.invalidate();
   };
-
   const chooseTitle = (choose: TitleChoiceId): void => applyTitle({ up: false, down: false,
     left: false, right: false, confirm: false, cancel: false, choose });
-
-  deps.title.onChoose(chooseTitle);
-  deps.title.onOpenBookmarks(openBookmarks);
+  deps.title.onChoose(chooseTitle); deps.title.onOpenBookmarks(openBookmarks);
 
   return {
     mode: () => mode,

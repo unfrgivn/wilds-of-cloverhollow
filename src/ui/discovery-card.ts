@@ -253,21 +253,16 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
         (active instanceof HTMLElement && active !== document.body && !backdrop.contains(active)
           ? active : null);
     }
-    openState = true;
-    void preloadPortraitMedallions();
-    applyView(view);
-    backdrop.hidden = false;
-    dismissBtn.focus({ preventScroll: true });
+    openState = true; void preloadPortraitMedallions(); applyView(view);
+    backdrop.hidden = false; dismissBtn.focus({ preventScroll: true });
   };
-
   const close = (options?: { restoreFocus?: boolean }): void => {
     if (!openState) return;
     openState = false; activeStep = null; backdrop.hidden = true;
     const toRestore = previousFocus; previousFocus = null;
-    if (
-      options?.restoreFocus !== false && toRestore !== null &&
-      toRestore.isConnected && toRestore.offsetParent !== null
-    ) toRestore.focus({ preventScroll: true });
+    if (options?.restoreFocus !== false && toRestore !== null &&
+      toRestore.isConnected && toRestore.offsetParent !== null)
+      toRestore.focus({ preventScroll: true });
   };
 
   return {

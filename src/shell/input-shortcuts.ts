@@ -232,53 +232,46 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   const handleQaKeyup = (event: ShortcutKeyEvent): void => {
     const qa = deps.qa;
     if (qa === undefined || event.code !== "KeyQ" || qHold === null) return;
-    const elapsed = (event.timeStamp ?? timer.now()) - qHold.startedAt;
-    cancelQHold();
+    const elapsed = (event.timeStamp ?? timer.now()) - qHold.startedAt; cancelQHold();
     if (elapsed >= QA_HOLD_MS && !qa.isConsoleOpen()) {
       qa.openConsole({ allowFromMenu: true }); deps.invalidate();
     }
-  };
-  const handleQaBlur = (): void => { cancelQHold(); };
-  const pollGamepad = createGamepadShortcutsPoller({
-    deps, canAskMaddie,
-    onGamepadActivity: () => {
-      if (lastInputMode !== "gamepad") { lastInputMode = "gamepad"; deps.invalidate(); }
-    },
-    stepDecorTab: (bumperStep) => {
-      if (deps.decorPicker?.stepTab === undefined) return false;
-      deps.decorPicker.stepTab(bumperStep); return true;
-    },
-  });
-  const handleCancelEdge: InputShortcutsController["handleCancelEdge"] = (cancelSwallowed) => {
-    if (cancelSwallowed) return "none";
-    if (deps.encoreShrine?.isOpen() === true) {
-      deps.encoreShrine.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
-    }
-    const ctx = deps.getContext();
-    if (deps.decorPicker?.isOpen() === true) {
-      deps.decorPicker.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
-    }
-    if (ctx.state.journalOpen && deps.journal.hasOpenOverlay()) {
-      deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
-    }
-    if (deps.getBattlePeekOpen() && ctx.titleMode === null &&
-      !ctx.qaMenuOpen && !ctx.qaConsoleOpen)
-      { deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick"; }
-    return "none";
-  };
-  const bind: InputShortcutsController["bind"] = (target) => {
-    const host: ShortcutBindTarget | undefined =
-      target ?? (typeof window === "undefined" ? undefined : window);
-    if (host === undefined) return;
-    host.addEventListener("keydown", handleKeydown);
-    if (deps.qa !== undefined) {
-      host.addEventListener("keydown", handleQaKeydown);
-      host.addEventListener("keyup", handleQaKeyup); host.addEventListener("blur", handleQaBlur);
-    }
-  };
-  return {
-    inputMode: () => lastInputMode, resetInputMode: () => { lastInputMode = "keyboard"; },
+  }, handleQaBlur = (): void => { cancelQHold(); },
+    pollGamepad = createGamepadShortcutsPoller({ deps, canAskMaddie,
+      onGamepadActivity: () => {
+        if (lastInputMode !== "gamepad") { lastInputMode = "gamepad"; deps.invalidate(); }
+      },
+      stepDecorTab: (bumperStep) => {
+        if (deps.decorPicker?.stepTab === undefined) return false;
+        deps.decorPicker.stepTab(bumperStep); return true;
+      },
+    }), handleCancelEdge: InputShortcutsController["handleCancelEdge"] = (cancelSwallowed) => {
+      if (cancelSwallowed) return "none";
+      if (deps.encoreShrine?.isOpen() === true) {
+        deps.encoreShrine.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
+      }
+      const ctx = deps.getContext();
+      if (deps.decorPicker?.isOpen() === true) {
+        deps.decorPicker.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
+      }
+      if (ctx.state.journalOpen && deps.journal.hasOpenOverlay()) {
+        deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
+      }
+      if (deps.getBattlePeekOpen() && ctx.titleMode === null &&
+        !ctx.qaMenuOpen && !ctx.qaConsoleOpen)
+        { deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick"; }
+      return "none";
+    }, bind: InputShortcutsController["bind"] = (target) => {
+      const host: ShortcutBindTarget | undefined =
+        target ?? (typeof window === "undefined" ? undefined : window);
+      if (host === undefined) return;
+      host.addEventListener("keydown", handleKeydown);
+      if (deps.qa !== undefined) {
+        host.addEventListener("keydown", handleQaKeydown);
+        host.addEventListener("keyup", handleQaKeyup); host.addEventListener("blur", handleQaBlur);
+      }
+    };
+  return { inputMode: () => lastInputMode, resetInputMode: () => { lastInputMode = "keyboard"; },
     handleKeydown, handleQaKeydown, handleQaKeyup, handleQaBlur, handleCancelEdge, pollGamepad,
-    bind,
-  };
+    bind };
 }

@@ -11,9 +11,7 @@ import { createPortraitMedallionStack } from "./portrait-medallion";
 export { buildVisitorsSection, type DecorSectionContext };
 
 export function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  text?: string,
+  tag: K, className?: string, text?: string,
 ): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className !== undefined && className.length > 0) node.className = className;
@@ -22,9 +20,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 export function buildDecorHeader(
-  state: State,
-  room: DecorPickerRoom,
-  onClose: () => void,
+  state: State, room: DecorPickerRoom, onClose: () => void,
 ): HTMLElement {
   const header = el("div", "decor-picker-header");
   const brand = el("div", "decor-picker-brand");

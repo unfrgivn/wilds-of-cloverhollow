@@ -129,45 +129,24 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       painting("assets/arcade/mole-cabinet.json", parseMoleCalibration)]).then(([, p]) =>
       createMole(uiRoot, (f) => atlasFrame(MOLE_ATLAS, f), p.calibration, p.image, onHole)));
   const cometOverlay = makeLazy<InputModeOverlay<CometView, CometInfo>>(() =>
-    Promise.all([
-      domAtlas(COMET_ATLAS),
-      painting("assets/arcade/comet-cabinet.json", parseCometCalibration),
-    ]).then(([, p]) =>
-      createComet(
-        uiRoot, (f) => atlasFrame(COMET_ATLAS, f), p.calibration, p.image,
-        onConfirmHold, onLaneStep,
-      ),
-    ),
-  );
+    Promise.all([domAtlas(COMET_ATLAS),
+      painting("assets/arcade/comet-cabinet.json", parseCometCalibration)]).then(([, p]) =>
+      createComet(uiRoot, (f) => atlasFrame(COMET_ATLAS, f), p.calibration, p.image,
+        onConfirmHold, onLaneStep)));
   const cookOverlay = makeLazy<InputModeOverlay<CookView, CookInfo>>(() =>
-    Promise.all([
-      domAtlas(FOOD_ATLAS),
-      painting("assets/arcade/microwave.json", parseCookCalibration),
-    ]).then(([, p]) =>
-      createCook(uiRoot, (f) => atlasFrame(FOOD_ATLAS, f), p.calibration, p.image, onConfirmHold),
-    ),
-  );
+    Promise.all([domAtlas(FOOD_ATLAS),
+      painting("assets/arcade/microwave.json", parseCookCalibration)]).then(([, p]) =>
+      createCook(uiRoot, (f) => atlasFrame(FOOD_ATLAS, f), p.calibration, p.image, onConfirmHold)));
   const fishOverlay = makeLazy<InputModeOverlay<FishView, FishInfo>>(() =>
-    Promise.all([
-      domAtlas(FISH_ATLAS),
-      painting("assets/arcade/fishing-dock.json", parseFishCalibration),
-    ]).then(([, p]) =>
-      createFish(
-        uiRoot, (f) => atlasFrame(FISH_ATLAS, f), p.calibration, p.image, onConfirmHold, onCancel,
-      ),
-    ),
-  );
+    Promise.all([domAtlas(FISH_ATLAS),
+      painting("assets/arcade/fishing-dock.json", parseFishCalibration)]).then(([, p]) =>
+      createFish(uiRoot, (f) => atlasFrame(FISH_ATLAS, f), p.calibration, p.image,
+        onConfirmHold, onCancel)));
   const tacoOverlay = makeLazy<InputModeOverlay<TacoView, TacoInfo>>(() =>
-    Promise.all([
-      domAtlas(TACO_ATLAS),
-      painting("assets/arcade/taco-truck.json", parseTacoCalibration),
-    ]).then(([, p]) =>
-      createTaco(
-        uiRoot, (f) => atlasFrame(TACO_ATLAS, f), p.calibration, p.image,
-        onPickTopping, onConfirmHold, onCancel,
-      ),
-    ),
-  );
+    Promise.all([domAtlas(TACO_ATLAS),
+      painting("assets/arcade/taco-truck.json", parseTacoCalibration)]).then(([, p]) =>
+      createTaco(uiRoot, (f) => atlasFrame(TACO_ATLAS, f), p.calibration, p.image,
+        onPickTopping, onConfirmHold, onCancel)));
 
   const ensureClawOverlay = clawOverlay.ensure, ensureSkeeOverlay = skeeOverlay.ensure;
   const ensureMoleOverlay = moleOverlay.ensure, ensureCometOverlay = cometOverlay.ensure;

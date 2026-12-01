@@ -235,30 +235,22 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       friends.hidden = !view.entries.some((entry) => entry.section === "friends");
       met.hidden = metCount === 0;
       summaryList.hidden = summary.length === 0;
-      summaryList.replaceChildren(
-        ...summary.map((text) => {
-          const item = document.createElement("li");
-          item.className = text.startsWith("★ ")
-            ? "credits-summary-pill is-master"
-            : "credits-summary-pill";
-          item.textContent = text;
-          return item;
-        }),
-      );
-      const renderEntry = (entry: CreditsEntryView): HTMLLIElement => {
+      summaryList.replaceChildren(...summary.map((text) => {
         const item = document.createElement("li");
+        item.className = text.startsWith("★ ") ? "credits-summary-pill is-master"
+          : "credits-summary-pill";
+        item.textContent = text; return item;
+      }));
+      const renderEntry = (entry: CreditsEntryView): HTMLLIElement => {
+        const item = document.createElement("li"), image = document.createElement("div");
         item.className = `credits-entry credits-entry-${entry.section}`;
-        const image = document.createElement("div");
         const atlas = entry.image;
         image.className = isCreditPortraitImage(atlas)
-          ? "credits-entry-image credits-entry-portrait"
-          : "credits-entry-image die-cut";
+          ? "credits-entry-image credits-entry-portrait" : "credits-entry-image die-cut";
         if (atlas !== null) applyAtlasCrop(image, atlas);
         const label = document.createElement("span");
-        label.className = "credits-entry-name";
-        label.textContent = entry.name;
-        item.append(image, label);
-        return item;
+        label.className = "credits-entry-name"; label.textContent = entry.name;
+        item.append(image, label); return item;
       };
       friendsList.replaceChildren(
         ...view.entries.filter((entry) => entry.section === "friends").map(renderEntry));

@@ -55,10 +55,9 @@ function stepTick(
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [] };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
-  if (state.battle !== null) return {
-    state: stepBattle(world, state, input, gentleTiming, textSpeed, weatherMode,
-      bossSignatureChecks), events: [],
-  };
+  if (state.battle !== null)
+    return { state: stepBattle(world, state, input, gentleTiming, textSpeed, weatherMode,
+      bossSignatureChecks), events: [] };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
@@ -129,8 +128,7 @@ function stepTick(
   }
   if (menuEdge && state.transition === null) return {
     state: { ...state, tick: state.tick + 1, journalOpen: true, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
-    events: [],
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [],
   };
   if (state.transition !== null) {
     const transition = state.transition, elapsed = transition.elapsed + 1;
@@ -252,10 +250,8 @@ export function step(
   world: World, state: State, input: ActionFrame, options?: StepOptions,
 ): { state: State; events: Event[] } {
   const weatherMode = options?.weatherMode ?? "clear";
-  const result = stepTick(
-    world, state, input, options?.gentleTiming === true, options?.textSpeed,
-    weatherMode, options?.bossSignatureChecks === true,
-  );
+  const result = stepTick(world, state, input, options?.gentleTiming === true, options?.textSpeed,
+    weatherMode, options?.bossSignatureChecks === true);
   const synced = syncParty(world, result.state);
   const joined = options?.textSpeed === "instant" && synced.dialogue !== null
     ? { ...synced, dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length } }

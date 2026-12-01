@@ -100,3 +100,16 @@
 :root[data-reduced-motion="on"] .journal-pins-clear-btn { transition: none; }
 :root[data-reduced-motion="on"] .journal-pins-preset-btn:hover,
 :root[data-reduced-motion="on"] .journal-pins-clear-btn:hover { transform: none; }
+@media (forced-colors: active) {
+  .journal-pins-odds, .journal-pins-gentle, .journal-pins-preset-btn, .journal-pins-clear-btn {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-pins-odds-label, .journal-pins-odds-value { color: CanvasText; }
+  .journal-pins-odds[data-boosted="on"] { border-color: Highlight; }
+  .journal-pins-preset-btn[aria-pressed="true"] {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-pins-preset-btn:focus-visible,
+  .journal-pins-clear-btn:focus-visible { outline: 3px solid Highlight; }
+}

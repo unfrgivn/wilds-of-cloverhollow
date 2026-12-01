@@ -98,3 +98,22 @@
 }
 
 :root[data-touch="on"] .journal-jukebox-room-jump { min-height: 44px; padding: 4px 11px; }
+@media (forced-colors: active) {
+  .journal-jukebox-studio, .journal-jukebox-viz, .journal-jukebox-bpm,
+  .journal-jukebox-room-jump {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-jukebox-meter { color: CanvasText; }
+  .journal-jukebox-viz-bar {
+    forced-color-adjust: none; background: CanvasText; box-shadow: none;
+  }
+  .journal-jukebox-viz[data-active="true"] .journal-jukebox-viz-bar,
+  .journal-jukebox-viz[data-active="true"] .journal-jukebox-viz-bar:nth-child(even) {
+    background: Highlight; box-shadow: none;
+  }
+  .journal-jukebox-room-jump.is-current {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-jukebox-room-jump:focus-visible { outline: 3px solid Highlight; }
+}

@@ -16,6 +16,7 @@ export type JukeboxNowEnhancer = {
 
 const RESTING_HEIGHTS: readonly number[] = [24, 34, 48, 62, 74, 60, 46, 34, 24];
 const ARCH_WEIGHTS: readonly number[] = [0.32, 0.56, 0.78, 0.92, 1, 0.88, 0.74, 0.52, 0.34];
+const IDLE_LINER_SUMMARY = "40 original Cloverhollow themes — select any track to listen";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -72,6 +73,10 @@ export function createJukeboxNowEnhancer(
     bars.push(bar);
   }
   const tempo = element("span", "journal-jukebox-tempo", studio);
+  setAttribute(tempo, "role", "status"); setAttribute(tempo, "aria-live", "polite");
+  setAttribute(tempo, "aria-atomic", "true");
+  setAttribute(tempo, "title", IDLE_LINER_SUMMARY);
+  setAttribute(tempo, "aria-label", IDLE_LINER_SUMMARY);
   const bpmBadge = element("span", "journal-jukebox-bpm", tempo);
   bpmBadge.textContent = "40 Tracks";
   const meterText = element("span", "journal-jukebox-meter", tempo);
@@ -100,10 +105,15 @@ export function createJukeboxNowEnhancer(
     }
     if (activeTrack !== null) {
       const note = scoreLinerNote(activeTrack);
+      const linerSummary =
+        `Playing at ${note.bpm} BPM (${note.bars}-bar loop): ${note.voices.join(", ")}`;
       setText(bpmBadge, `${note.bpm} BPM`);
       setText(meterText, `${note.bars} Bars · ${note.voices.join(" · ")}`);
+      setAttribute(tempo, "title", linerSummary); setAttribute(tempo, "aria-label", linerSummary);
     } else {
       setText(bpmBadge, "40 Tracks"); setText(meterText, "Select any theme to listen");
+      setAttribute(tempo, "title", IDLE_LINER_SUMMARY);
+      setAttribute(tempo, "aria-label", IDLE_LINER_SUMMARY);
     }
     if (homeRecord === null) {
       jumpBtn.hidden = true; jumpBtn.classList.remove("is-current");

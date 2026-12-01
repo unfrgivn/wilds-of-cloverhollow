@@ -287,3 +287,24 @@
 :root[data-touch="on"] .journal-arcade-filter {
   min-height: 44px; padding: 6px 12px; font-size: 11px;
 }
+@media (forced-colors: active) {
+  .journal-arcade-btn, .journal-arcade-card, .journal-arcade-count, .journal-arcade-close,
+  .journal-arcade-filter, .journal-arcade-meter, .journal-arcade-meter-track, .journal-arcade-empty,
+  .journal-arcade-item, .journal-arcade-loc, .journal-arcade-goal, .journal-arcade-footer {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-arcade-title, .journal-arcade-meter-text, .journal-arcade-name,
+  .journal-arcade-best, .journal-arcade-stars .is-empty { color: CanvasText; }
+  .journal-arcade-btn.is-complete, .journal-arcade-count.is-complete,
+  .journal-arcade-filter.is-active, .journal-arcade-meter.is-complete,
+  .journal-arcade-goal.is-champion, .journal-arcade-footer.is-complete {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-arcade-meter-fill { forced-color-adjust: none; background: Highlight; }
+  .journal-arcade-stars .is-filled { color: Highlight; }
+  .journal-arcade-btn:focus-visible, .journal-arcade-filter:focus-visible,
+  .journal-arcade-item:focus-visible, .journal-arcade-close:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

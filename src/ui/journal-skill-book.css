@@ -536,3 +536,24 @@
 :root[data-touch="on"] .journal-skill-book-tab {
   min-height: 44px;
 }
+@media (forced-colors: active) {
+  .journal-skill-book-btn, .journal-skill-book-card, .journal-skill-book-count,
+  .journal-skill-book-close, .journal-skill-book-tab, .journal-skill-card,
+  .journal-skill-level, .journal-skill-pill, .journal-skill-book-footer {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-skill-book-title, .journal-skill-tab-meta, .journal-skill-card-title,
+  .journal-skill-summary { color: CanvasText; }
+  .journal-skill-book-btn.is-complete, .journal-skill-book-count.is-complete,
+  .journal-skill-book-tab[aria-pressed="true"], .journal-skill-level.is-learned,
+  .journal-skill-tier-pill, .journal-skill-book-footer.is-complete {
+    forced-color-adjust: auto; background: Highlight; color: HighlightText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-skill-book-tab[aria-pressed="true"] .journal-skill-tab-meta { color: HighlightText; }
+  .journal-skill-card.is-signature.is-learned { border-color: Highlight; }
+  .journal-skill-book-btn:focus-visible, .journal-skill-book-tab:focus-visible,
+  .journal-skill-book-close:focus-visible,
+  .journal-skill-card:focus-visible { outline: 3px solid Highlight; }
+}

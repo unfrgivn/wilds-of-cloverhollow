@@ -684,3 +684,27 @@
 :root[data-touch="on"] .journal-cast-keys {
   display: none;
 }
+@media (forced-colors: active) {
+  .journal-cast-btn, .journal-cast-card, .journal-cast-count, .journal-cast-close,
+  .journal-cast-filter, .journal-cast-roster, .journal-cast-item, .journal-cast-thumb-mystery,
+  .journal-cast-detail, .journal-cast-hero-frame, .journal-cast-pill, .journal-cast-area,
+  .journal-cast-expr-section, .journal-cast-expr-btn, .journal-cast-expr-key,
+  .journal-cast-bio-box, .journal-cast-nav {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-cast-title, .journal-cast-mark, .journal-cast-name, .journal-cast-role,
+  .journal-cast-group-tag, .journal-cast-section-label, .journal-cast-bio,
+  .journal-cast-counter, .journal-cast-keys { color: CanvasText; }
+  .journal-cast-btn.is-complete, .journal-cast-count.is-complete,
+  .journal-cast-filter.is-active, .journal-cast-item.is-active,
+  .journal-cast-expr-btn.is-active {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-cast-item.is-active .journal-cast-mark { color: HighlightText; }
+  .journal-cast-btn:focus-visible, .journal-cast-close:focus-visible,
+  .journal-cast-filter:focus-visible, .journal-cast-item:focus-visible,
+  .journal-cast-expr-btn:focus-visible, .journal-cast-nav:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

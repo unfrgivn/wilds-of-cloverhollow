@@ -141,3 +141,17 @@
   min-height: 44px;
   padding: 4px 10px;
 }
+@media (forced-colors: active) {
+  .journal-puzzle-filter, .journal-puzzle-empty, .journal-puzzle-card,
+  .journal-puzzle-area, .journal-puzzle-chip {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-puzzle-title, .journal-puzzle-reward { color: CanvasText; }
+  .journal-puzzle-filter[aria-pressed="true"] {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-puzzle-card.is-solved { border-left-color: Highlight; }
+  .journal-puzzle-filter:focus-visible,
+  .journal-puzzle-card:focus-visible { outline: 3px solid Highlight; }
+}

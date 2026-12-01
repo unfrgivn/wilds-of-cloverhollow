@@ -404,3 +404,24 @@
 
 :root[data-touch="on"] .journal-encore-btn { min-height: 44px; }
 :root[data-touch="on"] .journal-encore-filter { min-height: 44px; padding: 6px 12px; font-size: 11px; }
+@media (forced-colors: active) {
+  .journal-encore-btn, .journal-encore-card, .journal-encore-count, .journal-encore-close,
+  .journal-encore-filter, .journal-encore-empty, .journal-encore-tile,
+  .journal-encore-emblem-wrap, .journal-encore-stars-label, .journal-encore-pill,
+  .journal-encore-footer {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-encore-title, .journal-encore-name, .journal-encore-sub,
+  .journal-encore-pips .is-empty { color: CanvasText; }
+  .journal-encore-btn.is-complete, .journal-encore-count.is-complete,
+  .journal-encore-filter.is-active, .journal-encore-footer.is-complete {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-encore-pips { color: Highlight; }
+  .journal-encore-tile.is-won { border-left-color: Highlight; }
+  .journal-encore-btn:focus-visible, .journal-encore-filter:focus-visible,
+  .journal-encore-tile:focus-visible, .journal-encore-close:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

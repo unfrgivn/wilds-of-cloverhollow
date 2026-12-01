@@ -294,3 +294,21 @@
     line-height: 1.2;
   }
 }
+@media (forced-colors: active) {
+  .journal-blessing-plaque, .journal-blessing-effect, .journal-treasures-blessings,
+  .journal-blessings-meter, .journal-blessing-chip, .journal-blessing-inspector,
+  .journal-blessing-inspector-cat, .journal-blessing-inspector-effect {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; box-shadow: none;
+  }
+  .journal-blessing-eyebrow, .journal-blessing-title, .journal-blessing-summary,
+  .journal-treasures-blessings-label, .journal-blessing-inspector-title,
+  .journal-blessing-inspector-summary { color: CanvasText; }
+  .journal-blessings-meter-fill, .journal-blessing-dot {
+    forced-color-adjust: none; background: Highlight; border-color: CanvasText;
+  }
+  .journal-blessing-chip[aria-pressed="true"] {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-blessing-chip:focus-visible { outline: 3px solid Highlight; }
+}

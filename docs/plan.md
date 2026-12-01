@@ -19736,5 +19736,45 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
 
+## Milestone 617: 100% Journal & Field Treasures Encyclopedia `@media (forced-colors: active)` High-Contrast Closure (All 35-of-35 `src/ui/journal*.css` Files + Shared Meter Fill Specificity Fix) + Soundtrack Studio Liner ARIA `role="status"` & Tooltips (`src/ui/journal-jukebox-visualizer.ts`) **Status:** ✅ Completed (2026-11-30)
+- Closes **100% (35-of-35)** Windows High Contrast Mode
+  (`@media (forced-colors: active)`) parity across EVERY `src/ui/journal*.css`
+  stylesheet in the repository (permanently guarded in
+  `tests/unit/platform/input-accessibility.test.ts`!) while adding live
+  accessible instrumentation status & tooltips onto Soundtrack Album's studio
+  liner strip:
+  - **18 Remaining Journal Stylesheets + Shared Meter Fill Specificity Fix:**
+    appended zero-normal-mode-diff `@media (forced-colors: active)` rules across
+    all 18 remaining `src/ui/journal-*.css` files (`journal-arcade`,
+    `journal-badges`, `journal-badges-loadout`, `journal-bestiary`,
+    `journal-blessings`, `journal-cast`, `journal-chronicle-acts`,
+    `journal-chronicle-puzzles`, `journal-chronicle-ribbon`,
+    `journal-curator-medallions`, `journal-encore`, `journal-hearts`,
+    `journal-jukebox-liner`, `journal-jukebox-visualizer`,
+    `journal-map-objective`, `journal-postcards`, `journal-skill-book`,
+    `journal-skill-book-status`), plus fixed `.journal-meter-fill` Forced-Colors
+    specificity + `forced-color-adjust: none` in `src/ui/journal-meter-bar.css`
+    (spotted via live `vision` inspection under Chromium `forcedColors: "active"`!).
+  - **Soundtrack Studio Liner ARIA & Tooltips
+    (`src/ui/journal-jukebox-visualizer.ts` `131 < 132`):** added
+    `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, and zero-churn
+    live BPM/bars/voices `title` & `aria-label` onto `.journal-jukebox-tempo`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/input-accessibility.test.ts`,
+  `tests/unit/platform/audio-soundtrack.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus real Forced-Colors verification
+  capture `art/review/m617-journal-forced-colors-1280.jpg` independently
+  verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 413 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `183.55 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 35/35
+  Chromium `journal-map` + `accessibility-ui`, and WebKit `@smoke` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

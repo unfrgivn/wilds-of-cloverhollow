@@ -2340,6 +2340,49 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(css, `${cssPath} box-shadow: none`).toContain("box-shadow: none");
     }
 
+    // Milestone 617: Permanent 100% Journal & Field Treasures Encyclopedia CSS
+    // @media (forced-colors: active) gate across ALL src/ui/journal*.css stylesheets.
+    const journalCssFiles = cssFiles.filter((file) => file.startsWith("journal"));
+    expect(journalCssFiles.length).toBeGreaterThanOrEqual(35);
+    const missingJournalForcedColors: string[] = [];
+    for (const file of journalCssFiles) {
+      const css = readFileSync(join("src/ui", file), "utf8");
+      if (!css.includes("@media (forced-colors: active)")) {
+        missingJournalForcedColors.push(file);
+      }
+    }
+    expect(missingJournalForcedColors).toEqual([]);
+    const m617ClosedJournalCss = [
+      "src/ui/journal-arcade.css",
+      "src/ui/journal-badges.css",
+      "src/ui/journal-badges-loadout.css",
+      "src/ui/journal-bestiary.css",
+      "src/ui/journal-blessings.css",
+      "src/ui/journal-cast.css",
+      "src/ui/journal-chronicle-acts.css",
+      "src/ui/journal-chronicle-puzzles.css",
+      "src/ui/journal-chronicle-ribbon.css",
+      "src/ui/journal-curator-medallions.css",
+      "src/ui/journal-encore.css",
+      "src/ui/journal-hearts.css",
+      "src/ui/journal-jukebox-liner.css",
+      "src/ui/journal-jukebox-visualizer.css",
+      "src/ui/journal-map-objective.css",
+      "src/ui/journal-postcards.css",
+      "src/ui/journal-skill-book.css",
+      "src/ui/journal-skill-book-status.css",
+    ];
+    expect(m617ClosedJournalCss).toHaveLength(18);
+    for (const cssPath of m617ClosedJournalCss) {
+      const css = readFileSync(cssPath, "utf8");
+      expect(css, `${cssPath} forced-colors media`).toContain("@media (forced-colors: active)");
+      expect(css, `${cssPath} forced-color-adjust`).toContain("forced-color-adjust: auto");
+      expect(css, `${cssPath} Canvas`).toContain("Canvas");
+      expect(css, `${cssPath} CanvasText`).toContain("CanvasText");
+      expect(css, `${cssPath} Highlight`).toContain("Highlight");
+      expect(css, `${cssPath} box-shadow: none`).toContain("box-shadow: none");
+    }
+
     expect(violations).toEqual([]);
   });
 });

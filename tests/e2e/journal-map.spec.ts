@@ -5286,15 +5286,26 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(progressBar).toHaveAttribute("aria-valuemin", "0");
         await expect(progressBar).toHaveAttribute("aria-valuemax", "40");
 
-        // Click track #01, then step next with real '.' key -> verify live valuenow advancement.
+        // Click track #01, then step next with real '.' key -> verify live valuenow & studio liner.
+        const tempoStatus = albumCard.locator('.journal-jukebox-tempo[role="status"]');
+        await expect(tempoStatus).toBeVisible();
+        await expect(tempoStatus).toHaveAttribute("aria-live", "polite");
+        await expect(tempoStatus).toHaveAttribute("aria-atomic", "true");
+
         await albumCard.locator(".journal-album-track").first().click();
         await step(target, 2);
         await expect(progressBar).toHaveAttribute("aria-valuenow", "1");
         await expect(progressBar).toHaveAttribute("aria-valuetext", /^#01\/40 /);
+        const liner1 = (await tempoStatus.getAttribute("title")) ?? "";
+        expect(liner1).toMatch(/^Playing at \d+ BPM \(\d+-bar loop\): .+$/);
+        await expect(tempoStatus).toHaveAttribute("aria-label", liner1);
         await target.keyboard.press(".");
         await step(target, 2);
         await expect(progressBar).toHaveAttribute("aria-valuenow", "2");
         await expect(progressBar).toHaveAttribute("aria-valuetext", /^#02\/40 /);
+        const liner2 = (await tempoStatus.getAttribute("title")) ?? "";
+        expect(liner2).toMatch(/^Playing at \d+ BPM \(\d+-bar loop\): .+$/);
+        await expect(tempoStatus).toHaveAttribute("aria-label", liner2);
 
         // Step to mid-album track (#15 -> '.' -> #16) so meter fill is rich & unmistakable.
         await albumCard.locator(".journal-album-track").nth(14).click();
@@ -5304,6 +5315,9 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await step(target, 2);
         await expect(progressBar).toHaveAttribute("aria-valuenow", "16");
         await expect(progressBar).toHaveAttribute("aria-valuetext", /^#16\/40 /);
+        const liner16 = (await tempoStatus.getAttribute("title")) ?? "";
+        expect(liner16).toMatch(/^Playing at \d+ BPM \(\d+-bar loop\): .+$/);
+        await expect(tempoStatus).toHaveAttribute("aria-label", liner16);
 
         const fit = await albumCard.evaluate((node, vw) => {
           const meter = node.querySelector<HTMLElement>(
@@ -5349,6 +5363,45 @@ test.describe("Journal, Collections, and Valley Map", () => {
       await openHarness(page);
       await resetPaused(page, "plaza");
       await verifySoundtrackAndShelf(page, 1280, "art/review/m600-soundtrack-album-meter-1280.jpg");
+
+      // Milestone 617: verify Windows High Contrast forced-colors on active Soundtrack Album.
+      if (testInfo.project.name === "chromium") {
+        await page.emulateMedia({ forcedColors: "active" });
+        try {
+          const fcCheck = await page.evaluate(() => {
+            const studio = document.querySelector<HTMLElement>(".journal-jukebox-studio");
+            const tempo = document.querySelector<HTMLElement>(
+              '.journal-jukebox-tempo[role="status"]',
+            );
+            const bar = document.querySelector<HTMLElement>(
+              '.journal-jukebox-viz[data-active="true"] .journal-jukebox-viz-bar',
+            );
+            const barBg = bar === null ? "" : getComputedStyle(bar).backgroundColor;
+            return {
+              forcedMatches: window.matchMedia("(forced-colors: active)").matches,
+              studioShadow: studio === null ? "" : getComputedStyle(studio).boxShadow,
+              hasTempoTitle: (tempo?.getAttribute("title") ?? "").length > 0,
+              hasActiveBar: bar !== null && barBg !== "" && barBg !== "rgba(0, 0, 0, 0)",
+            };
+          });
+          expect(fcCheck).toEqual({
+            forcedMatches: true,
+            studioShadow: "none",
+            hasTempoTitle: true,
+            hasActiveBar: true,
+          });
+          if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+            await page.screenshot({
+              path: "art/review/m617-journal-forced-colors-1280.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+        } finally {
+          await page.emulateMedia({ forcedColors: "none" });
+        }
+      }
 
       // Phone touch 874x402
       const phoneCtx = await browser.newContext({

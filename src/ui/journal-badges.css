@@ -825,3 +825,28 @@
     font-size: 10.5px;
   }
 }
+@media (forced-colors: active) {
+  .journal-pins-treasures-btn, .journal-pins-banner, .journal-pins-banner-pp,
+  .journal-pins-banner-cta, .journal-pins-card, .journal-pins-pp, .journal-pins-pp-dot,
+  .journal-pins-coins, .journal-pins-count, .journal-pins-close, .journal-pins-equipped-col,
+  .journal-pins-album-col, .journal-pin-chip, .journal-pin-chip-pp, .journal-pins-empty,
+  .journal-pins-filter, .journal-pin-card, .journal-pin-icon, .journal-pin-pp,
+  .journal-pin-action {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+  .journal-pins-banner-label, .journal-pins-title, .journal-pins-col-title,
+  .journal-pins-col-count, .journal-pin-chip-remove, .journal-pins-effects-title,
+  .journal-pins-effects-list, .journal-pin-unknown, .journal-pin-name,
+  .journal-pin-desc { color: CanvasText; }
+  .journal-pins-pp-dot.is-used, .journal-pins-filter.is-active,
+  .journal-pin-action.is-equipped, .journal-pin-action.is-buy {
+    background: Highlight; color: HighlightText; border-color: CanvasText; box-shadow: none;
+  }
+  .journal-pin-card.is-equipped { border-color: Highlight; }
+  .journal-pins-treasures-btn:focus-visible, .journal-pins-banner:focus-visible,
+  .journal-pins-close:focus-visible, .journal-pins-filter:focus-visible,
+  .journal-pin-chip:focus-visible, .journal-pin-action:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

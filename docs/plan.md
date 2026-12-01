@@ -19025,5 +19025,45 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map` + `save-slots` + `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 590: Landmark Milestone 590 — 100% 6-of-6 Celebration Toast Bespoke Overworld VFX Closure (`"skill-learned"` Starry Spellbook Burst in `src/render/overworld-tool-vfx.ts`, `src/shell/overworld-celebrations.ts`, `src/shell/tick-effects.ts`, `src/main.ts`) + Battle `"shield-up"` Protective Emerald-Aqua Watercolor Dome VFX (`src/render/battle-vfx-defense.ts`) **Status:** ✅ Completed (2026-11-30)
+- Completes **100% 6-of-6 Overworld Celebration Toast -> Bespoke Watercolor
+  Burst VFX Symmetry** (`ribbon-earned`, `keepsake-found`, `heart-shared`,
+  `gem-found`, `party-join`, **`skill-learned`**) AND gives Fae's `Clover
+  Shield` / protective shield skills a luminous emerald-aqua dome watercolor
+  burst on the Pixi battle canvas:
+  - **`"skill-learned"` Overworld Spellbook Burst
+    (`src/render/overworld-tool-vfx.ts` `134 < 140`,
+    `src/shell/overworld-celebrations.ts` `197 < 200`,
+    `src/shell/tick-effects.ts` `254`, `src/main.ts` `284 <= 285`, leaving
+    `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):** emits `9`
+    pooled sprites (starry periwinkle glow, dual concentric periwinkle &
+    starlight-gold rings, and `6` ascending starlight sparkles framing Fae with
+    unobstructed face and strict `rotation: 0` static Reduced-Motion parity),
+    preserving `"skill-learned"` cleanly when a level-up simultaneously unlocks
+    a new party skill.
+  - **Battle `"shield-up"` Protective Dome VFX
+    (`src/render/battle-vfx-defense.ts` `251 < 260`):** emits `6` emerald-aqua
+    watercolor dome particles (`softGlow`, expanding protective `energyRing`,
+    and `4` perimeter `sparkle`s) on `anchor: "fae"` when casting `Clover
+    Shield` or shield-raising skills within `[0, 28)` with strict `rotation: 0`
+    static Reduced-Motion parity and zero-Pixi/zero-DOM purity.
+- Zero `src/core`, `src/content`, `src/platform/`, `src/ui/`, or `content/`
+  edits, zero extra Pixi containers or idle draw calls, zero save-version bumps,
+  and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m590-skill-learned-burst-1280.jpg` and
+  `m590-battle-shield-vfx-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 402 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.91 kB`, max
+  non-vendor `430.49 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 37/37
+  Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

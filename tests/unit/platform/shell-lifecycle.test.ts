@@ -18,6 +18,17 @@ import {
   type State,
 } from "../../../src/core";
 import type { CompanionAudioEffect } from "../../../src/platform/audio";
+import {
+  computeOverworldHealBurst,
+  HEAL_BURST_TINTS,
+  type HealBurstParticle,
+} from "../../../src/render/overworld-heal-vfx";
+import {
+  emitToolBurst,
+  isToolBurstKind,
+  TOOL_BURST_TICKS,
+  TOOL_BURST_TINTS,
+} from "../../../src/render/overworld-tool-vfx";
 import { createAreaLoader } from "../../../src/shell/area-loader";
 import { createDiscoveryController } from "../../../src/shell/discoveries";
 import { formatDocumentTitle } from "../../../src/shell/document-title";
@@ -650,5 +661,47 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     );
     expect(discoverySrc).toContain('setAttribute(stepProgress, "title", stepTitle);');
     expect(discoverySrc).toContain("dot.title = `${stepLabel} (${index + 1})`;");
+  });
+
+  it("emits starry spellbook skill-learned burst with Reduced-Motion & purity gates", () => {
+    const tints = [0x8eb8ff, 0xc9a8ff, 0xffe478, 0xa8f0ff, 0xfff5c4];
+    expect(isToolBurstKind("skill-learned")).toBe(true);
+    expect(TOOL_BURST_TINTS["skill-learned"]).toEqual(tints);
+    expect(HEAL_BURST_TINTS["skill-learned"]).toEqual(tints);
+
+    const anchor = { x: 420, y: 310 };
+    const direct: HealBurstParticle[] = [];
+    emitToolBurst(direct, anchor, 6, "skill-learned", false);
+    const viaHeal = computeOverworldHealBurst([anchor], 6, "skill-learned", false);
+    expect(viaHeal).toEqual(direct);
+    expect(direct).toHaveLength(9);
+    expect(direct.filter((p) => p.sprite === "softGlow")).toHaveLength(1);
+    expect(direct.filter((p) => p.sprite === "energyRing")).toHaveLength(2);
+    expect(direct.filter((p) => p.sprite === "sparkle")).toHaveLength(6);
+    for (const p of direct) expect(tints).toContain(p.tint);
+
+    for (const badTick of [-1, TOOL_BURST_TICKS, TOOL_BURST_TICKS + 5, Number.NaN]) {
+      expect(computeOverworldHealBurst([anchor], badTick, "skill-learned", false)).toEqual([]);
+    }
+
+    const rmEarly = computeOverworldHealBurst([anchor], 4, "skill-learned", true);
+    const rmMid = computeOverworldHealBurst([anchor], 14, "skill-learned", true);
+    expect(rmEarly).toHaveLength(9);
+    expect(rmEarly.every((p) => p.rotation === 0)).toBe(true);
+    expect(rmEarly.map((p) => [p.sprite, p.x, p.y, p.scale])).toEqual(
+      rmMid.map((p) => [p.sprite, p.x, p.y, p.scale]),
+    );
+
+    const toolVfxSrc = readFileSync("src/render/overworld-tool-vfx.ts", "utf8");
+    const healVfxSrc = readFileSync("src/render/overworld-heal-vfx.ts", "utf8");
+    const mainSrc = readFileSync("src/main.ts", "utf8");
+    const celebrationsSrc = readFileSync("src/shell/overworld-celebrations.ts", "utf8");
+    expect(toolVfxSrc).not.toMatch(/pixi\.js/);
+    expect(toolVfxSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b/);
+    expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(healVfxSrc.trimEnd().split("\n").length).toBeLessThan(265);
+    expect(mainSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(celebrationsSrc).toContain('chime("skill-learned")');
+    expect(mainSrc).toContain("view.triggerHealBurst(k)");
   });
 });

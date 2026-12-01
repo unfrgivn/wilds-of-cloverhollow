@@ -834,11 +834,11 @@ test.describe("advanced battle systems", () => {
 
   test("@smoke New Party Skill Learned toast celebrates Tier-3 Ultimate on Plaza level-up", async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
-    const winPlazaBattleToLevel9 = async (): Promise<void> => {
+    const winPlazaBattleToLevel9 = async (pauseOnSkillBurst = false): Promise<void> => {
       await resetPaused(page, "plaza", 2001);
       await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
       const base = await readState(page);
@@ -889,9 +889,30 @@ test.describe("advanced battle systems", () => {
         await page.keyboard.down("Enter");
         await page.waitForTimeout(45);
         await page.keyboard.up("Enter");
+        if ((await readBattle(page)) === null) break;
         await page.waitForTimeout(55);
       }
       await expect(page.locator("html")).not.toHaveAttribute("data-battle", "open");
+      const skillBurstHandle = await page.waitForFunction(
+        () => {
+          const burst = window.__cloverhollow?.renderInfo().healBurst;
+          return burst !== undefined &&
+            burst.active &&
+            burst.kind === "skill-learned" &&
+            burst.particles > 0
+            ? burst
+            : null;
+        },
+        undefined,
+        { timeout: 3000 },
+      );
+      const skillBurst = await skillBurstHandle.jsonValue();
+      expect(skillBurst).toMatchObject({ active: true, kind: "skill-learned" });
+      expect(skillBurst?.particles ?? 0).toBeGreaterThan(0);
+      if (pauseOnSkillBurst) {
+        await page.evaluate(() => window.__cloverhollow?.pause());
+        await step(page, 6);
+      }
       if ((await page.locator("html").getAttribute("data-discovery")) === "open") {
         await page.keyboard.press("Enter");
         await expect(page.locator("html")).not.toHaveAttribute("data-discovery", "open");
@@ -903,7 +924,7 @@ test.describe("advanced battle systems", () => {
     // 1. Desktop 1280x720: Starlight Chorus queues first, Enter advances to Tier-3 Prism Lullaby!
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
-    await winPlazaBattleToLevel9();
+    await winPlazaBattleToLevel9(true);
 
     await expect(toast).toBeVisible();
     await expect(toast).toHaveAttribute("data-skill-id", "skill:starlight-chorus");
@@ -931,6 +952,25 @@ test.describe("advanced battle systems", () => {
       "prism hum calms all critters",
     );
 
+    const desktopBurst = (await renderInfo(page)).healBurst;
+    expect(desktopBurst).toMatchObject({ active: true, kind: "skill-learned" });
+    expect(desktopBurst?.particles ?? 0).toBeGreaterThan(0);
+
+    if (
+      process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+      testInfo.project.name === "chromium"
+    ) {
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".skill-toast");
+        return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+      });
+      await page.screenshot({
+        path: "art/review/m590-skill-learned-burst-1280.jpg",
+        type: "jpeg",
+        quality: 90,
+      });
+    }
+
     if (
       process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
       process.env.CAPTURE_M475_REVIEW === "1"
@@ -946,6 +986,7 @@ test.describe("advanced battle systems", () => {
       });
     }
 
+    await page.evaluate(() => window.__cloverhollow?.resume());
     await toast.focus();
     await page.keyboard.press("Enter");
     await expect(toast).toBeHidden();
@@ -3320,6 +3361,65 @@ test.describe("advanced battle systems", () => {
         await page.goto("./?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifySkillMpPill(874, 402, "art/review/m584-battle-skill-mp-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
+
+  test(
+    "@smoke Clover Shield casts emerald-aqua protective dome battle VFX (1280x720)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await resetPaused(page, "bay-duo");
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        await runQaCommands(page, ["level fae 8", "level maddie 8"]);
+        await advanceUntil(
+          page,
+          (b) => b?.phase === "command" && b.revealed >= b.message.length,
+        );
+
+        await selectCommandSlot(page, 4);
+        await tapKey(page, "Enter");
+        const tray = page.locator(".battle-skill-tray");
+        await expect(tray).toBeVisible();
+        const shieldRow = tray.getByRole("option", { name: /Clover Shield/ });
+        await expect(shieldRow).toBeVisible();
+        for (let tries = 0; tries < 8; tries += 1) {
+          if ((await shieldRow.getAttribute("aria-selected")) === "true") break;
+          await hold(page, "ArrowDown", 1);
+          await step(page, 1);
+        }
+        await expect(shieldRow).toHaveAttribute("aria-selected", "true");
+        await tapKey(page, "Enter", 6);
+
+        const battle = await readBattle(page);
+        expect(battle?.phase).toBe("result");
+        expect(battle?.command).toBe("skill:clover-shield");
+        expect(battle?.burstSoften).toBeGreaterThanOrEqual(1);
+        expect(battle?.statuses?.bubbled ?? 0).toBeGreaterThan(0);
+
+        const info = await renderInfo(page);
+        expect(info.battle?.vfxCount ?? 0).toBeGreaterThanOrEqual(6);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(150);
+          await page.screenshot({
+            path: "art/review/m590-battle-shield-vfx-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
 
         expect(errors).toEqual([]);
       } finally {

@@ -2180,6 +2180,71 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         expect(rmA.every((p) => p.rotation === 0)).toBe(true);
         expect(rmA).toEqual(rmB);
       }
+
+      // Milestone 590: Battle "shield-up" emerald-aqua dome VFX for Clover Shield & shieldActive
+      const shieldTints = [0x8ee0a8, 0x9fd8ff, 0xffe478, 0xd8fff0];
+      expect(DEFENSE_VFX_TINTS["shield-up"]).toEqual(shieldTints);
+      const cloverShieldBattle = baseBattle({
+        phase: "result",
+        command: "skill:clover-shield",
+        phaseTicks: 6,
+        statuses: { bubbled: 2 },
+        burstSoften: 1,
+        message: "Fae rings the party in clover petals! Everyone heals up, gains a Bubble!",
+      });
+      const shieldActiveBattle = {
+        ...baseBattle({
+          phase: "result",
+          phaseTicks: 6,
+          message: "Fae raises a shimmering Clover Shield!",
+        }),
+        shieldActive: true,
+      };
+      expect(classifyDefenseVfx(cloverShieldBattle)).toEqual(["shield-up"]);
+      expect(classifyDefenseVfx(shieldActiveBattle)).toEqual(["shield-up"]);
+      expect(
+        classifyDefenseVfx(
+          baseBattle({ phase: "result", phaseTicks: 6, message: "A cardboard shield wobbles!" }),
+        ),
+      ).toEqual([]);
+      expect(
+        classifyDefenseVfx({
+          ...baseBattle({ phase: "result", phaseTicks: 6, message: "Fae waves cheerfully!" }),
+          shieldActive: true,
+        }),
+      ).toEqual([]);
+
+      const shieldVfx: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(shieldVfx, cloverShieldBattle, 20, false);
+      expect(shieldVfx).toHaveLength(6);
+      expect(shieldVfx.every((p) => p.anchor === "fae")).toBe(true);
+      expect(shieldVfx.filter((p) => p.texture === "softGlow")).toHaveLength(1);
+      expect(shieldVfx.filter((p) => p.texture === "energyRing")).toHaveLength(1);
+      expect(shieldVfx.filter((p) => p.texture === "sparkle")).toHaveLength(4);
+      for (const p of shieldVfx) expect(shieldTints).toContain(p.tint);
+
+      const lateShield: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(lateShield, { ...cloverShieldBattle, phaseTicks: 25 }, 39, false);
+      expect(lateShield[0]!.alpha).toBeLessThan(shieldVfx[0]!.alpha);
+
+      for (const inactive of [
+        { ...cloverShieldBattle, phaseTicks: -1 },
+        { ...cloverShieldBattle, phaseTicks: 28 },
+        { ...cloverShieldBattle, phase: "command" as const },
+        { ...shieldActiveBattle, phaseTicks: 28 },
+      ]) {
+        const empty: BattleVfxParticle[] = [];
+        emitBattleDefenseVfx(empty, inactive, 12, false);
+        expect(empty).toEqual([]);
+      }
+
+      const shieldRmA: BattleVfxParticle[] = [];
+      const shieldRmB: BattleVfxParticle[] = [];
+      emitBattleDefenseVfx(shieldRmA, cloverShieldBattle, 10, true);
+      emitBattleDefenseVfx(shieldRmB, cloverShieldBattle, 64, true);
+      expect(shieldRmA).toHaveLength(6);
+      expect(shieldRmA.every((p) => p.rotation === 0)).toBe(true);
+      expect(shieldRmA).toEqual(shieldRmB);
     });
 
   it("enforces zero-Pixi/zero-DOM purity, render-engine chunking, and <=305-line gates", () => {
@@ -2189,6 +2254,7 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
 
     expect(auraSrc.trimEnd().split("\n").length).toBeLessThan(235);
     expect(defSrc.trimEnd().split("\n").length).toBeLessThan(260);
+    expect(defSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
     expect(choreoSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(305);
 
     for (const src of [auraSrc, defSrc]) {

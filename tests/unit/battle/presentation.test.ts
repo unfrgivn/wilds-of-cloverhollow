@@ -2929,13 +2929,23 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       .find((g) => g.test.test("/src/ui/battle-popups.ts"));
     expect(matchedPopups?.name).toBe("ui-overlays");
 
-    // Milestone 598: Battle Reward Sticker & Multi-Foe Fizz Meter zero-pixel ARIA closure.
+    // Milestone 598 + 630: Battle Reward Sticker ARIA, keyboard focus & OS-modifier/repeat-safe
+    // Enter/Space confirm parity with Dream Encore Victory Card + Multi-Foe Fizz Meter ARIA.
     const rewardSrc = readFileSync("src/ui/battle-status-reward.ts", "utf8");
     const foesSrc = readFileSync("src/ui/battle-foes.ts", "utf8");
     expect(rewardSrc.trimEnd().split("\n").length).toBeLessThan(152);
-    expect(rewardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(rewardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
     expect(foesSrc.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(foesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
+    expect(foesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(rewardSrc).toContain("card.tabIndex = 0;");
+    expect(rewardSrc).toContain('card.addEventListener("keydown", (event) => {');
+    expect(rewardSrc).toContain(
+      "if (card.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;",
+    );
+    expect(rewardSrc).toContain('if (event.key === "Enter" || event.key === " ") {');
+    expect(rewardSrc).toContain(
+      "event.preventDefault(); event.stopPropagation(); confirmHandler();",
+    );
     expect(rewardSrc).toContain('setAttribute(card, "aria-label", label);');
     expect(rewardSrc).toContain(
       'setAttribute(card, "title", `${label} — Click or press Enter to continue`);',

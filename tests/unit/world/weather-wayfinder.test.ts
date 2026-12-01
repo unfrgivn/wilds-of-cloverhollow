@@ -63,6 +63,7 @@ import * as wayfinderAnchorsMod from "../../../src/core/wayfinder-anchors";
 import * as wayfinderGraphMod from "../../../src/core/wayfinder-graph";
 import {
   COZY_WEATHER_MODES,
+  PHOTO_WEATHER_CYCLE,
   WEATHER_CYCLE_TICKS,
   isCozyWeatherMode,
   weatherBiomeForArea,
@@ -71,6 +72,11 @@ import {
   type CozyWeatherKind,
   type CozyWeatherMode,
 } from "../../../src/core/weather";
+import {
+  COZY_WEATHER_MODES as COZY_WEATHER_MODES_DIRECT,
+  PHOTO_WEATHER_CYCLE as PHOTO_WEATHER_CYCLE_DIRECT,
+  WEATHER_CYCLE_TICKS as WEATHER_CYCLE_TICKS_DIRECT,
+} from "../../../src/core/weather-specs";
 import {
   gamepadFrame,
   gamepadWayfinderPressed,
@@ -112,6 +118,9 @@ import {
 } from "../../../src/render/overworld-tool-vfx";
 import { storyTimeOfDay } from "../../../src/render/time-of-day";
 import { RAINBOW_ARC_TINTS, evaluateWeatherParticles } from "../../../src/render/weather-particles";
+import {
+  RAINBOW_ARC_TINTS as RAINBOW_ARC_TINTS_DIRECT,
+} from "../../../src/render/weather-particles-rain";
 import {
   VISITED_AREAS_STORAGE_KEY,
   createVisitedAreasController,
@@ -1586,5 +1595,34 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(hintSrc).toContain("`${stopsText} away along Fae's route`");
     expect(hintSrc).toContain('setAttribute(stopsNode, "title", stopsTitle)');
     expect(hintSrc).toContain('stopsNode.removeAttribute("title")');
+  });
+
+  it("re-exports weather specs & rain particle tables from zero-cycle splits (M630)", () => {
+    expect(WEATHER_CYCLE_TICKS).toBe(WEATHER_CYCLE_TICKS_DIRECT);
+    expect(COZY_WEATHER_MODES).toBe(COZY_WEATHER_MODES_DIRECT);
+    expect(PHOTO_WEATHER_CYCLE).toBe(PHOTO_WEATHER_CYCLE_DIRECT);
+    const weatherSrc = readFileSync("src/core/weather.ts", "utf8");
+    const weatherSpecsSrc = readFileSync("src/core/weather-specs.ts", "utf8");
+    expect(weatherSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(weatherSpecsSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(weatherSpecsSrc).not.toMatch(/from\s+["']\.\/weather["']/);
+    expect(weatherSrc).toContain('from "./weather-specs"');
+    const matchedWeatherSpecs = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/weather-specs.ts"));
+    expect(matchedWeatherSpecs?.name).toBe("core-engine");
+
+    expect(RAINBOW_ARC_TINTS).toBe(RAINBOW_ARC_TINTS_DIRECT);
+    const particlesSrc = readFileSync("src/render/weather-particles.ts", "utf8");
+    const particlesRainSrc = readFileSync("src/render/weather-particles-rain.ts", "utf8");
+    expect(particlesSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(particlesRainSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(particlesRainSrc).not.toMatch(/from\s+["']\.\/weather-particles["']/);
+    expect(particlesRainSrc).not.toMatch(/pixi\.js|\b(?:window|document|HTMLElement|Element)\b/);
+    expect(particlesSrc).toContain('from "./weather-particles-rain"');
+    const matchedRain = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/weather-particles-rain.ts"));
+    expect(matchedRain?.name).toBe("render-engine");
   });
 });

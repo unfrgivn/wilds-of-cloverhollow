@@ -5,7 +5,15 @@ import { decorFeedbackEffect } from "../../../src/ui/decor-picker";
 import {
   decorFeedbackEffect as decorFeedbackEffectDirect,
 } from "../../../src/ui/decor-picker-chrome";
-import { buildVisitorsSection } from "../../../src/ui/decor-picker-sections";
+import {
+  buildPedestalsSection,
+  buildShelfSection,
+  buildVisitorsSection,
+} from "../../../src/ui/decor-picker-sections";
+import {
+  buildPedestalsSection as buildPedestalsSectionDirect,
+  buildShelfSection as buildShelfSectionDirect,
+} from "../../../src/ui/decor-picker-shelves";
 import {
   buildVisitorsSection as buildVisitorsSectionDirect,
   evaluateDecorStyleProgress,
@@ -1399,12 +1407,26 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       expect(decorSectionsSrc).toContain("`Need ${cost} ${currency} to buy ${name}`");
       expect(decorSectionsSrc).toContain("`Buy ${name} for ${cost} ${currency}`");
       expect(decorSectionsSrc).toContain('btn.setAttribute("aria-label", buyTip);');
-      expect(decorSectionsSrc).toContain(
+
+      // Milestone 638 / Track E19IG: Zero-cycle decor-picker-shelves.ts headroom split.
+      expect(buildPedestalsSection).toBe(buildPedestalsSectionDirect);
+      expect(buildShelfSection).toBe(buildShelfSectionDirect);
+      const decorShelvesSrc = readFileSync("src/ui/decor-picker-shelves.ts", "utf8");
+      expect(decorSectionsSrc.trimEnd().split("\n").length).toBeLessThan(175);
+      expect(decorShelvesSrc.trimEnd().split("\n").length).toBeLessThan(120);
+      expect(decorShelvesSrc).not.toMatch(/from\s+["']\.\/decor-picker-sections["']/);
+      expect(decorSectionsSrc).toContain('from "./decor-picker-shelves"');
+      expect(decorShelvesSrc).toContain('type = "button"');
+      expect(decorShelvesSrc).toContain(
         "const coinsLabel = `Buy Velvet Plush Pedestals for ${price.coins} Coins`;",
       );
-      expect(decorSectionsSrc).toContain(
+      expect(decorShelvesSrc).toContain(
         "const ticketsLabel = `Buy Velvet Plush Pedestals for ${price.tickets} Tickets`;",
       );
+      const matchedDecorShelves = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/ui/decor-picker-shelves.ts"));
+      expect(matchedDecorShelves?.name).toBe("ui-overlays");
 
       // Milestone 618: Workbench Quick Garden Care & live Tab Readiness hover tooltips.
       const actionsSrc = readFileSync("src/ui/workbench-actions.ts", "utf8");

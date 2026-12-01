@@ -58,6 +58,17 @@ export function measure(node: Element): Box {
   return { x: box.x, y: box.y, width: box.width, height: box.height };
 }
 
+export function measureContentBox(node: Element): { width: number; height: number } {
+  if (typeof getComputedStyle !== "function") {
+    return { width: node.clientWidth, height: node.clientHeight };
+  }
+  const style = getComputedStyle(node);
+  return {
+    width: node.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight),
+    height: node.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom),
+  };
+}
+
 export function syncAttachedAfter(anchor: Element, node: Element, show: boolean): void {
   if (show) {
     if (!node.isConnected || anchor.nextElementSibling !== node) anchor.after(node);

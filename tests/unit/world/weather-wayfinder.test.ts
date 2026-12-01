@@ -128,6 +128,11 @@ import { RAINBOW_ARC_TINTS, evaluateWeatherParticles } from "../../../src/render
 import {
   RAINBOW_ARC_TINTS as RAINBOW_ARC_TINTS_DIRECT,
 } from "../../../src/render/weather-particles-rain";
+import { evaluateBattleWeather } from "../../../src/render/battle-weather";
+import {
+  addBattleSunshower,
+  type BattleWeatherParticle,
+} from "../../../src/render/battle-weather-rain";
 import {
   VISITED_AREAS_STORAGE_KEY,
   createVisitedAreasController,
@@ -1933,5 +1938,32 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThan(144);
     expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
     expect(partyRenderSrc).toContain("resolveCompanionSkyWeather(state.area, weather)");
+
+    // Milestone 662 / Track E19IR: Pure zero-cycle, Pixi-free & DOM-free battle-weather-rain.ts
+    // headroom split off battle-weather.ts with render-engine routing & WCAG 2.3.3 parity.
+    const bwMainSrc = readFileSync("src/render/battle-weather.ts", "utf8");
+    const bwRainSrc = readFileSync("src/render/battle-weather-rain.ts", "utf8");
+    expect(bwMainSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(bwRainSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(bwRainSrc).not.toMatch(/from\s+["']\.\/battle-weather["']/);
+    expect(bwRainSrc).not.toMatch(/pixi\.js|\b(?:window|document|HTMLElement|Element)\b/);
+    expect(bwMainSrc).toContain('from "./battle-weather-rain"');
+    const matchedBwRain = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-weather-rain.ts"));
+    expect(matchedBwRain?.name).toBe("render-engine");
+
+    const directRain: BattleWeatherParticle[] = [];
+    addBattleSunshower(directRain, 1280, 720, 40, false);
+    const frameRain = evaluateBattleWeather("plaza", 1280, 720, 40, "sunshower", false);
+    expect(frameRain.kind).toBe("sunshower");
+    expect(frameRain.particles).toHaveLength(28);
+    expect(frameRain.particles).toEqual(directRain);
+
+    const rmRainA = evaluateBattleWeather("plaza", 1280, 720, 12, "sunshower", true);
+    const rmRainB = evaluateBattleWeather("plaza", 1280, 720, 99, "sunshower", true);
+    expect(rmRainA.particles).toHaveLength(28);
+    expect(rmRainA.particles).toEqual(rmRainB.particles);
+    for (const p of rmRainA.particles) expect(p.rotation).toBe(0);
   });
 });

@@ -1,7 +1,9 @@
 import "./skee.css";
 import { classifySkeePopup, updateArcadeBestBadge, type ArcadeRecordBadge } from "./arcade-popups";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
+import {
+  measure, measureContentBox, place, setAttribute, setStyle, setText, type Box,
+} from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
 import { layoutSkee, skeeFrame, type SkeeLayout } from "./skee-layout";
@@ -141,9 +143,7 @@ export function createSkee(
       const popupSpec = classifySkeePopup(prevScore, view.score); prevScore = view.score;
       if (view.phase === "result") popups.clear();
       else if (popupSpec !== null) popups.spawn(popupSpec);
-      const style = getComputedStyle(overlay);
-      const width = overlay.clientWidth - pixels(style.paddingLeft) - pixels(style.paddingRight);
-      const height = overlay.clientHeight - pixels(style.paddingTop) - pixels(style.paddingBottom);
+      const { width, height } = measureContentBox(overlay);
       const recordKey = record === null ? "" : `${record.best}:${record.isNewBest ? 1 : 0}`;
       const key = `${width}x${height} ${recordKey} ${inputMode} ${JSON.stringify(view)}`;
       if (key === lastKey) return;

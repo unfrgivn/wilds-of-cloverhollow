@@ -198,6 +198,8 @@ import {
   filterEncoreBosses,
   stepEncoreRosterFilter,
 } from "../../../src/ui/encore-shrine-filters";
+import * as encoreShrineIconsMod from "../../../src/ui/encore-shrine-icons";
+import * as encoreShrineSessionMod from "../../../src/ui/encore-shrine-session";
 import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
@@ -4670,5 +4672,30 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       const popupsM661Src = readFileSync("src/ui/battle-popups.ts", "utf8");
       expect(popupsM661Src.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
       expect(popupsM661Src).not.toMatch(/\.style\b/);
+
+      // 19. Milestone 663 / Track E19IR: Pure zero-cycle encore-shrine-icons.ts headroom split
+      // off encore-shrine-session.ts with reference-identical re-exports and ui-overlays routing.
+      expect(encoreShrineSessionMod.MODIFIER_SHORT_NAMES).toBe(
+        encoreShrineIconsMod.MODIFIER_SHORT_NAMES,
+      );
+      expect(encoreShrineSessionMod.encoreFooterHint).toBe(encoreShrineIconsMod.encoreFooterHint);
+      expect(encoreShrineSessionMod.makeEncoreSvg).toBe(encoreShrineIconsMod.makeEncoreSvg);
+      expect(encoreShrineSessionMod.starSvg).toBe(encoreShrineIconsMod.starSvg);
+      expect(encoreShrineSessionMod.bossCrestSvg).toBe(encoreShrineIconsMod.bossCrestSvg);
+      expect(encoreShrineSessionMod.makeTrophyImg).toBe(encoreShrineIconsMod.makeTrophyImg);
+      const shrineSessionSrc = readFileSync("src/ui/encore-shrine-session.ts", "utf8");
+      const shrineIconsSrc = readFileSync("src/ui/encore-shrine-icons.ts", "utf8");
+      expect(shrineSessionSrc.trimEnd().split("\n").length).toBeLessThan(165);
+      expect(shrineIconsSrc.trimEnd().split("\n").length).toBeLessThan(110);
+      expect(shrineIconsSrc).not.toMatch(/from\s+["']\.\/encore-shrine-session["']/);
+      expect(shrineIconsSrc).not.toContain(".style.");
+      expect(shrineIconsSrc).not.toMatch(/\.innerHTML\s*=\s*["']["']/);
+      expect(shrineIconsSrc).not.toContain("<text");
+      expect(shrineIconsSrc).toContain('svg.setAttribute("aria-hidden", "true")');
+      expect(shrineSessionSrc).toContain('from "./encore-shrine-icons"');
+      const matchedShrineIcons = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/ui/encore-shrine-icons.ts"));
+      expect(matchedShrineIcons?.name).toBe("ui-overlays");
     });
 });

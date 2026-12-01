@@ -10,6 +10,7 @@ import {
   type CutsceneValidationContext,
 } from "../../../src/content/load";
 import { STORY_EXPRESSIONS, STORY_POSES, storyTagErrors } from "../../../src/content/story-checks";
+import { parseCameraTarget, parseTrigger } from "../../../src/content/cutscene-trigger-parsers";
 import {
   CUTSCENE_EFFECT_TICKS,
   CUTSCENE_LETTERBOX_TICKS,
@@ -1184,5 +1185,32 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
     expect(chatterSrc).not.toContain(".style.");
     expect(chatterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(174);
     expect(chatterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
+
+    // Milestone 662 / Track E19IR: Pure zero-cycle cutscene-trigger-parsers.ts headroom split
+    // off cutscene-parsers.ts with world-content routing and clean context re-export.
+    const cutsceneParsersSrc = readFileSync("src/content/cutscene-parsers.ts", "utf8");
+    const cutsceneTriggersSrc = readFileSync("src/content/cutscene-trigger-parsers.ts", "utf8");
+    expect(cutsceneParsersSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(cutsceneTriggersSrc.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(cutsceneTriggersSrc).not.toMatch(/from\s+["']\.\/cutscene-parsers["']/);
+    expect(cutsceneParsersSrc).toContain('from "./cutscene-trigger-parsers"');
+    expect(cutsceneParsersSrc).toContain("export type { CutsceneValidationContext }");
+    const matchedCutsceneTriggers = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/content/cutscene-trigger-parsers.ts"));
+    expect(matchedCutsceneTriggers?.name).toBe("world-content");
+
+    const ctx: CutsceneValidationContext = {
+      areas: world.areas,
+      characters: world.characters,
+      party: world.party,
+      story: world.story,
+      storyVariable: () => true,
+    };
+    expect(parseCameraTarget("fae", "test.json", "to")).toBe("fae");
+    expect(parseCameraTarget("actor:maddie", "test.json", "to")).toBe("actor:maddie");
+    expect(parseCameraTarget({ x: 12, y: 34 }, "test.json", "to")).toEqual({ x: 12, y: 34 });
+    expect(parseTrigger({ kind: "manual" }, "test.json", ctx)).toEqual({ kind: "manual" });
+    expect(parseTrigger(undefined, "test.json", ctx)).toBeUndefined();
   });
 });

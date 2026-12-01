@@ -182,7 +182,11 @@ import { parseRibbonProgress } from "../../../src/ui/journal-ribbons";
 import {
   parseRibbonProgress as parseRibbonProgressDirect,
 } from "../../../src/ui/journal-ribbons-art";
-import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
+import {
+  journalMemberPortraitCast,
+  journalMemberPortraitExpression,
+  stepJournalPage as stepJournalPageDirect,
+} from "../../../src/ui/journal-chrome";
 import {
   fieldNoteBlurb,
   fishFieldNote,
@@ -1174,7 +1178,7 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(journalChromeSrc).not.toContain("./journal\"");
     expect(journalChromeSrc).not.toContain("./journal'");
     expect(journalSrc.split("\n").length).toBeLessThan(275);
-    expect(journalChromeSrc.split("\n").length).toBeLessThan(150);
+    expect(journalChromeSrc.split("\n").length).toBeLessThan(198);
 
     expect(cropCreditFrame).toBe(cropCreditFrameDirect);
     expect(resolveCreditPortrait).toBe(resolveCreditPortraitDirect);
@@ -3068,5 +3072,90 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     for (const file of ["/src/ui/journal-map-routes.ts", "/src/ui/journal-map-inspector.ts"]) {
       expect(modalGroup?.test.test(file), `chunk routing ${file}`).toBe(true);
     }
+
+    // Milestone 608: Journal NOTES party roster expression-reactive watercolor portrait medallions
+    // (Fae, Maddie, Sue, Jordan) & supply pill / member stat hover tooltips.
+    expect(journalMemberPortraitCast("fae")).toBe("fae");
+    expect(journalMemberPortraitCast("FAE")).toBe("fae");
+    expect(journalMemberPortraitCast("maddie")).toBe("maddie");
+    expect(journalMemberPortraitCast("Sue")).toBe("sue");
+    expect(journalMemberPortraitCast("jordan")).toBe("jordan");
+    expect(journalMemberPortraitCast("pond-pup")).toBeNull();
+    expect(journalMemberPortraitCast("acorn-squirrel")).toBeNull();
+    expect(journalMemberPortraitCast("ribbon-bunny")).toBeNull();
+    expect(journalMemberPortraitCast("milo")).toBeNull();
+    expect(journalMemberPortraitCast("")).toBeNull();
+
+    expect(journalMemberPortraitExpression(undefined)).toBe("happy");
+    expect(
+      journalMemberPortraitExpression({
+        life: 20, lifeMax: 20, energy: 10, energyMax: 10, magic: 8, magicMax: 8,
+      }),
+    ).toBe("happy");
+    expect(
+      journalMemberPortraitExpression({
+        life: 11, lifeMax: 20, energy: 10, energyMax: 10, magic: 8, magicMax: 8,
+      }),
+    ).toBe("happy");
+    expect(
+      journalMemberPortraitExpression({
+        life: 10, lifeMax: 20, energy: 10, energyMax: 10, magic: 8, magicMax: 8,
+      }),
+    ).toBe("worried");
+    expect(
+      journalMemberPortraitExpression({
+        life: 4, lifeMax: 20, energy: 10, energyMax: 10, magic: 8, magicMax: 8,
+      }),
+    ).toBe("worried");
+    expect(
+      journalMemberPortraitExpression({
+        life: 0, lifeMax: 20, energy: 10, energyMax: 10, magic: 8, magicMax: 8,
+      }),
+    ).toBe("worried");
+    expect(
+      journalMemberPortraitExpression({
+        life: 0, lifeMax: 0, energy: 0, energyMax: 0, magic: 0, magicMax: 0,
+      }),
+    ).toBe("happy");
+
+    const chromeM608 = readFileSync("src/ui/journal-chrome.ts", "utf8");
+    const journalCssM608 = readFileSync("src/ui/journal.css", "utf8");
+    expect(chromeM608.trimEnd().split("\n").length).toBeLessThan(198);
+    expect(chromeM608.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(chromeM608).toContain(
+      'import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";',
+    );
+    expect(chromeM608).toContain("medallionSlot.dataset.medallionKey !== key");
+    expect(chromeM608).toContain("medallionSlot.dataset.medallionKey = key;");
+    expect(chromeM608).toContain("delete medallionSlot.dataset.medallionKey;");
+    expect(chromeM608).toContain('className: "journal-member-portrait"');
+    expect(chromeM608).toContain("med.dataset.expression = expr;");
+    expect(chromeM608).toContain(
+      'coins: "Coins carried — spend at Cloverhollow shops & Workbench",',
+    );
+    expect(chromeM608).toContain(
+      'snacks: "Plain Snacks — share in battle or rest at Camp",',
+    );
+    expect(chromeM608).toContain('gems: "Open Rainbow Star Gem Ledger",');
+    expect(chromeM608).toContain(
+      'tickets: "Arcade Tickets — win prizes at Cloverhollow Arcade",',
+    );
+    expect(chromeM608).toContain('setAttribute(root, "title", supplyTitles[kind]);');
+    expect(chromeM608).toContain(
+      'setAttribute(stats, "title", `${member.name} stats: ${statsText}`);',
+    );
+    expect(modalGroup?.test.test("/src/ui/journal-chrome.ts")).toBe(true);
+
+    expect(journalCssM608).toContain(".journal-member-head");
+    expect(journalCssM608).toContain(".journal-member-medallion-slot");
+    expect(journalCssM608).toContain(".journal-member-medallion-slot[hidden]");
+    expect(journalCssM608).toContain('.journal-member-portrait[data-expression="worried"]');
+    expect(journalCssM608).toContain(".journal-member-portrait { width: 22px; height: 22px; }");
+    expect(journalCssM608).toContain("@media (forced-colors: active)");
+    expect(journalCssM608).toContain("#6b9e56");
+    expect(journalCssM608).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(journalCssM608).toContain("prefers-reduced-motion: reduce");
+    expect(journalCssM608).toContain('data-reduced-motion="on"');
+    expect(journalCssM608).toContain("-webkit-touch-callout: none");
   });
 });

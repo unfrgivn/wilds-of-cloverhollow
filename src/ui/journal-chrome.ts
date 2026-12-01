@@ -4,10 +4,12 @@ import { cycleIndex } from "./journal-nav-keys";
 import { makeJournalButton, makeSliderButton } from "./journal-options";
 import { renderJournalMemberSkills, renderJournalMemberVitals, type JournalMemberVitalsInline }
   from "./journal-skills";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { LevelStats } from "../core/levels";
 import type { MemberSkillsInfo } from "../core/skills";
 
 export type JournalPage = "notes" | "map" | "options";
+export type JournalMemberPortraitCast = "fae" | "maddie" | "sue" | "jordan";
 export type JournalSupplyPill = { root: HTMLElement; count: HTMLSpanElement };
 export type JournalMemberEntry = {
   id: string; name: string; level: number; xp: number; startXp: number; nextXp: number;
@@ -32,9 +34,30 @@ export function stepJournalPage(current: JournalPage, delta: -1 | 1): JournalPag
   return journalPages[cycleIndex(index === -1 ? 0 : index, journalPages.length, delta)] ?? "notes";
 }
 
+/** Maps a party member ID to its watercolor portrait cast, or null for non-cast pals. */
+export function journalMemberPortraitCast(id: string): JournalMemberPortraitCast | null {
+  const key = id.toLowerCase();
+  return key === "fae" || key === "maddie" || key === "sue" || key === "jordan" ? key : null;
+}
+
+/** Chooses a live portrait expression for a party member from current HP vitals. */
+export function journalMemberPortraitExpression(
+  vitals?: JournalMemberVitalsInline,
+): "happy" | "worried" {
+  return vitals !== undefined && vitals.lifeMax > 0 &&
+    (vitals.life <= 0 || vitals.life * 2 <= vitals.lifeMax) ? "worried" : "happy";
+}
+
 const svgNamespace = "http://www.w3.org/2000/svg";
 const supplyMarkup = {
-  coins: coinMarkup, snacks: cookieMarkup, gems: gemMarkup, tickets: ticketMarkup } as const;
+  coins: coinMarkup, snacks: cookieMarkup, gems: gemMarkup, tickets: ticketMarkup,
+} as const;
+const supplyTitles = {
+  coins: "Coins carried — spend at Cloverhollow shops & Workbench",
+  snacks: "Plain Snacks — share in battle or rest at Camp",
+  gems: "Open Rainbow Star Gem Ledger",
+  tickets: "Arcade Tickets — win prizes at Cloverhollow Arcade",
+} as const;
 
 export function createSupplyPill(kind: keyof typeof supplyMarkup, label: string):
   JournalSupplyPill {
@@ -43,7 +66,7 @@ export function createSupplyPill(kind: keyof typeof supplyMarkup, label: string)
   if (kind === "gems") {
     const btn = element("button", `${pill} journal-gems`); btn.type = "button"; root = btn;
   } else root = element("span", pill);
-  setAttribute(root, "data-supply", kind);
+  setAttribute(root, "data-supply", kind); setAttribute(root, "title", supplyTitles[kind]);
   const svg = document.createElementNS(svgNamespace, "svg");
   svg.setAttribute("viewBox", "0 0 20 20"); svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = supplyMarkup[kind]; const count = element("span", `${pill}-count`);
@@ -101,13 +124,19 @@ export function syncJournalMembers(
   container: HTMLElement, entries: readonly JournalMemberEntry[]): void {
   while (container.children.length < entries.length) {
     const card = element("article", "journal-member");
+    const head = element("div", "journal-member-head");
+    const medallionSlot = element("span", "journal-member-medallion-slot");
+    medallionSlot.setAttribute("aria-hidden", "true"); medallionSlot.hidden = true;
+    head.append(
+      medallionSlot, element("h3", "journal-member-name"), element("div", "journal-member-level"),
+    );
     const xp = element("div", "journal-xp");
     xp.setAttribute("role", "progressbar");
     xp.setAttribute("aria-valuemin", "0"); xp.setAttribute("aria-valuemax", "100");
     const skillsRow = element("div", "journal-member-skills"); skillsRow.hidden = true;
     card.append(
-      element("h3", "journal-member-name"), element("div", "journal-member-level"), xp,
-      element("div", "journal-member-vitals"), element("div", "journal-member-stats"), skillsRow,
+      head, xp, element("div", "journal-member-vitals"),
+      element("div", "journal-member-stats"), skillsRow,
     );
     container.append(card);
   }
@@ -115,11 +144,32 @@ export function syncJournalMembers(
   entries.forEach((member, index) => {
     const card = container.children.item(index);
     if (!(card instanceof HTMLElement)) return;
-    const [name, level, xp, vitals, stats, skillsNode] =
-      [0, 1, 2, 3, 4, 5].map((i) => card.children.item(i));
-    if (!(name instanceof HTMLElement) || !(level instanceof HTMLElement) ||
-        !(xp instanceof HTMLElement) || !(vitals instanceof HTMLElement) ||
-        !(stats instanceof HTMLElement) || !(skillsNode instanceof HTMLElement)) return;
+    const [head, xp, vitals, stats, skillsNode] =
+      [0, 1, 2, 3, 4].map((i) => card.children.item(i));
+    if (!(head instanceof HTMLElement) || !(xp instanceof HTMLElement) ||
+        !(vitals instanceof HTMLElement) || !(stats instanceof HTMLElement) ||
+        !(skillsNode instanceof HTMLElement)) return;
+    const [medallionSlot, name, level] = [0, 1, 2].map((i) => head.children.item(i));
+    if (!(medallionSlot instanceof HTMLElement) || !(name instanceof HTMLElement) ||
+        !(level instanceof HTMLElement)) return;
+    const cast = journalMemberPortraitCast(member.id);
+    const expr = journalMemberPortraitExpression(member.vitals);
+    if (cast === null) {
+      if (!medallionSlot.hidden) {
+        medallionSlot.hidden = true; medallionSlot.replaceChildren();
+        delete medallionSlot.dataset.medallionKey;
+      }
+    } else {
+      const key = `${cast}:${expr}`;
+      if (medallionSlot.dataset.medallionKey !== key || medallionSlot.hidden) {
+        void preloadPortraitMedallions();
+        medallionSlot.hidden = false; medallionSlot.dataset.medallionKey = key;
+        const med = createPortraitMedallion(cast, expr, {
+          size: 28, className: "journal-member-portrait",
+        });
+        med.dataset.expression = expr; medallionSlot.replaceChildren(med);
+      }
+    }
     setText(name, member.name); setText(level, `Lv ${member.level}`);
     const span = Math.max(1, member.nextXp - member.startXp);
     const progress = member.nextXp <= member.xp
@@ -135,8 +185,9 @@ export function syncJournalMembers(
     if (xp.innerHTML !== xpMarkup) xp.innerHTML = xpMarkup;
     renderJournalMemberVitals(vitals, member.vitals);
     const baseStats = `Power ${member.stats.power} · Magic ${member.stats.magic}`;
-    setText(stats, member.friend
-      ? baseStats : `${baseStats} · Life ${member.stats.life} · Guard ${member.stats.guard}`);
+    const statsText = member.friend
+      ? baseStats : `${baseStats} · Life ${member.stats.life} · Guard ${member.stats.guard}`;
+    setText(stats, statsText); setAttribute(stats, "title", `${member.name} stats: ${statsText}`);
     renderJournalMemberSkills(skillsNode, member.skills);
   });
 }

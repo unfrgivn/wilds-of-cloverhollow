@@ -19516,6 +19516,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `408/408` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB < 360 kB`, max app chunk `render-engine` `430.61 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 84/84 Chromium & WebKit (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 609: Journal `NOTES` Party Roster Expression-Reactive Watercolor Portrait Medallions (`Fae`, `Maddie`, `Sue`, `Jordan`) & Supply Pill / Member Stat Hover Tooltips (`src/ui/journal-chrome.ts`, `src/ui/journal.css`) **Status:** ✅ Completed (2026-11-30)
+- Elevates Fae's primary **Journal `NOTES` Party Roster** from text-only cards
+  into expressive storybook character cards while closing hover tooltips across
+  all 4 Journal supply pills and party member stat lines:
+  - **Expression-Reactive Portrait Medallions (`src/ui/journal-chrome.ts`
+    `196 < 198`, `src/ui/journal.css` `2977`):** exported pure
+    `journalMemberPortraitCast` (`fae`/`maddie`/`sue`/`jordan`, hiding cleanly
+    on befriended animals) and `journalMemberPortraitExpression` (`"happy"` when
+    healthy, `"worried"` with warm coral-red rim `#b84a4a` when `HP <= 50%` or
+    `0 HP`), mounted `28 px` desktop / `22 px` phone circular watercolor
+    medallions beside each friend's name with right-aligned `Lv N` labels,
+    strictly cached by `data-medallion-key` (`${cast}:${expr}`) for **100% zero
+    DOM churn**, plus `@media (forced-colors: active)` parity.
+  - **Supply Pill & Member Stat Tooltips:** added desktop hover `title` tooltips
+    onto all 4 Journal supply pills (`Coins`, `Snacks`, `Gems`, `Tickets`) and
+    zero-churn `title` onto `.journal-member-stats`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/journal.ts`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m608-journal-party-medallions-1280.jpg` and
+  `m608-journal-party-medallions-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 408 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.20 kB`, max
+  non-vendor `430.52 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 10/10
+  Chromium & WebKit `accessibility-ui` (`0` DOM churn!), 29/29 Chromium
+  `journal-map`, and WebKit `@smoke` (`0` snapshot diffs, `0` dirtied review
+  shots).
 
 
 

@@ -1,26 +1,25 @@
-import type { BattleAmbush } from "../core";
+import type { BattleAmbush, BattlePhase } from "../core";
 import { isUiReducedMotion } from "../platform/reduced-motion";
 import { element, setStyle, setText } from "./dom";
 import {
-  classifyBattlePopup,
-  type BattlePopupKind,
-  type BattlePopupSide,
-  type BattlePopupSnapshot,
-  type BattlePopupSpec,
+  classifyBattlePopup, type BattlePopupKind, type BattlePopupSide,
+  type BattlePopupSnapshot, type BattlePopupSpec,
 } from "./battle-popups-classify";
 
 export {
-  classifyBattlePopup,
-  type BattlePopupKind,
-  type BattlePopupSide,
-  type BattlePopupSnapshot,
-  type BattlePopupSpec,
+  classifyBattlePopup, type BattlePopupKind, type BattlePopupSide,
+  type BattlePopupSnapshot, type BattlePopupSpec,
 };
 
 export const BATTLE_POPUP_LANE_STRIDE_DESKTOP = 50;
 export const BATTLE_POPUP_LANE_STRIDE_COMPACT = 34;
 
 const MAX_STACK_LANES = 4;
+
+/** Returns true when entering a terminal battle phase that should sweep stale combat popups. */
+export function isBattlePopupClearPhase(phase: BattlePhase | undefined): boolean {
+  return phase === "soothed" || phase === "reward" || phase === "rest";
+}
 
 /** Returns the lowest non-negative lane index not currently occupied on this side. */
 export function allocatePopupLane(usedLanes: ReadonlySet<number>): number {
@@ -130,7 +129,11 @@ export function createBattlePopupsLayer(parent: HTMLElement): BattlePopupsLayer 
         (prevPopupSnapshot?.tick !== undefined &&
           nextPopup.tick !== undefined &&
           nextPopup.tick < prevPopupSnapshot.tick);
-      if (battleReset) {
+      const enteredClearPhase =
+        nextPopup !== null &&
+        prevPopupSnapshot?.phase !== nextPopup.phase &&
+        isBattlePopupClearPhase(nextPopup.phase);
+      if (battleReset || enteredClearPhase) {
         clear();
       } else if (nextPopup.paused === true && nextPopup.tick !== undefined) {
         for (const entry of activePopups) {

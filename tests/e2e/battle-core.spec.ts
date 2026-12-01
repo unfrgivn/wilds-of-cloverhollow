@@ -268,23 +268,26 @@ test.describe("core battle loop and scene composition", () => {
           await expect(track).toHaveAttribute("aria-valuenow", "0");
           expect(await fill.evaluate((node) => node.getAttribute("style"))).toContain("width: 0%");
           if (meterValues.at(-1) !== 0) meterValues.push(0);
+          await expect(page.locator(".battle-popups .battle-popup")).toHaveCount(0);
           expect((await renderInfo(page)).battle.vfxCount).toBeGreaterThanOrEqual(17);
         }
         if (battle.phase === "soothed" && !capturedSoothedShot && (await shown(page))) {
           capturedSoothedShot = true;
+          await expect(page.locator(".battle-popups .battle-popup")).toHaveCount(0);
           expect((await renderInfo(page)).battle.vfxCount).toBeGreaterThanOrEqual(17);
           if (
             process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
             testInfo.project.name === "chromium"
           ) {
             await page.screenshot({
-              path: "art/review/m660-battle-soothed-confetti-1280.jpg",
+              path: "art/review/m661-battle-victory-clean-stage-1280.jpg",
               type: "jpeg",
               quality: 90,
             });
           }
         }
         if (battle.phase === "reward" && (await shown(page))) {
+          await expect(page.locator(".battle-popups .battle-popup")).toHaveCount(0);
           await expect(page.locator(".battle-reward")).toBeVisible();
           await expect(page.locator(".battle-reward-name")).toHaveText("Fountain Frog");
           await expect(page.locator(".battle-hud")).toBeHidden();
@@ -377,6 +380,7 @@ test.describe("core battle loop and scene composition", () => {
       expect(resting?.phase).toBe("rest");
       expect(resting?.partyVitals?.fae?.life).toBe(0);
       expect(resting?.partyVitals?.maddie?.life).toBe(0);
+      await expect(page.locator(".battle-popups .battle-popup")).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute("data-defeat", "open");
       await expect(page.locator(".battle-hud")).toBeHidden();
       await expect(page.locator(".battle-defeat")).toBeHidden();

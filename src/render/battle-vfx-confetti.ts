@@ -19,7 +19,7 @@ export function emitSoothedConfettiVfx(
     const side = i % 2 === 0 ? -1 : 1;
     const cycle = reducedMotion ? 0.45 : ((phaseTicks + i * 4 + 4) % 44) / 44;
     const fade = Math.sin(cycle * Math.PI);
-    const baseSpread = (isSparkle ? 96 : 90) + lane * 20;
+    const baseSpread = (isSparkle ? 112 : 106) + lane * 20;
     const outward = cycle * (28 + lane * 5);
     const sway = reducedMotion ? 0 : Math.sin(cycle * Math.PI * 2 + i * 1.3) * 8;
     const startY = isSparkle ? -142 + ((lane + 1) % 3) * 24 : -134 + (lane % 3) * 26;
@@ -43,14 +43,17 @@ export function emitSoothedConfettiVfx(
   });
   for (let i = 0; i < 5; i += 1) {
     const isSparkle = i >= 3, lane = isSparkle ? i - 3 : i, side = i % 2 === 0 ? -1 : 1;
-    const cycle = reducedMotion ? 0.42 : ((phaseTicks + i * 6 + 6) % 44) / 44;
+    const cycle = reducedMotion ? 0.42 : ((phaseTicks + i * 5 + 10) % 44) / 44;
     const sway = reducedMotion ? 0 : Math.sin(cycle * Math.PI * 2 + i * 1.5) * 6;
-    const scale = isSparkle ? 0.72 + (lane % 2) * 0.16 : 0.84 + (lane % 3) * 0.1;
-    const tint = SOOTHED_CONFETTI_COLORS[(i + 3) % SOOTHED_CONFETTI_COLORS.length] ?? 0x9de0ad;
+    const spread = side < 0
+      ? -(lane === 2 ? 168 + cycle * 20 : lane === 1 ? 58 + cycle * 16 : 74 + cycle * 20)
+      : (isSparkle ? 66 : 74) + cycle * 20;
+    const startY = side < 0 ? (lane === 0 ? -124 : lane === 1 ? 64 : 104) : -124 + lane * 10;
+    const scale = isSparkle ? 0.82 + (lane % 2) * 0.16 : 0.88 + (lane % 3) * 0.1;
+    const tint = SOOTHED_CONFETTI_COLORS[(i * 2 + 2) % SOOTHED_CONFETTI_COLORS.length] ?? 0x9de0ad;
     vfx.push({
       texture: isSparkle ? "sparkle" : "petal", blend: "normal", anchor: "fae",
-      offsetX: side * (56 + lane * 18 + cycle * 22) + sway,
-      offsetY: -124 + (i % 3) * 20 + cycle * 142, scaleX: scale, scaleY: scale,
+      offsetX: spread + sway, offsetY: startY + cycle * 116, scaleX: scale, scaleY: scale,
       rotation: reducedMotion ? 0 : side * (0.3 + cycle * 1.25) +
         (isSparkle ? lane * 0.45 : Math.sin(cycle * Math.PI * 2 + i) * 0.5),
       alpha: 0.96 * Math.sin(cycle * Math.PI), tint,

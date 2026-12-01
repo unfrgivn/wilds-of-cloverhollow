@@ -20764,6 +20764,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `429/429` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `185.44 kB < 360 kB`, max app chunk `render-engine` `437.55 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 88/88 Chromium & WebKit (`onboarding-title`, `journal-map`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 662: First-Principles Battle Victory Stage Clarity & Framing Polish — Terminal-Phase Combat Popup Auto-Clear (`src/ui/battle-popups.ts`) + Unobstructed Critter-Face & Party-Spanning Soothed Confetti (`src/render/battle-vfx-confetti.ts`, `src/render/battle-theater.ts`) **Status:** ✅ Completed (2026-12-01)
+- Directly resolves every subtle visual observation caught by `vision` on Milestone 660's
+  victory stage so every calmed critter and boss ends in a serene, completely uncluttered
+  storybook celebration:
+  - **Terminal-Phase Combat Popup Auto-Clear (`src/ui/battle-popups.ts` `158 < 160`, zero
+    `.style.`):** exported pure `isBattlePopupClearPhase(phase)` (`"soothed" | "reward" |
+    "rest"`) and invoked `clear()` on entering any terminal phase before checking
+    `classifyBattlePopup`, sweeping away all lingering earlier-turn pills (`DODGED! ★`,
+    `+2 MP ★`, `+3 ⚡`, `+17`, `+31 ★`) while preserving active popups across normal combat
+    turns.
+  - **Unobstructed Critter-Face & Party-Spanning Soothed Framing (`battle-vfx-confetti.ts`
+    `62 < 70`, `battle-theater.ts` `241 <= 250`):** widened `anchor: "critter"` confetti
+    perimeter (`|offsetX| >= 98`), expanded left-side `anchor: "fae"` petals/sparkles to
+    frame Maddie & companions (`min(offsetX) <= -90`), and routed `soothed`-only Relief
+    Bloom petals & `radialBurst` hearts onto outer perimeter lanes (`hypot >= 98`) leaving
+    Fae, Maddie, and Fountain Frog's happy closed-eye faces 100% crisp and unobstructed
+    (keeping `phase === "reward"` & `battle-reward-chromium-darwin.png` 100.000% untouched!).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `src/ui/battle.css`, `vite.config.ts`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-core.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m661-battle-victory-clean-stage-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 429 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.45 kB`, max non-vendor
+  `438.45 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 10/10 Chromium & WebKit
+  `battle-core` (`0` snapshot diffs!), and 32/32 Chromium `battle-systems` +
+  `accessibility-ui` (`0` DOM churn, `0` dirtied review shots).
 
 
 

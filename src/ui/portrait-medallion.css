@@ -63,6 +63,17 @@
     margin-left: -7px;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .portrait-medallion, .portrait-medallion-stack {
+    animation: none;
+    transition: none;
+  }
+}
+:root[data-reduced-motion="on"] .portrait-medallion,
+:root[data-reduced-motion="on"] .portrait-medallion-stack {
+  animation: none;
+  transition: none;
+}
 @media (forced-colors: active) {
   .portrait-medallion, .portrait-medallion-stack .portrait-medallion {
     forced-color-adjust: auto; background-color: Canvas;

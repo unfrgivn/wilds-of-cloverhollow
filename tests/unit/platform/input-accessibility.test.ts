@@ -90,7 +90,20 @@ import * as overworldPointerMathMod from "../../../src/shell/overworld-pointer-m
 import { battleDefeatDigitChoice } from "../../../src/ui/battle-defeat";
 import type { DiscoveryCardOverlay } from "../../../src/ui/discovery-card";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
-import { hudHintKeys } from "../../../src/ui/hud-hints";
+import {
+  hudHintKeys,
+  isFacingPoint,
+  resolveHudHintVisibility,
+  resolveHudInteractHint,
+  shouldShowLassoHint,
+} from "../../../src/ui/hud-hints";
+import {
+  hudHintKeys as hudHintKeysDirect,
+  isFacingPoint as isFacingPointDirect,
+  resolveHudHintVisibility as resolveHudHintVisibilityDirect,
+  resolveHudInteractHint as resolveHudInteractHintDirect,
+  shouldShowLassoHint as shouldShowLassoHintDirect,
+} from "../../../src/ui/hud-hints-model";
 import { stepStripIndex } from "../../../src/ui/journal-camp";
 import {
   computeJournalScrollDelta,
@@ -133,6 +146,20 @@ import {
   lanternIcon as lanternIconDirect,
   lassoIcon as lassoIconDirect,
 } from "../../../src/ui/touch-icons";
+import {
+  formatTravelPartyLabel,
+  isTravelRepeatAbsorbKey,
+  isTravelSkipKey,
+  travelPartyCastIds,
+  travelSkipButtonLabel,
+} from "../../../src/ui/travel-overlay";
+import {
+  formatTravelPartyLabel as formatTravelPartyLabelDirect,
+  isTravelRepeatAbsorbKey as isTravelRepeatAbsorbKeyDirect,
+  isTravelSkipKey as isTravelSkipKeyDirect,
+  travelPartyCastIds as travelPartyCastIdsDirect,
+  travelSkipButtonLabel as travelSkipButtonLabelDirect,
+} from "../../../src/ui/travel-overlay-icons";
 import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
@@ -2436,6 +2463,72 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     }
     expect(hoverCssFiles.length).toBeGreaterThanOrEqual(82);
     expect(hoverWithoutFocusVisible).toEqual([]);
+
+    // Milestone 623 / Track E19HZ: Permanent 100% (108-of-108) Whole-Repo Dual Reduced-Motion
+    // CSS Parity Gate across ALL src/ui/*.css stylesheets (>= 108, 0 missing).
+    const missingMediaReducedMotion: string[] = [];
+    const missingDataReducedMotion: string[] = [];
+    for (const cssFile of uiCssFiles) {
+      const cssSrc = readFileSync(join("src/ui", cssFile), "utf8");
+      if (!cssSrc.includes("@media (prefers-reduced-motion: reduce)")) {
+        missingMediaReducedMotion.push(cssFile);
+      }
+      if (!cssSrc.includes(':root[data-reduced-motion="on"]')) {
+        missingDataReducedMotion.push(cssFile);
+      }
+    }
+    expect({ missingMediaReducedMotion, missingDataReducedMotion }).toEqual({
+      missingMediaReducedMotion: [],
+      missingDataReducedMotion: [],
+    });
+    for (const cssPath of ["src/ui/portrait-medallion.css", "src/ui/qa.css"]) {
+      const css = readFileSync(cssPath, "utf8");
+      expect(css, `${cssPath} media reduced-motion`).toContain(
+        "@media (prefers-reduced-motion: reduce)",
+      );
+      expect(css, `${cssPath} data reduced-motion`).toContain(':root[data-reduced-motion="on"]');
+      expect(css, `${cssPath} zero scale`).not.toMatch(/\bscale\s*\(/i);
+    }
+
+    // Milestone 623 / Track E19HZ: Pure zero-cycle headroom splits for travel-overlay-icons.ts
+    // & hud-hints-model.ts routed cleanly into ui-overlays.
+    expect(travelPartyCastIds).toBe(travelPartyCastIdsDirect);
+    expect(formatTravelPartyLabel).toBe(formatTravelPartyLabelDirect);
+    expect(travelSkipButtonLabel).toBe(travelSkipButtonLabelDirect);
+    expect(isTravelSkipKey).toBe(isTravelSkipKeyDirect);
+    expect(isTravelRepeatAbsorbKey).toBe(isTravelRepeatAbsorbKeyDirect);
+    const travelOverlayM623 = readFileSync("src/ui/travel-overlay.ts", "utf8");
+    const travelIconsM623 = readFileSync("src/ui/travel-overlay-icons.ts", "utf8");
+    expect(travelOverlayM623.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(travelIconsM623.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(travelIconsM623).not.toMatch(/from\s+["']\.\/travel-overlay["']/);
+    expect(travelIconsM623).toContain('svg.setAttribute("aria-hidden", "true")');
+    expect(stripComments(travelIconsM623)).not.toContain("<text");
+    expect(stripComments(travelIconsM623)).not.toMatch(/svgElement\(\s*["']text["']/);
+    expect(travelOverlayM623).toContain('from "./travel-overlay-icons"');
+    const matchedTravelIcons = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/travel-overlay-icons.ts"));
+    expect(matchedTravelIcons?.name).toBe("ui-overlays");
+
+    expect(hudHintKeys).toBe(hudHintKeysDirect);
+    expect(resolveHudHintVisibility).toBe(resolveHudHintVisibilityDirect);
+    expect(shouldShowLassoHint).toBe(shouldShowLassoHintDirect);
+    expect(isFacingPoint).toBe(isFacingPointDirect);
+    expect(resolveHudInteractHint).toBe(resolveHudInteractHintDirect);
+    const hudHintsM623 = readFileSync("src/ui/hud-hints.ts", "utf8");
+    const hudHintsModelM623 = readFileSync("src/ui/hud-hints-model.ts", "utf8");
+    expect(hudHintsM623.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(hudHintsModelM623.trimEnd().split("\n").length).toBeLessThan(110);
+    expect(hudHintsModelM623).not.toMatch(/from\s+["']\.\/hud-hints["']/);
+    expect(hudHintsModelM623).not.toMatch(
+      /\b(?:document|window|HTMLElement|Element)\b|from\s+["']\.\/dom["']/,
+    );
+    expect(hudHintsM623).toContain('from "./hud-hints-model"');
+    const matchedHudHintsModel = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/hud-hints-model.ts"));
+    expect(matchedHudHintsModel?.name).toBe("ui-overlays");
 
     expect(violations).toEqual([]);
   });

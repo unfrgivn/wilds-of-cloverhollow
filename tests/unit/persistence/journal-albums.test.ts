@@ -291,6 +291,17 @@ import {
   QUEST_FILTERS,
   SCENE_FILTERS,
 } from "../../../src/ui/journal-chronicle-quests";
+import {
+  CLUE_FILTERS as CLUE_FILTERS_DIRECT,
+  emptyClueFilterMessage as emptyClueFilterMessageDirect,
+  emptyQuestFilterMessage as emptyQuestFilterMessageDirect,
+  emptySceneFilterMessage as emptySceneFilterMessageDirect,
+  filterClueEntries as filterClueEntriesDirect,
+  filterQuestEntries as filterQuestEntriesDirect,
+  filterSceneEntries as filterSceneEntriesDirect,
+  QUEST_FILTERS as QUEST_FILTERS_DIRECT,
+  SCENE_FILTERS as SCENE_FILTERS_DIRECT,
+} from "../../../src/ui/journal-chronicle-filters";
 import { formatPuzzleCardSummary } from "../../../src/ui/journal-chronicle-puzzles";
 import {
   chronicleMaddieExpression,
@@ -3364,5 +3375,30 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/journal-hearts-card.ts"));
     expect(matchedHeartsCard?.name).toBe("ui-journal-modals");
+
+    // Milestone 623 / Track E19HZ: Pure zero-cycle, DOM-free headroom split for
+    // journal-chronicle-filters.ts routed cleanly into ui-journal-modals.
+    expect(QUEST_FILTERS).toBe(QUEST_FILTERS_DIRECT);
+    expect(CLUE_FILTERS).toBe(CLUE_FILTERS_DIRECT);
+    expect(SCENE_FILTERS).toBe(SCENE_FILTERS_DIRECT);
+    expect(filterQuestEntries).toBe(filterQuestEntriesDirect);
+    expect(emptyQuestFilterMessage).toBe(emptyQuestFilterMessageDirect);
+    expect(filterClueEntries).toBe(filterClueEntriesDirect);
+    expect(emptyClueFilterMessage).toBe(emptyClueFilterMessageDirect);
+    expect(filterSceneEntries).toBe(filterSceneEntriesDirect);
+    expect(emptySceneFilterMessage).toBe(emptySceneFilterMessageDirect);
+    const chronicleQuestsM623 = readFileSync("src/ui/journal-chronicle-quests.ts", "utf8");
+    const chronicleFiltersM623 = readFileSync("src/ui/journal-chronicle-filters.ts", "utf8");
+    expect(chronicleQuestsM623.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(chronicleFiltersM623.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(chronicleFiltersM623).not.toMatch(/from\s+["']\.\/journal-chronicle-quests["']/);
+    expect(chronicleFiltersM623).not.toMatch(
+      /\b(?:document|window)\b|from\s+["']\.\/dom["']/,
+    );
+    expect(chronicleQuestsM623).toContain('from "./journal-chronicle-filters"');
+    const matchedChronicleFilters = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/journal-chronicle-filters.ts"));
+    expect(matchedChronicleFilters?.name).toBe("ui-journal-modals");
   });
 });

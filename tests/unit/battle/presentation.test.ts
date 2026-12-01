@@ -4099,7 +4099,8 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         ),
       ).toBe("encore-sparkle");
 
-      // 8. Battle Drama haptic parity mapping (M625)
+      // 8. Battle Drama haptic parity mapping (M625 + M627)
+      expect(hapticForBattleDrama("encore-trophy")).toBe("celebrate");
       expect(hapticForBattleDrama("boss-phase2")).toBe("celebrate");
       expect(hapticForBattleDrama("ally-revive")).toBe("celebrate");
       expect(hapticForBattleDrama("encore-sparkle")).toBe("celebrate");
@@ -4112,10 +4113,75 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(hapticForBattleDrama("pet-cat")).toBeNull();
       expect(hapticForBattleDrama(null)).toBeNull();
 
-      // 9. Line-count & wiring gates: audio-sync.ts < 165 <= 265, tick-effects.ts <= 258 <= 265
+      // 9. Dream Encore Trophy audio trigger (top priority, reward -> battle:null & steady null)
+      // and Dream Encore Victory Card ARIA 1.2 progressbar, tooltip, continue prompt & kbd (M627)
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseBattle({ phase: "reward" }), encore: { bosses: {}, trophies: [] } },
+          { battle: null, encore: { bosses: {}, trophies: ["pip-star-token"] } },
+          world,
+        ),
+      ).toBe("encore-trophy");
+      expect(
+        battleDramaEffectForTick(
+          { battle: baseChef, encore: { bosses: {}, trophies: [] } },
+          { battle: phase2Chef, encore: { bosses: {}, trophies: ["pip-star-token"] } },
+          world,
+        ),
+      ).toBe("encore-trophy");
+      expect(
+        battleDramaEffectForTick(
+          { battle: null, encore: { bosses: {}, trophies: ["pip-star-token"] } },
+          { battle: null, encore: { bosses: {}, trophies: ["pip-star-token"] } },
+          world,
+        ),
+      ).toBeNull();
+
+      const encoreVictoryTs = readFileSync("src/ui/encore-victory.ts", "utf8");
+      const encoreVictoryCss = readFileSync("src/ui/encore-victory.css", "utf8");
+      expect(encoreVictoryTs.trimEnd().split("\n").length).toBeLessThan(180);
+      expect(encoreVictoryTs.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
+      expect(encoreVictoryTs).toContain("card.tabIndex = 0;");
+      expect(encoreVictoryTs).toContain('setAttribute(starsEl, "role", "progressbar");');
+      expect(encoreVictoryTs).toContain('setAttribute(starsEl, "aria-valuemin", "0");');
+      expect(encoreVictoryTs).toContain('setAttribute(starsEl, "aria-valuemax", "3");');
+      expect(encoreVictoryTs).toContain('setAttribute(starsEl, "aria-valuenow", "0");');
+      expect(encoreVictoryTs).toContain(
+        'setAttribute(starsEl, "aria-label", "Dream Encore stars earned");',
+      );
+      expect(encoreVictoryTs).toContain(
+        'setAttribute(starsEl, "aria-valuenow", String(view.stars));',
+      );
+      expect(encoreVictoryTs).toContain(
+        'setAttribute(starsEl, "aria-valuetext", `${view.stars}/3 stars`);',
+      );
+      expect(encoreVictoryTs).toContain(
+        "`${encoreVictoryAriaLabel(view)} — Click or press Enter to continue`",
+      );
+      expect(encoreVictoryTs).toContain('card.removeAttribute("title");');
+      expect(encoreVictoryTs).toContain('element("div", "encore-victory-continue", card)');
+      expect(encoreVictoryTs).toContain(
+        'setText(continueKbd, "Press Enter or Click to continue");',
+      );
+      expect(encoreVictoryTs).toContain('setText(continueTouch, "Tap to continue");');
+      expect(encoreVictoryTs).toContain('card.addEventListener("keydown"');
+      expect(encoreVictoryTs).toContain('event.key === "Enter" || event.key === " "');
+      expect(encoreVictoryCss).toContain(".encore-victory-continue {");
+      expect(encoreVictoryCss).toContain(':root[data-touch="on"] .encore-victory-continue-kbd');
+      expect(encoreVictoryCss).toContain(':root[data-touch="on"] .encore-victory-continue-touch');
+      expect(encoreVictoryCss).toContain("@media (max-height: 500px)");
+      expect(encoreVictoryCss).toContain("@media (forced-colors: active)");
+      expect(encoreVictoryCss).toContain("#6b9e56");
+      expect(encoreVictoryCss).toContain("@media (hover: hover) and (pointer: fine)");
+      expect(encoreVictoryCss).toContain("@media (prefers-reduced-motion: reduce)");
+      expect(encoreVictoryCss).toContain(':root[data-reduced-motion="on"]');
+      expect(encoreVictoryCss).toContain("-webkit-touch-callout: none");
+      expect(encoreVictoryCss).not.toMatch(/\bscale\s*\(/i);
+
+      // 10. Line-count & wiring gates: audio-sync.ts < 175 <= 265, tick-effects.ts <= 258 <= 265
       const audioSyncSrc = readFileSync("src/shell/audio-sync.ts", "utf8");
       const audioSyncLines = audioSyncSrc.trimEnd().split("\n").length;
-      expect(audioSyncLines).toBeLessThan(165);
+      expect(audioSyncLines).toBeLessThan(175);
       expect(audioSyncLines).toBeLessThanOrEqual(265);
       expect(audioSyncSrc).toContain("hapticForBattleDrama(drama)");
 

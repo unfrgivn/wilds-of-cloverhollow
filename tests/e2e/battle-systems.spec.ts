@@ -4133,4 +4133,207 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Dream Encore 3-Star Victory Trophy Card ARIA, continue prompt & encore-trophy fanfare",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const clearThreeStarMrPip = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        isTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "festival");
+        await page.evaluate(() => {
+          window.__cloverhollow?.settings.setTextSpeed("instant");
+          window.__cloverhollow?.settings.setGentleTiming(true);
+        });
+        const base = await readState(page);
+        const patched = serializeSave({
+          ...base,
+          xp: 1800,
+          party: base.party.map((member) => ({ ...member, xp: 1800 })),
+          encore: { bosses: {}, trophies: [] },
+        });
+        const imported = await page.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(imported).toBe(true);
+        await step(page, 2);
+
+        await walkToShrine(page);
+        await openShrineByDialogue(page);
+        const shrine = page.locator(".encore-shrine");
+        await expect(shrine).toBeVisible();
+
+        // Enable all 3 Star Challenges for a 3-Star Grand Encore against Mr. Pip.
+        await page.keyboard.press("Digit1");
+        await page.keyboard.press("Digit2");
+        await page.keyboard.press("Digit3");
+        await page.locator('[data-encore-boss="arcade-keeper"]').click();
+        await page.locator(".encore-launch").click();
+        await expect(shrine).toBeHidden();
+        await expect.poll(async () => (await readBattle(page)) !== null).toBe(true);
+
+        // Clear the 3-Star rematch with real KeyZ presses until phase === "reward".
+        let reachedReward = false;
+        for (let guard = 0; guard < 240; guard += 1) {
+          const battle = await readBattle(page);
+          if (battle === null) break;
+          if (battle.phase === "reward" && battle.revealed >= battle.message.length) {
+            reachedReward = true;
+            break;
+          }
+          await tapKey(page, "KeyZ", 2);
+        }
+        expect(reachedReward, `Reached Encore reward phase at ${width}x${height}`).toBe(true);
+        await step(page, 6);
+
+        const card = page.locator(".encore-victory-card");
+        await expect(card).toBeVisible();
+        await expect(card).toHaveAttribute("role", "status");
+        await expect(card).toHaveAttribute("aria-live", "polite");
+        await expect(card).toHaveAttribute("aria-atomic", "true");
+        await expect(card).toHaveAttribute("tabindex", "0");
+        await expect(card).toHaveAttribute("data-boss", "arcade-keeper");
+        await expect(card).toHaveAttribute("data-stars", "3");
+        await expect(card).toHaveAttribute("data-trophy", "new");
+        const expectedSummary =
+          "Mr. Pip soothed · 3 of 3 stars · +45 coins · New trophy: Golden Star Token Trophy";
+        await expect(card).toHaveAttribute("aria-label", expectedSummary);
+        await expect(card).toHaveAttribute(
+          "title",
+          `${expectedSummary} — Click or press Enter to continue`,
+        );
+
+        const stars = card.locator('.encore-victory-stars[role="progressbar"]');
+        await expect(stars).toBeVisible();
+        await expect(stars).toHaveAttribute("aria-valuemin", "0");
+        await expect(stars).toHaveAttribute("aria-valuemax", "3");
+        await expect(stars).toHaveAttribute("aria-valuenow", "3");
+        await expect(stars).toHaveAttribute("aria-valuetext", "3/3 stars");
+        await expect(stars).toHaveAttribute("aria-label", "3 of 3 Star Challenges cleared");
+
+        const continuePill = card.locator(".encore-victory-continue");
+        await expect(continuePill).toBeVisible();
+        const kbdText = continuePill.locator(".encore-victory-continue-kbd");
+        const touchText = continuePill.locator(".encore-victory-continue-touch");
+        if (isTouch) {
+          await expect(touchText).toBeVisible();
+          await expect(touchText).toHaveText("Tap to continue");
+          await expect(kbdText).toBeHidden();
+        } else {
+          await expect(kbdText).toBeVisible();
+          await expect(kbdText).toHaveText("Press Enter or Click to continue");
+          await expect(touchText).toBeHidden();
+        }
+
+        const medallions = card.locator(".encore-victory-portraits .portrait-medallion");
+        await expect(medallions.first()).toHaveAttribute("data-portrait-loaded", "true");
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".encore-victory-card");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+
+        const cardBox = await card.boundingBox();
+        const continueBox = await continuePill.boundingBox();
+        const dlgBox = await page.locator(".sticker-dialogue").boundingBox();
+        if (cardBox === null || continueBox === null || dlgBox === null) {
+          throw new Error(`Expected victory card/continue/dialogue boxes at ${width}x${height}`);
+        }
+        expect(cardBox.x).toBeGreaterThanOrEqual(0);
+        expect(cardBox.y).toBeGreaterThanOrEqual(0);
+        expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(width);
+        expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(height);
+        expect(continueBox.x).toBeGreaterThanOrEqual(cardBox.x);
+        expect(continueBox.y).toBeGreaterThanOrEqual(cardBox.y);
+        expect(continueBox.x + continueBox.width).toBeLessThanOrEqual(
+          cardBox.x + cardBox.width + 1,
+        );
+        expect(continueBox.y + continueBox.height).toBeLessThanOrEqual(
+          cardBox.y + cardBox.height + 1,
+        );
+        expect(
+          overlaps(cardBox, dlgBox),
+          `.encore-victory-card overlaps .sticker-dialogue at ${width}x${height}`,
+        ).toBe(false);
+
+        if (isTouch) {
+          const docOverflow = await page.evaluate(
+            (w) => document.documentElement.scrollWidth > w,
+            width,
+          );
+          expect(docOverflow).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(160);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        // Confirm via keyboard Enter on desktop card or tap on phone -> awards trophy + fanfare!
+        if (isTouch) {
+          await card.click();
+        } else {
+          await card.focus();
+          await expect(card).toBeFocused();
+          await page.keyboard.press("Enter");
+        }
+        await step(page, 6);
+
+        await expect(card).toBeHidden();
+        expect(await card.getAttribute("title")).toBeNull();
+        expect(await readBattle(page)).toBeNull();
+        const afterState = await readState(page);
+        expect(afterState.encore?.trophies ?? []).toContain("pip-star-token");
+        const effects = await page.evaluate(() => window.__cloverhollow?.sound.effects() ?? []);
+        expect(effects).toContain("encore-trophy");
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await clearThreeStarMrPip(
+          1280,
+          720,
+          "art/review/m627-encore-victory-card-1280.jpg",
+          false,
+        );
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await clearThreeStarMrPip(
+          874,
+          402,
+          "art/review/m627-encore-victory-card-874.jpg",
+          true,
+        );
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => {
+          window.__cloverhollow?.settings.setGentleTiming(false);
+          window.__cloverhollow?.save.clear();
+        });
+      }
+    },
+  );
 });

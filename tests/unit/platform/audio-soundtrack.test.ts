@@ -1109,7 +1109,7 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     },
   );
 
-  it("splits audio-cue-recipes-drama with zero cycles and 12-of-12 peak-safe fanfares (M625)",
+  it("splits audio-cue-recipes-drama with zero cycles and 13-of-13 peak-safe fanfares (M627)",
     () => {
       const matched = [...chunkGroups]
         .sort((a, b) => b.priority - a.priority)
@@ -1122,7 +1122,7 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       expect(dramaSrc).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+["']\.\/audio-recipes["']/m);
       expect(dramaSrc).toContain('import type { AudioRecipe } from "./audio-recipes";');
       expect(effectsSrc).toContain('from "./audio-cue-recipes-drama"');
-      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThan(115);
+      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(125);
       expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
       expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(235);
       expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
@@ -1140,8 +1140,9 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
         "counter-bell",
         "encore-sparkle",
         "treat-saver",
+        "encore-trophy",
       ] as const satisfies readonly DramaAudioEffect[];
-      expect(allDramaEffects).toHaveLength(12);
+      expect(allDramaEffects).toHaveLength(13);
       expect(Object.keys(dramaEffectRecipes).sort()).toEqual([...allDramaEffects].sort());
 
       const signatures = new Set<string>();
@@ -1161,7 +1162,7 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
         }
         signatures.add(`${recipe.length}:${freqs.join(",")}`);
       }
-      expect(signatures.size).toBe(12);
+      expect(signatures.size).toBe(13);
 
       const tonalFreqs = (effect: DramaAudioEffect): number[] =>
         effectRecipes[effect].flatMap((s) => (s.wave === "noise" ? [] : [s.frequency]));
@@ -1174,6 +1175,7 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       expect(tonalFreqs("counter-bell")).toEqual([880, 1318.51, 1760, 2637.02]);
       expect(tonalFreqs("encore-sparkle")).toEqual([698.46, 880, 1046.5, 1396.91]);
       expect(tonalFreqs("treat-saver")).toEqual([587.33, 739.99, 880, 1174.66]);
+      expect(tonalFreqs("encore-trophy")).toEqual([392, 493.88, 587.33, 739.99, 880, 1174.66]);
     },
   );
 });

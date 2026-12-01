@@ -5630,4 +5630,230 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke Journal NOTES party roster medallions (happy/worried) & supply/stat tooltips (M608)",
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedFullPartyJournal = async (target: typeof page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            gem_park: true,
+            sue_joined: true,
+            jordan_joined: true,
+          },
+        });
+        const baseMember = {
+          x: cur.player.x,
+          y: cur.player.y,
+          facing: "down" as const,
+          motion: { distance: 0, moving: false },
+          stillTicks: 0,
+          trail: [],
+        };
+        const byId = new Map(cur.party.map((member) => [member.id, member]));
+        const makeFriend = (id: string, life?: number) => {
+          const existing = byId.get(id);
+          return {
+            ...(existing ?? { id, ...baseMember, xp: 180 }),
+            xp: Math.max(existing?.xp ?? 0, 180),
+            ...(life === undefined ? {} : { life }),
+          };
+        };
+        const party = [
+          makeFriend("maddie"),
+          makeFriend("sue", 2),
+          makeFriend("jordan"),
+        ];
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            xp: Math.max(cur.xp, 180),
+            coins: Math.max(cur.coins, 42),
+            snacks: Math.max(cur.snacks, 4),
+            tickets: Math.max(cur.tickets, 12),
+            prizes: cur.prizes.length > 0 ? cur.prizes : ["frog-plush"],
+            party,
+            ink: nextInk,
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyJournalPartyMedallions = async (
+        target: typeof page,
+        viewportWidth: number,
+        expectedSize: number,
+        shotPath: string,
+      ): Promise<void> => {
+        const book = target.locator(".journal-book");
+        await expect(book).toBeVisible();
+        await expect(book).toHaveAttribute("data-journal-page", "notes");
+
+        // 1. Supply pill hover tooltips across Coins, Snacks, Gems, and Arcade Tickets.
+        await expect(book.locator('.journal-supply[data-supply="coins"]')).toHaveAttribute(
+          "title",
+          "Coins carried — spend at Cloverhollow shops & Workbench",
+        );
+        await expect(book.locator('.journal-supply[data-supply="snacks"]')).toHaveAttribute(
+          "title",
+          "Plain Snacks — share in battle or rest at Camp",
+        );
+        await expect(book.locator('.journal-supply[data-supply="gems"]')).toHaveAttribute(
+          "title",
+          "Open Rainbow Star Gem Ledger",
+        );
+        await expect(book.locator('.journal-tickets[data-supply="tickets"]')).toHaveAttribute(
+          "title",
+          "Arcade Tickets — win prizes at Cloverhollow Arcade",
+        );
+
+        // 2. All 4 party cards render circular medallions (happy vs worried) & stats tooltips.
+        const notesPage = book.locator(".journal-notes-page");
+        const cards = notesPage.locator(".journal-member");
+        await expect(cards).toHaveCount(4);
+
+        const expectedParty: readonly [string, string, "happy" | "worried"][] = [
+          ["fae", "Fae", "happy"],
+          ["maddie", "Maddie", "happy"],
+          ["sue", "Sue", "worried"],
+          ["jordan", "Jordan", "happy"],
+        ];
+        for (const [cast, name, expr] of expectedParty) {
+          const card = cards.filter({
+            has: target.locator(".journal-member-name", { hasText: name }),
+          });
+          await expect(card).toHaveCount(1);
+          const med = card.locator(
+            `.journal-member-portrait[data-cast="${cast}"][data-expression="${expr}"]`,
+          );
+          await expect(med).toBeVisible();
+          await expect(med).toHaveAttribute("data-portrait-loaded", "true");
+          const stats = card.locator(".journal-member-stats");
+          await expect(stats).toHaveAttribute(
+            "title",
+            new RegExp(`^${name} stats: Power \\d+ · Magic \\d+`),
+          );
+        }
+
+        // 3. Frame the party roster inside NOTES and verify zero clipping or horizontal overflow.
+        const fit = await notesPage.evaluate(
+          (pageEl, cfg) => {
+            const members = pageEl.querySelector<HTMLElement>(".journal-members");
+            if (members !== null) {
+              const pRect = pageEl.getBoundingClientRect();
+              const mRect = members.getBoundingClientRect();
+              pageEl.scrollTop += Math.max(0, mRect.top - pRect.top - 6);
+            }
+            const heads = Array.from(pageEl.querySelectorAll<HTMLElement>(".journal-member-head"));
+            const portraits = Array.from(
+              pageEl.querySelectorAll<HTMLElement>(".journal-member-portrait"),
+            );
+            const pRect = pageEl.getBoundingClientRect();
+            return {
+              docOverflow: document.documentElement.scrollWidth > cfg.vw,
+              pageOverflow: pageEl.scrollWidth - pageEl.clientWidth,
+              membersOverflow: members === null ? -1 : members.scrollWidth - members.clientWidth,
+              maxHeadOverflow: heads.reduce(
+                (max, el) => Math.max(max, el.scrollWidth - el.clientWidth),
+                0,
+              ),
+              allHeadsInsideRight: heads.every(
+                (el) => el.getBoundingClientRect().right <= pRect.right + 1,
+              ),
+              portraitSizes: portraits.map((el) => Math.round(el.getBoundingClientRect().width)),
+            };
+          },
+          { vw: viewportWidth },
+        );
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.pageOverflow).toBeLessThanOrEqual(1);
+        expect(fit.membersOverflow).toBeLessThanOrEqual(1);
+        expect(fit.maxHeadOverflow).toBeLessThanOrEqual(1);
+        expect(fit.allHeadsInsideRight).toBe(true);
+        expect(fit.portraitSizes).toEqual([
+          expectedSize,
+          expectedSize,
+          expectedSize,
+          expectedSize,
+        ]);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: shotPath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      };
+
+      // Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+      await seedFullPartyJournal(page);
+      await press(page, "j");
+      await verifyJournalPartyMedallions(
+        page,
+        1280,
+        28,
+        "art/review/m608-journal-party-medallions-1280.jpg",
+      );
+
+      // Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "woods");
+        await seedFullPartyJournal(phonePage);
+        const menuBox = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBox === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBox.x + menuBox.width / 2,
+          menuBox.y + menuBox.height / 2,
+        );
+        await step(phonePage, 2);
+        await verifyJournalPartyMedallions(
+          phonePage,
+          874,
+          22,
+          "art/review/m608-journal-party-medallions-874.jpg",
+        );
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

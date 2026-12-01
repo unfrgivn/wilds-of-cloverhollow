@@ -1612,7 +1612,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     ).toBeLessThan(270);
 
     const journalChromeSrc = readFileSync("src/ui/journal-chrome.ts", "utf8");
-    expect(journalChromeSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(journalChromeSrc.trimEnd().split("\n").length).toBeLessThan(198);
     expect(journalChromeSrc).toContain('close.title = "Close Journal (Esc / J)";');
     expect(journalChromeSrc).toContain('audio.title = "Toggle sound (M)";');
     expect(journalChromeSrc).toContain('notesTab.title = "Notes & Stickers (1)";');

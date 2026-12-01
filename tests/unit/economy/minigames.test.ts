@@ -92,6 +92,8 @@ import {
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
 import * as clawCore from "../../../src/core/claw";
 import * as clawViewCore from "../../../src/core/claw-view";
+import * as fishCore from "../../../src/core/fish";
+import * as fishViewCore from "../../../src/core/fish-view";
 import * as tacoCore from "../../../src/core/taco";
 import * as tacoViewCore from "../../../src/core/taco-view";
 import { clawGalleryStates, clawGalleryView } from "../../../src/dev/claw-gallery";
@@ -1989,5 +1991,18 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(fishSrc).toContain('setAttribute(root, "aria-valuetext", progressText)');
     expect(fishSrc).toContain('setAttribute(powerTrack, "role", "progressbar")');
     expect(fishSrc).toContain('setAttribute(reelProgressTrack, "role", "progressbar")');
+
+    // Milestone 587: pure zero-cycle fish-view.ts headroom split in core-engine.
+    expect(fishCore.fishView).toBe(fishViewCore.fishView);
+    const fishCoreSrc = readFileSync("src/core/fish.ts", "utf8");
+    const fishViewSrc = readFileSync("src/core/fish-view.ts", "utf8");
+    expect(fishCoreSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(fishViewSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(fishViewSrc).not.toMatch(/from\s+["']\.\/fish["']/);
+    expect(fishCoreSrc).toContain('from "./fish-view"');
+    const matchedFishView = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/fish-view.ts"));
+    expect(matchedFishView?.name).toBe("core-engine");
   });
 });

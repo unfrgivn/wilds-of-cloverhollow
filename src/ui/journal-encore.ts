@@ -7,8 +7,8 @@ import {
 } from "./journal-encore-art";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
-  stepToolbarButtonFocus,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex, stepToolbarButtonFocus,
 } from "./journal-nav";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
@@ -227,19 +227,16 @@ export function createJournalEncoreCase(options?: {
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     if (isModalActivateKey(event) && document.activeElement === closeBtn) {
       stop(); close(); return true;
     }
-    if (noMod && (event.code === "BracketLeft" || event.code === "BracketRight" ||
-      key === "[" || key === "]")) {
-      stop();
-      if (!event.repeat) {
-        const delta: -1 | 1 = event.code === "BracketLeft" || key === "[" ? -1 : 1;
-        selectFilter(stepEncoreCaseFilter(activeFilter, delta), true);
-      }
-      return true;
+    if (event.repeat && noMod && !event.shiftKey &&
+      (event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
+    const filterDelta = modalBracketDelta(event);
+    if (filterDelta !== 0) {
+      stop(); selectFilter(stepEncoreCaseFilter(activeFilter, filterDelta), true); return true;
     }
     const digitIdx = modalDigitIndex(event, ENCORE_CASE_FILTERS.length);
     const digitFilter = digitIdx === -1 ? undefined : ENCORE_CASE_FILTERS[digitIdx];

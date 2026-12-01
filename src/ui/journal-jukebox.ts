@@ -1,8 +1,8 @@
 import "./journal-jukebox.css";
 import { setAttribute } from "./dom";
 import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
-  stepToolbarButtonFocus,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex, stepToolbarButtonFocus,
 } from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
@@ -172,9 +172,10 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const key = event.key;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
-      : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
-    if (filterDelta !== 0) { stop(); if (!event.repeat) stepTab(filterDelta); return true; }
+    if (event.repeat && noMod && !event.shiftKey &&
+      (event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
+    const filterDelta = modalBracketDelta(event);
+    if (filterDelta !== 0) { stop(); stepTab(filterDelta); return true; }
     const digitIdx = modalDigitIndex(event, filterBtns.length);
     const digitTarget = digitIdx === -1 ? undefined : filterBtns[digitIdx];
     if (digitTarget !== undefined) {

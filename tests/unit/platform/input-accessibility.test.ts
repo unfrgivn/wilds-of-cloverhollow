@@ -78,9 +78,15 @@ import {
 import {
   bindOverworldPointerSteer,
   computeOverworldSteer,
+  DEFAULT_OVERWORLD_DEAD_RADIUS,
+  DEFAULT_OVERWORLD_RAMP_RADIUS,
+  isOverworldGroundTap,
+  isOverworldTap,
+  photoModePointerAction,
   type OverworldPointerEvent,
   type OverworldPointerTarget,
 } from "../../../src/shell/overworld-pointer";
+import * as overworldPointerMathMod from "../../../src/shell/overworld-pointer-math";
 import { battleDefeatDigitChoice } from "../../../src/ui/battle-defeat";
 import type { DiscoveryCardOverlay } from "../../../src/ui/discovery-card";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
@@ -1997,6 +2003,65 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       .toBeLessThanOrEqual(285);
     expect(readFileSync("src/ui/journal-gems-ledger.ts", "utf8").trimEnd().split("\n").length)
       .toBeLessThan(220);
+
+    // Milestone 587 / Track E19HK: Permanent 14-of-14 (100%) Journal modal modalBracketDelta
+    // Shift-safe [/] closure + pure zero-cycle overworld-pointer-math.ts headroom split.
+    const bracketDeltaJournalModals = [
+      "src/ui/journal-badges.ts",
+      "src/ui/journal-bestiary.ts",
+      "src/ui/journal-cast.ts",
+      "src/ui/journal-chronicle.ts",
+      "src/ui/journal-encore.ts",
+      "src/ui/journal-gems-ledger.ts",
+      "src/ui/journal-hearts.ts",
+      "src/ui/journal-jukebox.ts",
+      "src/ui/journal-postcards.ts",
+      "src/ui/journal-ribbons.ts",
+      "src/ui/journal-skill-book.ts",
+      "src/ui/journal-weather.ts",
+      "src/ui/journal-world-atlas.ts",
+      "src/ui/journal-arcade.ts",
+    ];
+    expect(new Set(bracketDeltaJournalModals).size).toBe(14);
+    for (const modalFile of bracketDeltaJournalModals) {
+      const src = readFileSync(modalFile, "utf8");
+      expect(src, `${modalFile} wires modalBracketDelta(event)`).toContain(
+        "modalBracketDelta(event)",
+      );
+    }
+    for (const closedModal of [
+      "src/ui/journal-encore.ts",
+      "src/ui/journal-jukebox.ts",
+      "src/ui/journal-ribbons.ts",
+    ]) {
+      const src = readFileSync(closedModal, "utf8");
+      expect(src, `${closedModal} absorbs held unshifted brackets`).toContain(
+        "if (event.repeat && noMod && !event.shiftKey &&",
+      );
+      expect(src, `${closedModal} avoids raw key === "[" check`).not.toContain('key === "["');
+    }
+    expect(readFileSync("src/ui/journal-encore.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(275);
+    expect(readFileSync("src/ui/journal-jukebox.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThan(240);
+    expect(readFileSync("src/ui/journal-ribbons.ts", "utf8").trimEnd().split("\n").length)
+      .toBeLessThanOrEqual(285);
+
+    expect(DEFAULT_OVERWORLD_DEAD_RADIUS)
+      .toBe(overworldPointerMathMod.DEFAULT_OVERWORLD_DEAD_RADIUS);
+    expect(DEFAULT_OVERWORLD_RAMP_RADIUS)
+      .toBe(overworldPointerMathMod.DEFAULT_OVERWORLD_RAMP_RADIUS);
+    expect(photoModePointerAction).toBe(overworldPointerMathMod.photoModePointerAction);
+    expect(computeOverworldSteer).toBe(overworldPointerMathMod.computeOverworldSteer);
+    expect(isOverworldTap).toBe(overworldPointerMathMod.isOverworldTap);
+    expect(isOverworldGroundTap).toBe(overworldPointerMathMod.isOverworldGroundTap);
+    const overworldPointerSrc = readFileSync("src/shell/overworld-pointer.ts", "utf8");
+    const overworldPointerMathSrc = readFileSync("src/shell/overworld-pointer-math.ts", "utf8");
+    expect(overworldPointerSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(overworldPointerMathSrc.trimEnd().split("\n").length).toBeLessThan(115);
+    expect(overworldPointerMathSrc).not.toMatch(/from\s+["']\.\/overworld-pointer["']/);
+    expect(overworldPointerMathSrc).not.toMatch(/\b(window|document|HTMLElement|Element)\b/);
+    expect(overworldPointerSrc).toContain('from "./overworld-pointer-math"');
 
     expect(violations).toEqual([]);
   });

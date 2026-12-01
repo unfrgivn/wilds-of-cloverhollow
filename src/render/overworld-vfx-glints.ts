@@ -1,6 +1,7 @@
 import {
   activeBlessingEffects, type Area, type Point, type PresentCritter, type State, type World,
 } from "../core";
+import { PETTABLE_IDS } from "../core/rest";
 import { interpolatePoint } from "./camera";
 
 export type BackdropTransform = {
@@ -19,7 +20,7 @@ type OverworldRoamerEmote = {
 
 type OverworldCalmEmote = { x: number; y: number; height: number; index: number };
 type OverworldNapEmote = {
-  x: number; y: number; height: number; stillTicks: number; index: number;
+  id: string; x: number; y: number; height: number; stillTicks: number; index: number;
 };
 
 const STAR_GEM_KNOT_VARIABLES: Readonly<Record<string, string>> = {
@@ -206,7 +207,7 @@ export function computeOverworldEmoteInputs(
   });
   const nappingMembers: OverworldNapEmote[] = [];
   state.party.forEach((member, index) => {
-    if (member.id !== "maddie") return;
+    if (!PETTABLE_IDS.has(member.id)) return;
     const content = world.party[member.id];
     if (content === undefined) return;
     const prevMember = previousState?.party.find((item) => item.id === member.id);
@@ -214,7 +215,8 @@ export function computeOverworldEmoteInputs(
       ? interpolatePoint(prevMember, member, alpha)
       : member;
     nappingMembers.push({
-      x: pos.x, y: pos.y, height: content.box.height, stillTicks: member.stillTicks, index,
+      id: member.id, x: pos.x, y: pos.y, height: content.box.height,
+      stillTicks: member.stillTicks, index,
     });
   });
   return { roamers, calmedCritters, nappingMembers };

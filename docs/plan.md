@@ -20284,5 +20284,41 @@ Sound follow-ups from Milestone 37:
   `overworld-traversal`, and 35/35 Chromium `journal-map` + `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 641: 4-of-4 Pettable Animal Companion Cozy Staggered Nap `"Zzz"` Bubbles & Dreamy Snooze Pose (`src/render/overworld-vfx-glints.ts`, `src/render/overworld-emotes.ts`, `src/render/companion-weather-idle.ts`, `src/render/entity-party-render.ts`) + Storybook Dialogue Advance Hover Tooltips (`src/ui/sticker.ts`) + Unsigned iOS Device Build **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **205th consecutive JRPG craft milestone** by bringing Fae's 3 adopted
+  Sanctuary animal companions (`pond-pup`, `acorn-squirrel`, `ribbon-bunny`) into full
+  living-pet nap parity with Maddie while closing desktop hover tooltips across the
+  Storybook Dialogue Box and certifying the unsigned iOS device build:
+  - **4-of-4 Pettable Animal Companion Naps (`overworld-vfx-glints.ts` `223`,
+    `overworld-emotes.ts` `159`, `companion-weather-idle.ts` `170`,
+    `entity-party-render.ts` `137`):** widened `computeOverworldEmoteInputs` to ALL 4
+    `PETTABLE_IDS` (preserving Maddie-only `maddieNapping` NPC-chatter suppression), added
+    pure `animalCompanionNapPose` (soft snooze breathing for adopted pets at `stillTicks >=
+    240`, static settled `rotation: 0` under Reduced Motion, suppressing `skyPlay` while
+    napping), and verified staggered `'zZ'` sleep bubbles cleanly across Maddie, Pond Pup,
+    and Ribbon Bunny via `vision` (reusing the existing 24-sprite `emotes` pool with zero
+    new Pixi containers or idle draw calls).
+  - **Storybook Dialogue Advance Tooltips (`src/ui/sticker.ts` shrunk `259 -> 240`):**
+    added hover `title` on `.dialogue-advance-tap`, `.sticker-advance`, and zero-churn
+    clickable `.sticker-dialogue` (cleared cleanly during choices and on `hide()`) with
+    zero CSS/pixel changes (`dialogue-choices-chromium-darwin.png` 100.000% untouched!).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/render-camera.test.ts`,
+  `tests/unit/story/npcs-cutscenes.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts` + `tests/e2e/dialogue-cutscenes.spec.ts`,
+  review capture strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review
+  capture `art/review/m640-pet-companion-naps-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 423 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.23 kB`, max non-vendor
+  `435.09 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), `just ios-device-build`
+  (`Release-iphoneos/App.app`), 30/30 Chromium & WebKit `overworld-traversal` +
+  `dialogue-cutscenes`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot
+  diffs, `0` dirtied review shots).
+
 
 

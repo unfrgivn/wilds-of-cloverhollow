@@ -1,3 +1,4 @@
+import { PETTABLE_IDS } from "../core/rest";
 import { weatherBiomeForArea, type CozyWeatherKind } from "../core/weather";
 import type { MotionPose } from "./motion";
 
@@ -149,4 +150,21 @@ export function companionWeatherIdleReaction(
     (((safeTick - offset) % SKY_PLAY_CYCLE_TICKS) + SKY_PLAY_CYCLE_TICKS) % SKY_PLAY_CYCLE_TICKS;
   if (phase >= SKY_PLAY_WINDOW_TICKS) return null;
   return buildReactionFrame(memberId, kind, (phase + 0.5) / SKY_PLAY_WINDOW_TICKS);
+}
+
+const NAP_STILL_TICKS = 240;
+
+/** Cozy settled snooze pose for adopted animal companions once `stillTicks >= 240`. */
+export function animalCompanionNapPose(
+  memberId: string, stillTicks: number, tick: number, reducedMotion: boolean,
+): MotionPose | null {
+  if (memberId === "maddie" || !PETTABLE_IDS.has(memberId) || stillTicks < NAP_STILL_TICKS) {
+    return null;
+  }
+  if (reducedMotion) return { offsetX: 0, offsetY: 2.5, scaleX: 1.04, scaleY: 0.94, rotation: 0 };
+  const breath = Math.sin(tick * 0.055);
+  return {
+    offsetX: 0, offsetY: 2.5 + 0.6 * breath,
+    scaleX: 1.045 + 0.022 * breath, scaleY: 0.935 - 0.018 * breath, rotation: 0,
+  };
 }

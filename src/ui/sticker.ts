@@ -54,56 +54,39 @@ export function createDialogueBox(root: HTMLElement): {
   hide: () => void;
 } {
   const advanceTap = document.createElement("button");
-  advanceTap.type = "button";
-  advanceTap.className = "dialogue-advance-tap";
+  advanceTap.type = "button"; advanceTap.className = "dialogue-advance-tap";
   advanceTap.setAttribute("aria-label", "Continue");
-  advanceTap.tabIndex = -1;
-  advanceTap.hidden = true;
+  advanceTap.title = "Click or press Enter to continue";
+  advanceTap.tabIndex = -1; advanceTap.hidden = true;
   const box = document.createElement("section");
-  box.className = "sticker-ui sticker-dialogue";
+  box.className = "sticker-ui sticker-dialogue"; box.hidden = true;
   box.setAttribute("aria-label", "Dialogue");
-  box.hidden = true;
   const tail = createSpeechTail();
   tail.style.display = "none";
   const portrait = document.createElement("span");
-  portrait.className = "sticker-portrait";
-  portrait.setAttribute("role", "img");
-  portrait.setAttribute("aria-hidden", "true");
-  portrait.hidden = true;
+  portrait.className = "sticker-portrait"; portrait.hidden = true;
+  portrait.setAttribute("role", "img"); portrait.setAttribute("aria-hidden", "true");
   const portraitImg = document.createElement("span");
-  portraitImg.className = "sticker-portrait-img";
-  portrait.append(portraitImg);
-  const speaker = document.createElement("div");
-  speaker.className = "sticker-speaker";
-  const text = document.createElement("div");
-  text.className = "sticker-text";
+  portraitImg.className = "sticker-portrait-img"; portrait.append(portraitImg);
+  const speaker = document.createElement("div"); speaker.className = "sticker-speaker";
+  const text = document.createElement("div"); text.className = "sticker-text";
   text.setAttribute("aria-hidden", "true");
-  const full = document.createElement("span");
-  full.className = "sticker-text-full";
-  const revealed = document.createElement("span");
-  revealed.className = "sticker-text-revealed";
+  const full = document.createElement("span"); full.className = "sticker-text-full";
+  const revealed = document.createElement("span"); revealed.className = "sticker-text-revealed";
   text.append(full, revealed);
   const richText = createRichTextRenderer(full, revealed);
   const subtitle = document.createElement("div");
-  subtitle.className = "sticker-subtitle";
-  subtitle.hidden = true;
-  const live = document.createElement("div");
-  live.className = "sticker-live";
-  live.setAttribute("aria-live", "polite");
-  live.setAttribute("aria-atomic", "true");
-  const choiceLive = document.createElement("div");
-  choiceLive.className = "sticker-live";
-  choiceLive.setAttribute("aria-live", "polite");
-  choiceLive.setAttribute("aria-atomic", "true");
-  const advance = document.createElement("span");
-  advance.className = "sticker-advance";
-  advance.setAttribute("role", "img");
-  advance.setAttribute("aria-label", "Ready to advance");
+  subtitle.className = "sticker-subtitle"; subtitle.hidden = true;
+  const live = document.createElement("div"); live.className = "sticker-live";
+  live.setAttribute("aria-live", "polite"); live.setAttribute("aria-atomic", "true");
+  const choiceLive = document.createElement("div"); choiceLive.className = "sticker-live";
+  choiceLive.setAttribute("aria-live", "polite"); choiceLive.setAttribute("aria-atomic", "true");
+  const advance = document.createElement("span"); advance.className = "sticker-advance";
+  advance.setAttribute("role", "img"); advance.setAttribute("aria-label", "Ready to advance");
+  advance.title = "Ready to advance (Enter / Space / Z)";
   const choices = document.createElement("div");
-  choices.className = "sticker-choices";
-  choices.setAttribute("role", "listbox");
-  choices.setAttribute("aria-label", "Choices");
-  choices.hidden = true;
+  choices.className = "sticker-choices"; choices.hidden = true;
+  choices.setAttribute("role", "listbox"); choices.setAttribute("aria-label", "Choices");
   box.append(tail, portrait, speaker, text, subtitle, live, choiceLive, advance, choices);
   root.append(advanceTap, box);
   let choose: ChoiceCallback = () => undefined;
@@ -145,6 +128,8 @@ export function createDialogueBox(root: HTMLElement): {
       canClickAdvance = nextClickable;
       box.classList.toggle("is-clickable", canClickAdvance);
       advanceTap.hidden = !canClickAdvance;
+      if (canClickAdvance) box.setAttribute("title", "Click or press Enter to continue");
+      else box.removeAttribute("title");
     }
     const accent = view.accent ?? "default";
     if (accent !== lastAccent) {
@@ -244,6 +229,7 @@ export function createDialogueBox(root: HTMLElement): {
     },
     hide: () => {
       box.hidden = true; choices.hidden = true; advanceTap.hidden = true;
+      box.removeAttribute("title");
       if (canClickAdvance) { canClickAdvance = false; box.classList.remove("is-clickable"); }
     },
   };

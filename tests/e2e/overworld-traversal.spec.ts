@@ -1402,4 +1402,121 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "all adopted animal companions snooze with staggered Zzz bubbles beside Maddie & wake on move",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-weather-mode");
+        localStorage.removeItem("CapacitorStorage.cloverhollow-weather");
+      });
+
+      const seeded = await page.evaluate(async () => {
+        const isObj = (v: unknown): v is Record<string, unknown> =>
+          typeof v === "object" && v !== null && !Array.isArray(v);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return false;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return false;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return false;
+        const st = payload.state;
+        if (typeof st.ink !== "string") return false;
+        const inkObj: unknown = JSON.parse(st.ink);
+        if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+        inkObj.variablesState.ate_breakfast = true;
+        inkObj.variablesState.club_open = true;
+        inkObj.variablesState.pup_friend = true;
+        inkObj.variablesState.pup_with_me = true;
+        inkObj.variablesState.bunny_friend = true;
+        inkObj.variablesState.bunny_with_me = true;
+        st.ink = JSON.stringify(inkObj);
+        st.area = "park";
+        st.tick = 2;
+        st.player = { x: 840, y: 690 };
+        st.facing = "right";
+        st.dialogue = null;
+        st.wild = [];
+        delete st.cutscene;
+        st.party = [
+          {
+            id: "maddie",
+            xp: 0,
+            x: 780,
+            y: 690,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [{ x: 780, y: 690 }, { x: 840, y: 690 }],
+          },
+          {
+            id: "pond-pup",
+            xp: 0,
+            x: 720,
+            y: 690,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [{ x: 720, y: 690 }, { x: 780, y: 690 }],
+          },
+          {
+            id: "ribbon-bunny",
+            xp: 0,
+            x: 660,
+            y: 690,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [{ x: 660, y: 690 }, { x: 720, y: 690 }],
+          },
+        ];
+        const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+        return res === true;
+      });
+      expect(seeded).toBe(true);
+
+      // Stand still for 280 ticks (> 4s settle + nap threshold) so all 3 pets drift off to nap.
+      await step(page, 280);
+      const napping = await readState(page);
+      expect(napping.area).toBe("park");
+      expect(napping.party.map((m) => m.id)).toEqual(["maddie", "pond-pup", "ribbon-bunny"]);
+      for (const member of napping.party) {
+        expect(member.stillTicks).toBeGreaterThanOrEqual(240);
+      }
+      const napInfo = await renderInfo(page);
+      expect(napInfo.party.find((m) => m.id === "maddie")?.animation).toBe("pose_nap");
+      expect(napInfo.microDelights.activeCompanionSkyPlays).toBe(0);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m640-pet-companion-naps-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // Real key movement wakes Fae and all napping animal companions immediately.
+      await hold(page, "ArrowRight", 42);
+      const awake = await readState(page);
+      for (const member of awake.party) {
+        expect(member.stillTicks).toBeLessThan(240);
+      }
+      const awakeInfo = await renderInfo(page);
+      expect(awakeInfo.party.find((m) => m.id === "maddie")?.animation).not.toBe("pose_nap");
+      expect(errors).toEqual([]);
+    },
+  );
 });

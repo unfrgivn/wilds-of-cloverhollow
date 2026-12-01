@@ -123,6 +123,7 @@ import {
 } from "../../../src/render/npc-life-draw";
 import { computePromptScreenView } from "../../../src/render/view-projections";
 import { clampChatterPosition } from "../../../src/ui/npc-chatter";
+import { createDialogueBox } from "../../../src/ui/sticker";
 import { chunkGroups } from "../../../vite.config";
 
 const content = loadContent();
@@ -934,4 +935,134 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       expect(cutsceneMathFxSrc).not.toContain("pixi.js");
       expect(cutsceneMathFxSrc).not.toMatch(/\b(?:document|window)\b/);
     });
+
+  it("sets dialogue advance hover tooltips on click-to-advance and clears on choices/hide", () => {
+    class MiniNode {
+      className = "";
+      hidden = false;
+      tabIndex = -1;
+      type = "";
+      disabled = false;
+      textContent: string | null = "";
+      style = { display: "", setProperty: () => undefined };
+      dataset: Record<string, string> = {};
+      private readonly attrs = new Map<string, string>();
+      private readonly classes = new Set<string>();
+      readonly nodes: MiniNode[] = [];
+      parent: MiniNode | null = null;
+      readonly classList = {
+        add: (...names: string[]) => { for (const n of names) this.classes.add(n); },
+        remove: (...names: string[]) => { for (const n of names) this.classes.delete(n); },
+        toggle: (name: string, force?: boolean) => {
+          const next = force ?? !this.classes.has(name);
+          if (next) this.classes.add(name);
+          else this.classes.delete(name);
+          return next;
+        },
+      };
+      get children(): { length: number; item: (i: number) => MiniNode | null } {
+        return {
+          length: this.nodes.length,
+          item: (i: number): MiniNode | null => this.nodes[i] ?? null,
+        };
+      }
+      get title(): string { return this.attrs.get("title") ?? ""; }
+      set title(value: string) { this.attrs.set("title", value); }
+      get lastElementChild(): MiniNode | null { return this.nodes.at(-1) ?? null; }
+      setAttribute(name: string, value: string): void { this.attrs.set(name, value); }
+      getAttribute(name: string): string | null { return this.attrs.get(name) ?? null; }
+      removeAttribute(name: string): void { this.attrs.delete(name); }
+      hasAttribute(name: string): boolean { return this.attrs.has(name); }
+      append(...items: (MiniNode | string)[]): void {
+        for (const item of items) {
+          if (item instanceof MiniNode) {
+            item.parent = this;
+            this.nodes.push(item);
+          }
+        }
+      }
+      replaceChildren(): void { this.nodes.length = 0; }
+      remove(): void {
+        if (this.parent === null) return;
+        const idx = this.parent.nodes.indexOf(this);
+        if (idx >= 0) this.parent.nodes.splice(idx, 1);
+        this.parent = null;
+      }
+      addEventListener(): void { /* no-op */ }
+    }
+    class MiniButton extends MiniNode {}
+
+    const created: MiniNode[] = [];
+    const prevDocument = globalThis.document;
+    const prevButton = globalThis.HTMLButtonElement;
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        createElement: (tag: string) => {
+          const node = tag === "button" ? new MiniButton() : new MiniNode();
+          created.push(node);
+          return node;
+        },
+        createElementNS: () => new MiniNode(),
+        createTextNode: (text: string) => text,
+      },
+    });
+    Object.defineProperty(globalThis, "HTMLButtonElement", {
+      configurable: true,
+      value: MiniButton,
+    });
+
+    try {
+      const root = document.createElement("div");
+      const dialogue = createDialogueBox(root);
+      const findByClass = (token: string): MiniNode => {
+        const hit = created.find((n) => n.className.split(/\s+/).includes(token));
+        if (hit === undefined) throw new Error(`Missing dialogue node .${token}`);
+        return hit;
+      };
+      const advanceTap = findByClass("dialogue-advance-tap");
+      const box = findByClass("sticker-dialogue");
+      const advance = findByClass("sticker-advance");
+
+      expect(advanceTap.title).toBe("Click or press Enter to continue");
+      expect(advance.title).toBe("Ready to advance (Enter / Space / Z)");
+      expect(box.hasAttribute("title")).toBe(false);
+
+      // Clickable line sets desktop hover title on .sticker-dialogue.
+      dialogue.render({
+        speaker: "Fae", text: "Morning sun over Cloverhollow.", revealed: 30,
+        choices: [], selected: -1, canAdvance: true,
+      });
+      expect(box.getAttribute("title")).toBe("Click or press Enter to continue");
+      expect(advanceTap.hidden).toBe(false);
+
+      // Showing choices disables click-to-advance and removes title cleanly.
+      dialogue.render({
+        speaker: "Fae", text: "Where to next?", revealed: 14,
+        choices: [{ text: "Meadow Park" }, { text: "Bubblegum Bay" }],
+        selected: 0, canAdvance: false,
+      });
+      expect(box.hasAttribute("title")).toBe(false);
+      expect(advanceTap.hidden).toBe(true);
+
+      // Returning to clickable line restores title; hide() clears it cleanly.
+      dialogue.render({
+        speaker: "Maddie", text: "Purr!", revealed: 5,
+        choices: [], selected: -1, canAdvance: true,
+      });
+      expect(box.getAttribute("title")).toBe("Click or press Enter to continue");
+      dialogue.hide();
+      expect(box.hidden).toBe(true);
+      expect(box.hasAttribute("title")).toBe(false);
+    } finally {
+      Object.defineProperty(globalThis, "document", { configurable: true, value: prevDocument });
+      Object.defineProperty(globalThis, "HTMLButtonElement", {
+        configurable: true, value: prevButton,
+      });
+    }
+
+    const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
+    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
+    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(256);
+  });
 });

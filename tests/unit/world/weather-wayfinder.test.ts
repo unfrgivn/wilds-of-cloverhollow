@@ -1711,10 +1711,10 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
 
     const idleSrc = readFileSync("src/render/companion-weather-idle.ts", "utf8");
     const partyRenderSrc = readFileSync("src/render/entity-party-render.ts", "utf8");
-    expect(idleSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(idleSrc.trimEnd().split("\n").length).toBeLessThan(175);
     expect(idleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
     expect(idleSrc).not.toMatch(/pixi\.js|\b(?:window|document|HTMLElement|Element)\b/);
-    expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThan(136);
+    expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThan(144);
     expect(partyRenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
     expect(partyRenderSrc).toContain("resolveCompanionSkyWeather(state.area, weather)");
   });

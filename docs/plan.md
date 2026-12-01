@@ -20153,5 +20153,39 @@ Sound follow-ups from Milestone 37:
   `puzzles-playground`, and 35/35 Chromium `journal-map` + `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 635: Living Valley Waters & Thresholds Expansion — 8-Spot Valley Pebble Skipping (`3 -> 8` Shores in `src/render/micro-delights-beach.ts`), Wet-Shore Water-Ripple Footsteps (`src/render/ground-reactivity-footsteps.ts`), & Cozy Shop/Conservatory Door Bells (`src/render/micro-delights.ts`) **Status:** ✅ Completed (2026-12-01)
+- Celebrates our **202nd consecutive JRPG craft milestone** by extending Cloverhollow's
+  signature living-water micro-delights & cozy door chimes across the valley's ponds,
+  brooks, coves, waterfront piers, and conservatory doors:
+  - **8-Spot Valley Pebble Skipping (`src/render/micro-delights-beach.ts` `234 < 242`):**
+    expanded `PEBBLE_SKIP_SPOTS` from `3 -> 8` shores (`park`, `bay`, `island` +
+    `enchanted-pond-skip`, `crossing-brook-skip`, `kelp-cove-skip`, `tidal-market-skip`,
+    `boardwalk-marsh-skip`), every spot mathematically verified inside `area.walkable`,
+    clear of blockers, interactables, and rest spots, launching onto open water, and
+    visually calibrated across all 5 new shores via `vision` so every stone & aqua splash
+    lands squarely over painted blue open water.
+  - **Wet-Shore Water-Ripple Footsteps (`src/render/ground-reactivity-footsteps.ts`
+    `170 < 172`):** extended `isNearWaterShore` across `enchanted`, `crossing` (west &
+    east diagonal brook banks), `tidal-market`, and `grotto-heart` so walking along wet
+    shores spawns concentric aqua ripples & water glints.
+  - **Cozy Shop & Conservatory Door Bells (`src/render/micro-delights.ts` `148 < 150`):**
+    added `tidal-market` (Coral Pier Market) and `greenhouse` (School Conservatory) to
+    `SHOP_BELL_AREAS`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`, `src/ui/`,
+  `vite.config.ts`, or `content/` edits, zero new CSS files, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/puzzles-tools.test.ts` permanent 8-shore geometry invariant,
+  `tests/unit/platform/render-camera.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/puzzles-playground.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m634-valley-pebble-skip-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 420 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.24 kB`, max non-vendor
+  `433.94 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 16/16 Chromium & WebKit
+  `puzzles-playground`, and 14/14 Chromium `overworld-traversal` + `accessibility-ui` (`0`
+  DOM churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

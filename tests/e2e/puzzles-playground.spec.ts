@@ -1183,4 +1183,89 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       }
     },
   );
+
+  test(
+    "Valley pebble skipping at Willowbrook Crossing skips stones and ripples across painted water",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await resetPaused(page, "clubhouse");
+        const seeded = await page.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (typeof raw !== "string") return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          st.area = "crossing";
+          st.player = { x: 885, y: 685 };
+          st.facing = "right";
+          st.wild = [];
+          const makeFriend = (id: string, dx: number, dy: number): Record<string, unknown> => ({
+            id,
+            xp: 360,
+            x: 885 + dx,
+            y: 685 + dy,
+            facing: "right",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          });
+          st.party = [
+            makeFriend("sue", -58, -16),
+            makeFriend("jordan", -98, 22),
+          ];
+          const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+          return res === true;
+        });
+        expect(seeded).toBe(true);
+        await step(page, 6);
+
+        const readyInfo = await renderInfo(page);
+        expect(readyInfo.area).toBe("crossing");
+        expect(readyInfo.prompt.visible).toBe(true);
+        expect(readyInfo.prompt.label).toBe("SKIP");
+        expect(readyInfo.microDelights.activeSkips).toBe(0);
+        await expect(page.locator(".sticker-prompt")).toBeVisible();
+        await expect(page.locator(".sticker-prompt")).toContainText("SKIP");
+
+        // Press real Enter to skip a flat stone across Willowbrook, then step 23 ticks.
+        await tapKey(page, "Enter", 2);
+        await step(page, 23);
+        const midInfo = await renderInfo(page);
+        expect(midInfo.microDelights.activeSkips).toBeGreaterThanOrEqual(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m634-valley-pebble-skip-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // Complete the 54-tick skip cleanly and verify Reduced Motion still emits calm ripple.
+        await step(page, 40);
+        expect((await renderInfo(page)).microDelights.activeSkips).toBe(0);
+
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await tapKey(page, "Enter", 2);
+        await step(page, 14);
+        expect((await renderInfo(page)).microDelights.activeSkips).toBeGreaterThanOrEqual(1);
+        expect(errors).toEqual([]);
+      } finally {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

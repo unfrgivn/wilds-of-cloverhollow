@@ -63,10 +63,7 @@ export function isNearWaterShore(areaId: string, point: Point, surface: Surface)
   if (areaId === "woods") return x >= 910 && x <= 1210 && y >= 390 && y <= 585;
   if (areaId === "park") return Math.hypot(x - 985, y - 845) <= 135;
   if (areaId === "sanctuary") return x >= 160 && x <= 540 && y >= 240 && y <= 440;
-  if (areaId === "plaza") {
-    const dx = (x - 875) / 135, dy = (y - 518) / 85;
-    return dx * dx + dy * dy <= 1;
-  }
+  if (areaId === "plaza") return ((x - 875) / 135) ** 2 + ((y - 518) / 85) ** 2 <= 1;
   if (areaId === "cavern") return x >= 720 && x <= 970 && y >= 280 && y <= 630;
   if (areaId === "cavern-heart") return x >= 310 && x <= 630 && y >= 345 && y <= 550;
   if (areaId === "hot-springs")
@@ -75,6 +72,15 @@ export function isNearWaterShore(areaId: string, point: Point, surface: Surface)
   if (areaId === "kelp-cove")
     return surface === "sand" && ((x >= 110 && x <= 1080 && y >= 690 && y <= 800) ||
       (x >= 1000 && x <= 1210 && y >= 450 && y <= 700));
+  if (areaId === "enchanted")
+    return (x >= 400 && x <= 880 && y >= 640 && y <= 700) ||
+      (x >= 830 && x <= 905 && y >= 680 && y <= 920);
+  if (areaId === "crossing")
+    return (x >= 720 && x <= 1160 && y >= 540 && y <= 880 && x + y >= 1520) ||
+      (x >= 1370 && x <= 1650 && y >= 640 && y <= 940 && x + y <= 2345);
+  if (areaId === "tidal-market")
+    return y <= 730 && ((x >= 225 && x <= 685) || (x >= 965 && x <= 1425));
+  if (areaId === "grotto-heart") return x >= 940 && x <= 1120 && y >= 520 && y <= 680;
   return false;
 }
 

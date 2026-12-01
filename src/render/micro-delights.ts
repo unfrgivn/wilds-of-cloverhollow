@@ -21,7 +21,9 @@ export {
 
 // --- 3. Cozy Shop Door Bells ---
 
-const SHOP_BELL_AREAS: ReadonlySet<string> = new Set(["cafe", "market", "parlor", "lodge"]);
+const SHOP_BELL_AREAS: ReadonlySet<string> = new Set([
+  "cafe", "market", "parlor", "lodge", "tidal-market", "greenhouse",
+]);
 
 export function shopBellForAreaEntry(
   prevArea: string | null, nextArea: string,

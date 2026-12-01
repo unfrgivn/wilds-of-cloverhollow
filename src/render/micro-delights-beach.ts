@@ -106,6 +106,26 @@ export const PEBBLE_SKIP_SPOTS: readonly PebbleSkipSpot[] = [
     id: "island-cove-skip", area: "island", x: 1035, y: 745, radius: 58,
     launch: { x: 985, y: 905 }, dx: -0.85, dy: 0.52, skips: 3,
   },
+  {
+    id: "enchanted-pond-skip", area: "enchanted", x: 875, y: 785, radius: 58,
+    launch: { x: 800, y: 805 }, dx: -0.96, dy: 0.28, skips: 4,
+  },
+  {
+    id: "crossing-brook-skip", area: "crossing", x: 885, y: 685, radius: 58,
+    launch: { x: 1085, y: 742 }, dx: 0.95, dy: 0.30, skips: 4,
+  },
+  {
+    id: "kelp-cove-skip", area: "kelp-cove", x: 425, y: 820, radius: 58,
+    launch: { x: 380, y: 710 }, dx: -0.82, dy: -0.57, skips: 3,
+  },
+  {
+    id: "tidal-market-skip", area: "tidal-market", x: 740, y: 815, radius: 58,
+    launch: { x: 825, y: 165 }, dx: 0.96, dy: -0.28, skips: 4,
+  },
+  {
+    id: "boardwalk-marsh-skip", area: "boardwalk", x: 1320, y: 690, radius: 58,
+    launch: { x: 1365, y: 880 }, dx: 0.65, dy: 0.76, skips: 3,
+  },
 ];
 
 export type PebbleRipple = { x: number; y: number; radius: number; alpha: number };

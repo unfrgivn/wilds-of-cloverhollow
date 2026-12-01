@@ -129,6 +129,7 @@ import {
   computeArcadePopupOffset,
   formatArcadeBestText,
 } from "../../../src/ui/arcade-popups";
+import { formatArcadeTrophySummary } from "../../../src/ui/arcade-trophy";
 import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
 import { clawLook, floorPoint, layoutClaw } from "../../../src/ui/claw-layout";
 import { cometFrame, cometLook, layoutComet } from "../../../src/ui/comet-layout";
@@ -1914,12 +1915,11 @@ describe("minigame records, popups, and trophy ledger", () => {
 
     const trophySrc = readFileSync("src/ui/arcade-trophy.ts", "utf8");
     const victorySrc = readFileSync("src/ui/encore-victory.ts", "utf8");
-    expect(trophySrc.trimEnd().split("\n").length).toBeLessThan(112);
-    expect(trophySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
-    expect(trophySrc).toContain(
-      '`${entry.title}: ${entry.stars} of 3 stars · ${entry.nextGoalLabel}`',
-    );
+    expect(trophySrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(trophySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(trophySrc).toContain("formatArcadeTrophySummary(");
     expect(trophySrc).toContain('root.removeAttribute("aria-label");');
+    expect(trophySrc).toContain('root.removeAttribute("title");');
 
     expect(victorySrc.trimEnd().split("\n").length).toBeLessThan(152);
     expect(victorySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
@@ -2124,5 +2124,67 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(challengerSrc).toContain('setAttribute(track, "title", summary)');
     expect(challengerSrc).toContain('root.removeAttribute("title")');
     expect(challengerSrc).toContain('track.removeAttribute("title")');
+  });
+
+  it("upgrades Star-Trophy ribbon ARIA progressbar, New Best chip, and minigame tooltips", () => {
+    expect(
+      formatArcadeTrophySummary("Claw Machine", 1, "Next ★: 6 prizes", false),
+    ).toBe("Claw Machine: 1 of 3 stars · Next ★: 6 prizes");
+    expect(
+      formatArcadeTrophySummary("Chef Mateo's Taco Truck", 2, "Next ★: 500 pts", true),
+    ).toBe("Chef Mateo's Taco Truck: 2 of 3 stars (New Best!) · Next ★: 500 pts");
+    expect(
+      formatArcadeTrophySummary("Skee-Ball", 3, "★ Champion!", true),
+    ).toBe("Skee-Ball: 3 of 3 stars (New Best!) · ★ Champion!");
+
+    const trophyTs = readFileSync("src/ui/arcade-trophy.ts", "utf8");
+    const trophyCss = readFileSync("src/ui/arcade-trophy.css", "utf8");
+    const tacoTs = readFileSync("src/ui/taco.ts", "utf8");
+    const moleStageTs = readFileSync("src/ui/mole-stage.ts", "utf8");
+    const skeeStageTs = readFileSync("src/ui/skee-stage.ts", "utf8");
+
+    expect(trophyTs.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(tacoTs.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
+    expect(moleStageTs.trimEnd().split("\n").length).toBeLessThanOrEqual(126);
+    expect(skeeStageTs.trimEnd().split("\n").length).toBeLessThanOrEqual(122);
+
+    expect(trophyTs).toContain('setAttribute(stars, "role", "progressbar")');
+    expect(trophyTs).toContain('setAttribute(stars, "aria-valuemin", "0")');
+    expect(trophyTs).toContain('setAttribute(stars, "aria-valuemax", "3")');
+    expect(trophyTs).toContain('setAttribute(stars, "aria-valuenow", String(entry.stars))');
+    expect(trophyTs).toContain('setAttribute(stars, "aria-valuetext", `${entry.stars}/3 stars`)');
+    expect(trophyTs).toContain(
+      'setAttribute(stars, "aria-label", `${entry.title} trophy rank: ${entry.stars} of 3 stars`)',
+    );
+    expect(trophyTs).toContain('element("span", "arcade-trophy-best", root)');
+    expect(trophyTs).toContain('setText(bestChip, "★ NEW BEST!")');
+    expect(trophyTs).toContain('root.classList.toggle("has-new-best", isNewBest)');
+    expect(trophyTs).toContain('setAttribute(root, "aria-label", summary)');
+    expect(trophyTs).toContain('setAttribute(root, "title", summary)');
+    expect(trophyTs).toContain('root.removeAttribute("aria-label")');
+    expect(trophyTs).toContain('root.removeAttribute("title")');
+
+    expect(trophyCss).toContain(".arcade-trophy-best[hidden]");
+    expect(trophyCss).toContain(".arcade-trophy-best");
+    expect(trophyCss).toContain("@media (max-height: 500px)");
+    expect(trophyCss).toContain("@media (forced-colors: active)");
+    expect(trophyCss).toContain("#6b9e56");
+    expect(trophyCss).toContain("prefers-reduced-motion: reduce");
+    expect(trophyCss).toContain('data-reduced-motion="on"');
+    expect(trophyCss).toContain("-webkit-touch-callout: none");
+
+    expect(tacoTs).toContain('setAttribute(nodes.button, "aria-label", `Add ${spec.label}`)');
+    expect(tacoTs).toContain(
+      'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`)',
+    );
+
+    expect(moleStageTs).toContain("HOLE_HINTS");
+    expect(moleStageTs).toContain('hit.setAttribute("aria-label", `Boop the ${hole} hole`)');
+    expect(moleStageTs).toContain("hit.title = `Boop ${hole} hole (${HOLE_HINTS[hole]})`");
+
+    expect(skeeStageTs).toContain('hud.setAttribute("role", "status")');
+    expect(skeeStageTs).toContain('hud.setAttribute("aria-live", "polite")');
+    expect(skeeStageTs).toContain('hud.setAttribute("aria-atomic", "true")');
+    expect(skeeStageTs).toContain('hud.setAttribute("aria-label", "Skee-Ball score and balls")');
   });
 });

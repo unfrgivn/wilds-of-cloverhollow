@@ -16,6 +16,10 @@ const hammerMarkup =
   '<path d="M24 69 L50 69" stroke="#ffffff" stroke-width="3" stroke-linecap="round" ' +
   'opacity=".7"/>';
 
+const HOLE_HINTS: Readonly<Record<MoleHole, string>> = {
+  up: "↑ / W", left: "← / A", middle: "Z / Space", right: "→ / D", down: "↓ / S",
+};
+
 export type HoleNodes = {
   hole: MoleHole;
   box: HTMLDivElement;
@@ -76,7 +80,9 @@ export function buildMoleStage(
     key.setAttribute("aria-hidden", "true");
     const hit = element("button", "mole-hit", machine);
     hit.type = "button";
-    hit.setAttribute("aria-label", `boop the ${hole} hole`);
+    hit.dataset.hole = hole;
+    hit.setAttribute("aria-label", `Boop the ${hole} hole`);
+    hit.title = `Boop ${hole} hole (${HOLE_HINTS[hole]})`;
     hit.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       try { hit.setPointerCapture(event.pointerId); } catch { /* ignore */ }

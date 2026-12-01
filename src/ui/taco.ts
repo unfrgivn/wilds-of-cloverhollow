@@ -169,13 +169,13 @@ export function createTaco(
       setStyle(nodes.key, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.17))}px`);
       setText(nodes.label, spec.label);
       setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.185))}px`);
+      setAttribute(nodes.button, "aria-label", `Add ${spec.label}`);
       setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);
       if (!nodes.loaded) {
         const crop = frameArt(nodes.topping);
         if (crop !== null) { applyAtlasCrop(nodes.sprite, crop); nodes.loaded = true; }
       }
     });
-
     // Bottom counter caption bar (hidden during result when dialogue takes over).
     const frontHint = touchOn && view.phase === "serving" && view.oopsTicks === 0
       ? "Tap the matching topping bowl to build each taco!"

@@ -13,7 +13,7 @@
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  max-width: min(520px, calc(100vw - 40px));
+  max-width: min(580px, calc(100vw - 40px));
   padding: 2px 12px 2px 5px;
   border: 2.5px solid var(--sticker-rim);
   outline: 2px solid var(--sticker-ink);
@@ -29,6 +29,13 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   animation: arcade-trophy-in 180ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.arcade-trophy-pill.has-new-best {
+  border-color: #ffe99d;
+  box-shadow:
+    0 2px 0 #47321f30, 0 0 0 1.5px #fff7da, 0 6px 12px #47321f22,
+    inset 0 0 0 1.5px #d4961a;
 }
 
 .arcade-trophy-pill.is-champion {
@@ -66,6 +73,16 @@
   letter-spacing: 0.02em; line-height: 1.15;
 }
 
+.arcade-trophy-best[hidden] { display: none; }
+.arcade-trophy-best {
+  flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1.5px 7px;
+  border: 1.5px solid #47321f; border-radius: 999px;
+  background: linear-gradient(180deg, #fff4bd 0%, #f7cf54 100%);
+  box-shadow: inset 0 0 0 1px #c98f22;
+  color: #47321f; font-size: 10px; font-weight: 900;
+  letter-spacing: 0.02em; line-height: 1.2; white-space: nowrap;
+}
+
 .arcade-trophy-goal {
   flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1.5px 8px;
   border: 1.5px solid #47321f55; border-radius: 999px; background: #fffaf0;
@@ -80,8 +97,8 @@
 
 @media (max-height: 500px) {
   .arcade-trophy-pill {
-    top: calc(4px + var(--safe-top)); gap: 6px;
-    max-width: min(440px, calc(100vw - 150px)); padding: 2px 9px 2px 4px; border-width: 2.5px;
+    top: calc(4px + var(--safe-top)); gap: 5px;
+    max-width: min(490px, calc(100vw - 140px)); padding: 2px 9px 2px 4px; border-width: 2.5px;
     box-shadow:
       0 2px 0 #47321f28, 0 3px 7px #47321f1c,
       inset 0 0 0 1.5px color-mix(in srgb, var(--trophy-accent, #f4c96b) 50%, #fffdf6);
@@ -89,7 +106,16 @@
   .arcade-trophy-host { --medallion-size: 22px; }
   .arcade-trophy-stars { font-size: 11px; }
   .arcade-trophy-title { font-size: 10.5px; }
+  .arcade-trophy-best { padding: 1px 5px; font-size: 9px; }
   .arcade-trophy-goal { padding: 1px 6px; font-size: 9px; }
+}
+
+@media (forced-colors: active) {
+  .arcade-trophy-pill,
+  .arcade-trophy-goal,
+  .arcade-trophy-best { border-color: CanvasText; outline-color: CanvasText; }
+  .arcade-trophy-best { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .arcade-trophy-stars .is-filled { color: Highlight; text-shadow: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

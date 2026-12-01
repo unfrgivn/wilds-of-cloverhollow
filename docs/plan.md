@@ -19599,5 +19599,42 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
 
+## Milestone 612: Valley Games 7-of-7 Star-Trophy Result Ribbon Upgrade (ARIA 1.2 Star Progressbar, Live `★ NEW BEST!` Record Chip & Forced-Colors Parity in `src/ui/arcade-trophy.{ts,css}`) + Taco Truck Bowl Live Key-Hint Tooltips (`src/ui/taco.ts`) + Boop-a-Mole Hole Tooltips (`src/ui/mole-stage.ts`) + Skee-Ball HUD Accessible Live Status (`src/ui/skee-stage.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **historic 190th consecutive JRPG craft milestone** by
+  elevating the 7-of-7 Valley Games Star-Trophy Result Ribbon with a radiant
+  `★ NEW BEST!` record celebration pill & W3C ARIA 1.2 progressbar semantics
+  while closing live tooltips and HUD status semantics across Taco Truck,
+  Boop-a-Mole, and Skee-Ball:
+  - **7-of-7 Star-Trophy Result Ribbon (`src/ui/arcade-trophy.ts` `133 < 140`,
+    `src/ui/arcade-trophy.css` `124`):** exported pure
+    `formatArcadeTrophySummary`, upgraded `.arcade-trophy-stars` to W3C ARIA 1.2
+    `role="progressbar"` (`0..3 ★`, `aria-valuetext`), mounted honey-gold
+    `.arcade-trophy-best` (`★ NEW BEST!`, cleanly omitted on Claw Machine),
+    synced `root.title` alongside `aria-label` (cleared cleanly on `hide()`),
+    tuned ribbon max-width so all 5 elements sit untruncated on one row across
+    `1280×720` and `874×402` phone touch, and added `@media (forced-colors:
+    active)` parity.
+  - **Taco Truck, Boop-a-Mole & Skee-Ball Polish (`src/ui/taco.ts` `269 <= 270`,
+    `src/ui/mole-stage.ts` `122`, `src/ui/skee-stage.ts` `121`):** paired live
+    input-mode bowl `title` + `aria-label` on Taco Truck bowls, added canonical
+    `HOLE_HINTS` tooltips & `data-hole` across all 5 Boop-a-Mole holes, and
+    added `role="status"` + `aria-live="polite"` + `aria-atomic="true"` onto
+    `.skee-hud`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m612-trophy-new-best-1280.jpg` and
+  `m612-trophy-new-best-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 409 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `182.16 kB`, max
+  non-vendor `430.57 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 21/21
+  Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

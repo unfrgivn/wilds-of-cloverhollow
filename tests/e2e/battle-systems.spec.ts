@@ -2684,6 +2684,7 @@ test.describe("advanced battle systems", () => {
       await expect(whichTimer).toHaveAttribute("aria-valuemin", "0");
       await expect(whichTimer).toHaveAttribute("aria-valuemax", "100");
       await expect(whichTimer).toHaveAttribute("aria-valuenow", "65");
+      await expect(whichTimer).toHaveAttribute("aria-valuetext", "65% time left");
       await expect(whichTimer).toHaveAttribute("aria-label", "Cup pick time remaining");
       for (const idx of [0, 1, 2] as const) {
         await expect(page.locator(`.battle-which-one-cup.is-cup-${idx}`)).toHaveAttribute(
@@ -2719,6 +2720,7 @@ test.describe("advanced battle systems", () => {
       await expect(whackDots).toHaveAttribute("aria-valuemin", "0");
       await expect(whackDots).toHaveAttribute("aria-valuemax", "5");
       await expect(whackDots).toHaveAttribute("aria-valuenow", "2");
+      await expect(whackDots).toHaveAttribute("aria-valuetext", "2 of 5 targets booped");
       await expect(whackDots).toHaveAttribute("aria-label", "Whack hits: 2 of 5");
       await expect(page.locator(".battle-whack-slot.is-up")).toHaveAttribute(
         "title",
@@ -2758,11 +2760,13 @@ test.describe("advanced battle systems", () => {
       await expect(spinBeads).toHaveAttribute("aria-valuemin", "0");
       await expect(spinBeads).toHaveAttribute("aria-valuemax", "4");
       await expect(spinBeads).toHaveAttribute("aria-valuenow", "2");
+      await expect(spinBeads).toHaveAttribute("aria-valuetext", "2 of 4 spins");
       await expect(spinBeads).toHaveAttribute("aria-label", "Lasso spin progress: 2 of 4");
       const spinTimer = page.locator('.battle-spin-snag-timer[role="progressbar"]');
       await expect(spinTimer).toHaveAttribute("aria-valuemin", "0");
       await expect(spinTimer).toHaveAttribute("aria-valuemax", "100");
       await expect(spinTimer).toHaveAttribute("aria-valuenow", "72");
+      await expect(spinTimer).toHaveAttribute("aria-valuetext", "72% time left");
       await expect(spinTimer).toHaveAttribute("aria-label", "Spin time remaining");
       await expect(page.locator(".battle-spin-snag-petal.is-up")).toHaveAttribute(
         "title",
@@ -2795,7 +2799,9 @@ test.describe("advanced battle systems", () => {
       }, crop(480, 160));
       await expect(spinPhase).toHaveText("SNAG!");
       await expect(spinBeads).toHaveAttribute("aria-valuenow", "4");
+      await expect(spinBeads).toHaveAttribute("aria-valuetext", "4 of 4 spins");
       await expect(spinBeads).toHaveAttribute("aria-label", "Lasso spin progress: 4 of 4");
+      await expect(spinTimer).toHaveAttribute("aria-valuetext", "100% time left");
       await expect(page.locator(".battle-spin-snag-btn")).toBeVisible();
       await expect(page.locator(".battle-spin-snag-btn")).toHaveAttribute(
         "title",
@@ -2880,6 +2886,7 @@ test.describe("advanced battle systems", () => {
       await expect(chargeMeter).toHaveAttribute("aria-valuemin", "0");
       await expect(chargeMeter).toHaveAttribute("aria-valuemax", "100");
       await expect(chargeMeter).toHaveAttribute("aria-valuenow", "55");
+      await expect(chargeMeter).toHaveAttribute("aria-valuetext", "55% charged");
       await expect(chargeMeter).toHaveAttribute("aria-label", "Charge meter");
       expect(await measureBadgeContrast()).toBeGreaterThanOrEqual(4.5);
 
@@ -2892,6 +2899,7 @@ test.describe("advanced battle systems", () => {
       const chainBeats = page.locator('.battle-chain-beats[role="progressbar"]');
       await expect(chainBeats).toHaveAttribute("aria-valuemax", "2");
       await expect(chainBeats).toHaveAttribute("aria-valuenow", "1");
+      await expect(chainBeats).toHaveAttribute("aria-valuetext", "1 of 2 beats hit");
       await expect(chainBeats).toHaveAttribute("aria-label", "Beat chain progress: 1 of 2");
 
       await page.goto("/cloverhollow/ui-gallery.html?state=battle-catch&touch=0");
@@ -2912,6 +2920,7 @@ test.describe("advanced battle systems", () => {
       const leanPuffs = page.locator('.battle-lean-puffs[role="progressbar"]');
       await expect(leanPuffs).toHaveAttribute("aria-valuemax", "2");
       await expect(leanPuffs).toHaveAttribute("aria-valuenow", "1");
+      await expect(leanPuffs).toHaveAttribute("aria-valuetext", "1 of 2 gusts held");
       await expect(leanPuffs).toHaveAttribute("aria-label", "Wind balance progress: 1 of 2");
 
       await page.goto("/cloverhollow/ui-gallery.html?state=battle-trace&touch=0");
@@ -2922,6 +2931,7 @@ test.describe("advanced battle systems", () => {
       await expect(checkHint.locator(".battle-check-kind-tag")).toHaveText("🎨 TRACE");
       const traceDots = page.locator('.battle-trace-dots[role="progressbar"]');
       await expect(traceDots).toHaveAttribute("aria-valuemin", "0");
+      await expect(traceDots).toHaveAttribute("aria-valuetext", /^0 of \d+ points traced$/);
       await expect(traceDots).toHaveAttribute("aria-label", /^Paint trace progress: 0 of \d+$/);
 
       await page.goto("/cloverhollow/ui-gallery.html?state=battle-peekaboo&touch=0");
@@ -2932,6 +2942,7 @@ test.describe("advanced battle systems", () => {
       await expect(peekTrack).toHaveAttribute("aria-valuemin", "0");
       await expect(peekTrack).toHaveAttribute("aria-valuemax", "100");
       await expect(peekTrack).toHaveAttribute("aria-valuenow", "58");
+      await expect(peekTrack).toHaveAttribute("aria-valuetext", "58% sneaked");
       await expect(peekTrack).toHaveAttribute("aria-label", "Peekaboo sneak progress");
 
       // 3. Echo check on desktop 1280x720 and phone touch 874x402.
@@ -2960,12 +2971,14 @@ test.describe("advanced battle systems", () => {
         await expect(echoDots).toHaveAttribute("aria-valuemin", "0");
         await expect(echoDots).toHaveAttribute("aria-valuemax", "4");
         await expect(echoDots).toHaveAttribute("aria-valuenow", "1");
+        await expect(echoDots).toHaveAttribute("aria-valuetext", "1 of 4 notes matched");
         await expect(echoDots).toHaveAttribute("aria-label", "Echo melody progress: 1 of 4");
 
         const echoTimer = page.locator('.battle-echo-timer[role="progressbar"]');
         await expect(echoTimer).toHaveAttribute("aria-valuemin", "0");
         await expect(echoTimer).toHaveAttribute("aria-valuemax", "100");
         await expect(echoTimer).toHaveAttribute("aria-valuenow", "68");
+        await expect(echoTimer).toHaveAttribute("aria-valuetext", "68% time left");
         await expect(echoTimer).toHaveAttribute("aria-label", "Echo chime time remaining");
 
         const chimeTitles: readonly [string, string][] = [

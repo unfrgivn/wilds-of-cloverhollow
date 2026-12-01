@@ -2190,6 +2190,16 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(wheelSrc).toContain('orbs.setAttribute("aria-valuetext"');
     expect(wheelSrc).toContain("Harmony Flute melody progress:");
     expect(wheelSrc).toContain("flute-wheel-progress-pill");
+    // Milestone 643: exact directional arrow hints & live clue/orbs hover tooltips.
+    expect(wheelSrc).toContain('up: "↑ / W"');
+    expect(wheelSrc).toContain('right: "→ / D"');
+    expect(wheelSrc).toContain('down: "↓ / S"');
+    expect(wheelSrc).toContain('left: "← / A"');
+    expect(wheelSrc).toContain(
+      "btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / ${NOTE_DIR_KEYS[note]})`;",
+    );
+    expect(wheelSrc).toContain("clue.title = clueLabel;");
+    expect(wheelSrc).toContain("orbs.title = orbsLabel;");
 
     const wheelCss = readFileSync("src/ui/flute-wheel.css", "utf8");
     expect(wheelCss).toContain(".flute-wheel-progress-pill");

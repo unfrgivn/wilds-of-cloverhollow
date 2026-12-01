@@ -42,20 +42,19 @@ export function createSpinSnagOverlay(
   const spinHead = element("div", "battle-spin-snag-head");
   const spinBeads = element("div", "battle-spin-snag-beads");
   spinBeads.setAttribute("role", "progressbar");
-  spinBeads.setAttribute("aria-valuemin", "0");
-  spinBeads.setAttribute("aria-valuemax", "1");
+  spinBeads.setAttribute("aria-valuemin", "0"); spinBeads.setAttribute("aria-valuemax", "1");
   spinBeads.setAttribute("aria-valuenow", "0");
+  spinBeads.setAttribute("aria-valuetext", "0 of 1 spins");
   spinBeads.setAttribute("aria-label", "Lasso spin progress: 0 of 1");
   const spinBeadNodes: HTMLElement[] = [];
   const spinPhase = element("span", "battle-spin-snag-phase");
   spinPhase.setAttribute("role", "status");
-  spinPhase.setAttribute("aria-live", "polite");
-  spinPhase.setAttribute("aria-atomic", "true");
+  spinPhase.setAttribute("aria-live", "polite"); spinPhase.setAttribute("aria-atomic", "true");
   const spinTimer = element("div", "battle-spin-snag-timer");
   spinTimer.setAttribute("role", "progressbar");
-  spinTimer.setAttribute("aria-valuemin", "0");
-  spinTimer.setAttribute("aria-valuemax", "100");
+  spinTimer.setAttribute("aria-valuemin", "0"); spinTimer.setAttribute("aria-valuemax", "100");
   spinTimer.setAttribute("aria-valuenow", "100");
+  spinTimer.setAttribute("aria-valuetext", "100% time left");
   spinTimer.setAttribute("aria-label", "Spin time remaining");
   const spinTimeFill = element("div", "battle-spin-snag-time-fill");
   spinTimer.append(spinTimeFill);
@@ -133,6 +132,7 @@ export function createSpinSnagOverlay(
       spinTimer.classList.toggle("is-active", view.phase === "spin");
       setStyle(spinTimeFill, "width", `${spinRatio * 100}%`);
       setAttribute(spinTimer, "aria-valuenow", String(Math.round(spinRatio * 100)));
+      setAttribute(spinTimer, "aria-valuetext", `${Math.round(spinRatio * 100)}% time left`);
       while (spinBeadNodes.length < view.spinsNeeded) {
         const bead = element("span", "battle-spin-snag-bead");
         bead.setAttribute("aria-hidden", "true");
@@ -143,6 +143,7 @@ export function createSpinSnagOverlay(
       const spinProgress = Math.min(view.turns, view.spinsNeeded);
       setAttribute(spinBeads, "aria-valuemax", String(Math.max(1, view.spinsNeeded)));
       setAttribute(spinBeads, "aria-valuenow", String(spinProgress));
+      setAttribute(spinBeads, "aria-valuetext", `${spinProgress} of ${view.spinsNeeded} spins`);
       setAttribute(
         spinBeads,
         "aria-label",

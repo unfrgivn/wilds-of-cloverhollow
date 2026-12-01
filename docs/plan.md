@@ -20370,5 +20370,36 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui`, and 3/3 WebKit `@smoke` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 644: 100% (11-of-11) Battle Action-Checks W3C ARIA 1.2 `aria-valuetext` & `Which-One` / `Whack` Hover Tooltips (`src/ui/battle-checks-modes.ts`, `src/ui/battle-checks-mid.ts`, `src/ui/battle-checks-v2.ts`, `src/ui/battle-checks-v2-render.ts`) + Harmony Flute Shrine Wheel Exact Directional Arrow & Clue/Progress Tooltips (`src/ui/flute-wheel.ts`) **Status:** ✅ Completed (2026-12-01)
+- Closes W3C ARIA 1.2 `aria-valuetext` across EVERY `role="progressbar"` in all 11
+  Battle Action-Checks while upgrading Harmony Flute Shrine Wheel directional tooltips
+  with ZERO CSS or visual pixel changes:
+  - **11-of-11 Battle Action-Checks ARIA 1.2 `aria-valuetext` (`battle-checks-modes.ts`
+    shrunk `253 -> 249`, `battle-checks-mid.ts` `200`, `battle-checks-v2.ts` `224`,
+    `battle-checks-v2-render.ts` `179`):** shared zero-churn `syncProgress` helper on
+    Cast Charge (`N% charged`), Beat Chain (`N of M beats hit`), Lean-Wind Puffs (`N of M
+    gusts held`), Paint Trace (`N of M points traced`), Peekaboo (`N% sneaked`), Echo
+    Melody (`N of M notes matched`) & Echo Timer (`N% time left`), Which-One Timer (`N%
+    time left`), Whack Dots (`N of M targets booped`), Spin-Snag Beads (`N of M spins`) &
+    Spin Timer (`N% time left`), plus creation-time hover `title` tooltips on Which-One
+    cups and Whack target slots.
+  - **Harmony Flute Shrine Wheel (`src/ui/flute-wheel.ts` `239`):** added canonical
+    `NOTE_DIR_KEYS` (`↑ / W`, `→ / D`, `↓ / S`, `← / A`) to all 4 compass buttons and
+    synced `clue.title` & `orbs.title` cleanly inside `render`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, `vite.config.ts`, or `content/` edits, zero new CSS
+  files, zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/world/puzzles-tools.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/puzzles-playground.spec.ts`).
+- Gates: `just check` (**25/25 domain unit suites / 423 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.23 kB`, max non-vendor
+  `435.09 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 37/37 Chromium `battle-systems`
+  + `battle-core` + `accessibility-ui`, and 16/16 Chromium & WebKit `puzzles-playground`
+  (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

@@ -4261,5 +4261,58 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(battleDefeatUiSrc).toContain('"title",');
       expect(battleDefeatUiSrc).toContain("`Resume from last save: ${view.resumeDetail} (1)`");
       expect(battleDefeatUiSrc).toContain('"Resume from last save (1)"');
+
+      // 13. Milestone 643: 100% (11-of-11) Battle Action-Checks aria-valuetext & tooltip closure.
+      const modesSrc = readFileSync("src/ui/battle-checks-modes.ts", "utf8");
+      const midSrc = readFileSync("src/ui/battle-checks-mid.ts", "utf8");
+      const v2Src = readFileSync("src/ui/battle-checks-v2.ts", "utf8");
+      const v2RenderSrc = readFileSync("src/ui/battle-checks-v2-render.ts", "utf8");
+      expect(modesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(252);
+      expect(midSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(200);
+      expect(v2Src.trimEnd().split("\n").length).toBeLessThan(225);
+      expect(v2RenderSrc.trimEnd().split("\n").length).toBeLessThan(180);
+      for (const [label, src] of [
+        ["battle-checks-modes.ts", modesSrc],
+        ["battle-checks-mid.ts", midSrc],
+        ["battle-checks-v2.ts", v2Src],
+        ["battle-checks-v2-render.ts", v2RenderSrc],
+      ] as const) {
+        expect(src.trimEnd().split("\n").length, `${label} <= 255`).toBeLessThanOrEqual(255);
+        expect(src, `${label} aria-valuetext`).toContain('"aria-valuetext"');
+      }
+      expect(modesSrc).toContain("const syncProgress =");
+      expect(modesSrc).toContain('meter.setAttribute("aria-valuetext", "0% charged")');
+      expect(modesSrc).toContain("`${pct}% charged`");
+      expect(modesSrc).toContain('puffDots.setAttribute("aria-valuetext", "0 of 1 gusts held")');
+      expect(modesSrc).toContain("`${held} of ${puffTotal} gusts held`");
+      expect(modesSrc).toContain('beats.setAttribute("aria-valuetext", "0 of 1 beats hit")');
+      expect(modesSrc).toContain("`${hits} of ${beatTotal} beats hit`");
+      expect(midSrc).toContain('node.setAttribute("aria-valuetext", text)');
+      expect(midSrc).toContain('"0 of 1 points traced"');
+      expect(midSrc).toContain('"0% sneaked"');
+      expect(midSrc).toContain('"0 of 1 notes matched"');
+      expect(midSrc).toContain('"100% time left"');
+      expect(midSrc).toContain(
+        'setAttribute(peekabooTrack, "aria-valuetext", `${peekPct}% sneaked`)',
+      );
+      expect(midSrc).toContain(
+        'setAttribute(echoTimer, "aria-valuetext", `${timePct}% time left`)',
+      );
+      expect(v2Src).toContain('whichTimer.setAttribute("aria-valuetext", "100% time left")');
+      expect(v2Src).toContain(
+        'setAttribute(whichTimer, "aria-valuetext", `${Math.round(timeRatio * 100)}% time left`)',
+      );
+      expect(v2Src).toContain('whackDots.setAttribute("aria-valuetext", "0 of 1 targets booped")');
+      expect(v2Src).toContain("`${hits} of ${view.results.length} targets booped`");
+      expect(v2Src).toContain("button.title = `Cup ${cupIdx + 1}`;");
+      expect(v2Src).toContain("button.title = `${meta.label} (${whackKeyCap(meta.slot)})`;");
+      expect(v2RenderSrc).toContain('spinBeads.setAttribute("aria-valuetext", "0 of 1 spins")');
+      expect(v2RenderSrc).toContain(
+        'setAttribute(spinBeads, "aria-valuetext", `${spinProgress} of ${view.spinsNeeded} spins`)',
+      );
+      expect(v2RenderSrc).toContain('spinTimer.setAttribute("aria-valuetext", "100% time left")');
+      expect(v2RenderSrc).toContain(
+        'setAttribute(spinTimer, "aria-valuetext", `${Math.round(spinRatio * 100)}% time left`)',
+      );
     });
 });

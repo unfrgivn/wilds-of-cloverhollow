@@ -647,19 +647,45 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       await tapKey(page, "f", 2);
 
       const wheel = page.locator(".flute-wheel");
+      const clue = wheel.locator(".flute-wheel-clue");
       const orbs = wheel.locator(".flute-wheel-orbs");
       const pill = wheel.locator(".flute-wheel-progress-pill");
       await expect(wheel).toBeVisible();
+      await expect(wheel.locator('.flute-wheel-btn[data-note="up"]')).toHaveAttribute(
+        "title",
+        "Play Red (1 / ↑ / W)",
+      );
+      await expect(wheel.locator('.flute-wheel-btn[data-note="right"]')).toHaveAttribute(
+        "title",
+        "Play Yellow (2 / → / D)",
+      );
+      await expect(wheel.locator('.flute-wheel-btn[data-note="down"]')).toHaveAttribute(
+        "title",
+        "Play Green (3 / ↓ / S)",
+      );
+      await expect(wheel.locator('.flute-wheel-btn[data-note="left"]')).toHaveAttribute(
+        "title",
+        "Play Blue (4 / ← / A)",
+      );
+      await expect(clue).toHaveAttribute("title", /.+/);
       await expect(orbs).toHaveAttribute("role", "progressbar");
       await expect(orbs).toHaveAttribute("aria-valuemin", "0");
       await expect(orbs).toHaveAttribute("aria-valuemax", "3");
       await expect(orbs).toHaveAttribute("aria-valuenow", "0");
+      await expect(orbs).toHaveAttribute(
+        "title",
+        "Harmony Flute melody progress: 0 of 3 notes played",
+      );
       await expect(pill).toHaveText("♪ 0/3");
 
       // Play first matching note (Up / Red) -> live 1/3 update
       await tapKey(page, "ArrowUp", 2);
       await expect(orbs).toHaveAttribute("aria-valuenow", "1");
       await expect(orbs).toHaveAttribute("aria-valuetext", "♪ 1/3");
+      await expect(orbs).toHaveAttribute(
+        "title",
+        "Harmony Flute melody progress: 1 of 3 notes played",
+      );
       await expect(pill).toHaveText("♪ 1/3");
       await expectInsideViewport(page, wheel, "desktop flute wheel");
 

@@ -1,4 +1,4 @@
-import "./map-fullscreen.css"; import { element, setAttribute } from "./dom";
+import "./map-fullscreen.css"; import { element, setAttribute, setStyle } from "./dom";
 import { ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
   resolveMapStoryObjectiveLand, type JournalMapLand, type JournalMapView } from
   "./journal-map-helpers"; import { cycleIndex, isModalDismissKey, modalBracketDelta,
@@ -34,7 +34,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     landsLayer = element("div", "map-fs-lands"), badgesLayer = element("div", "map-fs-badges"),
     landmarksLayer = element("div", "map-fs-landmarks"), star = element("div", "map-fs-star"),
     storyBeacon = createMapStoryBeacon();
-  world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
+  setStyle(world, "width", `${MAP_WORLD_WIDTH}px`);
+  setStyle(world, "height", `${MAP_WORLD_HEIGHT}px`);
   routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
   routesSvg.setAttribute("viewBox", `0 0 ${MAP_WORLD_WIDTH} ${MAP_WORLD_HEIGHT}`);
   star.textContent = "★"; star.setAttribute("role", "img");
@@ -87,9 +88,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   }, applyViewport = (next: MapViewport, smooth: boolean): void => {
     const { w, h } = viewSize(); vp = clampMapViewport(next, w, h);
     world.classList.toggle("is-animating", smooth);
-    world.style.transform = `translate3d(${vp.x}px, ${vp.y}px, 0) scale(${vp.zoom})`;
+    setStyle(world, "transform", `translate3d(${vp.x}px, ${vp.y}px, 0) scale(${vp.zoom})`);
     const invScale = Math.max(0.42, Math.min(3.8, (h <= 460 ? 0.86 : 1) / vp.zoom));
-    world.style.setProperty("--map-pin-scale", invScale.toFixed(4));
+    setStyle(world, "--map-pin-scale", invScale.toFixed(4));
     setAttribute(overlay, "data-zoom", vp.zoom.toFixed(3));
     setAttribute(overlay, "data-pan-x", String(Math.round(vp.x)));
     setAttribute(overlay, "data-pan-y", String(Math.round(vp.y))); syncHudState();
@@ -184,11 +185,11 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
         : hereLand !== undefined ? { x: hereLand.x, y: hereLand.y, landId: hereLand.id } : null;
     star.hidden = starAnchor === null; setAttribute(star, "data-land", starAnchor?.landId ?? "");
     if (starAnchor !== null)
-      { star.style.left = `${starAnchor.x}px`; star.style.top = `${starAnchor.y}px`; }
+      { setStyle(star, "left", `${starAnchor.x}px`); setStyle(star, "top", `${starAnchor.y}px`); }
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
-    if (goalTarget !== null) { storyBeacon.root.style.left = `${goalTarget.land.x}px`;
-      storyBeacon.root.style.top = `${goalTarget.land.y}px`; }
+    if (goalTarget !== null) { setStyle(storyBeacon.root, "left", `${goalTarget.land.x}px`);
+      setStyle(storyBeacon.root, "top", `${goalTarget.land.y}px`); }
     syncSelectionClasses(); syncHudState();
   };
   if (typeof window !== "undefined")

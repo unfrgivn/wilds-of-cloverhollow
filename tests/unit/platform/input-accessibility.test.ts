@@ -132,6 +132,20 @@ import {
   mapZoomDeltaForKey,
 } from "../../../src/ui/map-fullscreen-input";
 import {
+  isConfirmCheckKind,
+  isDirectionalCheckKind,
+  resolveCatchDirection,
+  resolveCometLaneStep,
+  resolveLeanDirection,
+} from "../../../src/ui/pointer-hold";
+import {
+  isConfirmCheckKind as isConfirmCheckKindDirect,
+  isDirectionalCheckKind as isDirectionalCheckKindDirect,
+  resolveCatchDirection as resolveCatchDirectionDirect,
+  resolveCometLaneStep as resolveCometLaneStepDirect,
+  resolveLeanDirection as resolveLeanDirectionDirect,
+} from "../../../src/ui/pointer-hold-math";
+import {
   cameraIcon,
   gridIcon,
   weatherSkyIcon,
@@ -2643,7 +2657,14 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       textContent: string | null = "";
       offsetWidth = 84;
       offsetHeight = 32;
-      style: Record<string, string> = { cssText: "", left: "", top: "", transform: "" };
+      private readonly styleProps = new Map<string, string>();
+      readonly style = {
+        getPropertyValue: (name: string): string => this.styleProps.get(name) ?? "",
+        setProperty: (name: string, value: string): void => {
+          if (value === "") this.styleProps.delete(name);
+          else this.styleProps.set(name, value);
+        },
+      };
       dataset: Record<string, string> = {};
       private readonly attrs = new Map<string, string>();
       private readonly classes = new Set<string>();
@@ -2815,6 +2836,37 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     expect(arcadeLedgerSrc).toContain('setStyle(meterFill, "width", `${pct}%`);');
     expect(arcadeLedgerSrc).not.toContain(".style.");
+
+    // Milestone 641 / Track E19II: Zero-churn 60-FPS Overworld Prompt, Dialogue Tail,
+    // Battle Overlays & Fullscreen Map setStyle optimization + pure pointer-hold-math.ts split.
+    for (const file of [
+      "src/ui/sticker-prompts.ts",
+      "src/ui/sticker.ts",
+      "src/ui/battle-overlays.ts",
+      "src/ui/map-fullscreen.ts",
+    ]) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} <= 255 lines`).toBeDefined();
+      expect(src.trimEnd().split("\n").length, `${file} <= 255`).toBeLessThanOrEqual(255);
+      expect(src, `${file} uses setStyle`).toContain("setStyle(");
+      expect(src, `${file} zero direct .style.`).not.toContain(".style.");
+    }
+    expect(isConfirmCheckKind).toBe(isConfirmCheckKindDirect);
+    expect(isDirectionalCheckKind).toBe(isDirectionalCheckKindDirect);
+    expect(resolveCatchDirection).toBe(resolveCatchDirectionDirect);
+    expect(resolveLeanDirection).toBe(resolveLeanDirectionDirect);
+    expect(resolveCometLaneStep).toBe(resolveCometLaneStepDirect);
+    const pointerHoldSrc = readFileSync("src/ui/pointer-hold.ts", "utf8");
+    const pointerHoldMathSrc = readFileSync("src/ui/pointer-hold-math.ts", "utf8");
+    expect(pointerHoldSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(pointerHoldMathSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(pointerHoldMathSrc).not.toMatch(/from\s+["']\.\/pointer-hold["']/);
+    expect(pointerHoldMathSrc).not.toMatch(/\b(?:document|window)\b|from\s+["']\.\/dom["']/);
+    expect(pointerHoldSrc).toContain('from "./pointer-hold-math"');
+    const matchedPointerMath = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/pointer-hold-math.ts"));
+    expect(matchedPointerMath?.name).toBe("ui-overlays");
 
     expect(violations).toEqual([]);
   });

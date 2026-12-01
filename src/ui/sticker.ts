@@ -1,5 +1,6 @@
 import "./sticker.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
+import { setStyle } from "./dom";
 import type { PortraitExpression, SpeakerAccent } from "./portraits";
 import {
   createRichTextRenderer, parseRichText, resolveRichTextProgress, type ParsedRichText,
@@ -62,7 +63,7 @@ export function createDialogueBox(root: HTMLElement): {
   box.className = "sticker-ui sticker-dialogue"; box.hidden = true;
   box.setAttribute("aria-label", "Dialogue");
   const tail = createSpeechTail();
-  tail.style.display = "none";
+  setStyle(tail, "display", "none");
   const portrait = document.createElement("span");
   portrait.className = "sticker-portrait"; portrait.hidden = true;
   portrait.setAttribute("role", "img"); portrait.setAttribute("aria-hidden", "true");
@@ -152,10 +153,10 @@ export function createDialogueBox(root: HTMLElement): {
     if (tailSide !== lastTailSide) {
       lastTailSide = tailSide;
       if (tailSide === null) {
-        tail.style.display = "none";
+        setStyle(tail, "display", "none");
         delete box.dataset.tail;
       } else {
-        tail.style.display = "";
+        setStyle(tail, "display", "");
         box.dataset.tail = tailSide;
       }
     }

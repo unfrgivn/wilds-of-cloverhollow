@@ -157,6 +157,16 @@ import {
   buildKeepsakePin as buildKeepsakePinDirect,
 } from "../../../src/render/keepsake-textures-core";
 import {
+  arrowBoardPoints,
+  drawPathwayGround,
+  pathwaySignature,
+} from "../../../src/render/nav-signposts";
+import {
+  arrowBoardPoints as arrowBoardPointsDirect,
+  drawPathwayGround as drawPathwayGroundDirect,
+  pathwaySignature as pathwaySignatureDirect,
+} from "../../../src/render/nav-signposts-ground";
+import {
   HEAL_BURST_TINTS,
   OVERWORLD_HEAL_BURST_POOL_SIZE,
   OVERWORLD_HEAL_BURST_TICKS,
@@ -1090,6 +1100,21 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/nav-overlay-heatmap.ts"));
       expect(matchedNavHeatmap?.name).toBe("render-engine");
+
+      // Milestone 641 / Track E19II: zero-cycle nav-signposts-ground.ts headroom split.
+      expect(drawPathwayGround).toBe(drawPathwayGroundDirect);
+      expect(arrowBoardPoints).toBe(arrowBoardPointsDirect);
+      expect(pathwaySignature).toBe(pathwaySignatureDirect);
+      const navSignpostsSrc = readFileSync("src/render/nav-signposts.ts", "utf8");
+      const navSignpostsGroundSrc = readFileSync("src/render/nav-signposts-ground.ts", "utf8");
+      expect(navSignpostsSrc.trimEnd().split("\n").length).toBeLessThan(160);
+      expect(navSignpostsGroundSrc.trimEnd().split("\n").length).toBeLessThan(160);
+      expect(navSignpostsGroundSrc).not.toMatch(/from\s+["']\.\/nav-signposts["']/);
+      expect(navSignpostsSrc).toContain('from "./nav-signposts-ground"');
+      const matchedNavGround = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/nav-signposts-ground.ts"));
+      expect(matchedNavGround?.name).toBe("render-engine");
     },
   );
 

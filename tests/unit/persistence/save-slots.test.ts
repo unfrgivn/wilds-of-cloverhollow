@@ -92,6 +92,22 @@ import {
   type TitleInput,
   type TitleMode,
 } from "../../../src/shell/title-flow";
+import {
+  attrs,
+  hiddenEl,
+  iconSvg,
+  saveBookmarkFeedbackEffect,
+  saveBookmarksFooterHint,
+  viewSignature,
+} from "../../../src/ui/save-bookmarks-card";
+import {
+  attrs as attrsDirect,
+  hiddenEl as hiddenElDirect,
+  iconSvg as iconSvgDirect,
+  saveBookmarkFeedbackEffect as saveBookmarkFeedbackEffectDirect,
+  saveBookmarksFooterHint as saveBookmarksFooterHintDirect,
+  viewSignature as viewSignatureDirect,
+} from "../../../src/ui/save-bookmarks-icons";
 import { formatSlotMasteryAriaSuffix } from "../../../src/ui/save-bookmarks-mastery";
 import type { TitleChoiceId } from "../../../src/ui/title";
 import { chunkGroups } from "../../../vite.config";
@@ -976,5 +992,24 @@ describe("resilient save queue, preference store, and portable save backup", () 
     expect(saveThemesSrc).not.toMatch(/from\s+["']\.\/save-slots-summary["']/);
     expect(saveThemesSrc).not.toMatch(/\b(?:document|window|HTMLElement|localStorage)\b/);
     expect(saveSummarySrc).toContain('from "./save-slots-themes"');
+
+    // Milestone 641 / Track E19II: Zero-cycle save-bookmarks-icons.ts headroom split.
+    expect(saveBookmarkFeedbackEffect).toBe(saveBookmarkFeedbackEffectDirect);
+    expect(saveBookmarksFooterHint).toBe(saveBookmarksFooterHintDirect);
+    expect(attrs).toBe(attrsDirect);
+    expect(hiddenEl).toBe(hiddenElDirect);
+    expect(iconSvg).toBe(iconSvgDirect);
+    expect(viewSignature).toBe(viewSignatureDirect);
+    const saveIconsSrc = readFileSync("src/ui/save-bookmarks-icons.ts", "utf8");
+    expect(cardSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(saveIconsSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(saveIconsSrc).not.toMatch(/from\s+["']\.\/save-bookmarks-card["']/);
+    expect(saveIconsSrc).toContain('"aria-hidden": "true"');
+    expect(saveIconsSrc).not.toContain("<text");
+    expect(cardSrc).toContain('from "./save-bookmarks-icons"');
+    const matchedSaveIcons = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/save-bookmarks-icons.ts"));
+    expect(matchedSaveIcons?.name).toBe("ui-overlays");
   });
 });

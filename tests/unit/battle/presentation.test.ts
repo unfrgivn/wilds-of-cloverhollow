@@ -4334,5 +4334,23 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         'setAttribute(shelfPips, "aria-valuetext", `${trophiesOf} Clubhouse trophies`);',
       );
       expect(detailM645).toContain('shelfPips, "title",');
+
+      // 15. Milestone 647 / Track E19IK: 8-File Hot-Path Atlas, Battle HUD, Trophy & Plaque
+      // zero-churn setStyle optimization (0 direct .style. mutations across all 8 files).
+      for (const file of [
+        "src/ui/atlas.ts",
+        "src/ui/battle-meters.ts",
+        "src/ui/battle-cutin-ribbon.ts",
+        "src/ui/battle-phase2-banner.ts",
+        "src/ui/battle-loadout-strip.ts",
+        "src/ui/arcade-trophy.ts",
+        "src/ui/playground-plaque.ts",
+        "src/ui/map-fullscreen-polish.ts",
+      ] as const) {
+        const src = readFileSync(file, "utf8");
+        expect(src.trimEnd().split("\n").length, `${file} <= 255`).toBeLessThanOrEqual(255);
+        expect(src, `${file} uses setStyle(`).toContain("setStyle(");
+        expect(src, `${file} zero direct .style.`).not.toContain(".style.");
+      }
     });
 });

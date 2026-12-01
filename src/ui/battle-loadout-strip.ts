@@ -1,6 +1,6 @@
 import "./battle-loadout-strip.css";
 import type { BattleLoadoutPin } from "../shell/battle-loadout";
-import { element, setAttribute } from "./dom";
+import { element, setAttribute, setStyle } from "./dom";
 
 export const MAX_BATTLE_HUD_PINS = 4;
 
@@ -65,7 +65,7 @@ export function createBattlePinsStrip(hud: HTMLElement): {
           : `${pin.name}: ${pin.summary}`;
         setAttribute(pill, "title", detail);
         setAttribute(pill, "aria-label", detail);
-        pill.style.borderLeftColor = pin.color;
+        setStyle(pill, "border-left-color", pin.color);
         const icon = element("span", "battle-pin-icon");
         setAttribute(icon, "aria-hidden", "true");
         icon.textContent = pin.icon;

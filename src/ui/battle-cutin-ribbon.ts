@@ -1,6 +1,6 @@
 import "./battle-cutin-ribbon.css";
 import type { BattleCutinView } from "../shell/battle-cutin";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   createPortraitMedallionStack,
   preloadPortraitMedallions,
@@ -53,7 +53,7 @@ export function createBattleCutinRibbon(hud: HTMLElement): {
       setAttribute(root, "data-cutin", cutin.id);
       setAttribute(root, "data-cutin-kind", cutin.kind);
       setAttribute(root, "aria-label", `${cutin.eyebrow} ${cutin.title}: ${cutin.subtitle}`);
-      root.style.setProperty("--cutin-accent", cutin.accentHex);
+      setStyle(root, "--cutin-accent", cutin.accentHex);
       setText(eyebrow, cutin.eyebrow);
       setText(title, cutin.title);
       setText(sub, cutin.subtitle);

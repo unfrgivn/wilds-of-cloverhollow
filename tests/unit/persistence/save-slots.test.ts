@@ -1011,5 +1011,19 @@ describe("resilient save queue, preference store, and portable save backup", () 
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/save-bookmarks-icons.ts"));
     expect(matchedSaveIcons?.name).toBe("ui-overlays");
+
+    // Milestone 647 / Track E19IK: Zero-cycle save-bookmarks-shell.ts headroom split.
+    const saveShellSrc = readFileSync("src/ui/save-bookmarks-shell.ts", "utf8");
+    expect(src.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(saveShellSrc.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(saveShellSrc).not.toMatch(/from\s+["']\.\/save-bookmarks["']/);
+    expect(src).toContain('from "./save-bookmarks-shell"');
+    expect(saveShellSrc).toContain('role: "dialog"');
+    expect(saveShellSrc).toContain('"aria-modal": "true"');
+    expect(saveShellSrc).toContain('role: "alertdialog"');
+    const matchedSaveShell = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/save-bookmarks-shell.ts"));
+    expect(matchedSaveShell?.name).toBe("ui-overlays");
   });
 });

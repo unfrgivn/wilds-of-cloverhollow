@@ -4,7 +4,7 @@ import {
   evaluateMinigameTrophy, gameHostExpression, type ValleyGameHostCast,
 } from "../platform/minigame-ledger";
 import type { ArcadeRecordBadge } from "./arcade-popups";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { ExpressionCastId } from "./portraits";
 
@@ -105,7 +105,7 @@ export function createArcadeTrophyPill(container: HTMLElement): {
       );
       setAttribute(root, "aria-label", summary);
       setAttribute(root, "title", summary);
-      root.style.setProperty("--trophy-accent", entry.accent);
+      setStyle(root, "--trophy-accent", entry.accent);
 
       hostSlot.replaceChildren(createPortraitMedallion(
         arcadeTrophyHostCast(entry.hostCast),

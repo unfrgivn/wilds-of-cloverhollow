@@ -1,4 +1,5 @@
 // One frame of a sprite atlas, cropped into any box with CSS backgrounds.
+import { setStyle } from "./dom";
 
 export type AtlasFrame = { x: number; y: number; w: number; h: number };
 
@@ -85,8 +86,8 @@ export function atlasCrop(image: AtlasImage): {
 
 export function applyAtlasCrop(element: HTMLElement, image: AtlasImage): void {
   const crop = atlasCrop(image);
-  element.style.backgroundImage = crop.backgroundImage;
-  element.style.backgroundSize = crop.backgroundSize;
-  element.style.backgroundPosition = crop.backgroundPosition;
-  element.style.aspectRatio = crop.aspectRatio;
+  setStyle(element, "background-image", crop.backgroundImage);
+  setStyle(element, "background-size", crop.backgroundSize);
+  setStyle(element, "background-position", crop.backgroundPosition);
+  setStyle(element, "aspect-ratio", crop.aspectRatio);
 }

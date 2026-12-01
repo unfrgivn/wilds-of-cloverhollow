@@ -1,6 +1,6 @@
 import "./playground-plaque.css";
 import type { InteractivePlaygroundKind, PlaygroundActivity } from "../core";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
 
 export const PLAYGROUND_MOMENTUM_TARGET = 3;
@@ -168,7 +168,7 @@ export function createPlaygroundPlaque(root: HTMLElement): PlaygroundPlaqueContr
         setAttribute(meterNode, "aria-label", m.label);
         setAttribute(meterNode, "aria-valuetext", `${m.value}/${m.max}`);
         setAttribute(meterNode, "title", m.label);
-        if (meterFill.style.width !== width) meterFill.style.width = width;
+        setStyle(meterFill, "width", width);
         meterNode.hidden = false;
       } else {
         if (meterNode.hasAttribute("title")) meterNode.removeAttribute("title");

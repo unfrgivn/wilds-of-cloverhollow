@@ -1,5 +1,5 @@
 import "./battle-phase2-banner.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import {
   createPortraitMedallion,
   encoreBossPortraitCast,
@@ -65,7 +65,7 @@ export function createPhase2Banner(hud: HTMLElement): {
       if (key === lastKey) return;
       lastKey = key;
       setAttribute(banner, "data-boss", view.bossId);
-      banner.style.setProperty("--phase2-accent", view.accentHex);
+      setStyle(banner, "--phase2-accent", view.accentHex);
       setText(crest, `PHASE 2 · ${view.phaseTitle}`);
       setText(line, view.signatureLine);
       const rhythmText = formatPhase2RhythmBadge(view.rhythmLabel);

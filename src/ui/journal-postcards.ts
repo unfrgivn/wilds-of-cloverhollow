@@ -216,7 +216,8 @@ export function createJournalPostcardsAlbum(
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); }, { key } = event,
       noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (key !== "Backspace" && isModalDismissKey(event)) { stop(); close(); return true; }
+    if (key !== "Backspace" && isModalDismissKey(event))
+      { stop(); if (!event.repeat) close(); return true; }
     if (event.repeat && noMod && !event.shiftKey &&
       (event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
     const frameDelta = modalBracketDelta(event);
@@ -225,9 +226,8 @@ export function createJournalPostcardsAlbum(
       digitFrame = digitIdx === -1 ? undefined : POSTCARD_FRAME_IDS[digitIdx];
     if (digitFrame !== undefined) { stop(); focusFrame(setPostcardFrame(digitFrame)); return true; }
     if (noMod && (key === "t" || key === "T")) {
-      stop();
-      if (!event.repeat) { stepPostcardStamp(event.shiftKey ? -1 : 1); options?.onAction?.(); }
-      return true;
+      stop(); if (!event.repeat) { stepPostcardStamp(event.shiftKey ? -1 : 1);
+        options?.onAction?.(); } return true;
     }
     const active = document.activeElement;
     if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&

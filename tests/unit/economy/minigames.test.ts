@@ -107,6 +107,9 @@ import {
 } from "../../../src/platform/minigame-ledger";
 import { resolveArcadeOutcome } from "../../../src/shell/feedback";
 import {
+  resolveArcadeOutcome as resolveArcadeOutcomeDirect,
+} from "../../../src/shell/feedback-arcade";
+import {
   defaultMinigameRecords,
   readMinigameRecords,
   recordMinigameResult,
@@ -2008,6 +2011,16 @@ describe("minigame records, popups, and trophy ledger", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/fish-view.ts"));
     expect(matchedFishView?.name).toBe("core-engine");
+
+    // Milestone 592 / Track E19HM: pure zero-cycle feedback-arcade.ts headroom split.
+    expect(resolveArcadeOutcome).toBe(resolveArcadeOutcomeDirect);
+    const feedbackSrc = readFileSync("src/shell/feedback.ts", "utf8");
+    const feedbackArcadeSrc = readFileSync("src/shell/feedback-arcade.ts", "utf8");
+    expect(feedbackSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(feedbackArcadeSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(feedbackArcadeSrc).not.toMatch(/from\s+["']\.\/feedback["']/);
+    expect(feedbackArcadeSrc).not.toMatch(/\b(?:document|window|HTMLElement|Element)\b/);
+    expect(feedbackSrc).toContain('from "./feedback-arcade"');
   });
 
   it("allocates non-overlapping arcade popup lanes, 5-streak milestones & ARIA tooltips", () => {

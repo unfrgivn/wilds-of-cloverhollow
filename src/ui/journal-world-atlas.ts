@@ -177,7 +177,7 @@ export function createJournalWorldAtlas(
     const repeatBracket = event.repeat && noMod &&
       (key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight");
     if (spotlightId !== null) {
-      if (isModalDismissKey(event)) { stop(); closeSpotlight(); return true; }
+      if (isModalDismissKey(event)) { stop(); if (!event.repeat) closeSpotlight(); return true; }
       if (isModalActivateKey(event) &&
         active instanceof HTMLButtonElement && card.contains(active)) {
         stop(); active.click(); return true;
@@ -205,7 +205,7 @@ export function createJournalWorldAtlas(
       }
       return true;
     }
-    if (isModalDismissKey(event)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); if (!event.repeat) close(); return true; }
     if (isModalActivateKey(event) && active instanceof HTMLElement && card.contains(active)) {
       if (active instanceof HTMLButtonElement) { stop(); active.click(); return true; }
       const hit = latestSummary?.entries.find(

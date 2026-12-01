@@ -208,7 +208,19 @@ import {
   PAPER_GRAIN_PAUSED_ALPHA as PAPER_GRAIN_PAUSED_ALPHA_DIRECT,
   PAPER_GRAIN_SIZE as PAPER_GRAIN_SIZE_DIRECT,
 } from "../../../src/render/paper-grain-pixels";
-import { computeOverworldCameraFrame } from "../../../src/render/view-projections";
+import {
+  computeDialogueRenderInfo,
+  computeNoticeMarkViews,
+  computeNpcChatterScreenAnchor,
+  computeOverworldCameraFrame,
+  computePromptScreenView,
+} from "../../../src/render/view-projections";
+import {
+  computeDialogueRenderInfo as computeDialogueRenderInfoDirect,
+  computeNoticeMarkViews as computeNoticeMarkViewsDirect,
+  computeNpcChatterScreenAnchor as computeNpcChatterScreenAnchorDirect,
+  computePromptScreenView as computePromptScreenViewDirect,
+} from "../../../src/render/view-projections-hud";
 import { areaBannerEnvelope, areaBannerInfo } from "../../../src/ui/area-banner";
 import { clampPromptPosition } from "../../../src/ui/sticker";
 import { chunkGroups } from "../../../vite.config";
@@ -999,6 +1011,24 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/vfx-textures-ambient.ts"));
       expect(matchedVfxAmbient?.name).toBe("render-engine");
+
+      // Milestone 592 / Track E19HM: pure zero-cycle view-projections-hud.ts split.
+      expect(computePromptScreenView).toBe(computePromptScreenViewDirect);
+      expect(computeNpcChatterScreenAnchor).toBe(computeNpcChatterScreenAnchorDirect);
+      expect(computeNoticeMarkViews).toBe(computeNoticeMarkViewsDirect);
+      expect(computeDialogueRenderInfo).toBe(computeDialogueRenderInfoDirect);
+      const viewProjSrc = readFileSync("src/render/view-projections.ts", "utf8");
+      const viewProjHudSrc = readFileSync("src/render/view-projections-hud.ts", "utf8");
+      expect(viewProjSrc.trimEnd().split("\n").length).toBeLessThan(195);
+      expect(viewProjHudSrc.trimEnd().split("\n").length).toBeLessThan(125);
+      expect(viewProjHudSrc).not.toMatch(/from\s+["']\.\/view-projections["']/);
+      expect(viewProjHudSrc).not.toContain("pixi.js");
+      expect(viewProjHudSrc).not.toMatch(/\b(?:document|window)\b/);
+      expect(viewProjSrc).toContain('from "./view-projections-hud"');
+      const matchedViewProjHud = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/view-projections-hud.ts"));
+      expect(matchedViewProjHud?.name).toBe("render-engine");
     },
   );
 });

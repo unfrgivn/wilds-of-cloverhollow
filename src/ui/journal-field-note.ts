@@ -264,7 +264,7 @@ export function createJournalFieldOverlays(options?: {
       const bracket = modalBracketDelta(event), delta: -1 | 1 | 0 =
         bracket !== 0 ? bracket : key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
       if (isTreasuresDismissKey(event) || (key === "Backspace" && unmod))
-        { closeFieldNote(); return swallow(); }
+        { if (!event.repeat) closeFieldNote(); return swallow(); }
       if (!fieldBackdrop.hidden && delta !== 0) { stepFieldNote(delta); return swallow(); }
       if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
         (key === "Home" || key === "End"))

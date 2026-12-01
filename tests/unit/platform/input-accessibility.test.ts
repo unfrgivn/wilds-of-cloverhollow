@@ -2079,6 +2079,31 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(overworldPointerMathSrc).not.toMatch(/\b(window|document|HTMLElement|Element)\b/);
     expect(overworldPointerSrc).toContain('from "./overworld-pointer-math"');
 
+    // Milestone 592 / Track E19HM: Permanent 4-of-4 Nested Journal Sub-Overlay Held-Dismiss Guard
+    // Gate preventing held Escape/Backspace/X/B repeat double-close of parent modal.
+    const heartsSrc = readFileSync("src/ui/journal-hearts.ts", "utf8");
+    const atlasSrc = readFileSync("src/ui/journal-world-atlas.ts", "utf8");
+    const postcardsGuardSrc = readFileSync("src/ui/journal-postcards.ts", "utf8");
+    const fieldNoteGuardSrc = readFileSync("src/ui/journal-field-note.ts", "utf8");
+    expect(heartsSrc).toContain(
+      "if (isModalDismissKey(event)) { stop(); if (!event.repeat) closeSpotlight(); return true; }",
+    );
+    expect(heartsSrc).toContain(
+      "if (isModalDismissKey(event)) { stop(); if (!event.repeat) close(); return true; }",
+    );
+    expect(atlasSrc).toContain(
+      "if (isModalDismissKey(event)) { stop(); if (!event.repeat) closeSpotlight(); return true; }",
+    );
+    expect(atlasSrc).toContain(
+      "if (isModalDismissKey(event)) { stop(); if (!event.repeat) close(); return true; }",
+    );
+    expect(postcardsGuardSrc).toMatch(
+      /key !== "Backspace" && isModalDismissKey\(event\)\)[\s\S]{0,40}if \(!event\.repeat\) close/,
+    );
+    expect(fieldNoteGuardSrc).toContain(
+      "{ if (!event.repeat) closeFieldNote(); return swallow(); }",
+    );
+
     expect(violations).toEqual([]);
   });
 });

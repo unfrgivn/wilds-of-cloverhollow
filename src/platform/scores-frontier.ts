@@ -1,8 +1,6 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 // 4. Bay: "Bubblegum Breeze" — 108 BPM, 4/4 D major sunny coastal groove (8 bars)
-const bayScore: Score = {
-  bpm: 108, stepsPerBar: 16, bars: 8,
-  tracks: [
+const bayScore: Score = { bpm: 108, stepsPerBar: 16, bars: 8, tracks: [
     { voice: "harp", gain: 0.58, notes: [
         ...arp(0, [62, 66, 69, 73, 69, 66], 2, 2.5, 0.56), ...chord(12, [66, 69, 73], 3, 0.5),
         ...arp(16, [59, 62, 66, 69, 66, 62], 2, 2.5, 0.54), ...chord(28, [62, 66, 69], 3, 0.48),
@@ -37,20 +35,16 @@ const bayScore: Score = {
         [0, 80, 1, 0.42], [4, 76, 1, 0.28], [6, 80, 1, 0.36],
         [8, 80, 1, 0.42], [12, 76, 1, 0.3], [14, 80, 1, 0.34] ]) } ] };
 // 5. Pass: "Pinecone Snowfall" — 86 BPM, 3/4 Eb major winter music-box (8 bars)
-const passScore: Score = {
-  bpm: 86, stepsPerBar: 12, bars: 8,
-  tracks: [
+const passScore: Score = { bpm: 86, stepsPerBar: 12, bars: 8, tracks: [
     { voice: "celesta", gain: 0.62, notes: [
         ...phrase(0, [
           [0, 75, 4, 0.72], [4, 79, 4, 0.76], [8, 82, 4, 0.8],
           [12, 80, 6, 0.76], [18, 79, 2, 0.68], [20, 75, 4, 0.7],
-          [24, 77, 4, 0.74], [28, 75, 4, 0.7], [32, 72, 4, 0.68], [36, 74, 10, 0.72],
-        ]),
+          [24, 77, 4, 0.74], [28, 75, 4, 0.7], [32, 72, 4, 0.68], [36, 74, 10, 0.72] ]),
         ...phrase(48, [
           [0, 79, 4, 0.76], [4, 82, 4, 0.8], [8, 86, 4, 0.82],
           [12, 84, 6, 0.78], [18, 82, 2, 0.72], [20, 79, 4, 0.74],
-          [24, 80, 4, 0.74], [28, 77, 4, 0.72], [32, 74, 4, 0.7], [36, 75, 10, 0.76],
-        ]) ] },
+          [24, 80, 4, 0.74], [28, 77, 4, 0.72], [32, 74, 4, 0.7], [36, 75, 10, 0.76] ]) ] },
     { voice: "pad", gain: 0.42, notes: padBars([
         [51, 58, 63, 67], [48, 55, 60, 63], // Ebmaj7, Cm7
         [56, 60, 63, 67], [46, 53, 58, 63], // Abmaj7, Bb7sus4

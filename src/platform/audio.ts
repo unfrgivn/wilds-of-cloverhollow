@@ -1,36 +1,27 @@
-import {
-  trackTitles, type AmbienceBed, type MusicTrack, type SoundCue, type SoundtrackState,
-} from "../core";
-import {
-  DEFAULT_AUDIO_LEVEL, DEFAULT_MUSIC_LEVEL, gainForAmbienceLevel, gainForAudioLevel,
-  gainForMusicLevel, readAudioPreferences, writeAudioPreferences, type AudioLevel,
-} from "./audio-settings";
+import { trackTitles, type AmbienceBed, type MusicTrack, type SoundCue,
+  type SoundtrackState } from "../core";
+import { DEFAULT_AUDIO_LEVEL, DEFAULT_MUSIC_LEVEL, gainForAmbienceLevel, gainForAudioLevel,
+  gainForMusicLevel, readAudioPreferences, writeAudioPreferences,
+  type AudioLevel } from "./audio-settings";
 import { createAmbiencePlayer, type AmbiencePlayer } from "./ambience";
 import { createAudioOutputGraph, extractBlipChar, voiceBlipSegments } from "./audio-playback";
-import {
-  effectRecipe, soundCueRecipe, type AudioRecipe, type AudioSegment, type CompanionAudioEffect,
-} from "./audio-recipes";
-import {
-  audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
+import { effectRecipe, soundCueRecipe, type AudioRecipe, type AudioSegment,
+  type CompanionAudioEffect } from "./audio-recipes";
+import { audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
   shouldResumeAudioOnVisible, type AudioSfxRouter, type AudioSfxRouterDeps, type AudioState,
-  type SoundLogEntry, type SoundPlayContext,
-} from "./audio-sfx-router";
+  type SoundLogEntry, type SoundPlayContext } from "./audio-sfx-router";
 import { createFootstepClipBank, type FootstepClipBank } from "./footstep-foley";
 import { createMusicPlayer, type MusicPlayer } from "./music";
-import {
-  AMBIENCE_OPEN_FILTER_HZ, DUCK_FILTER_HZ, NORMAL_DUCK_GAIN, OPEN_FILTER_HZ,
-  projectMusicMix, type MusicAdaptiveState,
-} from "./music-mix";
+import { AMBIENCE_OPEN_FILTER_HZ, DUCK_FILTER_HZ, NORMAL_DUCK_GAIN, OPEN_FILTER_HZ,
+  projectMusicMix, type MusicAdaptiveState } from "./music-mix";
 import { createPreferenceStore } from "./preference-store";
 import { applyExpressionProsody, blipFrequency, dialogueProsody } from "./voices";
 import { resolveSoundtrackWeather, type ActiveWeatherKind } from "./weather-ambience";
-export {
-  audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
+export { audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
   effectRecipe, projectMusicMix, resolveSoundtrackWeather, shouldResumeAudioOnVisible,
   soundCueRecipe, type AudioRecipe, type AudioSegment, type AudioSfxRouter,
   type AudioSfxRouterDeps, type AudioState, type CompanionAudioEffect, type MusicAdaptiveState,
-  type SoundLogEntry, type SoundPlayContext,
-};
+  type SoundLogEntry, type SoundPlayContext };
 export type MusicDebugInfo = {
   track: MusicTrack; ambience: AmbienceBed; weather: ActiveWeatherKind;
   duck: boolean; title: string; playing: boolean; muted: boolean;

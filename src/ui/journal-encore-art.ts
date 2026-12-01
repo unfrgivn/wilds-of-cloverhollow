@@ -1,4 +1,4 @@
-import { cycleIndex } from "./journal-nav";
+import { computedGridColumns, cycleIndex } from "./journal-nav-keys";
 
 export type EncoreCaseFilter = "all" | "earned" | "unclaimed";
 
@@ -40,12 +40,8 @@ export function emptyFilterMessage(filter: EncoreCaseFilter): string {
 
 export function gridColumnCount(tiles: readonly HTMLElement[]): number {
   const parent = tiles[0]?.parentElement;
-  if (parent !== null && parent !== undefined && typeof window !== "undefined") {
-    const raw = window.getComputedStyle(parent).gridTemplateColumns.trim();
-    if (raw !== "" && raw !== "none" && !raw.includes("(")) {
-      return Math.max(1, raw.split(/\s+/).length);
-    }
-  }
+  const computed = parent !== null && parent !== undefined ? computedGridColumns(parent) : null;
+  if (computed !== null) return computed;
   const first = tiles[0]?.getBoundingClientRect();
   if (first === undefined || (first.width === 0 && first.height === 0)) return 4;
   let cols = 0;

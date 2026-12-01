@@ -1,11 +1,8 @@
-import { arp, padBars, phrase, pulseBars, stepBass, waltzAccomp, type Score }
-  from "./scores-helpers";
-import { sanctuaryScores } from "./scores-sanctuary";
-export { sanctuaryScores };
+import { arp, padBars, phrase, pulseBars, stepBass, waltzAccomp, type Score } from
+  "./scores-helpers";
+import { sanctuaryScores } from "./scores-sanctuary"; export { sanctuaryScores };
 // 25. Loft: "Paper Plane Sketchbook" — 96 BPM, 4/4 C major / A minor daydream (16 bars)
-const loftScore: Score = {
-  bpm: 96, stepsPerBar: 16, bars: 16,
-  tracks: [
+const loftScore: Score = { bpm: 96, stepsPerBar: 16, bars: 16, tracks: [
     { voice: "harp", gain: 0.44, notes: [
         ...arp(0, [48, 55, 60, 64, 67, 64, 60, 55], 2, 2.6, 0.46), // Cmaj7
         ...arp(16, [45, 52, 57, 60, 64, 60, 57, 52], 2, 2.6, 0.46), // Am7
@@ -60,12 +57,10 @@ const loftScore: Score = {
         [53, 57, 60, 62], [55, 59, 64, 67], [53, 57, 62, 67], [60, 64, 67, 71] ], 16, 0.34) },
     { voice: "bass", gain: 0.46, notes: stepBass([
         [48, 43], [45, 40], [41, 48], [43, 50], [48, 43], [40, 47], [50, 45], [43, 47],
-        [41, 48], [43, 50], [40, 47], [45, 52], [50, 45], [40, 47], [41, 43], [48, 48],
-      ], 16, 10, 8, 5) } ] };
+        [41, 48], [43, 50], [40, 47], [45, 52], [50, 45], [40, 47], [41, 43], [48, 48] ],
+        16, 10, 8, 5) } ] };
 // 26. Bloom: "Rosie's Flower Window" — 94 BPM, 3/4 F major pastoral waltz (16 bars)
-const bloomScore: Score = {
-  bpm: 94, stepsPerBar: 12, bars: 16,
-  tracks: [
+const bloomScore: Score = { bpm: 94, stepsPerBar: 12, bars: 16, tracks: [
     { voice: "harp", gain: 0.5, notes: waltzAccomp([
       [53, [57, 60, 65]], [52, [55, 60, 64]], // F, C/E
       [50, [57, 60, 65]], [46, [53, 57, 62]], // Dm7, Bbmaj7

@@ -1,19 +1,17 @@
 import { POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame,
   type PostcardFrameId } from "../platform/postcard-album";
-import { stepPostcardStamp } from "../platform/postcard-stamps";
-import type { HudInputMode } from "../ui/hud-hints";
-import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalBracketDelta,
-  modalDigitIndex } from "../ui/journal-nav";
-import { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
-  type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
+import { stepPostcardStamp } from "../platform/postcard-stamps"; import type { HudInputMode } from
+  "../ui/hud-hints"; import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalBracketDelta,
+  modalDigitIndex } from "../ui/journal-nav"; import { createGamepadShortcutsPoller,
+  type GamepadShortcutsDeps, type GamepadShortcutsOptions, type ShortcutDecorControl,
+  type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl } from "./input-gamepad";
 import { QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canDialogueDigitPick, canPhotoMode,
   isJournalShortcutActive, isOverworldFree, matchesClosest, photoKeyAction,
   type OverlayGateContext, type ShortcutKeyEvent } from "./overlay-gates";
-export * from "./overlay-gates";
-export { createGamepadShortcutsPoller, type GamepadShortcutsDeps, type GamepadShortcutsOptions,
-  type ShortcutDecorControl, type ShortcutEncoreControl, type ShortcutGamepadSource,
-  type ShortcutJournalControl };
+export * from "./overlay-gates"; export { createGamepadShortcutsPoller, type GamepadShortcutsDeps,
+  type GamepadShortcutsOptions, type ShortcutDecorControl, type ShortcutEncoreControl,
+  type ShortcutGamepadSource, type ShortcutJournalControl };
 export type ShortcutTimer = { now: () => number;
   clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
   set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>; };
@@ -28,8 +26,7 @@ export type InputShortcutsDeps = GamepadShortcutsDeps & {
 export type ShortcutBindTarget = { addEventListener: {
   (type: "keydown" | "keyup", listener: (event: ShortcutKeyEvent) => void): void;
   (type: "blur", listener: () => void): void; }; };
-export type InputShortcutsController = {
-  inputMode: () => HudInputMode; resetInputMode: () => void;
+export type InputShortcutsController = { inputMode: () => HudInputMode; resetInputMode: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => void;
   handleQaKeydown: (event: ShortcutKeyEvent) => void;
   handleQaKeyup: (event: ShortcutKeyEvent) => void; handleQaBlur: () => void;
@@ -40,11 +37,9 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   let lastInputMode: HudInputMode = "keyboard";
   const timer: ShortcutTimer = deps.qaTimer ?? {
     now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
-    set: (cb, ms) => globalThis.setTimeout(cb, ms), clear: (h) => globalThis.clearTimeout(h),
-  };
+    set: (cb, ms) => globalThis.setTimeout(cb, ms), clear: (h) => globalThis.clearTimeout(h) };
   let qHold: { startedAt: number; handle: ReturnType<typeof globalThis.setTimeout> } | null = null;
-  const cancelQHold = (): void => {
-    if (qHold !== null) { timer.clear(qHold.handle); qHold = null; }
+  const cancelQHold = (): void => { if (qHold !== null) { timer.clear(qHold.handle); qHold = null; }
   }, canAskMaddie = (ctx: OverlayGateContext): boolean =>
     deps.onAskMaddie !== undefined && isOverworldFree(ctx, false) &&
     !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined,

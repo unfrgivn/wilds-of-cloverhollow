@@ -139,15 +139,24 @@ export function isElementVisible(node: HTMLElement): boolean {
     node.hidden ||
     node.closest("[hidden]") !== null ||
     node.getAttribute("aria-disabled") === "true" ||
-    (node instanceof HTMLButtonElement && node.disabled)
+    (typeof HTMLButtonElement !== "undefined" && node instanceof HTMLButtonElement && node.disabled)
   ) {
     return false;
   }
   return (
     typeof window === "undefined" ||
     !node.isConnected ||
+    typeof window.getComputedStyle !== "function" ||
     window.getComputedStyle(node).display !== "none"
   );
+}
+
+/** Returns computed CSS Grid column track count, or null if headless or unresolvable. */
+export function computedGridColumns(grid: HTMLElement): number | null {
+  if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") return null;
+  const raw = window.getComputedStyle(grid).gridTemplateColumns.trim();
+  if (raw === "" || raw === "none" || raw.includes("(")) return null;
+  return Math.max(1, raw.split(/\s+/).length);
 }
 
 /** True for Escape or unmodified Backspace / X / B modal dismiss keys. */

@@ -4,22 +4,16 @@ import { mountTouchControls } from "../ui/touch-controls";
 import { atlasImage, atlasImagePath, type AtlasImage, type AtlasJson } from "../ui/atlas";
 import { createBattleHud, createCommandMenu, createRewardSticker, createBattleCheck,
   createFeelingBubble, createWindUpBubbles, type BattleCheckView } from "../ui/battle";
-import { createJournal } from "../ui/journal";
-import { createArcade } from "../ui/arcade";
-import { createTitleScreen } from "../ui/title";
-import { createCredits } from "../ui/credits";
+import { createJournal } from "../ui/journal"; import { createArcade } from "../ui/arcade";
+import { createTitleScreen } from "../ui/title"; import { createCredits } from "../ui/credits";
 import { loadBrowserContent, parseClawCalibration, parseCookCalibration, parseFishCalibration,
   parseMoleCalibration, parseCometCalibration, parseSkeeCalibration,
   parseTacoCalibration } from "../content/load";
-import { createState } from "../core";
-import { cropCreditFrame } from "../shell/assets";
-import { clawGalleryView } from "./claw-gallery";
-import { cookGalleryView } from "./cook-gallery";
-import { fishGalleryView } from "./fish-gallery";
-import { moleGalleryView } from "./mole-gallery";
-import { cometGalleryView } from "./comet-gallery";
-import { skeeGalleryView } from "./skee-gallery";
-import { tacoGalleryView } from "./taco-gallery";
+import { createState } from "../core"; import { cropCreditFrame } from "../shell/assets";
+import { clawGalleryView } from "./claw-gallery"; import { cookGalleryView } from "./cook-gallery";
+import { fishGalleryView } from "./fish-gallery"; import { moleGalleryView } from "./mole-gallery";
+import { cometGalleryView } from "./comet-gallery"; import { skeeGalleryView } from
+  "./skee-gallery"; import { tacoGalleryView } from "./taco-gallery";
 import { GALLERY_DEFAULT_DIALOGUE, GALLERY_DIALOGUE_VIEWS, buildGalleryBattleCheck,
   buildGalleryBattleHudView, buildGalleryCommandMenuView, buildGalleryCreditsEntries,
   buildGalleryFeelingBubble, buildGalleryJournalView, buildGalleryTitleView,

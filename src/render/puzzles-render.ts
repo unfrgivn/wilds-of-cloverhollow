@@ -19,18 +19,13 @@ export type PuzzleUpdateOptions = {
 };
 /** Painted PixiJS 8 renderer for Elevation E5 spatial puzzles (plates, bridges, beams, fx). */
 export class PuzzleRenderer {
-  readonly groundLayer = new Container();
-  readonly fxLayer = new Container();
-  private readonly beamGraphics = new Graphics();
-  private readonly lassoGraphics = new Graphics();
-  private readonly beamGlowPool: Sprite[] = [];
-  private readonly solveSparklePool: Sprite[] = [];
+  readonly groundLayer = new Container(); readonly fxLayer = new Container();
+  private readonly beamGraphics = new Graphics(); private readonly lassoGraphics = new Graphics();
+  private readonly beamGlowPool: Sprite[] = []; private readonly solveSparklePool: Sprite[] = [];
   private readonly ownedSprites: Sprite[] = [];
   private props: MountedPuzzleProps = createEmptyPuzzleProps();
-  constructor(
-    private readonly vfx: VfxTextures,
-    private readonly layers: { depth: Container; shadowLayer: Container },
-  ) {
+  constructor(private readonly vfx: VfxTextures,
+    private readonly layers: { depth: Container; shadowLayer: Container }) {
     this.groundLayer.label = "puzzles:ground"; this.groundLayer.visible = false;
     this.fxLayer.label = "puzzles:fx"; this.fxLayer.visible = false;
     this.beamGraphics.label = "puzzles:beams"; this.lassoGraphics.label = "puzzles:lasso";

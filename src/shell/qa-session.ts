@@ -39,44 +39,27 @@ export type QaSession = {
 /** Reads the live Settings tab snapshot for the QA console. */
 export function readQaSettingsSnapshot(settings: QaSessionSettingsDeps): QaSettingsSnapshot {
   return {
-    gentleTiming: settings.gentleTiming(),
-    keyHints: settings.keyHints(),
-    reducedMotion: settings.reducedMotion(),
-    muted: settings.muted(),
-    textSpeed: settings.textSpeed(),
-    photoMode: settings.photoMode(),
-    canPhotoMode: settings.canPhotoMode(),
-    navOverlay: settings.navOverlay?.() ?? false,
+    gentleTiming: settings.gentleTiming(), keyHints: settings.keyHints(),
+    reducedMotion: settings.reducedMotion(), muted: settings.muted(),
+    textSpeed: settings.textSpeed(), photoMode: settings.photoMode(),
+    canPhotoMode: settings.canPhotoMode(), navOverlay: settings.navOverlay?.() ?? false,
   };
 }
 /** Loads QA save packs, console slots, and any `?qa=<id>` boot target. */
 export async function loadQaBoot(search: string): Promise<QaBoot> {
-  const packs = loadQaPacks();
-  const slots = await loadQaSlots();
-  let urlPack: PackState | null = null;
-  let error: string | null = null;
-  try {
-    urlPack = qaPackFromUrl(packs, search);
-  } catch (caught: unknown) {
+  const packs = loadQaPacks(), slots = await loadQaSlots();
+  let urlPack: PackState | null = null, error: string | null = null;
+  try { urlPack = qaPackFromUrl(packs, search); } catch (caught: unknown) {
     error = caught instanceof Error ? caught.message : String(caught);
   }
   return { packs, slots, urlPack, error };
 }
-/**
- * Manages the dev/harness-only QA save menu, tabbed QA console, pack/slot
- * reloading, badge, touch trigger, and menu input stepping. Dynamically
- * imported only outside production.
- */
+/** Dev/harness QA save menu, tabbed console, pack/slot loader, badge, and input stepper. */
 export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
-  let entries: PackState[] = [...boot.packs, ...boot.slots];
-  let menuOpen = false;
-  let activePack: PackState | null = boot.urlPack;
+  let entries: PackState[] = [...boot.packs, ...boot.slots], menuOpen = false,
+    activePack: PackState | null = boot.urlPack, justPicked = false, selected = 0,
+    returnMode: TitleMode = deps.initialReturnMode, consoleOpen = false, consoleFocusInput = false;
   const blocked = boot.error !== null;
-  let justPicked = false;
-  let selected = 0;
-  let returnMode: TitleMode = deps.initialReturnMode;
-  let consoleOpen = false;
-  let consoleFocusInput = false;
   const consoleContext: ConsoleContext = {
     story: deps.world.story,
     stickerIds: deps.world.stickers.catalogue.map((sticker) => sticker.id),

@@ -17,33 +17,23 @@ import {
 export * from "./save-slots-summary";
 
 export type SaveSlotBootResult = {
-  activeSlot: SlotIndex;
-  migrated: boolean;
-  slots: Record<SlotIndex, State | null>;
+  activeSlot: SlotIndex; migrated: boolean; slots: Record<SlotIndex, State | null>;
 };
-
 export type SaveSlotManagerOptions = {
-  adapter?: SaveStorageAdapter;
-  parse: (raw: string) => State | null;
-  now?: () => number;
+  adapter?: SaveStorageAdapter; parse: (raw: string) => State | null; now?: () => number;
 };
-
 export type SaveSlotManager = {
-  bootLoad: () => Promise<SaveSlotBootResult>;
-  activeSlot: () => SlotIndex;
+  bootLoad: () => Promise<SaveSlotBootResult>; activeSlot: () => SlotIndex;
   setActiveSlot: (slot: SlotIndex) => Promise<boolean>;
-  getState: (slot: SlotIndex) => State | null;
-  getRaw: (slot: SlotIndex) => string | null;
+  getState: (slot: SlotIndex) => State | null; getRaw: (slot: SlotIndex) => string | null;
   getSavedAt: (slot: SlotIndex) => number | null;
   writeSlot: (slot: SlotIndex, serialized: string, meta: SaveMeta) => Promise<boolean>;
   copySlot: (from: SlotIndex, to: SlotIndex) => Promise<boolean>;
   eraseSlot: (slot: SlotIndex) => Promise<void>;
-  summaries: (
-    world: World, records?: MinigameRecords,
-  ) => readonly [SlotSummary, SlotSummary, SlotSummary];
+  summaries: (world: World, records?: MinigameRecords) =>
+    readonly [SlotSummary, SlotSummary, SlotSummary];
   occupiedFlags: () => readonly [boolean, boolean, boolean];
-  occupiedCount: () => number;
-  asSaveStore: () => SaveStore;
+  occupiedCount: () => number; asSaveStore: () => SaveStore;
 };
 
 /**

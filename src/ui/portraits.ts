@@ -1,42 +1,14 @@
 import type { World } from "../core";
 import type { AtlasFrame } from "./atlas";
-import {
-  CHARACTER_MAP,
-  CRITTER_KEYWORDS,
-  CRITTER_PERSON_MAP,
-  EXPRESSION_CAST_SPEAKERS,
-  FAIRY_MAP,
-  FAIRY_SPEAKERS,
-  FAMILY_SPEAKERS,
-  FRIEND_SPEAKERS,
-  MYSTERY_SPEAKERS,
-  PORTRAITS_ATLAS,
-  PORTRAITS_CAST_ATLAS,
-  SCHOOL_SPEAKERS,
-  SIGN_SPEAKERS,
-  TOWN_SPEAKERS,
-  WAVE_D_EXPRESSION_CAST_IDS,
-  type ExpressionCastId,
-  type PortraitCropMode,
-  type PortraitExpression,
-  type PortraitSource,
-  type SpeakerAccent,
-} from "./portraits-data";
-
-export {
-  CORE_EXPRESSION_CAST_IDS,
-  EXPRESSION_CAST_IDS,
-  PORTRAIT_ATLASES,
-  PORTRAIT_EXPRESSIONS,
-  PORTRAITS_ATLAS,
-  PORTRAITS_CAST_ATLAS,
-  WAVE_D_EXPRESSION_CAST_IDS,
-  type ExpressionCastId,
-  type PortraitCropMode,
-  type PortraitExpression,
-  type PortraitSource,
-  type SpeakerAccent,
-} from "./portraits-data";
+import { CHARACTER_MAP, CRITTER_KEYWORDS, CRITTER_PERSON_MAP, EXPRESSION_CAST_SPEAKERS,
+  FAIRY_MAP, FAIRY_SPEAKERS, FAMILY_SPEAKERS, FRIEND_SPEAKERS, MYSTERY_SPEAKERS, PORTRAITS_ATLAS,
+  PORTRAITS_CAST_ATLAS, SCHOOL_SPEAKERS, SIGN_SPEAKERS, TOWN_SPEAKERS, WAVE_D_EXPRESSION_CAST_IDS,
+  type ExpressionCastId, type PortraitCropMode, type PortraitExpression, type PortraitSource,
+  type SpeakerAccent } from "./portraits-data";
+export { CORE_EXPRESSION_CAST_IDS, EXPRESSION_CAST_IDS, PORTRAIT_ATLASES, PORTRAIT_EXPRESSIONS,
+  PORTRAITS_ATLAS, PORTRAITS_CAST_ATLAS, WAVE_D_EXPRESSION_CAST_IDS, type ExpressionCastId,
+  type PortraitCropMode, type PortraitExpression, type PortraitSource,
+  type SpeakerAccent } from "./portraits-data";
 
 const WAVE_D_EXPRESSION_CAST_SET: ReadonlySet<string> = new Set(WAVE_D_EXPRESSION_CAST_IDS);
 

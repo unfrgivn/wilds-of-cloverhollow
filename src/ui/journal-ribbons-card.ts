@@ -1,4 +1,5 @@
 import { element, setAttribute, setStyle } from "./dom";
+import { computedGridColumns } from "./journal-nav-keys";
 import {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, parseRibbonProgress, ribbonGridColumnCount,
 } from "./journal-ribbons-art";
@@ -8,11 +9,8 @@ export const isFocusableTarget = (node: HTMLElement | null): node is HTMLElement
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 
 export function ribbonGridColumns(grid: HTMLElement): number {
-  if (typeof window === "undefined") return 5;
-  const raw = window.getComputedStyle(grid).gridTemplateColumns.trim();
-  if (raw !== "" && raw !== "none" && !raw.includes("("))
-    return Math.max(1, raw.split(/\s+/).length);
-  return ribbonGridColumnCount(window.innerWidth);
+  return computedGridColumns(grid) ??
+    (typeof window === "undefined" ? 5 : ribbonGridColumnCount(window.innerWidth));
 }
 
 export function makeRibbonButton(

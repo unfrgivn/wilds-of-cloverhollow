@@ -40,15 +40,11 @@ export function evaluateOutdoorAtmosphere(
       });
     });
     // 12 slow drifting pastel blossom petals / pollen motes inside the painted interior.
-    const insetX = width * 0.09;
-    const insetY = height * 0.07;
-    const spanX = Math.max(80, width - insetX * 2);
-    const spanY = Math.max(80, height - insetY * 2);
+    const insetX = width * 0.09, insetY = height * 0.07,
+      spanX = Math.max(80, width - insetX * 2), spanY = Math.max(80, height - insetY * 2);
     for (let i = 0; i < 12; i += 1) {
-      const h0 = hash01(seed + i * 29 + 101);
-      const h1 = hash01(seed + i * 29 + 102);
-      const h2 = hash01(seed + i * 29 + 103);
-      const h3 = hash01(seed + i * 29 + 104);
+      const h0 = hash01(seed + i * 29 + 101), h1 = hash01(seed + i * 29 + 102),
+        h2 = hash01(seed + i * 29 + 103), h3 = hash01(seed + i * 29 + 104);
       const x = insetX + wrap(
         h0 * spanX + tick * (0.28 + h2 * 0.22) + Math.sin(tick * 0.024 + i) * 20,
         spanX,

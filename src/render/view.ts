@@ -3,10 +3,10 @@ import type { Area, NavField, Point, State, World } from "../core";
 import { weatherBiomeForArea } from "../core/weather"; import type { AreaView } from "./area-view";
 import { isReducedMotionActive } from "../platform/reduced-motion";
 import type { NavPathSnapshot } from "../shell/nav-steer"; import { fadeAlpha } from "./fade";
-import type { NpcChatterView } from "../ui/npc-chatter";
+import type { NpcChatterView } from "../ui/npc-chatter"; import type { RestSpot } from
+  "./companions";
 import type { BattleCheckGeometry, BattleCheckInfo } from "./battle-view";
 import { CameraDirector, screenToWorld, worldToScreen } from "./camera";
-import type { RestSpot } from "./companions";
 import type { GuidingButterflySummonMeta } from "./guiding-butterfly";
 import { scenicBenchZoom, type PebbleSkipSpot } from "./micro-delights";
 import type { NpcLifeRenderInfo } from "./npc-life";
@@ -42,8 +42,7 @@ export class GameView {
   }
   async setArea(area: Area): Promise<void> {
     this.areaView = await mountAreaIntoScene(this.sys, area, this.areaView,
-      () => this.resetCamera());
-    this.navField = null; this.navSnapshot = null;
+      () => this.resetCamera()); this.navField = null; this.navSnapshot = null;
   }
   prefetch(area: Area): void { this.sys.assets.prefetch(area); }
   resize(width: number, height: number): void {
@@ -81,14 +80,13 @@ export class GameView {
   loadedAreaId(): string { return this.areaView?.area.id ?? ""; }
   ensureCritterAtlas(id: string): Promise<void> { return this.sys.assets.ensureCritterAtlas(id); }
   setPhotoMode(on: boolean): void {
-    this.photoMode = on; if (this.sys.label !== undefined) this.sys.label.visible = !on;
+    this.photoMode = on; if (this.sys.label) this.sys.label.visible = !on;
   }
   isPhotoMode(): boolean { return this.photoMode; }
   triggerDarkReveal(): void { this.sys.frame.triggerDarkReveal(); }
   clearDarkReveal(): void { this.sys.frame.clearDarkReveal(); }
-  summonGuidingButterfly(origin: Point, target: Point, meta: GuidingButterflySummonMeta): void {
-    this.sys.guidingButterfly.summon(origin, target, meta);
-  }
+  summonGuidingButterfly(origin: Point, target: Point, meta: GuidingButterflySummonMeta): void
+    { this.sys.guidingButterfly.summon(origin, target, meta); }
   clearGuidingButterfly(): void { this.sys.guidingButterfly.clear(); }
   isGuidingButterflyActive(): boolean { return this.sys.guidingButterfly.isActive(); }
   render(state: State, width: number, height: number, resolution: number,
@@ -193,13 +191,11 @@ export class GameView {
     syncDevRenderDiagnostics(s.label, state, width, this.photoMode, devTelemetry);
     s.frame.applyFade(fadeAlpha(state.transition, this.world.tunables.doorFadeTicks));
   }
-  /** Fae's current feet anchor in CSS pixels, or null before the first render. */
   playerScreenPoint(state: State): Point | null {
     const cam = this.cameraDirector.camera;
     return cam === undefined ? null : worldToScreen(state.player, cam, this.viewWidth,
       this.viewHeight, window.innerWidth, window.innerHeight, this.cameraDirector.zoom);
   }
-  /** Converts a CSS-pixel viewport point to world coordinates, or null before first render. */
   screenToWorldPoint(client: Point): Point | null {
     const cam = this.cameraDirector.camera;
     return cam === undefined ? null : screenToWorld(client, cam, this.viewWidth,
@@ -210,18 +206,16 @@ export class GameView {
     return nav.setHeatmapVisible(visible ?? !nav.isHeatmapVisible());
   }
   isNavHeatmapVisible(): boolean { return this.sys.navOverlay.isHeatmapVisible(); }
-  setNavOverlayData(field: NavField | null, snapshot: NavPathSnapshot | null): void {
-    this.navField = field; this.navSnapshot = snapshot;
-  }
+  setNavOverlayData(field: NavField | null, snapshot: NavPathSnapshot | null): void
+    { this.navField = field; this.navSnapshot = snapshot; }
   promptView(state: State, touchUi?: boolean): PromptScreenView {
     const isTouch = touchUi ?? (typeof document !== "undefined" &&
       document.documentElement.dataset.touch === "on");
     return computePromptScreenView(this.world, state, this.cameraDirector.camera, this.viewWidth,
       this.viewHeight, window.innerWidth, window.innerHeight, isTouch, this.restingSpot !== null);
   }
-  npcLifeInfo(): NpcLifeRenderInfo | null {
-    return this.sys.npcLife.latest === null ? null : this.sys.npcLife.renderInfo();
-  }
+  npcLifeInfo(): NpcLifeRenderInfo | null
+    { return this.sys.npcLife.latest === null ? null : this.sys.npcLife.renderInfo(); }
   npcChatterScreen(state: State, viewportWidth: number, viewportHeight: number,
     suppressNpcId: string | null): NpcChatterView | null {
     return resolveNpcChatterScreen({ world: this.world, state,

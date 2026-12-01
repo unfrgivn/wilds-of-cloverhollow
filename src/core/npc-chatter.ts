@@ -18,12 +18,10 @@ export type ChatterEvaluation = {
   chatter: NpcChatterBubble | null; activeToolEvent: NpcToolEvent | null;
   activePartyBanter: PartyBanterOutcome | null;
 };
-const EMPTY_CHATTER: ChatterEvaluation = {
-  chatter: null, activeToolEvent: null, activePartyBanter: null,
-};
-function bubbleOnly(chatter: NpcChatterBubble): ChatterEvaluation {
-  return { chatter, activeToolEvent: null, activePartyBanter: null };
-}
+const EMPTY_CHATTER: ChatterEvaluation =
+  { chatter: null, activeToolEvent: null, activePartyBanter: null };
+const bubbleOnly = (chatter: NpcChatterBubble): ChatterEvaluation =>
+  ({ chatter, activeToolEvent: null, activePartyBanter: null });
 export function matchesNpcCondition(
   world: World, state: State, situation: NpcWorldSituation, npc: Npc, memory: NpcLifeMemory,
   condition: NpcCondition | undefined,
@@ -62,15 +60,10 @@ export function evaluateChatter(
   // 1a. Interactive Lantern tool micro-event (high priority, bypasses arrival grace).
   if (state.lantern) {
     const lanternEvent = evaluateToolEventForTrigger(
-      world, state, situation, visibleNpcs, memory, "lantern",
-    );
-    if (lanternEvent !== null) {
-      return {
-        chatter: lanternEvent.bubble,
-        activeToolEvent: lanternEvent.event,
-        activePartyBanter: null,
-      };
-    }
+      world, state, situation, visibleNpcs, memory, "lantern");
+    if (lanternEvent !== null)
+      return { chatter: lanternEvent.bubble, activeToolEvent: lanternEvent.event,
+        activePartyBanter: null };
   }
   // 1b. Immediate lantern reaction for nearest NPC within 235u (staggered ripple when ticked).
   const lanternTick = memory.lanternOnTick ?? null;

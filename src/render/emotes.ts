@@ -9,45 +9,15 @@ export type OverworldEmote = {
   texture: EmoteTextureKey; x: number; y: number; scale: number; alpha: number; rotation: number;
 };
 export type OverworldEmoteInput = {
-  areaId: string;
-  tick: number;
-  player: Point;
-  dialogueOpen: boolean;
-  roamers: readonly {
-    x: number;
-    y: number;
-    height: number;
-    notice: number;
-    noticeTicks: number;
-    chasing: boolean;
-  }[];
-  calmedCritters: readonly {
-    x: number;
-    y: number;
-    height: number;
-    index: number;
-  }[];
-  nappingMembers: readonly {
-    x: number;
-    y: number;
-    height: number;
-    stillTicks: number;
-    index: number;
-  }[];
-  recentTalk?: {
-    x: number;
-    y: number;
-    height: number;
-    elapsed: number;
-  } | null;
-  npcEmotes?: readonly {
-    id: string;
-    x: number;
-    y: number;
-    height: number;
-    kind: NpcEmoteKind;
-    index: number;
-  }[];
+  areaId: string; tick: number; player: Point; dialogueOpen: boolean;
+  roamers: readonly { x: number; y: number; height: number; notice: number;
+    noticeTicks: number; chasing: boolean }[];
+  calmedCritters: readonly { x: number; y: number; height: number; index: number }[];
+  nappingMembers: readonly { x: number; y: number; height: number; stillTicks: number;
+    index: number }[];
+  recentTalk?: { x: number; y: number; height: number; elapsed: number } | null;
+  npcEmotes?: readonly { id: string; x: number; y: number; height: number; kind: NpcEmoteKind;
+    index: number }[];
   reducedMotion?: boolean;
 };
 const CALMED_HUM_RANGE = 185;

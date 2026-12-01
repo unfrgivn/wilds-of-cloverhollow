@@ -1,24 +1,18 @@
 import type { State, World } from "../core";
-
 export type DialoguePoseKind =
-  | "cheer" | "shock" | "sit" | "talk" | "sketch" | "shy_wave" | "hood_down";
-
+  "cheer" | "shock" | "sit" | "talk" | "sketch" | "shy_wave" | "hood_down";
 export type DialoguePoseDirective = { target: string | null; pose: DialoguePoseKind };
-
 const VALID_POSE_TARGETS: ReadonlySet<string> = new Set([
   "fae", "maddie", "sue", "jordan", "milo", "milo-hoodie", "party",
 ]);
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-
 function normalizeDialoguePoseToken(token: string): string {
   if (token === "shy-wave" || token === "wave") return "shy_wave";
   if (token === "hood-down" || token === "hood_drop" || token === "hood-drop") return "hood_down";
   return token;
 }
-
 function isDialoguePoseKind(value: string): value is DialoguePoseKind {
   return value === "cheer" || value === "shock" || value === "sit" || value === "talk" ||
     value === "sketch" || value === "shy_wave" || value === "hood_down";

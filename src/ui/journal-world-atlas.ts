@@ -35,14 +35,13 @@ export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
   const setGems = (gems?: readonly StarGemEntry[]): void => {
     if (gems !== undefined) latestFoundGems = new Set(gems.filter((g) => g.found).map((g) => g.id));
   };
-  const revealedVisible = (): readonly WorldAtlasEntry[] => latestSummary === undefined
-    ? [] : filterWorldAtlasEntries(
-      latestSummary.entries, activeFilter, unvisitedOnly, new Set(getVisitedAreas()),
-    ).filter((e) => e.revealed);
+  const revealedVisible = (): readonly WorldAtlasEntry[] => latestSummary === undefined ? []
+    : filterWorldAtlasEntries(latestSummary.entries, activeFilter, unvisitedOnly,
+      new Set(getVisitedAreas())).filter((e) => e.revealed);
   const clear = (): void => {
     returnFocusEl = null; activeFilter = "all"; unvisitedOnly = false;
-    spotlightId = null; playingTrack = null;
-    lastSig = ""; if (!openState && overlay.hidden) return;
+    spotlightId = null; playingTrack = null; lastSig = "";
+    if (!openState && overlay.hidden) return;
     openState = false; overlay.hidden = true; spotSlot.hidden = true; spotSlot.replaceChildren();
   };
   const close = (): void => {
@@ -55,10 +54,8 @@ export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
     if (next === undefined || !next.revealed || latestSummary === undefined) return false;
     spotlightId = next.id; playingTrack = null; spotSlot.scrollTop = 0;
     renderModal(latestSummary); options?.onStep?.();
-    if (focusBack) {
-      spotSlot.querySelector<HTMLElement>(".journal-atlas-spot-back")
-        ?.focus({ preventScroll: true });
-    }
+    if (focusBack) spotSlot.querySelector<HTMLElement>(".journal-atlas-spot-back")
+      ?.focus({ preventScroll: true });
     return true;
   };
   const openSpotlight = (entry: WorldAtlasEntry): void => { applySpotlight(entry, true); };
@@ -67,8 +64,7 @@ export function createJournalWorldAtlas(options?: JournalWorldAtlasOptions):
     const returnId = spotlightId; spotlightId = null; playingTrack = null;
     renderModal(latestSummary); options?.onStep?.();
     const tile = grid.querySelector<HTMLElement>(
-      `.journal-world-atlas-item[data-area="${returnId}"]`,
-    );
+      `.journal-world-atlas-item[data-area="${returnId}"]`);
     if (isAtlasFocusable(tile)) {
       tile.focus({ preventScroll: true }); tile.scrollIntoView?.({ block: "nearest" });
     } else card.focus({ preventScroll: true });

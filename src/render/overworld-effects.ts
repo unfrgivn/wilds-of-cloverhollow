@@ -5,34 +5,27 @@ import { BossChestRenderer } from "./boss-chest";
 import { CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer } from "./clubhouse-display-render";
 import type { PinnedPostcardRenderInfo } from "./clubhouse-display";
 import type { RestSpot } from "./companions";
-import {
-  classifyFootstepEffect, computeGrassTuftSway, FOOTSTEP_POOL_SIZE, FOOTSTEP_VFX_STYLES,
+import { classifyFootstepEffect, computeGrassTuftSway, FOOTSTEP_POOL_SIZE, FOOTSTEP_VFX_STYLES,
   GRASS_TUFT_POOL_SIZE, GroundReactivityController, isNearWaterShore, sampleNearbyGrassTufts,
   type FootstepVfxKind, type FootstepVfxStyle, type GrassMover, type GrassSwayResult,
-  type GrassTuftPlacement,
-} from "./ground-reactivity";
+  type GrassTuftPlacement } from "./ground-reactivity";
 import { OverworldEmotesRenderer } from "./overworld-emotes";
-import {
-  clearStarGemPool, createHealBurstPool, createLanternMotePool, hideHealBurstPool,
-  syncHealBurstPool, syncLanternMotePool, syncStarGemPool, type StarGemPoolEntry,
-} from "./overworld-effects-pools";
-import {
-  computeOverworldHealBurst, OVERWORLD_HEAL_BURST_TICKS,
-  type HealBurstKind, type HealBurstParticle, type HealBurstRenderInfo,
-} from "./overworld-heal-vfx";
+import { clearStarGemPool, createHealBurstPool, createLanternMotePool, hideHealBurstPool,
+  syncHealBurstPool, syncLanternMotePool, syncStarGemPool,
+  type StarGemPoolEntry } from "./overworld-effects-pools";
+import { computeOverworldHealBurst, OVERWORLD_HEAL_BURST_TICKS, type HealBurstKind,
+  type HealBurstParticle, type HealBurstRenderInfo } from "./overworld-heal-vfx";
 import { computePlaygroundJoyMotes } from "./overworld-playground-vfx";
 import { computeRestingAmbientMotes } from "./overworld-rest-vfx";
 import { evaluateStarGemGlints } from "./overworld-render";
 import { storyTimeOfDay } from "./time-of-day";
 import type { VfxTextures } from "./vfx-textures";
-export {
-  classifyFootstepEffect, clearStarGemPool, CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer,
+export { classifyFootstepEffect, clearStarGemPool, CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer,
   computeGrassTuftSway, createHealBurstPool, createLanternMotePool, FOOTSTEP_POOL_SIZE,
   FOOTSTEP_VFX_STYLES, GRASS_TUFT_POOL_SIZE, hideHealBurstPool, isNearWaterShore,
   sampleNearbyGrassTufts, syncHealBurstPool, syncLanternMotePool, syncStarGemPool,
   type FootstepVfxKind, type FootstepVfxStyle, type GrassMover, type GrassSwayResult,
-  type GrassTuftPlacement, type StarGemPoolEntry,
-};
+  type GrassTuftPlacement, type StarGemPoolEntry };
 export type ViewportRect = { x: number; y: number; width: number; height: number };
 /**
  * Owns pooled overworld visual effects: living ground reactivity (delegated to

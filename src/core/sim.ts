@@ -5,32 +5,28 @@ import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
 import { critterSeesPlayer, isBehindFacing } from "./encounter";
 import { advanceGardenOnCalm, advanceGardenOnChapter, totalCalmsCount } from "./garden";
 import { runInk, storyHasKnot } from "./ink"; import { stepArcade } from "./arcade";
-import { findLullabyFluteSpot } from "./heart-to-hearts";
-import { closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision,
-  resolveMove } from "./geometry";
-import { BOSS_SET_PIECES, battleParty, bossesCalmedCount, calmedFact, faeBox, haltedParty,
-  hiddenFraction, npcVisible, orderPartyContent, orderPartyIds, orderPartyMembers, partyCommand,
-  partyLeader, partySlots, restingParty, spawnParty, stepParty, syncParty,
-  visibleFollowerSlot } from "./party";
-import { battleFoe, inkFacts, presentCritters, rollWild, sendHome, stepWild, targetInteractable,
-  touchingCritter } from "./roam";
+import { findLullabyFluteSpot } from "./heart-to-hearts"; import type { CozyWeatherMode } from
+  "./weather"; import { closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision,
+  resolveMove } from "./geometry"; import { BOSS_SET_PIECES, battleParty, bossesCalmedCount,
+  calmedFact, faeBox, haltedParty, hiddenFraction, npcVisible, orderPartyContent, orderPartyIds,
+  orderPartyMembers, partyCommand, partyLeader, partySlots, restingParty, spawnParty, stepParty,
+  syncParty, visibleFollowerSlot } from "./party"; import { battleFoe, inkFacts, presentCritters,
+  rollWild, sendHome, stepWild, targetInteractable, touchingCritter } from "./roam";
 import { partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals } from "./vitals";
 import { CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
   tryToolFirstStrike, totalTreatCount, type TextSpeed } from "./battle";
-import type { CozyWeatherMode } from "./weather";
 import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
-  stepCutscene } from "./cutscene";
-export { CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds, cutsceneView, findTriggeredCutscene,
-  isCutsceneSeen, startCutscene, stepCutscene } from "./cutscene";
-import { clearPlaygroundState, resolvePlaygroundStoryTrigger, stepPlaygroundActivity,
-  tryPlaygroundConfirm, trySeesawAutoBoard } from "./playground";
+  stepCutscene } from "./cutscene"; export { CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds,
+  cutsceneView, findTriggeredCutscene, isCutsceneSeen, startCutscene, stepCutscene } from
+  "./cutscene"; import { clearPlaygroundState, resolvePlaygroundStoryTrigger,
+  stepPlaygroundActivity, tryPlaygroundConfirm, trySeesawAutoBoard } from "./playground";
 import { clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
-  tryPuzzleConfirm } from "./puzzles";
-import { FLUTE_KNOT, afterArrival, dialogueState, dialogueStep, openTalk, openTalkForCutscene,
-  respawnAtSafeSpot, startDialogue } from "./sim-dialogue";
-import { blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
-  triggerLock } from "./sim-state"; import { gardenDewBonusForWeather } from "./weather-effects";
+  tryPuzzleConfirm } from "./puzzles"; import { FLUTE_KNOT, afterArrival, dialogueState,
+  dialogueStep, openTalk, openTalkForCutscene, respawnAtSafeSpot, startDialogue } from
+  "./sim-dialogue"; import { blankInput, createState, levelUpEvents, moveDirection, npcFacing,
+  solidArea, stableHash, triggerLock } from "./sim-state"; import { gardenDewBonusForWeather } from
+  "./weather-effects";
 export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, battleCommands,
   battleFoe, battleParty, battleTurnRoster, battleView, blankInput, bossesCalmedCount, calmedFact,
   closestPointOnPolygon, consumeTreat, createState, critterSeesPlayer, distanceToPolygon, faeBox,
@@ -50,9 +46,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     party: restingParty(state.party) }, events: [] };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
-  if (state.battle !== null)
-    return { state: stepBattle(world, state, input, gentleTiming, textSpeed, weatherMode,
-      bossSignatureChecks), events: [] };
+  if (state.battle !== null) return { state: stepBattle(world, state, input, gentleTiming,
+    textSpeed, weatherMode, bossSignatureChecks), events: [] };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
@@ -67,8 +62,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     return res.state.dialogue === null && res.state.cutscene?.dialogueWaiting === true
       ? { state: resumeCutsceneAfterDialogue(world, res.state), events: res.events } : res;
   }
-  if (state.cutscene !== undefined)
-    return stepCutscene(world, state, input, (w, s, knot) => openTalkForCutscene(w, s, knot));
+  if (state.cutscene !== undefined) return stepCutscene(world, state, input,
+    (w, s, knot) => openTalkForCutscene(w, s, knot));
   const menuEdge = input.menu && !state.previousInput.menu,
     cancelEdge = input.cancel && !state.previousInput.cancel,
     lanternEdge = input.lantern === true && state.previousInput.lantern !== true,
@@ -81,8 +76,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     const solid = solidArea(world, state, area),
       stepped = stepPlaygroundActivity(world, area, solid, state, input);
     if (stepped !== undefined) {
-      const hit = resolvePlaygroundStoryTrigger(
-        world, solid, state, stepped, input, (k) => storyHasKnot(world.story, k));
+      const hit = resolvePlaygroundStoryTrigger(world, solid, state, stepped, input,
+        (k) => storyHasKnot(world.story, k));
       return { state: hit === undefined ? stepped : openTalk(world, hit.state, input, hit.knot),
         events: [] };
     }
@@ -98,24 +93,24 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
         world.storyVariable(state.ink, "has_lasso") === true) {
       const res = area.puzzles === undefined ? undefined
         : triggerLasso(world, area, (id) => solidArea(world, state, area, id), state, input);
-      if (res !== undefined && res.puzzleArea?.lasso?.kind !== "miss")
-        return { state: res, events: [] };
+      if (res !== undefined && res.puzzleArea?.lasso?.kind !== "miss") return { state: res,
+        events: [] };
       const strike = tryToolFirstStrike(world, state, area, input, "lasso", textSpeed);
       if (strike !== undefined) return strike;
     }
   }
-  const intercepted = stepPuzzleIntercept(
-    world, area, (s, id) => solidArea(world, s, area, id), state, input);
+  const intercepted = stepPuzzleIntercept(world, area,
+    (s, id) => solidArea(world, s, area, id), state, input);
   if (intercepted !== undefined) return { state: intercepted, events: [] };
   if (fluteEdge && state.finale === null && state.transition === null &&
       world.storyVariable(state.ink, "has_flute") === true) {
     const lullaby = findLullabyFluteSpot(world, state);
-    if (lullaby !== undefined && storyHasKnot(world.story, lullaby.knot))
-      return { state: openTalk(world, state, input, lullaby.knot), events: [] };
+    if (lullaby !== undefined && storyHasKnot(world.story, lullaby.knot)) return { state:
+      openTalk(world, state, input, lullaby.knot), events: [] };
     const strike = tryToolFirstStrike(world, state, area, input, "flute", textSpeed);
     if (strike !== undefined) return strike;
-    if (storyHasKnot(world.story, FLUTE_KNOT))
-      return { state: openTalk(world, state, input, FLUTE_KNOT), events: [] };
+    if (storyHasKnot(world.story, FLUTE_KNOT)) return { state:
+      openTalk(world, state, input, FLUTE_KNOT), events: [] };
   }
   if (menuEdge && state.transition === null) return { state: { ...state, tick: state.tick + 1,
     journalOpen: true, previousInput: { ...input }, motion: { ...state.motion, moving: false },
@@ -170,10 +165,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
       ? badgeModifiers(world, state).walkSpeedMultiplier : 1,
     walkPerTick = (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60,
     player = resolveOverworldMove(state.player, input.move, walkPerTick, solid,
-      world.tunables.playerRadius),
-    dx = player.x - state.player.x, dy = player.y - state.player.y,
-    displacement = Math.sqrt(dx * dx + dy * dy),
-    moved = stepWild(world, state, area, player, true);
+      world.tunables.playerRadius), dx = player.x - state.player.x, dy = player.y - state.player.y,
+    displacement = Math.sqrt(dx * dx + dy * dy), moved = stepWild(world, state, area, player, true);
   let facing = state.facing;
   if (Math.abs(input.move.x) >= Math.abs(input.move.y) && input.move.x !== 0)
     facing = input.move.x < 0 ? "left" : "right";

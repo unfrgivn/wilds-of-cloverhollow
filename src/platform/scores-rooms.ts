@@ -1,8 +1,6 @@
 import { arp, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 // 24. Cabin: "Timber & Tea" — 92 BPM, 3/4 A major cozy alpine folk air (16 bars)
-const cabinScore: Score = {
-  bpm: 92, stepsPerBar: 12, bars: 16,
-  tracks: [
+const cabinScore: Score = { bpm: 92, stepsPerBar: 12, bars: 16, tracks: [
     { voice: "piano", gain: 0.5, notes: waltzAccomp([
         [57, [61, 64, 69]], [56, [59, 64, 68]], // A, E/G#
         [54, [61, 64, 69]], [50, [57, 61, 66]], // F#m7, Dmaj7
@@ -11,10 +9,8 @@ const cabinScore: Score = {
         [50, [57, 61, 66]], [52, [59, 61, 68]], // Dmaj7, E6
         [49, [59, 64, 68]], [54, [57, 61, 64]], // C#m7, F#m7
         [47, [57, 62, 66]], [50, [57, 59, 66]], // Bm7, D6
-        [52, [59, 62, 66]], [57, [61, 64, 69]], // E9sus4, A
-      ], 0.5) },
+        [52, [59, 62, 66]], [57, [61, 64, 69]] ], 0.5) }, // E9sus4, A
     { voice: "harp", gain: 0.42, notes: [
-        // Warm acoustic folk harp fingerpicked arpeggios
         ...arp(2, [64, 69, 73, 69], 2, 2.6, 0.44), ...arp(14, [64, 68, 71, 68], 2, 2.6, 0.42),
         ...arp(26, [66, 69, 73, 69], 2, 2.6, 0.44), ...arp(38, [66, 69, 74, 73], 2, 2.6, 0.44),
         ...arp(50, [64, 69, 73, 76], 2, 2.6, 0.44), ...arp(62, [66, 71, 74, 71], 2, 2.6, 0.42),
@@ -22,8 +18,7 @@ const cabinScore: Score = {
         ...arp(98, [66, 69, 73, 78], 2, 2.6, 0.46), ...arp(110, [68, 71, 76, 73], 2, 2.6, 0.46),
         ...arp(122, [68, 71, 76, 71], 2, 2.6, 0.44), ...arp(134, [66, 69, 73, 69], 2, 2.6, 0.44),
         ...arp(146, [66, 71, 74, 71], 2, 2.6, 0.44), ...arp(158, [66, 69, 74, 71], 2, 2.6, 0.44),
-        ...arp(170, [64, 68, 71, 74], 2, 2.6, 0.44), ...arp(182, [64, 69, 73, 76], 2, 3, 0.46),
-      ] },
+        ...arp(170, [64, 68, 71, 74], 2, 2.6, 0.44), ...arp(182, [64, 69, 73, 76], 2, 3, 0.46) ] },
     { voice: "flute", gain: 0.62, notes: [
         // Section A: cedar hearth & steaming copper kettle (bars 0-3)
         ...phrase(0, [

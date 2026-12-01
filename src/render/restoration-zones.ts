@@ -40,26 +40,20 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
   plaza: {
     id: "plaza", anchor: { x: 960, y: 740 }, ringColor: 0xdc8ee6, ringAccent: 0x6ed4b2,
     decals: [
-      decal("plaza-fountain-sw", 780, 810, "chaos_fizzy_doodle", "bloom_sunbeam_dew", {
-        scale: 0.32, chaosAlpha: 0.52, chaosRotation: -0.1, bloomTint: 0xfff0b8,
-      }),
-      decal("plaza-fountain-east", 1190, 770, "chaos_scribble_loop", "bloom_sunbeam_dew", {
-        scale: 0.31, chaosAlpha: 0.52, chaosRotation: 0.14, bloomTint: 0xffeeb5,
-      }),
-      decal("plaza-flowerbed-edge", 1340, 830, "chaos_crumple_patch", "bloom_wildflowers", {
-        scale: 0.34, chaosAlpha: 0.56, chaosRotation: -0.08, bloomRotation: 0.04,
-      }),
-      decal("plaza-south-border", 500, 860, "chaos_scribble_zigzag", "bloom_clover_tuft", {
-        scale: 0.34, chaosAlpha: 0.5, chaosRotation: -0.14, bloomRotation: 0.05,
-      }),
-      decal("plaza-ne-cobbles", 1340, 560, "chaos_scribble_loop", "bloom_sunbeam_dew", {
-        scale: 0.3, chaosAlpha: 0.48, chaosRotation: -0.16, bloomTint: 0xffefb8,
-      }),
-      decal("plaza-west-tree-edge", 320, 860, "chaos_crumple_patch", "bloom_meadow_sprig", {
-        scale: 0.34, chaosAlpha: 0.54, chaosRotation: 0.09, bloomRotation: -0.04,
-      }),
-      decal("plaza-ne-tree-edge", 1490, 500, "chaos_fizzy_doodle", "bloom_wildflowers", {
-        scale: 0.33, chaosAlpha: 0.48, chaosRotation: 0.12, bloomRotation: -0.04 }) ] },
+      decal("plaza-fountain-sw", 780, 810, "chaos_fizzy_doodle", "bloom_sunbeam_dew",
+        { scale: 0.32, chaosAlpha: 0.52, chaosRotation: -0.1, bloomTint: 0xfff0b8 }),
+      decal("plaza-fountain-east", 1190, 770, "chaos_scribble_loop", "bloom_sunbeam_dew",
+        { scale: 0.31, chaosAlpha: 0.52, chaosRotation: 0.14, bloomTint: 0xffeeb5 }),
+      decal("plaza-flowerbed-edge", 1340, 830, "chaos_crumple_patch", "bloom_wildflowers",
+        { scale: 0.34, chaosAlpha: 0.56, chaosRotation: -0.08, bloomRotation: 0.04 }),
+      decal("plaza-south-border", 500, 860, "chaos_scribble_zigzag", "bloom_clover_tuft",
+        { scale: 0.34, chaosAlpha: 0.5, chaosRotation: -0.14, bloomRotation: 0.05 }),
+      decal("plaza-ne-cobbles", 1340, 560, "chaos_scribble_loop", "bloom_sunbeam_dew",
+        { scale: 0.3, chaosAlpha: 0.48, chaosRotation: -0.16, bloomTint: 0xffefb8 }),
+      decal("plaza-west-tree-edge", 320, 860, "chaos_crumple_patch", "bloom_meadow_sprig",
+        { scale: 0.34, chaosAlpha: 0.54, chaosRotation: 0.09, bloomRotation: -0.04 }),
+      decal("plaza-ne-tree-edge", 1490, 500, "chaos_fizzy_doodle", "bloom_wildflowers",
+        { scale: 0.33, chaosAlpha: 0.48, chaosRotation: 0.12, bloomRotation: -0.04 }) ] },
   park: {
     id: "park", anchor: { x: 760, y: 610 }, ringColor: 0xdc8ee6, ringAccent: 0x6ed4a4,
     decals: [

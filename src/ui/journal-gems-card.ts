@@ -1,6 +1,6 @@
 import { element, setAttribute, setStyle } from "./dom";
 import { gemMarkup } from "./icons";
-import { cycleIndex } from "./journal-nav";
+import { computedGridColumns, cycleIndex } from "./journal-nav-keys";
 import type { StarGemEntry } from "../core/journal";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -75,11 +75,8 @@ export function makeGemButton(cls: string, ariaLabel: string, text: string): HTM
 }
 
 export function gemGridColumns(grid: HTMLElement): number {
-  if (typeof window === "undefined") return 2;
-  const raw = window.getComputedStyle(grid).gridTemplateColumns.trim();
-  if (raw !== "" && raw !== "none" && !raw.includes("("))
-    return Math.max(1, raw.split(/\s+/).length);
-  return window.innerWidth <= 560 ? 1 : 2;
+  return computedGridColumns(grid) ??
+    (typeof window === "undefined" ? 2 : window.innerWidth <= 560 ? 1 : 2);
 }
 
 export function buildGemTile(entry: StarGemEntry): HTMLDivElement {

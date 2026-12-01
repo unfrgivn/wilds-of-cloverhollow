@@ -41,33 +41,25 @@ export function renderCalmedCritterNpc(
   p: CalmedCritterNpcParams,
 ): { id: string; frame: string; facing: string } | null {
   if (p.npc.visibleWhenCalmed === undefined) return null;
-  const critter = p.world.critters[p.npc.visibleWhenCalmed];
-  const sheet = critter === undefined ? undefined : Assets.get<Spritesheet>(critter.atlas);
-  const texture = sheet?.textures.calm_idle_01;
+  const critter = p.world.critters[p.npc.visibleWhenCalmed],
+    sheet = critter === undefined ? undefined : Assets.get<Spritesheet>(critter.atlas),
+    texture = sheet?.textures.calm_idle_01;
   if (critter === undefined || texture === undefined) return null;
-  const facing = p.overrideFacing ?? npcFacing(p.state, p.npc);
-  const talking = p.state.dialogue !== null && p.state.dialogue.knot === p.npc.knot;
-  const flipX = talking ? p.state.player.x > p.livePos.x : facing === "right";
-  const scale = critter.overworldHeight / critter.figureHeight;
-  const idlePose = !p.livingMotion
-    ? NEUTRAL_POSE
-    : idleBreathing(p.state.tick, (p.npcIndex + 1) * 1.1, 0.012);
-  const hopPose = p.sanctuaryHop !== null && p.sanctuaryHop.npcId === p.npc.id
-    ? sanctuaryCritterHopPose(p.npc.id, p.sanctuaryHop.elapsed, p.reducedMotion)
-    : NEUTRAL_POSE;
-  const pose = composePose(idlePose, hopPose);
-  p.sprite.texture = texture;
-  p.sprite.anchor.set(0.5, 504 / 512);
+  const facing = p.overrideFacing ?? npcFacing(p.state, p.npc),
+    talking = p.state.dialogue !== null && p.state.dialogue.knot === p.npc.knot,
+    flipX = talking ? p.state.player.x > p.livePos.x : facing === "right",
+    scale = critter.overworldHeight / critter.figureHeight,
+    idlePose = !p.livingMotion
+      ? NEUTRAL_POSE : idleBreathing(p.state.tick, (p.npcIndex + 1) * 1.1, 0.012),
+    hopPose = p.sanctuaryHop !== null && p.sanctuaryHop.npcId === p.npc.id
+      ? sanctuaryCritterHopPose(p.npc.id, p.sanctuaryHop.elapsed, p.reducedMotion) : NEUTRAL_POSE,
+    pose = composePose(idlePose, hopPose);
+  p.sprite.texture = texture; p.sprite.anchor.set(0.5, 504 / 512);
   p.sprite.scale.set((flipX ? -scale : scale) * pose.scaleX, scale * pose.scaleY);
   p.sprite.position.set(p.livePos.x + pose.offsetX, p.livePos.y + pose.offsetY);
-  p.sprite.rotation = pose.rotation;
-  p.sprite.zIndex = p.livePos.y;
-  if (p.shadow !== null) {
-    applyShadow(
-      p.shadow,
-      computeCritterShadow(p.livePos, critter.overworldHeight, pose.offsetY, p.shadowAlpha),
-    );
-  }
+  p.sprite.rotation = pose.rotation; p.sprite.zIndex = p.livePos.y;
+  if (p.shadow !== null) applyShadow(p.shadow,
+    computeCritterShadow(p.livePos, critter.overworldHeight, pose.offsetY, p.shadowAlpha));
   return { id: p.npc.id, frame: "calm_idle_01", facing };
 }
 /**

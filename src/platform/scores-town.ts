@@ -1,16 +1,12 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 import { villageScores } from "./scores-village"; export { villageScores };
 // 1. Title: "Watercolor Morning" — 92 BPM, 3/4 F major waltz (12 bars)
-const titleScore: Score = {
-  bpm: 92, stepsPerBar: 12, bars: 12, tracks: [
+const titleScore: Score = { bpm: 92, stepsPerBar: 12, bars: 12, tracks: [
     { voice: "piano", gain: 0.58, notes: waltzAccomp([
-      [53, [60, 65, 69]], [50, [57, 62, 65]],
-      [46, [58, 62, 65]], [48, [58, 62, 65, 67]],
-      [53, [60, 65, 69]], [57, [60, 64, 69]],
-      [55, [58, 62, 67]], [48, [55, 60, 64, 67]],
+      [53, [60, 65, 69]], [50, [57, 62, 65]], [46, [58, 62, 65]], [48, [58, 62, 65, 67]],
+      [53, [60, 65, 69]], [57, [60, 64, 69]], [55, [58, 62, 67]], [48, [55, 60, 64, 67]],
       [46, [58, 62, 65, 69]], [57, [60, 64, 69]],
-      [55, [58, 62, 65, 67]], [48, [55, 58, 64, 67]],
-    ], 0.55) },
+      [55, [58, 62, 65, 67]], [48, [55, 58, 64, 67]] ], 0.55) },
     { voice: "celesta", gain: 0.44, notes: [
       ...arp(0, [65, 69, 72, 76, 72, 69], 2, 2.5, 0.52),
       ...arp(12, [62, 65, 69, 72, 69, 65], 2, 2.5, 0.5),

@@ -1,22 +1,17 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent,
   type Score } from "./scores-helpers";
-import { roomScores } from "./scores-rooms";
-export { roomScores };
+import { roomScores } from "./scores-rooms"; export { roomScores };
 function ragStride(
   bars: readonly (readonly [number, number, readonly number[], readonly number[]])[],
 ): NoteEvent[] {
   const out: NoteEvent[] = [];
-  bars.forEach(([root1, root3, chord2, chord4], bar) => {
-    const base = bar * 16;
+  bars.forEach(([root1, root3, chord2, chord4], bar) => { const base = bar * 16;
     out.push([base, root1, 3, 0.6], ...chord(base + 4, chord2, 2.5, 0.54),
-      [base + 8, root3, 3, 0.56], ...chord(base + 12, chord4, 2.5, 0.52));
-  });
+      [base + 8, root3, 3, 0.56], ...chord(base + 12, chord4, 2.5, 0.52)); });
   return out;
 }
 // 21. Market: "Pippin's Basket Waltz" — 102 BPM, 3/4 G major corner-grocer waltz (16 bars)
-const marketScore: Score = {
-  bpm: 102, stepsPerBar: 12, bars: 16,
-  tracks: [
+const marketScore: Score = { bpm: 102, stepsPerBar: 12, bars: 16, tracks: [
     { voice: "harp", gain: 0.5, notes: waltzAccomp([
         [55, [59, 62, 67]], [55, [60, 64, 67]], // Gmaj, C/G
         [57, [60, 64, 67]], [50, [57, 60, 66]], // Am7, D7

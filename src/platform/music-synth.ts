@@ -21,23 +21,16 @@ export function scheduleInstrumentNote(
     src.start(start); src.stop(start + dur + 0.01); return;
   }
   if (note.voice === "woodblock") {
-    const dur = 0.065;
-    const osc = context.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq * 1.16, start);
+    const dur = 0.065, osc = context.createOscillator(), click = context.createOscillator(),
+      clickGain = context.createGain(), bp = context.createBiquadFilter(),
+      env = context.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(freq * 1.16, start);
     osc.frequency.exponentialRampToValueAtTime(freq, start + 0.024);
-    const click = context.createOscillator();
-    click.type = "triangle";
-    click.frequency.setValueAtTime(freq * 2.4, start);
-    const clickGain = context.createGain();
+    click.type = "triangle"; click.frequency.setValueAtTime(freq * 2.4, start);
     clickGain.gain.setValueAtTime(amp * 0.25, start);
     clickGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.018);
-    const bp = context.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(freq * 1.2, start);
-    bp.Q.setValueAtTime(2.5, start);
-    const env = context.createGain();
-    env.gain.setValueAtTime(0.0001, start);
+    bp.type = "bandpass"; bp.frequency.setValueAtTime(freq * 1.2, start);
+    bp.Q.setValueAtTime(2.5, start); env.gain.setValueAtTime(0.0001, start);
     env.gain.linearRampToValueAtTime(amp * 0.6, start + 0.003);
     env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     osc.connect(bp); click.connect(clickGain).connect(bp); bp.connect(env).connect(target);
@@ -46,8 +39,7 @@ export function scheduleInstrumentNote(
       bp.disconnect(); env.disconnect();
     };
     osc.start(start); click.start(start);
-    osc.stop(start + dur + 0.01); click.stop(start + 0.025);
-    return;
+    osc.stop(start + dur + 0.01); click.stop(start + 0.025); return;
   }
   if (note.voice === "piano") {
     const end = start + duration + 0.28;

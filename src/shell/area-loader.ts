@@ -36,24 +36,18 @@ type ActiveVignette = {
 export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
   deps: AreaLoaderDeps<TState>,
 ): AreaLoader {
-  let areaLoad: Promise<void> | undefined, prefetchedTarget: string | undefined;
-  let pendingVignette: { toArea: string; spec: TravelVignetteSpec } | null = null;
-  let activeVignette: ActiveVignette | null = null;
-  let overlayShown = false, padArmed = false, padWasDown = false;
-  const now = (): number => {
-    if (deps.travelVignette?.now !== undefined) return deps.travelVignette.now();
-    return typeof performance !== "undefined" ? performance.now() : Date.now();
-  };
-  const scheduleTimer = (
-    callback: () => void, ms: number,
-  ): ReturnType<typeof globalThis.setTimeout> =>
+  let areaLoad: Promise<void> | undefined, prefetchedTarget: string | undefined,
+    pendingVignette: { toArea: string; spec: TravelVignetteSpec } | null = null,
+    activeVignette: ActiveVignette | null = null,
+    overlayShown = false, padArmed = false, padWasDown = false;
+  const now = (): number => deps.travelVignette?.now !== undefined ? deps.travelVignette.now()
+    : typeof performance !== "undefined" ? performance.now() : Date.now();
+  const scheduleTimer = (cb: () => void, ms: number): ReturnType<typeof globalThis.setTimeout> =>
     deps.travelVignette?.setTimer !== undefined
-      ? deps.travelVignette.setTimer(callback, ms) : globalThis.setTimeout(callback, ms);
+      ? deps.travelVignette.setTimer(cb, ms) : globalThis.setTimeout(cb, ms);
   const cancelTimer = (handle: ReturnType<typeof globalThis.setTimeout>): void => {
-    if (deps.travelVignette?.clearTimer !== undefined) {
-      deps.travelVignette.clearTimer(handle); return;
-    }
-    globalThis.clearTimeout(handle);
+    if (deps.travelVignette?.clearTimer !== undefined) deps.travelVignette.clearTimer(handle);
+    else globalThis.clearTimeout(handle);
   };
   const hideOverlay = (): void => {
     if (deps.travelVignette === undefined) return;
@@ -73,9 +67,9 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     if (hooks === undefined) return;
     if (activeVignette === null) { if (overlayShown) hideOverlay(); return; }
     if (hooks.isPaused() || hooks.isReducedMotion()) { cancelTravelVignette(); return; }
-    const elapsedMs = Math.max(0, (nowMs ?? now()) - activeVignette.startedAtMs);
-    const env = vignetteEnvelope(elapsedMs, activeVignette.spec.holdMs);
-    const motion = travelMarkerMotion(activeVignette.spec.mode, env.progress);
+    const elapsedMs = Math.max(0, (nowMs ?? now()) - activeVignette.startedAtMs),
+      env = vignetteEnvelope(elapsedMs, activeVignette.spec.holdMs),
+      motion = travelMarkerMotion(activeVignette.spec.mode, env.progress);
     overlayShown = true;
     hooks.render({
       visible: true, spec: activeVignette.spec, opacity: env.opacity, scale: env.scale,

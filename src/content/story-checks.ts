@@ -3,44 +3,20 @@ import { isArcadeGameId } from "../core/arcade";
 import { runInk, storyHasKnot, type InkFacts } from "../core/ink";
 import { isStorySound } from "../core/sound";
 import { field, record } from "./parsers";
-export {
-  collectKnotBranches,
-  endingContentErrors,
-  MILO_FORESHADOW_BEATS,
-  miloArcIntegrityErrors,
-  MINIBOSS_VIGNETTES,
-  type BranchSummary,
-  type MiloForeshadowBeatSpec,
-  type MinibossVignetteSpec,
-} from "./story-milo-checks";
+export { collectKnotBranches, endingContentErrors, MILO_FORESHADOW_BEATS, miloArcIntegrityErrors,
+  MINIBOSS_VIGNETTES, type BranchSummary, type MiloForeshadowBeatSpec,
+  type MinibossVignetteSpec } from "./story-milo-checks";
 /** Canonical dialogue portrait expressions paired with Track E3 (`# expr:`). */
 export const STORY_EXPRESSIONS = [
-  "neutral",
-  "happy",
-  "worried",
-  "determined",
-  "surprised",
+  "neutral", "happy", "worried", "determined", "surprised",
 ] as const;
 /** Canonical sprite action poses paired with Track E2 (`# pose:`). */
 export const STORY_POSES = [
-  "idle",
-  "sit",
-  "cheer",
-  "shock",
-  "tool_lantern",
-  "tool_lasso",
-  "tool_flute",
-  "talk",
+  "idle", "sit", "cheer", "shock", "tool_lantern", "tool_lasso", "tool_flute", "talk",
 ] as const;
 const EXPRESSION_SET: ReadonlySet<string> = new Set<string>(STORY_EXPRESSIONS);
 const POSE_SET: ReadonlySet<string> = new Set<string>(STORY_POSES);
-const POSE_TARGET_SET: ReadonlySet<string> = new Set([
-  "fae",
-  "maddie",
-  "sue",
-  "jordan",
-  "party",
-]);
+const POSE_TARGET_SET: ReadonlySet<string> = new Set(["fae", "maddie", "sue", "jordan", "party"]);
 
 export function parseStoryJson(value: unknown, file: string): Record<string, unknown> {
   field(record(value), file, "story");

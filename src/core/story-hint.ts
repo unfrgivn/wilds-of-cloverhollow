@@ -7,11 +7,7 @@ import { findAreaRoute, resolveWayfinder, type WayfinderResult } from "./wayfind
 export { formatWhereNext, type StoryHint, type StoryHintState,
   type StoryHintWorld } from "./story-hint-format";
 const guide = (chapter: string, whatToDo: string): StoryGuidance => ({ chapter, whatToDo });
-/**
- * Maps every main story stage in `resolveWayfinderObjective` to a chapter badge
- * and a concrete "what to do" instruction. Strictly honors §1.2 secrecy:
- * never mentions Milo before `milo_revealed` / Morning Epilogue.
- */
+/** Maps main story stages to chapter + guidance (honors §1.2 Milo secrecy pre-reveal). */
 function resolveStoryGuidance(
   world: StoryHintWorld, state: StoryHintState, wayfinder: WayfinderResult,
 ): StoryGuidance {
@@ -31,15 +27,11 @@ function resolveStoryGuidance(
     if (uncollectedGems.length > 0) {
       const matched =
         uncollectedGems.find((gem) => gem.name === wayfinder.label) ?? uncollectedGems[0];
-      return guide(
-        "Post-Finale",
-        matched !== undefined ? matched.hint : "Search the valley for the next hidden Star Gem.",
-      );
+      return guide("Post-Finale",
+        matched !== undefined ? matched.hint : "Search the valley for the next hidden Star Gem.");
     }
-    return guide(
-      "Post-Finale",
-      "Talk to Grandpa Barnaby inside Bon Appetit Café to show him all seven Star Gems.",
-    );
+    return guide("Post-Finale",
+      "Talk to Grandpa Barnaby inside Bon Appetit Café to show him all seven Star Gems.");
   }
   // 3. Celebration / Sanctuary Jubilee
   if (isSet("milo_revealed") || calmed("hooded-kid") ||

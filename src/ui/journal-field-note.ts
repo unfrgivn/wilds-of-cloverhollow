@@ -55,22 +55,20 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
     onStep = options?.onStep;
   let inspectedItem: InspectedJournalItem | null = null, latestView: JournalFieldNoteSource | null =
     null, fieldReturnFocusEl: HTMLElement | null = null, lastNotifiedOpen = false;
-  const clearFieldNote = (): void => {
-    fieldReturnFocusEl = null; if (inspectedItem === null && fieldBackdrop.hidden) return;
-    inspectedItem = null; fieldDialog.hide();
-  }, PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
-    "encore", "hearts", "weather", "ribbons", "postcards", "pins"] as const;
+  const clearFieldNote = (): void => { fieldReturnFocusEl = null;
+      if (inspectedItem === null && fieldBackdrop.hidden) return;
+      inspectedItem = null; fieldDialog.hide(); },
+    PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
+      "encore", "hearts", "weather", "ribbons", "postcards", "pins"] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
   const returnToTreasures: Record<TreasuresPeer, boolean> = { chronicle: false, skills: false,
     arcade: false, cast: false, atlas: false, weather: false, ribbons: false, hearts: false,
     encore: false, jukebox: false, postcards: false, pins: false },
-    treasures = createJournalTreasuresCard(
-      { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep }),
-    attachOverlay = (overlay: HTMLElement): void => {
+    treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility(),
+      onStep: options?.onStep }), attachOverlay = (overlay: HTMLElement): void => {
       const host = options?.focusRoot ?? treasures.backdrop.parentElement;
-      if (host !== null && overlay.parentElement !== host) host.append(overlay);
-    }, clearPeers = (keep?: TreasuresPeer | "gems"): void => {
-      clearFieldNote();
+      if (host !== null && overlay.parentElement !== host) host.append(overlay); },
+    clearPeers = (keep?: TreasuresPeer | "gems"): void => { clearFieldNote();
       if (keep === "gems" || keep === undefined) treasures.clear();
       if (keep !== "gems") gemsLedger.clear();
       for (const key of PEER_KEYS)
@@ -108,8 +106,8 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
     heartsAlbum.treasuresBtn, badgesShowcase.treasuresBtn, ribbonsShowcase.treasuresBtn,
     encoreCase.treasuresBtn, arcade.treasuresBtn, worldAtlas.treasuresBtn,
     jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn);
-  const gemsLedger = createJournalGemsLedger({
-    onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility() });
+  const gemsLedger = createJournalGemsLedger({ onBeforeOpen: () => clearPeers("gems"),
+    onVisibilityChange: () => syncVisibility() });
   type ChildModal = { overlay: HTMLElement; isOpen: () => boolean; close: () => void;
     handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean };
   const childModals: readonly ChildModal[] = [
@@ -119,8 +117,7 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
       childModals.some((modal) => modal.isOpen()),
     isTreasuresCovered = (): boolean =>
       PEER_KEYS.some((key) => returnToTreasures[key] && peerModals[key].isOpen()),
-    syncVisibility = (): void => {
-      const open = hasOpen();
+    syncVisibility = (): void => { const open = hasOpen();
       if (open !== lastNotifiedOpen) { lastNotifiedOpen = open; onVisibilityChange?.(open); }
     }, closeFieldNote = (): void => {
       const closingItem = inspectedItem, returnTarget = fieldReturnFocusEl;
@@ -128,8 +125,7 @@ export function createJournalFieldOverlays(options?: { focusRoot?: HTMLElement;
       fieldDialog.restoreFocus(closingItem, returnTarget, options?.focusRoot);
     }, syncTreasures = (v: JournalFieldNoteSource): void =>
       { treasures.setCovered(isTreasuresCovered()); treasures.sync(v); },
-    syncFieldNote = (view: JournalFieldNoteSource): void => {
-      latestView = view;
+    syncFieldNote = (view: JournalFieldNoteSource): void => { latestView = view;
       if (inspectedItem === null) { fieldDialog.hidePager(); fieldBackdrop.hidden = true; return; }
       const data = resolveFieldNote(view, inspectedItem);
       if (data === null) { clearFieldNote(); return; }

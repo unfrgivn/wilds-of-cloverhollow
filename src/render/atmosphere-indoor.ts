@@ -55,16 +55,11 @@ export function evaluateIndoorAtmosphere(
         const wave = options.reducedMotion === true ? 0.5 : Math.sin(age * Math.PI);
         const scale = isWisp ? 0.36 + age * 0.34 : 0.34 + h2 * 0.22;
         out.push({
-          layer: "over",
-          texture: isWisp ? "mistWisp" : "sparkle",
-          blend: isWisp ? "normal" : "add",
-          x,
-          y,
-          scaleX: scale,
+          layer: "over", texture: isWisp ? "mistWisp" : "sparkle",
+          blend: isWisp ? "normal" : "add", x, y, scaleX: scale,
           scaleY: isWisp ? scale * 0.72 : scale,
           rotation: isWisp && options.reducedMotion !== true ? 0.06 * Math.sin(age * 4 + i) : 0,
-          alpha: clamp01(0.18 + wave * 0.16),
-          tint: 0xffe2a8,
+          alpha: clamp01(0.18 + wave * 0.16), tint: 0xffe2a8,
         });
       }
     }

@@ -1,7 +1,6 @@
 import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 // 18. Lodge: "Hearth & Cocoa" — 100 BPM, 3/4 F major fireside chalet waltz (16 bars)
-const lodgeScore: Score = {
-  bpm: 100, stepsPerBar: 12, bars: 16, tracks: [
+const lodgeScore: Score = { bpm: 100, stepsPerBar: 12, bars: 16, tracks: [
     { voice: "piano", gain: 0.48, notes: waltzAccomp([
         [53, [60, 65, 69]], [52, [60, 64, 67]], // Fmaj, C/E
         [50, [57, 62, 65]], [46, [58, 62, 65]], // Dm, Bb
@@ -20,12 +19,10 @@ const lodgeScore: Score = {
           [0, 70, 4, 0.72], [4, 74, 4, 0.76], [8, 79, 4, 0.8], [12, 76, 6, 0.76],
           [18, 74, 2, 0.68], [20, 72, 4, 0.72], [24, 69, 4, 0.72], [28, 72, 4, 0.74],
           [32, 69, 4, 0.7], [36, 67, 10, 0.72] ]),
-        // Section B: crackling hearth glow (bars 8-11)
         ...phrase(96, [
           [0, 77, 4, 0.78], [4, 74, 4, 0.74], [8, 81, 4, 0.82], [12, 79, 6, 0.8],
           [18, 76, 2, 0.7], [20, 72, 4, 0.74], [24, 76, 4, 0.76], [28, 72, 4, 0.72],
           [32, 79, 4, 0.78], [36, 77, 6, 0.78], [42, 74, 2, 0.7], [44, 72, 4, 0.72] ]),
-        // Section B': settling by the fire (bars 12-15)
         ...phrase(144, [
           [0, 74, 4, 0.76], [4, 70, 4, 0.72], [8, 77, 4, 0.78], [12, 74, 6, 0.76],
           [18, 70, 2, 0.68], [20, 67, 4, 0.7], [24, 69, 4, 0.72], [28, 72, 4, 0.74],
@@ -51,9 +48,7 @@ const lodgeScore: Score = {
         [46, 53, 65], [48, 55, 64], [57, 60, 64], [50, 57, 65],
         [55, 58, 65], [46, 55, 62], [48, 55, 64], [53, 60, 65] ], 12, 0.36) } ] };
 // 19. Clubhouse: "Our Secret Treehouse" — 108 BPM, 4/4 C major playful bounce (16 bars)
-const clubhouseScore: Score = {
-  bpm: 108, stepsPerBar: 16, bars: 16,
-  tracks: [
+const clubhouseScore: Score = { bpm: 108, stepsPerBar: 16, bars: 16, tracks: [
     { voice: "marimba", gain: 0.6, notes: [
         // Bouncy wooden treehouse accompaniment & playful fills (bars 0-7)
         ...chord(0, [60, 64, 69], 3, 0.56), [6, 67, 2, 0.5],

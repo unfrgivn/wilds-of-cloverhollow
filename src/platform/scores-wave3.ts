@@ -23,9 +23,7 @@ function halfChords(bars: readonly (readonly number[])[], vel = 0.42): NoteEvent
   return out;
 }
 // 37. Morning Home: "Pancake Sunbeams" — 92 BPM, 4/4 G major sunlit acoustic morning (16 bars)
-const morningHomeScore: Score = {
-  bpm: 92, stepsPerBar: 16, bars: 16,
-  tracks: [
+const morningHomeScore: Score = { bpm: 92, stepsPerBar: 16, bars: 16, tracks: [
     { voice: "harp", gain: 0.44, notes: ([
         [55, 59, 62, 66, 67, 66, 62, 59], [52, 59, 62, 64, 67, 64, 62, 59],
         [48, 55, 59, 60, 64, 60, 59, 55], [50, 57, 59, 62, 66, 62, 59, 57],
@@ -34,8 +32,8 @@ const morningHomeScore: Score = {
         [48, 55, 59, 64, 67, 64, 59, 55], [50, 57, 59, 62, 66, 64, 62, 57],
         [47, 54, 59, 62, 66, 64, 59, 54], [52, 59, 62, 64, 67, 69, 67, 64],
         [45, 52, 57, 60, 64, 67, 64, 60], [48, 55, 59, 64, 67, 64, 60, 55],
-        [50, 57, 60, 64, 66, 64, 62, 57], [55, 59, 62, 66, 69, 71, 67, 62],
-      ] as const).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)) },
+        [50, 57, 60, 64, 66, 64, 62, 57], [55, 59, 62, 66, 69, 71, 67, 62] ] as const
+      ).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)) },
     { voice: "celesta", gain: 0.36, notes: ([
         [79, 83, 86], [79, 83, 88], [76, 79, 84], [78, 81, 86],
         [83, 86, 90], [83, 86, 83], [81, 84, 88], [79, 81, 86],
@@ -70,13 +68,9 @@ const morningHomeScore: Score = {
         [52, 57, 60], [55, 60, 64], [57, 60, 66], [55, 59, 62],
       ], 0.4) },
     { voice: "bass", gain: 0.44, notes: stepBass([
-        [43, 50], [40, 47], [48, 43], [38, 45],
-        [43, 50], [47, 42], [45, 40], [38, 45],
-        [48, 43], [50, 45], [47, 42], [40, 47],
-        [45, 40], [48, 43], [38, 45], [43, 43],
-      ], 16, 8, 6, 6, 0.6, 0.5) },
-  ],
-};
+        [43, 50], [40, 47], [48, 43], [38, 45], [43, 50], [47, 42], [45, 40], [38, 45],
+        [48, 43], [50, 45], [47, 42], [40, 47], [45, 40], [48, 43], [38, 45], [43, 43],
+      ], 16, 8, 6, 6, 0.6, 0.5) } ] };
 // 38. Meadow Park: "Clover & Swings" — 112 BPM, 4/4 C major playful playground stroll (16 bars)
 const meadowParkScore: Score = {
   bpm: 112, stepsPerBar: 16, bars: 16,

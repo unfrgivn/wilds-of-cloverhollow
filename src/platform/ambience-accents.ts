@@ -50,25 +50,15 @@ export function createAmbienceAccents(
     }
   };
   const playWaveShimmer = (target: GainNode, pan: number): void => {
-    const now = context.currentTime + 0.02;
-    const output = createAccentOutput(target, pan, now);
-    const src = context.createBufferSource();
-    src.buffer = getPink();
-    const bp = context.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.setValueAtTime(1250 + Math.random() * 550, now);
-    bp.Q.setValueAtTime(1.6, now);
-    const env = context.createGain();
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.055, now + 0.28);
+    const now = context.currentTime + 0.02, output = createAccentOutput(target, pan, now),
+      src = context.createBufferSource(), bp = context.createBiquadFilter(),
+      env = context.createGain();
+    src.buffer = getPink(); bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1250 + Math.random() * 550, now); bp.Q.setValueAtTime(1.6, now);
+    env.gain.setValueAtTime(0.0001, now); env.gain.linearRampToValueAtTime(0.055, now + 0.28);
     env.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
     src.connect(bp).connect(env).connect(output.input);
-    src.onended = () => {
-      src.disconnect();
-      bp.disconnect();
-      env.disconnect();
-      output.cleanup();
-    };
+    src.onended = () => { src.disconnect(); bp.disconnect(); env.disconnect(); output.cleanup(); };
     src.start(now, Math.random() * 1.5, 0.9);
   };
   const playHearthCrackle = (target: GainNode, pan: number): void => {

@@ -51,8 +51,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     return { w: r.width > 0 ? r.width : window.innerWidth || 1280,
       h: r.height > 0 ? r.height : window.innerHeight || 720 }; },
     areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM),
-    syncSelectionClasses = (): void => {
-    const filtering = activeFilter !== "all";
+    syncSelectionClasses = (): void => { const filtering = activeFilter !== "all";
     setAttribute(world, "data-atlas-filter", activeFilter);
     routesSvg.classList.toggle("is-bus-focus", activeFilter === "bus");
     for (const layer of [landsLayer, badgesLayer]) for (const node of layer.children) {
@@ -79,9 +78,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     landmarksLayer.hidden = !show; setAttribute(overlay, "data-landmarks", show ? "on" : "off");
     hud.syncZoom(vp.zoom, minMapZoom(w, h), MAP_MAX_ZOOM, goalTarget !== null);
     if (latestView === null) return;
+    const revealedLandmarks = latestLandmarks.filter((l) => l.revealed).length;
     hud.syncTop({ view: latestView, pins: [...latestPins.values()], activeFilter,
-      landmarksVisible: show,
-      revealedLandmarks: latestLandmarks.filter((l) => l.revealed).length });
+      landmarksVisible: show, revealedLandmarks });
     hud.syncInspector({ view: latestView, pins: latestPins, landmarks: latestLandmarks,
       activeFilter, selection });
   }, applyViewport = (next: MapViewport, smooth: boolean): void => {
@@ -90,17 +89,15 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     setStyle(world, "transform", `translate3d(${vp.x}px, ${vp.y}px, 0) scale(${vp.zoom})`);
     const inv = Math.max(0.42, Math.min(3.8, (h <= 460 ? 0.86 : 1) / vp.zoom));
     setStyle(world, "--map-pin-scale", inv.toFixed(4));
-    sa(overlay, "data-zoom", vp.zoom.toFixed(3));
-    sa(overlay, "data-pan-x", String(Math.round(vp.x)));
-    sa(overlay, "data-pan-y", String(Math.round(vp.y))); syncHudState();
+    sa(overlay, "data-zoom", vp.zoom.toFixed(3)); sa(overlay, "data-pan-x", `${Math.round(vp.x)}`);
+    sa(overlay, "data-pan-y", `${Math.round(vp.y)}`); syncHudState();
   }, gestures = bindMapFullscreenGestures({ viewport, isOpen: () => !overlay.hidden,
     getViewport: () => vp, viewSize, applyViewport }), setFilter = (next: AtlasFilter): void => {
     activeFilter = next !== "all" && activeFilter === next ? "all" : next;
     syncSelectionClasses(); syncHudState(); options?.onFilterChange?.(activeFilter);
   }, focusPoint = (x: number, y: number, zoom?: number): void => {
     const { w, h } = viewSize(); applyViewport(centerMapViewportOn(vp, x, y, w, h, zoom), true);
-  }, selectLand = (land: JournalMapLand): void => {
-    selection = { kind: "land", id: land.id };
+  }, selectLand = (land: JournalMapLand): void => { selection = { kind: "land", id: land.id };
     syncSelectionClasses(); focusPoint(land.x, land.y); options?.onSelectLand?.(land.id);
   }, selectLandmark = (landmark: MapLandmark): void => {
     selection = { kind: "landmark", id: landmark.id };
@@ -121,18 +118,16 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       pick = lm !== undefined ? { kind: "landmark" as const, id: lm.id, x: lm.x, y: lm.y }
         : land !== undefined ? { kind: "land" as const, id: land.id, x: land.x, y: land.y } : null;
     if (pick === null) return;
-    selection = { kind: pick.kind, id: pick.id };
-    syncSelectionClasses(); focusPoint(pick.x, pick.y);
+    selection = { kind: pick.kind, id: pick.id }; syncSelectionClasses();
+    focusPoint(pick.x, pick.y);
   }, centerOnGoal = (): void => {
     const target = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
     if (target === null) return;
     selection = { kind: "land", id: target.land.id }; syncSelectionClasses();
     focusPoint(target.land.x, target.land.y);
-  }, zoomCenter = (delta: number): void => {
-    const { w, h } = viewSize();
+  }, zoomCenter = (delta: number): void => { const { w, h } = viewSize();
     applyViewport(zoomMapViewportAt(vp, vp.zoom + delta, w / 2, h / 2, w, h), true);
-  }, fitAll = (): void => {
-    const { w, h } = viewSize(); applyViewport(fitMapViewport(w, h), true);
+  }, fitAll = (): void => { const { w, h } = viewSize(); applyViewport(fitMapViewport(w, h), true);
   }, toggleLandmarks = (): void => { landmarksOverride = !areLandmarksVisible(); syncHudState(); },
     close = (): void => {
       if (overlay.hidden) return;

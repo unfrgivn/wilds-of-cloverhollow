@@ -81,8 +81,7 @@ export class BattleViewController {
     this.stage.renderBackdrop(state, areaView, width, height, viewWidth, viewHeight, backdropZoom);
     const scale = Math.min(width / viewWidth, height / viewHeight);
     const x = (width - viewWidth * scale) / 2, y = (height - viewHeight * scale) / 2;
-    // The claw machine's close-up is DOM over the blurred room: no battle
-    // figures, and a lighter wash.
+    // The claw machine's close-up is DOM over the blurred room: no battle figures, lighter wash.
     if (arcade !== null) {
       this.lastFaePose = null; this.lastPartyPoses = {}; this.lastFoeFlips = [];
       this.lastWeather = { kind: "clear", count: 0 };
@@ -92,15 +91,13 @@ export class BattleViewController {
     if (battle === null) return false;
     const layout = this.layoutFor(state, width, height, viewWidth, viewHeight);
     const viewModel = battleView(this.world, state);
-    const fighting = battleParty(this.world, state.party);
-    const partyIds = fighting.map((member) => member.id);
+    const fighting = battleParty(this.world, state.party), partyIds = fighting.map((m) => m.id);
     const partyCommands: Record<string, string | null> = {};
     for (const m of fighting) partyCommands[m.id] = this.world.party[m.id]?.command?.id ?? null;
     const choreo = computeBattleChoreography(
       battle, viewModel, state.tick, partyIds, partyCommands, reducedMotion);
     this.battleLayer.scale.set(scale);
-    this.battleLayer.position.set(
-      x + (reducedMotion ? 0 : choreo.stageShake.x * scale),
+    this.battleLayer.position.set(x + (reducedMotion ? 0 : choreo.stageShake.x * scale),
       y + (reducedMotion ? 0 : choreo.stageShake.y * scale));
     if (choreo.stageMood === "together-active") this.stage.drawWash(width, height, 0.54, 0x201042);
     else if (battle.phase === "rest") {
@@ -115,14 +112,12 @@ export class BattleViewController {
       this.stage.renderWeather(weatherFrame.particles);
       this.lastWeather = { kind: weatherFrame.kind, count: weatherFrame.particles.length };
     }
-    const slideOffset = 14 * (1 - introEase);
-    const critter = this.world.critters[battle.critterId];
+    const slideOffset = 14 * (1 - introEase), critter = this.world.critters[battle.critterId];
     if (critter === undefined) return false;
     const critterFrame = critterFrameForBattle(battle, critter.species);
-    const critterPose = choreo.critter;
-    const foes = viewModel?.foes ?? [];
-    let critterX: number; let critterY: number;
-    let critterFocusHeight = critter.battleHeight; let targetHead: Point | undefined;
+    const critterPose = choreo.critter, foes = viewModel?.foes ?? [];
+    let critterX: number, critterY: number, critterFocusHeight = critter.battleHeight,
+      targetHead: Point | undefined;
     if (foes.length > 1) {
       const placed = renderMultiFoeFormation({
         world: this.world, stage: this.stage,
@@ -150,15 +145,14 @@ export class BattleViewController {
     const restingIds = new Set(partyVitals.filter((m) => m.resting).map((m) => m.id));
     const burstTargetId =
       battle.phase === "burstResult" ? (viewModel?.burstTargetId ?? null) : null;
-    const faeResting = battle.phase !== "rest" && restingIds.has("fae");
-    const faeJustFell = faeResting && burstTargetId === "fae" ? battle.phaseTicks : null;
-    const faeSheet = Assets.get<Spritesheet>("fae-sheet");
-    const faeFallback = (faeSheet.animations.idle_left ?? faeSheet.animations.idle_up)?.[0];
-    const faeFrame = resolveBattleActorFrame("fae", battle, faeFallback, faeResting, faeJustFell);
+    const faeResting = battle.phase !== "rest" && restingIds.has("fae"),
+      faeJustFell = faeResting && burstTargetId === "fae" ? battle.phaseTicks : null,
+      faeSheet = Assets.get<Spritesheet>("fae-sheet"),
+      faeFallback = (faeSheet.animations.idle_left ?? faeSheet.animations.idle_up)?.[0],
+      faeFrame = resolveBattleActorFrame("fae", battle, faeFallback, faeResting, faeJustFell);
     this.lastFaePose = faeFrame.poseName;
-    const faeX = (layout.fae.x - x) / scale - slideOffset;
-    const faeY = (layout.fae.baseline - y) / scale;
-    const faePose = choreo.fae;
+    const faeX = (layout.fae.x - x) / scale - slideOffset, faeY = (layout.fae.baseline - y) / scale,
+      faePose = choreo.fae;
     if (faeFrame.texture !== undefined) {
       this.battleFae.texture = faeFrame.texture;
       if (faeFrame.texture.defaultAnchor !== undefined)

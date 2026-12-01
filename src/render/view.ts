@@ -13,6 +13,7 @@ import type { GuidingButterflySummonMeta } from "./guiding-butterfly";
 import { scenicBenchZoom, type PebbleSkipSpot } from "./micro-delights";
 import type { NpcLifeRenderInfo } from "./npc-life";
 import type { HealBurstKind } from "./overworld-heal-vfx";
+import { playgroundJoyCompanionPoints } from "./overworld-playground-vfx";
 import { areaEntityAtlases, INDOOR_AREAS, type EntityAtlas } from "./overworld-render";
 import { computePlaygroundEntityOverrides, resolvePlaygroundVista } from "./playground-render";
 import { createAndMountViewScene, mountAreaIntoScene, resetSceneControllers,
@@ -77,9 +78,8 @@ export class GameView {
     this.cameraDirector.reset(); this.previewDialogueTags = null;
     resetSceneControllers(this.sys); this.clearCompanionActions();
   }
-  setPreviewDialogueTags(tags: readonly string[] | null): void {
-    this.previewDialogueTags = tags === null ? null : [...tags];
-  }
+  setPreviewDialogueTags(tags: readonly string[] | null): void
+    { this.previewDialogueTags = tags === null ? null : [...tags]; }
   invalidateBackdrop(): void { this.sys.battleView.invalidateBackdrop(); }
   loadedAreaId(): string { return this.areaView?.area.id ?? ""; }
   ensureCritterAtlas(id: string): Promise<void> { return this.sys.assets.ensureCritterAtlas(id); }
@@ -100,8 +100,7 @@ export class GameView {
     if (area === undefined) return;
     this.resize(width, height);
     const { paused = false, previousState } = options ?? {};
-    const reducedMotion = isReducedMotionActive();
-    const loaded = this.areaView; const s = this.sys;
+    const reducedMotion = isReducedMotionActive(), loaded = this.areaView, s = this.sys;
     const ready = s.frame.beginRender({
       areaId: area.id, loadedAreaId: loaded?.area.id, loadedPaper: loaded?.paper,
       transitionTone: state.transition?.tone, width, height, viewWidth: this.viewWidth,
@@ -163,6 +162,7 @@ export class GameView {
     const pg = state.playground?.active; const pgFae = pgOverrides?.fae;
     const pgAnchor = pg === undefined ? null : {
       activity: pg, point: pgFae ? { x: pgFae.x, y: pgFae.y - pgFae.lift } : playerPos,
+      companions: playgroundJoyCompanionPoints(pgOverrides?.party, state.party),
     };
     s.effects.updateHealBurst(state, playerPos, reducedMotion,
       activeRest === null ? null : { point: playerPos, biome: weatherBiomeForArea(area.id) },

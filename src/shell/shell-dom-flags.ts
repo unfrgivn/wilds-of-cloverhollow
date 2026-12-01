@@ -34,6 +34,7 @@ export function syncPlaygroundTouchFlags(
     if (rideExitButton.textContent !== label) {
       rideExitButton.textContent = label;
       rideExitButton.setAttribute("aria-label", isVista ? "Back" : "Hop off");
+      rideExitButton.title = isVista ? "Back (Esc / X)" : "Hop off (Esc / X)";
     }
   }
 }

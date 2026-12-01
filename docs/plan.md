@@ -20556,5 +20556,39 @@ Sound follow-ups from Milestone 37:
   `puzzles-playground` + `qa-ending`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn,
   `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 652: Whole-Party Altitude-Tracked Playground Joy Motes (`src/render/overworld-playground-vfx.ts`, `src/render/overworld-effects.ts`, `src/render/view.ts`) + Touch Ride Bar, Cutscene Skip & Check Arrow Hover Tooltips (`src/ui/touch-controls.ts`, `src/shell/shell-dom-flags.ts`) **Status:** ✅ Completed (2026-12-01)
+- Extends Cloverhollow's Playground joy sparkles & floating hearts from Fae alone to the
+  whole playing party (tracking live Seesaw/Swing vertical bounce overrides!) while closing
+  hover `title` tooltips across Touch Ride, Cutscene Skip, and Check Arrow pills:
+  - **Whole-Party Playground Joy Motes (`src/render/overworld-playground-vfx.ts` `154 < 158`,
+    `src/render/overworld-effects.ts` `254`, `src/render/view.ts` `254`, `+0` net lines on
+    both):** exported `PLAYGROUND_COMPANION_MOTE_COUNT = 2`, `MAX_PLAYGROUND_COMPANIONS = 3`,
+    and pure `playgroundJoyCompanionPoints` mapping live Seesaw/Swing party override
+    positions (`{ x, y: y - lift }`, falling back cleanly to `state.party`), extending
+    `computePlaygroundJoyMotes` backwards-compatibly (`2` phase-staggered momentum-scaled
+    pastel motes per companion up to `14 <= 32` pooled sprites, `[]` on `binoculars`, strict
+    `rotation: 0` & tick-invariant Reduced-Motion parity, zero new Pixi containers or idle
+    draw calls), verified live via `vision` on the Clover Seesaw.
+  - **Touch Ride, Cutscene Skip & Arrow Tooltips (`src/ui/touch-controls.ts` shrunk
+    `227 -> 226`, `src/shell/shell-dom-flags.ts` `91`):** wired hover `title` tooltips onto
+    `ridePump`, `rideExit` (dynamically synced `"Back (Esc / X)"` / `"Hop off (Esc / X)"`),
+    `cutsceneSkip`, and all touch check arrow buttons (`touch-reach`, `touch-lean`,
+    `touch-comet`).
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `vite.config.ts`, or
+  `content/` edits, zero new CSS files, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/puzzles-tools.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/puzzles-playground.spec.ts`, review capture strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review capture
+  `art/review/m652-playground-party-joy-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 426 tests**, all 78 sims + 11 audits,
+  24 QA packs, purity, lint), `just build` (`index` `185.28 kB`, max non-vendor
+  `436.54 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 16/16 Chromium & WebKit
+  `puzzles-playground`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot
+  diffs, `0` dirtied review shots).
+
 
 

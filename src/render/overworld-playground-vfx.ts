@@ -12,6 +12,30 @@ export const PLAYGROUND_VFX_TINTS: Readonly<
   binoculars: [0xd4b6fa, 0x9fd8ff, 0xffe97a, 0xffffff],
 };
 
+export const PLAYGROUND_COMPANION_MOTE_COUNT = 2;
+export const MAX_PLAYGROUND_COMPANIONS = 3;
+
+/** Maps active playground companion overrides (tracking live lift) or fallback party points. */
+export function playgroundJoyCompanionPoints(
+  partyOverrides: ReadonlyMap<string, { x: number; y: number; lift: number }> | undefined,
+  fallbackParty: readonly Point[],
+): Point[] {
+  const out: Point[] = [];
+  if (partyOverrides !== undefined && partyOverrides.size > 0) {
+    for (const m of partyOverrides.values()) {
+      if (out.length >= MAX_PLAYGROUND_COMPANIONS) break;
+      out.push({ x: m.x, y: m.y - m.lift });
+    }
+    return out;
+  }
+  const limit = Math.min(MAX_PLAYGROUND_COMPANIONS, fallbackParty.length);
+  for (let i = 0; i < limit; i += 1) {
+    const m = fallbackParty[i];
+    if (m !== undefined) out.push({ x: m.x, y: m.y });
+  }
+  return out;
+}
+
 type JoyLane = {
   dx: number; baseY: number; rise: number; sway: number;
   scale: number; period: number; phaseOffset: number; tintIndex: number;
@@ -30,6 +54,8 @@ const SPARKLE_LANES: readonly JoyLane[] = [
 const HEART_LANES: readonly JoyLane[] = [
   lane(-56, -44, 30, -4, 0.78, 156, 0.22, 1), lane(56, -42, 30, 4, 0.74, 168, 0.58, 1),
 ];
+const COMPANION_SPARKLE_LANE: readonly JoyLane[] = [lane(-28, -36, 20, -3.5, 0.68, 136, 0.18, 2)];
+const COMPANION_HEART_LANE: readonly JoyLane[] = [lane(28, -40, 22, 3.5, 0.72, 152, 0.52, 1)];
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
 function joyProfile(
@@ -55,13 +81,15 @@ function joyProfile(
 
 /**
  * Pure zero-Pixi, zero-DOM evaluator for ride-momentum pastel watercolor joy sparkles & hearts
- * around Fae during Playground rides & digs (`[]` on Binoculars; strict RM static parity).
+ * around Fae and up to 3 companions during Playground rides & digs (`[]` on Binoculars; strict RM
+ * static parity; max 8 + 3 * 2 = 14 <= 32 pooled sprites).
  */
 export function computePlaygroundJoyMotes(
   anchor: Point,
   activity: PlaygroundActivity,
   tick: number,
   reducedMotion = false,
+  companions?: readonly Point[],
 ): readonly OverworldHealParticle[] {
   if (activity.kind === "binoculars") return [];
   const safeTick = Number.isFinite(tick) ? Math.max(0, tick) : 0;
@@ -80,7 +108,8 @@ export function computePlaygroundJoyMotes(
   }];
 
   const emitLanes = (
-    sprite: "sparkle" | "heart", lanes: readonly JoyLane[], count: number,
+    origin: Point, sprite: "sparkle" | "heart", lanes: readonly JoyLane[], count: number,
+    phaseShift: number, seedOffset: number,
   ): void => {
     const limit = Math.min(count, lanes.length);
     for (let i = 0; i < limit; i += 1) {
@@ -89,25 +118,37 @@ export function computePlaygroundJoyMotes(
       const tint = tints[ln.tintIndex % tints.length] ?? glowTint;
       if (reducedMotion) {
         out.push({
-          sprite, x: anchor.x + ln.dx, y: anchor.y + ln.baseY - ln.rise * 0.45,
+          sprite, x: origin.x + ln.dx, y: origin.y + ln.baseY - ln.rise * 0.45,
           scale: ln.scale * scaleBoost, alpha: 0.86 * alphaBoost, tint, rotation: 0,
         });
         continue;
       }
-      const p = ((safeTick * speed) / ln.period + ln.phaseOffset) % 1;
+      const idx = i + seedOffset;
+      const p = ((safeTick * speed) / ln.period + ln.phaseOffset + phaseShift) % 1;
       const env = Math.pow(Math.sin(p * Math.PI), 0.65);
-      const sway = Math.sin(p * Math.PI * 2 + i * 1.7) * ln.sway;
-      const shimmer = 0.92 + 0.08 * Math.sin(safeTick * 0.18 + i * 2.1);
+      const sway = Math.sin(p * Math.PI * 2 + idx * 1.7) * ln.sway;
+      const shimmer = 0.92 + 0.08 * Math.sin(safeTick * 0.18 + idx * 2.1);
       const rot = sprite === "sparkle"
-        ? (i % 2 === 0 ? 1 : -1) * 0.16 * Math.sin(safeTick * 0.09 + i)
-        : (i % 2 === 0 ? -0.1 : 0.1) + Math.sin(safeTick * 0.08 + i) * 0.07;
+        ? (idx % 2 === 0 ? 1 : -1) * 0.16 * Math.sin(safeTick * 0.09 + idx)
+        : (idx % 2 === 0 ? -0.1 : 0.1) + Math.sin(safeTick * 0.08 + idx) * 0.07;
       out.push({
-        sprite, x: anchor.x + ln.dx + sway, y: anchor.y + ln.baseY - p * ln.rise,
+        sprite, x: origin.x + ln.dx + sway, y: origin.y + ln.baseY - p * ln.rise,
         scale: ln.scale * scaleBoost * shimmer, alpha: 0.95 * alphaBoost * env, tint, rotation: rot,
       });
     }
   };
-  emitLanes("sparkle", SPARKLE_LANES, sparkles);
-  if (hearts > 0) emitLanes("heart", HEART_LANES, hearts);
+  emitLanes(anchor, "sparkle", SPARKLE_LANES, sparkles, 0, 0);
+  if (hearts > 0) emitLanes(anchor, "heart", HEART_LANES, hearts, 0, 0);
+  if (companions !== undefined && companions.length > 0) {
+    const companionCount = Math.min(MAX_PLAYGROUND_COMPANIONS, companions.length);
+    const secondSprite = hearts > 0 ? "heart" : "sparkle";
+    for (let cIdx = 0; cIdx < companionCount; cIdx += 1) {
+      const companion = companions[cIdx];
+      if (companion === undefined) continue;
+      const phaseShift = (cIdx + 1) * 0.27;
+      emitLanes(companion, "sparkle", COMPANION_SPARKLE_LANE, 1, phaseShift, cIdx + 1);
+      emitLanes(companion, secondSprite, COMPANION_HEART_LANE, 1, phaseShift, cIdx + 1);
+    }
+  }
   return out;
 }

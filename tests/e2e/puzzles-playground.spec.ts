@@ -1105,6 +1105,19 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         expect(textCheck).toEqual({ docOverflow: false, truncated: [] });
 
         if (isTouch) {
+          await expect(target.locator(".touch-ride-pump")).toHaveAttribute(
+            "title",
+            "Pump swing or seesaw (Space / Enter)",
+          );
+          await expect(target.locator(".touch-ride-exit")).toHaveAttribute(
+            "title",
+            "Hop off (Esc / X)",
+          );
+          await expect(target.locator(".touch-cutscene-skip")).toHaveAttribute(
+            "title",
+            "Hold to skip cutscene (Esc / X)",
+          );
+          await expect(target.locator(".touch-reach-up")).toHaveAttribute("title", "reach up");
           for (const sel of [
             ".touch-stick",
             ".touch-ride-bar",
@@ -1157,6 +1170,88 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
           "art/review/m549-playground-swing-soaring-1280.jpg",
           false,
         );
+
+        // Milestone 652: Full-party Playground Seesaw (Fae + Maddie, Sue, Jordan) with
+        // altitude-tracked companion joy sparkles & hearts framing both Fae & seesaw partner.
+        const consoleErrors: string[] = [];
+        const onConsole = (msg: { type: () => string; text: () => string }): void => {
+          if (msg.type() === "error") consoleErrors.push(msg.text());
+        };
+        page.on("console", onConsole);
+        try {
+          const seededParty = await page.evaluate(async () => {
+            const isObj = (v: unknown): v is Record<string, unknown> =>
+              typeof v === "object" && v !== null && !Array.isArray(v);
+            const raw = window.__cloverhollow?.save.exportBackup?.();
+            if (typeof raw !== "string") return false;
+            const env: unknown = JSON.parse(raw);
+            if (!isObj(env) || typeof env.save !== "string") return false;
+            const payload: unknown = JSON.parse(env.save);
+            if (!isObj(payload) || !isObj(payload.state)) return false;
+            const st = payload.state;
+            if (typeof st.ink !== "string") return false;
+            const inkObj: unknown = JSON.parse(st.ink);
+            if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+            inkObj.variablesState.sue_joined = true;
+            inkObj.variablesState.jordan_joined = true;
+            st.ink = JSON.stringify(inkObj);
+            st.area = "playground";
+            st.player = { x: 898, y: 440 };
+            st.facing = "right";
+            const makeFriend = (id: string, dx: number, dy: number): Record<string, unknown> => ({
+              id, xp: 360, x: 898 + dx, y: 440 + dy, facing: "right",
+              motion: { distance: 0, moving: false }, stillTicks: 0, trail: [],
+            });
+            st.party = [
+              makeFriend("maddie", -36, 14),
+              makeFriend("sue", -74, 22),
+              makeFriend("jordan", -112, 18),
+            ];
+            return (await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload)))
+              === true;
+          });
+          expect(seededParty).toBe(true);
+          await step(page, 4);
+          await page.keyboard.down("ArrowRight");
+          await step(page, 18);
+          await page.keyboard.up("ArrowRight");
+          await step(page, 18);
+          const seesawInfo = await renderInfo(page);
+          expect(seesawInfo.playground.activeKind).toBe("seesaw");
+          expect(seesawInfo.playground.partnerId).toBeTruthy();
+          await tapKey(page, "z", 8);
+          await tapKey(page, "z", 8);
+          expect((await renderInfo(page)).playground.bounces).toBeGreaterThanOrEqual(2);
+          const seesawPlaque = page.locator(".playground-plaque");
+          await expect(seesawPlaque).toBeVisible();
+          await expect(seesawPlaque).toHaveAttribute("data-kind", "seesaw");
+          await expectInsideViewport(page, seesawPlaque, "desktop seesaw plaque");
+          await expectNoOverlap(
+            seesawPlaque,
+            page.locator(".overworld-vitals"),
+            "seesaw plaque vs vitals",
+          );
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await page.waitForFunction(() => {
+              const el = document.querySelector(".playground-plaque");
+              return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+            });
+            await step(page, 8);
+            await page.screenshot({
+              path: "art/review/m652-playground-party-joy-1280.jpg",
+              type: "jpeg",
+              quality: 90,
+            });
+          }
+          await tapKey(page, "x", 4);
+          expect((await renderInfo(page)).playground.activeKind).toBeNull();
+          expect(consoleErrors).toEqual([]);
+        } finally {
+          page.off("console", onConsole);
+        }
         expect(errors).toEqual([]);
 
         // 2. Phone touch 874x402

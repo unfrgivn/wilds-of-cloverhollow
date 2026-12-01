@@ -139,6 +139,12 @@ import {
 import * as microDelightsScenicMod from "../../../src/render/micro-delights-scenic";
 import { NEUTRAL_POSE } from "../../../src/render/motion";
 import {
+  computePlaygroundJoyMotes,
+  MAX_PLAYGROUND_COMPANIONS,
+  PLAYGROUND_COMPANION_MOTE_COUNT,
+  playgroundJoyCompanionPoints,
+} from "../../../src/render/overworld-playground-vfx";
+import {
   computePlaygroundEntityOverrides,
   resolvePlaygroundVista,
 } from "../../../src/render/playground-render";
@@ -2509,5 +2515,116 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(tsSrc).toContain(
       'if (meterNode.hasAttribute("title")) meterNode.removeAttribute("title");',
     );
+
+    // Milestone 652: Whole-party altitude-tracked Playground Joy Motes (<= 14 <= 32 pooled).
+    expect(PLAYGROUND_COMPANION_MOTE_COUNT).toBe(2);
+    expect(MAX_PLAYGROUND_COMPANIONS).toBe(3);
+
+    const overridesMap = new Map<string, { x: number; y: number; lift: number }>([
+      ["sue", { x: 1030, y: 440, lift: 24 }],
+      ["jordan", { x: 1090, y: 452, lift: 10 }],
+      ["maddie", { x: 920, y: 460, lift: 6 }],
+      ["pond-pup", { x: 900, y: 470, lift: 4 }],
+    ]);
+    const fallbackPts: Point[] = [
+      { x: 500, y: 490 },
+      { x: 580, y: 492 },
+      { x: 620, y: 498 },
+      { x: 660, y: 504 },
+    ];
+    expect(playgroundJoyCompanionPoints(overridesMap, fallbackPts)).toEqual([
+      { x: 1030, y: 416 },
+      { x: 1090, y: 442 },
+      { x: 920, y: 454 },
+    ]);
+    expect(playgroundJoyCompanionPoints(new Map(), fallbackPts)).toEqual(fallbackPts.slice(0, 3));
+    expect(playgroundJoyCompanionPoints(undefined, fallbackPts)).toEqual(fallbackPts.slice(0, 3));
+
+    const faeAnchor: Point = { x: 950, y: 422 };
+    const threeCompanions: Point[] = [
+      { x: 1030, y: 416 },
+      { x: 1090, y: 442 },
+      { x: 920, y: 454 },
+    ];
+    const fourCompanions: Point[] = [...threeCompanions, { x: 880, y: 470 }];
+    const binoAct = {
+      kind: "binoculars" as const, propId: "pass-lookout", tick: 12, sweepTicks: 180,
+      vistaTarget: origin, vistaLabel: "Pinecone Lookout",
+    };
+    expect(computePlaygroundJoyMotes(faeAnchor, binoAct, 40, false, threeCompanions)).toEqual([]);
+
+    const seesawAct = {
+      kind: "seesaw" as const, propId: "park-seesaw", tick: 36, faeSide: "left" as const,
+      partnerId: "sue", partnerStart: origin, tilt: 0.7, amplitude: 0.9,
+      bounces: 2, lastBounceTick: 30, autoBoarded: false, returnPoint: origin,
+    };
+    const soloOmitted = computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false);
+    const soloEmpty = computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, []);
+    expect(soloOmitted).toHaveLength(8);
+    expect(soloEmpty).toEqual(soloOmitted);
+    expect(
+      computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, threeCompanions.slice(0, 1)),
+    ).toHaveLength(10);
+    expect(
+      computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, threeCompanions.slice(0, 2)),
+    ).toHaveLength(12);
+    const fullSeesaw = computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, threeCompanions);
+    expect(fullSeesaw).toHaveLength(14);
+    expect(computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, fourCompanions)).toEqual(
+      fullSeesaw,
+    );
+    expect(fullSeesaw.filter((m) => m.sprite === "heart")).toHaveLength(5);
+    expect(fullSeesaw.filter((m) => m.sprite === "sparkle")).toHaveLength(8);
+
+    // Low-momentum swing (hearts === 0) emits 2 sparkles per companion instead of hearts.
+    const lowSwingAct = {
+      kind: "swing" as const, propId: "park-swing", tick: 10, amplitude: 0.4,
+      pumps: 0, lastPumpTick: -1, returnPoint: origin,
+    };
+    const lowSwingMotes = computePlaygroundJoyMotes(
+      faeAnchor, lowSwingAct, 32, false, threeCompanions,
+    );
+    expect(lowSwingMotes).toHaveLength(11);
+    expect(lowSwingMotes.filter((m) => m.sprite === "heart")).toHaveLength(0);
+    expect(lowSwingMotes.filter((m) => m.sprite === "sparkle")).toHaveLength(10);
+
+    // High-momentum swing, slide, and sandbox digs emit whole-party joy motes cleanly.
+    const slideAct = {
+      kind: "slide" as const, propId: "park-slide", tick: 20, duration: 60, returnPoint: origin,
+    };
+    expect(computePlaygroundJoyMotes(faeAnchor, slideAct, 20, false, threeCompanions))
+      .toHaveLength(14);
+    const sandboxAwarded = {
+      kind: "sandbox" as const, propId: "park-sandbox", tick: 24, duration: 36,
+      find: "clover-pebble" as const, awarded: true, coinsAwarded: 4,
+    };
+    expect(computePlaygroundJoyMotes(faeAnchor, sandboxAwarded, 24, false, threeCompanions))
+      .toHaveLength(13);
+
+    // Reduced Motion: strict rotation === 0 & tick-invariant coordinates for Fae + all companions.
+    const rmSeesawA = computePlaygroundJoyMotes(faeAnchor, seesawAct, 12, true, threeCompanions);
+    const rmSeesawB = computePlaygroundJoyMotes(faeAnchor, seesawAct, 240, true, threeCompanions);
+    expect(rmSeesawA).toHaveLength(14);
+    expect(rmSeesawA).toEqual(rmSeesawB);
+    for (const mote of rmSeesawA) expect(mote.rotation).toBe(0);
+    const compMotes = rmSeesawA.slice(8);
+    expect(compMotes).toHaveLength(6);
+    for (let i = 0; i < 3; i += 1) {
+      const c = threeCompanions[i]!;
+      expect(compMotes[i * 2]?.sprite).toBe("sparkle");
+      expect(compMotes[i * 2]?.x).toBe(c.x - 28);
+      expect(compMotes[i * 2 + 1]?.sprite).toBe("heart");
+      expect(compMotes[i * 2 + 1]?.x).toBe(c.x + 28);
+    }
+
+    const pgVfxSrc = readFileSync("src/render/overworld-playground-vfx.ts", "utf8");
+    const effectsSrc = readFileSync("src/render/overworld-effects.ts", "utf8");
+    const viewSrc = readFileSync("src/render/view.ts", "utf8");
+    expect(pgVfxSrc.trimEnd().split("\n").length).toBeLessThan(158);
+    expect(pgVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(viewSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(effectsSrc).toContain("playgroundAnchor.companions ?? state.party,");
+    expect(viewSrc).toContain("playgroundJoyCompanionPoints(pgOverrides?.party, state.party)");
   });
 });

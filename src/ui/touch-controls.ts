@@ -97,24 +97,24 @@ export function mountTouchControls(): TouchInput {
   rideBar.className = "touch-ride-bar";
   const ridePump = document.createElement("button");
   ridePump.className = "touch-pill touch-ride-pump";
-  ridePump.type = "button";
-  ridePump.textContent = "Pump";
+  ridePump.type = "button"; ridePump.textContent = "Pump";
   ridePump.setAttribute("aria-label", "Pump");
+  ridePump.title = "Pump swing or seesaw (Space / Enter)";
   bindPill(ridePump, "confirm", true);
   const rideExit = document.createElement("button");
   rideExit.className = "touch-pill touch-ride-exit";
-  rideExit.type = "button";
-  rideExit.textContent = "Hop Off";
+  rideExit.type = "button"; rideExit.textContent = "Hop Off";
   rideExit.setAttribute("aria-label", "Hop off");
+  rideExit.title = "Hop off (Esc / X)";
   bindPill(rideExit, "cancel", true);
   rideBar.append(ridePump, rideExit);
   root.append(rideBar);
 
   const cutsceneSkip = document.createElement("button");
   cutsceneSkip.className = "touch-pill touch-cutscene-skip";
-  cutsceneSkip.type = "button";
-  cutsceneSkip.textContent = "Hold to Skip";
+  cutsceneSkip.type = "button"; cutsceneSkip.textContent = "Hold to Skip";
   cutsceneSkip.setAttribute("aria-label", "Hold to skip cutscene");
+  cutsceneSkip.title = "Hold to skip cutscene (Esc / X)";
   bindPill(cutsceneSkip, "cancel", false);
   root.append(cutsceneSkip);
   // A check's arrows (spec 8.1), shown only while one is in play: a catch's
@@ -128,9 +128,8 @@ export function mountTouchControls(): TouchInput {
     for (const { side, label, name, direction } of arrows) {
       const arrow = document.createElement("button");
       arrow.className = `touch-button ${group}-${side}`;
-      arrow.type = "button";
-      arrow.textContent = label;
-      arrow.setAttribute("aria-label", name);
+      arrow.type = "button"; arrow.textContent = label;
+      arrow.setAttribute("aria-label", name); arrow.title = name;
       arrow.addEventListener("pointerdown", (event) => {
         event.preventDefault();
         try { arrow.setPointerCapture(event.pointerId); } catch { /* ignore */ }

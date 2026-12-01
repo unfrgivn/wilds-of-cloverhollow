@@ -2938,9 +2938,19 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'element.title = "Blacklight Lantern";',
       'element.title = "Harmony Flute";',
       'element.title = "Rainbow Lasso";',
+      'ridePump.title = "Pump swing or seesaw (Space / Enter)";',
+      'rideExit.title = "Hop off (Esc / X)";',
+      'cutsceneSkip.title = "Hold to skip cutscene (Esc / X)";',
+      "arrow.title = name;",
     ]) {
       expect(touchControlsSrc, tip).toContain(tip);
     }
+    const shellDomFlagsSrc = readFileSync("src/shell/shell-dom-flags.ts", "utf8");
+    expect(shellDomFlagsSrc.trimEnd().split("\n").length).toBeLessThan(95);
+    expect(shellDomFlagsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
+    expect(shellDomFlagsSrc).toContain(
+      'rideExitButton.title = isVista ? "Back (Esc / X)" : "Hop off (Esc / X)";',
+    );
 
     expect(violations).toEqual([]);
   });

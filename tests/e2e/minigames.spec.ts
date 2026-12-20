@@ -692,13 +692,70 @@ test.describe("Arcade and Valley Minigames", () => {
         );
       };
 
+      const checkTacoChallengerFit = (target: Page, vw: number, vh: number) =>
+        target.evaluate(
+          ({ width, height }) => {
+            const rect = (sel: string): DOMRect | null => {
+              const el = document.querySelector<HTMLElement>(sel);
+              if (el === null || el.hidden) return null;
+              const b = el.getBoundingClientRect();
+              return b.width > 0 && b.height > 0 ? b : null;
+            };
+            const hit = (a: DOMRect, b: DOMRect | null): boolean =>
+              b !== null &&
+              a.left < b.right &&
+              a.right > b.left &&
+              a.top < b.bottom &&
+              a.bottom > b.top;
+            const p = rect(".arcade-challenger-pill");
+            if (p === null) return null;
+            const obstacles = [
+              ".taco-stage",
+              ".taco-ticket",
+              ".taco-hud",
+              ".taco-escape",
+              ".minigame-weather-pill",
+            ];
+            return {
+              inViewport: p.left >= 0 && p.top >= 0 && p.right <= width && p.bottom <= height,
+              upperRight: p.left > width * 0.5 && p.top < height * 0.35,
+              hitsAny: obstacles.some((sel) => hit(p, rect(sel))),
+            };
+          },
+          { width: vw, height: vh },
+        );
+
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
       await setupTaco(page);
       await openMinigameDialogue(page, "taco", (choice) => choice.includes("Taco Truck"));
       await expect(page.locator(".taco-stage")).toBeVisible();
 
-      // Ready phase shows Chef Mateo beaming on the Order Ticket while ORDER UP! stays hidden.
+      // Ready phase shows Chef Mateo beaming on the Order Ticket while ORDER UP! stays hidden,
+      // and the Challenger Pace Pill displays neutral Fae + ARIA 1.2 progressbars clear of HUD.
+      const tacoPill = page.locator('.arcade-challenger-pill[data-game="taco"]');
+      const tacoPillFae = tacoPill.locator(".arcade-challenger-fae");
+      const tacoPillStars = tacoPill.locator('.arcade-challenger-stars[role="progressbar"]');
+      const tacoPillTrack = tacoPill.locator('.arcade-challenger-track[role="progressbar"]');
+      await expect(tacoPill).toBeVisible();
+      await expect(tacoPill.locator(".arcade-challenger-title")).toHaveText("Taco Truck");
+      await expect(tacoPillFae).toHaveAttribute("data-cast", "fae");
+      await expect(tacoPillFae).toHaveAttribute("data-expression", "neutral");
+      await expect(tacoPillFae).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuemin", "0");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuemax", "3");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuenow", "0");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuetext", "0/3 stars");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuemin", "0");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuemax", "500");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuenow", "0");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuetext", "0/500 (0%)");
+      expect(await checkTacoChallengerFit(page, 1280, 720)).toEqual({
+        inViewport: true,
+        upperRight: true,
+        hitsAny: false,
+      });
+
       const ticketMed = page.locator(".taco-ticket-avatar .taco-customer-medallion");
       await expect(page.locator(".taco-ticket-avatar")).toBeVisible();
       await expect(ticketMed).toHaveAttribute("data-cast", "taco-chef");
@@ -707,11 +764,14 @@ test.describe("Arcade and Valley Minigames", () => {
       await expect(ticketMed).toHaveAttribute("aria-hidden", "true");
       await expect(page.locator(".taco-banner-avatar")).toBeHidden();
 
-      // Start shift -> serving phase switches to Ranger Fern with neutral expression.
+      // Start shift -> serving phase switches to Ranger Fern with neutral expression,
+      // while Challenger Fae turns determined.
       await tapKey(page, "z", 2);
       const serving = (await readState(page)).arcade;
       if (serving?.game !== "taco") throw new Error("Expected taco serving phase");
       expect(serving.phase).toBe("serving");
+      await expect(tacoPill).toHaveAttribute("data-expression", "determined");
+      await expect(tacoPillFae).toHaveAttribute("data-expression", "determined");
       const order = serving.orders[0];
       if (order === undefined) throw new Error("Expected first taco order");
       expect(order.customer).toBe("Ranger Fern");
@@ -733,12 +793,14 @@ test.describe("Arcade and Valley Minigames", () => {
       );
       await expect(tacoSteps).toHaveAttribute("aria-label", "Order topping progress");
 
-      // Wrong topping triggers oops -> surprised customer medallion!
+      // Wrong topping triggers oops -> surprised customer medallion & worried Challenger Fae!
       const allToppings = ["beans", "cheese", "salsa", "avocado"] as const;
       const wrong = allToppings.find((t) => t !== order.recipe[0]) ?? "beans";
       await page.locator(`.taco-bowl[data-topping="${wrong}"]`).click();
       await step(page, 1);
       await expect(ticketMed).toHaveAttribute("data-expression", "surprised");
+      await expect(tacoPill).toHaveAttribute("data-expression", "worried");
+      await expect(tacoPillFae).toHaveAttribute("data-expression", "worried");
 
       // Tap first (recipe.length - 1) correct toppings -> final topping shows determined!
       for (let i = 0; i < order.recipe.length - 1; i += 1) {
@@ -765,7 +827,7 @@ test.describe("Arcade and Valley Minigames", () => {
         });
       }
 
-      // Serve final topping -> ORDER UP! beams happy on BOTH Ticket and Banner!
+      // Serve final topping -> ORDER UP! beams happy on Ticket, Banner, AND Challenger Fae!
       const finalTopping = order.recipe[order.recipe.length - 1];
       await page.locator(`.taco-bowl[data-topping="${finalTopping}"]`).click();
       await step(page, 2);
@@ -777,6 +839,17 @@ test.describe("Arcade and Valley Minigames", () => {
       await expect(bannerMed).toHaveAttribute("data-expression", "happy");
       await expect(bannerMed).toHaveAttribute("data-portrait-loaded", "true");
       await expect(bannerMed).toHaveAttribute("aria-hidden", "true");
+      await expect(tacoPill).toHaveAttribute("data-expression", "happy");
+      await expect(tacoPillFae).toHaveAttribute("data-expression", "happy");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuenow", "0");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuetext", "0/3 stars");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuenow", "55");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuetext", "55/500 (11%)");
+      expect(await checkTacoChallengerFit(page, 1280, 720)).toEqual({
+        inViewport: true,
+        upperRight: true,
+        hitsAny: false,
+      });
 
       const desktopFit = await page.evaluate(() => {
         const box = (sel: string): DOMRect | null =>
@@ -804,7 +877,52 @@ test.describe("Arcade and Valley Minigames", () => {
         });
       }
 
-      // Phone touch (874x402): verify clean unclipped medallions on ORDER UP!
+      // Advance to Order 2 and serve it -> crosses 100 pts (1/3 stars) live on Challenger Pill!
+      await step(page, 44);
+      const order2State = (await readState(page)).arcade;
+      if (order2State?.game !== "taco") throw new Error("Expected taco order 2 serving");
+      const order2 = order2State.orders[1];
+      if (order2 === undefined) throw new Error("Expected second taco order");
+      for (const topping of order2.recipe) {
+        await page.locator(`.taco-bowl[data-topping="${topping}"]`).click();
+        await step(page, 2);
+      }
+      await expect(tacoPill).toHaveAttribute("data-expression", "happy");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuenow", "1");
+      await expect(tacoPillStars).toHaveAttribute("aria-valuetext", "1/3 stars");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuenow", "120");
+      await expect(tacoPillTrack).toHaveAttribute("aria-valuetext", "120/500 (24%)");
+      await expect(tacoPill.locator(".arcade-challenger-goal")).toHaveText("Next ★★: 300 pts");
+      expect(await checkTacoChallengerFit(page, 1280, 720)).toEqual({
+        inViewport: true,
+        upperRight: true,
+        hitsAny: false,
+      });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m663-taco-challenger-pace-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Finish shift -> Challenger Pill hides cleanly so Star-Trophy Result Ribbon takes stage.
+      for (let wait = 0; wait < 120; wait += 1) {
+        if ((await readState(page)).arcade?.phase === "result") break;
+        await step(page, 40);
+      }
+      expect((await readState(page)).arcade?.phase).toBe("result");
+      await expect(page.locator(".arcade-challenger-pill")).toBeHidden();
+      await expect(page.locator(".arcade-challenger-pill")).not.toHaveAttribute("title");
+      await expect(page.locator(".arcade-challenger-track")).not.toHaveAttribute("title");
+      await expect(page.locator('.arcade-trophy-pill[data-game="taco"]')).toBeVisible();
+
+      // Phone touch (874x402): verify clean unclipped medallions & Challenger Pill clear of HUD!
       const touchCtx = await browser.newContext({
         viewport: { width: 874, height: 402 },
         hasTouch: true,
@@ -816,6 +934,13 @@ test.describe("Arcade and Valley Minigames", () => {
         await setupTaco(touchPage);
         await openMinigameDialogue(touchPage, "taco", (choice) => choice.includes("Taco Truck"));
         await expect(touchPage.locator(".taco-stage")).toBeVisible();
+        const touchPill = touchPage.locator('.arcade-challenger-pill[data-game="taco"]');
+        await expect(touchPill).toBeVisible();
+        expect(await checkTacoChallengerFit(touchPage, 874, 402)).toEqual({
+          inViewport: true,
+          upperRight: true,
+          hitsAny: false,
+        });
         await tapKey(touchPage, "z", 2);
         const touchOrder = (await readState(touchPage)).arcade;
         if (touchOrder?.game !== "taco") throw new Error("Expected touch taco serving");
@@ -828,6 +953,21 @@ test.describe("Arcade and Valley Minigames", () => {
         await expect(touchBannerMed).toHaveAttribute("data-cast", "fern");
         await expect(touchBannerMed).toHaveAttribute("data-expression", "happy");
         await expect(touchBannerMed).toHaveAttribute("data-portrait-loaded", "true");
+        await expect(touchPill.locator(".arcade-challenger-fae")).toHaveAttribute(
+          "data-expression",
+          "happy",
+        );
+        await expect(
+          touchPill.locator('.arcade-challenger-stars[role="progressbar"]'),
+        ).toHaveAttribute("aria-valuetext", "0/3 stars");
+        await expect(
+          touchPill.locator('.arcade-challenger-track[role="progressbar"]'),
+        ).toHaveAttribute("aria-valuetext", "55/500 (11%)");
+        expect(await checkTacoChallengerFit(touchPage, 874, 402)).toEqual({
+          inViewport: true,
+          upperRight: true,
+          hitsAny: false,
+        });
 
         const phoneFit = await touchPage.evaluate(() => {
           const box = (sel: string): DOMRect | null =>
@@ -849,6 +989,36 @@ test.describe("Arcade and Valley Minigames", () => {
         ) {
           await touchPage.screenshot({
             path: "art/review/m531-taco-order-up-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Advance to Order 2 on phone touch -> live 1/3 star pace stays unclipped & clear of HUD!
+        await step(touchPage, 44);
+        for (const topping of touchOrder.orders[1]?.recipe ?? []) {
+          await touchPage.locator(`.taco-bowl[data-topping="${topping}"]`).tap();
+          await step(touchPage, 2);
+        }
+        await expect(
+          touchPill.locator('.arcade-challenger-stars[role="progressbar"]'),
+        ).toHaveAttribute("aria-valuetext", "1/3 stars");
+        await expect(
+          touchPill.locator('.arcade-challenger-track[role="progressbar"]'),
+        ).toHaveAttribute("aria-valuetext", "120/500 (24%)");
+        expect(await checkTacoChallengerFit(touchPage, 874, 402)).toEqual({
+          inViewport: true,
+          upperRight: true,
+          hitsAny: false,
+        });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await touchPage.screenshot({
+            path: "art/review/m663-taco-challenger-pace-874.jpg",
             type: "jpeg",
             quality: 90,
             animations: "disabled",
@@ -1333,11 +1503,16 @@ test.describe("Arcade and Valley Minigames", () => {
 
       const skeePill = page.locator('.arcade-challenger-pill[data-game="skee"]');
       const skeeMed = skeePill.locator(".arcade-challenger-fae");
+      const skeeStars = skeePill.locator('.arcade-challenger-stars[role="progressbar"]');
       const skeeTrack = skeePill.locator('.arcade-challenger-track[role="progressbar"]');
       await expect(skeePill).toBeVisible();
       await expect(skeeMed).toHaveAttribute("data-cast", "fae");
       await expect(skeeMed).toHaveAttribute("data-portrait-loaded", "true");
       await expect(skeeMed).toHaveAttribute("aria-hidden", "true");
+      await expect(skeeStars).toHaveAttribute("aria-valuemin", "0");
+      await expect(skeeStars).toHaveAttribute("aria-valuemax", "3");
+      await expect(skeeStars).toHaveAttribute("aria-valuenow", "0");
+      await expect(skeeStars).toHaveAttribute("aria-valuetext", "0/3 stars");
       await expect(skeeTrack).toHaveAttribute("aria-valuemin", "0");
       await expect(skeeTrack).toHaveAttribute("aria-valuemax", "250");
       await expect(skeeTrack).toHaveAttribute("aria-valuenow", "0");

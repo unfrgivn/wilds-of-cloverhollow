@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cloverhollow • Fountain Plaza</title>
+<style>
+ body {margin:0;overflow:hidden;background:#b7e7ff}
+ body:after {content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 57%,#79405e22)}
+ footer,header {position:fixed;z-index:1;background:#fff7e4f2;border:3px solid white;color:#65413e;box-shadow:0 3px 0 #7d514966,0 5px 16px #63365730;font:700 14px ui-rounded,'Trebuchet MS',sans-serif;border-radius:28px}
+ header {top:18px;left:18px;padding:8px 17px 9px 50px;font-size:18px;letter-spacing:.2px}
+ header:before {content:'☘';position:absolute;left:10px;top:2px;color:#4f9770;font-size:31px}
+ footer {bottom:3%;left:50%;transform:translateX(-50%);padding:9px 17px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:85vw}
+ kbd {background:#794d49;color:#fff4ce;padding:3px 7px;border-radius:7px;font:inherit;font-size:12px}
+ .hide footer,.hide header,.hide aside {display:none}
+ aside,section {position:fixed;z-index:2;color:#fff8e9;background:#47324be8;border:2px solid #ffedc2;border-radius:20px;padding:10px 16px;font:700 16px/1.35 ui-rounded,'Trebuchet MS',sans-serif;box-shadow:0 3px 12px #4b32354a}
+ aside {top:18px;right:18px}
+ #arrow {color:#ffdb7d;font-size:20px;display:inline-block;margin-right:7px}
+ [hidden]{display:none!important}
+ section {left:50%;transform:translateX(-50%);width:max-content;max-width:82vw;text-align:center}
+ #voice {top:14%;max-width:min(450px,75vw);background:#fff5dcee;color:#60383e}
+ #prompt,#rhythm {bottom:16%}
+ #prompt {background:#336655}
+ #track {position:relative;margin:12px auto 4px;width:min(320px,65vw);height:16px;border-radius:10px;background:linear-gradient(to right,#ffe0ac 34%,#5acf98 34% 66%,#ffe0ac 66%)}
+ #needle {position:absolute;transform:translateX(-50%);top:-5px;background:#59324c;border:2px solid white;height:22px;width:8px;border-radius:8px}
+ @media(max-width:780px){aside{top:65px;left:18px;right:auto;font-size:13px;padding:5px 10px}#voice{top:24%}#prompt,#rhythm{bottom:22%}}
+ @media(max-width:650px){footer{font-size:12px;gap:9px;padding:9px}header{font-size:15px}}
+</style>
+<header id="area">Fountain Plaza</header>
+<aside><span id="arrow">↑</span><span id="goal"></span></aside>
+<section id="voice" hidden role="status"></section>
+<section id="prompt" hidden><kbd>Space</kbd> <span id="action"></span></section>
+<section id="rhythm" hidden>Press <kbd>Space</kbd> in the green zone<div id="track"><i id="needle"></i></div></section>
+<footer><span><kbd>WASD</kbd> Walk</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Interact</span><span><kbd>Q / E</kbd> Orbit</span><span><kbd>C</kbd> Camera</span><span><kbd>R</kbd> Reset</span><span><kbd>H</kbd> Hide</span></footer>
+<script type="module" src="./roam.js"></script>

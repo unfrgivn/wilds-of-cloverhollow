@@ -144,6 +144,13 @@ reference material only.
    screenshotted through the harness (section 11).
 
 ## 2. Platforms and stack (locked)
+
+Worktree experiment only: `/roam.html` uses Three.js with articulated 3D Fae
+and Maddie. Walk from the plaza across the bridge to Meadow Park, ring the
+rose, sun and sky bells, calm the raccoon, and report to Fountain Frog. Space to
+interact and time notes, Q/E to orbit. No game or save integration.
+See [the Three.js agent guide](docs/three-roam.md) for setup and testing.
+
 - Ship target: iOS (iPhone and iPad, landscape only) via Capacitor 8.
   Development and tests run in desktop Chrome/Chromium. `index.html` links a
   standalone landscape web app manifest (`public/manifest.webmanifest`,

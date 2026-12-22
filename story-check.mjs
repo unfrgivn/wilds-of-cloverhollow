@@ -75,11 +75,8 @@ try {
   await capture('bedroom-high');
   await page.keyboard.press('c');
   await page.waitForFunction(() => window.__storyStats.high === false);
-  await page.keyboard.down('q');
-  await page.waitForFunction(() => window.__storyStats.yaw > 0.12, null, {timeout: 5000});
-  await page.keyboard.up('q');
   await page.keyboard.press('r');
-  await page.waitForFunction(() => Math.abs(window.__storyStats.x - 500) < 2 && window.__storyStats.yaw === 0);
+  await page.waitForFunction(() => Math.abs(window.__storyStats.x - 500) < 2 && window.__storyStats.high === false);
   await page.waitForTimeout(200);
 
   // Bedroom window: real Ink dialogue with a choice.

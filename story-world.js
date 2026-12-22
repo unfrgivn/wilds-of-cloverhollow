@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {shade, tau} from './paint.js';
+import {foliage, shade, tau} from './paint.js';
 import {fountain} from './fountain.js';
 
 export const PLAZA_SCALE = 38;
@@ -563,6 +563,103 @@ export function storyWorld(scene, kit, area) {
     if (FACING_YAW[facing] !== undefined) n.tyaw = FACING_YAW[facing];
   }
 
+  // Lush alternate dressing from the playtest plaza: layered blossom/green
+  // canopies, flower banks, lantern posts, bunting and fallen petals. Every
+  // flower/lamp sits around the real walkable edges so core collision reads.
+  place(0, 0);
+  const leafMats = [false, true].map(pink => new T.SpriteMaterial({map: foliage(pink), alphaTest: .5, transparent: false}));
+  const crown = (wx, wz, y, size, pink) => {
+    const sp = new T.Sprite(leafMats[Number(pink)]);
+    sp.position.set(wx, y, wz); sp.scale.setScalar(size); sp.renderOrder = 1; scene.add(sp);
+  };
+  for (let i = 0; i < 30; i++) { const w = toWorld(90 + i * 55, 65 + rnd() * 90); crown(w.x, w.z, 5.4 + rnd() * 2.4, 4.1 + rnd() * 2, i % 3 === 0); }
+  for (let i = 0; i < 19; i++) {
+    const y = 250 + i * 46;
+    const a = toWorld(55 + rnd() * 46, y), b = toWorld(1680 + rnd() * 46, y);
+    crown(a.x, a.z, 2.9 + rnd() * 3.2, 3.2 + rnd() * 1.5, i % 4 === 0);
+    crown(b.x, b.z, 2.9 + rnd() * 3.2, 3.2 + rnd() * 1.5, i % 3 === 1);
+  }
+  for (let i = 0; i < 22; i++) { const w = toWorld(180 + i * 68, 1090 + rnd() * 45); crown(w.x, w.z, 1.9 + rnd() * 1.5, 2.6 + rnd() * 1.5, i % 3 === 0); }
+  for (const [px, py] of [[165, 870], [1578, 466], [1612, 862]]) for (let j = 0; j < 7; j++) {
+    const a = j * 2.4, w = toWorld(px + Math.sin(a) * 54, py + Math.cos(a) * 42);
+    crown(w.x, w.z, 4.5 + j * .58, 4.1 + rnd() * 1.4, j % 2 === 0);
+  }
+  const blooms = [0xff8da5, 0xfff4cc, 0xffcf5c, 0xc3a1ee, 0xffb37a, 0xffffff];
+  for (let i = 0; i < 340; i++) {
+    const a = i * 2.399, r = 6.3 + Math.sqrt(i / 340) * 12.6;
+    const x = Math.sin(a) * r * 1.18, z = Math.cos(a) * r * .72;
+    if (Math.abs(x) > 20.4 || Math.abs(z) > 11.1) continue;
+    add('petal', 0x6ea555, x, .17, z, .105, .3, .105, i % 3 === 0 ? .5 : -.35);
+    add('petal', blooms[i % 6], x + .04, .35 + (i % 4) * .025, z, .105);
+    if (i % 5 === 0) add('petal', blooms[(i + 2) % 6], x - .13, .29, z + .05, .075);
+  }
+  for (let i = 0; i < 150; i++) {
+    const x = (rnd() * 2 - 1) * 20.2, z = (rnd() * 2 - 1) * 10.8;
+    if (Math.hypot(x, z) < 2.9) continue;
+    add('petal', i % 3 ? 0xffb8c7 : 0xfff3d5, x, .052, z, .16, .028, .085, 0, 0, rnd() * tau);
+  }
+  const buntingColors = [0xf7a3b5, 0xffda79, 0x9ed8cb, 0xa9c9ee, 0xd5b3eb];
+  const lamps = [[-16.8, 7.1], [-9.4, 9.4], [9.4, 9.4], [16.8, 7.1], [18.3, -1.2], [-18.3, -1.2]];
+  for (const [x, z] of lamps) {
+    add('post', 0x485062, x, 1.5, z, .085, 3.0, .085);
+    add('round', 0xffe3a1, x, 3.18, z, .25, .31, .25);
+    add('rim', 0xffd170, x, 3.18, z, .25, .25, .25);
+    add('spike', 0x485062, x, 3.5, z, .2, .28, .2);
+    add('round', 0xffdf8e, x, 3.8, z, .07);
+    add('contact', 0xffffff, x, .03, z, 3.4, 2.6, 1, 0, -tau / 4);
+  }
+  for (let s = 0; s < 3; s++) {
+    const [ax, az] = lamps[s], [bx, bz] = lamps[s + 1];
+    for (let k = 0; k < 17; k++) {
+      const u = (k + .5) / 17, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
+      const y = 3.32 - .78 * Math.sin(u * Math.PI);
+      add('flag', buntingColors[k % 5], x, y - .24, z, .27, .48, .04, Math.PI);
+      add('box', 0x8f6750, x, y, z, .28, .025, .025, Math.atan2(bx - ax, bz - az));
+    }
+  }
+  // Midground blossom trees, flowering shrubs and bunting bring the playtest
+  // plaza's lushness into the real street view without blocking real exits.
+  const lushTrees = [[-15.4, -4.9, true, 1.16], [-15.0, 1.5, false, 1.04], [-8.5, -6.15, true, 1.1],
+    [-2.2, -6.35, false, 1.04], [3.5, -6.25, true, 1.02], [10.3, -6.45, true, 1.12],
+    [15.7, -2.6, false, 1.04], [-5.7, 7.5, true, 1.08], [5.7, 7.9, false, 1.02]];
+  for (const [x, z, pink, size] of lushTrees) {
+    add('post', 0x8e5b43, x, 1.45, z, .19, 2.9, .19);
+    add('post', 0x8e5b43, x + .3, 1.55, z, .1, 2.2, .1, -.32);
+    crown(x, z, 3.35, 3.3 * size, pink);
+    for (let j = 0; j < 5; j++) {
+      const a = j * 2.4, r = .95 * size;
+      crown(x + Math.sin(a) * r, z + Math.cos(a) * r * .8, 3.25 + (j % 2) * .55, (2.7 + (j % 3) * .26) * size, pink && j % 3 !== 2);
+    }
+    for (let j = 0; j < 15; j++) {
+      const a = j * 2.4, r = .45 + (j % 5) * .17;
+      const fx = x + Math.sin(a) * r, fz = z + Math.cos(a) * r * .78;
+      add('petal', 0x6ca355, fx, .22, fz, .13, .34, .13);
+      add('petal', blooms[j % 6], fx, .42 + (j % 3) * .04, fz, .115);
+    }
+  }
+  const shrubRow = [-12.8, -11.0, -7.0, -4.6, 1.4, 5.6, 8.4, 12.2, 14.0];
+  for (const [i, x] of shrubRow.entries()) {
+    const z = -6.55 + (i % 3) * .14;
+    add('round', i % 2 ? 0x69a65f : 0x7ab765, x, .55, z, 1.15 + (i % 3) * .12, .78, 1.0);
+    add('round', 0x96c977, x - .28, .82, z + .2, .64, .42, .6);
+    for (let k = 0; k < 9; k++) {
+      const a = k * 2.4, r = .45 + (k % 3) * .22;
+      add('petal', blooms[(k + i) % 6], x + Math.sin(a) * r, .78 + (k % 3) * .12, z + .28 + Math.cos(a) * r * .42, .095);
+    }
+  }
+  const chain = [[-15.4, -4.9], [-8.5, -6.15], [-2.2, -6.35], [3.5, -6.25], [10.3, -6.45], [15.7, -2.6]];
+  for (let seg = 0; seg < chain.length - 1; seg++) {
+    const [ax, az] = chain[seg], [bx, bz] = chain[seg + 1];
+    for (let k = 0; k < 15; k++) {
+      const u = (k + .5) / 15, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
+      const y = 4.45 - .82 * Math.sin(u * Math.PI);
+      add('flag', buntingColors[(k + seg) % 5], x, y - .28, z, .31, .55, .04, Math.PI);
+      if (k > 0) {
+        const pu = (k - .5) / 15, py = 4.45 - .82 * Math.sin(pu * Math.PI);
+        add('box', 0x8c624d, (x + ax + (bx - ax) * pu) / 2, (y + py) / 2, (z + az + (bz - az) * pu) / 2, .33, .02, .02, Math.atan2(bx - ax, bz - az));
+      }
+    }
+  }
   const dummy = new T.Object3D();
   let lastT = 0, lastX = 0, lastZ = 0, hasLast = false;
   function update(t, p) {

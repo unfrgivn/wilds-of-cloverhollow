@@ -1,3 +1,19 @@
+## House styling and plaza lushness follow-up (2026-12-22)
+
+- Replaced the flat painted house rooms with fully 3D cozy interiors: rounded
+  furniture, generated wood/tile floor washes, low border trim, a single back
+  wall (never between camera and Fae), warm lamps and pastel palette matching
+  the watercolor world. Interiors lock camera orbit; C still changes height.
+- Dressed the real Town Plaza with midground blossom/green trees, flower
+  banks, fallen petals, lamp posts and north bunting, restoring the lush look
+  of the original playtest while keeping real collider/prop coordinates.
+- `node story-check.mjs` passed the full house route again after both passes.
+- Reviewed `art/review/three-roam-house-bedroom-v2.jpg`,
+  `three-roam-house-kitchen-v2.jpg` and `three-roam-plaza-lush.jpg`: bedroom
+  and kitchen read as clean cozy 3D with no blocking/transparent walls; plaza
+  reads lush and cozy with minor foliage/sign overlap and foreground awning
+  crowding from the front-door angle.
+
 ## Real campaign slice — Fae's house to Fountain Frog (2026-12-22)
 
 `/story.html` loads the real browser content and `new-game` fixture through

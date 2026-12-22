@@ -192,7 +192,8 @@ function paintHud(snap) {
 function animate(now) {
   const dt = Math.min(0.08, Math.max(0, now / 1000 - lastTime));
   lastTime = now / 1000;
-  yaw += dt * 1.75 * (Number(keys.has('KeyQ')) - Number(keys.has('KeyE')));
+  const indoorArea = state.area === 'bedroom' || state.area === 'kitchen';
+  if (!indoorArea) yaw += dt * 1.75 * (Number(keys.has('KeyQ')) - Number(keys.has('KeyE')));
   simulate(dt);
   if (state.area !== activeArea && SUPPORTED.has(state.area)) activateStage();
 
@@ -224,10 +225,13 @@ function animate(now) {
     (1 - T.MathUtils.smoothstep(-local.z, 5, 8)) : 0;
   blend += (Number(high || obstruction) - blend) * (1 - Math.exp(-dt * 8));
   talkLift += (Number(state.dialogue !== null) - talkLift) * (1 - Math.exp(-dt * 7));
-  camera.position.set(0, 3.35 + 7.8 * blend, 5.75 + 0.7 * blend).applyAxisAngle(axis, yaw);
+  const indoor = indoorArea;
+  const restY = indoor ? 6.4 : 3.35, restZ = indoor ? 5.6 : 5.75;
+  const highY = restY + (indoor ? 5.4 : 7.8), highZ = restZ + (indoor ? .6 : 0.7);
+  camera.position.set(0, restY + (highY - restY) * blend, restZ + (highZ - restZ) * blend).applyAxisAngle(axis, yaw);
   camera.position.x += mapped.x;
   camera.position.z += mapped.z;
-  camera.lookAt(mapped.x, 1.58 - 0.55 * blend - 0.38 * talkLift + jumpY * 0.2, mapped.z);
+  camera.lookAt(mapped.x, (indoor ? 1.15 : 1.58 - 0.55 * blend) - 0.3 * talkLift + jumpY * 0.2, mapped.z);
   renderer.render(stage.scene, camera);
 
   const snap = snapshot(world, state, checkpointId);

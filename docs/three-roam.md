@@ -100,12 +100,15 @@ for the later route. The page never writes a save slot.
   builds a Three.js stage per supported area lazily and switches scenes when
   the core changes area. `story-world.js` draws the real Town Plaza from real
   area data; `house-world.js` draws the real bedroom and kitchen from their
-  area coordinates. `story.html` holds the paper HUD.
+  area coordinates in soft rounded 3D (no flat painted room planes and no
+  view-blocking side walls). `story.html` holds the paper HUD.
 - **Controls:** WASD/arrows move in the real core; F interacts/advances dialogue
   and chooses the highlighted option; W/S change choices; Space is a visual
-  jump that does not alter core state; Q/E orbit, C toggles the high view, R
-  restores the checkpoint, H hides HUD. Objective text and arrow come from
-  real `resolveWayfinder`; verbs/names come from real `targetInteractable`.
+  jump that does not alter core state; Q/E orbit outdoors (interiors keep a
+  fixed camera with only a tall back wall, so nothing blocks Fae), C toggles
+  the high view, R restores the checkpoint, H hides HUD. Objective text and
+  arrow come from real `resolveWayfinder`; verbs/names come from real
+  `targetInteractable`.
 - **Opening route covered:** wake in Fae's bedroom → look out the window (real
   Ink lines plus a choice) → hall door → kitchen → talk to Mom for breakfast →
   front door → Town Plaza → follow the waypoint into the Fountain Frog. Core

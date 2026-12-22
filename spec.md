@@ -173,6 +173,9 @@ fully 3D with the original compact proportions, not the taller redesign.
 These decisions do not change the shipping game's hint rules or art pipeline.
 See the [3D work queue](docs/plan.md#3d-refactor-handoff) and the
 [Three.js agent guide](docs/three-roam.md) for setup and testing.
+For campaign scene layout, `bun scene-plan.mjs <area-id>` prints authored
+and world coordinates and writes a scratch SVG. This development aid does
+not simulate live collision. Follow the [scene checklist](docs/scene-workshop.md).
 
 - Ship target: iOS (iPhone and iPad, landscape only) via Capacitor 8.
   Development and tests run in desktop Chrome/Chromium. `index.html` links a

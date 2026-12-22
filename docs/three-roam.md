@@ -5,7 +5,8 @@ Lullaby*. The regular `/` still opens the PixiJS game. The prototype has its
 own world, quest and controls. It never reads or writes campaign saves.
 
 **Start with the [3D work queue and owner decisions](plan.md#3d-refactor-handoff).**
-The next assignment is navigation on this route, not another map. Keep one
+For campaign work use **`/story.html`** and the [scene workshop](scene-workshop.md).
+The encounter instructions below apply only to the standalone sandbox. Keep one
 automatic next step, a reachable waypoint and an in-range prompt. Reserve
 Maddie's extra hints for players who ask. The prototype demonstrates the
 guide, but does not implement a separate on-demand hint feature.
@@ -101,7 +102,7 @@ for the later route. The page never writes a save slot.
   the core changes area. `story-world.js` draws the real Town Plaza from real
   area data; `house-world.js` draws the real bedroom and kitchen from their
   area coordinates in soft rounded 3D on the real walkable floor polygons,
-  with furniture inside real prop footprints, low edge trim, one north back
+  with approximate furniture placement, low edge trim, one north back
   wall and no view-blocking side walls. `story.html` holds the paper HUD.
 - **Controls:** WASD/arrows move in the real core; F interacts/advances dialogue
   and chooses the highlighted option; W/S change choices; Space is a visual
@@ -209,7 +210,7 @@ not certify the PixiJS game, iOS, or release packaging. Before expanding to
 the full campaign, test one real area backed by existing game state, touch
 input and performance on a target phone. Do not build a second save system.
 
-### Copy this assignment to an agent
+### Sandbox assignment (for campaign scenes use the [workshop](scene-workshop.md))
 
 > Work in **[worktree]** on **[task branch]** based on `prototype/three-roam`.
 > Read `spec.md`, `AGENTS.md` and `docs/three-roam.md`. Play the baseline on

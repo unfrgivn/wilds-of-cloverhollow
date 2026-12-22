@@ -4,7 +4,8 @@
 
 **Start here on `prototype/three-roam`.** Read [spec §2](../spec.md) and
 the [agent guide](three-roam.md) for setup, file ownership, controls, tests
-and a task template. Play `/roam.html` before editing. The desktop prototype
+and a task template. For campaign scenes start with [the scene checklist](scene-workshop.md)
+and `/story.html`. Play `/roam.html` for comparison. The desktop prototype
 connects Fountain Plaza, Clover Crossing and Meadow Park. Its standalone quest
 is a reference for the experience, not the source of campaign progress.
 Keep the shipping game, save slots and `main` untouched. The numbered campaign
@@ -20931,4 +20932,3 @@ Sound follow-ups from Milestone 37:
   SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 21/21 Chromium & WebKit
   `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
-

@@ -3,6 +3,10 @@
 This repo is built by autonomous agents. Read `spec.md` first; it is the single
 source of truth. Work comes from `docs/plan.md`.
 
+**3D prototype exception:** On `prototype/three-roam` and its task branches,
+work locally only. Do not push or merge to `main` (rule 2 below is for shipping).
+For campaign scenes follow [the scene checklist](docs/scene-workshop.md).
+
 ## Rules
 1. `spec.md` wins. A change to behavior, interfaces, file formats, or decisions
    updates `spec.md` in the same commit.

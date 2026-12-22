@@ -17,9 +17,9 @@
 ## House tightness pass (2026-12-22)
 
 Rebuilt both interiors on the real `walkable` floor polygons with low edge
-wainscot only, a single north back wall, and no tall side walls. Every piece
-of furniture now sits inside its real prop footprint (bed, desk, shelf, cat
-bed, island, dining set, sofa, fridge), and the camera pulls back to keep the
+wainscot only, a single north back wall, and no tall side walls. Furniture
+placement approximates prop footprints. The south dining chair extends past
+the footprint and the fridge has no separate prop. The camera pulls back to keep the
 floor, paths and objects together. Kitchen tile gaps were filled with warm
 soft grout. `node story-check.mjs` passed the full house route after the pass.
 

@@ -4,8 +4,9 @@
 
 **Start here on `prototype/three-roam`.** Read [spec §2](../spec.md) and
 the [agent guide](three-roam.md) for setup, file ownership, controls, tests
-and a task template. For campaign scenes start with [the scene checklist](scene-workshop.md)
-and `/story.html`. Play `/roam.html` for comparison. The desktop prototype
+and a task template. For scenes, cast or encounters start with the
+[campaign workshop](scene-workshop.md) and `/story.html`. Run `bun workshop.mjs`
+to rebuild the local reference index. Play `/roam.html` for comparison. The desktop prototype
 connects Fountain Plaza, Clover Crossing and Meadow Park. Its standalone quest
 is a reference for the experience, not the source of campaign progress.
 Keep the shipping game, save slots and `main` untouched. The numbered campaign

@@ -176,6 +176,10 @@ See the [3D work queue](docs/plan.md#3d-refactor-handoff) and the
 For campaign scene layout, `bun scene-plan.mjs <area-id>` prints authored
 and world coordinates and writes a scratch SVG. This development aid does
 not simulate live collision. Follow the [scene checklist](docs/scene-workshop.md).
+`bun workshop.mjs` builds an offline reference index at
+`art/scratch/workshop/index.html` for all playable areas, character and party
+IDs, Fae and every encounter ID. `bun workshop-check.mjs` checks the generated
+references. These are authoring aids, not runtime assets or new campaign rules.
 
 - Ship target: iOS (iPhone and iPad, landscape only) via Capacitor 8.
   Development and tests run in desktop Chrome/Chromium. `index.html` links a

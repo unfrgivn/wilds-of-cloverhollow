@@ -15,21 +15,21 @@ import { loadContent } from "./src/content/load.ts";
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const SCALE = 2; // review map pixels per authored unit
 const HEADER_H = 76;
-const { world } = loadContent();
-const areaIds = Object.keys(world.areas).sort();
-const id = process.argv[2];
-
-function usage(stream, code) {
-  stream.write("Usage: bun scene-plan.mjs <area-id>\n");
-  stream.write(`Areas: ${areaIds.join(", ")}\n`);
-  process.exit(code);
-}
-
-if (id === undefined || id === "-h" || id === "--help") usage(id === undefined ? process.stderr : process.stdout, id === undefined ? 1 : 0);
-const area = world.areas[id];
-if (area === undefined) {
-  process.stderr.write(`Unknown area "${id}".\n`);
-  usage(process.stderr, 1);
+function main() {
+  const { world } = loadContent();
+  const id = process.argv[2];
+  if (!Object.hasOwn(world.areas, id)) {
+    const help = id === '-h' || id === '--help';
+    const stream = help ? process.stdout : process.stderr;
+    if (id && !help) stream.write(`Unknown area "${id}".\n`);
+    stream.write('Usage: bun scene-plan.mjs <area-id>\n');
+    stream.write(`Areas: ${Object.keys(world.areas).sort().join(', ')}\n`);
+    process.exitCode = help ? 0 : 1;
+    return;
+  }
+  const plan = writeScenePlan(world.areas[id]);
+  console.log(plan.text);
+  console.log(`\nSVG: ${plan.path}`);
 }
 
 const fmt = (value, digits = 2) => {
@@ -92,6 +92,7 @@ function npcCondition(npc) {
 // ---------------------------------------------------------------------------
 // Text plan
 // ---------------------------------------------------------------------------
+export function writeScenePlan(area) {
 const lines = [];
 const say = (line = "") => lines.push(line);
 const lowWorld = mapPoint(0, 0);
@@ -461,5 +462,7 @@ mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, `${area.id}-scene-plan.svg`);
 writeFileSync(outPath, svg);
 
-console.log(lines.join("\n"));
-console.log(`\nSVG: ${relative(ROOT, outPath)}`);
+return {text: lines.join("\n"), path: relative(ROOT, outPath)};
+}
+
+if (import.meta.main) main();

@@ -1,4 +1,46 @@
-# Build one campaign scene
+# Campaign workshop: scenes, cast and encounters
+
+From the prototype worktree run:
+
+```sh
+bun workshop.mjs
+bun workshop-check.mjs
+open art/scratch/workshop/index.html
+```
+
+On other platforms open the index directly in a browser. No server or generation
+account is needed. Rebuild after changing content. Keep the pages in place so
+their references to original art resolve. Edit the generators, never the output.
+The sheets are developer references and contain story spoilers.
+
+## Build one character or encounter
+
+1. Search the ID and open the matching sheet. Check both roles for `hooded-kid`.
+   An NPC and a foe can share an ID without sharing a performance. A shared
+   atlas (for example `frog` and `fountain-frog`) doesn't imply shared stats.
+2. Inspect the source frames in order. Write down the silhouette, two signature
+   details and the body part that leads the movement. Match those in geometry.
+   Never use the frame as a billboard. Keep battle framing separate from field
+   height. Atlas padding and painted shadows are not part of the body.
+3. Compare against `party.js` and the [top row of the approved proportions](../art/review/three-roam-characters-v2.jpg).
+   Put the root at ground contact. Pivot limbs at joints. Shape clothing and
+   fur around the body, not as separate balloons. Inspect front, side and back
+   beside Fae, first still and then moving at gameplay scale.
+4. For NPCs, check idle, turn and conversation at their real position. For
+   companions, check follow, stop and tight turns. For encounters, compare
+   agitation, anticipation, action and the calm pose. Keep the same identity
+   after calming. Use posture and expression, not injury or a color swap.
+   Do not invent attacks, joins, visibility conditions or rewards.
+5. Capture the model beside its source reference and in its scene. Check feet
+   through a full stride, overlapping faces, detached accessories and readability
+   behind effects. Report which poses or live story states remain unverified.
+
+**Example assignment:** Build the Fountain Frog from `foe-fountain-frog.html`.
+Compare it to `foe-frog.html`, reuse compatible anatomy, and preview both poses
+at the fountain. Show the same camera before and after calming. If a live battle
+bridge is unavailable, label pose previews as such. Don't fake a campaign win.
+
+## Build one campaign scene
 
 Use the assigned prototype worktree. Start with [spec §2](../spec.md),
 [setup](three-roam.md#start-here) and the [style bible](art/style-bible.md).

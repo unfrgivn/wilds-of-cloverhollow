@@ -14,3 +14,11 @@ fight directly. The route, primary-only win, pulse avoidance and jump are
 verified in Chromium: full route passed on the final tree; primary-only won
 with 0 specials. Visual checks cover the warning ring and combat HUD at
 1280×720, 1100×680, 874×402 and 390×844.
+
+## Real campaign slice (2026-12-22)
+
+`/story.html` now boots the real new game in Fae's bedroom and drives the
+shipped core through window dialogue, the hall door, kitchen breakfast with
+Mom, the plaza front door and the real Fountain Frog encounter. Bedroom, kitchen
+and plaza are 3D; `?checkpoint=fountain-frog` retains the post-battle plaza
+checkpoint. Campaign battle bridge and school scene are next.

@@ -1,3 +1,30 @@
+## Real campaign slice — Fae's house to Fountain Frog (2026-12-22)
+
+`/story.html` loads the real browser content and `new-game` fixture through
+`createState`, steps the real core at 60 Hz with real keyboard input and renders
+real bedroom, kitchen and Town Plaza data at 38 px/world unit. `house-world.js`
+builds Fae's bedroom and kitchen; `story-world.js` builds the real plaza from
+the area's props, blockers, NPCs and signs. `campaign-math.js` owns the pure
+coordinate/orbit/arrow transforms.
+
+- `node --test campaign.test.mjs` passed (3 tests: mapping round trip, orbit
+  input, waypoint arrows).
+- `node story-check.mjs` passed with real keys: check new-game bedroom
+  (`x=500,y=410`, objective Kitchen Breakfast), jump and land, C high view,
+  Q orbit, R reset, window prompt and real Ink dialogue including a choice,
+  bedroom→kitchen transition, Mom breakfast dialogue updating the objective to
+  Town Plaza Fountain, kitchen→plaza transition, and walking into the Fountain
+  Frog so the real core enters battle state (card shown). No page errors.
+- `?checkpoint=fountain-frog` smoke loads the validated QA save (`cd05c443`)
+  in Town Plaza with objective School Hallway.
+- Visual checks: bedroom, kitchen, Mom dialogue, plaza arrival and encounter
+  card are readable. Captures: `art/review/three-roam-house-bedroom.jpg`,
+  `three-roam-house-kitchen.jpg`, `three-roam-house-dialogue.jpg`,
+  `three-roam-plaza-arrival.jpg`. Kitchen furniture, characters and HUD read
+  cleanly; dialogue box is clear. Known next gaps: no campaign battle bridge
+  yet (core battle pauses on the card), only bedroom/kitchen/plaza scenes are
+  built, touch controls and device performance remain future work.
+
 ## The Lost Lullaby — real-time action slice (2026-12-22)
 
 The original edge-triggered jump and kinematic collision live in `physics.js`.

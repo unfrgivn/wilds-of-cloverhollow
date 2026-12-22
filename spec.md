@@ -155,6 +155,17 @@ without spending charge. K spends one full segment on a special. Up to two
 segments recharge over time and faster on hits and dodges. Avoid the raccoon's
 ground pulses while building calm. `/roam.html?battle` skips to the encounter
 approach for quick testing. These controls apply only to the 3D playtest.
+`/story.html` is the real-campaign integration slice. By default it starts a
+real new game in Fae's bedroom, steps the shipped core for movement, collision,
+Ink dialogue, objectives and area transitions, and renders the real bedroom,
+kitchen and Town Plaza in 3D at 38 pixels per world unit. The route reads the
+bedroom window, goes through the hall door, talks to Mom over breakfast, leaves
+through the kitchen front door, and follows the waypoint to the Fountain Frog,
+where the core starts a battle and the page pauses for the campaign battle
+bridge. `?checkpoint=fountain-frog` loads the validated QA plaza save instead.
+Only these three scenes are built; other transitions show a next-area card.
+The core state and save format are not changed, and `/story.html` never writes
+a save slot.
 For this 3D track, use one automatically updated objective, a camera-relative
 arrow to the next reachable waypoint and an in-range action prompt by default.
 Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie

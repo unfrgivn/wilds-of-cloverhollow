@@ -71,12 +71,57 @@ ring warning reads, and whether you can see the landing area while moving.
 
 | Task | Files and responsibilities |
 | --- | --- |
+| Campaign slice | `story.html`, `story.js`, `story-core.js`, `story-world.js`, `house-world.js` and `campaign-math.js` load the real core, map the real rooms and plaza and drive HUD and transitions. |
 | Camera, controls, movement | `roam.js` owns scene, input, follower and camera. `physics.js` handles character motion and collision. `roam.html` owns HUD markup and styles. |
 | Character art | `party.js` builds articulated Fae and Maddie, including joint animations and foot shadows. |
 | Environment | `paint.js` makes textures and seeded variations. `village.js` provides the shared prop kit and plaza. `meadow.js` builds the crossing and park. |
 | Interactive art | `fountain.js` animates the fountain and petals. `chimes.js` owns the bell models, feedback and raccoon. `combat-fx.js` renders pooled notes, rings and sparkles without changing battle state. |
 | Quest and combat | `quest.js` handles quest transitions, `combat.js` simulates battle state and `physics.js` moves characters. `adventure.js` connects them to prompts, HUD and sound. |
 | Tests | `quest.test.mjs`, `physics.test.mjs` and `combat.test.mjs` cover pure rules. `roam-check.mjs` drives a browser through the route and captures screenshots. |
+
+## Real campaign slice (`/story.html`)
+
+The standalone `/roam.html` quest proves the feel. **`/story.html` is where the
+real game refactor starts.** By default it boots a real new game in Fae's
+bedroom via `createState(world, fixtures['new-game'])` and steps the shipped
+core at 60 Hz for movement, collision, Ink dialogue, wayfinder objectives and
+area transitions. `?checkpoint=fountain-frog` loads the validated QA plaza save
+for the later route. The page never writes a save slot.
+
+- **Real coordinates:** every area uses the same 38 pixels per world unit
+  mapping in `campaign-math.js`: `mapPoint`, `unmapPoint`, camera-relative
+  `moveInput` and the waypoint `arrowAngle` helper. Keep this contract when
+  adding an area and derive visible solids from the real area data.
+- **Campaign layer:** `story-core.js` wraps the TypeScript core without copying
+  rules. `loadStory(checkpointId)` returns the validated starting state,
+  `stepStory()` calls the real `step(..., {textSpeed: 'instant'})`, `snapshot()`
+  formats the HUD and `window.__storyStats`, and `npcsIn()` exposes live NPC
+  points. Add view fields, not duplicate movement or story logic. `story.js`
+  builds a Three.js stage per supported area lazily and switches scenes when
+  the core changes area. `story-world.js` draws the real Town Plaza from real
+  area data; `house-world.js` draws the real bedroom and kitchen from their
+  area coordinates. `story.html` holds the paper HUD.
+- **Controls:** WASD/arrows move in the real core; F interacts/advances dialogue
+  and chooses the highlighted option; W/S change choices; Space is a visual
+  jump that does not alter core state; Q/E orbit, C toggles the high view, R
+  restores the checkpoint, H hides HUD. Objective text and arrow come from
+  real `resolveWayfinder`; verbs/names come from real `targetInteractable`.
+- **Opening route covered:** wake in Fae's bedroom → look out the window (real
+  Ink lines plus a choice) → hall door → kitchen → talk to Mom for breakfast →
+  front door → Town Plaza → follow the waypoint into the Fountain Frog. Core
+  battle state pauses the page on a card explaining the campaign battle bridge
+  is next; it does not fake a win. R restores the start. Bedroom, kitchen and
+  plaza are supported; an unsupported area transition shows a next-area card.
+- **Preview the later plaza checkpoint:** `/story.html?checkpoint=fountain-frog`
+  begins after the fountain in Town Plaza, where the real objective is School
+  Hallway and the school exit ends in the next-area card.
+- **Verify:** `node --test campaign.test.mjs` checks coordinate, orbit and arrow
+  math. With the dev server running, `node story-check.mjs` uses real keys to
+  jump, change camera, reset, read the window, cross into the kitchen, talk to
+  Mom, reach the plaza and touch the Fountain Frog to enter the real battle
+  state. It writes candidates to `art/scratch/story-*.jpg`. When adding real
+  props, colliders or rooms, render them from real coordinates and verify with
+  the same script.
 
 ## Physics and live combat
 

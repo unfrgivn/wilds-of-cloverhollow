@@ -149,7 +149,13 @@ Worktree experiment only: `/roam.html` uses Three.js with articulated 3D Fae
 and Maddie. Walk from the plaza across the bridge to Meadow Park, ring the
 rose, sun and sky bells, calm the raccoon, and report to Fountain Frog. Space to
 interact and time notes, Q/E to orbit. No game or save integration.
-See [the Three.js agent guide](docs/three-roam.md) for setup and testing.
+For this 3D track, use one automatically updated objective, a camera-relative
+arrow to the next reachable waypoint and an in-range action prompt by default.
+Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie
+fully 3D with the original compact proportions, not the taller redesign.
+These decisions do not change the shipping game's hint rules or art pipeline.
+See the [3D work queue](docs/plan.md#3d-refactor-handoff) and the
+[Three.js agent guide](docs/three-roam.md) for setup and testing.
 
 - Ship target: iOS (iPhone and iPad, landscape only) via Capacitor 8.
   Development and tests run in desktop Chrome/Chromium. `index.html` links a

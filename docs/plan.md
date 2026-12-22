@@ -1,5 +1,71 @@
 # Plan
 
+## 3D refactor handoff
+
+**Start here on `prototype/three-roam`.** Read [spec §2](../spec.md) and
+the [agent guide](three-roam.md) for setup, file ownership, controls, tests
+and a task template. Play `/roam.html` before editing. The desktop prototype
+connects Fountain Plaza, Clover Crossing and Meadow Park. Its standalone quest
+is a reference for the experience, not the source of campaign progress.
+Keep the shipping game, save slots and `main` untouched. The numbered campaign
+milestones below are separate from this branch's work queue.
+
+### Owner decisions to preserve
+
+- **Use the playtest's next-step guide by default.** Show one short objective
+  and an arrow to the next reachable waypoint. Update both automatically when
+  progress changes. At the destination, replace the arrow with a nearby action
+  prompt. A player should know what to do and where to go without opening the
+  journal or asking Maddie. Keep Maddie's puzzle help optional and on request.
+  Do not stack the old hint system over the guide or reveal new puzzle solutions.
+- **Keep the compact, fully 3D party.** Use `party.js` and the top row of the
+  [proportion comparison](../art/review/three-roam-characters-v2.jpg). The taller
+  bottom row was rejected. Keep large heads, short limbs, Fae's bun and Maddie's
+  rounded build. Refine the joins, fabric, fur and hair without stretching either
+  character. Compare at gameplay scale with matching cameras and lighting.
+- **Keep the storybook world continuous.** Match the painted colors, soft light
+  and detailed landmarks of the plaza. Preserve both camera views, orbit,
+  free exploration, companion following and gentle retries.
+
+### Work queue, in order
+
+1. **Next assignment: make navigation reliable on the existing route.** Share
+   encounter locations across `adventure.js`, `chimes.js`, collision and prompts.
+   Check arrow direction after orbiting, detours around the fountain, both bridge
+   approaches, a wrong bell, a missed beat and the trip home. No stale arrow
+   during the rhythm check or after completion. Verify a first-time player can
+   finish without hints. Fix foreground lamp clipping and the timing bar covering
+   Maddie. Check both cameras and HUD hide/show.
+2. **Prove one campaign route before expanding the map.** Trace a real Act 1
+   objective from existing content and pure game state through dialogue, gates,
+   movement, collision and the guide. Reuse existing IDs and progression rules.
+   Compare the same starting fixture and resulting flags in both renderers.
+   Test backtracking and resume with isolated fixtures. Do not create a second
+   campaign, persistence format or source of truth in `quest.js`.
+3. **Finish one representative encounter.** Carry a real calm-down battle
+   into 3D, including party actions, timing feedback, retry, reward and return
+   to exploration. Verify one reward, the correct next objective, and consistent
+   journal and map state. Keep the guide secondary during dialogue and battles.
+4. **Validate on target devices.** Support landscape touch movement, camera and
+   contextual actions alongside keyboard controls. Check safe areas, readable
+   text, non-color cues, reduced motion and resume. Measure frame time, memory
+   and load time on an actual target phone during traversal and battle. Record
+   the device and results, not just desktop triangle counts.
+5. **Stop for owner playtest before scaling up.** Report differences from the
+   original game, including save compatibility and device limitations. Only
+   after approval, inventory remaining areas, cast, cutscenes, puzzles and
+   minigames. Port connected routes in small batches with parity checks and a
+   working fallback. Release packaging and switching the default renderer need
+   a separate decision.
+
+For each assignment, report the branch and commit, changed behavior, tests,
+reviewed screenshots and remaining issues. Run the [prototype checks](three-roam.md#verify-and-hand-off)
+and applicable [repository gates](../AGENTS.md). The baseline route ends at
+`done` with three notes and three hits. Passing it does not prove campaign or
+mobile parity.
+
+## Original game milestones
+
 Milestones run in order unless marked parallel. A milestone is complete only
 when its acceptance criteria pass and the gates in `AGENTS.md` are green.
 Completed milestones carry `**Status:** ✅ Completed (YYYY-MM-DD)` in the
@@ -20834,6 +20900,5 @@ Sound follow-ups from Milestone 37:
   SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 21/21 Chromium & WebKit
   `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
-
 
 

@@ -22,16 +22,40 @@ function sculpt(node,build) {
   function add(shape,color,x=0,y=0,z=0,roll=0,yaw=0) {
     const g=shape.index ? shape.toNonIndexed() : shape;
     g.rotateZ(roll).rotateY(yaw).translate(x,y,z);
-    const paint=new T.Color(color), normals=g.attributes.normal;
+    const normals=g.attributes.normal;
+    const solid=typeof color==='number' ? new T.Color(color) : null;
     const rgb=new Float32Array(normals.count*3);
     for(let i=0;i<normals.count;i++) {
-      const light=.95+.07*normals.getY(i);
+      const paint=solid ?? color(i), light=.95+.07*normals.getY(i);
       rgb[3*i]=paint.r*light;
       rgb[3*i+1]=paint.g*light;
       rgb[3*i+2]=paint.b*light;
     }
     g.setAttribute('color',new T.BufferAttribute(rgb,3));
     pieces.push(g);
+  }
+  // Top to bottom: [height, half-width, half-depth, x, z, band below, pitch].
+  // Share normals across rings, then paint crisp seams on the expanded triangles.
+  function profile(base,rows,n=12) {
+    const vertices=[],indices=[],bands=[];
+    let paint=new T.Color(base);
+    rows.forEach(([y,w,d,x=0,z=0,tint,pitch=0],i)=>{
+      if(tint!==undefined) paint=new T.Color(tint);
+      bands.push(paint);
+      for(let j=0;j<n;j++) {
+        const a=j*2*Math.PI/n, depth=d*Math.sin(a);
+        vertices.push(x+w*Math.cos(a),y-depth*Math.sin(pitch),z+depth*Math.cos(pitch));
+        if(i===0) continue;
+        const p=(i-1)*n+j, q=(i-1)*n+(j+1)%n;
+        indices.push(p,q,p+n,q,q+n,p+n);
+      }
+    });
+    const g=new T.BufferGeometry();
+    g.setIndex(indices);
+    g.setAttribute('position',new T.BufferAttribute(new Float32Array(vertices),3));
+    g.setAttribute('uv',new T.BufferAttribute(new Float32Array(rows.length*n*2),2));
+    g.computeVertexNormals();
+    add(g,i=>bands[Math.floor(i/(6*n))]);
   }
   function oval(c,x,y,z,w,h,d,roll,yaw) {
     const n=Math.max(w,h,d)>18 ? 24 : 12;
@@ -53,7 +77,7 @@ function sculpt(node,build) {
     shape.closePath();
     add(new T.ExtrudeGeometry(shape,{depth:1,bevelThickness:.45,bevelSize:.5,bevelSegments:1}),c,x,y,z,0,yaw);
   }
-  build({add,oval,box,line,star});
+  build({add,oval,box,line,star,profile});
   node.add(new T.Mesh(mergeGeometries(pieces),wash));
 }
 
@@ -70,8 +94,9 @@ function eyes(head,x,y,z) {
 
 function fae(body) {
   const head=joint(body,0,141,0), lids=eyes(head,13,-4,30.7);
-  sculpt(head,({oval,line,star})=>{
-    oval(0x78412f,0,1,-6,38,34,33);
+  sculpt(head,({oval,line,star,profile})=>{
+    profile(0x78412f,[[35,0,0],[30,22,21,0,-5],[20,33,30,0,-6],[6,38,33,0,-6],
+      [-9,37,31,0,-8],[-21,33,25,0,-11],[-29,25,17,0,-14],[-33,0,0,0,-15]],24);
     oval(skin,0,-2,5,34,29,28);
     line(ink,.8,[-4,-12,31],[0,-13.6,30.8],[4,-12,31]);
     oval(hair,0,15,-3,37,22,33);
@@ -81,23 +106,27 @@ function fae(body) {
     for(const s of sides) {
       oval(skin,s*33,-6,4,5,7,5);
       oval(0xf18f80,s*20,-10,26.2,5,2.6,1,0,s*.58);
-      oval(hair,s*32,0,9,7,25,10,s*.12);
-      oval(auburn,s*33,-5,14,4,17,5,s*.19);
-      oval(hair,s*31,-6,-11,8,24,12,s*.29);
-      oval(auburn,s*21,16,21,10,19,9,s*.82);
+      profile(hair,[[24,4,6,s*22,9],[14,9,12,s*29,10],[1,7,11,s*32,11],
+        [-13,5,8,s*32,12],[-21,3,5,s*35,10],[-26,0,0,s*42,6]]);
+      profile(auburn,[[16,3,4,s*26,17],[6,5,6,s*30,17],[-7,3,4,s*30,18],[-20,0,0,s*34,15]]);
+      profile(hair,[[18,5,9,s*27,-10],[0,9,15,s*31,-10],[-16,7,12,s*32,-11],
+        [-26,4,8,s*35,-14],[-31,0,0,s*40,-19]]);
+      profile(auburn,[[31,4,4,s*9,13],[24,11,9,s*15,19],[15,11,9,s*21,20],
+        [7,6,6,s*26,21],[0,0,0,s*30,20]]);
       line(ink,.85,[s*9,4,31],[s*13,5,30],[s*17,4,28]);
-      line(hair,1.3,[s*32,-9,10],[s*36,-22,8],[s*42,-25,6]);
     }
-    oval(hair,-10,17,25,11,20,9,-.8);
-    oval(auburn,5,18,25,10,19,10,.53);
+    profile(hair,[[33,2,3,2,12],[27,12,9,-3,20],[19,14,10,-9,24],
+      [11,10,7,-15,25],[6,5,4,-20,26],[2,0,0,-25,24]]);
+    profile(auburn,[[33,2,3,5,12],[25,10,9,8,22],[16,11,9,6,26],
+      [9,7,5,2,30],[3,0,0,-6,33]]);
     line(0xcf8960,1.1,[-16,24,29],[-21,20,29],[-24,16,28]);
     star(ink,26,11,28,9,.65);
     star(0xe8f5fc,27,11,29.3,8,.65);
   });
-  sculpt(body,({oval,box,line,star})=>{
+  sculpt(body,({oval,box,line,star,profile})=>{
     box(0x3c5683,0,58,0,40,21,30,8);
-    box(plum,0,86,0,46,48,35,14);
-    box(0x65527e,0,66,0,45,8,34,4);
+    profile(plum,[[110,0,0],[106,18,14],[100,24,17],[87,22,18],[76,24,19],
+      [69,24,18],[68,22,17,0,0,0x65527e],[63,22,17],[62,19,15],[62,0,0]],20);
     box(0x8872a8,0,77,16,29,14,6,3);
     oval(lilac,0,106,-4,28,10,23);
     for(const s of sides) {
@@ -120,17 +149,17 @@ function fae(body) {
   const limbs=sides.map(s=>{
     const arm=joint(body,s*23,100), leg=joint(body,s*11,55);
     arm.rotation.z=s*.16;
-    sculpt(arm,({oval,box})=>{
-      oval(0x9075b0,0,-12,0,9,20,10);
-      box(plum,0,-28,0,15,8,16,3);
-      oval(skin,0,-35,1,6.8,8,7);
-      oval(skin,-3*s,-34,6,3,4,3);
+    sculpt(arm,({profile,oval})=>{
+      profile(0x9075b0,[[6,0,0,-3*s],[3,7,8,-2*s],[-3,9,10,-s],[-15,8,9,0,-1],
+        [-23,9,9.5,0,1],[-26,8,9,0,2],[-27,7,8,0,2,plum],[-32,7,8,0,3],
+        [-32,5,6,0,3,skin],[-36,5.8,6.5,0,3],[-40,5,5,-s,3],[-43,0,0,-2*s,3]]);
+      oval(skin,-3*s,-35,8,2.6,3.8,2.6);
     });
-    sculpt(leg,({oval,box,add})=>{
-      oval(skin,0,-19,0,7.4,19,7.4);
-      box(0x3c619b,0,-5,0,20,15,28,5);
-      [coral,gold,0x84cdb6,0x79b9eb,lilac,paper].forEach((c,i)=>
-        add(new T.CylinderGeometry(8,8,3.55,16),c,0,-25-i*3.5,0));
+    sculpt(leg,({oval,box,profile})=>{
+      profile(0x3c619b,[[3,0,0],[0,10,13],[-11,10,12],[-13,9,11],[-13,8,9,0,0,skin],
+        [-20,7,7.5,0,1],[-24,7,7,0,0],[-24,8,8,0,0,coral],[-27,8,8,0,0,gold],
+        [-30,7.8,8,0,0,0x84cdb6],[-33,7.5,7.7,0,0,0x79b9eb],[-36,7,7.3,0,0,lilac],
+        [-39,6.8,7,0,0,paper],[-45,6.6,7]],16);
       box(0xe57840,0,-52.5,4,19,5,30,2.5);
       box(paper,0,-46,4,19,12,29,6);
       oval(0xf79555,0,-41,1,9,3,10);
@@ -153,9 +182,11 @@ function fae(body) {
 
 function maddie(body) {
   const head=joint(body,0,56,24), lids=eyes(head,11,-1,20.6);
-  sculpt(head,({oval,add,line})=>{
-    oval(ginger,0,0,0,29,22,22);
-    oval(cream,0,-9,5,24,13,16);
+  sculpt(head,({oval,add,line,profile})=>{
+    profile(ginger,[[22,0,0],[21,11,9],[17,20,15],[10,25,20],[2,28,22],
+      [-6,30,21],[-11,28,19],[-16,21,15],[-20,13,10],[-22,0,0]],24);
+    profile(cream,[[-4,0,0,0,20],[-7,14,6,0,16],[-10,23,10,0,11],
+      [-14,22,12,0,7],[-19,15,10,0,5],[-22,0,0,0,3]],20);
     for(const s of sides) {
       add(new T.ConeGeometry(13,26,12).scale(1,1,.65),ginger,s*18,18.62,0,-s*.31);
       add(new T.ConeGeometry(8,17,12).scale(1,1,.45),0xff968a,s*19,18,5,-s*.31);
@@ -168,28 +199,31 @@ function maddie(body) {
     oval(stripe,0,15,15,2.5,7,3);
     oval(0xde7168,0,-5.5,23,2.8,2,1.5);
   });
-  sculpt(body,({oval,star})=>{
-    oval(ginger,0,30,-3,18,18,34);
-    oval(cream,0,25,7,16,14,26);
-    oval(cream,0,32,21,14,15,13);
-    for(const z of [-22,-10,2]) oval(stripe,0,32,z,17,16-z*z*.008,3);
+  sculpt(body,({oval,star,profile})=>{
+    profile(ginger,[[48,0,0,0,-6],[46,10,23,0,-5],[40,16,31,0,-4],
+      [31,18,34,0,-3],[23,17,32,0,-2],[17,14,27,0,0,cream],[13,10,20,0,3],[12,0,0]],24);
+    profile(cream,[[39,11,9,0,21],[32,14,13,0,21],[23,13,14,0,18],
+      [16,11,14,0,12],[12,0,0,0,6]],16);
+    for(const z of [-22,-10,2]) profile(stripe,[[48-z*z*.004,0,0,0,z],
+      [46-z*z*.004,11,3,0,z],[40,16.5-z*z*.007,2.5,0,z],[30,18-z*z*.007,0,0,z]]);
     oval(0x4488bf,0,37,23,19,5,17);
     star(gold,0,31,39,6);
   });
   const tail=joint(body,0,32,-30);
-  sculpt(tail,({oval,line})=>{
-    line(ginger,6,[0,0,0],[0,8,-16],[1,26,-21],[7,36,-18]);
-    oval(stripe,0,13,-18,6.4,4,6.4);
-    oval(stripe,1,24,-21,6.5,4,6.5);
-    oval(cream,7,36,-18,8,11,8,-.6);
+  sculpt(tail,({profile})=>{
+    profile(cream,[[43,0,0,12,-13],[42,3,3,10,-14,cream,.55],[39,4.6,4.6,7,-16,cream,.5],
+      [34,5.5,5.5,4,-19,ginger,.36],[28,6,6,2,-21,stripe,.14],[23,6.3,6.3,1,-21,ginger,-.1],
+      [16,6.5,6.5,0,-20,stripe,-.24],[11,6.6,6.6,0,-18,ginger,-.55],
+      [6,6.8,6.8,0,-14,ginger,-.98],[3,7,7,0,-8,ginger,-1.3],[1,7,7,0,2,ginger,-1.5]]);
   });
   const paws=[];
   for(const s of sides) for(const end of sides) {
     const leg=joint(body,s*10,27,end*19-3);
-    sculpt(leg,({oval})=>{
-      oval(ginger,0,-7,0,7,14,end<0?10:7);
-      oval(cream,0,-19,0,6,7,6);
-      oval(cream,0,-22,2,7,5,9);
+    sculpt(leg,({profile})=>{
+      const rear=end<0;
+      profile(ginger,[[10,0,0,-2*s],[5,7,rear?10:8,-s],[-3,rear?8:7,rear?11:8,0,1],
+        [-10,6,rear?8:6,0,rear?1:-1],[-16,5,5,0,-1,cream],[-20,5.5,6,0,0],
+        [-23,6.5,8.5,0,2],[-26,6,8,0,2],[-27,4,6,0,2],[-27,0,0,0,2]]);
     });
     paws.push({leg,phase:s*end});
   }

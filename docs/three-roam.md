@@ -4,6 +4,12 @@ Work from **`prototype/three-roam`**. Open **`/roam.html`** to play *The Lost
 Lullaby*. The regular `/` still opens the PixiJS game. The prototype has its
 own world, quest and controls. It never reads or writes campaign saves.
 
+**Start with the [3D work queue and owner decisions](plan.md#3d-refactor-handoff).**
+The next assignment is navigation on this route, not another map. Keep one
+automatic next step, a reachable waypoint and an in-range prompt. Reserve
+Maddie's extra hints for players who ask. The prototype demonstrates the
+guide, but does not implement a separate on-demand hint feature.
+
 ![Fae and Maddie at Fountain Plaza](../art/review/three-roam-party.jpg)
 
 ## Start here
@@ -93,6 +99,10 @@ progress outside the timing challenge. Reload to restart the quest.
 
 ## Match the look and movement
 
+- The [first polish](../art/review/three-roam-character-comparison.jpg) kept
+  the compact proportions. Use the **top row** of the [second comparison](../art/review/three-roam-characters-v2.jpg)
+  as the reference, not the taller bottom row. Polish connected silhouettes
+  and surface detail rather than increasing height or shrinking heads.
 - Keep the party in 3D. Fae's star clip, purple hoodie, rainbow socks and
   backpack should read from several angles. Preserve Maddie's tabby stripes,
   cream tail tip and blue collar. Use the existing models for scale.

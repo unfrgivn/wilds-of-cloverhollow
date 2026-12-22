@@ -100,8 +100,9 @@ for the later route. The page never writes a save slot.
   builds a Three.js stage per supported area lazily and switches scenes when
   the core changes area. `story-world.js` draws the real Town Plaza from real
   area data; `house-world.js` draws the real bedroom and kitchen from their
-  area coordinates in soft rounded 3D (no flat painted room planes and no
-  view-blocking side walls). `story.html` holds the paper HUD.
+  area coordinates in soft rounded 3D on the real walkable floor polygons,
+  with furniture inside real prop footprints, low edge trim, one north back
+  wall and no view-blocking side walls. `story.html` holds the paper HUD.
 - **Controls:** WASD/arrows move in the real core; F interacts/advances dialogue
   and chooses the highlighted option; W/S change choices; Space is a visual
   jump that does not alter core state; Q/E orbit outdoors (interiors keep a

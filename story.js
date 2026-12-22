@@ -226,12 +226,12 @@ function animate(now) {
   blend += (Number(high || obstruction) - blend) * (1 - Math.exp(-dt * 8));
   talkLift += (Number(state.dialogue !== null) - talkLift) * (1 - Math.exp(-dt * 7));
   const indoor = indoorArea;
-  const restY = indoor ? 6.4 : 3.35, restZ = indoor ? 5.6 : 5.75;
-  const highY = restY + (indoor ? 5.4 : 7.8), highZ = restZ + (indoor ? .6 : 0.7);
+  const restY = indoor ? 9.5 : 3.35, restZ = indoor ? 7.8 : 5.75;
+  const highY = restY + (indoor ? 4.2 : 7.8), highZ = restZ + (indoor ? .3 : 0.7);
   camera.position.set(0, restY + (highY - restY) * blend, restZ + (highZ - restZ) * blend).applyAxisAngle(axis, yaw);
   camera.position.x += mapped.x;
   camera.position.z += mapped.z;
-  camera.lookAt(mapped.x, (indoor ? 1.15 : 1.58 - 0.55 * blend) - 0.3 * talkLift + jumpY * 0.2, mapped.z);
+  camera.lookAt(mapped.x, (indoor ? 1.68 : 1.58 - 0.55 * blend) - 0.24 * talkLift + jumpY * 0.2, mapped.z);
   renderer.render(stage.scene, camera);
 
   const snap = snapshot(world, state, checkpointId);

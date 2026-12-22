@@ -14,6 +14,21 @@
   reads lush and cozy with minor foliage/sign overlap and foreground awning
   crowding from the front-door angle.
 
+## House tightness pass (2026-12-22)
+
+Rebuilt both interiors on the real `walkable` floor polygons with low edge
+wainscot only, a single north back wall, and no tall side walls. Every piece
+of furniture now sits inside its real prop footprint (bed, desk, shelf, cat
+bed, island, dining set, sofa, fridge), and the camera pulls back to keep the
+floor, paths and objects together. Kitchen tile gaps were filled with warm
+soft grout. `node story-check.mjs` passed the full house route after the pass.
+
+Reviewed `art/review/three-roam-house-bedroom-v3.jpg` and
+`three-roam-house-kitchen-v3.jpg`: clear paths, grounded objects, rope-edge
+trim and pastel lighting read tighter; some tall back-wall items can still
+kiss the top edge in narrow views. `three-roam-plaza-arrival-v2.jpg` keeps
+the lush plaza dressing.
+
 ## Real campaign slice — Fae's house to Fountain Frog (2026-12-22)
 
 `/story.html` loads the real browser content and `new-game` fixture through

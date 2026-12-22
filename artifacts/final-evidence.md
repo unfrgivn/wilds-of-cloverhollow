@@ -1,3 +1,35 @@
+## The Lost Lullaby — real-time action slice (2026-12-22)
+
+The original edge-triggered jump and kinematic collision live in `physics.js`.
+`node --test physics.test.mjs` (4 tests) covers jump height, blocked air jumps,
+swept blocking at the fountain and bridge, and clamped large frames.
+`node --test combat.test.mjs` (5 tests) covers held primary loops, charge
+spending without held-key repeats, passive recharge, pulse dodges and safe
+withdraw. `node --test quest.test.mjs` covers ordered bells and encounter start.
+
+Browser (`?battle&inspect`, Chromium with software WebGL):
+- `art/scratch/quick-battle.mjs` passed: held J while moving, spent charge with
+  K on two specials, jumped a pulse, switched camera; no browser errors. At
+  1100×680, 104 calls / 433,892 triangles / 54 geometries / 7 textures.
+- `art/scratch/primary-only.mjs` passed with 76 notes, 0 specials and 7 hits:
+  primary attacks alone complete the encounter and collect the reward.
+- `roam-check.mjs` passed the full route on the final working tree
+  (`art/scratch/final-route.log`): jump/land, both cameras, wrong bell,
+  Rose → Sun → Sky, live fight with two specials (54 notes, 4 hits), return
+  and reward (`phase: done`, `calm: 100`). No page errors.
+- Visual checks: combat HUD and full warning ring are clear of Fae, Maddie
+  and the raccoon at 1280×720, 874×402 and 390×844. Review images:
+  `art/review/three-roam-battle-warning.jpg` and `three-roam-battle-compact.jpg`.
+  The live action HUD hides the general footer and duplicate objective chip.
+- Repository `just check` and `just build` passed. Full shipping E2E was
+  interrupted by the 290-second command timeout after ~230 WebKit/Chromium
+  passes and one unrelated failure (`Together! 3-Star Finisher`), so it is
+  not claimed as green.
+
+Remaining: touch/gamepad input, campaign state parity, real-device frame time
+and owner acceptance of the action combat feel. No save or campaign changes.
+The earlier sections below record the prior sprite and static plaza checkpoints.
+
 ## The Lost Lullaby (current)
 
 `node --test quest.test.mjs` and `node roam-check.mjs http://127.0.0.1:5198`

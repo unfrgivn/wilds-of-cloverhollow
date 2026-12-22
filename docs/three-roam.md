@@ -48,28 +48,43 @@ standard production build does not package this prototype as a release page.
 ## Play the baseline before changing it
 
 Move with WASD or arrows. Shift runs, Q/E orbit, C switches views, Space
-interacts and H hides the main HUD. R returns to the plaza without clearing
-progress outside the timing challenge. Reload to restart the quest.
+jumps, F interacts and H hides the main HUD. Outside combat, R resets
+position without clearing progress. Reload to restart the quest.
 
-1. Approach the crowned frog and press Space. Go around the fountain and
+1. Approach the crowned frog and press F. Go around the fountain and
    follow the arrow north across [Clover Crossing](../art/review/three-roam-bridge.jpg).
 2. Ring Rose (pink, west), Sun (yellow, east), then Sky (blue, northwest).
    A wrong bell clears only the song. Check the active rings on the shrines.
-3. Approach the raccoon near the treehouse. Start the [timing challenge](../art/review/three-roam-raccoon.jpg).
-   Press Space in green three times. A miss preserves previous hits.
+3. Approach the raccoon near the treehouse and press F. Hold J to repeat
+   primary attacks as you move. Jump over the expanding ring. Charge builds
+   passively and faster on hits. Tap K to spend a full segment on a special.
+   Bank up to two segments. Fill the raccoon's calm meter to finish.
 4. Return to the frog and claim the Star Gem. The HUD confirms completion.
    The reward lasts only for this session.
+
+For a short loop, open [battle practice](http://127.0.0.1:5198/roam.html?battle)
+and press F. Reload this URL for another attempt. Test one round with only J,
+then another with repeated specials. Compare the time to calm, how early the
+ring warning reads, and whether you can see the landing area while moving.
 
 ## Where to work
 
 | Task | Files and responsibilities |
 | --- | --- |
-| Camera, controls, movement | `roam.js` owns the scene, frame loop, bounds, collision, follower and camera. `roam.html` owns HUD markup and styles. |
+| Camera, controls, movement | `roam.js` owns scene, input, follower and camera. `physics.js` handles character motion and collision. `roam.html` owns HUD markup and styles. |
 | Character art | `party.js` builds articulated Fae and Maddie, including joint animations and foot shadows. |
 | Environment | `paint.js` makes textures and seeded variations. `village.js` provides the shared prop kit and plaza. `meadow.js` builds the crossing and park. |
-| Interactive art | `fountain.js` animates the fountain and petals. `chimes.js` owns the bell models, feedback and raccoon. |
-| Quest | `quest.js` transforms state in response to events. `adventure.js` owns interaction distance, prompts, direction, sound and timing. |
-| Tests | `quest.test.mjs` checks transitions. `roam-check.mjs` drives a browser through the route and captures screenshots. |
+| Interactive art | `fountain.js` animates the fountain and petals. `chimes.js` owns the bell models, feedback and raccoon. `combat-fx.js` renders pooled notes, rings and sparkles without changing battle state. |
+| Quest and combat | `quest.js` handles quest transitions, `combat.js` simulates battle state and `physics.js` moves characters. `adventure.js` connects them to prompts, HUD and sound. |
+| Tests | `quest.test.mjs`, `physics.test.mjs` and `combat.test.mjs` cover pure rules. `roam-check.mjs` drives a browser through the route and captures screenshots. |
+
+## Physics and live combat
+
+- **Movement:** `physics.js` is a lightweight kinematic controller with no external physics dependency. `createWorld({blocks})` takes `[x,z,radius]` circles and union bounds for the plaza, bridge and park. `createBody()` and `resetBody()` place an actor at ground level. `stepBody(world,body,dt,{moveX,moveZ,sprint,jump})` sweeps horizontal movement in small steps and runs gravity at a fixed 120 Hz with a capped frame delta. It returns the same body with `grounded`, `justJumped`, `justLanded`, `movedX` and `movedZ`. Jump is edge-triggered and never double-jumps. New terrain needs bounds and collision entries for both Fae and Maddie; update both. Keep moving NPCs on this module instead of adding an ad-hoc second controller.
+- **Battle rules:** `combat.js` is pure. `stepCombat(state,dt,{x,y,z},{primary,special})` returns a fresh state, presentation events and `outcome: null | 'victory' | 'withdraw'`. Hold J for primary notes forever; it never requires charge. K is edge-triggered, spends one of two banked segments and begins Star Chorus. Passive charge and hit charge refill the meter. The raccoon telegraphs a ground pulse; jumping above the clear height or stepping out avoids it. A hit costs a little calm, not the battle. Leaving the arena withdraws back to `meet`. `combatView(state)` gives flat HUD and inspect fields, and constants at the top of the file own balance. Tune constants, not duplicate numbers in the HUD or tests.
+- **Presentation:** `adventure.js` passes live input and position to `stepCombat`, maps returned events to `combat-fx.js`, sound, prompts and the `#battle` HUD. The battle uses `phase: 'calm'`. Keep the general footer hidden with `.in-fight` so the bottom panel cannot cover the party. During `calm`, the camera pulls back and lowers its aim to leave room for the full warning ring; on short landscape screens the battle header is omitted and reach increases. `?battle` also offsets Fae from the raccoon so both read clearly. New actions belong in the HUD and input path, not in copy-only overlays. `H` hides all primary HUD, and `R` must remain ignored during `calm`.
+- **Preview a change fast:** `/roam.html?battle` starts at the raccoon with all bells rung. Press F, hold J, bank a segment and press K. For the full route run the browser check. These are prototype rules and do not replace the campaign's existing calm-down battle design.
+- **Extend the loop carefully:** test new combat rules in `combat.test.mjs` and jump/collision changes in `physics.test.mjs`. Keep primary, charge, special, incoming threat and retry consequences separate. Check that a primary-only run can still win, that specials cannot be held to spend twice, and that a missed dodge is recoverable. Before porting to shipped encounters, reconcile real campaign actions, rewards and state rather than hard-coding them into the raccoon encounter.
 
 ## Build one new encounter
 
@@ -88,7 +103,7 @@ progress outside the timing challenge. Reload to restart the quest.
    separate and return an update function for the existing animation loop.
 4. **Make it reachable.** Add solid footprints as `[x,z,radius]` to `blocks`.
    Make interaction range larger than the collision radius. For new terrain,
-   extend `constrain()` for both actors. Check the approach and return journey
+   extend the bounds in `physics.js` for both actors. Check the approach and return journey
    at a sprint, including diagonals, bridge edges and different camera angles.
 5. **Connect feedback.** `adventure.js` selects the target and dispatches the
    event. Let the model react to state, as the bells do. Use a label or shape
@@ -112,15 +127,15 @@ progress outside the timing challenge. Reload to restart the quest.
 - Match the warm painted paving, soft foliage edges, rounded shapes and small
   color accents in the review images. Use contact shadows. The sun shadow map
   is cached, so check moving objects for stale shadows.
-- Watch the foreground lamp near the starting camera and the timing bar over
-  Maddie. Both showed clipping or overlap in the first review.
+- Check foreground lamp clipping and keep the combat HUD clear of Fae,
+  Maddie, the raccoon and the expanding ring in both camera views.
 
 ## Verify and hand off
 
 With the server running, use a second terminal in the same worktree:
 
 ```sh
-node --test quest.test.mjs
+node --test quest.test.mjs physics.test.mjs combat.test.mjs
 # First run only, if Chromium is missing:
 bunx playwright install chromium
 node roam-check.mjs http://127.0.0.1:5198
@@ -128,12 +143,17 @@ git diff --check
 git status --short --branch
 ```
 
-The browser run should end at `phase: done`, `notes: 3`, `hits: 3`. Inspect
-`art/scratch/quest-*.jpg` and look for browser errors. Keep selected, reviewed
-JPEGs under new names in `art/review/`. Do not overwrite existing references.
-`/roam.html?inspect` exposes `window.roamStats` for diagnosis. At 960×540 the
-opening view sampled 284 calls and 458,006 triangles. Compare the same view
-before and after. These counts do not establish frame rate or mobile readiness.
+The browser run should end at `phase: done` with all three notes. Inspect
+`art/scratch/quest-*.jpg` and look for browser errors. The script uses real
+key presses at 720×405 so software WebGL stays responsive; inspect larger
+views separately. Keep selected, reviewed JPEGs under new names in
+`art/review/`. Do not overwrite existing references. `/roam.html?inspect`
+exposes `window.roamStats` for diagnosis, including `y`, `grounded`, `phase`,
+`charge`, `calm`, `shots`, `specials`, `hitsTaken`, `attackPose` and
+`specialPose`. A sampled battle view at 1100×680 used 104 calls and
+434k triangles.
+Compare the same view before and after. Counts do not establish frame rate or
+phone readiness.
 
 The prototype checks supplement the [repository gates](../AGENTS.md). They do
 not certify the PixiJS game, iOS, or release packaging. Before expanding to

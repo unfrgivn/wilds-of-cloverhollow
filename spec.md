@@ -147,8 +147,14 @@ reference material only.
 
 Worktree experiment only: `/roam.html` uses Three.js with articulated 3D Fae
 and Maddie. Walk from the plaza across the bridge to Meadow Park, ring the
-rose, sun and sky bells, calm the raccoon, and report to Fountain Frog. Space to
-interact and time notes, Q/E to orbit. No game or save integration.
+rose, sun and sky bells, calm the raccoon, and report to Fountain Frog. F to
+interact, Space to jump, Q/E to orbit. No game or save integration.
+The 3D playtest uses lightweight character physics and a real-time action
+encounter. Move and jump during combat. Hold J to repeat primary attacks
+without spending charge. K spends one full segment on a special. Up to two
+segments recharge over time and faster on hits and dodges. Avoid the raccoon's
+ground pulses while building calm. `/roam.html?battle` skips to the encounter
+approach for quick testing. These controls apply only to the 3D playtest.
 For this 3D track, use one automatically updated objective, a camera-relative
 arrow to the next reachable waypoint and an in-range action prompt by default.
 Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie

@@ -26,33 +26,48 @@ milestones below are separate from this branch's work queue.
 - **Keep the storybook world continuous.** Match the painted colors, soft light
   and detailed landmarks of the plaza. Preserve both camera views, orbit,
   free exploration, companion following and gentle retries.
+- **Test real-time action combat.** Keep direct control while attacking. Let
+  the player hold a free primary attack, bank charge and spend it repeatedly
+  on specials. Use jumping to evade a visible threat, not just for traversal.
+  Preserve the goal of calming a friend. Tune the prototype before applying
+  these rules to campaign encounters. The current prototype has a
+  dependency-free kinematic controller (`physics.js`) and one live encounter
+  (`combat.js`): Space jumps, J repeats primary notes, K spends one banked
+  charge on Star Chorus, and the raccoon's ground pulses are avoided by moving
+  or jumping. Open `/roam.html?battle` to test this without the bell route.
 
 ### Work queue, in order
 
-1. **Next assignment: make navigation reliable on the existing route.** Share
+1. **Playtest and tune the current action slice.** Try both `?battle` and the
+   full bell route. Compare primary-only and special-heavy play, check the
+   pulse warning and jump timing, and confirm the HUD leaves Fae, Maddie and
+   the raccoon readable on wide and short landscape views. Keep retries gentle
+   and preserve the ability to win with primaries alone. Do not port this
+   tuning into campaign content until the owner has played it.
+2. **Make navigation reliable on the existing route.** Share
    encounter locations across `adventure.js`, `chimes.js`, collision and prompts.
    Check arrow direction after orbiting, detours around the fountain, both bridge
-   approaches, a wrong bell, a missed beat and the trip home. No stale arrow
-   during the rhythm check or after completion. Verify a first-time player can
-   finish without hints. Fix foreground lamp clipping and the timing bar covering
-   Maddie. Check both cameras and HUD hide/show.
-2. **Prove one campaign route before expanding the map.** Trace a real Act 1
+   approaches, a wrong bell, a live encounter and the trip home. No stale arrow
+   during combat or after completion. Verify a first-time player can finish
+   without hints. Check foreground lamp clipping, both cameras, jump framing,
+   combat HUD clearance and HUD hide/show.
+3. **Prove one campaign route before expanding the map.** Trace a real Act 1
    objective from existing content and pure game state through dialogue, gates,
    movement, collision and the guide. Reuse existing IDs and progression rules.
    Compare the same starting fixture and resulting flags in both renderers.
    Test backtracking and resume with isolated fixtures. Do not create a second
    campaign, persistence format or source of truth in `quest.js`.
-3. **Finish one representative encounter.** Carry a real calm-down battle
-   into 3D, including party actions, timing feedback, retry, reward and return
-   to exploration. Verify one reward, the correct next objective, and consistent
-   journal and map state. Keep the guide secondary during dialogue and battles.
-4. **Validate on target devices.** Support landscape touch movement, camera and
+4. **Connect one representative campaign encounter.** Carry a real calm-down
+   battle into 3D using the reusable action/charge patterns, party actions,
+   feedback, retry, reward and return to exploration. Verify one reward, the
+   correct next objective, and consistent journal and map state. Keep the guide secondary during dialogue and battles.
+5. **Validate on target devices.** Support landscape touch movement, camera and
    contextual actions alongside keyboard controls. Check safe areas, readable
    text, non-color cues, reduced motion and resume. Measure frame time, memory
    and load time on an actual target phone during traversal and battle. Record
    the device and results, not just desktop triangle counts.
-5. **Stop for owner playtest before scaling up.** Report differences from the
-   original game, including save compatibility and device limitations. Only
+6. **Stop for owner playtest before scaling up.** Report differences from
+   the original game, including save compatibility and device limitations. Only
    after approval, inventory remaining areas, cast, cutscenes, puzzles and
    minigames. Port connected routes in small batches with parity checks and a
    working fallback. Release packaging and switching the default renderer need
@@ -61,7 +76,7 @@ milestones below are separate from this branch's work queue.
 For each assignment, report the branch and commit, changed behavior, tests,
 reviewed screenshots and remaining issues. Run the [prototype checks](three-roam.md#verify-and-hand-off)
 and applicable [repository gates](../AGENTS.md). The baseline route ends at
-`done` with three notes and three hits. Passing it does not prove campaign or
+`done` with three notes and the Star Gem. Passing it does not prove campaign or
 mobile parity.
 
 ## Original game milestones
@@ -20900,5 +20915,4 @@ Sound follow-ups from Milestone 37:
   SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 21/21 Chromium & WebKit
   `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
-
 

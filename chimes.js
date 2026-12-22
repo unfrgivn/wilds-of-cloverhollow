@@ -68,22 +68,31 @@ function raccoon(scene,oval) {
   oval(head,ink,0,-.066,.578,.091,.06,.051);
   const mouth=new T.Mesh(new T.TorusGeometry(.073,.016,6,16,Math.PI),new T.MeshLambertMaterial({color:ink}));
   head.add(mouth);
-  return (t,{phase,hits},p)=>{
+  return (t,state,p)=>{
+    const {phase,calm=0,pulse,specialPose=0}=state;
     const happy=phase==='home'||phase==='done';
-    const worry=happy?0:1-hits/3;
+    const comfort=happy?1:Math.min(1,Math.max(0,calm/100));
+    const worry=happy?0:1-comfort;
+    const fighting=phase==='calm';
+    const windup=fighting && pulse && pulse.phase==='telegraph' ? Math.max(0,Math.min(1,pulse.progress)) : 0;
+    const burst=fighting && pulse && pulse.phase==='burst' ? Math.max(0,1-(pulse.age-pulse.telegraph)/pulse.burst) : 0;
     const beat=Math.sin(t*6);
+    const hop=happy?.14*Math.max(0,beat):fighting?.05*comfort*Math.abs(beat)+.035*windup:0;
     body.rotation.y=Math.atan2(p.x-2,p.z+44);
-    body.position.y=happy?.14*Math.max(0,beat):0;
-    head.rotation.z=.085*Math.sin(t*3)+worry*.045*Math.sin(26*t);
-    head.rotation.x=happy?-.17+.09*beat:.1*worry;
-    tail.rotation.z=.17*Math.sin(4*t)+.09;
-    mouth.position.set(0,happy?-.148:-.224,.571);
-    mouth.rotation.z=happy?Math.PI:0;
+    body.position.y=hop;
+    body.scale.set(1+.07*windup+.05*burst,1-.11*windup+.08*burst,1+.07*windup+.05*burst);
+    head.rotation.z=.085*Math.sin(t*3)*(happy?1:.35+.65*comfort)+worry*.045*Math.sin(26*t)+specialPose*.22*Math.sin(t*9);
+    head.rotation.x=happy?-.17+.09*beat:-.14*comfort+.1*worry-.16*windup+.16*specialPose*Math.sin(t*8);
+    tail.rotation.z=(.17+.07*comfort+.1*specialPose)*Math.sin((4+2.4*comfort+4*specialPose)*t)+.09;
+    const grin=happy||comfort>.82;
+    mouth.position.set(0,grin?-.148:-.224+.035*comfort,.571);
+    mouth.rotation.z=grin?Math.PI:0;
+    mouth.scale.setScalar(1+.25*specialPose);
     for(let i=0;i<2;i++) {
       const s=2*i-1;
-      brows[i].rotation.z=s*(happy?.15:-.43);
-      arms[i].position.x=s*(happy?.468:.27);
-      arms[i].rotation.z=s*(happy?-1.2+.21*beat:.77+.12*worry*Math.sin(18*t));
+      brows[i].rotation.z=s*(happy?.15:-.43+.5*comfort-.12*windup+.1*specialPose);
+      arms[i].position.x=s*(.27+.2*(happy?1:comfort));
+      arms[i].rotation.z=s*(happy?-1.2+.21*beat:.77*worry-.85*comfort+.12*worry*Math.sin(18*t)+.28*specialPose*Math.sin(t*10+i)+.2*windup);
     }
   };
 }

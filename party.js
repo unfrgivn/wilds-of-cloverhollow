@@ -167,15 +167,46 @@ function fae(body) {
     });
     return {arm,leg,s};
   });
-  return (t,step,move)=>{
+  return (t,step,move,pose={})=>{
+    const air=pose.air??0, land=pose.land??0;
+    const attack=pose.attack??0, special=pose.special??0;
     const swing=Math.sin(step)*move;
     head.rotation.z=.035*Math.sin(t*2)-swing*.045;
-    head.rotation.y=.09*Math.sin(t*1.5)*(1-move);
+    head.rotation.y=.09*Math.sin(t*1.5)*(1-move)-attack*.2+special*.06*Math.sin(t*8);
+    head.rotation.x=-.12*special+.1*land-.04*air;
+    body.rotation.y=-.42*attack+.05*Math.sin(t*9)*special;
     lids.scale.y=blink(t);
     for(const {arm,leg,s} of limbs) {
-      arm.rotation.x=s*swing*.72-.08;
-      leg.rotation.x=-s*swing*.54;
-      leg.position.y=55+move*(7*Math.max(0,s*Math.cos(step))-6*Math.sin(step)**2);
+      let armX=s*swing*.72-.08, armZ=s*.16;
+      let legX=-s*swing*.54;
+      let legY=55+move*(7*Math.max(0,s*Math.cos(step))-6*Math.sin(step)**2);
+      // Jump: reach up and tuck into a small leap.
+      armX+=air*(-1.85);
+      armZ+=s*air*.42;
+      legX+=air*(s*.34-.18);
+      legY+=air*(s>0?8:4);
+      // Landing: spread for balance and let the knees give.
+      armX+=-.22*land;
+      armZ+=s*.3*land;
+      legX+=land*(s>0?-.24:.18);
+      // Primary attack: a clear forward swat with the lead arm.
+      if(s>0) {
+        armX=armX*(1-attack)+attack*(-1.68);
+        armZ=armZ*(1-attack)+attack*.6;
+        legX-=attack*.28;
+      } else {
+        armX+=attack*.24;
+        legX+=attack*.16;
+      }
+      // Special cast: both arms lift into a storybook spell-casting V.
+      const castBob=Math.sin(t*9)*.07*special;
+      armX=armX*(1-special)+special*(-2.15+castBob);
+      armZ=armZ*(1-special)+s*.72*special;
+      legX+=special*s*.1;
+      arm.rotation.x=Math.max(-2.75,armX);
+      arm.rotation.z=armZ;
+      leg.rotation.x=legX;
+      leg.position.y=legY;
     }
   };
 }
@@ -227,15 +258,17 @@ function maddie(body) {
     });
     paws.push({leg,phase:s*end});
   }
-  return (t,step,move)=>{
+  return (t,step,move,pose={})=>{
+    const air=pose.air??0, land=pose.land??0;
     tail.rotation.z=.48*Math.sin(t*3)+.17*move*Math.sin(step);
-    tail.rotation.x=-.33*move;
+    tail.rotation.x=-.33*move-.24*air;
     head.rotation.z=.065*Math.sin(t*2.4);
     head.rotation.y=.16*Math.sin(t*1.8)*(1-move);
+    head.rotation.x=-.08*air+.09*land;
     lids.scale.y=blink(t+.8);
     for(const {leg,phase} of paws) {
-      leg.rotation.x=-phase*.61*Math.sin(step)*move;
-      leg.position.y=27+move*(5*Math.max(0,phase*Math.cos(step))-4*Math.sin(step)**2);
+      leg.rotation.x=-phase*.61*Math.sin(step)*move+air*phase*.32+land*phase*.12;
+      leg.position.y=27+move*(5*Math.max(0,phase*Math.cos(step))-4*Math.sin(step)**2)+air*(phase>0?4:0);
     }
   };
 }
@@ -254,17 +287,41 @@ export function actor(scene,name) {
   shadow.rotation.x=-Math.PI/2;
   shadow.position.y=.022;
   group.add(shadow);
-  let step=0, move=0;
-  return {pos:group.position,draw(dx,dz,t,dt=1/60) {
+  let step=0, move=0, air=0, land=0, wasGrounded=true;
+  const clamp01=value=>Math.min(1,Math.max(0,Number.isFinite(value)?value:0));
+  return {pos:group.position,draw(dx,dz,t,dt=1/60,pose={}) {
     const distance=Math.hypot(dx,dz);
-    if(distance>1e-5) {
+    if(Number.isFinite(pose.faceYaw)) {
+      const turn=pose.faceYaw-group.rotation.y;
+      group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-22*dt));
+    } else if(distance>1e-5) {
       const turn=Math.atan2(dx,dz)-group.rotation.y;
       group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-19*dt));
     }
+    const grounded=pose.grounded!==false;
+    if(!wasGrounded && grounded) land=1;
+    wasGrounded=grounded;
+    air+=((grounded?0:1)-air)*(1-Math.exp(-dt*(grounded?18:15)));
+    land*=Math.exp(-dt*9);
+    if(land<.001) land=0;
     move+=(Math.min(1,distance/Math.max(dt,.001)/1.7)-move)*(1-Math.exp(-16*dt));
     step+=Math.min(distance*(cat?7:4.6),dt*(cat?23:17));
     body.position.y=move*(cat ? .024 : .036)*Math.cos(step)**2;
-    body.scale.y=.01*(1+.006*Math.sin(t*3)*(1-move));
-    animate(t,step,move);
+    body.scale.y=.01*(1+.006*Math.sin(t*3)*(1-move)-.085*land);
+    // Keep the contact shadow on the ground while the character jumps.
+    shadow.position.y=.022-group.position.y;
+    animate(t,step,move,{
+      air,
+      land,
+      attack:clamp01(pose.attackPose),
+      special:clamp01(pose.specialPose)
+    });
+  },reset() {
+    step=0; move=0; air=0; land=0; wasGrounded=true;
+    body.position.y=0;
+    body.rotation.y=0;
+    group.rotation.y=0;
+    body.scale.setScalar(.01);
+    shadow.position.y=.022-group.position.y;
   }};
 }

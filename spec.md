@@ -155,17 +155,28 @@ without spending charge. K spends one full segment on a special. Up to two
 segments recharge over time and faster on hits and dodges. Avoid the raccoon's
 ground pulses while building calm. `/roam.html?battle` skips to the encounter
 approach for quick testing. These controls apply only to the 3D playtest.
-`/story.html` is the real-campaign integration slice. By default it starts a
-real new game in Fae's bedroom, steps the shipped core for movement, collision,
-Ink dialogue, objectives and area transitions, and renders the real bedroom,
-kitchen and Town Plaza in 3D at 38 pixels per world unit. The route reads the
-bedroom window, goes through the hall door, talks to Mom over breakfast, leaves
-through the kitchen front door, and follows the waypoint to the Fountain Frog,
-where the core starts a battle and the page pauses for the campaign battle
-bridge. `?checkpoint=fountain-frog` loads the validated QA plaza save instead.
-Only these three scenes are built; other transitions show a next-area card.
+`/story.html` is the real-campaign integration. By default it starts a real
+new game in Fae's bedroom, steps the shipped core for movement, collision,
+Ink dialogue, objectives, transitions and battles, and renders the real areas
+in 3D at 38 pixels per world unit. The opening route reads the bedroom window,
+talks to Mom over breakfast, follows the waypoint to the Fountain Frog, fights
+that encounter through a real-core battle panel (choose commands with W/S or
+the mouse, confirm with F), and returns to the plaza toward School Hallway.
+`?checkpoint=<id>` loads a validated QA save for read-only scene inspection;
+supported IDs are `fountain-frog`, `tree-house`, `east-hall`, `classroom`,
+`gym`, `music`, `arcade`, `clubhouse`, `field`, `bay`, `pass`, `trail`, `woods`
+and `hills`. An unknown ID falls back to `new-game`.
+Thirty-one scene IDs are built from real walkable polygons and prop
+footprints. Shared geometry, floors and compact 3D people live in
+`scene-kit.js`; school rooms in `school-world.js`; town interiors and the
+arcade in `town-indoor.js`; outdoor Cloverhollow, the coast and forest routes
+in `nature-world.js`. Bedroom, kitchen and Town Plaza stay in `house-world.js`
+and `story-world.js`. Unbuilt destinations (late cavern, mill and grotto rooms)
+still show the next-area card until their scenes exist.
 The core state and save format are not changed, and `/story.html` never writes
-a save slot.
+a save slot. The battle panel uses the core's shipped `gentleTiming` option
+and real battle commands/outcomes; it is a presentation bridge, not a second
+combat system.
 For this 3D track, use one automatically updated objective, a camera-relative
 arrow to the next reachable waypoint and an in-range action prompt by default.
 Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie

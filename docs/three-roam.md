@@ -113,20 +113,32 @@ for the later route. The page never writes a save slot.
   `targetInteractable`.
 - **Opening route covered:** wake in Fae's bedroom → look out the window (real
   Ink lines plus a choice) → hall door → kitchen → talk to Mom for breakfast →
-  front door → Town Plaza → follow the waypoint into the Fountain Frog. Core
-  battle state pauses the page on a card explaining the campaign battle bridge
-  is next; it does not fake a win. R restores the start. Bedroom, kitchen and
-  plaza are supported; an unsupported area transition shows a next-area card.
-- **Preview the later plaza checkpoint:** `/story.html?checkpoint=fountain-frog`
-  begins after the fountain in Town Plaza, where the real objective is School
-  Hallway and the school exit ends in the next-area card.
+  front door → Town Plaza → follow the waypoint into the Fountain Frog. The
+  real battle panel uses the core's commands and outcomes (W/S choose, F
+  confirm; click also chooses) with gentle timing. After the frog is calm the
+  objective updates to School Hallway and the route continues toward school.
+  R restores the checkpoint. Thirty-one playable scenes cover the Cloverhollow
+  town and school wing, the Arcade and nearby interiors, Meadow Park, the
+  lanes, bay, pass, trail and woods. An unsupported transition still shows the
+  next-area card.
+- **Preview later scenes:** `/story.html?checkpoint=<id>` opens a validated
+  read-only QA save: `fountain-frog`, `tree-house`, `east-hall`, `classroom`,
+  `gym`, `music`, `arcade`, `clubhouse`, `field`, `bay`, `pass`, `trail`,
+  `woods`, `hills`. Unknown IDs fall back to a new game. See
+  [the scene workshop](scene-workshop.md) for the builders and the offline
+  `bun workshop.mjs` reference catalog.
 - **Verify:** `node --test campaign.test.mjs` checks coordinate, orbit and arrow
   math. With the dev server running, `node story-check.mjs` uses real keys to
   jump, change camera, reset, read the window, cross into the kitchen, talk to
-  Mom, reach the plaza and touch the Fountain Frog to enter the real battle
-  state. It writes candidates to `art/scratch/story-*.jpg`. When adding real
-  props, colliders or rooms, render them from real coordinates and verify with
-  the same script.
+  Mom, reach the plaza, enter and win the real Fountain Frog battle. The
+  extended route checks the school entry; `node world-check.mjs` loads all QA
+  checkpoints, tests movement keys and school transitions, and writes scene
+  screenshots under `art/scratch/scene-*.jpg`. `STORY_NO_RENDER=1` and
+  `WORLD_NO_RENDER=1` run those checks with the full core, HUD and transition
+  loop while skipping WebGL draws, useful on busy hosts or software renderers;
+  adding `&no-render` to a URL does the same for a manual session.
+  When adding real props, colliders or rooms, render them from real
+  coordinates and verify with the same scripts.
 
 ## Physics and live combat
 

@@ -79,8 +79,12 @@ function backWall(scene, x0, x1, z, gap = null) {
   if (gap === null) panel(x0, x1, cy, h);
   else {
     panel(x0, gap[0], cy, h); panel(gap[1], x1, cy, h); panel(gap[0], gap[1], 2.94, .62);
-    soft(scene, C.wallShade, (gap[0] + gap[1]) / 2, .27, z - .48, gap[1] - gap[0], .5, .95, .04, 0, false);
-    soft(scene, 0x94725f, (gap[0] + gap[1]) / 2, 1.16, z - .56, gap[1] - gap[0] - .15, 2.25, .1, .04, 0, false);
+    // A lit hallway beyond the opening reads as a real exit, not a dark panel.
+    soft(scene, 0xf6dcae, (gap[0] + gap[1]) / 2, 1.15, z - .58, gap[1] - gap[0] - .16, 2.3, .1, .04, 0, false);
+    soft(scene, 0xd9b483, (gap[0] + gap[1]) / 2, .028, z - .52, gap[1] - gap[0] - .28, .055, 1.0, .1, 0, false);
+    for (const gx of gap) soft(scene, C.trim, gx, 1.22, z + .02, .19, 2.44, .28, .06, 0, false);
+    soft(scene, C.trim, (gap[0] + gap[1]) / 2, 2.5, z + .02, gap[1] - gap[0] + .22, .17, .28, .06, 0, false);
+    ball(scene, 0xffe5a6, (gap[0] + gap[1]) / 2, 2.86, z + .17, .15, .15, .1, false);
   }
   soft(scene, C.wallShade, (x0 + x1) / 2, .74, z + .12, x1 - x0, 1.16, .05, .025, 0, false);
   soft(scene, C.trim, (x0 + x1) / 2, 1.36, z + .145, x1 - x0, .11, .08, .035, 0, false);
@@ -220,8 +224,8 @@ export function bedroomWorld(scene, _kit, area) {
   // Cat bed at real footprint x822..945, y572..630.
   soft(scene, C.lavender, .02, .17, -.68, 2.65, .32, 1.35, .3);
   soft(scene, 0xfff1dc, .02, .31, -.68, 2.05, .15, .92, .25);
-  // Braided oval rug in the open floor between bed, desk and shelf.
-  rug(scene, -8.4, -4.35, 4.5, 2.7, 0xb7a5cf, 0xffe5b8, 0xedd0de);
+  // Muted braided oval rug in the open floor between bed, desk and shelf.
+  rug(scene, -8.4, -4.35, 3.5, 2.15, 0xb9cdb4, 0xfff0d5, 0xe9d0ba);
   // Small toys and plants.
   for (const [x, z, col] of [[-7.6, -6.05, C.coral], [-7.0, -6.25, C.gold], [-8.35, -5.95, C.mint]]) soft(scene, col, x, .24, z, .42, .42, .42, .07, .25);
   ball(scene, 0xffcf66, -6.2, .2, -5.4, .2);
@@ -294,11 +298,28 @@ export function kitchenWorld(scene, _kit, area) {
   for (const s of [-1, 1]) soft(scene, 0x63928d, sf.x + s * 1.46, .82, sf.z + .12, .34, 1.12, 1.3, .15);
   for (const s of [-1, 1]) soft(scene, 0xffdda8, sf.x + s * .72, .93, sf.z + .13, 1.05, .23, .92, .105);
   soft(scene, C.pink, sf.x - .85, 1.15, sf.z - .08, .58, .5, .22, .1, .28);
-  // Stair newel post at the real left doorway.
+  // Stair newel post and a few rounded treads at the real left doorway.
   const nw = at(384, 705);
   rod(scene, C.woodDark, nw.x, 1.14, nw.z, .24, 2.28, .16); ball(scene, C.honey, nw.x, 2.42, nw.z, .32, .26, .32);
-  // Rug in front of the sofa; pendant over the island.
-  rug(scene, sf.x + .55, sf.z - 2.85, 4.3, 2.45, 0x9ec9c1, 0xfff0d4, 0xedd3e0);
+  for (let i = 0; i < 3; i++) soft(scene, i % 2 ? C.wood : C.honey, nw.x - .65 - i * .52, .12 - i * .055, nw.z + .15, .58, .24, 1.5, .08, 0, false);
+  rod(scene, C.woodDark, nw.x - .55, .8, nw.z - .76, .07, 1.55, .09);
+  // Front door to the plaza on the real east transition.
+  const frontTrigger = area.triggers.find(t => t.id === 'front-door');
+  if (frontTrigger) {
+    const pts = frontTrigger.polygon.map(([x, y]) => at(x, y));
+    const fx = pts.reduce((s, p) => s + p.x, 0) / pts.length, fz = pts.reduce((s, p) => s + p.z, 0) / pts.length;
+    for (const s of [-1, 1]) soft(scene, C.woodDark, fx, 1.3, fz + s * .82, .17, 2.6, .17, .055, 0, false);
+    soft(scene, C.woodDark, fx, 2.56, fz, .17, .17, 1.82, .055, 0, false);
+    soft(scene, 0xe6c594, fx + .04, 1.24, fz, .08, 2.34, 1.48, .035, 0, false);
+    soft(scene, 0xffe7b4, fx + .08, 1.85, fz, .04, .84, .86, .035, 0, false);
+    ball(scene, C.gold, fx + .13, 1.15, fz - .43, .075, .075, .075, false);
+    rug(scene, fx - .75, fz, 1.25, 1.35, 0xb7cdb5, 0xffeac4, 0xe8d0ba, .025);
+    // A compact sign above the door identifies the exit to the plaza.
+    soft(scene, C.cream, fx - .09, 2.86, fz, .1, .34, 1.18, .045, 0, false);
+    ball(scene, C.coral, fx - .16, 2.86, fz, .03, .12, .12, false);
+  }
+  // Layered rugs: a small one by the sofa and a soft mat under the island.
+  rug(scene, sf.x + .55, sf.z - 2.7, 3.3, 1.95, 0xa9c9bf, 0xfff0d4, 0xeed7cc);
   rod(scene, 0x8f674e, is.x, 4.3, is.z, .022, 1.7);
   soft(scene, C.honey, is.x, 3.48, is.z, 1.02, .36, 1.02, .23);
   ball(scene, 0xfff1c2, is.x, 3.26, is.z, .18, .23, .18, false);

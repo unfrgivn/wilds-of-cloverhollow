@@ -43,13 +43,17 @@ milestones below are separate from this branch's work queue.
 `/story.html` is the first real-content slice. It boots the real new game in
 Fae's bedroom, runs the real core for movement, collision, window and breakfast
 dialogue, the bedroom→kitchen→plaza transitions and the wayfinder objective.
-The route reaches the Town Plaza Fountain Frog, where the core begins a real
-battle; the page pauses on a card because the campaign battle bridge is next.
-`/story.html?checkpoint=fountain-frog` opens the later plaza checkpoint. The
-bedroom, kitchen and plaza are drawn in 3D from real coordinates; other areas
-fall back to a next-area card. `/roam.html` remains the physics/combat playtest.
-Do not duplicate core rules in `story-*.js`; change the core or its real content
-instead.
+The real Fountain Frog battle now runs in a campaign panel using the shipped
+core commands and outcomes, then returns to the plaza and the School Hallway
+objective. Thirty-one authored scenes are playable from real walkable data:
+the house, Town Plaza, school wing, town interiors/arcade, Meadow Park, lanes,
+playground, field, hills, bay, pass, trail, woods, greenhouse and sanctuary.
+The workshop (`docs/scene-workshop.md`, `workshop.mjs`) is the catalog and
+design guide for every playable scene, character and encounter.
+`/story.html?checkpoint=<id>` opens a read-only QA save for later scenes;
+unbuilt late-game areas still show a next-area card. `/roam.html` remains the
+physics/combat playtest. Do not duplicate core rules in `story-*.js`; change
+the core or its real content instead.
 
 ### Work queue, in order
 
@@ -66,15 +70,12 @@ instead.
    during combat or after completion. Verify a first-time player can finish
    without hints. Check foreground lamp clipping, both cameras, jump framing,
    combat HUD clearance and HUD hide/show.
-3. **Connect the real opening encounter and continue into school.** The house
-   to plaza slice already proves the real new-game state, movement, collision,
-   dialogue, wayfinder arrow and room/area transitions. Next, bridge the
-   Fountain Frog core battle into the 3D action encounter using the real
-   outcome and rewards, then build the 3D `school` scene with the same mapping
-   and world-builder pattern. Reuse existing IDs and progression rules; test
-   the same fixture and resulting flags in both renderers. Do not create a
-   second campaign, persistence format or source of truth in `quest.js` or
-   `story-core.js`.
+3. **Keep the real opening encounter and school route reliable.** Done for
+   Fountain Frog and the first school scenes through the real-core battle
+   panel and `school-world.js`. Play the route after art edits, verify the
+   Frog outcome, next objective, school transition and visual review. Reuse
+   existing IDs and progression rules; do not create a second campaign,
+   persistence format or source of truth in `quest.js` or `story-core.js`.
 4. **Connect one representative campaign encounter.** Carry a real calm-down
    battle into 3D using the reusable action/charge patterns, party actions,
    feedback, retry, reward and return to exploration. Verify one reward, the

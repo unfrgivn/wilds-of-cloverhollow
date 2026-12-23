@@ -1,3 +1,39 @@
+## Expanded campaign world and opening battle bridge (2026-12-23)
+
+- Added shared `scene-kit.js` (authored floor polygons, low trim, wall/door
+  openings, compact 3D people, instanced flowers/bushes/trees/pines and painted
+  trail ribbons) plus `school-world.js` (school, classroom, east-hall, gym,
+  music, art-room), `town-indoor.js` (arcade, clubhouse, cafe, market, parlor,
+  milo-house, rosie-cottage, sue-cottage, jordan-cabin, lodge) and
+  `nature-world.js` (park, lane, crossing, playground, field, hills, bay, pass,
+  trail, woods, greenhouse, sanctuary). That brings the prototype to 31 built
+  scenes, all driven by real walkable polygons, prop footprints and NPC points.
+- Added the real-core battle panel to `/story.html`: W/S or click chooses real
+  campaign commands, F confirms; uses `gentleTiming`, tracks calm, shows real
+  messages and returns the real outcome. `story-check.mjs` now fights the
+  Fountain Frog with keyboard commands and follows the real objective into
+  School Hallway.
+- Fixed workshop findings in interiors: removed the white barrier-like trim,
+  flushed the floor base, nudged overlapping NPCs away from spawns, lowered
+  clipped gym/classroom signs, opened the music instrument shelf so instruments
+  read, grounded the arcade cabinets, replaced broken clubhouse rails and
+  clarified the classroom doorway, added bedroom/kitchen exit dressing, quieted rugs
+  and shortened plaza awnings. Outdoor scenes gained horizon tree belts,
+  watercolor canopies, visible trails, smaller bay umbrellas and spawn-safe
+  edge planting; repeated flora now uses instanced draw calls (park dropped from
+  1,799 to 727 meshes in the headless build smoke).
+- Validation in this environment: `bun build story.js` bundled 511 modules;
+  `bun art/scratch/scene-smoke.mjs` built all 28 new builders with no non-finite
+  transforms; `node --test campaign.test.mjs` passed 3/3. The command
+  `STORY_NO_RENDER=1 node story-check.mjs` passed the real-key opening route
+  through the Fountain Frog battle (`frog-soothed`) into `school-arrival`; the
+  command `WORLD_NO_RENDER=1 node world-check.mjs` passed all 14 QA checkpoints,
+  movement keys and school transitions. The earlier real-render
+  `node world-check.mjs` run also passed its checkpoints/transitions. The host
+  load average was 130–230 during the
+  final pass, so real WebGL screenshot regeneration after the last polish edits
+  is pending; review those new frames before treating them as visual baselines.
+
 ## House styling and plaza lushness follow-up (2026-12-22)
 
 - Replaced the flat painted house rooms with fully 3D cozy interiors: rounded

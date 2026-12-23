@@ -103,9 +103,12 @@ objects such as puzzle pieces.
 ## Prove it works
 
 With the server on 5198, run `node --test campaign.test.mjs` and
-`node story-check.mjs`. The latter writes `art/scratch/story-*.jpg` at 800×450.
-It stops at the Frog battle, **not school**. Extend real-key coverage for new
-routes. Compare the same position before and after. Also inspect at 1280×720.
+`node story-check.mjs`. The latter writes `art/scratch/story-*.jpg` at 800×450
+and walks the real new-game opening through the Fountain Frog battle into
+School Hallway. `node world-check.mjs` loads every QA checkpoint, checks
+movement keys and school transitions, and writes `art/scratch/scene-*.jpg`.
+Extend real-key coverage for new routes. Compare the same position before and
+after. Also inspect at 1280×720.
 
 - At arrival, an interaction and the return approach, capture normal and high
   views. Check Q/E outdoors. With H hiding the HUD, point to the exit and name

@@ -167,8 +167,8 @@ function shop(add, o) {
   if (awn !== null) {
     const aw = Math.min(w - .9, 2.9), nn = Math.floor(aw / .36);
     for (let j = -nn; j <= nn; j++) {
-      add('box', j % 2 ? stripe : awn, dx + j * .36, 2.24, fz + .5, .37, .085, 1.3, 0, .34);
-      add('round', j % 2 ? stripe : awn, dx + j * .36, 2.0, fz + 1.12, .19, .21, .06);
+      add('box', j % 2 ? stripe : awn, dx + j * .36, 2.28, fz + .38, .37, .085, .9, 0, .34);
+      add('round', j % 2 ? stripe : awn, dx + j * .36, 2.04, fz + .82, .16, .18, .055);
     }
   }
 }

@@ -123,7 +123,7 @@ after. Also inspect at 1280×720.
 
 ## Copyable assignment: School Hallway
 
-> Build only `school` on the prototype branch. Run `bun scene-plan.mjs school`.
+> Build only `school` on the 3D main branch. Run `bun scene-plan.mjs school`.
 > Start at `/story.html?checkpoint=fountain-frog` and follow the real school exit.
 > Frame the trophy cabinet and lockers around the through route. Keep the board,
 > trophies and megaphone approachable. Sync teacher, nurse and hooded kid to live

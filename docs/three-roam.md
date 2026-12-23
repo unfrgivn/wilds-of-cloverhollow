@@ -1,40 +1,39 @@
 # Building Cloverhollow in 3D
 
-Work from **`prototype/three-roam`**. Open **`/roam.html`** to play *The Lost
-Lullaby*. The regular `/` still opens the PixiJS game. The prototype has its
-own world, quest and controls. It never reads or writes campaign saves.
+Work from **`main`**. Open **`/story.html`** for the real campaign and
+**`/roam.html`** for the standalone *Lost Lullaby* sandbox. The regular `/`
+still opens the archived 2D app assets, but the active development track is
+the 3D campaign. The 2D PixiJS game is preserved on branch `archive/pixi-2d`
+and annotated tag `archive/pixi-2d-final`; do not merge it back.
 
 **Start with the [3D work queue and owner decisions](plan.md#3d-refactor-handoff).**
 For campaign work use **`/story.html`** and the [scene workshop](scene-workshop.md).
-The encounter instructions below apply only to the standalone sandbox. Keep one
-automatic next step, a reachable waypoint and an in-range prompt. Reserve
-Maddie's extra hints for players who ask. The prototype demonstrates the
-guide, but does not implement a separate on-demand hint feature.
+The encounter instructions below apply to the standalone sandbox and the
+campaign battle panel. Keep one automatic next step, a reachable waypoint and
+an in-range prompt. Reserve Maddie's extra hints for players who ask.
 
 ![Fae and Maddie at Fountain Plaza](../art/review/three-roam-party.jpg)
 
 ## Start here
 
 Read [the spec](../spec.md) first, then [the repository rules](../AGENTS.md),
-[the plan](plan.md) and [the style bible](art/style-bible.md). This branch is
-an experiment, not approval to replace the shipping renderer. Keep work off
-`main` and leave the original entry point, saves and owner art alone.
-
-If you have the original checkout, the existing prototype is in
-`.worktrees/three-roam`. Give each parallel agent its own worktree and port.
-For example, run this from the **main repository root** for a camera task:
+[the plan](plan.md) and [the style bible](art/style-bible.md). `main` is the
+3D campaign track; leave the archived 2D branch, saves and owner art alone.
+The old checkout may still contain `.worktrees/three-roam`; you can work in
+the main checkout directly. Give each parallel agent its own worktree and
+port based on `main`. For example, run this from the **repository root** for a
+camera task:
 
 ```sh
-git worktree add -b roam/camera .worktrees/roam-camera prototype/three-roam
+git worktree add -b roam/camera .worktrees/roam-camera main
 cd .worktrees/roam-camera
 ```
 
-In a separate clone, the owner must publish the branch first. Then run
-`git fetch origin` and use `origin/prototype/three-roam` as the starting ref
-in the command above. Review task branches against `prototype/three-roam`.
-One integrator should handle shared files and run the full route after merges.
+In a separate clone, fetch `origin` first when the 3D main has been pushed.
+Review task branches against `main`. One integrator handles shared files and
+runs the full route after merges.
 
-Run from your assigned worktree with Bun, Node and a WebGL-capable browser:
+Run from your checkout with Bun, Node and a WebGL-capable browser:
 
 ```sh
 git status --short --branch
@@ -224,7 +223,7 @@ input and performance on a target phone. Do not build a second save system.
 
 ### Sandbox assignment (for campaign scenes use the [workshop](scene-workshop.md))
 
-> Work in **[worktree]** on **[task branch]** based on `prototype/three-roam`.
+> Work in **[worktree]** on **[task branch]** based on `main`.
 > Read `spec.md`, `AGENTS.md` and `docs/three-roam.md`. Play the baseline on
 > port **[port]**. Implement **[one player-visible change]** in **[owned files]**.
 > Success means **[observable result and recovery case]**. Coordinate shared

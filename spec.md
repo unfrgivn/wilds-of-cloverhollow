@@ -145,10 +145,12 @@ reference material only.
 
 ## 2. Platforms and stack (locked)
 
-Worktree experiment only: `/roam.html` uses Three.js with articulated 3D Fae
-and Maddie. Walk from the plaza across the bridge to Meadow Park, ring the
-rose, sun and sky bells, calm the raccoon, and report to Fountain Frog. F to
-interact, Space to jump, Q/E to orbit. No game or save integration.
+Current `main` is the Three.js campaign track. The last shipping PixiJS 2D
+game is preserved on `archive/pixi-2d` at tag `archive/pixi-2d-final`.
+`/roam.html` is the standalone Three.js sandbox with articulated 3D Fae and
+Maddie. Walk from the plaza across the bridge to Meadow Park, ring the rose,
+sun and sky bells, calm the raccoon, and report to Fountain Frog. F to
+interact, Space to jump, Q/E to orbit. It has no campaign save integration.
 The 3D playtest uses lightweight character physics and a real-time action
 encounter. Move and jump during combat. Hold J to repeat primary attacks
 without spending charge. K spends one full segment on a special. Up to two

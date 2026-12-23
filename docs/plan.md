@@ -2,15 +2,17 @@
 
 ## 3D refactor handoff
 
-**Start here on `prototype/three-roam`.** Read [spec §2](../spec.md) and
-the [agent guide](three-roam.md) for setup, file ownership, controls, tests
-and a task template. For scenes, cast or encounters start with the
+**Start here on `main`.** Read [spec §2](../spec.md) and the
+[agent guide](three-roam.md) for setup, file ownership, controls, tests and a
+task template. For scenes, cast or encounters start with the
 [campaign workshop](scene-workshop.md) and `/story.html`. Run `bun workshop.mjs`
-to rebuild the local reference index. Play `/roam.html` for comparison. The desktop prototype
-connects Fountain Plaza, Clover Crossing and Meadow Park. Its standalone quest
-is a reference for the experience, not the source of campaign progress.
-Keep the shipping game, save slots and `main` untouched. The numbered campaign
-milestones below are separate from this branch's work queue.
+to rebuild the local reference index. Play `/roam.html` for comparison. The
+desktop campaign connects the house, Town Plaza, school wing, town interiors,
+Meadow Park and surrounding routes. Its standalone quest is a reference for
+the experience, not the source of campaign progress. The last shipping PixiJS
+2D game is archived on `archive/pixi-2d` at tag `archive/pixi-2d-final`; keep
+that archive intact and do not merge it back into `main`. The numbered
+campaign milestones below are separate from this branch's work queue.
 
 ### Owner decisions to preserve
 

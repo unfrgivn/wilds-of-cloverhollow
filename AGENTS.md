@@ -3,10 +3,12 @@
 This repo is built by autonomous agents. Read `spec.md` first; it is the single
 source of truth. Work comes from `docs/plan.md`.
 
-**3D prototype exception:** On `prototype/three-roam` and its task branches,
-work locally only. Do not push or merge to `main` (rule 2 below is for shipping).
-For scenes, cast and encounters run `bun workshop.mjs` and follow the
-[workshop checklist](docs/scene-workshop.md). Keep generated pages in scratch.
+**3D main branch:** `main` is now the Three.js campaign. The last clean
+PixiJS 2D game is preserved at branch `archive/pixi-2d` and annotated tag
+`archive/pixi-2d-final`; do not merge it back into `main`. Work locally unless
+asked to push. For scenes, cast and encounters run `bun workshop.mjs` and
+follow the [workshop checklist](docs/scene-workshop.md). Keep generated pages
+in scratch.
 
 ## Rules
 1. `spec.md` wins. A change to behavior, interfaces, file formats, or decisions

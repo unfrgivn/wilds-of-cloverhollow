@@ -49,7 +49,13 @@
  #battleCommands button:hover:not(:disabled),#battleCommands button:focus-visible {border-color:#9b6d4d;outline:2px solid #ffdf8a;outline-offset:1px}
  #battleHelp {display:block;text-align:right;font-size:11px;color:#8b6758;margin-top:7px}
  [hidden] {display:none!important}
- body.in-battle footer {display:none}
+ body.in-battle :is(footer,header,aside) {display:none}
+ body.in-battle #battlePanel {top:calc(8px + env(safe-area-inset-top));bottom:auto;width:min(390px,90vw);padding:8px 14px;pointer-events:none}
+ .atb {display:flex;align-items:center;gap:8px;font-size:12px;margin-top:5px}
+ .atb-track {position:relative;flex:1;border-radius:8px;overflow:hidden;height:10px;background:#e3d6cc}
+ .atb-track:after {content:'';position:absolute;inset:0 auto 0 50%;border-left:3px solid #fff8e8}
+ #atbFill {height:100%;background:linear-gradient(90deg,#5bbcaf,#6b86cf)}
+ @media(max-height:480px){body.in-battle #battleHelp{display:none}}
  @media(max-width:780px) {
    #battlePanel {bottom:10px;padding:10px 12px 8px}
    #battleMessage {font-size:13px}
@@ -81,10 +87,8 @@
 <section id="battlePanel" hidden aria-label="Campaign battle">
   <div class="battle-head"><span id="battleName"></span><span id="battleCalm"></span></div>
   <div class="calm-track"><div id="calmFill"></div></div>
-  <p id="battleMessage"></p>
-  <p id="battleHint" hidden></p>
-  <ul id="battleCommands" hidden></ul>
-  <span id="battleHelp"><kbd>F</kbd> Continue</span>
+  <div class="atb">ATB <div class="atb-track"><div id="atbFill"></div></div><span id="atbCount">0/2</span></div>
+  <span id="battleHelp"></span>
 </section>
 <footer>
   <span><kbd>WASD</kbd> Walk</span>

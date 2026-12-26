@@ -806,8 +806,8 @@
     {
       "id": "bench-north",
       "prop": "bench-north",
-      "x": 887,
-      "y": 499
+      "x": 885,
+      "y": 439
     },
     {
       "id": "fountain",
@@ -818,32 +818,32 @@
     {
       "id": "bench-northwest",
       "prop": "bench-northwest",
-      "x": 771,
-      "y": 536
+      "x": 765,
+      "y": 507
     },
     {
       "id": "bench-west",
       "prop": "bench-west",
-      "x": 691,
-      "y": 623
+      "x": 765,
+      "y": 643
     },
     {
       "id": "bench-east",
       "prop": "bench-east",
-      "x": 1085,
-      "y": 623
+      "x": 1005,
+      "y": 507
     },
     {
       "id": "bench-southeast",
       "prop": "bench-southeast",
-      "x": 1013,
-      "y": 700
+      "x": 1005,
+      "y": 643
     },
     {
       "id": "bench-south",
       "prop": "bench-south",
-      "x": 877,
-      "y": 761
+      "x": 885,
+      "y": 711
     },
     {
       "id": "planter-southwest",

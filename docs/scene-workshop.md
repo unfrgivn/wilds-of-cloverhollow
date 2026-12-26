@@ -1,6 +1,6 @@
 # Campaign workshop: scenes, cast and encounters
 
-From the prototype worktree run:
+From the repository root run:
 
 ```sh
 bun workshop.mjs

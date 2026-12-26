@@ -85,8 +85,10 @@ function eyes(head,x,y,z) {
   const lids=joint(head,0,y,z);
   sculpt(lids,({oval})=>{
     for(const s of sides) {
-      oval(0x482a29,x*s,0,0,3.25,4.65,2,0,s*.35);
-      oval(paper,x*s-.8,1.6,1.7,.95,1,.5);
+      oval(0x38232a,x*s,0,0,3.35,4.75,2,0,s*.35);
+      oval(0x9a5940,x*s,-1.75,1.45,2.35,2,.65,0,s*.35);
+      oval(0x301e29,x*s,.45,1.72,2.18,3,.62,0,s*.35);
+      oval(paper,x*s-.8,1.6,2.38,1.05,1.12,.5);
     }
   });
   return lids;
@@ -140,6 +142,8 @@ function fae(body) {
     box(0x8ed3d6,0,83,-26,40,39,19,8);
     box(0xc6aff0,0,75,-34,34,19,9,4);
     box(0xffb8be,0,81,-38,31,2,2,1);
+    line(0x685381,.68,[-14,79,-38.7],[0,78,-39],[14,79,-38.7]);
+    line(gold,.95,[12,81,-39],[12,77,-40],[11,76,-40]);
     star(gold,8,92,-36,7,Math.PI);
     oval(paper,-9,91,-35,6,6,1);
     for(const s of sides) oval(coral,-9+2*s,91,-36,2.2,4,1,-s*.65);
@@ -173,11 +177,11 @@ function fae(body) {
     const swing=Math.sin(step)*move;
     head.rotation.z=.035*Math.sin(t*2)-swing*.045;
     head.rotation.y=.09*Math.sin(t*1.5)*(1-move)-attack*.2+special*.06*Math.sin(t*8);
-    head.rotation.x=-.12*special+.1*land-.04*air;
-    body.rotation.y=-.42*attack+.05*Math.sin(t*9)*special;
+    head.rotation.x=-.12*special+.1*land-.04*air+.024*Math.sin(t*2.1)*(1-move);
+    body.rotation.y=-.42*attack+.05*Math.sin(t*9)*special-.075*swing*(1-air);
     lids.scale.y=blink(t);
     for(const {arm,leg,s} of limbs) {
-      let armX=s*swing*.72-.08, armZ=s*.16;
+      let armX=s*swing*.72-.08, armZ=s*(.16+.026*Math.sin(t*2.1)*(1-move));
       let legX=-s*swing*.54;
       let legY=55+move*(7*Math.max(0,s*Math.cos(step))-6*Math.sin(step)**2);
       // Jump: reach up and tuck into a small leap.
@@ -219,7 +223,7 @@ function maddie(body) {
     profile(cream,[[-4,0,0,0,20],[-7,14,6,0,16],[-10,23,10,0,11],
       [-14,22,12,0,7],[-19,15,10,0,5],[-22,0,0,0,3]],20);
     for(const s of sides) {
-      add(new T.ConeGeometry(13,26,12).scale(1,1,.65),ginger,s*18,18.62,0,-s*.31);
+      profile(ginger,[[31,0,0,s*22],[29,3,2,s*22],[22,7,4,s*20],[14,11,7,s*17],[8,13,9,s*15]],18);
       add(new T.ConeGeometry(8,17,12).scale(1,1,.45),0xff968a,s*19,18,5,-s*.31);
       oval(stripe,s*8,16,13,2.2,6,3,-s*.35);
       for(const y of [0,5]) oval(stripe,s*25,y,7,4,1.8,7,-s*.23,s*.6);
@@ -260,9 +264,9 @@ function maddie(body) {
   }
   return (t,step,move,pose={})=>{
     const air=pose.air??0, land=pose.land??0;
-    tail.rotation.z=.48*Math.sin(t*3)+.17*move*Math.sin(step);
-    tail.rotation.x=-.33*move-.24*air;
-    head.rotation.z=.065*Math.sin(t*2.4);
+    tail.rotation.z=.32*Math.sin(t*1.7)*(1-move)+.37*move*Math.sin(step-.65);
+    tail.rotation.x=-.33*move-.24*air+.08*Math.sin(t*2.2)*(1-move);
+    head.rotation.z=.065*Math.sin(t*2.4)*(1-move)-.04*move*Math.sin(step);
     head.rotation.y=.16*Math.sin(t*1.8)*(1-move);
     head.rotation.x=-.08*air+.09*land;
     lids.scale.y=blink(t+.8);

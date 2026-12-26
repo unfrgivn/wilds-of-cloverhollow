@@ -156,18 +156,45 @@ encounter. Move and jump during combat. Hold J to repeat primary attacks
 without spending charge. K spends one full segment on a special. Up to two
 segments recharge over time and faster on hits and dodges. Avoid the raccoon's
 ground pulses while building calm. `/roam.html?battle` skips to the encounter
-approach for quick testing. These controls apply only to the 3D playtest.
+approach for quick testing. The 3D campaign uses the same real-time combat rules.
+On touch screens `/story.html` and `/roam.html` use the original thumbstick
+with 3D action buttons. Tap prompts and dialogue choices directly. In battle
+hold Attack, tap Special for one ATB segment, and dodge with the stick or Jump.
 `/story.html` is the real-campaign integration. By default it starts a real
 new game in Fae's bedroom, steps the shipped core for movement, collision,
 Ink dialogue, objectives, transitions and battles, and renders the real areas
-in 3D at 38 pixels per world unit. The opening route reads the bedroom window,
+in 3D at a base 38 pixels per world unit. Indoor scenes project the floor plan,
+actors' positions, furniture and waypoint together into a compact stage
+footprint (11.4 by 6.4 world units; the bedroom keeps 65% width and 79% depth,
+and all six school rooms use 56% on both axes to preserve their proportions),
+without shrinking the party models. Outdoor scenes keep the base scale. NPCs
+follow the core's story visibility conditions. Interiors use a close party
+camera by default. Indoor framing follows the party more closely on narrow screens;
+C pulls back to the floor plan, and dialogue eases back
+automatically. Outdoor cameras lift smoothly above tall unobstructed scenery
+that would otherwise cross the line of sight. Authored props are placed by
+their collision footprint centre and sized to it, never by the old sprite
+anchor. Shared scene-kit walls include textured wallpaper, beadboard trim,
+recessed hallways and warm threshold light; floors sit on a finished plinth,
+and outdoor ground blends into its painted terrain. The opening route reads the bedroom window,
 talks to Mom over breakfast, follows the waypoint to the Fountain Frog, fights
-that encounter through a real-core battle panel (choose commands with W/S or
-the mouse, confirm with F), and returns to the plaza toward School Hallway.
+that encounter in a separate arena, and returns to the plaza toward School Hallway.
+Field critters follow the campaign's live positions before and after combat.
+Every species is rendered: frogs, raccoons and pups; human set pieces such as
+Mr. Pip, the principal, teachers, chef, lifeguard and lodge keeper; and birds
+and small woodland animals. `critter-models.js` maps each species to its own
+model for both field and arena, with no species fallback, so an encounter
+cannot silently show a different animal. Possessed critters have spiral eyes,
+scribbles, orbiting fizz and windup poses; calming returns ordinary eyes and
+relaxed animation without removing the critter. Calm set pieces keep their
+interaction, and human set pieces keep their full height next to the party.
+The calm raccoon stays in the plaza after the one-time password conversation.
+The arena shows the same species with its own model, fizzied while chaos and
+calm when settled.
 `?checkpoint=<id>` loads a validated QA save for read-only scene inspection;
 supported IDs are `fountain-frog`, `tree-house`, `east-hall`, `classroom`,
-`gym`, `music`, `arcade`, `clubhouse`, `field`, `bay`, `pass`, `trail`, `woods`
-and `hills`. An unknown ID falls back to `new-game`.
+`gym`, `music`, `arcade`, `arcade-chaos`, `clubhouse`, `field`, `bay`, `pass`,
+`trail`, `woods` and `hills`. An unknown ID falls back to `new-game`.
 Thirty-one scene IDs are built from real walkable polygons and prop
 footprints. Shared geometry, floors and compact 3D people live in
 `scene-kit.js`; school rooms in `school-world.js`; town interiors and the
@@ -176,9 +203,9 @@ in `nature-world.js`. Bedroom, kitchen and Town Plaza stay in `house-world.js`
 and `story-world.js`. Unbuilt destinations (late cavern, mill and grotto rooms)
 still show the next-area card until their scenes exist.
 The core state and save format are not changed, and `/story.html` never writes
-a save slot. The battle panel uses the core's shipped `gentleTiming` option
-and real battle commands/outcomes; it is a presentation bridge, not a second
-combat system.
+a save slot. Roaming pauses at the contact point during combat. The sandbox
+combat loop drives movement, attacks and ATB. Victory uses the campaign's
+soothed and reward resolvers for XP, stickers, critter state and story hooks.
 For this 3D track, use one automatically updated objective, a camera-relative
 arrow to the next reachable waypoint and an in-range action prompt by default.
 Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie

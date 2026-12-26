@@ -282,7 +282,7 @@ I heard that kid whisper a secret word at the tree house in the park: "Fizzlesti
 ~ knows_password = true
 A secret password for a tree house club? I have to see this! # speaker: Fae
 ~ raccoon_waiting = false
-The raccoon waves its striped tail and scampers off. # speaker: Fae
+The raccoon waves its striped tail and settles down in the plaza. # speaker: Fae
 -> DONE
 
 === music_closed ===

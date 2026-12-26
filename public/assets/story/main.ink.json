@@ -14405,7 +14405,7 @@
           "VAR=": "raccoon_waiting",
           "re": true
         },
-        "^The raccoon waves its striped tail and scampers off. ",
+        "^The raccoon waves its striped tail and settles down in the plaza. ",
         "#",
         "^speaker: Fae",
         "/#",

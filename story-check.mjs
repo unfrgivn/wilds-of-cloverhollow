@@ -27,11 +27,11 @@ async function hold(wanted, held) {
   for (const code of [...held]) if (!wanted.has(code)) { await page.keyboard.up(code); held.delete(code); }
 }
 async function walkTo(tx, ty, {tolerance = 20, timeout = 60000} = {}) {
-  const started = Date.now(), held = new Set();
+  const started = Date.now(), held = new Set(), startArea = (await stats()).area;
   try {
     for (;;) {
       const s = await stats();
-      if (s.dialogue || s.transition || s.battle) return s;
+      if (s.area !== startArea || s.dialogue || s.transition || s.battle) return s;
       const dx = tx - s.x, dy = ty - s.y;
       if (Math.hypot(dx, dy) <= tolerance) return s;
       if (Date.now() - started > timeout) throw new Error(`walk timeout toward ${tx},${ty} in ${s.area} at ${Math.round(s.x)},${Math.round(s.y)}`);
@@ -140,6 +140,7 @@ try {
   await page.waitForFunction(() => window.__storyStats.area === 'plaza' && window.__storyStats.transition === null, null, {polling: 50, timeout: 12000});
   assert.equal((await stats()).objective.label, 'Town Plaza Fountain');
   await capture('plaza-arrival');
+  assert.equal((await stats()).frog?.mood, 'chaos');
 
   // Follow the real objective into the Fountain Frog; core starts the battle.
   for (const [x, y] of [[470, 640], [520, 770], [680, 800], [850, 830], [980, 825]]) {
@@ -149,32 +150,28 @@ try {
   await page.waitForFunction(() => window.__storyStats.battle === true, null, {polling: 50, timeout: 10000});
   assert.equal(await page.locator('#card').isVisible(), false);
   assert.equal(await page.locator('#battlePanel').isVisible(), true);
+  assert.equal((await stats()).frog?.visible, true, 'Fizzy Frog is present during battle');
   await capture('encounter');
 
-  // Fight the real Fountain Frog battle with keyboard commands until the core
-  // returns to the plaza and updates the campaign objective.
-  let guard = 0;
-  while ((await stats()).battle && guard++ < 360) {
-    const view = (await stats()).battleView;
-    if (!view) break;
-    if (view.phase === 'command') {
-      const target = (() => {
-        const soothe = view.commands.findIndex(c => c.id === 'soothe' && !c.disabled);
-        return soothe >= 0 ? soothe : view.commands.findIndex(c => !c.disabled);
-      })();
-      let spins = 0;
-      while ((await stats()).battleView?.selected !== target && spins++ < 8) {
-        await page.keyboard.press('s'); await page.waitForTimeout(110);
-      }
-      await page.keyboard.press('f'); await page.waitForTimeout(120);
-    } else {
-      await page.keyboard.press('f'); await page.waitForTimeout(100);
-    }
-  }
+  const initial = (await stats()).action;
+  await page.keyboard.down('j');
+  await nudge('a', 200);
+  assert.ok((await stats()).action.x < initial.x);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__storyStats.jumpY > .1);
+  await page.waitForFunction(() => window.__storyStats.action?.charge >= 1, null, {timeout:45000});
+  assert.ok((await stats()).action.shots > 1);
+  await page.keyboard.press('k');
+  await page.waitForFunction(() => window.__storyStats.action?.specials > 0);
+  await capture('chorus');
+  await page.waitForFunction(() => !window.__storyStats.battle, null, {timeout:90000});
+  await page.keyboard.up('j');
   assert.equal((await stats()).battle, false, 'the real Fountain Frog battle should finish');
   await page.waitForFunction(() => window.__storyStats.battle === false && window.__storyStats.transition === null, null, {polling: 50, timeout: 12000});
   assert.equal(await page.locator('#battlePanel').isVisible(), false);
   assert.equal((await stats()).critters['fountain-frog'], 'calm');
+  assert.equal((await stats()).frog?.visible, true, 'Fountain Frog stays in the plaza');
+  assert.equal((await stats()).frog?.mood, 'calm');
   await capture('frog-soothed');
   console.log('frog battle resolved; objective:', (await stats()).objective.label);
 

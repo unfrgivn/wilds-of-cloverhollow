@@ -12,9 +12,10 @@ export function workshop(scene) {
     flag:new T.ConeGeometry(1,1,3),contact:new T.PlaneGeometry()};
   const batches=new Map();
   const origin=new T.Object3D(),part=new T.Object3D();
-  function place(x,z,angle=0) {
+  function place(x,z,angle=0,scale=1) {
     origin.position.set(x,0,z);
     origin.rotation.y=angle;
+    origin.scale.setScalar(scale);
     origin.updateMatrix();
   }
   function add(kind,color,x,y,z,w,h=w,d=w,rz=0,rx=0,ry=0) {

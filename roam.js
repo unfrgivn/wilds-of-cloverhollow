@@ -50,6 +50,7 @@ const fae=actor(scene,'fae'),cat=actor(scene,'maddie');
 const world=createWorld({blocks});
 const faeBody=createBody({radius:.28});
 const catBody=createBody({radius:.22,speed:7.4,runSpeed:7.4});
+import {mountPad} from './touch-3d.js';
 const keys=new Set();
 const axis=new T.Vector3(0,1,0);
 const p=fae.pos, c=cat.pos;
@@ -84,6 +85,7 @@ window.onkeydown=e=>{
 };
 window.onkeyup=e=>keys.delete(e.code);
 window.onblur=()=>{keys.clear(); tapPrimary=tapSpecial=jumpQueued=false;};
+const pad=mountPad(code=>window.onkeydown(new KeyboardEvent('keydown',{code})),code=>keys.delete(code),true);
 const pressed=(...codes)=>Number(codes.some(k=>keys.has(k)));
 const local=new T.Vector3(), normalPos=new T.Vector3(), normalLook=new T.Vector3();
 const combatPos=new T.Vector3(), combatLook=new T.Vector3(), look=new T.Vector3();
@@ -91,8 +93,9 @@ renderer.setAnimationLoop(ms=>{
   const t=ms/1000,dt=Math.min(.06,Math.max(0,t-last));
   last=t;
   yaw+=dt*1.75*(pressed('KeyQ')-pressed('KeyE'));
-  const dx=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft');
-  const dz=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp');
+  const stick=pad.stickMove();
+  const dx=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft') || stick.x;
+  const dz=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp') || stick.y;
   const sprint=!!pressed('ShiftLeft','ShiftRight');
   let mx=0,mz=0;
   if(dx||dz) {

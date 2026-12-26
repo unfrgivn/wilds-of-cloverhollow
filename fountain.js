@@ -51,7 +51,7 @@ export function fountain(scene,{add,place}) {
       uDeep:{value:new T.Color(0x247f9e)},
       uLight:{value:new T.Color(0x7ddeea)},
       uFoam:{value:new T.Color(0xf4ffff)},
-      uReflect:{value:new T.Color(0x69c095)},
+      uReflect:{value:new T.Color(0x4eb383)},
       uPoolCenter:{value:new T.Vector2(rootPos.x,rootPos.z)},
     },
     vertexShader:`varying vec2 vPool; varying vec2 vWorld; void main(){ vPool=position.xy; vWorld=(modelMatrix*vec4(position,1.0)).xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
@@ -69,10 +69,21 @@ export function fountain(scene,{add,place}) {
         vec3 col=mix(uDeep,uLight,tone);
         vec2 rel=vWorld-uPoolCenter, toCam=normalize(cameraPosition.xz-uPoolCenter);
         float fwd=dot(rel,toCam), sideways=dot(rel,vec2(-toCam.y,toCam.x));
-        float body=exp(-sideways*sideways/.34-(fwd-.45)*(fwd-.45)/.16);
-        float crown=exp(-sideways*sideways/.04-(fwd-.95)*(fwd-.95)/.05);
-        float reflection=clamp(body*.9+crown*.55,0.,1.)*(.8+.2*sin(fwd*15.0-uTime*3.0));
-        col=mix(col,uReflect,reflection*.58);
+        float ripple=sin(sideways*11.0+fwd*9.0-uTime*2.3)*.021+sin(fwd*23.0-uTime*3.2)*.011;
+        float rf=fwd+ripple, rs=sideways+ripple*.7;
+        float body=exp(-rs*rs/.30-(rf-.47)*(rf-.47)/.10);
+        float head=exp(-rs*rs/.16-(rf-.68)*(rf-.68)/.05);
+        float limbs=exp(-(rs-.34)*(rs-.34)/.018-(rf-.44)*(rf-.44)/.024)
+                   +exp(-(rs+.34)*(rs+.34)/.018-(rf-.44)*(rf-.44)/.024);
+        float crownMid=exp(-rs*rs/.026-(rf-.95)*(rf-.95)/.020);
+        float crownSide=exp(-(rs-.145)*(rs-.145)/.012-(rf-.90)*(rf-.90)/.014)
+                       +exp(-(rs+.145)*(rs+.145)/.012-(rf-.90)*(rf-.90)/.014);
+        float silhouette=clamp(body*.9+head*.95+limbs*.5+crownMid*.72+crownSide*.55,0.,1.);
+        float eyes=exp(-(rs-.19)*(rs-.19)/.0035-(rf-.73)*(rf-.73)/.0045)
+                  +exp(-(rs+.19)*(rs+.19)/.0035-(rf-.73)*(rf-.73)/.0045);
+        float shimmer=.82+.18*sin(rf*24.0-uTime*3.4+sin(rs*13.0));
+        col=mix(col,uReflect,silhouette*shimmer*.7);
+        col=mix(col,uReflect*.34,clamp(eyes,0.,1.)*(.38+.18*shimmer));
         col=mix(col,uFoam,clamp(rings*.36+glint*.7,0.,1.));
         col*=1.0-.14*smoothstep(1.35,1.86,r);
         gl_FragColor=vec4(col,.98);
@@ -149,7 +160,7 @@ export function fountain(scene,{add,place}) {
         float body=mix(.8+.2*ripple,.32+.68*gap,shred);
         float soft=smoothstep(.015,.42,vFacing);
         float highlight=pow(vFacing,2.4);
-        float ends=smoothstep(0.0,.04,u)*(1.0-smoothstep(.95,1.0,u));
+        float ends=(1.0-smoothstep(.95,1.0,u));
         vec3 col=mix(uWater,uFoam,clamp(.08+.36*ripple+.62*highlight,0.,1.));
         gl_FragColor=vec4(col,soft*body*(.78+.22*highlight)*ends*.94);
         #include <colorspace_fragment>
@@ -165,7 +176,14 @@ export function fountain(scene,{add,place}) {
     new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}),16);
   const dropFoam=new T.Color(0xffffff), dropMint=new T.Color(0xd3fcff);
   for(let i=0;i<droplets.count;i++) droplets.setColorAt(i,i%5===0?dropMint:dropFoam);
-  scene.add(droplets,ripples);
+  // Foam collars where each jet wells out of the upper basin rim, so the arcs
+  // visibly grow from the stone instead of starting in midair.
+  const nozzles=new T.InstancedMesh(new T.SphereGeometry(1,8,6),
+    new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}),32);
+  const nozzleFoam=new T.Color(0xf7ffff), nozzleMint=new T.Color(0xccfaff);
+  for(let i=0;i<nozzles.count;i++) nozzles.setColorAt(i,i%4===0?nozzleFoam:nozzleMint);
+  const nozzlePositions=jetAngles.map(angle=>new T.Vector3(.81*Math.sin(angle),1.628,.81*Math.cos(angle)));
+  scene.add(droplets,ripples,nozzles);
   const part=new T.Object3D(), tangent=new T.Vector3(), zAxis=new T.Vector3(0,0,1);
   const foam=new T.Color(0xffffff), waterTint=new T.Color(0x62d4e2), tint=new T.Color();
   const petals=new T.InstancedMesh(new T.SphereGeometry(1,7,4),new T.MeshBasicMaterial(),108);
@@ -174,7 +192,7 @@ export function fountain(scene,{add,place}) {
     return [rand()*20-10,rand()*7,rand()*20-10];
   });
   scene.add(petals);
-  for(const mesh of [droplets,ripples,petals]) {
+  for(const mesh of [droplets,ripples,petals,nozzles]) {
     mesh.frustumCulled=false;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   }
@@ -259,7 +277,24 @@ export function fountain(scene,{add,place}) {
       if(i<10 && !running) part.scale.setScalar(0);
       part.updateMatrix(); petals.setMatrixAt(i,part.matrix);
     });
+    nozzlePositions.forEach((o,i)=>{
+      let slot=i*4;
+      const pulse=.94+.14*Math.sin(t*4.6+i*1.7);
+      part.quaternion.identity();
+      part.position.set(o.x,o.y+.018+.006*Math.sin(t*5.2+i*1.3),o.z);
+      part.scale.set(.118*pulse,.052*pulse,.106*pulse);
+      part.updateMatrix(); nozzles.setMatrixAt(slot++,part.matrix);
+      for(let k=0;k<3;k++) {
+        const a=i*2.3+k*tau/3+t*.55;
+        const reach=.078+.018*Math.sin(t*3.1+i+k);
+        part.position.set(o.x+Math.cos(a)*reach,
+          o.y+.012+.016*Math.max(0,Math.sin(t*4.7+i*1.9+k*2.1)),o.z+Math.sin(a)*reach);
+        const s=.032+.012*Math.sin(t*5.1+i+k*2.4);
+        part.scale.set(s,.026,s);
+        part.updateMatrix(); nozzles.setMatrixAt(slot++,part.matrix);
+      }
+    });
     if(ripples.instanceColor) ripples.instanceColor.needsUpdate=true;
-    for(const mesh of [droplets,ripples,petals]) mesh.instanceMatrix.needsUpdate=true;
+    for(const mesh of [droplets,ripples,petals,nozzles]) mesh.instanceMatrix.needsUpdate=true;
   };
 }

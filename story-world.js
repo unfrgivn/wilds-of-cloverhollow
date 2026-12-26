@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {foliage, shade, tau} from './paint.js';
 import {fountain} from './fountain.js';
+import {workshop} from './village.js';
+import {footprintBounds, pointInArea} from './scene-kit.js';
 
 export const PLAZA_SCALE = 38;
 export const PLAZA_CENTER = {x: 885, y: 627};
@@ -16,6 +18,30 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const G = {x0: 20, y0: 20, x1: 1730, y1: 1140};
 let seed = 29;
 const rnd = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+
+function polyHas(pts, wx, wz) {
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a.z > wz) !== (b.z > wz) && wx < (b.x - a.x) * (wz - a.z) / (b.z - a.z) + a.x) hit = !hit;
+  }
+  return hit;
+}
+// Keep non-solid scenery outside authored walkable space and solid blockers,
+// so trunks, lamps and flower clumps never look walk-through or block exits.
+function decorSpot(area, x, z, pad = .7) {
+  let px = x, pz = z;
+  const blocked = () => pointInArea(area, px, pz) ||
+    (area.blockers ?? []).some(poly => polyHas(poly.map(([bx, by]) => toWorld(bx, by)), px, pz));
+  let guard = 0;
+  while (blocked() && guard++ < 110) {
+    const len = Math.hypot(px, pz) || 1;
+    px += px / len * .35; pz += pz / len * .35;
+  }
+  const len = Math.hypot(px, pz) || 1;
+  return {x: px + px / len * pad, z: pz + pz / len * pad};
+}
+
 
 function makeGround() {
   const W = 2052, H = Math.round(W * (G.y1 - G.y0) / (G.x1 - G.x0));
@@ -165,16 +191,19 @@ function shop(add, o) {
     }
   }
   if (awn !== null) {
-    const aw = Math.min(w - .9, 2.9), nn = Math.floor(aw / .36);
-    for (let j = -nn; j <= nn; j++) {
-      add('box', j % 2 ? stripe : awn, dx + j * .36, 2.28, fz + .38, .37, .085, .9, 0, .34);
-      add('round', j % 2 ? stripe : awn, dx + j * .36, 2.04, fz + .82, .16, .18, .055);
+    const aw = Math.min(w - .9, 2.9), edge = w / 2 - .42;
+    const j0 = Math.ceil((-edge - dx) / .36), j1 = Math.floor((edge - dx) / .36);
+    for (let j = j0; j <= j1; j++) {
+      const x = dx + j * .36;
+      if (Math.abs(x - dx) > aw + .04) continue;
+      add('box', j % 2 ? stripe : awn, x, 2.28, fz + .38, .37, .085, .9, 0, .34);
+      add('round', j % 2 ? stripe : awn, x, 2.04, fz + .82, .16, .18, .055);
     }
   }
 }
 
-function bench(k, x, z, yaw) {
-  const {add, place} = k; place(x, z, yaw);
+function bench(k, x, z, yaw, s = 1) {
+  const {add, place} = k; place(x, z, yaw, s);
   for (const s of [-.86, .86]) {
     for (const dz of [-.25, .25]) add('post', bronze, s, .34, dz, .054, .68, .054);
     add('box', bronze, s, .81, -.27, .09, .8, .09, 0, .12);
@@ -198,8 +227,8 @@ function blossoms(add, x0, x1, z0, z1, y, count, s) {
   }
 }
 
-function planter(k, x, z, yaw) {
-  const {add, place} = k; place(x, z, yaw);
+function planter(k, x, z, yaw, s = 1) {
+  const {add, place} = k; place(x, z, yaw, s);
   const greens = [0x6b9a58, 0x86b45c, 0xa3c366, 0xc6d778];
   add('box', 0xc47d5e, 0, .3, 0, 4.4, .56, 2.2);
   for (const s of [-1, 1]) { add('box', 0xe39775, 0, .62, s * 1.1, 4.56, .16, .2); add('box', 0xe39775, s * 2.2, .62, 0, .2, .16, 2.38); }
@@ -211,8 +240,8 @@ function planter(k, x, z, yaw) {
   place(0, 0);
 }
 
-function flowerbed(k, x, z, yaw) {
-  const {add, place} = k; place(x, z, yaw);
+function flowerbed(k, x, z, yaw, s = 1) {
+  const {add, place} = k; place(x, z, yaw, s);
   const greens = [0x6b9a58, 0x86b45c, 0xa3c366, 0xc6d778, 0x7fae5b];
   add('box', 0xc47d5e, 0, .32, 0, 5.2, .6, 3.5);
   for (const s of [-1, 1]) { add('box', 0xe39775, 0, .66, s * 1.72, 5.38, .16, .22); add('box', 0xe39775, s * 2.58, .66, 0, .22, .16, 3.66); }
@@ -229,8 +258,8 @@ function flowerbed(k, x, z, yaw) {
   place(0, 0);
 }
 
-function arch(k, x, z, yaw) {
-  const {add, place} = k; place(x, z, yaw);
+function arch(k, x, z, yaw, s = 1) {
+  const {add, place} = k; place(x, z, yaw, s);
   const rose = 0xd9786a, deep = 0xa8564f;
   for (const s of [-1, 1]) {
     add('box', deep, s * .85, .14, 0, .34, .28, .34);
@@ -262,8 +291,8 @@ function arch(k, x, z, yaw) {
   place(0, 0);
 }
 
-function noticeBoard(k, x, z, yaw) {
-  const {add, place} = k; place(x, z, yaw);
+function noticeBoard(k, x, z, yaw, s = 1) {
+  const {add, place} = k; place(x, z, yaw, s);
   const wood = 0xa5664e, honey = 0xd98c50;
   for (const s of [-1, 1]) {
     add('post', wood, s * 1.15, 1.35, 0, .085, 2.7, .085);
@@ -398,37 +427,62 @@ function villager(look) {
 
 export function storyWorld(scene, kit, area) {
   const props = area.props || [], blockers = area.blockers || [], npcs = area.npcs || [];
-  const triggers = area.triggers || [], spots = area.interactables || [];
+  const triggers = area.triggers || [];
   const add = kit.add, place = kit.place;
 
   scene.add(makeGround());
   const far = new T.Mesh(new T.PlaneGeometry(260, 210), new T.MeshLambertMaterial({color: 0xbfcb82}));
   far.rotation.x = -tau / 4; far.position.y = -.06; scene.add(far);
 
-  // Sculpted fountain sits at the real plaza centre: (885, 627) -> world (0, 0).
-  const animateFountain = fountain(scene, kit);
+  // Sculpted fountain follows its real footprint centre and proportions. The
+  // authored footprint is an ellipse (2D ground perspective), so the basin
+  // fits that same ellipse rather than sitting offset at the old sprite anchor.
+  const fountainProp = props.find(p => (p.prop || p.id) === 'fountain');
+  const fountainFp = fountainProp ? footprintBounds(fountainProp) : null;
+  const fountainRoot = new T.Group();
+  fountainRoot.position.set(fountainFp?.cx ?? 0, 0, fountainFp?.cz ?? 0);
+  if (fountainFp) fountainRoot.scale.set(fountainFp.w / 4.52, 1, fountainFp.d / 4.52);
+  scene.add(fountainRoot);
+  const fountainKit = workshop(fountainRoot);
+  const animateFountain = fountain(fountainRoot, fountainKit);
+  fountainKit.finish();
   const basin = new T.Mesh(new T.CircleGeometry(1.94, 48), new T.MeshBasicMaterial({color: 0x8fe9f2, transparent: true, opacity: .5, depthWrite: false}));
-  basin.rotation.x = -tau / 4; basin.position.y = .772; scene.add(basin);
+  basin.rotation.x = -tau / 4; basin.position.y = .772; fountainRoot.add(basin);
 
   // Every parsed visible prop goes where the real area says it is.
+  // The fountain's collision footprint centre is the plaza's true symmetry
+  // point: benches sit on their own footprint centres and turn to face it,
+  // which mirrors the three pairs instead of aiming at the old sprite anchor.
+  const plazaCenter = {x: fountainFp?.cx ?? 0, z: fountainFp?.cz ?? 0};
   const arches = [], beds = [];
   for (const p of props) {
-    const w = toWorld(p.x, p.y), yaw = Math.atan2(-w.x, -w.z), id = p.prop || p.id || '';
+    const id = p.prop || p.id || '';
     if (id === 'fountain') continue;
-    if (id.startsWith('bench')) bench(kit, w.x, w.z, yaw);
-    else if (id.startsWith('planter')) { planter(kit, w.x, w.z, yaw); beds.push(w); }
-    else if (id === 'flowerbed-east') { flowerbed(kit, w.x, w.z, -.165); beds.push(w); }
-    else if (id.startsWith('arch')) { arch(kit, w.x, w.z, yaw); arches.push(w); }
-    else if (id === 'notice-board') noticeBoard(kit, w.x, w.z, yaw);
-    else if (id.startsWith('tree')) tree(kit, w.x, w.z, id === 'tree-west' ? 1.16 : 1.06, id === 'tree-southeast', yaw);
-    else if (id.startsWith('bush')) bush(kit, w.x, w.z, id.startsWith('edge') ? 1.05 : 1.35, id === 'bush-southeast', yaw);
+    const fb = footprintBounds(p);
+    const w = fb ? {x: fb.cx, z: fb.cz} : toWorld(p.x, p.y);
+    const yaw = Math.atan2(-w.x, -w.z);
+    const span = fb ? Math.max(fb.w, fb.d) : 2.4;
+    if (id.startsWith('bench')) {
+      const dx = plazaCenter.x - w.x, dz = plazaCenter.z - w.z;
+      const face = Math.hypot(dx, dz) > .05 ? Math.atan2(dx, dz) : yaw;
+      bench(kit, w.x, w.z, face, clamp(span / 2.65, .95, 1.48));
+    }
+    else if (id.startsWith('planter')) { planter(kit, w.x, w.z, yaw, clamp((fb?.w ?? 4.4) / 4.45, .82, 1.16)); beds.push(w); }
+    else if (id === 'flowerbed-east') { flowerbed(kit, w.x, w.z, -.165, clamp((fb?.w ?? 5.2) / 5.2, .82, 1.15)); beds.push(w); }
+    else if (id.startsWith('arch')) { arch(kit, w.x, w.z, yaw, clamp(span / 3.2, .95, 1.38)); arches.push(w); }
+    else if (id === 'notice-board') noticeBoard(kit, w.x, w.z, yaw, clamp(span / 3.5, 1, 1.28));
+    else if (id.startsWith('tree')) tree(kit, w.x, w.z, id === 'tree-west' ? 1.12 : 1.02, id === 'tree-southeast', yaw);
+    else if (id.startsWith('bush')) bush(kit, w.x, w.z, clamp(span / 2.65, .62, 1.65), id === 'bush-southeast', yaw);
   }
 
-  // Building blockers become storybook shops and cottages.
+  // Building blockers become storybook shops and cottages. The row fronts are
+  // matched to their real door triggers (market, parlor, cafe, arcade), so the
+  // door offset and sign follow the authored trigger x coordinate.
   const looks = {
-    bakery: {wall: 0xffeac2, roof: 0xb85c4a, band: 0xf3c98a, awn: 0xf6c445, stripe: 0xfff5dc, h: 2.9, label: 'Bakery'},
-    grocery: {wall: 0xffe5b4, roof: 0xc45145, band: 0xf5d9a6, awn: 0xf4a261, stripe: 0xfff1cc, h: 2.85, label: 'Grocery'},
-    'ice-cream': {wall: 0xfdeacb, roof: 0x477e92, band: 0xbfe3ee, awn: 0x7fb7df, stripe: 0xfff7e6, h: 2.75, label: 'Ice Cream'},
+    market: {wall: 0xffe5b4, roof: 0xc45145, band: 0xf5d9a6, awn: 0xf4a261, stripe: 0xfff1cc, h: 2.85, label: 'Market'},
+    parlor: {wall: 0xfdeacb, roof: 0x477e92, band: 0xbfe3ee, awn: 0x7fb7df, stripe: 0xfff7e6, h: 2.75, label: 'Parlor'},
+    cafe: {wall: 0xffeac2, roof: 0xb85c4a, band: 0xf3c98a, awn: 0xf6c445, stripe: 0xfff5dc, h: 2.9, label: 'Cafe'},
+    arcade: {wall: 0xf2e4ff, roof: 0x5b6fa8, band: 0xc7b7f0, awn: 0x7d8fd6, stripe: 0xfff4ff, h: 2.95, label: 'Arcade'},
   };
   const boxes = blockers.map(poly => ({
     minX: Math.min(...poly.map(q => q[0])), maxX: Math.max(...poly.map(q => q[0])),
@@ -436,25 +490,24 @@ export function storyWorld(scene, kit, area) {
   }));
   const doors = triggers.filter(t => t.polygon && !t.kind).map(t => {
     const xs = t.polygon.map(q => q[0]), ys = t.polygon.map(q => q[1]);
-    return {minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys), cx: (Math.min(...xs) + Math.max(...xs)) / 2};
+    return {id: t.id, area: t.target?.area, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys), cx: (Math.min(...xs) + Math.max(...xs)) / 2};
   });
   const row = boxes.filter(b => b.maxY <= 520 && b.maxX <= 1600 && b.maxY - b.minY < 400).sort((a, b) => (a.minX + a.maxX) - (b.minX + b.maxX));
-  const open = spots.filter(s => ['bakery', 'grocery', 'ice-cream'].includes(s.id));
-  const taken = new Set();
   row.forEach(b => {
     const cx = (b.minX + b.maxX) / 2;
-    const pick = open.filter(s => !taken.has(s.id)).sort((a, c) => Math.abs(a.point.x - cx) - Math.abs(c.point.x - cx))[0];
-    const key = pick ? pick.id : 'grocery'; taken.add(key);
-    const L = looks[key] || looks.grocery;
+    // Match the shop front to the nearest authored door trigger for this block.
+    const near = doors.filter(t => looks[t.area] && t.cx >= b.minX - 45 && t.cx <= b.maxX + 45)
+      .sort((a, c) => Math.abs(a.cx - cx) + Math.abs(a.maxY - b.maxY) * .5 - (Math.abs(c.cx - cx) + Math.abs(c.maxY - b.maxY) * .5))[0];
+    const L = near ? looks[near.area] : looks.market;
     const w = clamp((b.maxX - b.minX) / PLAZA_SCALE, 4.6, 8.4), d = clamp((b.maxY - b.minY) / PLAZA_SCALE, 4, 5.6);
     const frontZ = (b.maxY - PLAZA_CENTER.y) / PLAZA_SCALE, wx = (cx - PLAZA_CENTER.x) / PLAZA_SCALE, wz = frontZ - d / 2;
-    const near = doors.filter(t => t.cx >= b.minX - 80 && t.cx <= b.maxX + 80 && t.maxY >= b.maxY - 70 && t.minY <= b.maxY + 110)
-      .sort((a, c) => Math.abs(a.maxY - b.maxY) - Math.abs(c.maxY - b.maxY))[0];
-    const door = clamp((near ? near.cx : cx) - cx, -(w / 2 - 1.7) * PLAZA_SCALE, (w / 2 - 1.7) * PLAZA_SCALE) / PLAZA_SCALE;
+    const door = clamp((near ? near.cx : cx) - cx, -(w / 2 - 1.25) * PLAZA_SCALE, (w / 2 - 1.25) * PLAZA_SCALE) / PLAZA_SCALE;
+    const signW = Math.min(w - 1.4, 2.78);
+    const signX = clamp(wx + door, wx - (w / 2 - .35 - signW / 2), wx + (w / 2 - .35 - signW / 2));
     place(wx, wz, 0);
     shop(add, {...L, w, d, door, doorColor: 0x9d5a44});
     place(0, 0);
-    sign(scene, L.label, wx, L.h + .14, frontZ + .5, 0, Math.min(w - 1.4, 2.78), .86);
+    sign(scene, L.label, signX, L.h + .14, frontZ + .5, 0, signW, .86);
   });
   for (const b of boxes) {
     if (b.maxY > 540 && b.minX < 500) {
@@ -553,7 +606,7 @@ export function storyWorld(scene, kit, area) {
   for (const npc of npcs) {
     const look = LOOKS[npc.id]; if (!look) continue;
     const g = villager(look), w = toWorld(npc.point.x, npc.point.y), yaw = FACING_YAW[npc.facing] ?? 0;
-    g.position.set(w.x, 0, w.z); g.rotation.y = yaw; scene.add(g);
+    g.position.set(w.x, 0, w.z); g.rotation.y = yaw; g.visible = false; scene.add(g);
     npcGroups.set(npc.id, {g, tx: w.x, tz: w.z, tyaw: yaw, phase: npcGroups.size * 1.7, step: 0});
   }
   function setNpc(id, px, py, facing) {
@@ -561,6 +614,10 @@ export function storyWorld(scene, kit, area) {
     const w = toWorld(px, py);
     n.tx = w.x; n.tz = w.z;
     if (FACING_YAW[facing] !== undefined) n.tyaw = FACING_YAW[facing];
+    n.g.visible = true;
+  }
+  function hideNpcs() {
+    for (const n of npcGroups.values()) n.g.visible = false;
   }
 
   // Lush alternate dressing from the playtest plaza: layered blossom/green
@@ -584,23 +641,18 @@ export function storyWorld(scene, kit, area) {
     const a = j * 2.4, w = toWorld(px + Math.sin(a) * 54, py + Math.cos(a) * 42);
     crown(w.x, w.z, 4.5 + j * .58, 4.1 + rnd() * 1.4, j % 2 === 0);
   }
+  // Flat fallen petals stay low and unobtrusive; flowering stems belong in the
+  // authored planters/beds rather than sprouting through open walk lanes.
   const blooms = [0xff8da5, 0xfff4cc, 0xffcf5c, 0xc3a1ee, 0xffb37a, 0xffffff];
-  for (let i = 0; i < 340; i++) {
-    const a = i * 2.399, r = 6.3 + Math.sqrt(i / 340) * 12.6;
-    const x = Math.sin(a) * r * 1.18, z = Math.cos(a) * r * .72;
-    if (Math.abs(x) > 20.4 || Math.abs(z) > 11.1) continue;
-    add('petal', 0x6ea555, x, .17, z, .105, .3, .105, i % 3 === 0 ? .5 : -.35);
-    add('petal', blooms[i % 6], x + .04, .35 + (i % 4) * .025, z, .105);
-    if (i % 5 === 0) add('petal', blooms[(i + 2) % 6], x - .13, .29, z + .05, .075);
-  }
-  for (let i = 0; i < 150; i++) {
-    const x = (rnd() * 2 - 1) * 20.2, z = (rnd() * 2 - 1) * 10.8;
-    if (Math.hypot(x, z) < 2.9) continue;
-    add('petal', i % 3 ? 0xffb8c7 : 0xfff3d5, x, .052, z, .16, .028, .085, 0, 0, rnd() * tau);
+  for (let i = 0; i < 105; i++) {
+    const x = (rnd() * 2 - 1) * 18.6, z = (rnd() * 2 - 1) * 10.1;
+    if (Math.hypot(x, z) < 2.8) continue;
+    add('petal', i % 3 ? 0xffb8c7 : 0xfff3d5, x, .045, z, .14, .024, .075, 0, 0, rnd() * tau);
   }
   const buntingColors = [0xf7a3b5, 0xffda79, 0x9ed8cb, 0xa9c9ee, 0xd5b3eb];
-  const lamps = [[-16.8, 7.1], [-9.4, 9.4], [9.4, 9.4], [16.8, 7.1], [18.3, -1.2], [-18.3, -1.2]];
-  for (const [x, z] of lamps) {
+  const lamps = [[-16.8, 7.1], [-9.4, 9.4], [9.4, 9.4], [16.8, 7.1], [18.3, -1.2], [-18.3, -1.2]]
+    .map(([x, z]) => decorSpot(area, x, z, .55));
+  for (const {x, z} of lamps) {
     add('post', 0x485062, x, 1.5, z, .085, 3.0, .085);
     add('round', 0xffe3a1, x, 3.18, z, .25, .31, .25);
     add('rim', 0xffd170, x, 3.18, z, .25, .25, .25);
@@ -609,7 +661,7 @@ export function storyWorld(scene, kit, area) {
     add('contact', 0xffffff, x, .03, z, 3.4, 2.6, 1, 0, -tau / 4);
   }
   for (let s = 0; s < 3; s++) {
-    const [ax, az] = lamps[s], [bx, bz] = lamps[s + 1];
+    const {x: ax, z: az} = lamps[s], {x: bx, z: bz} = lamps[s + 1];
     for (let k = 0; k < 17; k++) {
       const u = (k + .5) / 17, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
       const y = 3.32 - .78 * Math.sin(u * Math.PI);
@@ -621,43 +673,25 @@ export function storyWorld(scene, kit, area) {
   // plaza's lushness into the real street view without blocking real exits.
   const lushTrees = [[-15.4, -4.9, true, 1.16], [-15.0, 1.5, false, 1.04], [-8.5, -6.15, true, 1.1],
     [-2.2, -6.35, false, 1.04], [3.5, -6.25, true, 1.02], [10.3, -6.45, true, 1.12],
-    [15.7, -2.6, false, 1.04], [-5.7, 7.5, true, 1.08], [5.7, 7.9, false, 1.02]];
-  for (const [x, z, pink, size] of lushTrees) {
-    add('post', 0x8e5b43, x, 1.45, z, .19, 2.9, .19);
-    add('post', 0x8e5b43, x + .3, 1.55, z, .1, 2.2, .1, -.32);
-    crown(x, z, 3.35, 3.3 * size, pink);
-    for (let j = 0; j < 5; j++) {
-      const a = j * 2.4, r = .95 * size;
-      crown(x + Math.sin(a) * r, z + Math.cos(a) * r * .8, 3.25 + (j % 2) * .55, (2.7 + (j % 3) * .26) * size, pink && j % 3 !== 2);
+    [15.7, -2.6, false, 1.04], [-5.7, 7.5, true, 1.08], [5.7, 7.9, false, 1.02]]
+    .map(([x, z, pink, size]) => ({...decorSpot(area, x, z, 1.05), pink, size}));
+  for (const {x, z, pink, size} of lushTrees) {
+    add('post', 0x8e5b43, x, 1.45, z, .17, 2.9, .17);
+    add('post', 0x8e5b43, x + .28, 1.55, z, .09, 2.2, .09, -.32);
+    crown(x, z, 3.35, 2.7 * size, pink);
+    for (let j = 0; j < 7; j++) {
+      const a = j * 2.4 + .3, r = .82 * size;
+      crown(x + Math.sin(a) * r, z + Math.cos(a) * r * .8, 2.95 + (j % 3) * .34, (1.85 + (j % 3) * .2) * size, pink && j % 3 !== 2);
     }
-    for (let j = 0; j < 15; j++) {
-      const a = j * 2.4, r = .45 + (j % 5) * .17;
-      const fx = x + Math.sin(a) * r, fz = z + Math.cos(a) * r * .78;
-      add('petal', 0x6ca355, fx, .22, fz, .13, .34, .13);
-      add('petal', blooms[j % 6], fx, .42 + (j % 3) * .04, fz, .115);
-    }
+    add('contact', 0xffffff, x, .026, z, 2.6 * size, 2.0 * size, 1, 0, -tau / 4);
   }
-  const shrubRow = [-12.8, -11.0, -7.0, -4.6, 1.4, 5.6, 8.4, 12.2, 14.0];
-  for (const [i, x] of shrubRow.entries()) {
-    const z = -6.55 + (i % 3) * .14;
-    add('round', i % 2 ? 0x69a65f : 0x7ab765, x, .55, z, 1.15 + (i % 3) * .12, .78, 1.0);
-    add('round', 0x96c977, x - .28, .82, z + .2, .64, .42, .6);
-    for (let k = 0; k < 9; k++) {
-      const a = k * 2.4, r = .45 + (k % 3) * .22;
-      add('petal', blooms[(k + i) % 6], x + Math.sin(a) * r, .78 + (k % 3) * .12, z + .28 + Math.cos(a) * r * .42, .095);
-    }
-  }
-  const chain = [[-15.4, -4.9], [-8.5, -6.15], [-2.2, -6.35], [3.5, -6.25], [10.3, -6.45], [15.7, -2.6]];
-  for (let seg = 0; seg < chain.length - 1; seg++) {
-    const [ax, az] = chain[seg], [bx, bz] = chain[seg + 1];
-    for (let k = 0; k < 15; k++) {
-      const u = (k + .5) / 15, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
-      const y = 4.45 - .82 * Math.sin(u * Math.PI);
-      add('flag', buntingColors[(k + seg) % 5], x, y - .28, z, .31, .55, .04, Math.PI);
-      if (k > 0) {
-        const pu = (k - .5) / 15, py = 4.45 - .82 * Math.sin(pu * Math.PI);
-        add('box', 0x8c624d, (x + ax + (bx - ax) * pu) / 2, (y + py) / 2, (z + az + (bz - az) * pu) / 2, .33, .02, .02, Math.atan2(bx - ax, bz - az));
-      }
+  // A few extra flower clumps dress the authored planter and flowerbed props
+  // without spilling solid stems into the walking route.
+  for (const bed of beds) {
+    for (let j = 0; j < 6; j++) {
+      const a = j * 2.3, r = .32 + (j % 3) * .17;
+      const fx = bed.x + Math.sin(a) * r, fz = bed.z + Math.cos(a) * r * .55;
+      add('petal', blooms[j % 6], fx, .42 + (j % 3) * .035, fz, .085);
     }
   }
   const dummy = new T.Object3D();
@@ -696,5 +730,5 @@ export function storyWorld(scene, kit, area) {
     }
     bMesh.instanceMatrix.needsUpdate = true;
   }
-  return {update, setNpc};
+  return {update, setNpc, hideNpcs};
 }

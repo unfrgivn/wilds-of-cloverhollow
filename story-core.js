@@ -3,9 +3,19 @@
 // src/core. This module only loads a real checkpoint and formats a view.
 import {loadBrowserContent} from './src/content/load.ts';
 import {
-  battleView, blankInput, createState, npcLivePoint, parseSave, stableHash, step, targetInteractable,
+  battleView, blankInput, createState, effectiveAreaNpcs, npcLivePoint, npcVisible, parseSave,
+  presentCritters, stableHash, step, targetInteractable,
 } from './src/core/index.ts';
 import {resolveWayfinder} from './src/core/wayfinder.ts';
+import {resolveSoothedPhase, resolveRewardPhase} from './src/core/battle-resolve.ts';
+
+export function awardArenaVictory(world, state) {
+  const battle = state.battle, critter = world.critters[battle.critterId];
+  const won = {...battle, calm: critter.calmMax ?? 100, phase: 'soothed'};
+  if (battle.foes) won.foes = battle.foes.map(f => ({...f, calm:f.calmMax, soothed:true}));
+  const reward = resolveSoothedPhase(world, state, won, critter);
+  return resolveRewardPhase(world, state, state, reward, critter, 'clear');
+}
 import checkpointSave from './content/qa/saves/fountain-frog.json';
 import treeHouseSave from './content/qa/saves/tree-house.json';
 import eastHallSave from './content/qa/saves/school.json';
@@ -13,6 +23,7 @@ import classroomSave from './content/qa/saves/lasso.json';
 import gymSave from './content/qa/saves/gym.json';
 import musicSave from './content/qa/saves/music.json';
 import arcadeSave from './content/qa/saves/arcade-open.json';
+import arcadeChaosSave from './content/qa/saves/arcade.json';
 import clubhouseSave from './content/qa/saves/clubhouse.json';
 import fieldSave from './content/qa/saves/field.json';
 import baySave from './content/qa/saves/bay-bluebird.json';
@@ -32,6 +43,7 @@ export const QA_CHECKPOINTS = {
   gym: gymSave,
   music: musicSave,
   arcade: arcadeSave,
+  'arcade-chaos': arcadeChaosSave,
   clubhouse: clubhouseSave,
   field: fieldSave,
   bay: baySave,
@@ -80,10 +92,27 @@ export function stepStory(world, state, input) {
 export function npcsIn(world, state, areaId = state.area) {
   const area = world.areas[areaId];
   if (area === undefined) return [];
-  return area.npcs.map(npc => {
-    const live = npcLivePoint(state, npc);
-    return {id: npc.id, px: live.x, py: live.y, facing: live.facing, moving: live.moving};
-  });
+  return effectiveAreaNpcs(world, state, area)
+    .filter(npc => npcVisible(world, state, npc))
+    .map(npc => {
+      const live = npcLivePoint(state, npc);
+      return {id: npc.id, px: live.x, py: live.y, facing: live.facing, moving: live.moving};
+    });
+}
+
+export function crittersIn(world, state, areaId = state.area) {
+  if (state.area !== areaId || world.areas[areaId] === undefined) return [];
+  const animals = presentCritters(world, state).map(critter => ({
+    id: critter.key, species: critter.kind.species, mood: critter.mood,
+    px: critter.point.x, py: critter.point.y,
+  }));
+  // The waiting flag ends the password interaction, not residence in the plaza.
+  const id = 'school-raccoon';
+  if (areaId === 'plaza' && state.critters[id] === 'calm' && !animals.some(a => a.id === id)) {
+    const spot = world.areas[areaId].critters.find(piece => piece.id === id);
+    if (spot) animals.push({id, species:'raccoon', mood:'calm', px:spot.point.x, py:spot.point.y});
+  }
+  return animals;
 }
 
 export function snapshot(world, state, checkpointId = CHECKPOINT_ID) {

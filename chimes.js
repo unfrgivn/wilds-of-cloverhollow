@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {spiralGeometry} from './frog.js';
 
 const cream=0xffefcc,gold=0xffb637,wood=0x874938,teal=0x397f84;
 const shrines=[[-7,-32,0xff4986],[6,-34,0xffdb19],[-3,-41,0x31b5ff]];
@@ -33,35 +34,86 @@ function frame(add,color,index) {
   for(let j=0;j<=index;j++) add('box',cream,(j-index/2)*.205,2.6,.57,.11,.11,.04,Math.PI/4);
 }
 
-function raccoon(scene,oval) {
-  const fur=0x90919e,mask=0x403746,ink=0x201926,pink=0xff9088;
+function raccoon(scene,oval,pup=false, origin={x:2,z:-44}) {
+  const fur=pup?0xde994f:0x90919e,mask=pup?0x814427:0x403746,ink=0x201926,pink=0xff9088;
   const body=new T.Group(),head=new T.Group(),tail=new T.Group();
   scene.add(body);
-  body.position.set(2,0,-44);
+  body.position.set(origin.x,0,origin.z);
   body.add(head,tail);
   head.position.set(0,1.23,.05);
   tail.position.set(.17,.34,-.29);
-  for(let j=0;j<7;j++) {
-    const r=.165+.071*Math.sin(j*.52);
-    oval(tail,j%2?fur:mask,j*.146,j*j*.021,-.1,r,r,.21);
+  // Contiguous cross sections, with colour changes on the skin rather than
+  // extra shells for the mask, cheek patches and bib.
+  function coat(parent,rows,paint) {
+    const points=[],colors=[],faces=[],n=48;
+    rows.forEach(([y,w,d,z],i)=>{
+      for(let j=0;j<n;j++) {
+        const angle=j*2*Math.PI/n, u=Math.sin(angle), v=Math.cos(angle);
+        points.push(w*u,y,z+d*v);
+        colors.push(...new T.Color(paint(Math.abs(w*u),y,v)).toArray());
+        const a=i*n+j,b=i*n+(j+1)%n;
+        if(i) faces.push(a-n,b-n,a,b-n,b,a);
+      }
+    });
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    geometry.setIndex(faces); geometry.computeVertexNormals();
+    const mesh=new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true}));
+    parent.add(mesh); return mesh;
   }
-  oval(body,fur,0,.57,0,.47,.53,.4);
-  oval(body,cream,0,.53,.21,.344,.414,.23);
-  oval(body,0xe34e50,0,.895,0,.46,.13,.43);
-  oval(body,gold,0,.835,.437,.084);
-  oval(head,fur,0,0,0,.679,.509,.493);
+  const path=new T.CatmullRomCurve3((pup?[[0,0,0],[.36,.17,-.17],[.57,.48,-.22],[.46,.82,-.17]]:
+    [[0,0,0],[.45,.11,-.24],[.84,.38,-.23],[1,.81,-.12],[.87,1.09,0]]).map(p=>new T.Vector3(...p)));
+  const plume=new T.TubeGeometry(path,36,1,16,false),vertices=plume.attributes.position;
+  const stripes=[];
+  for(let i=0;i<vertices.count;i++) {
+    const u=Math.floor(i/17)/36, center=path.getPointAt(u);
+    const radius=(pup?.115:.25)*Math.sqrt(1-u**6)*(.55+.45*Math.sin(Math.PI*u));
+    const p=new T.Vector3().fromBufferAttribute(vertices,i).sub(center).multiplyScalar(radius).add(center);
+    vertices.setXYZ(i,p.x,p.y,p.z);
+    stripes.push(...new T.Color(pup?(u>.72?cream:fur):(Math.floor(u*7)%2?fur:mask)).toArray());
+  }
+  plume.setAttribute('color',new T.Float32BufferAttribute(stripes,3)); plume.computeVertexNormals();
+  tail.add(new T.Mesh(plume,new T.MeshLambertMaterial({vertexColors:true})));
+  coat(body,[[.07,0,0,0],[.12,.33,.27,0],[.27,.44,.36,0],[.45,.45,.39,0],[.64,.39,.34,0],[.8,.33,.29,0],[1,.27,.24,0],[1.04,0,0,0]],
+    (x,y,v)=>v>.65&&x<.31&&y>.14?cream:fur);
+  coat(body,[[.78,.36,.32,0],[.8,.38,.34,0],[.91,.35,.32,0],[.93,.31,.29,0]],()=>0xbd3935);
+  oval(body,gold,0,.798,.345,.078,.092,.026);
+  coat(head,[[-.46,0,0,.07],[-.41,.34,.32,.06],[-.3,.54,.42,.045],[-.19,.66,.47,.02],[-.12,pup?.63:.72,.49,0],[-.06,.66,.51,0],[.04,.62,.52,0],[.13,.6,.49,0],[.19,.57,.46,0],[.33,.49,.37,0],[.44,.32,.26,0],[.5,0,0,0]],
+    (x,y,v)=>v<.15?fur:y<-.1+.1*x?cream:!pup&&x>.074&&y<.12+.14*x?mask:fur);
+  if(pup) {
+    coat(head,[[.24,.57,.47,0],[.29,.59,.49,0],[.43,.51,.44,0],[.56,.35,.32,0],[.61,.14,.14,0],[.62,0,0,0]],(x,y)=>y<.29?0x942d2d:0xd84436);
+    oval(head,0xb7332f,0,.26,.43,.53,.044,.32,-.04);
+    oval(head,0x952e2b,0,.62,0,.075,.045,.075);
+  }
   const brows=[],arms=[];
+  const chaos=new T.Group(), eyes=[];
+  head.add(chaos);
+  const spiral=spiralGeometry(), violet=new T.MeshBasicMaterial({color:0x873acb});
+  const swirls=[];
   for(const s of [-1,1]) {
     oval(body,mask,s*.25,.115,.122,.184,.118,.24);
     arms.push(oval(body,mask,s*.35,.646,.29,.124,.265,.13));
-    oval(head,cream,s*.458,.35,0,.197,.246,.14,-s*.49);
-    oval(head,mask,s*.458,.35,.042,.165,.211,.123,-s*.49);
-    oval(head,pink,s*.458,.35,.116,.1,.137,.063,-s*.49);
-    oval(head,cream,s*.34,-.116,.203,.357,.215,.23,s*.18);
-    oval(head,mask,s*.293,.017,.333,.314,.183,.166,-s*.26);
-    oval(head,ink,s*.23,.02,.493,.079,.104,.039);
-    oval(head,0xffffff,s*.23-.017,.062,.527,.029);
-    oval(head,pink,s*.397,-.115,.456,.084,.047,.024);
+    if(pup) {
+      const ear=coat(head,[[-.38,0,0,.16],[-.34,.115,.085,.16],[-.24,.17,.12,.14],[-.09,.18,.13,.11],[.12,.15,.14,.07],[.26,.12,.11,.04],[.34,0,0,0]],
+        (x,y)=>y<-.26?0x683920:mask);
+      ear.position.x=s*.583;
+      ear.rotation.z=s*.29;
+    }
+    else {
+      oval(head,cream,s*.458,.35,0,.197,.246,.14,-s*.49);
+      oval(head,mask,s*.458,.35,.042,.165,.211,.123,-s*.49);
+      oval(head,pink,s*.458,.35,.116,.1,.137,.063,-s*.49);
+    }
+    eyes.push(oval(head,ink,s*.23,.02,.493,.079,.104,.039),
+      oval(head,0xffffff,s*.23-.017,.062,.527,.029));
+    oval(chaos,0xffefff,s*.23,.02,.493,.14,.14,.052);
+    const swirl=new T.Mesh(spiral,violet);
+    swirl.position.set(s*.23,.02,.49); swirl.scale.setScalar(1.75);
+    chaos.add(swirl); swirls.push(swirl);
+    const zig=[0,1,2,3,4].map(i=>new T.Vector3(s*(.69+i*.067),.21+i*.074+(i%2)*.14,0));
+    chaos.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(zig),24,.023,6),violet));
+    oval(head,pink,s*.397,-.115,.409,.079,.033,.016).rotation.y=s*.48;
     brows.push(oval(head,cream,s*.227,.205,.441,.115,.035,.03));
   }
   oval(head,cream,0,-.126,.446,.235,.17,.137);
@@ -71,6 +123,9 @@ function raccoon(scene,oval) {
   return (t,state,p)=>{
     const {phase,calm=0,pulse,specialPose=0}=state;
     const happy=phase==='home'||phase==='done';
+    chaos.visible=!happy;
+    for(const eye of eyes) eye.visible=happy;
+    swirls.forEach((mesh,i)=>{mesh.rotation.z=t*(i?4:-4);});
     const comfort=happy?1:Math.min(1,Math.max(0,calm/100));
     const worry=happy?0:1-comfort;
     const fighting=phase==='calm';
@@ -78,7 +133,7 @@ function raccoon(scene,oval) {
     const burst=fighting && pulse && pulse.phase==='burst' ? Math.max(0,1-(pulse.age-pulse.telegraph)/pulse.burst) : 0;
     const beat=Math.sin(t*6);
     const hop=happy?.14*Math.max(0,beat):fighting?.05*comfort*Math.abs(beat)+.035*windup:0;
-    body.rotation.y=Math.atan2(p.x-2,p.z+44);
+    body.rotation.y=Math.atan2(p.x-origin.x,p.z-origin.z);
     body.position.y=hop;
     body.scale.set(1+.07*windup+.05*burst,1-.11*windup+.08*burst,1+.07*windup+.05*burst);
     head.rotation.z=.085*Math.sin(t*3)*(happy?1:.35+.65*comfort)+worry*.045*Math.sin(26*t)+specialPose*.22*Math.sin(t*9);
@@ -97,8 +152,8 @@ function raccoon(scene,oval) {
   };
 }
 
-export function chimes(scene,kit,blocks) {
-  const sphere=new T.SphereGeometry(1,18,12),materials=new Map();
+function ovalFactory(materials=new Map()) {
+  const sphere=new T.SphereGeometry(1,18,12);
   function oval(parent,color,x,y,z,w,h=w,d=w,angle=0) {
     if(!materials.has(color)) materials.set(color,new T.MeshLambertMaterial({color}));
     const mesh=new T.Mesh(sphere,materials.get(color));
@@ -109,6 +164,15 @@ export function chimes(scene,kit,blocks) {
     parent.add(mesh);
     return mesh;
   }
+  return oval;
+}
+
+export function woodlandFoe(scene,species,origin) {
+  return raccoon(scene,ovalFactory(),species==='pup',origin);
+}
+
+export function chimes(scene,kit,blocks) {
+  const materials=new Map(),oval=ovalFactory(materials);
   // From the hollow underside, around the rolled lip, up to the suspension loop.
   const profile=[[.01,-.29],[.29,-.48],[.38,-.91],[.56,-1.12],[.62,-1.12],
     [.64,-1.05],[.49,-.89],[.435,-.7],[.4,-.42],[.35,-.3],[.23,-.2],[.01,-.15]];

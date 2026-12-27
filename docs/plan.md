@@ -21103,3 +21103,10 @@ Follow-up pass, after review of the sheets:
 - Evidence: `art/review/camera-two-fingers.jpg` (real touch events in Chromium),
   `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
   screen sizes.
+
+## Milestone 681: Quieter Town Air
+- The owner heard a loud fountain that followed them out of the plaza. There is no fountain
+  sound: it was the `town-breeze` bed, a steady hiss shared by every town area. It is now a
+  low, faint breeze that comes and goes. The hiss in the `forest` and `enchanted-shimmer` beds is lower too.
+- Measured on the noise alone: town about 8 dB quieter, about 18 dB above 500 Hz (roughly what
+  a phone speaker plays). Not yet heard on a real phone.

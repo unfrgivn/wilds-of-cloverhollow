@@ -145,9 +145,12 @@ export function createAmbiencePlayer(
       bed: kind, gain, sources, nodes, timer: null, accentSeed: 0, stopped: false,
     };
     if (kind === "town-breeze") {
-      const src = addPink();
-      src.connect(makeFilter("bandpass", 750, 0.7)).connect(makeGain(0.55)).connect(gain);
-      src.start(now);
+      // Low and barely there, coming and going like air. A steady hiss any higher or louder
+      // sounds like running water, most of all through a phone's speaker.
+      const src = addPink(), airGain = makeGain(0.13), [lfo, lfoDepth] = makeLfo(0.07, 0.08);
+      lfo.connect(lfoDepth).connect(airGain.gain);
+      src.connect(makeFilter("lowpass", 380, 0.5)).connect(airGain).connect(gain);
+      src.start(now); lfo.start(now);
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playBirdChirp(gain, pan));
     } else if (kind === "ocean") {
       const src = addPink();
@@ -172,13 +175,13 @@ export function createAmbiencePlayer(
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playHearthCrackle(gain, pan));
     } else if (kind === "forest") {
       const src = addPink();
-      src.connect(makeFilter("bandpass", 1100, 0.9)).connect(makeGain(0.5)).connect(gain);
-      src.connect(makeFilter("lowpass", 320)).connect(makeGain(0.35)).connect(gain);
+      src.connect(makeFilter("bandpass", 1100, 0.9)).connect(makeGain(0.16)).connect(gain);
+      src.connect(makeFilter("lowpass", 320)).connect(makeGain(0.25)).connect(gain);
       src.start(now);
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (p) => playBirdChirp(gain, p, 0.085));
     } else if (kind === "enchanted-shimmer") {
       const src = addPink();
-      src.connect(makeFilter("bandpass", 1300, 1)).connect(makeGain(0.38)).connect(gain);
+      src.connect(makeFilter("bandpass", 1300, 1)).connect(makeGain(0.16)).connect(gain);
       src.start(now);
       scheduleAccent(bed, AMBIENCE_ACCENT_CADENCE_MS[kind], (pan) => playEnchantedChime(gain, pan));
     } else if (kind === "cavern-drips") {

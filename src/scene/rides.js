@@ -9,11 +9,11 @@ const mirror = make => [-1, 1].flatMap(make);
 
 export function buildSwing(at) {
   at.rotation.y = SWING.yaw;
-  const x = SWING.ropeX;
+  const {ropeX: x, end, spread} = SWING;
   stand(at, 'swing-frame', () => [
-    ...mirror(s => [-1, 1].map(l => rope('#e2857a', [[s * 1.42, 0, l * .72], [s * 1.3, 1.25, l * .36], [s * 1.18, 2.42, 0]], .075, .05))),
-    ...mirror(s => [rope('#eb9b8c', [[s * 1.36, .62, -.54], [s * 1.36, .62, .54]], .05, .05)]),
-    rope('#e2857a', [[-1.38, 2.42, 0], [0, 2.47, 0], [1.38, 2.42, 0]], .085, .06), ...mirror(s => [part('ball', '#f5cf74', [s * 1.42, 2.42, 0], [.13, .13, .13], {blend: .03})]),
+    ...mirror(s => [-1, 1].map(l => rope('#e2857a', [[s * end, 0, l * spread], [s * (end - .06), 1.25, l * spread / 2], [s * (end - .1), 2.42, 0]], .065, .05))),
+    ...mirror(s => [rope('#eb9b8c', [[s * (end - .04), .62, -spread * .74], [s * (end - .04), .62, spread * .74]], .045, .05)]),
+    rope('#e2857a', [[.06 - end, 2.42, 0], [0, 2.47, 0], [end - .06, 2.42, 0]], .085, .06), ...mirror(s => [part('ball', '#f5cf74', [s * (end - .06), 2.42, 0], [.13, .13, .13], {blend: .03})]),
     ...mirror(s => [part('ring', '#b98a5a', [s * x, 2.38, 0], [.09, .1, .06], {turn: [0, Math.PI / 2, 0], tube: .3, blend: .01})]),
   ], {cell: .035});
   // Seat and ropes hang from the top bar and turn about it together.
@@ -25,10 +25,11 @@ export function buildSwing(at) {
 }
 export function buildSlide(at) {
   const {z, bed, railZ, railUp, ladderZ, ladderFoot, ladderTop, ladderHigh, deck} = SLIDE;
+  at.rotation.y = SLIDE.yaw;
   const run = CHUTE.filter((_, i) => i % 2 === 0 || i === CHUTE.length - 1);
   stand(at, 'slide', () => [
     ...[-.2, 0, .2].map(w => rope('#f6b3c0', run.map(p => [p.x, p.y, z + w]), bed, .06)), ...mirror(s => [rope('#e2857a', run.map(p => [p.x, p.y + railUp, z + s * railZ]), .06, .04)]),
-    ...mirror(s => [rope('#6fa9c4', [[ladderFoot, 0, z + s * ladderZ], [ladderTop, ladderHigh, z + s * ladderZ], [-.6, 1.75, z + s * ladderZ], [-.36, 1.78, z + s * ladderZ], [-.26, 1.32, z + s * railZ]], .05, .04), rope('#6fa9c4', [[.62, 0, z + s * .3], [.55, .4, z + s * .24]], .06, .05)]),
+    ...mirror(s => [rope('#6fa9c4', [[ladderFoot, 0, z + s * ladderZ], [ladderTop, ladderHigh, z + s * ladderZ], [-.76, 1.68, z + s * ladderZ], [-.66, 1.72, z + s * ladderZ], [-.56, 1.36, z + s * railZ]], .045, .04), rope('#6fa9c4', [[.68, 0, z + s * .3], [.62, .34, z + s * .24]], .06, .05)]),
     ...SLIDE.rungs.map(r => part('box', '#f5cf74', [r.x, r.y, z], [.16, SLIDE.rungThick, ladderZ * 2], {blend: .03})), part('box', '#f5cf74', [deck.x, deck.y, z], [deck.wide, deck.thick, ladderZ * 2], {blend: .05}),
   ], {cell: .034});
 }

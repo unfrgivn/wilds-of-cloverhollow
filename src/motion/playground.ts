@@ -9,6 +9,7 @@ import {
   SEESAW_REST_TILT,
   seesawPlank,
   seesawRiderPose,
+  SLIDE,
   slidePose,
   stand,
   swingAngle,
@@ -103,6 +104,7 @@ export function createRideMotion() {
     return rider;
   };
   const show = (id: string, rider: Rider, facing: Direction): void => {
+    // Poses are already turned to the world by now.
     const { over, live } = rider, at = rideToMap(over.prop, live.hip.x, live.hip.z);
     over.x = at.x; over.y = at.y; over.facing = facing;
     over.pose = live.sat > 0.5 ? "sit" : "walk";
@@ -132,7 +134,9 @@ export function createRideMotion() {
       empty = { id: prop.id, clock, swing };
     } else if (active.kind === "slide") {
       const rider = riderFor("fae", prop);
-      slidePose(rider.live, mapToRide(prop, active.from), clock, active.walkTicks, reduced);
+      const from = mapToRide(prop, active.from, SLIDE.yaw);
+      slidePose(rider.live, from, clock, active.walkTicks, reduced);
+      turnPose(rider.live, SLIDE.yaw);
       show("fae", rider, "right");
     } else if (active.kind === "seesaw") {
       const was = same?.kind === "seesaw" ? same.swing : active.swing;
@@ -153,7 +157,7 @@ export function createRideMotion() {
         );
         show(active.partnerId, friend, sign < 0 ? "left" : "right");
       }
-      moving.set(prop.id, seesawPlank(clock, sign, reduced ? Math.min(0.45, swing) : swing));
+      moving.set(prop.id, seesawPlank(clock, sign, reduced ? Math.min(0.4, swing) : swing));
     } else if (active.kind === "sandbox") {
       const celebrating = active.tick >= 16;
       const u = (active.tick - 16) / 20;
@@ -198,7 +202,10 @@ export function createRideMotion() {
       const facing = id === "fae" ? state.facing : member?.facing ?? "down";
       const at = mapToRide(rider.over.prop, spot);
       stand(rider.to, at.x, at.z, FRONT[facing]);
-      blendPose(rider.live, rider.from, rider.to, rider.left / LEAVE_SECONDS, 0.18);
+      // No hop if the ride already stood her where she is going.
+      const a = rider.from.hip, b = rider.to.hip, far = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      blendPose(rider.live, rider.from, rider.to, rider.left / LEAVE_SECONDS,
+        -0.3 * Math.min(1, far * 2));
       show(id, rider, facing);
     }
   };

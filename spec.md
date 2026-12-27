@@ -3390,7 +3390,7 @@ ios/            Capacitor iOS project (from Milestone 4).
     cheering party beside the frame), companion `park-seesaw` at `(1000, 395)`
     (`SEESAW` or direct step-on auto-boarding at either seat end watching
     Maddie, Sue, or Jordan hop onto the opposite end to teeter-totter together),
-    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, about five seconds: walk to
+    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, about four seconds: walk to
     the ladder, climb, sit, push off, slide and step away; see **Playground
     rides** below), and cozy `park-sandbox` at
     `(1015, 635)` (`DIG`, seeded deterministic shell & coin finds).
@@ -3402,11 +3402,12 @@ ios/            Capacitor iOS project (from Milestone 4).
     lets an empty seat or plank settle. Dolls grow knees while riding. Reduced
     Motion swings about a third as wide, keeps arms on the rails and rocks less.
     - *Swing:* seat, ropes and rider turn together about the top bar (frame yawed
-      so the arc reads). 44 ticks to get on, then a 144-tick period, up to 0.95 rad.
+      on narrow A-frames so the arc reads and no post hides her). 44 ticks to get on,
+      then a 144-tick period, up to 0.9 rad.
       The visible swing eases after the pumped `amplitude`. She leans back and
-      stretches going forward, leans in and tucks coming back.
-    - *Slide:* 30 to 100 ticks walking to the ladder, then 283: six moves up the
-      rungs, sit, push, gravity down the chute's curve, stand, settle, walk away.
+      stretches going forward, leans in and tucks her legs under coming back.
+    - *Slide:* 18 to 56 ticks walking to the ladder, then 203: six moves up the
+      rungs, a beat on the deck, sit, rock back and push, gravity down the chute's curve, stand, settle, walk away.
       `X` still ends it at once. The swoosh and landing sounds follow those marks.
     - *See-saw:* 58 ticks to get on (she walks over and hops up, then her friend),
       then a 132-tick cycle: the low end lands with a soft bump, its rider pushes,

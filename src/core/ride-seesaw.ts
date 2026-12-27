@@ -10,6 +10,10 @@ export const SEESAW_BOARD_TICKS = 58;
 export const SEESAW_REST_TILT = -0.3;
 const LAND = 0.26;
 
+// Every push reaches the ground; a harder one only goes a touch further.
+const reach = (swing: number): number =>
+  swing <= 0 ? 0 : clamp01(swing) < 0.5 ? clamp01(swing) * 1.3 : 0.86 + 0.14 * clamp01(swing);
+
 /**
  * How high Fae's end is, -1 to 1. Each half: the low end lands, gives one soft bump, then its
  * rider pushes off, rises and slows. The other half is the same for her friend.
@@ -22,7 +26,7 @@ export function seesawHeight(clock: number, swing: number): number {
   const v = (u - LAND) / (1 - LAND);
   const bump = u < LAND ? 0.09 * sine((u / LAND) * PI) : 0;
   const rise = v <= 0 ? 0 : v * v * (2 - v);
-  return low * (1 - 2 * rise - bump) * clamp01(swing);
+  return low * (1 - 2 * rise - bump) * reach(swing);
 }
 
 /** The plank's turn about its pivot: positive lifts the right-hand end. */
@@ -33,7 +37,7 @@ export function seesawPlank(clock: number, faeSign: number, swing: number): numb
   const riding = -faeSign * seesawHeight(clock, swing);
   if (clock >= SEESAW_BOARD_TICKS) return plankAngle(riding);
   // It sinks as Fae sits, then gives under her friend.
-  const sunk = faeSign * clamp01(swing);
+  const sunk = faeSign * reach(swing);
   const sit = smooth((clock - 20) / 16);
   const give = 4 * clamp01((clock - 50) / 8) * clamp01((58 - clock) / 8);
   return plankAngle(mix(SEESAW_REST_TILT, sunk, sit) - faeSign * 0.12 * give);
@@ -54,14 +58,14 @@ function ridePose(
   pose.yaw = yaw;
   // Mostly upright: she leans against the tilt, and into the push at the bottom.
   const down = clamp01(-height), up = clamp01(height);
-  pose.pitch = -angle * side * 0.3 + 0.2 * down - 0.14 * up;
+  pose.pitch = -angle * side * 0.3 - 0.1 + 0.24 * down - 0.08 * up;
   pose.head = -pose.pitch * 0.5;
   pose.hair = 0.14 * height;
   pose.squash = 0; pose.sat = 1;
-  const floor = Math.max(0, pose.hip.y - 0.44);
+  // Astride: thighs out over the plank's edges, shins down, soles on the grass at the bottom.
+  const floor = Math.max(0, pose.hip.y - 0.34);
   for (const [foot, z] of [[pose.footA, 1], [pose.footB, -1]] as const) {
-    // Her feet straddle the plank.
-    fromHip(foot, pose, 0.34 * z, floor - pose.hip.y, 0.19 - 0.04 * up);
+    fromHip(foot, pose, 0.33 * z, floor - pose.hip.y, 0.2);
   }
   for (const [hand, z] of [[pose.handA, 1], [pose.handB, -1]] as const) {
     onPlank(hand, angle, side * SEESAW.handleX, SEESAW.handleTop,
@@ -79,7 +83,7 @@ export function seesawRiderPose(
   out: RiderPose, side: number, faeSign: number, turn: 0 | 1,
   from: { x: number; z: number }, clock: number, swing: number, reduced = false,
 ): RiderPose {
-  const big = reduced ? Math.min(0.45, swing) : swing;
+  const big = reduced ? Math.min(0.4, swing) : swing;
   const start = turn === 0 ? 18 : 38, end = turn === 0 ? 36 : 56;
   const angle = seesawPlank(clock, faeSign, big);
   const height = clock < SEESAW_BOARD_TICKS
@@ -91,13 +95,15 @@ export function seesawRiderPose(
     ? 0.07 * sine((u / LAND) * PI) * clamp01(swing) : 0;
   if (clock >= end) { ridePose(out, side, angle, height, float); return out; }
   const near = from.z < -0.2 ? -1 : 1;
-  const mark = { x: side * SEESAW.seatX, z: near * 0.62 };
+  const mark = { x: side * SEESAW.seatX, z: near * 0.72 };
   if (clock < start) {
-    walkPath(out, [from, { x: mix(from.x, mark.x, 0.5), z: near * Math.max(0.8, near * from.z) },
-      mark], clock / start, -side * (PI / 2));
+    // Out from the plank first, then along beside it.
+    const wide = near * Math.max(0.85, near * from.z);
+    walkPath(out, [from, { x: from.x, z: wide }, { x: mark.x, z: wide }, mark], clock / start,
+      -side * (PI / 2));
     return out;
   }
   stand(a, mark.x, mark.z, -side * (PI / 2));
   ridePose(b, side, angle, height, 0);
-  return blendPose(out, a, b, (clock - start) / (end - start), 0.32);
+  return blendPose(out, a, b, (clock - start) / (end - start), 0.34);
 }

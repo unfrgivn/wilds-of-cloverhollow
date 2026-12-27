@@ -55,24 +55,28 @@ export function stand(
   fromHip(pose.handB, pose, -0.3, 0.06, 0.03 + 0.17 * gait * s);
 }
 
-function between(out: Spot3, a: Spot3, b: Spot3, u: number): void {
-  out.x = mix(a.x, b.x, u); out.y = mix(a.y, b.y, u); out.z = mix(a.z, b.z, u);
+function between(out: Spot3, a: Spot3, b: Spot3, flat: number, high: number): void {
+  out.x = mix(a.x, b.x, flat); out.y = mix(a.y, b.y, high); out.z = mix(a.z, b.z, flat);
 }
 export function turnBetween(a: number, b: number, u: number): number {
   const d = b - a - Math.floor((b - a + PI) / (2 * PI)) * 2 * PI;
   return a + d * u;
 }
 
-/** Eases one pose into another. `arc` lifts her over the middle, like a small hop. */
+/**
+ * Eases one pose into another. `arc` makes it a hop: positive getting on (up before over),
+ * negative getting off (over before down), so she clears what she is climbing on.
+ */
 export function blendPose(
   out: RiderPose, a: RiderPose, b: RiderPose, u: number, arc = 0,
 ): RiderPose {
-  const k = smooth(u), lift = arc * 4 * k * (1 - k);
-  between(out.hip, a.hip, b.hip, k); out.hip.y += lift;
-  between(out.footA, a.footA, b.footA, k); out.footA.y += lift;
-  between(out.footB, a.footB, b.footB, k); out.footB.y += lift;
-  between(out.handA, a.handA, b.handA, k); out.handA.y += lift;
-  between(out.handB, a.handB, b.handB, k); out.handB.y += lift;
+  const k = smooth(u), lift = Math.abs(arc) * 4 * k * (1 - k);
+  const flat = arc > 0 ? smooth((u - 0.15) / 0.85) : k;
+  const high = arc > 0 ? smooth(u / 0.75) : arc < 0 ? smooth((u - 0.3) / 0.7) : k;
+  for (const key of ["hip", "footA", "footB", "handA", "handB"] as const) {
+    between(out[key], a[key], b[key], flat, high);
+    out[key].y += lift;
+  }
   out.yaw = turnBetween(a.yaw, b.yaw, k);
   out.pitch = mix(a.pitch, b.pitch, k); out.head = mix(a.head, b.head, k);
   out.hair = mix(a.hair, b.hair, k); out.squash = mix(a.squash, b.squash, k);

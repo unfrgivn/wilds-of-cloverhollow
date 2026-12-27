@@ -8,7 +8,7 @@ import {
   type BinocularsActivity, type PlaygroundActionTarget, type PlaygroundPropDef,
   type SandboxActivity, type SeesawActivity, type SlideActivity, type SwingActivity,
 } from "./playground-types";
-import { mapToRide, rideToMap, SWING } from "./ride-geometry";
+import { mapToRide, rideToMap, SLIDE, SWING } from "./ride-geometry";
 import { SLIDE_AWAY, SLIDE_DURATION, slideWalkTicks } from "./ride-slide";
 import { pickSeesawPartner, sandboxTreasureRoll, swingCheerSlots } from "./playground-poses";
 
@@ -85,10 +85,10 @@ export function startPlaygroundActivity(
   }
   if (prop.kind === "slide") {
     const returnPoint = resolveCollision(
-      rideToMap(prop, SLIDE_AWAY.x, SLIDE_AWAY.z), solid, world.tunables.playerRadius,
+      rideToMap(prop, SLIDE_AWAY.x, SLIDE_AWAY.z, SLIDE.yaw), solid, world.tunables.playerRadius,
     );
     const from = { x: state.player.x, y: state.player.y };
-    const walkTicks = slideWalkTicks(mapToRide(prop, from));
+    const walkTicks = slideWalkTicks(mapToRide(prop, from, SLIDE.yaw));
     const active: SlideActivity = {
       kind: "slide", propId: prop.id, tick: 0, duration: walkTicks + SLIDE_DURATION, from,
       walkTicks, returnPoint,

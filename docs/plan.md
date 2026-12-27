@@ -21162,13 +21162,17 @@ Follow-up pass, after review of the sheets:
   riders that moved separately.
 - All three are redone from one set of measurements (spec, **Playground rides**). Rules,
   rewards and saves are unchanged; getting on now takes a moment.
-- Timing changes: swing period 1.2 s to 2.4 s; slide 1 s to about 5 to 6 s (X still leaves);
+- Timing changes: swing period 1.2 s to 2.4 s; slide 1 s to about 4 s (X still leaves);
   see-saw boarding 0.23 s to 1 s, cycle 1.07 s to 2.2 s.
 - Assumptions: the swing frame is turned about 60 degrees so the arc can be seen; riding
   dolls get knee joints (built once, the first time they ride); getting off is drawn after
   the rules let go, so controls are not delayed.
 - Evidence: `playground-rides.test.ts`, `puzzles-tools.test.ts`, the swing case in
   `puzzles.spec` on Chromium, `art/review/playground-rides.jpg`.
+- Second round, after a strict review of the poses: everyone sits on the see-saw and the cat
+  hops over the plank; Fae stands, sits and pushes off at the top of the slide and lies back
+  with the drop; the swing leans and tucks harder and its frame no longer hides her. New e2e
+  cases cover the slide and see-saw. Evidence: `art/review/playground-rides-2.jpg`.
 
 ## Milestone 685: No Petting in the Way, and a Greenhouse You Can Find
 - The owner found petting Maddie often blocked the action they wanted. Friends walking with Fae

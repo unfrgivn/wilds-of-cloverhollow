@@ -21,20 +21,23 @@ export const mix = (a: number, b: number, u: number): number => a + (b - a) * u;
 
 /** The swing frame is turned, so the arc reads from the usual camera. */
 export const SWING = {
-  yaw: 1.05, pivot: 2.4, rope: 2.02, seatThick: 0.08, seatWide: 1.04, seatDeep: 0.36,
-  ropeX: 0.46, maxAngle: 0.95,
+  yaw: 0.72, pivot: 2.4, rope: 2.02, seatThick: 0.08, seatWide: 1.04, seatDeep: 0.24,
+  ropeX: 0.46, maxAngle: 0.9,
+  // A long bar on narrow A-frames, so no post stands between her and the camera.
+  end: 2.3, spread: 0.5,
 } as const;
 
 export const SLIDE = {
-  z: 0.1, bed: 0.11, railZ: 0.36, railUp: 0.15, ladderZ: 0.43,
+  // Turned a little, so she climbs on the camera's side of the ladder.
+  yaw: 0.5, z: 0.1, bed: 0.11, railZ: 0.36, railUp: 0.1, ladderZ: 0.38,
   ladderFoot: -1.3, ladderTop: -0.74, ladderHigh: 1.3,
   rungs: [0, 1, 2, 3].map((i) => ({ x: -1.18 + i * 0.13, y: 0.22 + i * 0.3 })),
-  rungThick: 0.07, deck: { x: -0.6, y: 1.18, wide: 0.42, thick: 0.1 },
+  rungThick: 0.07, deck: { x: -0.58, y: 1.3, wide: 0.36, thick: 0.1 },
 } as const;
 
 export const SEESAW = {
   pivot: 0.52, half: 1.7, seatX: 1.42, seatTop: 0.17, handleX: 1.05, handleTop: 0.4,
-  handleZ: 0.17, width: 0.44, tilt: 0.33,
+  handleZ: 0.17, width: 0.44, tilt: 0.34,
 } as const;
 
 /** Where a spot on a turned ride lands on the 2D map. */
@@ -51,7 +54,7 @@ export function mapToRide(prop: Point, at: Point, yaw = 0): { x: number; z: numb
 }
 
 const BENDS: readonly (readonly [number, number])[] = [
-  [-0.66, 1.24], [-0.36, 1.22], [0, 0.98], [0.45, 0.56], [0.9, 0.27], [1.3, 0.2], [1.5, 0.2],
+  [-0.46, 1.24], [-0.24, 1.21], [0, 0.98], [0.45, 0.56], [0.9, 0.27], [1.3, 0.2], [1.5, 0.2],
 ];
 
 /** The chute's centre line, smoothed once. The clay and the rider both follow it. */

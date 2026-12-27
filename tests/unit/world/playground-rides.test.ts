@@ -3,7 +3,7 @@ import {
   chuteAt, CHUTE_LENGTH, createRiderPose, mapToRide, onPlank, SEESAW, SEESAW_BOARD_TICKS,
   SEESAW_PERIOD, seesawHeight, seesawPlank, seesawRiderPose, SLIDE, SLIDE_AT, SLIDE_AWAY,
   SLIDE_DURATION, slidePose, slideWalkTicks, SWING, SWING_HIP_RADIUS, SWING_MOUNT_TICKS,
-  SWING_PERIOD, swingAngle, swingPose, type RiderPose, type Spot3,
+  SWING_PERCH, SWING_PERIOD, swingAngle, swingPose, type RiderPose, type Spot3,
 } from "../../../src/core";
 
 const gap = (a: Spot3, b: Spot3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -26,10 +26,11 @@ describe("playground ride motion", () => {
 
   it("swings a rope of one length, fastest at the bottom, with her on the seat", () => {
     const pivot = { x: 0, y: SWING.pivot, z: 0 };
+    const seatRadius = Math.hypot(SWING_HIP_RADIUS, SWING_PERCH);
     const pose = createRiderPose();
     for (let tick = SWING_MOUNT_TICKS; tick < SWING_MOUNT_TICKS + SWING_PERIOD * 2; tick += 1) {
       swingPose(pose, from, tick, 1);
-      expect(gap(pose.hip, pivot)).toBeCloseTo(SWING_HIP_RADIUS, 4);
+      expect(gap(pose.hip, pivot)).toBeCloseTo(seatRadius, 4);
       for (const hand of [pose.handA, pose.handB]) {
         expect(Math.abs(hand.x)).toBeCloseTo(SWING.ropeX, 6);
         // On the rope: in line with the pivot at the seat's own angle.
@@ -41,14 +42,23 @@ describe("playground ride motion", () => {
     const bottom = SWING_MOUNT_TICKS + SWING_PERIOD / 2;
     const end = SWING_MOUNT_TICKS + SWING_PERIOD / 4;
     expect(speed(bottom)).toBeGreaterThan(speed(end) * 8);
-    // Leaning back going forward, in coming back.
-    expect(swingPose(pose, from, SWING_MOUNT_TICKS + SWING_PERIOD, 1).pitch).toBeLessThan(-0.2);
-    expect(swingPose(pose, from, bottom, 1).pitch).toBeGreaterThan(0.2);
+    // Laid back with legs out at the front; curled in with feet behind her at the back.
+    const front = SWING_MOUNT_TICKS + SWING_PERIOD * 1.25, rear = front + SWING_PERIOD / 2;
+    const ahead = (tick: number): number => {
+      swingPose(pose, from, tick, 1);
+      const angle = swingAngle(tick, 1);
+      return (pose.footA.z - pose.hip.z) * Math.cos(angle) +
+        (pose.footA.y - pose.hip.y) * Math.sin(angle);
+    };
+    expect(ahead(front)).toBeGreaterThan(0.4);
+    expect(pose.pitch).toBeLessThan(-0.6);
+    expect(ahead(rear)).toBeLessThan(-0.15);
+    expect(pose.pitch).toBeGreaterThan(0.6);
     expect(Math.abs(swingAngle(end, 1, true))).toBeLessThan(Math.abs(swingAngle(end, 1)) / 2);
     // The seat builds from still once she is on it, as the rules ease it.
     const build = (t: number): number => Math.max(0, Math.min(1, (t - SWING_MOUNT_TICKS) / 60));
     expect(worstStep(SWING_MOUNT_TICKS + SWING_PERIOD * 2,
-      (out, t) => swingPose(out, from, t, build(t)))).toBeLessThan(0.17);
+      (out, t) => swingPose(out, from, t, build(t)))).toBeLessThan(0.2);
   });
 
   it("climbs the rungs, follows the chute and lands without a jump", () => {
@@ -56,7 +66,8 @@ describe("playground ride motion", () => {
     for (const start of starts) {
       const walk = slideWalkTicks(start);
       expect(worstStep(walk + SLIDE_DURATION,
-        (out, t) => slidePose(out, start, t, walk))).toBeLessThan(0.17);
+        // A trot from the far side of the slide is the fastest anything moves.
+        (out, t) => slidePose(out, start, t, walk))).toBeLessThan(0.3);
     }
     const walk = slideWalkTicks(from);
     const pose = createRiderPose();
@@ -83,7 +94,7 @@ describe("playground ride motion", () => {
     const xs: number[] = [];
     for (let tick = walk + SLIDE_AT.push; tick < walk + SLIDE_AT.run; tick += 1) {
       slidePose(pose, from, tick, walk);
-      expect(Math.abs(off(pose) - (SLIDE.bed + 0.1))).toBeLessThan(0.03);
+      expect(Math.abs(off(pose) - (SLIDE.bed + 0.1))).toBeLessThan(0.035);
       expect(pose.hip.z).toBe(SLIDE.z);
       xs.push(pose.hip.x);
     }
@@ -108,7 +119,7 @@ describe("playground ride motion", () => {
         const start = turn === 0 ? { x: side * 1.6, z: 0.3 } : { x: side * 0.4, z: 1.6 };
         const ride = (out: RiderPose, t: number): RiderPose =>
           seesawRiderPose(out, side, faeSign, turn, start, t, 0.65);
-        expect(worstStep(SEESAW_BOARD_TICKS + SEESAW_PERIOD * 2, ride)).toBeLessThan(0.2);
+        expect(worstStep(SEESAW_BOARD_TICKS + SEESAW_PERIOD * 2, ride)).toBeLessThan(0.22);
         for (let tick = SEESAW_BOARD_TICKS; tick < SEESAW_BOARD_TICKS + SEESAW_PERIOD; tick += 1) {
           ride(pose, tick);
           onPlank(seat, seesawPlank(tick, faeSign, 0.65), side * (SEESAW.seatX - 0.05),

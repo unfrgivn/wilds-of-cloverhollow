@@ -22,10 +22,10 @@ export function swingCheerSlots(
   party: readonly PartyMember[],
 ): { id: string; point: Point; facing: Direction }[] {
   const offsets: readonly { dx: number; dy: number; facing: Direction }[] = [
-    { dx: -82, dy: 22, facing: "right" },
-    { dx: 84, dy: -28, facing: "left" },
-    { dx: -62, dy: 58, facing: "up" },
-    { dx: 104, dy: 6, facing: "left" },
+    { dx: -96, dy: 26, facing: "right" },
+    { dx: 92, dy: -26, facing: "left" },
+    { dx: -82, dy: 70, facing: "up" },
+    { dx: 108, dy: 14, facing: "left" },
   ];
   const fallback: { dx: number; dy: number; facing: Direction } = {
     dx: -64, dy: 14, facing: "right",

@@ -257,8 +257,15 @@ function rider(d, look, size) {
       const q = pose.squash; d.body.scale.set(1 - q * .55, 1 + q, 1 - q * .55); d.body.position.set(0, 0, 0); d.body.rotation.set(0, 0, 0); d.chest.rotation.set(0, 0, 0);
       bendLeg(knees[0], pose.footA, ox, oz); bendLeg(knees[1], pose.footB, ox, oz);
       aim(d.armR, 1, pose.handA, ox, oz); aim(d.armL, -1, pose.handB, ox, oz);
-      d.neck.rotation.set(pose.head, 0, 0); d.locks.rotation.set(pose.hair, 0, 0);
-      if (d.pack) d.pack.rotation.set(pose.hair * .5, 0, 0);
+      d.neck.rotation.set(pose.head, 0, 0);
+      // The hair is one cap: more than a nudge and it lifts off her head.
+      d.locks.rotation.set(clamp(pose.hair * .2, -.08, .1), 0, 0);
+      if (d.pack) {
+        // Lying back squashes the backpack against her, or it pokes through whatever she leans on.
+        const lean = clamp(-pose.pitch * 2, 0, 1);
+        d.pack.rotation.set(clamp(pose.hair * .5, -.25, .3) * (1 - lean), 0, 0);
+        d.pack.position.set(0, .66 + .1 * lean, -.2 + .08 * lean); d.pack.scale.z = 1 - .5 * lean;
+      }
     },
     /** Back on her own two feet. */
     rest() {
@@ -269,6 +276,7 @@ function rider(d, look, size) {
       for (const limb of [d.legL, d.legR, d.armL, d.armR]) limb.rotation.set(0, 0, 0);
       const yaw = Math.atan2(2 * (root.quaternion.w * root.quaternion.y + root.quaternion.x * root.quaternion.z), 1 - 2 * (root.quaternion.y * root.quaternion.y + root.quaternion.x * root.quaternion.x));
       root.rotation.set(0, yaw, 0, 'XYZ'); d.body.position.set(0, 0, 0); d.locks.rotation.set(0, 0, 0);
+      if (d.pack) { d.pack.position.set(0, .66, -.2); d.pack.scale.z = 1; }
     },
   };
 }
@@ -351,18 +359,29 @@ export function pet(scene, kind) {
   const size = look.size ?? 1, spell = spellbound(root, neck, [[-.098, .185, .262], [.098, .185, .262]], 1.1); root.scale.setScalar(size);
   let phase = 0, walk = 0, turnRate = 0, sit = 0, rest = 0;
   let riding = false;
+  const reachTo = new T.Vector3(), PAW = new T.Vector3(0, -.28, .025), rest3 = new T.Vector3();
+  // A front paw stretched to a spot in the world, such as a handle.
+  const hold = (paw, spot, ox, oz) => {
+    body.worldToLocal(root.parent.localToWorld(reachTo.set(spot.x + ox, spot.y, spot.z + oz))).sub(paw.position);
+    paw.scale.y = clamp(reachTo.length() / PAW.length(), .6, 1.35);
+    paw.quaternion.setFromUnitVectors(rest3.copy(PAW).normalize(), reachTo.normalize());
+  };
+  const letGo = () => { for (const i of [0, 1]) { paws[i].rotation.set(0, 0, 0); paws[i].scale.y = 1; } };
   const me = {
     root, pos: root.position, height: .95 * size, reset() { phase = walk = rest = 0; },
     /** Sat on a seat, or trotting over to it, as a ride asks. */
     ride(pose, ox, oz, t, dt) {
       const x = pose.hip.x + ox, z = pose.hip.z + oz, up = pose.sat > .5;
       const dx = riding && !up ? x - root.position.x : 0, dz = riding && !up ? z - root.position.z : 0;
-      if (up) sit = 1;
+      if (up) sit = 1; else letGo();
       me.draw(dx, dz, t, dt, {sit: up, faceYaw: pose.yaw, riding: true}); riding = true;
-      root.position.set(x, pose.hip.y - .47 + .35 * pose.sat, z); root.rotation.set(pose.pitch * pose.sat, pose.yaw, 0, 'YXZ');
+      root.position.set(x, pose.hip.y - .47 + .35 * pose.sat, z); root.rotation.set(pose.pitch * pose.sat * .5, pose.yaw, 0, 'YXZ');
+      if (!up) return;
+      // Up on her haunches, front paws on the handle.
+      root.updateWorldMatrix(true, true); hold(paws[0], pose.handA, ox, oz); hold(paws[1], pose.handB, ox, oz);
     },
     draw(dx, dz, t, dt, pose = {}) {
-      if (riding && !pose.riding) { riding = false; root.rotation.set(0, pose.faceYaw ?? 0, 0, 'XYZ'); }
+      if (riding && !pose.riding) { riding = false; letGo(); root.rotation.set(0, pose.faceYaw ?? 0, 0, 'XYZ'); }
       const far = Math.hypot(dx, dz), want = far > 1e-4 ? Math.atan2(dx, dz) : pose.faceYaw ?? root.rotation.y, turn = Math.atan2(Math.sin(want - root.rotation.y), Math.cos(want - root.rotation.y)), step = turn * ease(12, dt);
       root.rotation.y += step; turnRate += (step / Math.max(dt, .001) - turnRate) * ease(8, dt); walk += (clamp(far / Math.max(dt, .001) / 4.2, 0, 1.1) - walk) * ease(11, dt); rest = walk < .05 ? rest + dt : 0;
       sit += (Number(rest > .7 || pose.sit === true) - sit) * ease(6, dt); phase += far / size / 1.15 * TAU;

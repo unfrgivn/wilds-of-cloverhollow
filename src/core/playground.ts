@@ -75,10 +75,10 @@ export function stepPlaygroundActivity(
       return finishPlaygroundActivity(world, solid, state, input, active.returnPoint, "down", true);
     }
     const pose = slidePose(
-      scratch, mapToRide(prop, active.from), nextTick, active.walkTicks,
+      scratch, mapToRide(prop, active.from, SLIDE.yaw), nextTick, active.walkTicks,
     );
     return {
-      ...base, player: rideToMap(prop, pose.hip.x, SLIDE.z),
+      ...base, player: rideToMap(prop, pose.hip.x, SLIDE.z, SLIDE.yaw),
       facing: slidePhase(nextTick, active.walkTicks) === "land" ? "down" : "right",
       playground: { ...(state.playground ?? {}), active: { ...active, tick: nextTick } },
     };

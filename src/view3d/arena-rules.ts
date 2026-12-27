@@ -1,4 +1,7 @@
 import type { ArenaEvent, ArenaRules } from "../scene/story-arena.js";
+import { badgeModifiers } from "../core/badges";
+import { battleParty } from "../core/party";
+import { learnedSkillsForActor } from "../core/skills";
 import {
   levelForXp, maxMemberVitals, statsForCommand,
   type Critter, type SoundCue, type State, type World,
@@ -7,6 +10,11 @@ import {
 const TELEGRAPH = 1;
 const GENTLE_TELEGRAPH = 1.4;
 const MERCY = 1;
+/** Calm a fight never asks for less than, so a strong party still has a song to sing. */
+const LEAST = { plain: 105, boss: 340 };
+/** Each friend along asks for this much more, and each learned song a little. */
+const PER_FRIEND = 0.2;
+const PER_SONG = 0.04;
 
 /** Turns the critter's authored stats into arena rules, so content still decides the fight. */
 export function arenaRules(
@@ -15,13 +23,21 @@ export function arenaRules(
   const soothe = (level: number): number => statsForCommand(world.levels, "soothe", level).power;
   const level = levelForXp(world.levels, state.xp);
   const boss = critter.windUp != null;
+  const friends = battleParty(world, state.party).length;
+  const songs = learnedSkillsForActor(world, "fae", level).length;
+  const authored = critter.calmMax * soothe(1) / soothe(level);
+  const sung = Math.max(boss ? LEAST.boss : LEAST.plain, authored);
+  const mods = badgeModifiers(world, state);
   return {
-    goal: critter.calmMax * soothe(1) / soothe(level),
+    goal: sung * (1 + PER_FRIEND * Math.max(0, friends - 1) + PER_SONG * songs),
     hearts: maxMemberVitals(world, state, "fae").lifeMax,
     volley: critter.burst.check.kind,
     gap: boss ? 1.5 : 1.7,
     telegraph: gentle ? GENTLE_TELEGRAPH : TELEGRAPH,
     secondWind: boss, mercy: MERCY, comfort: 1,
+    // Charm pins: Bubble Charm, Feelings Glasses and Counter Bell.
+    bubbled: mods.startBubbled ? 1 : 0, distracted: mods.startDistracted ? 1 : 0,
+    hopCalm: mods.counterBellCalm / 4, friends: friends > 0,
   };
 }
 
@@ -37,6 +53,9 @@ export function arenaCue(event: ArenaEvent): SoundCue | null {
     case "pulse-dodge": return "mole-whiff";
     case "pulse-hit": return "battle-miss";
     case "second-wind": return "battle-start";
+    case "sparkle": return "comet-star";
+    case "bubble-pop": case "pulse-pop": return "mole-boop";
+    case "rescue": return "battle-recover";
     case "denied": return "choice-move";
     default: return null;
   }

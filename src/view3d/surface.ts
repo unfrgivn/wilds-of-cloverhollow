@@ -3,6 +3,7 @@ import { createCameraRig } from "../scene/stage.js";
 import { createWoolPipeline } from "../wool/frame.js";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
+import { mountArenaDeck } from "./arena-deck-hud";
 import { mountArenaHud } from "./arena-hud";
 import { arenaTip } from "./arena-rules";
 import { createCampaignControls } from "./controls";
@@ -43,8 +44,10 @@ export async function mountThreeGame(): Promise<GameSurface> {
   resize(); window.addEventListener("resize", resize);
 
   const skipDraw = query.has("no-render");
+  // Before the shared controls: in a fight the cards hear their keys first.
+  const deck = mountArenaDeck(root);
   const rig = createCameraRig(); const controls = createCampaignControls(rig);
-  const arena = createArenaBridge(controls.arena); const hud = mountArenaHud(root);
+  const arena = createArenaBridge(controls.arena, deck.take); const hud = mountArenaHud(root);
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
   let view: ThreeView | null = null;
@@ -73,7 +76,8 @@ export async function mountThreeGame(): Promise<GameSurface> {
         renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
         present: (scene) => { shown = scene; },
         onArena: (fight, state) => {
-          controls.setBattle(fight !== null); hud.render(world, state, fight);
+          controls.setBattle(fight !== null);
+          hud.render(world, state, fight, deck.render(arena.hand(), fight));
         },
       });
       const current = view;
@@ -89,6 +93,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
           draw: () => ({ ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats() }),
           puzzles: () => current.active()?.puzzles?.info() ?? null,
           fight: () => arena.view(),
+          hand: () => arena.hand(),
           sight: () => {
             const scene = current.active(); return scene === null ? null : sightOf(scene, camera);
           },

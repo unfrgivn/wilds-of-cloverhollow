@@ -1,0 +1,180 @@
+import "./arena-deck.css";
+import type { ArenaView } from "../scene/story-arena.js";
+import type { Hand } from "./arena-bridge";
+import { NO_PRESSES, pickSnack, SNACK_WAIT, type DeckPresses } from "./arena-deck";
+import { createLessons } from "./arena-teach";
+
+export type DeckHud = {
+  /** The presses since the last tick, and then forgotten. */
+  take: () => DeckPresses;
+  /** Draws the cards; returns the line to teach, if there is one. */
+  render: (hand: Hand | null, fight: ArenaView | null) => string | null;
+};
+
+const FRIEND_KEYS = ["Digit1", "Digit2", "Digit3"];
+
+function pressFor(code: string): Partial<DeckPresses> | null {
+  const friend = FRIEND_KEYS.indexOf(code);
+  if (friend >= 0) return { friend };
+  switch (code) {
+    case "Digit4": return { snack: true };
+    case "Tab": return { nextSnack: true };
+    case "KeyL": return { song: true };
+    case "KeyF": return { flute: true };
+    case "KeyR": return { lasso: true };
+    default: return null;
+  }
+}
+
+type Card = {
+  root: HTMLElement; button: HTMLButtonElement; title: HTMLElement; detail: HTMLElement;
+  key: HTMLElement;
+};
+type Face = {
+  title: string; detail: string; key: string; ready: number; glow?: boolean; off?: boolean;
+  heart?: boolean; hidden?: boolean;
+};
+
+const element = <K extends keyof HTMLElementTagNameMap>(
+  tag: K, name: string, parent: HTMLElement,
+): HTMLElementTagNameMap[K] => {
+  const made = document.createElement(tag); made.className = name; parent.append(made);
+  return made;
+};
+const say = (node: HTMLElement, text: string): void => {
+  if (node.textContent !== text) node.textContent = text;
+};
+
+/**
+ * Friends, snacks, helpers and the song chip: small paper cards with their own keys and taps.
+ * Mount before the shared controls, so Tab and the digits are heard first during a fight.
+ */
+export function mountArenaDeck(host: HTMLElement): DeckHud {
+  let queued: DeckPresses = NO_PRESSES; let shown = false;
+  const lessons = createLessons();
+  const press = (more: Partial<DeckPresses>): void => {
+    queued = { ...queued, ...more };
+    if (more.friend !== undefined) lessons.learned("friend");
+    if (more.snack === true) lessons.learned("snack");
+    if (more.song === true) lessons.learned("song");
+    if (more.flute === true) lessons.learned("flute");
+    if (more.lasso === true) lessons.learned("lasso");
+  };
+  window.addEventListener("keydown", (event) => {
+    if (!shown || event.ctrlKey || event.metaKey || event.altKey) return;
+    // Typing in a form is typing, not playing.
+    if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
+    const pressed = pressFor(event.code);
+    if (pressed === null) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (!event.repeat) press(pressed);
+  }, { capture: true });
+
+  const deck = element("section", "arena-deck", host);
+  deck.hidden = true; deck.setAttribute("aria-label", "Friends and snacks");
+  const onTap = (button: HTMLButtonElement, more: () => Partial<DeckPresses>): void => {
+    // Act as the finger lands: the other thumb may still be holding Attack.
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault(); event.stopPropagation(); press(more());
+    });
+    button.addEventListener("click", (event) => { if (event.detail === 0) press(more()); });
+  };
+  const card = (kind: string, more: () => Partial<DeckPresses>): Card => {
+    const root = element("div", `deck-card deck-${kind}`, deck);
+    const button = element("button", "deck-face", root);
+    button.type = "button"; onTap(button, more);
+    const title = element("span", "deck-title", button);
+    const detail = element("span", "deck-detail", button);
+    const key = element("span", "deck-key", button);
+    return { root, button, title, detail, key };
+  };
+  const chip = card("song", () => ({ song: true }));
+  const friends = FRIEND_KEYS.map((_, index) => card("friend", () => ({ friend: index })));
+  const snack = card("snack", () => ({ snack: true }));
+  const swap = element("button", "deck-swap", snack.root);
+  swap.type = "button";
+  swap.textContent = "⇄"; swap.setAttribute("aria-label", "Choose another snack");
+  onTap(swap, () => ({ nextSnack: true }));
+  const flute = card("flute", () => ({ flute: true }));
+  const lasso = card("lasso", () => ({ lasso: true }));
+  const stars = element("div", "deck-sparkles", deck);
+  const pips = [0, 1, 2].map(() => element("span", "deck-sparkle", stars));
+  const feeling = element("div", "deck-feeling", host); feeling.hidden = true;
+
+  const show = (into: Card, face: Face): void => {
+    into.root.hidden = face.hidden === true;
+    if (into.root.hidden) return;
+    say(into.title, face.title); say(into.detail, face.detail); say(into.key, face.key);
+    into.button.style.setProperty("--ready", String(Math.round(face.ready * 100)));
+    into.root.classList.toggle("is-ready", face.ready >= 1 && face.off !== true);
+    into.root.classList.toggle("is-glow", face.glow === true);
+    into.root.classList.toggle("is-off", face.off === true);
+    into.root.classList.toggle("is-favourite", face.heart === true);
+    into.button.setAttribute("aria-label", `${face.title}: ${face.detail}` +
+      (face.glow === true ? ", suits how it feels" : ""));
+  };
+  const hide = (): null => {
+    shown = false; deck.hidden = true; feeling.hidden = true; queued = NO_PRESSES;
+    delete document.documentElement.dataset.deck;
+    return null;
+  };
+
+  return {
+    take: () => { const taken = queued; queued = NO_PRESSES; return taken; },
+    render: (hand, fight) => {
+      if (hand === null || fight === null) return hide();
+      const { kit, deck: state, snacks } = hand;
+      shown = true; deck.hidden = false; document.documentElement.dataset.deck = "on";
+      const touch = document.documentElement.dataset.touch === "on";
+      const wants = state.feeling?.answer;
+      const together = kit.together !== null && fight.sparkle >= 3;
+      const sung = kit.songs[state.song];
+      show(chip, {
+        hidden: sung === undefined || (kit.songs.length < 2 && !together),
+        title: together ? "Together!" : sung?.label ?? "",
+        detail: together ? "everyone sings"
+          : `${"★".repeat(sung?.cost ?? 1)} ${sung?.line ?? ""}`,
+        key: touch ? "" : together ? "K" : "L", ready: fight.charge >= (sung?.cost ?? 1) ||
+          together ? 1 : fight.charge / (sung?.cost ?? 1),
+        glow: together || (wants !== undefined && sung?.answers === wants),
+      });
+      chip.root.classList.toggle("is-together", together);
+      friends.forEach((into, index) => {
+        const friend = kit.friends[index]; const own = state.friends[index];
+        const move = friend?.moves.find((item) => item.id === own?.offer);
+        show(into, {
+          hidden: friend === undefined, title: friend?.name ?? "",
+          detail: move?.label ?? "soon", key: touch ? "" : String(index + 1),
+          ready: own === undefined || own.wait === 0 ? 1 : 1 - own.wait / own.total,
+          glow: move !== undefined && wants !== undefined && move.answers === wants,
+        });
+      });
+      const treat = pickSnack(snacks, state.snack);
+      show(snack, {
+        hidden: treat === null, title: treat?.name ?? "", detail: `×${treat?.count ?? 0}`,
+        key: touch ? "" : "4", ready: 1 - state.snackWait / SNACK_WAIT,
+        glow: wants === "snack", heart: treat?.favourite === true,
+      });
+      swap.hidden = snacks.length < 2;
+      show(flute, {
+        hidden: kit.flute === null, title: "Flute", detail: kit.flute?.label ?? "",
+        key: touch ? "" : "F", ready: state.fluteWait > 0 ? 0 : 1,
+        off: state.fluteUses >= (kit.flute?.uses ?? 0),
+      });
+      show(lasso, {
+        hidden: kit.lasso === null, title: "Lasso", detail: "pop a ring",
+        key: touch ? "" : "R", ready: 1, off: state.lassoUsed,
+      });
+      stars.hidden = kit.together === null || (fight.sparkle === 0 && kit.feelings.length === 0);
+      pips.forEach((pip, index) => pip.classList.toggle("is-lit", index < fight.sparkle));
+      stars.setAttribute("aria-label", `${fight.sparkle} of 3 Together sparkles`);
+      feeling.hidden = state.feeling === null;
+      if (state.feeling !== null) {
+        say(feeling, state.feeling.label);
+        feeling.style.left = `${Math.round(fight.head.x * 1000) / 10}%`;
+        feeling.style.top = `${Math.round(fight.head.y * 1000) / 10}%`;
+      }
+      return lessons.next(hand, fight, touch, performance.now() / 1000);
+    },
+  };
+}

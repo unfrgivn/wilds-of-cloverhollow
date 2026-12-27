@@ -6,11 +6,11 @@
   margin-top: 8px;
   padding: 6px 9px 7px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left-width: 4px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f9eec9 100%);
-  box-shadow: inset 0 0 0 1px #fffaf0, 0 1px 0 #47321f22;
+  border-radius: var(--corner, 12px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f9eec9 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf0, 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   user-select: none;
   -webkit-user-select: none;
@@ -18,19 +18,19 @@
 }
 
 .journal-field-extra-plaque.is-fish {
-  background: linear-gradient(180deg, #f3fbff 0%, #ddf1fa 100%);
+  background: linear-gradient(180deg, #f3fbff var(--blend, 0%), #ddf1fa 100%);
 }
 
 .journal-field-extra-plaque.is-encore {
-  background: linear-gradient(180deg, #faf6ff 0%, #ebe1fa 100%);
+  background: linear-gradient(180deg, #faf6ff var(--blend, 0%), #ebe1fa 100%);
 }
 
 .journal-field-extra-plaque.is-prize {
-  background: linear-gradient(180deg, #fff6f9 0%, #fae3ec 100%);
+  background: linear-gradient(180deg, #fff6f9 var(--blend, 0%), #fae3ec 100%);
 }
 
 .journal-field-extra-plaque.is-critter {
-  background: linear-gradient(180deg, #f4fbf3 0%, #dff2dd 100%);
+  background: linear-gradient(180deg, #f4fbf3 var(--blend, 0%), #dff2dd 100%);
 }
 .journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden])) {
   width: min(588px, calc(100% - 20px)); padding: 9px 48px 9px 14px;
@@ -55,8 +55,8 @@
 }
 
 .journal-field-extra-plaque.is-complete {
-  background: linear-gradient(180deg, #fff9d8 0%, #fae28c 100%);
-  box-shadow: inset 0 0 0 1px #d9a028, 0 1px 0 #47321f2e;
+  background: linear-gradient(180deg, #fff9d8 var(--blend, 0%), #fae28c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #d9a028, 0 var(--lift, 1px) 0 #47321f2e;
 }
 
 .journal-field-extra-plaque:focus-visible {
@@ -70,11 +70,11 @@
 
 .journal-field-extra-dot {
   width: 8px; height: 8px; flex: 0 0 auto; box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink); border-radius: 50%; background: #49a8c9;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: 50%; background: #49a8c9;
 }
 
 .journal-field-extra-eyebrow {
-  color: #5a4028; font-size: 9.5px; font-weight: 900; letter-spacing: 0.07em;
+  color: var(--ink-soft, #5a4028); font-size: 9.5px; font-weight: 900; letter-spacing: 0.07em;
   line-height: 1.2; text-transform: uppercase;
 }
 
@@ -89,13 +89,13 @@
 
 .journal-field-extra-badge {
   display: inline-flex; align-items: center; padding: 1px 8px;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px; background: #fffaf2;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px); background: var(--card, #fffaf2);
   color: var(--sticker-ink); font-size: 10.5px; font-weight: 800; line-height: 1.25;
   white-space: nowrap;
 }
 
 .journal-field-extra-plaque.is-complete .journal-field-extra-badge {
-  background: #fffdf4; border-color: #9e6b14;
+  background: var(--card, #fffdf4); border-color: #9e6b14;
 }
 
 .journal-field-extra-summary {
@@ -108,8 +108,8 @@
 }
 
 .journal-field-extra-meter {
-  height: 6px; margin-top: 6px; border-radius: 999px;
-  border: 1.5px solid #47321f55; background: rgba(255, 252, 244, 0.85);
+  height: 6px; margin-top: 6px; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #47321f55); background: rgba(255, 252, 244, 0.85);
   overflow: hidden; box-sizing: border-box;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .journal-field-extra-fill {
-  display: block; height: 100%; width: 0%; border-radius: 999px;
+  display: block; height: 100%; width: 0%; border-radius: var(--corner, 999px);
   transition: width 180ms ease-out;
 }
 

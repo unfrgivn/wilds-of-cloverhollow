@@ -50,7 +50,7 @@
   height: calc(var(--stick-radius) * 2);
   left: calc(20px + var(--safe-left));
   bottom: calc(20px + var(--safe-bottom));
-  border: 3px solid #513b32;
+  border: 3px solid var(--edge, #513b32);
   border-radius: 50%;
   background: #fff4d6aa;
   box-shadow: 0 4px 8px #513b3240;
@@ -63,7 +63,7 @@
 .touch-stick-knob {
   width: 44px;
   height: 44px;
-  border: 2.5px solid #513b32;
+  border: 2.5px solid var(--edge, #513b32);
   border-radius: 50%;
   background: #fff4d6ee;
   box-shadow: 0 3px 6px #513b3240;
@@ -92,7 +92,7 @@
 }
 
 .touch-button {
-  border: 3px solid #513b32;
+  border: 3px solid var(--edge, #513b32);
   border-radius: 50%;
   color: #513b32;
   background: #fff4d6dd;
@@ -328,8 +328,8 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  border: 3px solid #513b32;
-  border-radius: 999px;
+  border: 3px solid var(--edge, #513b32);
+  border-radius: var(--corner, 999px);
   color: #513b32;
   background: #fff4d6ee;
   box-shadow: 0 4px 8px #513b3240;
@@ -506,7 +506,7 @@
 .photo-touch-frame[data-frame="meadow"] {
   background: #e1f2d5;
   box-shadow:
-    inset 0 0 0 2px #7cb87a,
+    inset 0 0 0 var(--inlay, 2px) #7cb87a,
     0 4px 0 #47321f28,
     0 6px 12px #47321f24;
 }
@@ -519,7 +519,7 @@
 .photo-touch-frame[data-frame="starlight"] {
   background: #2c2e54;
   box-shadow:
-    inset 0 0 0 2px #f5d87e,
+    inset 0 0 0 var(--inlay, 2px) #f5d87e,
     0 4px 0 #47321f28,
     0 6px 12px #47321f24;
 }
@@ -541,7 +541,7 @@
 .photo-touch-frame[data-frame="seaside"] {
   background: #d8f1fa;
   box-shadow:
-    inset 0 0 0 2px #e89886,
+    inset 0 0 0 var(--inlay, 2px) #e89886,
     0 4px 0 #47321f28,
     0 6px 12px #47321f24;
 }
@@ -571,7 +571,7 @@
 }
 .photo-touch-stamp[data-stamp="clover"] {
   background: #e3f4db;
-  box-shadow: inset 0 0 0 2px #6b9e56, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #6b9e56, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
 }
 .photo-touch-stamp[data-stamp="clover"] .photo-stamp-icon-inner {
   fill: #e3f4db;
@@ -582,7 +582,7 @@
 }
 .photo-touch-stamp[data-stamp="paw"] {
   background: #ffeadc;
-  box-shadow: inset 0 0 0 2px #e58963, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #e58963, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
 }
 .photo-touch-stamp[data-stamp="paw"] .photo-stamp-icon-inner {
   fill: #ffeadc;
@@ -593,7 +593,7 @@
 }
 .photo-touch-stamp[data-stamp="star"] {
   background: #fff3c4;
-  box-shadow: inset 0 0 0 2px #e2b23b, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #e2b23b, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
 }
 .photo-touch-stamp[data-stamp="star"] .photo-stamp-icon-inner {
   fill: #fff3c4;
@@ -604,7 +604,7 @@
 }
 .photo-touch-stamp[data-stamp="music"] {
   background: #efe8ff;
-  box-shadow: inset 0 0 0 2px #8f75d1, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #8f75d1, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
 }
 .photo-touch-stamp[data-stamp="music"] .photo-stamp-icon-inner {
   fill: #efe8ff;
@@ -652,7 +652,7 @@
 :root[data-active-weather]:not([data-active-weather="clear"]) .photo-touch-weather {
   background: #fff3c4;
   box-shadow:
-    inset 0 0 0 2px #fffdf7,
+    inset 0 0 0 var(--inlay, 2px) #fffdf7,
     0 4px 0 #47321f28,
     0 6px 12px #47321f24;
 }

@@ -8,8 +8,8 @@
 .journal-puzzle-filter {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 24px; padding: 2px 9px; box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
-  background: #fffaf2; color: #5a4028;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2); color: var(--ink-soft, #5a4028);
   font: 900 10px/1.2 var(--sticker-font); font-variant-numeric: tabular-nums;
   white-space: nowrap; cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -17,8 +17,8 @@
 }
 
 .journal-puzzle-filter[aria-pressed="true"] {
-  background: linear-gradient(180deg, #effae6 0%, #c9e8b8 100%);
-  box-shadow: inset 0 0 0 1px #fffdf8, 0 1px 0 #47321f28;
+  background: linear-gradient(180deg, #effae6 var(--blend, 0%), #c9e8b8 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffdf8, 0 var(--lift, 1px) 0 #47321f28;
   color: var(--sticker-ink);
 }
 
@@ -30,8 +30,8 @@
 
 .journal-puzzle-empty {
   grid-column: 1 / -1; margin: 4px 0; padding: 18px 14px;
-  border: 1.5px dashed #47321f66; border-radius: 14px;
-  background: #fffaf2; color: #5a4028;
+  border: 1.5px dashed var(--stitch, #47321f66); border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf2); color: var(--ink-soft, #5a4028);
   font-size: 11.5px; font-weight: 800; line-height: 1.35; text-align: center;
 }
 
@@ -42,7 +42,7 @@
 
 .journal-puzzle-card {
   display: flex; flex-direction: column; gap: 4px; min-width: 0;
-  box-sizing: border-box; padding: 7px 10px; border-radius: 13px;
+  box-sizing: border-box; padding: 7px 10px; border-radius: var(--corner, 13px);
   color: var(--sticker-ink); touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: transform 110ms ease-out, box-shadow 110ms ease-out;
@@ -51,16 +51,16 @@
 .journal-puzzle-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .journal-puzzle-card.is-solved {
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left: 5px solid var(--puzzle-accent, #7ec47f);
-  background: linear-gradient(180deg, #fffef8 0%, #e7f4dd 100%);
-  box-shadow: inset 0 0 0 1px #fffaf0, 0 2px 0 #47321f24;
+  background: linear-gradient(180deg, #fffef8 var(--blend, 0%), #e7f4dd 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf0, 0 var(--lift, 2px) 0 #47321f24;
 }
 
 .journal-puzzle-card.is-unsolved {
-  border: 1.5px dashed #47321f77;
+  border: 1.5px dashed var(--stitch, #47321f77);
   border-left: 5px solid var(--puzzle-accent, #7ec47f);
-  background: #f4ecda; color: #5a4028;
+  background: var(--card, #f4ecda); color: var(--ink-soft, #5a4028);
 }
 
 .journal-puzzle-title {
@@ -68,7 +68,7 @@
   color: var(--sticker-ink); font-size: 11.4px; font-weight: 900; line-height: 1.2;
 }
 
-.journal-puzzle-card.is-unsolved .journal-puzzle-title { color: #5a4028; }
+.journal-puzzle-card.is-unsolved .journal-puzzle-title { color: var(--ink-soft, #5a4028); }
 
 .journal-puzzle-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0;
@@ -77,7 +77,7 @@
 .journal-puzzle-area {
   display: inline-flex; align-items: center; max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  padding: 1px 7px; border: 1.2px solid #47321f58; border-radius: 999px;
+  padding: 1px 7px; border: 1.2px solid var(--edge, #47321f58); border-radius: var(--corner, 999px);
   background: color-mix(in srgb, var(--puzzle-accent, #7ec47f) 28%, #fffaf0);
   color: var(--sticker-ink); font-size: 9px; font-weight: 800; line-height: 1.25;
 }
@@ -86,17 +86,17 @@
 
 .journal-puzzle-chip {
   display: inline-flex; align-items: center; padding: 1.5px 6.5px;
-  border: 1.2px solid #4f7d3d; border-radius: 999px;
+  border: 1.2px solid #4f7d3d; border-radius: var(--corner, 999px);
   background: #f5fbf0; color: var(--sticker-ink);
   font-size: 8.8px; font-weight: 800; line-height: 1.22; white-space: nowrap;
 }
 
 .journal-puzzle-card.is-unsolved .journal-puzzle-chip {
-  border-style: dashed; border-color: #47321f66; background: #fbf4e3; color: #5a4028;
+  border-style: dashed; border-color: #47321f66; background: #fbf4e3; color: var(--ink-soft, #5a4028);
 }
 
 .journal-puzzle-reward {
-  margin: 1px 0 0; color: #5b4027; font-size: 9.3px; font-weight: 800; line-height: 1.22;
+  margin: 1px 0 0; color: var(--ink-soft, #5b4027); font-size: 9.3px; font-weight: 800; line-height: 1.22;
 }
 
 .journal-puzzle-card.is-solved .journal-puzzle-reward { color: var(--sticker-ink); }
@@ -104,11 +104,11 @@
 @media (hover: hover) and (pointer: fine) {
   .journal-puzzle-filter:hover { background: #eef7e4; transform: translateY(-1px); }
   .journal-puzzle-filter[aria-pressed="true"]:hover {
-    background: linear-gradient(180deg, #f3fceb 0%, #bfe2ac 100%);
+    background: linear-gradient(180deg, #f3fceb var(--blend, 0%), #bfe2ac 100%);
   }
   .journal-puzzle-card:hover {
     transform: translateY(-1px);
-    box-shadow: inset 0 0 0 1px #fffaf0, 0 3px 0 #47321f2e;
+    box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf0, 0 3px 0 #47321f2e;
   }
 }
 
@@ -129,7 +129,7 @@
   .journal-puzzle-filters { gap: 4px; }
   .journal-puzzle-filter { min-height: 22px; padding: 1.5px 7.5px; font-size: 9px; }
   .journal-chronicle-grid[data-view="puzzles"] { gap: 5px; padding-top: 4px; }
-  .journal-puzzle-card { gap: 3px; padding: 5px 8px; border-radius: 11px; }
+  .journal-puzzle-card { gap: 3px; padding: 5px 8px; border-radius: var(--corner, 11px); }
   .journal-puzzle-title { font-size: 10.2px; }
   .journal-puzzle-area { padding: 0.5px 6px; font-size: 8.2px; }
   .journal-puzzle-chips { gap: 3px; }

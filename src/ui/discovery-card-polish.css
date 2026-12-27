@@ -4,8 +4,8 @@
   width: 100%;
   height: 6px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   overflow: hidden;
   background-color: #f3ead4;
   background: color-mix(in srgb, var(--disc-accent, #6b9e56) 18%, #fffdf7);

@@ -9,7 +9,7 @@
   width: 24px;
   height: 24px;
   box-sizing: border-box;
-  border: 1.8px solid #47321f;
+  border: 1.8px solid var(--edge, #47321f);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff9d6 0%, #ffe98a 72%, #f5cb5c 100%);
   box-shadow: 0 0 0 2px #fffdf7, 0 2px 4px #47321f55;
@@ -31,9 +31,9 @@
 
 .journal-atlas-objectives .journal-atlas-objective.is-story-objective {
   padding: 2.5px 6px;
-  background: linear-gradient(180deg, #fff6cf 0%, #ffe98a 100%);
-  border: 1px solid #c9942a;
-  color: #47321f;
+  background: linear-gradient(180deg, #fff6cf var(--blend, 0%), #ffe98a 100%);
+  border: 1px solid var(--edge, #c9942a);
+  color: var(--ink-soft, #47321f);
   box-shadow: inset 0 1px 0 #fffdf7;
   overflow-wrap: anywhere;
 }

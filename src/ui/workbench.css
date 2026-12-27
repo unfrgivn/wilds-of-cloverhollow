@@ -40,9 +40,9 @@
   max-height: min(676px, calc(100vh - 24px - var(--safe-top, 0px) - var(--safe-bottom, 0px)));
   box-sizing: border-box;
   border: 6px solid var(--sticker-rim);
-  border-radius: 22px;
-  outline: 2.5px solid var(--sticker-ink);
-  background: linear-gradient(180deg, #fffdf6 0%, var(--sticker-paper) 100%);
+  border-radius: var(--corner, 22px);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), var(--sticker-paper) 100%);
   box-shadow: var(--sticker-shadow), inset 0 0 0 2px var(--sticker-border);
   overflow: hidden;
   animation: workbench-pop 150ms cubic-bezier(0.22, 1.24, 0.36, 1);
@@ -50,7 +50,7 @@
 
 .workbench-modal:focus,
 .workbench-modal:focus-visible {
-  outline: 2.5px solid var(--sticker-ink);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
 }
 
 .workbench-status {
@@ -93,8 +93,8 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 11px 16px 9px;
-  border-bottom: 2px solid #e6dbc0;
-  background: linear-gradient(180deg, #fffdf8 0%, #f8eed7 100%);
+  border-bottom: 2px solid var(--edge, #e6dbc0);
+  background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #f8eed7 100%);
 }
 
 .workbench-header-brand {
@@ -136,8 +136,8 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border-radius: 999px;
-  border: 1.5px solid #cbb996;
+  border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #cbb996);
   background: #fff9ea;
   font-size: 12px;
   font-weight: 700;
@@ -157,8 +157,8 @@
   min-width: 44px;
   min-height: 44px;
   padding: 6px 14px;
-  border-radius: 999px;
-  border: 2px solid var(--sticker-ink);
+  border-radius: var(--corner, 999px);
+  border: 2px solid var(--edge, var(--sticker-ink));
   background: #fff8e7;
   color: var(--sticker-ink);
   font-family: inherit;
@@ -183,8 +183,8 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px 16px;
-  border-bottom: 1.5px dashed #d6c5a3;
-  background: #fbf3df;
+  border-bottom: 1.5px dashed var(--stitch, #d6c5a3);
+  background: var(--card, #fbf3df);
 }
 
 .workbench-tabs {
@@ -196,9 +196,9 @@
 .workbench-tab {
   min-height: 44px;
   padding: 6px 14px;
-  border-radius: 14px;
-  border: 2px solid #b59d78;
-  background: #fffaf0;
+  border-radius: var(--corner, 14px);
+  border: 2px solid var(--edge, #b59d78);
+  background: var(--card, #fffaf0);
   color: var(--sticker-ink);
   font-family: inherit;
   font-size: 13px;
@@ -211,7 +211,7 @@
 
 .workbench-tab.is-active {
   border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #ffeaa8 0%, #f6cf68 100%);
+  background: linear-gradient(180deg, #ffeaa8 var(--blend, 0%), #f6cf68 100%);
   box-shadow: 0 2px 0 #c99a32;
 }
 
@@ -232,9 +232,9 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 999px;
-  border: 1.5px solid #cbb996;
-  background: #fffdf7;
+  border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #cbb996);
+  background: var(--card, #fffdf7);
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -243,15 +243,15 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  border: 1.2px solid var(--sticker-ink);
+  border: 1.2px solid var(--edge, var(--sticker-ink));
   flex-shrink: 0;
 }
 
 .workbench-toast {
   margin: 0 16px;
   padding: 7px 12px;
-  border-radius: 12px;
-  border: 1.5px solid #6b9e6c;
+  border-radius: var(--corner, 12px);
+  border: 1.5px solid var(--edge, #6b9e6c);
   background: #ebf9e8;
   color: #2c4c2e;
   font-size: 12.5px;
@@ -275,11 +275,11 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: 5px 9px 5px 12px;
-  border-radius: 999px;
-  border: 2px solid #5a9ec4;
-  outline: 1.5px solid var(--sticker-ink);
-  background: linear-gradient(180deg, #eefaff 0%, #d4f0fc 100%);
-  box-shadow: 0 2px 0 rgba(71, 50, 31, 0.14), inset 0 0 0 1.5px #fffdf8;
+  border-radius: var(--corner, 999px);
+  border: 2px solid var(--edge, #5a9ec4);
+  outline: 1.5px solid var(--edge, var(--sticker-ink));
+  background: linear-gradient(180deg, #eefaff var(--blend, 0%), #d4f0fc 100%);
+  box-shadow: 0 2px 0 rgba(71, 50, 31, 0.14), inset 0 0 0 var(--inlay, 1.5px) #fffdf8;
   color: #214962;
   font-size: 12px;
   font-weight: 800;
@@ -307,20 +307,20 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 16px;
-  border: 2px solid #cbb793;
+  border-radius: var(--corner, 16px);
+  border: 2px solid var(--edge, #cbb793);
   background: #fffcf4;
   box-shadow: 0 2px 0 rgba(71, 50, 31, 0.08);
 }
 
 .workbench-card.is-blooming {
   border-color: #d69c2f;
-  background: linear-gradient(180deg, #fffdf0 0%, #fff4cf 100%);
+  background: linear-gradient(180deg, #fffdf0 var(--blend, 0%), #fff4cf 100%);
 }
 
 .workbench-card.is-mastered {
   border-color: #7c68bf;
-  background: linear-gradient(180deg, #fcfaff 0%, #f1ebff 100%);
+  background: linear-gradient(180deg, #fcfaff var(--blend, 0%), #f1ebff 100%);
 }
 
 .workbench-bed-top {
@@ -333,8 +333,8 @@
   width: 68px;
   height: 68px;
   flex-shrink: 0;
-  border-radius: 12px;
-  border: 1.5px dashed #d3c2a1;
+  border-radius: var(--corner, 12px);
+  border: 1.5px dashed var(--stitch, #d3c2a1);
   background-color: #f8efd9;
   background-repeat: no-repeat;
 }
@@ -364,8 +364,8 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.5px solid #b8a37f;
+  border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #b8a37f);
   background: #f8efd8;
   font-size: 11px;
   font-weight: 800;
@@ -404,7 +404,7 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   background: #efe3c6;
 }
 
@@ -426,8 +426,8 @@
 .workbench-btn {
   min-height: 44px;
   padding: 7px 12px;
-  border-radius: 12px;
-  border: 2px solid var(--sticker-ink);
+  border-radius: var(--corner, 12px);
+  border: 2px solid var(--edge, var(--sticker-ink));
   background: #fff8e4;
   color: var(--sticker-ink);
   font-family: inherit;
@@ -460,11 +460,11 @@
 }
 
 .workbench-btn--primary {
-  background: linear-gradient(180deg, #ffe796 0%, #f4c652 100%);
+  background: linear-gradient(180deg, #ffe796 var(--blend, 0%), #f4c652 100%);
 }
 
 .workbench-btn--water {
-  background: linear-gradient(180deg, #ddf6ff 0%, #a9e2f8 100%);
+  background: linear-gradient(180deg, #ddf6ff var(--blend, 0%), #a9e2f8 100%);
 }
 
 .workbench-btn:disabled {
@@ -477,8 +477,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 16px;
-  border: 1.5px dashed #cbb793;
+  border-radius: var(--corner, 16px);
+  border: 1.5px dashed var(--stitch, #cbb793);
   background: #fdf6e4;
 }
 
@@ -507,9 +507,9 @@
   flex-direction: column;
   gap: 5px;
   padding: 8px 9px;
-  border-radius: 12px;
-  border: 1.5px solid #cbb793;
-  background: #fffdf7;
+  border-radius: var(--corner, 12px);
+  border: 1.5px solid var(--edge, #cbb793);
+  background: var(--card, #fffdf7);
 }
 
 .workbench-snack-grid {
@@ -533,7 +533,7 @@
 
 .workbench-stat-pill {
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   border: 1.2px solid #75b37b;
   background: #e9f8e8;
   font-size: 11px;
@@ -543,7 +543,7 @@
 
 .workbench-cost-chip {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   border: 1.2px solid #b8a37f;
   background: #f6ebd1;
   font-size: 11px;
@@ -583,7 +583,7 @@
   .workbench-modal {
     max-height: calc(100vh - 12px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
     border-width: 4px;
-    border-radius: 16px;
+    border-radius: var(--corner, 16px);
   }
 
   .workbench-header {
@@ -639,7 +639,7 @@
   .workbench-card {
     padding: 7px 9px;
     gap: 5px;
-    border-radius: 13px;
+    border-radius: var(--corner, 13px);
   }
 
   .workbench-card-title {

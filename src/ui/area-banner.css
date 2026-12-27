@@ -17,8 +17,8 @@
   max-width: min(460px, calc(100vw - 220px));
   padding: 8px 20px 10px;
   border: 4px solid var(--sticker-rim);
-  border-radius: 16px 20px 15px 19px;
-  outline: 2px solid var(--sticker-ink);
+  border-radius: var(--corner, 16px 20px 15px 19px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow), inset 0 0 0 2px var(--sticker-border);
   color: var(--sticker-ink);
@@ -36,8 +36,8 @@
   content: "";
   position: absolute;
   inset: 4px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 10px 14px 10px 13px;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 10px 14px 10px 13px);
   opacity: 0.3;
   pointer-events: none;
 }

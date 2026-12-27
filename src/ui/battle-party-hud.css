@@ -35,8 +35,8 @@
   width: 132px;
   padding: 4px 6px 5px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 13px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -186,8 +186,8 @@
   flex: 0 0 auto;
   margin-left: auto;
   padding: 0.5px 4px;
-  border: 1.5px solid #962626;
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, #962626);
+  border-radius: var(--corner, 999px);
   background: #e25555;
   color: #fffdf7;
   font-size: 8px;
@@ -215,8 +215,8 @@
   transform: none;
   display: inline-block;
   padding: 0.5px 5px;
-  border: 1.5px solid #7c6776;
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, #7c6776);
+  border-radius: var(--corner, 999px);
   background: #e9d9e4;
   color: var(--sticker-ink);
   font-size: 8.5px;
@@ -231,8 +231,8 @@
 .battle-portraits .battle-portrait-stat.is-en {
   display: inline-block;
   padding: 0.5px 4px;
-  border: 1px solid #c9a74c;
-  border-radius: 999px;
+  border: 1px solid var(--edge, #c9a74c);
+  border-radius: var(--corner, 999px);
   background: #fae7a7;
   color: var(--sticker-ink);
   font-size: 8.5px;
@@ -293,8 +293,8 @@
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
 }
 .battle-party-bar.is-hp {
   height: 7px;
@@ -311,23 +311,23 @@
 .battle-party-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   transition: width 160ms ease-out, background-color 140ms ease-out;
 }
 .battle-portrait[data-health-state="ok"] .battle-party-bar.is-hp .battle-party-bar-fill {
-  background: linear-gradient(180deg, #82c85e 0%, #5da13d 100%);
+  background: linear-gradient(180deg, #82c85e var(--blend, 0%), #5da13d 100%);
 }
 .battle-portrait[data-health-state="caution"] .battle-party-bar.is-hp .battle-party-bar-fill {
-  background: linear-gradient(180deg, #f0b84a 0%, #da9222 100%);
+  background: linear-gradient(180deg, #f0b84a var(--blend, 0%), #da9222 100%);
 }
 .battle-portrait[data-health-state="danger"] .battle-party-bar.is-hp .battle-party-bar-fill {
-  background: linear-gradient(180deg, #f06d6d 0%, #d44242 100%);
+  background: linear-gradient(180deg, #f06d6d var(--blend, 0%), #d44242 100%);
 }
 .battle-portrait[data-health-state="resting"] .battle-party-bar.is-hp .battle-party-bar-fill {
   background: #b9aeb5;
 }
 .battle-party-bar.is-mp .battle-party-bar-fill {
-  background: linear-gradient(180deg, #6ba1f7 0%, #3d76d8 100%);
+  background: linear-gradient(180deg, #6ba1f7 var(--blend, 0%), #3d76d8 100%);
 }
 .battle-portrait[data-health-state="resting"] .battle-party-bar.is-mp .battle-party-bar-fill {
   background: #92a6c9;

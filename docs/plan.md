@@ -20906,3 +20906,31 @@ Sound follow-ups from Milestone 37:
   `touch-play.spec.ts` covers the same ground in Chromium and WebKit.
 - Known: iPadOS draws its status bar above the game although the app asks for it hidden.
   It clears the HUD. Frame rate and heat on real devices are untested.
+
+## Milestone 668: Paper-Pop Speech, Labels, Goal and Battle Display in the 3D Game
+- The owner chose cut-paper pop for the interface and bare counters for status, with
+  cartoon faces kept to the journal (`art/review/ui-options-*.jpg`, 2026-12-27).
+- Speech balloons sit beside whoever talks and avoid faces; answers, prompts, passing
+  remarks, the next-stop tab, the battle display and thumb buttons share one cut-paper
+  style. A passing remark gives way to a prompt it would cover.
+- Assumption: `classic.html` keeps the old stickers, since it is only for development.
+- Next: journal, then shops, map, toasts, title and arcade.
+- Evidence: `tests/unit/world/balloon-layout.test.ts`, the breakfast choice with real
+  keys in `tests/e2e/game-entry.spec.ts`, `play-check.mjs route`, and
+  `art/review/pop-ui-desktop.jpg` and `pop-ui-phone.jpg`.
+
+## Milestone 669: Paper-Pop Menus and Townsfolk Who Match Their Art
+- The journal, albums, map, shops, save slots, dream shrine, title, notices, photo mode,
+  minigame score chips and the discovery, travel, flute and credits cards follow the
+  cut-paper look in the 3D game (`src/view3d/pop-menus.css`). Menus grow with the window.
+- While someone talks, Fae's doll eases back to 1.25 m and the speaker half turns to the
+  camera, so faces no longer overlap (`src/view3d/step-back.ts`). Only the picture moves.
+- 21 townsfolk, Grandma Hazel among them, had no entry in `wool/cast.js` and wore random
+  hair, skin and clothes. They now match their 2D art. Eight cured bosses were redressed to
+  match their portraits; Caretaker Bramble and Sculptor Marina are otters again.
+- Fixed: the floor sliced the lantern's halo along a hard line across the room.
+- Assumption: Mom's apron and Fae's topknot differ from their portraits but match the
+  approved dolls, so they stay.
+- Known: scenery stands between the usual camera and Sal, Mina, the Pass Keeper and Pebble.
+- Evidence: `cast-wardrobe.test.ts`, `step-back.test.ts`, `play-check.mjs route`, and
+  `art/review/pop-menus-desktop.jpg`, `pop-menus-phone.jpg` and `townsfolk-before-after.jpg`.

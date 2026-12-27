@@ -50,10 +50,9 @@ export function targetName(world: World, state: State, target: { id?: string }):
   return key === "" ? NAMES[kind] ?? words(kind) : words(key);
 }
 
-/** The prompt's verb with the name behind it, such as "TALK · Mom". */
-export function namedPrompt(world: World, state: State, label: string): string {
+/** What the prompt's verb is for: "Mom" behind "TALK". Empty when the verb says it all. */
+export function promptName(world: World, state: State): string {
   const target = targetInteractable(world, state);
-  if (target === undefined || target.prompt === "Heart") return label;
-  const name = targetName(world, state, target);
-  return name === "" ? label : `${label} · ${name}`;
+  if (target === undefined || target.prompt === "Heart") return "";
+  return targetName(world, state, target);
 }

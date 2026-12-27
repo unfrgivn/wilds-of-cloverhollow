@@ -20,12 +20,12 @@
   gap: 5px;
   min-height: 30px;
   padding: 3px 11px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f8e5ac 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f8e5ac 100%);
   box-shadow:
-    inset 0 0 0 1.5px #fffdf7,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font: 900 11.5px/1.2 var(--sticker-font);
   white-space: nowrap;
@@ -38,10 +38,10 @@
 }
 
 .journal-ribbons-btn.is-complete {
-  background: linear-gradient(180deg, #fff3b5 0%, #f6cf4f 100%);
+  background: linear-gradient(180deg, #fff3b5 var(--blend, 0%), #f6cf4f 100%);
   box-shadow:
-    inset 0 0 0 1.5px #c98f22,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #c98f22,
+    0 var(--lift, 2px) 0 #47321f33;
 }
 
 .journal-ribbons-btn:focus-visible,
@@ -63,12 +63,12 @@
   margin: 14px 0 4px;
   padding: 7px 11px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f9ebc0 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f9ebc0 100%);
   box-shadow:
-    inset 0 0 0 2px #fffdf7,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 2px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -81,10 +81,10 @@
 }
 
 .journal-ribbons-banner.is-complete {
-  background: linear-gradient(180deg, #fff5be 0%, #f7d55e 100%);
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f7d55e 100%);
   box-shadow:
-    inset 0 0 0 2px #c98f22,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 2px) #c98f22,
+    0 var(--lift, 2px) 0 #47321f33;
 }
 
 .journal-ribbons-banner-main {
@@ -112,9 +112,9 @@
 .journal-ribbons-banner-cta {
   flex: 0 0 auto;
   padding: 2px 9px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -129,7 +129,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--corner, 16px);
   background: rgb(71 50 31 / 0.36);
 }
 
@@ -145,9 +145,9 @@
   box-sizing: border-box;
   padding: 6px 9px 7px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f6eed8 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f6eed8 100%);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
   user-select: none;
@@ -157,7 +157,7 @@
 
 .journal-ribbons-card:focus,
 .journal-ribbons-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
 }
 
 .journal-ribbons-head,
@@ -213,10 +213,10 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
-  box-shadow: 0 1px 0 #47321f22;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   font-size: 10.5px;
   font-weight: 900;
@@ -227,8 +227,8 @@
 .journal-ribbons-count.is-complete {
   background: #ffe68a;
   box-shadow:
-    inset 0 0 0 1.5px #c98f22,
-    0 1px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #c98f22,
+    0 var(--lift, 1px) 0 #47321f33;
 }
 
 .journal-ribbons-close {
@@ -236,7 +236,7 @@
   width: 44px;
   height: 44px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   color: var(--sticker-ink);
@@ -264,10 +264,10 @@
   min-height: 24px;
   padding: 2px 10px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf0;
-  color: #5a4028;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf0);
+  color: var(--ink-soft, #5a4028);
   font: 900 10px/1.15 var(--sticker-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -280,10 +280,10 @@
 }
 
 .journal-ribbons-filter.is-active {
-  background: linear-gradient(180deg, #fff6c9 0%, #f7da7c 100%);
+  background: linear-gradient(180deg, #fff6c9 var(--blend, 0%), #f7da7c 100%);
   box-shadow:
-    inset 0 0 0 1px #fffdf7,
-    0 1px 0 #47321f28;
+    inset 0 0 0 var(--inlay, 1px) #fffdf7,
+    0 var(--lift, 1px) 0 #47321f28;
   color: var(--sticker-ink);
 }
 
@@ -296,10 +296,10 @@
 .journal-ribbons-empty {
   margin: 4px 0;
   padding: 18px 14px;
-  border: 1.5px dashed #47321f66;
-  border-radius: 14px;
-  background: #fffaf0;
-  color: #5a4028;
+  border: 1.5px dashed var(--stitch, #47321f66);
+  border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf0);
+  color: var(--ink-soft, #5a4028);
   font-size: 11.5px;
   font-weight: 800;
   line-height: 1.35;
@@ -313,7 +313,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 4px 5px;
-  border-radius: 10px;
+  border-radius: var(--corner, 10px);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -321,18 +321,18 @@
 }
 
 .journal-ribbon-tile.is-earned {
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left-width: 4px;
-  background: linear-gradient(180deg, #fffdf7 0%, #fbf0d3 100%);
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #fbf0d3 100%);
   box-shadow:
-    inset 0 0 0 1px #fffaf0,
-    0 1px 0 #47321f22;
+    inset 0 0 0 var(--inlay, 1px) #fffaf0,
+    0 var(--lift, 1px) 0 #47321f22;
 }
 
 .journal-ribbon-tile.is-locked {
-  border: 1.5px dashed #47321f77;
-  background: #f4ecda;
-  color: #5a4028;
+  border: 1.5px dashed var(--stitch, #47321f77);
+  background: var(--card, #f4ecda);
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-ribbon-emblem-wrap {
@@ -343,15 +343,15 @@
   width: 24px;
   height: 28px;
   box-sizing: border-box;
-  border-radius: 7px;
-  background: #fffaf2;
-  border: 1.5px solid #47321f2b;
+  border-radius: var(--corner, 7px);
+  background: var(--card, #fffaf2);
+  border: 1.5px solid var(--edge, #47321f2b);
 }
 
 .journal-ribbon-tile.is-locked .journal-ribbon-emblem-wrap {
   border-style: dashed;
   border-color: #47321f4d;
-  background: #efe5cf;
+  background: var(--card, #efe5cf);
 }
 
 .journal-ribbon-svg {
@@ -385,16 +385,16 @@
 }
 
 .journal-ribbon-tile.is-locked .journal-ribbon-name {
-  color: #5a4028;
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-ribbon-progress {
   flex-shrink: 0;
   padding: 0 3.5px;
-  border: 1px solid #47321f55;
-  border-radius: 999px;
-  background: #fffaf2;
-  color: #5a4028;
+  border: 1px solid var(--edge, #47321f55);
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
+  color: var(--ink-soft, #5a4028);
   font-size: 7.8px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -404,7 +404,7 @@
 
 .journal-ribbon-desc {
   margin: 1.5px 0 0;
-  color: #5a4028;
+  color: var(--ink-soft, #5a4028);
   font-size: 7.6px;
   font-weight: 700;
   letter-spacing: -0.014em;
@@ -425,8 +425,8 @@
   height: 6px;
   overflow: hidden;
   box-sizing: border-box;
-  border: 1px solid #47321f55;
-  border-radius: 999px;
+  border: 1px solid var(--edge, #47321f55);
+  border-radius: var(--corner, 999px);
   background: #eae0c7;
   box-shadow: inset 0 1px 1.5px rgb(71 50 31 / 0.14);
 }
@@ -439,7 +439,7 @@
   display: block;
   width: 0%;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   box-shadow: inset 0 1px 0 rgb(255 250 240 / 0.55);
   transition: width 160ms ease-out;
 }
@@ -447,9 +447,9 @@
 .journal-ribbons-footer {
   margin: 0;
   padding: 3px 10px;
-  border: 1.5px dashed #47321f55;
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px dashed var(--stitch, #47321f55);
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 9.8px;
   font-weight: 800;
@@ -461,7 +461,7 @@
   border-style: solid;
   border-color: var(--sticker-ink);
   background: #ffe68a;
-  box-shadow: inset 0 0 0 1.5px #c98f22;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -478,7 +478,7 @@
     transform: translateY(-1px);
   }
   .journal-ribbons-filter.is-active:hover {
-    background: linear-gradient(180deg, #fff8d4 0%, #f9df86 100%);
+    background: linear-gradient(180deg, #fff8d4 var(--blend, 0%), #f9df86 100%);
   }
   .journal-ribbons-close:hover {
     background: #fff9e6;

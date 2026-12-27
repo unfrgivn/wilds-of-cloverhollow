@@ -1,8 +1,8 @@
 .workbench-tab { display: inline-flex; align-items: center; gap: 6px; }
 
 .workbench-tab-badge {
-  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
-  border: 1.5px solid #9d8560; font-size: 10.5px; font-weight: 800; line-height: 1.15;
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #9d8560); font-size: 10.5px; font-weight: 800; line-height: 1.15;
   white-space: nowrap;
 }
 .workbench-tab-badge.is-ready { border-color: #4f8c56; background: #dff6de; color: #1f4725; }
@@ -12,8 +12,8 @@
 
 .workbench-quickbar {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 8px; padding: 7px 12px; border-radius: 14px; border: 1.5px dashed #cbb793;
-  background: linear-gradient(180deg, #fffdf6 0%, #f9f0da 100%);
+  gap: 8px; padding: 7px 12px; border-radius: var(--corner, 14px); border: 1.5px dashed var(--stitch, #cbb793);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #f9f0da 100%);
 }
 .workbench-quickbar-label {
   font-size: 12.5px; font-weight: 800; color: #5b432c; letter-spacing: 0.01em;
@@ -21,34 +21,34 @@
 .workbench-quickbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 
 .workbench-quick-btn {
-  min-height: 36px; padding: 6px 13px; border-radius: 999px; border: 2px solid var(--sticker-ink);
+  min-height: 36px; padding: 6px 13px; border-radius: var(--corner, 999px); border: 2px solid var(--edge, var(--sticker-ink));
   color: var(--sticker-ink); font-family: inherit; font-size: 12.5px; font-weight: 800;
   line-height: 1.2; cursor: pointer; box-shadow: 0 2px 0 rgba(71, 50, 31, 0.14);
   transition: transform 110ms ease, filter 110ms ease;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .workbench-quick-btn.is-plant {
-  background: linear-gradient(180deg, #effdf1 0%, #d8f5d6 55%, #b2e6b8 100%);
+  background: linear-gradient(180deg, #effdf1 var(--blend, 0%), #d8f5d6 55%, #b2e6b8 100%);
 }
 .workbench-quick-btn.is-water {
-  background: linear-gradient(180deg, #eefaff 0%, #dff4ff 55%, #bde8fc 100%);
+  background: linear-gradient(180deg, #eefaff var(--blend, 0%), #dff4ff 55%, #bde8fc 100%);
 }
 .workbench-quick-btn.is-harvest {
-  background: linear-gradient(180deg, #f1fded 0%, #e2f7df 55%, #f8e59d 100%);
+  background: linear-gradient(180deg, #f1fded var(--blend, 0%), #e2f7df 55%, #f8e59d 100%);
 }
 .workbench-quick-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 .workbench-quick-btn:active { transform: translateY(1px); }
 
 .workbench-card.is-craftable {
   border-color: #6b9e56;
-  background: linear-gradient(180deg, #fffef7 0%, #f5fae8 100%);
-  box-shadow: 0 3px 0 #47321f1c, inset 0 0 0 1.5px #e3f4d8;
+  background: linear-gradient(180deg, #fffef7 var(--blend, 0%), #f5fae8 100%);
+  box-shadow: 0 3px 0 #47321f1c, inset 0 0 0 var(--inlay, 1.5px) #e3f4d8;
 }
 
 .workbench-seed-card.is-affordable {
   border-color: #6b9e56;
-  background: linear-gradient(180deg, #fffef8 0%, #f5fae8 100%);
-  box-shadow: 0 2px 0 #47321f14, inset 0 0 0 1.2px #e3f4d8;
+  background: linear-gradient(180deg, #fffef8 var(--blend, 0%), #f5fae8 100%);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f14, inset 0 0 0 var(--inlay, 1.2px) #e3f4d8;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -58,7 +58,7 @@
 @media (max-height: 500px) {
   .workbench-tab { gap: 4px; padding: 5px 10px; font-size: 12px; }
   .workbench-tab-badge { padding: 1px 6px; font-size: 10px; }
-  .workbench-quickbar { padding: 5px 9px; gap: 6px; border-radius: 12px; }
+  .workbench-quickbar { padding: 5px 9px; gap: 6px; border-radius: var(--corner, 12px); }
   .workbench-quickbar-label { font-size: 11.5px; }
   .workbench-quick-btn { min-height: 32px; padding: 4px 10px; font-size: 11.5px; }
 }

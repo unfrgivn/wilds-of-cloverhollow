@@ -41,6 +41,12 @@ Use a clean alpha edge, no cream/green fringe, no baked floor, no cast shadow,
 and no text. Walk frames should visibly alternate arm and leg positions while
 the face, hair, star clip, hoodie, socks, shoes, and backpack remain stable.
 
+## The 3D game's interface
+Bold cut paper over soft wool: straight scissor cuts that are never quite square,
+flat colour, no outlines, one hard shadow. Cream `#fffaf0` for speech, plum
+`#3b2a63` for places and answers, red `#cf3a56` for things Fae can do now. Status
+is the exception: bare felt counters with no paper. Drawn faces stay in the journal.
+
 ## Reusable prompt blocks
 
 **Style block:** “Cloverhollow watercolor-and-ink game sprite, thin warm-brown

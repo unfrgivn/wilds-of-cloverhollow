@@ -1,3 +1,7 @@
+import type { NpcLifeSnapshot, Point, State } from "../core";
+import type { PlaygroundEntityOverrides } from "../render/playground-math";
+import type { Ground } from "./step-back";
+
 /** Where everybody was last drawn: people in metres, townsfolk and critters in authored pixels. */
 export type ActorInfo = {
   fae: { x: number; y: number; z: number };
@@ -5,4 +9,23 @@ export type ActorInfo = {
   npcs: { id: string; x: number; y: number }[];
   critters: { id: string; species: string; mood: string; x: number; y: number }[];
   temps: string[];
+};
+
+export type ActorFrame = {
+  state: State; previous: State | undefined; alpha: number; player: Point;
+  seconds: number; dt: number; reducedMotion: boolean;
+  npcLife: NpcLifeSnapshot | null; rides: PlaygroundEntityOverrides | null;
+  hop: { npcId: string; elapsed: number } | null; seated: boolean;
+  jump: { y: number; vy: number };
+  /** Where the camera hung a moment ago. */
+  lens: Ground;
+};
+export type ActorLayer = {
+  update: (frame: ActorFrame) => void; info: () => ActorInfo;
+  /** Where everybody presses the grass down. */
+  feet: () => [number, number, number, number][];
+  /** Somebody else's spot stands right between Fae and the lens. */
+  crowd: () => Ground | null;
+  /** Where a cutscene actor stands now, by its script name. */
+  find: (actor: string) => { x: number; z: number } | null;
 };

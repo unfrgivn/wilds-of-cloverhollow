@@ -9,10 +9,10 @@
   box-sizing: border-box;
   padding: 7px 14px 7px 10px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f9ecc6 100%);
-  box-shadow: 0 3px 0 #05040a66, inset 0 0 0 1.5px #d7b25a;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f9ecc6 100%);
+  box-shadow: 0 3px 0 #05040a66, inset 0 0 0 var(--inlay, 1.5px) #d7b25a;
   color: var(--sticker-ink);
   user-select: none;
   -webkit-user-select: none;
@@ -48,11 +48,11 @@
   height: 19px;
   padding: 0 4px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 5px;
-  background: linear-gradient(180deg, #fffef9 0%, #f3e4bf 100%);
-  box-shadow: 0 2px 0 #47321f44;
-  color: #362313;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 5px);
+  background: linear-gradient(180deg, #fffef9 var(--blend, 0%), #f3e4bf 100%);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f44;
+  color: var(--ink-soft, #362313);
   font: 900 10.5px/1 var(--sticker-font);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -65,10 +65,10 @@
 :root[data-touch="on"] .battle-defeat-option { padding-right: 22px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .battle-defeat-option:hover .battle-defeat-key { background: #fffdf6; }
+  .battle-defeat-option:hover .battle-defeat-key { background: var(--card, #fffdf6); }
 }
 @media (max-height: 500px) {
-  .battle-defeat-tip { gap: 8px; padding: 5px 10px 5px 8px; border-radius: 11px; }
+  .battle-defeat-tip { gap: 8px; padding: 5px 10px 5px 8px; border-radius: var(--corner, 11px); }
   .battle-defeat-tip .battle-defeat-coach-medallion { width: 22px; height: 22px; }
   .battle-defeat-tip-eyebrow { font-size: 8.5px; }
   .battle-defeat-tip-text { font-size: 11px; line-height: 1.2; }

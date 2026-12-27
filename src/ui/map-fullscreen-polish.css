@@ -14,13 +14,13 @@
 .map-fs-divider {
   width: 2px;
   height: 22px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   background: rgba(71, 50, 31, 0.28);
   flex: 0 0 auto;
   pointer-events: none;
 }
 .map-fs-landmarks-count { background: #e6f4dc; color: #2f4f22; }
-.map-fs-landmarks-btn.is-active .map-fs-landmarks-count { background: #fffaf2; }
+.map-fs-landmarks-btn.is-active .map-fs-landmarks-count { background: var(--card, #fffaf2); }
 .map-fs-explored-pill {
   display: inline-flex;
   align-items: center;
@@ -28,9 +28,9 @@
   min-height: 36px;
   box-sizing: border-box;
   padding: 4px 11px;
-  border: 2.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf4 0%, #eaf5df 100%);
+  border: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #eaf5df 100%);
   box-shadow: 0 3px 0 #47321f28, 0 5px 12px #47321f20;
   color: #2b4722;
   font: 900 11.5px/1.1 var(--sticker-font);
@@ -41,23 +41,23 @@
   -webkit-touch-callout: none;
 }
 .map-fs-explored-track {
-  display: inline-block; width: 38px; height: 6px; border-radius: 999px; overflow: hidden;
-  background: #47321f22; border: 1px solid #47321f44; flex: 0 0 auto;
+  display: inline-block; width: 38px; height: 6px; border-radius: var(--corner, 999px); overflow: hidden;
+  background: #47321f22; border: 1px solid var(--edge, #47321f44); flex: 0 0 auto;
 }
 .map-fs-explored-fill {
   display: block; height: 100%; width: 0%; border-radius: inherit;
   background: linear-gradient(90deg, #5eaed9 0%, #58b88a 100%); transition: width 180ms ease;
 }
 .map-fs-explored-pill.is-complete {
-  background: linear-gradient(180deg, #fff8ce 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 3px 0 #47321f28;
+  background: linear-gradient(180deg, #fff8ce var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 3px 0 #47321f28;
   color: #4c3309;
 }
 .map-fs-explored-pill.is-complete .map-fs-explored-fill {
   background: linear-gradient(90deg, #e5a428 0%, #f8d45a 100%);
 }
 .map-fs-explored-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
-.map-fs-kbd { border-radius: 5px; box-shadow: inset 0 -1.5px 0 #47321f2e; }
+.map-fs-kbd { border-radius: var(--corner, 5px); box-shadow: inset 0 -1.5px 0 #47321f2e; }
 .map-fs-tour {
   margin-left: auto;
   display: inline-flex;
@@ -73,10 +73,10 @@
   min-width: 24px;
   min-height: 24px;
   padding: 0 5px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fbf3df;
-  box-shadow: 0 1.5px 0 #47321f28;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fbf3df);
+  box-shadow: 0 var(--lift, 1.5px) 0 #47321f28;
   color: var(--sticker-ink);
   font: 900 13px/1 var(--sticker-font);
   cursor: pointer;
@@ -91,7 +91,7 @@
 .map-fs-tour-pos {
   min-width: 26px;
   text-align: center;
-  color: #5a4028;
+  color: var(--ink-soft, #5a4028);
   font-size: 10px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -106,7 +106,7 @@
 }
 .map-fs-landmark.is-visited:not(.is-current):not(.is-selected) {
   border-color: #4b7a3c;
-  box-shadow: inset 0 0 0 1px #dff3d6, 0 2px 0 #375a2b33, 0 3px 8px #47321f24;
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #dff3d6, 0 2px 0 #375a2b33, 0 3px 8px #47321f24;
 }
 .map-fs-landmark-check {
   display: inline-flex;
@@ -115,9 +115,9 @@
   width: 15px;
   height: 15px;
   margin-right: -2px;
-  border: 1.5px solid #356028;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #e7f8de 0%, #bce5ab 100%);
+  border: 1.5px solid var(--edge, #356028);
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #e7f8de var(--blend, 0%), #bce5ab 100%);
   color: #1f3f17;
   font: 900 9.5px/1 var(--sticker-font);
   flex: 0 0 auto;
@@ -133,12 +133,12 @@
 .map-fs-title-row .map-fs-inspector-title { flex: 1 1 auto; min-width: 0; }
 .map-fs-visit-badge {
   display: inline-flex; align-items: center; padding: 1px 7px;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
   font-size: 9.5px; font-weight: 900; line-height: 1.2; white-space: nowrap;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .map-fs-visit-badge.is-here {
-  background: linear-gradient(180deg, #fff8ce 0%, #f6cf4f 100%); color: #4c3309;
+  background: linear-gradient(180deg, #fff8ce var(--blend, 0%), #f6cf4f 100%); color: #4c3309;
 }
 .map-fs-visit-badge.is-visited { background: #dff3d6; border-color: #4f7d3e; color: #24421b; }
 .map-fs-visit-badge.is-unvisited { background: #f5eedb; border-color: #8c7559; color: #523b26; }
@@ -146,11 +146,11 @@
 .map-fs-land-progress-track:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 .map-fs-land-progress {
   display: flex; flex-direction: column; gap: 3px; padding: 5px 7px;
-  border: 1.5px solid #47321f38; border-radius: 10px; background: #f7f1e1;
+  border: 1.5px solid var(--edge, #47321f38); border-radius: var(--corner, 10px); background: #f7f1e1;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .map-fs-land-progress.is-complete {
-  border-color: #c5911f; background: linear-gradient(180deg, #fff9dc 0%, #fce89a 100%);
+  border-color: #c5911f; background: linear-gradient(180deg, #fff9dc var(--blend, 0%), #fce89a 100%);
 }
 .map-fs-land-progress-row {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -159,11 +159,11 @@
 }
 .map-fs-land-progress.is-complete .map-fs-land-progress-row { color: #54380a; }
 .map-fs-land-progress-track {
-  position: relative; height: 7px; border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px; background: #ebe1c8; overflow: hidden;
+  position: relative; height: 7px; border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px); background: #ebe1c8; overflow: hidden;
 }
 .map-fs-land-progress-fill {
-  height: 100%; width: 0%; border-radius: 999px;
+  height: 100%; width: 0%; border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #68a354 0%, #9fd179 65%, #f0c94d 100%);
   transition: width 180ms ease-out;
 }
@@ -204,7 +204,7 @@
   .map-fs-tour-btn { min-width: 22px; min-height: 22px; font-size: 12px; }
   .map-fs-tour-pos { min-width: 24px; font-size: 9.5px; }
   .map-fs-visit-badge { padding: 1px 6px; font-size: 9px; }
-  .map-fs-land-progress { padding: 3px 6px; gap: 2px; border-radius: 8px; }
+  .map-fs-land-progress { padding: 3px 6px; gap: 2px; border-radius: var(--corner, 8px); }
   .map-fs-land-progress-row { font-size: 9.5px; }
   .map-fs-land-progress-track { height: 6px; }
   .map-fs-landmark-check { width: 13px; height: 13px; font-size: 8.5px; }

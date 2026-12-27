@@ -6,7 +6,7 @@
   min-height: 44px;
   padding: 6px 18px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 22px;
+  border-radius: var(--corner, 22px);
   background: var(--sticker-paper);
   color: var(--sticker-ink);
   font: 800 15px var(--sticker-font);
@@ -21,7 +21,7 @@
   display: none;
 }
 .arcade-leave:focus-visible {
-  outline: 3px solid #47321f;
+  outline: 3px solid var(--edge, #47321f);
   outline-offset: 2px;
 }
 .arcade-leave:active {

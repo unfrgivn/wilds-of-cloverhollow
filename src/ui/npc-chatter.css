@@ -32,7 +32,7 @@
   max-width: min(218px, calc(100vw - 28px));
   padding: 6px 11px 7px;
   border: 3.5px solid var(--sticker-rim);
-  border-radius: 14px 16px 13px 15px;
+  border-radius: var(--corner, 14px 16px 13px 15px);
   outline: 2px solid var(--chatter-border);
   background: var(--chatter-bg);
   box-shadow:

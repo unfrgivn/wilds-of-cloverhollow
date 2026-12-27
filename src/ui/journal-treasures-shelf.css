@@ -19,10 +19,10 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border: 1.5px solid #c9b28d;
-  border-radius: 999px;
-  background: #fffaf0;
-  color: #6b5239;
+  border: 1.5px solid var(--edge, #c9b28d);
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf0);
+  color: var(--ink-soft, #6b5239);
   font: 800 10.5px/1.2 var(--sticker-font);
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -42,8 +42,8 @@
   gap: 7px 8px;
   margin-top: 2px;
   padding: 8px 10px;
-  border: 2px dashed #d6c3a1;
-  border-radius: 14px;
+  border: 2px dashed var(--stitch, #d6c3a1);
+  border-radius: var(--corner, 14px);
   background: #fffbf0;
   box-shadow: inset 0 1px 0 #fffdf7;
   box-sizing: border-box;
@@ -98,7 +98,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #c9a75a;
+  border: 1.5px solid var(--edge, #c9a75a);
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #fffef8 0%, #f9ecc4 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgb(71 50 31 / 0.14);
@@ -150,7 +150,7 @@
   .journal-treasures-shelf {
     gap: 5px 6px;
     padding: 6px 8px;
-    border-radius: 12px;
+    border-radius: var(--corner, 12px);
   }
   .journal-treasures-section-head {
     gap: 4px 6px;

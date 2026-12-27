@@ -29,6 +29,9 @@ and Space hops a ring.
 | Minigame close-ups, prizes | `tools/art/wool-arcade/` (`machines.js`, `sprites.js`, then `bun tools/art/wool-arcade/bake.ts`), drawn by `src/ui/{claw,skee,mole,comet,cook,fish,taco}*` |
 | Puzzle pieces | `contraptions.js`, `rides.js`, `src/view3d/puzzle-*.ts` |
 | Prompts and names | `src/view3d/screen-marks.ts`, `src/view3d/target-name.ts` |
+| Speech balloons | `src/view3d/speaker.ts` (who talks), `src/view3d/balloon-layout.ts` (where it goes), `src/view3d/balloon.ts` |
+| Paper-pop styles | `src/view3d/pop.css`, menus in `src/view3d/pop-menus.css` |
+| Room to talk | `src/view3d/step-back.ts` |
 
 ## Rules of the wool
 
@@ -41,8 +44,10 @@ and Space hops a ring.
   floor or rug whose picture is stitched one colour per stitch. Set
   `material.defines` after construction: three.js ignores it in the options.
 - **Fibres cast no shadow** and thin out first when a device is slow, then pixels.
-- **People are data.** Add a line to `CAST` in `wool/cast.js`. Unlisted IDs get a
-  wardrobe picked from their name.
+- **People are data.** Add a line to `CAST` in `wool/cast.js`. Everyone named in
+  an area's `npcs` needs one that matches their portrait or 2D art (`cast-wardrobe.test.ts`);
+  only fairies draw a wardrobe from their name. Dye ochres and olives a shade deeper than
+  the art, because the warm light lifts them.
 - **Warning rings are red.** Keep red, coral and rust off arena floors.
 - `U.uWave.z` must rest at `1e7`. A large negative value opens every flower.
 

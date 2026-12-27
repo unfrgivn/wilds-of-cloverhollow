@@ -9,13 +9,13 @@
   margin-top: 8px;
   padding: 6px 9px 7px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left-width: 4px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f9eec9 100%);
+  border-radius: var(--corner, 12px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f9eec9 100%);
   box-shadow:
-    inset 0 0 0 1px #fffaf0,
-    0 1px 0 #47321f22;
+    inset 0 0 0 var(--inlay, 1px) #fffaf0,
+    0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   user-select: none;
   -webkit-user-select: none;
@@ -37,7 +37,7 @@
 }
 
 .journal-blessing-eyebrow {
-  color: #5a4028;
+  color: var(--ink-soft, #5a4028);
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.07em;
@@ -66,9 +66,9 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 10.5px;
   font-weight: 800;
@@ -91,12 +91,12 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 5px 8px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f9eec9 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f9eec9 100%);
   box-shadow:
-    inset 0 0 0 1px #fffaf0,
-    0 1px 0 #47321f22;
+    inset 0 0 0 var(--inlay, 1px) #fffaf0,
+    0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   user-select: none;
   -webkit-user-select: none;
@@ -105,10 +105,10 @@
 }
 
 .journal-treasures-blessings.is-complete {
-  background: linear-gradient(180deg, #fff6c9 0%, #f9de7a 100%);
+  background: linear-gradient(180deg, #fff6c9 var(--blend, 0%), #f9de7a 100%);
   box-shadow:
-    inset 0 0 0 1.5px #c98f22,
-    0 1px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #c98f22,
+    0 var(--lift, 1px) 0 #47321f33;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -131,11 +131,11 @@
 }
 .journal-blessings-meter {
   flex: 0 1 112px; min-width: 60px; height: 8px; box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px; background: #efe1be;
-  box-shadow: inset 0 1px 0 #47321f22; overflow: hidden;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px); background: #efe1be;
+  box-shadow: inset 0 var(--lift, 1px) 0 #47321f22; overflow: hidden;
 }
 .journal-blessings-meter-fill {
-  height: 100%; width: 0%; border-radius: 999px;
+  height: 100%; width: 0%; border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #5da862 0%, #c6b847 65%, #efb838 100%);
   transition: width 180ms ease-out;
 }
@@ -147,27 +147,27 @@
 }
 .journal-blessing-chip {
   display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 0;
-  box-sizing: border-box; padding: 1px 7px 1px 5px; border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px; background: #fffaf2; color: var(--sticker-ink); font: inherit;
+  box-sizing: border-box; padding: 1px 7px 1px 5px; border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px); background: var(--card, #fffaf2); color: var(--sticker-ink); font: inherit;
   font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap; cursor: pointer;
   appearance: none; -webkit-appearance: none; user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none;
   transition: transform 110ms ease-out, background-color 110ms ease-out, box-shadow 110ms ease-out;
 }
 .journal-blessing-chip[aria-pressed="true"] {
-  background: linear-gradient(180deg, #fff6c9 0%, #f8d86b 100%);
-  box-shadow: 0 0 0 1.5px #c98f22, 0 1px 0 #47321f33;
+  background: linear-gradient(180deg, #fff6c9 var(--blend, 0%), #f8d86b 100%);
+  box-shadow: 0 0 0 1.5px #c98f22, 0 var(--lift, 1px) 0 #47321f33;
 }
 .journal-blessing-chip:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .journal-blessing-chip:hover { background: #fff5d9; transform: translateY(-1px); }
   .journal-blessing-chip[aria-pressed="true"]:hover {
-    background: linear-gradient(180deg, #fff9d8 0%, #fae07f 100%);
+    background: linear-gradient(180deg, #fff9d8 var(--blend, 0%), #fae07f 100%);
   }
 }
 .journal-blessing-dot {
   width: 7px; height: 7px; flex: 0 0 auto; box-sizing: border-box;
-  border: 1px solid var(--sticker-ink); border-radius: 50%;
+  border: 1px solid var(--edge, var(--sticker-ink)); border-radius: 50%;
   background: var(--blessing-accent, #f2c44d);
 }
 @keyframes blessing-inspector-in {
@@ -176,9 +176,9 @@
 }
 .journal-blessing-inspector {
   margin-top: 2px; padding: 5px 8px 6px; box-sizing: border-box; min-width: 0; max-width: 100%;
-  border: 1.5px solid var(--sticker-ink); border-left-width: 4px; border-radius: 10px;
-  background: linear-gradient(180deg, #fffdf7 0%, #faefc8 100%);
-  box-shadow: inset 0 0 0 1px #fffaf0, 0 1px 0 #47321f22; color: var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-left-width: 4px; border-radius: var(--corner, 10px);
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #faefc8 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf0, 0 var(--lift, 1px) 0 #47321f22; color: var(--sticker-ink);
   animation: blessing-inspector-in 150ms ease-out;
 }
 .journal-blessing-inspector-head {
@@ -187,8 +187,8 @@
 .journal-blessing-inspector-star { display: inline-flex; align-items: center; flex: 0 0 auto; }
 .journal-blessing-inspector-cat {
   display: inline-flex; align-items: center; padding: 1px 6px;
-  border: 1px solid var(--sticker-ink); border-radius: 999px; background: #f3e4bc;
-  color: #5a4028; font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.2;
+  border: 1px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px); background: #f3e4bc;
+  color: var(--ink-soft, #5a4028); font-size: 8.5px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.2;
   text-transform: uppercase;
 }
 .journal-blessing-inspector-title {
@@ -196,8 +196,8 @@
 }
 .journal-blessing-inspector-effect {
   margin-left: auto; display: inline-flex; align-items: center; max-width: 100%;
-  box-sizing: border-box; padding: 1px 7px; border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px; background: #fffaf2; color: var(--sticker-ink);
+  box-sizing: border-box; padding: 1px 7px; border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px); background: var(--card, #fffaf2); color: var(--sticker-ink);
   font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap;
 }
 .journal-blessing-inspector-summary {

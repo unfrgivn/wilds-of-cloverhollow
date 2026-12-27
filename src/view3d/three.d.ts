@@ -76,7 +76,7 @@ declare module "three" {
   };
   export class Material { constructor(options?: MaterialOptions); dispose(): void;
     clone(): this;
-    color: Color; opacity: number; transparent: boolean; }
+    color: Color; opacity: number; transparent: boolean; depthTest: boolean; }
   export class MeshBasicMaterial extends Material {}
   export class MeshLambertMaterial extends Material { emissive: Color; emissiveIntensity: number; }
   export class SpriteMaterial extends Material { rotation: number; map: Texture | null; }

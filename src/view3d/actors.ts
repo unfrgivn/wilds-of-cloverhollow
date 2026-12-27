@@ -1,4 +1,4 @@
-import { Group } from "three";
+import { Group, Vector3 } from "three";
 import { PLAZA_SCALE } from "../../campaign-math.js";
 import { placeNpcs, type NpcPlacer } from "../../scene-kit.js";
 import { FACING_YAW, planFor, type Stage } from "../../stage.js";
@@ -7,38 +7,20 @@ import {
 } from "../../wool/players.js";
 import {
   cutsceneView, effectiveAreaNpcs, type Area, type Direction,
-  type NpcLifeSnapshot, type Point, type State, type World,
+  type Point, type State, type World,
 } from "../core";
 import { interpolatePoint } from "../render/camera";
 import { sanctuaryCritterHopPose } from "../render/micro-delights";
-import type { PlaygroundEntityOverrides } from "../render/playground-math";
-import type { ActorInfo } from "./actor-info";
+import type { ActorFrame, ActorInfo, ActorLayer } from "./actor-info";
 import { crittersIn, npcsIn } from "./cast";
+import { cheatOut, createChatRoom, type Ground } from "./step-back";
 import { companionOf } from "./companions";
 import { poseOf } from "./pose";
-
-export type ActorFrame = {
-  state: State; previous: State | undefined; alpha: number; player: Point;
-  seconds: number; dt: number; reducedMotion: boolean;
-  npcLife: NpcLifeSnapshot | null; rides: PlaygroundEntityOverrides | null;
-  hop: { npcId: string; elapsed: number } | null; seated: boolean;
-  jump: { y: number; vy: number };
-};
-export type ActorLayer = {
-  update: (frame: ActorFrame) => void; info: () => ActorInfo;
-  /** Where everybody presses the grass down. */
-  feet: () => [number, number, number, number][];
-  /** Somebody else's spot stands right between Fae and the lens. */
-  crowd: () => Ground | null;
-  /** Where a cutscene actor stands now, by its script name. */
-  find: (actor: string) => { x: number; z: number } | null;
-};
 
 type Spot = {
   point: Point; facing: Direction; lift?: number; tilt?: number; jump?: ActorFrame["jump"];
 };
 
-type Ground = { x: number; z: number };
 /** How far apart friends stand indoors, in metres. */
 const ELBOW_ROOM = 0.95;
 
@@ -193,9 +175,19 @@ export function createActorLayer(
     });
   };
 
-  const bystanders = (): Ground[] => [
-    ...[...info.npcs, ...info.critters].map(({ x, y }) => onStage(x, y)),
-  ];
+  // Boots to shoulders, at the height a chair or a table would catch her.
+  const blocked = ({ x, z }: Ground): boolean =>
+    [0.35, 0.75, 1.1].some((y) => stage.solid?.(x, y, z) === true);
+  const room = createChatRoom(blocked); const gaze = new Vector3();
+  const chatRoom = (state: State, dt: number, fresh: boolean) => (at: Ground): Ground =>
+    room(at, partner(state, at), fresh ? Infinity : dt);
+  const partner = (state: State, at: Ground): Ground | undefined =>
+    state.dialogue === null || state.cutscene ? undefined : nearest(at);
+  const nearest = (from: Ground): Ground | undefined => bystanders()
+    .map((at) => ({ at, gap: Math.hypot(at.x - from.x, at.z - from.z) }))
+    .filter(({ gap }) => gap < 3.4).sort((a, b) => a.gap - b.gap)[0]?.at;
+  const bystanders = (): Ground[] =>
+    [...info.npcs, ...info.critters].map(({ x, y }) => onStage(x, y));
 
   return {
     info: () => info,
@@ -204,9 +196,7 @@ export function createActorLayer(
       ...[...info.party, ...bystanders()].map(({ x, z }): [number, number, number, number] =>
         [x, 0, z, 0.36]),
     ],
-    crowd: () => bystanders().filter(({ x, z }) => Math.hypot(x - fae.pos.x, z - fae.pos.z) < 3.4)
-      .sort((a, b) => Math.hypot(a.x - fae.pos.x, a.z - fae.pos.z) -
-        Math.hypot(b.x - fae.pos.x, b.z - fae.pos.z))[0] ?? null,
+    crowd: () => nearest(fae.pos) ?? null,
     find: (key) => {
       if (key === "fae") return info.fae;
       const [kind = "", name = kind] = key.split(":");
@@ -226,15 +216,19 @@ export function createActorLayer(
         tilt: ride?.rotation ?? 0,
       }, state, reducedMotion);
       move(fae, { ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}) }, frame,
-        !faeSettled);
+        !faeSettled, chatRoom(state, frame.dt, !faeSettled));
       faeSettled = true;
       const friends = drawParty(frame);
       info = {
         fae: { x: fae.pos.x, y: fae.pos.y, z: fae.pos.z }, party: friends, npcs: drawNpcs(frame),
         critters: drawCritters(frame), temps: drawTemps(frame),
       };
-      place.update(frame.seconds, fae.pos);
-      for (const visitor of visitors.values()) visitor.update(frame.seconds, fae.pos);
+      const other = partner(state, fae.pos); gaze.copy(fae.pos);
+      if (other !== undefined) {
+        const { x, z } = cheatOut(other, fae.pos, frame.lens); gaze.set(x, 0, z);
+      }
+      place.update(frame.seconds, gaze);
+      for (const visitor of visitors.values()) visitor.update(frame.seconds, gaze);
     },
   };
 }

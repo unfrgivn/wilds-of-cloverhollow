@@ -33,18 +33,18 @@ function legs(b, s, look) {
   if (look.sole) { b.add(yarn([[-.05, -.35, .13], [.05, -.35, .13]], .011, {ply: 0}), {color: 0xffffff}); b.add(yarn([[-.05, -.33, .09], [.05, -.33, .09]], .011, {ply: 0}), {color: 0xffffff}); }
 }
 function arm(b, s, look) {
-  const {shirt, skin, sleeves, stripes, coat} = look, cloth = coat ?? shirt, end = sleeves === 'short' ? -.13 : -.25;
-  b.add(yarn([[0, .02, 0], [s * .03, -.14, .01], [s * .02, -.29, .03]], .066, {ply: 0, around: 11, step: .02}), {color: (x, y) => y < end ? skin : stripes && Math.floor(y * 22) % 2 ? stripes : cloth, kind: 'knit', uv: .9, ...FUZZ});
+  const {shirt, skin, sleeves, stripes, coat} = look, cloth = coat ?? shirt, end = {short: -.13, none: .02}[sleeves] ?? -.25;
+  b.add(yarn([[0, .02, 0], [s * .03, -.14, .01], [s * .02, -.29, .03]], .066, {ply: 0, around: 11, step: .02}), {color: (x, y) => y < end ? skin : stripes && !coat && Math.floor(y * 22) % 2 ? stripes : cloth, kind: 'knit', uv: .9, ...FUZZ});
   if (look.cuff) b.add(yarn(ringPoints(.066, [s * .021, -.26, .025]), .024, {closed: true, ply: 0}), {color: look.cuff, kind: 'knit', uv: .6});
-  b.add(ball(.068, .075, .062, 12), {color: skin, at: [s * .018, -.335, .035], kind: 'skin', ...SHORT});
-  b.add(ball(.026, .036, .026, 7), {color: skin, at: [-s * .035, -.32, .07], kind: 'skin'});
+  b.add(ball(.068, .075, .062, 12), {color: look.mitts ?? skin, at: [s * .018, -.335, .035], kind: 'skin', ...SHORT});
+  b.add(ball(.026, .036, .026, 7), {color: look.mitts ?? skin, at: [-s * .035, -.32, .07], kind: 'skin'});
 }
 const ringPoints = (r, [x, y, z] = [0, 0, 0], n = 12, oval = 1) => Array.from({length: n}, (_, i) => [x + Math.cos(i / n * TAU) * r, y, z + Math.sin(i / n * TAU) * r * oval]);
 
 function torso(b, look) {
   const {shirt, coat, skirt, apron, pants, vest, stripes, slim = 1} = look, belly = Number(look.belly ?? 0), top = coat ?? vest ?? shirt, w = slim;
   b.add(spin([[.02, .37], [.2 * w, .39], [.245 * w, .47 + .02 * belly], [(.235 + .05 * belly) * w, .62], [.19 * w, .82], [.12, .93], [.03, .97]], {detail: 26, oval: .84 + .1 * belly}),
-    {color: (x, y, z) => y < .44 && !skirt ? pants : (coat || vest) && z > .05 && Math.abs(x) < .07 + (.9 - y) * .1 ? shirt : stripes && Math.floor(y * 20) % 2 ? stripes : top, kind: 'knit', uv: .9, open: (x, y) => clamp(.5 + (y - .35) * 1.5, 0, 1), ...FUZZ});
+    {color: (x, y, z) => y < .44 && !skirt ? pants : (coat || vest) && z > .05 && Math.abs(x) < .07 + (.9 - y) * .1 ? stripes && Math.floor(y * 20) % 2 ? stripes : shirt : stripes && !coat && !vest && Math.floor(y * 20) % 2 ? stripes : top, kind: 'knit', uv: .9, open: (x, y) => clamp(.5 + (y - .35) * 1.5, 0, 1), ...FUZZ});
   if (skirt) b.add(spin([[.18 * w, .66], [.25 * w, .56], [.33 * w, .3], [.37 * w, .17], [.33 * w, .16]], {detail: 32, oval: .9, lobes: 12, depth: .1}), {color: skirt, ...FUZZ});
   if (look.hem) b.add(yarn(ringPoints(.225 * w, [0, .43, 0], 14, .84), .034, {closed: true, ply: 0}), {color: look.hem, kind: 'knit', uv: .6, ...SHORT});
   if (apron) { b.add(surfaceApron(skirt ? .37 : .29, w), {color: apron, ...SHORT}); b.add(yarn(ringPoints(.22 * w, [0, .64, 0], 14, .9), .017, {closed: true}), {color: blend(apron, 0x9a6a3a, .25), kind: 'yarn'}); }
@@ -52,6 +52,8 @@ function torso(b, look) {
   if (look.bib) { b.add(pillow(.26 * w, .26, .035, .03, .01), {color: apron, at: [0, .74, .2 * w], turn: [-.2, 0, 0], ...SHORT}); for (const s of [-1, 1]) b.add(yarn([[s * .1, .86, .17], [s * .12, .93, .02], [s * .06, .92, -.09]], .015, {ply: 0}), {color: apron}); }
   if (look.collar) for (const s of [-1, 1]) b.add(ball(.085, .028, .05, 9), {color: look.collar, at: [s * .07, .915, .1], turn: [.5, 0, -s * .5]});
   if (look.badge) b.add(ball(.032, .032, .014, 9), {color: look.badge, at: [.1 * w, .76, .2 * w + .02]});
+  if (look.bow) { for (const s of [-1, 1]) b.add(ball(.062, .042, .026, 9), {color: look.bow, at: [s * .055, .895, .165], turn: [0, 0, s * .3], ...SHORT}); b.add(ball(.022), {color: blend(look.bow, 0x2b1a1c, .2), at: [0, .895, .18]}); }
+  if (look.cord) { for (const s of [-1, 1]) b.add(yarn([[s * .12, .93, .06], [s * .1, .84, .17], [s * .02, .73, .21 * w + .02]], .012, {ply: 2}), {color: look.cord, kind: 'yarn'}); for (const s of look.glassy ? [-1, 1] : [0]) b.add(ball(look.glassy ? .055 : .045, look.glassy ? .07 : .035, .045, 12), {color: look.glassy ? look.cord : 0xb8c4cc, at: [s * .05, .7, .21 * w + .04]}); }
   if (look.belt) b.add(yarn(ringPoints(.265 * w, [0, .47, 0], 14, .9), .026, {closed: true, ply: 0}), {color: look.belt});
   if (look.scarf) b.add(yarn(ringPoints(.135, [0, .93, 0], 12, .95), .05, {closed: true}), {color: look.scarf, kind: 'yarn', ...FUZZ});
   if (look.hood === true) look = {...look, hood: blend(shirt, 0xffffff, .22)};
@@ -68,9 +70,9 @@ function surfaceApron(long, w) {
 // Hair is real yarn: strands laid from the crown over a felt cap.
 function hair(b, look) {
   if (look.hoodUp) { hoodUp(b, look); }
-  const {hair: color, cut} = look, light = blend(color, 0xffc890, .22), dark = blend(color, 0x20101a, .3), R = HEAD;
+  const {hair: color, cut} = look, light = blend(color ?? 0, 0xffc890, .1), dark = blend(color ?? 0, 0x20101a, .3), R = HEAD;
   if (!color) return;
-  const cap = ball(R * 1.045, R * 1.04, R * 1.03, 26), p = cap.attributes.position, long = {bob: -.55, bun: .05, sidetail: -.1, short: .1, shaggy: -.1, tufts: .05, tousled: .05, curls: -.1, puffs: .05, buns: .05, curltail: -.1}[cut] ?? 0;
+  const cap = ball(R * 1.045, R * 1.04, R * 1.03, 26), p = cap.attributes.position, long = {bob: -.55, long: -.8, braids: -.1, bun: .05, sidetail: -.1, short: .1, shaggy: -.1, tufts: .05, tousled: .05, curls: -.1, puffs: .05, buns: .05, curltail: -.1}[cut] ?? 0;
   for (let i = 0; i < p.count; i++) { // tuck the cap in under the face
     const x = p.getX(i) / R, y = p.getY(i) / R, z = p.getZ(i) / R, face = z > .25 && y < .52 - .25 * x * x && Math.abs(x) < .88;
     if (face || y < long - .25) { const k = .8; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
@@ -83,22 +85,30 @@ function hair(b, look) {
     b.add(yarn(pts, thick * between(.88, 1.12), {ply: 3, twist: .55, around: 9, step: .035, taper: .3}), {color: rnd() < .3 ? light : blend(color, light, rnd() * .4), kind: 'yarn', hair: 260, len: .04, wide: .0034});
   };
   if (cut === 'curls') { // loops of boucle, set all over
-    for (let i = 0; i < 64; i++) { const y = 1 - i / 63 * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > .35 && y < .5 || look.hoodUp && z < .3) continue; b.add(ball(.075, .07, .075, 9), {color: i % 3 ? color : light, at: [x * R * 1.06, y * R * 1.02, z * R * 1.05], hair: 1100, len: .05, wide: .004}); }
+    for (let i = 0; i < 64; i++) { const y = 1 - i / 63 * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > .35 && y < .5 || look.hoodUp && z < .3 || look.hat && y > .3) continue; b.add(ball(.075, .07, .075, 9), {color: i % 3 ? color : light, at: [x * R * 1.06, y * R * 1.02, z * R * 1.05], hair: 1100, len: .05, wide: .004}); }
     return;
   }
-  const count = {bob: 21, bun: 20, sidetail: 20, short: 20, shaggy: 21, tufts: 11, tousled: 14}[cut] ?? 20, gap = {bob: .94, tufts: 1.35}[cut] ?? .98;
-  for (let i = 0; i < count; i++) { const a = gap + (TAU - 2 * gap) * i / (count - 1); lay(a, cut === 'bob' ? -.5 + .13 * Math.cos(a) * -1 - .09 * (i % 2) : cut === 'shaggy' ? -.3 - .2 * rnd() : cut === 'tufts' ? -.05 : -.12 - .1 * rnd(), cut === 'bob' ? .02 : 0, cut === 'bob' ? .058 : .05); }
+  if (look.hoodUp) { // only the locks that fall out of the hood
+    for (const s of [-1, 1]) for (let i = 0; i < 8; i++) {
+      const u = i / 7, wave = (i % 2 ? .05 : -.05) * s;
+      b.add(yarn([[s * R * .06, R * .9, R * .58], [s * R * (.46 + u * .4), R * .66, R * (.8 - u * .22)], [s * R * (.82 + u * .16), R * .05, R * (.6 - u * .2)], [s * R * (.74 + u * .2) + wave, -R * .7, R * (.68 - u * .16)], [s * R * (.6 + u * .3) - wave, -R * 1.35, R * (.84 - u * .16)], [s * R * (.56 + u * .3), -R * (1.8 + .12 * (i % 3)), R * (.86 - u * .16)]], .034, {ply: 3, twist: .5, around: 8, taper: .3}), {color: i % 3 ? color : light, kind: 'yarn', hair: 420, len: .05});
+    }
+    return;
+  }
+  const cropped = cut === 'short' || cut === 'tousled', count = {bob: 21, long: 22, braids: 20, bun: 20, sidetail: 20, short: 20, shaggy: 21, tufts: 11, tousled: 14}[cut] ?? 20, gap = {bob: .94, long: .98, tufts: 1.35}[cut] ?? .98;
+  for (let i = 0; i < count; i++) { const a = gap + (TAU - 2 * gap) * i / (count - 1); lay(a, cut === 'long' ? -1.02 + .1 * Math.cos(a) * -1 - .12 * (i % 2) : cut === 'bob' ? -.5 + .13 * Math.cos(a) * -1 - .09 * (i % 2) : cut === 'shaggy' ? -.16 - .2 * rnd() - .12 * Number(Math.cos(a) < 0) : cut === 'tufts' ? -.05 : cropped && Math.cos(a) > -.2 ? .16 - .1 * rnd() : -.12 - .1 * rnd(), cut === 'bob' || cut === 'long' ? .02 : 0, cut === 'bob' || cut === 'long' ? .058 : .05); }
   // The fringe sweeps across from a side parting.
   if (cut !== 'tufts' && !look.hat) for (let i = 0; i < 7; i++) {
     const u = i / 6, x = R * (-.86 + 1.62 * u), y = R * (.42 + .16 * Math.sin(u * Math.PI)), k = R * 1.1;
     b.add(yarn([[R * .2, k * .97, R * .12], [R * .1 + x * .45, R * .95, R * .62], [x * .95, y + R * .2, Math.sqrt(Math.max(.02, k * k * 1.02 - x * x - (y + R * .2) ** 2)) + .012], [x * 1.04 - R * .1, y - R * .08, Math.sqrt(Math.max(.012, k * k * 1.02 - x * x - y * y))]], .046, {ply: 3, twist: .5, around: 9, step: .03, taper: .35}), {color: u % .34 < .17 ? light : color, kind: 'yarn', hair: 200, len: .035, wide: .0034});
   }
-  if (cut === 'bob' || cut === 'bun') { // the bun is a wound ball
+  if (!look.hat && !look.hoodUp && look.knot !== false && (cut === 'bob' || cut === 'bun')) { // the bun is a wound ball
     const at = [R * -.12, R * 1.28, -R * .12], r = cut === 'bob' ? .098 : .12;
     b.add(ball(r, r * .9, r, 12), {color: dark, at});
     for (let i = 0; i < 5; i++) b.within({at, turn: [i * .7 + .2, i * 1.3, .5]}, () => b.add(yarn(ringPoints(r * .93, [0, (i - 2) * .013, 0], 10), .03, {closed: true, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700, len: .05}));
   }
   if (cut === 'sidetail') for (let i = 0; i < 4; i++) b.add(yarn([[R * .9, 0, -.05], [R * 1.25, -.12, .06 + i * .02], [R * (1 + i * .06), -.32, .12], [R * .92, -.48, .14 - i * .01]], .046, {ply: 3, around: 9, taper: .3}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700, len: .06});
+  if (cut === 'braids') for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) b.add(ball(.068 - i * .003, .058, .06, 10), {color: i % 2 ? color : light, at: [s * R * (.94 + .03 * (i % 2)), -.1 - i * .07, .09 + i * .012], hair: 700, len: .04}); b.add(ball(.045, .03, .045, 8), {color: look.ribbon ?? 0xf2b94a, at: [s * R * .95, -.51, .16]}); }
   if (cut === 'puffs' || cut === 'buns') for (const s of [-1, 1]) {
     const r = cut === 'puffs' ? .15 : .1, at = [s * R * .92, R * (cut === 'puffs' ? .62 : .95), -.04]; b.add(ball(r, r * .95, r, 14), {color: cut === 'puffs' ? color : dark, at, hair: 1900, len: .085, wide: .004});
     if (cut === 'buns') for (let i = 0; i < 4; i++) b.within({at, turn: [i * .7 + .2, i * 1.3, .5]}, () => b.add(yarn(ringPoints(r * .93, [0, (i - 1.5) * .016, 0], 10), .03, {closed: true, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700, len: .05}));
@@ -106,33 +116,46 @@ function hair(b, look) {
   }
   if (cut === 'curltail') for (let i = 0; i < 9; i++) b.add(ball(.1 - i * .005, .08, .1 - i * .005, 10), {color: i % 2 ? color : light, at: [R * (1.1 + .22 * Math.sin(i * .9)), -.02 - i * .052, .04 + .03 * Math.cos(i * 1.7)], hair: 1100, len: .05});
   if (look.band) b.add(yarn([[-R * 1.1, .02, 0], [-R * .85, R * .8, .04], [0, R * 1.14, .06], [R * .85, R * .8, .04], [R * 1.1, .02, 0]], .034, {ply: 0}), {color: look.band, kind: 'knit', uv: .6, ...SHORT});
-  if (cut === 'tousled' || cut === 'tufts') for (let i = 0; i < 7; i++) b.add(yarn([[between(-.1, .1), R, between(-.1, .1)], [between(-.14, .14), R * 1.22, between(-.1, .1)], [between(-.22, .22), R * 1.25, between(-.12, .16)]], .034, {taper: .5, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700});
+  if (look.bandKnot) for (const s of [-1, 1]) b.add(ball(.085, .05, .04, 10), {color: s > 0 ? look.bandKnot : 0xf2c14e, at: [s * .07, R * 1.24, .07], turn: [0, 0, s * .5], ...SHORT});
+  if (cut === 'tousled' || cut === 'tufts') for (let i = 0; i < 7; i++) b.add(yarn([[between(-.1, .1), R, between(-.1, .1)], [between(-.2, .2), R * 1.13, between(-.14, .14)], [between(-.3, .3), R * 1.08, between(-.2, .24)]], .034, {taper: .5, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700});
 }
 function hoodUp(b, look) {
   const R = HEAD; b.add(spin([[.01, R * 1.32], [R * .7, R * 1.22], [R * 1.16, R * .75], [R * 1.26, 0], [R * 1.12, -R * .75], [R * .6, -R * .98]], {detail: 30, oval: .92}), {color: look.shirt, kind: 'knit', uv: .8, at: [0, 0, -R * .3], ...FUZZ});
   b.add(yarn(ringPoints(R * 1.08, [0, 0, 0], 20).map(([x, , y]) => [x, y + .01, R * .3 - Math.max(0, y) * .3]), .058, {closed: true, ply: 0}), {color: blend(look.shirt, 0xffffff, .14), kind: 'knit', uv: .7, ...FUZZ});
 }
 function glasses(b, look) {
-  const R = HEAD; for (const s of [-1, 1]) { b.add(yarn(ringPoints(.082, [0, 0, 0], 12).map(([x, , y]) => [s * .118 + x, y, R * .99 - Math.abs(x + s * .1) * .16]), .012, {closed: true, ply: 0, around: 6}), {color: look.glasses}); b.add(yarn([[s * .2, 0, R * .92], [s * .29, .01, R * .5], [s * .32, 0, .02]], .009, {ply: 0, around: 5}), {color: look.glasses}); }
+  const R = HEAD; for (const s of [-1, 1]) { b.add(yarn(ringPoints(.082, [0, 0, 0], 16).map(([x, , y]) => look.square ? [Math.max(-.082, Math.min(.082, x * 1.4)), 0, Math.max(-.062, Math.min(.062, y * 1.4))] : [x, 0, y]).map(([x, , y]) => [s * .118 + x, y, R * .99 - Math.abs(x + s * .1) * .16]), .012, {closed: true, ply: 0, around: 6}), {color: look.glasses}); b.add(yarn([[s * .2, 0, R * .92], [s * .29, .01, R * .5], [s * .32, 0, .02]], .009, {ply: 0, around: 5}), {color: look.glasses}); }
   b.add(yarn([[-.038, .01, R * 1.01], [0, .022, R * 1.03], [.038, .01, R * 1.01]], .01, {ply: 0, around: 5}), {color: look.glasses});
 }
 function hat(b, look) {
   const {hat: kind, hatColor: c, brim} = look, R = HEAD; if (!kind) return;
-  if (kind === 'straw') { b.add(spin([[.02, .4], [.2, .37], [.27, .25], [.29, .17], [.52, .13], [.55, .11], [.5, .1], [.28, .12]], {detail: 32}), {color: 0xeac27a, kind: 'knit', uv: .8, turn: [-.12, 0, 0], ...FUZZ}); b.add(yarn(ringPoints(.292, [0, .19, 0], 14), .03, {closed: true}), {color: 0xe95c64, kind: 'yarn', turn: [-.12, 0, 0]}); return; }
-  if (kind === 'beanie' || kind === 'slouch') { const s = kind === 'slouch' ? 1 : 0; b.add(spin([[R * 1.1, .1], [R * (1.14 + .12 * s), .22], [R * (.95 + .2 * s), .35], [R * .5, .45], [.01, .47]], {detail: 30}), {color: c, kind: 'knit', uv: .7, turn: [-.12 - .1 * s, 0, 0], ...FUZZ}); b.add(yarn(ringPoints(R * 1.12, [0, .12, 0], 18), .062, {closed: true, ply: 0}), {color: blend(c, 0x2b1a1c, .2), kind: 'knit', uv: .6, ...FUZZ}); if (!s) b.add(ball(.1), {color: blend(c, 0xfff1cf, .6), at: [0, .53, -.05], hair: 2600, len: .08}); return; }
+  if (kind === 'straw') { b.add(spin([[.02, .4], [.2, .37], [.27, .25], [.29, .17], [.52, .13], [.55, .11], [.5, .1], [.28, .12]], {detail: 32}), {color: c ?? 0xeac27a, kind: 'knit', uv: .8, turn: [-.12, 0, 0], ...FUZZ}); b.add(yarn(ringPoints(.292, [0, .19, 0], 14), .03, {closed: true}), {color: look.ribbon ?? 0xe95c64, kind: 'yarn', turn: [-.12, 0, 0]}); return; }
+  if (look.flaps) for (const s of [-1, 1]) { b.add(ball(.06, .17, .13, 14), {color: c, at: [s * R * 1.1, -.05, .02], ...FUZZ}); b.add(yarn([[s * R * 1.06, -.15, 0], [s * R * 1.02, -.28, .04], [s * R * .98, -.36, .08]], .014), {color: 0xf1e2c2, kind: 'yarn'}); }
+  if (kind === 'paper') { b.add(spin([[R * .8, .2], [R * .84, .24], [R * .78, .42], [R * .7, .43], [.01, .36]], {detail: 28, oval: .62}), {color: (x, y) => Math.floor((x + 9) * 14) % 2 ? c : brim, turn: [-.1, 0, 0], ...SHORT}); return; }
+  if (kind === 'beanie' || kind === 'slouch') { const s = kind === 'slouch' ? 1 : 0; b.add(spin([[R * 1.1, .1], [R * (1.14 + .12 * s), .22], [R * (.95 + .2 * s), .35], [R * .5, .45], [.01, .47]], {detail: 30}), {color: c, kind: 'knit', uv: .7, turn: [-.12 - .1 * s, 0, 0], ...FUZZ}); b.add(yarn(ringPoints(R * 1.12, [0, .12, 0], 18), .062, {closed: true, ply: 0}), {color: blend(c, 0x2b1a1c, .2), kind: 'knit', uv: .6, ...FUZZ}); if (!s) b.add(ball(.1), {color: look.pom ?? blend(c, 0xfff1cf, .6), at: [0, .53, -.05], hair: 2600, len: .08}); return; }
   if (kind === 'scarf') { b.add(spin([[R * 1.12, .06], [R * 1.13, .2], [R * .9, .33], [.01, .38]], {detail: 28}), {color: c, turn: [-.2, 0, 0], ...FUZZ}); for (const s of [-1, 1]) b.add(ball(.09, .05, .035, 10), {color: blend(c, 0xffffff, .2), at: [s * .08, .4, .1], turn: [0, 0, s * .5], ...SHORT}); for (let i = 0; i < 7; i++) b.add(ball(.02), {color: 0xfff1cf, at: [Math.sin(i - 3) * R * .9, .2 + .05 * (i % 2), Math.cos(i - 3) * R * .95 + .06]}); return; }
   if (kind === 'chef') { b.add(yarn(ringPoints(R * .98, [0, .2, 0], 18), .075, {closed: true, ply: 0}), {color: c, ...FUZZ}); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.add(ball(.15, .16, .15, 12), {color: c, at: [Math.sin(a) * .2, .4, Math.cos(a) * .2], ...FUZZ}); } b.add(ball(.2, .15, .2, 14), {color: c, at: [0, .5, 0], ...FUZZ}); return; }
   b.add(spin([[R * 1.13, .1], [R * 1.17, .2], [R * (kind === 'peak' ? 1.2 : 1.02), .31], [R * .6, kind === 'peak' ? .37 : .4], [.01, .4]], {detail: 28}), {color: c, kind: 'knit', uv: .8, ...FUZZ});
-  b.add(ball(R * .82, .022, R * .5, 16), {color: brim ?? blend(c, 0x101020, .35), at: [0, .13, R * 1.02], turn: [.2, 0, 0], ...SHORT}); b.add(ball(.035), {color: brim ?? 0xf4b81e, at: [0, .41, 0]});
+  b.add(ball(R * .82, .022, R * .5, 16), {color: brim ?? blend(c, 0x101020, .35), at: [0, .13, R * 1.02], turn: [.2, 0, 0], ...SHORT}); b.add(ball(.03), {color: brim ?? blend(c, 0x101020, .25), at: [0, .405, 0]});
+  if (look.lamp) b.add(ball(.075, .075, .05, 14), {color: look.lamp, at: [0, .27, R * 1.1]});
   if (kind === 'peak') b.add(ball(.04, .045, .02), {color: 0xf4b81e, at: [0, .24, R * 1.18]});
 }
 function head(b, look) {
   const R = HEAD, {skin} = look;
-  b.add(ball(R, R * .93, R, 28), {color: skin, kind: 'skin'});
-  for (const s of [-1, 1]) b.add(ball(.055, .07, .035, 10), {color: skin, at: [s * R * .98, -.03, 0], kind: 'skin'});
+  b.add(ball(R, R * .93, R, 28), {color: skin, kind: 'skin', ...look.muzzle ? FUZZ : {}});
+  if (look.muzzle) {
+    for (const s of [-1, 1]) { b.add(ball(.075, .075, .05, 14), {color: skin, at: [s * R * .86, R * .56, -.02], ...FUZZ}); b.add(ball(.045, .045, .028, 12), {color: look.ear ?? look.muzzle, at: [s * R * .87, R * .56, .03], ...SHORT}); }
+    for (const s of [-1, 1]) for (const k of [-1, 0, 1]) b.add(yarn([[s * .11, -.1 + k * .02, R * 1.02], [s * .27, -.09 + k * .05, R * .98]], .006, {ply: 0, around: 4, step: .1}), {color: 0xfffaf0});
+    if (!look.hat) for (let i = 0; i < 5; i++) b.add(yarn([[(i - 2) * .02, R * .88, .05], [(i - 2) * .05, R * 1.12, .1], [(i - 2) * .06 + .04, R * 1.2, .17]], .028, {taper: .5, around: 8}), {color: blend(skin, 0xffffff, .15), kind: 'yarn', hair: 500});
+    b.add(ball(.2, .125, .1, 18), {color: look.muzzle, at: [0, -.1, R * .8], ...SHORT});
+  } else for (const s of [-1, 1]) b.add(ball(.055, .07, .035, 10), {color: skin, at: [s * R * .98, -.03, 0], kind: 'skin'});
   for (const s of [-1, 1]) b.add(ball(.052, .037, .012, 12), {color: blend(skin, 0xe9606a, .6), at: [s * .172, -.088, R * .775], turn: [.28, s * .6, 0]});
-  b.add(ball(.03, .024, .022, 8), {color: blend(skin, 0xe95c64, .4), at: [0, -.05, R], kind: 'skin'});
+  b.add(look.muzzle ? ball(.045, .032, .028, 10) : ball(.03, .024, .022, 8), {color: look.muzzle ? 0x4a332b : blend(skin, 0xe95c64, .4), at: [0, -.05, look.muzzle ? R * 1.1 : R], kind: 'skin'});
   for (const s of [-1, 1]) b.add(yarn([[s * .16, .1, R * .84], [s * .115, .122, R * .9], [s * .07, .11, R * .94]], .012, {ply: 0, around: 6}), {color: blend(look.hair ?? 0x6a4030, 0x20101a, .35)});
+  if (look.beard) for (let i = 0; i < 17; i++) { // combed strands from cheek to chin
+    const a = (i / 16 - .5) * 2.5, x = Math.sin(a) * R, z = Math.cos(a) * R, long = .07 + .08 * Math.cos(a) + .02 * (i % 2);
+    b.add(yarn([[x * .93, -.115 + .07 * Math.abs(a), z * .93], [x * .92, -.18 - long * .4, z * .93], [x * .78, -.2 - long, z * .86]], .036, {ply: 3, around: 8, taper: .4}), {color: i % 3 ? look.beard : blend(look.beard, 0xffffff, .2), kind: 'yarn', hair: 700, len: .045});
+  }
   if (look.stache) for (const s of [-1, 1]) b.add(yarn([[0, -.085, R * .97], [s * .07, -.1, R * .96], [s * .13, -.075, R * .88]], .032, {taper: .5, around: 8}), {color: look.stache, kind: 'yarn', ...FUZZ});
 }
 
@@ -150,6 +173,22 @@ function spellbound(root, face, eyes, tall) {
   };
 }
 
+// What someone carries, sewn into the left hand.
+const HELD = {
+  book(b) { b.add(pillow(.05, .23, .17, .02, .01), {color: 0x7a4527, ...SHORT}); b.add(pillow(.035, .2, .15, .01, 0), {color: 0xfff1d8, at: [0, .004, .014]}); },
+  case(b) { b.add(pillow(.09, .2, .27, .03, .01), {color: 0x9a5f3a, at: [0, -.12, 0], ...SHORT}); b.add(yarn([[0, -.02, -.06], [0, .03, 0], [0, -.02, .06]], .014), {color: 0x6b4038}); },
+  staff(b) { b.add(yarn([[0, -.36, 0], [.01, .1, .01], [0, .62, 0]], .024, {ply: 2}), {color: 0x7a4a2c}); b.add(yarn(ringPoints(.034, [0, .46, 0], 10), .016, {closed: true}), {color: 0x6a93c4, kind: 'yarn'}); },
+  oar(b) { b.add(yarn([[0, -.36, 0], [0, .1, 0], [0, .6, 0]], .024, {ply: 0}), {color: 0xa8703f}); b.add(ball(.12, .24, .03, 14), {color: 0xc99058, at: [0, .72, 0], ...SHORT}); },
+  broom(b) { b.add(yarn([[0, -.2, 0], [0, .2, 0], [0, .62, 0]], .022, {ply: 0}), {color: 0x8a5238}); b.add(spin([[.02, -.14], [.05, -.18], [.1, -.36], [.02, -.37]], {detail: 14, oval: .6}), {color: 0xc08a54, ...FUZZ}); },
+  pail(b) { b.add(spin([[.01, -.24], [.07, -.24], [.1, -.08], [.085, -.08], [.06, -.2]], {detail: 18}), {color: 0x8ec3df, ...SHORT}); b.add(yarn([[0, -.09, -.09], [0, .01, 0], [0, -.09, .09]], .01), {color: 0xfff4e0}); },
+  mug(b) { b.add(spin([[.01, -.05], [.055, -.05], [.06, .06], [.045, .06], [.04, 0]], {detail: 16}), {color: 0x9a5a3c, at: [0, 0, .07], ...SHORT}); },
+  scroll(b) { b.add(yarn([[-.02, 0, -.12], [0, 0, 0], [.02, 0, .14]], .035, {ply: 0}), {color: 0xebd9b0, ...SHORT}); b.add(yarn(ringPoints(.038, [0, 0, 0], 10).map(([x, y, z]) => [x, z, y]), .01, {closed: true}), {color: 0xc93a30}); },
+  crystal(b) { for (const [x, h, t] of [[0, .15, 0], [.045, .1, -.35], [-.045, .09, .35]]) b.add(spin([[.005, 0], [.032, .02], [.03, h * .7], [.002, h]], {detail: 6, smooth: 1}), {color: 0x55c0bc, at: [x, .01, .06], turn: [0, 0, t]}); },
+  uke(b) { b.within({at: [.2, .12, .13], turn: [0, -.35, -.95]}, () => { b.add(ball(.13, .125, .05, 18), {color: 0xb5672f, ...SHORT}); b.add(ball(.1, .1, .048, 16), {color: 0xb5672f, at: [0, .15, 0], ...SHORT}); b.add(ball(.04, .04, .012, 12), {color: 0x4a2c20, at: [0, .06, .048]}); b.add(yarn([[0, .2, .02], [0, .44, .02]], .024, {ply: 0}), {color: 0x6b3a22}); for (const s of [-1, 1]) b.add(yarn([[s * .012, -.06, .055], [s * .01, .44, .05]], .005, {ply: 0, around: 4}), {color: 0xfff4e0}); }); },
+  bell(b) { b.add(spin([[.085, -.12], [.07, -.08], [.055, .01], [.01, .04]], {detail: 18}), {color: 0xa8dcd6, ...SHORT}); b.add(ball(.02), {color: 0xf4b81e, at: [0, -.13, 0]}); },
+};
+
+const BIG = {staff: 1.15, oar: 1.2, broom: 1.15, uke: 1.05, pail: 1.25, case: 1.1};
 function person(b, look) { // returns the moving parts
   const root = new T.Group(), body = new T.Group(); root.add(body); reseed(look.seed ?? 11);
   const chest = part(body, [0, 0, 0], b => torso(b, look)), w = look.slim ?? 1;
@@ -170,6 +209,8 @@ function person(b, look) { // returns the moving parts
     b.add(yarn([[-.05, .23, -.08], [0, .3, -.08], [.05, .23, -.08]], .017), {color: 0x8a5a3e, kind: 'yarn'});
     for (const s of [-1, 1]) b.add(yarn([[s * .14, .2, -.02], [s * .155, .26, .16], [s * .165, .14, .36], [s * .17, -.06, .37], [s * .19, -.17, .2], [s * .16, -.18, 0]], .026, {ply: 0}), {color: 0x3f8f98, ...SHORT});
   });
+  if (HELD[look.prop]) part(armL, [-.03, -.36, .08], HELD[look.prop]).scale.setScalar(BIG[look.prop] ?? 1.45);
+  if (look.muzzle) part(chest, [0, .42, -.2], b => { for (let i = 0; i < 5; i++) b.add(ball(.1 - i * .012, .085 - i * .01, .11, 12), {color: look.skin, at: [0, -.03 * i, -.08 * i], ...FUZZ}); });
   if (look.prop === 'satchel') part(chest, [-.3, .42, .03], b => { b.add(pillow(.12, .26, .3, .05, .02), {color: 0x9a5f3a, ...SHORT}); b.add(yarn([[.02, .12, .1], [.2, .42, .2], [.42, .52, 0], [.2, .42, -.22], [.02, .12, -.1]], .018, {ply: 0}), {color: 0x9a5f3a}); dot(b, [-.07, 0, .06], .03, 0xf4b81e); });
   if (look.sit) { legL.rotation.x = legR.rotation.x = -1.45; body.position.y = -.28; }
   root.scale.setScalar(look.tall ?? 1);

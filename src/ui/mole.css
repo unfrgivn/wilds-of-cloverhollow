@@ -113,8 +113,8 @@
   padding: 2px 10px 3px;
   background: #ffe36e;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 12px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
   font-size: 18px;
   font-weight: 900;
   white-space: nowrap;
@@ -157,9 +157,9 @@
   min-width: 1.4em;
   padding: 1px 4px 2px;
   background: var(--sticker-paper);
-  border: 2px solid var(--sticker-ink);
-  border-radius: 6px;
-  box-shadow: 0 2px 0 #47321f55;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 6px);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f55;
   font-size: 13px;
   font-weight: 900;
   line-height: 1.1;
@@ -181,8 +181,8 @@
   padding: 6px 12px 7px;
   background: var(--sticker-paper);
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 12px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
   box-shadow: var(--sticker-shadow);
   font-weight: 900;
   line-height: 1.1;

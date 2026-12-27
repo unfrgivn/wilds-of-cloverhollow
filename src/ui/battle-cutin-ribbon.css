@@ -4,8 +4,8 @@
   position: absolute; top: calc(104px + var(--safe-top)); left: 50%; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 11px;
   max-width: min(440px, calc(100vw - 40px)); padding: 6px 15px 7px 10px; box-sizing: border-box;
-  border: 4px solid var(--sticker-rim, #fffaf0); outline: 2px solid var(--sticker-ink, #47321f);
-  border-radius: 18px 20px 17px 19px;
+  border: 4px solid var(--sticker-rim, #fffaf0); outline: 2px solid var(--edge, var(--sticker-ink, #47321f));
+  border-radius: var(--corner, 18px 20px 17px 19px);
   background: linear-gradient(135deg, #fffdf5 0%, #fff4dc 58%, #fdecc8 100%);
   box-shadow: 0 4px 0 var(--cutin-accent, #d9a22b), 0 8px 18px #47321f2e, var(--sticker-shadow);
   color: var(--sticker-ink, #47321f);
@@ -60,15 +60,15 @@
 }
 .battle-cutin-portraits .portrait-medallion {
   box-shadow:
-    inset 0 0 0 1.5px #fffaf0, 0 0 0 1.5px var(--cutin-accent, #d9a22b), 0 1.5px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 0 0 1.5px var(--cutin-accent, #d9a22b), 0 var(--lift, 1.5px) 0 #47321f33;
 }
 .battle-cutin-copy {
   display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
   min-width: 0; text-align: left;
 }
 .battle-cutin-eyebrow {
-  display: inline-block; padding: 1px 8px; border: 1.5px solid var(--sticker-ink, #47321f);
-  border-radius: 999px;
+  display: inline-block; padding: 1px 8px; border: 1.5px solid var(--edge, var(--sticker-ink, #47321f));
+  border-radius: var(--corner, 999px);
   background: color-mix(in srgb, var(--cutin-accent, #d9a22b) 32%, #fffaf0);
   box-shadow: inset 3px 0 0 var(--cutin-accent, #d9a22b); color: var(--sticker-ink, #47321f);
   font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.25;
@@ -79,12 +79,12 @@
   letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap;
 }
 .battle-cutin-sub {
-  color: #6b4e33; font-size: 11px; font-weight: 800; line-height: 1.15; white-space: nowrap;
+  color: var(--ink-soft, #6b4e33); font-size: 11px; font-weight: 800; line-height: 1.15; white-space: nowrap;
 }
 @media (max-height: 500px) {
   .battle-cutin-ribbon {
     top: calc(10px + var(--safe-top)); left: 41.5%; gap: 6px; padding: 3px 9px 4px 6px;
-    border-width: 3px; border-radius: 14px; max-width: min(252px, calc(100vw - 24px));
+    border-width: 3px; border-radius: var(--corner, 14px); max-width: min(252px, calc(100vw - 24px));
   }
   .battle-hud:has(.battle-phase2-banner:not([hidden])) .battle-cutin-ribbon,
   .battle-hud:has(.battle-pins-strip:not([hidden])) .battle-cutin-ribbon {

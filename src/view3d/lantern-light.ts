@@ -60,6 +60,8 @@ export function createLanternLight(
 ): LanternLight {
   // The light always exists, so switching the lantern on never recompiles a scene.
   const lamp = new PointLight("#b98eff", 0, 11, 1.4); const halo = inkSprite("halo");
+  // The floor would slice a picture that faces the camera; the lamp already lights the floor.
+  halo.material.depthTest = false;
   parent.add(lamp, halo);
   const sprites = area.glows.map((glow) => {
     const sprite = inkSprite(glow.frame); const { x, z } = onStage(glow.point.x, glow.point.y);
@@ -73,7 +75,8 @@ export function createLanternLight(
       blend = look.blend; tick = state.tick; const { x, z } = onStage(player.x, player.y);
       lamp.position.set(x, 1.7, z + 0.4); lamp.intensity = blend * 16;
       halo.visible = blend > 0.01; halo.position.set(x, 0.8, z);
-      halo.scale.setScalar(look.spotlightWidth / PLAZA_SCALE); halo.material.opacity = blend * 0.34;
+      halo.scale.setScalar(look.spotlightWidth * 0.5 / PLAZA_SCALE);
+      halo.material.opacity = blend * 0.34;
       const bonus = activeBlessingEffects(world, state).glowVisibilityBonus + look.glowRevealBonus;
       shown = [];
       sprites.forEach(({ glow, sprite }, i) => {

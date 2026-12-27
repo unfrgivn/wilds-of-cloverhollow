@@ -6,7 +6,7 @@
 const SHOWN = [
   "ribbon-toast", "blessing-toast", "heart-toast", "gem-toast", "party-toast", "skill-toast",
   "battle-peek-card", "battle-portraits", "battle-encore-pill", "battle-cutin-ribbon",
-  "encore-battle-banner", "encore-victory-card",
+  "encore-battle-banner", "encore-victory-card", "maddie-hint", "save-bookmarks-overlay",
 ] as const;
 
 /** Keeps `data-shown` on the root listing which of those overlays are not hidden. */

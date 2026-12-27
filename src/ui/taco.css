@@ -15,7 +15,7 @@
   box-sizing: border-box;
   pointer-events: none;
   font-family: var(--sticker-font);
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -29,7 +29,7 @@
   flex: none;
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  border: 3px solid #5c3d2e;
+  border: 3px solid var(--edge, #5c3d2e);
   box-shadow: 0 10px 26px rgb(48 30 22 / 34%), 0 2px 0 rgb(255 248 235 / 60%) inset;
   overflow: hidden;
   box-sizing: border-box;
@@ -69,8 +69,8 @@
   flex-direction: column;
   justify-content: space-between;
   background: #fff9ec;
-  border: 2.5px solid #5c3d2e;
-  border-radius: 16px;
+  border: 2.5px solid var(--edge, #5c3d2e);
+  border-radius: var(--corner, 16px);
   box-shadow: 0 6px 14px rgb(58 36 26 / 24%);
 }
 .taco-ticket::before {
@@ -82,8 +82,8 @@
   height: 10px;
   transform: translateX(-50%);
   background: #d79c5b;
-  border: 2px solid #5c3d2e;
-  border-radius: 4px;
+  border: 2px solid var(--edge, #5c3d2e);
+  border-radius: var(--corner, 4px);
   box-shadow: 0 2px 3px rgb(48 30 22 / 24%);
 }
 .taco-ticket.is-oops {
@@ -103,7 +103,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border-bottom: 1.5px dashed #c8aa86;
+  border-bottom: 1.5px dashed var(--stitch, #c8aa86);
   padding-bottom: 2px;
 }
 .taco-ticket-avatar {
@@ -126,7 +126,7 @@
   min-width: 0;
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -143,7 +143,7 @@
   position: relative;
   border-radius: 50%;
   background: #efe1c4;
-  border: 2px solid #8a6b4d;
+  border: 2px solid var(--edge, #8a6b4d);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,7 +185,7 @@
   border-radius: 50%;
   background: #2b8a5a;
   color: #fffdf5;
-  border: 1.5px solid #204531;
+  border: 1.5px solid var(--edge, #204531);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -202,9 +202,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff8eb;
-  border: 2.5px solid #5c3d2e;
-  border-radius: 999px;
+  background: var(--card, #fff8eb);
+  border: 2.5px solid var(--edge, #5c3d2e);
+  border-radius: var(--corner, 999px);
   box-shadow: 0 5px 12px rgb(58 36 26 / 22%);
 }
 .taco-hud-cell {
@@ -219,12 +219,12 @@
 .taco-hud-label {
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #5c3d2e;
+  color: var(--ink-soft, #5c3d2e);
   white-space: nowrap;
 }
 .taco-hud-value {
   font-weight: 900;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   white-space: nowrap;
 }
 .taco-hud-value.is-timer {
@@ -246,9 +246,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff8eb;
-  border: 2.5px solid #5c3d2e;
-  border-radius: 999px;
+  background: var(--card, #fff8eb);
+  border: 2.5px solid var(--edge, #5c3d2e);
+  border-radius: var(--corner, 999px);
   box-shadow: 0 4px 10px rgb(58 36 26 / 20%);
   padding: 2px 10px;
   margin: 0;
@@ -259,7 +259,7 @@
 }
 .taco-escape-text {
   font-weight: 800;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   white-space: nowrap;
 }
 
@@ -271,9 +271,9 @@
   justify-content: center;
   gap: 8px;
   padding: 0 12px;
-  background: linear-gradient(180deg, #ffe277 0%, #f5b642 100%);
-  border: 3px solid #5c3d2e;
-  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe277 var(--blend, 0%), #f5b642 100%);
+  border: 3px solid var(--edge, #5c3d2e);
+  border-radius: var(--corner, 999px);
   box-shadow: 0 6px 16px rgb(74 42 20 / 32%), 0 0 0 4px #fff8eb;
   pointer-events: none;
   animation: taco-banner-pop 240ms ease-out;
@@ -297,7 +297,7 @@
 .taco-order-banner-text {
   font-weight: 900;
   letter-spacing: 0.06em;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   white-space: nowrap;
 }
 @keyframes taco-banner-pop {
@@ -332,12 +332,12 @@
   justify-content: space-between;
   margin: 0;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--corner, 24px);
   background: url("/assets/arcade/tools/bowl.webp") 0 0 / 100% 100% no-repeat;
   box-shadow:
     0 6px 12px rgb(62 38 22 / 26%);
   font-family: inherit;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   cursor: pointer;
   pointer-events: auto;
   touch-action: none;
@@ -383,10 +383,10 @@
   justify-content: center;
   min-width: 1.4em;
   padding: 1px 4px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   background: #ffe38f;
-  border: 1.5px solid #5c3d2e;
-  color: #3d281c;
+  border: 1.5px solid var(--edge, #5c3d2e);
+  color: var(--ink-soft, #3d281c);
   font-weight: 900;
   line-height: 1.05;
   flex: none;
@@ -394,7 +394,7 @@
 .taco-bowl-label {
   font-weight: 900;
   letter-spacing: 0.01em;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   line-height: 1.05;
   white-space: nowrap;
 }
@@ -413,16 +413,16 @@
   justify-content: center;
   max-width: 96%;
   padding: 4px 18px;
-  background: #fff8eb;
-  border: 2.5px solid #5c3d2e;
-  border-radius: 999px;
+  background: var(--card, #fff8eb);
+  border: 2.5px solid var(--edge, #5c3d2e);
+  border-radius: var(--corner, 999px);
   box-shadow: 0 4px 10px rgb(58 36 26 / 26%);
   box-sizing: border-box;
 }
 .taco-front-text {
   white-space: nowrap;
   font-weight: 900;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
 }
 
 /* Personal Best result badge centered on the striped awning header */

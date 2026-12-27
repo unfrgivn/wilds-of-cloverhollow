@@ -24,8 +24,8 @@
   max-width: min(540px, calc(100vw - 32px));
   padding: 6px 14px 6px 8px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background-color: var(--sticker-paper);
   background-image: linear-gradient(180deg, var(--pg-soft, #fffaf0) 0%, var(--pg-tint, #f9f0dc) 100%);
   box-shadow:
@@ -56,18 +56,18 @@
   color: var(--sticker-ink); font-size: 12px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.15;
 }
 .playground-plaque-chip {
-  padding: 1px 7px; border: 1.5px solid var(--pg-accent, #6b9e56); border-radius: 999px;
-  background: #fffdf7; color: var(--sticker-ink); font-size: 10px; font-weight: 800;
+  padding: 1px 7px; border: 1.5px solid var(--pg-accent, #6b9e56); border-radius: var(--corner, 999px);
+  background: var(--card, #fffdf7); color: var(--sticker-ink); font-size: 10px; font-weight: 800;
   line-height: 1.2; white-space: nowrap;
 }
 .playground-plaque-meter[hidden] { display: none; }
 .playground-plaque-meter {
   width: 100%; min-width: 104px; height: 6px; margin-top: 2px; box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
   background: #ebe1cb; overflow: hidden;
 }
 .playground-plaque-meter-fill {
-  display: block; height: 100%; width: 0%; border-radius: 999px;
+  display: block; height: 100%; width: 0%; border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #6bb55a 0%, #c8c448 58%, #f5c842 100%);
   transition: width 180ms ease-out;
 }
@@ -75,7 +75,7 @@
   box-shadow:
     var(--sticker-shadow),
     0 0 0 2px #f5c84299,
-    inset 0 0 0 2px #e6a825;
+    inset 0 0 0 var(--inlay, 2px) #e6a825;
 }
 .playground-plaque.is-soaring .playground-plaque-chip {
   border-color: #d49419; background: #fff3c2;
@@ -85,7 +85,7 @@
   box-shadow: 0 0 6px #f5c842aa;
 }
 .playground-plaque-hint {
-  flex: 0 0 auto; padding-left: 9px; border-left: 1.5px dashed #47321f38;
+  flex: 0 0 auto; padding-left: 9px; border-left: 1.5px dashed var(--stitch, #47321f38);
   color: #5f4733; font-size: 10.5px; font-weight: 800; line-height: 1.15; white-space: nowrap;
 }
 .playground-plaque-hint-touch { display: none; }

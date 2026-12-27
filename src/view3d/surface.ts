@@ -14,6 +14,10 @@ import { createThreeView, type ThreeView } from "./view";
 // A build constant, so production drops the hook rather than skipping it.
 const HOOKED = import.meta.env.DEV || import.meta.env.MODE === "harness";
 
+/** Menus are drawn for a 900 by 480 screen and grow with the window; phones get them as drawn. */
+export const menuScale = (width: number, height: number): string =>
+  Math.min(2.8, Math.max(1, Math.min(width / 900, height / 480))).toFixed(3);
+
 /** Mounts the Three.js canvas, camera and controls that `index.html` runs the shell on. */
 export async function mountThreeGame(): Promise<GameSurface> {
   const root = document.querySelector<HTMLElement>("#app");
@@ -34,6 +38,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
     pipeline.fit(); renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
     camera.updateProjectionMatrix();
+    document.documentElement.style.setProperty("--menu-scale", menuScale(innerWidth, innerHeight));
   };
   resize(); window.addEventListener("resize", resize);
 

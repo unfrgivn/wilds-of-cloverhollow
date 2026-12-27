@@ -61,6 +61,10 @@ ios-device:
 ios-device-dev-build:
   bun tools/ios/device.ts --harness
 
+# Copy the test build's flight log off the iOS device and show what led up to each crash.
+ios-flight:
+  bun tools/ios/flight.ts
+
 # Sign and install the harness (QA) on the connected iOS device; needs CLOVERHOLLOW_TEAM_ID.
 ios-device-dev:
   bun tools/ios/device.ts --install --harness

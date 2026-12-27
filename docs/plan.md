@@ -21103,3 +21103,12 @@ Follow-up pass, after review of the sheets:
 - Evidence: `art/review/camera-two-fingers.jpg` (real touch events in Chromium),
   `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
   screen sizes.
+
+## Milestone 679: A Flight Recorder for Test Builds
+- The game crashed a few times on the owner's iPad and left no crash report: the app was
+  still running with a newer web page process, which is how it looks when iOS kills the page.
+- Test builds now keep a log on the device that outlives the page, and `just ios-flight`
+  shows what led up to each crash (spec 3.2.1). Production has none of it.
+- Assumptions: WebKit doesn't tell a page its own memory use, so the log keeps what the game
+  can count: geometries, textures, triangles and canvas pixels.
+- Evidence: `flight-log.test.ts`, and killing the page's process in the iOS Simulator.

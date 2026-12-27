@@ -145,6 +145,7 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   const containsStateLog = text.includes("[cloverhollow] state");
   const containsQa = text.includes("QA save library") && text.includes("golden-jordan");
   const containsConsole = text.includes("QA console");
+  const containsRecorder = text.includes("flightRecorder");
   if (isHarness ? !containsHook : containsHook) {
     throw new Error(
       isHarness ? "harness hook missing" : "harness hook leaked into production",
@@ -168,6 +169,11 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   if (isHarness ? !containsConsole : containsConsole) {
     throw new Error(
       isHarness ? "harness QA console missing" : "QA console leaked into production",
+    );
+  }
+  if (isHarness ? !containsRecorder : containsRecorder) {
+    throw new Error(
+      isHarness ? "harness flight recorder missing" : "flight recorder leaked into production",
     );
   }
   if (!isHarness) {

@@ -116,7 +116,7 @@ export function createPostcardFrameBar(
 /**
  * Floating desktop Photo Mode Studio Control Bar (`.photo-frame-bar`):
  * strictly visible when `:root[data-photo="on"]:not([data-touch="on"])`, excluded
- * from Pixi WebGL postcard captures, pairing 4 `.photo-frame-chip` swatches and
+ * from WebGL postcard captures, pairing 4 `.photo-frame-chip` swatches and
  * `.photo-stamp-chip` with live `Grid (G)`, outdoor `Sky (W)`, `Snap (Space)`,
  * and `× Exit (Esc)` controls.
  */

@@ -3,7 +3,6 @@
   "name": "Cliffside Trail",
   "width": 1750,
   "height": 1100,
-  "ground": "trail",
   "ambient": [
     {
       "id": "trail-blue-meadow",

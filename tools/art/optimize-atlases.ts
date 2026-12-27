@@ -3,7 +3,6 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import { dirname, join } from "node:path";
 
 const ASSETS_ROOT = "public/assets";
-const SKIP_ATLASES = new Set(["public/assets/items/lantern/lantern.json"]);
 const MIN_PSNR_DB = 42;
 const CONCURRENCY = 6;
 
@@ -57,7 +56,6 @@ const jsonFiles = walkFiles(ASSETS_ROOT).filter((file) => file.endsWith(".json")
 type AtlasJob = { jsonPath: string; parsed: Record<string, unknown>; imageName: string };
 const jobs: AtlasJob[] = [];
 for (const jsonPath of jsonFiles) {
-  if (SKIP_ATLASES.has(jsonPath)) continue;
   const parsed: unknown = JSON.parse(readFileSync(jsonPath, "utf8"));
   if (!isRecord(parsed) || !isRecord(parsed.meta)) continue;
   const imageName = parsed.meta.image;
@@ -77,9 +75,7 @@ let cursor = 0;
 async function processJob(job: AtlasJob): Promise<void> {
   const { jsonPath, parsed, imageName } = job;
   const pngPath = join(dirname(jsonPath), imageName);
-  const isPropAtlas = jsonPath.startsWith("public/assets/areas/") &&
-    /\/props-\d+\.json$/.test(jsonPath);
-  const quality = isPropAtlas ? 90 : 92;
+  const quality = 92;
   const webpName = imageName.replace(/\.png$/, ".webp");
   const webpPath = join(dirname(jsonPath), webpName);
   const pngBytes = statSync(pngPath).size;

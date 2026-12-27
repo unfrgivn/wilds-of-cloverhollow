@@ -44,8 +44,11 @@ async function finger(
   }, { pointerId: id, event: type, x: push.x, y: push.y });
 }
 
+// Drawing is off for speed. TOUCH_SHOTS=1 draws the world behind the review screenshots.
+const DRAW = process.env.TOUCH_SHOTS === "1" ? "" : "&no-render";
+
 async function openTitle(page: Page): Promise<void> {
-  await page.goto("./?touch=1");
+  await page.goto(`./?touch=1${DRAW}`);
   await page.waitForFunction(() => window.__cloverhollow?.boot.title() === "fresh" &&
     window.__play3d?.area() === "bedroom");
 }

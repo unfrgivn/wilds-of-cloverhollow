@@ -8,7 +8,7 @@ import { join } from "node:path";
 //
 // The default build is production: the web bundle in `dist`, checked for a
 // leaked harness hook. `--harness` builds the dev/QA harness into
-// `dist-harness` instead, checked for the hook, gallery, QA save library, and
+// `dist-harness` instead, checked for the hook, QA save library, and
 // QA console. `just ios-device*` add --install.
 //
 // Signing is free personal-team signing (spec 3.2.1): the owner's Apple ID is

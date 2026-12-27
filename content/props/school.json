@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/school/props-0.json"
-  ],
   "props": {
     "cabinet": {
       "canopy": false,

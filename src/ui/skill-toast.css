@@ -75,8 +75,6 @@
   flex: 0 0 auto; padding: 0.5px 6px; border-radius: var(--corner, 999px); font-size: 9.5px; font-weight: 900;
   line-height: 1.2; white-space: nowrap; border: 1.5px solid var(--edge, #6b91c9); background: #eef5ff; color: #244675;
 }
-.skill-toast-chip.is-free { border-color: #5b9652; background: #eef9ed; color: #24572d; }
-.skill-toast-chip.is-scope { border-color: #c28a3d; background: #fff7e6; color: #5c3a0d; }
 .skill-toast-summary { flex: 1 1 100%; color: #543d29; font-size: 10px; font-weight: 700; line-height: 1.22; }
 
 :root[data-touch="on"] .skill-toast {

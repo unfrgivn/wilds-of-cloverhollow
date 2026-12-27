@@ -4,7 +4,6 @@
   "land": "trail",
   "width": 2520,
   "height": 1080,
-  "ground": "boardwalk",
   "ambient": [
     {
       "id": "boardwalk-blue-marsh",

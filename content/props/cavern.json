@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/cavern/props-0.json"
-  ],
   "props": {
     "crystal-west-purple": {
       "canopy": false,

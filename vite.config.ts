@@ -1,5 +1,4 @@
 import { defineConfig } from "vite";
-import { areaEditorPlugin } from "./tools/vite-area-editor-plugin";
 
 export interface ChunkGroup {
   name: string;
@@ -9,7 +8,6 @@ export interface ChunkGroup {
 }
 
 export const chunkGroups: ChunkGroup[] = [
-  { name: "vendor-pixi", test: /node_modules\/pixi\.js\//, priority: 30 },
   { name: "vendor-three", test: /node_modules\/three\//, priority: 30 },
   { name: "vendor-ink", test: /node_modules\/inkjs\//, priority: 25 },
   { name: "area-content", test: /\/content\/(areas|props)\//, priority: 20 },
@@ -41,14 +39,8 @@ export const chunkGroups: ChunkGroup[] = [
   },
   {
     name: "ui-overlays",
-    test: /\/src\/ui\/|\/src\/platform\/postcard-stamps\.ts/,
+    test: /\/src\/ui\/|\/src\/platform\/(postcard-stamps|reduced-motion|weather-prefs)\.ts/,
     priority: 17,
-    includeDependenciesRecursively: false,
-  },
-  {
-    name: "render-engine",
-    test: /\/src\/render\/|\/src\/platform\/(reduced-motion|weather-prefs)\.ts/,
-    priority: 16,
     includeDependenciesRecursively: false,
   },
   {
@@ -105,15 +97,8 @@ export const chunkGroups: ChunkGroup[] = [
   },
 ];
 
-// `/` is the 3D game. The PixiJS page it replaced stays for development and tests.
-const pages: Record<string, string> = { play: "index.html" };
-const devPages = {
-  ...pages, game: "classic.html", gallery: "ui-gallery.html", editor: "area-editor.html",
-};
-
 export default defineConfig(({ mode }) => ({
   base: "./",
-  plugins: [areaEditorPlugin()],
   server: {
     port: 5173,
     strictPort: true,
@@ -123,12 +108,9 @@ export default defineConfig(({ mode }) => ({
   preview: { port: Number(process.env.CLOVERHOLLOW_E2E_PORT ?? 4173), strictPort: true },
   build: {
     outDir: mode === "harness" ? "dist-harness" : "dist",
-    // PixiJS 8 is one atomic ~610 kB (176 kB gzip) vendor chunk that cannot be
-    // split internally without circular class-extends errors. Three.js is another,
-    // and `classic.html` never loads it. All app and content chunks stay below 500 kB.
+    // Three.js is one vendor chunk. All app and content chunks stay below 500 kB.
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
-      input: mode === "development" || mode === "harness" ? devPages : pages,
       output: {
         codeSplitting: { groups: chunkGroups },
       },

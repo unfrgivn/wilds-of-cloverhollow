@@ -1,7 +1,7 @@
-import type { Application } from "pixi.js";
 import { drainTicks, type ActionFrame } from "../core";
 import { createGameSettings, type GameSettingsController } from "../platform/game-settings";
 import type { AudioSyncDeps } from "./audio-sync";
+import type { GameSurface } from "./surface";
 import { mountBootInputs } from "./shell-boot";
 
 export {
@@ -83,35 +83,21 @@ export function bindWebGlRecovery(
   };
 }
 
-/** Initializes the PixiJS WebGL app, detaches auto-render, and mounts its canvas into `#app`. */
-export async function mountPixiSurface(app: Application): Promise<void> {
-  await app.init({
-    resizeTo: window, backgroundColor: 0xf8edcf, antialias: true, autoDensity: true,
-    resolution: Math.min(window.devicePixelRatio, 2), preference: "webgl",
-  });
-  app.renderer.background.color = 0xf8edcf; app.ticker.remove(app.render, app);
-  const root = document.querySelector("#app");
-  if (root === null) throw new Error("Missing #app root");
-  root.appendChild(app.canvas);
-}
-
 export type LiveLoopDeps = {
-  app: { canvas: HTMLCanvasElement; ticker: { add: (fn: () => void) => void }; render: () => void };
+  app: Pick<GameSurface, "canvas" | "onFrame" | "render">;
   isPaused: () => boolean; isAreaLoading: () => boolean; isDrawPending: () => boolean;
   clearDrawPending: () => void; invalidate: () => void; onPollFrame: () => void;
-  onStepTitleClock: (dtMs: number, hidden: boolean) => void;
   onTick: () => boolean; onRender: (alpha: number) => void;
   onSuspend: () => void; onContextRestored: () => void; onPageHide: () => void;
 };
 
-/** Starts the fixed-timestep Pixi ticker loop and binds window/visibility/WebGL lifecycle hooks. */
+/** Starts the fixed-timestep loop and binds window/visibility/WebGL lifecycle hooks. */
 export function startLiveLoop(deps: LiveLoopDeps): void {
   let last = performance.now(); let accumulator = 0; let contextLost = false;
-  deps.app.ticker.add(() => {
+  deps.app.onFrame(() => {
     deps.onPollFrame();
     const now = performance.now(); const dtMs = Math.min(now - last, 250);
     accumulator += dtMs; last = now;
-    deps.onStepTitleClock(dtMs, document.hidden || contextLost);
     const paused = deps.isPaused();
     if (shouldFreezeLiveLoop({
       documentHidden: document.hidden, paused, areaLoading: deps.isAreaLoading(), contextLost,

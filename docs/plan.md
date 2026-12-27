@@ -20969,6 +20969,19 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tool-reach.test.ts`, `touch-play.spec.ts` on three screen sizes in Chromium and
   WebKit, and `art/review/thumb-pad-*.jpg`.
 
+## Milestone 672: One Game, Leaner and Faster
+- The owner asked for the 2D and cartoon leftovers to go and for CI far under 30 minutes.
+  `classic.html`, the PixiJS renderer, the area editor, the UI gallery and the art only they
+  loaded are removed. Everything is at tag `archive/pixi-2d-final`. Saves are unchanged.
+- The 3D scene files moved into `src/scene` and `src/wool`, shared presentation math into
+  `src/motion`, and workshop and play-check scripts into `tools/`.
+- Browser tests are player journeys on `/`, most with drawing off, plus a small `@render`
+  group. They replace the specs and screenshot baselines of the 2D page.
+- CI drops recorded timings and the shard planner: Linux for checks and journeys, one macOS
+  job to draw. `just check` runs its steps side by side.
+- Kept for the owner to decide: the turn-based battle rules, content and panel.
+- 2D touches the 3D game does not draw: see `docs/three-roam.md`.
+
 ## Milestone 673: Friends, Songs, Snacks and Skills in the Live Fight
 - All 20 skills, the plain snack, the 8 treats, friends' base moves, flute help,
   the lasso and Together! work in the real-time arena, by key and by touch.

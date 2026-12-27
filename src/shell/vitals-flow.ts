@@ -5,7 +5,7 @@ import {
 } from "../core";
 import type { RestSpot } from "../core/rest";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
-import type { HealBurstKind } from "../render/overworld-heal-vfx";
+import type { HealBurstKind } from "../motion/heal-burst";
 import type { JournalControl } from "../ui/journal";
 import { createOverworldVitals } from "../ui/overworld-vitals";
 import { createPlaygroundPlaque } from "../ui/playground-plaque";

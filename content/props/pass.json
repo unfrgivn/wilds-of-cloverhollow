@@ -1,9 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/pass/props-0.json",
-    "assets/areas/mist/props-0.json",
-    "assets/areas/summit/props-0.json"
-  ],
   "props": {
     "forest-left": {
       "canopy": true,

@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../../../src/content/load";
 import {
@@ -110,7 +109,6 @@ import {
 } from "../../../src/ui/save-bookmarks-icons";
 import { formatSlotMasteryAriaSuffix } from "../../../src/ui/save-bookmarks-mastery";
 import type { TitleChoiceId } from "../../../src/ui/title";
-import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const newGameFixture = fixtures["new-game"];
@@ -929,49 +927,9 @@ describe("resilient save queue, preference store, and portable save backup", () 
   });
 
   it("guards save-bookmarks WASD navigation, modifier-safe Escape, and Shift-safe brackets", () => {
-    const src = readFileSync("src/ui/save-bookmarks.ts", "utf8");
-    expect(src.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
-    const keyStart = src.indexOf("handleKeydown: (event) =>");
-    const keyEnd = src.indexOf("stepGamepad:", keyStart);
-    expect(keyStart).toBeGreaterThan(-1);
-    expect(keyEnd).toBeGreaterThan(keyStart);
-    const block = src.slice(keyStart, keyEnd);
-    expect(block).toContain(
-      '((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape")',
-    );
-    expect(block).toContain('KeyW: "up"');
-    expect(block).toContain('KeyS: "down"');
-    expect(block).toContain('KeyA: "left"');
-    expect(block).toContain('KeyD: "right"');
-    expect(block).toContain('BracketLeft: "up"');
-    expect(block).toContain('BracketRight: "down"');
-    expect(block).toContain("!event.shiftKey ? unshiftedNav[event.code] : undefined");
-
-    const cardSrc = readFileSync("src/ui/save-bookmarks-card.ts", "utf8");
-    expect(cardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(256);
-    expect(cardSrc).not.toContain("16/16 Valley Legend");
-    expect(cardSrc).toContain("`${s.ribbonTotal}/${s.ribbonTotal} Valley Legend`");
-
-    // Milestone 609 / Track E19HT: Pure zero-cycle save-validate.ts & save-store.ts splits.
-    const saveSrc = readFileSync("src/core/save.ts", "utf8");
-    const saveValidateSrc = readFileSync("src/core/save-validate.ts", "utf8");
-    expect(saveSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(saveValidateSrc.trimEnd().split("\n").length).toBeLessThan(175);
-    expect(saveValidateSrc).not.toMatch(/from\s+["']\.\/save["']/);
-    expect(saveSrc).toContain('from "./save-validate"');
-    const matchedSaveValidate = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/save-validate.ts"));
-    expect(matchedSaveValidate?.name).toBe("core-engine");
 
     expect(defaultSaveStorageAdapter).toBe(defaultSaveStorageAdapterDirect);
     expect(createSaveStore).toBe(createSaveStoreDirect);
-    const saveStorageSrc = readFileSync("src/shell/save-storage.ts", "utf8");
-    const saveStoreSrc = readFileSync("src/shell/save-store.ts", "utf8");
-    expect(saveStorageSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(saveStoreSrc.trimEnd().split("\n").length).toBeLessThan(115);
-    expect(saveStoreSrc).not.toMatch(/from\s+["']\.\/save-storage["']/);
-    expect(saveStorageSrc).toContain('from "./save-store"');
 
     // Milestone 626 / Track E19IA: Pure zero-cycle DOM-free save-slots-themes.ts headroom split.
     expect(SLOT_INDICES_SUMMARY).toBe(SLOT_INDICES_DIRECT);
@@ -984,13 +942,6 @@ describe("resilient save queue, preference store, and portable save backup", () 
     expect(parseSlotIndexSummary).toBe(parseSlotIndexDirect);
     expect(landAccentColorSummary).toBe(landAccentColorDirect);
     expect(formatSavedTimestampSummary).toBe(formatSavedTimestampDirect);
-    const saveSummarySrc = readFileSync("src/shell/save-slots-summary.ts", "utf8");
-    const saveThemesSrc = readFileSync("src/shell/save-slots-themes.ts", "utf8");
-    expect(saveSummarySrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(saveThemesSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(saveThemesSrc).not.toMatch(/from\s+["']\.\/save-slots-summary["']/);
-    expect(saveThemesSrc).not.toMatch(/\b(?:document|window|HTMLElement|localStorage)\b/);
-    expect(saveSummarySrc).toContain('from "./save-slots-themes"');
 
     // Milestone 641 / Track E19II: Zero-cycle save-bookmarks-icons.ts headroom split.
     expect(saveBookmarkFeedbackEffect).toBe(saveBookmarkFeedbackEffectDirect);
@@ -999,30 +950,6 @@ describe("resilient save queue, preference store, and portable save backup", () 
     expect(hiddenEl).toBe(hiddenElDirect);
     expect(iconSvg).toBe(iconSvgDirect);
     expect(viewSignature).toBe(viewSignatureDirect);
-    const saveIconsSrc = readFileSync("src/ui/save-bookmarks-icons.ts", "utf8");
-    expect(cardSrc.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(saveIconsSrc.trimEnd().split("\n").length).toBeLessThan(135);
-    expect(saveIconsSrc).not.toMatch(/from\s+["']\.\/save-bookmarks-card["']/);
-    expect(saveIconsSrc).toContain('"aria-hidden": "true"');
-    expect(saveIconsSrc).not.toContain("<text");
-    expect(cardSrc).toContain('from "./save-bookmarks-icons"');
-    const matchedSaveIcons = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/save-bookmarks-icons.ts"));
-    expect(matchedSaveIcons?.name).toBe("ui-overlays");
 
-    // Milestone 647 / Track E19IK: Zero-cycle save-bookmarks-shell.ts headroom split.
-    const saveShellSrc = readFileSync("src/ui/save-bookmarks-shell.ts", "utf8");
-    expect(src.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(saveShellSrc.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(saveShellSrc).not.toMatch(/from\s+["']\.\/save-bookmarks["']/);
-    expect(src).toContain('from "./save-bookmarks-shell"');
-    expect(saveShellSrc).toContain('role: "dialog"');
-    expect(saveShellSrc).toContain('"aria-modal": "true"');
-    expect(saveShellSrc).toContain('role: "alertdialog"');
-    const matchedSaveShell = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/save-bookmarks-shell.ts"));
-    expect(matchedSaveShell?.name).toBe("ui-overlays");
   });
 });

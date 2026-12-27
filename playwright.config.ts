@@ -1,20 +1,15 @@
 import { defineConfig } from "@playwright/test";
 
-const webkitSpecs = [
-  "onboarding-title", "save-slots", "harness-input", "dialogue-cutscenes",
-  "battle-core", "journal-map", "accessibility-ui", "audio-gamepad", "qa-ending",
-];
 const e2ePort = process.env.CLOVERHOLLOW_E2E_PORT ?? "4173";
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: ["**/*.spec.ts"],
-  timeout: process.env.CI === "true" ? 90_000 : 30_000,
-  // CI shards run one worker each. On a three-core macOS runner (Chromium, on
-  // its GPU) a second or third worker made every test 1.5 to 2.7 times slower
-  // for almost no more throughput; Linux runners render WebKit in software.
-  // Local runs use half the cores.
-  workers: process.env.CI === "true" ? 1 : "50%",
+  fullyParallel: true,
+  forbidOnly: process.env.CI === "true",
+  timeout: 60_000,
+  workers: process.env.CI === "true" ? "100%" : "50%",
   expect: { timeout: 10_000 },
+  reporter: process.env.CI === "true" ? [["github"], ["line"]] : "line",
   webServer: {
     command:
       "bun run build:harness && bunx vite preview --outDir dist-harness " +
@@ -32,25 +27,12 @@ export default defineConfig({
       name: "chromium",
       use: {
         browserName: "chromium",
-        // On a Mac, WebGL draws on the GPU through Metal, and the screenshot
-        // baselines are drawn that way; CI's macOS runners (a paravirtual
-        // Metal GPU) match them. Headless Chromium otherwise renders in
-        // software (SwiftShader): every step's draw cost 60 to 160 ms of CPU,
-        // and its GPU processes starved everything else on the machine.
+        // On a Mac, WebGL draws on the GPU through Metal; headless Chromium
+        // otherwise renders in software.
         launchOptions: process.platform === "darwin" ? { args: ["--use-angle=metal"] } : {},
       },
     },
-    // Chromium runs everything and owns the visual baselines (drawn on macOS
-    // Metal). WebKit (the iOS engine) runs the layout, UI, and input-device
-    // domain specs plus any @smoke journeys, with snapshots ignored so WebKit
-    // never carries OS-specific font/image PNG baselines.
-    {
-      name: "webkit",
-      use: { browserName: "webkit" },
-      ignoreSnapshots: true,
-      grep: new RegExp(
-        ["@smoke", ...webkitSpecs.map((name) => `\\b${name}\\.spec\\.ts`)].join("|"),
-      ),
-    },
+    // The iOS engine runs only the journeys tagged @smoke.
+    { name: "webkit", use: { browserName: "webkit" }, grep: /@smoke/ },
   ],
 });

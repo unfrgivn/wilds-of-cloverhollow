@@ -3,7 +3,7 @@ import type { ConsoleContext, ConsoleOutcome } from "./console";
 import { qaEl as el, type PackState, type QaPack } from "./qa-packs";
 
 export type QaSettingToggleId =
-  | "gentleTiming" | "keyHints" | "reducedMotion" | "muted" | "photoMode" | "navOverlay";
+  | "gentleTiming" | "keyHints" | "reducedMotion" | "muted" | "photoMode";
 
 export const QA_SETTING_TOGGLES: readonly { id: QaSettingToggleId; label: string }[] = [
   { id: "gentleTiming", label: "Gentle Timing" },
@@ -11,7 +11,6 @@ export const QA_SETTING_TOGGLES: readonly { id: QaSettingToggleId; label: string
   { id: "reducedMotion", label: "Reduced Motion" },
   { id: "muted", label: "Mute Audio" },
   { id: "photoMode", label: "Photo Mode" },
-  { id: "navOverlay", label: "Nav Heatmap" },
 ];
 
 export function qaSettingPressed(
@@ -29,7 +28,6 @@ export type QaSettingsSnapshot = {
   textSpeed: TextSpeed;
   photoMode: boolean;
   canPhotoMode: boolean;
-  navOverlay?: boolean;
 };
 
 export type QaConsoleSnapshot = {
@@ -57,7 +55,6 @@ export type QaConsoleHandlers = {
   toggleMute: () => void;
   setTextSpeed: (speed: TextSpeed) => void;
   togglePhotoMode: () => void;
-  toggleNavOverlay?: () => void;
 };
 
 export type QaTabId = "cheats" | "saves" | "settings";
@@ -160,7 +157,6 @@ export function buildSettingsTab(handlers: QaConsoleHandlers, onSync: () => void
     reducedMotion: handlers.toggleReducedMotion,
     muted: handlers.toggleMute,
     photoMode: handlers.togglePhotoMode,
-    navOverlay: () => { handlers.toggleNavOverlay?.(); },
   };
   const settingButtons = new Map<QaSettingToggleId, HTMLButtonElement>();
   for (const spec of QA_SETTING_TOGGLES) {

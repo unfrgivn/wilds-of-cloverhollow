@@ -259,35 +259,16 @@ for (const id of areaIds) {
   });
 }
 
-// Underlying content art exists: ground tiles, area prop atlases, character
-// and party atlases (including Fae), and every critter atlas.
-for (const id of areaIds) {
-  const area = world.areas[id];
-  check(`scene ${id} ground assets`, () => {
-    assert.ok(typeof area.ground === "string" && area.ground.length > 0, "missing ground id");
-    const dir = join(PUBLIC_DIR, "assets", "areas", area.ground);
-    const manifestPath = join(dir, "ground.json");
-    assert.ok(existsSync(manifestPath), `missing ${rel(manifestPath)}`);
-    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-    assert.ok(Array.isArray(manifest.tiles) && manifest.tiles.length > 0, "ground.json has no tiles");
-    const missing = manifest.tiles
-      .filter((tile) => typeof tile.file !== "string" || !existsSync(join(dir, tile.file)))
-      .map((tile) => String(tile.file));
-    assert.deepEqual(missing, [], `missing ground tile(s): ${missing.join(", ")}`);
-  });
-  for (const atlas of area.atlases ?? []) {
-    check(`scene ${id} atlas ${atlas}`, () => assertAtlas(atlas));
-  }
-}
+// Underlying content art exists: character and party atlases (including Fae)
+// and every critter atlas.
 for (const [id, character] of Object.entries(world.characters)) {
   check(`character ${id} atlas ${character.atlas}`, () => assertAtlas(character.atlas));
 }
 for (const [id, member] of Object.entries(world.party)) {
   check(`party ${id} atlas ${member.atlas}`, () => assertAtlas(member.atlas));
 }
-check("character fae atlases", () => {
+check("character fae atlas", () => {
   assertAtlas("assets/characters/fae/fae.json");
-  assertAtlas("assets/characters/fae/fae-poses.json");
 });
 for (const [id, critter] of Object.entries(world.critters)) {
   check(`foe ${id} atlas ${critter.atlas}`, () => assertAtlas(critter.atlas));

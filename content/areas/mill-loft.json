@@ -2,7 +2,6 @@
   "id": "mill-loft",
   "name": "Mill Bell Loft",
   "land": "cloverhollow",
-  "ground": "mill-loft",
   "width": 1250,
   "height": 850,
   "walkable": [

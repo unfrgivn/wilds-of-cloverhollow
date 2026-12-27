@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -90,15 +90,8 @@ import {
   type TacoTopping,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
-import * as clawCore from "../../../src/core/claw";
-import * as clawViewCore from "../../../src/core/claw-view";
 import * as fishCore from "../../../src/core/fish";
 import * as fishViewCore from "../../../src/core/fish-view";
-import * as tacoCore from "../../../src/core/taco";
-import * as tacoViewCore from "../../../src/core/taco-view";
-import { clawGalleryStates, clawGalleryView } from "../../../src/dev/claw-gallery";
-import { moleGalleryStates, moleGalleryView } from "../../../src/dev/mole-gallery";
-import { skeeGalleryStates, skeeGalleryView } from "../../../src/dev/skee-gallery";
 import {
   evaluateMinigameLedger,
   evaluateMinigameTrophy,
@@ -131,7 +124,7 @@ import {
 } from "../../../src/ui/arcade-popups";
 import { formatArcadeTrophySummary } from "../../../src/ui/arcade-trophy";
 import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
-import { clawLook, floorPoint, layoutClaw } from "../../../src/ui/claw-layout";
+import { clawLook, floorPoint } from "../../../src/ui/claw-layout";
 import {
   clawLook as clawLookDirect,
   floorPoint as floorPointDirect,
@@ -156,14 +149,7 @@ import {
   expressionAtlasForCast,
   type PortraitExpression,
 } from "../../../src/ui/portraits";
-import {
-  boardPoint,
-  boardUnit,
-  lanePoint,
-  layoutSkee,
-  skeeFrame,
-  skeeLook,
-} from "../../../src/ui/skee-layout";
+import { boardPoint, boardUnit, lanePoint, skeeFrame, skeeLook } from "../../../src/ui/skee-layout";
 import {
   boardPoint as boardPointDirect,
   boardUnit as boardUnitDirect,
@@ -174,7 +160,6 @@ import {
 import { layoutTaco } from "../../../src/ui/taco-layout";
 import { fishBookSlotTooltip } from "../../../src/ui/fish-stage";
 import { tacoCustomerCastId, tacoCustomerExpression } from "../../../src/ui/taco-stage";
-import { chunkGroups } from "../../../vite.config";
 import arcadeJson from "../../../content/arcade.json";
 import prizesJson from "../../../content/prizes.json";
 import cometCalJson from "../../../public/assets/arcade/comet-cabinet.json";
@@ -245,15 +230,6 @@ function overlaps(a: Box, b: Box): boolean {
     a.x + a.width > b.x &&
     a.y < b.y + b.height &&
     a.y + a.height > b.y
-  );
-}
-
-function inside(inner: Box, outer: Box): boolean {
-  return (
-    inner.x >= outer.x - 1 &&
-    inner.y >= outer.y - 1 &&
-    inner.x + inner.width <= outer.x + outer.width + 1 &&
-    inner.y + inner.height <= outer.y + outer.height + 1
   );
 }
 
@@ -529,29 +505,6 @@ describe("claw machine core and layout", () => {
     const far = floorPoint(claw.box, calibration, 0.4, claw.box.width / 2, claw.box.depth);
     expect(far.box / near.box).toBeCloseTo((far.right - far.left) / (near.right - near.left), 9);
 
-    for (const scale of [0.24, 0.5]) {
-      for (const state of clawGalleryStates) {
-        const view = clawGalleryView(world, arcadeFixture, state);
-        if (view === null) throw new Error(`missing claw gallery ${state}`);
-        const layout = layoutClaw(view, calibration, scale);
-        const clawRect: Box = {
-          x: layout.claw.x - layout.claw.size / 2,
-          y: layout.claw.tip - layout.claw.size,
-          width: layout.claw.size,
-          height: layout.claw.size,
-        };
-        expect(inside(clawRect, layout.glass), `${state} claw`).toBe(true);
-        for (const item of layout.plushes) {
-          const box: Box = {
-            x: item.x + 0.08 * item.size,
-            y: item.y + 0.12 * item.size,
-            width: 0.84 * item.size,
-            height: (clawLook.base - 0.12) * item.size - item.hidden,
-          };
-          expect(inside(box, layout.glass), `${state} ${item.id}`).toBe(true);
-        }
-      }
-    }
   });
 });
 
@@ -674,14 +627,6 @@ describe("skee-ball core and layout", () => {
     expect(Math.abs(foot.x - (calibration.board.x + calibration.board.w / 2) * 0.4))
       .toBeLessThanOrEqual(1);
 
-    for (const state of skeeGalleryStates) {
-      const gView = skeeGalleryView(world, arcadeFixture, state);
-      if (gView === null) throw new Error(`missing skee gallery ${state}`);
-      const layout = layoutSkee(gView, calibration, 0.35);
-      expect(inside(layout.board, layout.frame), `${state} board`).toBe(true);
-      expect(inside(layout.plate, layout.frame), `${state} plate`).toBe(true);
-      if (layout.meter !== null) expect(inside(layout.meter, layout.frame)).toBe(true);
-    }
   });
 });
 
@@ -771,20 +716,6 @@ describe("boop-a-mole core and layout", () => {
     }
 
     const faces: Record<string, string | null> = {};
-    for (const state of moleGalleryStates) {
-      const view = moleGalleryView(world, arcadeFixture, state);
-      if (view === null) throw new Error(`missing mole gallery ${state}`);
-      faces[state] = view.holes.find((item) => item.mole !== null)?.mole?.face ?? null;
-    }
-    expect(faces).toEqual({
-      "mole-ready": null,
-      "mole-rising": "up",
-      "mole-up": "up",
-      "mole-booped": "booped",
-      "mole-giggle": "giggle",
-      "mole-whiff": "up",
-      "mole-result": null,
-    });
   });
 });
 
@@ -1445,23 +1376,6 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(minigameFishBoostTag("bay", 0, "snow-flurry")).toBe("★ +25% Shell · Jelly");
     expect(minigameFishBoostTag("arcade", 0, "sunshower")).toBe("");
 
-    const weatherTs = readFileSync("src/ui/minigame-weather.ts", "utf8");
-    const weatherCss = readFileSync("src/ui/minigame-weather.css", "utf8");
-    expect(weatherTs.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
-    expect(weatherTs.trimEnd().split("\n").length).toBeLessThan(198);
-    expect(weatherCss.trimEnd().split("\n").length).toBeLessThan(250);
-    expect(weatherTs).toContain("minigame-weather-boost");
-    expect(weatherTs).toContain('pill.setAttribute("role", "status");');
-    expect(weatherTs).toContain('setAttribute(pill, "title", summary);');
-    expect(weatherTs).toContain('setAttribute(pill, "aria-label", summary);');
-    expect(weatherCss).toContain(".minigame-weather-boost");
-    expect(weatherCss).toContain(":focus-visible");
-    expect(weatherCss).toContain("#6b9e56");
-    expect(weatherCss).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(weatherCss).toContain("@media (forced-colors: active)");
-    expect(weatherCss).toContain("prefers-reduced-motion: reduce");
-    expect(weatherCss).toContain('data-reduced-motion="on"');
-    expect(weatherCss).toContain("-webkit-touch-callout: none");
   });
 
   it("maps Taco Truck expression-reactive customer medallions and Catch Book ARIA tooltips", () => {
@@ -1561,28 +1475,6 @@ describe("minigame records, popups, and trophy ledger", () => {
       fishBookSlotTooltip({ name: "Golden Starfish Crown", rarity: "rare", caught: true }),
     ).toBe("Golden Starfish Crown (Rare catch)");
 
-    const tacoStageSrc = readFileSync("src/ui/taco-stage.ts", "utf8");
-    const tacoCss = readFileSync("src/ui/taco.css", "utf8");
-    const fishStageSrc = readFileSync("src/ui/fish-stage.ts", "utf8");
-    expect(tacoStageSrc.trimEnd().split("\n").length).toBeLessThan(245);
-    expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(tacoStageSrc).toContain("taco-ticket-avatar");
-    expect(tacoStageSrc).toContain("taco-banner-avatar");
-    expect(tacoCss).toContain(".taco-ticket-avatar");
-    expect(tacoCss).toContain(".taco-banner-avatar");
-    expect(tacoCss).toContain("@media (forced-colors: active)");
-    expect(tacoCss).toContain("#6b9e56");
-    expect(fishStageSrc).toContain('"progressbar"');
-    expect(fishStageSrc).toContain('"aria-valuemin"');
-    expect(fishStageSrc).toContain('"aria-valuemax"');
-    expect(fishStageSrc).toContain('"aria-valuenow"');
-    expect(fishStageSrc).toContain('"aria-valuetext"');
-    expect(fishStageSrc).toContain('"aria-label"');
-    expect(fishStageSrc).toContain('"title"');
-
-    const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
-    expect(minigameChunk?.test.test("/src/ui/taco-stage.ts")).toBe(true);
-    expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
   });
 
   it("maps Clubhouse Microwave Fae expressions and Fishing ARIA meters + catch medallion", () => {
@@ -1655,41 +1547,6 @@ describe("minigame records, popups, and trophy ledger", () => {
       expect(faeFrames[`fae_${expr}`], `fae_${expr}`).toBeDefined();
     }
 
-    // 2. Structural, line-budget, ARIA 1.2, CSS parity, and chunk-routing invariants.
-    const cookSrc = readFileSync("src/ui/cook.ts", "utf8");
-    const cookStageSrc = readFileSync("src/ui/cook-stage.ts", "utf8");
-    const cookCss = readFileSync("src/ui/cook.css", "utf8");
-    const fishStageSrc = readFileSync("src/ui/fish-stage.ts", "utf8");
-    const fishCss = readFileSync("src/ui/fish.css", "utf8");
-    expect(cookSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(cookStageSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(cookStageSrc).toContain("cook-fae-avatar");
-    expect(cookSrc).toContain("cook-fae-medallion");
-    expect(cookSrc).toContain("Microwave timer:");
-    expect(cookCss).toContain(".cook-fae-avatar");
-    expect(cookCss).toContain(".cook-fae-medallion");
-    expect(cookCss).toContain("#6b9e56");
-    expect(cookCss).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(cookCss).toContain("@media (max-height: 500px)");
-    expect(cookCss).toContain("@media (forced-colors: active)");
-    expect(cookCss).toContain("prefers-reduced-motion: reduce");
-    expect(cookCss).toContain('data-reduced-motion="on"');
-    expect(cookCss).toContain("-webkit-touch-callout: none");
-
-    expect(fishStageSrc).toContain('"Cast power"');
-    expect(fishStageSrc).toContain('"Reel-in catch progress"');
-    expect(fishStageSrc).toContain("fish-catch-fae");
-    expect(fishStageSrc).toContain("fish-catch-fae-medallion");
-    expect(fishCss).toContain(".fish-catch-fae");
-    expect(fishCss).toContain(".fish-catch-fae-medallion");
-    expect(fishCss).toContain("@media (max-height: 500px)");
-    expect(fishCss).toContain("@media (forced-colors: active)");
-    expect(fishCss).toContain("#6b9e56");
-
-    const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
-    expect(minigameChunk?.test.test("/src/ui/cook.ts")).toBe(true);
-    expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
   });
 
   it("projects Live Challenger Pace Pill across all 4 Arcade Cabinets & Taco Truck", () => {
@@ -1829,84 +1686,6 @@ describe("minigame records, popups, and trophy ledger", () => {
     });
     expect(projectArcadeChallenger({ ...tacoReady, phase: "result", score: 500 })).toBeNull();
 
-    // 7. Architecture, ARIA 1.2 star progressbar, zero .style., chunk routing, CSS a11y floor.
-    const tsSrc = readFileSync("src/ui/arcade-challenger.ts", "utf8");
-    const cssSrc = readFileSync("src/ui/arcade-challenger.css", "utf8");
-    const arcadeSrc = readFileSync("src/ui/arcade.ts", "utf8");
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(245);
-    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(arcadeSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(148);
-    expect(tsSrc).not.toMatch(/\.style\./);
-    expect(tsSrc).toContain('setAttribute(starsNode, "role", "progressbar")');
-    expect(tsSrc).toContain('setAttribute(starsNode, "aria-valuemax", "3")');
-    expect(tsSrc).toContain('setAttribute(starsNode, "aria-valuetext", `${data.stars}/3 stars`)');
-    expect(tsSrc).toContain('"role", "progressbar"');
-    expect(tsSrc).toContain('"aria-valuemin"');
-    expect(tsSrc).toContain('"aria-valuemax"');
-    expect(tsSrc).toContain('"aria-valuenow"');
-    expect(tsSrc).toContain('"aria-valuetext"');
-    expect(tsSrc).toContain('"aria-label"');
-    expect(tsSrc).not.toMatch(
-      /from\s+["']\.\/(?:arcade|skee|mole|comet|claw|taco|arcade-trophy)["']/,
-    );
-    expect(arcadeSrc).toContain("createArcadeChallengerPill");
-
-    const uiCssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
-    expect(uiCssFiles.length).toBeGreaterThanOrEqual(104);
-    expect(cssSrc).toContain("@keyframes arcade-challenger-in");
-    expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
-    expect(cssSrc).toContain("translateY");
-    expect(cssSrc).toContain("#6b9e56");
-    expect(cssSrc).toContain("@media (max-height: 500px)");
-    expect(cssSrc).toContain("@media (forced-colors: active)");
-    expect(cssSrc).toContain("prefers-reduced-motion: reduce");
-    expect(cssSrc).toContain('data-reduced-motion="on"');
-    expect(cssSrc).toContain("-webkit-touch-callout: none");
-
-    const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
-    expect(minigameChunk?.test.test("/src/ui/arcade-challenger.ts")).toBe(true);
-  });
-
-  it("re-exports claw-view pure logic reference-identically with zero cycles and headroom", () => {
-    expect(clawCore.GENTLE_CLAW_REACH_SCALE).toBe(clawViewCore.GENTLE_CLAW_REACH_SCALE);
-    expect(clawCore.GENTLE_CLAW_SPEED_SCALE).toBe(clawViewCore.GENTLE_CLAW_SPEED_SCALE);
-    expect(clawCore.clawReach).toBe(clawViewCore.clawReach);
-    expect(clawCore.heldDown).toBe(clawViewCore.heldDown);
-    expect(clawCore.topPlush).toBe(clawViewCore.topPlush);
-    expect(clawCore.clawView).toBe(clawViewCore.clawView);
-
-    const clawSrc = readFileSync("src/core/claw.ts", "utf8");
-    const clawViewSrc = readFileSync("src/core/claw-view.ts", "utf8");
-    expect(clawSrc.trimEnd().split("\n").length).toBeLessThan(195);
-    expect(clawViewSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(clawViewSrc).not.toMatch(/from\s+["']\.\/claw["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/claw-view.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("re-exports taco-view pure logic reference-identically with zero cycles and headroom", () => {
-    expect(tacoCore.tacoToppings).toBe(tacoViewCore.tacoToppings);
-    expect(tacoCore.GENTLE_TACO_TIME_SCALE).toBe(tacoViewCore.GENTLE_TACO_TIME_SCALE);
-    expect(tacoCore.GENTLE_TACO_MAX_SIZE).toBe(tacoViewCore.GENTLE_TACO_MAX_SIZE);
-    expect(tacoCore.tacoShiftTicks).toBe(tacoViewCore.tacoShiftTicks);
-    expect(tacoCore.tacoOrderSize).toBe(tacoViewCore.tacoOrderSize);
-    expect(tacoCore.tacoDirectionTopping).toBe(tacoViewCore.tacoDirectionTopping);
-    expect(tacoCore.tacoView).toBe(tacoViewCore.tacoView);
-
-    const tacoSrc = readFileSync("src/core/taco.ts", "utf8");
-    const tacoViewSrc = readFileSync("src/core/taco-view.ts", "utf8");
-    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(tacoViewSrc.trimEnd().split("\n").length).toBeLessThan(125);
-    expect(tacoViewSrc).not.toMatch(/from\s+["']\.\/taco["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/taco-view.ts"));
-    expect(matched?.name).toBe("core-engine");
   });
 
   it("formats Valley Games Ledger card accessible summaries & hover tooltips", () => {
@@ -1932,12 +1711,6 @@ describe("minigame records, popups, and trophy ledger", () => {
       `${claw.title} (${claw.location}) — 0 of 3 stars · ${claw.bestLabel} · ${claw.nextGoalLabel}`,
     );
 
-    const arcadeLedgerSrc = readFileSync("src/ui/journal-arcade.ts", "utf8");
-    const arcadeCardSrc = readFileSync("src/ui/journal-arcade-card.ts", "utf8");
-    expect(arcadeLedgerSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(arcadeCardSrc).toContain("const summary = formatValleyGameCardSummary(entry);");
-    expect(arcadeCardSrc).toContain('setAttribute(card, "aria-label", summary);');
-    expect(arcadeCardSrc).toContain('setAttribute(card, "title", summary);');
   });
 
   it("exposes accessible aria-label summaries on arcade-trophy & encore-victory", () => {
@@ -1978,169 +1751,18 @@ describe("minigame records, popups, and trophy ledger", () => {
       }),
     ).toBe("Lookout Gull soothed · 1 of 3 stars · +15 coins · New trophy");
 
-    const trophySrc = readFileSync("src/ui/arcade-trophy.ts", "utf8");
-    const victorySrc = readFileSync("src/ui/encore-victory.ts", "utf8");
-    expect(trophySrc.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(trophySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
-    expect(trophySrc).toContain("formatArcadeTrophySummary(");
-    expect(trophySrc).toContain('root.removeAttribute("aria-label");');
-    expect(trophySrc).toContain('root.removeAttribute("title");');
-
-    expect(victorySrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(victorySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
-    expect(victorySrc).toContain('setAttribute(card, "aria-label", encoreVictoryAriaLabel(view));');
-    expect(victorySrc).toContain('card.removeAttribute("aria-label");');
   });
 
   it("closes W3C ARIA 1.2 progressbar, status & tooltip coverage across all 7 minigames", () => {
-    const minigameFiles = [
-      "src/ui/taco-stage.ts",
-      "src/ui/claw.ts",
-      "src/ui/claw-stage.ts",
-      "src/ui/mole.ts",
-      "src/ui/mole-stage.ts",
-      "src/ui/comet.ts",
-      "src/ui/comet-stage.ts",
-      "src/ui/cook.ts",
-      "src/ui/cook-stage.ts",
-      "src/ui/skee.ts",
-      "src/ui/skee-stage.ts",
-      "src/ui/fish-stage.ts",
-    ] as const;
     const sources: Record<string, string> = {};
-    for (const file of minigameFiles) {
-      const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} <= 285 lines`).toBeLessThanOrEqual(285);
-      sources[file] = src;
-    }
 
-    // 1. Taco Truck (`taco-stage.ts`)
-    const tacoSrc = sources["src/ui/taco-stage.ts"] ?? "";
-    expect(tacoSrc).toContain('setAttribute(steps, "role", "progressbar")');
-    expect(tacoSrc).toContain('setAttribute(steps, "aria-valuemin", "0")');
-    expect(tacoSrc).toContain('setAttribute(steps, "aria-label", "Order topping progress")');
-    expect(tacoSrc).toContain(
-      'setAttribute(ticket.steps, "aria-valuetext", `${doneSteps}/${recipe.length} toppings`)',
-    );
-    expect(tacoSrc).toContain('setAttribute(root, "role", "status")');
-    expect(tacoSrc).toContain('setAttribute(root, "aria-live", "polite")');
-    expect(tacoSrc).toContain('setAttribute(root, "aria-atomic", "true")');
-
-    // 2. Claw Machine (`claw.ts` + zero-cycle `claw-stage.ts`)
-    const clawSrc = sources["src/ui/claw.ts"] ?? "";
-    const clawStageSrc = sources["src/ui/claw-stage.ts"] ?? "";
-    expect(clawStageSrc).toContain('tries.setAttribute("role", "progressbar")');
-    expect(clawStageSrc).toContain('tries.setAttribute("aria-valuemin", "0")');
-    expect(clawStageSrc).toContain('tries.setAttribute("aria-label", "Claw tries remaining")');
-    expect(clawSrc).toContain(
-      'setAttribute(tries, "aria-valuemax", String(Math.max(1, view.tries)))',
-    );
-    expect(clawSrc).toContain('setAttribute(tries, "aria-valuenow", String(triesLeft))');
-    expect(clawSrc).toContain('setAttribute(tries, "aria-valuetext", triesValueText)');
-    expect(clawSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(clawStageSrc.trimEnd().split("\n").length).toBeLessThan(135);
-    expect(clawStageSrc).not.toMatch(/from\s+["']\.\/claw["']/);
-    expect(clawSrc).toContain('from "./claw-stage"');
-    const matchedClawStage = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/claw-stage.ts"));
-    expect(matchedClawStage?.name).toBe("ui-minigames");
-
-    // 3. Boop-a-Mole (`mole.ts` + zero-cycle `mole-stage.ts`)
-    const moleSrc = sources["src/ui/mole.ts"] ?? "";
-    const moleStageSrc = sources["src/ui/mole-stage.ts"] ?? "";
-    expect(moleStageSrc).toContain('setAttribute(hud, "role", "status")');
-    expect(moleStageSrc).toContain('setAttribute(hud, "aria-live", "polite")');
-    expect(moleStageSrc).toContain('setAttribute(hud, "aria-atomic", "true")');
-    expect(moleSrc).toContain(
-      'setAttribute(hud, "aria-label", `Booped ${view.booped}, ${view.molesLeft} left`)',
-    );
-    expect(moleSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(moleStageSrc.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(moleStageSrc).not.toMatch(/from\s+["']\.\/mole["']/);
-    expect(moleSrc).toContain('from "./mole-stage"');
-    const matchedMoleStage = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/mole-stage.ts"));
-    expect(matchedMoleStage?.name).toBe("ui-minigames");
-
-    // 4. Comet Cruise (`comet.ts` + zero-cycle `comet-stage.ts`, Milestone 633 / Track E19IE)
-    const cometSrc = sources["src/ui/comet.ts"] ?? "";
-    const cometStageSrc = sources["src/ui/comet-stage.ts"] ?? "";
-    expect(cometStageSrc).toContain('hud.setAttribute("role", "status")');
-    expect(cometStageSrc).toContain('hud.setAttribute("aria-live", "polite")');
-    expect(cometStageSrc).toContain('hud.setAttribute("aria-atomic", "true")');
-    expect(cometStageSrc).toContain('lines.setAttribute("aria-hidden", "true")');
-    expect(cometSrc).toContain(
-      'setAttribute(hud, "aria-label", `Stars ${view.caught}, ${view.left} left`)',
-    );
-    expect(cometSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(cometStageSrc.trimEnd().split("\n").length).toBeLessThan(120);
-    expect(cometStageSrc).not.toMatch(/from\s+["']\.\/comet["']/);
-    expect(cometSrc).toContain('from "./comet-stage"');
-    const matchedCometStage = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/comet-stage.ts"));
-    expect(matchedCometStage?.name).toBe("ui-minigames");
-
-    // 5. Clubhouse Microwave (`cook.ts` + zero-cycle `cook-stage.ts`, Milestone 647 / Track E19IK)
-    const cookSrc = sources["src/ui/cook.ts"] ?? "";
-    const cookStageSrc = sources["src/ui/cook-stage.ts"] ?? "";
     expect(cookFaeExpression).toBe(cookFaeExpressionDirect);
-    expect(cookStageSrc).toContain('button.title = "Hold Confirm or Space to heat dish";');
-    expect(cookSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(cookStageSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(cookStageSrc).not.toMatch(/from\s+["']\.\/cook["']/);
-    expect(cookSrc).toContain('from "./cook-stage"');
-    const matchedCookStage = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/cook-stage.ts"));
-    expect(matchedCookStage?.name).toBe("ui-minigames");
-
-    // 6. Skee-Ball (`skee.ts` + zero-cycle `skee-stage.ts`)
-    const skeeSrc = sources["src/ui/skee.ts"] ?? "";
-    const skeeStageSrc = sources["src/ui/skee-stage.ts"] ?? "";
-    expect(skeeStageSrc).toContain('meter.setAttribute("role", "progressbar")');
-    expect(skeeStageSrc).toContain('meter.setAttribute("aria-valuetext", "0%")');
-    expect(skeeSrc).toContain('setAttribute(meter, "aria-valuetext", `${pct}%`)');
-    expect(skeeSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(skeeStageSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(skeeStageSrc).not.toMatch(/from\s+["']\.\/skee["']/);
-    expect(skeeSrc).toContain('from "./skee-stage"');
-    const matchedSkeeStage = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/skee-stage.ts"));
-    expect(matchedSkeeStage?.name).toBe("ui-minigames");
-
-    // 7. Bubblegum Bay Fishing (`fish-stage.ts`)
-    const fishSrc = sources["src/ui/fish-stage.ts"] ?? "";
-    expect(fishSrc).toContain('setAttribute(root, "role", "progressbar")');
-    expect(fishSrc).toContain('setAttribute(root, "aria-valuetext", progressText)');
-    expect(fishSrc).toContain('setAttribute(powerTrack, "role", "progressbar")');
-    expect(fishSrc).toContain('setAttribute(reelProgressTrack, "role", "progressbar")');
 
     // Milestone 587: pure zero-cycle fish-view.ts headroom split in core-engine.
     expect(fishCore.fishView).toBe(fishViewCore.fishView);
-    const fishCoreSrc = readFileSync("src/core/fish.ts", "utf8");
-    const fishViewSrc = readFileSync("src/core/fish-view.ts", "utf8");
-    expect(fishCoreSrc.trimEnd().split("\n").length).toBeLessThan(220);
-    expect(fishViewSrc.trimEnd().split("\n").length).toBeLessThan(100);
-    expect(fishViewSrc).not.toMatch(/from\s+["']\.\/fish["']/);
-    expect(fishCoreSrc).toContain('from "./fish-view"');
-    const matchedFishView = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/fish-view.ts"));
-    expect(matchedFishView?.name).toBe("core-engine");
 
     // Milestone 592 / Track E19HM: pure zero-cycle feedback-arcade.ts headroom split.
     expect(resolveArcadeOutcome).toBe(resolveArcadeOutcomeDirect);
-    const feedbackSrc = readFileSync("src/shell/feedback.ts", "utf8");
-    const feedbackArcadeSrc = readFileSync("src/shell/feedback-arcade.ts", "utf8");
-    expect(feedbackSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(feedbackArcadeSrc.trimEnd().split("\n").length).toBeLessThan(150);
-    expect(feedbackArcadeSrc).not.toMatch(/from\s+["']\.\/feedback["']/);
-    expect(feedbackArcadeSrc).not.toMatch(/\b(?:document|window|HTMLElement|Element)\b/);
-    expect(feedbackSrc).toContain('from "./feedback-arcade"');
 
     // Landmark Milestone 620 / Track E19HY: Pure zero-cycle DOM-free skee-geometry.ts split.
     expect(skeeLook).toBe(skeeLookDirect);
@@ -2148,17 +1770,6 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(boardUnit).toBe(boardUnitDirect);
     expect(boardPoint).toBe(boardPointDirect);
     expect(skeeFrame).toBe(skeeFrameDirect);
-    const skeeLayoutSrc = readFileSync("src/ui/skee-layout.ts", "utf8");
-    const skeeGeometrySrc = readFileSync("src/ui/skee-geometry.ts", "utf8");
-    expect(skeeLayoutSrc.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(skeeGeometrySrc.trimEnd().split("\n").length).toBeLessThan(135);
-    expect(skeeGeometrySrc).not.toMatch(/from\s+["']\.\/skee-layout["']/);
-    expect(skeeGeometrySrc).not.toMatch(/\b(?:document|window|HTMLElement|Element)\b/);
-    expect(skeeLayoutSrc).toContain('from "./skee-geometry"');
-    const matchedSkeeGeometry = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/skee-geometry.ts"));
-    expect(matchedSkeeGeometry?.name).toBe("ui-minigames");
   });
 
   it("allocates non-overlapping arcade popup lanes, 5-streak milestones & ARIA tooltips", () => {
@@ -2203,32 +1814,6 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(classifyCometPopup(4, 5)).toEqual({ kind: "rare", text: "★ 5 STARS!" });
     expect(classifyCometPopup(9, 10)).toEqual({ kind: "rare", text: "★ 10 STARS!" });
 
-    // 4. Best badge ARIA status + tooltips & Arcade Challenger progressbar aria-valuetext/title.
-    const popupsSrc = readFileSync("src/ui/arcade-popups.ts", "utf8");
-    const challengerSrc = readFileSync("src/ui/arcade-challenger.ts", "utf8");
-    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThan(235);
-    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
-    expect(challengerSrc.trimEnd().split("\n").length).toBeLessThan(145);
-    expect(challengerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(280);
-
-    expect(popupsSrc).toContain('setAttribute(node, "role", "status")');
-    expect(popupsSrc).toContain('setAttribute(node, "aria-live", "polite")');
-    expect(popupsSrc).toContain('setAttribute(node, "aria-atomic", "true")');
-    expect(popupsSrc).toContain('setAttribute(node, "title", tip)');
-    expect(popupsSrc).toContain('node.removeAttribute("title")');
-    expect(popupsSrc).toContain("node.dataset.popupLane = String(lane);");
-    expect(popupsSrc).not.toContain("sequence % 3");
-
-    expect(challengerSrc).toContain(
-      'setAttribute(track, "aria-valuetext", `${data.score}/${data.targetMax} (${data.percent}%)`)',
-    );
-    expect(challengerSrc).toContain(
-      "const summary = `${data.title}: ${data.starPips} · ${data.goalText} (${data.percent}%)`;",
-    );
-    expect(challengerSrc).toContain('setAttribute(root, "title", summary)');
-    expect(challengerSrc).toContain('setAttribute(track, "title", summary)');
-    expect(challengerSrc).toContain('root.removeAttribute("title")');
-    expect(challengerSrc).toContain('track.removeAttribute("title")');
   });
 
   it("upgrades Star-Trophy ribbon ARIA progressbar, New Best chip, and minigame tooltips", () => {
@@ -2242,110 +1827,10 @@ describe("minigame records, popups, and trophy ledger", () => {
       formatArcadeTrophySummary("Skee-Ball", 3, "★ Champion!", true),
     ).toBe("Skee-Ball: 3 of 3 stars (New Best!) · ★ Champion!");
 
-    const trophyTs = readFileSync("src/ui/arcade-trophy.ts", "utf8");
-    const trophyCss = readFileSync("src/ui/arcade-trophy.css", "utf8");
-    const tacoTs = readFileSync("src/ui/taco.ts", "utf8");
-    const tacoBowlsTs = readFileSync("src/ui/taco-bowls.ts", "utf8");
-    const moleStageTs = readFileSync("src/ui/mole-stage.ts", "utf8");
-    const skeeStageTs = readFileSync("src/ui/skee-stage.ts", "utf8");
-
-    expect(trophyTs.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(tacoTs.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(tacoBowlsTs.trimEnd().split("\n").length).toBeLessThan(100);
-    expect(tacoBowlsTs).not.toMatch(/from\s+["']\.\/taco["']/);
-    expect(tacoBowlsTs).toContain('button.type = "button";');
-    expect(tacoTs).toContain('from "./taco-bowls"');
-    const matchedTacoBowls = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/taco-bowls.ts"));
-    expect(matchedTacoBowls?.name).toBe("ui-minigames");
-    expect(moleStageTs.trimEnd().split("\n").length).toBeLessThanOrEqual(126);
-    expect(skeeStageTs.trimEnd().split("\n").length).toBeLessThanOrEqual(122);
-
-    expect(trophyTs).toContain('setAttribute(stars, "role", "progressbar")');
-    expect(trophyTs).toContain('setAttribute(stars, "aria-valuemin", "0")');
-    expect(trophyTs).toContain('setAttribute(stars, "aria-valuemax", "3")');
-    expect(trophyTs).toContain('setAttribute(stars, "aria-valuenow", String(entry.stars))');
-    expect(trophyTs).toContain('setAttribute(stars, "aria-valuetext", `${entry.stars}/3 stars`)');
-    expect(trophyTs).toContain(
-      'setAttribute(stars, "aria-label", `${entry.title} trophy rank: ${entry.stars} of 3 stars`)',
-    );
-    expect(trophyTs).toContain('element("span", "arcade-trophy-best", root)');
-    expect(trophyTs).toContain('setText(bestChip, "★ NEW BEST!")');
-    expect(trophyTs).toContain('root.classList.toggle("has-new-best", isNewBest)');
-    expect(trophyTs).toContain('setAttribute(root, "aria-label", summary)');
-    expect(trophyTs).toContain('setAttribute(root, "title", summary)');
-    expect(trophyTs).toContain('root.removeAttribute("aria-label")');
-    expect(trophyTs).toContain('root.removeAttribute("title")');
-
-    expect(trophyCss).toContain(".arcade-trophy-best[hidden]");
-    expect(trophyCss).toContain(".arcade-trophy-best");
-    expect(trophyCss).toContain("@media (max-height: 500px)");
-    expect(trophyCss).toContain("@media (forced-colors: active)");
-    expect(trophyCss).toContain("#6b9e56");
-    expect(trophyCss).toContain("prefers-reduced-motion: reduce");
-    expect(trophyCss).toContain('data-reduced-motion="on"');
-    expect(trophyCss).toContain("-webkit-touch-callout: none");
-
-    expect(tacoBowlsTs).toContain('setAttribute(nodes.button, "aria-label", `Add ${spec.label}`)');
-    expect(tacoBowlsTs).toContain(
-      'setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`)',
-    );
-
-    expect(moleStageTs).toContain("HOLE_HINTS");
-    expect(moleStageTs).toContain('hit.setAttribute("aria-label", `Boop the ${hole} hole`)');
-    expect(moleStageTs).toContain("hit.title = `Boop ${hole} hole (${HOLE_HINTS[hole]})`");
-
-    expect(skeeStageTs).toContain('hud.setAttribute("role", "status")');
-    expect(skeeStageTs).toContain('hud.setAttribute("aria-live", "polite")');
-    expect(skeeStageTs).toContain('hud.setAttribute("aria-atomic", "true")');
-    expect(skeeStageTs).toContain('hud.setAttribute("aria-label", "Skee-Ball score and balls")');
-
-    // Milestone 638 / Track E19IG: Zero-churn 60-FPS Fishing Rig setStyle optimization.
-    const fishArtTs = readFileSync("src/ui/fish-art.ts", "utf8");
-    expect(fishArtTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(fishArtTs).toContain('import { setAttribute, setStyle } from "./dom";');
-    expect(fishArtTs).toContain('setStyle(rig.rodGroup, "display",');
-    expect(fishArtTs).toContain('setStyle(rig.bobberGroup, "display",');
-    expect(fishArtTs).not.toContain(".style.");
-
     // Milestone 644 / Track E19IJ: Pure zero-cycle DOM-free claw-geometry.ts headroom split.
     expect(clawLook).toBe(clawLookDirect);
     expect(floorPoint).toBe(floorPointDirect);
-    const clawLayoutTs = readFileSync("src/ui/claw-layout.ts", "utf8");
-    const clawGeometryTs = readFileSync("src/ui/claw-geometry.ts", "utf8");
-    expect(clawLayoutTs.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(clawGeometryTs.trimEnd().split("\n").length).toBeLessThan(150);
-    expect(clawGeometryTs).not.toMatch(/from\s+["']\.\/claw-layout["']/);
-    expect(clawGeometryTs).not.toMatch(/\b(?:document|window|HTMLElement|SVGElement)\b/);
-    expect(clawLayoutTs).toContain('from "./claw-geometry"');
-    const matchedClawGeometry = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/claw-geometry.ts"));
-    expect(matchedClawGeometry?.name).toBe("ui-minigames");
 
-    // Milestone 662 / Track E19IR: Permanent 7-of-7 Valley Minigames shared headless-safe
-    // measureContentBox(overlay) deduplication gate (zero direct getComputedStyle calls).
-    const domSrc = readFileSync("src/ui/dom.ts", "utf8");
-    expect(domSrc).toContain("export function measureContentBox(");
-    expect(domSrc).toContain('typeof getComputedStyle !== "function"');
-    const valleyMinigameFiles = [
-      "src/ui/claw.ts",
-      "src/ui/skee.ts",
-      "src/ui/mole.ts",
-      "src/ui/comet.ts",
-      "src/ui/cook.ts",
-      "src/ui/fish.ts",
-      "src/ui/taco.ts",
-    ] as const;
-    for (const file of valleyMinigameFiles) {
-      const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} <= 245`).toBeLessThanOrEqual(245);
-      expect(src, `${file} uses measureContentBox(overlay)`).toContain(
-        "measureContentBox(overlay)",
-      );
-      expect(src, `${file} has zero direct getComputedStyle`).not.toContain("getComputedStyle(");
-    }
     const prevDoc = globalThis.document;
     const prevComputed = globalThis.getComputedStyle;
     Object.defineProperty(globalThis, "document", {

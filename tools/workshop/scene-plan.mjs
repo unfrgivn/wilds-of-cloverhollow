@@ -262,23 +262,6 @@ function facingArrow(x, y, facing, length, color) {
     shape("polygon", `points="${head}" fill="${color}"`);
 }
 
-function groundLayer() {
-  if (area.ground === undefined) return "";
-  const manifestPath = join(ROOT, "public", "assets", "areas", area.ground, "ground.json");
-  if (!existsSync(manifestPath)) return "";
-  let manifest;
-  try {
-    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  } catch {
-    return "";
-  }
-  if (!Array.isArray(manifest.tiles)) return "";
-  return manifest.tiles.map((tile) =>
-    `<image href="../../public/assets/areas/${esc(area.ground)}/${esc(tile.file)}" ` +
-    `x="${tile.x}" y="${tile.y}" width="${tile.width}" height="${tile.height}" ` +
-    `preserveAspectRatio="none" opacity="0.9"/>`).join("");
-}
-
 function gridLayer() {
   const parts = [];
   for (let gx = 0; gx <= area.width; gx += 100) {
@@ -301,7 +284,6 @@ function children(polygons, attrs, role) {
 }
 
 const layers = [];
-layers.push(groundLayer());
 layers.push(gridLayer());
 
 // Walkable floor.

@@ -45,7 +45,7 @@ function paintStampPreview(canvas: HTMLCanvasElement, stamp: PostcardStampId): v
 /**
  * Live Photo Mode viewfinder corner stamp preview (Milestone 452).
  * Renders the real hand-inked perforated postage stamp + wavy cancellation lines via
- * `drawPostcardCornerStamp` in the lower-right viewfinder corner, excluded from Pixi captures.
+ * `drawPostcardCornerStamp` in the lower-right viewfinder corner, excluded from postcard captures.
  */
 export function createPhotoStampPreview(rootParent: HTMLElement): PhotoStampPreview {
   const root = element("div", "photo-stamp-preview", rootParent);

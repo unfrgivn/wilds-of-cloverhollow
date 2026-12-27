@@ -4,7 +4,6 @@
   "land": "pass",
   "width": 1650,
   "height": 1100,
-  "ground": "cavern-mirrors",
   "ambient": [
     {
       "id": "mirrors-light-nw",

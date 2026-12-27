@@ -1,5 +1,5 @@
 /* index.html (the 3D game) only: cut-paper speech, labels and goal over the wool world.
-   The status corner has no paper at all. The shared sticker styles stay for classic.html. */
+   The status corner has no paper at all. The shared sticker styles sit underneath. */
 @font-face {
   font-family: "Figtree";
   src: url("../assets/fonts/figtree/Figtree-Latin.woff2") format("woff2");

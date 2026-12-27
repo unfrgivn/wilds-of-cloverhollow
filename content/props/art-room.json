@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/art-room/props-0.json"
-  ],
   "props": {
     "easels": {
       "canopy": false,

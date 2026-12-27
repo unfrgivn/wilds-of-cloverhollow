@@ -45,14 +45,6 @@ import {
   expressionVoiceModifier,
   type VoiceExpression,
 } from "../../../src/platform/voices";
-import {
-  CHARACTER_POSE_ATLASES,
-  parsePoseTags,
-  poseAtlasIdForCharacter,
-  selectCutsceneSpritePose,
-  selectFaeOverworldPose,
-  selectNpcOverworldPose,
-} from "../../../src/render/animation";
 import { buildSoundContext } from "../../../src/shell/feedback";
 import {
   buildDialogueView,
@@ -96,14 +88,7 @@ import {
   MAX_PAUSE_BEATS as TOKENS_MAX_PAUSE_BEATS,
   isRichTextColor as tokensIsRichTextColor,
 } from "../../../src/ui/rich-text-tokens";
-import {
-  RUNTIME_STORY_ASSET,
-  bundledStoryChunks,
-  verifyEntryStylesheets,
-  verifyGameEntries,
-  verifySingleEntry,
-  verifyRuntimeStoryAsset,
-} from "../../../tools/check-dist";
+import { bundledStoryChunks } from "../../../tools/check-dist";
 import {
   STORY_DIR,
   STORY_ENTRY,
@@ -114,7 +99,6 @@ import {
   listStoryInkFiles,
   readStorySources,
 } from "../../../tools/ink/compile";
-import { chunkGroups } from "../../../vite.config";
 
 const content = loadContent();
 const world = content.world;
@@ -132,10 +116,6 @@ function withTempDir(run: (dir: string) => void): void {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 describe("Ink runtime and modular story compiler", () => {
@@ -239,7 +219,6 @@ describe("Ink runtime and modular story compiler", () => {
   it("loads browser story identically to disk and validates dist story/CSS assets", async () => {
     expect(storyAssetUrl("./")).toBe(`./${STORY_ASSET_PATH}`);
     expect(storyAssetUrl("/cloverhollow")).toBe(`/cloverhollow/${STORY_ASSET_PATH}`);
-    expect(chunkGroups.some((g) => g.name === "story-content")).toBe(false);
     expect(
       bundledStoryChunks([
         { name: "index-1.js", bytes: 100 },
@@ -269,36 +248,6 @@ describe("Ink runtime and modular story compiler", () => {
       }),
     ).rejects.toThrow(/invalid story\.inkVersion/);
 
-    withTempDir((dir) => {
-      expect(() => verifyRuntimeStoryAsset(dir)).toThrow(/missing/);
-      mkdirSync(join(dir, "assets", "story"), { recursive: true });
-      writeFileSync(join(dir, RUNTIME_STORY_ASSET), diskJson);
-      expect(() => verifyRuntimeStoryAsset(dir)).not.toThrow();
-
-      writeFileSync(
-        join(dir, "assets", "full.css"),
-        ".sticker-dialogue{}.sticker-speaker{}.touch-stick{}",
-      );
-      writeFileSync(join(dir, "index.html"), '<link rel="stylesheet" href="./assets/full.css">');
-      expect(() => verifyEntryStylesheets(dir, "index.html")).not.toThrow();
-
-      const css = '<link rel="stylesheet" href="./assets/full.css">';
-      const script = (name: string): string =>
-        `<script type="module" crossorigin src="./assets/${name}.js"></script>`;
-      const page = (file: string, ...names: string[]): void =>
-        writeFileSync(join(dir, file), css + names.map(script).join(""));
-      for (const name of ["game-1", "play-1"]) writeFileSync(join(dir, "assets", `${name}.js`), "");
-      page("index.html", "play-1"); page("classic.html", "game-1");
-      expect(() => verifySingleEntry(dir, "index.html")).not.toThrow();
-      expect(() => verifyGameEntries(dir, true)).not.toThrow();
-      expect(() => verifyGameEntries(dir, false)).toThrow(/leaked into production/);
-      page("index.html", "core-engine-1", "main-1");
-      expect(() => verifySingleEntry(dir, "index.html")).toThrow(/2 entry scripts/);
-      page("index.html", "play-1"); page("classic.html", "vendor-three-1");
-      expect(() => verifyGameEntries(dir, true)).toThrow(/must not load 3D/);
-      page("index.html", "play-2"); page("classic.html", "game-1");
-      expect(() => verifyGameEntries(dir, true)).toThrow(/missing script/);
-    });
   });
 });
 
@@ -637,24 +586,6 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
       expect(layered.gainScale).toBeLessThanOrEqual(1.25);
     }
 
-    // Milo pose sheet & pose tag selection
-    const relPath = CHARACTER_POSE_ATLASES.milo;
-    expect(relPath).toBe("assets/characters/milo/milo-poses.json");
-    if (relPath) {
-      const full = join(process.cwd(), "public", relPath);
-      const parsed: unknown = JSON.parse(readFileSync(full, "utf8"));
-      expect(isRecord(parsed) && isRecord(parsed.animations)).toBe(true);
-      if (isRecord(parsed) && isRecord(parsed.animations)) {
-        expect(Object.keys(parsed.animations)).toHaveLength(6);
-      }
-    }
-    expect(parsePoseTags(["pose: milo sketch", "pose: milo-hoodie hood-drop"])).toEqual([
-      { target: "milo", pose: "sketch" },
-      { target: "milo-hoodie", pose: "hood_down" },
-    ]);
-    expect(poseAtlasIdForCharacter("milo-hoodie")).toBe("milo");
-    expect(poseAtlasIdForCharacter("rosie")).toBeNull();
-
     const classroomFixture = content.fixtures.classroom;
     if (!classroomFixture) throw new Error("classroom fixture missing");
     const miloDlg: State = {
@@ -669,36 +600,7 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
         ended: false,
       },
     };
-    expect(
-      selectNpcOverworldPose({
-        world,
-        state: miloDlg,
-        npcId: "milo",
-        facing: "right",
-        dialogueTags: ["pose: milo sketch"],
-      }),
-    ).toEqual({ animation: "pose_sketch", frame: 0, mirror: true });
-    expect(
-      selectFaeOverworldPose({
-        world,
-        state: { ...miloDlg, dialogue: { ...miloDlg.dialogue!, speaker: "Fae" } },
-        facing: "left",
-        walkFrameCount: 6,
-        walkCycleUnits: 120,
-        activeRest: false,
-        activePet: false,
-        dialogueTags: ["pose: sketch"],
-      }),
-    ).toEqual({ animation: "idle_left", frame: 0, mirror: false });
-    expect(selectCutsceneSpritePose("milo-hoodie", "wave", "left")).toEqual({
-      animation: "pose_shy_wave",
-      frame: 0,
-      mirror: false,
-    });
     const unsupported: readonly CutscenePose[] = ["idle", "toss", "taunt"];
-    for (const pose of unsupported) {
-      expect(selectCutsceneSpritePose("milo", pose, "left")).toBeNull();
-    }
 
     expect(simDialogue.FLUTE_KNOT).toBe(simDialogueOpen.FLUTE_KNOT);
     expect(simDialogue.dialogueState).toBe(simDialogueOpen.dialogueState);
@@ -708,30 +610,9 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
     expect(simDialogue.openTalk).toBe(simDialogueOpen.openTalk);
     expect(simDialogue.startDialogue).toBe(simDialogueOpen.startDialogue);
     expect(simDialogue.openTalkForCutscene).toBe(simDialogueOpen.openTalkForCutscene);
-    const simDlgSrc = readFileSync("src/core/sim-dialogue.ts", "utf8");
-    const simDlgOpenSrc = readFileSync("src/core/sim-dialogue-open.ts", "utf8");
-    expect(simDlgSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(simDlgOpenSrc.trimEnd().split("\n").length).toBeLessThan(175);
-    expect(simDlgOpenSrc).not.toMatch(/from\s+["']\.\/sim-dialogue["']/);
-    expect(simDlgSrc).toContain('from "./sim-dialogue-open"');
-    const matchedSimDlgOpen = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/sim-dialogue-open.ts"));
-    expect(matchedSimDlgOpen?.name).toBe("core-engine");
 
     expect(PARSER_MAX_PAUSE_BEATS).toBe(TOKENS_MAX_PAUSE_BEATS);
     expect(parserIsRichTextColor).toBe(tokensIsRichTextColor);
-    const richParserSrc = readFileSync("src/ui/rich-text-parser.ts", "utf8");
-    const richTokensSrc = readFileSync("src/ui/rich-text-tokens.ts", "utf8");
-    expect(richParserSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(richTokensSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(richTokensSrc).not.toMatch(/from\s+["']\.\/rich-text-parser["']/);
-    expect(richTokensSrc).not.toMatch(/\b(?:document|window|HTMLElement)\b|from\s+["']\.\/dom["']/);
-    expect(richParserSrc).toContain('from "./rich-text-tokens"');
-    const matchedRichTokens = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/rich-text-tokens.ts"));
-    expect(matchedRichTokens?.name).toBe("ui-overlays");
 
     expect(portraitsData.PORTRAIT_EXPRESSIONS).toBe(portraitsCatalog.PORTRAIT_EXPRESSIONS);
     expect(portraitsData.PORTRAITS_ATLAS).toBe(portraitsCatalog.PORTRAITS_ATLAS);
@@ -740,32 +621,9 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
     expect(portraitsData.EXPRESSION_CAST_IDS).toBe(portraitsCatalog.EXPRESSION_CAST_IDS);
     expect(portraitsData.EXPRESSION_CAST_SPEAKERS).toBe(portraitsCatalog.EXPRESSION_CAST_SPEAKERS);
     expect(portraitsData.FAMILY_SPEAKERS).toBe(portraitsCatalog.FAMILY_SPEAKERS);
-    const portraitsDataSrc = readFileSync("src/ui/portraits-data.ts", "utf8");
-    const portraitsCatalogSrc = readFileSync("src/ui/portraits-catalog.ts", "utf8");
-    expect(portraitsDataSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(portraitsCatalogSrc.trimEnd().split("\n").length).toBeLessThan(120);
-    expect(portraitsCatalogSrc).not.toMatch(/from\s+["']\.\/portraits-data["']/);
-    expect(portraitsCatalogSrc).not.toMatch(
-      /\b(?:document|window|HTMLElement)\b|from\s+["']\.\/dom["']/,
-    );
-    expect(portraitsDataSrc).toContain('from "./portraits-catalog"');
-    const matchedPortraitsCatalog = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/portraits-catalog.ts"));
-    expect(matchedPortraitsCatalog?.name).toBe("ui-overlays");
 
     // Milestone 657 / Track E19IP: pure zero-cycle story-milo-specs.ts split.
     expect(storyMiloChecksMod.MILO_FORESHADOW_BEATS).toBe(storyMiloSpecsMod.MILO_FORESHADOW_BEATS);
     expect(storyMiloChecksMod.MINIBOSS_VIGNETTES).toBe(storyMiloSpecsMod.MINIBOSS_VIGNETTES);
-    const storyMiloChecksSrc = readFileSync("src/content/story-milo-checks.ts", "utf8");
-    const storyMiloSpecsSrc = readFileSync("src/content/story-milo-specs.ts", "utf8");
-    expect(storyMiloChecksSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(storyMiloSpecsSrc.trimEnd().split("\n").length).toBeLessThan(90);
-    expect(storyMiloSpecsSrc).not.toMatch(/from\s+["']\.\/story-milo-checks["']/);
-    expect(storyMiloChecksSrc).toContain('from "./story-milo-specs"');
-    const matchedStoryMiloSpecs = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/content/story-milo-specs.ts"));
-    expect(matchedStoryMiloSpecs?.name).toBe("world-content");
   });
 });

@@ -146,15 +146,13 @@ reference material only.
 
 ## 2. Platforms and stack (locked)
 
-`/` (`index.html`) plays the whole shipped shell (title, saves, journal, dialogue,
-minigames, sound) on the Three.js view. `src/play.ts` calls the same `boot()` as
-`src/game.ts`, the entry of `classic.html`, with a different `GameSurface`
-(`src/shell/surface.ts`), so rules, content and the save format are shared, and a
-save made on either page opens on the other. `classic.html` is the earlier
-PixiJS page. It exists in development and harness builds only, where the e2e suite
-drives the shared shell through it; `/play.html` redirects to `/`.
-`tools/check-dist.ts` checks that each page starts from one entry script, that
-`classic.html` loads no 3D chunk and never ships, and that neither dev hook is in the bundle. The school basement and the Old Mill
+`/` (`index.html`, `src/play.ts`) is the game, drawn with Three.js. `src/shell`
+runs the whole shell (title, saves, journal, dialogue, minigames, sound) and
+reaches the picture only through `GameSurface` and `GameView`
+(`src/shell/surface.ts`). `/play.html` redirects to `/`. The earlier PixiJS page
+and its renderer are gone (Milestone 672). Where older milestone notes in this
+file mention `src/render`, `classic.html`, Pixi, the area editor, the UI gallery,
+visual baselines or line-count gates, read them as history. The school basement and the Old Mill
 (yard, gearhouse, loft) are built in `mill-world.js`; their wheels turn once
 `mill_wheel_restored` is set. `contraptions.js` holds the crates, plates, levers,
 bells, swing posts and barriers used by every area. Battles in the 3D game run in the
@@ -166,21 +164,21 @@ Star Chorus gives one back, and bosses (critters with a `windUp`) get a second w
 at half calm. A win enters the core's `soothed` phase and an empty heart row its
 `rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
 running from an arena fight. Prompts name their target.
-`node play-check.mjs` plays all of this with real keys.
+`node tools/play-check.mjs` plays all of this with real keys.
 
-The world is drawn as wool (`wool/`), after the owner approved a playtest of it:
+The world is drawn as wool (`src/wool/`), after the owner approved a playtest of it:
 felt, yarn and loose fibre at dusk. The rules, areas, content and save format are
 unchanged. The bedroom, kitchen and Town Plaza are knitted by hand
-(`wool/sets.js`); every other area is built by its older scene file and then
+(`src/wool/sets.js`); every other area is built by its older scene file and then
 felted: plain materials take the wool light, walls, floors and rugs are knitted
-at a fixed stitch size, and fibres grow on everything solid (`wool/fleece.js`).
-Townsfolk, human critters, Fae and Maddie are dolls (`wool/cast.js`,
-`wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
+at a fixed stitch size, and fibres grow on everything solid (`src/wool/fleece.js`).
+Townsfolk, human critters, Fae and Maddie are dolls (`src/wool/cast.js`,
+`src/wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
 pompoms, and every species keeps its own model with no fallback. Everyone named in
-an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches their 2D art.
+an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches their portrait art.
 
-**Every way out stands for where it goes.** `wool/exit-plan.js` decides it for each
-trigger from the destination, with no fallback, and `wool/exits.js` sews it. Outdoors a
+**Every way out stands for where it goes.** `src/wool/exit-plan.js` decides it for each
+trigger from the destination, with no fallback, and `src/wool/exits.js` sews it. Outdoors a
 worn path runs between two landmarks (gate posts, woods, snow, shore and so on) under a
 named signpost. Where the way leads into a house, the whole house stands behind the
 trigger, built to suit its destination (glasshouse, brick gym, snow cabin, coloured
@@ -188,11 +186,11 @@ cottages), and no tall tree is planted in front of it. Indoors a door, stair or 
 hatch is set into the room: a side door sits flush in a stretch of side wall that starts
 at the back wall's corner, with its name hung beside it. The one exception is the mill
 loft's stair door, which stands in its own short wall. Each scene tags an exit
-`exit:<trigger>`, and `node play-check.mjs <url> areas` fails on an untagged one. The
+`exit:<trigger>`, and `node tools/play-check.mjs <url> areas` fails on an untagged one. The
 `bus-stop` NPC entry is drawn as a bench and stop sign, never as a person.
 
 **Scenery never folds, fades or cuts away near Fae.** When an area opens,
-`wool/sight.js` maps where its scenery stands, and the camera steps aside,
+`src/wool/sight.js` maps where its scenery stands, and the camera steps aside,
 climbs, ducks or comes closer to keep her in view. When the action key has
 nothing to act on, Fae hops: it changes no state, ripples the ground and wakes
 nearby flowers (`src/view3d/hop.ts`). Calming a critter sends that wave across
@@ -221,12 +219,12 @@ while the next area loads, and slides off to the right (`src/view3d/stage-overla
 `doorFadeTicks` each way). Reduced Motion fades plum in and out instead, and
 waking up after a lost battle keeps its dark fade. The 3D travel card leaves out
 the cartoon party faces; those stay in the journal.
-For campaign scene layout, `bun scene-plan.mjs <area-id>` prints authored
+For campaign scene layout, `bun tools/workshop/scene-plan.mjs <area-id>` prints authored
 and world coordinates and writes a scratch SVG. This development aid does
 not simulate live collision. Follow the [scene checklist](docs/scene-workshop.md).
-`bun workshop.mjs` builds an offline reference index at
+`bun tools/workshop/workshop.mjs` builds an offline reference index at
 `art/scratch/workshop/index.html` for all playable areas, character and party
-IDs, Fae and every encounter ID. `bun workshop-check.mjs` checks the generated
+IDs, Fae and every encounter ID. `bun tools/workshop/workshop-check.mjs` checks the generated
 references. These are authoring aids, not runtime assets or new campaign rules.
 
 - Ship target: iOS (iPhone and iPad, landscape only) via Capacitor 8.
@@ -250,60 +248,21 @@ references. These are authoring aids, not runtime assets or new campaign rules.
   portable (Ink, JSON, PNG).
 - Language: TypeScript with `strict`. No `any`; avoid `as` casts by modeling
   real shapes and narrowing with type guards.
-- Tooling: Vite 8 / Rolldown (dev server and production/harness builds with
-  `build.rolldownOptions.output.codeSplitting` into `vendor-pixi`, `vendor-ink`,
-  `vendor-three` and `scene-{art,wool,cast,town,school,wild}` (the root 3D scene files,
-  loaded only by `index.html`; each layer imports only from the ones before it),
-  `area-content`, `critter-content` (`content/critters/*` & `content/fixtures/*`,
-  priority 19), `audio-scores` (`scores*.ts`, `score-liner-notes.ts`, `stingers.ts`, `footstep-foley.ts`,
-  `audio-recipes.ts`, `audio-cue-recipes.ts`, `audio-effects.ts`,
-  `audio-playback.ts`, `audio-settings.ts`, `voices.ts`, `voice-catalog.ts`,
-  `music-synth.ts`, `music-mix.ts`, `ambience.ts`, `weather-ambience.ts`,
-  `home-record-prefs.ts`, `jukebox-favorites.ts`, `postcard-album.ts`, `includeDependenciesRecursively: false`,
-  priority 18), `ui-minigames` (`src/ui/{claw,skee,mole,comet,cook,fish,taco,arcade,minigame-weather}*`,
-  `includeDependenciesRecursively: false`, priority 18), `ui-journal-modals`
-  (`src/ui/journal-*.ts`, `includeDependenciesRecursively: false`, priority 18),
-  `ui-overlays` (`src/ui/*`, `includeDependenciesRecursively: false`, priority
-  17, dropping below 300 kB so every non-vendor production JS chunk stays under
-  340 kB with zero circular chunk warnings, Milestone 264), `render-engine` (`includeDependenciesRecursively: false`, including
-  `src/platform/reduced-motion.ts` and `src/platform/weather-prefs.ts` so
-  `render-engine` never forms a circular chunk dependency with the
-  `index`/`game` entry chunk, priority 16),
-  `world-content` (`includeDependenciesRecursively: false`, priority 15),
-  `core-engine` (`src/core/*`, `includeDependenciesRecursively: false`, priority
-  14, keeping `index` under 200 kB and `core-engine` under 300 kB with zero
-  circular chunk dependencies, Milestone 254), and `index`/`game` app chunks,
-  keeping every non-vendor production JS chunk under 400 kB and enforced under
-  500 kB by `tools/check-dist.ts` via `just build` and audited alongside total
-  `public/assets/` weight, per-area decoded RGBA GPU texture footprints (every
-  spritesheet atlas strictly `<= 2048x2048` and `index-*.js` strictly `< 360 kB`),
-  zero dev-hook leaks, 33-critter (28 stickers) + 27-formation + Levels 1–15 Standard/Gentle
-  battle envelopes (`tools/sim/balance.ts`), Reduced Motion / `TextSpeed` / Gentle
-  Timing contracts, Ink knot resolution, QA saves, section 1.2 Milo secrecy, and
-  full Wave 3 & Phase 8 cross-track cohesion (40 OST tracks, 5 cutscene stingers
-  with cycle-free `createReverbImpulse` in `src/platform/music-synth.ts`, 7
-  organic surface footsteps, 10 mini-boss Phase-2 signature checks, 110
-  5-expression cast portraits, 6 Milo action poses, Meadow Park playground +
-  East Road puzzles, 8 Discovery Cards, 4-stage Ask Maddie Wayfinder, 23
-  cutscenes, and Weather synergies across Fishing/Garden/Battle) by
-  `tools/audit-elevation.ts`, `tests/unit/release-readiness.test.ts`,
-  `tests/unit/ship-signoff.test.ts`, and `tests/e2e/ship-signoff.spec.ts`
-  (Milestones 154, 177, 197, 229, 230, 253, 254 & 286), Bun (package
-  manager and script runner), Node 24 LTS for Node-based tools (`.nvmrc`),
-  `just` for tasks. Compiled Ink story JSON lives out of the static JS bundle as
-  a runtime-fetched asset at `public/assets/story/main.ink.json` (fetched via
-  `loadBrowserContent()` / `fetchStoryJson()` respecting Vite `BASE_URL` and iOS
-  Capacitor `./` paths in browser builds, read synchronously from disk via
-  `loadStoryFromDisk()` in Bun/Vitest/sim loaders, and checked in `dist` and
-  `dist-harness` by `tools/check-dist.ts` alongside linked entry stylesheet
-  integrity and zero bundled `story-content*.js` chunks; `tools/ink/compile.ts`
-  compiles modular Ink `INCLUDE` files deterministically, Milestone 177 /
-  Track E0).
+- Tooling: Vite 8 / Rolldown. `vite.config.ts` splits `vendor-three`,
+  `vendor-ink`, the `scene-*` layers (`src/scene`, `src/wool`; each imports only
+  from the ones before it), content, core, audio and UI chunks.
+  `tools/check-dist.ts` (`just build`) keeps every app chunk under 500 kB, the
+  dev hook out of production, and the story asset present. Bun (package manager
+  and script runner), Node 24 LTS for Node-based tools (`.nvmrc`), `just` for
+  tasks. Compiled Ink story JSON is a runtime-fetched asset at
+  `public/assets/story/main.ink.json` (`loadBrowserContent()` /
+  `fetchStoryJson()`, respecting Vite `BASE_URL` and iOS Capacitor `./` paths),
+  read from disk by `loadStoryFromDisk()` in Bun and Vitest.
 - Approved npm dependencies. Anything else needs the owner's approval first,
   then an update to this list:
-  - Runtime: `pixi.js` 8, `inkjs` 2, `@capacitor/core` 8, `@capacitor/ios` 8,
+  - Runtime: `inkjs` 2, `@capacitor/core` 8, `@capacitor/ios` 8,
     `@capacitor/preferences` 8 (the 3-slot Storybook Save Bookmarks; owner-approved 2026-10-05).
-  - Dev: `typescript`, `vite`, `vitest`, `@playwright/test`,
+  - Dev: `three` (bundled into the build), `typescript`, `vite`, `vitest`, `@playwright/test`,
     `@capacitor/cli` 8, `@types/bun`.
 - External tools (not npm dependencies): ImageMagick (art processing), ffmpeg,
   Xcode 27.
@@ -311,12 +270,16 @@ references. These are authoring aids, not runtime assets or new campaign rules.
 ## 3. Architecture (locked)
 
 ```
-src/core/       Pure simulation. No DOM, Pixi, timers, Date, Math.random, or I/O.
-src/render/     PixiJS view. Reads core state; never mutates it.
+src/core/       Pure simulation. No DOM, Three.js, timers, Date, Math.random, or I/O.
+src/shell/      Boot, loop, input, saves and menus, behind the `GameSurface` view interface.
+src/view3d/     The Three.js view of core state, the arena and thumb controls; never mutates core.
+src/scene/      Area, stage and arena builders (JavaScript with `.d.ts`).
+src/wool/       The wool look: materials, fibres, dolls, lens.
+src/motion/     Pure presentation math shared by the view and tests.
 src/ui/         DOM/CSS overlay: dialogue, prompts, menus, journal, HUD.
 src/platform/   Input devices, storage, audio, Capacitor glue.
 src/dev/        Dev-only harness hook (section 11). Excluded from production builds.
-src/main.ts     Composition root that wires core, render, ui, and platform.
+src/main.ts     Composition root.
 content/        Areas, critters, party, fixtures, tunables (JSON); story (Ink).
 public/assets/  Runtime art, audio, and compiled story JSON, loaded by URL.
 art/            Generation recipes and selected source images (never loaded at runtime).
@@ -5975,7 +5938,7 @@ trunks keep its two exits.
 
 ## 8. Calm-down battles (v0)
 - The 3D game fights in a real-time arena; the turn rules below describe the core
-  and `classic.html`. In the arena (`src/scene/combat.js`, `src/view3d/arena-*.ts`,
+  and the turn-based panel kept for the owner to decide on. In the arena (`src/scene/combat.js`, `src/view3d/arena-*.ts`,
   Milestone 673):
   - Friends are cards (keys 1 to 3). Play, Cast and Juggle are always known;
     learned skills join at their core unlock levels, and the card holds out the
@@ -11731,11 +11694,7 @@ trunks keep its two exits.
     running, advances exactly N ticks with the currently held input (queued
     `input()` frames first, then live devices), loads the area it ends in,
     then renders once. It loads no area it only passes through (owner,
-    2026-10-18), and warms none either (2026-11-23): the door fade's prefetch
-    (section 4, transitions) belongs to the real-time loop, and a replay
-    warming every room it crossed left each one's decoded art in the Assets
-    cache with no swap to unload it, minutes of cost in CI's software-rendered
-    WebKit. If the step left its first area at any tick, the last is loaded
+    2026-10-18). If the step left its first area at any tick, the last is loaded
     afresh, so the view and camera are what loading each area in turn would
     leave. Pausing, holding real keys, then stepping gives deterministic
     tests with real key presses.
@@ -11765,40 +11724,18 @@ trunks keep its two exits.
     the active state as a `SaveBackupEnvelope` JSON string and optional
     `importBackup(raw)` validates, persists, and reloads a backup envelope or
     raw save string (returning `false` on invalid input or in QA mode).
-  - `renderInfo()`: read-only render facts for tests: the loaded `area`, the
-    fade alpha, `cachedAreaTextures` (area texture URLs still in Pixi's Assets
-    cache), the depth layer's draw order (`{ label, zIndex }[]`, with `fae`,
-    each party member's id such as `maddie`, and `prop:<id>`, one entry per
-    strip), `props` (each prop's `{ id, state,
-    strips }`, every strip's world `left`, `right`, and `zIndex`), Fae's
-    current `animation` and `frame`, `party` (each member in party order as
-    `{ id, hidden, animation, frame }`, `hidden` being its fraction behind its
-    leader), plus prompt and dialogue summaries. `npcs` lists each person in
-    the area as `{ id, frame, facing }`. `ambient` lists current flyers as
-    `{ id, x, y, frame }` in world units, and is empty for an area without
-    flyers. `battle.layout` includes `party`, the
-    members' CSS-px points, and `battle.check` the check's geometry
-    (section 8). For Trace it is `{ kind: "trace", rect: { x, y, width,
-    height }, brush: { x, y }, points: [{ x, y }], checkpoint, hintAt }`, all
-    coordinates in CSS px except the brush and points, which are in the
-    authored 0..1000 square. For Echo it is `{ kind: "echo", side, x, y,
-    hintAt }` in CSS px. `marks` lists the recurring critters' "?" and "!" as
-    `{ key, mark, x, y }`, each at its sticker's bottom centre in CSS px
-    (Milestone 51). `finale` is the core's `finale` (`null`, `morning`, or
-    `credits`); `credits` is `{ entries }` while the credits show (each
-    `{ section, name, image }`, from `creditEntries`, section 7.4), otherwise
-    null (Milestone 56). `timeOfDay` reports the active `TimeOfDayPhase`, and
-    `photoMode` reports whether Photo Mode is active (`settings.photoMode` /
-    `settings.setPhotoMode` expose the same flag on the dev hook).
-    `paperFlipScaleX` reports Fae's active Paper-Flip horizontal turn scale
-    (`1` when idle, paused, in `harness`, or under Reduced Motion), `healBurst`
-    reports `{ active, kind, particles }` for the pooled overworld rest-heal,
-    camp healing, and celebration (`"ribbon-earned"`, `"puzzle-solve"`,
-    `"gem-found"`) watercolor bursts (Milestones 334 & 363), and
-    `battle.faePose` / `battle.partyPoses` report the active battle actor pose
-    animation names; the dev/harness hook also exposes optional
-    `previewDialogueTags(tags)` for testing `# pose:` tag rendering during an
-    open dialogue without mutating core state.
+  - `renderInfo()`: read-only render facts for tests (`src/view3d/render-info.ts`):
+    the loaded `area`, `fade`, `finale` and `credits` (`{ entries }` while the
+    credits show), Fae's `animation`, `party`, `prompt`, `dialogue`, `critters`,
+    `npcs`, `npcLife`, `lantern`, notice `marks` (CSS px), `healBurst`,
+    `petting`, `resting`, `photoMode`, `microDelights`, `puzzles`, `playground`,
+    `cutscene` and `wayfinder`.
+  - `window.__play3d` (same builds) reads the 3D picture: `area()`, `actors()`,
+    `camera()`, `draw()`, `puzzles()`, `fight()`, `height()`, `sight()`,
+    `marks()` and `props()`.
+  - `?no-render` draws nothing: rules, menus and sound run as usual, and the
+    view also skips its sight maps and shader compiles. `?steady` holds picture
+    quality fixed; `?touch=1` or `?touch=0` forces thumb controls on or off.
 - While dialogue is open, HTML carries `data-dialogue="open"`; movement, doors,
   cancel, and menu are ignored. Confirm reveals the current line, advances it,
   or selects the highlighted choice. Up/down edges wrap the selection.
@@ -11916,32 +11853,6 @@ trunks keep its two exits.
   returns the AudioContext's state string (`running`, `suspended`,
   `interrupted`, `closed`, or `unavailable`), and `sound.music()` returns
   `{ track, ambience, weather, duck, title, playing, muted, level, ambienceMuted, adaptive }`.
-  The sticker/UI gallery (`src/dev/ui-gallery.ts`) delegates its declarative
-  fixture tables and view builders to `src/dev/ui-gallery-fixtures.ts`
-  (Milestone 211 / Track E19G) with zero visual or state changes.
-- **Live In-Browser Area, Portal & Interactable Editor** (`area-editor.html`,
-  `src/dev/area-editor*.ts`, `src/dev/area-editor.css`, dev and harness builds
-  only; excluded from production `dist/` and guarded by `tools/check-dist.ts`):
-  renders the real PixiJS `GameView` painted scene (ground tiles, props, NPCs,
-  critters, ambient flyers, stepping stones, and wooden signposts) beneath a
-  pixel-synced Retina 2D overlay canvas (`src/dev/area-editor-canvas.ts` /
-  `area-editor-draw.ts`) with Edit-mode pan/zoom (`50%..220%`), optional `5u`
-  grid snap, bounded 80-step undo/redo (`src/dev/area-editor-core.ts` /
-  `area-editor-ops.ts` / `area-editor-model.ts`), live vertex/midpoint/polygon/
-  `signPos`/spawn/interactable dragging, real-time `GameView` signpost redraws,
-  clickable cross-area `Jump to Target` and `Incoming Portals` navigation, and
-  live validation (`src/dev/area-editor-validate.ts`) running
-  `areaConnectionErrors`, `navigationQualityErrors`, `portalGraphErrors`, and
-  live party heel-slot previews for every spawn. Pressing `P` switches to
-  **Test Walk** mode, dropping Fae and Maddie into the live edited area with
-  real keyboard and click-to-walk steering, live interactable prompts, and
-  intercepted doorway banners (`Follow into <area>` / `Return to Spawn`).
-  During `vite dev`, `tools/vite-area-editor-plugin.ts` serves
-  `GET/POST /__area-editor/area/:id`, patching only `{ walkable, blockers,
-  triggers, spawns, interactables }` while preserving every untouched field,
-  validating via `parseArea` + `parsePropCatalogue` before writing atomically
-  to `content/areas/<id>.json`. Exposes `window.__areaEditor` for deterministic
-  Playwright tests (`tests/e2e/area-editor.spec.ts`).
   Harness builds also log `[cloverhollow] audio {state}` on every state change,
   `[cloverhollow] music {track, ambience, duck, title}` on soundtrack changes,
   and `[cloverhollow] sound {tick, cue, played}` per cue, for native checks.
@@ -11958,27 +11869,15 @@ trunks keep its two exits.
   available simulator by name, uses a line-buffered `--console-pty` stream,
   and verifies real drags, a native conversation, the journal, a door, and a
   save that survives a relaunch, on an iPhone or an iPad.
-- Evidence ladder: domain-organized core/content/platform unit tests
+- Evidence ladder: core, content and platform unit tests
   (`tests/unit/<domain>/*.test.ts`, Vitest, no mocks), headless sim scripts
-  (`tests/sim/scripts`, Bun), and critical-path domain Playwright e2e specs
-  (`tests/e2e/*.spec.ts`) using real keyboard/touch/gamepad input and lean
-  Chromium visual baselines. Tests live under functional domains (`world`,
-  `story`, `battle`, `economy`, `persistence`, `platform`, `tooling`) rather
-  than per-milestone or per-epic files.
-- Playwright projects: Chromium runs every e2e spec and owns all visual
-  baselines (drawn on macOS Metal). WebKit (the iOS engine) runs the layout,
-  UI, and input-device domain specs (`onboarding-title`, `save-slots`,
-  `harness-input`, `dialogue-cutscenes`, `battle-core`, `journal-map`,
-  `accessibility-ui`, `audio-gamepad`, `qa-ending`) plus any `@smoke`-tagged
-  journeys, with `ignoreSnapshots: true` so WebKit carries no OS-specific PNG
-  baselines.
-- Visual baselines live beside the e2e specs (Chromium-only, drawn on a Mac's
-  GPU through Metal). Update them only after viewing the new image.
-- Review screenshots (`CLOVERHOLLOW_REVIEW_SHOTS=1`, or a spec's own capture
-  switch) are written to `captures/e2e-review/`, which the `captures/` rule in
-  `.gitignore` covers; a run never writes into the curated, tracked
-  `art/review/`. Copy a capture into `art/review/` only when it is kept as
-  review evidence, after viewing it (section 12).
+  (`tests/sim/scripts`, Bun), and Playwright player journeys (`tests/e2e`) with
+  real keys, touch and gamepad input. Journeys run fully parallel with
+  `?no-render` and wait on game state, never on time. The `@render` group
+  (`render.spec.ts`) is the only one that draws: the title, a fight and every
+  area, each checked for a picture that isn't blank. There are no visual
+  baselines. Chromium runs every spec; WebKit (the iOS engine) runs `@smoke`.
+  `TOUCH_SHOTS=1` draws the world behind the touch review screenshots.
 - Fixtures (`content/fixtures/<name>.json`) contain `area`, `spawn`, an
   optional `seed`, an optional `party` (member ids, overriding the
   roster's `start` members; test-only), and optional declared boolean
@@ -11998,19 +11897,16 @@ trunks keep its two exits.
   and Z, so the e2e can play every run back with real keys.
 - The Playwright suite serves the harness build from the `/cloverhollow/`
   sub-path, so any root-relative asset URL fails in tests as it would on iOS.
-  Locally, Chromium draws on the Mac's GPU (`--use-angle=metal`; WebKit
-  already does) and the suite runs on half the cores.
+  Locally, Chromium draws on the Mac's GPU (`--use-angle=metal`) and the suite
+  runs on half the cores.
+- `just check` runs Ink, types, unit tests, sim scripts, QA saves, purity and
+  lint side by side (`tools/check.ts`).
 - CI (`.github/workflows/ci.yml`) skips pushes of only docs, art sources, and
   Markdown, and checks out only what runs. A newer push to the same branch
-  cancels the run it overtakes (owner, 2026-10-18), and the newer run tests
-  both. One Linux job runs `check` and `build`. Chromium runs across two macOS
-  runners (Apple's paravirtual Metal GPU, matching the lean Chromium baselines)
-  and installs only its headless shell. WebKit runs across two Linux runners
-  with cached system libraries and `ignoreSnapshots: true`. Each shard runs one
-  worker. `tools/ci/shard.ts` splits each project by the recorded seconds per
-  test in `tests/e2e/timings.json`, keeping a file's tests together and in
-  order (only a file longer than half a shard is cut); `just timings` refreshes
-  the record from recent green runs on main.
+  cancels the run it overtakes (owner, 2026-10-18). Linux runs `check` with
+  `build`, the Chromium journeys in two `--shard`s and the WebKit `@smoke`
+  journeys. One macOS job runs `@render`, because software GL can't draw the
+  wool in time. Every job has a timeout.
 - MCP (project `opencode.json`): Chrome DevTools MCP on an isolated Chrome at
   1280x720, MobileBuildMCP for the iOS Simulator, and Xcode MCP
   (`xcrun mcpbridge`) when Xcode has the iOS project open.

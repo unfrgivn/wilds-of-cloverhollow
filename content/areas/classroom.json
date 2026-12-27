@@ -2,7 +2,6 @@
   "id": "classroom",
   "name": "Ms. Maple's Classroom",
   "land": "cloverhollow",
-  "ground": "classroom",
   "width": 1200,
   "height": 800,
   "walkable": [

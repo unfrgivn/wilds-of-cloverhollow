@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/bedroom/props-0.json"
-  ],
   "props": {
     "bed": {
       "canopy": false,

@@ -119,7 +119,6 @@ export type Area = {
   walkable: Polygon;
   blockers: Polygon[];
   crossings?: Crossing[];
-  ground?: string;
   // What the lantern shows (spec 6); `flip` mirrors the decal left to right.
   glows: {
     id: string;
@@ -151,8 +150,6 @@ export type Area = {
   // behind or bump into. Resolved by the loader from the area's placements
   // and its catalogue (`content/props/<area>.json`), in world units.
   props: Prop[];
-  // The area's prop atlases (Pixi spritesheet JSON URLs), loaded with it.
-  atlases: string[];
   shelfAnchors?: DisplayAnchor[];
   spawns: Record<string, Spawn>;
   puzzles?: AreaPuzzles;
@@ -593,7 +590,7 @@ export type TreatsContent = {
   treats: TreatItem[];
 };
 export type ArcadeContent = {
-  // The prize atlas (Pixi spritesheet JSON), one frame per prize.
+  // The prize atlas (spritesheet JSON), one frame per prize.
   atlas: string;
   claw: ClawContent;
   skee: SkeeContent;

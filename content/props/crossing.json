@@ -1,8 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/park/props-0.json",
-    "assets/areas/trail/props-0.json"
-  ],
   "props": {
     "bush-left": {
       "canopy": true,

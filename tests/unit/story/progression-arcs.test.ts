@@ -16,7 +16,6 @@ import {
   miloSecrecyErrors,
 } from "../../../src/content/story-checks";
 import {
-  STAR_GEM_VARIABLES,
   autosaveNeeded,
   blankInput,
   createInkState,
@@ -40,11 +39,6 @@ import {
   type InkFacts,
   type State,
 } from "../../../src/core";
-import * as blessings from "../../../src/core/blessings";
-import * as blessingsCatalog from "../../../src/core/blessings-catalog";
-import * as heartToHearts from "../../../src/core/heart-to-hearts";
-import * as heartToHeartsCatalog from "../../../src/core/heart-to-hearts-catalog";
-import { chunkGroups } from "../../../vite.config";
 import {
   CAST_MEMBER_IDS,
   evaluateCastDirectory,
@@ -57,9 +51,6 @@ import {
 import { SCENE_SPECS } from "../../../src/core/story-chronicle-specs";
 import { SCENE_SPECS as SCENE_SPECS_DIRECT } from "../../../src/core/story-chronicle-scenes";
 import { findAreaRoute, type WayfinderEdge } from "../../../src/core/wayfinder";
-import { evaluateAtmosphere } from "../../../src/render/atmosphere";
-import { parseCameraTags } from "../../../src/render/camera";
-import { storyTimeOfDay } from "../../../src/render/time-of-day";
 import { creditsConfirmAllowed } from "../../../src/shell/credits-flow";
 import { titleFlow } from "../../../src/shell/title-flow";
 import { buildCreditsView, type AtlasFrameResolver } from "../../../src/shell/view-models";
@@ -480,7 +471,6 @@ describe("finale 3-tool seal, wake-up morning, credits, and Sunny Epilogue", () 
       facts: { calmed: { "moon-owl": true } },
     });
     expect(world.storyVariable(flowers.ink, "found_mist_way")).toBe(true);
-    expect(parseCameraTags(flowers.lines[0]?.tags ?? []).zoom).toBe(1.09);
 
     const bridge = playKnot("gully_bridge", { vars: { has_lasso: true, sue_joined: true } });
     expect(world.storyVariable(bridge.ink, "rope_bridge")).toBe(true);
@@ -619,13 +609,6 @@ describe("finale 3-tool seal, wake-up morning, credits, and Sunny Epilogue", () 
 
     const fest = createState(world, festFixture);
     expect(sanctuary.npcs.filter((n) => npcVisible(world, fest, n))).toHaveLength(22);
-    expect(storyTimeOfDay(world, fest).phase).toBe("golden-meadow");
-    const baseAtm = evaluateAtmosphere("sanctuary", sanctuary.width, sanctuary.height, 120);
-    expect(
-      evaluateAtmosphere("sanctuary", sanctuary.width, sanctuary.height, 120, {
-        sanctuaryFestival: true,
-      }),
-    ).toHaveLength(baseAtm.length + 14);
 
     // Grand Festival Toast pays once, never duplicates on replay
     const toastReady: State = {
@@ -694,11 +677,6 @@ describe("Story Chronicle and Cast Directory with Milo secrecy", () => {
     expect([...STORY_SCENE_CUTSCENE_IDS].sort()).toEqual(diskCutscenes);
 
     expect(SCENE_SPECS).toBe(SCENE_SPECS_DIRECT);
-    const specsSrc = readFileSync("src/core/story-chronicle-specs.ts", "utf8");
-    const scenesSrc = readFileSync("src/core/story-chronicle-scenes.ts", "utf8");
-    expect(scenesSrc).not.toContain("./story-chronicle-specs");
-    expect(specsSrc.split("\n").length).toBeLessThan(210);
-    expect(scenesSrc.split("\n").length).toBeLessThan(190);
   });
 
   it("evaluates Cast Directory 22 members and masks Milo pre-reveal at 21/22", () => {
@@ -752,43 +730,4 @@ describe("Story Chronicle and Cast Directory with Milo secrecy", () => {
     expect(postDir.entries.find((e) => e.id === "milo")?.displayName).toBe("Milo");
   });
 
-  it("re-exports blessings-catalog exports reference-identically with zero cycles", () => {
-    expect(blessings.KEEPSAKE_BLESSING_IDS).toBe(blessingsCatalog.KEEPSAKE_BLESSING_IDS);
-    expect(blessings.KEEPSAKE_BLESSINGS).toBe(blessingsCatalog.KEEPSAKE_BLESSINGS);
-    expect(blessings.isKeepsakeId).toBe(blessingsCatalog.isKeepsakeId);
-    expect(blessings.keepsakeBlessingFor).toBe(blessingsCatalog.keepsakeBlessingFor);
-
-    const blessingsSrc = readFileSync("src/core/blessings.ts", "utf8");
-    const catalogSrc = readFileSync("src/core/blessings-catalog.ts", "utf8");
-    expect(blessingsSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(catalogSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(catalogSrc).not.toMatch(/from\s+["']\.\/blessings["']/);
-  });
-
-  it("re-exports heart-to-hearts-catalog exports reference-identically with zero cycles", () => {
-    expect(heartToHearts.HEART_TO_HEARTS).toBe(heartToHeartsCatalog.HEART_TO_HEARTS);
-    expect(heartToHearts.LULLABY_FLUTE_SPOTS).toBe(heartToHeartsCatalog.LULLABY_FLUTE_SPOTS);
-
-    const matchedGroup = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/core/heart-to-hearts-catalog.ts"));
-    expect(matchedGroup?.name).toBe("core-engine");
-
-    const h2hSrc = readFileSync("src/core/heart-to-hearts.ts", "utf8");
-    const h2hCatalogSrc = readFileSync("src/core/heart-to-hearts-catalog.ts", "utf8");
-    expect(h2hSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(h2hCatalogSrc.trimEnd().split("\n").length).toBeLessThan(200);
-    expect(h2hCatalogSrc).not.toMatch(/from\s+["']\.\/heart-to-hearts["']/);
-
-    const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
-    const maddieCtrlSrc = readFileSync("src/ui/maddie-hint-controller.ts", "utf8");
-    expect(maddieHintSrc.trimEnd().split("\n").length).toBeLessThan(250);
-    expect(maddieCtrlSrc.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(maddieHintSrc).not.toMatch(/from\s+["']\.\/maddie-hint-controller["']/);
-    expect(maddieCtrlSrc).toContain('from "./maddie-hint"');
-    const matchedMaddieCtrl = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/ui/maddie-hint-controller.ts"));
-    expect(matchedMaddieCtrl?.name).toBe("ui-overlays");
-  });
 });

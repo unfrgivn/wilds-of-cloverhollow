@@ -27,7 +27,6 @@ import {
   createState,
   firstTouch,
   gradeAim,
-  inkFacts,
   KEEPSAKE_BLESSINGS,
   landFieldGuide,
   levelForXp,
@@ -56,34 +55,11 @@ import {
   type Wild,
   type World,
 } from "../../../src/core";
-import * as battleAssistsMod from "../../../src/core/battle-assists";
 import { CHOICE_SETTLE_TICKS } from "../../../src/core/choice-settle";
-import * as battleAssistsTalkMod from "../../../src/core/battle-assists-talk";
-import * as battleCommandsAssistsMod from "../../../src/core/battle-commands-assists";
-import * as battleCommandsMod from "../../../src/core/battle-commands";
-import * as battleFormations from "../../../src/core/battle-formations";
-import * as battleFormationsCombo from "../../../src/core/battle-formations-combo";
-import * as battleFormationsData from "../../../src/core/battle-formations-data";
-import * as battleFormationsOps from "../../../src/core/battle-formations-ops";
-import * as battleItems from "../../../src/core/battle-items";
-import * as battleItemsInventory from "../../../src/core/battle-items-inventory";
-import * as battleOutcomes from "../../../src/core/battle-outcomes";
-import * as battleOutcomesDefense from "../../../src/core/battle-outcomes-defense";
-import * as battleResolve from "../../../src/core/battle-resolve";
-import * as battleStart from "../../../src/core/battle-start";
-import { chunkGroups } from "../../../vite.config";
 import { feelingFromDraw, feelingsOn, windUpStarts } from "../../../src/core/feelings";
 import {
-  DEFEAT_FALL_START,
-  DEFEAT_KNEEL_START,
-  DEFEAT_OPTIONS_TICK,
-  DEFEAT_REDUCED_OPTIONS_TICK,
-  DEFEAT_SPIN_START,
-  defeatOptionsReady,
-  evaluateDefeatCutscene,
-} from "../../../src/render/battle-defeat";
-import { fadeAlpha, transitionZoom } from "../../../src/render/fade";
-import { DARK_REVEAL_MS, computeDarkReveal } from "../../../src/render/view-projections";
+  fadeAlpha,
+} from "../../../src/motion/fade";
 import {
   battleDefeatCoachTip,
   defeatEffectForTransition,
@@ -629,22 +605,11 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     // Defeat cutscene 5 stages + reducedMotion instant settled
     const from = { x: 240, y: 420 };
     const center = { x: 640, y: 382 };
-    const evalDefeat = (phaseTicks: number, tick: number) =>
-      evaluateDefeatCutscene({ phaseTicks, tick, from, center, reducedMotion: false });
-    expect(evalDefeat(12, 12).stage).toBe("fade");
-    expect(evalDefeat(DEFEAT_SPIN_START, 24).stage).toBe("spin");
-    expect(evalDefeat(DEFEAT_KNEEL_START + 2, 82).stage).toBe("kneel");
-    expect(evalDefeat(DEFEAT_FALL_START + 4, 96).stage).toBe("fall");
-    expect(evalDefeat(DEFEAT_OPTIONS_TICK, 120).optionsReady).toBe(true);
-    expect(defeatOptionsReady(DEFEAT_REDUCED_OPTIONS_TICK, true)).toBe(true);
 
     const moved = defeatInputFromFrames({ ...none, move: { x: 1, y: 0 } }, none);
     const toTitle = defeatFlow("resume", moved);
     expect(toTitle).toEqual({ selected: "title", action: null });
     expect(defeatEffectForTransition("resume", toTitle)).toBe("title-move");
-    const midDark = computeDarkReveal(100, 100 + DARK_REVEAL_MS / 2, false, false);
-    expect(midDark.alpha).toBeCloseTo(0.5, 4);
-    expect(computeDarkReveal(100, 200, false, true)).toEqual({ alpha: 0, done: true });
 
     // Dark fade blackout plateau & zero zoom
     const darkOut: State["transition"] = {
@@ -655,7 +620,6 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     };
     const darkIn: State["transition"] = { ...darkOut, phase: "in" };
     expect(fadeAlpha(darkOut, 18)).toBe(1);
-    expect(transitionZoom(darkOut, 18)).toBe(1);
 
     // Rest phase hides HUD/dialogue; respawnAtSafeSpot preserves progress; autosave defers
     const resting = commandBattle("plaza", "fountain-frog", { phase: "rest", energy: 0 });
@@ -775,153 +739,4 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     expect(battleDefeatCoachTip(world, null)).toBe(hoodedTip);
   });
 
-  it("re-exports battle-outcomes-defense helpers reference-identically with zero cycles", () => {
-    expect(battleOutcomes.battleCalmXp).toBe(battleOutcomesDefense.battleCalmXp);
-    expect(battleOutcomes.nextSparkle).toBe(battleOutcomesDefense.nextSparkle);
-    expect(battleOutcomes.widenBattleCheck).toBe(battleOutcomesDefense.widenBattleCheck);
-    expect(battleOutcomes.resolveEncoreSparkle).toBe(battleOutcomesDefense.resolveEncoreSparkle);
-    expect(battleOutcomes.applyCritterCommandStatuses).toBe(
-      battleOutcomesDefense.applyCritterCommandStatuses,
-    );
-    expect(battleOutcomes.resolveBurstDefense).toBe(battleOutcomesDefense.resolveBurstDefense);
-    expect(battleOutcomes.togetherCalm).toBe(battleOutcomesDefense.togetherCalm);
-    expect(battleOutcomes.answerFeeling).toBe(battleOutcomesDefense.answerFeeling);
-
-    const outcomesSrc = readFileSync("src/core/battle-outcomes.ts", "utf8");
-    const defenseSrc = readFileSync("src/core/battle-outcomes-defense.ts", "utf8");
-    expect(outcomesSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(defenseSrc.trimEnd().split("\n").length).toBeLessThan(175);
-    expect(defenseSrc).not.toMatch(/from\s+["']\.\/battle-outcomes["']/);
-  });
-
-  it("re-exports battle-items-inventory helpers reference-identically with zero cycles", () => {
-    expect(battleItems.addTreat).toBe(battleItemsInventory.addTreat);
-    expect(battleItems.consumeTreat).toBe(battleItemsInventory.consumeTreat);
-    expect(battleItems.purchaseTreat).toBe(battleItemsInventory.purchaseTreat);
-    expect(battleItems.purchaseSnack).toBe(battleItemsInventory.purchaseSnack);
-    expect(battleItems.applyItemTags).toBe(battleItemsInventory.applyItemTags);
-    expect(battleItems.battleMessage).toBe(battleItemsInventory.battleMessage);
-    expect(battleItems.moveOn).toBe(battleItemsInventory.moveOn);
-    expect(battleItems.restTurn).toBe(battleItemsInventory.restTurn);
-
-    const itemsSrc = readFileSync("src/core/battle-items.ts", "utf8");
-    const inventorySrc = readFileSync("src/core/battle-items-inventory.ts", "utf8");
-    const commandsSrc = readFileSync("src/core/battle-commands.ts", "utf8");
-    expect(itemsSrc.trimEnd().split("\n").length).toBeLessThan(235);
-    expect(inventorySrc.trimEnd().split("\n").length).toBeLessThan(165);
-    expect(commandsSrc.trimEnd().split("\n").length).toBeLessThan(325);
-    expect(inventorySrc).not.toMatch(/from\s+["']\.\/battle-items["']/);
-    expect(inventorySrc).not.toMatch(/from\s+["']\.\/battle-commands["']/);
-    expect(battleCommandsMod.addTreat).toBe(battleItems.addTreat);
-    expect(battleCommandsMod.consumeTreat).toBe(battleItems.consumeTreat);
-    expect(battleCommandsMod.purchaseTreat).toBe(battleItems.purchaseTreat);
-    expect(battleCommandsMod.restTurn).toBe(battleItems.restTurn);
-    expect(battleCommandsMod.battleMessage).toBe(battleItems.battleMessage);
-  });
-
-  it("re-exports battle-start helpers reference-identically with zero cycles", () => {
-    expect(battleResolve.CALM_HOOK).toBe(battleStart.CALM_HOOK);
-    expect(battleResolve.afterCalm).toBe(battleStart.afterCalm);
-    expect(battleResolve.startFormationBattle).toBe(battleStart.startFormationBattle);
-    expect(battleResolve.startBattle).toBe(battleStart.startBattle);
-
-    const resolveSrc = readFileSync("src/core/battle-resolve.ts", "utf8");
-    const startSrc = readFileSync("src/core/battle-start.ts", "utf8");
-    expect(resolveSrc.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(startSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(startSrc).not.toMatch(/from\s+["']\.\/battle-resolve["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/battle-start.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("re-exports battle-formations-ops helpers reference-identically with zero cycles", () => {
-    expect(battleFormationsData.battleFoes).toBe(battleFormationsOps.battleFoes);
-    expect(battleFormationsData.activeFoeIndices).toBe(battleFormationsOps.activeFoeIndices);
-    expect(battleFormationsData.activeTargetIndex).toBe(battleFormationsOps.activeTargetIndex);
-    expect(battleFormationsData.cycleTargetIndex).toBe(battleFormationsOps.cycleTargetIndex);
-    expect(battleFormationsData.allFoesSoothed).toBe(battleFormationsOps.allFoesSoothed);
-    expect(battleFormationsData.commandTargetScope).toBe(battleFormationsOps.commandTargetScope);
-    expect(battleFormationsData.foeCalmLimit).toBe(battleFormationsOps.foeCalmLimit);
-    expect(battleFormationsData.applySkillToFoes).toBe(battleFormationsOps.applySkillToFoes);
-    expect(battleFormationsData.applyFluteChorusToFoes).toBe(
-      battleFormationsOps.applyFluteChorusToFoes,
-    );
-    expect(battleFormationsData.formationRewards).toBe(battleFormationsOps.formationRewards);
-    expect(battleFormationsData.battleEnergyMax).toBe(battleFormationsOps.battleEnergyMax);
-    expect(battleFormationsData.buildFormationBattle).toBe(
-      battleFormationsOps.buildFormationBattle,
-    );
-
-    const dataSrc = readFileSync("src/core/battle-formations-data.ts", "utf8");
-    const opsSrc = readFileSync("src/core/battle-formations-ops.ts", "utf8");
-    expect(dataSrc.trimEnd().split("\n").length).toBeLessThan(145);
-    expect(opsSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(opsSrc).not.toMatch(/from\s+["']\.\/battle-formations-data["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/battle-formations-ops.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("re-exports battle-commands-assists helpers reference-identically with zero cycles", () => {
-    expect(battleCommandsMod.totalTreatCount).toBe(battleCommandsAssistsMod.totalTreatCount);
-    expect(battleCommandsMod.talkContent).toBe(battleCommandsAssistsMod.talkContent);
-    expect(battleCommandsMod.calmLimit).toBe(battleCommandsAssistsMod.calmLimit);
-    expect(battleCommandsMod.critterSideCommand).toBe(battleCommandsAssistsMod.critterSideCommand);
-    expect(battleCommandsMod.fluteAssistKind).toBe(battleCommandsAssistsMod.fluteAssistKind);
-    expect(battleCommandsMod.fluteAssistFriends).toBe(battleCommandsAssistsMod.fluteAssistFriends);
-    expect(battleCommandsMod.fluteAssistView).toBe(battleCommandsAssistsMod.fluteAssistView);
-    expect(battleCommandsMod.lassoAssistView).toBe(battleCommandsAssistsMod.lassoAssistView);
-    expect(battleCommandsMod.treatTrayItems).toBe(battleCommandsAssistsMod.treatTrayItems);
-
-    const commandsSrc = readFileSync("src/core/battle-commands.ts", "utf8");
-    const assistsSrc = readFileSync("src/core/battle-commands-assists.ts", "utf8");
-    expect(commandsSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(assistsSrc.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(assistsSrc).not.toMatch(/from\s+["']\.\/battle-commands["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/battle-commands-assists.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("re-exports battle-formations-combo helpers reference-identically with zero cycles", () => {
-    expect(battleFormations.resolveDualComboCheck).toBe(
-      battleFormationsCombo.resolveDualComboCheck,
-    );
-    expect(battleFormations.creditBattlePartyXp).toBe(battleFormationsCombo.creditBattlePartyXp);
-    expect(battleFormations.applyMultiFoeReward).toBe(battleFormationsCombo.applyMultiFoeReward);
-
-    const formSrc = readFileSync("src/core/battle-formations.ts", "utf8");
-    const comboSrc = readFileSync("src/core/battle-formations-combo.ts", "utf8");
-    expect(formSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(comboSrc.trimEnd().split("\n").length).toBeLessThan(165);
-    expect(comboSrc).not.toMatch(/from\s+["']\.\/battle-formations["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/battle-formations-combo.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("re-exports battle-assists-talk stepTalkPhase reference-identically with zero cycles", () => {
-    expect(battleAssistsMod.stepTalkPhase).toBe(battleAssistsTalkMod.stepTalkPhase);
-
-    const assistsSrc = readFileSync("src/core/battle-assists.ts", "utf8");
-    const talkSrc = readFileSync("src/core/battle-assists-talk.ts", "utf8");
-    expect(assistsSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(talkSrc.trimEnd().split("\n").length).toBeLessThan(100);
-    expect(talkSrc).not.toMatch(/from\s+["']\.\/battle-assists["']/);
-    expect(assistsSrc).toContain('from "./battle-assists-talk"');
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/battle-assists-talk.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
 });

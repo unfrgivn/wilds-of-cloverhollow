@@ -8,7 +8,7 @@ import {
 import type { HapticKind, Haptics } from "../platform/haptics";
 import { getHomeRecordTrack, subscribeHomeRecord } from "../platform/home-record-prefs";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
-import { shopBellForAreaEntry } from "../render/micro-delights";
+import { shopBellForAreaEntry } from "../motion/sanctuary";
 import type { JukeboxMeta } from "../ui/journal";
 import {
   buildSoundContext, createToolEventChimeSync, didSwitchBattleTarget, enteredBossPhase2,

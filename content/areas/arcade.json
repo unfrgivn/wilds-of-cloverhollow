@@ -2,7 +2,6 @@
   "id": "arcade",
   "name": "Cloverhollow Arcade",
   "land": "cloverhollow",
-  "ground": "arcade",
   "width": 1200,
   "height": 800,
   "walkable": [

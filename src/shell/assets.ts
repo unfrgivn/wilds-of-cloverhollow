@@ -52,6 +52,7 @@ export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
   ensureFishOverlay: () => Promise<void>; ensureTacoOverlay: () => Promise<void>;
   warmAreaOverlays: (areaId: string) => Promise<void>;
   warmAreaMedia: (area: Area) => Promise<void>;
+  prefetchAreaMedia: (area: Area) => void;
   warmJournalAssets: (snapshot: State) => Promise<void>;
   warmJournalOnRender: (
     snapshot: State, wasJournalOpen: boolean, isStillOpen: () => boolean,
@@ -70,8 +71,8 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     onCancel } = options;
   const store = createAtlasPortraitStore({ world, invalidate });
   const { decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art, seedCoreSheets,
-    cacheAreaNpcPortraits, preloadCoreAtlasMeta, warmBootBattleAtlases } = store;
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art,
+    preloadCoreAtlasMeta, warmBootBattleAtlases } = store;
 
   const loadMapCentres = async (): Promise<Record<string, Point>> => {
     const mapFile = "assets/ui/map/world-map.json";
@@ -159,6 +160,10 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     for (const atlas of areaMediaAtlases(world, area)) loads.push(decodeAtlasImage(atlas));
     await Promise.all(loads);
   };
+  const prefetchAreaMedia = (area: Area): void => {
+    void Promise.all(areaMediaAtlases(world, area).map(decodeAtlasImage))
+      .catch(() => { /* The arrival loads them again and reports any failure. */ });
+  };
   const warmJournalAssets = async (snapshot: State): Promise<void> => {
     await Promise.all([
       ...ownedJournalAtlases(world, snapshot).map((atlas) => decodeAtlasImage(atlas)),
@@ -231,11 +236,11 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     tacoOverlay.get()?.info() ?? null;
   return {
     loadMapCentres, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art, seedCoreSheets,
-    cacheAreaNpcPortraits, preloadCoreAtlasMeta, warmBootBattleAtlases,
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art,
+    preloadCoreAtlasMeta, warmBootBattleAtlases,
     ensureClawOverlay, ensureSkeeOverlay, ensureMoleOverlay, ensureCometOverlay,
     ensureArcadeOverlay, ensureCookOverlay, ensureFishOverlay, ensureTacoOverlay,
-    warmAreaOverlays, warmAreaMedia, warmJournalAssets, warmJournalOnRender,
+    warmAreaOverlays, warmAreaMedia, prefetchAreaMedia, warmJournalAssets, warmJournalOnRender,
     warmBattlePortraits, warmEncoreArt, renderOverlays, overlayInfo,
   };
 }

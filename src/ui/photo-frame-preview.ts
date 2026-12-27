@@ -23,7 +23,7 @@ export function formatPhotoFrameCaption(areaName: string, frame: PostcardFrameId
 /**
  * Live Photo Mode viewfinder stationery matte border & lower-left postcard caption strip
  * (Milestone 529), paired symmetrically with the lower-right Corner Stamp Preview and excluded
- * from Pixi WebGL postcard captures.
+ * from WebGL postcard captures.
  */
 export function createPhotoFramePreview(rootParent: HTMLElement): PhotoFramePreview {
   const root = element("div", "photo-frame-preview", rootParent);

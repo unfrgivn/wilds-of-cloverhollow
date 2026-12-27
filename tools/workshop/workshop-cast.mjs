@@ -19,18 +19,8 @@ const PUBLIC_DIR = join(ROOT, "public");
 const PAGE_ASSET_PREFIX = "../../../public/";
 const PREVIEW_MAX = 112;
 const NON_SCENE_AREA_IDS = new Set(["harness"]);
-const DEFAULT_SCALE = 0.5;
 const FAE_ID = "fae";
 const FAE_ATLAS = "assets/characters/fae/fae.json";
-const FAE_BOX = { width: 50, height: 140 };
-const FAE_BATTLE_SCALE = 0.72;
-
-// src/render/overworld-scenery.ts ADULT_NPCS. This is deliberately not
-// npcProfiles.adult: the renderer's height rule uses this exact set.
-const ADULT_NPC_IDS = new Set([
-  "mom", "dad", "teacher", "nurse", "coach", "music-teacher", "fern", "chef",
-  "barnaby", "bree", "buster", "bay-keeper", "pass-keeper", "pippin", "penny",
-]);
 
 const NPC_CONDITION_FIELDS = [
   "visibleWhile", "hiddenWhile", "visibleWhenCalmed", "visibleAfterCalm", "hiddenAfterCalm",
@@ -276,20 +266,6 @@ function uniqueFrameSizes(info) {
     sizes.set(`${rect.w}x${rect.h}`, { w: rect.w, h: rect.h });
   }
   return [...sizes.values()];
-}
-
-function frameSizeText(info) {
-  const sizes = uniqueFrameSizes(info);
-  if (sizes.length === 0) return "no frame rectangles";
-  return sizes.map(({ w, h }) => `${w}×${h}`).join(" / ");
-}
-
-function scaledFrameSizeText(info, scale) {
-  const sizes = uniqueFrameSizes(info);
-  if (sizes.length === 0) return "no frame rectangles";
-  return sizes.map(({ w, h }) =>
-    `${w}×${h} px frame × ${num(scale, 4)} = ${num(w * scale, 2)}×${num(h * scale, 2)} px`
-  ).join("; ");
 }
 
 function orderedFrameNames(info) {
@@ -572,23 +548,6 @@ function primaryInfo(ref, ctx) {
   return atlasInfo(ref, ctx.cache);
 }
 
-function frameSlotBullet(info, scale, label) {
-  return `${label}: ${frameSlotText(info, scale)}.`;
-}
-
-function frameSlotText(info, scale) {
-  const size = atlasSize(info);
-  const sizes = scaledFrameSizeText(info, scale);
-  const atlas = size === null ? "" : ` on ${size.w}×${size.h} px atlas`;
-  return `${sizes}${atlas}`;
-}
-
-function primaryCharacterAtlas(entity) {
-  if (entity.party !== undefined && entity.party.atlas !== undefined) return entity.party.atlas;
-  if (entity.character !== undefined) return entity.character.atlas;
-  return null;
-}
-
 function directionBullets(entity, atlases, ctx) {
   const bullets = [];
   const fae = entity.fae === true;
@@ -742,80 +701,6 @@ function directionBullets(entity, atlases, ctx) {
 
   if (bullets.length === 0) bullets.push("No rig-specific data available.");
   return bullets;
-}
-
-function scaleBullets(entity, ctx) {
-  const bullets = [];
-  const profile = ctx.profiles[entity.id];
-
-  if (entity.fae) {
-    const info = primaryInfo(FAE_ATLAS, ctx);
-    const walkUnits = Number.isFinite(ctx.world.tunables?.walkCycleUnits) ? ctx.world.tunables.walkCycleUnits : 126;
-    bullets.push(`Overworld scale: default ${num(DEFAULT_SCALE)} (src/render/overworld-render.ts baseScale). ${frameSlotBullet(info, DEFAULT_SCALE, "Frame slot")}`);
-    bullets.push(`Feet-anchored body box: ${FAE_BOX.width}×${FAE_BOX.height} px (src/core/party-order.ts faeBox).`);
-    bullets.push(`Battle scale: ${num(FAE_BATTLE_SCALE)} (src/render/battle-view-helpers.ts FAE_BATTLE_SCALE); ${frameSlotBullet(info, FAE_BATTLE_SCALE, "Battle frame slot")}`);
-    bullets.push(`Walk cycle: ${num(walkUnits, 0)} world units (world.tunables.walkCycleUnits); meta baseline ${num(info.meta.baseline, 0)} on ${frameSizeText(info)} frames.`);
-    return bullets;
-  }
-
-  if (entity.character !== undefined && entity.party === undefined) {
-    const character = entity.character;
-    const info = primaryInfo(character.atlas, ctx);
-    const scale = typeof character.scale === "number" ? character.scale : DEFAULT_SCALE;
-    const scaled = typeof character.scale === "number" ? "content scale" : "default (no content scale key)";
-    bullets.push(`Overworld scale: ${scaled} ${num(scale)} (baseScale in src/render/overworld-render.ts). ${frameSlotBullet(info, scale, "Frame slot")}`);
-    bullets.push(`Nominal NPC overworld height: ${nominalNpcHeight(entity.id)} px (computeNpcOverworldHeight in src/render/overworld-render-npc.ts; ADULT_NPCS set, not npcProfiles.adult${profile ? `, profile.adult=${String(profile.adult)}` : ""}).`);
-    const idleTicks = Array.isArray(character.idleTicks) ? character.idleTicks : [];
-    const cycle = idleTicks.reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0);
-    bullets.push(`Idle timing: idleTicks [${idleTicks.map((value) => num(value, 0)).join(", ")}] (${num(cycle, 0)} tick idle_down cycle; resolved by resolveNpcTextureFrame).`);
-    const walkUnits = Number.isFinite(ctx.world.tunables?.walkCycleUnits) ? ctx.world.tunables.walkCycleUnits : 126;
-    bullets.push(`Cutscene walk cycle reference: ${num(walkUnits, 0)} world units (world.tunables.walkCycleUnits; no party override).`);
-  }
-
-  if (entity.party !== undefined) {
-    const party = entity.party;
-    const info = primaryInfo(party.atlas, ctx);
-    const scale = typeof party.scale === "number" ? party.scale : DEFAULT_SCALE;
-    const scaled = typeof party.scale === "number" ? "party scale" : "default (no party scale key)";
-    const battleScale = (scale / 0.5) * FAE_BATTLE_SCALE;
-    bullets.push(`Overworld scale: ${scaled} ${num(scale)}; ${frameSlotBullet(info, scale, "Frame slot")}`);
-    bullets.push(`Feet-anchored body box: ${party.box.width}×${party.box.height} px (content/party/${esc(entity.id)}.json box).`);
-    bullets.push(`Walk cycle: ${num(party.walkCycleUnits, 0)} world units (party.walkCycleUnits); sits=${String(party.sits)}; follow sit delay ${num(ctx.world.tunables?.follow?.sitDelayTicks, 0)} ticks (world.tunables.follow).`);
-    if (party.command !== null && party.command !== undefined) {
-      bullets.push(`Battle scale: (${num(scale)} / 0.5) × ${num(FAE_BATTLE_SCALE)} = ${num(battleScale, 4)} (src/render/battle-view-helpers.ts); ${frameSlotBullet(info, battleScale, "Battle frame slot")}`);
-    } else {
-      bullets.push(`Battle scale formula would be (${num(scale)} / 0.5) × ${num(FAE_BATTLE_SCALE)} = ${num(battleScale, 4)}, but command=null means flute friends sit battles out.`);
-    }
-    if (entity.character !== undefined) {
-      const idleTicks = Array.isArray(entity.character.idleTicks) ? entity.character.idleTicks : [];
-      bullets.push(`Character-side idleTicks: [${idleTicks.map((value) => num(value, 0)).join(", ")}] (content/characters.json ${esc(entity.id)}); character.scale=${entity.character.scale === undefined ? "default 0.5" : num(entity.character.scale)}.`);
-    }
-  }
-
-  if (entity.critter !== undefined) {
-    const critter = entity.critter;
-    const info = primaryInfo(critter.atlas, ctx);
-    const figure = critter.figureHeight;
-    const overworldScale = figure > 0 ? critter.overworldHeight / figure : NaN;
-    const battleScale = figure > 0 ? critter.battleHeight / figure : NaN;
-    bullets.push(`Authored figureHeight: ${num(figure, 0)} px; overworldHeight ${num(critter.overworldHeight, 0)} px; battleHeight ${num(critter.battleHeight, 0)} px.`);
-    bullets.push(`Overworld scale: ${num(critter.overworldHeight, 0)} / ${num(figure, 0)} = ${num(overworldScale, 4)} (src/render/entity-critters.ts); ${frameSlotBullet(info, overworldScale, "Frame slot")}`);
-    bullets.push(`Battle scale: ${num(critter.battleHeight, 0)} / ${num(figure, 0)} = ${num(battleScale, 4)} (src/render/battle-view-helpers.ts); ${frameSlotBullet(info, battleScale, "Frame slot")}`);
-    bullets.push(`Touch radius: ${num(critter.touchRadius, 0)} px; toyScale ${num(critter.toyScale)}; auraCentre ${pointText(critter.auraCentre)}; bodyCentre ${pointText(critter.bodyCentre)}.`);
-    const anchor = Number.isFinite(info.meta.baseline) && uniqueFrameSizes(info).some(({ h }) => h > 0)
-      ? `; meta baseline ${num(info.meta.baseline, 0)} (render anchor y ${num(info.meta.baseline / 512, 6)} on 512 px frames)`
-      : "";
-    bullets.push(`Atlas meta: ${frameSizeText(info)} frames on ${atlasSize(info)?.w ?? "?"}×${atlasSize(info)?.h ?? "?"} px image${anchor}.`);
-    return bullets;
-  }
-
-  return bullets;
-}
-
-function nominalNpcHeight(id) {
-  if (id === "oliver" || id.startsWith("fairy-")) return 72;
-  if (ADULT_NPC_IDS.has(id)) return 132;
-  return 114;
 }
 
 function battleProfileItems(entity, ctx) {
@@ -972,9 +857,8 @@ function dataSourceItems(entity, atlases, ctx) {
   const placements = ctx.index.get(entity.id);
   if (entity.fae) {
     sources.push("all world.areas (player presence)", "src/shell/asset-touch.ts (FAE_ATLAS)",
-      "src/render/animation-poses.ts (CHARACTER_POSE_ATLASES.npc)",
-      "src/render/view-loader.ts (fae-sheet, fae-faint-sheet)", "src/core/party-order.ts (faeBox)",
-      "src/render/battle-view-helpers.ts (FAE_BATTLE_SCALE)", "src/render/overworld-render-npc.ts (NPC heights)");
+      "src/view3d/cast.ts",
+      "src/core/party-order.ts (faeBox)");
   }
   if (entity.character !== undefined) sources.push(`content/characters.json (${entity.id})`);
   if (entity.party !== undefined) {
@@ -1030,7 +914,6 @@ ${summary.length > 0 ? `<p>${esc(summary.join(" "))}</p>` : ""}${cross}`;
 function renderSheet(entity, record, atlases, ctx) {
   const figures = atlases.map(({ ref, labels }) => atlasFigureHtml(primaryInfo(ref, ctx), labels));
   const direction = directionBullets(entity, atlases, ctx);
-  const scales = scaleBullets(entity, ctx);
   const battle = battleProfileItems(entity, ctx);
   const locations = locationItems(entity, ctx);
   const sources = dataSourceItems(entity, atlases, ctx);
@@ -1041,7 +924,6 @@ function renderSheet(entity, record, atlases, ctx) {
     figures.length > 0 ? figures.join("\n") : "<p>No atlas declared for this cast id.</p>",
     animationInventoryHtml(atlases, ctx),
     `<h2>Model and rig direction</h2>\n<ul>${direction.map((line) => `<li>${line}</li>`).join("")}</ul>`,
-    `<h2>Scale references</h2>\n<ul>${scales.map((line) => `<li>${line}</li>`).join("")}</ul>`,
   ];
   if (battle.length > 0) {
     parts.push(`<h2>Battle profile</h2>\n<ul>${battle.map((line) => `<li>${line}</li>`).join("")}</ul>`);

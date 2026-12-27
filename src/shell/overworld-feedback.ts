@@ -2,10 +2,9 @@ import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction, type State, type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio";
-import { findPettableCompanion, findRestSpot, type RestSpot } from "../render/companions";
-import {
-  findNearbySanctuaryCritter, findPebbleSkipSpot, type PebbleSkipSpot,
-} from "../render/micro-delights";
+import { findPettableCompanion, findRestSpot, type RestSpot } from "../core/rest";
+import { findPebbleSkipSpot, type PebbleSkipSpot } from "../motion/beach";
+import { findNearbySanctuaryCritter } from "../motion/sanctuary";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
 
 export {
@@ -88,7 +87,7 @@ export function createToolEventChimeSync(onChime: () => void): {
 export function createNpcChatterSync(
   world: World,
   uiRoot: HTMLElement,
-  project: (s: State, w: number, h: number, suppress: string | null) => NpcChatterView | null,
+  project: (s: State, suppress: string | null) => NpcChatterView | null,
   playChatter: (speaker: string) => void,
 ): (state: State, overworldFree: boolean, photoMode: boolean, paused: boolean) => void {
   const npcChatter = createNpcChatter(uiRoot);
@@ -101,7 +100,7 @@ export function createNpcChatterSync(
         : null;
     const chatterView =
       overworldFree && !photoMode && state.transition === null
-        ? project(state, window.innerWidth, window.innerHeight, suppressNpcId)
+        ? project(state, suppressNpcId)
         : null;
     npcChatter.render(chatterView);
     const chatterKey =

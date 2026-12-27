@@ -4,7 +4,6 @@
   "land": "bay",
   "width": 1500,
   "height": 1000,
-  "ground": "grotto-entry",
   "ambient": [
     {
       "id": "grotto-entry-light-west",

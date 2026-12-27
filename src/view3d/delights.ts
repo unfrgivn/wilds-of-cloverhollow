@@ -6,17 +6,17 @@ import { cutsceneView, type CutsceneEmoteKind, type Point, type State } from "..
 import {
   createBeachBallState, createPebbleSkip, stepBeachBall, stepPebbleSkip, type PebbleSkip,
   type PebbleSkipSpot,
-} from "../render/micro-delights-beach";
+} from "../motion/beach";
 import {
   GUIDING_BUTTERFLY_DURATION_MS, sampleGuidingButterfly, type GuidingButterflyFlight,
   type GuidingButterflyRenderInfo, type GuidingButterflySummonMeta,
-} from "../render/guiding-butterfly-math";
-import type { GameViewRenderInfo } from "../render/view-projections";
+} from "../motion/butterfly";
 import { glyphTexture, sparkleTexture } from "./bursts";
 import { part } from "./parts";
 
 type OnStage = (x: number, y: number) => { x: number; z: number };
 type Spot = { x: number; z: number };
+export type Ball = { x: number; y: number; z: number; kicks: number };
 
 /** The wayfinder's guiding butterfly. One flight at a time, carried between scenes. */
 export type Butterfly = {
@@ -80,7 +80,7 @@ export type Delights = {
   step: (state: State, reducedMotion: boolean) => boolean;
   skip: (spot: PebbleSkipSpot, tick: number, reducedMotion: boolean) => void;
   draw: (state: State, find: (actor: string) => Spot | null, reducedMotion: boolean) => void;
-  info: () => { ball: GameViewRenderInfo["microDelights"]["beachBall"]; skips: number };
+  info: () => { ball: Ball | null; skips: number };
 };
 
 export function createDelights(parent: Object3D, areaId: string, onStage: OnStage): Delights {

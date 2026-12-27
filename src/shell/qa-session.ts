@@ -17,7 +17,6 @@ export type QaSessionSettingsDeps = {
   muted: () => boolean; toggleMute: () => void;
   textSpeed: () => TextSpeed; setTextSpeed: (speed: TextSpeed) => void;
   photoMode: () => boolean; canPhotoMode: () => boolean; setPhotoMode: (on: boolean) => void;
-  navOverlay?: () => boolean; toggleNavOverlay?: () => void;
 };
 export type QaSessionDeps = {
   uiRoot: HTMLElement; world: World; initialReturnMode: TitleMode;
@@ -42,7 +41,7 @@ export function readQaSettingsSnapshot(settings: QaSessionSettingsDeps): QaSetti
     gentleTiming: settings.gentleTiming(), keyHints: settings.keyHints(),
     reducedMotion: settings.reducedMotion(), muted: settings.muted(),
     textSpeed: settings.textSpeed(), photoMode: settings.photoMode(),
-    canPhotoMode: settings.canPhotoMode(), navOverlay: settings.navOverlay?.() ?? false,
+    canPhotoMode: settings.canPhotoMode(),
   };
 }
 /** Loads QA save packs, console slots, and any `?qa=<id>` boot target. */
@@ -170,10 +169,6 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
         consoleOpen = false;
         deps.settings.setPhotoMode(true);
       }
-      deps.invalidate();
-    },
-    toggleNavOverlay: () => {
-      deps.settings.toggleNavOverlay?.();
       deps.invalidate();
     },
   });

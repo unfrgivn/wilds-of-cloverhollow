@@ -2,7 +2,6 @@
   "id": "music",
   "name": "Music Room",
   "land": "cloverhollow",
-  "ground": "music",
   "width": 1200,
   "height": 800,
   "walkable": [

@@ -3,7 +3,6 @@
   "name": "Meadow Park",
   "width": 1500,
   "height": 1000,
-  "ground": "park",
   "ambient": [
     {
       "id": "park-pink-picnic",

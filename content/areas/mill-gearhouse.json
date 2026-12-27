@@ -2,7 +2,6 @@
   "id": "mill-gearhouse",
   "name": "Mill Gearhouse",
   "land": "cloverhollow",
-  "ground": "mill-gearhouse",
   "width": 1450,
   "height": 950,
   "walkable": [

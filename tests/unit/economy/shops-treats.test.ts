@@ -24,7 +24,6 @@ import {
   carriedTreats,
   CLUBHOUSE_SWATCH_IDS,
   CLUBHOUSE_SWATCHES,
-  CLUBHOUSE_VISITOR_POINT,
   CLUBHOUSE_VISITORS,
   clubhouseVisitorNpc,
   createState,
@@ -100,17 +99,9 @@ import {
   defaultMinigameRecords,
   type MinigameRecords,
 } from "../../../src/platform/minigame-records";
-import { dialoguePartner } from "../../../src/render/animation";
 import {
-  evaluateBedroomDisplay,
-  evaluateClubhouseDecor,
-  evaluateClubhouseDisplay,
-} from "../../../src/render/clubhouse-display";
-import {
-  areaEntityAtlases,
   computeGlowTransform,
-  evaluateStarGemGlints,
-} from "../../../src/render/overworld-render";
+} from "../../../src/motion/lantern";
 import { areaMediaAtlases } from "../../../src/shell/assets";
 import {
   canOverworldSteer,
@@ -1278,24 +1269,6 @@ describe("keepsake dream blessings", () => {
     const boosted = computeGlowTransform(glow, player, 10, 0, 1, true, 0.4);
     expect(boosted.alpha).toBeGreaterThan(baseline.alpha);
 
-    const plainGlint = evaluateStarGemGlints(world, stateIn("hills", { tick: 15 }), false)[0];
-    const auroraGlint = evaluateStarGemGlints(
-      world,
-      stateIn("hills", { tick: 15 }, { summit_aurora_read: true }),
-      false,
-    )[0];
-    const bothGlint = evaluateStarGemGlints(
-      world,
-      stateIn("hills", { tick: 15 }, { summit_aurora_read: true, sue_compass: true }),
-      false,
-    )[0];
-    if (plainGlint === undefined || auroraGlint === undefined || bothGlint === undefined) {
-      throw new Error("expected star gem glints");
-    }
-    expect(auroraGlint.haloSize).toBeGreaterThan(plainGlint.haloSize);
-    expect(bothGlint.haloSize).toBeGreaterThan(auroraGlint.haloSize);
-    expect(auroraGlint.haloAlpha).toBeGreaterThan(plainGlint.haloAlpha);
-    expect(bothGlint.haloAlpha).toBeLessThanOrEqual(0.92);
   });
 });
 
@@ -1337,28 +1310,10 @@ describe("decor economy, visitors, and gift baskets", () => {
       s = equipClubhouseSwatch(s, id);
       expect(activeClubhouseSwatch(s)).toBe(id);
 
-      const early = evaluateClubhouseDecor({ ...s, tick: 0 }, false);
-      const later = evaluateClubhouseDecor({ ...s, tick: 20 }, false);
-      const calmA = evaluateClubhouseDecor({ ...s, tick: 0 }, true);
-      const calmB = evaluateClubhouseDecor({ ...s, tick: 120 }, true);
-      expect(early).not.toBeNull();
-      expect(calmA).toEqual(calmB);
-      if (early !== null && later !== null) {
-        expect(early.pennants).toHaveLength(11);
-        expect(early.fairyBulbs).toHaveLength(12);
-        expect(early.fairyBulbs[0]?.alpha).not.toBe(later.fairyBulbs[0]?.alpha);
-        for (const [x] of early.rug.outerPoly) expect(x).toBeLessThan(571);
-      }
     }
 
     const backToClassic = equipClubhouseSwatch(s, "classic");
     expect(activeClubhouseSwatch(backToClassic)).toBe("classic");
-    expect(evaluateClubhouseDecor(backToClassic)).toBeNull();
-    expect(evaluateClubhouseDisplay(world, baseClub)).toEqual({
-      prizes: [],
-      keepsakes: [],
-      encoreTrophy: null,
-    });
 
     expect(hasPlushPedestals(baseClub)).toBe(false);
     expect(bedroomShelfCapacity(baseClub)).toBe(4);
@@ -1387,16 +1342,6 @@ describe("decor economy, visitors, and gift baskets", () => {
     expect(resetBedroomShelfPrizes(removed).decor).toBeUndefined();
 
     const bedroomBase = stateIn("bedroom", { prizes: owned, coins: 200 });
-    expect(evaluateBedroomDisplay(world, stateIn("clubhouse", { prizes: owned }))).toEqual([]);
-    const baseDisplay = evaluateBedroomDisplay(world, bedroomBase);
-    expect(baseDisplay).toHaveLength(4);
-    expect(baseDisplay.every((entry) => !entry.pedestal)).toBe(true);
-    const expanded = evaluateBedroomDisplay(
-      world,
-      unlockPlushPedestals(world, bedroomBase, "coins"),
-    );
-    expect(expanded).toHaveLength(5);
-    expect(expanded.every((entry) => entry.pedestal)).toBe(true);
   });
 
   it("emits open-decor events and gates shortcuts while Decor Picker is open", () => {
@@ -1577,10 +1522,6 @@ describe("decor economy, visitors, and gift baskets", () => {
       expect(runDialogue(allEligibleState, visitor.knot).lines.length).toBeGreaterThanOrEqual(2);
     }
 
-    const entityAliases = areaEntityAtlases(world, clubArea).map((entry) => entry.alias);
-    for (const id of ["milo", "rosie", "barnaby", "fern"]) {
-      expect(entityAliases).toContain(`${id}-sheet`);
-    }
     const mediaAtlases = areaMediaAtlases(world, clubArea);
     for (const visitor of CLUBHOUSE_VISITORS) {
       const char = world.characters[visitor.id];
@@ -1602,10 +1543,6 @@ describe("decor economy, visitors, and gift baskets", () => {
       },
       { clubhouse_claimed: true, milo_revealed: true },
     );
-    expect(dialoguePartner(world, withMilo)).toEqual({
-      x: CLUBHOUSE_VISITOR_POINT.x,
-      y: CLUBHOUSE_VISITOR_POINT.y,
-    });
   });
 
   it(

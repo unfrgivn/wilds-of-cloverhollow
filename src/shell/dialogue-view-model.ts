@@ -1,7 +1,7 @@
 import type { ArcadeView, BattleView, State, World } from "../core";
-import { extractInkCurrentTags as extractRawInkTags } from "../render/camera-directives";
 import type { AtlasImage } from "../ui/atlas";
 import { battleCommandPreview, battleTalkDialogueView, skillTrayPreview } from "../ui/battle";
+import { extractInkCurrentTags as extractRawInkTags } from "./ink-tags";
 import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "../ui/portraits";
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 

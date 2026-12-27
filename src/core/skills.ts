@@ -141,9 +141,8 @@ export type SkillBookActorId = "fae" | "maddie" | "sue" | "jordan";
 export type SkillBookEntry = {
   id: SkillId; label: string; kind: SkillKind; role: SkillRole; unlockLevel: number;
   mpCost: number; scope: SkillScope; summary: string; learned: boolean;
-  checkKind?: SkillCheckSpec["kind"] | null; rest?: number;
-  /** What it costs in the real-time arena: stars for Fae's songs, a wait for friends. */
-  arenaCost?: string;
+  /** What it costs in the fight: stars for Fae's songs, a wait for friends. */
+  arenaCost: string;
 };
 
 export type SkillBookActorStats = {
@@ -205,7 +204,6 @@ export function evaluatePartySkillBook(
         id: skill.id, label: skill.label, kind: skill.kind, role: skill.role,
         unlockLevel: skill.unlockLevel, mpCost: skill.mpCost, scope: skill.targetScope,
         summary: skill.summary, learned: joined && level >= skill.unlockLevel,
-        checkKind: skill.check?.kind ?? null, rest: skill.rest,
         arenaCost: arenaCostLabel(id, skill),
       }));
       const learnedCount = skills.filter((entry) => entry.learned).length;

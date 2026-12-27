@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/park/props-0.json"
-  ],
   "props": {
     "tree-house": {
       "canopy": true,

@@ -387,19 +387,8 @@
   background: #e3edff;
 }
 
-.journal-skill-pill.is-free {
-  background: #e4f3da;
-}
 
-.journal-skill-pill.is-scope {
-  background: #fbf2dd;
-}
 
-.journal-skill-pill.is-check {
-  border-color: #47321f66;
-  background: #fffdf8;
-  color: var(--ink-soft, #5b4027);
-}
 
 .journal-skill-tier-pill {
   border-color: #9e6b12;

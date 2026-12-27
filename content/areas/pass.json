@@ -3,7 +3,6 @@
   "name": "Pinecone Pass",
   "width": 1750,
   "height": 1100,
-  "ground": "pass",
   "glows": [
     {
       "id": "paw-print-1",

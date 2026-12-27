@@ -2,7 +2,6 @@
   "id": "clubhouse",
   "name": "Clubhouse",
   "land": "forest",
-  "ground": "clubhouse",
   "width": 1200,
   "height": 800,
   "walkable": [

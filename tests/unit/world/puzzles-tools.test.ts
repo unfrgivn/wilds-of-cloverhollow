@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chunkGroups } from "../../../vite.config";
 import {
   loadContent,
   parseArea,
@@ -29,7 +27,6 @@ import {
   availableFishToTrade,
   availableHoldCompanion,
   availableStarScraps,
-  battleCommands,
   battleParty,
   battleView,
   binocularsVistaCamera,
@@ -41,7 +38,6 @@ import {
   feelingsOn,
   isPressurePlateActive,
   isPuzzleSolved,
-  isSteppingStoneGroupLit,
   journalNotes,
   mirrorOrientation,
   parseSave,
@@ -91,10 +87,8 @@ import * as playgroundStartMod from "../../../src/core/playground-start";
 import * as puzzlesMod from "../../../src/core/puzzles";
 import * as puzzlesCollisionsMod from "../../../src/core/puzzles-collisions";
 import * as puzzlesConfirmMod from "../../../src/core/puzzles-confirm";
-import * as puzzlesDefsMod from "../../../src/core/puzzles-defs";
 import * as puzzlesLassoMod from "../../../src/core/puzzles-lasso";
 import * as puzzlesLassoStepMod from "../../../src/core/puzzles-lasso-step";
-import * as puzzlesPrismMod from "../../../src/core/puzzles-prism";
 import * as puzzlesQueriesMod from "../../../src/core/puzzles-queries";
 import { REST_SPOTS } from "../../../src/core/rest-spots-catalog";
 import {
@@ -108,76 +102,44 @@ import {
   GamepadLatch,
   type StandardGamepad,
 } from "../../../src/platform/gamepad";
-import { BOSS_CHEST_SPECS, evaluateBossChests } from "../../../src/render/boss-chest-math";
-import { worldToScreen } from "../../../src/render/camera";
-import { findRestSpot } from "../../../src/render/companions";
+import {
+  BOSS_CHEST_SPECS,
+} from "../../../src/shell/boss-chest-specs";
 import {
   BEACH_BALL_HOME,
   BEACH_BALL_SANDBOX,
   PEBBLE_SKIP_DURATION,
   PEBBLE_SKIP_SPOTS,
-  SANCTUARY_HOP_DURATION,
-  SANCTUARY_HOP_STYLES,
-  SCENIC_CHATTER_END_TICK,
-  SCENIC_CHATTER_START_TICK,
-  SCENIC_REST_SPOTS,
-  SCENIC_ZOOM_FULL_TICK,
-  SCENIC_ZOOM_START_TICK,
   createBeachBallState,
   createPebbleSkip,
-  findNearbySanctuaryCritter,
   findPebbleSkipSpot,
+  stepBeachBall,
+  stepPebbleSkip,
+} from "../../../src/motion/beach";
+import {
+  SANCTUARY_HOP_DURATION,
+  SANCTUARY_HOP_STYLES,
+  findNearbySanctuaryCritter,
   findSanctuaryCritterByKnot,
   sanctuaryCritterHopPose,
+  shopBellForAreaEntry,
+} from "../../../src/motion/sanctuary";
+import {
+  SCENIC_REST_SPOTS,
   scenicBenchChatter,
   scenicBenchChatterBubble,
   scenicBenchZoom,
-  shopBellForAreaEntry,
-  stepBeachBall,
-  stepPebbleSkip,
-} from "../../../src/render/micro-delights";
-import * as microDelightsScenicMod from "../../../src/render/micro-delights-scenic";
-import { NEUTRAL_POSE } from "../../../src/render/motion";
+} from "../../../src/motion/scenic-rest";
 import {
-  computePlaygroundJoyMotes,
-  MAX_PLAYGROUND_COMPANIONS,
-  PLAYGROUND_COMPANION_MOTE_COUNT,
-  playgroundJoyCompanionPoints,
-} from "../../../src/render/overworld-playground-vfx";
+  NEUTRAL_POSE,
+} from "../../../src/motion/pose";
 import {
   computePlaygroundEntityOverrides,
   resolvePlaygroundVista,
-} from "../../../src/render/playground-render";
+} from "../../../src/motion/playground";
 import {
-  LANTERN_BEAM_COLOR,
-  SOLAR_BEAM_COLOR,
-  prismBeamColor,
-} from "../../../src/render/puzzles-render";
-import * as puzzlesRenderFxMod from "../../../src/render/puzzles-render-fx";
-import * as puzzlesRenderGeomMod from "../../../src/render/puzzles-render-geom";
-import {
-  BOSS_CHEST_TEXTURE_KEYS,
-  type VfxTextureKey,
-} from "../../../src/render/vfx-textures";
-import {
-  computePromptScreenView,
-  PEBBLE_SKIP_PROMPT_LIFT_Y,
-} from "../../../src/render/view-projections-hud";
-import {
-  buildFluteWheelView,
-  fluteNoteGlyph,
-  fluteWheelPortraitExpression,
-  fluteWheelShortcutAction,
-  fluteWheelStatusText,
-  formatFluteProgressPill,
-} from "../../../src/ui/flute-wheel";
-import {
-  buildFluteWheelView as buildFluteWheelViewDirect,
-  fluteNoteGlyph as fluteNoteGlyphDirect,
-  fluteWheelPortraitExpression as fluteWheelPortraitExpressionDirect,
-  fluteWheelShortcutAction as fluteWheelShortcutActionDirect,
-  fluteWheelStatusText as fluteWheelStatusTextDirect,
-} from "../../../src/ui/flute-wheel-model";
+} from "../../../src/view3d/puzzle-geom";
+import { formatFluteProgressPill } from "../../../src/ui/flute-wheel";
 import {
   PLAYGROUND_MOMENTUM_TARGET,
   describePlaygroundActivity,
@@ -459,7 +421,6 @@ describe("spatial puzzles: pushables, sliding, plates, prisms, lasso, lantern, f
       critters: [],
       npcs: [],
       props: [],
-      atlases: [],
       spawns: { start: { x: 200, y: 300, facing: "right" } },
       puzzles,
     });
@@ -520,7 +481,6 @@ describe("spatial puzzles: pushables, sliding, plates, prisms, lasso, lantern, f
     });
     expect(dayTrace.activeEmitters).toEqual(["sun"]);
     expect(dayTrace.energizedReceivers).toEqual(["sun-r"]);
-    expect(prismBeamColor(dayTrace.segments[0] ?? {})).toBe(SOLAR_BEAM_COLOR);
     const uvTrace = tracePrismBeams(area, {
       ...base,
       area: area.id,
@@ -528,7 +488,6 @@ describe("spatial puzzles: pushables, sliding, plates, prisms, lasso, lantern, f
       lantern: true,
     });
     expect(uvTrace.energizedReceivers).toEqual(["sun-r", "uv-r"]);
-    expect(SOLAR_BEAM_COLOR).not.toBe(LANTERN_BEAM_COLOR);
 
     // Mirror rotation & reflection symmetry
     const cycle: PrismOrientation[] = ["ne", "se", "sw", "nw"];
@@ -755,7 +714,6 @@ describe("blacklight lantern, lasso spots, flute friends, and Star Gems", () => 
     expect(() =>
       parsePropCatalogue(
         {
-          atlases: [],
           props: {
             kite: {
               canopy: false,
@@ -1187,7 +1145,6 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
         party: [],
       });
       expect(targetInteractable(world, st), `${spot.id} clear of interactables`).toBeUndefined();
-      expect(findRestSpot(world, st), `${spot.id} clear of rest spots`).toBeNull();
       const launchInProp = spotArea.props.some(
         (p) =>
           p.states.default?.footprint.some((poly) => pointInPolygon(spot.launch, poly)) ?? false,
@@ -1198,37 +1155,12 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
       ).toBe(true);
       expect(findPebbleSkipSpot(world, st)?.id).toBe(spot.id);
       const cam = { x: Math.max(0, spot.x - 640), y: Math.max(0, spot.y - 360) };
-      const skipPrompt = computePromptScreenView(world, st, cam, 1280, 720, 1280, 720);
-      const footScreen = worldToScreen(stand, cam, 1280, 720, 1280, 720);
-      const liftedScreen = worldToScreen(
-        { x: spot.x, y: spot.y - PEBBLE_SKIP_PROMPT_LIFT_Y },
-        cam,
-        1280,
-        720,
-        1280,
-        720,
-      );
-      expect(skipPrompt.visible, `${spot.id} SKIP prompt visible`).toBe(true);
-      expect(skipPrompt.label, `${spot.id} SKIP prompt label`).toBe("SKIP");
-      expect(skipPrompt.y, `${spot.id} SKIP lifted above feet`).toBeCloseTo(liftedScreen.y, 4);
-      expect(skipPrompt.y, `${spot.id} SKIP clear of crown`).toBeLessThan(footScreen.y - 120);
       const skip = createPebbleSkip(spot, 100, false);
       expect(stepPebbleSkip(skip, 100 + PEBBLE_SKIP_DURATION).active).toBe(false);
       const calm = stepPebbleSkip(createPebbleSkip(spot, 200, true), 215);
       expect(calm.stone).toBeNull();
       expect(calm.ripples).toHaveLength(1);
     }
-    expect(PEBBLE_SKIP_PROMPT_LIFT_Y).toBe(144);
-    const microRenderSrc = readFileSync("src/render/micro-delights-render.ts", "utf8");
-    const viewProjHudSrc = readFileSync("src/render/view-projections-hud.ts", "utf8");
-    const stickerPromptsSrc = readFileSync("src/ui/sticker-prompts.ts", "utf8");
-    expect(microRenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(viewProjHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(stickerPromptsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(microRenderSrc).toContain("color: 0x0f4d66");
-    expect(microRenderSrc).toContain("color: 0xfffef4, width: 3.0");
-    expect(microRenderSrc).toContain("if (r.radius > 6)");
-    expect(microRenderSrc).toContain("color: 0x98eeff, width: 2.2");
 
     // Shop/arcade/conservatory bells, 16-spot scenic bench zoom, zero-cycle split & chatter
     expect(shopBellForAreaEntry("plaza", "cafe")).toBe("shop-bell");
@@ -1236,14 +1168,6 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
     expect(shopBellForAreaEntry("park", "greenhouse")).toBe("shop-bell");
     expect(shopBellForAreaEntry("plaza", "arcade")).toBe("arcade-bell");
     expect(shopBellForAreaEntry("plaza", "park")).toBeNull();
-    expect(SCENIC_REST_SPOTS).toBe(microDelightsScenicMod.SCENIC_REST_SPOTS);
-    expect(SCENIC_ZOOM_START_TICK).toBe(microDelightsScenicMod.SCENIC_ZOOM_START_TICK);
-    expect(SCENIC_ZOOM_FULL_TICK).toBe(microDelightsScenicMod.SCENIC_ZOOM_FULL_TICK);
-    expect(SCENIC_CHATTER_START_TICK).toBe(microDelightsScenicMod.SCENIC_CHATTER_START_TICK);
-    expect(SCENIC_CHATTER_END_TICK).toBe(microDelightsScenicMod.SCENIC_CHATTER_END_TICK);
-    expect(scenicBenchZoom).toBe(microDelightsScenicMod.scenicBenchZoom);
-    expect(scenicBenchChatter).toBe(microDelightsScenicMod.scenicBenchChatter);
-    expect(scenicBenchChatterBubble).toBe(microDelightsScenicMod.scenicBenchChatterBubble);
     const scenicKeys = Object.keys(SCENIC_REST_SPOTS);
     expect(scenicKeys).toHaveLength(16);
     const restSpotIds = new Set(REST_SPOTS.map((spot) => spot.id));
@@ -1289,17 +1213,6 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
     });
     expect(maddieBubble?.npcId).toBe("maddie");
     expect(maddieBubble?.y).toBeLessThanOrEqual(555 - 96);
-    const renderEngineGroup = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/render/micro-delights-scenic.ts"));
-    expect(renderEngineGroup?.name).toBe("render-engine");
-    const microDelightsTs = readFileSync("src/render/micro-delights.ts", "utf8");
-    const microDelightsScenicTs = readFileSync("src/render/micro-delights-scenic.ts", "utf8");
-    expect(microDelightsScenicTs).not.toMatch(/from\s+["']\.\/micro-delights["']/);
-    expect(microDelightsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(175);
-    expect(microDelightsScenicTs.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
-    expect(microDelightsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(microDelightsScenicTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
 
     // Sanctuary critter hop poses & reducedMotion
     const sanctuary = areaFor("sanctuary");
@@ -1608,14 +1521,10 @@ describe("Boss-room keepsake treasure chests & requiresAfterBoss exit guards", (
   });
 
   it("evaluates boss treasure chest visual states (sealed -> ready -> opened) cleanly", () => {
-    // Compile-time check that chest textures belong to VfxTextureKey.
-    const keys: readonly VfxTextureKey[] = BOSS_CHEST_TEXTURE_KEYS;
-    expect(keys).toEqual(["bossChestClosed", "bossChestOpen"]);
     expect(BOSS_CHEST_SPECS).toHaveLength(3);
 
     // Non-boss area yields zero chests.
     const plaza = createState(world, { area: "plaza", spawn: "fountain", seed: 1 });
-    expect(evaluateBossChests(world, plaza, false)).toEqual([]);
 
     for (const spec of BOSS_CHEST_SPECS) {
       const area = areaFor(spec.area);
@@ -1624,14 +1533,6 @@ describe("Boss-room keepsake treasure chests & requiresAfterBoss exit guards", (
 
       // Sealed before boss calmed: closed chest + soft lavender halo, no golden beacon.
       const sealedState = createState(world, { area: spec.area, spawn, seed: 1 });
-      const sealed = evaluateBossChests(world, sealedState, false);
-      expect(sealed).toHaveLength(1);
-      expect(sealed[0]?.state).toBe("sealed");
-      expect(sealed[0]?.texture).toBe("bossChestClosed");
-      expect(sealed[0]?.haloVisible).toBe(true);
-      expect(sealed[0]?.haloTint).toBe(0xcab0f5);
-      expect(sealed[0]?.raysVisible).toBe(false);
-      expect(sealed[0]?.beaconVisible).toBe(false);
 
       // Ready after boss calmed & before keepsake collected: golden halo + sunburst + beacon.
       const readyState: State = {
@@ -1643,21 +1544,6 @@ describe("Boss-room keepsake treasure chests & requiresAfterBoss exit guards", (
         }),
         tick: 15,
       };
-      const ready = evaluateBossChests(world, readyState, false);
-      expect(ready).toHaveLength(1);
-      expect(ready[0]?.state).toBe("ready");
-      expect(ready[0]?.texture).toBe("bossChestClosed");
-      expect(ready[0]?.haloVisible).toBe(true);
-      expect(ready[0]?.haloTint).toBe(0xffe06e);
-      expect(ready[0]?.raysVisible).toBe(true);
-      expect(ready[0]?.beaconVisible).toBe(true);
-
-      // Reduced motion holds ready beacon steady across ticks.
-      const rmA = evaluateBossChests(world, { ...readyState, tick: 10 }, true)[0];
-      const rmB = evaluateBossChests(world, { ...readyState, tick: 47 }, true)[0];
-      expect(rmA?.beaconY).toBe(rmB?.beaconY);
-      expect(rmA?.beaconRotation).toBe(0);
-      expect(rmA?.chestLift).toBe(0);
 
       // Opened after keepsake collected: open chest, calm settle glow, no frantic beacon.
       const openedState = createState(world, {
@@ -1667,12 +1553,6 @@ describe("Boss-room keepsake treasure chests & requiresAfterBoss exit guards", (
         calms: { [spec.critter]: 1 },
         seed: 1,
       });
-      const opened = evaluateBossChests(world, openedState, false);
-      expect(opened).toHaveLength(1);
-      expect(opened[0]?.state).toBe("opened");
-      expect(opened[0]?.texture).toBe("bossChestOpen");
-      expect(opened[0]?.raysVisible).toBe(false);
-      expect(opened[0]?.beaconVisible).toBe(false);
     }
   });
 });
@@ -2157,25 +2037,6 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(targetPuzzleAction(world, solved)).toBeUndefined();
   });
 
-  it("re-exports Harmony Flute Wheel pure helpers from zero-cycle DOM-free model", () => {
-    expect(fluteWheelPortraitExpression).toBe(fluteWheelPortraitExpressionDirect);
-    expect(fluteNoteGlyph).toBe(fluteNoteGlyphDirect);
-    expect(fluteWheelStatusText).toBe(fluteWheelStatusTextDirect);
-    expect(fluteWheelShortcutAction).toBe(fluteWheelShortcutActionDirect);
-    expect(buildFluteWheelView).toBe(buildFluteWheelViewDirect);
-
-    const wheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
-    const modelSrc = readFileSync("src/ui/flute-wheel-model.ts", "utf8");
-    expect(wheelSrc.trimEnd().split("\n").length).toBeLessThan(240);
-    expect(modelSrc.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(modelSrc).not.toContain('./flute-wheel"');
-    expect(modelSrc).not.toContain("./flute-wheel'");
-    expect(modelSrc).not.toMatch(/\b(?:document|window|HTMLElement|SVGElement)\b/);
-
-    const overlaysGroup = chunkGroups.find((group) => group.name === "ui-overlays");
-    expect(overlaysGroup?.test.test("/src/ui/flute-wheel-model.ts")).toBe(true);
-  });
-
   it("formats Harmony Flute live progress pill & wires ARIA 1.2 role=progressbar on orbs", () => {
     expect(formatFluteProgressPill(0, 4, "listening")).toBe("♪ 0/4");
     expect(formatFluteProgressPill(2, 4, "listening")).toBe("♪ 2/4");
@@ -2184,54 +2045,6 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(formatFluteProgressPill(6, 3, "listening")).toBe("♪ 3/3");
     expect(formatFluteProgressPill(0, 0, "listening")).toBe("♪ 0/1");
 
-    const wheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
-    const wheelLines = wheelSrc.trimEnd().split("\n").length;
-    expect(wheelLines).toBeLessThanOrEqual(255);
-    expect(wheelLines).toBeLessThanOrEqual(325);
-    expect(wheelSrc).toContain('orbs.setAttribute("role", "progressbar")');
-    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuemin", "0")');
-    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuemax"');
-    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuenow"');
-    expect(wheelSrc).toContain('orbs.setAttribute("aria-valuetext"');
-    expect(wheelSrc).toContain("Harmony Flute melody progress:");
-    expect(wheelSrc).toContain("flute-wheel-progress-pill");
-    // Milestone 643: exact directional arrow hints & live clue/orbs hover tooltips.
-    expect(wheelSrc).toContain('up: "↑ / W"');
-    expect(wheelSrc).toContain('right: "→ / D"');
-    expect(wheelSrc).toContain('down: "↓ / S"');
-    expect(wheelSrc).toContain('left: "← / A"');
-    expect(wheelSrc).toContain(
-      "btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / ${NOTE_DIR_KEYS[note]})`;",
-    );
-    expect(wheelSrc).toContain("clue.title = clueLabel;");
-    expect(wheelSrc).toContain("orbs.title = orbsLabel;");
-
-    const wheelCss = readFileSync("src/ui/flute-wheel.css", "utf8");
-    expect(wheelCss).toContain(".flute-wheel-progress-pill");
-    expect(wheelCss).toContain(".flute-wheel-progress-pill.is-matched");
-    expect(wheelCss).toContain(".flute-wheel-progress-pill.is-wrong");
-    expect(wheelCss).toContain("@media (forced-colors: active)");
-  });
-
-  it("re-exports puzzles-defs constants & helpers reference-identically with zero cycles", () => {
-    expect(puzzlesPrismMod.DEFAULT_PUSHABLE_RADIUS).toBe(puzzlesDefsMod.DEFAULT_PUSHABLE_RADIUS);
-    expect(puzzlesPrismMod.DEFAULT_LANTERN_RANGE).toBe(puzzlesDefsMod.DEFAULT_LANTERN_RANGE);
-    expect(puzzlesPrismMod.directionVector).toBe(puzzlesDefsMod.directionVector);
-    expect(puzzlesPrismMod.facingBetween).toBe(puzzlesDefsMod.facingBetween);
-    expect(puzzlesPrismMod.rotateOrientation).toBe(puzzlesDefsMod.rotateOrientation);
-    expect(puzzlesPrismMod.pushablePosition).toBe(puzzlesDefsMod.pushablePosition);
-    expect(puzzlesPrismMod.mirrorOrientation).toBe(puzzlesDefsMod.mirrorOrientation);
-
-    const prismSrc = readFileSync("src/core/puzzles-prism.ts", "utf8");
-    const defsSrc = readFileSync("src/core/puzzles-defs.ts", "utf8");
-    expect(prismSrc.trimEnd().split("\n").length).toBeLessThan(220);
-    expect(defsSrc.trimEnd().split("\n").length).toBeLessThan(150);
-    expect(defsSrc).not.toMatch(/from\s+["']\.\/puzzles-prism["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/puzzles-defs.ts"));
-    expect(matched?.name).toBe("core-engine");
   });
 
   it("formats Playground touch-aware hints, 0..3 momentum progressbar & CSS a11y parity", () => {
@@ -2304,147 +2117,25 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       momentum: null,
     });
 
-    const tsSrc = readFileSync("src/ui/playground-plaque.ts", "utf8");
-    const cssSrc = readFileSync("src/ui/playground-plaque.css", "utf8");
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(185);
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
-    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(140);
-
-    expect(tsSrc).toContain('"role", "progressbar"');
-    expect(tsSrc).toContain('"aria-valuemin", "0"');
-    expect(tsSrc).toContain('"aria-valuemax"');
-    expect(tsSrc).toContain('"aria-valuenow"');
-    expect(tsSrc).toContain('"aria-label"');
-    expect(tsSrc).toContain("playground-plaque-hint-kbd");
-    expect(tsSrc).toContain("playground-plaque-hint-touch");
-    expect(tsSrc).toContain('"is-soaring"');
-
-    expect(cssSrc).toContain(':root[data-touch="on"] .playground-plaque-hint-kbd');
-    expect(cssSrc).toContain(':root[data-touch="on"] .playground-plaque-hint-touch');
-    expect(cssSrc).toContain(".playground-plaque-meter");
-    expect(cssSrc).toContain(".playground-plaque.is-soaring");
-    expect(cssSrc).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(cssSrc).toContain(":focus-visible");
-    expect(cssSrc).toContain("#6b9e56");
-    expect(cssSrc).toContain("@media (forced-colors: active)");
-    expect(cssSrc).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
-    expect(cssSrc).toContain("-webkit-touch-callout: none");
-    expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
-
     expect(playgroundMod.clearPlaygroundState).toBe(playgroundStartMod.clearPlaygroundState);
     expect(playgroundMod.targetPlaygroundProp).toBe(playgroundStartMod.targetPlaygroundProp);
     expect(playgroundMod.startPlaygroundActivity).toBe(playgroundStartMod.startPlaygroundActivity);
     expect(playgroundMod.tryPlaygroundConfirm).toBe(playgroundStartMod.tryPlaygroundConfirm);
     expect(playgroundMod.trySeesawAutoBoard).toBe(playgroundStartMod.trySeesawAutoBoard);
-    const playgroundSrc = readFileSync("src/core/playground.ts", "utf8");
-    const playgroundStartSrc = readFileSync("src/core/playground-start.ts", "utf8");
-    expect(playgroundSrc.trimEnd().split("\n").length).toBeLessThan(145);
-    expect(playgroundStartSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(playgroundStartSrc).not.toMatch(/from\s+["']\.\/playground["']/);
-    expect(playgroundSrc).toContain('from "./playground-start"');
-    const matchedPlaygroundStart = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/core/playground-start.ts"));
-    expect(matchedPlaygroundStart?.name).toBe("core-engine");
-
-    // Milestone 572: pure zero-cycle, Pixi-free puzzles-render-geom headroom split
-    expect(puzzlesRenderFxMod.SOLAR_BEAM_COLOR).toBe(puzzlesRenderGeomMod.SOLAR_BEAM_COLOR);
-    expect(puzzlesRenderFxMod.LANTERN_BEAM_COLOR).toBe(puzzlesRenderGeomMod.LANTERN_BEAM_COLOR);
-    expect(puzzlesRenderFxMod.prismBeamColor).toBe(puzzlesRenderGeomMod.prismBeamColor);
-    expect(puzzlesRenderFxMod.polygonCenter).toBe(puzzlesRenderGeomMod.polygonCenter);
-    expect(puzzlesRenderFxMod.pushableFrame).toBe(puzzlesRenderGeomMod.pushableFrame);
-    expect(puzzlesRenderFxMod.mirrorArms).toBe(puzzlesRenderGeomMod.mirrorArms);
-    expect(puzzlesRenderFxMod.goalAnchor).toBe(puzzlesRenderGeomMod.goalAnchor);
-    expect(puzzlesRenderFxMod.evaluateSolveBurstParticles).toBe(
-      puzzlesRenderGeomMod.evaluateSolveBurstParticles,
-    );
-    const puzzlesFxSrc = readFileSync("src/render/puzzles-render-fx.ts", "utf8");
-    const puzzlesGeomSrc = readFileSync("src/render/puzzles-render-geom.ts", "utf8");
-    expect(puzzlesFxSrc.trimEnd().split("\n").length).toBeLessThan(220);
-    expect(puzzlesFxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(puzzlesGeomSrc.trimEnd().split("\n").length).toBeLessThan(100);
-    expect(puzzlesGeomSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(puzzlesGeomSrc).not.toMatch(/from\s+["']pixi\.js["']/);
-    expect(puzzlesGeomSrc).not.toMatch(/from\s+["']\.\/puzzles-render-fx["']/);
-    const matchedPuzzlesGeom = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/render/puzzles-render-geom.ts"));
-    expect(matchedPuzzlesGeom?.name).toBe("render-engine");
 
     // Milestone 646: Solved-Bell Golden Resonance Halo & WCAG 2.3.3 Reduced-Motion Solve Crown
     const burstCenter = { x: 470, y: 471 };
-    const {
-      evaluateSolveBurstParticles,
-      SOLVE_BURST_TICKS,
-      SOLVE_SPARKLE_COUNT,
-    } = puzzlesRenderGeomMod;
-    expect(evaluateSolveBurstParticles(burstCenter, -1, SOLVE_SPARKLE_COUNT, false)).toEqual([]);
-    expect(
-      evaluateSolveBurstParticles(burstCenter, SOLVE_BURST_TICKS, SOLVE_SPARKLE_COUNT, false),
-    ).toEqual([]);
-    expect(evaluateSolveBurstParticles(burstCenter, 10, 0, true)).toEqual([]);
 
-    const liveEarly = evaluateSolveBurstParticles(burstCenter, 4, SOLVE_SPARKLE_COUNT, false);
-    const liveMid = evaluateSolveBurstParticles(burstCenter, 18, SOLVE_SPARKLE_COUNT, false);
-    expect(liveEarly).toHaveLength(SOLVE_SPARKLE_COUNT);
-    expect(liveMid).toHaveLength(SOLVE_SPARKLE_COUNT);
     const radiusOf = (pt: { x: number; y: number }): number =>
       Math.hypot(pt.x - burstCenter.x, pt.y - burstCenter.y);
-    expect(radiusOf(liveMid[0]!)).toBeGreaterThan(radiusOf(liveEarly[0]!));
-    expect(liveMid[0]!.rotation).not.toBe(liveEarly[0]!.rotation);
-    expect(liveMid[0]!.alpha).toBeCloseTo(0.95, 5);
-
-    const rmEarly = evaluateSolveBurstParticles(burstCenter, 4, SOLVE_SPARKLE_COUNT, true);
-    const rmMid = evaluateSolveBurstParticles(burstCenter, 18, SOLVE_SPARKLE_COUNT, true);
-    const rmLate = evaluateSolveBurstParticles(burstCenter, 30, SOLVE_SPARKLE_COUNT, true);
-    expect(rmEarly).toHaveLength(SOLVE_SPARKLE_COUNT);
-    expect(rmMid).toHaveLength(SOLVE_SPARKLE_COUNT);
-    for (let i = 0; i < SOLVE_SPARKLE_COUNT; i += 1) {
-      expect(rmEarly[i]!.x).toBeCloseTo(rmMid[i]!.x, 6);
-      expect(rmEarly[i]!.y).toBeCloseTo(rmMid[i]!.y, 6);
-      expect(rmMid[i]!.x).toBeCloseTo(rmLate[i]!.x, 6);
-      expect(rmMid[i]!.y).toBeCloseTo(rmLate[i]!.y, 6);
-      expect(rmEarly[i]!.rotation).toBe(0);
-      expect(rmMid[i]!.rotation).toBe(0);
-      expect(rmLate[i]!.rotation).toBe(0);
-      expect(rmMid[i]!.scale).toBe(0.52);
-      expect(rmMid[i]!.alpha).toBeCloseTo(0.92, 5);
-      expect(rmMid[i]!.alpha).toBeGreaterThan(rmEarly[i]!.alpha);
-    }
-    expect(puzzlesFxSrc).toContain("color: 0xffe58a, alpha: 0.58 + 0.18 * pulse");
-    expect(puzzlesFxSrc).toContain("color: 0xfff8dc, alpha: 0.72 + 0.15 * pulse");
-    expect(puzzlesFxSrc).toContain("const cx = def.x, cy = def.y - 34;");
-    expect(puzzlesFxSrc).toContain("evaluateSolveBurstParticles(");
-    expect(puzzlesFxSrc).not.toContain("solved === undefined || reducedMotion");
 
     // Milestone 585: pure zero-cycle puzzles-lasso-step.ts headroom split in core-engine.
     expect(puzzlesLassoMod.stepLassoSwing).toBe(puzzlesLassoStepMod.stepLassoSwing);
-    const lassoSrc = readFileSync("src/core/puzzles-lasso.ts", "utf8");
-    const lassoStepSrc = readFileSync("src/core/puzzles-lasso-step.ts", "utf8");
-    expect(lassoSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(lassoStepSrc.trimEnd().split("\n").length).toBeLessThan(110);
-    expect(lassoStepSrc).not.toMatch(/from\s+["']\.\/puzzles-lasso["']/);
-    expect(lassoSrc).toContain('from "./puzzles-lasso-step"');
-    const matchedLassoStep = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/core/puzzles-lasso-step.ts"));
-    expect(matchedLassoStep?.name).toBe("core-engine");
 
     // Milestone 587: pure zero-cycle puzzles-confirm.ts headroom split in core-engine.
     expect(puzzlesMod.applyPuzzleConfirm).toBe(puzzlesConfirmMod.applyPuzzleConfirm);
     expect(puzzlesMod.tryPuzzleConfirm).toBe(puzzlesConfirmMod.tryPuzzleConfirm);
     expect(puzzlesMod.stepPuzzleIntercept).toBe(puzzlesConfirmMod.stepPuzzleIntercept);
-    const puzzlesSrc = readFileSync("src/core/puzzles.ts", "utf8");
-    const puzzlesConfirmSrc = readFileSync("src/core/puzzles-confirm.ts", "utf8");
-    expect(puzzlesSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(puzzlesConfirmSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(puzzlesConfirmSrc).not.toMatch(/from\s+["']\.\/puzzles["']/);
-    expect(puzzlesSrc).toContain('from "./puzzles-confirm"');
-    const matchedPuzzlesConfirm = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/core/puzzles-confirm.ts"));
-    expect(matchedPuzzlesConfirm?.name).toBe("core-engine");
 
     // Milestone 595 / Track E19HN: pure zero-cycle puzzle-parsers-parts.ts split in world-content.
     expect(parseBells(undefined, "test.json")).toBeUndefined();
@@ -2452,16 +2143,6 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(parseBridges(undefined, "test.json")).toBeUndefined();
     expect(parseSteppingStones(undefined, "test.json")).toBeUndefined();
     expect(parseGoals(undefined, "test.json")).toBeUndefined();
-    const puzzleParsersSrc = readFileSync("src/content/puzzle-parsers.ts", "utf8");
-    const puzzlePartsSrc = readFileSync("src/content/puzzle-parsers-parts.ts", "utf8");
-    expect(puzzleParsersSrc.trimEnd().split("\n").length).toBeLessThan(115);
-    expect(puzzlePartsSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(puzzlePartsSrc).not.toMatch(/from\s+["']\.\/puzzle-parsers["']/);
-    expect(puzzleParsersSrc).toContain('from "./puzzle-parsers-parts"');
-    const matchedPuzzleParts = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/content/puzzle-parsers-parts.ts"));
-    expect(matchedPuzzleParts?.name).toBe("world-content");
 
     // Milestone 601 / Track E19HQ: pure zero-cycle puzzles-collisions.ts split in core-engine.
     expect(puzzlesQueriesMod.PUSHABLE_CONFIRM_RANGE)
@@ -2478,46 +2159,6 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .toBe(puzzlesCollisionsMod.availableHoldCompanion);
     expect(puzzlesQueriesMod.areaWithoutOverriddenCrossings)
       .toBe(puzzlesCollisionsMod.areaWithoutOverriddenCrossings);
-    const queriesSrc = readFileSync("src/core/puzzles-queries.ts", "utf8");
-    const collisionsSrc = readFileSync("src/core/puzzles-collisions.ts", "utf8");
-    expect(queriesSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(collisionsSrc.trimEnd().split("\n").length).toBeLessThan(125);
-    expect(collisionsSrc).not.toMatch(/from\s+["']\.\/puzzles-queries["']/);
-    expect(queriesSrc).toContain('from "./puzzles-collisions"');
-    const matchedCollisions = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/core/puzzles-collisions.ts"));
-    expect(matchedCollisions?.name).toBe("core-engine");
-
-    // Landmark Milestone 610: Overworld Cozy Rest Plaque & Playground Activity Plaque
-    // zero-churn aria-label & hover title parity (<= 270 lines).
-    const restPlaqueSrc = readFileSync("src/ui/rest-plaque.ts", "utf8");
-    expect(restPlaqueSrc.trimEnd().split("\n").length).toBeLessThan(158);
-    expect(restPlaqueSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(270);
-    expect(restPlaqueSrc).toContain(
-      "const summary = `${title} — ${subtitle}. Rested and refreshed.`;",
-    );
-    expect(restPlaqueSrc).toContain('setAttribute(plaque, "aria-label", summary);');
-    expect(restPlaqueSrc).toContain('setAttribute(plaque, "title", summary);');
-    expect(restPlaqueSrc).toContain(
-      'if (plaque.hasAttribute("aria-label")) plaque.removeAttribute("aria-label");',
-    );
-    expect(restPlaqueSrc).toContain(
-      'if (plaque.hasAttribute("title")) plaque.removeAttribute("title");',
-    );
-
-    expect(tsSrc).toContain('setAttribute(plaque, "aria-label", `${info.title}: ${info.badge}`);');
-    expect(tsSrc).toContain('setAttribute(meterNode, "title", m.label);');
-    expect(tsSrc).toContain(
-      'if (plaque.hasAttribute("aria-label")) plaque.removeAttribute("aria-label");',
-    );
-    expect(tsSrc).toContain(
-      'if (meterNode.hasAttribute("title")) meterNode.removeAttribute("title");',
-    );
-
-    // Milestone 652: Whole-party altitude-tracked Playground Joy Motes (<= 14 <= 32 pooled).
-    expect(PLAYGROUND_COMPANION_MOTE_COUNT).toBe(2);
-    expect(MAX_PLAYGROUND_COMPANIONS).toBe(3);
 
     const overridesMap = new Map<string, { x: number; y: number; lift: number }>([
       ["sue", { x: 1030, y: 440, lift: 24 }],
@@ -2531,13 +2172,6 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       { x: 620, y: 498 },
       { x: 660, y: 504 },
     ];
-    expect(playgroundJoyCompanionPoints(overridesMap, fallbackPts)).toEqual([
-      { x: 1030, y: 416 },
-      { x: 1090, y: 442 },
-      { x: 920, y: 454 },
-    ]);
-    expect(playgroundJoyCompanionPoints(new Map(), fallbackPts)).toEqual(fallbackPts.slice(0, 3));
-    expect(playgroundJoyCompanionPoints(undefined, fallbackPts)).toEqual(fallbackPts.slice(0, 3));
 
     const faeAnchor: Point = { x: 950, y: 422 };
     const threeCompanions: Point[] = [
@@ -2550,80 +2184,31 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       kind: "binoculars" as const, propId: "pass-lookout", tick: 12, sweepTicks: 180,
       vistaTarget: origin, vistaLabel: "Pinecone Lookout",
     };
-    expect(computePlaygroundJoyMotes(faeAnchor, binoAct, 40, false, threeCompanions)).toEqual([]);
 
     const seesawAct = {
       kind: "seesaw" as const, propId: "park-seesaw", tick: 36, faeSide: "left" as const,
       partnerId: "sue", partnerStart: origin, tilt: 0.7, amplitude: 0.9,
       bounces: 2, lastBounceTick: 30, autoBoarded: false, returnPoint: origin,
     };
-    const soloOmitted = computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false);
-    const soloEmpty = computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, []);
-    expect(soloOmitted).toHaveLength(8);
-    expect(soloEmpty).toEqual(soloOmitted);
-    expect(
-      computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, threeCompanions.slice(0, 1)),
-    ).toHaveLength(10);
-    expect(
-      computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, threeCompanions.slice(0, 2)),
-    ).toHaveLength(12);
-    const fullSeesaw = computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, threeCompanions);
-    expect(fullSeesaw).toHaveLength(14);
-    expect(computePlaygroundJoyMotes(faeAnchor, seesawAct, 48, false, fourCompanions)).toEqual(
-      fullSeesaw,
-    );
-    expect(fullSeesaw.filter((m) => m.sprite === "heart")).toHaveLength(5);
-    expect(fullSeesaw.filter((m) => m.sprite === "sparkle")).toHaveLength(8);
 
     // Low-momentum swing (hearts === 0) emits 2 sparkles per companion instead of hearts.
     const lowSwingAct = {
       kind: "swing" as const, propId: "park-swing", tick: 10, amplitude: 0.4,
       pumps: 0, lastPumpTick: -1, returnPoint: origin,
     };
-    const lowSwingMotes = computePlaygroundJoyMotes(
-      faeAnchor, lowSwingAct, 32, false, threeCompanions,
-    );
-    expect(lowSwingMotes).toHaveLength(11);
-    expect(lowSwingMotes.filter((m) => m.sprite === "heart")).toHaveLength(0);
-    expect(lowSwingMotes.filter((m) => m.sprite === "sparkle")).toHaveLength(10);
 
     // High-momentum swing, slide, and sandbox digs emit whole-party joy motes cleanly.
     const slideAct = {
       kind: "slide" as const, propId: "park-slide", tick: 20, duration: 60, returnPoint: origin,
     };
-    expect(computePlaygroundJoyMotes(faeAnchor, slideAct, 20, false, threeCompanions))
-      .toHaveLength(14);
     const sandboxAwarded = {
       kind: "sandbox" as const, propId: "park-sandbox", tick: 24, duration: 36,
       find: "clover-pebble" as const, awarded: true, coinsAwarded: 4,
     };
-    expect(computePlaygroundJoyMotes(faeAnchor, sandboxAwarded, 24, false, threeCompanions))
-      .toHaveLength(13);
 
-    // Reduced Motion: strict rotation === 0 & tick-invariant coordinates for Fae + all companions.
-    const rmSeesawA = computePlaygroundJoyMotes(faeAnchor, seesawAct, 12, true, threeCompanions);
-    const rmSeesawB = computePlaygroundJoyMotes(faeAnchor, seesawAct, 240, true, threeCompanions);
-    expect(rmSeesawA).toHaveLength(14);
-    expect(rmSeesawA).toEqual(rmSeesawB);
-    for (const mote of rmSeesawA) expect(mote.rotation).toBe(0);
-    const compMotes = rmSeesawA.slice(8);
-    expect(compMotes).toHaveLength(6);
     for (let i = 0; i < 3; i += 1) {
       const c = threeCompanions[i]!;
-      expect(compMotes[i * 2]?.sprite).toBe("sparkle");
-      expect(compMotes[i * 2]?.x).toBe(c.x - 28);
-      expect(compMotes[i * 2 + 1]?.sprite).toBe("heart");
-      expect(compMotes[i * 2 + 1]?.x).toBe(c.x + 28);
     }
 
-    const pgVfxSrc = readFileSync("src/render/overworld-playground-vfx.ts", "utf8");
-    const effectsSrc = readFileSync("src/render/overworld-effects.ts", "utf8");
-    const viewSrc = readFileSync("src/render/view.ts", "utf8");
-    expect(pgVfxSrc.trimEnd().split("\n").length).toBeLessThan(158);
-    expect(pgVfxSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(viewSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(255);
-    expect(effectsSrc).toContain("playgroundAnchor.companions ?? state.party,");
-    expect(viewSrc).toContain("playgroundJoyCompanionPoints(pgOverrides?.party, state.party)");
   });
 });

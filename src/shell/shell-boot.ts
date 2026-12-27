@@ -8,7 +8,6 @@ import { Keyboard } from "../platform/keyboard";
 import { createMinigameRecords } from "../platform/minigame-records";
 import type { TouchInput } from "../platform/touch";
 import { subscribeCozyWeather } from "../platform/weather-prefs";
-import { createTitleClock } from "../render/title-life";
 import { mountTouchControls } from "../ui/touch-controls";
 import { createAudioSync, type AudioSyncDeps } from "./audio-sync";
 import {
@@ -26,7 +25,7 @@ export function createBootPlatform(qaEnabled: boolean) {
   return { sound, haptics: createHaptics() };
 }
 
-/** Mounts inputs, records, weather sync, banner, title clock, audio sync, nav & notes cache. */
+/** Mounts inputs, records, weather sync, banner, audio sync, nav & notes cache. */
 export function mountBootInputs(deps: AudioSyncDeps) {
   const touch = mountTouchControls();
   const keyboard = new Keyboard();
@@ -34,15 +33,14 @@ export function mountBootInputs(deps: AudioSyncDeps) {
   const minigameRecords = createMinigameRecords(deps.invalidate);
   subscribeCozyWeather(deps.invalidate);
   const bannerTracker = createAreaBannerTracker();
-  const titleClock = createTitleClock();
   const audioSync = createAudioSync(deps);
   const navFollower = createNavPathFollower(deps.world);
   const notesNow = createJournalNotesCache(deps.world);
   const clearAllTaps = (): void => { keyboard.clearTaps(); gamepad.clearTaps(); };
   const getRecords = () => minigameRecords.records();
   return {
-    touch, keyboard, gamepad, minigameRecords, getRecords, bannerTracker, titleClock,
-    audioSync, navFollower, notesNow, clearAllTaps,
+    touch, keyboard, gamepad, minigameRecords, getRecords,
+    bannerTracker, audioSync, navFollower, notesNow, clearAllTaps,
   };
 }
 
@@ -56,7 +54,7 @@ export type OverworldInputDeps = {
   keyboard: Keyboard; touch: TouchInput; gamepad: GamepadInput; navFollower: NavPathFollower;
   getState: () => State; canSteer: () => boolean; isPhotoMode: () => boolean;
   onPhotoSnap: () => void; onPhotoExit: () => void; invalidate: () => void;
-  steer?: (frame: ActionFrame, state: State) => ActionFrame;
+  steer: (frame: ActionFrame, state: State) => ActionFrame;
 };
 
 /** Wires canvas pointer steering, nav-path tap-to-walk, and merged keyboard/touch/gamepad input. */
@@ -90,7 +88,7 @@ export function mountOverworldInput(deps: OverworldInputDeps): {
     const frame =
       combineInputFrames(deps.keyboard.frame(), deps.touch.sample(), deps.gamepad.frame());
     return mergeNavSteerInput(
-      deps.steer?.(frame, deps.getState()) ?? frame,
+      deps.steer(frame, deps.getState()),
       overworldPointer.isActive(), deps.canSteer(), deps.navFollower, deps.getState(),
     );
   });

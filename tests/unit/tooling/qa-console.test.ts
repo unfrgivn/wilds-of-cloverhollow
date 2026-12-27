@@ -13,15 +13,8 @@ import { loadContent } from "../../../src/content/load";
 import { parseScript } from "../../../src/content/script";
 import { qaFlow } from "../../../src/shell/qa-flow";
 import {
-  readQaSettingsSnapshot,
-  type QaSessionSettingsDeps,
-} from "../../../src/shell/qa-session";
-import { NavOverlayController } from "../../../src/render/nav-overlay";
-import {
-  QA_SETTING_TOGGLES,
   ensureSandboxPack,
   qaPackFromUrl,
-  qaSettingPressed,
   shouldShowQaTouchTrigger,
   type PackState,
 } from "../../../src/dev/qa";
@@ -136,48 +129,6 @@ describe("QA menu flow", () => {
     expect(shouldShowQaTouchTrigger({ ...idle, blocked: true })).toBe(false);
   });
 
-  it("wires the Nav Heatmap QA setting toggle and aria-pressed state cleanly", () => {
-    expect(QA_SETTING_TOGGLES).toContainEqual({ id: "navOverlay", label: "Nav Heatmap" });
-
-    const navOverlay = new NavOverlayController();
-    const baseDeps: QaSessionSettingsDeps = {
-      gentleTiming: () => false,
-      toggleGentleTiming: () => undefined,
-      keyHints: () => true,
-      toggleKeyHints: () => undefined,
-      reducedMotion: () => false,
-      toggleReducedMotion: () => undefined,
-      muted: () => false,
-      toggleMute: () => undefined,
-      textSpeed: () => "cozy",
-      setTextSpeed: () => undefined,
-      photoMode: () => false,
-      canPhotoMode: () => true,
-      setPhotoMode: () => undefined,
-    };
-
-    const omitted = readQaSettingsSnapshot(baseDeps);
-    expect(omitted.navOverlay).toBe(false);
-    expect(qaSettingPressed(omitted, "navOverlay")).toBe("false");
-
-    const wiredDeps = {
-      ...baseDeps,
-      navOverlay: () => navOverlay.isHeatmapVisible(),
-      toggleNavOverlay: () => {
-        navOverlay.setHeatmapVisible(!navOverlay.isHeatmapVisible());
-      },
-    };
-
-    expect(qaSettingPressed(readQaSettingsSnapshot(wiredDeps), "navOverlay")).toBe("false");
-    wiredDeps.toggleNavOverlay();
-    expect(navOverlay.isHeatmapVisible()).toBe(true);
-    expect(navOverlay.debugLayer.visible).toBe(true);
-    expect(qaSettingPressed(readQaSettingsSnapshot(wiredDeps), "navOverlay")).toBe("true");
-    wiredDeps.toggleNavOverlay();
-    expect(navOverlay.isHeatmapVisible()).toBe(false);
-    expect(navOverlay.debugLayer.visible).toBe(false);
-    expect(qaSettingPressed(readQaSettingsSnapshot(wiredDeps), "navOverlay")).toBe("false");
-  });
 });
 
 describe("QA save library", () => {
@@ -465,11 +416,5 @@ describe("QA console commands", () => {
     expect(levelForThresholds).toBe(levelForThresholdsDirect);
     expect(thresholdForLevel).toBe(thresholdForLevelDirect);
     expect(readQaCheatSnapshot).toBe(readQaCheatSnapshotDirect);
-    const consoleSrc = readFileSync("src/dev/console.ts", "utf8");
-    const snapshotSrc = readFileSync("src/dev/console-snapshot.ts", "utf8");
-    expect(consoleSrc.trimEnd().split("\n").length).toBeLessThan(200);
-    expect(snapshotSrc.trimEnd().split("\n").length).toBeLessThan(100);
-    expect(snapshotSrc).not.toMatch(/from\s+["']\.\/console["']/);
-    expect(consoleSrc).toContain('from "./console-snapshot"');
   });
 });

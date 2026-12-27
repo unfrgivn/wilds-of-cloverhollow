@@ -4,7 +4,7 @@ A cozy storybook adventure for kids 8 to 12. Fae, her cat Maddie, and their
 friends calm the chaos spreading through Cloverhollow, one painted scene at a
 time.
 
-It is a TypeScript web game (PixiJS) wrapped for iOS with Capacitor, built so
+It is a TypeScript web game (Three.js, drawn as wool) wrapped for iOS with Capacitor, built so
 AI agents can build, drive, inspect, and verify it.
 
 - `spec.md`: what the game is (source of truth)
@@ -24,7 +24,7 @@ The previous Godot pixel-art build is archived at tag `archive/godot-pixel`.
 - `just dev`: run the game locally
 - `just check`: typecheck, unit tests, headless sim, purity, and lint
 - `just sim`: run every scripted deterministic simulation
-- `just e2e`: Playwright end-to-end tests (Chromium and WebKit)
+- `just e2e`: Playwright player journeys (Chromium; WebKit runs the `@smoke` ones)
 - `just build`: production build, plus checks that the dev hook stays out of it
 - `just ios-sim`: build the harness and launch it in the iPhone 17 simulator
   (set `IOS_SIMULATOR_NAME` to use another simulator)
@@ -43,6 +43,6 @@ The previous Godot pixel-art build is archived at tag `archive/godot-pixel`.
   the production bundle id, so it replaces a production install; rerun
   `just ios-device` to restore it
 
-Screenshot baselines are macOS-only for now: Chromium's are drawn on the Mac's
-GPU, and CI compares them on macOS runners. The harness build is used by the
-Playwright suite and can be started with `bun run build:harness`.
+Browser journeys run with drawing off (`?no-render`); only the `@render` group
+draws. The harness build is used by the Playwright suite and can be started with
+`bun run build:harness`.

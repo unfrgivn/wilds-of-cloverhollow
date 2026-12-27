@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/milo-house/props-0.json"
-  ],
   "props": {
     "cushion-stack": {
       "canopy": false,

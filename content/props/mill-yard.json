@@ -1,10 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/park/props-0.json",
-    "assets/areas/market/props-0.json",
-    "assets/areas/clubhouse/props-1.json",
-    "assets/areas/trail/props-0.json"
-  ],
   "props": {
     "fence-bottom": {
       "canopy": true,

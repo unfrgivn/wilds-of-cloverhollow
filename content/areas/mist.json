@@ -4,7 +4,6 @@
   "land": "enchanted",
   "width": 1650,
   "height": 1100,
-  "ground": "mist",
   "ambient": [
     {
       "id": "mist-firefly-west",
@@ -636,7 +635,6 @@
       "y": 465
     }
   ],
-  "atlases": [],
   "spawns": {
     "field": {
       "x": 190,

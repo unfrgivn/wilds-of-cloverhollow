@@ -4,7 +4,6 @@
   "land": "pass",
   "width": 1550,
   "height": 1050,
-  "ground": "cavern-resonance",
   "ambient": [
     {
       "id": "resonance-light-falls",

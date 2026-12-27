@@ -159,27 +159,3 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
     }
   });
 }
-
-/** Wires window invalidation, WebGL context recovery, visibility, and pagehide listeners. */
-export function bindShellLifecycle(deps: {
-  canvas: HTMLCanvasElement;
-  invalidate: () => void;
-  onSuspend: () => void;
-  onResume: () => void;
-  onContextLost: () => void;
-  onContextRestored: () => void;
-  onPageHide: () => void;
-}): void {
-  for (const type of ["resize", "pointerdown", "pointerup"]) {
-    window.addEventListener(type, deps.invalidate);
-  }
-  bindWebGlRecovery(deps.canvas, {
-    onLost: deps.onContextLost,
-    onRestored: deps.onContextRestored,
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) deps.onSuspend();
-    else deps.onResume();
-  });
-  window.addEventListener("pagehide", deps.onPageHide);
-}

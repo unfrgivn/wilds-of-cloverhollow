@@ -1,5 +1,4 @@
 import type { MemberSkillsInfo } from "../core/skills";
-import { inArenaGame } from "./arena-words";
 import { element, setAttribute, setText } from "./dom";
 
 export type JournalMemberVitalsInline = {
@@ -50,7 +49,7 @@ export function renderJournalMemberSkills(
     return;
   }
   const next = info.next;
-  const sig = `${info.learned.map((s) => `${s.id}:${s.mpCost}`).join(",")}|` +
+  const sig = `${info.learned.map((s) => s.id).join(",")}|` +
     `${next === null ? "" : `${next.unlockLevel}:${next.kind}:${next.label}`}`;
   skillsNode.hidden = false;
   setAttribute(skillsNode, "role", "list");
@@ -61,9 +60,7 @@ export function renderJournalMemberSkills(
     const chip = element("span", "journal-skill-chip");
     setAttribute(chip, "role", "listitem");
     setAttribute(chip, "data-skill-kind", skill.kind);
-    const arena = inArenaGame() ? skill.arenaCost : undefined;
-    const costText = arena !== undefined ? ` · ${arena}`
-      : skill.mpCost > 0 ? ` · ${skill.mpCost} MP` : "";
+    const costText = ` · ${skill.arenaCost}`;
     setText(chip, `${skill.label}${costText}`);
     setAttribute(chip, "title", skill.summary);
     setAttribute(chip, "aria-label", `${skill.label}${costText}: ${skill.summary}`);

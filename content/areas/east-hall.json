@@ -2,7 +2,6 @@
   "id": "east-hall",
   "name": "East Hall",
   "land": "cloverhollow",
-  "ground": "east-hall",
   "width": 1400,
   "height": 800,
   "walkable": [

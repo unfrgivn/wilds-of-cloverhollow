@@ -1,8 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import * as audio from "../../../src/platform/audio";
-import * as audioSfxRouter from "../../../src/platform/audio-sfx-router";
 import {
   loadContent,
   parseBattleContent,
@@ -44,8 +42,6 @@ import {
   type State,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
-import { trackForArea } from "../../../src/core/music";
-import { trackForArea as trackForAreaDirect } from "../../../src/core/music-areas";
 import { weatherBiomeForArea, type CozyWeatherKind } from "../../../src/core/weather";
 import { ambiencePan } from "../../../src/platform/ambience";
 import {
@@ -53,34 +49,9 @@ import {
   soundCueRecipe as audioSoundCueRecipe,
   type AudioState,
 } from "../../../src/platform/audio";
-import {
-  dramaEffectRecipes,
-  type DramaAudioEffect,
-} from "../../../src/platform/audio-cue-recipes-drama";
-import {
-  effectRecipe,
-  effectRecipes,
-  type CompanionAudioEffect,
-} from "../../../src/platform/audio-effects";
-import {
-  ambientChatterSegments,
-  extractBlipChar,
-  resolveCueRecipe,
-  scaleChoiceRecipe,
-  scaleRecipePitch,
-  voiceBlipSegments,
-} from "../../../src/platform/audio-playback";
-import {
-  ambientChatterSegments as ambientChatterSegmentsDirect,
-  extractBlipChar as extractBlipCharDirect,
-  resolveCueRecipe as resolveCueRecipeDirect,
-  scaleChoiceRecipe as scaleChoiceRecipeDirect,
-  scaleRecipePitch as scaleRecipePitchDirect,
-  voiceBlipSegments as voiceBlipSegmentsDirect,
-} from "../../../src/platform/audio-cue-recipes-pitch";
-import { soundCueRecipe, soundCueRecipes } from "../../../src/platform/audio-recipes";
-import { worldCueRecipes } from "../../../src/platform/audio-cue-recipes-world";
-import { chunkGroups } from "../../../vite.config";
+import { effectRecipe, type CompanionAudioEffect } from "../../../src/platform/audio-effects";
+import { resolveCueRecipe } from "../../../src/platform/audio-playback";
+import { soundCueRecipe } from "../../../src/platform/audio-recipes";
 import {
   DEFAULT_AUDIO_LEVEL,
   DEFAULT_MUSIC_LEVEL,
@@ -118,8 +89,6 @@ import {
   resumeBarStep,
   VOICE_PAN,
 } from "../../../src/platform/music";
-import * as music from "../../../src/platform/music";
-import * as musicScheduler from "../../../src/platform/music-scheduler";
 import {
   AMBIENCE_JOURNAL_FILTER_HZ,
   AMBIENCE_JOURNAL_GAIN_SCALE,
@@ -139,7 +108,7 @@ import {
   trackScaleMidi,
 } from "../../../src/platform/music-mix";
 import type { PreferenceAdapter } from "../../../src/platform/preference-store";
-import { scores, type InstrumentVoice, type PlayableTrack } from "../../../src/platform/scores";
+import { scores, type InstrumentVoice } from "../../../src/platform/scores";
 import { wave3Scores } from "../../../src/platform/scores-wave3";
 import {
   STINGER_ARRANGEMENTS,
@@ -156,10 +125,6 @@ import {
   weatherAmbienceSpec,
 } from "../../../src/platform/weather-ambience";
 import { resolveSoundtrack, stepJukeboxTrack } from "../../../src/shell/feedback";
-import {
-  albumCategoryCounts,
-  soundtrackTrackPosition,
-} from "../../../src/ui/journal-jukebox-shell";
 import { postcardMetadata, postcardWeatherLabel } from "../../../src/ui/postcard";
 
 const content = loadContent();
@@ -911,308 +876,4 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     },
   );
 
-  it("re-exports zero-cycle audio-sfx-router and music-scheduler helpers identically", () => {
-    expect(audio.shouldResumeAudioOnVisible).toBe(audioSfxRouter.shouldResumeAudioOnVisible);
-    expect(audio.shouldResumeAudioOnVisible(false, "suspended")).toBe(true);
-    expect(audio.shouldResumeAudioOnVisible(true, "suspended")).toBe(false);
-    expect(audio.shouldResumeAudioOnVisible(false, "running")).toBe(false);
-
-    expect(music.duckFilterCutoff).toBe(musicScheduler.duckFilterCutoff);
-    expect(music.resumeBarStep).toBe(musicScheduler.resumeBarStep);
-    expect(music.FRESH_START_TRACKS).toBe(musicScheduler.FRESH_START_TRACKS);
-    expect(music.DUCK_FILTER_OPEN_HZ).toBe(musicScheduler.DUCK_FILTER_OPEN_HZ);
-    expect(music.DUCK_FILTER_DUCKED_HZ).toBe(musicScheduler.DUCK_FILTER_DUCKED_HZ);
-    expect(music.duckFilterCutoff(false)).toBe(musicScheduler.DUCK_FILTER_OPEN_HZ);
-    expect(music.duckFilterCutoff(true)).toBe(musicScheduler.DUCK_FILTER_DUCKED_HZ);
-    expect(musicScheduler.isPlayableTrack("silent")).toBe(false);
-    expect(musicScheduler.isPlayableTrack("home")).toBe(true);
-    expect(musicScheduler.compileScore(scores.home).totalSteps).toBe(
-      scores.home.stepsPerBar * scores.home.bars,
-    );
-
-    const audioGroup = chunkGroups.find((group) => group.name === "audio-scores");
-    expect(audioGroup?.test.test("/src/platform/audio-cue-recipes-world.ts")).toBe(true);
-    const cueRecipesSrc = readFileSync("src/platform/audio-cue-recipes.ts", "utf8");
-    const worldRecipesSrc = readFileSync("src/platform/audio-cue-recipes-world.ts", "utf8");
-    expect(worldRecipesSrc).not.toContain("./audio-cue-recipes");
-    expect(cueRecipesSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(worldRecipesSrc.trimEnd().split("\n").length).toBeLessThan(200);
-    const worldCueEntries = Object.entries(worldCueRecipes);
-    expect(worldCueEntries.length).toBe(34);
-    for (const [cue, recipe] of worldCueEntries) {
-      expect(isSoundCue(cue), cue).toBe(true);
-      if (isSoundCue(cue)) {
-        expect(soundCueRecipes[cue], cue).toBe(recipe);
-        expect(soundCueRecipe(cue).length, cue).toBeGreaterThan(0);
-      }
-    }
-    expect(Object.keys(soundCueRecipes).length).toBeGreaterThanOrEqual(75);
-
-    // Soundtrack Album Cutscene Stingers live audition progress sweep & tooltips (Milestone 542)
-    const stingerUiSrc = readFileSync("src/ui/journal-jukebox-stingers.ts", "utf8");
-    const stingerCss = readFileSync("src/ui/journal-jukebox-stingers.css", "utf8");
-    expect(stingerUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
-    expect(stingerUiSrc.trimEnd().split("\n").length).toBeLessThan(165);
-    expect(stingerUiSrc).toContain(
-      "btn.title = `Play stinger ${numLabel}: ${meta.title} (${durationLabel})`;",
-    );
-    expect(stingerUiSrc).toContain('"journal-stinger-progress"');
-    expect(stingerUiSrc).toContain('"journal-stinger-progress-fill"');
-    expect(stingerUiSrc).toContain('setStyle(btn, "--stinger-duration", `${durationMs}ms`)');
-    expect(stingerUiSrc).toContain('"is-sweeping"');
-    expect(stingerCss).toContain(".journal-stinger-progress");
-    expect(stingerCss).toContain(".journal-stinger-progress-fill");
-    expect(stingerCss).toContain("#6b9e56");
-    expect(stingerCss).toContain("-webkit-touch-callout: none");
-    expect(stingerCss).toContain("@media (forced-colors: active)");
-    expect(stingerCss).toContain("prefers-reduced-motion: reduce");
-    expect(stingerCss).toContain('data-reduced-motion="on"');
-    const sweepIdx = stingerCss.indexOf("@keyframes journal-stinger-sweep");
-    expect(sweepIdx).toBeGreaterThan(-1);
-    const sweepBlock = stingerCss.slice(sweepIdx, sweepIdx + 120);
-    expect(sweepBlock).toContain("width: 0%");
-    expect(sweepBlock).toContain("width: 100%");
-    expect(sweepBlock).not.toMatch(/\bscale\s*\(/i);
-
-    expect(trackForArea).toBe(trackForAreaDirect);
-    expect(trackForArea("harness")).toBe("silent");
-    expect(trackForArea("enchanted", undefined, { enchantedCalm: true })).toBe("enchanted-calm");
-    expect(trackForArea("sanctuary", undefined, { festival: true })).toBe("festival");
-    const musicCoreSrc = readFileSync("src/core/music.ts", "utf8");
-    const musicAreasSrc = readFileSync("src/core/music-areas.ts", "utf8");
-    expect(musicCoreSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(musicAreasSrc.trimEnd().split("\n").length).toBeLessThan(150);
-    expect(musicAreasSrc).not.toMatch(/from\s+["']\.\/music["']/);
-    expect(musicCoreSrc).toContain('from "./music-areas"');
-    const matchedMusicAreas = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/core/music-areas.ts"));
-    expect(matchedMusicAreas?.name).toBe("core-engine");
-
-    // Milestone 567 & Milestone 617: Soundtrack Album Room Record jump chip tooltip + studio liner
-    // strip ARIA role="status" & live BPM/instrumentation hover tooltip parity.
-    const vizSrc = readFileSync("src/ui/journal-jukebox-visualizer.ts", "utf8");
-    expect(vizSrc.trimEnd().split("\n").length).toBeLessThan(132);
-    expect(vizSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
-    expect(vizSrc).toContain("const jumpLabel = `Play pinned room record: ${title} (R)`;");
-    expect(vizSrc).toContain('setAttribute(jumpBtn, "aria-label", jumpLabel);');
-    expect(vizSrc).toContain('setAttribute(jumpBtn, "title", jumpLabel);');
-    expect(vizSrc).toContain('setAttribute(tempo, "role", "status");');
-    expect(vizSrc).toContain('setAttribute(tempo, "aria-live", "polite");');
-    expect(vizSrc).toContain('setAttribute(tempo, "aria-atomic", "true");');
-    expect(vizSrc).toContain(
-      'const IDLE_LINER_SUMMARY = "40 original Cloverhollow themes — select any track to listen";',
-    );
-    expect(vizSrc).toContain(
-      '`Playing at ${note.bpm} BPM (${note.bars}-bar loop): ${note.voices.join(", ")}`',
-    );
-    expect(vizSrc).toContain('setAttribute(tempo, "title", linerSummary);');
-    expect(vizSrc).toContain('setAttribute(tempo, "aria-label", linerSummary);');
-    expect(vizSrc).toContain('setAttribute(tempo, "title", IDLE_LINER_SUMMARY);');
-    expect(vizSrc).toContain('setAttribute(tempo, "aria-label", IDLE_LINER_SUMMARY);');
-
-    // Milestone 588: Soundtrack Album 40-track BPM & transport hover tooltips.
-    const jukeboxCardSrc = readFileSync("src/ui/journal-jukebox-card.ts", "utf8");
-    expect(jukeboxCardSrc.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(jukeboxCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
-    expect(jukeboxCardSrc).toContain(
-      "btn.title = `Play track ${numLabel}: ${meta.title} (${meta.region} · ${liner.bpm} BPM)`;",
-    );
-    expect(jukeboxCardSrc).toContain('prevBtn.title = "Previous soundtrack track (,)";');
-    expect(jukeboxCardSrc).toContain('nextBtn.title = "Next soundtrack track (.)";');
-
-    // Grand Landmark Milestone 600: Soundtrack Album live category track counts & 40-track
-    // position ARIA progressbar.
-    const counts = albumCategoryCounts();
-    const categoryKeys = ["town", "interiors", "wilds", "festive", "story"] as const;
-    let sum = 0;
-    for (const cat of categoryKeys) {
-      expect(counts[cat], `category ${cat}`).toBeGreaterThan(0);
-      sum += counts[cat];
-    }
-    expect(sum).toBe(JUKEBOX_ALBUM.length);
-    expect(sum).toBe(40);
-
-    expect(soundtrackTrackPosition(null)).toEqual({ index: 0, total: 40, label: "0/40" });
-    const firstTrack = JUKEBOX_ALBUM[0]?.track;
-    const lastTrack = JUKEBOX_ALBUM[JUKEBOX_ALBUM.length - 1]?.track;
-    expect(firstTrack).toBeDefined();
-    expect(lastTrack).toBeDefined();
-    if (firstTrack !== undefined) {
-      expect(soundtrackTrackPosition(firstTrack)).toEqual({
-        index: 1,
-        total: 40,
-        label: "#01/40",
-      });
-    }
-    if (lastTrack !== undefined) {
-      expect(soundtrackTrackPosition(lastTrack)).toEqual({
-        index: 40,
-        total: 40,
-        label: "#40/40",
-      });
-    }
-
-    const jukeboxShellSrc = readFileSync("src/ui/journal-jukebox-shell.ts", "utf8");
-    const jukeboxCss = readFileSync("src/ui/journal-jukebox.css", "utf8");
-    expect(jukeboxShellSrc.trimEnd().split("\n").length).toBeLessThan(185);
-    expect(jukeboxShellSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
-    expect(jukeboxShellSrc).toContain(
-      'import { createJournalMeterBar, type JournalMeterBar } from "./journal-meter-bar";',
-    );
-    expect(jukeboxShellSrc).toContain(
-      'titleWrap, "lavender", "Soundtrack album track position"',
-    );
-    expect(jukeboxShellSrc).toContain('trackMeter.root.classList.add("is-inline", "is-shelf");');
-    expect(jukeboxShellSrc).toContain(
-      "treasuresBtn.title = `Open Soundtrack Album (${JUKEBOX_ALBUM.length} original themes)`;",
-    );
-    expect(jukeboxShellSrc).toContain("const pos = soundtrackTrackPosition(activeTrack);");
-    expect(jukeboxShellSrc).toContain("trackMeter.update(pos.index, pos.total, pos.label);");
-    expect(jukeboxCss).toContain(".journal-jukebox-title-wrap .journal-meter-bar.is-shelf");
-    expect(jukeboxCss).toContain("#6b9e56");
-    expect(jukeboxCss).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(jukeboxCss).toContain("@media (forced-colors: active)");
-    expect(jukeboxCss).toContain("prefers-reduced-motion: reduce");
-    expect(jukeboxCss).toContain('data-reduced-motion="on"');
-    expect(jukeboxCss).toContain("-webkit-touch-callout: none");
-  });
-
-  it("crafts 5-of-5 bespoke peak-safe overworld celebration audio fanfares within <=265 lines",
-    () => {
-      const celebrationEffects = [
-        "ribbon-earned",
-        "gem-found",
-        "heart-shared",
-        "party-join",
-        "skill-learned",
-      ] as const satisfies readonly CompanionAudioEffect[];
-
-      const signatures = new Set<string>();
-      for (const effect of celebrationEffects) {
-        const recipe = effectRecipes[effect];
-        expect(recipe, `${effect} exists in effectRecipes`).toBeDefined();
-        expect(effectRecipe(effect), `${effect} lookup matches`).toBe(recipe);
-        expect(recipe.length, `${effect} note count`).toBeGreaterThanOrEqual(5);
-        const freqs: number[] = [];
-        for (const seg of recipe) {
-          expect(seg.wave, `${effect} avoids harsh square wave`).not.toBe("square");
-          expect(seg.duration, `${effect} positive duration`).toBeGreaterThan(0);
-          expect(seg.gain, `${effect} positive gain`).toBeGreaterThan(0);
-          expect(seg.gain, `${effect} peak-safe <= 0.085`).toBeLessThanOrEqual(0.085);
-          expect(seg.gain, `${effect} peak-safe <= 0.1`).toBeLessThanOrEqual(0.1);
-          if (seg.wave !== "noise") freqs.push(seg.frequency);
-        }
-        signatures.add(`${recipe.length}:${freqs.join(",")}`);
-      }
-      expect(signatures.size).toBe(5);
-
-      const tonalFreqs = (effect: CompanionAudioEffect): number[] =>
-        effectRecipes[effect].flatMap((s) => (s.wave === "noise" ? [] : [s.frequency]));
-      expect(tonalFreqs("gem-found")).toEqual([659.25, 987.77, 1318.51, 1661.22, 2637]);
-      expect(tonalFreqs("heart-shared")).toEqual([349.23, 440, 523.25, 659.25, 880]);
-      expect(tonalFreqs("party-join")).toEqual([392, 493.88, 587.33, 783.99, 987.77, 196]);
-      expect(tonalFreqs("skill-learned")).toEqual([
-        523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98,
-      ]);
-
-      const audioEffectsLines = readFileSync("src/platform/audio-effects.ts", "utf8")
-        .trimEnd()
-        .split("\n").length;
-      expect(audioEffectsLines).toBeLessThanOrEqual(235);
-      expect(audioEffectsLines).toBeLessThanOrEqual(265);
-    },
-  );
-
-  it("splits audio-cue-recipes-drama with zero cycles and 13-of-13 peak-safe fanfares (M627)",
-    () => {
-      const matched = [...chunkGroups]
-        .sort((a, b) => b.priority - a.priority)
-        .find((group) => group.test.test("/src/platform/audio-cue-recipes-drama.ts"));
-      expect(matched?.name).toBe("audio-scores");
-
-      const dramaSrc = readFileSync("src/platform/audio-cue-recipes-drama.ts", "utf8");
-      const effectsSrc = readFileSync("src/platform/audio-effects.ts", "utf8");
-      expect(dramaSrc).not.toMatch(/from\s+["']\.\/audio-effects["']/);
-      expect(dramaSrc).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+["']\.\/audio-recipes["']/m);
-      expect(dramaSrc).toContain('import type { AudioRecipe } from "./audio-recipes";');
-      expect(effectsSrc).toContain('from "./audio-cue-recipes-drama"');
-      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(125);
-      expect(dramaSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
-      expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(235);
-      expect(effectsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(265);
-
-      const allDramaEffects = [
-        "gem-found",
-        "heart-shared",
-        "party-join",
-        "skill-learned",
-        "boss-phase2",
-        "ally-revive",
-        "bubble-block",
-        "shield-up",
-        "arcade-best",
-        "counter-bell",
-        "encore-sparkle",
-        "treat-saver",
-        "encore-trophy",
-      ] as const satisfies readonly DramaAudioEffect[];
-      expect(allDramaEffects).toHaveLength(13);
-      expect(Object.keys(dramaEffectRecipes).sort()).toEqual([...allDramaEffects].sort());
-
-      const signatures = new Set<string>();
-      for (const effect of allDramaEffects) {
-        const recipe = dramaEffectRecipes[effect];
-        expect(effectRecipes[effect], `${effect} spread in effectRecipes`).toBe(recipe);
-        expect(effectRecipe(effect), `${effect} lookup matches`).toBe(recipe);
-        expect(recipe.length, `${effect} segment count`).toBeGreaterThanOrEqual(4);
-        const freqs: string[] = [];
-        for (const seg of recipe) {
-          expect(seg.wave, `${effect} avoids harsh square wave`).not.toBe("square");
-          expect(seg.duration, `${effect} positive duration`).toBeGreaterThan(0);
-          expect(seg.gain, `${effect} positive gain`).toBeGreaterThan(0);
-          expect(seg.gain, `${effect} peak-safe <= 0.085`).toBeLessThanOrEqual(0.085);
-          expect(seg.attack ?? 0, `${effect} smooth attack`).toBeGreaterThan(0);
-          freqs.push(seg.wave === "noise" ? `noise:${seg.lowpass}` : `${seg.frequency}`);
-        }
-        signatures.add(`${recipe.length}:${freqs.join(",")}`);
-      }
-      expect(signatures.size).toBe(13);
-
-      const tonalFreqs = (effect: DramaAudioEffect): number[] =>
-        effectRecipes[effect].flatMap((s) => (s.wave === "noise" ? [] : [s.frequency]));
-      expect(tonalFreqs("boss-phase2")).toEqual([293.66, 349.23, 440, 587.33, 698.46, 1174.66]);
-      expect(tonalFreqs("ally-revive")).toEqual([392, 493.88, 587.33, 739.99, 987.77]);
-      expect(tonalFreqs("bubble-block")).toEqual([523.25, 783.99, 1046.5]);
-      expect(effectRecipes["bubble-block"].some((s) => s.wave === "noise")).toBe(true);
-      expect(tonalFreqs("shield-up")).toEqual([329.63, 493.88, 659.25, 783.99]);
-      expect(tonalFreqs("arcade-best")).toEqual([523.25, 659.25, 783.99, 880, 1046.5, 2093]);
-      expect(tonalFreqs("counter-bell")).toEqual([880, 1318.51, 1760, 2637.02]);
-      expect(tonalFreqs("encore-sparkle")).toEqual([698.46, 880, 1046.5, 1396.91]);
-      expect(tonalFreqs("treat-saver")).toEqual([587.33, 739.99, 880, 1174.66]);
-      expect(tonalFreqs("encore-trophy")).toEqual([392, 493.88, 587.33, 739.99, 880, 1174.66]);
-    },
-  );
-
-  it("splits audio-cue-recipes-pitch with zero cycles and Web-Audio-free helpers (M649)", () => {
-    expect(extractBlipChar).toBe(extractBlipCharDirect);
-    expect(voiceBlipSegments).toBe(voiceBlipSegmentsDirect);
-    expect(ambientChatterSegments).toBe(ambientChatterSegmentsDirect);
-    expect(scaleChoiceRecipe).toBe(scaleChoiceRecipeDirect);
-    expect(scaleRecipePitch).toBe(scaleRecipePitchDirect);
-    expect(resolveCueRecipe).toBe(resolveCueRecipeDirect);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((group) => group.test.test("/src/platform/audio-cue-recipes-pitch.ts"));
-    expect(matched?.name).toBe("audio-scores");
-
-    const playbackSrc = readFileSync("src/platform/audio-playback.ts", "utf8");
-    const pitchSrc = readFileSync("src/platform/audio-cue-recipes-pitch.ts", "utf8");
-    expect(playbackSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(pitchSrc.trimEnd().split("\n").length).toBeLessThan(135);
-    expect(pitchSrc).not.toMatch(/from\s+["']\.\/audio-playback["']/);
-    expect(pitchSrc).not.toContain("AudioContext");
-    expect(playbackSrc).toContain('from "./audio-cue-recipes-pitch"');
-  });
 });

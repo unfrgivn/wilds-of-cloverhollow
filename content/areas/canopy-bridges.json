@@ -4,7 +4,6 @@
   "land": "enchanted",
   "width": 1650,
   "height": 1100,
-  "ground": "canopy-bridges",
   "ambient": [
     {
       "id": "canopy-dew-west",
@@ -310,7 +309,6 @@
       "flip": true
     }
   ],
-  "atlases": [],
   "spawns": {
     "root-gate": {
       "x": 455,

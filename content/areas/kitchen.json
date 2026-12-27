@@ -3,7 +3,6 @@
   "name": "Kitchen",
   "width": 1200,
   "height": 760,
-  "ground": "kitchen",
   "walkable": [
     [
       405,

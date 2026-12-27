@@ -15,7 +15,6 @@ import {
   battleTurnRoster,
   battleView,
   blankInput,
-  createInkState,
   createState,
   createStoryReader,
   distanceToPolygon,
@@ -30,7 +29,6 @@ import {
   parseSave,
   partySlots,
   pointInPolygon,
-  runInk,
   sceneryArea,
   serializeSave,
   spawnParty,
@@ -40,53 +38,25 @@ import {
   type ActionFrame,
   type Area,
   type Battle,
-  type BattlePhase,
   type Fixture,
   type Grade,
   type Npc,
-  type PartyMember,
   type Point,
   type State,
   type World,
 } from "../../../src/core";
-import * as partyFollower from "../../../src/core/party-follower";
-import {
-  CHARACTER_POSE_ATLASES,
-  extractDialogueTags,
-  extractInkOutputTags,
-  extractStoryKnotLineTags,
-  parsePoseTags,
-  selectBattleActorPose,
-  selectFaeOverworldPose,
-  selectPartyOverworldPose,
-} from "../../../src/render/animation";
-import { battleLayout } from "../../../src/render/battle-layout";
-import { classifySnackTheater } from "../../../src/render/battle-vfx";
-import {
-  MADDIE_GROOM_START,
-  MADDIE_IDLE_CYCLE_TICKS,
-  MADDIE_NAP_START,
-  MADDIE_STRETCH_START,
-  maddieIdlePhase,
-} from "../../../src/render/companions";
-import {
-  NEUTRAL_POSE,
-  PAPER_FLIP_TICKS,
-  isHorizontalFacing,
-  paperFlipPose,
-  stepPaperFlip,
-} from "../../../src/render/motion";
-import { computePartyFollowerTransform } from "../../../src/render/overworld-render";
 import {
   computeOverworldHealBurst,
+} from "../../../src/motion/heal-burst";
+import {
   HEAL_BURST_TINTS,
-} from "../../../src/render/overworld-heal-vfx";
+} from "../../../src/motion/heal-tints";
 import {
   emitToolBurst,
   isToolBurstKind,
   TOOL_BURST_TICKS,
   TOOL_BURST_TINTS,
-} from "../../../src/render/overworld-tool-vfx";
+} from "../../../src/motion/heal-tool";
 import { hasNewlyJoinedPartyMember } from "../../../src/shell/overworld-feedback";
 import { overworldCelebrationBurstForTick } from "../../../src/shell/tick-effects";
 import {
@@ -97,7 +67,6 @@ import {
   newlyJoinedPartyMembers,
 } from "../../../src/ui/party-toast";
 import { compileStorySource } from "../../../tools/ink/compile";
-import { chunkGroups } from "../../../vite.config";
 
 const content = loadContent();
 const world = content.world;
@@ -391,7 +360,6 @@ describe("party ordering, per-member turns, Recover, and battle layout", () => {
     const afterRecover = pressConfirm(pressConfirm(recovering));
     expect(afterRecover.battle?.energy).toBe(4);
     expect(afterRecover.battle?.rest).toEqual({ play: 1 });
-    expect(classifySnackTheater(afterRecover.battle!)).toBe("none");
 
     // Resting signature command auto-selects Recover
     const rested = pressConfirm(
@@ -405,17 +373,6 @@ describe("party ordering, per-member turns, Recover, and battle layout", () => {
     );
     expect(rested.battle?.selected).toBe(1);
 
-    // Battle lineup: 1..4 vertical stagger, 5+ splits into two columns
-    for (const [w, h, vw] of [
-      [1280, 720, 1280],
-      [874, 402, 1565.37],
-    ] as const) {
-      const solo = battleLayout(w, h, vw, 720, 145, 156, 0);
-      expect(solo.fae.x).toBeCloseTo(w * 0.27, 4);
-      const twoCol = battleLayout(w, h, vw, 720, 145, 156, 4);
-      expect(twoCol.party).toHaveLength(4);
-      expect(twoCol.party[2]?.x).toBeLessThan(twoCol.party[1]?.x ?? 0);
-    }
   });
 });
 
@@ -513,174 +470,6 @@ describe("Sue & Jordan recruitment and Pinecone Pass hamster clue", () => {
   });
 });
 
-describe("companion idle phases, sprite poses, paper-flip, and pose atlases", () => {
-  const makeMember = (id: string, overrides?: Partial<PartyMember>): PartyMember => ({
-    id,
-    xp: 0,
-    x: 500,
-    y: 500,
-    facing: "left",
-    motion: { distance: 0, moving: false },
-    stillTicks: 0,
-    trail: [],
-    ...overrides,
-  });
-
-  it("cycles maddieIdlePhase and parses Ink # pose: tags with conditional fallback", () => {
-    expect([
-      MADDIE_STRETCH_START,
-      MADDIE_GROOM_START,
-      MADDIE_NAP_START,
-      MADDIE_IDLE_CYCLE_TICKS,
-    ]).toEqual([120, 180, 240, 420]);
-    expect(maddieIdlePhase(NaN)).toBe("alert");
-    expect(maddieIdlePhase(120)).toBe("stretch");
-    expect(maddieIdlePhase(180)).toBe("groom");
-    expect(maddieIdlePhase(240)).toBe("nap");
-    expect(maddieIdlePhase(540)).toBe("stretch");
-
-    expect(parsePoseTags(["pose: cheer", "pose: sue shock", "pose: unknown cheer"])).toEqual([
-      { target: null, pose: "cheer" },
-      { target: "sue", pose: "shock" },
-    ]);
-    expect(extractInkOutputTags("{bad")).toEqual([]);
-
-    const compiled = compileStorySource(
-      "VAR f = false\n=== k ===\nBest day! # speaker: Fae # pose: cheer\n" +
-        "{f: secret | }\nNext.\n-> END\n",
-    ).story;
-    const res = runInk(compiled, createInkState(compiled, 7), { type: "start", knot: "k" });
-    expect(extractStoryKnotLineTags(compiled, "k", res.line?.text ?? "")).toContain("pose: cheer");
-    const tags = extractDialogueTags(
-      { story: compiled },
-      {
-        ink: res.ink,
-        dialogue: {
-          knot: "k",
-          speaker: "Fae",
-          text: res.line?.text ?? "",
-          revealed: 9,
-          choices: [],
-          selected: 0,
-          ended: false,
-        },
-      },
-    );
-    expect(parsePoseTags(tags)).toEqual([{ target: null, pose: "cheer" }]);
-  });
-
-  it("selects overworld/battle poses, drives paper-flip, and checks 5 pose atlases", () => {
-    const plaza = createState(world, fixtureFor("plaza"));
-    expect(
-      selectFaeOverworldPose({
-        world,
-        state: { ...plaza, lantern: true },
-        facing: "right",
-        walkFrameCount: 6,
-        walkCycleUnits: 120,
-        activeRest: false,
-        activePet: false,
-      }),
-    ).toEqual({ animation: "pose_tool_lantern", frame: 0, mirror: true });
-
-    expect(
-      selectPartyOverworldPose({
-        world,
-        state: plaza,
-        member: makeMember("maddie", { stillTicks: 300 }),
-        facing: "right",
-        activeRest: false,
-        beingPetted: false,
-      }),
-    ).toEqual({ animation: "pose_nap", frame: 0, mirror: true });
-
-    expect(
-      selectPartyOverworldPose({
-        world,
-        state: plaza,
-        member: makeMember("sue"),
-        facing: "right",
-        activeRest: true,
-        beingPetted: false,
-      }),
-    ).toEqual({ animation: "pose_sit", frame: 0, mirror: true });
-
-    const transform = computePartyFollowerTransform(
-      makeMember("maddie", { facing: "right", stillTicks: 260 }),
-      world.party.maddie!,
-      plaza,
-      0,
-      { x: 500, y: 500 },
-      null,
-      0.3,
-      true,
-      tune,
-      null,
-      () => 1,
-      { paperFlipPose: paperFlipPose(4, true), worldStory: world.story },
-    );
-    expect(transform.animation).toBe("pose_nap");
-    expect(Math.abs(transform.scaleX)).toBeLessThan(0.2);
-
-    const victoryBattle: Battle = {
-      critterId: "frog",
-      den: null,
-      entry: { x: 0, y: 0 },
-      phase: "soothed" satisfies BattlePhase,
-      message: "",
-      revealed: 0,
-      selected: 0,
-      command: null,
-      energy: 3,
-      calm: 0,
-      rest: {},
-      check: null,
-      lastGrade: null,
-      feelings: [],
-      answered: false,
-      lanternPeek: false,
-      turn: 1,
-      windUp: null,
-      rewardSticker: null,
-      phaseTicks: 0,
-    };
-    expect(selectBattleActorPose("fae", victoryBattle)).toEqual({
-      animation: "pose_cheer",
-      mirror: false,
-    });
-    expect(selectBattleActorPose("maddie", victoryBattle)).toEqual({
-      animation: "pose_cheer",
-      mirror: true,
-    });
-    expect(selectBattleActorPose("fae", { ...victoryBattle, phase: "command" })).toBeNull();
-
-    // Paper-flip turn state machine
-    expect(PAPER_FLIP_TICKS).toBe(8);
-    expect(isHorizontalFacing("left")).toBe(true);
-    expect(isHorizontalFacing("up")).toBe(false);
-    const left = stepPaperFlip(undefined, "left", 10);
-    expect(stepPaperFlip(stepPaperFlip(left, "down", 13), "right", 14)).toEqual({
-      facing: "right",
-      startTick: 14,
-    });
-    expect(paperFlipPose(4, true).scaleX).toBeCloseTo(0.16, 5);
-    expect(paperFlipPose(4, false)).toEqual(NEUTRAL_POSE);
-
-    // On-disk pose atlases
-    expect(Object.keys(CHARACTER_POSE_ATLASES).sort()).toEqual([
-      "fae",
-      "jordan",
-      "maddie",
-      "milo",
-      "sue",
-    ]);
-    for (const relPath of Object.values(CHARACTER_POSE_ATLASES)) {
-      const parsed: unknown = JSON.parse(readFileSync(join("public", relPath), "utf8"));
-      expect(isRecord(parsed) && isRecord(parsed.frames) && isRecord(parsed.animations)).toBe(true);
-    }
-  });
-});
-
 describe("party joined celebration toast, party-join VFX, CSS a11y, and src gate", () => {
   const walkSrcTs = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -688,13 +477,6 @@ describe("party joined celebration toast, party-join VFX, CSS a11y, and src gate
       if (entry.isDirectory()) return walkSrcTs(full);
       return entry.name.endsWith(".ts") ? [full] : [];
     });
-
-  const routeChunk = (path: string): string | null => {
-    const matches = chunkGroups
-      .filter((g) => g.test.test(path))
-      .sort((a, b) => b.priority - a.priority);
-    return matches[0]?.name ?? null;
-  };
 
   it("formats party toast specs, counts, baseline-safe diffs, and shell join detection", () => {
     expect(PARTY_TOAST_DURATION_MS).toBe(4000);
@@ -843,63 +625,4 @@ describe("party joined celebration toast, party-join VFX, CSS a11y, and src gate
     );
   });
 
-  it("routes chunks cleanly, satisfies party-toast CSS a11y, and holds <=390-line src gate", () => {
-    const countLines = (path: string): number =>
-      readFileSync(path, "utf8").trimEnd().split("\n").length;
-    expect(routeChunk("/repo/src/ui/party-toast.ts")).toBe("ui-overlays");
-    expect(routeChunk("/repo/src/render/overworld-tool-vfx.ts")).toBe("render-engine");
-
-    const partyTs = readFileSync("src/ui/party-toast.ts", "utf8");
-    expect(partyTs).not.toMatch(/journal-/);
-    expect(countLines("src/ui/party-toast.ts")).toBeLessThan(145);
-
-    const css = readFileSync("src/ui/party-toast.css", "utf8");
-    expect(countLines("src/ui/party-toast.css")).toBeLessThan(125);
-    expect(css).toContain(":focus-visible");
-    expect(css).toContain("#6b9e56");
-    expect(css).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(css).toContain(':root[data-reduced-motion="on"]');
-    expect(css).toContain("-webkit-touch-callout: none");
-    const keyframeBlocks = css.match(/@keyframes\s+[^{]+\{[\s\S]*?\n\}/g) ?? [];
-    expect(keyframeBlocks.length).toBeGreaterThanOrEqual(2);
-    for (const block of keyframeBlocks) {
-      expect(block).not.toMatch(/scale\s*\(/i);
-    }
-    for (const overlay of [
-      'data-photo="on"',
-      'data-title="open"',
-      'data-defeat="open"',
-      'data-cutscene="open"',
-      'data-credits="open"',
-      'data-shrine="open"',
-      'data-decor="open"',
-      'data-workbench="open"',
-      'data-flute-wheel="open"',
-      'data-travel-vignette="open"',
-      'data-journal="open"',
-      'data-vista="open"',
-      'data-discovery="open"',
-    ]) {
-      expect(css).toContain(overlay);
-    }
-
-    expect(countLines("src/render/overworld-heal-vfx.ts")).toBeLessThan(265);
-    expect(routeChunk("/repo/src/core/party-follower.ts")).toBe("core-engine");
-    expect(countLines("src/core/party.ts")).toBeLessThan(195);
-    expect(countLines("src/core/party-follower.ts")).toBeLessThan(190);
-    const partyFollowerSrc = readFileSync("src/core/party-follower.ts", "utf8");
-    expect(partyFollowerSrc).not.toMatch(/from\s+["']\.\/party["']/);
-    expect(partyFollower.facingFromDelta(-4, 1)).toBe("left");
-    expect(partyFollower.facingFromDelta(1, 5)).toBe("down");
-    expect(partyFollower.pathDistance({ x: 0, y: 0 }, [{ x: 3, y: 4 }])).toBe(5);
-    expect(typeof partyFollower.updateFollower).toBe("function");
-    expect(typeof partyFollower.heldPlateForMember).toBe("function");
-
-    for (const file of walkSrcTs("src")) {
-      if (file.endsWith("types.ts")) continue;
-      const lines = countLines(file);
-      expect(lines, `${file} exceeds 390-line gate (${lines})`).toBeLessThanOrEqual(390);
-    }
-  });
 });

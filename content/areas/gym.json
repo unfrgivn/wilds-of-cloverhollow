@@ -2,7 +2,6 @@
   "id": "gym",
   "name": "School Gym",
   "land": "cloverhollow",
-  "ground": "gym",
   "width": 1400,
   "height": 900,
   "walkable": [

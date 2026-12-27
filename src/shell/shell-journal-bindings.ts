@@ -121,7 +121,6 @@ export type QaSettingsBindingDeps = {
   gameSettings: GameSettingsController; sound: AudioController; bindToggle: ShellToggleFactory;
   playToggleFeedback: (on: boolean) => void; invalidate: () => void; photoMode: () => boolean;
   canPhotoMode: () => boolean; setPhotoMode: (on: boolean) => void;
-  isNavOverlayVisible: () => boolean; setNavOverlayVisible: (on: boolean) => boolean;
 };
 
 /** Builds the QA console settings adapter wired to sound, accessibility, photo, and nav toggles. */
@@ -153,11 +152,5 @@ export function createQaSettingsBindings(deps: QaSettingsBindingDeps) {
     photoMode: deps.photoMode,
     canPhotoMode: deps.canPhotoMode,
     setPhotoMode: deps.setPhotoMode,
-    navOverlay: deps.isNavOverlayVisible,
-    toggleNavOverlay: (): void => {
-      const next = deps.setNavOverlayVisible(!deps.isNavOverlayVisible());
-      playToggleFeedback(next);
-      invalidate();
-    },
   };
 }

@@ -1113,7 +1113,7 @@ export async function buildCritter(
   );
   const bodyHue = await measureHueRange(bodyFramePaths, spec.bodyHue);
 
-  // Pack atlas: 3x2 grid of 512x512 cells -> 1536x1024 WebP + PixiJS v8 JSON.
+  // Pack atlas: 3x2 grid of 512x512 cells -> 1536x1024 WebP + spritesheet JSON.
   const atlasNames = [...BODY_FRAMES, AURA_FRAME];
   const cols = 3;
   const rows = 2;
@@ -1249,7 +1249,7 @@ export async function buildCritter(
         `${FRAME}x${FRAME} source px; baseline ${BASELINE}; 8px bottom margin`,
       atlas:
         `3x2 grid; ${atlasW}x${atlasH}; <= ${ATLAS_MAX}x${ATLAS_MAX}; ` +
-        "WebP q92; PixiJS v8 JSON",
+        "WebP q92; spritesheet JSON",
       frames: atlasNames,
     },
     checker: {

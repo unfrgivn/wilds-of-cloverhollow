@@ -6,14 +6,14 @@
     "dev": "vite --strictPort",
     "typecheck": "tsc --noEmit",
     "unit": "vitest run",
-    "sim": "bun tools/sim/run-all.ts && bun tools/sim/party-chain.ts && bun tools/sim/sue-join.ts && bun tools/sim/roam.ts && bun tools/sim/sneak-ambush.ts && bun tools/sim/encore.ts && bun tools/sim/balance.ts && bun tools/sim/heart-to-hearts.ts && bun tools/sim/garden-workbench.ts && bun tools/sim/weather-synergy.ts && bun tools/sim/skills-progression.ts",
+    "sim": "bun tools/check.ts sim",
     "sim:one": "bun tools/sim/run.ts",
     "purity": "bun tools/purity.ts",
     "ink:compile": "bun tools/ink/compile.ts",
     "ink:check": "bun tools/ink/compile.ts --check",
     "lint": "bun tools/lint.ts",
     "qa:check": "bun tools/qa/build-saves.ts --check",
-    "check": "bun run ink:check && bun run typecheck && bun run unit && bun run sim && bun run qa:check && bun run purity && bun run lint",
+    "check": "bun tools/check.ts",
     "e2e": "playwright test",
     "build": "vite build && bun tools/check-dist.ts && vite build --mode harness && bun tools/check-dist.ts --harness",
     "build:harness": "vite build --mode harness",
@@ -23,8 +23,7 @@
     "@capacitor/core": "8.5.2",
     "@capacitor/ios": "8.5.2",
     "@capacitor/preferences": "8.0.1",
-    "inkjs": "2.4.0",
-    "pixi.js": "8.22.0"
+    "inkjs": "2.4.0"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.2",

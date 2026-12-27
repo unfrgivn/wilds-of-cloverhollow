@@ -1,5 +1,5 @@
 import type { CozyWeatherKind } from "../core/weather";
-import type { TravelMode, TravelVignetteSpec } from "../render/travel-vignette";
+import type { TravelMode, TravelVignetteSpec } from "../motion/travel";
 import { svgElement } from "./dom";
 import type { HudInputMode } from "./hud-hints-model";
 

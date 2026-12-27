@@ -1,15 +1,7 @@
-import { inArenaGame } from "./arena-words";
 import { element, setAttribute } from "./dom";
 import type {
-  PartySkillBookSummary, SkillBookActor, SkillBookActorId, SkillBookEntry, SkillScope,
+  PartySkillBookSummary, SkillBookActor, SkillBookActorId, SkillBookEntry,
 } from "../core/skills";
-
-const SCOPE_LABELS: Readonly<Record<SkillScope, string>> = {
-  all: "All Foes", party: "Party", splash: "Splash", ricochet: "Ricochet", single: "Single",
-};
-
-const CHECK_LABELS: Readonly<Record<NonNullable<SkillBookEntry["checkKind"]>, string>> =
-  { ring: "Ring", charge: "Charge", chain: "Chain", "spin-snag": "Spin & Snag" };
 
 export function skillBookSignature(
   actorId: SkillBookActorId,
@@ -30,23 +22,12 @@ export function isTier3SignatureSkill(index: number, total: number): boolean {
 /** Formats an accessible, hover-ready summary for a Party Skill Book card. */
 export function formatSkillCardSummary(skill: SkillBookEntry, actorJoined: boolean): string {
   const kind = skill.kind === "spell" ? "Spell" : "Attack";
-  const arena = inArenaGame() ? skill.arenaCost : undefined;
-  const cost = arena ?? (skill.mpCost > 0 ? `${skill.mpCost} MP` : "Free");
-  const scope = arena === undefined ? `, ${SCOPE_LABELS[skill.scope]}` : "";
   const unlock = skill.learned
     ? `Learned at Lv ${skill.unlockLevel}`
     : actorJoined
       ? `Unlocks at Lv ${skill.unlockLevel}`
       : "Join party to unlock";
-  return `${skill.label} (${kind}, ${cost}${scope}) — ${unlock}: ${skill.summary}`;
-}
-
-function addTurnPills(skill: SkillBookEntry, pills: HTMLElement): void {
-  element("span", `journal-skill-pill ${skill.mpCost > 0 ? "is-mp" : "is-free"}`, pills)
-    .textContent = skill.mpCost > 0 ? `${skill.mpCost} MP` : "Free";
-  element("span", "journal-skill-pill is-scope", pills).textContent = SCOPE_LABELS[skill.scope];
-  if (skill.checkKind !== undefined) element("span", "journal-skill-pill is-check", pills)
-    .textContent = skill.checkKind === null ? "Instant" : CHECK_LABELS[skill.checkKind];
+  return `${skill.label} (${kind}, ${skill.arenaCost}) — ${unlock}: ${skill.summary}`;
 }
 
 export function buildSkillCard(
@@ -78,9 +59,7 @@ export function buildSkillCard(
   const kindPill = element("span", "journal-skill-pill is-kind", pills);
   setAttribute(kindPill, "data-kind", skill.kind);
   kindPill.textContent = skill.kind === "spell" ? "Spell" : "Attack";
-  const arena = inArenaGame() ? skill.arenaCost : undefined; // No magic points in the arena.
-  if (arena === undefined) addTurnPills(skill, pills);
-  else element("span", "journal-skill-pill is-mp", pills).textContent = arena;
+  element("span", "journal-skill-pill is-mp", pills).textContent = skill.arenaCost;
   element("p", "journal-skill-summary", card).textContent = skill.summary;
   return card;
 }

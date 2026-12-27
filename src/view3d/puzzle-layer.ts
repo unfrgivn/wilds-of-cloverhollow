@@ -8,7 +8,7 @@ import {
 import {
   evaluateSolveBurstParticles, goalAnchor, LASSO_RAINBOW, mirrorArms, SOLVE_SPARKLE_COUNT,
   type SolveBurstParticle,
-} from "../render/puzzles-render-geom";
+} from "./puzzle-geom";
 import { groupAt, paint, part } from "./parts";
 import {
   buildBell, buildGate, buildGrapple, buildPlate, buildPushable,

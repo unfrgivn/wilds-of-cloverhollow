@@ -2,7 +2,6 @@
   "id": "plaza",
   "width": 1750,
   "height": 1100,
-  "ground": "plaza",
   "ambient": [
     {
       "id": "plaza-pink-flowerbed",

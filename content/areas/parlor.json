@@ -2,7 +2,6 @@
   "id": "parlor",
   "name": "Sweet Scoop Ice Cream Parlor",
   "land": "cloverhollow",
-  "ground": "parlor",
   "width": 1200,
   "height": 800,
   "walkable": [

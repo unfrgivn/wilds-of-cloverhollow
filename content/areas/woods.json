@@ -4,7 +4,6 @@
   "land": "forest",
   "width": 1750,
   "height": 1100,
-  "ground": "woods",
   "ambient": [
     {
       "id": "woods-firefly-cabin",

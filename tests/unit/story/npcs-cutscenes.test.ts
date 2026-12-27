@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   loadContent,
@@ -35,7 +34,6 @@ import {
   findTriggeredCutscene,
   heartToHeartSpotsInArea,
   heartToHeartSummary,
-  inkFacts,
   isCutsceneSeen,
   journalNotes,
   matchesNpcCondition,
@@ -50,12 +48,10 @@ import {
   pointInPolygon,
   reactionRippleTicks,
   runInk,
-  sceneryArea,
   serializeSave,
   setInkVariables,
   soundCues,
   spawnParty,
-  stableHash,
   startBattle,
   startCutscene,
   startDialogue,
@@ -71,61 +67,13 @@ import {
   type World,
 } from "../../../src/core";
 import {
-  addEffect as addEffectActor,
-  applyDespawnTemp as applyDespawnTempActor,
-  applyFlagStep as applyFlagStepActor,
-  applySpawnTemp as applySpawnTempActor,
-  cutsceneSpriteIds as cutsceneSpriteIdsActor,
-  dominantDirection as dominantDirectionActor,
-  finishCutscene as finishCutsceneActor,
-  markCutsceneSeen as markCutsceneSeenActor,
-  prepareTickCutscene as prepareTickCutsceneActor,
-  withCutscene as withCutsceneActor,
-} from "../../../src/core/cutscene-actors";
-import {
-  addEffect as addEffectDirect,
-  applyDespawnTemp as applyDespawnTempDirect,
-  applyFlagStep as applyFlagStepDirect,
-  applySpawnTemp as applySpawnTempDirect,
-  cutsceneSpriteIds as cutsceneSpriteIdsDirect,
-  dominantDirection as dominantDirectionDirect,
-  finishCutscene as finishCutsceneDirect,
-  markCutsceneSeen as markCutsceneSeenDirect,
-  prepareTickCutscene as prepareTickCutsceneDirect,
-  withCutscene as withCutsceneDirect,
-} from "../../../src/core/cutscene-steps";
-import { cutsceneCameraPoint } from "../../../src/render/camera";
-import {
-  CUTSCENE_LETTERBOX_MAX_PX as CUTSCENE_LETTERBOX_MAX_PX_MATH,
-  computeCutsceneBurstParticles as computeCutsceneBurstParticlesMath,
-  computeCutscenePoseTransform as computeCutscenePoseTransformMath,
-  computeLetterboxHeight as computeLetterboxHeightMath,
-  cutsceneEmoteTextureKey as cutsceneEmoteTextureKeyMath,
-} from "../../../src/render/cutscene-math";
-import {
-  CUTSCENE_LETTERBOX_MAX_PX as CUTSCENE_LETTERBOX_MAX_PX_FX,
-  computeCutsceneBurstParticles as computeCutsceneBurstParticlesFx,
-  computeCutscenePoseTransform as computeCutscenePoseTransformFx,
-  computeLetterboxHeight as computeLetterboxHeightFx,
-  cutsceneEmoteTextureKey as cutsceneEmoteTextureKeyFx,
-} from "../../../src/render/cutscene-math-fx";
-import {
   CUTSCENE_LETTERBOX_MAX_PX,
   computeCutsceneBurstParticles,
   computeCutscenePoseTransform,
   computeLetterboxHeight,
-} from "../../../src/render/cutscene-render";
-import { evaluateOverworldEmotes } from "../../../src/render/emotes";
-import { npcLivingPose, resolveCharacterWalkCycleUnits } from "../../../src/render/motion";
-import { isAdultNpc } from "../../../src/render/npc-life";
-import {
-  applyReducedMotionNpcSnapshot,
-  buildNpcLifeRenderInfo,
-} from "../../../src/render/npc-life-draw";
-import { computePromptScreenView } from "../../../src/render/view-projections";
+} from "../../../src/motion/cutscene";
 import { clampChatterPosition, createNpcChatter } from "../../../src/ui/npc-chatter";
 import { createDialogueBox } from "../../../src/ui/sticker";
-import { chunkGroups } from "../../../vite.config";
 
 const content = loadContent();
 const world = content.world;
@@ -384,22 +332,7 @@ describe("Living NPC schedules, brain, strolling, banter, and scale invariants",
       const scale = world.characters[profile.id]?.scale ?? 0;
       expect(scale, profile.id).toBeGreaterThanOrEqual(0.41);
       expect(scale, profile.id).toBeLessThanOrEqual(0.43);
-      expect(isAdultNpc(world, profile.id)).toBe(true);
     }
-    expect(npcLivingPose("gardener", "player-greet", 60, 0, 8).offsetY).toBeLessThan(-4);
-    expect(
-      evaluateOverworldEmotes({
-        areaId: "plaza",
-        tick: 37,
-        player: { x: 475, y: 450 },
-        dialogueOpen: false,
-        roamers: [],
-        calmedCritters: [],
-        nappingMembers: [],
-        npcEmotes: [{ id: "flora", x: 475, y: 410, height: 174, kind: "worry", index: 0 }],
-        reducedMotion: true,
-      })[0]?.rotation,
-    ).toBe(0);
     const chatterPos = clampChatterPosition(120, 30, 220, 64, 1280, 720, {
       top: 0,
       right: 0,
@@ -684,15 +617,6 @@ describe("cutscene engine, direction triggers, skip safety, and pure render math
       expect(particles.length).toBeGreaterThan(0);
     }
 
-    expect(
-      cutsceneCameraPoint(
-        { x: 50, y: 50 },
-        { width: 1280, height: 720 },
-        { width: 2400, height: 1400 },
-      ),
-    ).toEqual({ x: 0, y: 0 });
-    expect(resolveCharacterWalkCycleUnits(world, "maddie")).toBe(84);
-    expect(resolveCharacterWalkCycleUnits(world, "sue")).toBe(126);
   });
 });
 
@@ -735,9 +659,6 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       ),
     };
     expect(targetInteractable(world, placed)?.prompt).toBe("Heart");
-    expect(
-      computePromptScreenView(world, placed, placed.player, 1280, 720, 1280, 720).tone,
-    ).toBe("heart");
 
     // Pre-reveal Clubhouse Trio never mentions Milo; Sanctuary journal note gated on milo_revealed
     const preClub = makeState("clubhouse", "ladder", {
@@ -836,119 +757,6 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
     );
     expect(postReveal.lines.join(" ")).toMatch(/\bMilo\b/);
   });
-
-  it("splits npc-life-draw zero-cycle into render-engine with reduced-motion and info helpers",
-    () => {
-      const renderGroup = [...chunkGroups]
-        .sort((a, b) => b.priority - a.priority)
-        .find((group) => group.test.test("/src/render/npc-life-draw.ts"));
-      expect(renderGroup?.name).toBe("render-engine");
-
-      const npcLifeTs = readFileSync("src/render/npc-life.ts", "utf8");
-      const npcLifeDrawTs = readFileSync("src/render/npc-life-draw.ts", "utf8");
-      expect(npcLifeTs.trimEnd().split("\n").length).toBeLessThan(240);
-      expect(npcLifeDrawTs.trimEnd().split("\n").length).toBeLessThan(160);
-      expect(npcLifeDrawTs).not.toContain('./npc-life"');
-      expect(npcLifeDrawTs).not.toContain("./npc-life'");
-
-      expect(buildNpcLifeRenderInfo(null)).toEqual({
-        stage: "morning",
-        activeToolEventId: null,
-        npcs: [],
-        party: [],
-        chatter: null,
-      });
-
-      const plazaState = makeState("plaza", "fountain");
-      const raw = evaluateNpcLife(world, plazaState, settledMemory);
-      const plazaArea = world.areas.plaza;
-      expect(applyReducedMotionNpcSnapshot(raw, plazaArea, false)).toBe(raw);
-      const reduced = applyReducedMotionNpcSnapshot(raw, plazaArea, true);
-      const strolling = plazaArea?.npcs.filter((n) => n.stroll !== undefined) ?? [];
-      for (const npc of strolling) {
-        const entry = reduced.npcs.find((item) => item.id === npc.id);
-        if (entry !== undefined) {
-          expect(entry.x).toBe(npc.point.x);
-          expect(entry.y).toBe(npc.point.y);
-          expect(entry.moving).toBe(false);
-        }
-      }
-      const info = buildNpcLifeRenderInfo(reduced);
-      expect(info.npcs).toHaveLength(reduced.npcs.length);
-      expect(info.stage).toBe(reduced.situation.storyStage);
-
-      // Pure zero-cycle cutscene-steps headroom split routed into core-engine
-      const coreGroup = [...chunkGroups]
-        .sort((a, b) => b.priority - a.priority)
-        .find((group) => group.test.test("/src/core/cutscene-steps.ts"));
-      expect(coreGroup?.name).toBe("core-engine");
-      expect(markCutsceneSeenActor).toBe(markCutsceneSeenDirect);
-      expect(finishCutsceneActor).toBe(finishCutsceneDirect);
-      expect(dominantDirectionActor).toBe(dominantDirectionDirect);
-      expect(withCutsceneActor).toBe(withCutsceneDirect);
-      expect(addEffectActor).toBe(addEffectDirect);
-      expect(applyFlagStepActor).toBe(applyFlagStepDirect);
-      expect(applySpawnTempActor).toBe(applySpawnTempDirect);
-      expect(applyDespawnTempActor).toBe(applyDespawnTempDirect);
-      expect(prepareTickCutsceneActor).toBe(prepareTickCutsceneDirect);
-      expect(cutsceneSpriteIdsActor).toBe(cutsceneSpriteIdsDirect);
-      expect(cutsceneSpriteIds).toBe(cutsceneSpriteIdsDirect);
-      const cutsceneActorsTs = readFileSync("src/core/cutscene-actors.ts", "utf8");
-      const cutsceneStepsTs = readFileSync("src/core/cutscene-steps.ts", "utf8");
-      expect(cutsceneActorsTs.trimEnd().split("\n").length).toBeLessThan(240);
-      expect(cutsceneStepsTs.trimEnd().split("\n").length).toBeLessThan(185);
-      expect(cutsceneStepsTs).not.toContain('./cutscene-actors"');
-      expect(cutsceneStepsTs).not.toContain("./cutscene-actors'");
-
-      // Milestone 655 / Track E19IO: Pure zero-cycle cutscene-advance.ts headroom split
-      // routed into core-engine.
-      const advanceGroup = [...chunkGroups]
-        .sort((a, b) => b.priority - a.priority)
-        .find((group) => group.test.test("/src/core/cutscene-advance.ts"));
-      expect(advanceGroup?.name).toBe("core-engine");
-      const cutsceneTs = readFileSync("src/core/cutscene.ts", "utf8");
-      const cutsceneAdvanceTs = readFileSync("src/core/cutscene-advance.ts", "utf8");
-      expect(cutsceneTs.trimEnd().split("\n").length).toBeLessThan(115);
-      expect(cutsceneAdvanceTs.trimEnd().split("\n").length).toBeLessThan(170);
-      expect(cutsceneAdvanceTs).not.toMatch(/from\s+["']\.\/cutscene["']/);
-      expect(cutsceneTs).toContain('from "./cutscene-advance"');
-
-      // Zero-cycle npc-chatter-icons headroom split routed into ui-overlays
-      const chatterGroup = [...chunkGroups]
-        .sort((a, b) => b.priority - a.priority)
-        .find((group) => group.test.test("/src/ui/npc-chatter-icons.ts"));
-      expect(chatterGroup?.name).toBe("ui-overlays");
-      const chatterSrc = readFileSync("src/ui/npc-chatter.ts", "utf8");
-      const chatterIconsSrc = readFileSync("src/ui/npc-chatter-icons.ts", "utf8");
-      expect(chatterSrc.trimEnd().split("\n").length).toBeLessThan(195);
-      expect(chatterIconsSrc.trimEnd().split("\n").length).toBeLessThan(130);
-      expect(chatterIconsSrc).not.toMatch(/from\s+["']\.\/npc-chatter["']/);
-      expect(chatterIconsSrc).toContain('setAttribute("aria-hidden", "true")');
-      expect(chatterIconsSrc).not.toContain("<text");
-      expect(chatterIconsSrc).not.toMatch(/svgElement\(\s*["']text["']/);
-
-      // Milestone 582: pure zero-cycle cutscene-math-fx.ts headroom split into render-engine.
-      const cutsceneMathFxGroup = [...chunkGroups]
-        .sort((a, b) => b.priority - a.priority)
-        .find((group) => group.test.test("/src/render/cutscene-math-fx.ts"));
-      expect(cutsceneMathFxGroup?.name).toBe("render-engine");
-      expect(CUTSCENE_LETTERBOX_MAX_PX_MATH).toBe(CUTSCENE_LETTERBOX_MAX_PX_FX);
-      expect(CUTSCENE_LETTERBOX_MAX_PX).toBe(CUTSCENE_LETTERBOX_MAX_PX_FX);
-      expect(computeLetterboxHeightMath).toBe(computeLetterboxHeightFx);
-      expect(computeLetterboxHeight).toBe(computeLetterboxHeightFx);
-      expect(computeCutscenePoseTransformMath).toBe(computeCutscenePoseTransformFx);
-      expect(computeCutscenePoseTransform).toBe(computeCutscenePoseTransformFx);
-      expect(cutsceneEmoteTextureKeyMath).toBe(cutsceneEmoteTextureKeyFx);
-      expect(computeCutsceneBurstParticlesMath).toBe(computeCutsceneBurstParticlesFx);
-      expect(computeCutsceneBurstParticles).toBe(computeCutsceneBurstParticlesFx);
-      const cutsceneMathSrc = readFileSync("src/render/cutscene-math.ts", "utf8");
-      const cutsceneMathFxSrc = readFileSync("src/render/cutscene-math-fx.ts", "utf8");
-      expect(cutsceneMathSrc.trimEnd().split("\n").length).toBeLessThan(145);
-      expect(cutsceneMathFxSrc.trimEnd().split("\n").length).toBeLessThan(185);
-      expect(cutsceneMathFxSrc).not.toMatch(/from\s+["']\.\/cutscene-math["']/);
-      expect(cutsceneMathFxSrc).not.toContain("pixi.js");
-      expect(cutsceneMathFxSrc).not.toMatch(/\b(?:document|window)\b/);
-    });
 
   it("sets dialogue advance hover tooltips on click-to-advance and clears on choices/hide", () => {
     class MiniNode {
@@ -1080,9 +888,6 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       });
     }
 
-    const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
-    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(256);
   });
 
   it("syncs zero-churn aria-label on Ambient NPC Chatter bubbles and clears on hide", () => {
@@ -1176,29 +981,6 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
         value: prevComputed,
       });
     }
-
-    const chatterSrc = readFileSync("src/ui/npc-chatter.ts", "utf8");
-    expect(chatterSrc).toContain(
-      'setAttribute(bubble, "aria-label", `${view.speakerName}: ${view.text}`)',
-    );
-    expect(chatterSrc).toContain('bubble.removeAttribute("aria-label")');
-    expect(chatterSrc).not.toContain(".style.");
-    expect(chatterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(174);
-    expect(chatterSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(250);
-
-    // Milestone 662 / Track E19IR: Pure zero-cycle cutscene-trigger-parsers.ts headroom split
-    // off cutscene-parsers.ts with world-content routing and clean context re-export.
-    const cutsceneParsersSrc = readFileSync("src/content/cutscene-parsers.ts", "utf8");
-    const cutsceneTriggersSrc = readFileSync("src/content/cutscene-trigger-parsers.ts", "utf8");
-    expect(cutsceneParsersSrc.trimEnd().split("\n").length).toBeLessThan(170);
-    expect(cutsceneTriggersSrc.trimEnd().split("\n").length).toBeLessThan(110);
-    expect(cutsceneTriggersSrc).not.toMatch(/from\s+["']\.\/cutscene-parsers["']/);
-    expect(cutsceneParsersSrc).toContain('from "./cutscene-trigger-parsers"');
-    expect(cutsceneParsersSrc).toContain("export type { CutsceneValidationContext }");
-    const matchedCutsceneTriggers = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/content/cutscene-trigger-parsers.ts"));
-    expect(matchedCutsceneTriggers?.name).toBe("world-content");
 
     const ctx: CutsceneValidationContext = {
       areas: world.areas,

@@ -1,6 +1,5 @@
 import "./skill-toast.css";
-import type { PartySkillBookSummary, SkillBookActorId, SkillScope } from "../core/skills";
-import { inArenaGame } from "./arena-words";
+import type { PartySkillBookSummary, SkillBookActorId } from "../core/skills";
 import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { createPausableToastTimer } from "./toast-pause";
@@ -8,8 +7,7 @@ import { createPausableToastTimer } from "./toast-pause";
 export const SKILL_TOAST_DURATION_MS = 4200;
 export type SkillToastEntry = {
   id: string; actorId: SkillBookActorId; actorName: string; label: string;
-  unlockLevel: number; magicCost: number; scope: SkillScope; summary: string; isTier3: boolean;
-  arenaCost?: string;
+  unlockLevel: number; arenaCost: string; summary: string; isTier3: boolean;
 };
 export type SkillToastProgress = { learned: number; total: number };
 export type SkillToast = {
@@ -25,14 +23,6 @@ const ACTOR_ACCENTS: Readonly<Record<SkillBookActorId, string>> = {
 /** Formats the live party skill mastery pill (radiant golden star banner at full 20/20). */
 export function formatSkillToastProgress(learned: number, total: number): string {
   return learned >= total && total > 0 ? `★ ${learned}/${total}!` : `${learned}/${total}`;
-}
-
-/** Formats a skill's target scope into a crisp player-facing chip label. */
-export function formatSkillToastScope(scope: SkillScope): string {
-  if (scope === "party") return "Party";
-  if (scope === "all") return "All Foes";
-  if (scope === "splash") return "Splash";
-  return scope === "ricochet" ? "Ricochet" : "1 Foe";
 }
 
 /** Diffs two party skill books for newly learned skills (returns [] on null baseline). */
@@ -52,9 +42,8 @@ export function newlyLearnedSkillToasts(
       if (!skill.learned || before.has(skill.id)) return;
       learned.push({
         id: skill.id, actorId: actor.id, actorName: actor.name, label: skill.label,
-        unlockLevel: skill.unlockLevel, magicCost: skill.mpCost, scope: skill.scope,
+        unlockLevel: skill.unlockLevel, arenaCost: skill.arenaCost,
         summary: skill.summary, isTier3: total >= 5 && index === total - 1,
-        arenaCost: skill.arenaCost,
       });
     });
   }
@@ -77,8 +66,7 @@ export function createSkillToast(root: HTMLElement): SkillToast {
   const title = element("span", "skill-toast-title", main);
   const owner = element("span", "skill-toast-owner", main);
   const meta = element("span", "skill-toast-meta", copy);
-  const mpChip = element("span", "skill-toast-chip is-mp", meta);
-  const scopeChip = element("span", "skill-toast-chip is-scope", meta);
+  const costChip = element("span", "skill-toast-chip is-mp", meta);
   const summary = element("span", "skill-toast-summary", meta);
 
   const queue: QueuedSkill[] = [];
@@ -94,7 +82,7 @@ export function createSkillToast(root: HTMLElement): SkillToast {
     toast.removeAttribute("data-skill-id"); toast.removeAttribute("data-actor");
     emblemWrap.replaceChildren(); count.hidden = true; count.classList.remove("is-complete");
     setText(eyebrow, ""); setText(count, ""); setText(title, ""); setText(owner, "");
-    setText(mpChip, ""); setText(scopeChip, ""); setText(summary, "");
+    setText(costChip, ""); setText(summary, "");
   };
   const timer = createPausableToastTimer(toast, () => showNext(), isBlocked);
   const showNext = (): void => {
@@ -120,11 +108,7 @@ export function createSkillToast(root: HTMLElement): SkillToast {
     } else { count.hidden = true; count.classList.remove("is-complete"); setText(count, ""); }
     setText(title, entry.isTier3 ? `${entry.label} ★` : entry.label);
     setText(owner, `${entry.actorName} · Lv ${entry.unlockLevel}`);
-    const arena = inArenaGame() ? entry.arenaCost : undefined;
-    scopeChip.hidden = arena !== undefined;
-    setText(mpChip, arena ?? (entry.magicCost > 0 ? `${entry.magicCost} MP` : "Free"));
-    mpChip.classList.toggle("is-free", entry.magicCost <= 0);
-    setText(scopeChip, formatSkillToastScope(entry.scope)); setText(summary, entry.summary);
+    setText(costChip, entry.arenaCost); setText(summary, entry.summary);
     toast.hidden = false; timer.start(SKILL_TOAST_DURATION_MS);
   };
   toast.addEventListener("click", (event) => {

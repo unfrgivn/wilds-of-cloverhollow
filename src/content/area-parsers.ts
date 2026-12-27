@@ -85,7 +85,6 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
     "npcs",
   );
   const triggers = parseAreaTriggers(value.triggers, file);
-  field(value.ground === undefined || typeof value.ground === "string", file, "ground");
   field(
     value.glows === undefined ||
       (Array.isArray(value.glows) &&
@@ -169,7 +168,6 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
             opens: crossing.opens,
           })),
         }),
-    ground: value.ground,
     glows: (value.glows ?? []).map((item) => ({
       id: item.id,
       frame: item.frame,
@@ -218,7 +216,6 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
       };
     }),
     props: placeProps(parsePropPlacements(value.props, file), catalogue, file),
-    atlases: catalogue?.atlases ?? [],
     ...(shelfAnchors === undefined ? {} : { shelfAnchors }),
     spawns,
     ...(puzzles === undefined ? {} : { puzzles }),

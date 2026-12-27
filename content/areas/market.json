@@ -2,7 +2,6 @@
   "id": "market",
   "name": "Cloverhollow Grocery Market",
   "land": "cloverhollow",
-  "ground": "market",
   "width": 1200,
   "height": 800,
   "walkable": [

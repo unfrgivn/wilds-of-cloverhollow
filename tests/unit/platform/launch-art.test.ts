@@ -23,7 +23,7 @@ describe("launch art", () => {
     const bake = text("tools/art/wool-brand/bake.ts");
     const plum = /const PLUM = "(#[0-9a-f]{6})"/.exec(bake)?.[1] ?? "missing";
     const share = Number(/const CLOVER_SHARE = ([\d.]+)/.exec(bake)?.[1]);
-    for (const page of ["index.html", "classic.html"]) {
+    for (const page of ["index.html"]) {
       const html = text(page);
       expect(html).toContain(`name="theme-color" content="${plum}"`);
       expect(html).toContain(`width: ${Math.round(share * 100)}vmax`);

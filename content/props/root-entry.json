@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/trail/props-0.json"
-  ],
   "props": {
     "boulders-left": {
       "canopy": true,

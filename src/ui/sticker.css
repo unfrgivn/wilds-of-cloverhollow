@@ -212,7 +212,7 @@ button,
 }
 
 /* Touch Photo Mode controls (Milestone 118): strictly hidden on desktop and
-   outside Photo Mode; excluded from Pixi WebGL extract.canvas captures. */
+   outside Photo Mode; excluded from WebGL extract.canvas captures. */
 .photo-touch-bar {
   display: none;
 }

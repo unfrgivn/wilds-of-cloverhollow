@@ -81,6 +81,11 @@ describe("frame pacing", () => {
     expect(drawRate({ battle: "open", dialogue: "open" }, REST_AFTER_MS + 1, true)).toBe("live");
     expect(drawRate({ battle: "open", defeat: "open" }, 0, true)).toBe("calm");
     expect(drawRate({ journal: "open" }, REST_AFTER_MS + 1, false)).toBe("live");
+    expect(drawRate({ playground: "open" }, REST_AFTER_MS + 1, true)).toBe("live");
+    expect(drawRate({ playground: "open", vista: "open" }, REST_AFTER_MS + 1, true)).toBe("calm");
+    expect(drawRate({ battle: "open", turn: "choose" }, 0, true)).toBe("live");
+    expect(drawRate({ battle: "open", turn: "choose" }, REST_AFTER_MS + 1, true)).toBe("calm");
+    expect(drawRate({ battle: "open", turn: "dodge" }, REST_AFTER_MS + 1, true)).toBe("live");
   });
 });
 

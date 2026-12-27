@@ -23,8 +23,11 @@ export function drawRate(
   const up = (name: string): boolean => flags[name] === "open";
   if (COVERS.some(up)) return "still";
   if (up("defeat")) return "calm";
+  // A turn's menu waits on the player for as long as they like.
+  if (flags["turn"] === "choose" && quietMs > REST_AFTER_MS) return "calm";
   // The arena raises the dialogue flag for its own display, so a fight is asked about first.
-  if (up("battle") || up("cutscene")) return "live";
+  // A ride moves on its own; the binoculars only look.
+  if (up("battle") || up("cutscene") || (up("playground") && !up("vista"))) return "live";
   if (WATCHED.some(up)) return "calm";
   return quietMs > REST_AFTER_MS ? "calm" : "live";
 }

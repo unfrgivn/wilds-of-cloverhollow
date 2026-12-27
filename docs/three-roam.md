@@ -74,8 +74,9 @@ A phone or tablet (a screen with touch and no hover) has its own budget, `PHONE`
 picture unchanged. Only a device that cannot hold 30 loses fibres and pixels. It tries
 for more after half a minute of keeping up, and waits twice as long after a failed try.
 Low Power Mode holds the screen to 30, so it lands on 30 and stays whole. A resting phone
-draws at 30 while nothing is steered or in talk, and five times a second behind the
-journal, a minigame or the credits. `?steady` turns the adjusting off.
+draws at 30 while nothing is steered, in talk or at a turn's menu (a ride stays at 60),
+and five times a second behind the journal, a minigame or the credits. `?steady` turns
+the adjusting off.
 
 For a readout on a real phone, hold three fingers on the screen for a second (this works
 in the installed game), add `?readout`, or use the QA menu's Settings. It shows frames a

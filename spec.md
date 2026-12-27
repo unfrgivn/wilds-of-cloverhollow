@@ -194,7 +194,7 @@ of frames runs late, then at an even 30 with the picture unchanged; only a devic
 cannot hold 30 loses fibres and pixels, and it tries for more rarely, doubling the wait
 after a failure (`src/wool/pace.ts`). That rule also lands on 30 in iOS Low Power Mode
 without degrading anything. On a phone, 30 is also used while nothing has been steered
-for 2.5 seconds and in talk, the title and shop screens, and 5 frames a second behind
+for 2.5 seconds and in talk, the title and shop screens, at a turn's menu (a ride stays at 60), and 5 frames a second behind
 the journal, minigames and credits; the rules still step at 60. A readout of frames a
 second, worst frame, budget, drawing scale and script time is off until three fingers
 are held on the screen for a second, `?readout`, or the QA menu's Settings.

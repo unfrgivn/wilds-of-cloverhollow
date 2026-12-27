@@ -1,6 +1,6 @@
 // Types for the slice of scene-kit.js that src/view3d uses.
 import type { Object3D } from "three";
-import type { Area } from "./src/core";
+import type { Area } from "../core";
 type Tint = string | number;
 export type Theme = {
   floor?: string; palette?: readonly string[]; wall?: number; trim?: number; wainscot?: number;

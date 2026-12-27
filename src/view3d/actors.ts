@@ -1,10 +1,10 @@
 import { Group, Vector3 } from "three";
-import { PLAZA_SCALE } from "../../campaign-math.js";
-import { placeNpcs, type NpcPlacer } from "../../scene-kit.js";
-import { FACING_YAW, planFor, type Stage } from "../../stage.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
+import { placeNpcs, type NpcPlacer } from "../scene/scene-kit.js";
+import { FACING_YAW, planFor, type Stage } from "../scene/stage.js";
 import {
   actor, companion, fieldAnimal, type Actor, type FieldAnimal,
-} from "../../wool/players.js";
+} from "../wool/players.js";
 import {
   cutsceneView, effectiveAreaNpcs, type Area, type Direction,
   type Point, type State, type World,

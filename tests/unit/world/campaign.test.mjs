@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import {PLAZA_CENTER, PLAZA_SCALE, arrowAngle, mapPoint, moveInput, unmapPoint} from './campaign-math.js';
+import {test} from 'vitest';
+import {PLAZA_CENTER, PLAZA_SCALE, arrowAngle, mapPoint, moveInput, unmapPoint} from '../../../src/scene/campaign-math.js';
 
 test('real plaza pixels and 3D world units round trip around the fountain', () => {
   assert.deepEqual(mapPoint(PLAZA_CENTER.x, PLAZA_CENTER.y), {x: 0, z: 0});

@@ -1,5 +1,5 @@
-import { arrowAngle } from "../../campaign-math.js";
-import { stagePoint } from "../../stage.js";
+import { arrowAngle } from "../scene/campaign-math.js";
+import { stagePoint } from "../scene/stage.js";
 import type { Point, State, World } from "../core";
 import { resolveWayfinder, type WayfinderResult } from "../core/wayfinder";
 import { isWayfinderEnabled } from "../platform/wayfinder-pref";

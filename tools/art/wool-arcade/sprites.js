@@ -1,5 +1,5 @@
 import {blend, FUZZ, SHORT, TAU} from './studio.js';
-import {ball, between, leaf, pillow, rnd, spin, surface, yarn} from '../../../wool/knit.js';
+import {ball, between, leaf, pillow, rnd, spin, surface, yarn} from '../../../src/wool/knit.js';
 
 // Everything that moves in the close-ups. Each frame keeps the size, foot and
 // centre its game already lays out: prizes stand on row 300 of 320, moles are

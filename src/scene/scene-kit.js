@@ -62,7 +62,7 @@ import {shade, tau} from './paint.js';
 import {paintedBush, paintedTree, sprigs} from './foliage.js';
 import {curtainArt, doorLeaf, floorArt, hallBeyond, letter, lightSpill, viewArt, wallArt} from './drawn.js';
 import {mark} from './marks.js';
-import {createCrowd} from './wool/players.js';
+import {createCrowd} from '../wool/players.js';
 import {paintedLand} from './land.js';
 import {part, stand} from './clay.js';
 

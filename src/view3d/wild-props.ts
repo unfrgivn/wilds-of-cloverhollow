@@ -1,6 +1,6 @@
 import type { Object3D } from "three";
-import { paintedPalm, paintedTree, type TreeKind } from "../../foliage.js";
-import { bench, fence, lamp, rock } from "../../scene-kit.js";
+import { paintedPalm, paintedTree, type TreeKind } from "../scene/foliage.js";
+import { bench, fence, lamp, rock } from "../scene/scene-kit.js";
 import { groupAt, part, seeded } from "./parts";
 
 type Maker = (at: Object3D, name: string, tree: TreeKind) => void;

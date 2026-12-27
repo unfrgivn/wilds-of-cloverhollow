@@ -1,4 +1,4 @@
-import type { ArenaEvent, ArenaRules } from "../../story-arena.js";
+import type { ArenaEvent, ArenaRules } from "../scene/story-arena.js";
 import {
   levelForXp, maxMemberVitals, statsForCommand,
   type Critter, type SoundCue, type State, type World,

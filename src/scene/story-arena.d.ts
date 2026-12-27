@@ -1,7 +1,7 @@
 // Types for the slice of story-arena.js that src/view3d uses.
 import type { PerspectiveCamera, Scene } from "three";
-import type { Critter } from "./src/core";
-import type { Companion } from "./wool/players.js";
+import type { Critter } from "../core";
+import type { Companion } from "../wool/players.js";
 export type ArenaView = {
   id: string; species: string; calm: number; charge: number; x: number; z: number;
   hitsTaken: number; dodges: number; hearts: number; heartsMax: number; windy: boolean;

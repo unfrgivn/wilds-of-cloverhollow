@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { exitPlan } from "../../../wool/exit-plan.js";
+import { exitPlan } from "../../../src/wool/exit-plan.js";
 
 type AreaFile = {
   id: string;

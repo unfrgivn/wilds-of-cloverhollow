@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createState, setInkVariables } from "../../../src/core";
 import { loadContent } from "../../../src/content/load";
 import { npcsIn } from "../../../src/view3d/cast";
-import { createCrowd } from "../../../wool/players.js";
+import { createCrowd } from "../../../src/wool/players.js";
 
 describe("townsfolk visibility", () => {
   const content = loadContent();

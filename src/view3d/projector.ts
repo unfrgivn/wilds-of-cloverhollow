@@ -1,6 +1,6 @@
 import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from "three";
-import { PLAZA_SCALE } from "../../campaign-math.js";
-import { areaPoint, stagePoint } from "../../stage.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
+import { areaPoint, stagePoint } from "../scene/stage.js";
 import type { Area, Point } from "../core";
 
 /** Converts between authored area pixels, the 3D stage and CSS pixels on screen. */

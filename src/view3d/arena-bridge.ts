@@ -1,6 +1,6 @@
 import type { PerspectiveCamera, Scene } from "three";
-import { FIXED_STEP } from "../../campaign-math.js";
-import { createArena, type Arena, type ArenaView } from "../../story-arena.js";
+import { FIXED_STEP } from "../scene/campaign-math.js";
+import { createArena, type Arena, type ArenaView } from "../scene/story-arena.js";
 import {
   step as coreStep, type ActionFrame, type Battle, type Critter, type SoundCue, type State,
   type World,

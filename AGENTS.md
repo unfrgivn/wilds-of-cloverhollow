@@ -7,7 +7,7 @@ source of truth. Work comes from `docs/plan.md`.
 PixiJS page is `/classic.html`, for development and e2e tests only. The world
 is drawn as wool (`docs/three-roam.md`). Two older looks are archived, not to be
 merged back: `archive/cartoon-3d-final` and `archive/pixi-2d-final`. Work locally unless
-asked to push. For scenes, cast and encounters run `bun workshop.mjs` and
+asked to push. For scenes, cast and encounters run `bun tools/workshop/workshop.mjs` and
 follow the [workshop checklist](docs/scene-workshop.md). Keep generated pages
 in scratch.
 

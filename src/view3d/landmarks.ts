@@ -1,6 +1,6 @@
 import type { Object3D } from "three";
-import { paintedTree } from "../../foliage.js";
-import { bench, lamp, sign } from "../../scene-kit.js";
+import { paintedTree } from "../scene/foliage.js";
+import { bench, lamp, sign } from "../scene/scene-kit.js";
 import { groupAt, part } from "./parts";
 import { crate, crystals } from "./wild-props";
 

@@ -1,11 +1,11 @@
 import type { Object3D, WebGLRenderer } from "three";
 import {
   SUPPORTED, buildStage, disposeStage, stagePoint, type Stage,
-} from "../../stage.js";
-import { woolOf } from "../../wool/frame.js";
-import { scoutScene } from "../../wool/sight.js";
-import { PLAZA_SCALE } from "../../campaign-math.js";
-import { MILL_SCENES, millWorld, type MillPlace } from "../../mill-world.js";
+} from "../scene/stage.js";
+import { woolOf } from "../wool/frame.js";
+import { scoutScene } from "../wool/sight.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
+import { MILL_SCENES, millWorld, type MillPlace } from "../scene/mill-world.js";
 import { SEESAW_SEAT_OFFSET_X, type Area, type World } from "../core";
 import type { ActorFrame, ActorLayer } from "./actor-info";
 import { createActorLayer } from "./actors";

@@ -1,6 +1,6 @@
 // Types for mill-world.js, the scenes at the end of the first chapter.
 import type { Object3D } from "three";
-import type { Area } from "./src/core";
+import type { Area } from "../core";
 import type { StagePlace } from "./stage.js";
 export const MILL_SCENES: ReadonlySet<string>;
 export type MillPlace = StagePlace & {

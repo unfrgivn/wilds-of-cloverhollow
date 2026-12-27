@@ -3,8 +3,8 @@ import {Batch, ball, blend, leaf, pillow, reseed, spin, surface, TILE, yarn} fro
 import {FUZZ, SHORT, star} from './dolls.js';
 import {cottage, windowPane} from './sets.js';
 import {exitPlan} from './exit-plan.js';
-import {mark} from '../marks.js';
-import {sign} from '../scene-kit.js';
+import {mark} from '../scene/marks.js';
+import {sign} from '../scene/scene-kit.js';
 
 // The ways out. A worn path leads off the edge between two things that say where
 // it goes, with a signpost to name it. Ways into a house get the

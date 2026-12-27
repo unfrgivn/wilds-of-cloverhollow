@@ -3,8 +3,8 @@
 From the repository root run:
 
 ```sh
-bun workshop.mjs
-bun workshop-check.mjs
+bun tools/workshop/workshop.mjs
+bun tools/workshop/workshop-check.mjs
 open art/scratch/workshop/index.html
 ```
 
@@ -22,7 +22,7 @@ The sheets are developer references and contain story spoilers.
    details and the body part that leads the movement. Match those in geometry.
    Never use the frame as a billboard. Keep battle framing separate from field
    height. Atlas padding and painted shadows are not part of the body.
-3. Compare against Fae in `wool/dolls.js` and the [top row of the approved proportions](../art/review/three-roam-characters-v2.jpg).
+3. Compare against Fae in `src/wool/dolls.js` and the [top row of the approved proportions](../art/review/three-roam-characters-v2.jpg).
    Put the root at ground contact. Pivot limbs at joints. Shape clothing and
    fur around the body, not as separate balloons. Inspect front, side and back
    beside Fae, first still and then moving at gameplay scale.
@@ -49,7 +49,7 @@ campaign data, saves, combat, objectives or party proportions to make art fit.
 
 ## Read the layout inspector
 
-Run `bun scene-plan.mjs --help` for area IDs. For example, `bun scene-plan.mjs school`
+Run `bun tools/workshop/scene-plan.mjs --help` for area IDs. For example, `bun tools/workshop/scene-plan.mjs school`
 prints measurements and writes `art/scratch/school-scene-plan.svg`. Open it in
 place so relative background images resolve. Use the polygon edges and point
 markers for placement, not the labels, which shift to avoid overlap.
@@ -62,20 +62,20 @@ objects such as puzzle pieces.
 
 ## Build in this order
 
-1. **Map.** Run `bun scene-plan.mjs school` (substitute your area ID). Open the
+1. **Map.** Run `bun tools/workshop/scene-plan.mjs school` (substitute your area ID). Open the
    printed SVG path in a browser. Trace entry to interaction to exit, then the
    return route. Mark the first thing the player should recognize at each spawn.
    Look up conditional gates in the area data. A spawn is not an exit polygon.
-2. **Block out.** Use `campaign-math.js` `mapPoint(px, py)`: east is +X, south
+2. **Block out.** Use `src/scene/campaign-math.js` `mapPoint(px, py)`: east is +X, south
    is +Z, height is Y, 38 pixels per unit. Use the footprint, not the sprite
    anchor. Example: the bedroom bed bounds are 180..450 by 288..380. Center
    `mapPoint(315,334)`, size 7.11 by 2.42. For angled solids trace the actual
    edges. A bounding rectangle can cover walkable corners. Check rotated parts,
    not just centers. The kitchen south chair, for example, reaches about y=492
    (`405 + 2.3 * 38`), beyond the dining footprint's y=450. Test that approach.
-3. **Wire the view.** For a hand-knit set, follow `bedroom()` in `wool/sets.js`
-   and add it to `KNITTED` in `stage.js`. `spot()` there matches the game's own
-   coordinates. For a felted one, follow `school-world.js`. People come from
+3. **Wire the view.** For a hand-knit set, follow `bedroom()` in `src/wool/sets.js`
+   and add it to `KNITTED` in `src/scene/stage.js`. `spot()` there matches the game's own
+   coordinates. For a felted one, follow `src/scene/school-world.js`. People come from
    `createCrowd`, which takes the live positions.
 4. **Walk before decorating.** Show exits in the geometry without relying on the
    HUD. Keep tall forms at the back and low trim on camera-facing edges. Check
@@ -90,7 +90,7 @@ objects such as puzzle pieces.
 
 ## Prove it works
 
-Run `node --test campaign.test.mjs`, then `node play-check.mjs <url> areas` and
+Run `just unit tests/unit/world/campaign.test.mjs`, then `node tools/play-check.mjs <url> areas` and
 `route` against your dev server (see the [wool guide](three-roam.md#check-it)).
 Extend real-key coverage for new routes. Compare the same position before and
 after at 1280×720.
@@ -108,7 +108,7 @@ after at 1280×720.
 
 ## Copyable assignment: School Hallway
 
-> Build only `school` on the 3D main branch. Run `bun scene-plan.mjs school`.
+> Build only `school` on the 3D main branch. Run `bun tools/workshop/scene-plan.mjs school`.
 > Start from a save after the Fountain Frog and follow the real school exit.
 > Frame the trophy cabinet and lockers around the through route. Keep the board,
 > trophies and megaphone approachable. Sync teacher, nurse and hooded kid to live

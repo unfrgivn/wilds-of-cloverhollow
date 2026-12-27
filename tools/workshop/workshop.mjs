@@ -1,6 +1,6 @@
 // Static offline catalog for authoring sheets.
 //
-// Usage: bun workshop.mjs
+// Usage: bun tools/workshop/workshop.mjs
 //
 // Reads parsed game content, asks the cast and scene sheet builders for their
 // records, validates ids, and writes:
@@ -11,13 +11,13 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadContent } from "./src/content/load.ts";
+import { loadContent } from "../../src/content/load.ts";
 import { castSheets } from "./workshop-cast.mjs";
 import { sceneSheets } from "./workshop-scenes.mjs";
 
-const ROOT = fileURLToPath(new URL(".", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const OUTPUT_DIR = join(ROOT, "art/scratch/workshop");
-const STYLESHEET_HREF = "../../../workshop.css";
+const STYLESHEET_HREF = "../../../tools/workshop/workshop.css";
 const KINDS = ["scene", "character", "foe"];
 const KIND_LABEL = { scene: "Scene", character: "Character", foe: "Foe" };
 const KIND_PLURAL = { scene: "Scenes", character: "Characters", foe: "Foes" };

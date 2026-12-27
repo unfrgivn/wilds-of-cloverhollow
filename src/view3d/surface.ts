@@ -1,6 +1,6 @@
 import { PCFShadowMap, PerspectiveCamera, WebGLRenderer, type Scene } from "three";
-import { createCameraRig } from "../../stage.js";
-import { createWoolPipeline } from "../../wool/frame.js";
+import { createCameraRig } from "../scene/stage.js";
+import { createWoolPipeline } from "../wool/frame.js";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
 import { mountArenaHud } from "./arena-hud";

@@ -5,7 +5,7 @@ import {
 import { activeBlessingEffects, type Area, type Point, type State, type World } from "../core";
 import { computeGlowTransform } from "../render/overworld-render";
 import { computeLanternVisuals } from "../render/view-projections";
-import { PLAZA_SCALE } from "../../campaign-math.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
 
 type OnStage = (x: number, y: number) => { x: number; z: number };
 export type LanternLight = {

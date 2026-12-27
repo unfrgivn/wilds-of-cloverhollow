@@ -7,14 +7,14 @@ import {areaBounds, placeNpcs} from './scene-kit.js';
 import {mapPoint, unmapPoint} from './campaign-math.js';
 import {paintedBush, paintedPalm, paintedTree} from './foliage.js';
 import {fuseStatic} from './clay.js';
-import {dress, gatherLamps} from './wool/frame.js';
-import {finishWool, underlay} from './wool/fleece.js';
-import {findView} from './wool/sight.js';
+import {dress, gatherLamps} from '../wool/frame.js';
+import {finishWool, underlay} from '../wool/fleece.js';
+import {findView} from '../wool/sight.js';
 import {collectMarks} from './marks.js';
-import {placeFinds} from './wool/finds.js';
-import {dressExits} from './wool/exits.js';
-import {ROOMS} from './wool/exit-plan.js';
-import {bedroom, kitchen, lie, plaza} from './wool/sets.js';
+import {placeFinds} from '../wool/finds.js';
+import {dressExits} from '../wool/exits.js';
+import {ROOMS} from '../wool/exit-plan.js';
+import {bedroom, kitchen, lie, plaza} from '../wool/sets.js';
 
 // The stage every campaign page shares: which areas have a hand-built scene,
 // how authored pixels land on it, and the camera that follows the party.

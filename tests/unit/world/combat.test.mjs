@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import {CALM_MAX,VOLLEYS,combatView,createCombat,distanceToRaccoon,stepCombat} from './combat.js';
+import {test} from 'vitest';
+import {CALM_MAX,VOLLEYS,combatView,createCombat,distanceToRaccoon,stepCombat} from '../../../src/scene/combat.js';
 
 const stand={x:2,y:0,z:-41.5};
 function run(input,{seconds=30,player=()=>stand,initial=createCombat()}={}) {

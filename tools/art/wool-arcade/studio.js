@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {LAMPS, U, threadTextures} from '../../../wool/felt.js';
-import {dress, settle} from '../../../wool/frame.js';
-import {setLight} from '../../../wool/lens.js';
-import {Batch, TILE, ball, blend, pillow, reseed, surface, yarn} from '../../../wool/knit.js';
+import {LAMPS, U, threadTextures} from '../../../src/wool/felt.js';
+import {dress, settle} from '../../../src/wool/frame.js';
+import {setLight} from '../../../src/wool/lens.js';
+import {Batch, TILE, ball, blend, pillow, reseed, surface, yarn} from '../../../src/wool/knit.js';
 
 // The photo studio: sews a picture in the game's own wool and photographs it on
 // a clear ground. Everything is placed by picture pixels, and `at` allows for

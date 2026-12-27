@@ -1,5 +1,5 @@
 import type { Group, Mesh, MeshLambertMaterial, Object3D } from "three";
-import { PLAZA_SCALE } from "../../campaign-math.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import {
   isPressurePlateActive, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation,
   pushablePosition, tracePrismBeams, type Area, type LassoArcState, type Point, type Polygon,

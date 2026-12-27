@@ -75,7 +75,7 @@ export const chunkGroups: ChunkGroup[] = [
   },
   {
     name: "scene-wool",
-    test: /\/wool\/[a-z]+\.js$/,
+    test: /\/src\/wool\/[a-z-]+\.js$/,
     priority: 13,
     includeDependenciesRecursively: false,
   },

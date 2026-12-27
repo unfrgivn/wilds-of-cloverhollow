@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CAST } from "../../../wool/cast.js";
+import { CAST } from "../../../src/wool/cast.js";
 
 /** Not people with a face of their own: a signpost, the rescued animals, the fairies. */
 const NOT_TAILORED = /^(bus-stop|sanctuary-.*|fairy-.*)$/;

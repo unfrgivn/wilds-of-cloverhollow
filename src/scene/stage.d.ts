@@ -1,9 +1,9 @@
 // Types for the slice of stage.js that src/view3d uses.
 import type { Object3D, PerspectiveCamera, Scene, Vector3 } from "three";
-import type { Area, Direction } from "./src/core";
+import type { Area, Direction } from "../core";
 import type { Marks } from "./marks.js";
-import type { Loose } from "./wool/finds.js";
-import type { Solid } from "./wool/sight.js";
+import type { Loose } from "../wool/finds.js";
+import type { Solid } from "../wool/sight.js";
 export type Ground = { x: number; z: number };
 export type StagePlace = {
   setNpc: (id: string, px: number, py: number, facing: Direction) => void;
@@ -34,6 +34,8 @@ export const FACING_YAW: Readonly<Record<Direction, number>>;
 export function planFor(area: Area): Ground;
 export function stagePoint(area: Area, px: number, py: number): Ground;
 export function areaPoint(area: Area, x: number, z: number): { x: number; y: number };
-export function buildStage(area: Area, build?: StageBuilder, nameOf?: (id: string) => string): Stage;
+export function buildStage(
+  area: Area, build?: StageBuilder, nameOf?: (id: string) => string,
+): Stage;
 export function disposeStage(stage: Stage): void;
 export function createCameraRig(): CameraRig;

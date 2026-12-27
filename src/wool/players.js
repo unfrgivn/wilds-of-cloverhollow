@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {CAST} from './cast.js';
 import {doll, frog, pet} from './dolls.js';
-import {createSmallCritter} from '../small-critters.js';
+import {createSmallCritter} from '../scene/small-critters.js';
 import {fleece} from './fleece.js';
 
 // One place that decides what anybody looks like, in the field and in a fight.

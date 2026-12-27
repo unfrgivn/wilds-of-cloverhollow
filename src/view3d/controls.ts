@@ -1,5 +1,5 @@
-import { moveInput } from "../../campaign-math.js";
-import type { CameraRig } from "../../stage.js";
+import { moveInput } from "../scene/campaign-math.js";
+import type { CameraRig } from "../scene/stage.js";
 import type { ActionFrame, State } from "../core";
 import { isOverworldClear } from "../render/view-projections";
 import type { ArenaButtons } from "./arena-bridge";

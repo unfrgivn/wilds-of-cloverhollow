@@ -1,6 +1,6 @@
 // Types for the slice of wool/players.js that src/view3d uses.
 import type { Object3D, Scene, Vector3 } from "three";
-import type { Area, Direction } from "../src/core";
+import type { Area, Direction } from "../core";
 export type Actor = {
   root: Object3D; pos: Vector3; reset: () => void;
   draw: (dx: number, dz: number, seconds: number, dt: number, pose?: {

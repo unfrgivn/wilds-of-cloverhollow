@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {arenaStage} from './arena-stage.js';
 import {disposeStage} from './stage.js';
-import {actor, companion, createCritterModel} from './wool/players.js';
-import {songFx} from './wool/song.js';
-import {now, ripple, settle, sweep} from './wool/frame.js';
+import {actor, companion, createCritterModel} from '../wool/players.js';
+import {songFx} from '../wool/song.js';
+import {now, ripple, settle, sweep} from '../wool/frame.js';
 import {RACCOON, ARENA_RADIUS, createCombat, combatView, stepCombat} from './combat.js';
 import {FIXED_STEP, moveInput} from './campaign-math.js';
 

@@ -1,5 +1,5 @@
 // Plays the real campaign on the game's own page with real key presses.
-//   node play-check.mjs [base] [route|chapter|lose|mash|feel|areas ...]
+//   node tools/play-check.mjs [base] [route|chapter|lose|mash|feel|areas ...]
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {chromium} from '@playwright/test';
@@ -124,7 +124,7 @@ async function drawn(name) {
 }
 
 const authored = id => JSON.parse(readFileSync(new URL(`content/areas/${id}.json`, import.meta.url), 'utf8'));
-const AREA_IDS = readdirSync(new URL('content/areas/', import.meta.url)).map(name => name.replace('.json', ''))
+const AREA_IDS = readdirSync(new URL('../content/areas/', import.meta.url)).map(name => name.replace('.json', ''))
   .filter(id => id !== 'harness').sort();
 const savedGame = name => JSON.parse(readFileSync(new URL(`content/qa/saves/${name}.json`, import.meta.url), 'utf8'));
 // A validated late save moved to any spot, brought in through the shell's own backup import.

@@ -9,7 +9,7 @@ interface Window {
       quality: number; ms: number; hairs: number;
     };
     puzzles: () => ReturnType<import("./puzzle-layer").PuzzleLayer["info"]> | null;
-    fight: () => import("../../story-arena.js").ArenaView | null;
+    fight: () => import("../scene/story-arena.js").ArenaView | null;
     sight: () => { hidden: number; by: string[] } | null;
     marks: () => { missing: string[]; at: Record<string, { x: number; y: number; z: number }> }
       | null;

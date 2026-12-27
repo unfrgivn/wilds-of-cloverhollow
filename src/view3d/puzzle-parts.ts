@@ -1,10 +1,10 @@
 import {
   barrierClay, bellClay, chimeFrame, crateClay, leverArm, leverBase, plateBase, plateTop, setGlow,
   swingJib,
-} from "../../contraptions.js";
-import { buildSandbox, buildSeesaw, buildSlide, buildSwing } from "../../rides.js";
+} from "../scene/contraptions.js";
+import { buildSandbox, buildSeesaw, buildSlide, buildSwing } from "../scene/rides.js";
 import type { Group, Object3D } from "three";
-import { PLAZA_SCALE } from "../../campaign-math.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import type {
   GrapplePostDef, PressurePlateDef, PushableDef, ResonanceBellDef, VineBridgeDef,
 } from "../core";

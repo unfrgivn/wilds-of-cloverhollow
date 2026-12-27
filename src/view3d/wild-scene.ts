@@ -1,13 +1,13 @@
 import { Box3, type Object3D } from "three";
-import { mark } from "../../marks.js";
-import { PLAZA_SCALE } from "../../campaign-math.js";
-import { paintedPalm, paintedTree } from "../../foliage.js";
-import { paintedLand } from "../../land.js";
+import { mark } from "../scene/marks.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
+import { paintedPalm, paintedTree } from "../scene/foliage.js";
+import { paintedLand } from "../scene/land.js";
 import {
   areaBounds, flowerPatch, placeNpcs, pointInArea, sign, triggerWorld,
   type Bounds, type Doorway, type Ground,
-} from "../../scene-kit.js";
-import { stagePoint, type StageBuilder } from "../../stage.js";
+} from "../scene/scene-kit.js";
+import { stagePoint, type StageBuilder } from "../scene/stage.js";
 import type { Area, Polygon, World } from "../core";
 import { landmarkFor } from "./landmarks";
 import { groupAt, part, seeded } from "./parts";

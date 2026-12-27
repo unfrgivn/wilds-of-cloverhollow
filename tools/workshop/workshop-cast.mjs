@@ -14,7 +14,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL(".", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PUBLIC_DIR = join(ROOT, "public");
 const PAGE_ASSET_PREFIX = "../../../public/";
 const PREVIEW_MAX = 112;

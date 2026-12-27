@@ -3,7 +3,7 @@ import {
 } from "three";
 import {
   pointInArea, triggerWorld, type Bounds, type Doorway, type Ground,
-} from "../../scene-kit.js";
+} from "../scene/scene-kit.js";
 import type { Area } from "../core";
 import { groupAt, paint, seeded, shapeOf } from "./parts";
 import type { WildTheme } from "./wild-themes";

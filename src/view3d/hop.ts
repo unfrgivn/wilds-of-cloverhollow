@@ -1,5 +1,5 @@
 import type { Scene } from "three";
-import { flowersOf, ripple } from "../../wool/frame.js";
+import { flowersOf, ripple } from "../wool/frame.js";
 
 const SPEED = 6.2;
 const GRAVITY = 20;

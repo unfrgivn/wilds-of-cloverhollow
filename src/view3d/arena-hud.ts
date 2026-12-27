@@ -1,4 +1,4 @@
-import type { ArenaView } from "../../story-arena.js";
+import type { ArenaView } from "../scene/story-arena.js";
 import type { State, World } from "../core";
 import { isArenaFight } from "./arena-bridge";
 import { arenaWarning } from "./arena-rules";

@@ -16,7 +16,7 @@ import {tau} from './paint.js';
 import {paintedBush, paintedPalm, sprigs} from './foliage.js';
 import {part, stand} from './clay.js';
 import {mark} from './marks.js';
-import {exitPlan} from './wool/exit-plan.js';
+import {exitPlan} from '../wool/exit-plan.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };

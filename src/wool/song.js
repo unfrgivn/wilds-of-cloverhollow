@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {RACCOON} from '../combat.js';
+import {RACCOON} from '../scene/combat.js';
 import {ball, yarn} from './knit.js';
 import {FUZZ, clamp, part, ringPoints} from './dolls.js';
 

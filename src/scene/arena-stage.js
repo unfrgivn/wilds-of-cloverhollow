@@ -4,9 +4,9 @@ import {unmapPoint} from './campaign-math.js';
 import {ovalRugArt} from './drawn.js';
 import {paintedLand} from './land.js';
 import {buildRoom, bush, flowerPatch, rock, themeFor, tree} from './scene-kit.js';
-import {dress, gatherLamps} from './wool/frame.js';
-import {finishWool, underlay} from './wool/fleece.js';
-import {meadow} from './wool/sets.js';
+import {dress, gatherLamps} from '../wool/frame.js';
+import {finishWool, underlay} from '../wool/fleece.js';
+import {meadow} from '../wool/sets.js';
 
 // Where a fight takes place: a clearing dressed like the area it broke out in.
 // Everything tall stands behind the ring, so nothing hides the singer.

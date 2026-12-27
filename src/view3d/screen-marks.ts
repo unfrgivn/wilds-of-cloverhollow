@@ -1,4 +1,4 @@
-import type { Marks } from "../../marks.js";
+import type { Marks } from "../scene/marks.js";
 import {
   targetInteractable, wildMarks, type NpcLifeSnapshot, type Point, type State, type World,
 } from "../core";

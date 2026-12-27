@@ -1,4 +1,4 @@
-import type { TreeKind } from "../../foliage.js";
+import type { TreeKind } from "../scene/foliage.js";
 
 export type Palette = readonly [string, string, string, string];
 /** How an area without a hand-built scene should feel. Its layout comes from the area data. */

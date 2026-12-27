@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {Batch, ball, between, blend, dye, leaf, pick, reseed, rnd, yarn} from './wool/knit.js';
-import {felt} from './wool/felt.js';
-import {bush, tree} from './wool/sets.js';
+import {Batch, ball, between, blend, dye, leaf, pick, reseed, rnd, yarn} from '../wool/knit.js';
+import {felt} from '../wool/felt.js';
+import {bush, tree} from '../wool/sets.js';
 
 // Everything that grows is yarn, felt and pompoms. Each kind is made once and
 // stood wherever it is wanted.

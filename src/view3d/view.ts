@@ -1,7 +1,7 @@
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import type { CameraRig } from "../../stage.js";
-import { settle, tickWool, woolOf } from "../../wool/frame.js";
-import type { ArenaView } from "../../story-arena.js";
+import type { CameraRig } from "../scene/stage.js";
+import { settle, tickWool, woolOf } from "../wool/frame.js";
+import type { ArenaView } from "../scene/story-arena.js";
 import type { ActionFrame, Area, NpcLifeSnapshot, Point, State, World } from "../core";
 import { cutsceneView } from "../core";
 import { isReducedMotionActive } from "../platform/reduced-motion";

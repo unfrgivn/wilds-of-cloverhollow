@@ -19,15 +19,15 @@ and Space hops a ring.
 | Task | Files |
 | --- | --- |
 | Boot, canvas, frame | `src/play.ts`, `src/view3d/surface.ts`, `src/view3d/view.ts`, `src/shell/surface.ts` |
-| Area builder and camera | `stage.js`, `src/view3d/area-scene.ts`, `wool/sight.js` |
-| Hand-knit sets and props | `wool/sets.js` (bedroom, kitchen, plaza, meadow), `wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
-| Felted areas | `scene-kit.js`, `school-world.js`, `town-indoor.js`, `nature-world.js`, `mill-world.js`, `src/view3d/wild-*.ts` |
-| Turning older models into wool | `wool/fleece.js`, and the Lambert and Basic patch in `wool/felt.js` |
-| Light, shadows, lens, speed | `wool/frame.js`, `wool/lens.js` |
-| People and critters | `wool/cast.js` (who wears what), `wool/dolls.js`, `wool/players.js`, `small-critters.js`, `src/view3d/actors.ts` |
-| Fights | `combat.js` (rules), `story-arena.js`, `arena-stage.js`, `wool/song.js`, `src/view3d/arena-*.ts` |
+| Area builder and camera | `src/scene/stage.js`, `src/view3d/area-scene.ts`, `src/wool/sight.js` |
+| Hand-knit sets and props | `src/wool/sets.js` (bedroom, kitchen, plaza, meadow), `src/wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
+| Felted areas | `src/scene/scene-kit.js`, `src/scene/school-world.js`, `src/scene/town-indoor.js`, `src/scene/nature-world.js`, `src/scene/mill-world.js`, `src/view3d/wild-*.ts` |
+| Turning older models into wool | `src/wool/fleece.js`, and the Lambert and Basic patch in `src/wool/felt.js` |
+| Light, shadows, lens, speed | `src/wool/frame.js`, `src/wool/lens.js` |
+| People and critters | `src/wool/cast.js` (who wears what), `src/wool/dolls.js`, `src/wool/players.js`, `src/scene/small-critters.js`, `src/view3d/actors.ts` |
+| Fights | `src/scene/combat.js` (rules), `src/scene/story-arena.js`, `src/scene/arena-stage.js`, `src/wool/song.js`, `src/view3d/arena-*.ts` |
 | Minigame close-ups, prizes | `tools/art/wool-arcade/` (`machines.js`, `sprites.js`, then `bun tools/art/wool-arcade/bake.ts`), drawn by `src/ui/{claw,skee,mole,comet,cook,fish,taco}*` |
-| Puzzle pieces | `contraptions.js`, `rides.js`, `src/view3d/puzzle-*.ts` |
+| Puzzle pieces | `src/scene/contraptions.js`, `src/scene/rides.js`, `src/view3d/puzzle-*.ts` |
 | Prompts and names | `src/view3d/screen-marks.ts`, `src/view3d/target-name.ts` |
 | Speech balloons | `src/view3d/speaker.ts` (who talks), `src/view3d/balloon-layout.ts` (where it goes), `src/view3d/balloon.ts` |
 | Paper-pop styles | `src/view3d/pop.css`, menus in `src/view3d/pop-menus.css` |
@@ -40,11 +40,11 @@ and Space hops a ring.
 - **Every scene is dressed.** `dress(scene, {indoor, dark})` adds the sky and sun
   and `scene.userData.wool`. Scene `PointLight`s are gathered as lamps. Finish a
   felted scene with `finishWool(scene)`.
-- **Knit big flat things.** `knitted(stitches, {...})` in `drawn.js` makes a wall,
+- **Knit big flat things.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes a wall,
   floor or rug whose picture is stitched one colour per stitch. Set
   `material.defines` after construction: three.js ignores it in the options.
 - **Fibres cast no shadow** and thin out first when a device is slow, then pixels.
-- **People are data.** Add a line to `CAST` in `wool/cast.js`. Everyone named in
+- **People are data.** Add a line to `CAST` in `src/wool/cast.js`. Everyone named in
   an area's `npcs` needs one that matches their portrait or 2D art (`cast-wardrobe.test.ts`);
   only fairies draw a wardrobe from their name. Dye ochres and olives a shade deeper than
   the art, because the warm light lifts them.
@@ -57,9 +57,9 @@ full hop (0.62 seconds) apart.
 
 ## Prompts and marks
 A prompt hangs over the thing it names. The builder that makes the thing calls
-`mark(parent, id, x, y, z)` from `marks.js`, with y at its top, and the prompt
+`mark(parent, id, x, y, z)` from `src/scene/marks.js`, with y at its top, and the prompt
 follows it. If a thing has an interactable but no scenery, knit it in
-`wool/finds.js`. Set low things to Fae's side: right behind her, her head hides them.
+`src/wool/finds.js`. Set low things to Fae's side: right behind her, her head hides them.
 
 ## Check it
 
@@ -67,8 +67,8 @@ Use the dev server and real key presses. Pass your own URL if you are not on 519
 or you will test somebody else's build:
 
 ```sh
-node play-check.mjs http://127.0.0.1:5198 route
-node --test campaign.test.mjs combat.test.mjs
+node tools/play-check.mjs http://127.0.0.1:5198 route
+just unit tests/unit/world/campaign.test.mjs tests/unit/world/combat.test.mjs
 ```
 
 | Check | What it proves |

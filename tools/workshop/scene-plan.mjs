@@ -1,7 +1,7 @@
 // Prints one area's authored (map-pixel) and 3D world layout, and writes a
 // labeled SVG scene plan to art/scratch/<area>-scene-plan.svg.
 //
-// Usage: bun scene-plan.mjs <area-id>
+// Usage: bun tools/workshop/scene-plan.mjs <area-id>
 //
 // World positions come from campaign-math.js mapPoint (38 map units per world
 // unit, origin at Fountain Plaza 885,627). Nothing here evaluates story flags;
@@ -9,10 +9,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mapPoint, PLAZA_SCALE } from "./campaign-math.js";
-import { loadContent } from "./src/content/load.ts";
+import { mapPoint, PLAZA_SCALE } from "../../src/scene/campaign-math.js";
+import { loadContent } from "../../src/content/load.ts";
 
-const ROOT = fileURLToPath(new URL(".", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SCALE = 2; // review map pixels per authored unit
 const HEADER_H = 76;
 function main() {
@@ -22,7 +22,7 @@ function main() {
     const help = id === '-h' || id === '--help';
     const stream = help ? process.stdout : process.stderr;
     if (id && !help) stream.write(`Unknown area "${id}".\n`);
-    stream.write('Usage: bun scene-plan.mjs <area-id>\n');
+    stream.write('Usage: bun tools/workshop/scene-plan.mjs <area-id>\n');
     stream.write(`Areas: ${Object.keys(world.areas).sort().join(', ')}\n`);
     process.exitCode = help ? 0 : 1;
     return;

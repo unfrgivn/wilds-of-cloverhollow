@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { Group, Mesh } from "three";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createCritterModel, critterKind } from "../../../wool/players.js";
+import { createCritterModel, critterKind } from "../../../src/wool/players.js";
 
 const HUMAN_SPECIES = [
   "arcade-keeper", "principal", "art-teacher", "taco-chef", "lifeguard", "lodge-keeper",

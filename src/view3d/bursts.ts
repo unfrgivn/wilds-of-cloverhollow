@@ -1,5 +1,5 @@
 import { CanvasTexture, SRGBColorSpace, Sprite, SpriteMaterial, type Object3D } from "three";
-import { PLAZA_SCALE } from "../../campaign-math.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
 
 /** A particle in authored pixels, the shape every shared 2D burst evaluator returns. */
 export type BurstParticle = {

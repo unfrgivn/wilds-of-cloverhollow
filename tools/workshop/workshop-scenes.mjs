@@ -1,5 +1,5 @@
 import {writeScenePlan} from './scene-plan.mjs';
-import {mapPoint} from './campaign-math.js';
+import {mapPoint} from '../../src/scene/campaign-math.js';
 
 // Art direction, not new interactables. The campaign defines all positions and gates.
 const briefs = {

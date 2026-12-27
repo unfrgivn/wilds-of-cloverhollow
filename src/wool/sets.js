@@ -2,7 +2,7 @@ import * as T from 'three';
 import {Batch, Fleece, TILE, ball, between, blend, leaf, pick, pillow, plant, reseed, rnd, spin, surface, yarn} from './knit.js';
 import {FUZZ, SHORT, clamp, part, ringPoints, star} from './dolls.js';
 import {dress} from './frame.js';
-import {mark} from '../marks.js';
+import {mark} from '../scene/marks.js';
 
 // Every set is laid out from the game's own area files, so collision, doors and
 // prompts land exactly where the wool is.

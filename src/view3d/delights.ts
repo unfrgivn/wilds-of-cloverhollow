@@ -1,7 +1,7 @@
 import {
   Group, Sprite, SpriteMaterial, type Mesh, type MeshLambertMaterial, type Object3D,
 } from "three";
-import { PLAZA_SCALE } from "../../campaign-math.js";
+import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import { cutsceneView, type CutsceneEmoteKind, type Point, type State } from "../core";
 import {
   createBeachBallState, createPebbleSkip, stepBeachBall, stepPebbleSkip, type PebbleSkip,

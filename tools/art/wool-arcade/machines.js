@@ -1,5 +1,5 @@
 import {blend, FUZZ, NAP, SHORT, TAU} from './studio.js';
-import {ball, between, leaf, rnd, spin, yarn} from '../../../wool/knit.js';
+import {ball, between, leaf, rnd, spin, yarn} from '../../../src/wool/knit.js';
 
 // The seven close-ups, sewn over the calibration each game already lays its
 // play out from. `c` is that calibration, in picture pixels.

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {Batch, TILE, ball, between, blend, dye, reseed, rnd, surface, yarn} from './wool/knit.js';
-import {runner, split, stitches, sum} from './wool/sets.js';
-import {dyed} from './wool/fleece.js';
+import {Batch, TILE, ball, between, blend, dye, reseed, rnd, surface, yarn} from '../wool/knit.js';
+import {runner, split, stitches, sum} from '../wool/sets.js';
+import {dyed} from '../wool/fleece.js';
 import {distantWoods} from './foliage.js';
 
 // The ground of an outdoor area: a fleecy lawn over the walkable outline, felt

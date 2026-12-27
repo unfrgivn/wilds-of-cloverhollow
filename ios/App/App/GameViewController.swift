@@ -10,6 +10,7 @@ class GameViewController: CAPBridgeViewController {
     /// Keeps the launch picture up until the page has loaded its own copy of it, or failed to.
     override func capacitorDidLoad() {
         guard let webView else { return }
+        webView.configuration.userContentController.add(FlightRecorder(), name: FlightRecorder.handlerName)
         let launch = UIImageView(image: UIImage(named: "Splash"))
         launch.contentMode = .scaleAspectFill
         launch.frame = webView.bounds

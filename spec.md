@@ -1403,6 +1403,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   production tasks are unchanged. Because `just` exports `.env.ios` to every
   recipe, both `*-build` tasks deliberately drop the team id and stay unsigned;
   only the install tasks sign.
+- Flight recorder (test builds only, Milestone 679): when iOS kills the web page,
+  Capacitor reloads it and no crash report names the game. So the harness page
+  (`src/dev/flight-recorder.ts`) sends the native app a note each second (area,
+  fight, open overlays, draw counts, canvas memory) and on taps, errors and WebGL
+  context loss. `FlightRecorder.swift` adds memory warnings and trips to the
+  background, and writes each line at once to `flight.jsonl` in the app's
+  Application Support folder, keeping one previous log past 4 MB. Nothing leaves
+  the device until `just ios-flight` copies the log over and prints what led up
+  to each crash. `check-dist` fails if the recorder reaches production, and the
+  native side writes no file until a note arrives.
 - Touch controls are a temporary DOM sticker-style overlay. An anchored stick
   fixed in the bottom-left safe area uses a 56 CSS-pixel radius, 12% dead zone,
   and an inner thumb knob (`.touch-stick-knob`) that deflects within the ring;

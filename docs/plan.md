@@ -21183,3 +21183,16 @@ Follow-up pass, after review of the sheets:
 - Assumption: "the new screen towards the Taco Truck" is Clover Hills.
 - Evidence: `weather-wayfinder.test.ts`, `content-integrity.test.ts`, `world.spec.ts`,
   `art/review/greenhouse-hills.jpg`.
+
+## Milestone 686: A Fight in Turns, to Try **Status:** ✅ Completed (2026-12-27)
+- The owner found it too tricky to keep moving while attacking. This playtest splits the two:
+  pick a command with no clock running, a friend helps, then walk or jump clear of one volley.
+  Behind `?fight=turns` in dev and harness builds; players still get the live fight.
+- Commands are a list on the left that opens a second list to its right, cut from the same
+  paper as the other menus. The hint line describes the picked row.
+- Headless, hopping every ring: critters 3 to 5 rounds, bosses 5 to 9. Bosses ask for about
+  half the live fight's calm, and songs land harder because they cost a whole turn.
+- Assumptions: feelings and refills move on once a round; friends still choose for themselves;
+  the second list may cover friends at the back, never Fae or the critter.
+- Left for when turns replace the live fight: the defeat tip, the live controls and lessons.
+- Evidence: `arena-turns.test.ts`, `turn-fight.spec.ts`, `art/review/turn-fight.jpg`.

@@ -20,6 +20,8 @@ export type ArenaOrder = { delay: number; tag: string; effect: ArenaEffect };
 export type ArenaExtra = {
   song?: { id: string; vfx: string; cost: number; effect: ArenaEffect };
   together?: ArenaEffect | null; orders?: ArenaOrder[]; rescue?: number;
+  /** For fights taken in turns: no new rings or refills, and when the next volley starts. */
+  hush?: boolean; volleyIn?: number | null;
 };
 export type ArenaView = {
   id: string; species: string; calm: number; charge: number; x: number; z: number;
@@ -61,7 +63,9 @@ export type Arena = {
   /** The part of the fight the deck plans around, with what happened on the last tick. */
   sight: () => {
     hearts: number; heartsMax: number; due: number; bubble: number; over: boolean;
-    events: ArenaEvent[];
+    events: ArenaEvent[]; charge: number; sparkle: number;
+    /** Something of Fae's is still in the air, or something of the critter's is. */
+    busy: boolean; ringing: boolean;
   };
   /** Fae twirls the rope and throws it over the critter, or the ring it is popping. */
   lasso: () => void;

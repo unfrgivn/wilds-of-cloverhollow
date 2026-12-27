@@ -11,6 +11,7 @@ import { createCampaignControls } from "./controls";
 import { mountGuide } from "./guide";
 import { sightOf } from "./sight";
 import { mountStageOverlay } from "./stage-overlay";
+import { mountTurnMenu } from "./turn-menu";
 import { createThreeView, type ThreeView } from "./view";
 
 // A build constant, so production drops the hook rather than skipping it.
@@ -48,7 +49,12 @@ export async function mountThreeGame(): Promise<GameSurface> {
   // Before the shared controls: in a fight the cards hear their keys first.
   const deck = mountArenaDeck(root);
   const rig = createCameraRig(); const controls = createCampaignControls(rig);
-  const arena = createArenaBridge(controls.arena, deck.take); const hud = mountArenaHud(root);
+  // Playtest, never in production: `?fight=turns`, and `?foe=<critter>` to start on a fight.
+  const turnMenu = HOOKED && query.get("fight") === "turns" ? mountTurnMenu(root) : null;
+  const arena = createArenaBridge(controls.arena, deck.take, {
+    tapped: turnMenu?.take ?? null, foe: HOOKED ? query.get("foe") : null,
+  });
+  const hud = mountArenaHud(root);
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
   let view: ThreeView | null = null;
@@ -79,7 +85,9 @@ export async function mountThreeGame(): Promise<GameSurface> {
         present: (scene) => { shown = scene; },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null);
-          hud.render(world, state, fight, deck.render(arena.hand(), fight));
+          const lesson = deck.render(arena.hand(), fight);
+          hud.render(world, state, fight,
+            turnMenu === null ? lesson : turnMenu.render(arena.turn()));
         },
       });
       const current = view;
@@ -96,7 +104,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
           puzzles: () => current.active()?.puzzles?.info() ?? null,
           fight: () => arena.view(), height: () => current.height(),
           title: () => current.titleMarks(),
-          hand: () => arena.hand(),
+          hand: () => arena.hand(), turn: () => arena.turn(),
           sight: () => {
             const scene = current.active(); return scene === null ? null : sightOf(scene, camera);
           },

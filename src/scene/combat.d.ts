@@ -9,6 +9,7 @@ export type Combat = {
   rules: ArenaRules; calm: number; hearts: number; charge: number; time: number;
   shots: number; specials: number; hitsTaken: number; sparkle: number; nextPulse: number;
   status: ArenaStatus; pulses: Ring[]; active: boolean;
+  waiting: unknown[]; pending: unknown[]; notes: unknown[]; casting: unknown;
 };
 export const RACCOON: { readonly x: number; readonly z: number; readonly r: number };
 export const LASSO: { readonly cinch: number; readonly hold: number };

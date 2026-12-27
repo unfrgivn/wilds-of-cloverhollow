@@ -259,7 +259,10 @@ export function createArena() {
   }
   // Everything that happened since the last call, for sound and haptics.
   function listen() { const out=heard; heard=[]; return out; }
-  function sight() { const {hearts, heartsMax, due, status} = combatView(combat); return {hearts, heartsMax, due, bubble: status.bubble, over: !combat.active, events: latest}; }
+  function sight() { const {hearts, heartsMax, due, status} = combatView(combat); return {hearts, heartsMax, due, bubble: status.bubble, over: !combat.active, events: latest,
+    charge: combat.charge, sparkle: combat.sparkle,
+    busy: combat.pending.length > 0 || combat.casting !== null || combat.notes.length > 0,
+    ringing: combat.pulses.length > 0 || combat.waiting.length > 0}; }
   function throwLasso() { toss = true; }
   return {get scene() { return stage.scene; }, get indoor() { return stage.indoor; }, start, tick, draw, listen, sight, dash, lasso: throwLasso};
 }

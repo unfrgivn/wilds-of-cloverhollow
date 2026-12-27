@@ -164,6 +164,14 @@ Star Chorus gives one back, and bosses (critters with a `windUp`) get a second w
 at half calm. A win enters the core's `soothed` phase and an empty heart row its
 `rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
 running from an arena fight. Prompts name their target.
+
+**Fights in turns are a playtest.** In the dev and harness builds `?fight=turns` plays any
+fight in turns, and `?foe=<critter>` starts on one; `turn-test.html` on the dev server links to
+both. Players still get the live arena. Fae picks from a list with no clock running (Sing, star
+songs, snacks, flute, lasso, Together!), and songs and snacks open a second list to its right.
+One rested friend then helps, and the critter throws one volley that she only walks or jumps
+clear of. The lasso costs the critter its turn. `arena-turns.ts` decides whose turn it is and
+`combat.js` still holds the rules.
 `node tools/play-check.mjs` plays all of this with real keys.
 
 The world is drawn as wool (`src/wool/`), after the owner approved a playtest of it:

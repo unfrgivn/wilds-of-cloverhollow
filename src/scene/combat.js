@@ -169,7 +169,9 @@ export function combatView(s) {
 // here, so either style works). `song` is what K sings, `together` what it sings
 // when three sparkles are lit, `orders` are effects on their way from a friend,
 // a snack or a helper, and `rescue` is how many hearts a carried tea would give
-// back instead of resting. Returns fresh state, FX events and an outcome.
+// back instead of resting. When a fight is taken in turns, `hush` keeps new rings
+// and refills waiting and `volleyIn` sets the seconds to the next volley.
+// Returns fresh state, FX events and an outcome.
 export function stepCombat(state, dt, player, input = {}) {
   const s = {
     ...state,
@@ -201,10 +203,12 @@ export function stepCombat(state, dt, player, input = {}) {
   s.lastX = px; s.lastZ = pz;
   const giddy = s.status.giddy > 0;
   s.status.held = Math.max(0, s.status.held - step);
-  s.status.sleepy = Math.max(0, s.status.sleepy - step);
-  s.status.giddy = Math.max(0, s.status.giddy - step);
+  const refill = input.hush ? 0 : step;
+  s.status.sleepy = Math.max(0, s.status.sleepy - refill);
+  s.status.giddy = Math.max(0, s.status.giddy - refill);
   s.charge = Math.min(MAX_CHARGE,
-    s.charge + CHARGE.passive * (giddy ? STATUS.giddyStars : 1) * step);
+    s.charge + CHARGE.passive * (giddy ? STATUS.giddyStars : 1) * refill);
+  if (input.volleyIn != null) s.nextPulse = input.volleyIn;
   for (const order of input.orders ?? []) s.pending.push({ ...order });
   for (const order of s.pending) order.delay -= step;
   for (const order of s.pending.filter(o => o.delay <= 0)) {
@@ -300,7 +304,7 @@ export function stepCombat(state, dt, player, input = {}) {
     events.push({ type: 'second-wind', x: RACCOON.x, z: RACCOON.z });
   }
   // A critter in the lasso cannot start anything new.
-  if (!s.pulses.length && !s.waiting.length && s.status.held <= 0) {
+  if (!input.hush && !s.pulses.length && !s.waiting.length && s.status.held <= 0) {
     s.nextPulse -= step;
     if (s.nextPulse <= 0 && s.status.tangled > 0) {
       s.status.tangled -= 1;

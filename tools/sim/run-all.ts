@@ -17,6 +17,9 @@ const root = "tests/sim/scripts";
 const content = loadContent();
 const radius = content.world.tunables.playerRadius;
 const epsilon = 0.01;
+// `run-all.ts 2/3` replays every third script, starting with the second.
+const [part = 1, parts = 1] = (process.argv[2] ?? "1/1").split("/").map(Number);
+let index = 0;
 
 for (const folder of readdirSync(root, { withFileTypes: true })) {
   if (!folder.isDirectory()) throw new Error(`${root}/${folder.name}: expected a fixture folder`);
@@ -24,19 +27,27 @@ for (const folder of readdirSync(root, { withFileTypes: true })) {
   if (fixture === undefined) throw new Error(`${root}/${folder.name}: unknown fixture`);
   const scripts = readdirSync(join(root, folder.name)).filter((file) => file.endsWith(".json"));
   for (const file of scripts) {
+    if (index++ % parts !== part - 1) continue;
     const name = `${folder.name}/${file}`;
     const script = parseScript(JSON.parse(readFileSync(join(root, name), "utf8")), name);
     let state = createState(content.world, fixture);
+    let checked = "";
     for (const segment of script) {
       for (let index = 0; index < segment.ticks; index += 1) {
         state = step(content.world, state, segment.frame).state;
         const room = content.world.areas[state.area];
         if (room === undefined) throw new Error(`${name}: unknown area ${state.area}`);
+        const crossed = areaWithoutOverriddenCrossings(content.world, state, room);
+        // Most ticks move nobody; the same feet on the same floor need no second look.
+        const stance = JSON.stringify([state.area, state.ink, crossed.crossings,
+          state.player, state.party.map(({ x, y }) => [x, y])]);
+        if (stance === checked) continue;
+        checked = stance;
         // Props' current footprints are solid like blockers (spec 6.2).
         const area = sceneryArea(
           content.world,
           state.ink,
-          areaWithoutOverriddenCrossings(content.world, state, room),
+          crossed,
         );
         if (
           !pointInPolygon(state.player, area.walkable) ||

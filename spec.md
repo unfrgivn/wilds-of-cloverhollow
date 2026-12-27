@@ -1475,6 +1475,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   losing a fight and closing a finished Boop-a-Mole round from any hole.
 
 ### 3.3 Gameplay sound, soundtrack, and ambience
+- The plaza fountain has a soft recorded trickle, heard only near it: `fountainNearness` in
+  `src/core/music.ts` gives the volume by distance, and the clip stops out of earshot. It
+  follows the ambience and mute settings.
 - Sound effects, synthesized cozy JRPG soundtrack, and procedural ambience beds
   (still no voice acting, section 13). `src/core/sound.ts` derives a closed set
   of `SoundCue` values from state diffs, and `src/core/music.ts` projects

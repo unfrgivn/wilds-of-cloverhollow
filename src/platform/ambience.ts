@@ -1,12 +1,14 @@
 import type { AmbienceBed } from "../core";
 import { createAmbienceAccents } from "./ambience-accents";
+import { createFountainLayer } from "./fountain-ambience";
 import { AMBIENCE_JOURNAL_FILTER_HZ, AMBIENCE_JOURNAL_GAIN_SCALE,
   AMBIENCE_OPEN_FILTER_HZ } from "./music-mix";
 import { createWeatherAmbienceLayer, type ActiveWeatherKind } from "./weather-ambience";
 export type AmbiencePlayer = {
   setBed: (bed: AmbienceBed) => void; setWeather: (weather: ActiveWeatherKind) => void;
   setMix: (next: { active: boolean; gain: number }) => void;
-  setWarmFilter: (warm: boolean) => void; sync: () => void;
+  setWarmFilter: (warm: boolean) => void; setFountain: (nearness: number) => void;
+  sync: () => void;
 };
 type ActiveBed = {
   bed: Exclude<AmbienceBed, "none">; gain: GainNode; sources: AudioScheduledSourceNode[];
@@ -79,6 +81,7 @@ export function createAmbiencePlayer(
   let mixActive = false, mixGain = 0, lastMasterTarget = -1, warmActive = false;
   let activeBed: ActiveBed | null = null;
   const weatherLayer = createWeatherAmbienceLayer(context, masterGain, getPink);
+  const fountain = createFountainLayer(context, masterGain);
   const {
     playBirdChirp, playWaveShimmer, playHearthCrackle, playEnchantedChime,
     playCaveDrop, playCafeClink, playMountainGust, playArcadeChime,
@@ -212,7 +215,7 @@ export function createAmbiencePlayer(
       lastMasterTarget = targetGain;
       rampParam(masterGain.gain, targetGain, now, 0.2);
     }
-    weatherLayer.sync(mixActive);
+    weatherLayer.sync(mixActive); fountain.sync(canRunAudio());
     if (!canRunBed()) {
       if (activeBed !== null) { stopBed(activeBed, true); activeBed = null; }
       return;
@@ -228,6 +231,7 @@ export function createAmbiencePlayer(
       if (weather === desiredWeather) { weatherLayer.sync(mixActive); return; }
       desiredWeather = weather; weatherLayer.setWeather(weather); sync();
     },
+    setFountain: fountain.setNearness,
     setMix: (next) => { mixActive = next.active; mixGain = next.gain; sync(); },
     setWarmFilter: (warm) => {
       if (warm === warmActive) return;

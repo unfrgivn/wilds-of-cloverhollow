@@ -1,4 +1,5 @@
 import {
+  fountainNearness,
   soundCues, type Battle, type JukeboxTrack, type SoundCue, type SoundtrackState, type State,
   type World,
 } from "../core";
@@ -137,6 +138,7 @@ export function createAudioSync(deps: AudioSyncDeps): AudioSyncController {
         titleOpen: titleOrQaOpen, jukeboxActive: jukeboxTrack !== null, track, duck,
       }));
       sound.setWeather(resolveSoundtrackWeather(state, getCozyWeatherMode(), titleOrQaOpen));
+      sound.setFountain(titleOrQaOpen ? 0 : fountainNearness(state));
       return resolved;
     },
     syncToolChime: (state, overworldFree, paused, activeToolEventId) => toolEventChime.sync(

@@ -21110,3 +21110,10 @@ Follow-up pass, after review of the sheets:
   low, faint breeze that comes and goes. The hiss in the `forest` and `enchanted-shimmer` beds is lower too.
 - Measured on the noise alone: town about 8 dB quieter, about 18 dB above 500 Hz (roughly what
   a phone speaker plays). Not yet heard on a real phone.
+
+## Milestone 682: A Fountain You Hear Up Close
+- The plaza fountain trickles: full at the basin's edge, fading to nothing across
+  the square, and stopped in fights and other areas. CC0 Freesound clip (`art/recipes/fountain-ambience.json`)
+  with the hissy top cut, looped without a seam in Chromium and WebKit.
+- Chosen by measurement (most gurgle, least hiss of four). The owner has yet to approve it by ear.
+- Evidence: `audio-soundtrack.test.ts`; a walk from the fountain to the park in the real game.

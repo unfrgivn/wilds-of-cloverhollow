@@ -13,6 +13,7 @@ import {
   blankInput,
   createCheck,
   createState,
+  fountainNearness,
   HOME_RECORD_AREAS,
   isJukeboxTrack,
   isMysteryCutscene,
@@ -645,6 +646,17 @@ describe("audio preferences, stereo soundstage, phrasing, and visibility resume"
     for (const [hidden, state, expected] of resumeCases) {
       expect(shouldResumeAudioOnVisible(hidden, state)).toBe(expected);
     }
+  });
+
+  it("lets the fountain be heard only near it in the plaza", () => {
+    const plaza = { ...baseState, area: "plaza" };
+    const at = (x: number, y: number, area = "plaza"): number =>
+      fountainNearness({ ...plaza, area, player: { x, y } });
+    expect(at(885, 660)).toBe(1);
+    expect(at(885, 800)).toBeLessThan(at(885, 720));
+    expect(at(885, 800)).toBeGreaterThan(0);
+    expect(at(885, 960)).toBe(0);
+    expect(at(885, 660, "park")).toBe(0);
   });
 
   it("balances VOICE_PAN, shapes phraseDynamics, and spatializes ambiencePan", () => {

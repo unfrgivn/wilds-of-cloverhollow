@@ -41,6 +41,8 @@ in scratch.
 ## Gates (run and report actual output)
 - `just check`: typecheck, unit tests, headless sim.
 - `just e2e`: Playwright end-to-end tests.
+- `just render`: only the specs that draw. CI has no GPU and skips them, so run them
+  here before pushing anything that changes how the game looks (`just e2e` includes them).
 - `just build`: production build; fails if the dev hook leaks into it.
 - `just ios-sim`: from Milestone 4, for milestones touching iOS.
 

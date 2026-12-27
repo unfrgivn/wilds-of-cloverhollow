@@ -14,8 +14,8 @@ concurrency:
 
 # Every job checks out only what runs (sparse): art/ and docs/ stay out.
 # Browser journeys run with drawing off, so they need no GPU and run on Linux.
-# Only the @render specs draw, and software GL is far too slow for the wool
-# shaders, so they run on macOS in render.yml, where a wait for a Mac can't hold this up.
+# The @render specs draw, and software GL is far too slow for the wool shaders, so they
+# run on a developer's Mac (`just render`, or as part of `just e2e`), not here.
 jobs:
   check:
     runs-on: ubuntu-latest

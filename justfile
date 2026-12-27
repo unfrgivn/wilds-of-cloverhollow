@@ -21,6 +21,10 @@ sim:
 e2e *args:
   bun run e2e {{args}}
 
+# Run only the specs that draw. They need a real GPU, so CI leaves them to us.
+render:
+  bun run e2e --project=chromium --grep @render
+
 # Build production and harness bundles and check both hook directions.
 build:
   bun run build

@@ -15,7 +15,7 @@ concurrency:
 # Every job checks out only what runs (sparse): art/ and docs/ stay out.
 # Browser journeys run with drawing off, so they need no GPU and run on Linux.
 # Only the @render specs draw, and software GL is far too slow for the wool
-# shaders, so they have the one macOS job.
+# shaders, so they run on macOS in render.yml, where a wait for a Mac can't hold this up.
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -37,7 +37,7 @@ jobs:
       - run: bun run build
 
   e2e:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     name: e2e ${{ matrix.name }}
     strategy:
@@ -45,22 +45,15 @@ jobs:
       matrix:
         include:
           - name: chromium 1
-            os: ubuntu-latest
             browser: chromium
             args: --project=chromium --grep-invert @render --shard=1/2
           - name: chromium 2
-            os: ubuntu-latest
             browser: chromium
             args: --project=chromium --grep-invert @render --shard=2/2
           # The iOS engine, on the journeys tagged @smoke.
           - name: webkit smoke
-            os: ubuntu-latest
             browser: webkit
             args: --project=webkit --grep-invert @render
-          - name: render
-            os: macos-15
-            browser: chromium
-            args: --project=chromium --grep @render
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,9 +68,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - uses: actions/cache@v4
         with:
-          path: |
-            ~/.cache/ms-playwright
-            ~/Library/Caches/ms-playwright
+          path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('bun.lock') }}
       - if: matrix.browser == 'chromium'
         run: bunx playwright install --only-shell chromium

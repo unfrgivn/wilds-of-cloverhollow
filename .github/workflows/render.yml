@@ -1,0 +1,42 @@
+name: Render
+# The few specs that draw. They need a real GPU, so a Mac, which can take a while to
+# come free: kept apart from CI so its result never waits on one.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "art/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/art/
+            !/docs/
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+      - run: bun install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --only-shell chromium
+      - run: bunx playwright test --project=chromium --grep @render
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

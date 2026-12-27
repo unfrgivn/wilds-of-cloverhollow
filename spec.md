@@ -11945,7 +11945,7 @@ trunks keep its two exits.
   Markdown, and checks out only what runs. A newer push to the same branch
   cancels the run it overtakes (owner, 2026-10-18). Linux runs `check` with
   `build`, the Chromium journeys in two `--shard`s and the WebKit `@smoke`
-  journeys. One macOS job runs `@render`, because software GL can't draw the
+  journeys. A separate macOS workflow, `render.yml`, runs `@render`, because software GL can't draw the
   wool in time. Every job has a timeout.
 - MCP (project `opencode.json`): Chrome DevTools MCP on an isolated Chrome at
   1280x720, MobileBuildMCP for the iOS Simulator, and Xcode MCP

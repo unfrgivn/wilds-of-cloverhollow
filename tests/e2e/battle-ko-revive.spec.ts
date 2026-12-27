@@ -1,4 +1,3 @@
-import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import {
   longFlowTimeout,
@@ -9,7 +8,6 @@ import {
   step,
 } from "./helpers";
 
-const SHOT_DIR = "/private/var/folders/vh/53q4qxpx6jd37xysdw6ngzg40000gn/T/opencode";
 
 const approachFrog = [
   ["ArrowDown", 25],
@@ -109,7 +107,7 @@ test.describe("Battle KO fallen-down pose & Clover Wake-Up Tea revival", () => {
 
   test("renders fallen 0-HP Sue, blocks Recover, and revives her with Wake-Up Tea", async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
@@ -130,9 +128,8 @@ test.describe("Battle KO fallen-down pose & Clover Wake-Up Tea revival", () => {
       expect(fallenInfo.battle.partyPoses.sue).toMatch(/^pose_(sit|shock)$/);
       expect(fallenInfo.battle.partyPoses.maddie).toBe("idle_left");
 
-      mkdirSync(SHOT_DIR, { recursive: true });
       await page.screenshot({
-        path: `${SHOT_DIR}/battle-ko-fallen.jpg`,
+        path: testInfo.outputPath("battle-ko-fallen.jpg"),
         type: "jpeg",
         quality: 90,
       });
@@ -184,7 +181,7 @@ test.describe("Battle KO fallen-down pose & Clover Wake-Up Tea revival", () => {
       expect(revivedInfo.battle.partyPoses.sue).not.toMatch(/^pose_(sit|shock)$/);
 
       await page.screenshot({
-        path: `${SHOT_DIR}/battle-ko-revived.jpg`,
+        path: testInfo.outputPath("battle-ko-revived.jpg"),
         type: "jpeg",
         quality: 90,
       });

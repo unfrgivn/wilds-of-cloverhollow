@@ -331,7 +331,7 @@ test.describe("Audio, Soundtrack, Foley, and Gamepad", () => {
     await expect(page.locator(".sticker-dialogue")).toBeVisible();
 
     // X (2) toggles the Blacklight Lantern in Pinecone Pass (?qa=lantern).
-    await page.goto("./?qa=lantern");
+    await page.goto("./classic.html?qa=lantern");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => window.__cloverhollow?.pause());
     await step(page, 1);

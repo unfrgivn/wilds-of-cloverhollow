@@ -6,7 +6,7 @@ export type PaintLook = {
   sunDir?: { x: number; y: number; z: number };
 };
 
-/** The final draw. Everything on `play.html` reaches the screen through here. */
+/** The final draw. Everything in the 3D game reaches the screen through here. */
 export type RenderPipeline = {
   setLook: (look: PaintLook) => void;
   render: (scene: Scene, camera: PerspectiveCamera) => void;

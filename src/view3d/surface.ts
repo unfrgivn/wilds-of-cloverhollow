@@ -5,6 +5,7 @@ import { createArenaBridge } from "./arena-bridge";
 import { mountArenaHud } from "./arena-hud";
 import { arenaTip } from "./arena-rules";
 import { createCampaignControls } from "./controls";
+import { mountGuide } from "./guide";
 import { createRenderPipeline } from "./render-pipeline";
 import { sightOf } from "./sight";
 import { mountStageOverlay } from "./stage-overlay";
@@ -15,7 +16,7 @@ const MAX_PIXEL_RATIO = 1.75;
 // A build constant, so production drops the hook rather than skipping it.
 const HOOKED = import.meta.env.DEV || import.meta.env.MODE === "harness";
 
-/** Mounts the Three.js canvas, camera and controls that `play.html` runs the shell on. */
+/** Mounts the Three.js canvas, camera and controls that `index.html` runs the shell on. */
 export async function mountThreeGame(): Promise<GameSurface> {
   const root = document.querySelector<HTMLElement>("#app");
   if (root === null) throw new Error("Missing #app root");
@@ -69,7 +70,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
     },
     createView: (world, options) => {
       view = createThreeView(world, {
-        renderer, camera, overlay, rig, arena,
+        renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
         present: (scene, look) => { shown = scene; pipeline.setLook(look); },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null); hud.render(world, state, fight);

@@ -202,7 +202,7 @@ test.describe("overworld traversal and area effects", () => {
     { tag: "@smoke" },
     async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "new-game");
 
@@ -844,7 +844,7 @@ test.describe("overworld traversal and area effects", () => {
 
       // Phone touch 874x402: verify clean clearance against .touch-menu & zero horizontal overflow.
       await page.setViewportSize({ width: 874, height: 402 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await recruitSueOnDock();
 
@@ -972,7 +972,7 @@ test.describe("overworld traversal and area effects", () => {
 
       // 3. Phone touch 874x402 Bedroom: multi-stop bubble clears .touch-menu & HUD (0 overflow).
       await page.setViewportSize({ width: 874, height: 402 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "new-game");
       await hold(page, "ArrowDown", 10);
@@ -1305,7 +1305,7 @@ test.describe("overworld traversal and area effects", () => {
 
       // 3. Phone touch 874x402: all 4 chips wrap cleanly without clipping or HUD/touch overlap.
       await page.setViewportSize({ width: 874, height: 402 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await enterBayFromCottage({ gemFound: false, stickers: ["bay-bluebird"] });
 
@@ -1811,7 +1811,7 @@ test.describe("overworld traversal and area effects", () => {
 
       // 2. Phone touch 874x402: golden chip wraps cleanly with zero HUD/touch overlap.
       await page.setViewportSize({ width: 874, height: 402 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await enterMasteredBay();
       await assertMasteredBanner(874);

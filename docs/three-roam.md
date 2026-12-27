@@ -43,7 +43,7 @@ bun run dev --host 127.0.0.1 --port 5198
 
 Open [the playtest](http://127.0.0.1:5198/roam.html). If 5198 is busy, choose
 another port and substitute it in both the URL and the browser test. The
-production build ships `index.html` and `play.html`, not this prototype.
+production build ships `index.html` (the 3D game), not this prototype.
 
 ## Play the baseline before changing it
 
@@ -139,9 +139,10 @@ for the later route. The page never writes a save slot.
   When adding real props, colliders or rooms, render them from real
   coordinates and verify with the same scripts.
 
-## The full game in 3D (`/play.html`)
+## The full game in 3D (`/`)
 
-This is the page to play and polish. It runs the real shell on `src/view3d/`.
+This is the page to play and polish; `/play.html` redirects here. The earlier PixiJS
+page is `/classic.html`, in development and harness builds only. The game runs the real shell on `src/view3d/`.
 Move with WASD or arrows, Space or Enter to talk, Q/E to orbit outdoors, C for the
 high view, Shift+Q for the QA menu. In a fight hold J to sing, K for a star song (it
 also wins back a heart), Space to hop a ring.
@@ -166,7 +167,7 @@ node play-check.mjs feel      # start and stop times, the cutaway, frame times
 node play-check.mjs areas     # every area loads, draws and lets Fae move
 ```
 
-`just build` puts this page in `dist/` beside `index.html`. A new root scene file
+`just build` puts this page in `dist/` as `index.html`. A new root scene file
 needs a line in the `scene-*` groups in `vite.config.ts`, or it lands in the `play`
 chunk, which has a 500 kB limit.
 

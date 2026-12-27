@@ -99,7 +99,7 @@ import {
   RUNTIME_STORY_ASSET,
   bundledStoryChunks,
   verifyEntryStylesheets,
-  verifyPlayEntry,
+  verifyGameEntries,
   verifySingleEntry,
   verifyRuntimeStoryAsset,
 } from "../../../tools/check-dist";
@@ -287,15 +287,16 @@ describe("Ink runtime and modular story compiler", () => {
       const page = (file: string, ...names: string[]): void =>
         writeFileSync(join(dir, file), css + names.map(script).join(""));
       for (const name of ["game-1", "play-1"]) writeFileSync(join(dir, "assets", `${name}.js`), "");
-      page("index.html", "game-1"); page("play.html", "play-1");
+      page("index.html", "play-1"); page("classic.html", "game-1");
       expect(() => verifySingleEntry(dir, "index.html")).not.toThrow();
-      expect(() => verifyPlayEntry(dir)).not.toThrow();
+      expect(() => verifyGameEntries(dir, true)).not.toThrow();
+      expect(() => verifyGameEntries(dir, false)).toThrow(/leaked into production/);
       page("index.html", "core-engine-1", "main-1");
       expect(() => verifySingleEntry(dir, "index.html")).toThrow(/2 entry scripts/);
-      page("index.html", "vendor-three-1");
-      expect(() => verifyPlayEntry(dir)).toThrow(/must not load 3D/);
-      page("index.html", "game-1"); page("play.html", "play-2");
-      expect(() => verifyPlayEntry(dir)).toThrow(/missing script/);
+      page("index.html", "play-1"); page("classic.html", "vendor-three-1");
+      expect(() => verifyGameEntries(dir, true)).toThrow(/must not load 3D/);
+      page("index.html", "play-2"); page("classic.html", "game-1");
+      expect(() => verifyGameEntries(dir, true)).toThrow(/missing script/);
     });
   });
 });

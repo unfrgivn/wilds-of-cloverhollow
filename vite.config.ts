@@ -63,7 +63,7 @@ export const chunkGroups: ChunkGroup[] = [
     priority: 14,
     includeDependenciesRecursively: false,
   },
-  // The 3D scene files `play.html` draws with, one layer per chunk: each only
+  // The 3D scene files `index.html` draws with, one layer per chunk: each only
   // imports from the ones above it.
   {
     name: "scene-art",
@@ -100,9 +100,10 @@ export const chunkGroups: ChunkGroup[] = [
   },
 ];
 
-const pages: Record<string, string> = { game: "index.html", play: "play.html" };
+// `/` is the 3D game. The PixiJS page it replaced stays for development and tests.
+const pages: Record<string, string> = { play: "index.html" };
 const devPages = {
-  ...pages, gallery: "ui-gallery.html", editor: "area-editor.html", wool: "wool.html",
+  ...pages, game: "classic.html", gallery: "ui-gallery.html", editor: "area-editor.html",
 };
 
 export default defineConfig(({ mode }) => ({
@@ -119,7 +120,7 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === "harness" ? "dist-harness" : "dist",
     // PixiJS 8 is one atomic ~610 kB (176 kB gzip) vendor chunk that cannot be
     // split internally without circular class-extends errors. Three.js is another,
-    // and only `play.html` loads it. All app and content chunks stay below 500 kB.
+    // and `classic.html` never loads it. All app and content chunks stay below 500 kB.
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
       input: mode === "development" || mode === "harness" ? devPages : pages,

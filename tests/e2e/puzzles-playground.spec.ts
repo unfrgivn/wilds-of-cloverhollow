@@ -217,7 +217,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 874, height: 402 });
-    await page.goto("./?touch=1");
+    await page.goto("./classic.html?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await resetPaused(page, "mist");
 
@@ -466,7 +466,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
     try {
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "plaza");
       await page.evaluate(() => {
@@ -804,7 +804,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       const phoneErrors: string[] = [];
       phone.on("pageerror", (error) => phoneErrors.push(error.message));
       try {
-        await phone.goto("./?touch=1");
+        await phone.goto("./classic.html?touch=1");
         await phone.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phone, "island");
         await walkTo(phone, 470, 560);
@@ -969,7 +969,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         const phoneErrors: string[] = [];
         phone.on("pageerror", (error) => phoneErrors.push(error.message));
         try {
-          await phone.goto("./?touch=1");
+          await phone.goto("./classic.html?touch=1");
           await phone.waitForFunction(() => Boolean(window.__cloverhollow));
           await seedPlazaFullPartyAtBench(phone);
           await verifyPlaque(phone, "art/review/m547-rest-plaque-party-874.jpg", true);
@@ -1263,7 +1263,7 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
         const phoneErrors: string[] = [];
         phone.on("pageerror", (error) => phoneErrors.push(error.message));
         try {
-          await phone.goto("./?touch=1");
+          await phone.goto("./classic.html?touch=1");
           await phone.waitForFunction(() => Boolean(window.__cloverhollow));
           await rideMeadowSwingsToSoaring(phone);
           await verifySwingPlaque(

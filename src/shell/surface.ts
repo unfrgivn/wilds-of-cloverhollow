@@ -29,7 +29,7 @@ export type GameSurface = {
 
 export type MountSurface = () => Promise<GameSurface>;
 
-/** Mounts the PixiJS storybook renderer that `index.html` plays on. */
+/** Mounts the PixiJS storybook renderer that `classic.html` plays on. */
 export async function mountPixiGame(): Promise<GameSurface> {
   const app = new Application();
   await mountPixiSurface(app);

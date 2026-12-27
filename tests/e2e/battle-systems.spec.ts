@@ -348,7 +348,7 @@ test.describe("advanced battle systems", () => {
     await expect(page.locator('.battle-status-pill[data-status="sleepy"]')).toBeVisible();
 
     // Verify Charm Pins shop buy, equip, PP budget cap, and Lasso First-Strike statuses.
-    await page.goto("./?qa=flute");
+    await page.goto("./classic.html?qa=flute");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => window.__cloverhollow?.pause());
     await step(page, 2);
@@ -666,7 +666,7 @@ test.describe("advanced battle systems", () => {
 
     // 1. Strategy Bestiary mystery silhouettes & tactical boss cards.
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("./?qa=fountain-frog");
+    await page.goto("./classic.html?qa=fountain-frog");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => window.__cloverhollow?.pause());
     await step(page, 2);
@@ -995,7 +995,7 @@ test.describe("advanced battle systems", () => {
 
     // 2. Phone touch 874x402: verify clean clearance against .touch-menu & .sticker-dialogue.
     await page.setViewportSize({ width: 874, height: 402 });
-    await page.goto("./?touch=1");
+    await page.goto("./classic.html?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await winPlazaBattleToLevel9();
 
@@ -1193,7 +1193,7 @@ test.describe("advanced battle systems", () => {
 
       // 2. Phone touch 874x402: verify zero HUD overlap or viewport clipping.
       await page.setViewportSize({ width: 874, height: 402 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await runRevivalFlow("art/review/m481-wakeup-revival-874.jpg");
 
@@ -1439,7 +1439,7 @@ test.describe("advanced battle systems", () => {
 
       // 2. Phone touch 874x402
       await page.setViewportSize({ width: 874, height: 402 });
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await runTreatTrayFlow(null, true);
 
@@ -1724,7 +1724,7 @@ test.describe("advanced battle systems", () => {
 
         // 2. Phone touch 874x402
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await runAllyTrayFlow("art/review/m586-battle-ally-triage-874.jpg", true);
 
@@ -1948,7 +1948,7 @@ test.describe("advanced battle systems", () => {
 
         // 2. Phone touch 874x402: verify >= 44px touch filter pills & zero horizontal overflow.
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(page, "festival");
         await seedShrineMastery();
@@ -2252,7 +2252,7 @@ test.describe("advanced battle systems", () => {
 
         // 2. Phone touch 874x402: verify zero overlap and zero horizontal overflow.
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await launchMrPipThreeStarEncore();
         await verifyEncorePill(
@@ -2439,7 +2439,7 @@ test.describe("advanced battle systems", () => {
 
         // 2. Phone touch 874x402
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyTogetherFlow(
           874,
@@ -3186,7 +3186,7 @@ test.describe("advanced battle systems", () => {
         await verifyMrPipPhase2(1280, 720, "art/review/m577-boss-phase2-rhythm-1280.jpg", false);
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyMrPipPhase2(874, 402, "art/review/m577-boss-phase2-rhythm-874.jpg", true);
 
@@ -3309,7 +3309,7 @@ test.describe("advanced battle systems", () => {
 
         // 2. Phone touch 874x402.
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyPeekSky(874, 402, "art/review/m578-battle-peek-sky-874.jpg", true);
 
@@ -3451,7 +3451,7 @@ test.describe("advanced battle systems", () => {
         await verifySkillMpPill(1280, 720, "art/review/m584-battle-skill-mp-1280.jpg", false);
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifySkillMpPill(874, 402, "art/review/m584-battle-skill-mp-874.jpg", true);
 
@@ -3618,7 +3618,7 @@ test.describe("advanced battle systems", () => {
         await verifyCloverShield(1280, 720, null, false);
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyCloverShield(874, 402, "art/review/m591-battle-popups-stack-874.jpg", true);
 
@@ -3836,7 +3836,7 @@ test.describe("advanced battle systems", () => {
         await verifyOverflow(1280, 720, "art/review/m607-battle-pins-overflow-1280.jpg", false);
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyOverflow(874, 402, "art/review/m607-battle-pins-overflow-874.jpg", true);
 
@@ -3987,7 +3987,7 @@ test.describe("advanced battle systems", () => {
         await verifyTogetherCutin(1280, 720, "art/review/m613-together-cutin-1280.jpg", false);
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyTogetherCutin(874, 402, "art/review/m613-together-cutin-874.jpg", true);
 
@@ -4142,7 +4142,7 @@ test.describe("advanced battle systems", () => {
         await verifyToolAssistCutins(1280, 720, "art/review/m615-assist-cutin-1280.jpg", false);
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await verifyToolAssistCutins(874, 402, "art/review/m615-assist-cutin-874.jpg", true);
 
@@ -4361,7 +4361,7 @@ test.describe("advanced battle systems", () => {
         );
 
         await page.setViewportSize({ width: 874, height: 402 });
-        await page.goto("./?touch=1");
+        await page.goto("./classic.html?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await clearThreeStarMrPip(
           874,

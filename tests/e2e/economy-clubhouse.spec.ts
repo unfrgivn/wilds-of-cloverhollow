@@ -113,7 +113,7 @@ async function walkSafe(page: Page, axis: "x" | "y", target: number): Promise<vo
 test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
   test("Plaza bakery and specialty treat purchases work in battle", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("./?qa=arcade");
+    await page.goto("./classic.html?qa=arcade");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => window.__cloverhollow?.pause());
     await step(page, 2);
@@ -610,7 +610,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "clubhouse");
         await patchState(
@@ -912,7 +912,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "clubhouse");
         await patchState(
@@ -1188,7 +1188,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "clubhouse");
         await patchState(
@@ -1399,7 +1399,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "clubhouse");
         await patchState(

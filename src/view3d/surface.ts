@@ -71,7 +71,8 @@ export async function mountThreeGame(): Promise<GameSurface> {
     createView: (world) => {
       loaded = world;
       view = createThreeView(world, {
-        renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
+        renderer: skipDraw ? null : renderer, camera, overlay, rig, arena,
+        guide: mountGuide(root, world),
         present: (scene) => { shown = scene; },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null); hud.render(world, state, fight);

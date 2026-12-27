@@ -32,7 +32,8 @@ import type { StageOverlay } from "./stage-overlay";
 const HOP_TICKS = 36;
 const REVEAL_MS = 900;
 export type ViewHost = {
-  renderer: WebGLRenderer; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
+  /** Null when nothing is drawn (`?no-render`): no sight maps, no shader compiles. */
+  renderer: WebGLRenderer | null; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
   arena: ArenaBridge; present: (scene: Scene) => void;
   onArena: (view: ArenaView | null, state: State) => void;
   guide: Guide;
@@ -151,7 +152,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       const area = world.areas[areaId];
       if (area === undefined) return;
       const scene = scenes.open(area);
-      if (live !== scene) { host.renderer.compile(scene.stage.scene, camera); live = scene; }
+      if (live !== scene) { host.renderer?.compile(scene.stage.scene, camera); live = scene; }
       view.resetCamera();
     },
     triggerPet: (id, tick) => { pet = { id, startTick: tick }; },

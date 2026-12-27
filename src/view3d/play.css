@@ -13,15 +13,31 @@
   clip-path: polygon(5vw 0, 100% 0, calc(100% - 5vw) 100%, 0 100%);
   pointer-events: none;
 }
-/* The clover turns up only if the next place keeps Fae waiting. */
-.stage-paper.is-waiting::after {
+/* Fae and Maddie walk on the paper only if the next place keeps them waiting: the loader's
+   walk again, the same size and in the same spot (index.html). */
+.stage-walk {
+  display: none;
+  position: absolute;
+  top: calc(50% - 11vmax);
+  left: calc(50% - 11vmax);
+  width: 22vmax;
+  height: 22vmax;
+  overflow: hidden;
+}
+.stage-paper.is-waiting .stage-walk { display: block; animation: stage-wait 240ms 500ms ease-out both; }
+.stage-walk::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: url("/assets/ui/boot/clover.webp") center / 12vmax no-repeat;
-  animation: stage-wait 240ms 500ms ease-out both;
+  inset: 0 auto 0 0;
+  width: 1000%;
+  background: url("/assets/ui/boot/walk.webp") 0 0 / 100% 100%;
+  will-change: transform;
+  animation: stage-walk 800ms steps(10) infinite;
 }
 @keyframes stage-wait { from { opacity: 0; } }
+@keyframes stage-walk { to { transform: translateX(-100%); } }
+:root[data-reduced-motion="on"] .stage-walk::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stage-walk::before { animation: none; } }
 .stage-bar { height: 0; background: #2b1b3d; }
 .stage-bar-top { top: 0; }
 .stage-bar-bottom { bottom: 0; }

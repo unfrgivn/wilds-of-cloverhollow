@@ -19,10 +19,25 @@ describe("launch art", () => {
     expect(splash).toEqual({ width: 2732, height: 2732, colorType: OPAQUE_RGB });
   });
 
-  it("carries the launch picture's paper and clover size on to the page", () => {
+  it("walks the loader and the waiting paper through one light strip of frames", () => {
+    const strip = readFileSync("public/assets/ui/boot/walk.webp");
+    const frames = Number(/const FRAMES = (\d+)/.exec(text("tools/art/wool-brand/bake.ts"))?.[1]);
+    expect(text("tools/art/wool-brand/emblem.js")).toContain(`const WALK = ${frames};`);
+    for (const page of ["index.html", "src/view3d/play.css"]) {
+      expect(text(page)).toContain("/assets/ui/boot/walk.webp");
+      expect(text(page)).toContain(`steps(${frames})`);
+      expect(text(page)).toContain(`width: ${frames}00%`);
+    }
+    // An extended WebP keeps its canvas in the VP8X chunk; it is tagged like the launch picture.
+    expect(strip.readUIntLE(24, 3) + 1).toBe((strip.readUIntLE(27, 3) + 1) * frames);
+    expect(strip.includes("ICCP")).toBe(true);
+    expect(strip.length).toBeLessThan(160 * 1024);
+  });
+
+  it("carries the launch picture's paper and emblem size on to the page", () => {
     const bake = text("tools/art/wool-brand/bake.ts");
     const plum = /const PLUM = "(#[0-9a-f]{6})"/.exec(bake)?.[1] ?? "missing";
-    const share = Number(/const CLOVER_SHARE = ([\d.]+)/.exec(bake)?.[1]);
+    const share = Number(/const EMBLEM_SHARE = ([\d.]+)/.exec(bake)?.[1]);
     for (const page of ["index.html"]) {
       const html = text(page);
       expect(html).toContain(`name="theme-color" content="${plum}"`);

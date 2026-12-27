@@ -21061,3 +21061,17 @@ Follow-up pass, after review of the sheets:
   moved so nothing crosses a talking spot or steals its prompt.
 - Assumption: the walking stick can still overlap signs and pets at the foot of the
   screen, as it must sit somewhere.
+
+## Milestone 676: Fae and Maddie Emblem
+- The owner chose Fae and Maddie over the felt clover. The app icon, launch picture,
+  boot loader and page icons are rebuilt by `tools/art/wool-brand/bake.ts`.
+- The icon is the two close up, Maddie in front and a step below so Fae keeps both eyes
+  and Maddie both ears. The launch picture and loader show both whole, because a bust
+  ends in a flat slice on plain plum.
+- The loader and the waiting paper walk: ten baked frames stepped by `transform`, so a
+  busy main thread doesn't stop them. The launch picture is the first frame.
+- Production build, CPU slowed 4x: all ten frames drew during a 4.4 s main-thread
+  block. Title at 6664 ms before and 6652 ms after. Loader art 81 KB before, 122 KB after.
+- The manifest no longer offers the full-bleed icon as `maskable`, which would crop faces.
+- The clover stays wherever it belongs to the story and world.
+- Evidence: `launch-art.test.ts`, `art/review/icon-fae-maddie.jpg`, a simulator launch. `just render` not run.

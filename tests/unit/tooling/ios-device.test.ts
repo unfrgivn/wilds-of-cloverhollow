@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type Device, devicePlan, deviceReach, pickDevice, signingTeamId } from "../../../tools/ios/device";
+import {
+  type Device,
+  devicePlan,
+  deviceReach,
+  pickDevice,
+  signingTeamId,
+} from "../../../tools/ios/device";
 
 const production = {
   mode: "production",
@@ -80,6 +86,7 @@ describe("iOS device choice", () => {
   });
 
   it("never swaps in another device for a named one it can't reach", () => {
-    expect(() => pickDevice([phone, away], "Away")).toThrow(/matching "Away".*Away \(unavailable\)/);
+    expect(() => pickDevice([phone, away], "Away"))
+      .toThrow(/matching "Away".*Away \(unavailable\)/);
   });
 });

@@ -4,7 +4,7 @@ import { createTitleContinueMeta, type TitleContinueMeta } from "./title-continu
 export type { TitleContinueMeta };
 export type TitleChoiceId = "continue" | "new-game" | "confirm-yes" | "confirm-no";
 export type TitleBookmarksTriggerView = {
-  activeSlot: 1 | 2 | 3; occupiedSlots: readonly [boolean, boolean, boolean];
+  activeSlot: 1 | 2 | 3;
   inputMode?: "keyboard" | "gamepad"; touchActive?: boolean;
 };
 export type TitleView = {
@@ -16,52 +16,7 @@ export type TitleView = {
 };
 type Option = { id: TitleChoiceId; button: HTMLButtonElement };
 const svgNamespace = "http://www.w3.org/2000/svg";
-// A four-leaf clover sprig for the upper-right corner of the wordmark plate.
-function cloverIcon(): SVGSVGElement {
-  const icon = document.createElementNS(svgNamespace, "svg");
-  icon.setAttribute("class", "title-clover"); icon.setAttribute("viewBox", "0 0 40 44");
-  icon.setAttribute("aria-hidden", "true");
-  for (const [x = 0, y = 0] of [[20, 11], [29, 20], [20, 29], [11, 20]]) {
-    const leaf = document.createElementNS(svgNamespace, "circle");
-    leaf.setAttribute("class", "title-clover-leaf"); leaf.setAttribute("cx", String(x));
-    leaf.setAttribute("cy", String(y)); leaf.setAttribute("r", "8"); icon.append(leaf);
-  }
-  const stem = document.createElementNS(svgNamespace, "path");
-  stem.setAttribute("class", "title-clover-stem");
-  stem.setAttribute("d", "M20 21 C21 30 25 37 31 42"); icon.append(stem);
-  return icon;
-}
-// A storybook wildflower and leaf sprig for the bottom-left corner of the plate.
-function blossomIcon(): SVGSVGElement {
-  const icon = document.createElementNS(svgNamespace, "svg");
-  icon.setAttribute("class", "title-blossom"); icon.setAttribute("viewBox", "0 0 42 40");
-  icon.setAttribute("aria-hidden", "true");
-  const stem = document.createElementNS(svgNamespace, "path");
-  stem.setAttribute("class", "title-blossom-stem");
-  stem.setAttribute("d", "M29 14 C23 20 15 24 7 29"); icon.append(stem);
-  const leaves: readonly [number, number, number, number, string][] = [
-    [28, 24, 7, 4.4, "rotate(-24 28 24)"], [15, 13, 6.5, 4, "rotate(34 15 13)"],
-  ];
-  for (const [cx, cy, rx, ry, transform] of leaves) {
-    const leaf = document.createElementNS(svgNamespace, "ellipse");
-    leaf.setAttribute("class", "title-blossom-leaf"); leaf.setAttribute("cx", String(cx));
-    leaf.setAttribute("cy", String(cy)); leaf.setAttribute("rx", String(rx));
-    leaf.setAttribute("ry", String(ry)); leaf.setAttribute("transform", transform);
-    icon.append(leaf);
-  }
-  const petals: readonly [number, number][] = [
-    [19, 15.8], [24.9, 20.1], [22.6, 27], [15.4, 27], [13.1, 20.1],
-  ];
-  for (const [cx, cy] of petals) {
-    const petal = document.createElementNS(svgNamespace, "circle");
-    petal.setAttribute("class", "title-blossom-petal"); petal.setAttribute("cx", String(cx));
-    petal.setAttribute("cy", String(cy)); petal.setAttribute("r", "5.2"); icon.append(petal);
-  }
-  const center = document.createElementNS(svgNamespace, "circle");
-  center.setAttribute("class", "title-blossom-center"); center.setAttribute("cx", "19");
-  center.setAttribute("cy", "22"); center.setAttribute("r", "4.2"); icon.append(center);
-  return icon;
-}
+
 // A mini pastel ribbon bookmark icon for the Save Slots trigger button.
 function bookmarkRibbonIcon(): SVGSVGElement {
   const icon = document.createElementNS(svgNamespace, "svg");
@@ -90,16 +45,21 @@ function optionButton(className: string, id: TitleChoiceId, label: string,
 }
 export function createTitleScreen(root: HTMLElement): {
   render: (view: TitleView) => void; onChoose: (callback: (id: TitleChoiceId) => void) => void;
-  onQa: (callback: () => void) => void; onOpenBookmarks: (callback: () => void) => void;
+  onQa: (callback: () => void) => void;
+  /** A tap or click on the picture itself, never on a button. */
+  onPoke: (callback: (x: number, y: number) => void) => void;
+  onOpenBookmarks: (callback: () => void) => void;
   focusBookmarksTrigger: () => void;
 } {
   let choose: (id: TitleChoiceId) => void = () => undefined;
   let qa: () => void = () => undefined;
   let openBookmarks: () => void = () => undefined;
+  let poke: (x: number, y: number) => void = () => undefined;
   const chooseLater = (id: TitleChoiceId): void => choose(id);
   const screen = element("main", "title-screen");
   screen.hidden = true;
-  const plate = element("div", "title-plate");
+  // The name itself is sewn in the picture behind. This heading lies over it, for
+  // screen readers and for the long press.
   const logo = element("h1", "title-logo");
   logo.textContent = "Wilds of Cloverhollow";
   // A long press on the logo opens the QA library. The timer opens it with the
@@ -123,7 +83,6 @@ export function createTitleScreen(root: HTMLElement): {
     if (held) qa();
   });
   logo.addEventListener("pointerleave", endPress);
-  plate.append(logo, cloverIcon(), blossomIcon());
   const options = element("div", "title-options");
   options.setAttribute("role", "listbox");
   options.setAttribute("aria-label", "Start");
@@ -141,21 +100,19 @@ export function createTitleScreen(root: HTMLElement): {
   bookmarksButton.hidden = true;
   bookmarksButton.dataset.slot = "1";
   const bookmarksLabel = element("span", "title-bookmarks-label");
-  bookmarksLabel.textContent = "Bookmark 1 · Save Slots";
-  const bookmarksDots = element("span", "title-bookmarks-dots");
-  bookmarksDots.setAttribute("aria-hidden", "true");
-  const dotSlots: readonly (1 | 2 | 3)[] = [1, 2, 3];
-  const bookmarkDots = dotSlots.map((slot) => {
-    const dot = element("span", "title-bookmarks-dot", bookmarksDots);
-    dot.dataset.slot = String(slot);
-    return dot;
-  });
+  element("span", "title-bookmarks-name", bookmarksLabel).textContent = "Save slots";
+  const bookmarksSlot = element("span", "title-bookmarks-slot", bookmarksLabel);
+  bookmarksSlot.textContent = "Bookmark 1";
   const bookmarksKey = element("span", "title-bookmarks-key");
   bookmarksKey.setAttribute("aria-hidden", "true");
   bookmarksKey.textContent = "B";
-  bookmarksButton.append(bookmarkRibbonIcon(), bookmarksLabel, bookmarksDots, bookmarksKey);
+  bookmarksButton.append(bookmarkRibbonIcon(), bookmarksLabel, bookmarksKey);
   bookmarksButton.addEventListener("click", () => openBookmarks());
-  screen.append(plate, options, bookmarksButton);
+  screen.append(logo, options, bookmarksButton);
+  screen.addEventListener("pointerdown", (event) => {
+    if ((event.target === screen || event.target === logo) && event.button === 0)
+      poke(event.clientX, event.clientY);
+  });
   const confirm = element("section", "title-confirm");
   confirm.hidden = true;
   confirm.setAttribute("role", "alertdialog");
@@ -183,6 +140,7 @@ export function createTitleScreen(root: HTMLElement): {
   return {
     onChoose: (callback) => { choose = callback; },
     onQa: (callback) => { qa = callback; },
+    onPoke: (callback) => { poke = callback; },
     onOpenBookmarks: (callback) => { openBookmarks = callback; },
     focusBookmarksTrigger: () => {
       if (!bookmarksButton.hidden && bookmarksButton.isConnected) {
@@ -213,9 +171,7 @@ export function createTitleScreen(root: HTMLElement): {
       const mode = bm.inputMode ?? "keyboard";
       const touch = bm.touchActive === true;
       const hiddenByConfirm = view.mode === "confirm";
-      const sig =
-        `${bm.activeSlot}|${bm.occupiedSlots.join(",")}|${mode}|${touch ? 1 : 0}|` +
-        `${hiddenByConfirm ? 1 : 0}`;
+      const sig = `${bm.activeSlot}|${mode}|${touch ? 1 : 0}|${hiddenByConfirm ? 1 : 0}`;
       if (sig === lastBookmarksSig) return;
       lastBookmarksSig = sig;
       bookmarksButton.hidden = false;
@@ -224,14 +180,9 @@ export function createTitleScreen(root: HTMLElement): {
       setAttribute(bookmarksButton, "title",
         `Open Storybook Save Bookmarks (${mode === "gamepad" ? "Y" : "B"})`);
       bookmarksButton.tabIndex = hiddenByConfirm ? -1 : 0;
-      setText(bookmarksLabel, `Bookmark ${bm.activeSlot} · Save Slots`);
-      bookmarkDots.forEach((dot, idx) => {
-        const slot = dotSlots[idx] ?? 1;
-        dot.classList.toggle("is-filled", bm.occupiedSlots[idx] === true);
-        dot.classList.toggle("is-active", slot === bm.activeSlot);
-      });
-      bookmarksKey.hidden = touch;
-      if (!touch) setText(bookmarksKey, mode === "gamepad" ? "Y" : "B");
+      setText(bookmarksSlot, `Bookmark ${bm.activeSlot}`);
+      // Only a keyboard has a key to name.
+      bookmarksKey.hidden = touch || mode !== "keyboard";
     },
   };
 }

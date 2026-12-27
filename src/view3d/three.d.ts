@@ -19,7 +19,7 @@ declare module "three" {
     sub(other: Vector3): this; normalize(): this;
     length(): number;
     lerp(to: Vector3, amount: number): this;
-    project(camera: Camera): this;
+    project(camera: Camera): this; unproject(camera: Camera): this;
     applyMatrix4(matrix: Matrix4): this;
   }
   export class Euler { x: number; y: number; z: number;
@@ -113,6 +113,9 @@ declare module "three" {
   export class PerspectiveCamera extends Camera {
     constructor(fov: number, aspect: number, near: number, far: number);
     zoom: number; fov: number; aspect: number; near: number; far: number;
+    setViewOffset(fullWidth: number, fullHeight: number, x: number, y: number,
+      width: number, height: number): void;
+    clearViewOffset(): void;
     updateProjectionMatrix(): void;
     view: { enabled: boolean } | null;
     setViewOffset(fullWidth: number, fullHeight: number, x: number, y: number,

@@ -35,83 +35,13 @@
   [class^="save-bookmarks-"][class$="-title"], [class$="-toast-title"], .encore-title,
   .encore-spotlight-title, .encore-victory-title, .encore-boss-name, .discovery-title,
   .flute-wheel-title, .map-fs-title, .battle-reward-title, .battle-reward-name,
-  .travel-title, .credits-title, .title-logo, .title-option, .title-confirm-button,
+  .travel-title, .credits-title, .title-option, .title-confirm-button,
   .area-banner-title) {
   font-family: var(--pop-title);
   font-weight: 400;
   letter-spacing: 0.01em;
 }
 :root[data-view="3d"] .journal-heading { font-size: 20px; text-transform: capitalize; }
-
-/* ---- Title ---- */
-:root[data-view="3d"] .title-screen {
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: calc(34px + var(--safe-top)) 44px calc(34px + var(--safe-bottom)) calc(46px + var(--safe-left));
-  background: linear-gradient(90deg, #14122ec4 0%, #14122e80 32%, #14122e00 62%);
-}
-:root[data-view="3d"] .title-plate {
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  box-shadow: none;
-  transform: rotate(-3deg);
-  transform-origin: 0 50%;
-}
-:root[data-view="3d"] .title-plate > :not(.title-logo),
-:root[data-view="3d"] .title-plate::after { display: none; }
-:root[data-view="3d"] .title-logo {
-  width: min-content;
-  color: var(--pop-paper);
-  font-size: 74px;
-  line-height: 0.92;
-  text-align: left;
-  text-shadow: 0 5px 0 var(--pop-red), 0 10px 0 #2b1b3d99;
-  white-space: normal;
-}
-:root[data-view="3d"] :is(.title-option, .title-confirm-button) {
-  border: 0;
-  outline: 0;
-  background: var(--pop-plum);
-  box-shadow: 0 5px 0 #2b1b3d80;
-  color: #fff;
-  text-align: left;
-  font-size: 21px;
-}
-:root[data-view="3d"] .title-option { padding: 9px 22px; }
-:root[data-view="3d"] .title-confirm-button { padding: 8px 18px; font-size: 17px; text-align: center; }
-:root[data-view="3d"] :is(.title-option, .title-confirm-button)[aria-selected="true"] {
-  background: var(--pop-red);
-  box-shadow: 0 5px 0 #2b1b3d80;
-  transform: rotate(-1.2deg) scale(1.03);
-}
-:root[data-view="3d"] :is(.title-option, .title-confirm-button)[aria-selected="true"]::before { display: none; }
-:root[data-view="3d"] .title-option-detail { color: #fff; font-family: var(--pop-body); }
-:root[data-view="3d"] .title-options { width: 270px; }
-:root[data-view="3d"] .title-bookmarks-btn {
-  --sticker-ink: #2b1b3d;
-  width: 270px;
-  justify-content: flex-start;
-  padding: 6px 16px;
-  border: 0;
-  outline: 0;
-  background: var(--pop-plum);
-  box-shadow: 0 5px 0 #2b1b3d80;
-  color: #fff;
-}
-:root[data-view="3d"] .title-bookmarks-dot { width: 11px; height: 11px; background: #ffffff4d; }
-:root[data-view="3d"] .title-bookmarks-dot.is-active { box-shadow: 0 0 0 2px #fff; }
-@media (hover: hover) and (pointer: fine) {
-  :root[data-view="3d"] .title-bookmarks-btn:hover { background: #56408a; }
-}
-:root[data-view="3d"] .title-bookmarks-key { margin-left: auto; }
-:root[data-view="3d"] .title-confirm { background: var(--menu-shade); }
-@media (max-height: 500px) {
-  :root[data-view="3d"] .title-screen { padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(18px + var(--safe-bottom)); }
-  :root[data-view="3d"] .title-logo { font-size: 58px; }
-}
 
 /* ---- Journal: a plum cover holding two loose sheets ---- */
 :root[data-view="3d"] .journal-book {
@@ -328,7 +258,6 @@
 
 /* ---- Save slots, the dream shrine and album pop-ups ---- */
 :root[data-view="3d"] :is(.save-bookmarks-head, .encore-head) { box-sizing: border-box; padding: 6px 6px 6px 14px; background: var(--pop-plum); }
-:root[data-view="3d"] .title-bookmarks-btn { width: 300px; }
 :root[data-view="3d"] .encore-shrine { background: var(--menu-shade); }
 :root[data-view="3d"] .encore-shelf-bar { position: static; box-shadow: none; background: var(--card); }
 :root[data-view="3d"] .encore-shelf-pips { flex-wrap: nowrap; }

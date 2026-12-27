@@ -12,6 +12,7 @@ interface Window {
     fight: () => import("../scene/story-arena.js").ArenaView | null;
     hand: () => import("./arena-bridge").Hand | null;
     height: () => number;
+    title: () => import("./title-view").TitleMarks | null;
     sight: () => { hidden: number; by: string[] } | null;
     marks: () => { missing: string[]; at: Record<string, { x: number; y: number; z: number }> }
       | null;

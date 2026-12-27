@@ -56,6 +56,12 @@
         background: #3b2a63;
         color: #fffaf0;
         font: 400 clamp(20px, 2.6vmax, 44px) / 1 "Lilita One", "Trebuchet MS", sans-serif;
+        transition: opacity 250ms ease-in-out;
+      }
+
+      #boot-loader.is-leaving {
+        opacity: 0;
+        pointer-events: none;
       }
 
       /* 17vmax is the clover's share of the iOS launch picture (tools/art/wool-brand/bake.ts). */

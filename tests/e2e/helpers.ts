@@ -9,9 +9,9 @@ export async function boot(page: Page, query = ""): Promise<void> {
 }
 
 export async function ready(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    window.__cloverhollow !== undefined && window.__play3d?.area() !== undefined &&
-    window.__play3d.area() !== null);
+  // A drawn title has no room behind it until play starts.
+  await page.waitForFunction(() => window.__cloverhollow !== undefined &&
+    (typeof window.__play3d?.area() === "string" || (window.__play3d?.title() ?? null) !== null));
 }
 
 export async function reset(page: Page, fixture: string): Promise<void> {

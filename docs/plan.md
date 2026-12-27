@@ -21002,6 +21002,35 @@ Sound follow-ups from Milestone 37:
   `arena-moves.spec.ts` in Chromium and WebKit, and
   `art/review/arena-moves-*.jpg`.
 
+## Milestone 674: The Yarn Title and Softer Transitions
+- The yarn title is back with our own spin: "Cloverhollow" in yarn under a
+  "Wilds of" felt tag, the village lit on the hill, felt-patch menu.
+- Surprises on the title: tap or click Maddie (purr, hop, hearts), a letter or
+  the tag (hop, wobble, note), the four-leaf clover in the grass (it rises and
+  spins); wait 16 quiet seconds for the Fountain Frog (tap to send it down);
+  return with Sue or Jordan in the party and they wave; follow the thread from
+  the yarn ball to the last letter.
+- Transitions: title to play goes through the paper door; the boot loader fades;
+  the launch picture is tagged sRGB, which ends the plum shift at launch.
+- Travel cards rebaked: one golden evening, Fae and Maddie aboard, knitted
+  mountains, a rowboat in the water with oars. App icon checked at 120, 80, 58
+  and 40 px and kept. The ending postcard is a morning on purpose and is kept.
+- Second pass: the thread is the tail of the last stroke, "Wilds of" is a
+  knitted patch in one lockup with the name, dusk light, the village on its own
+  hillock with a lane, bigger Fae and Maddie, matching menu buttons, clearer
+  riders on the bus cards.
+- Load: the room is no longer built at boot when the title shows; it is built
+  when play starts, behind the closed paper (the room builders cannot be
+  paused, so none of it is built behind the title). Desktop, title shown:
+  New game 1.74 to 1.91 s, Continue 3.17 to 1.95 s. Press to room visible:
+  New game 0.16 to 0.88 s, Continue 0.16 to 1.65 s.
+- Assumptions: eggs are not saved; the fight and HUD one-frame settling seen
+  while filming is left to the touch and HUD work.
+- Evidence: `title-frame.test.ts`, the title journeys in `render.spec.ts`,
+  `art/review/title-before-after.jpg`, `title-easter-eggs.jpg`,
+  `wool-travel-cards-*.jpg`, `ios-launch-to-title.jpg`,
+  `title-to-play-frames.jpg`, `app-icon-small-sizes.jpg`.
+
 ## Milestone 675: Clearer Fights, Thumb Controls and Icons
 - Fights frame themselves so the party and warning rings stay clear of the banner,
   cards and thumb controls (small phones zoom to about 0.6 to 0.7). Cards are

@@ -71,7 +71,7 @@ export function createTitleContinueMeta(): {
       root.hidden = false;
       portraitsHost.replaceChildren(
         createPortraitMedallionStack(meta.partyCastIds, "happy", {
-          size: 22, className: "title-continue-portraits",
+          size: 26, className: "title-continue-portraits",
         }),
       );
       const slotTip = `Active save: Bookmark ${meta.slot}`;

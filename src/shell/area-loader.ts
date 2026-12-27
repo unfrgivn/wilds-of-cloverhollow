@@ -222,6 +222,7 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
 /** Preloads permanent core sheets, map centres, and the initial area media before first render. */
 export async function warmInitialArea(
   world: World, state: State, view: GameView, assets: ReturnType<typeof createShellAssets>,
+  buildRoom: boolean,
 ) {
   const partyCommands: Record<string, string | null> = Object.fromEntries(
     Object.entries(world.party).map(([id, member]) => [id, member.command?.id ?? null]),
@@ -229,7 +230,8 @@ export async function warmInitialArea(
   const area = world.areas[state.area];
   if (area === undefined) throw new Error("Missing initial area");
   const [mapCentres] = await Promise.all([
-    assets.loadMapCentres(), assets.preloadCoreAtlasMeta(), view.setArea(area.id),
+    assets.loadMapCentres(), assets.preloadCoreAtlasMeta(),
+    buildRoom ? view.setArea(area.id) : Promise.resolve(),
     assets.warmAreaMedia(area), assets.warmJournalAssets(state), assets.warmBootBattleAtlases(),
   ]);
   return { mapCentres, partyCommands };

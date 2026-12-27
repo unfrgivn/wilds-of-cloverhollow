@@ -28,6 +28,8 @@ import { createProjector } from "./projector";
 import { buildRenderInfo } from "./render-info";
 import { chatterOnScreen, noticesOnScreen, promptOnScreen } from "./screen-marks";
 import type { StageOverlay } from "./stage-overlay";
+import { createTitleStage } from "./title-stage";
+import type { Egg, TitleMarks } from "./title-view";
 
 const HOP_TICKS = 36;
 const REVEAL_MS = 900;
@@ -43,12 +45,21 @@ export type ThreeView = GameView & {
   /** Fae hops on `leap`, or when the action key has nothing else to do. It is only for show. */
   hop: (input: ActionFrame, state: State, leap: boolean) => void;
   height: () => number;
+  /** Null once the title picture is gone. */
+  titleMarks: () => TitleMarks | null;
+  pokeTitle: (x: number, y: number) => Egg | null;
 };
 
 /** Draws the campaign in 3D behind the shell's unchanged DOM interface. */
 export function createThreeView(world: World, host: ViewHost): ThreeView {
   const { camera, overlay, rig, arena } = host;
   const scenes = createSceneCache(world, host.renderer);
+  const titles = createTitleStage({ camera, overlay, canDraw: () => host.renderer !== null,
+    roomIsUp: (state) => live?.area.id === state.area,
+    present: (scene, state) => {
+      host.guide.render(null, state.player, 0); host.onArena(null, state); host.present(scene);
+    },
+    release: () => { view.resetCamera(); camera.zoom = 1; camera.updateProjectionMatrix(); } });
   const projector = createProjector(camera); const balloon = createBalloon(world, camera);
   const npcLife = new NpcLifeController(world);
   let live: AreaScene | null = null; let photoMode = false;
@@ -141,6 +152,9 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   };
 
   const view: ThreeView = {
+    showTitle: (shown, friends) => { titles.show(shown, friends); },
+    pokeTitle: (x, y) => titles.poke(x, y),
+    titleMarks: () => titles.marks(),
     active: () => live, height: () => jump.height().y,
     hop: (input, state, leap) => {
       if (!leap && (!input.confirm || state.previousInput.confirm)) return;
@@ -148,9 +162,11 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       if (state.playground?.active !== undefined) return;
       if (leap || !view.promptView(state, true).visible) jump.start();
     },
+    drawsTitle: () => host.renderer !== null,
     setArea: async (areaId) => {
       const area = world.areas[areaId];
       if (area === undefined) return;
+      await titles.covered();
       const scene = scenes.open(area);
       if (live !== scene) { host.renderer?.compile(scene.stage.scene, camera); live = scene; }
       view.resetCamera();
@@ -182,13 +198,16 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       const passed = paused ? (state.tick - lastTick) / 60 : Math.min(0.08, (now - lastMs) / 1000);
       const dt = Math.max(0, passed); // paused, only stepped ticks pass
       lastMs = now; clock += dt; tickWool(clock); lastTick = state.tick;
+      if (titles.draw(state, now, dt, clock, paused)) return;
       const reveal = revealAt === null ? 0 : Math.max(0, 1 - (now - revealAt) / REVEAL_MS);
       if (reveal === 0) revealAt = null;
       const door = fadeAlpha(state.transition, world.tunables.doorFadeTicks);
       const loading = live?.area.id !== state.area;
-      overlay.cover({ alpha: loading ? 1 : Math.max(door, reveal), waiting: loading,
+      const arriving = titles.paper(now);
+      overlay.cover({ alpha: loading ? 1 : Math.max(door, reveal, arriving), waiting: loading,
         dark: reveal > door || state.transition?.tone === "dark",
-        leaving: state.transition?.phase === "in", reducedMotion: isReducedMotionActive() });
+        leaving: state.transition?.phase === "in" || arriving > door,
+        reducedMotion: isReducedMotionActive() });
       const scene = cutsceneView(state);
       bars = computeLetterboxHeight(scene, height, isReducedMotionActive());
       overlay.cutscene(bars, scene?.skipProgress ?? 0);

@@ -95,6 +95,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
           draw: () => ({ ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats() }),
           puzzles: () => current.active()?.puzzles?.info() ?? null,
           fight: () => arena.view(), height: () => current.height(),
+          title: () => current.titleMarks(),
           hand: () => arena.hand(),
           sight: () => {
             const scene = current.active(); return scene === null ? null : sightOf(scene, camera);

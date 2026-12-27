@@ -37,3 +37,15 @@ export function icon(b) {
   b.stitch(edge, {gap: w * .058, long: w * .034, r: w * .0066, color: CREAM, closed: true});
   clover(b, w * .49, h * .455, w * .68, -.24);
 }
+
+// The felt patches the title's buttons are cut from: a stuffed pad with a running
+// stitch round it, photographed on a clear ground and sliced nine ways by CSS.
+export const PATCHES = {cream: [0xfff1d2, 0xf2dcae, 0xc94732], coral: [0xe05a4e, 0xc23f3c, CREAM], plum: [0x6a4ea6, 0x4a3180, 0xf7df9a]};
+export const patch = name => b => {
+  const [light, deep, thread] = PATCHES[name], {across: w, down: h} = b;
+  b.panel(8, 8, w - 8, h - 8, 0, (x, y) => blend(light, deep, Math.min(1, Math.max(0, .45 - y / b.m(h)))), {deep: .16, round: b.m(34), puff: .012, hair: 900, len: .03});
+  const inset = 30, c = 26, edge = [];
+  for (const [x, y, from] of [[w - inset - c, inset + c, -.25], [w - inset - c, h - inset - c, 0], [inset + c, h - inset - c, .25], [inset + c, inset + c, .5]])
+    for (let i = 0; i <= 5; i++) { const a = (from + i / 20) * TAU; edge.push([x + Math.cos(a) * c, y + Math.sin(a) * c, .03]); }
+  b.stitch(edge, {gap: 25, long: 15, r: 3.6, color: thread, closed: true});
+};

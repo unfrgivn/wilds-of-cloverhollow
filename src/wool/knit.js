@@ -154,17 +154,25 @@ const ROW = 21;
 export class Fleece {
   constructor() { this.data = new Float32Array(ROW * 256); this.n = 0; }
   get length() { return this.n; }
-  push(...row) { if ((this.n + 1) * ROW > this.data.length) { const more = new Float32Array(this.data.length * 2); more.set(this.data); this.data = more; } this.data.set(row, this.n++ * ROW); }
+  // Every strand of every room passes through here, so nothing is allocated on
+  // the way: the numbers go straight into the one growing array.
+  claim() { if ((this.n + 1) * ROW > this.data.length) { const more = new Float32Array(this.data.length * 2); more.set(this.data); this.data = more; } return this.n++ * ROW; }
+  push(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u) {
+    const at = this.claim(), w = this.data;
+    w[at] = a; w[at + 1] = b; w[at + 2] = c; w[at + 3] = d; w[at + 4] = e; w[at + 5] = f; w[at + 6] = g; w[at + 7] = h; w[at + 8] = i; w[at + 9] = j; w[at + 10] = k; w[at + 11] = l; w[at + 12] = m; w[at + 13] = n; w[at + 14] = o; w[at + 15] = p; w[at + 16] = q; w[at + 17] = r; w[at + 18] = s; w[at + 19] = t; w[at + 20] = u;
+  }
   row(i) { return this.data.subarray(i * ROW, (i + 1) * ROW); }
+  /** Copies one strand across from another fleece. */
+  take(from, i) { const at = this.claim(), w = this.data, r = from.data, o = i * ROW; for (let q = 0; q < ROW; q++) w[at + q] = r[o + q]; }
   brush(group, sphere, trueLength = false) {
     const n = this.n, order = Uint32Array.from({length: n}, (_, i) => i), geo = new T.InstancedBufferGeometry(); geo.setIndex(strand.index); geo.setAttribute('position', strand.attributes.position);
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), k = order[i]; order[i] = order[j]; order[j] = k; } // so any count of them looks even
-    const at = new Float32Array(n * 3), lean = new Int8Array(n * 4), [tint, dice, size, feel] = Array.from({length: 4}, () => new Uint8Array(n * 4)), byte = v => Math.max(0, Math.min(255, Math.round(v * 255)));
+    const d = this.data, at = new Float32Array(n * 3), lean = new Int8Array(n * 4), [tint, dice, size, feel] = Array.from({length: 4}, () => new Uint8Array(n * 4)), byte = v => Math.max(0, Math.min(255, Math.round(v * 255)));
     for (let i = 0; i < n; i++) {
-      const r = this.row(order[i]), o = i * 4; at.set([r[0], r[1], r[2]], i * 3);
-      for (let k = 0; k < 3; k++) { lean[o + k] = Math.round(r[3 + k] * 127); tint[o + k] = byte(Math.sqrt(Math.max(0, r[6 + k]))); }
-      for (let k = 0; k < 4; k++) dice[o + k] = byte(r[9 + k]);
-      size[o] = byte(r[13] / .5); size[o + 1] = byte(r[14] / .04); size[o + 2] = byte(r[15] / 2); feel[o] = r[17]; feel[o + 1] = byte(r[18]); feel[o + 2] = byte(r[19] / .5); feel[o + 3] = byte(r[20] / 25);
+      const r = order[i] * ROW, o = i * 4; at[i * 3] = d[r]; at[i * 3 + 1] = d[r + 1]; at[i * 3 + 2] = d[r + 2];
+      for (let k = 0; k < 3; k++) { lean[o + k] = Math.round(d[r + 3 + k] * 127); tint[o + k] = byte(Math.sqrt(Math.max(0, d[r + 6 + k]))); }
+      for (let k = 0; k < 4; k++) dice[o + k] = byte(d[r + 9 + k]);
+      size[o] = byte(d[r + 13] / .5); size[o + 1] = byte(d[r + 14] / .04); size[o + 2] = byte(d[r + 15] / 2); feel[o] = d[r + 17]; feel[o + 1] = byte(d[r + 18]); feel[o + 2] = byte(d[r + 19] / .5); feel[o + 3] = byte(d[r + 20] / 25);
     }
     geo.setAttribute('iP', new T.InstancedBufferAttribute(at, 3)); for (const [key, list] of [['iN', lean], ['iC', tint], ['iR', dice], ['iS', size], ['iF', feel]]) geo.setAttribute(key, new T.InstancedBufferAttribute(list, 4, true));
     geo.instanceCount = n; geo.boundingSphere = sphere.clone(); geo.boundingSphere.radius += .3;
@@ -199,21 +207,21 @@ export class Batch {
     return this;
   }
   sow(from, to, {hair, len, wide, lift, tint}) {
-    const {p, n, c, f, i: I} = this, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3();
+    const {p, n, c, f, i: I, h} = this, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3();
     for (let t = from; t < to; t += 3) {
       const a = I[t], b = I[t + 1], d = I[t + 2];
       A.fromArray(p, a * 3); B.fromArray(p, b * 3).sub(A); C.fromArray(p, d * 3).sub(A);
       const want = _p.crossVectors(B, C).length() / 2 * hair; let count = Math.floor(want) + Number(rnd() < want % 1);
+      const a3 = a * 3, b3 = b * 3, d3 = d * 3, a4 = a * 4, b4 = b * 4, d4 = d * 4;
       while (count-- > 0) {
         let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
-        const w = 1 - u - v, mix = (list, size, q) => list[a * size + q] * w + list[b * size + q] * u + list[d * size + q] * v;
-        const row = [];
-        for (let q = 0; q < 3; q++) row.push(mix(p, 3, q));
-        for (let q = 0; q < 3; q++) row.push(mix(n, 3, q));
-        _c.setRGB(mix(c, 3, 0), mix(c, 3, 1), mix(c, 3, 2)); if (tint) _c.lerp(tint, .4 * rnd());
+        const w = 1 - u - v, at = h.claim(), out = h.data;
+        for (let q = 0; q < 3; q++) { out[at + q] = p[a3 + q] * w + p[b3 + q] * u + p[d3 + q] * v; out[at + 3 + q] = n[a3 + q] * w + n[b3 + q] * u + n[d3 + q] * v; }
+        _c.setRGB(c[a3] * w + c[b3] * u + c[d3] * v, c[a3 + 1] * w + c[b3 + 1] * u + c[d3 + 1] * v, c[a3 + 2] * w + c[b3 + 2] * u + c[d3 + 2] * v); if (tint) _c.lerp(tint, .4 * rnd());
         const shade = .82 + .42 * rnd();
-        row.push(_c.r * shade, _c.g * shade, _c.b * shade, rnd(), rnd(), rnd(), rnd(), len, wide, lift, 1, f[a * 4], mix(f, 4, 1), mix(f, 4, 2), f[a * 4 + 3]);
-        this.h.push(...row);
+        out[at + 6] = _c.r * shade; out[at + 7] = _c.g * shade; out[at + 8] = _c.b * shade; out[at + 9] = rnd(); out[at + 10] = rnd(); out[at + 11] = rnd(); out[at + 12] = rnd();
+        out[at + 13] = len; out[at + 14] = wide; out[at + 15] = lift; out[at + 16] = 1; out[at + 17] = f[a4];
+        out[at + 18] = f[a4 + 1] * w + f[b4 + 1] * u + f[d4 + 1] * v; out[at + 19] = f[a4 + 2] * w + f[b4 + 2] * u + f[d4 + 2] * v; out[at + 20] = f[a4 + 3];
       }
     }
   }

@@ -5,7 +5,7 @@ import type { GameSurface } from "./surface";
 import { mountBootInputs } from "./shell-boot";
 
 export {
-  dismissBootLoader, renderBootError, reportBootFailure, summarizeBootError,
+  dismissBootLoader, fadeBootLoader, renderBootError, reportBootFailure, summarizeBootError,
   type BootErrorElement, type BootErrorRoot, type BootLoaderDocument,
 } from "./lifecycle-boot-error";
 export {

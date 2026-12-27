@@ -110,9 +110,9 @@ function bunting(b, a, c, drop = .7) {
 }
 function hills(b, list) { for (const [x, z, r, h, c] of list) b.add(ball(r, h, r * .8, 44), {color: (_, py) => blend(c, 0x8aa868, clamp(py / h, 0, 1) * .3), kind: 'hill', uv: .3, at: [x, -h * .3, z], hair: 5, len: .42, wide: .03, open: (_, py) => .5 + .5 * clamp(py / h, 0, 1)}); }
 
-function yarnBall(b, x, y, z, r, color) {
+function yarnBall(b, x, y, z, r, color, thick = r * .07) {
   b.add(ball(r * .94, undefined, undefined, 24), {color: blend(color, 0x503020, .35), at: [x, y, z]});
-  for (let k = 0; k < 26; k++) { const a = k * 2.4, tilt = Math.acos(1 - 2 * ((k % 13) + .5) / 13), off = (rnd() - .5) * .9 * r; b.within({at: [x, y, z], turn: [tilt, a, 0]}, () => b.add(yarn(ringPoints(Math.sqrt(r * r - off * off) * .97, [0, off, 0], 14), r * .07, {closed: true, around: 9, step: r * .12}), {color: blend(color, CREAM, rnd() * .25), kind: 'yarn', hair: 200, len: .07, wide: .005})); }
+  for (let k = 0; k < 26; k++) { const a = k * 2.4, tilt = Math.acos(1 - 2 * ((k % 13) + .5) / 13), off = (rnd() - .5) * .9 * r; b.within({at: [x, y, z], turn: [tilt, a, 0]}, () => b.add(yarn(ringPoints(Math.sqrt(r * r - off * off) * .97, [0, off, 0], 14), thick, {closed: true, around: 9, step: r * .12}), {color: blend(color, CREAM, rnd() * .25), kind: 'yarn', hair: 200, len: .07, wide: .005})); }
 }
 
 // ---------- plaza ----------
@@ -136,7 +136,7 @@ function lawn(b, [x0, x1, z0, z1], cell, height, bare, {hair = 150, near = () =>
 }
 function split(scene, b, cell) { // lawn hair in tiles, so distant and off-screen ones cost nothing
   const tiles = new Map(), all = b.h;
-  for (let n = 0; n < all.length; n++) { const row = all.row(n), key = `${Math.floor(row[0] / cell)},${Math.floor(row[2] / cell)}`; if (!tiles.has(key)) tiles.set(key, new Fleece()); tiles.get(key).push(...row); }
+  for (let n = 0; n < all.length; n++) { const row = all.row(n), key = `${Math.floor(row[0] / cell)},${Math.floor(row[2] / cell)}`; if (!tiles.has(key)) tiles.set(key, new Fleece()); tiles.get(key).take(all, n); }
   b.h = new Fleece(); b.mesh(scene, {cast: false, name: 'lawn'});
   for (const [key, tile] of tiles) { const [i, j] = key.split(',').map(Number); tile.brush(scene, new T.Sphere(new T.Vector3((i + .5) * cell, tile.row(0)[1], (j + .5) * cell), cell * .75)); }
 }
@@ -337,24 +337,4 @@ export function meadow() {
   return set;
 }
 
-// ---------- title ----------
-const PEN = {
-  C: [1.18, [[.98, 1.38], [.6, 1.68], [.16, 1.38], [.02, .82], [.18, .24], [.6, 0], [1.02, .3]]], l: [.52, [[.1, 1.75], [.08, .9], [.12, .2], [.32, .02], [.46, .12]]], o: [1.04, [[.45, .96], [.1, .72], [.06, .3], [.42, 0], [.8, .26], [.8, .7], [.47, .97], [.3, .9]]],
-  v: [.94, [[0, .96], [.2, .45], [.39, .02], [.58, .46], [.8, .98]]], e: [1, [[.08, .48], [.45, .5], [.8, .62], [.66, .92], [.38, .97], [.08, .7], [.1, .26], [.42, 0], [.84, .2]]], r: [.76, [[.08, .97], [.12, .5], [.1, 0]], [[.12, .5], [.26, .84], [.48, .97], [.66, .84]]],
-  h: [.92, [[.08, 1.75], [.1, .9], [.1, 0]], [[.1, .5], [.3, .9], [.56, .88], [.68, .55], [.68, 0]]], w: [1.22, [[0, .96], [.16, .35], [.3, .02], [.48, .45], [.55, .68], [.64, .42], [.82, .02], [.98, .4], [1.12, .98]]],
-};
-const FIELDS = [-8.5, -4.6, -1.2, 2.2], seam = (k, x) => k + 1.1 * Math.sin(x * .28 + k * 2) + .012 * x * x;
-export function title() {
-  const set = stage('title'), {scene} = set; reseed(909);
-  const height = (x, z) => .5 * Math.sin(x * .35 + 1) * Math.sin(z * .3) + (z < -2 ? smooth(-2, -14, z) * 2.4 : 0) - smooth(6, 11, z) * 1.6 + .06 * x * x * .12;
-  const grass = new Batch(); lawn(grass, [-20, 20, -18, 9], .25, height, () => false, {hair: 420, near: (x, z) => Math.abs(x) < 13 && z > -9 && z < 7, patch: (x, z) => FIELDS.filter(k => z < seam(k, x)).length % 2 * .32}); split(scene, grass, 4);
-  const sewn = new Batch(); for (const k of FIELDS) stitches(sewn, Array.from({length: 40}, (_, i) => { const x = -17 + i * .87, z = seam(k, x); return [x, z, height(x, z)]; }), {gap: .42, long: .25, thick: .034, y: .05}); sewn.mesh(scene, {cast: false});
-  const word = new Batch(), size = 1.06; let x = -5.55, n = 0;
-  [...'Cloverhollow'].forEach((ch, i) => { const [wide, ...strokes] = PEN[ch], wob = .1 * Math.sin(i * 1.9); for (const line of strokes) { const start = n; n += .5; word.add(yarn(line.map(([a, c], k) => [x + a * size, 2.75 + wob + c * size, .07 * Math.sin(k * 1.4)]), .135, {ply: 3, twist: .8, around: 21, step: .05}), {color: blend(CREAM, 0xf5cf98, i % 3 * .16), kind: 'yarn', weave: v => start + v * .16, hair: 620, len: .085, wide: .0045, lift: 1.2}); } x += wide * size; });
-  word.mesh(scene); set.strokes = n + 1;
-  const b = new Batch(), wood = new Batch(); yarnBall(b, 5.1, height(5.1, 3.6) + .64, 3.6, .7, 0xe98a5a); tree(wood, -9.6, -3, 4.2, undefined, height(-9.6, -3)); tree(wood, 10.4, -4, 4.6, [0xe08a4a, 0xf0b050, 0xb85a3a], height(10.4, -4)); b.mesh(scene); wood.mesh(scene, {cast: false});
-  const far = new Batch(); hills(far, [[-18, -26, 16, 10, 0x2f6a66], [6, -34, 24, 13, 0x24565e], [26, -26, 16, 10, 0x2c625f]]); far.mesh(scene, {cast: false});
-  const beds = []; for (let i = 0; i < 230; i++) { const s = i % 2 ? 1 : -1, px = i % 5 ? s * between(5, 9.4) : between(-6, 6), z = i % 5 ? between(-1, 3.8) : between(1.8, 3.2); if (Math.hypot(px - 5, z - 4.1) < 1.3 || px > 0 && px < 4.4 && z > 1.5) continue; beds.push({x: px, z, y: height(px, z), open: false, size: i % 5 ? between(.8, 2) : between(.5, .8)}); }
-  set.flowers = plant(scene, beds); set.height = height; set.lamps = []; return set;
-}
 export {yarnBall, stitches, runner, tree, bush, bench, lantern, bunting, hills, lawn, split, windowPane, door, icon, cottage, stage, room, skyWindow, curtain, smooth, sum, CREAM, LINEN, CORAL, GOLD, TEAL, WOOD, DARKWOOD, PALE, INKY};

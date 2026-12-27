@@ -5,6 +5,7 @@ import { createArenaBridge } from "./arena-bridge";
 import { mountArenaHud } from "./arena-hud";
 import { arenaTip } from "./arena-rules";
 import { createCampaignControls } from "./controls";
+import { mountGuide } from "./guide";
 import { createRenderPipeline } from "./render-pipeline";
 import { sightOf } from "./sight";
 import { mountStageOverlay } from "./stage-overlay";
@@ -69,7 +70,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
     },
     createView: (world, options) => {
       view = createThreeView(world, {
-        renderer, camera, overlay, rig, arena,
+        renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
         present: (scene, look) => { shown = scene; pipeline.setLook(look); },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null); hud.render(world, state, fight);

@@ -11,8 +11,10 @@ import { namedPrompt } from "./target-name";
 
 // The 2D rules decide what to show and where in the world. Handing them a camera that
 // changes nothing returns those world points untouched, ready for the 3D camera.
-const FLAT = { camera: { x: 500, y: 500 }, size: 1000 } as const;
+const FLAT = { camera: { x: 0, y: 0 }, size: 1000 } as const;
 const PROMPT_LIFT = 74;
+// Cats and calm critters are knee high.
+const PET_LIFT = 38;
 const HIDDEN: PromptScreenView = { visible: false, label: "", x: 0, y: 0 };
 
 export function promptOnScreen(
@@ -24,7 +26,7 @@ export function promptOnScreen(
     world, state, camera, size, size, size, size, touch, resting,
   );
   if (area === undefined || !flat.visible) return HIDDEN;
-  const at = projector.toScreen(area, flat, PROMPT_LIFT);
+  const at = projector.toScreen(area, flat, flat.label === "PET" ? PET_LIFT : PROMPT_LIFT);
   return at === null ? HIDDEN : { ...flat, ...at, label: namedPrompt(world, state, flat.label) };
 }
 

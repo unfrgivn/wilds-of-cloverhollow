@@ -20,6 +20,7 @@ import type { GameViewLike } from "../shell/surface";
 import type { ArenaBridge } from "./arena-bridge";
 import { createSceneCache, type AreaScene } from "./area-scene";
 import { createButterfly } from "./delights";
+import type { Guide } from "./guide";
 import { createPortraitSheets } from "./portrait-sheets";
 import { createProjector } from "./projector";
 import { buildRenderInfo } from "./render-info";
@@ -34,6 +35,7 @@ export type ViewHost = {
   renderer: WebGLRenderer; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
   arena: ArenaBridge; present: (scene: Scene, look: PaintLook) => void;
   onArena: (view: ArenaView | null, state: State) => void;
+  guide: Guide;
 };
 export type ThreeView = GameViewLike & { active: () => AreaScene | null };
 
@@ -124,6 +126,7 @@ export function createThreeView(
     });
     const fae = scene.actors.info().fae;
     aimSight(camera, host.renderer, fae, sightOpen ? 1 : 0);
+    host.guide.render(photoMode ? null : state, player, rig.yaw);
     host.present(scene.stage.scene, {
       outdoor: !scene.stage.indoor && !scene.cavern, skyLow: scene.skyLow,
       skyTop: scene.skyTop, sunDir: scene.stage.sun,
@@ -185,6 +188,7 @@ export function createThreeView(
       overlay.cutscene(bars, scene?.skipProgress ?? 0);
       if (live === null || loading) return;
       if (arena.isActive(state)) {
+        host.guide.render(null, state.player, 0);
         setZoom(1); host.onArena(arena.draw(world, state, camera, clock, dt), state);
         const field = arena.scene();
         if (field !== null) host.present(field, { outdoor: !arena.indoor() });

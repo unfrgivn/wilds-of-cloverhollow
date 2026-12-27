@@ -102,7 +102,9 @@ export function buildJournalOptionsDom(): JournalOptionsDom {
   );
   optReducedMotion.title = "Toggle Reduced Motion";
   const wayfinderRow = makeOptionRow(
-    "Guiding Butterfly", "Golden butterfly & Maddie hints", [optWayfinder],
+    "Guiding Butterfly", document.documentElement.dataset.view === "3d"
+      ? "Arrow to your next stop & Maddie hints" : "Golden butterfly & Maddie hints",
+    [optWayfinder],
   );
   wayfinderRow.classList.add("journal-opt-row-wide");
   playList.append(

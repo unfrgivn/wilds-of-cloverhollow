@@ -158,3 +158,41 @@
 
 :root[data-view="3d"][data-arena="on"] .touch-stick { display: flex; }
 :root[data-view="3d"][data-arena="on"] .touch-stick-surface { display: block; }
+
+/* The next stop on the story and an arrow to it. */
+.guide {
+  position: fixed;
+  z-index: var(--z-hud);
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  max-width: min(320px, 42vw);
+  padding: 5px 16px;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 22px;
+  background: #f8edcf;
+  color: var(--sticker-ink);
+  font: 800 16px/1.2 var(--sticker-font);
+  box-shadow: var(--sticker-shadow);
+  pointer-events: none;
+}
+/* Touch keeps the corner for the menu button. */
+:root[data-touch="on"] .guide {
+  right: calc(80px + env(safe-area-inset-right));
+  max-width: min(260px, 34vw);
+  font-size: 14px;
+}
+.guide[hidden] { display: none; }
+.guide-arrow { display: none; flex: none; width: 30px; height: 30px; }
+.guide.is-pointing { padding-left: 9px; }
+.guide.is-pointing .guide-arrow { display: block; }
+.guide-arrow-shape { fill: #ffc94d; stroke: #47321f; stroke-width: 2.4; stroke-linejoin: round; }
+:root:is([data-title], [data-photo="on"], [data-workbench], [data-decor], [data-shrine], [data-defeat],
+  [data-credits], [data-discovery="open"], [data-qa-console]) .guide { display: none; }
+/* Rewards land in the same corner. */
+:root:has(:is(.gem-toast, .skill-toast, .party-toast, .ribbon-toast, .heart-toast, .blessing-toast):not(
+  [hidden])) .guide { visibility: hidden; }

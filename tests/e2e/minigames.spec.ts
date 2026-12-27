@@ -1789,8 +1789,17 @@ test.describe("Arcade and Valley Minigames", () => {
         await tapKey(touchPage, "z", 2);
         const touchServing = (await readState(touchPage)).arcade;
         if (touchServing?.game !== "taco") throw new Error("Expected touch taco serving phase");
+        // Popups live 900 ms, so find every bowl first and then only tap: on a slow
+        // CI runner the first popup is otherwise gone before the last bowl is ready.
+        const spots: { x: number; y: number }[] = [];
         for (const topping of touchServing.orders[0]?.recipe ?? []) {
-          await touchPage.locator(`.taco-bowl[data-topping="${topping}"]`).tap();
+          const box = await touchPage.locator(`.taco-bowl[data-topping="${topping}"]`)
+            .boundingBox();
+          if (box === null) throw new Error(`Missing ${topping} bowl`);
+          spots.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+        }
+        for (const { x, y } of spots) {
+          await touchPage.touchscreen.tap(x, y);
           await step(touchPage, 1);
         }
         await assertPopupLanesSeparated(touchPage, 874, 402);

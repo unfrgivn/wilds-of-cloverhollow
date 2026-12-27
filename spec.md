@@ -231,6 +231,9 @@ combat loop drives movement, attacks and ATB. Victory uses the campaign's
 soothed and reward resolvers for XP, stickers, critter state and story hooks.
 For this 3D track, use one automatically updated objective, a camera-relative
 arrow to the next reachable waypoint and an in-range action prompt by default.
+The main game shows it as a pill in the top-right corner (`src/view3d/guide.ts`),
+left of the menu button on touch. The Guiding Butterfly option turns it off with
+Maddie's hints. It hides during dialogue, battles, minigames and menus.
 Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie
 fully 3D with the original compact proportions, not the taller redesign.
 These decisions do not change the shipping game's hint rules or art pipeline.

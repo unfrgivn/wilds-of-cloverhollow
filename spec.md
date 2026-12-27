@@ -182,6 +182,21 @@ approach for quick testing. The 3D campaign uses the same real-time combat rules
 On touch screens `/story.html` and `/roam.html` use the original thumbstick
 with 3D action buttons. Tap prompts and dialogue choices directly. In battle
 hold Attack, tap Special for one ATB segment, and dodge with the stick or Jump.
+
+`/wool.html` is an owner playtest of an alternative art direction, on branch
+`prototype/wool`: felt, yarn and loose fibre under one low sun, after the
+owner's Unreal study Bloom. It is a development page only and is not in the
+production build. It runs the real new game through `story-core.js` and
+`combat.js`: yarn title, bedroom, kitchen, Town Plaza and the Fountain Frog.
+Any other area shows a card and returns Fae to the plaza. All of its drawing
+lives in `wool/`, and it reads authored area coordinates, so collision, doors
+and prompts match `/story.html`. Three things are its own: landing a hop
+ripples the felt and wakes nearby flowers, calming the frog sends that wave
+across the whole square, and small scenery folds flat when it would hide Fae or
+Maddie. `L` compares dusk with morning light. Nothing is saved, and no rule,
+content or save format changes. `bun wool-check.mjs <base url>` plays the route
+with real keys.
+
 `/story.html` is the real-campaign integration. By default it starts a real
 new game in Fae's bedroom, steps the shipped core for movement, collision,
 Ink dialogue, objectives, transitions and battles, and renders the real areas

@@ -101,7 +101,9 @@ export const chunkGroups: ChunkGroup[] = [
 ];
 
 const pages: Record<string, string> = { game: "index.html", play: "play.html" };
-const devPages = { ...pages, gallery: "ui-gallery.html", editor: "area-editor.html" };
+const devPages = {
+  ...pages, gallery: "ui-gallery.html", editor: "area-editor.html", wool: "wool.html",
+};
 
 export default defineConfig(({ mode }) => ({
   base: "./",

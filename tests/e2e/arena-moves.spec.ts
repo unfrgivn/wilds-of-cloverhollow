@@ -71,7 +71,7 @@ async function singToTheEnd(page: Page, jump: () => Promise<void>): Promise<void
       const now = window.__play3d?.fight();
       return now?.pulses.some((pulse) => pulse.phase === "telegraph" &&
         Math.hypot(pulse.x - now.x, pulse.z - now.z) < pulse.radius &&
-        pulse.telegraph - pulse.age < 0.24) === true;
+        pulse.telegraph - pulse.age < 0.12) === true;
     });
     if (ringed) await jump();
     await step(page, 4);
@@ -79,11 +79,14 @@ async function singToTheEnd(page: Page, jump: () => Promise<void>): Promise<void
   expect((await readBattle(page))?.phase).toBe("reward");
 }
 
-/** The count in the autosave, once the game has written the finished fight. */
+/** Closes the game, opens it again and carries on from the autosave. */
 async function savedTreats(page: Page): Promise<number> {
-  const raw = await page.evaluate(() => window.__cloverhollow?.save.exportBackup?.() ?? "");
-  const saved: { state: { treats?: Record<string, number> } } = JSON.parse(raw);
-  return saved.state.treats?.[TREAT] ?? 0;
+  await page.reload();
+  await page.waitForFunction(() => window.__cloverhollow?.boot.title() === "continue");
+  await page.locator(".title-option").first().click();
+  await page.waitForFunction((area) => window.__cloverhollow?.boot.title() === null &&
+    window.__play3d?.area() === area, PUP.area);
+  return treatsLeft(page);
 }
 
 test("a friend's move, a new song, a treat and a win by keyboard @smoke", async ({ page }) => {
@@ -123,7 +126,7 @@ test("a friend's move, a new song, a treat and a win by keyboard @smoke", async 
   }
   expect(await readBattle(page)).toBeNull();
   await expect(page.locator(".arena-deck")).toBeHidden();
-  await expect.poll(() => savedTreats(page)).toBe(1);
+  expect(await savedTreats(page)).toBe(1);
 });
 
 type Box = { x: number; y: number; width: number; height: number };

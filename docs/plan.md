@@ -21104,6 +21104,15 @@ Follow-up pass, after review of the sheets:
   `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
   screen sizes.
 
+## Milestone 679: A Flight Recorder for Test Builds
+- The game crashed a few times on the owner's iPad and left no crash report: the app was
+  still running with a newer web page process, which is how it looks when iOS kills the page.
+- Test builds now keep a log on the device that outlives the page, and `just ios-flight`
+  shows what led up to each crash (spec 3.2.1). Production has none of it.
+- Assumptions: WebKit doesn't tell a page its own memory use, so the log keeps what the game
+  can count: geometries, textures, triangles and canvas pixels.
+- Evidence: `flight-log.test.ts`, and killing the page's process in the iOS Simulator.
+
 ## Milestone 680: Friends Help on Their Own and a Rope Lasso **Status:** ✅ Completed (2026-12-27)
 - The owner asked for party friends to attack when ready. Their cards are badges now, keys
   1 to 3 and the "Press 1" lesson are gone, and the choice rules are in spec section 8. The
@@ -21161,3 +21170,12 @@ Follow-up pass, after review of the sheets:
 - Evidence: `playground-rides.test.ts`, `puzzles-tools.test.ts`, the swing case in
   `puzzles.spec` on Chromium, `art/review/playground-rides.jpg`.
 
+## Milestone 685: No Petting in the Way, and a Greenhouse You Can Find
+- The owner found petting Maddie often blocked the action they wanted. Friends walking with Fae
+  (Maddie, Pond Pup, Acorn Squirrel, Ribbon Bunny) are no longer an action at all. Critters
+  living in the Sanctuary still are.
+- The Old Greenhouse stood behind the Meadow Park tree house. Its door is now in Clover
+  Hills, up the first path on the way in from the park, still opened by the tree house story.
+- Assumption: "the new screen towards the Taco Truck" is Clover Hills.
+- Evidence: `weather-wayfinder.test.ts`, `content-integrity.test.ts`, `world.spec.ts`,
+  `art/review/greenhouse-hills.jpg`.

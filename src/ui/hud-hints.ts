@@ -1,13 +1,13 @@
 import "./hud-hints.css";
 import { pawCompassIcon } from "./maddie-hint";
 import {
-  hudHintKeys, isFacingPoint, resolveHudHintVisibility, resolveHudInteractHint,
+  hudHintKeys, resolveHudHintVisibility, resolveHudInteractHint,
   shouldShowLassoHint, type HudHintAction, type HudHintKeys, type HudHintsView,
   type HudInputMode, type HudInteractContext, type HudInteractHint, type ResolvedHudHints,
 } from "./hud-hints-model";
 
 export {
-  hudHintKeys, isFacingPoint, resolveHudHintVisibility, resolveHudInteractHint,
+  hudHintKeys, resolveHudHintVisibility, resolveHudInteractHint,
   shouldShowLassoHint, type HudHintAction, type HudHintKeys, type HudHintsView,
   type HudInputMode, type HudInteractContext, type HudInteractHint, type ResolvedHudHints,
 };

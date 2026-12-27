@@ -17,7 +17,7 @@ import { join } from "node:path";
 // which still proves the arm64 app compiles and is the `just ios-device-build`
 // / `just ios-device-dev-build` gate.
 
-const bundleId = "com.unfrgivn.cloverhollow";
+export const bundleId = "com.unfrgivn.cloverhollow";
 const app = ".derived-data/Build/Products/Release-iphoneos/App.app";
 
 /**
@@ -67,7 +67,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function run(command: string, args: string[], env: Record<string, string> = {}): string {
+export function run(command: string, args: string[], env: Record<string, string> = {}): string {
   const result = spawnSync(command, args, {
     encoding: "utf8",
     env: { ...process.env, ...env },
@@ -79,7 +79,7 @@ function run(command: string, args: string[], env: Record<string, string> = {}):
   return result.stdout;
 }
 
-function devices(): Device[] {
+export function devices(): Device[] {
   const dir = mkdtempSync(join(tmpdir(), "cloverhollow-devicectl-"));
   const file = join(dir, "devices.json");
   try {

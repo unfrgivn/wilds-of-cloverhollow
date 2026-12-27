@@ -471,7 +471,7 @@ describe("fast travel, travel vignettes, and exit markers", () => {
       ["bay", "tidal-market"], ["bay", "kelp-cove"], ["bay", "sue-cottage"],
       ["field", "mill-yard"], ["mist", "root-arch"], ["woods", "ancient-hollow"],
       ["pass", "hot-springs"], ["pass", "jordan-cabin"], ["island", "grotto-entry"],
-      ["park", "greenhouse"], ["cavern", "deep-cavern"], ["ancient-hollow", "woods"],
+      ["hills", "greenhouse"], ["cavern", "deep-cavern"], ["ancient-hollow", "woods"],
       ["canopy-bridges", "root-exit"], ["canopy-bridges", "nexus-arch"],
       ["cavern-mirrors", "cavern"], ["cavern-mirrors", "cavern-resonance"],
       ["cavern-resonance", "cavern-mirrors"], ["cavern-resonance", "cavern-heart"],
@@ -495,7 +495,7 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
   it("wires gated expansion portals cleanly across Acts 1-4", () => {
     const portalChecks: readonly [string, string, string][] = [
       ["east-hall", "school-basement", "pe_time"],
-      ["park", "greenhouse", "club_open"],
+      ["hills", "greenhouse", "club_open"],
       ["field", "mill-yard", "art_open"],
       ["mill-gearhouse", "mill-loft", "mill_gears_solved"],
       ["bay", "kelp-cove", "sue_joined"],

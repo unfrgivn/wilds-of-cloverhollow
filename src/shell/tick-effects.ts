@@ -126,10 +126,6 @@ export function createTickEffects(deps: TickEffectsDeps) {
         performOverworldConfirm(world, state, {
           isResting: () => view.isResting(),
           setResting: (spot, t) => { view.setResting(spot, t); vitals.setRestSpot(spot); },
-          triggerPet: (id, t) => {
-            const pt = state.party.find((m) => m.id === id) ?? state.player;
-            view.triggerPet(id, t); const kind = id === "maddie" ? "maddie-pet" : "sanctuary-pet";
-            view.triggerHealBurst(kind, { x: pt.x, y: pt.y }); },
           triggerPebbleSkip: (spot, t) => {
             view.triggerPebbleSkip(spot, t); view.triggerHealBurst("pebble-skip", spot.launch); },
           triggerSanctuaryHop: hopSanctuary, playEffect, lightHaptic }); }

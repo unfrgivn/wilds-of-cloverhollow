@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  type Device,
-  devicePlan,
-  deviceReach,
-  pickDevice,
-  signingTeamId,
+  type Device, devicePlan, deviceReach, pickDevice, signingTeamId,
 } from "../../../tools/ios/device";
 
 const production = {

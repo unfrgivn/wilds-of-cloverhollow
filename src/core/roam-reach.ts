@@ -2,7 +2,7 @@ import { distance } from "./geometry";
 import { propState } from "./props";
 import { targetPlaygroundProp } from "./playground-start";
 import { targetPuzzleAction } from "./puzzles-queries";
-import { facesPettableCompanion, findRestSpot } from "./rest";
+import { findRestSpot } from "./rest";
 import { FACING, facedInteractable } from "./roam-interact";
 import type { Area, Point, Polygon, State, World } from "./types";
 
@@ -30,7 +30,7 @@ function nearestOn(polygon: Polygon, from: Point): Point {
  * its prop counts, as does looking past the spot, unless she has turned her back.
  */
 function thingInReach(
-  world: World, state: State, area: Area, touchOnly: boolean,
+  world: World, state: State, area: Area,
 ): Area["interactables"][number] | undefined {
   const { player } = state; const facing = FACING[state.facing];
   return area.interactables.flatMap((item) => {
@@ -43,7 +43,7 @@ function thingInReach(
     const prop = area.props.find(({ id }) => id === item.prop);
     const sides = prop === undefined ? [] : propState(world, state.ink, prop).footprint;
     const scores = [
-      touchOnly ? null : reaches(item.point, world.tunables.interact.range),
+      reaches(item.point, world.tunables.interact.range),
       ...sides.map((polygon) => reaches(nearestOn(polygon, player), TOUCH)),
     ].filter((score) => score !== null);
     if (scores.length === 0) return [];
@@ -54,8 +54,8 @@ function thingInReach(
 
 /**
  * What a confirm press acts on: whatever Fae is facing, else the thing she is standing at.
- * Puzzles, play equipment and seats come before the second kind. A cat right in front of
- * her comes before things merely nearby, but not before one she is touching.
+ * Puzzles, play equipment and seats come before the second kind. A friend walking with her
+ * never does: petting one used to take the press from the thing beside it.
  */
 export function targetInteractable(
   world: World, state: State,
@@ -66,5 +66,5 @@ export function targetInteractable(
   if (targetPuzzleAction(world, state) !== undefined ||
     targetPlaygroundProp(world, state) !== undefined ||
     findRestSpot(world, state) !== null) return undefined;
-  return thingInReach(world, state, area, facesPettableCompanion(world, state));
+  return thingInReach(world, state, area);
 }

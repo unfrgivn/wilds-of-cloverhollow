@@ -56,7 +56,7 @@ export function createWoolPipeline(renderer, {steady = false} = {}) {
     fit, stats: () => ({quality, ms: pace, hairs}),
     render(scene, camera) {
       keepPace(); renderer.getDrawingBufferSize(size); if (!size.equals(old)) { lens.size(size.x, size.y); old.copy(size); }
-      const wool = scene.userData.wool, look = wool.look ?? (wool.dark ? CAVE : wool.window ? INSIDE.dusk : wool.indoor ? ROOM : DUSK); setLight(look);
+      const wool = scene.userData.wool, look = wool.dark ? CAVE : wool.window ? INSIDE.dusk : wool.indoor ? ROOM : DUSK; setLight(look);
       if (wool.window) { const w = wool.window; U.uWindow.value.set(w.x, w.y, w.w, w.h); U.uWindowZ.value = w.z; } else U.uWindow.value.z = wool.indoor && !wool.dark ? -1 : 0;
       for (let i = 0; i < FEET; i++) { const f = wool.feet[i]; if (f) U.uFeet.value[i].set(...f); else U.uFeet.value[i].set(0, -50, 0, .3); }
       lamps(wool); sunOn(wool); camera.updateMatrixWorld(); U.uPixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom * size.y);

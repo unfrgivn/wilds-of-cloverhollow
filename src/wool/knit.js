@@ -271,9 +271,9 @@ function flower(style, color) {
   return b.mesh(new T.Group()).children[0].geometry;
 }
 // Spots are {x, z, y, size, open}: `open` flowers are already out.
-export function plant(parent, spots) {
+export function plant(parent, spots, petals = PETALS) {
   const kinds = [];
-  for (const style of ['daisy', 'rose', 'tulip', 'pom']) for (let i = 0; i < 3; i++) kinds.push([style, PETALS[(kinds.length * 2 + i) % PETALS.length]]);
+  for (const style of ['daisy', 'rose', 'tulip', 'pom']) for (let i = 0; i < 3; i++) kinds.push([style, petals[(petals === PETALS ? kinds.length * 2 + i : kinds.length) % petals.length]]);
   const beds = kinds.map(() => []);
   for (const spot of spots) beds[Math.floor(rnd() * kinds.length)].push(spot);
   const all = [], m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);

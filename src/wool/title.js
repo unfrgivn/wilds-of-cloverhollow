@@ -3,7 +3,6 @@ import {Batch, ball, between, blend, pillow, plant, reseed, rnd, yarn} from './k
 import {clamp, doll, frog, pet} from './dolls.js';
 import {CORAL, CREAM, cottage, lawn, smooth, split, stage, tree, yarnBall} from './sets.js';
 import {U} from './felt.js';
-import {DUSK} from './lens.js';
 
 // The title: a field at dusk, the game's name sewing itself across the sky, Fae
 // waving and Maddie beside her. view3d/title-view.ts decides where the lens and
@@ -67,18 +66,31 @@ function name(scene) {
   return {tag: {group: tag, x: mid, y: high - deep / 2, wide, tall: deep}, letters, end, strokes: n + 1};
 }
 
-// Clover: heart-shaped leaves on a stalk, held up to the lens. One has four.
-function sprig(b, leaves, color, size, high = .2 * size) {
-  b.add(yarn([[0, -.12, 0], [.02, high * .5, 0], [0, high, -.02 * size]], .02 * size, {ply: 0, around: 6}), {color: 0x4f8450, kind: 'yarn'});
-  for (let i = 0; i < leaves; i++) { const a = i / leaves * Math.PI * 2 + (leaves === 4 ? .78 : .5); for (const s of [-1, 1]) b.add(ball(.062 * size, .075 * size, .022 * size, 10), {color, at: [Math.cos(a + s * .27) * .095 * size, high + Math.sin(a + s * .27) * .095 * size, 0], turn: [0, 0, a - Math.PI / 2], hair: 500, len: .018, wide: .003}); }
-  b.add(ball(.024 * size), {color: 0xf4e7a0, at: [0, high, .025 * size]});
+// A daisy for a ladybird to sit on, and the ladybird herself.
+function daisy(b) {
+  b.add(yarn([[0, -.06, 0], [.02, .1, 0], [0, .2, 0]], .016, {ply: 0, around: 6}), {color: 0x4f8450, kind: 'yarn'});
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; b.add(ball(.075, .02, .038, 10), {color: 0xfff6e4, at: [Math.cos(a) * .1, .21, Math.sin(a) * .1], turn: [0, -a, 0], hair: 300, len: .016, wide: .003}); }
+  b.add(ball(.06, .032, .06, 12), {color: 0xf8c63a, at: [0, .22, 0]});
 }
+function ladybird(b) {
+  b.add(ball(.092, .066, .1, 18), {color: 0xd9362f, hair: 500, len: .014, wide: .003});
+  b.add(ball(.052, .046, .045, 14), {color: 0x241a2c, at: [0, -.004, .1]});
+  b.add(yarn([[0, .02, .09], [0, .068, 0], [0, .02, -.09]], .007, {ply: 0, around: 5}), {color: 0x241a2c, kind: 'yarn'});
+  for (const s of [-1, 1]) { for (const [x, y, z] of [[.045, .056, .025], [.058, .04, -.045]]) b.add(ball(.019, .012, .019, 8), {color: 0x241a2c, at: [s * x, y, z]}); b.add(ball(.012), {color: 0xfff6e4, at: [s * .022, .014, .142]}); }
+}
+// Stars far behind the hills: many soft ones, and a few with four points.
+function starfield(scene) {
+  const soft = new Batch(); for (let i = 0; i < 300; i++) soft.add(ball(i % 9 ? between(.028, .058) : between(.08, .12), undefined, undefined, 8), {color: blend(0xffd99a, 0xfff6e0, rnd()), kind: 'glow', at: [between(-27, 27), between(3.6, 17), -30]}); soft.mesh(scene, {cast: false});
+  return [[-21.5, 9.4, 1.5], [-18, 5.4, 1], [-16, 11.6, .8], [-12.5, 12, 1.2], [-8, 10.9, .7], [-5.2, 12.3, .9], [-1, 11.4, .6], [2.4, 12.4, 1.1], [8.6, 11.6, .8], [12, 12.6, .6], [15.5, 11.7, 1.35], [19.4, 6.2, 1], [21.8, 10, 1.2], [23, 4.8, .7]].map(([x, y, size]) => {
+    const group = new T.Group(), b = new Batch(); group.position.set(x, y, -29.5);
+    for (const [wide, high] of [[.62, .055], [.055, .62]]) b.add(ball(wide, high, .04, 16), {color: 0xfff0c8, kind: 'glow'});
+    b.add(ball(.13), {color: 0xfff6e0, kind: 'glow'}); b.mesh(group, {cast: false}); scene.add(group); return {group, size, turn: rnd() * 6};
+  });
+}
+// Blue, purple, white and yellow.
+const BLOOMS = [0x6fa3e6, 0x9481bf, 0xfff4d8, 0xf8c63a, 0x65b9c5, 0xb98bdc, 0xfff1c9, 0xf8aa27, 0x8d7ee0];
 
-const STITCH_RATE = 3.4, FROG_AFTER = 16, GROWN = 1.2, BALL = .36;
-// The same evening as everywhere else, a little later: the sun nearly down
-// behind the hills, warm along the horizon and plum above.
-const EVENING = {...DUSK, sun: [3.0, 1.45, .8], sunDir: [-.5, .24, -.83], sky: [.3, .26, .52], low: [.36, .17, .2], card: [.56, .36, .3],
-  haze: [.2, .08, .18], glow: [.34, .13, .09], clouds: .7, top: [.03, .026, .12], under: [.82, .3, .17], halo: [1, .42, .14], stars: 1, exposure: .9};
+const STITCH_RATE = 3.4, FROG_AFTER = 16, GROWN = 1.2, BALL = .32;
 // Four cottages on their own little hill: across, away, size.
 const HOUSES = [[-2.9, -3.45, .26, 0xf5d7a4, CORAL, .24], [-1.9, -2.85, .31, 0xa9c79a, 0x8f79bd, .08], [-.7, -4.1, .22, 0xf0b3b0, 0x3f8f98, -.06], [.2, -3.1, .27, 0xf3cf86, 0xc94732, -.26]];
 const HILL = {x: -1.35, z: -3.4, wide: 3.4, deep: 1.8, high: 1.02}, FORK = [-1.1, -2.3];
@@ -87,7 +99,7 @@ const hump = (since, long) => since >= 0 && since < long ? Math.sin(Math.PI * si
 // One lane past the front doors, and a short step up to the cottage set back.
 const LANES = [[[-2.9, -3.27], [-2.5, -2.75], [-1.9, -2.6], FORK, [-.4, -2.6], [.16, -2.9]], [[-.7, -3.96], [-.95, -3.1], FORK]];
 export function title() {
-  const set = stage('title'), {scene} = set; reseed(909); scene.userData.wool.look = EVENING;
+  const set = stage('title'), {scene} = set; reseed(909);
   // 1 on the crest of the village's hill, falling away to nothing around it.
   const rise = (x, z) => { const u = (x - HILL.x) / HILL.wide, v = (z - HILL.z) / HILL.deep, r = u * u + v * v; return r > 9 ? 0 : Math.exp(-r * Math.sqrt(r)); };
   const height = (x, z) => .5 * Math.sin(x * .35 + 1) * Math.sin(z * .3) * (1 - rise(x, z)) + (z < -2 ? smooth(-4, -14, z) * 1.5 : 0) - smooth(6, 11, z) * 1.6 + .06 * x * x * .12 + HILL.high * rise(x, z);
@@ -102,7 +114,7 @@ export function title() {
   const shade = (x, z) => {
     const up = rise(x, z), foot = clamp(1 - Math.abs(up - .16) / .16, 0, 1);
     const under = HOUSES.some(([hx, hz, size]) => ((x - hx - .12) / (2.9 * size)) ** 2 + ((z - hz - .1) / (1.5 * size)) ** 2 < 1);
-    return clamp(.28 + .3 * smooth(-1, -7, z) - .75 * up + .7 * foot + (under ? .6 : 0), 0, 1);
+    return clamp(.28 + .3 * smooth(-1, -7, z) - .6 * up + .3 * foot + (under ? .35 : 0), 0, 1);
   };
   const grass = new Batch(); lawn(grass, [-18, 18, -16, 9], .4, height, onPath, {hair: 170, near: (x, z) => Math.abs(x) < 11.5 && z > -8 && z < 6.5, patch: shade}); split(scene, grass, 4);
   const word = name(scene);
@@ -117,16 +129,17 @@ export function title() {
     town.within({at: [x, y, z], turn: [0, turn, 0], size}, () => { for (const wx of [-1.35, 1.35]) { town.add(pillow(1.2, 1.2, .16, .2, .02), {color: CREAM, at: [wx, 1.55, .22]}); town.add(pillow(.94, .94, .16, .14, .02), {color: 0xffc56a, kind: 'glow', at: [wx, 1.55, .27]}); town.add(yarn([[wx, 1.1, .38], [wx, 2, .38]], .06), {color: CREAM, kind: 'yarn'}); } });
   }
   town.mesh(scene, {cast: false});
-  // Dark knitted hills, so the name has something quiet behind it.
-  const far = new Batch(); for (const [x, z, r, h, c] of [[-17, -25, 13, 4.6, 0x3b2f62], [4, -34, 19, 4.6, 0x2c2754], [23, -26, 13, 4.8, 0x383064]]) far.add(ball(r, h, r * .8, 44), {color: (_, py) => blend(c, 0x5d4a72, clamp(py / h, 0, 1) * .5), kind: 'hill', uv: .3, at: [x, -h * .3, z], hair: 5, len: .42, wide: .03, open: (_, py) => .5 + .5 * clamp(py / h, 0, 1)}); far.mesh(scene, {cast: false});
-  const stars = new Batch(); for (let i = 0; i < 60; i++) stars.add(ball(between(.03, .075), undefined, undefined, 8), {color: blend(0xffe2a8, 0xfff6e0, rnd()), kind: 'glow', at: [between(-24, 24), between(6.5, 19), -30]}); stars.mesh(scene, {cast: false});
-  const beds = []; for (let i = 0; i < 230; i++) { const s = i % 2 ? 1 : -1, px = i % 5 ? s * between(5, 9.4) : between(-6, 6), z = i % 5 ? between(-1, 3.8) : between(1.8, 3.2); if (Math.hypot(px - 5, z - 4.1) < 1.3 || px > 0 && px < 4.4 && z > 1.5) continue; beds.push({x: px, z, y: height(px, z), open: false, size: i % 5 ? between(.8, 2) : between(.5, .8)}); }
-  const flowers = plant(scene, beds), fae = doll(scene, 'fae'), cat = pet(scene, 'maddie');
+  // Quiet knitted hills under the stars.
+  const far = new Batch(); for (const [x, z, r, h, c] of [[-17, -25, 13, 4.6, 0x2f6a66], [4, -34, 19, 4.6, 0x24565e], [23, -26, 13, 4.8, 0x2c625f]]) far.add(ball(r, h, r * .8, 44), {color: (_, py) => blend(c, 0x8aa868, clamp(py / h, 0, 1) * .3), kind: 'hill', uv: .3, at: [x, -h * .3, z], hair: 5, len: .42, wide: .03, open: (_, py) => .5 + .5 * clamp(py / h, 0, 1)}); far.mesh(scene, {cast: false});
+  const sparkles = starfield(scene);
+  // Flowers are sown to suit the screen, so none stands in front of anybody.
+  const meadow = new T.Group(); scene.add(meadow); let flowers = null, sown = '';
+  const underHouse = (x, z) => HOUSES.some(([hx, hz, size]) => Math.abs(x - hx) < 2.7 * size && z > hz - 4 * size && z < hz + .25);
+  const fae = doll(scene, 'fae'), cat = pet(scene, 'maddie');
   fae.root.rotation.y = .35; cat.root.rotation.y = -.25; fae.root.scale.multiplyScalar(GROWN); cat.root.scale.multiplyScalar(GROWN);
   const flies = Array.from({length: 16}, () => { const group = new T.Group(), b = new Batch(); b.add(ball(.028), {color: 0xfff0a0, kind: 'glow'}); b.mesh(group, {cast: false}); scene.add(group); const x = between(-9, 9), y = between(.5, 2.6), z = between(-6, 2), turn = rnd() * 6; group.position.set(x, y, z); return {group, x, y, z, turn}; });
-  const lucky = new T.Group(), decoys = new T.Group(), leaf = new Batch(), plain = new Batch(); scene.add(lucky, decoys);
-  sprig(leaf, 4, 0x74c24e, 1.3, .24); leaf.mesh(lucky, {cast: false});
-  for (const [x, z, k, high, lean] of [[-.46, .1, 1.2, .14, .3], [.4, -.1, 1.15, .3, -.2], [.14, .34, 1, .1, .1], [-.16, -.36, 1.3, .34, .12], [-.86, -.1, 1.05, .2, -.34], [.66, .24, .95, .14, -.4]]) plain.within({at: [x, 0, z], turn: [0, x * .5, lean]}, () => sprig(plain, 3, blend(0x4f8c3c, 0x74b052, high * 2), k, high)); plain.mesh(decoys, {cast: false});
+  const perch = new T.Group(), bug = new T.Group(), stem = new Batch(), shell = new Batch(); scene.add(perch, bug);
+  daisy(stem); stem.mesh(perch, {cast: false}); ladybird(shell); shell.mesh(bug, {cast: false});
   const toad = frog(scene); toad.root.scale.setScalar(1.05);
   const friends = new Map();
   // The last stroke of the name runs on: down beside the "w", along the grass,
@@ -136,7 +149,7 @@ export function title() {
     const key = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(); if (key === tied) return; tied = key;
     tail.traverse(o => o.geometry?.dispose()); tail.clear();
     const b = new Batch(), color = blend(CREAM, 0xf5cf98, .32);
-    b.add(yarn([word.end, ...points.map(p => [p.x, p.y, p.z])], .092, {ply: 3, twist: .8, around: 14, step: .06}),
+    b.add(yarn([word.end, ...points.map(p => [p.x, p.y, p.z])], .068, {ply: 3, twist: .8, around: 14, step: .06}),
       {color, kind: 'yarn', weave: v => word.strokes - 1 + v * .05, hair: 260, len: .045, wide: .004});
     b.mesh(tail, {cast: false});
   };
@@ -144,15 +157,30 @@ export function title() {
   // Purring shows even with the sound off.
   const hearts = [0, 1, 2].map(() => { const group = new T.Group(), b = new Batch(); for (const s of [-1, 1]) b.add(ball(.062, .068, .035, 10), {color: 0xf2808f, kind: 'glow', at: [s * .04, .025, 0], turn: [0, 0, s * .6]}); b.add(ball(.05, .065, .03, 8), {color: 0xf2808f, kind: 'glow', at: [0, -.035, 0]}); b.mesh(group, {cast: false}); group.visible = false; scene.add(group); return group; });
   const baseY = [...word.letters, word.tag].map(({group}) => group.position.y);
-  let woke = false, seen = 0, quietFrom = 0, hopped = -9, plucked = -9, found = null, ducked = null, peek = 0;
+  let woke = false, seen = 0, quietFrom = 0, hopped = -9, flown = -9, found = null, ducked = null, peek = 0;
   const flicked = new Map();
   return {
     scene, height, end: word.end,
+    // `at` gives the ground under a place on the screen; `clear` are rectangles
+    // of the screen, as fractions, that no flower may stand in.
+    sow(key, at, clear) {
+      if (key === sown) return; sown = key;
+      meadow.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); }); meadow.clear(); reseed(1207);
+      const spots = [];
+      for (let i = 0; i < 850; i++) {
+        // Thick at the two sides, scattered through the middle and up over the hill.
+        const side = i % 5 < 2, u = side ? (i % 2 ? between(0, .2) : between(.8, 1)) : between(.02, .98), v = side ? between(.6, 1.02) : between(.5, 1);
+        if (clear.some(([left, top, right, bottom]) => u > left && u < right && v > top && v < bottom)) continue;
+        const {x, y, z} = at(u, v); if (onPath(x, z) || underHouse(x, z)) continue;
+        spots.push({x, z, y, open: false, size: (side ? between(.75, 1.25) : between(.5, .85)) * (v > .86 ? .72 : 1)});
+      }
+      flowers = plant(meadow, spots, BLOOMS); if (woke) flowers.wake(0, 2, 40, U.uTime.value - 20);
+    },
     // What a finger can find, as boxes standing in the world.
     pokables() {
       const list = [
         {kind: 'maddie', index: 0, x: cat.pos.x, y: cat.pos.y, z: cat.pos.z, wide: .8 * GROWN, tall: .95 * GROWN},
-        {kind: 'clover', index: 0, x: lucky.position.x, y: lucky.position.y, z: lucky.position.z, wide: .4, tall: .45},
+        {kind: 'ladybird', index: 0, x: bug.position.x, y: bug.position.y - .1, z: bug.position.z, wide: .34, tall: .3},
       ];
       if (peek > .6) list.push({kind: 'frog', index: 0, x: toad.pos.x, y: toad.pos.y + .3, z: toad.pos.z, wide: .9, tall: .8});
       [...word.letters, word.tag].forEach((l, i) => list.push({kind: 'letter', index: i, x: l.x, y: l.y, z: 0, wide: l.wide, tall: l.tall}));
@@ -162,13 +190,13 @@ export function title() {
       quietFrom = seen;
       if (kind === 'maddie') hopped = seen;
       else if (kind === 'letter') flicked.set(index, seen);
-      else if (kind === 'clover') { found ??= seen; plucked = seen; }
+      else if (kind === 'ladybird') { found ??= seen; flown = seen; }
       else if (kind === 'frog') ducked = seen;
     },
     state: () => ({found: found !== null, peeking: peek > .6, friends: [...friends].filter(([, d]) => d.root.visible).map(([id]) => id)}),
     // `age` is seconds since the title first showed. `still` is Reduced Motion:
     // the name is already sewn, the flowers already open and nothing moves on its own.
-    pose({faeAt, catAt, cloverAt, frogAt, ballAt, tailAt, treesAt, friendsAt, clock, dt, age, still}) {
+    pose({faeAt, catAt, ladyAt: cloverAt, frogAt, ballAt, tailAt, treesAt, friendsAt, clock, dt, age, still}) {
       seen = age;
       U.uWeave.value = still ? word.strokes + 1 : Math.max(0, age) * STITCH_RATE;
       const hop = still ? 0 : hump(age - hopped, .55);
@@ -182,16 +210,19 @@ export function title() {
         heart.position.set(catAt.x + (i - 1) * .3 + (still ? 0 : .06 * Math.sin(since * 6)), catAt.y + 1.05 * GROWN + (still ? i % 2 * .15 : since * .45), catAt.z + .2);
         heart.scale.setScalar(still ? 1 : .6 + .6 * hump(since, 1.4));
       });
-      if (!woke && (still || age > .6)) { woke = true; flowers.wake(0, 2, 30, still ? clock - 10 : clock); }
+      if (!woke && flowers && (still || age > .6)) { woke = true; flowers.wake(0, 2, 40, still ? clock - 20 : clock); }
+      for (const {group, size, turn} of sparkles) group.scale.setScalar(size * (still ? 1 : .7 + .4 * Math.sin(clock * 1.4 + turn) ** 2));
       // A flicked letter swings like it hangs from a pin, and settles.
       [...word.letters, word.tag].forEach(({group}, i) => {
         const since = age - (flicked.get(i) ?? -9), swing = !still && since < 1.4 ? Math.sin(since * 15) * Math.exp(-since * 3.2) : 0;
         group.rotation.z = (i === word.letters.length ? -.025 : 0) + swing * .24; group.position.y = baseY[i] + (!still && since < .45 ? .22 * hump(since, .45) : 0); group.scale.setScalar(1 + (!still && since < .5 ? .09 * hump(since, .5) : 0));
       });
       for (const f of flies) if (!still) f.group.position.set(f.x + .5 * Math.sin(clock * .4 + f.turn), f.y + .25 * Math.sin(clock * .9 + f.turn * 2), f.z), f.group.scale.setScalar(.6 + .5 * Math.sin(clock * 2.2 + f.turn * 3) ** 2);
-      const up = found === null ? 0 : still ? 1 : smooth(0, .6, age - found), spin = still ? 0 : hump(age - plucked, .9);
-      lucky.position.set(cloverAt.x, cloverAt.y + .05 + .25 * up + .15 * spin, cloverAt.z); lucky.rotation.set(0, spin * Math.PI * 2, 0); lucky.scale.setScalar(1 + .5 * up);
-      decoys.position.set(cloverAt.x, cloverAt.y, cloverAt.z);
+      // Found, the ladybird takes a turn round the daisy and hovers over it.
+      const up = found === null ? 0 : still ? 1 : smooth(0, .5, age - found), loop = still ? 0 : hump(age - flown, 1.4), round = (age - flown) / 1.4 * Math.PI * 2;
+      perch.position.set(cloverAt.x, cloverAt.y, cloverAt.z);
+      bug.position.set(cloverAt.x + .28 * loop * Math.sin(round), cloverAt.y + .29 + .2 * up + .22 * loop + (still ? 0 : .025 * up * Math.sin(clock * 5)), cloverAt.z + .12 * loop * Math.cos(round));
+      bug.rotation.set(.55, .35 + loop * Math.sin(round), 0); bug.scale.setScalar(1 + .2 * up);
       // The Fountain Frog comes to see who is here, if nobody is busy.
       if (ducked !== null && age - ducked > 1) { quietFrom = age; ducked = null; }
       const wanted = ducked === null && age - quietFrom > FROG_AFTER;

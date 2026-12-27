@@ -24,11 +24,21 @@ export const TAIL_LAID =
 export const FROG_AT = { u: 0.555, v: 0.8 } as const;
 /** Where the two trees stand: how far across the screen, and how far back. */
 export const TREES_AT = { left: 0.11, right: 0.93, depth: -5 } as const;
-/** The lucky clover grows between the menu and Maddie. */
-export const CLOVER_AT = { u: 0.505, v: 0.945 } as const;
+/** A ladybird sits on a daisy between the menu and Maddie. */
+export const LADYBIRD_AT = { u: 0.505, v: 0.945 } as const;
 /** Friends already met wave from further up the field, by how far across the screen. */
 export const FRIENDS_AT = { sue: 0.565, jordan: 0.64 } as const;
 export const FRIENDS_DEPTH = -4;
+/** Where no flower may stand (left, top, right, bottom), so none covers anybody's feet. */
+export const NO_FLOWERS = [
+  [FAE_AT.u - 0.06, 0.88, FAE_AT.u + 0.06, 1.1],
+  [MADDIE_AT.u - 0.07, 0.88, MADDIE_AT.u + 0.07, 1.1],
+  [BALL_AT.u - 0.045, 0.85, BALL_AT.u + 0.045, 0.98],
+  [FROG_AT.u - 0.045, 0.77, FROG_AT.u + 0.045, 0.9],
+  [LADYBIRD_AT.u - 0.028, 0.9, LADYBIRD_AT.u + 0.028, 1.1],
+  [FRIENDS_AT.sue - 0.03, 0.55, FRIENDS_AT.sue + 0.03, 0.68],
+  [FRIENDS_AT.jordan - 0.03, 0.55, FRIENDS_AT.jordan + 0.03, 0.68],
+] as const;
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -60,10 +70,10 @@ type Vector = { x: number; y: number; z: number };
 
 /** Where a ray from the lens meets the ground. */
 export function groundHit(
-  from: Vector, along: Vector, height: (x: number, z: number) => number,
+  from: Vector, along: Vector, height: (x: number, z: number) => number, pace = 0.02,
 ): Vector {
   let x = from.x; let z = from.z;
-  for (let far = 1; far < 40; far += 0.02) {
+  for (let far = 1; far < 40; far += pace) {
     x = from.x + along.x * far; z = from.z + along.z * far;
     if (from.y + along.y * far <= height(x, z)) break;
   }

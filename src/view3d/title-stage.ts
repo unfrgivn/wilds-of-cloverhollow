@@ -1,5 +1,6 @@
 import type { PerspectiveCamera, Scene } from "three";
 import type { State } from "../core";
+import { tickWool } from "../wool/frame.js";
 import { isReducedMotionActive } from "../platform/reduced-motion";
 import type { StageOverlay } from "./stage-overlay";
 import { createTitleView, type Egg, type TitleMarks, type TitleView } from "./title-view";
@@ -80,6 +81,7 @@ export function createTitleStage(deps: {
       // One frame later the closed paper is on the screen, not just asked for.
       if (wanted) release();
       else if (leaving === 1 && waiting.length > 0) window.requestAnimationFrame(release);
+      if (reducedMotion) tickWool(0); // Stars and flowers hold still too.
       picture.draw(clock, dt, reducedMotion, friends);
       deps.present(picture.scene, state);
       return true;

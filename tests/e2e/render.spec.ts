@@ -166,8 +166,8 @@ test("clicks find the title's surprises, and never start the game @render @smoke
     const at = await eggAt(page, kind, index);
     await page.mouse.click(at.x, at.y);
   }
-  const clover = await eggAt(page, "clover");
-  await page.mouse.click(clover.x, clover.y);
+  const ladybird = await eggAt(page, "ladybird");
+  await page.mouse.click(ladybird.x, ladybird.y);
   await expect.poll(async () => (await found(page))?.found).toBe(true);
   // Left alone, somebody comes to see; a click sends them down again.
   await expect.poll(async () => (await found(page))?.peeking, { timeout: 40_000 }).toBe(true);
@@ -199,8 +199,8 @@ test("taps find them too, and a friend already met waves @render @smoke", async 
   await page.goto("./?touch=1&steady");
   await ready(page);
   await expect.poll(async () => (await found(page))?.friends).toEqual(["sue", "jordan"]);
-  const clover = await eggAt(page, "clover");
-  await page.touchscreen.tap(clover.x, clover.y);
+  const ladybird = await eggAt(page, "ladybird");
+  await page.touchscreen.tap(ladybird.x, ladybird.y);
   await expect.poll(async () => (await found(page))?.found).toBe(true);
   const maddie = await eggAt(page, "maddie");
   await page.touchscreen.tap(maddie.x, maddie.y);

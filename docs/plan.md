@@ -21006,7 +21006,7 @@ Sound follow-ups from Milestone 37:
 - The yarn title is back with our own spin: "Cloverhollow" in yarn under a
   "Wilds of" felt tag, the village lit on the hill, felt-patch menu.
 - Surprises on the title: tap or click Maddie (purr, hop, hearts), a letter or
-  the tag (hop, wobble, note), the four-leaf clover in the grass (it rises and
+  the tag (hop, wobble, note), a ladybird on a daisy (it takes a turn and
   spins); wait 16 quiet seconds for the Fountain Frog (tap to send it down);
   return with Sue or Jordan in the party and they wave; follow the thread from
   the yarn ball to the last letter.
@@ -21024,6 +21024,11 @@ Sound follow-ups from Milestone 37:
   paused, so none of it is built behind the title). Desktop, title shown:
   New game 1.74 to 1.91 s, Continue 3.17 to 1.95 s. Press to room visible:
   New game 0.16 to 0.88 s, Continue 0.16 to 1.65 s.
+- Owner's feedback: the title is back under the prototype's deep blue starry
+  sky and light, with twinkling four-point sparkles and blue, purple, white and
+  yellow flowers sown to suit the screen. The clover clump is gone; the small
+  find is a ladybird on a daisy. Stars and flowers hold still under Reduced
+  Motion.
 - Assumptions: eggs are not saved; the fight and HUD one-frame settling seen
   while filming is left to the touch and HUD work.
 - Evidence: `title-frame.test.ts`, the title journeys in `render.spec.ts`,

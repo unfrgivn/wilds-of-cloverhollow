@@ -2,8 +2,8 @@ import { Vector3, type PerspectiveCamera, type Scene } from "three";
 import { woolOf } from "../wool/frame.js";
 import { title, type EggKind, type Spot } from "../wool/title.js";
 import {
-  BALL_AT, CLOVER_AT, EYE_HEIGHT, FAE_AT, FRIENDS_AT, FRIENDS_DEPTH, FROG_AT, LETTERS,
-  MADDIE_AT, TAIL_DROP, TAIL_LAID,
+  BALL_AT, EYE_HEIGHT, FAE_AT, FRIENDS_AT, FRIENDS_DEPTH, FROG_AT, LADYBIRD_AT,
+  LETTERS, MADDIE_AT, NO_FLOWERS, TAIL_DROP, TAIL_LAID,
   TITLE_FOV, TREES_AT, frameTitle, groundHit, pickBox, type Box,
 } from "./title-frame";
 
@@ -38,9 +38,9 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
     return { left, bottom, right: (high.x + 1) / 2 * window.innerWidth,
       top: (1 - high.y) / 2 * window.innerHeight };
   };
-  const stand = ({ u, v }: { u: number; v: number }): Spot => {
+  const stand = ({ u, v }: { u: number; v: number }, pace?: number): Spot => {
     ray.set(u * 2 - 1, 1 - v * 2, 0.5).unproject(camera).sub(camera.position).normalize();
-    return groundHit(camera.position, ray, set.height);
+    return groundHit(camera.position, ray, set.height, pace);
   };
   const tail = (ball: Spot): Spot[] => {
     const [x, y, z] = set.end; const end = ray.set(x, y, z).project(camera);
@@ -85,8 +85,9 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
       camera.updateMatrixWorld();
       // Everybody keeps their place while the lens drifts.
       faeAt = stand(FAE_AT); catAt = stand(MADDIE_AT);
-      const cloverAt = stand(CLOVER_AT); const frogAt = stand(FROG_AT);
+      const ladyAt = stand(LADYBIRD_AT); const frogAt = stand(FROG_AT);
       const ballAt = stand(BALL_AT);
+      set.sow(aspect.toFixed(2), (u, v) => stand({ u, v }, 0.1), NO_FLOWERS);
       const spread = (depth: number): number =>
         (distance - depth) * Math.tan(TITLE_FOV * Math.PI / 360) * aspect * 2;
       const back = (u: number): Spot =>
@@ -100,7 +101,7 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
       camera.position.y += sway * 0.1 * Math.sin(clock * 0.23);
       camera.lookAt(0, EYE_HEIGHT, 0);
       set.pose({
-        faeAt, catAt, cloverAt, frogAt, ballAt, tailAt: tail(ballAt), treesAt, friendsAt,
+        faeAt, catAt, ladyAt, frogAt, ballAt, tailAt: tail(ballAt), treesAt, friendsAt,
         clock, dt, age, still,
       });
       wool.feet = [[faeAt.x, faeAt.y, faeAt.z, 0.36], [catAt.x, catAt.y, catAt.z, 0.36]];

@@ -6022,9 +6022,14 @@ trunks keep its two exits.
     (9 at tier 1) and holds the critter for 3 seconds, so it starts no new rings.
     Keys 1 to 3 do nothing in a fight. On touch both use their round tool buttons.
   - The lasso is a twisted rope in rainbow yarn (`src/wool/rope.js`): twirled,
-    thrown, cinched, slackened and drawn home, with one end in Fae's hand. Outside
-    fights the same rope reaches posts, rings and levers. With reduced motion the
-    loop simply appears, tight.
+    thrown, cinched round the critter's middle, then loosened, lifted off and drawn
+    home, with one end in Fae's hand. It is the only loop there is, and it always
+    goes to the critter, even when a ring on the floor is what pops. While it is
+    out, friends take their turns from where they stand, so nobody walks through
+    it. With reduced motion the loop appears tight and vanishes on release.
+  - Outside fights the same rope reaches posts, rings and levers. It stays about a
+    second on a post or mirror after the pull, and the camera eases halfway to it
+    (a cut with reduced motion). This is presentation only.
   - Singing and hopping alone wins every fight. A fight lasts at least 10 seconds
     against a critter and 30 against a boss, whatever is pressed.
 - Talk phases: a critter kind may carry `talk` (`label`, the command's name;

@@ -7,6 +7,8 @@ import {LASSO} from '../scene/combat.js';
 const TAU = Math.PI * 2;
 export const RAINBOW = [0xf2607f, 0xf89a27, 0xffd93d, 0x6fcf5f, 0x3fb0e0, 0xa47be0];
 const LINE = 40, HOOP = 48, SIDES = 9, THICK = .075, FLOOR = .08;
+/** Directions a critter's waist is measured in, so the pulled loop takes its shape. */
+export const WAIST = 24;
 const clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, u) => a + (b - a) * u;
 const ease = u => u * u * (3 - 2 * u), arc = u => Math.sin(Math.PI * clamp(u));
 /** How far through the stretch of time from `a` to `b` the moment `t` is. */
@@ -83,16 +85,22 @@ export function lassoRope(parent) {
   return {
     group,
     hide() { group.visible = false; },
-    lay(hand, at, radius, {tilt = 0, spin = 0, turn = 0, sag = 0, wave = 0, t = 0, eye = null, lean = 0} = {}) {
+    lay(hand, at, radius, {tilt = 0, spin = 0, turn = 0, sag = 0, wave = 0, t = 0, eye = null, lean = 0, waist = null, hug = 0} = {}) {
       group.visible = true;
       const face = Math.atan2(hand.z - at.z, hand.x - at.x) + spin, p = hoop.points;
       let nx0 = 0, nz0 = 0;
       if (eye) { const away = Math.hypot(eye.x - at.x, eye.z - at.z) || 1; nx0 = (eye.x - at.x) / away; nz0 = (eye.z - at.z) / away; }
       // A point of the loop, `a` round from the middle, written into `into` at `o`.
       const rim = (into, o, a, ripple) => {
-        into[o] = at.x + Math.cos(a) * (radius + ripple);
+        // Pulled tight, the loop takes the shape of what is in it.
+        let r = radius, deep = .86;
+        if (waist && hug > 0) {
+          const k = ((a / TAU) % 1 + 1) % 1 * WAIST, i = Math.floor(k) % WAIST;
+          r *= mix(1, mix(waist[i], waist[(i + 1) % WAIST], k - Math.floor(k)), hug); deep = mix(.86, 1, hug);
+        }
+        into[o] = at.x + Math.cos(a) * (r + ripple);
         into[o + 1] = Math.max(FLOOR, at.y + tilt * radius * Math.cos(a - face - .8) - lean * radius * (Math.cos(a) * nx0 + Math.sin(a) * nz0) + ripple * .6);
-        into[o + 2] = at.z + Math.sin(a) * (radius + ripple) * .86;
+        into[o + 2] = at.z + Math.sin(a) * (r + ripple) * deep;
       };
       for (let i = 0; i <= HOOP; i++) rim(p, i * 3, face + turn + i / HOOP * TAU, wave * Math.sin(i / HOOP * TAU * 3 + t * 15) * Math.sin(i / HOOP * Math.PI));
       rim(tie, 0, face, 0); rim(tie, 3, face + .12, 0);
@@ -111,77 +119,96 @@ export function lassoRope(parent) {
 }
 
 // ---------- the throw in a fight ----------
-// Twirl overhead, throw, drop over the mark, cinch, hold, slacken and come home (seconds).
-// The pull-tight moment is read from the rules when the throw is made: a built bundle may load
-// this file before them.
-let CINCH = 0;
-const TWIRL = .46, FLY = .68, SLACK = 1.55, BACK = 1.75, DONE = 2.25, STILL_DONE = 1.7;
+// Twirl overhead, throw, drop over the mark, cinch and hold for as long as the rules hold
+// the critter; then loosen, lift off and come home (seconds). The pull-tight moment is read
+// from the rules when the throw is made: a built bundle may load this file before them.
+let CINCH = 0, HOLD = 0;
+const TWIRL = .46, FLY = .68, SETTLED = .4, LOOSE = .3, OFF = .6, HOME = 1.05;
 const BURST = .5, TUFTS = 12;
 
-/** The pose of the throwing arm at `t`: how far forward (x) and out (z) it swings. */
-function armAt(t) {
-  if (t < TWIRL) { const up = ease(during(t, 0, .14)); return {x: -.2 + .35 * Math.sin(t * 15) * up, z: .3 + 2 * up + .2 * Math.cos(t * 15) * up}; }
-  if (t < FLY) { const u = ease(during(t, TWIRL, FLY)); return {x: mix(-.2, -1.7, u), z: mix(2.3, .45, u)}; }
-  if (t < SLACK) { const tug = ease(during(t, CINCH - .04, CINCH + .08)); return {x: mix(-1.5, -.55, tug), z: mix(.45, .75, tug)}; }
-  const u = ease(during(t, SLACK, DONE)); return {x: mix(-.55, 0, u), z: mix(.75, .3, u)};
-}
-
 export function lassoThrow(cast) {
-  CINCH = LASSO.cinch;
+  CINCH = LASSO.cinch; HOLD = LASSO.hold;
   const rope = lassoRope(cast), at = new T.Vector3(), over = new T.Vector3();
   const burst = new T.Group(); burst.userData.live = true; burst.visible = false; cast.add(burst);
   const tuft = ball(.11, .11, .11, 7), paints = RAINBOW.map(color => new T.MeshBasicMaterial({color}));
   const tufts = Array.from({length: TUFTS}, (_, i) => { const m = new T.Mesh(tuft, paints[i % paints.length]); burst.add(m); return m; });
-  let age = -1, still = false;
+  // `free` is the age at which the rope let go, once it has.
+  let age = -1, free = -1, still = false;
+  const end = () => { age = -1; rope.hide(); burst.visible = false; };
+
+  /** The pose of the throwing arm: how far forward (x) and out (z) it swings. */
+  function armAt() {
+    const t = age;
+    if (free >= 0) { const u = ease(during(t - free, LOOSE, HOME)); return {x: mix(-1.35, 0, u), z: mix(.95, .3, u)}; }
+    if (t < TWIRL) { const up = ease(during(t, 0, .14)); return {x: -.2 + .35 * Math.sin(t * 15) * up, z: .3 + 2 * up + .2 * Math.cos(t * 15) * up}; }
+    if (t < FLY) { const u = ease(during(t, TWIRL, FLY)); return {x: mix(-.2, -1.8, u), z: mix(2.3, .7, u)}; }
+    // She hauls back and keeps the rope up at her shoulder.
+    const tug = ease(during(t, CINCH - .04, CINCH + .08)); return {x: mix(-1.8, -1.35, tug), z: mix(.7, .95, tug)};
+  }
+
   return {
     get busy() { return age >= 0; },
+    /** Still throwing: her feet stay put until the loop has settled. */
+    get throwing() { return age >= 0 && age < CINCH + SETTLED; },
     /** How Fae's arm should be, or null once the rope is home. */
-    arm() { return age < 0 || still ? null : armAt(age); },
-    start(reduced) { age = 0; still = reduced; burst.visible = false; },
-    clear() { age = -1; rope.hide(); burst.visible = false; },
-    /** `mark` is where the loop lands: a centre, the radius it opens to and the one it pulls to. */
-    update(dt, head, hand, mark, eye) {
+    arm() { return age < 0 || still ? null : armAt(); },
+    start(reduced) { age = 0; free = -1; still = reduced; burst.visible = false; },
+    clear: end,
+    /**
+     * `mark` is where the loop lands: a centre, the radius it opens to, the one it pulls to,
+     * the shape of what it pulls round, and the height it must clear to slip off again.
+     * `holding` is false once the rules let the critter go.
+     */
+    update(dt, head, hand, mark, eye, holding) {
       if (age < 0) return;
       age += dt;
       const t = age;
-      if (t >= (still ? STILL_DONE : DONE)) { age = -1; rope.hide(); burst.visible = false; return; }
-      // Out over the throwing side, so the line up to it clears her head.
-      over.set(mix(head.x, hand.x, .7), head.y + .6, mix(head.z, hand.z, .7));
-      // Flat on the floor a ring needs no help; round a critter or overhead the loop leans in.
-      const low = mark.y < .4 ? 0 : .26;
-      if (still) rope.lay(hand, mark, mark.tight, {sag: .2, eye, lean: low});
-      else if (t < TWIRL) {
+      if (free < 0 && t > CINCH + SETTLED && (!holding || t > CINCH + HOLD)) free = t;
+      if (free >= 0 && (still || t - free >= HOME)) { end(); return; }
+      // Up and out past the throwing hand, clear of her head and of anyone behind her.
+      const away = Math.hypot(hand.x - head.x, hand.z - head.z) || 1;
+      over.set(hand.x + (hand.x - head.x) / away * .35, head.y + 1, hand.z + (hand.z - head.z) / away * .35);
+      const low = .1, waist = mark.waist;
+      // The knot sits on her side, turned a little to the reader.
+      const toEye = Math.atan2(eye.z - mark.z, eye.x - mark.x) - Math.atan2(hand.z - mark.z, hand.x - mark.x);
+      const spin = Math.atan2(Math.sin(toEye), Math.cos(toEye)) * .3;
+      if (still) rope.lay(hand, mark, mark.tight, {sag: .2, spin, eye, lean: low, waist, hug: 1});
+      else if (free >= 0) {
+        const s = t - free;
+        if (s < OFF) {
+          // It goes slack round the critter, then lifts off over its head.
+          const loose = ease(during(s, 0, LOOSE)), up = ease(during(s, LOOSE * .6, OFF));
+          at.copy(mark); at.y = mix(mark.y, mark.top, up);
+          rope.lay(hand, at, mix(mark.tight, mark.open * .7, loose), {tilt: .18 * up, spin, sag: .75 * loose, wave: .03, t, eye, lean: low, waist, hug: 1 - loose});
+        } else {
+          const u = ease(during(s, OFF, HOME));
+          at.copy(mark); at.y = mark.top; at.lerp(hand, u); at.y += arc(u) * .5;
+          rope.lay(hand, at, mix(mark.open * .7, .1, u), {tilt: .18 + .2 * arc(u), turn: u * 5, sag: .75 * (1 - u), wave: .05, t, eye, lean: .4});
+        }
+      } else if (t < TWIRL) {
         const grow = ease(during(t, 0, .2));
         at.copy(hand).lerp(over, grow);
-        rope.lay(hand, at, .1 + .62 * grow, {tilt: .22 * Math.sin(t * 13), spin: .5 * Math.sin(t * 15), turn: t * 15, sag: -.1, wave: .03 * grow, t, eye, lean: .5});
+        rope.lay(hand, at, .1 + .55 * grow, {tilt: .22 * Math.sin(t * 13), spin: .5 * Math.sin(t * 15), turn: t * 15, sag: -.1, wave: .03 * grow, t, eye, lean: .5});
       } else if (t < FLY) {
         const u = during(t, TWIRL, FLY), k = ease(u);
-        at.copy(over).lerp(mark, k); at.y = mix(over.y, mark.y + .95, k) + arc(u) * .55;
-        rope.lay(hand, at, mix(.72, mark.open, k), {tilt: .3 * (1 - u), spin: .5 * Math.sin(TWIRL * 15) * (1 - k), turn: TWIRL * 15 + (TAU * 2 - TWIRL * 15) * k, sag: .45 * arc(u) - .15, wave: .09, t, eye, lean: mix(.5, low, k)});
+        at.copy(over).lerp(mark, k); at.y = mix(over.y, mark.top, k) + arc(u) * .4;
+        rope.lay(hand, at, mix(.65, mark.open, k), {tilt: .3 * (1 - u), spin: mix(.5 * Math.sin(TWIRL * 15), spin, k), turn: TWIRL * 15 + (TAU * 2 - TWIRL * 15) * k, sag: .45 * arc(u) - .15, wave: .09, t, eye, lean: mix(.5, low, k)});
       } else if (t < CINCH) {
-        // It hangs open above the mark for a beat, then drops.
+        // It hangs open above the mark for a beat, then drops over it.
         const u = during(t, FLY + .03, CINCH - .02), fall = u * u;
-        at.copy(mark); at.y += .95 * (1 - fall);
-        rope.lay(hand, at, mark.open, {tilt: .12 * (1 - fall), sag: .3, wave: .05 * (1 - u), t, eye, lean: low});
-      } else if (t < SLACK) {
-        // The snap: past tight, then settled, the line drawn straight.
-        const u = during(t, CINCH, CINCH + .09), ring = Math.exp(-(t - CINCH) * 7);
-        const radius = mix(mark.open, mark.tight, ease(u)) - (u >= 1 ? mark.tight * .16 * ring * Math.cos((t - CINCH) * 30) : 0);
-        rope.lay(hand, mark, radius, {sag: mix(.3, 0, u), wave: .07 * ring, t, eye, lean: low});
-      } else if (t < BACK) {
-        const u = ease(during(t, SLACK, BACK));
-        at.copy(mark); at.y -= .15 * u;
-        rope.lay(hand, at, mix(mark.tight, mark.tight * 1.35, u), {tilt: .12 * u, sag: .8 * u, wave: .02, t, eye, lean: low});
+        at.copy(mark); at.y = mix(mark.top, mark.y, fall);
+        rope.lay(hand, at, mark.open, {tilt: .12 * (1 - fall), spin, sag: .3, wave: .05 * (1 - u), t, eye, lean: low});
       } else {
-        const u = ease(during(t, BACK, DONE));
-        at.copy(mark).lerp(hand, u); at.y += arc(u) * .9 - .15 * (1 - u);
-        rope.lay(hand, at, mix(mark.tight * 1.35, .1, u), {tilt: .4 * arc(u), turn: u * 5, sag: .7 * (1 - u), wave: .05, t, eye, lean: .4});
+        // The snap: past tight, then settled, and taut with a small tremble.
+        const u = during(t, CINCH, CINCH + .09), ring = Math.exp(-(t - CINCH) * 7);
+        const radius = mix(mark.open, mark.tight, ease(u)) - (u >= 1 ? mark.tight * .14 * ring * Math.cos((t - CINCH) * 30) : 0);
+        rope.lay(hand, mark, radius, {spin, sag: mix(.3, .13, u), wave: .018 + .06 * ring, t: t * 1.6, eye, lean: low, waist, hug: ease(u)});
       }
       const b = during(t, CINCH, CINCH + BURST);
       burst.visible = !still && b > 0 && b < 1;
       if (burst.visible) tufts.forEach((m, i) => {
         const a = i / TUFTS * TAU, out = mark.open + (.7 + (i % 3) * .25) * (1 - (1 - b) ** 2);
-        m.position.set(mark.x + Math.cos(a) * out, mark.y + (i % 2 ? .7 : .2) * arc(b * .8) , mark.z + Math.sin(a) * out * .86);
+        m.position.set(mark.x + Math.cos(a) * out, mark.y + (i % 2 ? .7 : .2) * arc(b * .8), mark.z + Math.sin(a) * out * .86);
         m.scale.setScalar(Math.max(.001, 1 - b));
       });
     },

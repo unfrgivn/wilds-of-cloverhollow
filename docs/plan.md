@@ -21116,6 +21116,10 @@ Follow-up pass, after review of the sheets:
 - Assumptions: friends never save a move for later; a throwing arm stretches a little so
   the hand shows past Fae's head; keys 1 to 3 are swallowed so they cannot reach the
   hidden turn-based menu.
+- Second round on the lasso, after review: the extra coil left on a held critter is gone,
+  the loop hugs a waist measured from the critter at each throw and stays on while it is
+  held, friends no longer run through it, the camera shows the loop landing on a post, and
+  the icon is redrawn again. Evidence: `art/review/party-lasso-2.jpg`.
 - Evidence: `arena-balance.test.ts`, `arena-moves.test.ts`, `arena.spec`,
   `arena-moves.spec`, `art/review/party-lasso.jpg`.
 

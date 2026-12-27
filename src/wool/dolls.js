@@ -246,9 +246,9 @@ export function doll(scene, id, extra) {
       const lift = air * 1.25 + (pose.specialPose ?? 0) * 1.5, talk = pose.talk ? .5 + .5 * Math.sin(t * 7 + offset) : 0;
       d.armL.rotation.x = .85 * g * s - .15 * sung; d.armR.rotation.x = -.85 * g * s - 1.15 * sung - talk * .5;
       d.armL.rotation.z = -.28 - .03 * breath - .22 * g - lift - .35 * sung; d.armR.rotation.z = .28 + .03 * breath + .22 * g + lift + .1 * sung + (pose.wave ? 2 + .35 * Math.sin(t * 9) : 0);
-      d.armL.scale.y = d.armR.scale.y = 1;
+      d.armL.scale.set(1, 1, 1); d.armR.scale.set(1, 1, 1);
       // A throwing arm stretches a little, or a head this size would hide the hand.
-      if (pose.toss) { const arm = pose.toss.left ? d.armL : d.armR; arm.scale.y = 1.3; arm.rotation.x = pose.toss.x; arm.rotation.z = pose.toss.left ? -pose.toss.z : pose.toss.z; }
+      if (pose.toss) { const arm = pose.toss.left ? d.armL : d.armR; arm.scale.set(1.25, 1.55, 1.25); arm.rotation.x = pose.toss.x; arm.rotation.z = pose.toss.left ? -pose.toss.z : pose.toss.z; }
       const trail = nod.to(-.1 * g + vy * .03, dt), swing = sway.to(-turnRate * .035 + .1 * g * s, dt);
       d.neck.rotation.x = -.1 * g + trail * .5 - .16 * sung + .02 * breath + (pose.look?.[0] ?? 0); d.neck.rotation.y = -.1 * g * s + .14 * Math.sin(t * .43 + offset * 2) * idle + (pose.look?.[1] ?? 0); d.neck.rotation.z = .05 * Math.sin(t * .7 + offset) * idle - swing * .25;
       d.locks.rotation.z = swing * .4; d.locks.rotation.x = clamp(-trail * .3, -.16, .16); d.locks.scale.y = 1 - q * .4;

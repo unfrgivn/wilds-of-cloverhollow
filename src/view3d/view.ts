@@ -125,8 +125,11 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     butterfly.draw(scene.stage.scene, scene.area.id, scene.onStage, reducedMotion);
     // Cutscenes and binoculars borrow the camera, then hand it back without a jump.
     const vista = resolvePlaygroundVista(state, player, reducedMotion);
-    const wanted = state.cutscene?.camera ?? vista?.point ?? player;
-    const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * 4);
+    // A roped post is eased halfway into view, so the loop is seen to land.
+    const roped = scene.puzzles?.roped() ?? null;
+    const wanted = state.cutscene?.camera ?? vista?.point ?? (roped === null ? player
+      : { x: (player.x + roped.x) / 2, y: (player.y + roped.y) / 2 });
+    const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
     pull = {
       x: pull.x + (wanted.x - player.x - pull.x) * blend,
       y: pull.y + (wanted.y - player.y - pull.y) * blend,

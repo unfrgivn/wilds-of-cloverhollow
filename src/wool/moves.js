@@ -55,7 +55,6 @@ const SHAPES = {
   beam: b => { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; strand(b, [[Math.cos(a) * .35, 3.4, Math.sin(a) * .35], [Math.cos(a) * .95, .1, Math.sin(a) * .95]], i % 2 ? CREAM : 0xbfd8ff, .018); } loop(b, .95, CREAM, .035, .08); },
   rainbow: b => { RAINBOW.forEach((c, i) => strand(b, Array.from({length: 17}, (_, k) => { const a = k / 16 * Math.PI, r = 2.2 - i * .15; return [Math.cos(a) * r, Math.sin(a) * r, 0]; }), c, .085)); },
   treat: b => { pompom(b, .15, 0xf2b45a); b.add(ball(.16, .09, .16, 12), {color: CREAM, at: [0, .08, 0]}); b.add(ball(.05), {color: LEAF, at: [0, .18, 0]}); },
-  coil: b => RAINBOW.forEach((color, i) => strand(b, Array.from({length: 7}, (_, k) => { const u = (i + k / 6) / 6, a = u * TAU * 2; return [Math.cos(a), u * .3 - .15, Math.sin(a) * .86]; }), color, .085)),
 };
 
 // ---------- moments ----------
@@ -96,8 +95,6 @@ const MOMENTS = {
 
 // Statuses stay on show as long as they last, so they read without a word.
 const LASTING = {
-  // Once the rope has gone home, a few turns of it stay on until the critter can move again.
-  held: [piece('coil', 1, (m, i, t, c) => { m.position.set(X, .85, Z); m.rotation.y = c.still ? 0 : Math.sin(t * 9) * .12; m.scale.setScalar(c.status.held > 2.25 ? .001 : c.girth * 1.04); })],
   bubble: [piece('dome', 1, (m, i, t, c) => { m.position.set(c.fae.x, 1, c.fae.z); aim(m, m.position, c.camera); m.scale.setScalar((c.status.bubble > 1 ? 1.14 : 1) * (c.still ? 1 : 1 + .03 * Math.sin(t * 3))); })],
   sleepy: [piece('zed', 3, (m, i, t, c) => { const k = c.still ? i / 3 : (t * .45 + i / 3) % 1; m.position.set(X + .8 + k * .6, head - .6 + k * .9, Z); aim(m, m.position, c.camera); m.scale.setScalar(.9 + k * .7); }), piece('moon', 1, (m, i, t, c) => { m.position.set(X - 1.2, head - .1, Z); aim(m, m.position, c.camera); m.scale.setScalar(1.2); })],
   distracted: [piece('butterfly', 1, (m, i, t, c) => { const a = c.still ? 1 : t * 2.2; orbit(m, X, head - .45 + Math.sin(a * 3) * .2, Z, 1.25, a); m.rotation.y = c.still ? 0 : Math.sin(t * 14) * .7; m.scale.setScalar(1.7); })],

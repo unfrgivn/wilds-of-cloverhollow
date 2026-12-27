@@ -8,6 +8,8 @@ import {
   resetPaused,
   step,
   walk,
+  watchPopups,
+  type LiveBox,
 } from "./helpers";
 import type { State } from "../../src/core";
 
@@ -1700,28 +1702,33 @@ test.describe("Arcade and Valley Minigames", () => {
         );
       };
 
-      const assertPopupLanesSeparated = async (
-        target: Page,
+      // Finds every bowl first and then only taps, so the popups overlap in time.
+      const serveAndMeasure = async (
+        target: Page, recipe: readonly string[], tap: (x: number, y: number) => Promise<void>,
+      ): Promise<LiveBox[]> => {
+        const spots: { x: number; y: number }[] = [];
+        for (const topping of recipe) {
+          const box = await target.locator(`.taco-bowl[data-topping="${topping}"]`).boundingBox();
+          if (box === null) throw new Error(`Missing ${topping} bowl`);
+          spots.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+        }
+        const serve = async (): Promise<void> => {
+          for (const { x, y } of spots) {
+            await tap(x, y);
+            await step(target, 1);
+          }
+        };
+        const [popups] = await Promise.all([
+          watchPopups(target, ".taco-overlay .arcade-popups .arcade-popup", 3), serve(),
+        ]);
+        return popups;
+      };
+
+      const assertPopupLanesSeparated = (
+        metrics: readonly LiveBox[],
         width: number,
         height: number,
-      ): Promise<void> => {
-        const popups = target.locator(".taco-overlay .arcade-popups .arcade-popup");
-        await expect.poll(() => popups.count()).toBeGreaterThanOrEqual(3);
-        const metrics = await target.evaluate(() =>
-          Array.from(
-            document.querySelectorAll<HTMLElement>(".taco-overlay .arcade-popups .arcade-popup"),
-          ).map((el) => {
-            const r = el.getBoundingClientRect();
-            return {
-              text: el.textContent ?? "",
-              lane: el.dataset.popupLane ?? "",
-              left: r.left,
-              right: r.right,
-              top: r.top,
-              bottom: r.bottom,
-            };
-          }),
-        );
+      ): void => {
         expect(metrics.length).toBeGreaterThanOrEqual(3);
         const lanes = metrics.map((m) => m.lane);
         expect(lanes.slice(0, 3)).toEqual(["0", "1", "2"]);
@@ -1757,11 +1764,9 @@ test.describe("Arcade and Valley Minigames", () => {
       if (serving?.game !== "taco") throw new Error("Expected taco serving phase");
       const recipe = serving.orders[0]?.recipe ?? [];
       expect(recipe.length).toBe(3);
-      for (const topping of recipe) {
-        await page.locator(`.taco-bowl[data-topping="${topping}"]`).click();
-        await step(page, 1);
-      }
-      await assertPopupLanesSeparated(page, 1280, 720);
+      assertPopupLanesSeparated(
+        await serveAndMeasure(page, recipe, (x, y) => page.mouse.click(x, y)), 1280, 720,
+      );
 
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
@@ -1789,20 +1794,11 @@ test.describe("Arcade and Valley Minigames", () => {
         await tapKey(touchPage, "z", 2);
         const touchServing = (await readState(touchPage)).arcade;
         if (touchServing?.game !== "taco") throw new Error("Expected touch taco serving phase");
-        // Popups live 900 ms, so find every bowl first and then only tap: on a slow
-        // CI runner the first popup is otherwise gone before the last bowl is ready.
-        const spots: { x: number; y: number }[] = [];
-        for (const topping of touchServing.orders[0]?.recipe ?? []) {
-          const box = await touchPage.locator(`.taco-bowl[data-topping="${topping}"]`)
-            .boundingBox();
-          if (box === null) throw new Error(`Missing ${topping} bowl`);
-          spots.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
-        }
-        for (const { x, y } of spots) {
-          await touchPage.touchscreen.tap(x, y);
-          await step(touchPage, 1);
-        }
-        await assertPopupLanesSeparated(touchPage, 874, 402);
+        const touchRecipe = touchServing.orders[0]?.recipe ?? [];
+        assertPopupLanesSeparated(
+          await serveAndMeasure(touchPage, touchRecipe, (x, y) => touchPage.touchscreen.tap(x, y)),
+          874, 402,
+        );
       } finally {
         await touchCtx.close();
       }

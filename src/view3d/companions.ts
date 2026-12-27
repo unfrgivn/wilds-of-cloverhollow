@@ -1,4 +1,4 @@
-import type { Companion } from "../../story-arena.js";
+import type { Companion } from "../../wool/players.js";
 import type { State, World } from "../core";
 
 /** The model each party member needs: Maddie, a friend from town, or a befriended critter. */

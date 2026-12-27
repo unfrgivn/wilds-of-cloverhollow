@@ -418,6 +418,7 @@
     },
     {
       "id": "island-lighthouse",
+      "prop": "lighthouse",
       "knot": "island_lighthouse",
       "point": {
         "x": 1205,

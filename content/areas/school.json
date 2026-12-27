@@ -155,6 +155,7 @@
     },
     {
       "id": "trophies",
+      "prop": "cabinet",
       "point": {
         "x": 800,
         "y": 466

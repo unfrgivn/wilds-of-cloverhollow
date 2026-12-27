@@ -6,6 +6,7 @@ import * as T from 'three';
 import {part, stand} from './clay.js';
 import {pouf} from './treats.js';
 import {caseArt, ovalRugArt, rugArt} from './drawn.js';
+import {mark} from './marks.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -1087,7 +1088,19 @@ function buildSchool(scene, area, ctx) {
       r.box(C.oak, s * width / 4, .67, depth + .022, width / 2 - .44, .34, .04, .025);
       r.ball(C.brass, s * .12, .67, depth + .07, .08, .08, .05, false);
     }
-    const cups = caseArt(width - .4, 2.2, ['trophies', 'trophies', 'trophies'], {seed: 5, wood: '#a8734e'}); cups.position.set(0, .66 + .28, depth - .1); r.group.add(cups);
+// two shelves of cups, stood well forward so they read from across the hall
+    for (const [row, y] of [1.02, 1.9].entries()) {
+      r.box(C.oakLight, 0, y, depth - .12, width - .34, .08, .3, .02, false);
+      const count = 4, gap = (width - .6) / count;
+      for (let i = 0; i < count; i++) {
+        const x = (i - (count - 1) / 2) * gap, size = (i + row) % 2 ? .8 : 1, metal = (i + row) % 3 === 2 ? 0xcfd4de : C.butter;
+        r.box(0x7a4a3a, x, y + .1, depth - .04, .24 * size, .12, .2, .02, false);
+        r.ball(metal, x, y + .24, depth - .04, .05, .12, .05, false);
+        r.ball(metal, x, y + .24 + .24 * size, depth - .04, .17 * size, .2 * size, .15 * size, false);
+        for (const s of [-1, 1]) r.ball(metal, x + s * .2 * size, y + .28 + .24 * size, depth - .04, .06 * size, .09 * size, .05, false);
+      }
+    }
+    mark(r.group, 'trophies', 0, 2.7, depth);
     // warm cabinet picture lights
     for (const sx of [-.9, .9]) {
       r.box(C.brassDark, sx, 2.88, depth - .18, .06, .04, .34, .02, false);
@@ -1127,6 +1140,7 @@ function buildSchool(scene, area, ctx) {
     }
     postR.box(C.oakDark, 0, centreY, .06, bw + .34, bh + .26, .12, .06);
     postR.box(C.oakLight, 0, centreY, .12, bw + .1, bh + .1, .05, .04, false);
+    mark(postR.group, 'school-board', 0, 2.7, .2);
     postR.box(C.cork, 0, centreY, .15, bw, bh, .04, .025, false);
     postR.panel(corkTex(), 0, centreY, .178, bw - .05, bh - .05, {cast: false});
     // little pitched roof cap and header
@@ -1207,6 +1221,7 @@ function buildSchool(scene, area, ctx) {
   const mega = at(450, 750);
   const cart = rig(scene, mega.x - .2, Math.min(3.0, mega.z - .2), -.24, 0);
   shadow(scene, cart.x, cart.z, 1.7, .95, .028);
+  mark(cart.group, 'megaphone', .12, 1.3, 0);
   // The morning megaphone, resting on a painted stool.
   stand(cart.group, 'megaphone', () => [
     part('post', '#c98a5c', [0, .66, 0], [.42, .1, .36], {blend: .03}), part('post', '#7fb3a6', [0, .58, 0], [.36, .08, .3], {blend: .02}),
@@ -1334,6 +1349,7 @@ function buildClassroom(scene, area, ctx) {
   boardR.box(C.felt ?? 0xd9c9a8, .34, by - bh / 2 + .035, .22, .22, .022, .1, .02, false);
   boardR.rod(C.oak, -1.95, by - bh / 2 - .02, .19, .022, 1.05, .016, false, {rz: PI / 2, ry: .25});
   artClothesline(boardR, -2, 2, 3.26, [0, 2, 5, 4, 1], {z: .15, sag: .07, w: .4, h: .3});
+  mark(boardR.group, 'art-wall', 0, 2.7, .2);
 
   // Little schedule / class rules poster between door and chalkboard.
   {
@@ -1395,6 +1411,7 @@ function buildClassroom(scene, area, ctx) {
     pottedPlant(scene, bpTop.x, bpTop.z, {s: .62, pot: C.teal, y: h + .12, leaves: 5, shadow: false});
     r.box(0xd9b07a, .8, h + .22, -.02, .62, .26, .42, .07);
     r.box(C.paper, .75, h + .36, .2, .34, .14, .03, .02, false);
+    mark(r.group, 'cubbies', 0, h + .35, 0);
   }
 
   // Plush beanbags in their real footprints.
@@ -1403,6 +1420,7 @@ function buildClassroom(scene, area, ctx) {
     const {fb} = info, s = Math.min(1.1, fb.w * .4), {x, z} = edgePoint(e1, alongEdge(e1, fb) + slide, s * .5 + .26), hex = c => `#${c.toString(16).padStart(6, '0')}`;
     shadow(scene, x, z, s * 2.4, s * 1.7, .027);
     pouf(scene, x, z, hex(color), hex(light), hex(dark), s * .82);
+    if (info === props.get('beanbag-green')) mark(scene, 'reading-corner', x, s * .82, z);
   };
   bean(props.get('beanbag-green'), 0xf0bd62, 0xb9793f, 0xfff0cf);
   bean(props.get('beanbag-pink'), 0xeda4b0, 0xb96474, 0xfff0e2, .45); // past the end of the bookcase
@@ -1566,6 +1584,18 @@ function buildEastHall(scene, area, ctx) {
   if (musicCut) mountSign(scene, e2, musicCut.center, 2.86, 'MUSIC', {w: 2.15, h: .46, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', inset: .14});
   const artCut = cutFor(e4, doors, 'art-door');
   if (artCut) mountSign(scene, e4, artCut.center, 3.07, 'ART ROOM', {w: 2.45, h: .46, bg: '#c97759', paper: '#fff4e4', ink: '#5c3526', inset: .26});
+
+  // The art room door, shut, with its paint palette.
+  {
+    const look = area.interactables.find(item => item.id === 'art-room').point, spot = at(look.x, look.y);
+    const r = wallRig(scene, e4, (spot.x - e4.a.x) * e4.ux + (spot.z - e4.a.z) * e4.uz, .07, 0);
+    r.box(C.oakDark, 0, 1.22, .03, 1.62, 2.44, .08, .04, false);
+    r.box(0xc97759, 0, 1.17, .09, 1.36, 2.3, .06, .03, false);
+    r.box(C.paper, 0, 1.55, .13, .66, .66, .03, .03, false);
+    r.panel(iconTex('palette'), 0, 1.55, .155, .6, .6, {cast: false});
+    r.ball(C.brass, .5, 1.02, .15, .07, .07, .06, false);
+    mark(r.group, 'art-room', 0, 1.95, .16);
+  }
 
   // Music and art door icons beside the doorways.
   const palIcon = wallRig(scene, e4, 3.72, .1, 0);
@@ -1853,6 +1883,7 @@ function buildGym(scene, area, ctx) {
     segment(scene, ...(() => { const p1 = hoop.world(x1, z1), p2 = hoop.world(x2, z2); return [0xfff5e1, p1.x, 2.28, p1.z, p2.x, 1.88, p2.z, .016, .014, false]; })());
   }
   hoop.torus(0xfff5e1, 0, 1.88, .95, .2, .024, {rx: PI / 2}, false);
+  mark(hoop.group, 'hoop', 0, 2.45, .95);
   // wall padding behind the hoop in teal and cream blocks
   {
     const padCols = [0x7fb4b8, 0xfff0d4, 0x7fb4b8, 0xfff0d4];
@@ -1882,6 +1913,7 @@ function buildGym(scene, area, ctx) {
     }
     r.ball(C.gold, 0, 2.78, dRope, .13, .14, .13, false);
     r.rod(C.brassDark, 0, 2.62, dRope, .04, .1, .04, false);
+    mark(r.group, 'climbing-rope', 0, 2.55, dRope);
     // soft landing mat shadow and chalk circle
     const floorPt = r.world(0, dRope);
     shadow(scene, floorPt.x, floorPt.z, .7, .7, .026);
@@ -2025,6 +2057,7 @@ function buildGym(scene, area, ctx) {
     const bx = bin.fb.cx, bz = bin.fb.cz - .16;
     const r = rig(scene, bx, bz, .314, 0);
     shadow(scene, bx, bz, 3.5, 1.5, .027);
+    mark(r.group, 'ball-bin', 0, 1.65, 0);
     for (const sx of [-1.3, 1.3]) for (const sz of [-.4, .4]) {
       r.lathe(C.dark, sx, .02, sz, [[0, 0], [.13, 0], [.14, .05], [.13, .1], [.06, .12], [0, .12]], {segments: 16}).rotation.z = PI / 2;
       r.ball(C.brass, sx + Math.sign(sx) * .085, .13, sz, .05, .05, .05, false);
@@ -2143,6 +2176,7 @@ function buildMusic(scene, area, ctx) {
     r.box(0x8b665a, 0, 2.22, .36, width + .14, .14, .72, .065);
     r.box(C.walnut, 0, 1.98, .68, width + .22, .08, .12, .04, false);
     r.box(0x8b665a, 0, 2.32, .36, width + .2, .06, .56, .035, false);
+    mark(r.group, 'piano', 0, 2.55, .5);
     r.torus(C.brassDark, 0, 2.33, .64, .09, .025, {rx: PI / 2, ry: 0}, false);
     // keyboard bed, fallboard, individual white and black keys
     r.box(C.oakLight, 0, .93, 1.03, width - .36, .13, .62, .055);
@@ -2209,6 +2243,7 @@ function buildMusic(scene, area, ctx) {
     {tex: paperTex(0), x: .8, y: -.42, w: .3, h: .3, tilt: .05, pin: C.plum},
   ], {inset: .08});
   const sp = songR.world(0, .16);
+  mark(songR.group, 'song-poster', 0, 2.55, .2);
   sign(scene, 'DO-RE-MI', sp.x, 2.86, sp.z, e0.ry, {w: 2.05, h: .4, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', post: false, cast: false});
   // poster, note plaque and small shelf between song board and piano
   {
@@ -2231,6 +2266,7 @@ function buildMusic(scene, area, ctx) {
   // -- Window, poster and bunting on the north-east wall. --
   const winP = edgePoint(e1, 7.0, .07);
   windowArt(scene, winP.x, 2.1, winP.z, e1.ry, 2.55, 1.24, 0xd9bfe3);
+  mark(scene, 'music-window', winP.x, 2.7, winP.z);
   const buntL = wallRig(scene, e1, 2.65, .08, 0);
   bunting(buntL, -2.05, 2.05, 3.06, [C.pink, C.butter, C.mint, C.lavender], {z: .14, sag: .15, count: 10});
 
@@ -2257,6 +2293,7 @@ function buildMusic(scene, area, ctx) {
     // little arched pediment and central finial
     r.extrude(archShape(sw * .52, .36, .25), C.oak, .1, 0, sh + .1, -.02, {bevel: .02});
     r.ball(C.brass, 0, sh + .55, .02, .075, .075, .06, false);
+    mark(r.group, 'instrument-shelf', 0, sh + .2, sd * .7);
     const shelfYs = [.8, 1.34];
     for (const y of shelfYs) r.box(C.oakLight, 0, y, sd * .5, sw - .2, .07, sd - .16, .03, false);
     for (const lx of [-.8, .8]) r.box(C.oakDark, lx, 1.04, sd * .5, .07, 1.62, sd - .18, .025, false);
@@ -2319,6 +2356,7 @@ function buildMusic(scene, area, ctx) {
     const px = xy.fb.cx + fit.cx * c + fit.cz * s, pz = xy.fb.cz - fit.cx * s + fit.cz * c;
     const r = rig(scene, px, pz, yaw, 0);
     shadow(scene, px, pz, 3.85, Math.max(1.5, fit.d), .028);
+    mark(r.group, 'xylophone', 0, .98, 0);
     const barSpan = Math.min(3.12, fit.w - .7), maxLen = Math.min(1.38, fit.d - .3);
     // splayed turned legs and rails
     for (const sx of [-1, 1]) for (const tz of [-1, 1]) {
@@ -2546,6 +2584,7 @@ function buildArtRoom(scene, area, ctx) {
     mr.box(C.oak, 0, .2, 0, .58, .4, .36, .055);
     mr.box(C.oakDark, 0, .42, 0, .64, .08, .42, .04);
     mr.box(C.cream, 0, .22, .19, .34, .16, .025, .02, false);
+    mark(mr.group, 'marker-box', 0, 1.02, 0);
     mr.ball(C.red, -.05, .26, .2, .025, .06, .025, false);
     const markerCols = [C.coral, C.butter, C.mint, C.teal, C.sky, C.lavender, C.plum, C.pink];
     for (let i = 0; i < 8; i++) {
@@ -2707,6 +2746,7 @@ function buildArtRoom(scene, area, ctx) {
     segment(sinkR.group, C.metal, ...(() => { const a = sinkR.world(0, .12), b = sinkR.world(0, .34); return [a.x, 1.47, a.z, b.x, 1.47, b.z]; })(), .042, .042, false);
     sinkR.rod(C.metal, 0, 1.38, .36, .04, .2, .045, false);
     sinkR.ball(C.metal, 0, 1.37, .4, .07, .065, .07, false);
+    mark(sinkR.group, 'sink', 0, 1.7, .34);
     for (const s of [-1, 1]) sinkR.ball(C.brass, s * .23, 1.25, .16, .065, .07, .065, false);
     sinkR.lathe(C.mint, .58, 1.15, .24, [[0, 0], [.08, 0], [.095, .06], [.09, .22], [.06, .26], [0, .24]], {segments: 14});
     sinkR.ball(C.brass, .58, 1.4, .24, .05, .05, .05, false);
@@ -2721,6 +2761,7 @@ function buildArtRoom(scene, area, ctx) {
 
   // -- Art-wall gallery board on the north-west wall at its real look point. --
   const artBoardR = wallRig(scene, e3, 9.75, .08, 0);
+  mark(artBoardR.group, 'art-wall', 0, 2.65, .2);
   corkBoard(scene, e3, 9.75, 1.86, 4.3, 1.5, [
     {tex: drawingTex(0), x: -1.62, y: .3, w: .7, h: .52, tilt: -.05, pin: C.red},
     {tex: drawingTex(2), x: -.74, y: .34, w: .62, h: .48, tilt: .04, pin: C.brass},
@@ -2840,9 +2881,12 @@ function buildArtRoom(scene, area, ctx) {
       for (const p of poly) { x += p.x; z += p.z; }
       return {x: x / poly.length, z: z / poly.length};
     });
+    const look = area.interactables.find(item => item.id === 'easels').point, stool = at(look.x, look.y);
+    const [near] = [...polyCenters.slice(0, 2)].sort((p, q) => Math.hypot(p.x - stool.x, p.z - stool.z) - Math.hypot(q.x - stool.x, q.z - stool.z));
     polyCenters.slice(0, 2).forEach((c, i) => {
       const r = rig(scene, c.x, c.z, i === 0 ? .07 : -.06, 0);
       shadow(scene, c.x, c.z, 1.2, 2.05, .026);
+      if (c === near) mark(r.group, 'easels', 0, 2.25, .2);
       // A-frame legs with brass ferrules and crossbar
       for (const s of [-1, 1]) {
         r.rod(C.oak, s * .41, .93, .3, .045, 1.86, .055, true, {rz: -s * .14, rx: .08});

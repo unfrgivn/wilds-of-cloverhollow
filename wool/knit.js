@@ -149,8 +149,31 @@ const strand = new T.BufferGeometry();
   strand.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); strand.setIndex(idx);
 }
 
+// Loose fibres, gathered as plain numbers and packed to 32 bytes each.
+const ROW = 21;
+export class Fleece {
+  constructor() { this.data = new Float32Array(ROW * 256); this.n = 0; }
+  get length() { return this.n; }
+  push(...row) { if ((this.n + 1) * ROW > this.data.length) { const more = new Float32Array(this.data.length * 2); more.set(this.data); this.data = more; } this.data.set(row, this.n++ * ROW); }
+  row(i) { return this.data.subarray(i * ROW, (i + 1) * ROW); }
+  brush(group, sphere, trueLength = false) {
+    const n = this.n, order = Uint32Array.from({length: n}, (_, i) => i), geo = new T.InstancedBufferGeometry(); geo.setIndex(strand.index); geo.setAttribute('position', strand.attributes.position);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), k = order[i]; order[i] = order[j]; order[j] = k; } // so any count of them looks even
+    const at = new Float32Array(n * 3), lean = new Int8Array(n * 4), [tint, dice, size, feel] = Array.from({length: 4}, () => new Uint8Array(n * 4)), byte = v => Math.max(0, Math.min(255, Math.round(v * 255)));
+    for (let i = 0; i < n; i++) {
+      const r = this.row(order[i]), o = i * 4; at.set([r[0], r[1], r[2]], i * 3);
+      for (let k = 0; k < 3; k++) { lean[o + k] = Math.round(r[3 + k] * 127); tint[o + k] = byte(Math.sqrt(Math.max(0, r[6 + k]))); }
+      for (let k = 0; k < 4; k++) dice[o + k] = byte(r[9 + k]);
+      size[o] = byte(r[13] / .5); size[o + 1] = byte(r[14] / .04); size[o + 2] = byte(r[15] / 2); feel[o] = r[17]; feel[o + 1] = byte(r[18]); feel[o + 2] = byte(r[19] / .5); feel[o + 3] = byte(r[20] / 25);
+    }
+    geo.setAttribute('iP', new T.InstancedBufferAttribute(at, 3)); for (const [key, list] of [['iN', lean], ['iC', tint], ['iR', dice], ['iS', size], ['iF', feel]]) geo.setAttribute(key, new T.InstancedBufferAttribute(list, 4, true));
+    geo.instanceCount = n; geo.boundingSphere = sphere.clone(); geo.boundingSphere.radius += .3;
+    const mesh = new T.Mesh(geo, fuzz(trueLength)); mesh.userData.hairs = n; mesh.name = 'fibres'; group.add(mesh); return mesh;
+  }
+}
+
 export class Batch {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = []; this.stack = [new T.Matrix4()]; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; }
   // Work inside a turned or moved frame.
   within(place, work) {
     this.stack.push(this.stack.at(-1).clone().multiply(pose(place))); work(this); this.stack.pop(); return this;
@@ -190,32 +213,24 @@ export class Batch {
         _c.setRGB(mix(c, 3, 0), mix(c, 3, 1), mix(c, 3, 2)); if (tint) _c.lerp(tint, .4 * rnd());
         const shade = .82 + .42 * rnd();
         row.push(_c.r * shade, _c.g * shade, _c.b * shade, rnd(), rnd(), rnd(), rnd(), len, wide, lift, 1, f[a * 4], mix(f, 4, 1), mix(f, 4, 2), f[a * 4 + 3]);
-        this.h.push(row);
+        this.h.push(...row);
       }
     }
   }
-  // `solid` pieces open up when they hide Fae.
-  mesh(parent, {solid = false, cast = true, name = ''} = {}) {
+  geometry() {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); geo.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+    geo.setAttribute('aFelt', new T.Float32BufferAttribute(this.f, 4)); geo.setIndex(this.i); geo.computeBoundingSphere(); return geo;
+  }
+  mesh(parent, {cast = true, name = ''} = {}) {
     const group = new T.Group(); group.name = name; parent.add(group);
     if (this.i.length) {
-      const geo = new T.BufferGeometry();
-      geo.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
-      geo.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); geo.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
-      geo.setAttribute('aFelt', new T.Float32BufferAttribute(this.f, 4)); geo.setIndex(this.i); geo.computeBoundingSphere();
-      const mesh = new T.Mesh(geo, felt(solid)); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh);
-      if (this.h.length) this.brush(group, geo.boundingSphere, solid);
+      const mesh = new T.Mesh(this.geometry(), felt()); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh);
+      if (this.h.length) this.h.brush(group, mesh.geometry.boundingSphere);
     }
     this.p = this.n = this.u = this.c = this.f = this.i = this.h = null;
     return group;
-  }
-  brush(group, sphere, solid) {
-    const rows = this.h, geo = new T.InstancedBufferGeometry(); geo.setIndex(strand.index); geo.setAttribute('position', strand.attributes.position);
-    for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
-    const data = new Float32Array(rows.length * 21); rows.forEach((row, i) => data.set(row, i * 21));
-    const buffer = new T.InstancedInterleavedBuffer(data, 21); let at = 0;
-    for (const [key, size] of [['iP', 3], ['iN', 3], ['iC', 3], ['iR', 4], ['iS', 4], ['iF', 4]]) { geo.setAttribute(key, new T.InterleavedBufferAttribute(buffer, size, at)); at += size; }
-    geo.instanceCount = rows.length; geo.boundingSphere = sphere.clone(); geo.boundingSphere.radius += .3;
-    const mesh = new T.Mesh(geo, fuzz(solid)); mesh.userData.hairs = rows.length; group.add(mesh);
   }
 }
 

@@ -1,4 +1,4 @@
-import { targetInteractable, type Point, type State, type World } from "../core";
+import { facedInteractable, type Point, type State, type World } from "../core";
 
 // --- 1. Kickable Bubblegum Bay Beach Ball ---
 
@@ -152,7 +152,7 @@ export function isOverworldActionOpen(state: State): boolean {
 
 export function findPebbleSkipSpot(world: World, state: State): PebbleSkipSpot | null {
   if (!isOverworldActionOpen(state)) return null;
-  if (targetInteractable(world, state) !== undefined) return null;
+  if (facedInteractable(world, state) !== undefined) return null;
   let best: PebbleSkipSpot | null = null;
   let bestDist = Infinity;
   for (const spot of PEBBLE_SKIP_SPOTS) {

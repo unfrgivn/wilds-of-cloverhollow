@@ -266,6 +266,7 @@
   "interactables": [
     {
       "id": "bay_sign",
+      "prop": "sign",
       "knot": "bay_sign",
       "point": {
         "x": 300,
@@ -275,6 +276,7 @@
     },
     {
       "id": "picnic",
+      "prop": "picnic-basket",
       "knot": "bay_picnic",
       "point": {
         "x": 650,

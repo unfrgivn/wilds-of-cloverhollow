@@ -1,5 +1,6 @@
+import type { Marks } from "../../marks.js";
 import {
-  wildMarks, type NpcLifeSnapshot, type Point, type State, type World,
+  targetInteractable, wildMarks, type NpcLifeSnapshot, type Point, type State, type World,
 } from "../core";
 import {
   computeNoticeMarkViews, computeNpcChatterScreenAnchor, computePromptScreenView,
@@ -19,6 +20,7 @@ const HIDDEN: PromptScreenView = { visible: false, label: "", x: 0, y: 0 };
 
 export function promptOnScreen(
   world: World, state: State, projector: Projector, touch: boolean, resting: boolean,
+  marks: Marks | undefined,
 ): PromptScreenView {
   const area = world.areas[state.area];
   const { camera, size } = FLAT;
@@ -26,7 +28,9 @@ export function promptOnScreen(
     world, state, camera, size, size, size, size, touch, resting,
   );
   if (area === undefined || !flat.visible) return HIDDEN;
-  const at = projector.toScreen(area, flat, flat.label === "PET" ? PET_LIFT : PROMPT_LIFT);
+  const thing = marks?.get(targetInteractable(world, state)?.id ?? "");
+  const at = thing !== undefined ? projector.spotToScreen(thing)
+    : projector.toScreen(area, flat, flat.label === "PET" ? PET_LIFT : PROMPT_LIFT);
   return at === null ? HIDDEN : { ...flat, ...at, label: namedPrompt(world, state, flat.label) };
 }
 

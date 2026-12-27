@@ -517,6 +517,7 @@
   "interactables": [
     {
       "id": "tree-house",
+      "prop": "tree-house",
       "point": {
         "x": 737,
         "y": 470
@@ -535,6 +536,7 @@
     },
     {
       "id": "park-sign",
+      "prop": "park-sign",
       "point": {
         "x": 236,
         "y": 812
@@ -553,6 +555,7 @@
     },
     {
       "id": "tower",
+      "prop": "tower",
       "knot": "tower",
       "point": {
         "x": 1040,

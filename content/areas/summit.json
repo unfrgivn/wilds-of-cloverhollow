@@ -169,6 +169,7 @@
     },
     {
       "id": "summit-thermos",
+      "prop": "bench-thermos",
       "knot": "summit_thermos",
       "point": {
         "x": 1270,

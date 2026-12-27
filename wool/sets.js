@@ -1,7 +1,8 @@
 import * as T from 'three';
-import {Batch, TILE, ball, between, blend, leaf, pick, pillow, plant, reseed, rnd, spin, surface, yarn} from './knit.js';
+import {Batch, Fleece, TILE, ball, between, blend, leaf, pick, pillow, plant, reseed, rnd, spin, surface, yarn} from './knit.js';
 import {FUZZ, SHORT, clamp, part, ringPoints, star} from './dolls.js';
-import {sky} from './felt.js';
+import {dress} from './frame.js';
+import {mark} from '../marks.js';
 
 // Every set is laid out from the game's own area files, so collision, doors and
 // prompts land exactly where the wool is.
@@ -11,10 +12,12 @@ const TAU = Math.PI * 2, smooth = (a, b, v) => { const k = clamp((v - a) / (b - 
 const CREAM = 0xfff1cf, LINEN = 0xf5d7a4, CORAL = 0xc94732, GOLD = 0xf4b81e, TEAL = 0x3f8f98, WOOD = 0xa9683c, DARKWOOD = 0x7a4630;
 const sum = (x, z) => .5 + .22 * Math.sin(x * .31 + 1.3 * Math.sin(z * .17)) + .18 * Math.sin(z * .43 + 1.1 * Math.sin(x * .23 + 2)) + .1 * Math.sin(x * .91 + z * .77);
 
-function stage(name) {
-  const scene = new T.Scene(); scene.name = name; sky(scene);
-  const sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 2.6; scene.add(sun, sun.target);
-  return {scene, sun, moving: [], ducks: [], update(t) { for (const m of this.moving) m(t); }};
+function stage(name, indoor = false) {
+  const scene = new T.Scene(); scene.name = name; dress(scene, {indoor}); const {wool} = scene.userData;
+  return {
+    scene, moving: [], update(t) { for (const m of this.moving) m(t); },
+    set lamps(list) { wool.lamps = list; }, set lampTint(rgb) { wool.lampTint = rgb; }, set window(w) { wool.window = w; }, set flowers(f) { scene.userData.flowers = f; }, get flowers() { return scene.userData.flowers; },
+  };
 }
 // Yarn dashes along a line: the running stitch that holds one felt to another.
 function stitches(b, points, {gap = .3, long = .17, thick = .022, color = CREAM, y = .05, closed = false, kind = 'rug'} = {}) {
@@ -128,14 +131,14 @@ function lawn(b, [x0, x1, z0, z1], cell, height, bare, {hair = 150, near = () =>
     const x = between(x0, x1), z = between(z0, z1); if (!near(x, z) || bare(x, z)) continue;
     const e = .3, nx = height(x - e, z) - height(x + e, z), nz = height(x, z - e) - height(x, z + e), m = Math.hypot(nx, 2 * e, nz), tuft = sum(x * 3, z * 3); if (rnd() > .35 + tuft * .9) continue;
     c.copy(shade(x, z)); const k = .85 + .5 * rnd(); const warm = rnd() < .05 ? .16 : 0;
-    b.h.push([x, height(x, z), z, nx / m, 2 * e / m, nz / m, c.r * k + warm * .3, c.g * k + warm * .2, c.b * k + warm * .04, rnd(), rnd(), rnd(), rnd(), between(.055, .125), .0085, 1, 1, 1, 1, 0, 0]);
+    b.h.push(x, height(x, z), z, nx / m, 2 * e / m, nz / m, c.r * k + warm * .3, c.g * k + warm * .2, c.b * k + warm * .04, rnd(), rnd(), rnd(), rnd(), between(.055, .125), .0085, 1, 1, 1, 1, 0, 0);
   }
 }
 function split(scene, b, cell) { // lawn hair in tiles, so distant and off-screen ones cost nothing
-  const tiles = new Map();
-  for (const row of b.h) { const key = `${Math.floor(row[0] / cell)},${Math.floor(row[2] / cell)}`; if (!tiles.has(key)) tiles.set(key, []); tiles.get(key).push(row); }
-  b.h = []; b.mesh(scene, {cast: false, name: 'lawn'});
-  for (const [key, rows] of tiles) { const [i, j] = key.split(',').map(Number), tile = new Batch(); tile.h = rows; tile.brush(scene, new T.Sphere(new T.Vector3((i + .5) * cell, rows[0][1], (j + .5) * cell), cell * .75), false); }
+  const tiles = new Map(), all = b.h;
+  for (let n = 0; n < all.length; n++) { const row = all.row(n), key = `${Math.floor(row[0] / cell)},${Math.floor(row[2] / cell)}`; if (!tiles.has(key)) tiles.set(key, new Fleece()); tiles.get(key).push(...row); }
+  b.h = new Fleece(); b.mesh(scene, {cast: false, name: 'lawn'});
+  for (const [key, tile] of tiles) { const [i, j] = key.split(',').map(Number); tile.brush(scene, new T.Sphere(new T.Vector3((i + .5) * cell, tile.row(0)[1], (j + .5) * cell), cell * .75)); }
 }
 
 export function plaza() {
@@ -159,7 +162,7 @@ export function plaza() {
   const bare = (x, z) => inMat(x, z, .1) || onTrail(x, z);
   const grass = new Batch(); lawn(grass, [-44, 44, -34, 34], .32, lie, bare, {hair: 190, near: (x, z) => x > -27 && x < 27 && z > -17 && z < 17}); split(scene, grass, 4.5);
 
-  const shop = o => { const b = new Batch(); cottage(b, o); b.mesh(scene, {solid: true}); };
+  const shop = o => { const b = new Batch(); cottage(b, o); b.mesh(scene); };
   shop({x: -14.7, z: -3.35, w: 7.2, d: 6, h: 3.9, wall: LINEN, roof: CORAL, doorColor: TEAL, sign: 'clover', windows: [[-2.3, 1.75, 1.3, 1.3], [2.3, 1.75, 1.3, 1.3]], tall: 3.1});
   shop({x: -6.2, z: -7.75, w: 6.1, d: 5.2, wall: 0xa9c79a, roof: 0xe0842e, doorAt: 1.33, doorColor: 0xc94732, sign: 'apple', awning: [-1.35, 3, 0x5f9a48], windows: [[-1.35, 1.65, 2, 1.25]]});
   shop({x: .25, z: -7.75, w: 5, d: 5.2, h: 3.7, wall: 0xf0b3b0, roof: 0x8f79bd, doorAt: 1.15, doorColor: 0x5f94c8, sign: 'cone', awning: [-1.1, 2.3, 0xe95c64], windows: [[-1.1, 1.65, 1.6, 1.25]]});
@@ -174,29 +177,30 @@ export function plaza() {
     f.add(spin([[.55, .3], [.34, .5], [.24, .9], [.26, 1.35], [.95, 1.62], [1.05, 1.76], [.95, 1.78], [.7, 1.7]], {detail: 28}), {color: 0xf0dcc0, ...FUZZ, hair: 500}); f.add(yarn(ringPoints(1.03, [0, 1.78, 0], 18), .07, {closed: true}), {color: GOLD, kind: 'yarn', ...SHORT}); f.add(ball(.93, .06, .93, 24), {color: blue, at: [0, 1.74, 0], kind: 'water'});
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + between(-.08, .08), s = Math.sin(a), c = Math.cos(a) * .72, w = between(-.09, .09); f.add(yarn([[s * .98, 1.8, c * 1.3], [s * 1.2, 1.7, c * 1.55], [s * 1.36 + w, 1.2, c * 1.62], [s * 1.38 - w, .8, c * 1.62], [s * 1.42, .44, c * 1.6]], .021, {ply: 2, taper: -.5}), {color: blend(blue, 0xffffff, i % 2 * .3), kind: 'water'}); f.add(ball(.14, .05, .14, 9), {color: 0xe6f6f4, kind: 'cotton', at: [s * 1.42, .46, c * 1.6], hair: 900, len: .06}); }
     f.within({at: [0, 1.95, 0], size: .62}, () => { f.add(ball(.42, .36, .4, 18), {color: GOLD, at: [0, .1, 0], ...FUZZ}); for (const s of [-1, 1]) { f.add(ball(.13), {color: GOLD, at: [s * .18, .45, .12]}); f.add(ball(.045), {color: 0x3a2418, at: [s * .18, .47, .235]}); f.add(ball(.14, .1, .2), {color: GOLD, at: [s * .3, -.12, .16]}); } for (let i = 0; i < 6; i++) f.add(yarn([[Math.sin(i) * .16, .5, Math.cos(i) * .16], [Math.sin(i) * .2, .74, Math.cos(i) * .2]], .035, {taper: .5}), {color: 0xffe08a}); f.add(yarn([[0, .22, .4], [0, .7, .9], [0, .1, 1.35], [0, -.35, 1.45]], .05), {color: blue, kind: 'water'}); });
-  }); f.mesh(scene, {solid: true});
+  }); f.mesh(scene);
 
-  // Small scenery folds flat when it would hide someone, then springs back up.
-  const duck = (x, z, r, h, make) => { const b = new Batch(); make(b); set.ducks.push({group: b.mesh(scene), x, z, r, h, up: 1}); };
   const props = new Batch(), COLORS = [0x64b4b8, 0xe98a6a, 0xb79ade, 0xf0b13f, 0x8fbf7a, 0xe98a9a];
-  [[885, 439, 0], [885, 711, Math.PI], [765, 507, .85], [1005, 507, -.85], [765, 643, Math.PI - .85], [1005, 643, Math.PI + .85]].forEach(([x, y, turn], i) => { const [a, c] = P(x, y); duck(a, c, 1.1, 1.1, b => bench(b, a, c, turn, COLORS[i])); });
+  [[885, 439, 0], [885, 711, Math.PI], [765, 507, .85], [1005, 507, -.85], [765, 643, Math.PI - .85], [1005, 643, Math.PI + .85]].forEach(([x, y, turn], i) => { const [a, c] = P(x, y); bench(props, a, c, turn, COLORS[i]); });
   const arches = [[691, 490, [-66, -7], [66, -65]], [1075, 492, [-70, -67], [69, -7]], [632, 822, [-62, -125], [61, -7]], [1155, 825, [-64, -7], [64, -125]]];
   arches.forEach(([x, y, l, r], k) => {
     const a = P(x + l[0], y + l[1]), c = P(x + r[0], y + r[1]), at = u => { const th = Math.PI * u; return [a[0] + (c[0] - a[0]) * (.5 - .5 * Math.cos(th)), 1.3 * Math.min(1, u * 6, (1 - u) * 6) + 1.7 * Math.sin(th), a[1] + (c[1] - a[1]) * (.5 - .5 * Math.cos(th))]; };
-    duck((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 1.9, 3.1, b => {
+    { const b = props;
       b.add(yarn(Array.from({length: 17}, (_, i) => at(i / 16)), .12, {ply: 3}), {color: 0x5d8c54, kind: 'yarn', ...FUZZ, hair: 600});
       for (let i = 1; i < 26; i++) { const [px, py, pz] = at(i / 26), s = between(.1, .19); b.add(ball(s, s * .85, s, 9), {color: [0xe95c64, 0xfff1c9, 0xf8aa27, 0x9481bf, 0xff9770][(i + k) % 5], at: [px + between(-.1, .1), py + between(-.08, .1), pz + between(-.1, .14)], hair: 700, len: .07, wide: .005}); }
-    });
+    }
   });
-  const lamps = [[600, 560], [1190, 560], [235, 900], [1240, 930], [860, 380], [1330, 510]].map(([x, y]) => { const [a, c] = P(x, y); let lit; duck(a, c, .25, 3.1, b => { lit = lantern(b, a, c); }); return lit; });
+  const lamps = [[600, 560], [1190, 560], [235, 900], [1240, 930], [860, 380], [1330, 510]].map(([x, y]) => { const [a, c] = P(x, y); return lantern(props, a, c); });
   bunting(props, [lamps[4].x, 2.7, lamps[4].z], [lamps[0].x, 2.7, lamps[0].z]); bunting(props, [lamps[4].x, 2.7, lamps[4].z], [lamps[1].x, 2.7, lamps[1].z]);
-  { const [x, z] = P(396, 763); duck(x, z, 1.9, 2.8, b => b.within({at: [x, 0, z], turn: [0, .45, 0]}, () => { for (const s of [-1, 1]) b.add(yarn([[s * 1.6, 0, 0], [s * 1.6, 2.2, 0]], .11), {color: WOOD, kind: 'yarn'}); b.add(pillow(3.3, 1.45, .2, .1, .03), {color: 0xc78a58, at: [0, 1.4, 0], ...SHORT}); b.add(spin([[.02, .5], [.5, .25], [2.05, 0], [1.9, -.05]], {detail: 24, oval: .28}), {color: CORAL, kind: 'knit', at: [0, 2.15, 0], ...FUZZ, hair: 400}); [[-1.1, 1.6, 0xfff1cf], [-.35, 1.25, 0xf2b8b0], [.4, 1.62, 0xbfe0d8], [1.1, 1.3, 0xf7df9a]].forEach(([px, py, c], i) => { b.add(pillow(.58, .66, .05, .02, .01), {color: c, at: [px, py, .14], turn: [0, 0, (i % 2 - .5) * .16]}); b.add(ball(.05), {color: CORAL, at: [px, py + .28, .19]}); }); })); }
-  { const [x, z] = P(880, 914); duck(x + .3, z, 1.8, 2.4, b => b.within({at: [x, 0, z]}, () => { for (const [at, size] of [[[0, .5, 0], [2.6, .2, .6]], [[0, .88, -.28], [2.6, .42, .16]]]) b.add(pillow(...size, .08, .03, .12), {color: x => Math.floor((x + 3) / .26) % 2 ? 0x5f94c8 : CREAM, kind: 'knit', at, ...FUZZ, hair: 600}); for (const s of [-1, 1]) b.add(yarn([[s * 1, 0, 0], [s * 1, .45, 0]], .08), {color: WOOD, kind: 'yarn'}); b.add(yarn([[1.9, 0, -.1], [1.9, 1.9, -.1]], .06), {color: DARKWOOD, kind: 'yarn'}); b.add(ball(.29, .29, .06, 18), {color: 0x5f94c8, at: [1.9, 2.05, -.05], ...SHORT}); b.add(pillow(.42, .24, .07, .05), {color: GOLD, at: [1.9, 2.07, .04]}); for (const s of [-.12, .12]) b.add(ball(.055, .055, .03), {color: INKY, at: [1.9 + s, 1.95, .06]}); })); }
+  { const [x, z] = P(396, 763); ((b) => b.within({at: [x, 0, z], turn: [0, .45, 0]}, () => { for (const s of [-1, 1]) b.add(yarn([[s * 1.6, 0, 0], [s * 1.6, 2.2, 0]], .11), {color: WOOD, kind: 'yarn'}); b.add(pillow(3.3, 1.45, .2, .1, .03), {color: 0xc78a58, at: [0, 1.4, 0], ...SHORT}); b.add(spin([[.02, .5], [.5, .25], [2.05, 0], [1.9, -.05]], {detail: 24, oval: .28}), {color: CORAL, kind: 'knit', at: [0, 2.15, 0], ...FUZZ, hair: 400}); [[-1.1, 1.6, 0xfff1cf], [-.35, 1.25, 0xf2b8b0], [.4, 1.62, 0xbfe0d8], [1.1, 1.3, 0xf7df9a]].forEach(([px, py, c], i) => { b.add(pillow(.58, .66, .05, .02, .01), {color: c, at: [px, py, .14], turn: [0, 0, (i % 2 - .5) * .16]}); b.add(ball(.05), {color: CORAL, at: [px, py + .28, .19]}); }); }))(props); }
+  { const [x, z] = P(880, 914); ((b) => b.within({at: [x, 0, z]}, () => { for (const [at, size] of [[[0, .5, 0], [2.6, .2, .6]], [[0, .88, -.28], [2.6, .42, .16]]]) b.add(pillow(...size, .08, .03, .12), {color: x => Math.floor((x + 3) / .26) % 2 ? 0x5f94c8 : CREAM, kind: 'knit', at, ...FUZZ, hair: 600}); for (const s of [-1, 1]) b.add(yarn([[s * 1, 0, 0], [s * 1, .45, 0]], .08), {color: WOOD, kind: 'yarn'}); b.add(yarn([[1.9, 0, -.1], [1.9, 1.9, -.1]], .06), {color: DARKWOOD, kind: 'yarn'}); b.add(ball(.29, .29, .06, 18), {color: 0x5f94c8, at: [1.9, 2.05, -.05], ...SHORT}); b.add(pillow(.42, .24, .07, .05), {color: GOLD, at: [1.9, 2.07, .04]}); for (const s of [-.12, .12]) b.add(ball(.055, .055, .03), {color: INKY, at: [1.9 + s, 1.95, .06]}); }))(props); }
   for (const [x, y, s] of [[680, 985, 1], [1085, 985, -1]]) { const [a, c] = P(x, y); props.within({at: [a, 0, c], turn: [0, -s * .16, 0]}, () => { props.add(pillow(4.3, .55, 1.25, .2, .03), {color: 0xd98a5a, kind: 'knit', uv: .7, at: [0, .28, 0], ...FUZZ, hair: 420}); props.add(yarn([[-2.05, .55, -.5], [2.05, .55, -.5], [2.05, .55, .5], [-2.05, .55, .5]], .09, {closed: true, tension: .15}), {color: CREAM, kind: 'yarn'}); for (let i = 0; i < 11; i++) props.add(ball(.3, .17, .36, 12), {color: [0x4f8450, 0x73994e, 0x3f7250][i % 3], at: [-1.75 + i * .35, .58, (i % 2 - .5) * .3], hair: 500, len: .09, wide: .007}); }); }
   for (const [x, y, w] of [[500, 1035, 1.6], [1265, 1035, 1.6], [845, 1068, .8], [915, 1068, .8], [1690, 710, .9], [165, 720, 1], [1590, 330, 1.3], [350, 640, .8]]) { const [a, c] = P(x, y); bush(props, a, c, w); }
-  props.mesh(scene, {solid: true});
+  // Shop counters are the windows under the awnings.
+  mark(scene, 'grocery', -7.55, 2.45, -4.6); mark(scene, 'ice-cream', -.85, 2.45, -4.6); mark(scene, 'bakery', 8.4, 2.45, -3); mark(scene, 'fountain', fx, 2.6, fz);
+  { const [x, z] = P(396, 763); mark(scene, 'notice_board', x, 2.5, z); }
+  props.mesh(scene);
   const woods = [[165, 860, 4.2], [1578, 456, 3.4], [1612, 852, 3.8]].map(([x, y, h]) => [...P(x, y), h]).concat([[-10.6, -12.5, 4.6], [-22.5, -9, 5], [21.5, -9, 4.6], [3.4, -14.5, 5], [-24, 3, 4.4], [24, 3, 4.6], [11.5, -14.8, 4.8], [-17, -15.5, 5], [24.5, 10, 4], [-25, 11, 4.2]]);
-  woods.forEach(([x, z, h], i) => { const b = new Batch(); tree(b, x, z, h, [[0x5f8f4e, 0x86a552, 0x3f7250], [0xe08a4a, 0xf0b050, 0xb85a3a], [0x4f8a7a, 0x6fa88a, 0x356a68]][i % 3], lie(x, z)); const group = b.mesh(scene); if (lie(x, z) === 0) set.ducks.push({group, x, z, r: h * .42, h, up: 1}); });
+  woods.forEach(([x, z, h], i) => { const b = new Batch(); tree(b, x, z, h, [[0x5f8f4e, 0x86a552, 0x3f7250], [0xe08a4a, 0xf0b050, 0xb85a3a], [0x4f8a7a, 0x6fa88a, 0x356a68]][i % 3], lie(x, z)); b.mesh(scene); });
   const far = new Batch(); hills(far, [[-30, -46, 22, 15, 0x2f6a66], [4, -58, 30, 19, 0x24565e], [36, -48, 24, 15, 0x2c625f], [-62, -40, 26, 17, 0x1f4c58], [66, -36, 26, 16, 0x1f4c58], [-58, 4, 20, 9, 0x2f6a66], [60, 8, 20, 9, 0x2f6a66]]); far.mesh(scene, {cast: false});
 
   const beds = [], solid = [[-19, -10.6, -16, -3], [-9.8, -2.6, -14, -7], [-2.9, 3.3, -14, -7], [3.2, 11.2, -13, -6], [10.4, 18, -11, -3.8]];
@@ -218,7 +222,7 @@ function quiltColor(MAT, RINGS, quilt, x, z) {
 
 // ---------- rooms ----------
 function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM}) {
-  const set = stage(area), {scene} = set, [bl, br, fr, fl] = corners.map(([x, y]) => spot(area, x, y)), back = Math.min(bl.z, br.z) - .55, front = fr.z + .7; reseed(area.length * 13);
+  const set = stage(area, true), {scene} = set, [bl, br, fr, fl] = corners.map(([x, y]) => spot(area, x, y)), back = Math.min(bl.z, br.z) - .55, front = fr.z + .7; reseed(area.length * 13);
   bl.z = br.z = back; fl.z = fr.z = front; bl.x -= .3; br.x += .3; fl.x -= .3; fr.x += .3;
   const base = new Batch(), wide = fr.x - fl.x, deep = front - back;
   const ground = (a, v) => { const l = bl.x + (fl.x - bl.x) * v, r = br.x + (fr.x - br.x) * v; return [l + (r - l) * a, back + deep * v]; };
@@ -229,9 +233,9 @@ function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM}) {
   const wallAt = (a, c, cast) => { const long = Math.hypot(c.x - a.x, c.z - a.z), b = new Batch(); b.within({at: [(a.x + c.x) / 2, 0, (a.z + c.z) / 2], turn: [0, Math.atan2(-(c.z - a.z), c.x - a.x), 0]}, () => {
     b.add(pillow(long + .3, height, .36, .16, 0, .35), {color: (x, y) => y + height / 2 < 1.15 ? dado : typeof wall === 'function' ? wall(x, y) : wall, at: [0, height / 2, -.18], ...FUZZ, hair: 220, len: .06, open: (x, y) => clamp(.55 + (y + height / 2) * .35, 0, 1) * clamp(.5 + (long / 2 - Math.abs(x)) * .5, .5, 1)});
     b.add(yarn([[-long / 2, 1.16, .04], [long / 2, 1.16, .04]], .06), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[-long / 2, .06, .05], [long / 2, .06, .05]], .09), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[-long / 2 - .1, height, -.15], [long / 2 + .1, height, -.15]], .13), {color: trim, kind: 'yarn', ...FUZZ, hair: 500});
-  }); b.mesh(scene, {cast, solid: true}); };
+  }); b.mesh(scene, {cast}); };
   wallAt(bl, br, false); wallAt(fl, bl, false); wallAt(br, fr, false);
-  set.box = {left: fl.x, right: fr.x, back, front, center: (fl.x + fr.x) / 2}; set.indoor = true;
+  set.box = {left: fl.x, right: fr.x, back, front, center: (fl.x + fr.x) / 2};
   return set;
 }
 function skyWindow(b, set, x, y, w, h) { // the panes are the outdoors: dawn at the bottom, teal above
@@ -245,7 +249,7 @@ export function bedroom() {
   const area = 'bedroom', set = room(area, [[210, 290], [768, 280], [943, 622], [102, 622]], {wall: (x, y) => Math.floor((x + 40) / .55) % 2 ? 0x9a86c4 : 0xa794d0, dado: 0xf0dcc0, floor: (x, z) => Math.abs(x / .62 - Math.round(x / .62)) < .06 ? 0x7a5240 : blend(0x9c7052, 0xae8260, (Math.abs(Math.floor(x / .62 + .5)) * 7 % 5) / 5)});
   const {scene, box} = set, b = new Batch(), at = (x, y) => { const p = spot(area, x, y); return [p.x, 0, p.z]; };
   const wall = new Batch(), [wx] = at(676, 0); skyWindow(wall, set, wx, 2.55, 1.7, 1.6); curtain(wall, wx - 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, -1); curtain(wall, wx + 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, 1);
-  door(wall, at(525, 0)[0], box.back + .06, TEAL, 1.3, 2.45); wall.mesh(scene, {solid: true, cast: false}); // the sun is outside these
+  door(wall, at(525, 0)[0], box.back + .06, TEAL, 1.3, 2.45); wall.mesh(scene, {cast: false}); // the sun is outside these
   b.within({at: at(303, 331), size: [.94, 1, 1]}, () => { // bed, headboard to the left
     b.add(pillow(4.9, .5, 1.75, .14, 0), {color: WOOD, at: [0, .36, 0], ...SHORT}); b.add(pillow(4.75, .34, 1.7, .16, .05), {color: 0x9cc4cc, at: [0, .68, 0], ...FUZZ}); b.add(pillow(.24, 1.8, 1.95, .12, .03), {color: WOOD, at: [-2.4, .9, 0], ...SHORT}); b.add(pillow(.22, 1.1, 1.9, .1, .02), {color: WOOD, at: [2.42, .55, 0], ...SHORT});
     b.add(pillow(.85, .3, 1.25, .15, .06), {color: 0xfff6e2, at: [-1.75, .96, 0], turn: [0, 0, .16], ...FUZZ});
@@ -258,13 +262,15 @@ export function bedroom() {
     b.add(pillow(1, 3, 3.5, .1, .02), {color: WOOD, at: [.65, 1.5, 0], turn: [0, -.42, 0], ...SHORT}); for (let r = 0; r < 3; r++) b.within({at: [.65, .35 + r * .92, 0], turn: [0, -.42, 0]}, () => { b.add(pillow(1.02, .1, 3.3, .04), {color: DARKWOOD, at: [-.04, -.04, 0]}); for (let i = 0; i < 11; i++) { const h = between(.45, .68); if (i % 5 !== 4) b.add(pillow(.42, h, .2, .05, .02), {color: pick([0xe95c64, 0xf8aa27, 0x64b4b8, 0x9481bf, 0x8fbf7a, CREAM]), at: [-.38, h / 2, -1.4 + i * .28], turn: [between(-.06, .06), 0, 0], ...SHORT}); else b.add(ball(.15), {color: pick(PALE), at: [-.4, .15, -1.4 + i * .28], ...FUZZ}); } });
   });
   b.within({at: at(884, 598)}, () => { b.add(yarn(ringPoints(.75, [0, .16, 0], 18, .7), .19, {closed: true}), {color: 0x5f94c8, kind: 'yarn', ...FUZZ, hair: 900}); b.add(ball(.68, .1, .48, 18), {color: 0xf7dcc0, at: [0, .1, 0], hair: 1500, len: .09, wide: .004}); b.add(ball(.12), {color: CORAL, at: [.95, .12, .35], ...FUZZ}); });
-  b.mesh(scene, {solid: true});
+  const tag = (id, x, y, high, dx = 0) => { const [px, , pz] = at(x, y); mark(scene, id, px + dx, high, pz); };
+  mark(scene, 'window', wx, 2.7, box.back + .2); tag('pillow_journal', 303, 355, 1.3, -.98); tag('desk', 190, 520, 1.35); tag('cat_bed', 884, 598, .5); tag('shelf', 868, 405, 2.7, .15);
+  b.mesh(scene);
   const rug = new Batch(), [rx, , rz] = at(560, 505); rug.add(surface(72, 14, (a, v, out) => out.set(rx + Math.sin(a * TAU) * 2.5 * v, v > .96 ? .01 : .035, rz + Math.cos(a * TAU) * 1.25 * v), (a, v, p) => [p.x / TILE, p.z / TILE], {flip: true}), {kind: 'rug', color: (x, _, z) => [0xf5dfbe, 0xe98a6a, 0xf5dfbe, 0x64b4b8, 0xf8c23a, 0xf5dfbe][Math.floor(Math.hypot((x - rx) / 2.5, (z - rz) / 1.25) * 5.99)], hair: 700, len: .045, wide: .0045}); rug.add(yarn(ringPoints(2.5, [rx, .04, rz], 26, .5), .07, {closed: true}), {color: CORAL, kind: 'rug', ...FUZZ}); rug.mesh(scene, {cast: false});
   const hung = new Batch(), hoop = (px, py, r, color, art) => hung.within({at: [px, py, box.back + .06]}, () => { hung.add(ball(r, r, .03, 22), {color, ...SHORT}); hung.add(yarn(ringPoints(r).map(([a, , c]) => [a, c, .03]), .05, {closed: true}), {color: WOOD, kind: 'yarn'}); art(r); });
   hoop(box.right - 1.35, 2.9, .5, CREAM, () => { for (let i = 0; i < 4; i++) hung.add(ball(.13, .13, .05, 10), {color: 0x5f9a48, at: [Math.cos(i * TAU / 4 + .78) * .15, Math.sin(i * TAU / 4 + .78) * .15 + .04, .06]}); hung.add(yarn([[0, 0, .07], [.05, -.3, .07]], .025), {color: 0x4f7a4c, kind: 'yarn'}); });
   hoop(box.right - 2.25, 2.25, .36, 0xf2b8b0, () => star(hung, {at: [0, 0, .06], turn: [1.57, 0, 0]}, .17));
   hung.within({at: [box.right - .85, 0, box.back + .75]}, () => { hung.add(pillow(1.3, .75, .85, .12, .03), {color: 0x64b4b8, at: [0, .4, 0], ...FUZZ}); hung.add(yarn([[-.65, .8, .42], [.65, .8, .42]], .05), {color: CREAM, kind: 'yarn'}); hung.add(ball(.3, .34, .28, 16), {color: 0xd98c5a, at: [-.2, 1.08, 0], ...FUZZ}); hung.add(ball(.25, .23, .22, 16), {color: 0xd98c5a, at: [-.2, 1.5, .05], ...FUZZ}); for (const s of [-1, 1]) { hung.add(ball(.09), {color: 0xd98c5a, at: [-.2 + s * .19, 1.68, .02], ...FUZZ}); hung.add(ball(.028), {color: INKY, at: [-.2 + s * .08, 1.53, .26]}); } hung.add(ball(.09, .07, .06), {color: CREAM, at: [-.2, 1.44, .25]}); hung.add(ball(.2), {color: 0xe95c64, at: [.38, .98, .05], ...FUZZ}); });
-  hung.mesh(scene, {solid: true, cast: false});
+  hung.mesh(scene, {cast: false});
   // A string of lights and a felt mobile.
   const glow = new Batch(), y = 3.75, lampSpots = []; const sag = i => y - .3 * Math.sin(i / 8 * Math.PI); glow.add(yarn(Array.from({length: 9}, (_, i) => [box.left + 2.4 + i * .52, sag(i), box.back + .2]), .032), {color: CREAM, kind: 'yarn'}); for (let i = 0; i < 8; i++) glow.add(ball(.075, .1, .075, 9), {color: [0xffc862, 0xff9a70, 0xffe0a0][i % 3], kind: 'glow', at: [box.left + 2.66 + i * .52, sag(i + .5) - .085, box.back + .2]}); lampSpots.push([box.left + 4.3, 3.3, box.back + .8, 2.6]);
   glow.mesh(scene, {cast: false}); set.lamps = lampSpots; set.lampTint = [1.3, .7, .3];
@@ -276,7 +282,7 @@ const PALE = [0xf2b8b0, 0xbfe0d8, 0xf7df9a, 0xd8c8f0];
 export function kitchen() {
   const area = 'kitchen', set = room(area, [[405, 300], [975, 300], [1072, 700], [405, 700]], {wall: (x, y) => Math.floor((x + 40) / .5) % 2 ? 0xf3cf86 : 0xf6d999, dado: 0x7fb0a0, floor: (x, z) => (Math.floor(x / .95) + Math.floor(z / .95)) % 2 ? 0xf0d9b4 : 0xd98a6a});
   const {scene, box} = set, b = new Batch(), at = (x, y) => { const p = spot(area, x, y); return [p.x, 0, p.z]; }, bz = box.back;
-  const wall = new Batch(), [wx] = at(735, 0); skyWindow(wall, set, wx, 2.75, 2, 1.45); curtain(wall, wx - 1.3, 3.75, 1.5, bz + .34, 0xe95c64, -1); curtain(wall, wx + 1.3, 3.75, 1.5, bz + .34, 0xe95c64, 1); wall.mesh(scene, {solid: true, cast: false});
+  const wall = new Batch(), [wx] = at(735, 0); skyWindow(wall, set, wx, 2.75, 2, 1.45); curtain(wall, wx - 1.3, 3.75, 1.5, bz + .34, 0xe95c64, -1); curtain(wall, wx + 1.3, 3.75, 1.5, bz + .34, 0xe95c64, 1); wall.mesh(scene, {cast: false});
   b.within({at: [at(600, 0)[0], 0, bz + .5]}, () => { b.add(pillow(1.35, 2.7, .95, .28, .05), {color: 0x7fc4c8, at: [0, 1.38, 0], ...FUZZ, hair: 700}); b.add(yarn([[-.62, 1.75, .5], [.62, 1.75, .5]], .03), {color: CREAM, kind: 'yarn'}); for (const [y, h] of [[1.25, .5], [2.15, .3]]) b.add(yarn([[.45, y - h / 2, .52], [.45, y + h / 2, .52]], .04), {color: GOLD, kind: 'yarn'}); star(b, {at: [-.25, 2.2, .53], turn: [1.57, 0, 0]}, .12); b.add(pillow(.4, .45, .04, .02), {color: CREAM, at: [-.2, 1.35, .52], turn: [0, 0, .1]}); });
   b.within({at: [at(838, 0)[0], 0, bz + .55]}, () => { b.add(pillow(3.6, 1.15, 1, .12, .03), {color: 0xc78a58, at: [0, .58, 0], ...SHORT}); b.add(pillow(3.75, .14, 1.12, .06, .01), {color: CREAM, at: [0, 1.2, 0], ...SHORT}); for (const x of [-1.2, -.1]) { b.add(yarn([[x - .42, .3, .53], [x + .42, .3, .53], [x + .42, .95, .53], [x - .42, .95, .53]], .025, {closed: true, tension: .1}), {color: CREAM, kind: 'yarn'}); b.add(ball(.05), {color: GOLD, at: [x + .28, .65, .55]}); } b.add(pillow(1.05, .8, .08, .06), {color: 0xffa04a, kind: 'glow', at: [1.15, .6, .5]}); b.add(yarn([[.65, .22, .55], [1.65, .22, .55], [1.65, 1, .55], [.65, 1, .55]], .05, {closed: true, tension: .1}), {color: 0x4a4456, kind: 'yarn'}); b.add(ball(.34, .24, .34, 16), {color: CORAL, at: [1.15, 1.5, .05], ...FUZZ}); b.add(ball(.35, .07, .35, 14), {color: 0xe0705a, at: [1.15, 1.68, .05]}); b.add(ball(.055), {color: GOLD, at: [1.15, 1.78, .05]}); for (let i = 0; i < 3; i++) b.add(ball(.1 + i * .05), {color: 0xf0e8dc, kind: 'cotton', at: [1.2 + i * .1, 2 + i * .27, .05], sway: .04 + .03 * i, hair: 500, len: .1}); });
   const [ix, , iz] = at(499, 428); b.within({at: [ix, 0, iz]}, () => { b.add(pillow(3.3, 1.02, 3.3, .14, .03), {color: 0x5f94a8, at: [0, .52, 0], ...SHORT}); b.add(pillow(3.7, .17, 3.7, .08, .01), {color: WOOD, at: [0, 1.1, 0], ...SHORT}); b.add(ball(.55, .12, .55, 18), {color: 0x64b4b8, at: [.6, 1.24, .6], ...SHORT}); [[0, 0, 0xe0403a], [.25, .1, 0xf8aa27], [-.22, .12, 0x8fbf7a], [.05, -.24, 0xe0403a]].forEach(([x, z, c]) => b.add(ball(.17), {color: c, at: [.6 + x, 1.42, .6 + z], ...SHORT})); b.add(pillow(.95, .06, .6, .03), {color: 0xc78a58, at: [-.75, 1.22, .8], turn: [0, .2, 0]}); b.add(ball(.36, .18, .2, 14), {color: 0xd98c42, at: [-.75, 1.38, .8], ...SHORT}); });
@@ -289,7 +295,8 @@ export function kitchen() {
   const sx = box.left; for (let i = 0; i < 6; i++) { const [, , sz] = at(0, 645); b.add(pillow(.62, .3, 2.1, .08, .02), {color: i % 2 ? 0xe98a6a : 0xc78a58, at: [sx + .45 - i * .3, .15 + i * .3, sz], ...SHORT}); }
   const [nx, , nz] = at(384, 672); b.add(yarn([[nx + .2, 0, nz - 1.15], [nx + .2, 1.5, nz - 1.15]], .13), {color: WOOD, kind: 'yarn', ...SHORT}); b.add(ball(.2), {color: GOLD, at: [nx + .2, 1.62, nz - 1.15], ...FUZZ});
   const [fx, , fz] = at(1056, 555); b.within({at: [fx + .32, 0, fz], turn: [0, -1.57 + .16, 0]}, () => door(b, 0, .02, CORAL, 1.7, 2.7));
-  b.mesh(scene, {solid: true});
+  mark(scene, 'fridge', at(600, 0)[0], 2.7, bz + .9); mark(scene, 'island', ix, 1.45, iz); mark(scene, 'breakfast', dx, 1.75, dz);
+  b.mesh(scene);
   const hang = new Batch(), hx = (ix + dx) / 2 + .3; hang.add(yarn([[dx, 4.6, dz], [dx, 3.35, dz]], .025), {color: CREAM, kind: 'yarn'}); hang.add(spin([[.62, 0], [.5, .22], [.16, .42], [.05, .5]], {detail: 24}), {color: CORAL, kind: 'knit', at: [dx, 2.95, dz], ...FUZZ}); hang.add(ball(.2), {color: 0xffd890, kind: 'glow', at: [dx, 2.95, dz]}); for (let i = 0; i < 6; i++) hang.add(ball(.09 + i % 2 * .03, .13, .09), {color: [CORAL, 0x8fbf7a, CREAM][i % 3], at: [hx - 1.6 + i * .22, 3.55 - i % 2 * .1, bz + .3], ...FUZZ}); hang.mesh(scene, {cast: false});
   set.lamps = [[dx, 2.7, dz, 2.6], [at(838, 0)[0] + 1.15, .9, bz + 1.4, 1.5]]; set.lampTint = [1.7, .85, .34];
   return set;
@@ -331,4 +338,4 @@ export function title() {
   const beds = []; for (let i = 0; i < 230; i++) { const s = i % 2 ? 1 : -1, px = i % 5 ? s * between(5, 9.4) : between(-6, 6), z = i % 5 ? between(-1, 3.8) : between(1.8, 3.2); if (Math.hypot(px - 5, z - 4.1) < 1.3 || px > 0 && px < 4.4 && z > 1.5) continue; beds.push({x: px, z, y: height(px, z), open: false, size: i % 5 ? between(.8, 2) : between(.5, .8)}); }
   set.flowers = plant(scene, beds); set.height = height; set.lamps = []; return set;
 }
-export {yarnBall, stitches, CREAM, CORAL, GOLD, TEAL};
+export {yarnBall, stitches, runner, tree, bush, bench, lantern, bunting, hills, lawn, split, windowPane, door, icon, cottage, stage, room, skyWindow, curtain, smooth, sum, CREAM, LINEN, CORAL, GOLD, TEAL, WOOD, DARKWOOD, PALE, INKY};

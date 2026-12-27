@@ -43,14 +43,6 @@ export function bouquet(scene, x, y, z, s = 1, jug = '#9ebdb2') {
     return out;
   }, {cell: .013 * s});
 }
-// A wooden bowl of fruit with a leaf or two.
-export function fruitBowl(scene, x, y, z, s = 1) {
-  return stand(at(scene, x, y, z), `fruit${s}`, () => [
-    part('post', '#c08a5a', [0, .1 * s, 0], [.15 * s, .17 * s, .15 * s], {top: 2, blend: .03 * s}), part('ring', '#d2a06d', [0, .19 * s, 0], [.3 * s, .3 * s, .2 * s], {turn: UP, tube: .07, blend: .015 * s}),
-    ...[['#eb9a4d', -.12, .25, .06], ['#de6f62', .12, .25, .05], ['#f1ca5c', 0, .25, -.12], ['#a9c46e', .01, .28, .15], ['#de6f62', -.02, .36, .01]].map(([c, u, v, w]) => part('ball', c, [u * s, v * s, w * s], [.105 * s, .1 * s, .105 * s], {blend: .01 * s})),
-    rope('#7a5238', [[-.02 * s, .44 * s, .01 * s], [0, .5 * s, .02 * s]], .012 * s, .006), part('ball', '#86ae71', [.06 * s, .49 * s, .02 * s], [.07 * s, .018 * s, .035 * s], {turn: [0, 0, .35], blend: .006}),
-  ], {cell: .016 * s});
-}
 // A window seat upholstered in one piece: channelled back, deep cushion, rolled arms.
 export function windowSeat(scene, x, z, ry, w, d, {cover = '#f0a3b2', pale = '#ffeedd', wood = '#c08a5c'} = {}) {
   return stand(at(scene, x, 0, z, ry), `seat${w}${cover}`, () => { const h = w / 2, n = 7, step = (w - .42) / n; return [

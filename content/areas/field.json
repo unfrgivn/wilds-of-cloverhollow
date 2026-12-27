@@ -1793,6 +1793,7 @@
   "interactables": [
     {
       "id": "oak-branch",
+      "prop": "oak",
       "point": {
         "x": 1010,
         "y": 405
@@ -1811,6 +1812,7 @@
     },
     {
       "id": "lever",
+      "prop": "lever",
       "point": {
         "x": 1452,
         "y": 760
@@ -1829,6 +1831,7 @@
     },
     {
       "id": "tetherball",
+      "prop": "tetherball",
       "point": {
         "x": 537,
         "y": 1000

@@ -11,7 +11,8 @@ import { findLullabyFluteSpot } from "./heart-to-hearts"; import type { CozyWeat
   calmedFact, faeBox, haltedParty, hiddenFraction, npcVisible, orderPartyContent, orderPartyIds,
   orderPartyMembers, partyCommand, partyLeader, partySlots, restingParty, spawnParty, stepParty,
   syncParty, visibleFollowerSlot } from "./party"; import { battleFoe, inkFacts, presentCritters,
-  rollWild, sendHome, stepWild, targetInteractable, touchingCritter } from "./roam";
+  rollWild, sendHome, stepWild, touchingCritter } from "./roam";
+import { targetInteractable } from "./roam-reach";
 import { partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals } from "./vitals";
 import { CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,

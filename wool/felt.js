@@ -19,7 +19,7 @@ export const U = {
   uFeet: {value: vecs(FEET, () => new T.Vector4(0, -50, 0, .3))},
   uLamp: {value: vecs(LAMPS, () => new T.Vector4(0, -99, 0, 1))}, uLampTint: {value: vecs(LAMPS, () => new T.Color(0))},
   uWeave: {value: 1e3}, uWindow: {value: new T.Vector4(0, 0, 0, 0)}, uWindowZ: {value: 0},
-  uSight: {value: new T.Vector4(0, 0, 0, 0)}, uPixel: {value: .001},
+  uPixel: {value: .001},
 };
 export function threadTextures() {
   const {nap, pile, ply} = spinTextures();
@@ -29,7 +29,7 @@ export function threadTextures() {
 const SHARED = /* glsl */`
 uniform float uTime, uWeave, uClouds, uWindowZ, uPixel;
 uniform vec3 uSunDir, uSun, uSkyFill, uLowFill, uCard, uHaze, uGlowHaze;
-uniform vec2 uHazeDepth; uniform vec4 uWave, uWindow, uSight;
+uniform vec2 uHazeDepth; uniform vec4 uWave, uWindow;
 uniform vec3 uPulse[${PULSES}]; uniform vec4 uFeet[${FEET}], uLamp[${LAMPS}]; uniform vec3 uLampTint[${LAMPS}];
 #define sq(x) ((x)*(x))
 `;
@@ -57,7 +57,7 @@ const LIGHT = /* glsl */`
 uniform sampler2D uNap, uPile, uPly;
 float playGlow, comb;
 float shadowOn() {
-#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined(NO_SUN_MAP)
   return getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity,
     directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
 #else
@@ -72,6 +72,11 @@ float sunlight(vec3 P, float broad) {
     float pane = (1. - smoothstep(.7, 1.2, e.x)) * (1. - smoothstep(.7, 1.2, e.y));
     pane *= (.55 + .45 * smoothstep(.0, .16, abs(q.x)) * smoothstep(.0, .16, abs(q.y)));
     return sun * (.5 + .7 * pane);
+  }
+  if (uWindow.z < 0.) { // an ordinary room: tall panes somewhere behind the lens
+    vec2 q = (P + uSunDir * ((3. - P.y) / max(uSunDir.y, .2))).xz * vec2(.27, .2) + vec2(.18, .3), f = abs(fract(q) - .5) * 2.;
+    float pane = (1. - smoothstep(.52, .74, f.x)) * (1. - smoothstep(.56, .8, f.y)) * (.45 + .55 * smoothstep(.02, .09, f.x)) * (.45 + .55 * smoothstep(.02, .08, f.y));
+    return sun * (.42 + .8 * pane);
   }
   vec2 scrim = vec2(dot(P, vec3(.78, 0., -.626)), dot(P, vec3(.267, .904, .333)));
   float veil = textureLod(uNap, scrim * vec2(.011, .021) + uTime * vec2(.0018, .0015), 4.).a * .6 + textureLod(uNap, scrim.yx * vec2(-.03, .011) - uTime * .0015, 3.).a * .4;
@@ -91,6 +96,12 @@ float contact(vec3 P) {
   for (int i = 0; i < ${FEET}; i++) { vec3 d = P - uFeet[i].xyz; d.y *= 1.6; open *= 1. - .66 * exp2(-2.6 * dot(d, d) / sq(uFeet[i].w)); }
   return open;
 }
+// Stocking stitch: columns of V's, each leg a fat slanted loop of yarn.
+float stitch(vec2 q) {
+  float x = fract(q.x) * 2. - 1., ax = abs(x), y = fract(q.y - ax * .62);
+  float leg = 1. - sq((ax - .5) * 2.1), loop = 1. - sq((y - .5) * 1.75);
+  return sqrt(max(leg, 0.) * max(loop, 0.));
+}
 vec3 lamps(vec3 P, vec3 n) {
   vec3 sum = vec3(0.);
   for (int i = 0; i < ${LAMPS}; i++) {
@@ -103,18 +114,6 @@ vec3 air(vec3 col, vec3 P, float phase) {
   float far = length(P - cameraPosition);
   float mist = 1. - exp2(-pow(max(0., far - uHazeDepth.x) * uHazeDepth.y, 1.5));
   return mix(col, uHaze + uGlowHaze * pow(phase, 5.), mist);
-}
-// Scenery between the lens and Fae opens a soft-edged gap; nobody is ever hidden.
-void sight(vec3 P) {
-  if (uSight.w <= 0.) return;
-  vec3 ray = uSight.xyz - cameraPosition, from = P - cameraPosition;
-  float along = dot(from, ray) / dot(ray, ray);
-  if (along <= 0. || along > .9) return;
-  // Tall enough for all of her, feet included.
-  vec3 gap = from - ray * along; gap.y *= gap.y < 0. ? .84 : .8;
-  float off = length(gap) / (.95 + .25 * along);
-// A torn, woolly edge rather than a see-through one.
-  if (off < uSight.w * (1. + .5 * (textureLod(uNap, P.xy * .22 + P.zz * .17, 4.).a - .5))) discard;
 }
 `;
 
@@ -139,6 +138,9 @@ void main() {
   if (age <= 0.) p *= 0.;
   p = (instanceMatrix * vec4(p, 1.)).xyz; n = mat3(instanceMatrix) * n; vC *= .9 + .2 * iSeed.z;
 #endif
+#if defined(USE_INSTANCING) && !defined(GARDEN)
+  p = (instanceMatrix * vec4(p, 1.)).xyz; n = mat3(instanceMatrix) * n;
+#endif
   vec4 w = modelMatrix * vec4(p, 1.);
   n = normalize(mat3(modelMatrix) * n);
   w.xyz += wind(w.xyz, vF.z);
@@ -160,17 +162,9 @@ const FELT_FRAG = /* glsl */`
 #include <packing>
 #include <shadowmap_pars_fragment>
 ${SHARED}${LIGHT}
-// Stocking stitch: columns of V's, each leg a fat slanted loop of yarn.
-float stitch(vec2 q) {
-  float x = fract(q.x) * 2. - 1., ax = abs(x), y = fract(q.y - ax * .62);
-  float leg = 1. - sq((ax - .5) * 2.1), loop = 1. - sq((y - .5) * 1.75);
-  return sqrt(max(leg, 0.) * max(loop, 0.));
-}
-uniform float uSolid;
 varying vec3 vP, vN, vC; varying vec2 vUv; varying vec4 vF;
 void main() {
   if (vF.w > uWeave) discard; // not knitted yet
-  if (uSolid > 0.) sight(vP);
   float k = floor(vF.x + .5); vec3 P = vP, n = normalize(vN), v = normalize(cameraPosition - P);
   if (dot(n, v) < (k == 9. ? 0. : -.3)) n = -n;
   bool ground = k == 1. || k == 2. || k == 10.;
@@ -234,29 +228,35 @@ const FUZZ_VERT = /* glsl */`
 #include <common>
 #include <shadowmap_pars_vertex>
 ${SHARED}${MOTION}
-attribute vec3 iP, iN, iC; attribute vec4 iR, iS, iF; // iS = length, width, lift, openness
+attribute vec3 iP; attribute vec4 iN, iC, iR, iS, iF; // packed by Fleece in knit.js
 varying vec3 vP, vN, vC; varying vec4 vF;
 vec3 kink(float t, float len, vec3 a, vec3 b, vec3 n) {
   float freq = PI * (1.25 + iR.y * 2.65), ph = iR.z * 6.283, fly = iR.w * iR.w * iR.w;
   float dx = (t - .4) * (.53 + .42 * iR.z) + .105 * (sin(t * freq + ph) - sin(ph));
   float dy = .145 * (cos(t * freq + iR.x * 6.283) - cos(iR.x * 6.283)) + .11 * sin(t * PI * 1.75 + ph);
-  float dz = -.03 + iS.z * (sin(t * PI * (1.11 - .5 * fly)) * (.48 + .63 * iR.z) + .9 * t * fly + .26 * sin(t * freq) * sin(PI * t));
+  float dz = -.03 + 2. * iS.z * (sin(t * PI * (1.11 - .5 * fly)) * (.48 + .63 * iR.z) + .9 * t * fly + .26 * sin(t * freq) * sin(PI * t));
   return len * (dx * a + dy * b + dz * n);
 }
 void main() {
-  float t = position.y; vF = iF; vC = iC * (.86 + .3 * iR.z + .1 * t);
-  vec3 n = normalize(mat3(modelMatrix) * iN), root = (modelMatrix * vec4(iP, 1.)).xyz;
-  float size = length(modelMatrix[1].xyz), turn = iR.x * 6.283, far = length(root - cameraPosition);
+  float t = position.y; vF = vec4(floor(iF.x * 255. + .5), iF.y, iF.z * .5, iF.w > .99 ? 1e3 : iF.w * 25.); vC = iC.rgb * iC.rgb * (.86 + .3 * iR.z + .1 * t);
+  vec3 stretch = vec3(dot(modelMatrix[0], modelMatrix[0]), dot(modelMatrix[1], modelMatrix[1]), dot(modelMatrix[2], modelMatrix[2]));
+  vec3 n = normalize(mat3(modelMatrix) * (iN.xyz / stretch)), root = (modelMatrix * vec4(iP, 1.)).xyz;
+#ifdef TRUE_LENGTH
+  float size = 1.;
+#else
+  float size = sqrt(stretch.y);
+#endif
+  float turn = iR.x * 6.283, far = length(root - cameraPosition);
   vec3 a = normalize(cross(n, vec3(cos(turn), sin(turn * 1.7) * .9 + .05, sin(turn)))), b = cross(n, a);
-  float len = iS.x * size * (.55 + .9 * iR.y) * (1. - smoothstep(26., 46., far));
+  float len = iS.x * .5 * size * (.55 + .9 * iR.y) * (1. - smoothstep(26., 46., far));
   vec3 p = root + kink(t, len, a, b, n), q = root + kink(t + .06, len, a, b, n), v = normalize(cameraPosition - p);
-  float wide = max(iS.y * size * (1. - t * t * t * .85), uPixel * far * (.95 - .6 * t)) * .5;
+  float wide = max(iS.y * .04 * size * (1. - t * t * t * .85), uPixel * far * (.95 - .6 * t)) * .5;
   p += normalize(cross(q - p, v) + 1e-6) * position.x * wide;
-  p += wind(p, iF.z);
-  if (iF.x == 1. || iF.x == 2.) { p.y += ripple(root.xz); p.xz += t * t * len * .22 * vec2(sin(uTime * 1.6 + root.x * 1.8 + root.z), cos(uTime * 1.3 + root.z * 1.4)); }
+  p += wind(p, vF.z);
+  if (vF.x == 1. || vF.x == 2.) { p.y += ripple(root.xz); p.xz += t * t * len * .22 * vec2(sin(uTime * 1.6 + root.x * 1.8 + root.z), cos(uTime * 1.3 + root.z * 1.4)); }
   // A hair thinner than a pixel is drawn a pixel wide, so fewer of them are drawn.
-  float cover = iS.y * size / max(uPixel * far * .95, 1e-5);
-  if (iF.w > uWeave || len <= 0. || fract(iR.x * 7.31 + iR.w * 3.17) > pow(min(cover, 1.), .8)) p = vec3(0., -80., 0.);
+  float cover = iS.y * .04 * size / max(uPixel * far * .95, 1e-5);
+  if (vF.w > uWeave || len <= 0. || fract(iR.x * 7.31 + iR.w * 3.17) > pow(min(cover, 1.), .8)) p = vec3(0., -80., 0.);
   vP = p; vN = n;
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
   vDirectionalShadowCoord[0] = directionalShadowMatrix[0] * vec4(p + n * .03, 1.);
@@ -268,10 +268,8 @@ const FUZZ_FRAG = /* glsl */`
 #include <packing>
 #include <shadowmap_pars_fragment>
 ${SHARED}${LIGHT}
-uniform float uSolid;
 varying vec3 vP, vN, vC; varying vec4 vF;
 void main() {
-  if (uSolid > 0.) sight(vP);
   vec3 P = vP, n = normalize(vN), v = normalize(cameraPosition - P); bool ground = vF.x == 1. || vF.x == 2.;
   feel(P);
   float side = dot(n, uSunDir), phase = clamp(dot(-v, uSunDir) * .5 + .5, 0., 1.), silver = sq(clamp(1. - abs(dot(n, v)), 0., 1.));
@@ -284,16 +282,92 @@ void main() {
   gl_FragColor = vec4(max(air(col, P, phase), 0.), 1.);
 }`;
 
-function material(vertexShader, fragmentShader, defines, solid) {
-  return new T.ShaderMaterial({vertexShader, fragmentShader, defines, lights: true, side: T.DoubleSide,
-    uniforms: {...T.UniformsUtils.clone(T.UniformsLib.lights), ...U, uSolid: {value: solid ? 1 : 0}}});
+function material(vertexShader, fragmentShader, defines) {
+  return new T.ShaderMaterial({vertexShader, fragmentShader, defines, lights: true, side: T.DoubleSide, uniforms: {...T.UniformsUtils.clone(T.UniformsLib.lights), ...U}});
 }
-// `solid` scenery may be cut open to keep Fae in view. People and floors never are.
-const cut = new Map();
-function shared(name, make) { if (!cut.has(name)) cut.set(name, make()); return cut.get(name); }
-export const felt = solid => shared(`felt${solid}`, () => material(FELT_VERT, FELT_FRAG, {}, solid));
-export const fuzz = solid => shared(`fuzz${solid}`, () => material(FUZZ_VERT, FUZZ_FRAG, {}, solid));
-export const garden = () => shared('garden', () => material(FELT_VERT, FELT_FRAG, {GARDEN: ''}, false));
+const made = new Map(), once = (name, make) => { if (!made.has(name)) made.set(name, make()); return made.get(name); };
+export const felt = () => once('felt', () => material(FELT_VERT, FELT_FRAG, {}));
+export const garden = () => once('garden', () => material(FELT_VERT, FELT_FRAG, {GARDEN: ''}));
+// `trueLength` fibres ignore the scale of the part they stand on.
+export const fuzz = (trueLength = false) => once(`fuzz${trueLength}`, () => material(FUZZ_VERT, FUZZ_FRAG, trueLength ? {TRUE_LENGTH: ''} : {}));
+
+// ---------- every plain material in the game is felt too ----------
+// Props, puzzles and effects are built from Lambert and Basic materials. Their
+// colour, picture and glow stay; how they take the light becomes wool.
+const WORN = /* glsl */`
+varying vec3 vP, vN, vQ, vQN;
+#ifdef KNITTED
+// Walls and floors are knitted panels: every stitch is one colour of yarn, so a
+// drawn pattern comes out as Fair Isle. STITCH is stitches to the metre.
+const vec2 STITCH = vec2(KNITTED, KNITTED * 1.2);
+vec2 panel() { vec3 w = abs(vQN); return w.y > max(w.x, w.z) ? vQ.xz : w.x > w.z ? vQ.zy : vQ.xy; }
+vec2 yarnAt(vec2 at) { // the same spot in the picture, moved to the middle of its stitch
+  vec2 q = panel() * STITCH; float row = floor(q.y - abs(fract(q.x) * 2. - 1.) * .62) + .75; vec2 d = vec2(floor(q.x) + .5, row) - q;
+  vec2 qx = dFdx(q), qy = dFdy(q); float det = qx.x * qy.y - qx.y * qy.x; if (abs(det) < 1e-9 || max(length(qx), length(qy)) > .7) return at;
+  return at + dFdx(at) * ((d.x * qy.y - d.y * qy.x) / det) + dFdy(at) * ((d.y * qx.x - d.x * qx.y) / det);
+}
+#endif
+vec3 cloth(vec3 dye, vec3 glow, float plain) {
+  float grey = dot(dye, vec3(.3, .59, .11)); dye = pow(max(mix(vec3(grey), dye, 1.28), 0.), vec3(1.22));
+  vec3 P = vP, n = normalize(vN), v = normalize(cameraPosition - P), q = vQ * 2.; if (dot(n, v) < -.05) n = -n;
+  float far = length(P - cameraPosition), lod = log2(max(far * uPixel * 1024., 1.)) - .4, torn = textureLod(uNap, q.xy * .7 + q.z, lod).a - .5;
+  // Lay the cloth on from whichever side the surface faces, with a ragged join.
+  vec3 w = abs(vQN) + vec3(torn, -torn, .4 * torn) * .5; vec2 uv = w.y > max(w.x, w.z) ? q.xz : w.x > w.z ? q.zy : q.xy;
+  vec4 t = textureLod(uNap, uv, lod), wide = textureLod(uNap, uv * .234 + .16, max(lod - 2., 0.)), cap = textureLod(uPile, uv * .45, max(lod - 1., 0.));
+  float fade = 1. - .5 * smoothstep(7., 34., far), bumpy = .68 * fade;
+  vec2 slope = ((t.xy - .5) * 1.03 + (wide.xy - .5) * .33 + (cap.xy - .5) * .6) * bumpy * 1.5;
+  float loops = 0.;
+#ifdef KNITTED
+  { vec2 k = panel() * STITCH; float wide = max(fwidth(k.x), fwidth(k.y)), e = .06, near = 1. - smoothstep(.25, .8, wide), h = stitch(k); loops = (h - .62) * near;
+    slope += vec2(h - stitch(k + vec2(e, 0.)), h - stitch(k + vec2(0., e))) * -1.5 * near; }
+#endif
+  vec3 vx = dFdx(P), vy = dFdy(P); vec2 du = dFdx(uv), dv = dFdy(uv);
+  vec3 a = cross(vy, n), b = cross(n, vx), ud = a * du.x + b * dv.x, wd = a * du.y + b * dv.y;
+  float inv = inversesqrt(max(max(dot(ud, ud), dot(wd, wd)), 1e-16));
+  vec3 s = normalize(n - (slope.x * ud + slope.y * wd) * inv * sign(dot(vx, a)));
+  float fleck = (t.z - .5) * 1.17 + (wide.z - .5) * .39 + (t.w - .5) * .5 + (wide.w - .5) * .42, locks = (cap.z - .5) * .6;
+  vec3 pigment = dye * exp2(fleck * bumpy * .8 + locks * .7 * fade) * (1. + (wide.w - .5) * vec3(.14, .03, -.1)) * exp2(loops * 1.5);
+  feel(P);
+  float side = dot(n, uSunDir), phase = clamp(dot(-v, uSunDir) * .5 + .5, 0., 1.), rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.2);
+  float open = (P.y < .5 ? contact(P) : 1.) * clamp(.62 + P.y * .5, .62, 1.), sun = sunlight(P, .5) * mix(.55, 1., open), diffuse = dot(s, uSunDir), up = .5 + .5 * s.y;
+  float wrap = smoothstep(-.19, .98, diffuse) * .51 + .49 * clamp((diffuse + .16) * .868, 0., 1.), card = clamp(dot(n, normalize(vec3(-.35, .4, .85))) * .7 + .3, 0., 1.);
+  vec3 light = uSun * (1. + comb * vec3(1.5, .95, .6)), soft = mix(uLowFill, uSkyFill, up) + uCard * card * card;
+  vec3 col = pigment * (soft * (.12 + .88 * open) + light * wrap * sun * .86 + lamps(P, s) + plain);
+  vec3 edge = mix(sqrt(max(pigment, 0.)), vec3(1., .736, .42), .3);
+  col += edge * light * rim * sun * clamp(.44 + side * .65, 0., 1.) * (.7 + 1.5 * phase * phase * phase) * .7 + edge * uSkyFill * rim * .1 * open;
+  return max(air(col + glow * (.8 + .4 * t.z), P, phase), 0.);
+}
+`;
+const WEAR = `#include <project_vertex>
+  { mat4 M = modelMatrix;
+  #ifdef USE_INSTANCING
+    M = modelMatrix * instanceMatrix;
+  #endif
+    vec3 S = vec3(length(M[0].xyz), length(M[1].xyz), length(M[2].xyz));
+    vP = (M * vec4(transformed, 1.)).xyz; vN = normalize(mat3(M) * (normal / (S * S))); vQ = position * S; vQN = normal; }`;
+for (const [name, plain, glow] of [['lambert', '0.', 'totalEmissiveRadiance * 1.5'], ['basic', '.42', 'vec3(0.)']]) {
+  const lib = T.ShaderLib[name], drop = text => text.replace(/#include <lights_(lambert_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '').replace('#include <fog_fragment>', '');
+  lib.vertexShader = 'varying vec3 vP, vN, vQ, vQN;\n' + lib.vertexShader.replace('#include <project_vertex>', WEAR);
+  lib.fragmentShader = drop(lib.fragmentShader).replace('void main() {', `${name === 'basic' ? '#define NO_SUN_MAP\n' : ''}${SHARED}${LIGHT}${WORN}void main() {`)
+    .replace('#include <map_fragment>', `
+  #if defined(KNITTED) && defined(USE_MAP)
+    diffuseColor *= texture2D(map, yarnAt(vMapUv));
+  #else
+    #include <map_fragment>
+  #endif`).replace('#include <opaque_fragment>', `#include <opaque_fragment>
+  #if defined(OPAQUE) || ${name === 'lambert' ? 1 : 0}
+    gl_FragColor.rgb = cloth(diffuseColor.rgb, ${glow}, ${plain});
+  #else
+    gl_FragColor.rgb = air(outgoingLight * 1.25, vP, 0.);
+  #endif`);
+}
+// Every such material reads the shared light, whatever else it changes.
+const share = function (shader) { if (this.isMeshLambertMaterial || this.isMeshBasicMaterial) Object.assign(shader.uniforms, U); };
+T.Material.prototype.onBeforeCompile = share;
+for (const Kind of [T.MeshLambertMaterial, T.MeshBasicMaterial]) Object.defineProperty(Kind.prototype, 'onBeforeCompile', {
+  get() { return this.ownCompile ?? share; },
+  set(own) { if (own === share) return; const both = function (shader, renderer) { share.call(this, shader); own.call(this, shader, renderer); }; both.toString = () => own.toString(); this.ownCompile = both; },
+});
 
 const SKY_VERT = 'varying vec3 vD; void main() { vD = position; gl_Position = (projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.)).xyww; }';
 const SKY_FRAG = /* glsl */`
@@ -316,5 +390,5 @@ export const SKY = {uTop: {value: new T.Color()}, uLow: {value: new T.Color()}, 
 export function sky(scene) {
   const dome = new T.Mesh(new T.SphereGeometry(1, 32, 20), new T.ShaderMaterial({vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: T.BackSide, depthWrite: false,
     uniforms: {...SKY, uNap: U.uNap, uSunDir: U.uSunDir, uTime: U.uTime}}));
-  dome.frustumCulled = false; dome.renderOrder = -1; scene.add(dome);
+  dome.frustumCulled = false; dome.renderOrder = -1; dome.userData.sky = true; scene.add(dome);
 }

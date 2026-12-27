@@ -1,0 +1,65 @@
+import * as T from 'three';
+import {FEET, LAMPS, U, sky, threadTextures} from './felt.js';
+import {DUSK, INSIDE, createLens, setLight} from './lens.js';
+import {thin} from './knit.js';
+
+// Everything a finished scene needs to be photographed as wool: its sky, its
+// light, who is standing on the grass, and where the ripples start.
+//   scene.userData.wool = {indoor, dark, window, lamps, lampTint, feet, focus, at}
+const ROOM = {...INSIDE.dusk, sun: [1.75, 1.06, .62], sunDir: [-.42, .74, .52], sky: [.25, .235, .3], low: [.25, .16, .14], card: [.36, .27, .22]};
+const CAVE = {...DUSK, sun: [.78, .7, 1.15], sunDir: [-.3, .85, -.2], sky: [.3, .3, .52], low: [.17, .14, .27], card: [.3, .26, .38], haze: [.045, .04, .11], glow: [.04, .03, .08], depth: [14, .03], clouds: 0, exposure: .95};
+const P = new T.Vector3(), C = new T.Color();
+let clock = 0, pulse = 0;
+
+export function dress(scene, {indoor = false, dark = false, ...more} = {}) {
+  const sun = new T.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 2.6;
+  sky(scene); scene.add(sun, sun.target); return scene.userData.wool = {indoor, dark, sun, feet: [], focus: 9, at: {x: 0, z: 0}, ...more};
+}
+// The scene's own lamps light the wool; three.js never needs to know of them.
+export function gatherLamps(scene) {
+  const found = []; scene.traverse(o => { if (o.isPointLight) { o.layers.set(1); found.push(o); } }); scene.userData.wool.lights = found;
+}
+export const woolOf = scene => scene.userData.wool, flowersOf = scene => scene.userData.flowers ?? null;
+export const now = () => clock;
+export const tickWool = seconds => { clock = U.uTime.value = seconds; };
+export function ripple(x, z) { U.uPulse.value[pulse++ % U.uPulse.value.length].set(x, z, clock); }
+export function sweep(x, z, delay = 0, speed = 6.5) { U.uWave.value.set(x, z, clock + delay, speed); }
+export function settle() { for (const p of U.uPulse.value) p.z = -100; U.uWave.value.z = 1e7; }
+
+function lamps(wool) {
+  const list = (wool.lamps ?? []).map(([x, y, z, reach]) => ({x, y, z, reach, tint: wool.lampTint}));
+  for (const light of wool.lights ?? []) {
+    if (light.intensity < .01) continue; light.getWorldPosition(P); const k = Math.min(2.1, .55 + light.intensity * .16); C.copy(light.color);
+    list.push({x: P.x, y: P.y, z: P.z, reach: Math.min(3.4, 1.2 + light.distance * .14), tint: [C.r * k, C.g * k, C.b * k]});
+  }
+  const {x, z} = wool.at; list.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+  for (let i = 0; i < LAMPS; i++) { const l = list[i]; if (l) { U.uLamp.value[i].set(l.x, l.y, l.z, l.reach); U.uLampTint.value[i].setRGB(...l.tint); } else { U.uLamp.value[i].set(0, -99, 0, 1); U.uLampTint.value[i].setRGB(0, 0, 0); } }
+}
+function sunOn({sun, at, indoor, span = indoor ? 11 : 14}) {
+  const d = U.uSunDir.value, s = sun.shadow.camera, z = at.z - (indoor ? 0 : 2.5), step = span / 512, x = Math.round(at.x / step) * step, deep = Math.round(z / step) * step;
+  sun.target.position.set(x, 0, deep); sun.position.set(x + d.x * 40, d.y * 40, deep + d.z * 40); sun.target.updateMatrixWorld();
+  if (s.right !== span) { s.left = s.bottom = -span; s.right = s.top = span; s.near = 1; s.far = 85; s.updateProjectionMatrix(); }
+}
+
+const MOST = 1.6; // drawn pixels to each CSS pixel
+export function createWoolPipeline(renderer, {steady = false} = {}) {
+  threadTextures(); renderer.outputColorSpace = T.LinearSRGBColorSpace; const lens = createLens(renderer), size = new T.Vector2(), old = new T.Vector2();
+  let quality = 1, pace = 16, last = 0, checked = 0, good = 0, hairs = 0;
+  const fit = () => { const pixels = Math.min(devicePixelRatio, MOST) * (quality < .5 ? .72 : quality < .8 ? .86 : 1); if (renderer.getPixelRatio() !== pixels) renderer.setPixelRatio(pixels); };
+  // Fibres go first, then pixels, before the frame rate suffers.
+  function keepPace() {
+    const t = performance.now(), ms = t - last; last = t; if (steady || document.hidden || ms > 60) return; pace += (ms - pace) * .05; if (t - checked < 1600) return; checked = t;
+    if (pace > 19.5) { quality = Math.max(.3, quality - .12); good = 0; } else if (pace < 17.2 && quality < 1 && ++good > 5) { quality = Math.min(1, quality + .08); good = 0; } fit();
+  }
+  return {
+    fit, stats: () => ({quality, ms: pace, hairs}),
+    render(scene, camera) {
+      keepPace(); renderer.getDrawingBufferSize(size); if (!size.equals(old)) { lens.size(size.x, size.y); old.copy(size); }
+      const wool = scene.userData.wool, look = wool.dark ? CAVE : wool.window ? INSIDE.dusk : wool.indoor ? ROOM : DUSK; setLight(look);
+      if (wool.window) { const w = wool.window; U.uWindow.value.set(w.x, w.y, w.w, w.h); U.uWindowZ.value = w.z; } else U.uWindow.value.z = wool.indoor && !wool.dark ? -1 : 0;
+      for (let i = 0; i < FEET; i++) { const f = wool.feet[i]; if (f) U.uFeet.value[i].set(...f); else U.uFeet.value[i].set(0, -50, 0, .3); }
+      lamps(wool); sunOn(wool); camera.updateMatrixWorld(); U.uPixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom * size.y);
+      hairs = thin(scene, camera, quality); lens.film.uFade.value = 1; lens.film.uSoft.value = quality < .4 ? 0 : 1; lens.draw(scene, camera, wool.focus);
+    },
+  };
+}

@@ -155,9 +155,9 @@
     "note": "In the clubhouse with the fridge humming and the garden planted, ready to ripen.",
     "fixture": "new-game",
     "run": "new-game/golden-clubhouse.json",
-    "tick": 33101,
+    "tick": 33203,
     "interim": false,
-    "hash": "e1d79547"
+    "hash": "d79cfef6"
   },
   {
     "id": "flute",
@@ -175,9 +175,9 @@
     "note": "In the classroom with the kite back to Rosie, the scarf returned, and the treasure dug up.",
     "fixture": "new-game",
     "run": "new-game/golden-lasso.json",
-    "tick": 39680,
+    "tick": 40104,
     "interim": false,
-    "hash": "0d62032d"
+    "hash": "30bbf504"
   },
   {
     "id": "kitchen",
@@ -185,9 +185,9 @@
     "note": "In the clubhouse with the nuggets cooked golden and the keepsake chest full.",
     "fixture": "new-game",
     "run": "new-game/golden-kitchen.json",
-    "tick": 41274,
+    "tick": 41747,
     "interim": false,
-    "hash": "28ed6323"
+    "hash": "13751265"
   },
   {
     "id": "squirrel",
@@ -195,9 +195,9 @@
     "note": "In the woods with the Acorn Squirrel a friend, his golden acorn in the chest.",
     "fixture": "new-game",
     "run": "new-game/golden-squirrel.json",
-    "tick": 43240,
+    "tick": 43035,
     "interim": false,
-    "hash": "8a53ac8c"
+    "hash": "e09aa48a"
   },
   {
     "id": "mist",
@@ -205,9 +205,9 @@
     "note": "At the parted seal with the mist's three stretches open; the Enchanted Forest is next.",
     "fixture": "new-game",
     "run": "new-game/golden-mist.json",
-    "tick": 36540,
+    "tick": 36937,
     "interim": false,
-    "hash": "9a0449d3"
+    "hash": "10e76efc"
   },
   {
     "id": "forest",
@@ -215,9 +215,9 @@
     "note": "In the forest with the fairies' story told and the hooded kid waiting under the Ancient Tree.",
     "fixture": "new-game",
     "run": "new-game/golden-forest.json",
-    "tick": 39109,
+    "tick": 39493,
     "interim": false,
-    "hash": "e20c901e"
+    "hash": "8fb2bacf"
   },
   {
     "id": "kid",
@@ -225,9 +225,9 @@
     "note": "Under the restored Ancient Tree with the kid revealed as Milo and his story told; the ending is next.",
     "fixture": "new-game",
     "run": "new-game/golden-kid.json",
-    "tick": 39684,
+    "tick": 40048,
     "interim": false,
-    "hash": "75607418"
+    "hash": "bc7d8ee9"
   },
   {
     "id": "hills-lookout",

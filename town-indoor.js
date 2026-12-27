@@ -5,6 +5,7 @@ import * as T from 'three';
 import {part, stand} from './clay.js';
 import {bouquet, gelatoPan, sundae, windowSeat} from './treats.js';
 import {arcadeArt, caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
+import {mark} from './marks.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -1273,6 +1274,7 @@ function arcadeCabinet(scene, cx, cz, ry, W, D, spec, label) {
   f.shadow(0, 0, W * 1.1, D * 1.7, .029);
   f.soft(body, 0, h / 2, 0, w + .1, h, D, .16); f.soft(new T.Color(body).multiplyScalar(.7).getHex(), 0, .08, .02, w + .04, .16, D, .05);
   const face = arcadeArt(w, h - .14, {body, light, accent, variant}, label); face.position.set(f.x(0, front + .025), .07, f.z(0, front + .025)); face.rotation.y = ry; scene.add(face);
+  if (spec.tag) mark(scene, spec.tag, f.x(0, front), Math.min(2.7, h + .12), f.z(0, front));
   // The control shelf stands proud of the drawing.
   const y = h - 1.52; f.soft(accent, 0, y, front + .1, w + .04, .15, .4, .07, .14);
   f.rod(0x57466f, -w * .24, y + .17, front + .12, .026, .2, .03, true, {rz: -.12}); f.ball(0xe8586c, -w * .24 - .02, y + .3, front + .12, .075, .075, .075);
@@ -1302,11 +1304,11 @@ function arcadeRoom(ctx) {
 
   // Five arcade cabinets, each fitted to its authored footprint and wall.
   const cabinets = [
-    ['cabinet-left', {body: 0xd4557a, light: 0xffd166, accent: 0x6fc3d7, variant: 0}, 'BOOP!'],
-    ['cabinet-second', {body: 0x4f7fc6, light: 0xffe08a, accent: 0xe482a8, variant: 1}, 'COMET'],
+    ['cabinet-left', {body: 0xd4557a, light: 0xffd166, accent: 0x6fc3d7, variant: 0, tag: 'boop-a-mole'}, 'BOOP!'],
+    ['cabinet-second', {body: 0x4f7fc6, light: 0xffe08a, accent: 0xe482a8, variant: 1, tag: 'comet-cruise'}, 'COMET'],
     ['cabinet-middle', {body: 0x6b5ac2, light: 0xa7f3ff, accent: 0xf6bd63, variant: 2}, 'PIXEL'],
     ['cabinet-fourth', {body: 0x2e9a8a, light: 0xffb3d9, accent: 0xffe27a, variant: 3}, 'NEON'],
-    ['cabinet-rear', {body: 0xd8743f, light: 0x9ff2d4, accent: 0xf6a8c0, variant: 4}, 'STAR'],
+    ['cabinet-rear', {body: 0xd8743f, light: 0x9ff2d4, accent: 0xf6a8c0, variant: 4, tag: 'star-racer'}, 'STAR'],
   ];
   // The authored footprints touch, so each wall's row is dealt out evenly.
   const rows = new Map();
@@ -1342,6 +1344,7 @@ function arcadeRoom(ctx) {
     const f = makeFrame(scene, m.cx, m.cz, m.ry);
     const front = D / 2, topY = 1.19;
     f.shadow(0, 0, W * 1.06, D * 1.5, .03);
+    mark(scene, 'ticket-counter', f.x(0, 0), 1.85, f.z(0, 0));
     f.soft(0x5e3330, 0, .08, 0, W + .04, .16, D + .02, .05, 0, false);
     f.soft(0xb85c4a, 0, .58, 0, W, 1.0, D, .08);
     f.soft(0x8c4a40, 0, .2, front - .02, W, .12, .06, .03, 0, false);
@@ -1447,6 +1450,7 @@ function arcadeRoom(ctx) {
     f.soft(0xe86a9a, 0, 2.36, 0, W * .96, .1, D * .9, .05);
     f.glowBox(0xffb3d6, 0, 2.16, front, W * .84, .16, .04);
     marqueePlane(scene, f, 'CLAW', 0xe86a9a, 0xfff6ea, W * .52, .3, 0, 2.24, front + .05);
+    mark(scene, 'claw-machine', f.x(0, 0), 2.55, f.z(0, 0));
     f.soft(0xfff8ec, 0, 2.09, front - .12, W * .88, .13, .2, .05);
   }
 
@@ -1459,6 +1463,7 @@ function arcadeRoom(ctx) {
     const length = W - .5, rise = .92, ang = Math.atan2(rise, length);
     const midY = .16 + rise / 2 + .1;
     f.shadow(0, 0, W * .95, D * 1.5, .029);
+    mark(scene, 'skee-ball', f.x(0, 0), midY + .35, f.z(0, 0));
     // Ramp, side rails, lane dividers
     f.tex(woodMat('birch'), 0, midY, 0, length, .14, D * .84, .05, 0, true, ang);
     for (const sz of [-1, 1]) f.soft(0x9c6b48, 0, midY + .15, sz * D * .45, length + .16, .24, .13, .055, 0, true, ang);
@@ -1612,6 +1617,7 @@ function clubhouseRoom(ctx) {
     const W = Math.min(2.6, m.width * .92), D = m.depth;
     cozyFridge(scene, m.cx, m.cz, m.ry, W, D);
     const f = makeFrame(scene, m.cx, m.cz, m.ry);
+    mark(scene, 'club-fridge', f.x(0, D / 2), 2.7, f.z(0, D / 2));
     const p = {x: f.x(0, 0), z: f.z(0, 0)};
     lamps.push(pendantLamp(scene, f.x(-.2, .9), f.z(-.2, .9), {y: 2.66, shade: 0xcfe6c2, metal: 0x8a6a4e, size: .46, light: 0xffe7c0, intensity: 5.8, distance: 6.6}));
   }
@@ -1653,6 +1659,7 @@ function clubhouseRoom(ctx) {
       f.soft(covers[(s + 2) % covers.length], -W * .24 + s * W * .25, .62, -D * .24, W * .22, .3, .05, .02, -.22, true, .1);
     }
     marqueePlane(scene, f, 'COMICS', 0xfff3df, 0xb85c4a, .86, .22, 0, .33, front + .08);
+    mark(scene, 'comics', f.x(0, 0), .95, f.z(0, 0));
   }
 
   // Mossy plum beanbag reading nook, filling its authored footprint.
@@ -1698,6 +1705,7 @@ function clubhouseRoom(ctx) {
     f.ball(0xd9a441, W * .22, topY - .16, front + .015, .045, .045, .03, false);
     // Pegboard backing
     f.tex(woodMat('birch'), 0, 1.5, -D / 2 + .06, W * .96, 1.22, .08, .035);
+    mark(scene, 'club-workbench', f.x(0, 0), 2.3, f.z(0, 0));
     f.soft(0x8a5f40, 0, 2.14, -D / 2 + .06, W, .1, .15, .04);
     const toolCols = [0xd9a441, 0x8fa3b8, 0xe482a8, 0x6fc3d7, 0x8ecb7a, 0xe88973];
     for (let i = 0; i < 6; i++) {
@@ -1734,6 +1742,7 @@ function clubhouseRoom(ctx) {
     const bodyH = .7, lidH = .38;
     f.shadow(0, 0, W * 1.08, D * 1.5, .029);
     f.soft(0x6f4a33, 0, .07, 0, W * .98, .14, D * .98, .04);
+    mark(scene, 'chest', f.x(0, 0), .14 + bodyH + lidH + .15, f.z(0, 0));
     f.tex(woodMat('honey'), 0, .14 + bodyH / 2, 0, W, bodyH, D, .08);
     f.tex(woodMat('walnut'), 0, .14 + bodyH + lidH / 2, 0, W + .04, lidH, D + .04, .14);
     f.soft(0x7d5339, 0, .14 + bodyH + .1, 0, W * .96, .06, D * .96, .03, 0, false);
@@ -1760,6 +1769,8 @@ function clubhouseRoom(ctx) {
     const shelf = woodShelf(scene, spot.x, spot.z, p.wall.ry, 1.78, .5, 1.94, {tone: 'honey', tiers: 4, dividers: 1});
     shelfJars(shelf.f, shelf.ys.slice(1), 1.5, {per: 4, height: .22, seed: 2, kind: 'jars', colors: [0xa8d6b0, 0xe6b85c, 0xd98b7f, 0xbfd6e6, 0xf6e2a4, 0x9cccae]});
     shelfJars(shelf.f, [shelf.ys[0] + .03], 1.5, {per: 3, height: .24, seed: 4, kind: 'boxes', colors: [0xdcb98d, 0xc6a377, 0xe9cda4]});
+    for (const lx of [-.15, 0, .15]) shelf.f.lathe([[0, 0], [.055, 0], [.06, .03], [.06, .17], [.022, .24], [.02, .31], [0, .31]], 0x9a62bd, lx, shelf.topY, .12, 12);
+    mark(scene, 'bottles', shelf.f.x(0, .12), shelf.topY + .42, shelf.f.z(0, .12));
     for (let i = 0; i < 2; i++) {
       const lx = -.42 + i * .84;
       pottedPlant(scene, shelf.f.x(lx, .04), shelf.topY, shelf.f.z(lx, .04), {s: .48, pot: i % 2 ? 0xcf8d6c : 0xa8dcc4, leaf: 0x72a968, blooms: i === 1 ? [0xff9db0, 0xfff3c9] : [0xffd164], spread: .17, stem: .2, seed: i + 2, leaves: 4, potR: .11, potH: .15});
@@ -1772,6 +1783,7 @@ function clubhouseRoom(ctx) {
     const W = r.w * .9, D = r.d * .88;
     const f = makeFrame(scene, r.cx, r.cz, r.ry);
     const baseY = pointInArea(area, r.cx, r.cz) ? 0 : -.055;
+    if (index === 1) mark(scene, 'club-garden', f.x(0, 0), baseY + .9, f.z(0, 0));
     f.shadow(0, 0, W * 1.15, D * 1.4, .028);
     f.soft(0x7d9a63, 0, baseY + .035, 0, W + .42, .07, D + .42, .2, 0, false);
     f.tex(woodMat('honey'), 0, baseY + .2, 0, W, .42, D, .06);
@@ -1834,6 +1846,34 @@ function clubhouseRoom(ctx) {
       ball(scene, 0xe88973, r.cx + .08, baseY + .45, r.cz + .04, .055, .03, .055, false);
     } else ball(scene, 0x6fa561, r.cx - .07, baseY + .42, r.cz - .02, .085, .05, .08, false);
   });
+
+  // Decorating board of paint swatches, with the sketchbook on its ledge.
+  {
+    const p = projectWall(ctx, -15.4, -4.9);
+    const spot = wallSpot(p.wall, p.offset, .12, .5);
+    const f = makeFrame(scene, spot.x, spot.z, p.wall.ry);
+    f.soft(woodMat('walnut'), 0, 1.75, -.04, 1.08, .86, .07, .035, 0, false);
+    f.soft(0xfff3df, 0, 1.75, 0, .94, .72, .04, .02, 0, false);
+    const swatches = [0xe88973, 0xf3c965, 0x9fd0cf, 0xb99fd2, 0x8ecb7a, 0xf2b7c2];
+    swatches.forEach((col, i) => f.soft(col, -.28 + (i % 3) * .28, 1.9 - Math.floor(i / 3) * .28, .035, .2, .2, .02, .012, 0, false));
+    f.soft(woodMat('walnut'), 0, 1.28, .07, 1.08, .06, .2, .025);
+    f.soft(0x70adb0, -.2, 1.37, .09, .4, .12, .1, .03, -.2);
+    mark(scene, 'club-decor', f.x(0, .06), 2.28, f.z(0, .06));
+  }
+
+  // Planter box on the deck terrace, past the south-west rail.
+  {
+    const f = makeFrame(scene, -11.75, -.45, .47);
+    f.shadow(0, 0, 1.6, .8, .026);
+    f.tex(woodMat('honey'), 0, .16, 0, 1.3, .34, .44, .05);
+    f.soft(0x5a4030, 0, .34, 0, 1.14, .04, .3, .02, 0, false);
+    for (let i = 0; i < 5; i++) {
+      const lx = -.46 + i * .23;
+      f.rod(0x6e9f57, lx, .44, 0, .018, .2, .022, false);
+      f.ball([0xff9db0, 0xfff3c9, 0xc7a6f2, 0xffd164, 0x9fd0cf][i], lx, .57, 0, .08, .07, .08, false);
+    }
+    mark(scene, 'club-magical-garden', f.x(0, 0), .75, f.z(0, 0));
+  }
 
   // Walls: green-view windows, Workshop board, club banner, bunting and lights.
   const leftWall = walls.left[0], rightWall = walls.right[0];
@@ -1940,6 +1980,7 @@ function cafeCounter(scene, cx, cz, ry, W, D) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.rod(0xd9a441, pcaseX + sx * (caseW / 2 - .03), caseY + .48, sz * (caseD / 2 - .03), .035, .76, .035, true);
     f.soft(0xd9a441, pcaseX, caseY + .86, 0, caseW + .08, .075, caseD + .08, .04);
     f.soft(0xfff0dc, pcaseX, caseY + .9, 0, caseW - .06, .06, caseD - .06, .03);
+    mark(scene, 'cafe-pastries', f.x(pcaseX, 0), caseY + 1.05, f.z(pcaseX, 0));
     f.soft(0xfff6e8, pcaseX, caseY + .47, 0, caseW - .12, .035, caseD - .12, .02, 0, false);
     f.glowBox(0xffe2ad, pcaseX, caseY + .82, 0, caseW - .16, .03, caseD - .16);
     // Lower tray: croissants + macarons
@@ -2010,6 +2051,7 @@ function cafeCounter(scene, cx, cz, ry, W, D) {
   {
     const board = new T.Mesh(new T.PlaneGeometry(.52, .36), new T.MeshLambertMaterial({map: chalkMat(['TODAY', 'latte', 'tart']).map}));
     board.position.set(f.x(-W * .07 - .68, .26), topY + .22, f.z(-W * .07 - .68, .26)); board.rotation.set(-.12, ry, 0, 'YXZ'); scene.add(board);
+    mark(scene, 'cafe-menu', board.position.x, topY + .52, board.position.z);
   }
   return {f, topY};
 }
@@ -2136,7 +2178,8 @@ function cafeRoom(ctx) {
   // Wall dressing: window, menu board, shelves, sign, valances and art.
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
-    addWallWindow(scene, leftWall, .05, {y: 2.16, w: 2.05, h: 1.26, curtain: 0xf4c9b2});
+    const view = addWallWindow(scene, leftWall, .05, {y: 2.16, w: 2.05, h: 1.26, curtain: 0xf4c9b2});
+    if (view) mark(scene, 'cafe-window', view.x, 2.7, view.z);
     windowFlowerBox(scene, leftWall, .05, 1.4, 2.05, [0xffb37d, 0xfff3c9, 0xf4a3b4]);
     addWallSign(scene, leftWall, 3.45, 'Bon Appetit', {y: 2.72, w: 2.45, h: .52, bg: '#a2624c', ink: '#5d3a30', paper: '#fff3d6', frame: 0x7d4a38});
     framedArt(scene, leftWall, -2.2, 2.2, 'cupcake', {w: .6, h: .74, frame: 0x8f6146});
@@ -2192,6 +2235,7 @@ function marketRoom(ctx) {
     const front = D / 2;
     f.shadow(0, 0, W * 1.06, D * 1.5, .031);
     f.soft(0x6f5038, 0, .07, 0, W + .04, .14, D + .02, .05, 0, false);
+    mark(scene, 'market-produce', f.x(0, .1), 1.55, f.z(0, .1));
     f.tex(woodMat('honey'), 0, .58, 0, W, .92, D * .92, .08);
     // Striped cloth skirt with scalloped hem
     f.tex(clothMat('stripesSage'), 0, .63, front + .015, W * .95, .5, .06, .025);
@@ -2252,6 +2296,7 @@ function marketRoom(ctx) {
     const f = makeFrame(scene, br.cx, br.cz, br.ry);
     f.shadow(0, 0, W * 1.1, D * 1.6, .03);
     const bx = -W * .22;
+    mark(scene, 'market-berries', f.x(bx, 0), 1.2, f.z(bx, 0));
     const tub = new T.Group(); tub.position.set(f.x(bx, 0), 0, f.z(bx, 0)); tub.rotation.y = br.ry; scene.add(tub);
     stand(tub, 'berry-barrel', () => {
       const heap = [], tones = ['#5d74c4', '#d9586f', '#8a62bd', '#e4778a'];
@@ -2289,6 +2334,7 @@ function marketRoom(ctx) {
     const W = Math.min(2.25, gj.wall.len * .82);
     const spot = wallSpot(gj.wall, gj.offset, .04 + .26);
     const shelf = woodShelf(scene, spot.x, spot.z, gj.wall.ry, W, .52, 2.44, {rows: ['jars', 'cups', 'jars', 'books', 'doors:3'], seed: 23});
+    mark(scene, 'market-shelves', shelf.f.x(0, .26), 2.6, shelf.f.z(0, .26));
     pottedPlant(scene, shelf.f.x(0, .05), shelf.topY, shelf.f.z(0, .05), {s: .7, pot: 0xd9a87e, leaf: 0x72a968, blooms: [0xfff3c9], spread: .2, stem: .24, potR: .13, potH: .18, seed: 7, leaves: 5});
     addShadowUnder(scene, {cx: spot.x, cz: spot.z, w: W, d: 1.0}, .86, .027);
   }
@@ -2366,6 +2412,7 @@ function gelatoCart(scene, cx, cz, ry, W = 3.9, D = 1.0) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.rod(0xd9a441, caseX + sx * (caseW / 2 - .02), caseFloor + .52, sz * (caseD / 2 - .02), .032, .84, .032, true);
     f.soft(0xd9a441, caseX, caseFloor + .98, 0, caseW + .08, .075, caseD + .07, .04);
     f.soft(0xfff4e6, caseX, caseFloor + 1.03, 0, caseW - .08, .055, caseD - .06, .03);
+    mark(scene, 'parlor-gelato', f.x(caseX, 0), caseFloor + 1.2, f.z(caseX, 0));
     f.glowBox(0xffe6b8, caseX, caseFloor + .93, 0, caseW - .18, .035, caseD - .16);
     // Glass
     f.glass(caseX, caseFloor + .55, caseD / 2 - .01, caseW - .08, .82, .15);
@@ -2447,7 +2494,8 @@ function parlorRoom(ctx) {
     ovalRug(scene, ts.x, ts.z, 1.25, .72, bwall.ry, [0x9bd2cf, 0xfff2e2, 0xf4a8b8, 0xfff7ec]);
 
     // Window over the banquette, valance and shelf of cones.
-    addWallWindow(scene, bwall, mid, {y: 2.62, w: 2.2, h: 1.28, curtain: 0xf2b7c2});
+    const view = addWallWindow(scene, bwall, mid, {y: 2.62, w: 2.2, h: 1.28, curtain: 0xf2b7c2});
+    if (view) mark(scene, 'parlor-window', view.x, 2.7, view.z);
     fabricValance(scene, bwall, mid, 3.42, 2.7, [0xf4a3b4, 0xfff3df, 0xa8ded3], {drop: .2});
     wallStringLights(scene, bwall, -2.6, 2.6, 3.17, [0xffd0dc, 0xa8ded3, 0xfff3cf, 0xfff2ce], .16, .12);
     lamps.push(pendantLamp(scene, ts.x, ts.z + .12, {y: 2.56, shade: 0xffe0c2, metal: 0xd9a441, size: .42, light: 0xffe2b8, intensity: 5.6, distance: 6.4}));
@@ -2459,7 +2507,10 @@ function parlorRoom(ctx) {
     addWallBoard(scene, boardWall, 0, 'Sweet Scoop', {y: 2.34, w: 2.15, h: 1.0, accent: 0xf0b7c9});
   }
 
-  // A-board near the right side.
+  // Today's specials, chalked up behind the cart.
+  floorMenuBoard(scene, -7.0, -5.0, ['TODAY', 'Berry cone', 'Cocoa cup']);
+  mark(scene, 'parlor-menu', -7.0, 1.3, -5.0);
+
   floorMenuBoard(scene, -2.15, -.42, ['GELATO', '2 a scoop', 'Sundae 4']);
 
   // Potted fern near the door side and a strawberry pot at the right.
@@ -2492,6 +2543,7 @@ function miloHouseRoom(ctx) {
   {
     const p = projectWall(ctx, -11.75, -3.9);
     const spot = wallSpot(p.wall, p.offset, .06 + .86);
+    mark(scene, 'milo-bed', spot.x, 1.1, spot.z);
     cozyBed(scene, spot.x, spot.z, p.wall.ry, {
       w: 3.15, d: 1.68, frame: woodMat('walnut'), post: woodMat('walnut'),
       sheet: 0xfff8ee, quilt: quiltMat('pastel'), accent: 0xb99fd2, pillow: 0xfffaf0,
@@ -2527,6 +2579,7 @@ function miloHouseRoom(ctx) {
     const f = makeFrame(scene, spot.x, spot.z, deskP.wall.ry);
     deskF = f;
     const W = 2.78, D = .8, topY = .83, front = D / 2;
+    mark(scene, 'milo-desk', f.x(0, 0), topY + .4, f.z(0, 0));
     f.shadow(0, 0, W * 1.06, D * 1.65, .03);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.leg(woodMat('walnut'), sx * (W / 2 - .16), 0, sz * (D / 2 - .13), topY - .13, .06);
     f.tex(woodMat('honey'), 0, topY - .05, 0, W, .12, D, .055);
@@ -2645,6 +2698,7 @@ function miloHouseRoom(ctx) {
       }
       f.soft(0xc9b7de, W * .36, .68, -.18, .36, .34, .06, .03, .2, true, .24);
       marqueePlane(scene, f, 'COMICS', 0xfff3df, 0x8a5f40, .9, .24, 0, .32, front + .08);
+      mark(scene, 'milo-comics', f.x(0, 0), .95, f.z(0, 0));
     }
   }
 
@@ -2658,6 +2712,7 @@ function miloHouseRoom(ctx) {
     f.shadow(0, 0, W * 1.04, D * 1.25, .03);
     // Quilted floor mattress and back bolsters
     f.tex(quiltMat('pastel'), 0, .16, 0, W * .94, .24, D * .82, .14);
+    mark(scene, 'milo-cushion', f.x(0, 0), .75, f.z(0, 0));
     f.soft(0xf6e3ef, 1.82, .42, -.18, .7, .46, D * .78, .18, .12);
     f.soft(0xb99fd2, 1.55, .66, -.3, 1.0, .6, .52, .2, 0, .06);
     f.soft(0xa8d7cb, 1.28, .82, -.1, .62, .42, .58, .16);
@@ -2746,6 +2801,7 @@ function rosieCottageRoom(ctx) {
   {
     const p = projectWall(ctx, -11.15, -4.25);
     const spot = wallSpot(p.wall, p.offset, .06 + .86);
+    mark(scene, 'rosie-bed', spot.x, 1.1, spot.z);
     cozyBed(scene, spot.x, spot.z, p.wall.ry, {
       w: 3.15, d: 1.68, frame: woodMat('honey'), post: woodMat('honey'),
       sheet: 0xfff7ee, quilt: quiltMat('floral'), accent: 0xf2b7c2, pillow: 0xfffaf0,
@@ -2776,6 +2832,7 @@ function rosieCottageRoom(ctx) {
     f.soft(0xb9855c, 0, .34, 0, W - .48, .06, D - .2, .03);
     for (const s of [-1, 1]) f.rod(0xb9855c, s * (W / 2 - .2), .17, 0, .035, D - .34, .035, false, {rx: Math.PI / 2});
     f.soft(0xf2b7c2, 0, topY + .012, 0, W * .94, .02, D * .22, .02, 0, false);
+    mark(scene, 'rosie-table', f.x(0, 0), 1.65, f.z(0, 0));
     // Lower shelf: stacked pots and a basket
     for (let i = 0; i < 4; i++) f.lathe([[0, 0], [.12, 0], [.15, .04], [.13, .2], [.11, .24], [0, .24]], [0xcf8d6c, 0xd99a74, 0xb9855c, 0xe0a681][i], -W * .32 + i * .2, .38, .04, 12);
     f.lathe([[0, 0], [.2, 0], [.25, .05], [.24, .28], [.21, .32], [0, .32]], 0xc79a6e, W * .22, .38, 0, 14);
@@ -2828,6 +2885,7 @@ function rosieCottageRoom(ctx) {
     const spot = wallSpot(sp.wall, sp.offset, .06 + .27);
     const W = Math.min(3.05, sp.wall.len * .86);
     const shelf = woodShelf(scene, spot.x, spot.z, sp.wall.ry, W, .56, 2.12, {tone: 'pine', tiers: 3, dividers: 2});
+    mark(scene, 'rosie-plants', shelf.f.x(0, .2), 2.6, shelf.f.z(0, .2));
     const ys = shelf.ys;
     const bloomSets = [
       [0xff9db0, 0xfff3c9], [0xffd164, 0xffb37d], [0xc7a6f2, 0xfffaf0],
@@ -3031,6 +3089,7 @@ function sueCottageRoom(ctx) {
   {
     const p = projectWall(ctx, -10.78, -4.55);
     const spot = wallSpot(p.wall, p.offset, .06 + .85);
+    mark(scene, 'sue-bed', spot.x, 1.1, spot.z);
     cozyBed(scene, spot.x, spot.z, p.wall.ry, {
       w: 3.05, d: 1.66, frame: woodMat('drift'), post: woodMat('drift'),
       sheet: 0xfff8ed, quilt: quiltMat('coastal'), accent: 0x9fd0cf, pillow: 0xfffaf0,
@@ -3087,6 +3146,7 @@ function sueCottageRoom(ctx) {
     f.tex(woodMat('honey'), 0, topY - .05, 0, W, .12, D, .055);
     f.tex(woodMat('drift'), 0, topY - .2, 0, W - .22, .12, D - .14, .04);
     f.tex(woodMat('drift'), 0, .3, 0, W - .3, .07, D - .2, .035);
+    mark(scene, 'sue-workbench', f.x(0, 0), topY + 1.15, f.z(0, 0));
     f.soft(0x8fa3b8, W * .28, topY - .18, D * .42, .52, .14, .05, .025, 0, false);
     f.ball(0xd9a441, W * .28, topY - .18, D * .45, .05, .05, .03, false);
     // Back rail with hanging netting and tools
@@ -3143,6 +3203,7 @@ function sueCottageRoom(ctx) {
     f.soft(0x9fd0cf, 0, .28, 0, W - .34, .055, D - .18, .03);
     // Shell lamp with an open scalloped shade
     const lx = -.32;
+    mark(scene, 'sue-lamp', f.x(lx, 0), topY + 1.1, f.z(lx, 0));
     f.lathe([[0, 0], [.2, 0], [.24, .04], [.2, .1], [.11, .16], [.09, .26], [.12, .3], [.07, .34], [0, .34]], 0xffe8d2, lx, topY + .02, 0, 18);
     f.rod(0xd9a441, lx, topY + .55, 0, .035, .5, .045, true);
     const shadeMat = new T.MeshLambertMaterial({color: 0xffe9dc, emissive: 0xd18e5c, emissiveIntensity: .46, side: T.DoubleSide});
@@ -3177,6 +3238,7 @@ function sueCottageRoom(ctx) {
     const f = makeFrame(scene, nr.cx, nr.cz, nr.ry);
     f.shadow(0, 0, W * 1.1, D * 1.7, .03);
     f.tex(clothMat('weave'), 0, .32, 0, W, .5, D, .1);
+    mark(scene, 'sue-snacks', f.x(0, 0), 1.3, f.z(0, 0));
     f.tex(0xd6a46a, 0, .57, 0, W + .08, .08, D + .06, .04);
     for (const sx of [-1, 1]) f.soft(0xb9855c, sx * (W / 2 - .08), .1, 0, .14, .2, D * .92, .04);
     // Plank/rope rims
@@ -3282,6 +3344,7 @@ function jordanCabinRoom(ctx) {
   {
     const p = projectWall(ctx, -11.18, -4.29);
     const spot = wallSpot(p.wall, p.offset, .06 + .85);
+    mark(scene, 'jordan-bed', spot.x, 1.1, spot.z);
     cozyBed(scene, spot.x, spot.z, p.wall.ry, {
       w: 3.15, d: 1.68, frame: woodMat('dark'), post: woodMat('dark'),
       sheet: 0xfff3df, quilt: quiltMat('plaid'), accent: 0x55755a, pillow: 0xfff8ec,
@@ -3295,6 +3358,7 @@ function jordanCabinRoom(ctx) {
     const spot = wallSpot(p.wall, p.offset, .06 + .48);
     const W = 2.65, D = .96, topY = .86;
     const f = rectTable(scene, spot.x, spot.z, {ry: p.wall.ry, w: W, d: D, h: topY, wood: woodMat('walnut'), topMat: woodMat('honey')});
+    mark(scene, 'jordan-table', f.x(0, 0), topY + .25, f.z(0, 0));
     f.tex(woodMat('honey'), 0, .32, 0, W - .36, .07, D - .26, .035);
     f.soft(0x7c5a3f, 0, .32, D / 2 - .13, W - .3, .08, .05, .03, 0, false);
     // End chairs
@@ -3408,6 +3472,7 @@ function jordanCabinRoom(ctx) {
     f.shadow(0, 0, W * 1.08, D * 1.3, .03);
     // Cradle base and end posts
     f.tex(woodMat('dark'), 0, .07, 0, W, .12, D * .96, .04);
+    mark(scene, 'jordan-firewood', f.x(0, 0), .85, f.z(0, 0));
     for (const s of [-1, 1]) {
       f.soft(0x7c5a3f, s * (W / 2 - .07), .32, D * .42, .14, .5, .12, .035);
       f.soft(0x8a6040, s * (W / 2 - .07), .32, -D * .42, .14, .5, .12, .035);
@@ -3443,6 +3508,7 @@ function jordanCabinRoom(ctx) {
       f.tex(woodMat('oak'), 0, boardY, .04, W, 1.82, .1, .035, 0, false);
       for (let i = 0; i < 7; i++) f.soft(0x8a6040, -W / 2 + .12 + i * (W - .24) / 6, boardY, .1, .06, 1.74, .04, .02, 0, false);
       f.tex(woodMat('dark'), 0, 2.44, .09, W + .08, .12, .24, .05);
+      mark(scene, 'jordan-rack', f.x(0, .2), 2.6, f.z(0, .2));
       f.tex(woodMat('dark'), 0, .66, .09, W + .04, .16, .3, .04);
       // Peg hooks
       for (let i = 0; i < 5; i++) {
@@ -3545,6 +3611,8 @@ function lodgeRoom(ctx) {
       const f = makeFrame(scene, spot.x, spot.z, wall.ry);
       counterFrame = f;
       const front = D / 2, topY = 1.2;
+      mark(scene, 'cocoa', f.x(-W * .33, 0), topY + 1.35, f.z(-W * .33, 0));
+      mark(scene, 'guestbook', f.x(.4, 0), topY + .75, f.z(.4, 0));
       f.shadow(0, 0, W * 1.06, D * 1.55, .032);
       f.soft(0x52382a, 0, .07, 0, W + .04, .14, D + .02, .05, 0, false);
       f.tex(woodMat('honey'), 0, .63, 0, W, .96, D, .08);
@@ -3644,6 +3712,7 @@ function lodgeRoom(ctx) {
       f.tex(stone, 0, 1.15, 0, W, 2.0, D, .1);
       f.tex(stone, 0, 2.6, -D * .16, W * .58, .9, D * .72, .08);
       f.tex(dark, 0, 3.03, -D * .16, W * .64, .1, D * .8, .05);
+      mark(scene, 'fire', f.x(0, front), 2.1, f.z(0, front));
       // Arch surround and firebox
       const arch = archRingShape(2.6, 1.5, .55, 1.88, 0, 1.2);
       f.extrude(arch, dark, .18, 0, .24, front - .06, {bevel: .03});
@@ -3749,6 +3818,7 @@ function lodgeRoom(ctx) {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.soft(0xc9a87e, sx * (W / 2 - .08), 1.36, sz * (D / 2 - .08), .1, 1.1, .1, .035);
       f.soft(0xc9a87e, 0, 1.91, 0, W + .04, .12, D + .04, .05);
       f.soft(0x6f5039, 0, 1.99, 0, W + .18, .08, D + .18, .04);
+      mark(scene, 'hamster-house', f.x(0, 0), 2.4, f.z(0, 0));
       f.soft(0xc9a87e, 0, 1.36, -D / 2 + .08, W, 1.05, .08, .04);
       // Bedding, wheel, tunnel, house, hamster
       f.soft(0xf6e6c2, 0, .9, .02, W - .22, .07, D - .24, .05, 0, false);

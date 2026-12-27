@@ -124,6 +124,7 @@
   "interactables": [
     {
       "id": "easels",
+      "prop": "easels",
       "knot": "art_easels",
       "point": {
         "x": 925,

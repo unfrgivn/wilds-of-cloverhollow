@@ -25,6 +25,7 @@ export * from "./geometry";
 export * from "./nav";
 export * from "./party";
 export * from "./roam";
+export { targetInteractable } from "./roam-reach";
 export * from "./arcade";
 export * from "./claw";
 export * from "./skee";

@@ -9,8 +9,10 @@ export function sightOf(
 ): { hidden: number; by: string[] } {
   const { fae } = scene.actors.info(); const ray = new Raycaster(); const by = new Set<string>();
   const solids: Object3D[] = [];
-  scene.stage.scene.traverse((item) => {
-    if (item instanceof Mesh && item.visible && item.material.opacity > 0.5) solids.push(item);
+  scene.stage.scene.traverseVisible((item) => {
+    // One mesh draws a whole coat of loose fibres, so a ray cannot test it.
+    if (item.name === "fibres") return;
+    if (item instanceof Mesh && item.material.opacity > 0.5) solids.push(item);
   });
   let hidden = 0;
   for (const height of HEIGHTS) {

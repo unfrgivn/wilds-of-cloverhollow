@@ -1,5 +1,5 @@
 import {
-  npcVisible, targetInteractable, type Npc, type State, type World,
+  npcVisible, facedInteractable, type Npc, type State, type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import { isOverworldActionOpen } from "./micro-delights-beach";
@@ -134,7 +134,7 @@ export function findSanctuaryCritterByKnot(world: World, state: State, knot: str
 
 export function findNearbySanctuaryCritter(world: World, state: State, radius = 84): Npc | null {
   if (state.area !== "sanctuary" || !isOverworldActionOpen(state)) return null;
-  if (targetInteractable(world, state) !== undefined) return null;
+  if (facedInteractable(world, state) !== undefined) return null;
   const area = world.areas.sanctuary;
   if (area === undefined) return null;
   let best: Npc | null = null;

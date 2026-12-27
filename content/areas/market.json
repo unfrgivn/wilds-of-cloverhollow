@@ -101,6 +101,7 @@
   "interactables": [
     {
       "id": "market-produce",
+      "prop": "produce-island",
       "knot": "market_produce",
       "point": {
         "x": 655,
@@ -119,6 +120,7 @@
     },
     {
       "id": "market-berries",
+      "prop": "berry-barrel",
       "knot": "market_berries",
       "point": {
         "x": 756,

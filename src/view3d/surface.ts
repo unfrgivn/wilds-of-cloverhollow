@@ -1,17 +1,15 @@
 import { PCFShadowMap, PerspectiveCamera, WebGLRenderer, type Scene } from "three";
 import { createCameraRig } from "../../stage.js";
+import { createWoolPipeline } from "../../wool/frame.js";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
 import { mountArenaHud } from "./arena-hud";
 import { arenaTip } from "./arena-rules";
 import { createCampaignControls } from "./controls";
 import { mountGuide } from "./guide";
-import { createRenderPipeline } from "./render-pipeline";
 import { sightOf } from "./sight";
 import { mountStageOverlay } from "./stage-overlay";
 import { createThreeView, type ThreeView } from "./view";
-
-const MAX_PIXEL_RATIO = 1.75;
 
 // A build constant, so production drops the hook rather than skipping it.
 const HOOKED = import.meta.env.DEV || import.meta.env.MODE === "harness";
@@ -20,31 +18,30 @@ const HOOKED = import.meta.env.DEV || import.meta.env.MODE === "harness";
 export async function mountThreeGame(): Promise<GameSurface> {
   const root = document.querySelector<HTMLElement>("#app");
   if (root === null) throw new Error("Missing #app root");
-  // Leaves, petals and water write low alpha, so the canvas itself must be opaque.
+  const query = new URLSearchParams(window.location.search);
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { alpha: false, antialias: true });
+  const context = canvas.getContext("webgl2", { alpha: false, antialias: false });
   if (context === null) throw new Error("WebGL 2 is not available");
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.localClippingEnabled = true;
   root.append(canvas);
-  Object.assign(renderer.shadowMap, { enabled: true, type: PCFShadowMap, autoUpdate: false });
+  Object.assign(renderer.shadowMap, { enabled: true, type: PCFShadowMap, autoUpdate: true });
   // Several passes make one frame, so the counters are cleared by hand once per draw.
   renderer.info.autoReset = false;
-  const camera = new PerspectiveCamera(49, 1, 0.2, 160);
-  const pipeline = createRenderPipeline(renderer);
+  const camera = new PerspectiveCamera(38, 1, 0.12, 170);
+  const pipeline = createWoolPipeline(renderer, { steady: query.has("steady") });
   const resize = (): void => {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    pipeline.fit(); renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
     camera.updateProjectionMatrix();
   };
   resize(); window.addEventListener("resize", resize);
 
-  const skipDraw = new URLSearchParams(window.location.search).has("no-render");
+  const skipDraw = query.has("no-render");
   const rig = createCameraRig(); const controls = createCampaignControls(rig);
   const arena = createArenaBridge(controls.arena); const hud = mountArenaHud(root);
   const overlay = mountStageOverlay(root);
-  let shown: Scene | null = null; let shadowed: Scene | null = null;
+  let shown: Scene | null = null;
   let view: ThreeView | null = null;
 
   return {
@@ -57,8 +54,6 @@ export async function mountThreeGame(): Promise<GameSurface> {
     },
     render: () => {
       if (shown === null || skipDraw) return;
-      // Sunlight never moves, so shadows are baked once per visit to a scene.
-      if (shadowed !== shown) { renderer.shadowMap.needsUpdate = true; shadowed = shown; }
       renderer.info.reset();
       pipeline.render(shown, camera);
     },
@@ -71,7 +66,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
     createView: (world, options) => {
       view = createThreeView(world, {
         renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
-        present: (scene, look) => { shown = scene; pipeline.setLook(look); },
+        present: (scene) => { shown = scene; },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null); hud.render(world, state, fight);
         },
@@ -86,18 +81,26 @@ export async function mountThreeGame(): Promise<GameSurface> {
           area: () => current.active()?.area.id ?? null,
           actors: () => current.active()?.actors.info() ?? null,
           camera: () => ({ yaw: rig.yaw, high: rig.high }),
-          draw: () => ({ ...renderer.info.render, ...renderer.info.memory }),
+          draw: () => ({ ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats() }),
           puzzles: () => current.active()?.puzzles?.info() ?? null,
           fight: () => arena.view(),
           sight: () => {
             const scene = current.active(); return scene === null ? null : sightOf(scene, camera);
+          },
+          marks: () => {
+            const scene = current.active(); if (scene === null) return null;
+            const { marks } = scene.stage;
+            return { missing: scene.area.interactables.filter(({ id }) => !marks.has(id))
+              .map(({ id }) => id), at: Object.fromEntries(marks) };
           },
           props: () => current.active()?.props?.shown() ?? null,
         };
       }
       return view;
     },
-    step: arena.step, steer: controls.steer, listen: arena.listen,
+    step: arena.step, steer: (frame, state) => {
+      const next = controls.steer(frame, state); view?.hop(next, state); return next;
+    }, listen: arena.listen,
     defeatTip: (world, id) => arenaTip(id === null ? undefined : world.critters[id]),
   };
 }

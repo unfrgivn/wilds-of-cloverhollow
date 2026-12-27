@@ -4,9 +4,9 @@ This repo is built by autonomous agents. Read `spec.md` first; it is the single
 source of truth. Work comes from `docs/plan.md`.
 
 **3D main branch:** `main` is now the Three.js campaign, and `/` opens it. The
-PixiJS page is `/classic.html`, for development and e2e tests only. The last clean
-PixiJS 2D game is preserved at branch `archive/pixi-2d` and annotated tag
-`archive/pixi-2d-final`; do not merge it back into `main`. Work locally unless
+PixiJS page is `/classic.html`, for development and e2e tests only. The world
+is drawn as wool (`docs/three-roam.md`). Two older looks are archived, not to be
+merged back: `archive/cartoon-3d-final` and `archive/pixi-2d-final`. Work locally unless
 asked to push. For scenes, cast and encounters run `bun workshop.mjs` and
 follow the [workshop checklist](docs/scene-workshop.md). Keep generated pages
 in scratch.

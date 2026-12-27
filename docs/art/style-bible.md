@@ -1,5 +1,8 @@
 # Cloverhollow art style bible
 
+The 3D world is wool: see [the wool guide](../three-roam.md). This page covers
+the drawn parts (portraits, stickers, journal).
+
 This is the small set of rules an art or code agent needs to make new assets
 look like the approved concepts. The world is a child's watercolor dream, not
 pixel art.

@@ -3,11 +3,11 @@
 // Every knot is spoiler-safe pre-reveal; rewards use existing gift/trade-fish tags.
 
 // ============================================================
-// Town Plaza Errand Post & Meadow Park Errand Post entry hubs
+// Plaza notice board (after its news) & Meadow Park Errand Post entry hubs
 // ============================================================
 
 === town_errand_board ===
-Cloverhollow Plaza's errand post! Flora's sprout notes and Gus's yellow ribbons flutter in the breeze. # speaker: Notice board
+Town errands, pinned up fresh! Flora's sprout notes and Gus's yellow ribbons flutter in the breeze. # speaker: Notice board
 + {not errand_sprout_active} [Help with the Town Sprout relay]
     -> town_sprout
 + {errand_sprout_active and errand_sprout_playground} [Finish the Town Sprout relay]

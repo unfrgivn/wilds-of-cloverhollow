@@ -73,6 +73,7 @@ shooMoths();
 play.navigate({ x: 1055, y: 710 }, 6);
 play.face("right");
 play.lasso();
+shooMoths();
 play.navigate({ x: 1350, y: 925 }, 8);
 play.face("right");
 play.lasso();

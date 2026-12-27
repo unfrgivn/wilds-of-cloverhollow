@@ -1,5 +1,5 @@
 import { REST_SPOTS, type RestSpot } from "./rest-spots";
-import { targetInteractable } from "./roam";
+import { facedInteractable } from "./roam-interact";
 import type { Direction, Point, State, World } from "./types";
 
 export { REST_SPOTS, type RestSpot };
@@ -49,7 +49,7 @@ type CompanionMatch = PettableCompanion & {
 
 function matchPettableCompanion(world: World, state: State): CompanionMatch | null {
   if (!canUseOverworldAction(state)) return null;
-  if (targetInteractable(world, state) !== undefined) return null;
+  if (facedInteractable(world, state) !== undefined) return null;
 
   const facing = FACING_VECTORS[state.facing];
   let bestFront: CompanionMatch | null = null;
@@ -104,6 +104,11 @@ export function findPettableCompanion(world: World, state: State): PettableCompa
   return { id: match.id, x: match.x, y: match.y, height: match.height };
 }
 
+/** Whether a cat Fae could pet is right in front of her, rather than at her heels. */
+export function facesPettableCompanion(world: World, state: State): boolean {
+  return matchPettableCompanion(world, state)?.inFront === true;
+}
+
 /** Lists all cozy bench, chair, or beanbag rest spots located in `areaId`. */
 export function restSpotsForArea(areaId: string): readonly RestSpot[] {
   return REST_SPOTS.filter((spot) => spot.area === areaId);
@@ -116,7 +121,7 @@ export function restSpotsForArea(areaId: string): readonly RestSpot[] {
  */
 export function findRestSpot(world: World, state: State): RestSpot | null {
   if (!canUseOverworldAction(state)) return null;
-  if (targetInteractable(world, state) !== undefined) return null;
+  if (facedInteractable(world, state) !== undefined) return null;
 
   let bestSpot: RestSpot | null = null;
   let bestDist = Infinity;

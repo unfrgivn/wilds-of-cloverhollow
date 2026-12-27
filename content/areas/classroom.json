@@ -89,6 +89,7 @@
     },
     {
       "id": "cubbies",
+      "prop": "cubbies",
       "point": {
         "x": 450,
         "y": 450
@@ -98,8 +99,9 @@
     },
     {
       "id": "reading-corner",
+      "prop": "beanbag-green",
       "point": {
-        "x": 820,
+        "x": 765,
         "y": 440
       },
       "knot": "reading_corner",

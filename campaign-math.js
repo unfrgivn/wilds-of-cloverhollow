@@ -30,7 +30,3 @@ export function arrowAngle(dx, dz, yaw = 0) {
   const localZ = dx * s + dz * c;
   return Math.atan2(localX, -localZ);
 }
-
-export function angularDistance(a, b) {
-  return Math.atan2(Math.sin(a - b), Math.cos(a - b));
-}

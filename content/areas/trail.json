@@ -61,6 +61,7 @@
   "interactables": [
     {
       "id": "trail-signpost",
+      "prop": "signpost",
       "knot": "trail_signpost",
       "point": {
         "x": 932,
@@ -70,6 +71,7 @@
     },
     {
       "id": "lookout-bench",
+      "prop": "bench",
       "knot": "lookout_bench",
       "point": {
         "x": 1530,

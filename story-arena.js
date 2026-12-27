@@ -1,49 +1,18 @@
 import * as T from 'three';
-import {actor} from './party.js';
 import {arenaStage} from './arena-stage.js';
-import {makePerson} from './scene-kit.js';
 import {disposeStage} from './stage.js';
-import {createCritterModel} from './critter-models.js';
-import {combatFx} from './combat-fx.js';
+import {actor, companion, createCritterModel} from './wool/players.js';
+import {songFx} from './wool/song.js';
+import {now, ripple, settle, sweep} from './wool/frame.js';
 import {RACCOON, ARENA_RADIUS, createCombat, combatView, stepCombat} from './combat.js';
 import {FIXED_STEP, moveInput} from './campaign-math.js';
-
-// Fae and Maddie have full actors. Friends who join later are townsfolk or
-// befriended critter models that learn to walk beside them. Same draw call.
-export function companion(scene, {id, species}) {
-  if (id === 'maddie') return actor(scene, id);
-  const root = new T.Group();
-  scene.add(root);
-  if (species) {
-    const model = createCritterModel(species, root);
-    model.root.scale.setScalar(.62);
-    return {root, pos: root.position, reset() {}, draw(dx, dz, t, dt = 1 / 60) {
-      const moving = Math.hypot(dx, dz) > 1e-4;
-      model.root.position.y = moving ? Math.abs(Math.sin(t * 9)) * .09 : 0;
-      model.draw(t, 1, {x: moving ? dx : 0, z: moving ? dz : 0, dt});
-    }};
-  }
-  const body = makePerson({id});
-  root.add(body);
-  let step = 0, move = 0;
-  return {root, pos: root.position, reset() { step = move = 0; }, draw(dx, dz, t, dt = 1 / 60, pose = {}) {
-    const distance = Math.hypot(dx, dz);
-    const want = Number.isFinite(pose.faceYaw) ? pose.faceYaw : distance > 1e-5 ? Math.atan2(dx, dz) : root.rotation.y;
-    const turn = want - root.rotation.y;
-    root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-19 * dt));
-    const speed = dt > 0 ? distance / dt : 0;
-    move += (Math.min(1, speed / 1.5) - move) * (1 - Math.exp(-dt * 9));
-    step += distance * 3.4;
-    body.userData.animate?.(t, Math.sin(step) * move);
-  }};
-}
 
 // Keep the sandbox coordinate system local. The campaign party stays at its
 // collision-tested approach point while this scene owns movement and effects.
 export function createArena() {
   // Everyone in the fight, moved whole from one stage to the next.
   const cast = new T.Group(); cast.name = 'cast';
-  const fx = combatFx(cast), fae = actor(cast, 'fae'), friends = new Map(), {x, z} = RACCOON;
+  const fx = songFx(cast), fae = actor(cast, 'fae'), friends = new Map(), {x, z} = RACCOON;
   let party = [], stage = null, place = null;
   function setStage(areaId) {
     if (place === areaId) return;
@@ -54,8 +23,7 @@ export function createArena() {
   function foeFor(kind, slot) {
     const key = `${slot}:${kind}`;
     if (!foes.has(key)) {
-      const model = createCritterModel(kind, cast); foes.set(key, model);
-     
+      foes.set(key, createCritterModel(kind, cast));
     }
     return foes.get(key);
   }
@@ -74,7 +42,7 @@ export function createArena() {
   }
   let line = [], combat, id, species, events = [], heard = [], oldX, oldZ;
   // Fae's pace, and how hard each side is still reeling from the last hit (0 to 1).
-  let swing = 0, lean = 1, vx = 0, vz = 0, flinch = 0, hurt = 0;
+  let swing = 0, lean = 1, high = 0, fall = 0, vx = 0, vz = 0, flinch = 0, hurt = 0;
   const p = fae.pos;
   function start(critter, options = {}) {
     setStage(options.area ?? 'park'); id = critter.id; species = critter.species;
@@ -91,7 +59,7 @@ export function createArena() {
       friend.root.visible = true; const [hx,hz]=heel(i); friend.pos.set(hx,0,hz); friend.reset();
       return friend;
     });
-    cast.traverse(part => { part.castShadow = false; }); // shadows are baked once per stage
+    stage.reset(); settle();
     events=[]; heard=[]; vx=vz=flinch=hurt=swing=0; lean=1; fx.clear(); combat=createCombat(options.rules);
     if (options.calm) combat = {...combat, active: false, calm: 100};
   }
@@ -113,6 +81,9 @@ export function createArena() {
       if(event.type==='pulse-hit') {p.x=event.toX; p.z=event.toZ; vx=vz=0; hurt=1; constrain();}
       else if(event.type==='impact') flinch=Math.max(flinch,.45);
       else if(event.type==='special-hit') flinch=1;
+      if(event.type==='pulse-burst') ripple(event.x,event.z);
+      else if(event.type==='impact' || event.type==='special-hit') { ripple(x,z); stage.wake(x,z,6+combat.calm*.035,now()); }
+      else if(event.type==='victory') { sweep(x,z,0,6); stage.wake(x,z,30,now()); }
       events.push(event); heard.push(event);
     }
     return result.outcome;
@@ -125,7 +96,8 @@ export function createArena() {
   function draw(camera,t,dt,{still=false}={}) {
     flinch=Math.max(0,flinch-dt*3.4); hurt=Math.max(0,hurt-dt*1.5);
     const v={...combatView(combat),phase:'calm',events};
-    fae.draw(p.x-oldX,p.z-oldZ,t,dt,{...v,grounded:p.y===0,faceYaw:toward(p.x,p.z)});
+    fall=dt>0 ? (p.y-high)/dt : 0; if(high>0 && p.y===0) { ripple(p.x,p.z); stage.wake(p.x,p.z,1.8,t); } high=p.y;
+    fae.draw(p.x-oldX,p.z-oldZ,t,dt,{...v,grounded:p.y===0,vy:fall,faceYaw:toward(p.x,p.z),still:v.attackPose>.2});
     fae.root.rotation.z=still ? 0 : Math.sin(t*26)*.2*hurt;
     oldX=p.x; oldZ=p.z;
     party.forEach((friend, i) => {
@@ -152,7 +124,8 @@ export function createArena() {
     const want=still ? 0 : T.MathUtils.clamp(1-Math.asin(Math.min(1,Math.abs(x-p.x)/away)),0,1)*lean*(p.z>z ? 1 : -1);
     swing+=(want-swing)*(1-Math.exp(-2.2*dt)); const flat=reach*Math.cos(.43);
     camera.position.set(mx+Math.sin(swing)*flat,1.15+reach*Math.sin(.43),mz+ahead*.3+Math.cos(swing)*flat); camera.lookAt(mx,1.55,mz);
-    stage.scene.userData.lens=reach; stage.update(t);
+    const {wool}=stage.scene.userData; wool.focus=reach; wool.at.x=mx; wool.at.z=mz; wool.feet=[[p.x,p.y,p.z,.34],...party.map(friend=>[friend.pos.x,0,friend.pos.z,.34]),...line.map(({dx,dz},i)=>[x+dx,0,z+dz,i ? .5 : .75])];
+    stage.update(t);
     if (!still && hurt>.55) { camera.position.x+=Math.sin(t*61)*.16*(hurt-.55); camera.position.y+=Math.cos(t*53)*.12*(hurt-.55); }
     camera.updateMatrixWorld(); fx.update(dt,t,v,p,camera); events=[];
     return {...combatView(combat),id,species,x:p.x,z:p.z,visible:line[0].model.root.visible};

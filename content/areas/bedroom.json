@@ -60,6 +60,7 @@
     },
     {
       "id": "pillow_journal",
+      "prop": "bed",
       "knot": "pillow_journal",
       "point": {
         "x": 420,
@@ -69,6 +70,7 @@
     },
     {
       "id": "desk",
+      "prop": "desk",
       "knot": "desk",
       "point": {
         "x": 330,
@@ -78,6 +80,7 @@
     },
     {
       "id": "cat_bed",
+      "prop": "cat-bed",
       "knot": "cat_bed",
       "point": {
         "x": 780,
@@ -87,6 +90,7 @@
     },
     {
       "id": "shelf",
+      "prop": "shelf",
       "knot": "bedroom_shelf",
       "point": {
         "x": 785,

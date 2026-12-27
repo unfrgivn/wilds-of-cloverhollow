@@ -2,12 +2,17 @@
 interface Window {
   __play3d?: {
     area: () => string | null;
-    actors: () => import("./actors").ActorInfo | null;
+    actors: () => import("./actor-info").ActorInfo | null;
     camera: () => { yaw: number; high: boolean };
-    draw: () => { calls: number; triangles: number; geometries: number; textures: number };
+    draw: () => {
+      calls: number; triangles: number; geometries: number; textures: number;
+      quality: number; ms: number; hairs: number;
+    };
     puzzles: () => ReturnType<import("./puzzle-layer").PuzzleLayer["info"]> | null;
     fight: () => import("../../story-arena.js").ArenaView | null;
     sight: () => { hidden: number; by: string[] } | null;
+    marks: () => { missing: string[]; at: Record<string, { x: number; y: number; z: number }> }
+      | null;
     props: () => Record<string, boolean> | null;
   };
 }

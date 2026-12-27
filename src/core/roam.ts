@@ -9,7 +9,7 @@ import { bossesCalmedCount, npcVisible } from "./party";
 import { propState, sceneryArea } from "./props";
 import { nextRandom } from "./random";
 import {
-  battleFoe, presentCritters, setPieceOut, targetInteractable, touchingCritter,
+  battleFoe, presentCritters, facedInteractable, setPieceOut, touchingCritter,
 } from "./roam-interact";
 import {
   WILD_ATTEMPTS, WILD_BOX, WILD_FACINGS, WILD_GRID, cellPassable, chooseRoamTarget,
@@ -23,7 +23,7 @@ export {
   WILD_ATTEMPTS, WILD_BOX, WILD_FACINGS, WILD_GRID, battleFoe, cellPassable, chooseRoamTarget,
   isReachablePoint, nextNotice, noticed, pointClearOfSolids, presentCritters, reachableFrom,
   roamSegmentClear, sceneryHidden, segmentInsideClear, sendHome, setPieceOut, solidBox, stepWild,
-  targetInteractable, touchingCritter, type GridBounds, type OccludingProp,
+  facedInteractable, touchingCritter, type GridBounds, type OccludingProp,
   type ReachabilityGrid, type SolidBox,
 };
 

@@ -79,7 +79,12 @@ export function touchingCritter(
   return pieceTouch === undefined ? undefined : { critter: pieceTouch.kind, wildTouch: undefined };
 }
 
-export function targetInteractable(
+export const FACING: Readonly<Record<State["facing"], Point>> = {
+  up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
+};
+
+/** What Fae is facing from its own authored spot (spec 7). */
+export function facedInteractable(
   world: World,
   state: State,
 ):
@@ -96,12 +101,7 @@ export function targetInteractable(
     return undefined;
   const area = world.areas[state.area];
   if (area === undefined) return undefined;
-  const facing = {
-    up: { x: 0, y: -1 },
-    down: { x: 0, y: 1 },
-    left: { x: -1, y: 0 },
-    right: { x: 1, y: 0 },
-  }[state.facing];
+  const facing = FACING[state.facing];
   const calmCritters = presentCritters(world, state)
     .filter((critter) => critter.mood === "calm")
     .map((critter) => ({

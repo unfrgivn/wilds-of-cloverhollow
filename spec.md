@@ -129,8 +129,9 @@ reference material only.
   credits and the title; Continue returns to the dream, the forest calm.
 
 ### 1.3 Creative frame
-- The world is Fae's dream, painted in her own art: watercolor washes, thin
-  warm-brown ink outlines, die-cut stickers.
+- The world is Fae's dream, sewn by hand: felt ground, knitted walls and yarn
+  people under low evening sun (section 2). The journal, stickers and portraits
+  keep her watercolor drawings.
 - Her journal is the main menu (notes and sticker album now, map later).
 - Chaos appears as scribbles and crumpled paper over the painting. Calming it
   restores the paint.
@@ -164,86 +165,35 @@ fight starts at full hearts. A ring that catches Fae costs one heart and some ca
 Star Chorus gives one back, and bosses (critters with a `windUp`) get a second wind
 at half calm. A win enters the core's `soothed` phase and an empty heart row its
 `rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
-running from an arena fight. Scenery between the camera and Fae opens a dotted
-window (`openSight`, `aimSight` in `stage.js`). Prompts name their target.
+running from an arena fight. Prompts name their target.
 `node play-check.mjs` plays all of this with real keys.
 
-Current `main` is the Three.js campaign track. The last shipping PixiJS 2D
-game is preserved on `archive/pixi-2d` at tag `archive/pixi-2d-final`.
-`/roam.html` is the standalone Three.js sandbox with articulated 3D Fae and
-Maddie. Walk from the plaza across the bridge to Meadow Park, ring the rose,
-sun and sky bells, calm the raccoon, and report to Fountain Frog. F to
-interact, Space to jump, Q/E to orbit. It has no campaign save integration.
-The 3D playtest uses lightweight character physics and a real-time action
-encounter. Move and jump during combat. Hold J to repeat primary attacks
-without spending charge. K spends one full segment on a special. Up to two
-segments recharge over time and faster on hits and dodges. Avoid the raccoon's
-ground pulses while building calm. `/roam.html?battle` skips to the encounter
-approach for quick testing. The 3D campaign uses the same real-time combat rules.
-On touch screens `/story.html` and `/roam.html` use the original thumbstick
-with 3D action buttons. Tap prompts and dialogue choices directly. In battle
-hold Attack, tap Special for one ATB segment, and dodge with the stick or Jump.
+The world is drawn as wool (`wool/`), after the owner approved a playtest of it:
+felt, yarn and loose fibre at dusk. The rules, areas, content and save format are
+unchanged. The bedroom, kitchen and Town Plaza are knitted by hand
+(`wool/sets.js`); every other area is built by its older scene file and then
+felted: plain materials take the wool light, walls, floors and rugs are knitted
+at a fixed stitch size, and fibres grow on everything solid (`wool/fleece.js`).
+Townsfolk, human critters, Fae and Maddie are dolls (`wool/cast.js`,
+`wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
+pompoms, and every species keeps its own model with no fallback.
 
-`/wool.html` is an owner playtest of an alternative art direction, on branch
-`prototype/wool`: felt, yarn and loose fibre under one low sun, after the
-owner's Unreal study Bloom. It is a development page only and is not in the
-production build. It runs the real new game through `story-core.js` and
-`combat.js`: yarn title, bedroom, kitchen, Town Plaza and the Fountain Frog.
-Any other area shows a card and returns Fae to the plaza. All of its drawing
-lives in `wool/`, and it reads authored area coordinates, so collision, doors
-and prompts match `/story.html`. Three things are its own: landing a hop
-ripples the felt and wakes nearby flowers, calming the frog sends that wave
-across the whole square, and small scenery folds flat when it would hide Fae or
-Maddie. `L` compares dusk with morning light. Nothing is saved, and no rule,
-content or save format changes. `bun wool-check.mjs <base url>` plays the route
-with real keys.
+**Scenery never folds, fades or cuts away near Fae.** When an area opens,
+`wool/sight.js` maps where its scenery stands, and the camera steps aside,
+climbs, ducks or comes closer to keep her in view. When the action key has
+nothing to act on, Fae hops: it changes no state, ripples the ground and wakes
+nearby flowers (`src/view3d/hop.ts`). Calming a critter sends that wave across
+the arena.
 
-`/story.html` is the real-campaign integration. By default it starts a real
-new game in Fae's bedroom, steps the shipped core for movement, collision,
-Ink dialogue, objectives, transitions and battles, and renders the real areas
-in 3D at a base 38 pixels per world unit. Indoor scenes project the floor plan,
-actors' positions, furniture and waypoint together into a compact stage
-footprint (11.4 by 6.4 world units; the bedroom keeps 65% width and 79% depth,
-and all six school rooms use 56% on both axes to preserve their proportions),
-without shrinking the party models. Outdoor scenes keep the base scale. NPCs
-follow the core's story visibility conditions. Interiors use a close party
-camera by default. Indoor framing follows the party more closely on narrow screens;
-C pulls back to the floor plan, and dialogue eases back
-automatically. Outdoor cameras lift smoothly above tall unobstructed scenery
-that would otherwise cross the line of sight. Authored props are placed by
-their collision footprint centre and sized to it, never by the old sprite
-anchor. Shared scene-kit walls include textured wallpaper, beadboard trim,
-recessed hallways and warm threshold light; floors sit on a finished plinth,
-and outdoor ground blends into its painted terrain. The opening route reads the bedroom window,
-talks to Mom over breakfast, follows the waypoint to the Fountain Frog, fights
-that encounter in a separate arena, and returns to the plaza toward School Hallway.
-Field critters follow the campaign's live positions before and after combat.
-Every species is rendered: frogs, raccoons and pups; human set pieces such as
-Mr. Pip, the principal, teachers, chef, lifeguard and lodge keeper; and birds
-and small woodland animals. `critter-models.js` maps each species to its own
-model for both field and arena, with no species fallback, so an encounter
-cannot silently show a different animal. Possessed critters have spiral eyes,
-scribbles, orbiting fizz and windup poses; calming returns ordinary eyes and
-relaxed animation without removing the critter. Calm set pieces keep their
-interaction, and human set pieces keep their full height next to the party.
-The calm raccoon stays in the plaza after the one-time password conversation.
-The arena shows the same species with its own model, fizzied while chaos and
-calm when settled.
-`?checkpoint=<id>` loads a validated QA save for read-only scene inspection;
-supported IDs are `fountain-frog`, `tree-house`, `east-hall`, `classroom`,
-`gym`, `music`, `arcade`, `arcade-chaos`, `clubhouse`, `field`, `bay`, `pass`,
-`trail`, `woods` and `hills`. An unknown ID falls back to `new-game`.
-Thirty-one scene IDs are built from real walkable polygons and prop
-footprints. Shared geometry, floors and compact 3D people live in
-`scene-kit.js`; school rooms in `school-world.js`; town interiors and the
-arcade in `town-indoor.js`; outdoor Cloverhollow, the coast and forest routes
-in `nature-world.js`. Bedroom, kitchen and Town Plaza stay in `house-world.js`
-and `story-world.js`. Unbuilt destinations (late cavern, mill and grotto rooms)
-still show the next-area card until their scenes exist.
-The core state and save format are not changed, and `/story.html` never writes
-a save slot. Roaming pauses at the contact point during combat. The sandbox
-combat loop drives movement, attacks and ATB. Victory uses the campaign's
-soothed and reward resolvers for XP, stickers, critter state and story hooks.
+Rooms project their floor plan, positions and furniture together into a compact
+footprint (`planFor` in `stage.js`) without shrinking people. Outdoors one unit is
+38 pixels. Props are placed by the centre of their collision footprint. The calm
+raccoon stays in the plaza after the one-time password conversation.
+
+Two earlier looks are archived and must not be merged back: the cartoon 3D world
+on `archive/cartoon-3d` (tag `archive/cartoon-3d-final`), and the PixiJS 2D game
+on `archive/pixi-2d` (tag `archive/pixi-2d-final`).
+
 For this 3D track, use one automatically updated objective, a camera-relative
 arrow to the next reachable waypoint and an in-range action prompt by default.
 The main game shows it as a pill in the top-right corner (`src/view3d/guide.ts`),
@@ -251,7 +201,6 @@ left of the menu button on touch. The Guiding Butterfly option turns it off with
 Maddie's hints. It hides during dialogue, battles, minigames and menus.
 Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie
 fully 3D with the original compact proportions, not the taller redesign.
-These decisions do not change the shipping game's hint rules or art pipeline.
 See the [3D work queue](docs/plan.md#3d-refactor-handoff) and the
 [Three.js agent guide](docs/three-roam.md) for setup and testing.
 For campaign scene layout, `bun scene-plan.mjs <area-id>` prints authored
@@ -285,8 +234,8 @@ references. These are authoring aids, not runtime assets or new campaign rules.
   real shapes and narrowing with type guards.
 - Tooling: Vite 8 / Rolldown (dev server and production/harness builds with
   `build.rolldownOptions.output.codeSplitting` into `vendor-pixi`, `vendor-ink`,
-  `vendor-three` and `scene-{art,cast,town,school,wild}` (the root 3D scene files,
-  loaded only by `play.html`; each layer imports only from the ones before it),
+  `vendor-three` and `scene-{art,wool,cast,town,school,wild}` (the root 3D scene files,
+  loaded only by `index.html`; each layer imports only from the ones before it),
   `area-content`, `critter-content` (`content/critters/*` & `content/fixtures/*`,
   priority 19), `audio-scores` (`scores*.ts`, `score-liner-notes.ts`, `stingers.ts`, `footstep-foley.ts`,
   `audio-recipes.ts`, `audio-cue-recipes.ts`, `audio-effects.ts`,
@@ -4824,7 +4773,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   source px and the painting's `paper` margin colour). The paper colour fills
   the logical viewport behind the painting; the page colour `#f8edcf` shows
   only in letterbox bars outside it.
-- Areas may define `interactables` with `{ id, knot, point, prompt }`;
+- Areas may define `interactables` with `{ id, knot, point, prompt }` and
+  an optional `prop` (the prop it is, spec 7);
   `prompt` is `Look`, or `Play` for something Fae plays (the music room's
   xylophone). Each point must be reachable within the interaction range.
 - Glows (the blacklight lantern, Milestone 23; overhauled Milestone 72): an
@@ -5141,6 +5091,15 @@ trunks keep its two exits.
   least 0.34 with her facing. The shell shows the Talk prompt sticker (the
   interactable's `prompt` label in capitals) over that point. Nothing is
   targeted during a door transition or while dialogue is open.
+- Standing at a thing counts too (`src/core/roam-reach.ts`). When Fae faces no
+  target, the core takes the interactable she is touching: any side of the prop
+  its optional `prop` field names (within 44 units of the footprint), or its
+  point within `interact.range`, unless she has turned her back on it. Puzzles,
+  play equipment and rest spots come first. A cat right in front of her comes
+  before a thing merely nearby, but not before one she is touching.
+- In the 3D game the prompt hangs over the object itself, not over the point Fae
+  stands on. Every interactable has a mark, and `play-check.mjs areas` fails if
+  one is missing. Move a point whose object is out of view from it.
 - A confirm press (down this tick, up the previous tick) on a target starts
   its Ink knot.
 - Dialogue is modular Ink (`content/story/main.ink` `INCLUDE`ing focused files
@@ -10007,8 +9966,8 @@ trunks keep its two exits.
   `STORY_SCENE_CUTSCENE_IDS`, the PR `#51` interactive playground story
   moment `playground-swing-memory` `"High on the Playground Swings"` tracked
   via `playground_swing_memory_seen`, and 2 spoiler-safe foreshadowing echoes
-  `echo-sprout-song` and `echo-park-ribbon` unlocked via `plaza-errand-board`
-  (`town_errand_board`) and `park-errand-post` (`park_errand_post`), strictly
+  `echo-sprout-song` and `echo-park-ribbon` unlocked via the plaza's `notice_board`
+  (its news the first time, `town_errand_board` every time after) and `park-errand-post` (`park_errand_post`), strictly
   §1.2 Milo-nameless and verified by `miloSecrecyErrors` and
   `miloArcIntegrityErrors`, Milestones 265 / Track E20, 301 / Track E19AY &
   Phase A Errands), and Cloverhollow's woven 4-Act JRPG campaign via pure

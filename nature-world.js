@@ -15,6 +15,7 @@ import {
 import {tau} from './paint.js';
 import {paintedBush, paintedPalm, sprigs} from './foliage.js';
 import {part, stand} from './clay.js';
+import {mark} from './marks.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -615,8 +616,19 @@ export function natureWorld(scene, kit, area, areaId) {
     greenhouse: greenhouseWorld, sanctuary: sanctuaryWorld};
   const build = builders[areaId];
   if (!build) throw new Error(`No outdoor scene builder for ${areaId}`);
+  for (const [id, [prop, y, dx = 0, dz = 0]] of Object.entries(PROMPTS[areaId] ?? {})) { const {x, z} = modelFor(area).props.find(e => e.pid === prop); mark(scene, id, x + dx, y, z + dz); }
   return build(scene, area, areaId);
 }
+// Interactables that are one of the area's own props: [prop, height, how far off its middle].
+const PROMPTS = {
+  park: {'tree-house': ['tree-house', 2.7, 0, 1], tower: ['tower', 2.7, 0, 1], pond: ['pond', .3], 'park-sign': ['park-sign', 1.45]},
+  field: {'oak-branch': ['oak', 2.7, .6, .4], tetherball: ['tetherball', 2.7]},
+  bay: {bay_sign: ['sign', 2.2], picnic: ['picnic-basket', .8]},
+  pass: {'pass-bus-stop': ['bus-sign', 1.3], 'cocoa-stand': ['cocoa-stand', 2.5, 0, .5], snowman: ['snowman', 2], 'pass-sign': ['trail-sign', 1.9], 'pass-trail-sign': ['signpost', 1.9]},
+  trail: {'trail-signpost': ['signpost', 2.4], 'lookout-bench': ['bench', 1.3]},
+  woods: {knothole: ['oak-west', 2.6, 0, .5]},
+  sanctuary: {'sanctuary-board': ['bulletin-board', 2.3], 'dream-shrine': ['dream-shrine', 2.05]},
+};
 
 function parkWorld(scene, area) {
   const theme = {...themeFor('park')};
@@ -796,21 +808,12 @@ function parkWorld(scene, area) {
   }
   const picnic = model.interactPts.find(p => p.id === 'picnic');
   if (picnic) {
-    rug(scene, picnic.x, picnic.z, 3.0, 2.1, 0xf2c4c4, 0xffecc6, 0xfff6df, .022);
+    mark(scene, 'picnic', picnic.x - .2, .65, picnic.z); rug(scene, picnic.x, picnic.z, 3.0, 2.1, 0xf2c4c4, 0xffecc6, 0xfff6df, .022);
     soft(scene, 0xd4a56c, picnic.x - .55, .2, picnic.z, 1.15, .3, .68, .14);
     soft(scene, 0xa87855, picnic.x - .55, .37, picnic.z, 1.2, .06, .15, .035);
     ball(scene, 0xffb2a0, picnic.x + .35, .14, picnic.z + .2, .16, .13, .16, false);
     ball(scene, 0xffd477, picnic.x + .7, .14, picnic.z - .13, .14, .12, .14, false);
     for (let i = 0; i < 2; i++) soft(scene, 0xfff5e0, picnic.x + .1 + i * .58, .36, picnic.z - .24, .025, .02, .38, .01, 0, false, 0, .3);
-  }
-  const kitePoint = model.interactPts.find(p => p.id === 'kite-ribbon-park');
-  if (kitePoint) {
-    const kx = kitePoint.x + .9, kz = kitePoint.z - .2;
-    if (clearOf(model, kx, kz, .2)) {
-      const k = new T.Mesh(new T.ConeGeometry(.4, 1.0, 4), new T.MeshLambertMaterial({color: 0xf18c79}));
-      k.position.set(kx, 2.3, kz); k.rotation.z = .4; k.castShadow = true; scene.add(k);
-      rod(scene, 0xffe0a1, kx + .32, 1.9, kz, .016, 1.2, .016, false, {rz: .5});
-    }
   }
   // A few authored perimeter props, lamps and clear gates.
   const signSpot = findOutside(model, -8.2, 7.4, 0, 1, .9, .5);
@@ -885,11 +888,11 @@ function laneWorld(scene, area) {
     const xs = pts.map(p => p.x), zs = pts.map(p => p.z);
     const bx = (Math.min(...xs) + Math.max(...xs)) / 2, bz = (Math.min(...zs) + Math.max(...zs)) / 2;
     if (bi === 0) {
-      bench(scene, bx, bz - .1, 0, 0xc68f5f);
+      mark(scene, 'lane-bench', bx, 1.25, bz - .1); bench(scene, bx, bz - .1, 0, 0xc68f5f);
       flowerBox(scene, bx, bz - .95, 2.0, .55, seed + 31, 0, [0xff9fb0, 0xfff4d8, 0xffd263]);
       flowerPatch(scene, bx - 1.8, bz + .5, .55, 6, seed + 33);
     } else {
-      rod(scene, 0x8f6a50, bx, 1.35, bz, .07, 2.7, .09);
+      mark(scene, 'lane-signpost', bx, 2.6, bz); rod(scene, 0x8f6a50, bx, 1.35, bz, .07, 2.7, .09);
       postedSign(scene, 'Plaza', bx - .55, 2.1, bz, -.35, {w: 1.2, h: .38, bg: '#7c9b6d', ink: '#35544a', post: false, cast: false});
       postedSign(scene, 'Crossing', bx + .15, 1.62, bz, .35, {w: 1.45, h: .38, bg: '#b85c4a', ink: '#5b3530', post: false, cast: false});
       flowerPatch(scene, bx, bz + .7, .55, 6, seed + 35);
@@ -1077,6 +1080,7 @@ function fieldWorld(scene, area) {
       g.beginPath(); g.arc(-14.8, 1.8, 3.2, -1.2, 1.2); g.stroke();
       g.restore();
       // Hopscotch by the gym path.
+      mark(scene, 'hopscotch', -16, .25, -4.4);
       for (let i = 0; i < 6; i++) {
         dab(-16 + (i % 2 ? .28 : -.28), -5.8 + i * .55, .28, .3, 0, i % 2 ? '#f6abc0' : '#f9d98d', .78);
       }
@@ -1566,7 +1570,7 @@ function bayPier(scene, fp, seed = 1) {
   coil.rotation.x = Math.PI / 2; coil.position.set(endX + .2, deckY + .14, endZ - .35); scene.add(coil);
   ball(scene, 0xffe2a2, endX - .65, deckY + .62, endZ + .25, .1, .13, .1, false);
   rod(scene, 0x8f6a50, endX + .7, deckY + .75, endZ + .4, .05, 1.5, .07);
-  postedSign(scene, 'Coral Pier', endX + .7, deckY + 1.45, endZ + .4, -.4, {w: 1.55, h: .42, bg: '#6b9995', ink: '#31504e', post: false, cast: false});
+  mark(scene, 'dock-end', endX + .7, deckY + 1.85, endZ + .4); postedSign(scene, 'Coral Pier', endX + .7, deckY + 1.45, endZ + .4, -.4, {w: 1.55, h: .42, bg: '#6b9995', ink: '#31504e', cast: false});
   flatGlow(scene, endX, endZ, 1.6, 1.2, 0xffdc95, .12, deckY + .09);
 }
 
@@ -1633,7 +1637,7 @@ function passWorld(scene, area) {
     } else if (id.includes('lift-tower')) {
       liftTower(scene, fp, seed + hash(e.pid) % 4);
     } else if (id === 'trail-sign' || id === 'signpost' || id === 'bus-sign') {
-      const label = id === 'bus-sign' ? 'Bus Stop' : id === 'trail-sign' ? 'Cliffside Trail' : 'Pinecone Pass';
+      const label = id === 'bus-sign' ? 'Bus Stop' : id === 'trail-sign' ? 'Pinecone Pass' : 'Cliffside Trail';
       const low = id === 'bus-sign'; // it stands right before the reader, so it is a small one
       postedSign(scene, label, x, low ? .82 : 1.32, z, 0, {w: low ? 1.35 : 2.15, h: low ? .42 : .6, bg: '#6c8e9c', ink: '#30464f'});
       soft(scene, 0xf7fbff, x, low ? 1.08 : 1.7, z, low ? 1.4 : 2.25, .08, .14, .04, 0, false);
@@ -1818,7 +1822,7 @@ function mountainLodge(scene, fp, seed = 1) {
   // Door aligned with the south face and the lodge-door interactable x.
   const doorX = 8.4;
   const dx = clamp(doorX, x - w / 2 + 1.0, x + w / 2 - 1.0);
-  soft(scene, 0x8f6a50, dx, 1.32, front + .02, 1.15, 1.9, .16, .07, 0, false);
+  mark(scene, 'lodge-door', dx, 2.4, front + .2); soft(scene, 0x8f6a50, dx, 1.32, front + .02, 1.15, 1.9, .16, .07, 0, false);
   soft(scene, 0x97705a, dx, 1.28, front + .09, .94, 1.72, .12, .06, 0, false);
   soft(scene, 0xffe6b2, dx, 1.55, front + .155, .35, .45, .05, .04, 0, false);
   ball(scene, 0xf3c965, dx + .32, 1.22, front + .17, .07, .07, .05, false);
@@ -2055,7 +2059,7 @@ function forestClubhouse(scene, fp, model, seed = 1) {
   ball(scene, 0x9ec27a, x + w * .3, 4.38, bodyZ - .45, .3, .18, .3, false);
   // Door aligned near the real trigger x; round window and lantern.
   const doorX = clamp(-4.45, x - w / 2 + .7, x + w / 2 - .7);
-  soft(scene, 0x866348, x, 1.16, bodyZ + d / 2 + .07, 1.05, 1.78, .14, .07, 0, false);
+  mark(scene, 'clubhouse', x, 2.3, bodyZ + d / 2 + .2); soft(scene, 0x866348, x, 1.16, bodyZ + d / 2 + .07, 1.05, 1.78, .14, .07, 0, false);
   soft(scene, 0x9d7654, x, 1.12, bodyZ + d / 2 + .14, .82, 1.58, .1, .06, 0, false);
   soft(scene, 0xffe3a3, doorX, 1.25, bodyZ + d / 2 + .16, .28, .36, .05, .04, 0, false);
   ball(scene, 0xf3c965, doorX + .28, .98, bodyZ + d / 2 + .18, .065, .065, .05, false);
@@ -2158,23 +2162,16 @@ function greenhouseWorld(scene, area) {
     if (spot.id.includes('terrarium')) {
       const tx = clamp(pt.x, blocker ? Math.min(...blocker.map(([x]) => at(x, 0).x)) + .6 : pt.x, blocker ? Math.max(...blocker.map(([x]) => at(x, 0).x)) - .6 : pt.x);
       const tz = pt.z - .45;
-      rod(scene, 0xbc9e75, tx, .44, tz, .24, .12, .28, false);
+      mark(scene, spot.id, tx, 1.1, tz); rod(scene, 0xbc9e75, tx, .44, tz, .24, .12, .28, false);
       const globe = new T.Mesh(new T.SphereGeometry(1, 12, 8), mat(0xd6ece5, {transparent: true, opacity: .55}));
       globe.position.set(tx, .68, tz); globe.scale.set(.3, .28, .3); scene.add(globe);
       ball(scene, 0x86bb86, tx, .66, tz, .2, .16, .2, false);
       ball(scene, 0xf2b3be, tx + .09, .8, tz - .03, .055, false);
       ball(scene, 0xffd263, tx - .1, .78, tz + .05, .045, false);
-    } else if (spot.id.includes('seed')) {
-      const sp = findOutside(model, pt.x, pt.z, .5, .8, .85, .6);
-      if (sp) {
-        soft(scene, 0xd8b28a, sp.x, .26, sp.z, 1.7, .42, .9, .09, -.35);
-        for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) ball(scene, [0xf2a3ac, 0x8bbf8a, 0xf5d36c][j], sp.x - .45 + j * .45, .5, sp.z - .18 + k * .2, .12, .1, .16, false);
-        postedSign(scene, 'Seeds', sp.x, .92, sp.z - .36, -.35, {w: 1.35, h: .38, bg: '#b78a61', ink: '#fff1cf', paper: '#fff1cf', post: false, cast: false});
-      }
     } else if (spot.id.includes('hive')) {
       const hp = findOutside(model, pt.x, pt.z, 0, -1, .9, .6);
       if (hp) {
-        soft(scene, 0xf1c76e, hp.x, .62, hp.z, 1.05, .95, .66, .12);
+        mark(scene, spot.id, hp.x, 1.5, hp.z); soft(scene, 0xf1c76e, hp.x, .62, hp.z, 1.05, .95, .66, .12);
         soft(scene, 0xffe09a, hp.x, 1.13, hp.z, 1.2, .15, .78, .07);
         ball(scene, 0x6f5740, hp.x, .58, hp.z + .34, .13, .18, .03, false);
         for (let k = 0; k < 4; k++) soft(scene, 0xdca650, hp.x, .76 + k * .11, hp.z + .335, 1.06, .035, .03, .01, 0, false);
@@ -2362,7 +2359,7 @@ function sanctuaryWorld(scene, area) {
   }
   const picnic = model.interactPts.find(p => p.id === 'sanctuary-picnic');
   if (picnic) {
-    rug(scene, picnic.x, picnic.z, 2.9, 2.0, 0xf0c1c1, 0xffecc7, 0xfff5dd, .022);
+    mark(scene, 'sanctuary-picnic', picnic.x - .2, .65, picnic.z); rug(scene, picnic.x, picnic.z, 2.9, 2.0, 0xf0c1c1, 0xffecc7, 0xfff5dd, .022);
     soft(scene, 0xd4a56c, picnic.x - .5, .21, picnic.z, 1.0, .28, .62, .13);
     soft(scene, 0xa87855, picnic.x - .5, .36, picnic.z, 1.05, .06, .15, .035);
     ball(scene, 0xffb2a0, picnic.x + .35, .14, picnic.z + .18, .15, false);
@@ -2438,6 +2435,7 @@ function hayBarn(scene, fp, model, seed = 1) {
   const doorWorld = model.interactPts.find(p => p.id === 'sanctuary-barn');
   const doorLx = doorWorld ? clamp((doorWorld.x - x) * cos - (doorWorld.z - z) * sin, -w / 2 + 1.0, w / 2 - 1.0) : -1.7;
   // (The barn's local +z face sits at d/2; place the door right at the south edge.)
+  { const door = loc(doorLx, d / 2 + .15); mark(scene, 'sanctuary-barn', door.x, 2.4, door.z); }
   add(0xf1dcb9, doorLx, 1.28, d / 2 + .06, 1.55, 1.95, .16, .07, false);
   add(0x9f6f53, doorLx, 1.24, d / 2 + .14, 1.3, 1.75, .12, .06, false);
   add(0xf1dcb9, doorLx, 1.24, d / 2 + .21, 1.1, .08, .05, .03, false, 0);

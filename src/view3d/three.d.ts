@@ -41,9 +41,11 @@ declare module "three" {
     userData: Record<string, unknown>;
     add(...items: Object3D[]): this; remove(...items: Object3D[]): this;
     traverse(visit: (item: Object3D) => void): void;
+    traverseVisible(visit: (item: Object3D) => void): void;
     updateMatrix(): void; updateMatrixWorld(force?: boolean): void;
     lookAt(x: number, y: number, z: number): void;
   }
+  export class Box3 { max: Vector3; min: Vector3; setFromObject(item: Object3D): this; }
   export class Group extends Object3D {}
   export class Fog { constructor(color: Shade, near: number, far: number); }
   export class Scene extends Object3D { background: Color | null; fog: Fog | null; }

@@ -1,5 +1,5 @@
 // Types for the slice of scene-kit.js that src/view3d uses.
-import type { Group, Object3D } from "three";
+import type { Object3D } from "three";
 import type { Area } from "./src/core";
 type Tint = string | number;
 export type Theme = {
@@ -18,10 +18,9 @@ export type Doorway = {
 };
 export type NpcPlacer = {
   setNpc: (id: string, px: number, py: number, facing: string) => void;
-  hideNpcs: () => void; update: (seconds: number) => void;
-  groups: Map<string, { g: Group; body: Group }>;
+  hideNpcs: () => void; update: (seconds: number, player?: Ground) => void;
+  groups: Map<string, { g: Object3D; body: Object3D }>;
 };
-export function makePerson(look: { id: string; critter?: boolean }): Group;
 export function themeFor(id: string): Theme;
 export function areaBounds(area: Area): Bounds;
 export function pointInArea(area: Area, x: number, z: number): boolean;

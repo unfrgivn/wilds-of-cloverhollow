@@ -132,6 +132,7 @@
     },
     {
       "id": "sue-snacks",
+      "prop": "snack-basket",
       "knot": "sue_snacks",
       "point": {
         "x": 840,

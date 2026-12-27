@@ -42,9 +42,11 @@ My bookshelf! There's a cozy wooden deck right on top for displaying my favorite
     My favorite sunny corner of the room. # speaker: Fae
     -> DONE
 
+// The news the first time, the town's errands every time after.
 === notice_board ===
+{read_notice: -> town_errand_board}
 ~ read_notice = true
-CLOVERHOLLOW NEWS: The fountain is fizzing! # speaker: Notice board # cam: 500, 620 # zoom: 1.06
+CLOVERHOLLOW NEWS: The fountain is fizzing! # speaker: Notice board # cam: 400, 740 # zoom: 1.06
 Has anyone seen a kid in a purple hood? They ran off from the fountain, giggling. # speaker: Notice board # pose: shock
 {
 - plan == "now": A kid in a purple hood? I bet that's who did it. # speaker: Fae # expr: determined

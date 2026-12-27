@@ -1,0 +1,55 @@
+// Who everyone is, as a tailor would note it down. `doll` in dolls.js sews them.
+export const CAST = {
+  fae: {seed: 21, tall: 1, skin: 0xf6b78f, hair: 0x8a4a30, cut: 'bob', shirt: 0x8562b0, cuff: 0x5f4390, hem: 0x5f4390, hood: 0xb294d8, pants: 0x2f4a86, shorts: true, socks: [0xe95c64, 0xf8aa27, 0x7cc48a, 0x6f8fd8, 0xe95c64], shoes: 0xfff2dd, sole: 0xe56627, toe: 0xfffaf0, clip: true, pack: true},
+  mom: {tall: 1.15, skin: 0xf7c4a4, hair: 0x7c4a30, cut: 'sidetail', shirt: 0x5f8558, coat: 0xcc7034, skirt: 0x557f52, apron: 0xf3ddb8, shoes: 0xa34f38, pants: 0x557f52},
+  oliver: {tall: .62, sit: true, skin: 0xf9c8ac, hair: 0x9a6a4c, cut: 'tousled', shirt: 0xf8d877, coat: undefined, pants: 0x6fa4c8, shoes: 0xe2857a, slim: 1.12},
+  flora: {tall: 1.12, skin: 0xf6bd98, hair: 0x7a3f30, cut: 'bun', hat: 'straw', shirt: 0xf7e8c8, apron: 0x7f9f78, pants: 0x85533c, shoes: 0xd8923f, boots: true, slim: .95},
+  buster: {tall: 1.16, skin: 0xeeae80, hair: 0x7a4a33, cut: 'short', stache: 0x8a5233, hat: 'peak', hatColor: 0x7c70b8, shirt: 0xf5ead6, sleeves: 'short', vest: 0x5f94c8, pants: 0xb98f62, shoes: 0x6a4030, slim: 1.12},
+  sammy: {tall: .98, skin: 0xf4bc92, hair: 0x5e3a2c, cut: 'shaggy', hat: 'cap', hatColor: 0x434a78, brim: 0xe9a540, shirt: 0xd9603a, stripes: 0xfff1cf, sleeves: 'short', pants: 0x5478a8, shorts: true, shoes: 0x4b9488, slim: .96},
+  gus: {tall: 1.1, skin: 0xf4bc9c, hair: 0xdedbd6, cut: 'tufts', stache: 0xf6f2ea, hat: 'peak', hatColor: 0x5f98d0, shirt: 0xb8d2ee, belt: 0x8b5a3c, pants: 0x3f5280, shoes: 0x7d4632, prop: 'satchel', slim: 1.16, belly: 1},
+  dad: {tall: 1.16, skin: 0xf2c197, hair: 0x5b4138, cut: 'tousled', brows: 'thick', glasses: 0x7a5238, square: true, shirt: 0xf6e6c8, collar: 0xfff9ed, vest: 0x6f8fb2, pants: 0xb99a72, cuffs: 0xd2b78f, shoes: 0x75503f, habit: 'nod', slim: 1.14},
+  pippa: {tall: .93, skin: 0xa9623f, hair: 0x4f3029, cut: 'puffs', grin: true, bows: 0xf0c34e, shirt: 0xf5ead6, sleeves: 'short', dungarees: 0x6488b0, prop: 'book', scarf: 0xedbe48, pants: 0x6488b0, cuffs: 0xa9c0d8, shoes: 0xc99866, toes: true, habit: 'bounce', slim: 1},
+  clara: {tall: 1.09, skin: 0xf9d2bc, hair: 0xa9553f, cut: 'bob', hat: 'slouch', hatColor: 0xf3e2c6, shirt: 0xd0963f, scarf: 0x86b9de, tail: true, pants: 0x3f4a6b, shoes: 0x80503a, boots: true, fleece: 0xf7ecd8, habit: 'sway', slim: 1.08},
+  penny: {tall: 1.09, skin: 0xf9d0b3, hair: 0xdda050, cut: 'curltail', grin: true, hat: 'scarf', hatColor: 0x86c4b8, shirt: 0xf6d98a, apron: 0x9fd3cf, apronStripes: true, waveSide: -1, pants: 0x646b88, shoes: 0xc97f4c, habit: 'wave', slim: .96},
+  milo: {tall: .94, skin: 0xf9d0b8, hair: 0x2f2c30, cut: 'curls', glasses: 0xa4473a, shirt: 0xdb9e3c, badge: 0xfff3d6, pants: 0x3f4a70, shorts: true, shoes: 0x6d9a68, toes: true, habit: 'nod', slim: .96},
+  rosie: {tall: .88, skin: 0xf9d2bc, hair: 0x57382f, cut: 'buns', bows: 0xc93a30, shirt: 0xc93a30, coat: 0xc93a30, skirt: 0xf7ecd6, dots: 0x6b4038, prop: 'case', shoes: 0xf2be35, wellies: true, habit: 'bounce', slim: .9},
+  sue: {tall: .98, skin: 0xf9cfb0, hair: 0xe8b765, cut: 'bob', band: 0x97683f, shirt: 0x4f8c8a, hood: true, badge: 0xffd15c, pack: true, pants: 0x6a86a6, shorts: true, socks: [0xf08a78, 0x62b6ba], shoes: 0x8a5a43, toes: true, habit: 'bounce', slim: .96},
+  jordan: {tall: 1, skin: 0xf9cdaa, hair: 0x5a3a2d, cut: 'shaggy', grin: true, hat: 'beanie', hatColor: 0xc4652f, shirt: 0xf3e0c0, vest: 0xb9662f, quilt: true, cargo: true, pack: true, pants: 0x75744a, shoes: 0x854a2f, habit: 'nod', slim: 1.02},
+  chef: {tall: 1.08, skin: 0xfad3b8, hair: 0xa2553a, cut: 'bob', hat: 'chef', hatColor: 0xfaebcf, shirt: 0xfbe6b4, collar: 0xfbe6b4, apron: 0xc84a3a, bib: true, pants: 0x7d7a50, shoes: 0xb5603a, habit: 'wave', slim: 1},
+  barnaby: {tall: 1.08, skin: 0xf8cbae, hair: 0xdcdcdf, cut: 'tufts', brows: 'thick', stache: 0xf1efec, glasses: 0xd49a45, hat: 'cap', hatColor: 0xc48a4a, brim: 0xb0763c, shirt: 0xfbeed6, collar: 0xfbeed6, vest: 0xf0d6a4, coat: 0x809c68, pants: 0x8a5c40, shoes: 0x7a4c38, habit: 'nod', slim: 1.08},
+  pippin: {tall: 1.1, skin: 0xf9ceb0, hair: 0x8a4f36, cut: 'tousled', brows: 'thick', shirt: 0xf6dcb4, collar: 0xf6dcb4, apron: 0x84966a, bib: true, badge: 0xd9423a, pants: 0xa8683a, shoes: 0x7d4e3a, habit: 'wave', slim: 1.04},
+  marigold: {tall: 1.08, skin: 0xfad0b4, hair: 0xdf9c3e, cut: 'curls', band: 0xf6dc9c, shirt: 0x86985f, coat: 0xe07f58, skirt: 0x86985f, apron: 0xfaecca, bib: true, shoes: 0xb0643c, habit: 'sway', slim: .98},
+  danny: {tall: .96, skin: 0xf9cbaa, hair: 0x91563a, cut: 'shaggy', shirt: 0x8fdcb8, collar: 0x8fdcb8, stripes: 0xf8e283, sleeves: 'short', pants: 0xc4965c, shorts: true, cuffs: 0xd0a468, socks: [0xfbf3e6, 0xfbf3e6], shoes: 0x78b2dc, toes: true, habit: 'bounce', slim: .96},
+  poppy: {tall: .95, skin: 0xfacbae, hair: 0xb5663c, cut: 'bob', grin: true, bows: 0xf8d666, shirt: 0xf8ecd2, stripes: 0x62a694, sleeves: 'short', dungarees: 0xf0b040, pants: 0xf0b040, cuffs: 0xf6c866, shoes: 0x465680, toes: true, habit: 'bounce', slim: 1},
+  teacher: {tall: 1.1, skin: 0xfad0b6, hair: 0x865440, cut: 'bun', glasses: 0xa87858, shirt: 0xfbf0dc, collar: 0xfbf0dc, coat: 0xdcb07a, skirt: 0x44648e, shoes: 0x74483a, habit: 'nod', slim: .94},
+  nurse: {tall: 1.1, skin: 0xfad2b8, hair: 0xa8744e, cut: 'bun', shirt: 0x8fc0dc, collar: 0xfffaf0, sleeves: 'short', apron: 0xfffaf0, bib: true, badge: 0xdf5f5c, pants: 0x5f8fb0, shoes: 0xf6f1ea, habit: 'nod', slim: .94},
+  'hooded-kid': {tall: .94, skin: 0xf9d0b8, hair: 0x2f2c30, cut: 'curls', shirt: 0x67438c, hood: true, hoodUp: true, badge: 0x5f9896, pants: 0x4a4358, shorts: true, socks: [0x51465a, 0x51465a], shoes: 0x5c4a70, toes: true, habit: 'bounce', slim: 1},
+  'milo-hoodie': {tall: .94, skin: 0xf9d0b8, hair: 0x2f2c30, cut: 'curls', glasses: 0x98584a, shirt: 0x67388a, hood: true, badge: 0x5a9490, pants: 0x3e4870, shorts: true, cuffs: 0x56628a, socks: [0x4a4448, 0x4a4448], shoes: 0x4a464e, toes: true, habit: 'nod', slim: .96},
+  leo: {tall: .94, skin: 0xfaceb0, hair: 0xbc5c30, cut: 'short', glasses: 0xa45a30, shirt: 0x7ba4a4, stripes: 0xfaeace, prop: 'book', pants: 0xc89c64, shorts: true, cuffs: 0xd4ac74, socks: [0xfbf3e6, 0xfbf3e6], shoes: 0x52688e, toes: true, habit: 'nod', slim: .98},
+  bert: {tall: 1.12, skin: 0xf8c6aa, hair: 0xb8b2ae, cut: 'short', brows: 'thick', stache: 0xc6c0ba, shirt: 0x94a47a, collar: 0x94a47a, dungarees: 0x46608e, pants: 0x46608e, cuffs: 0x7c98bc, shoes: 0x8a4e36, boots: true, habit: 'wave', slim: 1.14},
+  coach: {tall: 1.14, skin: 0xdc9a6c, hair: 0x5e4034, cut: 'short', brows: 'thick', shirt: 0x46a866, collar: 0x348a5c, badge: 0xf4d36a, stripes: 0xf4f0dc, sleeves: 'short', pants: 0x3f5f78, cuffs: 0xf4f0dc, shoes: 0xe9e2d6, habit: 'nod', slim: 1.04},
+  maya: {tall: .95, skin: 0xc68052, hair: 0x5e3a30, cut: 'puffs', bows: 0x7ea2b8, shirt: 0x46507a, apron: 0xfad27c, bib: true, skirt: 0xfad27c, shoes: 0xee9a4c, toes: true, habit: 'sway', slim: .96},
+  theo: {tall: .94, skin: 0xf9cbac, hair: 0x5c4036, cut: 'curls', grin: true, shirt: 0xfcf0dc, sleeves: 'short', apron: 0xa4d2b4, bib: true, pants: 0x3e5c98, shorts: true, cuffs: 0x7490c0, socks: [0xfbf3e6, 0xfbf3e6], shoes: 0xee9c50, toes: true, habit: 'bounce', slim: .94},
+  'music-teacher': {tall: 1.1, skin: 0xfacdb0, hair: 0x74503c, cut: 'curls', grin: true, shirt: 0xf6b070, scarf: 0xc8a0b4, tail: true, pants: 0x62504a, shoes: 0x844a40, habit: 'sway', slim: .98},
+  // People under the chaos spell, once they are themselves again.
+  'arcade-keeper': {tall: 1.14, skin: 0xf3bd98, hair: 0xd8a15c, cut: 'tousled', brows: 'thick', grin: true, glasses: 0x5b8f94, shirt: 0xfbeccb, collar: 0xfffaf0, vest: 0x7a6bb0, badge: 0xf4d36a, belt: 0x5c4470, pants: 0x4d5f86, cuffs: 0x7f92b8, shoes: 0xc06a4c, habit: 'nod', slim: 1.06},
+  principal: {tall: 1.14, skin: 0xf3c4a4, hair: 0xc9c5c0, cut: 'tufts', brows: 'thick', stache: 0xe4e0da, glasses: 0x7a5238, shirt: 0xfff3dc, collar: 0xfff9ed, coat: 0x9b7657, belt: 0x5f3f31, pants: 0x4b466a, shoes: 0x5f3f31, habit: 'nod', slim: 1.1},
+  'art-teacher': {tall: 1.08, skin: 0xf6caac, hair: 0x7b4b35, cut: 'bob', band: 0xe86a6a, shirt: 0xf5e7df, apron: 0x5d8fbd, bib: true, pants: 0x4c6a96, shoes: 0x6a4533, habit: 'sway', slim: .98},
+  'taco-chef': {tall: 1.1, skin: 0xe7b38d, hair: 0x3d2b2b, cut: 'short', brows: 'thick', stache: 0x3d2b2b, hat: 'chef', hatColor: 0xfff6e4, shirt: 0xfff0d8, apron: 0xe0703c, bib: true, pants: 0x4c4857, shoes: 0x5a3d30, habit: 'wave', slim: 1.1},
+  custodian: {tall: 1.1, skin: 0xeac3a2, hair: 0x9d8878, cut: 'short', stache: 0xb7a493, hat: 'cap', hatColor: 0xd9be7e, brim: 0xb99a58, shirt: 0x9fae8f, dungarees: 0x5f7d86, pants: 0x5f7d86, shoes: 0x4d3c32, habit: 'nod', slim: 1.08},
+  'mill-keeper': {tall: 1.12, skin: 0x9b6b4d, hair: 0x4a352d, cut: 'short', brows: 'thick', stache: 0x4a352d, hat: 'peak', hatColor: 0xd8c8a2, shirt: 0xc9774f, apron: 0xe6dac2, bib: true, pants: 0x6b4f3f, shoes: 0x4a362d, habit: 'nod', slim: 1.12},
+  lifeguard: {tall: 1.08, skin: 0xf8cfad, hair: 0xb2794a, cut: 'sidetail', hat: 'cap', hatColor: 0x3fa6a7, brim: 0x2f8688, shirt: 0xd95146, sleeves: 'short', pants: 0xd95146, shorts: true, badge: 0xfff1cf, shoes: 0xd9a65a, slim: 1},
+  'lodge-keeper': {tall: 1.06, skin: 0xf2c2a2, hair: 0xb9b6b1, cut: 'bun', glasses: 0x7a5238, hat: 'beanie', hatColor: 0xb54238, shirt: 0xf3e5c8, vest: 0x2e5b47, scarf: 0xb54238, pants: 0x6a4c3d, shoes: 0x583b2f, slim: 1.04},
+  'glass-sculptor': {tall: 1.08, skin: 0xf4c9a8, hair: 0x7c513d, cut: 'bun', shirt: 0x8fd1c7, skirt: 0x5fa8a0, apron: 0xe9d8c0, bib: true, shoes: 0x6b5145, slim: .96},
+  'harbor-master': {tall: 1.13, skin: 0xe9be98, hair: 0xcfcac2, cut: 'short', stache: 0xe8e4dc, hat: 'peak', hatColor: 0x263e5c, shirt: 0xede5d3, vest: 0x2f4d6f, pants: 0x3b4a5c, shoes: 0x4d3529, slim: 1.12},
+};
+
+// Everyone else gets a wardrobe of their own, picked by name.
+const SKINS = [0xf4c5a3, 0xe9b28f, 0xf7d1b3, 0xc18a69, 0x9b6b52, 0xf1bd9d], HAIRS = [0x6a4432, 0x33211f, 0x8b5e4a, 0xb98348, 0xb5663c, 0xcfcac2, 0xe0a850];
+const CLOTHS = [0x9481bf, 0x64a4b8, 0xe0806a, 0x7fa86a, 0xe0a24a, 0xc85a70, 0x5f7fb8], CUTS = ['bun', 'shaggy', 'curls', 'bob', 'tousled', 'puffs', 'short', 'sidetail'];
+const hash = text => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+export function lookOf(id, extra = {}) {
+  if (CAST[id]) return CAST[id];
+  const h = hash(id), pick = (list, by) => list[Math.floor(h / by) % list.length], fairy = id.startsWith('fairy-'), shirt = extra.coat ?? pick(CLOTHS, 1), skirt = fairy || h % 3 === 0;
+  return {seed: h % 97 + 3, tall: (extra.scale ?? 1) * (extra.kid || fairy ? .86 : 1.04), skin: extra.skin ?? pick(SKINS, 7), hair: extra.hair ?? pick(HAIRS, 11), cut: fairy ? 'buns' : pick(CUTS, 5), shirt, skirt: skirt ? extra.dress ?? pick(CLOTHS, 13) : undefined, pants: pick([0x4a5a86, 0x6a5a48, 0x5f7d86], 17), shorts: h % 4 === 1, socks: [0xfff1cf, shirt], shoes: pick([0x8a5a3e, 0xe9a540, 0x4b9488, 0xc85a4a], 19), scarf: h % 5 === 2 ? pick(CLOTHS, 23) : undefined, hood: h % 5 === 3 ? shirt : undefined, stripes: h % 5 === 4 ? 0xfff1cf : undefined, slim: .94 + h % 13 / 80, wings: fairy ? 0xdff3ff : undefined};
+}

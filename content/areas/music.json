@@ -61,6 +61,7 @@
   "interactables": [
     {
       "id": "xylophone",
+      "prop": "xylophone",
       "point": {
         "x": 790,
         "y": 595
@@ -70,6 +71,7 @@
     },
     {
       "id": "piano",
+      "prop": "piano",
       "point": {
         "x": 580,
         "y": 430
@@ -97,6 +99,7 @@
     },
     {
       "id": "instrument-shelf",
+      "prop": "instrument-shelf",
       "point": {
         "x": 1010,
         "y": 560

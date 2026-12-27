@@ -1,40 +1,42 @@
 import { Group } from "three";
 import { PLAZA_SCALE } from "../../campaign-math.js";
-import { actor, type Actor } from "../../party.js";
 import { placeNpcs, type NpcPlacer } from "../../scene-kit.js";
-import { FACING_YAW, fieldAnimal, planFor, type FieldAnimal, type Stage } from "../../stage.js";
-import { companion } from "../../story-arena.js";
+import { FACING_YAW, planFor, type Stage } from "../../stage.js";
 import {
-  cutsceneView, effectiveAreaNpcs, type Area, type CutscenePose, type Direction,
+  actor, companion, fieldAnimal, type Actor, type FieldAnimal,
+} from "../../wool/players.js";
+import {
+  cutsceneView, effectiveAreaNpcs, type Area, type Direction,
   type NpcLifeSnapshot, type Point, type State, type World,
 } from "../core";
 import { interpolatePoint } from "../render/camera";
-import { computeCutscenePoseTransform } from "../render/cutscene-math";
 import { sanctuaryCritterHopPose } from "../render/micro-delights";
 import type { PlaygroundEntityOverrides } from "../render/playground-math";
+import type { ActorInfo } from "./actor-info";
 import { crittersIn, npcsIn } from "./cast";
 import { companionOf } from "./companions";
+import { poseOf } from "./pose";
 
 export type ActorFrame = {
   state: State; previous: State | undefined; alpha: number; player: Point;
   seconds: number; dt: number; reducedMotion: boolean;
   npcLife: NpcLifeSnapshot | null; rides: PlaygroundEntityOverrides | null;
   hop: { npcId: string; elapsed: number } | null; seated: boolean;
-};
-export type ActorInfo = {
-  fae: { x: number; z: number };
-  party: { id: string; x: number; z: number }[];
-  npcs: { id: string; x: number; y: number }[];
-  critters: { id: string; species: string; mood: string; x: number; y: number }[];
-  temps: string[];
+  jump: { y: number; vy: number };
 };
 export type ActorLayer = {
   update: (frame: ActorFrame) => void; info: () => ActorInfo;
+  /** Where everybody presses the grass down. */
+  feet: () => [number, number, number, number][];
+  /** Somebody else's spot stands right between Fae and the lens. */
+  crowd: () => Ground | null;
   /** Where a cutscene actor stands now, by its script name. */
   find: (actor: string) => { x: number; z: number } | null;
 };
 
-type Spot = { point: Point; facing: Direction; lift?: number; tilt?: number };
+type Spot = {
+  point: Point; facing: Direction; lift?: number; tilt?: number; jump?: ActorFrame["jump"];
+};
 
 type Ground = { x: number; z: number };
 /** How far apart friends stand indoors, in metres. */
@@ -53,7 +55,7 @@ export function createActorLayer(
   // Friends who drop by are not in the area's own cast, so they get a placer of their own.
   const visitors = new Map<string, NpcPlacer>(); const visitorStage = new Group();
   const plan = planFor(area); visitorStage.scale.set(plan.x, 1, plan.z); scene.add(visitorStage);
-  let info: ActorInfo = { fae: { x: 0, z: 0 }, party: [], npcs: [], critters: [], temps: [] };
+  let info: ActorInfo = { fae: { x: 0, y: 0, z: 0 }, party: [], npcs: [], critters: [], temps: [] };
 
   // Rooms are narrower here than on the 2D map, so friends who stand a step apart
   // there would overlap. Whoever is too close eases aside, on the picture only.
@@ -85,11 +87,12 @@ export function createActorLayer(
     // A door, a ride or a loaded save places people; it does not make them sprint there.
     const jumped = fresh || Math.hypot(x - pos.x, z - pos.z) > 1.6;
     const dx = jumped ? 0 : x - pos.x; const dz = jumped ? 0 : z - pos.z;
-    const lift = (spot.lift ?? 0) / PLAZA_SCALE;
+    const { y, vy } = spot.jump ?? { y: 0, vy: 0 };
+    const lift = (spot.lift ?? 0) / PLAZA_SCALE + y;
     pos.set(x, lift, z);
     if (fresh) { who.reset(); root.rotation.y = FACING_YAW[spot.facing]; }
     who.draw(dx, dz, frame.seconds, frame.dt, {
-      grounded: lift < 0.02, vy: 0, attackPose: 0, specialPose: 0,
+      grounded: lift < 0.02, vy, attackPose: 0, specialPose: 0,
       faceYaw: FACING_YAW[spot.facing],
     });
     root.rotation.z = spot.tilt ?? 0;
@@ -190,8 +193,20 @@ export function createActorLayer(
     });
   };
 
+  const bystanders = (): Ground[] => [
+    ...[...info.npcs, ...info.critters].map(({ x, y }) => onStage(x, y)),
+  ];
+
   return {
     info: () => info,
+    feet: () => [
+      [fae.pos.x, fae.pos.y, fae.pos.z, 0.34],
+      ...[...info.party, ...bystanders()].map(({ x, z }): [number, number, number, number] =>
+        [x, 0, z, 0.36]),
+    ],
+    crowd: () => bystanders().filter(({ x, z }) => Math.hypot(x - fae.pos.x, z - fae.pos.z) < 3.4)
+      .sort((a, b) => Math.hypot(a.x - fae.pos.x, a.z - fae.pos.z) -
+        Math.hypot(b.x - fae.pos.x, b.z - fae.pos.z))[0] ?? null,
     find: (key) => {
       if (key === "fae") return info.fae;
       const [kind = "", name = kind] = key.split(":");
@@ -210,23 +225,16 @@ export function createActorLayer(
         point: ride ?? frame.player, facing: ride?.facing ?? state.facing, lift: ride?.lift ?? 0,
         tilt: ride?.rotation ?? 0,
       }, state, reducedMotion);
-      move(fae, frame.seated ? { ...spot, lift: -9 } : spot, frame, !faeSettled);
+      move(fae, { ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}) }, frame,
+        !faeSettled);
       faeSettled = true;
       const friends = drawParty(frame);
       info = {
-        fae: { x: fae.pos.x, z: fae.pos.z }, party: friends, npcs: drawNpcs(frame),
+        fae: { x: fae.pos.x, y: fae.pos.y, z: fae.pos.z }, party: friends, npcs: drawNpcs(frame),
         critters: drawCritters(frame), temps: drawTemps(frame),
       };
       place.update(frame.seconds, fae.pos);
-      for (const visitor of visitors.values()) visitor.update(frame.seconds);
+      for (const visitor of visitors.values()) visitor.update(frame.seconds, fae.pos);
     },
   };
-}
-
-function poseOf(
-  pose: CutscenePose | undefined, ticks: number | undefined, reducedMotion: boolean,
-): { lift: number; tilt: number } {
-  if (pose === undefined) return { lift: 0, tilt: 0 };
-  const motion = computeCutscenePoseTransform(pose, ticks ?? 0, reducedMotion);
-  return { lift: -motion.offsetY, tilt: -motion.rotation };
 }

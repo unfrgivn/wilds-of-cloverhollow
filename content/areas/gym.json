@@ -209,6 +209,7 @@
     },
     {
       "id": "ball-bin",
+      "prop": "ball-bin",
       "point": {
         "x": 740,
         "y": 750

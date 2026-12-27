@@ -130,10 +130,12 @@ export type Area = {
     flip?: boolean;
   }[];
   triggers: AreaTrigger[];
+  // `prop` names the prop it is, so Fae can use it from any side.
   interactables: {
     id: string;
     knot: string;
     point: Point;
+    prop?: string;
     prompt: "Look" | "Play" | "Talk" | "Open";
   }[];
   // Story set pieces (spec 8): one critter kind each, at its point, calm or

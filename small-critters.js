@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {spiralGeometry} from './frog.js';
 import {shade} from './paint.js';
 
 // Small wild and set-piece critters that are not the frog, raccoon, pup or a
@@ -7,6 +6,21 @@ import {shade} from './paint.js';
 // calm eyes give way to violet spirals and scribbles while the chaos spell is
 // on them, then settle back to ordinary eyes and gentle idle motion.
 
+const tau = Math.PI * 2;
+function spiralGeometry() {
+  // Follow the eye's ellipsoid so the whole swirl sits cleanly on its surface.
+  const points = [];
+  const turns = 2.4, steps = 64;
+  const rx = 0.098, ry = 0.115, rz = 0.048;
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps, angle = u * turns * tau;
+    const r = 0.006 + u * 0.058;
+    const x = Math.cos(angle) * r, y = Math.sin(angle) * r;
+    const k = Math.max(0, 1 - (x / rx) ** 2 - (y / ry) ** 2);
+    points.push(new T.Vector3(x, y, rz * Math.sqrt(k) + 0.013));
+  }
+  return new T.TubeGeometry(new T.CatmullRomCurve3(points), 72, 0.012, 5);
+}
 const SPHERE = new T.SphereGeometry(1, 20, 14);
 const CONE = new T.ConeGeometry(1, 1, 12);
 const materials = new Map();
@@ -46,7 +60,7 @@ function tube(parent, color, points, radius, segments = 20, radial = 7) {
 }
 function contact(root, w, d) {
   const plane = new T.Mesh(new T.PlaneGeometry(w, d),
-    new T.MeshBasicMaterial({map: shade, transparent: true, depthWrite: false}));
+    new T.MeshBasicMaterial({map: shade(), transparent: true, depthWrite: false}));
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = .022;
   root.add(plane);

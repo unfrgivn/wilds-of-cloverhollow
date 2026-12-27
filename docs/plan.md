@@ -2,103 +2,32 @@
 
 ## 3D refactor handoff
 
-**Start here on `main`.** Read [spec §2](../spec.md) and the
-[agent guide](three-roam.md) for setup, file ownership, controls, tests and a
-task template. For scenes, cast or encounters start with the
-[campaign workshop](scene-workshop.md) and `/story.html`. Run `bun workshop.mjs`
-to rebuild the local reference index. Play `/roam.html` for comparison. The
-desktop campaign connects the house, Town Plaza, school wing, town interiors,
-Meadow Park and surrounding routes. Its standalone quest is a reference for
-the experience, not the source of campaign progress. The last shipping PixiJS
-2D game is archived on `archive/pixi-2d` at tag `archive/pixi-2d-final`; keep
-that archive intact and do not merge it back into `main`. The numbered
-campaign milestones below are separate from this branch's work queue.
+**Start here on `main`.** Read [spec §2](../spec.md), the
+[wool guide](three-roam.md) and, for scenes, cast or encounters, the
+[campaign workshop](scene-workshop.md).
 
 ### Owner decisions to preserve
 
-- **Use the playtest's next-step guide by default.** Show one short objective
-  and an arrow to the next reachable waypoint. Update both automatically when
-  progress changes. At the destination, replace the arrow with a nearby action
-  prompt. A player should know what to do and where to go without opening the
-  journal or asking Maddie. Keep Maddie's puzzle help optional and on request.
-  Do not stack the old hint system over the guide or reveal new puzzle solutions.
-- **Keep the compact, fully 3D party.** Use `party.js` and the top row of the
-  [proportion comparison](../art/review/three-roam-characters-v2.jpg). The taller
-  bottom row was rejected. Keep large heads, short limbs, Fae's bun and Maddie's
-  rounded build. Refine the joins, fabric, fur and hair without stretching either
-  character. Compare at gameplay scale with matching cameras and lighting.
-- **Keep the storybook world continuous.** Match the painted colors, soft light
-  and detailed landmarks of the plaza. Preserve both camera views, orbit,
-  free exploration, companion following and gentle retries.
-- **Test real-time action combat.** Keep direct control while attacking. Let
-  the player hold a free primary attack, bank charge and spend it repeatedly
-  on specials. Use jumping to evade a visible threat, not just for traversal.
-  Preserve the goal of calming a friend. Tune the prototype before applying
-  these rules to campaign encounters. The current prototype has a
-  dependency-free kinematic controller (`physics.js`) and one live encounter
-  (`combat.js`): Space jumps, J repeats primary notes, K spends one banked
-  charge on Star Chorus, and the raccoon's ground pulses are avoided by moving
-  or jumping. Open `/roam.html?battle` to test this without the bell route.
+- **The world is wool.** The owner approved the felt and yarn playtest and asked
+  for the whole game in that style. The cartoon world is archived at
+  `archive/cartoon-3d-final`.
+- **Scenery never vanishes as Fae walks up to it.**
+- **Use the next-step guide by default.** One short objective and an arrow to the
+  next reachable waypoint, replaced by a nearby action prompt on arrival. Keep
+  Maddie's puzzle help optional and on request.
+- **Keep the compact party.** Large heads, short limbs, Fae's bun and Maddie's
+  rounded build. The taller redesign was rejected.
+- **Real-time calming.** A free primary attack, banked charge for specials, and
+  hopping to evade a visible threat.
 
-### Current campaign checkpoint
+### Work queue
 
-`/story.html` is the first real-content slice. It boots the real new game in
-Fae's bedroom, runs the real core for movement, collision, window and breakfast
-dialogue, the bedroom→kitchen→plaza transitions and the wayfinder objective.
-The real Fountain Frog battle now runs in a campaign panel using the shipped
-core commands and outcomes, then returns to the plaza and the School Hallway
-objective. Thirty-one authored scenes are playable from real walkable data:
-the house, Town Plaza, school wing, town interiors/arcade, Meadow Park, lanes,
-playground, field, hills, bay, pass, trail, woods, greenhouse and sanctuary.
-The workshop (`docs/scene-workshop.md`, `workshop.mjs`) is the catalog and
-design guide for every playable scene, character and encounter.
-`/story.html?checkpoint=<id>` opens a read-only QA save for later scenes;
-unbuilt late-game areas still show a next-area card. `/roam.html` remains the
-physics/combat playtest. Do not duplicate core rules in `story-*.js`; change
-the core or its real content instead.
-
-### Work queue, in order
-
-1. **Playtest and tune the current action slice.** Try both `?battle` and the
-   full bell route. Compare primary-only and special-heavy play, check the
-   pulse warning and jump timing, and confirm the HUD leaves Fae, Maddie and
-   the raccoon readable on wide and short landscape views. Keep retries gentle
-   and preserve the ability to win with primaries alone. Do not port this
-   tuning into campaign content until the owner has played it.
-2. **Make navigation reliable on the existing route.** Share
-   encounter locations across `adventure.js`, `chimes.js`, collision and prompts.
-   Check arrow direction after orbiting, detours around the fountain, both bridge
-   approaches, a wrong bell, a live encounter and the trip home. No stale arrow
-   during combat or after completion. Verify a first-time player can finish
-   without hints. Check foreground lamp clipping, both cameras, jump framing,
-   combat HUD clearance and HUD hide/show.
-3. **Keep the real opening encounter and school route reliable.** Done for
-   Fountain Frog and the first school scenes through the real-core battle
-   panel and `school-world.js`. Play the route after art edits, verify the
-   Frog outcome, next objective, school transition and visual review. Reuse
-   existing IDs and progression rules; do not create a second campaign,
-   persistence format or source of truth in `quest.js` or `story-core.js`.
-4. **Connect one representative campaign encounter.** Carry a real calm-down
-   battle into 3D using the reusable action/charge patterns, party actions,
-   feedback, retry, reward and return to exploration. Verify one reward, the
-   correct next objective, and consistent journal and map state. Keep the guide secondary during dialogue and battles.
-5. **Validate on target devices.** Support landscape touch movement, camera and
-   contextual actions alongside keyboard controls. Check safe areas, readable
-   text, non-color cues, reduced motion and resume. Measure frame time, memory
-   and load time on an actual target phone during traversal and battle. Record
-   the device and results, not just desktop triangle counts.
-6. **Stop for owner playtest before scaling up.** Report differences from
-   the original game, including save compatibility and device limitations. Only
-   after approval, inventory remaining areas, cast, cutscenes, puzzles and
-   minigames. Port connected routes in small batches with parity checks and a
-   working fallback. Release packaging and switching the default renderer need
-   a separate decision.
-
-For each assignment, report the branch and commit, changed behavior, tests,
-reviewed screenshots and remaining issues. Run the [prototype checks](three-roam.md#verify-and-hand-off)
-and applicable [repository gates](../AGENTS.md). The baseline route ends at
-`done` with three notes and the Star Gem. Passing it does not prove campaign or
-mobile parity.
+1. **Owner playtest of the wool opening.** Everything below waits for it.
+2. **Knit more of Act 1 by hand,** in story order: School Hallway, Meadow Park
+   and its tree house, Arcade, Classroom. They are felted now.
+3. **Redraw the paper parts** that still look painted: dialogue portraits,
+   critter stickers, views through doorways and the HUD.
+4. **Measure a real iPhone.** The plaza draws about six million triangles.
 
 ## Original game milestones
 

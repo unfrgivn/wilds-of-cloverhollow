@@ -1,7 +1,9 @@
-import type { Object3D } from "three";
+import type { Object3D, WebGLRenderer } from "three";
 import {
-  SKY_LOW, SUPPORTED, buildStage, disposeStage, openSight, stagePoint, type Stage,
+  SUPPORTED, buildStage, disposeStage, stagePoint, type Stage,
 } from "../../stage.js";
+import { woolOf } from "../../wool/frame.js";
+import { scoutScene } from "../../wool/sight.js";
 import { PLAZA_SCALE } from "../../campaign-math.js";
 import { MILL_SCENES, millWorld, type MillPlace } from "../../mill-world.js";
 import { SEESAW_SEAT_OFFSET_X, type Area, type World } from "../core";
@@ -13,21 +15,22 @@ import { groupAt } from "./parts";
 import { createPuzzleLayer, type PuzzleLayer } from "./puzzle-layer";
 import { buildPlayground } from "./puzzle-parts";
 import { createStoryProps, type StoryProps } from "./story-props";
-import { moodFor, wildBuilder } from "./wild-scene";
+import { wildBuilder } from "./wild-scene";
+import { wildThemeFor } from "./wild-themes";
 
 /** One built area with everything that moves in it. */
 export type AreaScene = {
   area: Area; stage: Stage; actors: ActorLayer; bursts: BurstPool; delights: Delights;
   puzzles: PuzzleLayer | null; lantern: LanternLight; props: StoryProps | null;
   /** A roofed natural space, lit by its own scene rather than by the painted sky. */
-  cavern: boolean; skyTop: string; skyLow: string;
+  cavern: boolean;
   onStage: (x: number, y: number) => { x: number; z: number };
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
 
-const SKY_TOP = "#62b4dc";
-
-export function createAreaScene(world: World, area: Area): AreaScene {
+export function createAreaScene(
+  world: World, area: Area, renderer: WebGLRenderer,
+): AreaScene {
   const works: MillPlace[] = []; const mill = MILL_SCENES.has(area.id);
   const built = mill || SUPPORTED.has(area.id);
   const stage = mill ? buildStage(area, (target) => {
@@ -35,15 +38,9 @@ export function createAreaScene(world: World, area: Area): AreaScene {
   }) : built ? buildStage(area) : buildStage(area, wildBuilder(world));
   const { scene } = stage; const parent: Object3D = scene;
   const onStage = (x: number, y: number): { x: number; z: number } => stagePoint(area, x, y);
-  const mood = built ? null : moodFor(area);
-  if (mood?.fog != null && mood.background !== null) {
-    scene.fog = mood.fog; scene.background = mood.background;
-  }
-  openSight(scene);
-  const cavern = mood?.theme.ground === "hollow";
-  if (cavern) {
-    for (const item of scene.children) if (isLight(item)) item.intensity *= mood.theme.light ?? 0.8;
-  }
+  stage.solid = scoutScene(renderer, scene, stage.box);
+  const cavern = !built && wildThemeFor(area.id).ground === "hollow";
+  woolOf(scene).dark = cavern;
   const props = built ? null : createStoryProps(world, parent, area, onStage);
   const puzzles = createPuzzleLayer(world, parent, area, onStage);
   const lantern = createLanternLight(world, parent, area, onStage);
@@ -56,10 +53,12 @@ export function createAreaScene(world: World, area: Area): AreaScene {
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
-    skyTop: mood?.theme.skyTop ?? SKY_TOP, skyLow: mood?.theme.skyLow ?? SKY_LOW,
     update: (frame) => {
       const { state, reducedMotion } = frame;
       actors.update(frame); props?.update(state);
+      for (const { gone, held } of stage.loose) {
+        held.visible = world.storyVariable(state.ink, gone) !== true;
+      }
       for (const work of works) {
         work.run(world.storyVariable(state.ink, "mill_wheel_restored") === true);
       }
@@ -82,15 +81,12 @@ export function createAreaScene(world: World, area: Area): AreaScene {
   };
 }
 
-type Lit = Object3D & { intensity: number };
-const isLight = (item: Object3D): item is Lit => "intensity" in item && "isLight" in item;
-
 /** Keeps the last few areas built, so walking back through a door is instant. */
-export function createSceneCache(world: World, limit = 4) {
+export function createSceneCache(world: World, renderer: WebGLRenderer, limit = 4) {
   const cache = new Map<string, AreaScene>();
   return {
     open: (area: Area): AreaScene => {
-      const scene = cache.get(area.id) ?? createAreaScene(world, area);
+      const scene = cache.get(area.id) ?? createAreaScene(world, area, renderer);
       cache.delete(area.id); cache.set(area.id, scene);
       for (const [id, old] of cache) {
         if (cache.size <= limit) break;

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {lookOf} from './cast.js';
 import {Batch, ball, between, blend, leaf, pillow, reseed, rnd, spin, yarn} from './knit.js';
 
 // Stuffed dolls. Every limb is its own little cushion on a pivot, and all the
@@ -41,14 +42,19 @@ function arm(b, s, look) {
 const ringPoints = (r, [x, y, z] = [0, 0, 0], n = 12, oval = 1) => Array.from({length: n}, (_, i) => [x + Math.cos(i / n * TAU) * r, y, z + Math.sin(i / n * TAU) * r * oval]);
 
 function torso(b, look) {
-  const {shirt, coat, skirt, apron, pants, vest, stripes, belly = 0, slim = 1} = look, top = coat ?? vest ?? shirt, w = slim;
+  const {shirt, coat, skirt, apron, pants, vest, stripes, slim = 1} = look, belly = Number(look.belly ?? 0), top = coat ?? vest ?? shirt, w = slim;
   b.add(spin([[.02, .37], [.2 * w, .39], [.245 * w, .47 + .02 * belly], [(.235 + .05 * belly) * w, .62], [.19 * w, .82], [.12, .93], [.03, .97]], {detail: 26, oval: .84 + .1 * belly}),
     {color: (x, y, z) => y < .44 && !skirt ? pants : (coat || vest) && z > .05 && Math.abs(x) < .07 + (.9 - y) * .1 ? shirt : stripes && Math.floor(y * 20) % 2 ? stripes : top, kind: 'knit', uv: .9, open: (x, y) => clamp(.5 + (y - .35) * 1.5, 0, 1), ...FUZZ});
   if (skirt) b.add(spin([[.18 * w, .66], [.25 * w, .56], [.33 * w, .3], [.37 * w, .17], [.33 * w, .16]], {detail: 32, oval: .9, lobes: 12, depth: .1}), {color: skirt, ...FUZZ});
   if (look.hem) b.add(yarn(ringPoints(.225 * w, [0, .43, 0], 14, .84), .034, {closed: true, ply: 0}), {color: look.hem, kind: 'knit', uv: .6, ...SHORT});
   if (apron) { b.add(surfaceApron(skirt ? .37 : .29, w), {color: apron, ...SHORT}); b.add(yarn(ringPoints(.22 * w, [0, .64, 0], 14, .9), .017, {closed: true}), {color: blend(apron, 0x9a6a3a, .25), kind: 'yarn'}); }
+  if (look.dungarees) { b.add(pillow(.27 * w, .26, .05, .03, .01), {color: look.dungarees, at: [0, .67, .2 * w], turn: [-.16, 0, 0], ...SHORT}); for (const s of [-1, 1]) { b.add(yarn([[s * .11, .77, .19], [s * .13, .9, .05], [s * .1, .8, -.15], [s * .06, .5, -.21]], .022, {ply: 0}), {color: look.dungarees}); b.add(ball(.022), {color: 0xf4b81e, at: [s * .11, .77, .21]}); } }
+  if (look.bib) { b.add(pillow(.26 * w, .26, .035, .03, .01), {color: apron, at: [0, .74, .2 * w], turn: [-.2, 0, 0], ...SHORT}); for (const s of [-1, 1]) b.add(yarn([[s * .1, .86, .17], [s * .12, .93, .02], [s * .06, .92, -.09]], .015, {ply: 0}), {color: apron}); }
+  if (look.collar) for (const s of [-1, 1]) b.add(ball(.085, .028, .05, 9), {color: look.collar, at: [s * .07, .915, .1], turn: [.5, 0, -s * .5]});
+  if (look.badge) b.add(ball(.032, .032, .014, 9), {color: look.badge, at: [.1 * w, .76, .2 * w + .02]});
   if (look.belt) b.add(yarn(ringPoints(.265 * w, [0, .47, 0], 14, .9), .026, {closed: true, ply: 0}), {color: look.belt});
   if (look.scarf) b.add(yarn(ringPoints(.135, [0, .93, 0], 12, .95), .05, {closed: true}), {color: look.scarf, kind: 'yarn', ...FUZZ});
+  if (look.hood === true) look = {...look, hood: blend(shirt, 0xffffff, .22)};
   if (look.hood) {
     b.add(yarn(ringPoints(.15, [0, .925, -.01], 12, .95), .055, {closed: true, ply: 0}), {color: look.hood, kind: 'knit', uv: .7, ...FUZZ});
     for (const s of [-1, 1]) { b.add(yarn([[s * .055, .9, .16], [s * .062, .8, .205], [s * .058, .71, .214]], .011, {ply: 2}), {color: 0xfff1cf, kind: 'yarn'}); b.add(ball(.019), {color: 0xf8aa27, at: [s * .058, .7, .216]}); }
@@ -61,9 +67,10 @@ function surfaceApron(long, w) {
 
 // Hair is real yarn: strands laid from the crown over a felt cap.
 function hair(b, look) {
+  if (look.hoodUp) { hoodUp(b, look); }
   const {hair: color, cut} = look, light = blend(color, 0xffc890, .22), dark = blend(color, 0x20101a, .3), R = HEAD;
   if (!color) return;
-  const cap = ball(R * 1.045, R * 1.04, R * 1.03, 26), p = cap.attributes.position, long = {bob: -.55, bun: .05, sidetail: -.1, short: .1, shaggy: -.1, tufts: .05, tousled: .05}[cut];
+  const cap = ball(R * 1.045, R * 1.04, R * 1.03, 26), p = cap.attributes.position, long = {bob: -.55, bun: .05, sidetail: -.1, short: .1, shaggy: -.1, tufts: .05, tousled: .05, curls: -.1, puffs: .05, buns: .05, curltail: -.1}[cut] ?? 0;
   for (let i = 0; i < p.count; i++) { // tuck the cap in under the face
     const x = p.getX(i) / R, y = p.getY(i) / R, z = p.getZ(i) / R, face = z > .25 && y < .52 - .25 * x * x && Math.abs(x) < .88;
     if (face || y < long - .25) { const k = .8; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
@@ -75,7 +82,11 @@ function hair(b, look) {
     else pts.push([s * k, k * down, c * k]);
     b.add(yarn(pts, thick * between(.88, 1.12), {ply: 3, twist: .55, around: 9, step: .035, taper: .3}), {color: rnd() < .3 ? light : blend(color, light, rnd() * .4), kind: 'yarn', hair: 260, len: .04, wide: .0034});
   };
-  const count = {bob: 21, bun: 20, sidetail: 20, short: 20, shaggy: 21, tufts: 11, tousled: 14}[cut], gap = {bob: .94, tufts: 1.35}[cut] ?? .98;
+  if (cut === 'curls') { // loops of boucle, set all over
+    for (let i = 0; i < 64; i++) { const y = 1 - i / 63 * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > .35 && y < .5 || look.hoodUp && z < .3) continue; b.add(ball(.075, .07, .075, 9), {color: i % 3 ? color : light, at: [x * R * 1.06, y * R * 1.02, z * R * 1.05], hair: 1100, len: .05, wide: .004}); }
+    return;
+  }
+  const count = {bob: 21, bun: 20, sidetail: 20, short: 20, shaggy: 21, tufts: 11, tousled: 14}[cut] ?? 20, gap = {bob: .94, tufts: 1.35}[cut] ?? .98;
   for (let i = 0; i < count; i++) { const a = gap + (TAU - 2 * gap) * i / (count - 1); lay(a, cut === 'bob' ? -.5 + .13 * Math.cos(a) * -1 - .09 * (i % 2) : cut === 'shaggy' ? -.3 - .2 * rnd() : cut === 'tufts' ? -.05 : -.12 - .1 * rnd(), cut === 'bob' ? .02 : 0, cut === 'bob' ? .058 : .05); }
   // The fringe sweeps across from a side parting.
   if (cut !== 'tufts' && !look.hat) for (let i = 0; i < 7; i++) {
@@ -88,11 +99,29 @@ function hair(b, look) {
     for (let i = 0; i < 5; i++) b.within({at, turn: [i * .7 + .2, i * 1.3, .5]}, () => b.add(yarn(ringPoints(r * .93, [0, (i - 2) * .013, 0], 10), .03, {closed: true, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700, len: .05}));
   }
   if (cut === 'sidetail') for (let i = 0; i < 4; i++) b.add(yarn([[R * .9, 0, -.05], [R * 1.25, -.12, .06 + i * .02], [R * (1 + i * .06), -.32, .12], [R * .92, -.48, .14 - i * .01]], .046, {ply: 3, around: 9, taper: .3}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700, len: .06});
+  if (cut === 'puffs' || cut === 'buns') for (const s of [-1, 1]) {
+    const r = cut === 'puffs' ? .15 : .1, at = [s * R * .92, R * (cut === 'puffs' ? .62 : .95), -.04]; b.add(ball(r, r * .95, r, 14), {color: cut === 'puffs' ? color : dark, at, hair: 1900, len: .085, wide: .004});
+    if (cut === 'buns') for (let i = 0; i < 4; i++) b.within({at, turn: [i * .7 + .2, i * 1.3, .5]}, () => b.add(yarn(ringPoints(r * .93, [0, (i - 1.5) * .016, 0], 10), .03, {closed: true, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700, len: .05}));
+    if (look.bows) for (const k of [-1, 1]) b.add(ball(.06, .04, .025, 9), {color: look.bows, at: [at[0] - s * .09 + k * .045, at[1] - .07, .09], turn: [0, 0, k * .4]});
+  }
+  if (cut === 'curltail') for (let i = 0; i < 9; i++) b.add(ball(.1 - i * .005, .08, .1 - i * .005, 10), {color: i % 2 ? color : light, at: [R * (1.1 + .22 * Math.sin(i * .9)), -.02 - i * .052, .04 + .03 * Math.cos(i * 1.7)], hair: 1100, len: .05});
+  if (look.band) b.add(yarn([[-R * 1.1, .02, 0], [-R * .85, R * .8, .04], [0, R * 1.14, .06], [R * .85, R * .8, .04], [R * 1.1, .02, 0]], .034, {ply: 0}), {color: look.band, kind: 'knit', uv: .6, ...SHORT});
   if (cut === 'tousled' || cut === 'tufts') for (let i = 0; i < 7; i++) b.add(yarn([[between(-.1, .1), R, between(-.1, .1)], [between(-.14, .14), R * 1.22, between(-.1, .1)], [between(-.22, .22), R * 1.25, between(-.12, .16)]], .034, {taper: .5, around: 8}), {color: i % 2 ? color : light, kind: 'yarn', hair: 700});
+}
+function hoodUp(b, look) {
+  const R = HEAD; b.add(spin([[.01, R * 1.32], [R * .7, R * 1.22], [R * 1.16, R * .75], [R * 1.26, 0], [R * 1.12, -R * .75], [R * .6, -R * .98]], {detail: 30, oval: .92}), {color: look.shirt, kind: 'knit', uv: .8, at: [0, 0, -R * .3], ...FUZZ});
+  b.add(yarn(ringPoints(R * 1.08, [0, 0, 0], 20).map(([x, , y]) => [x, y + .01, R * .3 - Math.max(0, y) * .3]), .058, {closed: true, ply: 0}), {color: blend(look.shirt, 0xffffff, .14), kind: 'knit', uv: .7, ...FUZZ});
+}
+function glasses(b, look) {
+  const R = HEAD; for (const s of [-1, 1]) { b.add(yarn(ringPoints(.082, [0, 0, 0], 12).map(([x, , y]) => [s * .118 + x, y, R * .99 - Math.abs(x + s * .1) * .16]), .012, {closed: true, ply: 0, around: 6}), {color: look.glasses}); b.add(yarn([[s * .2, 0, R * .92], [s * .29, .01, R * .5], [s * .32, 0, .02]], .009, {ply: 0, around: 5}), {color: look.glasses}); }
+  b.add(yarn([[-.038, .01, R * 1.01], [0, .022, R * 1.03], [.038, .01, R * 1.01]], .01, {ply: 0, around: 5}), {color: look.glasses});
 }
 function hat(b, look) {
   const {hat: kind, hatColor: c, brim} = look, R = HEAD; if (!kind) return;
   if (kind === 'straw') { b.add(spin([[.02, .4], [.2, .37], [.27, .25], [.29, .17], [.52, .13], [.55, .11], [.5, .1], [.28, .12]], {detail: 32}), {color: 0xeac27a, kind: 'knit', uv: .8, turn: [-.12, 0, 0], ...FUZZ}); b.add(yarn(ringPoints(.292, [0, .19, 0], 14), .03, {closed: true}), {color: 0xe95c64, kind: 'yarn', turn: [-.12, 0, 0]}); return; }
+  if (kind === 'beanie' || kind === 'slouch') { const s = kind === 'slouch' ? 1 : 0; b.add(spin([[R * 1.1, .1], [R * (1.14 + .12 * s), .22], [R * (.95 + .2 * s), .35], [R * .5, .45], [.01, .47]], {detail: 30}), {color: c, kind: 'knit', uv: .7, turn: [-.12 - .1 * s, 0, 0], ...FUZZ}); b.add(yarn(ringPoints(R * 1.12, [0, .12, 0], 18), .062, {closed: true, ply: 0}), {color: blend(c, 0x2b1a1c, .2), kind: 'knit', uv: .6, ...FUZZ}); if (!s) b.add(ball(.1), {color: blend(c, 0xfff1cf, .6), at: [0, .53, -.05], hair: 2600, len: .08}); return; }
+  if (kind === 'scarf') { b.add(spin([[R * 1.12, .06], [R * 1.13, .2], [R * .9, .33], [.01, .38]], {detail: 28}), {color: c, turn: [-.2, 0, 0], ...FUZZ}); for (const s of [-1, 1]) b.add(ball(.09, .05, .035, 10), {color: blend(c, 0xffffff, .2), at: [s * .08, .4, .1], turn: [0, 0, s * .5], ...SHORT}); for (let i = 0; i < 7; i++) b.add(ball(.02), {color: 0xfff1cf, at: [Math.sin(i - 3) * R * .9, .2 + .05 * (i % 2), Math.cos(i - 3) * R * .95 + .06]}); return; }
+  if (kind === 'chef') { b.add(yarn(ringPoints(R * .98, [0, .2, 0], 18), .075, {closed: true, ply: 0}), {color: c, ...FUZZ}); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.add(ball(.15, .16, .15, 12), {color: c, at: [Math.sin(a) * .2, .4, Math.cos(a) * .2], ...FUZZ}); } b.add(ball(.2, .15, .2, 14), {color: c, at: [0, .5, 0], ...FUZZ}); return; }
   b.add(spin([[R * 1.13, .1], [R * 1.17, .2], [R * (kind === 'peak' ? 1.2 : 1.02), .31], [R * .6, kind === 'peak' ? .37 : .4], [.01, .4]], {detail: 28}), {color: c, kind: 'knit', uv: .8, ...FUZZ});
   b.add(ball(R * .82, .022, R * .5, 16), {color: brim ?? blend(c, 0x101020, .35), at: [0, .13, R * 1.02], turn: [.2, 0, 0], ...SHORT}); b.add(ball(.035), {color: brim ?? 0xf4b81e, at: [0, .41, 0]});
   if (kind === 'peak') b.add(ball(.04, .045, .02), {color: 0xf4b81e, at: [0, .24, R * 1.18]});
@@ -107,18 +136,33 @@ function head(b, look) {
   if (look.stache) for (const s of [-1, 1]) b.add(yarn([[0, -.085, R * .97], [s * .07, -.1, R * .96], [s * .13, -.075, R * .88]], .032, {taper: .5, around: 8}), {color: look.stache, kind: 'yarn', ...FUZZ});
 }
 
+// Under a chaos spell: spinning yarn eyes and a drift of fizzing pompoms.
+function spellbound(root, face, eyes, tall) {
+  let made = null;
+  return (wild, t) => {
+    if (wild < .02 && !made) return;
+    made ??= {
+      dizzy: eyes.map(at => part(face, at, b => { b.add(ball(.062, .068, .02, 12), {color: 0xfffaf0}); b.add(yarn(Array.from({length: 13}, (_, i) => [Math.cos(i * .85) * (.004 + i * .0042), Math.sin(i * .85) * (.004 + i * .0042), .024]), .0085, {ply: 0, around: 6, step: .012}), {color: 0x7a4fb0}); })),
+      fizz: Array.from({length: 7}, (_, i) => part(root, [0, 0, 0], b => b.add(ball(.05 + i % 3 * .014, undefined, undefined, 9), {color: [0xf29bc0, 0xb79ade, 0x7fd0c8][i % 3], hair: 3200, len: .07, wide: .004}))),
+    };
+    made.dizzy.forEach((e, i) => { e.visible = wild > .35; e.rotation.z = t * (i ? -5 : 5); });
+    made.fizz.forEach((f, i) => { const u = (t * (.24 + i * .013) + i * .37) % 1, a = i * 2.4 + t * .9; f.visible = wild > .02; f.position.set(Math.cos(a) * .55, .2 + u * tall, -Math.abs(Math.sin(a)) * .55); f.scale.setScalar(Math.max(.001, wild * Math.sin(u * Math.PI))); });
+  };
+}
+
 function person(b, look) { // returns the moving parts
   const root = new T.Group(), body = new T.Group(); root.add(body); reseed(look.seed ?? 11);
   const chest = part(body, [0, 0, 0], b => torso(b, look)), w = look.slim ?? 1;
   const legR = part(body, [.115 * w, HIP, 0], b => legs(b, 1, look)), legL = part(body, [-.115 * w, HIP, 0], b => legs(b, -1, look));
   const armR = part(chest, [.21 * w, SHOULDER, 0], b => arm(b, 1, look)), armL = part(chest, [-.21 * w, SHOULDER, 0], b => arm(b, -1, look));
-  const neck = part(chest, [0, NECK, 0], b => b.within({at: [0, HEAD * .92, 0]}, () => { head(b, look); hat(b, look); }));
+  const neck = part(chest, [0, NECK, 0], b => b.within({at: [0, HEAD * .92, 0]}, () => { head(b, look); hat(b, look); if (look.glasses) glasses(b, look); }));
   const locks = part(neck, [0, HEAD * .92, 0], b => { hair(b, look); if (look.clip) star(b, {at: [HEAD * .74, HEAD * .62, HEAD * .74], turn: [1.15, .75, 0]}, .088); });
   const eyes = part(neck, [0, HEAD * .92 - .01, 0], b => { for (const s of [-1, 1]) { b.add(ball(.042, .055, .024, 12), {color: INK, at: [s * .118, 0, HEAD * .87], kind: 'wood', turn: [0, s * .34, 0]}); b.add(ball(.015, .015, .008, 7), {color: 0xffffff, at: [s * .118 - .008, .018, HEAD * .87 + .017], kind: 'glow'}); } });
   const smile = part(neck, [0, HEAD * .92 - .112, 0], b => b.add(yarn([[-.058, .014, HEAD * .925], [0, -.014, HEAD * .96], [.058, .014, HEAD * .925]], .012, {ply: 0, around: 6}), {color: 0x8a3a38}));
   const mouth = part(neck, [0, HEAD * .92 - .118, HEAD * .925], b => { b.add(ball(.043, .046, .02, 12), {color: 0x7a2a30}); b.add(ball(.026, .016, .02, 8), {color: 0xe97a7a, at: [0, -.02, .006]}); });
   mouth.scale.setScalar(.001); if (look.stache) smile.visible = false;
   let pack = null;
+  if (look.wings) for (const s of [-1, 1]) part(chest, [0, .72, -.2], b => { for (const [up, long, wide] of [[.5, .62, .2], [-.35, .44, .16]]) b.add(leaf(long, wide, {curl: .1, blunt: .6}), {color: look.wings, kind: 'petal', turn: [-Math.PI / 2 + .1, 0, 0], at: [0, 0, 0], ...{turn: [-up, s * 1.45, 0]}, hair: 500, len: .03}); });
   if (look.pack) pack = part(chest, [0, .66, -.2], b => {
     b.add(pillow(.42, .45, .21, .1, .02, .2), {color: 0x64b4b8, at: [0, .02, -.09], ...FUZZ}); b.add(pillow(.33, .2, .08, .04, .01, .2), {color: 0xb79ade, at: [0, -.09, -.21], ...SHORT});
     b.add(yarn([[-.15, -.02, -.25], [.15, -.02, -.25]], .012), {color: 0xff9aa8, kind: 'yarn'}); star(b, {at: [-.1, .13, -.205], turn: [-Math.PI / 2, 0, 0]}, .055); dot(b, [.1, .13, -.2], .045, 0xfff4e0); dot(b, [.1, .13, -.216], .022, 0xe95c64);
@@ -129,21 +173,11 @@ function person(b, look) { // returns the moving parts
   if (look.prop === 'satchel') part(chest, [-.3, .42, .03], b => { b.add(pillow(.12, .26, .3, .05, .02), {color: 0x9a5f3a, ...SHORT}); b.add(yarn([[.02, .12, .1], [.2, .42, .2], [.42, .52, 0], [.2, .42, -.22], [.02, .12, -.1]], .018, {ply: 0}), {color: 0x9a5f3a}); dot(b, [-.07, 0, .06], .03, 0xf4b81e); });
   if (look.sit) { legL.rotation.x = legR.rotation.x = -1.45; body.position.y = -.28; }
   root.scale.setScalar(look.tall ?? 1);
-  return {root, body, chest, legL, legR, armL, armR, neck, locks, eyes, smile, mouth, pack, sit: look.sit};
+    const spell = spellbound(root, neck, [[-.118, HEAD * .92 - .01, HEAD * .97], [.118, HEAD * .92 - .01, HEAD * .97]], 1.5);
+  return {root, body, spell, chest, legL, legR, armL, armR, neck, locks, eyes, smile, mouth, pack, sit: look.sit};
 }
-export const CAST = {
-  fae: {seed: 21, tall: 1, skin: 0xf6b78f, hair: 0x8a4a30, cut: 'bob', shirt: 0x8562b0, cuff: 0x5f4390, hem: 0x5f4390, hood: 0xb294d8, pants: 0x2f4a86, shorts: true, socks: [0xe95c64, 0xf8aa27, 0x7cc48a, 0x6f8fd8, 0xe95c64], shoes: 0xfff2dd, sole: 0xe56627, toe: 0xfffaf0, clip: true, pack: true},
-  mom: {tall: 1.15, skin: 0xf7c4a4, hair: 0x7c4a30, cut: 'sidetail', shirt: 0x5f8558, coat: 0xcc7034, skirt: 0x557f52, apron: 0xf3ddb8, shoes: 0xa34f38, pants: 0x557f52},
-  oliver: {tall: .62, sit: true, skin: 0xf9c8ac, hair: 0x9a6a4c, cut: 'tousled', shirt: 0xf8d877, coat: undefined, pants: 0x6fa4c8, shoes: 0xe2857a, slim: 1.12},
-  'milo-hoodie': {tall: .98, seed: 5, skin: 0xb87850, hair: 0x33211f, cut: 'shaggy', shirt: 0x3f8f98, cuff: 0x2a6670, hem: 0x2a6670, hood: 0x64b4b8, pants: 0x6a5a48, shoes: 0xe9a540},
-  flora: {tall: 1.12, skin: 0xf6bd98, hair: 0x7a3f30, cut: 'bun', hat: 'straw', shirt: 0xf7e8c8, apron: 0x7f9f78, pants: 0x85533c, shoes: 0xd8923f, boots: true, slim: .95},
-  buster: {tall: 1.16, skin: 0xeeae80, hair: 0x7a4a33, cut: 'short', stache: 0x8a5233, hat: 'peak', hatColor: 0x7c70b8, shirt: 0xf5ead6, sleeves: 'short', vest: 0x5f94c8, pants: 0xb98f62, shoes: 0x6a4030, slim: 1.12},
-  sammy: {tall: .98, skin: 0xf4bc92, hair: 0x5e3a2c, cut: 'shaggy', hat: 'cap', hatColor: 0x434a78, brim: 0xe9a540, shirt: 0xd9603a, stripes: 0xfff1cf, sleeves: 'short', pants: 0x5478a8, shorts: true, shoes: 0x4b9488, slim: .96},
-  gus: {tall: 1.1, skin: 0xf4bc9c, hair: 0xdedbd6, cut: 'tufts', stache: 0xf6f2ea, hat: 'peak', hatColor: 0x5f98d0, shirt: 0xb8d2ee, belt: 0x8b5a3c, pants: 0x3f5280, shoes: 0x7d4632, prop: 'satchel', slim: 1.16, belly: 1},
-};
-
-export function doll(scene, id) {
-  const look = CAST[id] ?? CAST.sammy, fae = id === 'fae', d = person(null, look), {root, body} = d; scene.add(root);
+export function doll(scene, id, extra) {
+  const look = lookOf(id, extra), fae = id === 'fae', d = person(null, look), {root, body} = d; scene.add(root);
   const size = look.tall ?? 1, offset = (id.length * 1.7 + id.charCodeAt(0)) % 6, squash = spring(260, 15), sway = spring(110, 9), nod = spring(90, 8);
   let walk = 0, phase = 0, turnRate = 0, wasDown = true, air = 0, idle = 0, sung = 0;
   return {
@@ -175,7 +209,7 @@ export function doll(scene, id) {
       if (d.pack) { d.pack.rotation.x = clamp(trail * .8, -.3, .4) + .05 * g * c; d.pack.rotation.z = swing * .5; d.pack.position.y = .66 - clamp(vy * .01, -.05, .05); }
       const blinkAt = (t * .31 + offset * .37) % 1, shut = blinkAt < .035 || blinkAt > .07 && blinkAt < .085 && fae; d.eyes.scale.y = shut ? .1 : pose.happy ? .45 : 1; d.eyes.position.y = HEAD * .92 - .01;
       const open = Math.max(sung * (.7 + .3 * Math.sin(t * 13)), talk * .7); d.mouth.scale.setScalar(Math.max(.001, open)); d.smile.scale.setScalar(open > .15 ? .001 : 1);
-      root.updateMatrixWorld();
+      const wild = pose.wild ?? 0; d.spell(wild, t); if (wild > .02) { body.rotation.z += .06 * wild * Math.sin(t * 7); d.neck.rotation.z += .08 * wild * Math.sin(t * 5.8); body.position.y += .05 * wild * Math.abs(Math.sin(t * 6.4)); }
       return grounded && Math.floor(before / Math.PI) !== Math.floor(phase / Math.PI) && walk > .15; // a footfall
     },
   };
@@ -184,6 +218,7 @@ export function doll(scene, id) {
 // ---------- cats and other four-legged friends ----------
 const PELTS = {
   maddie: {coat: 0xe8893a, stripe: 0xb8561f, cream: 0xffeccb, eye: 0x4f9a4c, collar: 0x4a7fd0},
+  cat: {coat: 0xb8a8a0, stripe: 0x7a6a70, cream: 0xfff1e0, eye: 0xd9a030},
   raccoon: {coat: 0x8a8494, stripe: 0x4a4456, cream: 0xe9e2dc, eye: 0x2b1a1c, mask: true, size: 1.12},
 };
 export function pet(scene, kind) {
@@ -204,7 +239,7 @@ export function pet(scene, kind) {
   if (look.collar) { part(neck, [0, .0, .0], b => { b.add(yarn(ringPoints(.155, [0, 0, 0], 12), .03, {closed: true}), {color: look.collar, kind: 'yarn', ...SHORT}); star(b, {at: [0, -.045, .18], turn: [1.35, 0, 0]}, .055); }); }
   const tail = []; let from = part(body, [0, .43, -.27], () => {});
   for (let i = 0; i < 6; i++) { const seg = part(from, i ? [0, 0, -.095] : [0, 0, 0], b => b.add(ball((look.mask ? .092 : .064) - i * .004, (look.mask ? .092 : .064) - i * .004, .1, 12), {color: i === 5 && !look.mask ? cream : i % 2 ? stripe : coat, at: [0, 0, -.05], ...fur})); tail.push(seg); from = seg; }
-  const size = look.size ?? 1; root.scale.setScalar(size);
+  const size = look.size ?? 1, spell = spellbound(root, neck, [[-.098, .185, .262], [.098, .185, .262]], 1.1); root.scale.setScalar(size);
   let phase = 0, walk = 0, turnRate = 0, sit = 0, rest = 0;
   return {
     root, pos: root.position, height: .95 * size, reset() { phase = walk = rest = 0; },
@@ -218,7 +253,8 @@ export function pet(scene, kind) {
       trunk.rotation.x = -.62 * sit; trunk.position.set(0, .37 - .04 * sit, -.05 * sit); neck.position.set(0, .52 + .1 * sit, .24 - .1 * sit); trunk.scale.y = 1 + .02 * Math.sin(t * 2.2);
       neck.rotation.x = -.05 * run * s + .03 * Math.sin(t * 1.3); neck.rotation.z = .1 * Math.sin(t * .6) * sit; neck.rotation.y = .25 * Math.sin(t * .37) * sit + clamp(turnRate * .05, -.4, .4);
       tail[0].position.y = 0; tail.forEach((seg, i) => { seg.rotation.x = (i ? .24 : .55 - .5 * sit) + .1 * Math.sin(t * 2.3 - i * .7); seg.rotation.y = (.13 + .1 * sit) * Math.sin(t * 1.9 - i * .8) - clamp(turnRate * .03, -.3, .3); });
-      const b = (t * .27 + .3) % 1; eyes.scale.y = b < .04 || pose.happy ? .12 : 1; root.updateMatrixWorld();
+      const b = (t * .27 + .3) % 1; eyes.scale.y = b < .04 || pose.happy ? .12 : 1;
+      const wild = pose.wild ?? 0; spell(wild, t); if (wild > .02) { body.rotation.z = .09 * wild * Math.sin(t * 7); body.position.y += .08 * wild * Math.abs(Math.sin(t * 6)); } else body.rotation.z = 0;
     },
   };
 }

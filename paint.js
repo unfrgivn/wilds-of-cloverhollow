@@ -26,7 +26,8 @@ function spot(c,x,y,r,color,h=r,angle=0) {
   c.fill();
 }
 
-export const shade=painted(128,c=>{
+let dusk;
+export const shade=()=>dusk??=painted(128,c=>{
   const g=c.createRadialGradient(0,0,0,0,0,1);
   g.addColorStop(0,'#9c82bc88');
   g.addColorStop(.62,'#a189c078');

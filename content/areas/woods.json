@@ -375,15 +375,17 @@
   "interactables": [
     {
       "id": "clubhouse",
+      "prop": "clubhouse",
       "knot": "clubhouse",
       "point": {
-        "x": 875,
-        "y": 520
+        "x": 612,
+        "y": 590
       },
       "prompt": "Look"
     },
     {
       "id": "knothole",
+      "prop": "oak-west",
       "knot": "oak_knothole",
       "point": {
         "x": 400,

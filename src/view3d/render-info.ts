@@ -10,7 +10,7 @@ import { storyTimeOfDay } from "../render/time-of-day";
 import {
   computeDialogueRenderInfo, type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView,
 } from "../render/view-projections";
-import type { ActorInfo } from "./actors";
+import type { ActorInfo } from "./actor-info";
 
 export type RenderInfoSources = {
   world: World; state: State; loadedArea: string; sheets: string[]; photoMode: boolean;

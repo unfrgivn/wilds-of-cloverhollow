@@ -64,6 +64,7 @@
   "interactables": [
     {
       "id": "claw-machine",
+      "prop": "claw-machine",
       "point": {
         "x": 908,
         "y": 477
@@ -73,6 +74,7 @@
     },
     {
       "id": "ticket-counter",
+      "prop": "ticket-counter",
       "point": {
         "x": 770,
         "y": 430
@@ -82,6 +84,7 @@
     },
     {
       "id": "star-racer",
+      "prop": "cabinet-rear",
       "point": {
         "x": 525,
         "y": 342
@@ -91,6 +94,7 @@
     },
     {
       "id": "skee-ball",
+      "prop": "skee-ball",
       "knot": "skee_ball",
       "point": {
         "x": 850,
@@ -100,6 +104,7 @@
     },
     {
       "id": "boop-a-mole",
+      "prop": "cabinet-left",
       "knot": "boop_a_mole",
       "point": {
         "x": 290,
@@ -109,6 +114,7 @@
     },
     {
       "id": "comet-cruise",
+      "prop": "cabinet-second",
       "knot": "comet_cruise",
       "point": {
         "x": 366,

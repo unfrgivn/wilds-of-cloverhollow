@@ -105,6 +105,7 @@
   "interactables": [
     {
       "id": "breakfast",
+      "prop": "dining-set",
       "point": {
         "x": 785,
         "y": 448
@@ -123,6 +124,7 @@
     },
     {
       "id": "island",
+      "prop": "island",
       "point": {
         "x": 500,
         "y": 552

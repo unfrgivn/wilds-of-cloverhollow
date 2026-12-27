@@ -140,6 +140,7 @@
     },
     {
       "id": "milo-cushion",
+      "prop": "cushion-stack",
       "knot": "milo_cushion",
       "point": {
         "x": 730,

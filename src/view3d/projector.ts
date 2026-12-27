@@ -7,6 +7,8 @@ import type { Area, Point } from "../core";
 export type Projector = {
   /** CSS position of a spot `lift` authored pixels above the ground, or null behind the camera. */
   toScreen: (area: Area, point: Point, lift?: number) => Point | null;
+  /** CSS position of a spot on the stage itself, kept inside the window. */
+  spotToScreen: (at: { x: number; y: number; z: number }) => Point | null;
   /** The ground under a CSS position, or null when it points at the sky. */
   toGround: (area: Area, client: Point) => Point | null;
 };
@@ -21,6 +23,16 @@ export function createProjector(camera: PerspectiveCamera): Projector {
       return {
         x: (spot.x * 0.5 + 0.5) * window.innerWidth,
         y: (0.5 - spot.y * 0.5) * window.innerHeight,
+      };
+    },
+    spotToScreen: (at) => {
+      spot.set(at.x, at.y, at.z).project(camera);
+      if (spot.z > 1) return null;
+      const keep = (value: number, low: number, high: number): number =>
+        Math.min(Math.max(value, low), high);
+      return {
+        x: keep((spot.x * 0.5 + 0.5) * window.innerWidth, 70, window.innerWidth - 70),
+        y: keep((0.5 - spot.y * 0.5) * window.innerHeight, 90, window.innerHeight - 40),
       };
     },
     toGround: (area, client) => {

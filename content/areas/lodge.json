@@ -65,6 +65,7 @@
   "interactables": [
     {
       "id": "fire",
+      "prop": "fireplace",
       "knot": "lodge_fire",
       "point": {
         "x": 880,
@@ -74,6 +75,7 @@
     },
     {
       "id": "cocoa",
+      "prop": "counter",
       "knot": "lodge_cocoa",
       "point": {
         "x": 470,
@@ -83,6 +85,7 @@
     },
     {
       "id": "guestbook",
+      "prop": "counter",
       "knot": "lodge_guestbook",
       "point": {
         "x": 620,
@@ -92,6 +95,7 @@
     },
     {
       "id": "hamster-house",
+      "prop": "hamster-house",
       "knot": "lodge_hamster",
       "point": {
         "x": 1030,

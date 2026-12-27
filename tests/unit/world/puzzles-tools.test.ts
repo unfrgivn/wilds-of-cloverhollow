@@ -1102,7 +1102,10 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
 
     // Repeatable Plaza Bulletin errand + Coral Pier fish order
     const startPlaza = makeState("plaza", "fountain", { coins: 4, snacks: 0 });
-    const b1 = runDialogueByMatcher(startPlaza, "town_errand_board", [
+    const news = runDialogueByMatcher(startPlaza, "notice_board", []).state;
+    expect(world.storyVariable(news.ink, "read_notice")).toBe(true);
+    expect(news.dialogue).toBeNull();
+    const b1 = runDialogueByMatcher(news, "notice_board", [
       /Take a Plaza Bulletin errand/i,
       /Take the Plaza Bulletin errand/i,
     ]).state;
@@ -1110,7 +1113,7 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
       /Deliver the Plaza Bulletin slip/i,
       /Collect Grandma Hazel's RSVP/i,
     ]).state;
-    const b3 = runDialogueByMatcher(b2, "town_errand_board", [
+    const b3 = runDialogueByMatcher(b2, "notice_board", [
       /Return the Plaza Bulletin slip/i,
       /Return the bulletin slip/i,
     ]).state;

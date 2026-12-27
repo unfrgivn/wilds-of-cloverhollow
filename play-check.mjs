@@ -239,11 +239,11 @@ async function travel(to) {
   }
   throw new Error(`never reached ${to}: ${trail.join(' > ')}`);
 }
-async function visitThing(id, picks) {
+async function visitThing(id, picks, heard = []) {
   await clear(); const spot = await ask('spot', id); assert.ok(spot, `${id} is present in ${(await read()).area}`);
   await go(spot.x, spot.y, async () => await ask('target') === spot.key);
   await press('Space'); await until(() => window.__cloverhollow.getState().dialogue !== null || window.__cloverhollow.getState().cutscene, null, 4000);
-  await clear(picks);
+  heard.push((await page.evaluate(() => window.__cloverhollow.getState().dialogue?.text)) ?? ''); await clear(picks);
 }
 async function calm(id) {
   await clear(); if ((await read()).critters[id] === 'calm') return;
@@ -337,6 +337,11 @@ const checks = {
     });
     say('walking', feel); assert.ok(feel.fullPaceMs < 200 && feel.stopMs < 160 && feel.driftPx < 12, 'starts and stops crisply');
 
+    // With nothing to talk to, the action key is a hop. It is only for show.
+    await visit('plaza', {x: 640, y: 850, facing: 'down'}); await page.waitForTimeout(400); const before = await read(); await page.keyboard.down('Space');
+    const height = await page.evaluate(() => new Promise(done => { let top = 0, end = performance.now() + 900; const look = () => { top = Math.max(top, window.__play3d.actors().fae.y); if (performance.now() < end) requestAnimationFrame(look); else done([+top.toFixed(2), +window.__play3d.actors().fae.y.toFixed(2)]); }; look(); }));
+    await page.keyboard.up('Space'); const after = await read(); say('hop', {height}); assert.ok(height[0] > .6 && height[1] === 0, 'Fae leaves the ground and lands'); assert.deepEqual([after.x, after.y], [before.x, before.y], 'the hop moves nothing in the game');
+
     // Spots where scenery stands right between the camera and Fae.
     const hidden = [], clearSpot = {x: 700, y: 820, facing: 'down'};
     for (let y = 340; y <= 1000 && hidden.length < 3; y += 60) for (let x = 300; x <= 1400 && hidden.length < 3; x += 110) {
@@ -345,22 +350,12 @@ const checks = {
       const s = await read(); if (s.area !== 'plaza' || s.battle) continue;
       const seen = await page.evaluate(() => window.__play3d.sight()); if (seen.hidden > .9) hidden.push({x: s.x, y: s.y, facing: 'down', by: seen.by.join()});
     }
-    const shots = async spot => {
-      await visit('plaza', spot); await page.waitForTimeout(900);
-      const at = await page.evaluate(() => { const c = document.querySelector('#app canvas').getBoundingClientRect(); return {w: c.width, h: c.height}; });
-      Object.assign(box, {x: at.w / 2 - 45, y: at.h / 2 - 60, width: 90, height: 130});
-      const png = (await page.screenshot({clip: box})).toString('base64');
-      return page.evaluate(async data => { const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode(); const c = document.createElement('canvas'); c.width = 45; c.height = 65; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 45, 65); return [...g.getImageData(0, 0, 45, 65).data]; }, png);
-    };
-    const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n += 1; return Math.round(400 * n / a.length); };
-    const spots = [clearSpot, ...hidden], cut = []; for (const spot of spots) cut.push(await shots(spot));
     const perf = {};
     for (const [area, spot] of [['bedroom'], ['kitchen'], ['plaza', clearSpot], ['park'], ['school'], ['classroom'], ['arcade']]) {
       await visit(area, spot); await page.waitForTimeout(700);
       perf[area] = await page.evaluate(() => new Promise(done => { const t = []; let last = performance.now(); const tick = now => { t.push(now - last); last = now; if (t.length < 180) requestAnimationFrame(tick); else { t.shift(); t.sort((a, b) => a - b); const d = window.__play3d.draw(); done(`median ${t[90].toFixed(1)} p95 ${t[170].toFixed(1)} ms, ${d.calls} calls, ${Math.round(d.triangles / 1000)}k tris`); } }; requestAnimationFrame(tick); }));
     }
-    await start('no-sight'); const whole = []; for (const spot of spots) whole.push(await shots(spot));
-    say('cutaway', spots.map((spot, i) => `${i ? `behind ${spot.by}` : 'in the open'} ${Math.round(spot.x)},${Math.round(spot.y)}: ${differ(cut[i], whole[i])}% of the pixels round Fae change`));
+    say('spots that still hide Fae', hidden.map(spot => `${spot.by} ${Math.round(spot.x)},${Math.round(spot.y)}`));
     say('frames', perf); assert.deepEqual(errors, []);
   },
   async chapter() {
@@ -370,6 +365,7 @@ const checks = {
     const steps = [
       ['breakfast with Mom', async () => { await travel('kitchen'); await visitThing('mom', ['Eat a pancake']); assert.equal(await flag('ate_breakfast'), true); }],
       ['notice board and hood sighting', async () => { await travel('plaza'); await visitThing('notice_board'); assert.equal(await flag('read_notice'), true); }],
+      ['errands on the notice board', async () => { const heard = []; await visitThing('notice_board', ['Step back'], heard); assert.ok(heard.some(line => line.includes('errands')), heard.join(' / ')); }],
       ['calm the Fountain Frog', () => calm('fountain-frog')],
       ['shops', async () => { for (const shop of ['cafe', 'market', 'parlor', 'playground', 'lane', 'plaza']) if (shop !== 'lane') { await travel(shop); await travel('plaza'); } }],
       ['hall pass from Nurse Holly', async () => { await travel('school'); await visitThing('nurse', ['Can I help']); assert.equal(await flag('hall_pass'), true); }],
@@ -434,8 +430,9 @@ const checks = {
           await press(code, 260); const now = await read();
           best = now.area === id ? Math.max(best, Math.hypot(now.x - from.x, now.y - from.y)) : 99;
         }
-        const look = await pixels(), info = await page.evaluate(() => ({draw: window.__play3d.draw(), actors: window.__play3d.actors()}));
+        const look = await pixels(), info = await page.evaluate(() => ({draw: window.__play3d.draw(), marks: window.__play3d.marks(), actors: window.__play3d.actors()}));
         assert.ok(best > 12, `moved only ${best.toFixed(1)}`); assert.deepEqual(errors, []);
+        assert.deepEqual(info.marks.missing, [], 'every prompt has a thing to point at');
         assert.ok(look.tones > 24 && look.spread > 8, `looks blank ${JSON.stringify(look)}`);
         report.push([id, loaded, info.draw.calls, info.draw.triangles, look.mean, look.spread, info.actors.party.length, info.actors.npcs.length].join(' '));
       } catch (error) { bad.push(`${id}: ${error.message.split('\n')[0]} ${errors[0] ?? ''}`); }

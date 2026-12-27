@@ -1,28 +1,11 @@
+import { Group } from "three";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error the story bridge is plain JavaScript with no declarations
-import { npcsIn as npcsInRaw } from "../../../story-core.js";
+import { createState, setInkVariables } from "../../../src/core";
 import { loadContent } from "../../../src/content/load";
-import { createState, setInkVariables, type State, type World } from "../../../src/core";
+import { npcsIn } from "../../../src/view3d/cast";
+import { createCrowd } from "../../../wool/players.js";
 
-type StoryNpc = { id: string; px: number; py: number; facing: string; moving: boolean };
-type HousePlace = {
-  setNpc(id: string, px: number, py: number, facing?: string): void;
-  hideNpcs?: () => void;
-};
-type SceneGroup = {
-  isGroup?: boolean;
-  visible: boolean;
-  userData: { npcId?: string };
-};
-
-const npcsIn: (world: World, state: State, areaId?: string) => StoryNpc[] = npcsInRaw;
-
-function fakeScene(): { children: SceneGroup[]; add(...objects: SceneGroup[]): void } {
-  const children: SceneGroup[] = [];
-  return { children, add(...objects) { children.push(...objects); } };
-}
-
-describe("story bridge NPC visibility", () => {
+describe("townsfolk visibility", () => {
   const content = loadContent();
   const world = content.world;
   const fixture = content.fixtures["new-game"];
@@ -50,71 +33,20 @@ describe("story bridge NPC visibility", () => {
     ]);
   });
 
-  it("starts every house NPC mesh hidden until the core reports it visible", async () => {
-    const canvasContext = new Proxy<Record<string, unknown>>(
-      {},
-      {
-        get(target, key) {
-          if (key === "createRadialGradient" || key === "createLinearGradient") {
-            return () => ({ addColorStop() {} });
-          }
-          const value: unknown = Reflect.get(target, key);
-          return value === undefined ? () => {} : value;
-        },
-        set(target, key, value: unknown) {
-          return Reflect.set(target, key, value);
-        },
-      },
-    );
-    const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
-    Object.defineProperty(globalThis, "document", {
-      configurable: true,
-      writable: true,
-      value: {
-        createElement() {
-          return { width: 0, height: 0, getContext: () => canvasContext };
-        },
-      },
-    });
-    try {
-      // @ts-expect-error the house builders are plain JavaScript with no declarations
-      const { bedroomWorld, kitchenWorld } = await import("../../../house-world.js");
-      const bedroomArea = world.areas.bedroom;
-      const kitchenArea = world.areas.kitchen;
-      if (bedroomArea === undefined || kitchenArea === undefined) {
-        throw new Error("house areas missing");
-      }
-
-      const bedroomScene = fakeScene();
-      const bedroom: HousePlace = bedroomWorld(bedroomScene, undefined, bedroomArea);
-      const bedroomNpcs = bedroomScene.children.filter(
-        (child) => child.isGroup && child.userData.npcId !== undefined,
-      );
-      expect(bedroomNpcs.map((group) => group.userData.npcId)).toEqual(["mom"]);
-      expect(bedroomNpcs.every((group) => !group.visible)).toBe(true);
-      bedroom.hideNpcs?.();
-      for (const npc of npcsIn(world, newGame, "bedroom")) {
-        bedroom.setNpc(npc.id, npc.px, npc.py, npc.facing);
-      }
-      expect(bedroomNpcs.every((group) => !group.visible)).toBe(true);
-
-      const kitchenScene = fakeScene();
-      const kitchen: HousePlace = kitchenWorld(kitchenScene, undefined, kitchenArea);
-      const kitchenNpcs = kitchenScene.children.filter(
-        (child) => child.isGroup && child.userData.npcId !== undefined,
-      );
-      expect(kitchenNpcs).toHaveLength(3);
-      expect(kitchenNpcs.every((group) => !group.visible)).toBe(true);
-      kitchen.hideNpcs?.();
-      for (const npc of npcsIn(world, newGame, "kitchen")) {
-        kitchen.setNpc(npc.id, npc.px, npc.py, npc.facing);
-      }
-      expect(
-        kitchenNpcs.filter((group) => group.visible).map((group) => group.userData.npcId),
-      ).toEqual(["mom", "oliver"]);
-    } finally {
-      if (previous === undefined) Reflect.deleteProperty(globalThis, "document");
-      else Object.defineProperty(globalThis, "document", previous);
+  it("starts every knitted townsperson hidden until the core reports them", () => {
+    const kitchen = world.areas.kitchen;
+    if (kitchen === undefined) throw new Error("kitchen missing");
+    const scene = new Group();
+    const crowd = createCrowd(scene, kitchen, (x: number, y: number) => ({ x, z: y }));
+    const shown = () => scene.children.filter((child) => child.visible)
+      .map((child) => child.userData.npcId);
+    expect(scene.children).toHaveLength(3);
+    expect(shown()).toEqual([]);
+    for (const npc of npcsIn(world, newGame, "kitchen")) {
+      crowd.setNpc(npc.id, npc.px, npc.py, npc.facing);
     }
+    expect(shown()).toEqual(["mom", "oliver"]);
+    crowd.hideNpcs();
+    expect(shown()).toEqual([]);
   });
 });

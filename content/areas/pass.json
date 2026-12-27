@@ -554,6 +554,7 @@
   "interactables": [
     {
       "id": "pass-bus-stop",
+      "prop": "bus-sign",
       "knot": "pass_bus_stop",
       "point": {
         "x": 1017,
@@ -563,6 +564,7 @@
     },
     {
       "id": "lodge-door",
+      "prop": "lodge-door",
       "knot": "lodge_door",
       "point": {
         "x": 1205,
@@ -572,6 +574,7 @@
     },
     {
       "id": "cocoa-stand",
+      "prop": "cocoa-stand",
       "knot": "cocoa_stand",
       "point": {
         "x": 930,
@@ -581,6 +584,7 @@
     },
     {
       "id": "snowman",
+      "prop": "snowman",
       "knot": "snowman",
       "point": {
         "x": 1150,
@@ -590,6 +594,7 @@
     },
     {
       "id": "pass-sign",
+      "prop": "trail-sign",
       "knot": "pass_sign",
       "point": {
         "x": 615,
@@ -599,6 +604,7 @@
     },
     {
       "id": "pass-trail-sign",
+      "prop": "signpost",
       "knot": "pass_trail_sign",
       "point": {
         "x": 1260,
@@ -637,8 +643,8 @@
       "id": "spice-pine-sugar",
       "knot": "spice_pine_sugar",
       "point": {
-        "x": 1410,
-        "y": 495
+        "x": 1050,
+        "y": 610
       },
       "prompt": "Look"
     }

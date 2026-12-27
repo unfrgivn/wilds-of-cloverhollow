@@ -380,6 +380,7 @@
   "interactables": [
     {
       "id": "sanctuary-board",
+      "prop": "bulletin-board",
       "knot": "sanctuary_board",
       "point": {
         "x": 521,
@@ -398,6 +399,7 @@
     },
     {
       "id": "sanctuary-barn",
+      "prop": "hay-barn",
       "knot": "sanctuary_barn",
       "point": {
         "x": 1185,
@@ -407,6 +409,7 @@
     },
     {
       "id": "dream-shrine",
+      "prop": "dream-shrine",
       "knot": "dream_shrine",
       "point": {
         "x": 770,

@@ -132,6 +132,7 @@
     },
     {
       "id": "jordan-firewood",
+      "prop": "firewood-basket",
       "knot": "jordan_firewood",
       "point": {
         "x": 850,

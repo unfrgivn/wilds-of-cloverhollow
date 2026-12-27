@@ -112,6 +112,7 @@
   "interactables": [
     {
       "id": "cafe-pastries",
+      "prop": "counter",
       "knot": "cafe_pastries",
       "point": {
         "x": 575,
@@ -121,6 +122,7 @@
     },
     {
       "id": "cafe-menu",
+      "prop": "counter",
       "knot": "cafe_menu",
       "point": {
         "x": 720,

@@ -111,6 +111,7 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
             typeof item.id === "string" &&
             typeof item.knot === "string" &&
             point(item.point) &&
+            (item.prop === undefined || typeof item.prop === "string") &&
             (item.prompt === "Look" ||
               item.prompt === "Play" ||
               item.prompt === "Talk" ||
@@ -183,6 +184,7 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
       knot: item.knot,
       point: { x: item.point.x, y: item.point.y },
       ...(item.roam === undefined ? {} : { roam: { radius: item.roam.radius } }),
+      ...(item.prop === undefined ? {} : { prop: item.prop }),
       prompt: item.prompt,
     })),
     critters: (value.critters ?? []).map((item) => ({

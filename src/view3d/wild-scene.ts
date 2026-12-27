@@ -1,4 +1,5 @@
-import { Color, Fog, type Group, type Object3D } from "three";
+import { Box3, type Object3D } from "three";
+import { mark } from "../../marks.js";
 import { PLAZA_SCALE } from "../../campaign-math.js";
 import { paintedPalm, paintedTree } from "../../foliage.js";
 import { paintedLand } from "../../land.js";
@@ -81,8 +82,20 @@ function fillBlockers(target: Object3D, area: Area, theme: WildTheme, at: (x: nu
   }
 }
 
+/** Things to look at that are one of the area's own props: its id, and a height. */
+const OWN_PROPS: Readonly<Record<string, readonly [string, number, number?]>> = {
+  "island-lighthouse": ["lighthouse", 1.6, 1.2], "summit-thermos": ["bench-thermos", 1.2],
+  "mist-band": ["mist-stones", 0.4], "gully-posts": ["bridge-posts", 1.4],
+  seal: ["seal-open", 2.7],
+};
+
 function landmarks(target: Object3D, area: Area, at: (x: number, y: number) => Ground): void {
   for (const { id, point } of area.interactables) {
+    const own = OWN_PROPS[id]; const prop = area.props.find((item) => item.id === own?.[0]);
+    if (own !== undefined && prop !== undefined) {
+      const { x, z: middle } = at(prop.x, prop.y);
+      mark(target, id, x, own[1], middle + (own[2] ?? 0)); continue;
+    }
     const landmark = landmarkFor(id); if (landmark === null) continue;
     const spot = at(point.x, point.y); let z = spot.z - 0.7;
     if (landmark.big === true) {
@@ -90,17 +103,9 @@ function landmarks(target: Object3D, area: Area, at: (x: number, y: number) => G
       while (back > limit && pointInArea(area, spot.x, back)) back -= 0.25;
       z = back > limit ? back - 0.9 : spot.z - 1.2;
     }
-    landmark.build(groupAt(target, spot.x, z), id);
-  }
-}
-
-/** Gives the fairies of the Enchanted Forest their wings. */
-function addWings(body: Group): void {
-  for (const side of [-1, 1]) {
-    part(body, "ball", "#dff3ff", [side * 0.34, 1.12, -0.2], [0.62, 0.9, 0.06],
-      { rz: side * -0.5, glow: 0.5, cast: false });
-    part(body, "ball", "#f6dcf4", [side * 0.28, 0.74, -0.2], [0.44, 0.56, 0.06],
-      { rz: side * 0.4, glow: 0.5, cast: false });
+    const model = groupAt(target, spot.x, z); landmark.build(model, id);
+    const top = new Box3().setFromObject(model).max.y + 0.12;
+    mark(model, id, 0, Math.min(2.7, top), 0);
   }
 }
 
@@ -127,25 +132,14 @@ export function wildBuilder(world: World): StageBuilder {
     const people = placeNpcs(target, area, Object.fromEntries(area.npcs
       .filter(({ id }) => id.startsWith("fairy-")).map(({ id }) => [id, { kid: true,
         scale: 0.62 }])));
-    for (const [id, { body }] of people.groups) if (id.startsWith("fairy-")) addWings(body);
     return {
       setNpc: people.setNpc, hideNpcs: people.hideNpcs,
-      update: (seconds) => {
-        people.update(seconds);
+      update: (seconds, player) => {
+        people.update(seconds, player);
         for (const [id, { body }] of people.groups) {
           if (id.startsWith("fairy-")) body.position.y = 0.35 + Math.sin(seconds * 2.2) * 0.12;
         }
       },
     };
   };
-}
-
-/** Hollows keep their own dim light and close air instead of the open sky. */
-export function moodFor(
-  area: Area,
-): { theme: WildTheme; fog: Fog | null; background: Color | null } {
-  const theme = wildThemeFor(area.id);
-  if (theme.fog === undefined) return { theme, fog: null, background: null };
-  const low = theme.skyLow ?? "#d9eeea";
-  return { theme, fog: new Fog(low, theme.fog[0], theme.fog[1]), background: new Color(low) };
 }

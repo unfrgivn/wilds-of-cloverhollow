@@ -68,21 +68,26 @@ export const chunkGroups: ChunkGroup[] = [
   {
     name: "scene-art",
     test: new RegExp(
-      "/(campaign-math|clay|contraptions|drawn|foliage|fountain|land|paint|rides|song-art|town|" +
-        "treats|village|watercolor)\\.js$",
+      "/(campaign-math|clay|contraptions|drawn|paint|rides|treats|village)\\.js$",
     ),
     priority: 13,
     includeDependenciesRecursively: false,
   },
   {
+    name: "scene-wool",
+    test: /\/wool\/[a-z]+\.js$/,
+    priority: 13,
+    includeDependenciesRecursively: false,
+  },
+  {
     name: "scene-cast",
-    test: /\/(chimes|critter-models|folk|frog|party|scene-kit|small-critters)\.js$/,
+    test: /\/(foliage|land|scene-kit|small-critters)\.js$/,
     priority: 13,
     includeDependenciesRecursively: false,
   },
   {
     name: "scene-town",
-    test: /\/(house-world|town-indoor)\.js$/,
+    test: /\/town-indoor\.js$/,
     priority: 13,
     includeDependenciesRecursively: false,
   },
@@ -94,7 +99,7 @@ export const chunkGroups: ChunkGroup[] = [
   },
   {
     name: "scene-wild",
-    test: /\/(nature-world|story-world)\.js$/,
+    test: /\/nature-world\.js$/,
     priority: 13,
     includeDependenciesRecursively: false,
   },

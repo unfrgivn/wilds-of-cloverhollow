@@ -1,7 +1,8 @@
 import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
-import { aimSight, tickWorld, type CameraRig } from "../../stage.js";
+import type { CameraRig } from "../../stage.js";
+import { settle, tickWool, woolOf } from "../../wool/frame.js";
 import type { ArenaView } from "../../story-arena.js";
-import type { Area, NpcLifeSnapshot, Point, State, World } from "../core";
+import type { ActionFrame, Area, NpcLifeSnapshot, Point, State, World } from "../core";
 import { cutsceneView } from "../core";
 import { isReducedMotionActive } from "../platform/reduced-motion";
 import { interpolatePoint } from "../render/camera";
@@ -15,16 +16,18 @@ import {
   computePlaygroundEntityOverrides, resolvePlaygroundVista,
 } from "../render/playground-math";
 import { createVfxTextures } from "../render/vfx-textures";
-import { resolveActivePetReaction, resolveActiveRestSpot } from "../render/view-projections";
+import {
+  isOverworldClear, resolveActivePetReaction, resolveActiveRestSpot,
+} from "../render/view-projections";
 import type { GameViewLike } from "../shell/surface";
 import type { ArenaBridge } from "./arena-bridge";
 import { createSceneCache, type AreaScene } from "./area-scene";
 import { createButterfly } from "./delights";
 import type { Guide } from "./guide";
+import { createHop } from "./hop";
 import { createPortraitSheets } from "./portrait-sheets";
 import { createProjector } from "./projector";
 import { buildRenderInfo } from "./render-info";
-import type { PaintLook } from "./render-pipeline";
 import { chatterOnScreen, noticesOnScreen, promptOnScreen } from "./screen-marks";
 import type { StageOverlay } from "./stage-overlay";
 
@@ -33,18 +36,22 @@ const REVEAL_MS = 900;
 
 export type ViewHost = {
   renderer: WebGLRenderer; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
-  arena: ArenaBridge; present: (scene: Scene, look: PaintLook) => void;
+  arena: ArenaBridge; present: (scene: Scene) => void;
   onArena: (view: ArenaView | null, state: State) => void;
   guide: Guide;
 };
-export type ThreeView = GameViewLike & { active: () => AreaScene | null };
+export type ThreeView = GameViewLike & {
+  active: () => AreaScene | null;
+  /** Fae hops when the action key has nothing else to do. It is only for show. */
+  hop: (input: ActionFrame, state: State) => void;
+};
 
 /** Draws the campaign in 3D behind the shell's unchanged DOM interface. */
 export function createThreeView(
   world: World, host: ViewHost,
 ): ThreeView {
   const { camera, overlay, rig, arena } = host;
-  const scenes = createSceneCache(world); const sheets = createPortraitSheets(world);
+  const scenes = createSceneCache(world, host.renderer); const sheets = createPortraitSheets(world);
   const projector = createProjector(camera);
   const npcLife = new NpcLifeController(world, createVfxTextures());
   let live: AreaScene | null = null; let photoMode = false; let heatmap = false;
@@ -56,7 +63,7 @@ export function createThreeView(
   const butterfly = createButterfly(); let zoom = 1; let clock = 0;
   let revealAt: number | null = null; let pull = { x: 0, y: 0 };
 
-  const sightOpen = !new URLSearchParams(window.location.search).has("no-sight");
+  const jump = createHop();
 
   const activePet = (state: State) => {
     const active = resolveActivePetReaction(pet, state);
@@ -104,7 +111,7 @@ export function createThreeView(
       rides: computePlaygroundEntityOverrides(scene.area, state, reducedMotion),
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
-      seated: resting !== null,
+      seated: resting !== null, jump: jump.height(),
     });
     drawBursts(scene, state, player, reducedMotion);
     scene.delights.draw(state, scene.actors.find, reducedMotion);
@@ -121,16 +128,15 @@ export function createThreeView(
       resting?.spot.id ?? null, resting?.elapsed ?? 0, reducedMotion);
     zoom += (wantedZoom - zoom) * blend; setZoom(zoom);
     const focus = scene.onStage(player.x + pull.x, player.y + pull.y);
-    rig.follow(camera, scene.stage, {
-      ...focus, talking: state.dialogue !== null, dt,
+    const wool = woolOf(scene.stage.scene); const cast = scene.actors.info();
+    wool.feet = scene.actors.feet(); wool.at = focus;
+    wool.focus = rig.follow(camera, scene.stage, {
+      ...focus, y: jump.height().y, dt, talking: state.dialogue !== null,
+      crowd: scene.actors.crowd(),
     });
-    const fae = scene.actors.info().fae;
-    aimSight(camera, host.renderer, fae, sightOpen ? 1 : 0);
+    jump.step(scene.stage.scene, cast.fae, dt, clock);
     host.guide.render(photoMode ? null : state, player, rig.yaw);
-    host.present(scene.stage.scene, {
-      outdoor: !scene.stage.indoor && !scene.cavern, skyLow: scene.skyLow,
-      skyTop: scene.skyTop, sunDir: scene.stage.sun,
-    });
+    host.present(scene.stage.scene);
   };
 
   const setZoom = (value: number): void => {
@@ -140,6 +146,13 @@ export function createThreeView(
 
   const view: ThreeView = {
     active: () => live, ready: sheets.ready,
+    hop: (input, state) => {
+      if (!input.confirm || state.previousInput.confirm) return;
+      if (live === null || rest !== null || !isOverworldClear(state)) return;
+      if (state.playground?.active === undefined && !view.promptView(state).visible) {
+        jump.start();
+      }
+    },
     setArea: async (area) => {
       await sheets.enter(area);
       const scene = scenes.open(area);
@@ -162,7 +175,7 @@ export function createThreeView(
       burst = { kind, at: anchor ?? null, startTick: lastTick };
     },
     resetCamera: () => {
-      rig.reset(); npcLife.clear(); pull = { x: 0, y: 0 }; zoom = 1;
+      rig.reset(); npcLife.clear(); settle(); jump.reset(); pull = { x: 0, y: 0 }; zoom = 1;
       pet = rest = hop = burst = null;
     },
     setPreviewDialogueTags: () => {}, invalidateBackdrop: () => {},
@@ -175,8 +188,10 @@ export function createThreeView(
     isGuidingButterflyActive: butterfly.isActive,
     render: (state, _width, height, _resolution, frame) => {
       const now = performance.now(); const { paused = false, alpha = 1 } = frame ?? {};
-      const dt = paused ? 0 : Math.min(0.08, Math.max(0, (now - lastMs) / 1000));
-      lastMs = now; clock += dt; tickWorld(clock); lastTick = state.tick;
+      // Paused, only stepped ticks pass, and the camera has to see them too.
+      const dt = paused ? Math.max(0, state.tick - lastTick) / 60
+        : Math.min(0.08, Math.max(0, (now - lastMs) / 1000));
+      lastMs = now; clock += dt; tickWool(clock); lastTick = state.tick;
       const reveal = revealAt === null ? 0 : Math.max(0, 1 - (now - revealAt) / REVEAL_MS);
       if (reveal === 0) revealAt = null;
       const door = fadeAlpha(state.transition, world.tunables.doorFadeTicks);
@@ -191,7 +206,7 @@ export function createThreeView(
         host.guide.render(null, state.player, 0);
         setZoom(1); host.onArena(arena.draw(world, state, camera, clock, dt), state);
         const field = arena.scene();
-        if (field !== null) host.present(field, { outdoor: !arena.indoor() });
+        if (field !== null) host.present(field);
         return;
       }
       host.onArena(null, state);
@@ -209,7 +224,8 @@ export function createThreeView(
     setNavHeatmap: (visible) => { heatmap = visible ?? !heatmap; return heatmap; },
     isNavHeatmapVisible: () => heatmap, setNavOverlayData: () => {},
     promptView: (state, touch) => promptOnScreen(world, state, projector,
-      touch ?? document.documentElement.dataset.touch === "on", rest !== null),
+      touch ?? document.documentElement.dataset.touch === "on", rest !== null,
+      live?.stage.marks),
     npcLifeInfo: () => (life() === null ? null : npcLife.renderInfo()),
     npcChatterScreen: (state, _width, _height, suppress) =>
       chatterOnScreen(world, state, projector, life()?.chatter ?? null, suppress),

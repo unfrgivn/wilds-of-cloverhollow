@@ -9865,6 +9865,31 @@
       ],
       "notice_board": [
         "ev",
+        {
+          "VAR?": "read_notice"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": "town_errand_board"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
         true,
         "/ev",
         {
@@ -9876,7 +9901,7 @@
         "^speaker: Notice board ",
         "/#",
         "#",
-        "^cam: 500, 620 ",
+        "^cam: 400, 740 ",
         "/#",
         "#",
         "^zoom: 1.06",
@@ -9916,7 +9941,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.25"
+                "->": ".^.^.^.31"
               },
               null
             ]
@@ -9938,7 +9963,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.25"
+                "->": ".^.^.^.31"
               },
               null
             ]
@@ -65847,7 +65872,7 @@
       ],
       "town_errand_board": [
         [
-          "^Cloverhollow Plaza's errand post! Flora's sprout notes and Gus's yellow ribbons flutter in the breeze. ",
+          "^Town errands, pinned up fresh! Flora's sprout notes and Gus's yellow ribbons flutter in the breeze. ",
           "#",
           "^speaker: Notice board",
           "/#",

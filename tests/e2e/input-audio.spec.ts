@@ -9,7 +9,7 @@ const cues = (page: Page): Promise<string[]> => page.evaluate(() =>
     .map((entry) => entry.cue));
 
 // No check that it is silent before: Playwright looking at the page counts as a tap.
-test("sound runs once a key is pressed, and footsteps follow the floor @smoke", async ({ page }) => {
+test("a key press starts the sound, and footsteps follow the floor @smoke", async ({ page }) => {
   await start(page, "new-game");
   await hold(page, "ArrowRight", 1);
   await expect.poll(() => sound(page)).toBe("running");

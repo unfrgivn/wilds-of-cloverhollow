@@ -1,5 +1,6 @@
 import "./skill-toast.css";
 import type { PartySkillBookSummary, SkillBookActorId, SkillScope } from "../core/skills";
+import { inArenaGame } from "./arena-words";
 import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { createPausableToastTimer } from "./toast-pause";
@@ -8,6 +9,7 @@ export const SKILL_TOAST_DURATION_MS = 4200;
 export type SkillToastEntry = {
   id: string; actorId: SkillBookActorId; actorName: string; label: string;
   unlockLevel: number; magicCost: number; scope: SkillScope; summary: string; isTier3: boolean;
+  arenaCost?: string;
 };
 export type SkillToastProgress = { learned: number; total: number };
 export type SkillToast = {
@@ -52,6 +54,7 @@ export function newlyLearnedSkillToasts(
         id: skill.id, actorId: actor.id, actorName: actor.name, label: skill.label,
         unlockLevel: skill.unlockLevel, magicCost: skill.mpCost, scope: skill.scope,
         summary: skill.summary, isTier3: total >= 5 && index === total - 1,
+        arenaCost: skill.arenaCost,
       });
     });
   }
@@ -117,7 +120,9 @@ export function createSkillToast(root: HTMLElement): SkillToast {
     } else { count.hidden = true; count.classList.remove("is-complete"); setText(count, ""); }
     setText(title, entry.isTier3 ? `${entry.label} ★` : entry.label);
     setText(owner, `${entry.actorName} · Lv ${entry.unlockLevel}`);
-    setText(mpChip, entry.magicCost > 0 ? `${entry.magicCost} MP` : "Free");
+    const arena = inArenaGame() ? entry.arenaCost : undefined;
+    scopeChip.hidden = arena !== undefined;
+    setText(mpChip, arena ?? (entry.magicCost > 0 ? `${entry.magicCost} MP` : "Free"));
     mpChip.classList.toggle("is-free", entry.magicCost <= 0);
     setText(scopeChip, formatSkillToastScope(entry.scope)); setText(summary, entry.summary);
     toast.hidden = false; timer.start(SKILL_TOAST_DURATION_MS);

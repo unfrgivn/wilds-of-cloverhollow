@@ -67,6 +67,7 @@ export type ActiveSkillView = {
 };
 
 export type MemberSkillSummary = {
+  arenaCost?: string;
   id: SkillId;
   label: string;
   kind: SkillKind;

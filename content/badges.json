@@ -51,7 +51,7 @@
       "pp": 2,
       "category": "snack",
       "accent": "#f2a885",
-      "summary": "Snacks & treats heal +1 extra leaf and +8 Calm",
+      "summary": "Snacks & treats heal and calm a little extra",
       "source": "Bon Appetit Cafe (16 coins) or Star Cinnamon errand",
       "unlock": {
         "kind": "shop",
@@ -67,7 +67,7 @@
       "pp": 2,
       "category": "defense",
       "accent": "#7ecce6",
-      "summary": "Start battle Bubbled (blocks 1 leaf); Sue's Cast refreshes it",
+      "summary": "Start each fight in a bubble; Sue's Cast blows a new one",
       "source": "Bubblegum Bay Stand (18 coins) or calm Ms. Coral",
       "unlock": {
         "kind": "shop",
@@ -83,7 +83,7 @@
       "pp": 1,
       "category": "status",
       "accent": "#b69cf0",
-      "summary": "Auto-peek feelings on turn 1 & open critter Distracted",
+      "summary": "Every fight opens with the critter Distracted",
       "source": "Jordan's Blacklight Lantern kit at Pinecone Pass",
       "unlock": {
         "kind": "variable",
@@ -97,7 +97,7 @@
       "pp": 2,
       "category": "defense",
       "accent": "#e9b44c",
-      "summary": "GREAT burst defense counters back with +10 Calm",
+      "summary": "Hopping a ring calms the critter a little",
       "source": "Calm the Grumpy Gull on Cliffside Trail",
       "unlock": {
         "kind": "sticker",
@@ -125,7 +125,7 @@
       "pp": 2,
       "category": "party",
       "accent": "#f4b170",
-      "summary": "Friends add +6 Calm; GREAT Cast/Play/Juggle apply statuses",
+      "summary": "Friends' moves calm a little more",
       "source": "Calm Mrs. Flurry at Mountain Lodge",
       "unlock": {
         "kind": "sticker",
@@ -155,7 +155,7 @@
       "pp": 2,
       "category": "tool",
       "accent": "#f08c7a",
-      "summary": "Lasso adds +10 Calm, applies Tangled, & extends Lasso First-Strike",
+      "summary": "The lasso calms more and Tangles",
       "source": "Coach Ash's Rainbow Lasso at School Gym",
       "unlock": {
         "kind": "variable",
@@ -197,7 +197,7 @@
       "pp": 3,
       "category": "sparkle",
       "accent": "#ec84a8",
-      "summary": "+25% Together! Calm; Together! & GREAT matches grant Giddy",
+      "summary": "Together! calms more; it and feelings answers bring Giddy",
       "source": "Mom's Toy Chest inside the Clubhouse",
       "unlock": {
         "kind": "variable",

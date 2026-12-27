@@ -1,4 +1,5 @@
 import type { MemberSkillsInfo } from "../core/skills";
+import { inArenaGame } from "./arena-words";
 import { element, setAttribute, setText } from "./dom";
 
 export type JournalMemberVitalsInline = {
@@ -60,7 +61,9 @@ export function renderJournalMemberSkills(
     const chip = element("span", "journal-skill-chip");
     setAttribute(chip, "role", "listitem");
     setAttribute(chip, "data-skill-kind", skill.kind);
-    const costText = skill.mpCost > 0 ? ` · ${skill.mpCost} MP` : "";
+    const arena = inArenaGame() ? skill.arenaCost : undefined;
+    const costText = arena !== undefined ? ` · ${arena}`
+      : skill.mpCost > 0 ? ` · ${skill.mpCost} MP` : "";
     setText(chip, `${skill.label}${costText}`);
     setAttribute(chip, "title", skill.summary);
     setAttribute(chip, "aria-label", `${skill.label}${costText}: ${skill.summary}`);

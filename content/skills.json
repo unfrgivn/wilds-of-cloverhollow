@@ -12,7 +12,7 @@
       "targetScope": "single",
       "answersCommand": "soothe",
       "vfxStyle": "lullaby",
-      "summary": "Warm lantern hum calms one critter and makes it Sleepy (2t).",
+      "summary": "Warm lantern hum calms one critter and makes it Sleepy.",
       "check": {
         "kind": "ring",
         "ticks": 54,
@@ -78,7 +78,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "shield",
-      "summary": "Restores party Life, Bubbles party (2t), and softens next burst.",
+      "summary": "Gives a heart back, bubbles Fae and softens the next rings.",
       "check": null,
       "healEnergy": 1,
       "partyStatus": {
@@ -102,7 +102,7 @@
       "targetScope": "all",
       "answersCommand": "soothe",
       "vfxStyle": "starlight",
-      "summary": "Four-beat starlight song calms all critters and pops a bubble.",
+      "summary": "Starlight song calms all critters and pops a ring.",
       "check": {
         "kind": "chain",
         "travelTicks": 32,
@@ -138,7 +138,7 @@
       "targetScope": "single",
       "answersCommand": "play",
       "vfxStyle": "pounce",
-      "summary": "Playful two-beat pounce; Great Distracts the critter (2t).",
+      "summary": "A playful pounce that leaves the critter Distracted.",
       "check": {
         "kind": "chain",
         "travelTicks": 34,
@@ -174,7 +174,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "purr",
-      "summary": "Restores party Life, makes party Giddy (2t), and clears Maddie's rest.",
+      "summary": "Gives a heart back and makes everyone Giddy.",
       "check": null,
       "healEnergy": 1,
       "partyStatus": {
@@ -198,7 +198,7 @@
       "targetScope": "ricochet",
       "answersCommand": "play",
       "vfxStyle": "yarn",
-      "summary": "Ricochets across critters; Great Tangles (2t), Good Tangles (1t).",
+      "summary": "A bouncing yarn ball that leaves the critter Tangled.",
       "check": {
         "kind": "spin-snag",
         "spinsNeeded": 4,
@@ -272,7 +272,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "bubble",
-      "summary": "Wraps party in cozy Bubbles (3t) and gently calms one critter.",
+      "summary": "Wraps Fae in a cozy bubble and gently calms.",
       "check": null,
       "partyStatus": {
         "id": "bubbled",
@@ -329,7 +329,7 @@
       "targetScope": "all",
       "answersCommand": "cast",
       "vfxStyle": "wave",
-      "summary": "Cool bubblegum tide calms all critters and pops a bubble.",
+      "summary": "Cool bubblegum tide calms all critters and pops a ring.",
       "check": {
         "kind": "charge",
         "waitTicks": 180,
@@ -360,7 +360,7 @@
       "targetScope": "all",
       "answersCommand": "cast",
       "vfxStyle": "net",
-      "summary": "Wide ribbon-net spin calms all; Great Tangles, Good Distracts.",
+      "summary": "A wide ribbon-net spin that calms all and Tangles.",
       "check": {
         "kind": "spin-snag",
         "spinsNeeded": 5,
@@ -400,7 +400,7 @@
       "targetScope": "single",
       "answersCommand": "juggle",
       "vfxStyle": "lob",
-      "summary": "Charged acorn toss delivers big calm and Distracts (2t).",
+      "summary": "An acorn toss that calms a lot and Distracts.",
       "check": {
         "kind": "charge",
         "waitTicks": 180,
@@ -435,7 +435,7 @@
       "targetScope": "all",
       "answersCommand": "juggle",
       "vfxStyle": "breeze",
-      "summary": "Fresh pine gust calms all critters and softens the next burst.",
+      "summary": "Fresh pine gust calms all critters and softens the next rings.",
       "check": {
         "kind": "ring",
         "ticks": 54,
@@ -464,7 +464,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "campfire",
-      "summary": "Restores +2 base Life, grants Giddy (2t), and +1 Sparkle.",
+      "summary": "Gives two hearts back, makes everyone Giddy and lights a sparkle.",
       "check": null,
       "healEnergy": 2,
       "partyStatus": {
@@ -488,7 +488,7 @@
       "targetScope": "all",
       "answersCommand": "juggle",
       "vfxStyle": "comet",
-      "summary": "Five-beat pinecone cascade calms all; Great pops a bubble.",
+      "summary": "A pinecone cascade that calms all and pops a ring.",
       "check": {
         "kind": "chain",
         "travelTicks": 32,
@@ -525,7 +525,7 @@
       "targetScope": "all",
       "answersCommand": "soothe",
       "vfxStyle": "lullaby",
-      "summary": "Golden-amber prism hum calms all critters and makes them Sleepy (2t).",
+      "summary": "Golden-amber prism hum calms all critters and makes them Sleepy.",
       "check": {
         "kind": "ring",
         "ticks": 54,
@@ -559,7 +559,7 @@
       "targetScope": "all",
       "answersCommand": "play",
       "vfxStyle": "moonbeam",
-      "summary": "Sun-warmed nap stretch calms all critters and makes them Sleepy (2t).",
+      "summary": "Sun-warmed nap stretch calms all critters and makes them Sleepy.",
       "check": {
         "kind": "ring",
         "ticks": 54,
@@ -593,7 +593,7 @@
       "targetScope": "all",
       "answersCommand": "cast",
       "vfxStyle": "bubble",
-      "summary": "Coral reef chorus calms all critters and pops a bubble.",
+      "summary": "Coral reef chorus calms all critters and pops a ring.",
       "check": {
         "kind": "ring",
         "ticks": 54,

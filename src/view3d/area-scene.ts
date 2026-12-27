@@ -33,9 +33,10 @@ export function createAreaScene(
 ): AreaScene {
   const works: MillPlace[] = []; const mill = MILL_SCENES.has(area.id);
   const built = mill || SUPPORTED.has(area.id);
+  const nameOf = (id: string): string => world.areas[id]?.name ?? id;
   const stage = mill ? buildStage(area, (target) => {
     const place = millWorld(target, area); works.push(place); return place;
-  }) : built ? buildStage(area) : buildStage(area, wildBuilder(world));
+  }, nameOf) : buildStage(area, built ? undefined : wildBuilder(world), nameOf);
   const { scene } = stage; const parent: Object3D = scene;
   const onStage = (x: number, y: number): { x: number; z: number } => stagePoint(area, x, y);
   stage.solid = scoutScene(renderer, scene, stage.box);

@@ -1043,11 +1043,6 @@ function buildSchool(scene, area, ctx) {
   if (classCut) cutawayDoor(scene, e2, classCut, 'CLASSROOM', {
     signW: 2.9, bg: '#7c6aa8', paper: '#fff4e4', ink: '#3f3358', mat: C.butter,
   });
-  const eastCut = cutFor(e10, doors, 'east-hall');
-  if (eastCut) cutawayDoor(scene, e10, eastCut, 'EAST HALL', {
-    bg: '#4f7f86', paper: '#fff4e2', ink: '#2f4f54', mat: C.mint, trim: .5,
-  });
-
   // Hero landmark: recessed oak trophy cabinet with turned pilasters, a carved
   // pediment crest and lathed brass and silver cups.
   const cabinet = props.get('cabinet');
@@ -1578,8 +1573,6 @@ function buildEastHall(scene, area, ctx) {
   if (westCut) cutawayDoor(scene, e0, westCut, 'SCHOOL', {maxWidth: 2.1, trim: .12, bg: '#4f7f86', ink: '#2f4f54', mat: C.teal, signW: 2.0});
   const gymCut = cutFor(e1, doors, 'gym-doors');
   if (gymCut) cutawayDoor(scene, e1, gymCut, 'GYM', {bg: '#b5644f', ink: '#5c3127', mat: C.coral, signW: 2.1});
-  const baseCut = cutFor(e7, doors, 'school-basement');
-  if (baseCut) cutawayDoor(scene, e7, baseCut, 'BASEMENT', {maxWidth: 2.9, trim: .5, bg: '#55646b', ink: '#2f3a3f', mat: C.slate, signW: 2.45});
   const musicCut = cutFor(e2, doors, 'music-door');
   if (musicCut) mountSign(scene, e2, musicCut.center, 2.86, 'MUSIC', {w: 2.15, h: .46, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', inset: .14});
   const artCut = cutFor(e4, doors, 'art-door');
@@ -2935,9 +2928,15 @@ function softInRig(r, color, lx, ly, lz, w, h, d, radius, ry = 0) {
 // Export: buildRoom owns floor, walls, door gaps and low trim; each builder
 // dresses its area from the same real area data; placeNpcs owns live NPCs.
 // ---------------------------------------------------------------------------
+// Doors on a side the page would otherwise leave without a wall: the corner the
+// stretch starts at and where it ends, in area pixels.
+const SIDE_DOORS = {
+  school: [{id: 'east-hall', a: [1355, 614], b: [1355, 795], width: 2.8}],
+  'east-hall': [{id: 'school-basement', a: [1385, 420], b: [1385, 748], width: 2.4, stairs: true}],
+};
 export function schoolWorld(scene, _kit, area, areaId) {
   const theme = areaId === 'east-hall' ? themeFor('school') : themeFor(areaId);
-  const room = buildRoom(scene, area, {theme, doorWidth: DOOR});
+  const room = buildRoom(scene, area, {theme, doorWidth: DOOR, sides: SIDE_DOORS[areaId], leaves: ['west'], onWall: {west: [150, 529]}});
   const builders = {
     school: buildSchool, classroom: buildClassroom, 'east-hall': buildEastHall,
     gym: buildGym, music: buildMusic, 'art-room': buildArtRoom,

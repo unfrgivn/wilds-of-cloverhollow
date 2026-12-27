@@ -34,6 +34,6 @@ export const FACING_YAW: Readonly<Record<Direction, number>>;
 export function planFor(area: Area): Ground;
 export function stagePoint(area: Area, px: number, py: number): Ground;
 export function areaPoint(area: Area, x: number, z: number): { x: number; y: number };
-export function buildStage(area: Area, build?: StageBuilder): Stage;
+export function buildStage(area: Area, build?: StageBuilder, nameOf?: (id: string) => string): Stage;
 export function disposeStage(stage: Stage): void;
 export function createCameraRig(): CameraRig;

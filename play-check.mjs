@@ -433,6 +433,7 @@ const checks = {
         const look = await pixels(), info = await page.evaluate(() => ({draw: window.__play3d.draw(), marks: window.__play3d.marks(), actors: window.__play3d.actors()}));
         assert.ok(best > 12, `moved only ${best.toFixed(1)}`); assert.deepEqual(errors, []);
         assert.deepEqual(info.marks.missing, [], 'every prompt has a thing to point at');
+        assert.deepEqual(authored(id).triggers.filter(t => !info.marks.at[`exit:${t.id}`]).map(t => t.id), [], 'every way out is drawn');
         assert.ok(look.tones > 24 && look.spread > 8, `looks blank ${JSON.stringify(look)}`);
         report.push([id, loaded, info.draw.calls, info.draw.triangles, look.mean, look.spread, info.actors.party.length, info.actors.npcs.length].join(' '));
       } catch (error) { bad.push(`${id}: ${error.message.split('\n')[0]} ${errors[0] ?? ''}`); }

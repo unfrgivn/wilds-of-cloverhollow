@@ -12,6 +12,8 @@ import {finishWool, underlay} from './wool/fleece.js';
 import {findView} from './wool/sight.js';
 import {collectMarks} from './marks.js';
 import {placeFinds} from './wool/finds.js';
+import {dressExits} from './wool/exits.js';
+import {ROOMS} from './wool/exit-plan.js';
 import {bedroom, kitchen, lie, plaza} from './wool/sets.js';
 
 // The stage every campaign page shares: which areas have a hand-built scene,
@@ -20,8 +22,7 @@ export const SCHOOL_SCENES = new Set(['school', 'classroom', 'east-hall', 'gym',
 const TOWN_INDOORS = new Set(['arcade', 'clubhouse', 'cafe', 'market', 'parlor', 'milo-house', 'rosie-cottage', 'sue-cottage', 'jordan-cabin', 'lodge']);
 const NATURE_SCENES = new Set(['park', 'lane', 'crossing', 'playground', 'field', 'hills', 'bay', 'pass', 'trail', 'woods', 'greenhouse', 'sanctuary']);
 export const SUPPORTED = new Set(['bedroom', 'kitchen', 'plaza', ...SCHOOL_SCENES, ...TOWN_INDOORS, ...NATURE_SCENES]);
-export const INDOOR = new Set(['bedroom', 'kitchen', 'greenhouse', 'mill-gearhouse', 'mill-loft', 'school-basement',
-  ...SCHOOL_SCENES, ...TOWN_INDOORS]);
+export const INDOOR = ROOMS;
 export const FACING_YAW = {down: 0, up: Math.PI, right: Math.PI / 2, left: -Math.PI / 2};
 const UP = new T.Vector3(0, 1, 0);
 
@@ -68,9 +69,12 @@ function felted(area, build) {
   if (indoor) underlay(scene, box.cx * plan.x, box.cz * plan.z);
   finishWool(scene); return {scene, place, marks};
 }
-export function buildStage(area, build) {
+// `nameOf` gives the signs their destinations.
+export function buildStage(area, build, nameOf = id => id) {
   const {scene, place, marks = collectMarks(scene)} = KNITTED[area.id] ? knit(area) : felted(area, build), plan = planFor(area), box = areaBounds(area);
   const loose = placeFinds(scene, area, stagePoint, marks);
+  dressExits(scene, area, stagePoint, nameOf, marks);
+  for (const [id, spot] of collectMarks(scene)) if (id.startsWith('exit:')) marks.set(id, spot);
   gatherLamps(scene);
   const stage = {scene, place, marks, loose, indoor: INDOOR.has(area.id), school: SCHOOL_SCENES.has(area.id), box: {left: box.minX * plan.x, right: box.maxX * plan.x, back: box.minZ * plan.z, front: box.maxZ * plan.z}, floor: area.id === 'plaza' ? lie : scene.userData.land?.height};
   claim(stage); return stage;

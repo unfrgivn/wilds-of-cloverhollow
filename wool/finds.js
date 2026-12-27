@@ -50,6 +50,15 @@ function boat(b) {
   b.add(yarn([[-.9, .62, .5], [.9, .7, .62]], .045), {color: CREAM, kind: 'yarn'}); return .95;
 }
 
+// The story calls the bus stop an NPC, for its travel knot. It stands on that
+// NPC's footprint, so the prompt and the thing it names are one.
+function busStop(b) {
+  for (const [at, size] of [[[0, .5, 0], [2.6, .2, .6]], [[0, .88, -.28], [2.6, .42, .16]]]) b.add(pillow(...size, .08, .03, .12), {color: x => Math.floor((x + 3) / .26) % 2 ? 0x5f94c8 : CREAM, kind: 'knit', at, ...FUZZ, hair: 600});
+  for (const s of [-1, 1]) b.add(yarn([[s * 1, 0, 0], [s * 1, .45, 0]], .08), {color: WOOD, kind: 'yarn'});
+  b.add(yarn([[1.9, 0, -.1], [1.9, 1.9, -.1]], .06), {color: DARK, kind: 'yarn'}); b.add(ball(.29, .29, .06, 18), {color: 0x5f94c8, at: [1.9, 2.05, -.05], ...SHORT});
+  b.add(pillow(.42, .24, .07, .05), {color: GOLD, at: [1.9, 2.07, .04]}); for (const s of [-.12, .12]) b.add(ball(.055, .055, .03), {color: 0x2b1a1c, at: [1.9 + s, 1.95, .06]});
+}
+
 const FINDS = {
   plaza: {'lullaby-plaza': {side: -1.1, make: humming}},
   park: {
@@ -70,7 +79,7 @@ const FINDS = {
   },
   hills: {
     'lookout-cache': {make: b => { b.add(pillow(.8, .46, .52, .08, .02), {color: WOOD, at: [0, .24, 0], ...SHORT}); b.add(pillow(.88, .2, .58, .09, .03), {color: 0xc78a58, at: [0, .52, 0], ...SHORT}); b.add(ball(.08), {color: GOLD, at: [0, .42, .3]}); tuft(b, -.62, .1, 0x7fae58); return .85; }},
-    'hills-gem': {make: burrow(0x7fc47a)},
+    'hills-gem': {side: -1.2, make: burrow(0x7fc47a)},
     'taco-flyer': {make: b => { post(b, 0, 1.1); b.add(pillow(.62, .78, .05, .02), {color: CREAM, at: [0, 1.15, .1], turn: [0, 0, .07]}); b.add(ball(.2, .13, .05), {color: GOLD, at: [0, 1.12, .15]}); b.add(yarn([[-.17, 1.17, .18], [0, 1.27, .18], [.17, 1.17, .18]], .04), {color: 0x6f9a4e, kind: 'yarn'}); return 1.7; }},
   },
   bay: {
@@ -106,6 +115,12 @@ export function placeFinds(scene, area, onStage, marks) {
     const px = x + (find.side ?? (tall ? 0 : 1.05)), z = near - (tall ? .75 : .3), y = scene.userData.land?.height?.(px, z) ?? 0; group.position.set(px, y, z); scene.add(group); fixed.mesh(group);
     if (find.gone) { const held = new T.Group(); group.add(held); taken.mesh(held); loose.push({gone: find.gone, held}); }
     marks.set(id, {x: px, y: y + top, z});
+  }
+  const stop = area.npcs?.find(npc => npc.id === 'bus-stop');
+  if (stop) {
+    const [a, , c] = stop.footprint, {x, z} = onStage(area, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2), b = new Batch(), group = new T.Group(), y = scene.userData.land?.height?.(x, z) ?? 0;
+    busStop(b); group.position.set(x, y, z); scene.add(group); b.mesh(group);
+    marks.set('npc:bus-stop', {x: x + 1.9, y: y + 2.5, z});
   }
   return loose;
 }

@@ -20877,3 +20877,12 @@ Sound follow-ups from Milestone 37:
 - Assumptions: speech cards and HUD stay cream paper, as in the rest of the wool game;
   the eleven `build-*` scripts for the old paintings were deleted and their recipes
   marked superseded.
+
+## Milestone 666: Doors, Paths and the Bus Stop **Status:** ✅ Completed (2026-12-27)
+- `wool/exit-plan.js` decides how every exit in the game looks from where it leads, and
+  `wool/exits.js` sews it: signposted paths outdoors, whole houses, and indoor doors set
+  in walls. The floating arches are gone. `play-check.mjs areas` fails on an undrawn exit.
+- The bus stop is a bench and sign, not a person. Flora, Sammy and Bram stand clear of
+  the scenery that swallowed them.
+- Assumption: level data (triggers, outlines, spawn points) stays as it was; only what is
+  drawn moved.

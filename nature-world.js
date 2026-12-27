@@ -16,6 +16,7 @@ import {tau} from './paint.js';
 import {paintedBush, paintedPalm, sprigs} from './foliage.js';
 import {part, stand} from './clay.js';
 import {mark} from './marks.js';
+import {exitPlan} from './wool/exit-plan.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -55,7 +56,8 @@ function modelFor(area) {
     ...spawnPts.map(s => ({x: s.x, z: s.z, r: 2.3, kind: 'spawn'})),
     ...interactPts.map(i => ({x: i.x, z: i.z, r: 1.5, kind: 'interact', id: i.id})),
   ];
-  return {area, walkPoly, bounds: {...b, cx: b.cx, cz: b.cz}, triggers, spawnPts, interactPts, props, solid, keeps};
+  const houses = triggers.filter(t => exitPlan(area.id, t).draw === 'facade');
+  return {area, walkPoly, bounds: {...b, cx: b.cx, cz: b.cz}, triggers, houses, spawnPts, interactPts, props, solid, keeps};
 }
 function insideSolid(model, x, z) {
   for (const poly of model.solid) if (insidePoly(poly, x, z)) return true;
@@ -87,8 +89,12 @@ function clearOf(model, x, z, rad = .35, opts = {}) {
   }
   return true;
 }
+// Nothing tall stands between the camera and the house a way in belongs to.
+function veils(model, x, z) {
+  return model.houses.some(t => Math.abs(x - t.cx) < 6 && z > t.cz - 1 && z < t.cz + 13);
+}
 function tallOk(model, x, z, rad = .5) {
-  if (!clearOf(model, x, z, rad)) return false;
+  if (!clearOf(model, x, z, rad) || veils(model, x, z)) return false;
   const b = model.bounds;
   const north = z <= b.cz - b.d * .04;
   const lateral = x <= b.minX - 4.4 || x >= b.maxX + 4.4;
@@ -328,51 +334,6 @@ function samplesInFp(fp, spacing, seed, opts = {}) {
   if (!out.length && fp.polygons.some(poly => insidePoly(poly, fp.cx, fp.cz))) out.push({x: fp.cx, z: fp.cz});
   return out;
 }
-function exitGate(scene, model, t, opts = {}) {
-  if (!t) return false;
-  const horizontal = t.w >= t.d;
-  const span = Math.max(t.w, t.d);
-  if (span > 8.5) return false;
-  const half = span / 2;
-  const b = model.bounds;
-  let nx = t.cx - b.cx, nz = t.cz - b.cz;
-  const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
-  const tx = horizontal ? 1 : 0, tz = horizontal ? 0 : 1;
-  const gap = half + .55;
-  const posts = [];
-  for (const s of [-1, 1]) {
-    for (const push of [.55, .85, 1.25, 1.7, 2.2]) {
-      const px = t.cx + tx * gap * s + nx * push, pz = t.cz + tz * gap * s + nz * push;
-      if (!clearOf(model, px, pz, .32, {ignoreDoor: t.id})) continue;
-      posts.push({x: px, z: pz}); break;
-    }
-  }
-  if (posts.length < 2) return false;
-  const wood = opts.wood ?? 0x9d7455, cap = opts.cap ?? 0xf2e2c2, stone = opts.stone ?? 0xc9b8a2;
-  for (const p of posts) {
-    soft(scene, stone, p.x, .17, p.z, .48, .34, .48, .13, 0, false);
-    soft(scene, wood, p.x, 1.34, p.z, .2, 2.08, .2, .07);
-    soft(scene, cap, p.x, 2.45, p.z, .36, .11, .36, .05, 0, false);
-    ball(scene, 0xffe3a6, p.x, 2.66, p.z, .16, .2, .16, false);
-    flatGlow(scene, p.x, p.z, .75, .75, 0xffdc95, .1);
-  }
-  const south = nz > .15;
-  if (!south) {
-    const a = posts[0], c = posts[1];
-    const dx = c.x - a.x, dz = c.z - a.z, len = Math.hypot(dx, dz);
-    const mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(dx, dz);
-    soft(scene, wood, mx, 2.72, mz, .17, .18, len + .16, .07, ry);
-    soft(scene, cap, mx, 2.87, mz, .25, .1, len + .36, .05, ry, false);
-    rod(scene, 0x8f6a50, mx, 2.56, mz, .025, .26, .03, false);
-    ball(scene, 0xffe2a2, mx, 2.4, mz, .13, .17, .13, false);
-    for (let k = -2; k <= 2; k++) {
-      const u = .5 + k / 6;
-      const px = a.x + dx * u, pz = a.z + dz * u;
-      ball(scene, k % 2 ? 0xffd06e : 0xffa1b2, px, 2.97, pz, .055, .075, .055, false);
-    }
-  }
-  return true;
-}
 // A sign board carried by two side posts so no post ever splits the lettering.
 function postedSign(scene, text, x, y, z, ry = 0, o = {}) {
   const {post = true, w = 2.45, h = .78, ...rest} = o;
@@ -388,12 +349,6 @@ function postedSign(scene, text, x, y, z, ry = 0, o = {}) {
     }
   }
 }
-function addGates(scene, model, opts = {}) {
-  const built = [];
-  for (const t of model.triggers) if (exitGate(scene, model, t, opts)) built.push(t);
-  return built;
-}
-
 // ---------------------------------------------------------------------------
 // Layered natural props: palms, willows, oaks, boulders, logs, reeds, ferns.
 // ---------------------------------------------------------------------------
@@ -509,6 +464,7 @@ function pinesInFp(scene, fp, seed = 1, opts = {}) {
   const list = pts.length ? pts : [{x: fp.cx, z: fp.cz}];
   const r = rng(seed * 7 + 4);
   list.forEach((pt, i) => {
+    if (opts.model && veils(opts.model, pt.x, pt.z)) return;
     const s = (opts.min ?? .88) + r() * (opts.vary ?? .28);
     pine(scene, pt.x, pt.z, s);
     if (opts.snow !== false && i % 3 === 0) {
@@ -831,7 +787,6 @@ function parkWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .68, pinkEvery: 3, rockColor: 0xbcae9e});
   northBelt(scene, model, {seed: 12, pinkEvery: 3});
-  addGates(scene, model);
   warmLight(scene, bounds.cx + 2, bounds.cz - 1, {intensity: 2.4, distance: 20, y: 3.2});
   return {...npc, bounds, theme: themeFor('park'), update(t) { npc.update(t); }};
 }
@@ -910,7 +865,6 @@ function laneWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .5, pinkEvery: 4, rockColor: 0xb6a797});
   northBelt(scene, model, {seed: 14, pinkEvery: 3});
-  addGates(scene, model);
   warmLight(scene, 0, 2.2, {intensity: 2.2, distance: 22, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -963,7 +917,6 @@ function crossingWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .5, trees: false, waterEdge: true, rockColor: 0xbcaf9f});
   northBelt(scene, model, {seed: 19, pinkEvery: 4});
-  addGates(scene, model);
   warmLight(scene, 0, 2.2, {intensity: 2.2, distance: 22, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -1046,7 +999,6 @@ function playgroundWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .62, trees: false, pinkEvery: 2, rockColor: 0xbcae9e});
   northBelt(scene, model, {seed: 17, pinkEvery: 2});
-  addGates(scene, model);
   warmLight(scene, bounds.cx, bounds.cz, {intensity: 2.2, distance: 20, y: 3.4});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -1204,7 +1156,7 @@ function fieldWorld(scene, area) {
     const p = findOutside(model, x0, z0, dx, dz, 2.0, .6);
     if (p && tallOk(model, p.x, p.z, .6)) tree(scene, p.x, p.z, 1.0 + ((x0 * 3) % 2) * .12, false, x0);
   }
-  const fs = findOutside(model, cx - 5, bounds.minZ + .4, -.3, -1, 1.25, .8);
+  const fs = findOutside(model, cx + 1, bounds.minZ + .4, 0, -1, 1.25, .8);
   if (fs) postedSign(scene, 'Playing Field', fs.x, 1.34, fs.z, 0, {w: 2.2, h: .64, bg: '#6f9b6b', ink: '#35534e'});
   for (const [lx, lz, dx, dz] of [[-14, -5.2, 0, -1], [-4, 10.2, 0, 1], [8, 10.8, 0, 1], [-18, 3.2, -1, 0]]) {
     const p = findOutside(model, lx, lz, dx, dz, 1.2, .36);
@@ -1216,7 +1168,6 @@ function fieldWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .32, trees: false, rockColor: 0xaaa19a});
   northBelt(scene, model, {seed: 21, pinkEvery: 4});
-  addGates(scene, model);
   warmLight(scene, 3, 2.4, {intensity: 2.2, distance: 22, y: 3.4});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -1349,7 +1300,6 @@ function hillsWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .46, trees: true, pinkEvery: 0, rockColor: 0xb8a99b});
   northBelt(scene, model, {seed: 25, pinkEvery: 0});
-  addGates(scene, model);
   if (tp) warmLight(scene, tp.x, tp.z + 1.4, {intensity: 2.6, distance: 16, y: 2.6});
   else warmLight(scene, 0, 2.2, {intensity: 2.2, distance: 20, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
@@ -1486,7 +1436,6 @@ function bayWorld(scene, area) {
     if (p) flowerBox(scene, p.x, p.z, 1.8, .58, seed + 30 + s);
   }
   edgeDecor(scene, model, {seed, density: .36, trees: false, waterEdge: true, rockColor: 0xc9b69f});
-  addGates(scene, model);
   warmLight(scene, -6, 2.2, {intensity: 2.2, distance: 22, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -1613,7 +1562,7 @@ function passWorld(scene, area) {
     const id = e.id, x = fp.cx, z = fp.cz;
     if (id.includes('pine') || id === 'forest-left' || id === 'pines-bus' || id === 'pines-east' || id === 'pines-north') {
       const south = z > bounds.cz + 1.5;
-      pinesInFp(scene, fp, seed + hash(e.pid) % 11, {spacing: south ? 2.0 : 1.85, min: south ? .72 : .86, vary: south ? .16 : .3});
+      pinesInFp(scene, fp, seed + hash(e.pid) % 11, {spacing: south ? 2.0 : 1.85, min: south ? .72 : .86, vary: south ? .16 : .3, model});
     } else if (id.includes('cairn')) {
       cairn(scene, fp, seed + hash(e.pid) % 7);
     } else if (id === 'lodge' || id === 'lodge-door') {
@@ -1661,7 +1610,6 @@ function passWorld(scene, area) {
     const p = findOutside(model, lx, lz, dx, dz, 1.2, .36);
     if (p) lampPost(scene, p.x, p.z, 2.7, 0x596273);
   }
-  addGates(scene, model, {wood: 0x8f6f58, cap: 0xf6f8fa, stone: 0xbac4ca});
   if (lodgeFp) warmLight(scene, lodgeFp.cx, lodgeFp.maxZ + .8, {intensity: 2.8, distance: 18, y: 2.6});
   else warmLight(scene, 0, 2.2, {intensity: 2.2, distance: 20, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
@@ -1919,7 +1867,6 @@ function trailWorld(scene, area) {
   if (tl) postedSign(scene, 'Cliffside Trail', tl.x, 1.28, tl.z, .2, {w: 2.2, h: .62, bg: '#9d8266', ink: '#4e3c33'});
   edgeDecor(scene, model, {seed, density: .36, trees: true, pines: true, pinkEvery: 0, rockColor: 0xbca38e});
   northBelt(scene, model, {seed: 41, pinkEvery: 0, pines: true, margin: 12});
-  addGates(scene, model);
   warmLight(scene, 0, 2.2, {intensity: 2.2, distance: 22, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -2023,7 +1970,6 @@ function woodsWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .42, trees: true, pines: true, pinkEvery: 7, rockColor: 0x9c988b});
   northBelt(scene, model, {seed: 63, pinkEvery: 8, pines: true});
-  addGates(scene, model, {wood: 0x8c6a50, cap: 0xe6d4b2, stone: 0xa89e8c});
   warmLight(scene, bounds.cx - 3, 2.4, {intensity: 2.4, distance: 22, y: 3.2, color: 0xffdda8});
   return {...npc, bounds, theme, update(t) {
     npc.update(t);
@@ -2200,7 +2146,6 @@ function greenhouseWorld(scene, area) {
     if (p) lampPost(scene, p.x, p.z, 2.55, 0x6f7f78);
   }
   northBelt(scene, model, {seed: 27, pinkEvery: 2, margin: 10});
-  addGates(scene, model, {wood: 0xe3d2b4, cap: 0x7d9d7d, stone: 0xc7b79f});
   warmLight(scene, bounds.cx, 2.6, {intensity: 2.6, distance: 18, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
@@ -2384,7 +2329,6 @@ function sanctuaryWorld(scene, area) {
   if (ss) postedSign(scene, 'Wildlife Sanctuary', ss.x, 1.3, ss.z, .2, {w: 2.6, h: .68, bg: '#6e9a72', ink: '#35524a'});
   edgeDecor(scene, model, {seed, density: .52, trees: true, pinkEvery: 0, rockColor: 0xbfb19e});
   northBelt(scene, model, {seed: 29, pinkEvery: 0});
-  addGates(scene, model, {wood: 0x9d7c58, cap: 0xf4e7c8, stone: 0xc9b8a2});
   warmLight(scene, -2, 2.4, {intensity: 2.4, distance: 22, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }

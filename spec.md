@@ -178,6 +178,18 @@ Townsfolk, human critters, Fae and Maddie are dolls (`wool/cast.js`,
 `wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
 pompoms, and every species keeps its own model with no fallback.
 
+**Every way out stands for where it goes.** `wool/exit-plan.js` decides it for each
+trigger from the destination, with no fallback, and `wool/exits.js` sews it. Outdoors a
+worn path runs between two landmarks (gate posts, woods, snow, shore and so on) under a
+named signpost. Where the way leads into a house, the whole house stands behind the
+trigger, built to suit its destination (glasshouse, brick gym, snow cabin, coloured
+cottages), and no tall tree is planted in front of it. Indoors a door, stair or ladder
+hatch is set into the room: a side door sits flush in a stretch of side wall that starts
+at the back wall's corner, with its name hung beside it. The one exception is the mill
+loft's stair door, which stands in its own short wall. Each scene tags an exit
+`exit:<trigger>`, and `node play-check.mjs <url> areas` fails on an untagged one. The
+`bus-stop` NPC entry is drawn as a bench and stop sign, never as a person.
+
 **Scenery never folds, fades or cuts away near Fae.** When an area opens,
 `wool/sight.js` maps where its scenery stands, and the camera steps aside,
 climbs, ducks or comes closer to keep her in view. When the action key has

@@ -163,7 +163,7 @@ export function plaza() {
   const grass = new Batch(); lawn(grass, [-44, 44, -34, 34], .32, lie, bare, {hair: 190, near: (x, z) => x > -27 && x < 27 && z > -17 && z < 17}); split(scene, grass, 4.5);
 
   const shop = o => { const b = new Batch(); cottage(b, o); b.mesh(scene); };
-  shop({x: -14.7, z: -3.35, w: 7.2, d: 6, h: 3.9, wall: LINEN, roof: CORAL, doorColor: TEAL, sign: 'clover', windows: [[-2.3, 1.75, 1.3, 1.3], [2.3, 1.75, 1.3, 1.3]], tall: 3.1});
+  shop({x: -15.3, z: -3.35, w: 6, d: 6, h: 3.9, wall: LINEN, roof: CORAL, doorAt: .6, doorColor: TEAL, sign: 'clover', windows: [[-1.9, 1.75, 1.3, 1.3], [1.9, 1.75, 1.3, 1.3]], tall: 3.1});
   shop({x: -6.2, z: -7.75, w: 6.1, d: 5.2, wall: 0xa9c79a, roof: 0xe0842e, doorAt: 1.33, doorColor: 0xc94732, sign: 'apple', awning: [-1.35, 3, 0x5f9a48], windows: [[-1.35, 1.65, 2, 1.25]]});
   shop({x: .25, z: -7.75, w: 5, d: 5.2, h: 3.7, wall: 0xf0b3b0, roof: 0x8f79bd, doorAt: 1.15, doorColor: 0x5f94c8, sign: 'cone', awning: [-1.1, 2.3, 0xe95c64], windows: [[-1.1, 1.65, 1.6, 1.25]]});
   shop({x: 7.2, z: -6.55, w: 7, d: 6, h: 3.8, wall: 0xf3cf86, roof: 0x3f8f98, doorAt: -2.4, doorColor: 0x7a4fb0, sign: 'bread', awning: [1.2, 4, 0xf8aa27], windows: [[.3, 1.65, 1.6, 1.3], [2.3, 1.65, 1.6, 1.3]], tall: 2.9});
@@ -192,14 +192,13 @@ export function plaza() {
   const lamps = [[600, 560], [1190, 560], [235, 900], [1240, 930], [860, 380], [1330, 510]].map(([x, y]) => { const [a, c] = P(x, y); return lantern(props, a, c); });
   bunting(props, [lamps[4].x, 2.7, lamps[4].z], [lamps[0].x, 2.7, lamps[0].z]); bunting(props, [lamps[4].x, 2.7, lamps[4].z], [lamps[1].x, 2.7, lamps[1].z]);
   { const [x, z] = P(396, 763); ((b) => b.within({at: [x, 0, z], turn: [0, .45, 0]}, () => { for (const s of [-1, 1]) b.add(yarn([[s * 1.6, 0, 0], [s * 1.6, 2.2, 0]], .11), {color: WOOD, kind: 'yarn'}); b.add(pillow(3.3, 1.45, .2, .1, .03), {color: 0xc78a58, at: [0, 1.4, 0], ...SHORT}); b.add(spin([[.02, .5], [.5, .25], [2.05, 0], [1.9, -.05]], {detail: 24, oval: .28}), {color: CORAL, kind: 'knit', at: [0, 2.15, 0], ...FUZZ, hair: 400}); [[-1.1, 1.6, 0xfff1cf], [-.35, 1.25, 0xf2b8b0], [.4, 1.62, 0xbfe0d8], [1.1, 1.3, 0xf7df9a]].forEach(([px, py, c], i) => { b.add(pillow(.58, .66, .05, .02, .01), {color: c, at: [px, py, .14], turn: [0, 0, (i % 2 - .5) * .16]}); b.add(ball(.05), {color: CORAL, at: [px, py + .28, .19]}); }); }))(props); }
-  { const [x, z] = P(880, 914); ((b) => b.within({at: [x, 0, z]}, () => { for (const [at, size] of [[[0, .5, 0], [2.6, .2, .6]], [[0, .88, -.28], [2.6, .42, .16]]]) b.add(pillow(...size, .08, .03, .12), {color: x => Math.floor((x + 3) / .26) % 2 ? 0x5f94c8 : CREAM, kind: 'knit', at, ...FUZZ, hair: 600}); for (const s of [-1, 1]) b.add(yarn([[s * 1, 0, 0], [s * 1, .45, 0]], .08), {color: WOOD, kind: 'yarn'}); b.add(yarn([[1.9, 0, -.1], [1.9, 1.9, -.1]], .06), {color: DARKWOOD, kind: 'yarn'}); b.add(ball(.29, .29, .06, 18), {color: 0x5f94c8, at: [1.9, 2.05, -.05], ...SHORT}); b.add(pillow(.42, .24, .07, .05), {color: GOLD, at: [1.9, 2.07, .04]}); for (const s of [-.12, .12]) b.add(ball(.055, .055, .03), {color: INKY, at: [1.9 + s, 1.95, .06]}); }))(props); }
   for (const [x, y, s] of [[680, 985, 1], [1085, 985, -1]]) { const [a, c] = P(x, y); props.within({at: [a, 0, c], turn: [0, -s * .16, 0]}, () => { props.add(pillow(4.3, .55, 1.25, .2, .03), {color: 0xd98a5a, kind: 'knit', uv: .7, at: [0, .28, 0], ...FUZZ, hair: 420}); props.add(yarn([[-2.05, .55, -.5], [2.05, .55, -.5], [2.05, .55, .5], [-2.05, .55, .5]], .09, {closed: true, tension: .15}), {color: CREAM, kind: 'yarn'}); for (let i = 0; i < 11; i++) props.add(ball(.3, .17, .36, 12), {color: [0x4f8450, 0x73994e, 0x3f7250][i % 3], at: [-1.75 + i * .35, .58, (i % 2 - .5) * .3], hair: 500, len: .09, wide: .007}); }); }
   for (const [x, y, w] of [[500, 1035, 1.6], [1265, 1035, 1.6], [845, 1068, .8], [915, 1068, .8], [1690, 710, .9], [165, 720, 1], [1590, 330, 1.3], [350, 640, .8]]) { const [a, c] = P(x, y); bush(props, a, c, w); }
   // Shop counters are the windows under the awnings.
   mark(scene, 'grocery', -7.55, 2.45, -4.6); mark(scene, 'ice-cream', -.85, 2.45, -4.6); mark(scene, 'bakery', 8.4, 2.45, -3); mark(scene, 'fountain', fx, 2.6, fz);
   { const [x, z] = P(396, 763); mark(scene, 'notice_board', x, 2.5, z); }
   props.mesh(scene);
-  const woods = [[165, 860, 4.2], [1578, 456, 3.4], [1612, 852, 3.8]].map(([x, y, h]) => [...P(x, y), h]).concat([[-10.6, -12.5, 4.6], [-22.5, -9, 5], [21.5, -9, 4.6], [3.4, -14.5, 5], [-24, 3, 4.4], [24, 3, 4.6], [11.5, -14.8, 4.8], [-17, -15.5, 5], [24.5, 10, 4], [-25, 11, 4.2]]);
+  const woods = [[165, 860, 4.2], [1578, 340, 3.4], [1885, 880, 3.8]].map(([x, y, h]) => [...P(x, y), h]).concat([[-10.6, -12.5, 4.6], [-22.5, -9, 5], [21.5, -9, 4.6], [3.4, -14.5, 5], [-24, 3, 4.4], [24, 3, 4.6], [11.5, -14.8, 4.8], [-17, -15.5, 5], [24.5, 10, 4], [-25, 11, 4.2]]);
   woods.forEach(([x, z, h], i) => { const b = new Batch(); tree(b, x, z, h, [[0x5f8f4e, 0x86a552, 0x3f7250], [0xe08a4a, 0xf0b050, 0xb85a3a], [0x4f8a7a, 0x6fa88a, 0x356a68]][i % 3], lie(x, z)); b.mesh(scene); });
   const far = new Batch(); hills(far, [[-30, -46, 22, 15, 0x2f6a66], [4, -58, 30, 19, 0x24565e], [36, -48, 24, 15, 0x2c625f], [-62, -40, 26, 17, 0x1f4c58], [66, -36, 26, 16, 0x1f4c58], [-58, 4, 20, 9, 0x2f6a66], [60, 8, 20, 9, 0x2f6a66]]); far.mesh(scene, {cast: false});
 
@@ -221,7 +220,7 @@ function quiltColor(MAT, RINGS, quilt, x, z) {
 }
 
 // ---------- rooms ----------
-function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM}) {
+function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM, doors = {}}) {
   const set = stage(area, true), {scene} = set, [bl, br, fr, fl] = corners.map(([x, y]) => spot(area, x, y)), back = Math.min(bl.z, br.z) - .55, front = fr.z + .7; reseed(area.length * 13);
   bl.z = br.z = back; fl.z = fr.z = front; bl.x -= .3; br.x += .3; fl.x -= .3; fr.x += .3;
   const base = new Batch(), wide = fr.x - fl.x, deep = front - back;
@@ -230,13 +229,36 @@ function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM}) {
   base.add(yarn([[fl.x, -.05, front], [fr.x, -.05, front]], .17), {color: trim, kind: 'yarn', ...FUZZ, hair: 500});
   base.add(surface(40, 40, (a, v, out) => { const r = v * 46, th = a * TAU; out.set((fl.x + fr.x) / 2 + Math.sin(th) * r, -1.1 - .5 * Math.sin(r * .3 + th * 3), back + deep / 2 + Math.cos(th) * r); }, (a, v, p) => [p.x / TILE, p.z / TILE], {flip: true}), {kind: 'hill', uv: .5, color: 0x24565e});
   base.mesh(scene, {cast: false});
-  const wallAt = (a, c, cast) => { const long = Math.hypot(c.x - a.x, c.z - a.z), b = new Batch(); b.within({at: [(a.x + c.x) / 2, 0, (a.z + c.z) / 2], turn: [0, Math.atan2(-(c.z - a.z), c.x - a.x), 0]}, () => {
-    b.add(pillow(long + .3, height, .36, .16, 0, .35), {color: (x, y) => y + height / 2 < 1.15 ? dado : typeof wall === 'function' ? wall(x, y) : wall, at: [0, height / 2, -.18], ...FUZZ, hair: 220, len: .06, open: (x, y) => clamp(.55 + (y + height / 2) * .35, 0, 1) * clamp(.5 + (long / 2 - Math.abs(x)) * .5, .5, 1)});
-    b.add(yarn([[-long / 2, 1.16, .04], [long / 2, 1.16, .04]], .06), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[-long / 2, .06, .05], [long / 2, .06, .05]], .09), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[-long / 2 - .1, height, -.15], [long / 2 + .1, height, -.15]], .13), {color: trim, kind: 'yarn', ...FUZZ, hair: 500});
+  // A side wall with a door is cut round it: `door` says where along the wall.
+  const wallAt = (a, c, cast, door) => { const long = Math.hypot(c.x - a.x, c.z - a.z), b = new Batch(); b.within({at: [(a.x + c.x) / 2, 0, (a.z + c.z) / 2], turn: [0, Math.atan2(-(c.z - a.z), c.x - a.x), 0]}, () => {
+    const mid = door ? ((door.z - a.z) / (c.z - a.z) - .5) * long : 0, lo = door ? mid - door.w / 2 : 0, hi = door ? mid + door.w / 2 : 0, end = long / 2 + .15;
+    const slab = (x0, x1, y0, y1) => b.add(pillow(x1 - x0, y1 - y0, .36, .16, 0, .35), {color: (x, y) => y + (y0 + y1) / 2 < 1.15 ? dado : typeof wall === 'function' ? wall(x + (x0 + x1) / 2, y) : wall, at: [(x0 + x1) / 2, (y0 + y1) / 2, -.18], ...FUZZ, hair: 220, len: .06, open: (x, y) => clamp(.55 + (y + (y0 + y1) / 2) * .35, 0, 1) * clamp(.5 + (long / 2 - Math.abs(x + (x0 + x1) / 2)) * .5, .5, 1)});
+    for (const [x0, x1] of door ? [[-end, lo], [hi, end]] : [[-end, end]]) slab(x0, x1, 0, height);
+    if (door) { slab(lo - .1, hi + .1, door.h, height); doorway(b, mid, door); }
+    for (const [x0, x1] of door ? [[-long / 2, lo - .1], [hi + .1, long / 2]] : [[-long / 2, long / 2]]) { b.add(yarn([[x0, 1.16, .04], [x1, 1.16, .04]], .06), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[x0, .06, .05], [x1, .06, .05]], .09), {color: trim, kind: 'yarn', ...SHORT}); }
+    b.add(yarn([[-long / 2 - .1, height, -.15], [long / 2 + .1, height, -.15]], .13), {color: trim, kind: 'yarn', ...FUZZ, hair: 500});
   }); b.mesh(scene, {cast}); };
-  wallAt(bl, br, false); wallAt(fl, bl, false); wallAt(br, fr, false);
+  // Its jamb mark is on the wall's face at the end nearer the back, where the sign hangs.
+  const hinge = (a, c, door) => { const t = (door.z - door.w / 2 - a.z) / (c.z - a.z); mark(scene, `jamb:${door.id}`, a.x + (c.x - a.x) * t, door.h + .38, door.z - door.w / 2); };
+  wallAt(bl, br, false); wallAt(fl, bl, false, doors.left); wallAt(br, fr, false, doors.right);
+  if (doors.left) hinge(fl, bl, doors.left); if (doors.right) hinge(br, fr, doors.right);
   set.box = {left: fl.x, right: fr.x, back, front, center: (fl.x + fr.x) / 2};
   return set;
+}
+// A door set in the wall's own plane (z = 0 is its face): frame, then a shut leaf,
+// or a stair climbing away through the opening.
+function doorway(b, x, {w, h, stairs}) {
+  b.add(yarn([[x - w / 2, 0, .03], [x - w / 2 - .01, h * .9, .03], [x - w * .4, h, .03], [x + w * .4, h, .03], [x + w / 2 + .01, h * .9, .03], [x + w / 2, 0, .03]], .11, {tension: .3}), {color: WOOD, kind: 'yarn', ...SHORT});
+  if (stairs) {
+    b.add(pillow(w + 2.4, h + .1, .1, .03, 0), {color: 0x35262c, at: [x, h / 2, -1.3], ...SHORT});
+    for (const s of [-1, 1]) b.add(pillow(.1, h + .1, 1.3, .03, 0), {color: 0x35262c, at: [x + s * (w / 2 + .06), h / 2, -.68], ...SHORT});
+    for (let i = 0; i < 5; i++) b.add(pillow(w - .2, .2, .26, .05), {color: blend(0xe0b078, 0x5a3c3c, i / 5), at: [x, .1 + i * .28, -.08 - i * .19], ...SHORT});
+  } else {
+    b.add(pillow(w - .06, h - .04, .1, .04, .01), {color: CORAL, at: [x, h / 2, -.07], ...FUZZ, hair: 600});
+    b.add(ball(.24, .24, .05, 16), {color: 0xffb95a, kind: 'glow', at: [x, h * .72, -.02]}); b.add(yarn(ringPoints(.25).map(([px, , pz]) => [x + px, h * .72 + pz, 0]), .04, {closed: true}), {color: CREAM, kind: 'yarn'});
+    b.add(ball(.08), {color: GOLD, at: [x + w * .34, h * .42, .03]});
+  }
+  b.add(pillow(w + .2, .05, .4, .02, .01), {color: 0xe95c64, at: [x, .04, .24], kind: 'knit', ...SHORT});
 }
 function skyWindow(b, set, x, y, w, h) { // the panes are the outdoors: dawn at the bottom, teal above
   windowPane(b, x, y, set.box.back + .02, w, h, CREAM, (px, py) => py < h * (-.22 + .1 * Math.sin(px * 2.6)) ? 0x3f7a5c : blend(0xffa860, 0x3f93a0, clamp((py / h + .2) * 1.7, 0, 1)));
@@ -280,7 +302,7 @@ export function bedroom() {
 const PALE = [0xf2b8b0, 0xbfe0d8, 0xf7df9a, 0xd8c8f0];
 
 export function kitchen() {
-  const area = 'kitchen', set = room(area, [[405, 300], [975, 300], [1072, 700], [405, 700]], {wall: (x, y) => Math.floor((x + 40) / .5) % 2 ? 0xf3cf86 : 0xf6d999, dado: 0x7fb0a0, floor: (x, z) => (Math.floor(x / .95) + Math.floor(z / .95)) % 2 ? 0xf0d9b4 : 0xd98a6a});
+  const area = 'kitchen', doorZ = y => spot(area, 0, y).z, set = room(area, [[405, 300], [975, 300], [1072, 700], [405, 700]], {doors: {left: {id: 'stairs-up', z: doorZ(625), w: 2, h: 2.65, stairs: true}, right: {id: 'front-door', z: doorZ(555), w: 2, h: 2.7}}, wall: (x, y) => Math.floor((x + 40) / .5) % 2 ? 0xf3cf86 : 0xf6d999, dado: 0x7fb0a0, floor: (x, z) => (Math.floor(x / .95) + Math.floor(z / .95)) % 2 ? 0xf0d9b4 : 0xd98a6a});
   const {scene, box} = set, b = new Batch(), at = (x, y) => { const p = spot(area, x, y); return [p.x, 0, p.z]; }, bz = box.back;
   const wall = new Batch(), [wx] = at(735, 0); skyWindow(wall, set, wx, 2.75, 2, 1.45); curtain(wall, wx - 1.3, 3.75, 1.5, bz + .34, 0xe95c64, -1); curtain(wall, wx + 1.3, 3.75, 1.5, bz + .34, 0xe95c64, 1); wall.mesh(scene, {cast: false});
   b.within({at: [at(600, 0)[0], 0, bz + .5]}, () => { b.add(pillow(1.35, 2.7, .95, .28, .05), {color: 0x7fc4c8, at: [0, 1.38, 0], ...FUZZ, hair: 700}); b.add(yarn([[-.62, 1.75, .5], [.62, 1.75, .5]], .03), {color: CREAM, kind: 'yarn'}); for (const [y, h] of [[1.25, .5], [2.15, .3]]) b.add(yarn([[.45, y - h / 2, .52], [.45, y + h / 2, .52]], .04), {color: GOLD, kind: 'yarn'}); star(b, {at: [-.25, 2.2, .53], turn: [1.57, 0, 0]}, .12); b.add(pillow(.4, .45, .04, .02), {color: CREAM, at: [-.2, 1.35, .52], turn: [0, 0, .1]}); });
@@ -292,9 +314,6 @@ export function kitchen() {
     for (const s of [-1, 1]) b.within({at: [s * 2.05, 0, 0], turn: [0, -s * 1.57, 0]}, () => { b.add(ball(.44, .12, .42, 14), {color: 0x64b4b8, at: [0, .62, 0], kind: 'knit', ...FUZZ}); b.add(yarn([[-.34, .6, -.36], [-.32, 1.35, -.42], [0, 1.52, -.44], [.32, 1.35, -.42], [.34, .6, -.36]], .065), {color: WOOD, kind: 'yarn'}); for (const x of [-.28, .28]) b.add(yarn([[x, 0, .26], [x, .55, .22]], .055), {color: WOOD, kind: 'yarn'}); });
   });
   b.within({at: at(746, 612)}, () => { b.add(pillow(2.9, .55, 1.5, .2, .08), {color: 0xb79ade, at: [0, .42, .1], kind: 'knit', ...FUZZ, hair: 800}); b.add(pillow(2.9, 1.05, .5, .22, .08), {color: 0xa586d0, at: [0, .85, -.75], kind: 'knit', ...FUZZ, hair: 800}); for (const s of [-1, 1]) b.add(pillow(.5, .8, 1.6, .22, .05), {color: 0xa586d0, at: [s * 1.5, .55, .05], kind: 'knit', ...FUZZ, hair: 800}); b.add(pillow(.7, .65, .26, .13, .1), {color: GOLD, at: [-.8, .98, -.3], turn: [-.25, .2, .1], ...FUZZ}); b.add(pillow(.7, .65, .26, .13, .1), {color: 0xe98a6a, at: [.75, .96, -.3], turn: [-.25, -.2, -.1], ...FUZZ}); });
-  const sx = box.left; for (let i = 0; i < 6; i++) { const [, , sz] = at(0, 645); b.add(pillow(.62, .3, 2.1, .08, .02), {color: i % 2 ? 0xe98a6a : 0xc78a58, at: [sx + .45 - i * .3, .15 + i * .3, sz], ...SHORT}); }
-  const [nx, , nz] = at(384, 672); b.add(yarn([[nx + .2, 0, nz - 1.15], [nx + .2, 1.5, nz - 1.15]], .13), {color: WOOD, kind: 'yarn', ...SHORT}); b.add(ball(.2), {color: GOLD, at: [nx + .2, 1.62, nz - 1.15], ...FUZZ});
-  const [fx, , fz] = at(1056, 555); b.within({at: [fx + .32, 0, fz], turn: [0, -1.57 + .16, 0]}, () => door(b, 0, .02, CORAL, 1.7, 2.7));
   mark(scene, 'fridge', at(600, 0)[0], 2.7, bz + .9); mark(scene, 'island', ix, 1.45, iz); mark(scene, 'breakfast', dx, 1.75, dz);
   b.mesh(scene);
   const hang = new Batch(), hx = (ix + dx) / 2 + .3; hang.add(yarn([[dx, 4.6, dz], [dx, 3.35, dz]], .025), {color: CREAM, kind: 'yarn'}); hang.add(spin([[.62, 0], [.5, .22], [.16, .42], [.05, .5]], {detail: 24}), {color: CORAL, kind: 'knit', at: [dx, 2.95, dz], ...FUZZ}); hang.add(ball(.2), {color: 0xffd890, kind: 'glow', at: [dx, 2.95, dz]}); for (let i = 0; i < 6; i++) hang.add(ball(.09 + i % 2 * .03, .13, .09), {color: [CORAL, 0x8fbf7a, CREAM][i % 3], at: [hx - 1.6 + i * .22, 3.55 - i % 2 * .1, bz + .3], ...FUZZ}); hang.mesh(scene, {cast: false});

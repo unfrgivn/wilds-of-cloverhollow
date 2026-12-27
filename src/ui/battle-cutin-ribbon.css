@@ -20,9 +20,9 @@
   background: linear-gradient(125deg, #fffbe8 0%, #ffe99e 28%, #ffd8ea 58%, #d4f3e7 84%, #dbeaff 100%);
   box-shadow: 0 0 0 2px #fffaf0, 0 4px 0 #d9a22b, 0 0 20px #f5c34278, var(--sticker-shadow);
 }
-:root:has(.battle-cutin-ribbon:not([hidden])) .battle-feeling { display: none; }
+:root[data-shown][data-shown~="battle-cutin-ribbon"] .battle-feeling { display: none; }
 @media (min-width: 1000px) {
-  :root:has(.battle-cutin-ribbon:not([hidden])) .battle-popup.is-critter {
+  :root[data-shown][data-shown~="battle-cutin-ribbon"] .battle-popup.is-critter {
     right: calc(14% + var(--popup-dx, 0px));
     top: calc(38% + var(--popup-dy, 0px));
   }
@@ -94,7 +94,7 @@
   .battle-cutin-eyebrow { padding: 0.5px 6px; font-size: 7.5px; }
   .battle-cutin-title { font-size: 11.5px; }
   .battle-cutin-sub { font-size: 8.5px; }
-  :root:has(.battle-cutin-ribbon:not([hidden])) .battle-popup.is-fae {
+  :root[data-shown][data-shown~="battle-cutin-ribbon"] .battle-popup.is-fae {
     left: calc(12% + var(--popup-dx, 0px));
     top: calc(52% + var(--popup-dy, 0px));
   }

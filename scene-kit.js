@@ -61,6 +61,7 @@ import {mapPoint} from './campaign-math.js';
 import {shade, tau} from './paint.js';
 import {paintedBush, paintedTree, sprigs} from './foliage.js';
 import {curtainArt, doorLeaf, floorArt, hallBeyond, letter, lightSpill, viewArt, wallArt} from './drawn.js';
+import {mark} from './marks.js';
 import {createCrowd} from './wool/players.js';
 import {paintedLand} from './land.js';
 import {part, stand} from './clay.js';
@@ -316,7 +317,9 @@ export function buildRoom(scene, area, options = {}) {
     scene.add(floorArt(pts, {floor: theme.floor, palette: theme.palette, outer: css(theme.outer)}, own ? floorTexture(theme).image : null));
   }
 
-  const nearestSide = door => { let best = 0, low = Infinity; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], dx = b.x - a.x, dz = b.z - a.z, u = Math.max(0, Math.min(1, ((door.cx - a.x) * dx + (door.cz - a.z) * dz) / (dx * dx + dz * dz))), far = Math.hypot(door.cx - a.x - dx * u, door.cz - a.z - dz * u); if (far < low) { low = far; best = i; } }); return best; };
+  // `onWall` names a spot on the wall a door is cut in, for a trigger in a corner
+  // that lies nearer the open front than the wall it belongs to.
+  const nearestSide = door => { let best = 0, low = Infinity; const pin = options.onWall?.[door.id], from = pin ? at(...pin) : {x: door.cx, z: door.cz}; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], dx = b.x - a.x, dz = b.z - a.z, u = Math.max(0, Math.min(1, ((from.x - a.x) * dx + (from.z - a.z) * dz) / (dx * dx + dz * dz))), far = Math.hypot(from.x - a.x - dx * u, from.z - a.z - dz * u); if (far < low) { low = far; best = i; } }); return best; };
   const gapsFor = (ax, az, bx, bz, halfWidth, index) => {
     const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
     if (len < 1e-4) return [];
@@ -328,7 +331,8 @@ export function buildRoom(scene, area, options = {}) {
       const dist = Math.hypot(door.cx - px, door.cz - pz);
       if (dist > 2.0) continue;
       const half = Math.max(halfWidth, Math.min(2.5, Math.max(door.w, door.d) * .58 + .5));
-      const a = Math.max(0, t * len - half), b = Math.min(len, t * len + half);
+      // A pinned door keeps to a narrow bay of its own at the wall's end.
+      const pinned = options.onWall?.[door.id] !== undefined, a = Math.max(pinned ? .35 : 0, t * len - half), b = Math.min(len, pinned ? a + 2.3 : t * len + half);
       if (b > a + .1) cuts.push([a, b, door.target?.area === 'plaza', door.id]);
     }
     return {len, ux, uz, cuts};
@@ -336,6 +340,23 @@ export function buildRoom(scene, area, options = {}) {
 
   // Upper corners where the wall just stops get a dry-brush ending.
   const northEdges = [], drawnWalls = [], ends = new Map();
+  const corner = (p, q, wallH) => { const key = `${p.x.toFixed(2)},${p.z.toFixed(2)}`; if (ends.has(key)) { ends.set(key, null); soft(scene, mixColor(theme.trim, 0xffefcb, .12), p.x, wallH / 2, p.z, .2, wallH, .2, .06, 0, false); } else ends.set(key, {p, q, wallH}); };
+  // Past each opening lies a dusky hall; a fused casing frames it, and a shut leaf where asked.
+  const frameOpening = (along, nx, nz, dx, dz, doorH, [lo, hi, street], leafed, stairs) => {
+    const ry = Math.atan2(-nx, -nz), span = hi - lo, c = (lo + hi) / 2, back = along(c, street ? 3.05 : .42);
+    if (stairs) { // a dark stairwell, boxed in so no daylight shows round it
+      const dark = (t, out, w, d) => { const p = along(t, out); soft(scene, 0x35262c, p.x, doorH / 2, p.z, w, doorH + .1, d, .03, ry, false); };
+      dark(c, 1.75, span + 2.4, .1); dark(lo - .06, .92, .1, 1.7); dark(hi + .06, .92, .1, 1.7);
+    } else { const hall = hallBeyond(span + (street ? 0 : 1.1), doorH + .3, street, [css(theme.wall), css(theme.wainscot ?? theme.trim)]); hall.position.set(back.x, 0, back.z); hall.rotation.y = ry; scene.add(hall); }
+    if (street) { const spill = lightSpill(span * .8, 3), p = along(c, -.1); spill.position.set(p.x, .045, p.z); spill.rotation.y = ry; scene.add(spill); }
+    if (options.casing === false) return;
+    const post = (t, out, y, w, h, d, color) => { const p = along(t, out); soft(scene, color, p.x, y, p.z, w, h, d, .05, ry, false); };
+    for (const q of [lo, hi]) { post(q, -.02, doorH / 2, .22, doorH + .04, .2, theme.trim); post(q, -.12, doorH / 2, .09, doorH - .1, .06, 0xe2bd93); post(q, -.05, .16, .3, .32, .26, theme.trim); }
+    post(c, -.02, doorH + .06, span + .34, .24, .24, theme.trim); post(c, -.05, doorH + .2, span + .48, .08, .32, 0xe2bd93);
+    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * Math.sign(nx * dz - nz * dx || 1), .06), leaf = doorLeaf(span * .46, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry + (s < 0 ? 1.95 : Math.PI - 1.95); scene.add(leaf); }
+    if (leafed) { const p = along(c, .03), leaf = doorLeaf(span - .2, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.geometry.translate(-(span - .2) / 2, 0, 0); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry; scene.add(leaf); }
+    post(c, .04, .012, span, .03, .3, mixColor(theme.trim, 0xffefcb, .25)); post(c, -.42, .035, span * .76, .045, .72, theme.doorMat ?? 0xbf8e6b);
+  };
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
     const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
@@ -349,25 +370,31 @@ export function buildRoom(scene, area, options = {}) {
       let nx = dz / len, nz = -dx / len;
       if ((mid.x - bounds.cx) * nx + (mid.z - bounds.cz) * nz < 0) { nx = -nx; nz = -nz; }
       const wallH = WALL;
-      for (const [p, q] of [[a, b], [b, a]]) { const key = `${p.x.toFixed(2)},${p.z.toFixed(2)}`; if (ends.has(key)) { ends.set(key, null); soft(scene, mixColor(theme.trim, 0xffefcb, .12), p.x, wallH / 2, p.z, .2, wallH, .2, .06, 0, false); } else ends.set(key, {p, q, wallH}); }
+      for (const [p, q] of [[a, b], [b, a]]) corner(p, q, wallH);
       const cuts = cutsData.cuts.sort((p, q) => p[0] - q[0]), doorH = 2.55;
       if (options.doorWidth) for (const cut of cuts) { const c = (cut[0] + cut[1]) / 2, half = Math.min(cut[1] - cut[0], options.doorWidth) / 2; cut[0] = c - half; cut[1] = c + half; }
       northEdges[northEdges.length - 1].cuts = cuts;
       const along = (t, out = 0) => ({x: a.x + cutsData.ux * t + nx * out, z: a.z + cutsData.uz * t + nz * out});
       drawnWalls.push({a, b, len, nx, nz, wallH, doorH, cuts, i});
-      // Past each opening lies a dusky hall; a fused casing frames it.
-      const ry = Math.atan2(-nx, -nz);
-      for (const [lo, hi, street] of cuts) {
-        const span = hi - lo, c = (lo + hi) / 2, back = along(c, street ? 3.05 : .42), hall = hallBeyond(span + (street ? 0 : 1.1), doorH + .3, street, [css(theme.wall), css(theme.wainscot ?? theme.trim)]); hall.position.set(back.x, 0, back.z); hall.rotation.y = ry; scene.add(hall);
-        if (street) { const spill = lightSpill(span * .8, 3), p = along(c, -.1); spill.position.set(p.x, .045, p.z); spill.rotation.y = ry; scene.add(spill); }
-        if (options.casing === false) continue;
-        const post = (t, out, y, w, h, d, color) => { const p = along(t, out); soft(scene, color, p.x, y, p.z, w, h, d, .05, ry, false); };
-        for (const q of [lo, hi]) { post(q, -.02, doorH / 2, .22, doorH + .04, .2, theme.trim); post(q, -.12, doorH / 2, .09, doorH - .1, .06, 0xe2bd93); post(q, -.05, .16, .3, .32, .26, theme.trim); }
-        post(c, -.02, doorH + .06, span + .34, .24, .24, theme.trim); post(c, -.05, doorH + .2, span + .48, .08, .32, 0xe2bd93);
-        for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * Math.sign(nx * dz - nz * dx || 1), .06), leaf = doorLeaf(span * .46, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry + (s < 0 ? 1.95 : Math.PI - 1.95); scene.add(leaf); }
-        post(c, .04, .012, span, .03, .3, mixColor(theme.trim, 0xffefcb, .25)); post(c, -.42, .035, span * .76, .045, .72, theme.doorMat ?? 0xbf8e6b);
-      }
+      for (const cut of cuts) frameOpening(along, nx, nz, dx, dz, doorH, cut, options.leaves?.includes(cut[3]));
     }
+  }
+  // A door on a side the page would leave open gets that stretch of wall too,
+  // from the back wall's corner along the outline, so it hangs in a real wall.
+  for (const [i, side] of (options.sides ?? []).entries()) {
+    const a = at(...side.a), b = at(...side.b), dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz), door = triggers.find(d => d.id === side.id);
+    let nx = dz / len, nz = -dx / len;
+    if (((a.x + b.x) / 2 - bounds.cx) * nx + ((a.z + b.z) / 2 - bounds.cz) * nz < 0) { nx = -nx; nz = -nz; }
+    const c = ((door.cx - a.x) * dx + (door.cz - a.z) * dz) / len, half = side.width / 2, cut = [c - half, Math.min(len - .2, c + half), false, side.id];
+    for (const [p, q] of [[a, b], [b, a]]) corner(p, q, WALL);
+    drawnWalls.push({a, b, len, nx, nz, wallH: WALL, doorH: 2.55, cuts: [cut], i: pts.length + i});
+    const along = (t, out = 0) => ({x: a.x + dx / len * t + nx * out, z: a.z + dz / len * t + nz * out});
+    frameOpening(along, nx, nz, dx, dz, 2.55, cut, !side.stairs, side.stairs);
+    // Stairs go down and away into the dark, a rail sloping down beside them.
+    if (side.stairs) for (let k = 0; k < 4; k++) for (const t of [cut[0] + .16, cut[1] - .16]) { const p = along(t, .12 + k * .32); soft(scene, 0xd8a868, p.x, .86 - k * .2, p.z, .09, .09, .36, .03, Math.atan2(-nx, -nz), false); }
+    if (side.stairs) for (let k = 0; k < 5; k++) { const p = along((cut[0] + cut[1]) / 2, .18 + k * .3); soft(scene, mixColor(0xe0b078, 0x35262c, k / 5), p.x, -.08 - k * .14, p.z, cut[1] - cut[0] - .2, .16, .3, .04, Math.atan2(-nx, -nz), false); }
+    // The wall's inner face at the door's far jamb, for the sign that hangs there.
+    const jamb = along(cut[0], -.1); mark(scene, `jamb:${side.id}`, jamb.x, side.stairs ? 3.55 : 3, jamb.z);
   }
   for (const {a, b, len, nx, nz, wallH, doorH, cuts, i} of drawnWalls) {
     // Seen from inside, the wall's left end is whichever end lies along +x of its frame.

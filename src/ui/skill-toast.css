@@ -34,11 +34,11 @@
   box-shadow: 0 4px 0 #70490e38, 0 8px 20px #b77e1640, inset 0 0 0 2.5px #d4941e;
 }
 .skill-toast.is-tier3::after { border-color: #9e6b1255; }
-:root:has(.ribbon-toast:not([hidden]), .blessing-toast:not([hidden]), .heart-toast:not([hidden]), .gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast { top: calc(92px + var(--safe-top)); }
-:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden]), .heart-toast:not([hidden]), .gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast,
-:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden]), .gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast,
-:root:has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast,
-:root:has(.gem-toast:not([hidden])):has(.party-toast:not([hidden])) .skill-toast { top: calc(166px + var(--safe-top)); }
+:root[data-shown]:is([data-shown~="ribbon-toast"], [data-shown~="blessing-toast"], [data-shown~="heart-toast"], [data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast { top: calc(92px + var(--safe-top)); }
+:root[data-shown][data-shown~="ribbon-toast"][data-shown]:is([data-shown~="blessing-toast"], [data-shown~="heart-toast"], [data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast,
+:root[data-shown][data-shown~="blessing-toast"][data-shown]:is([data-shown~="heart-toast"], [data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast,
+:root[data-shown][data-shown~="heart-toast"][data-shown]:is([data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast,
+:root[data-shown][data-shown~="gem-toast"][data-shown][data-shown~="party-toast"] .skill-toast { top: calc(166px + var(--safe-top)); }
 .skill-toast.is-interactive {
   pointer-events: auto; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent; transition: filter 110ms ease-out;
@@ -84,11 +84,11 @@
   max-width: min(372px, calc(100vw - 160px - var(--safe-left) - var(--safe-right)));
   transform: translateX(-50%); animation-name: skill-toast-touch-in;
 }
-:root[data-touch="on"]:has(.ribbon-toast:not([hidden]), .blessing-toast:not([hidden]), .heart-toast:not([hidden]), .gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast { top: calc(78px + var(--safe-top)); }
-:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden]), .heart-toast:not([hidden]), .gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast,
-:root[data-touch="on"]:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden]), .gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast,
-:root[data-touch="on"]:has(.heart-toast:not([hidden])):has(.gem-toast:not([hidden]), .party-toast:not([hidden])) .skill-toast,
-:root[data-touch="on"]:has(.gem-toast:not([hidden])):has(.party-toast:not([hidden])) .skill-toast { top: calc(144px + var(--safe-top)); }
+:root[data-touch="on"][data-shown]:is([data-shown~="ribbon-toast"], [data-shown~="blessing-toast"], [data-shown~="heart-toast"], [data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast { top: calc(78px + var(--safe-top)); }
+:root[data-touch="on"][data-shown][data-shown~="ribbon-toast"][data-shown]:is([data-shown~="blessing-toast"], [data-shown~="heart-toast"], [data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast,
+:root[data-touch="on"][data-shown][data-shown~="blessing-toast"][data-shown]:is([data-shown~="heart-toast"], [data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast,
+:root[data-touch="on"][data-shown][data-shown~="heart-toast"][data-shown]:is([data-shown~="gem-toast"], [data-shown~="party-toast"]) .skill-toast,
+:root[data-touch="on"][data-shown][data-shown~="gem-toast"][data-shown][data-shown~="party-toast"] .skill-toast { top: calc(144px + var(--safe-top)); }
 @media (max-height: 500px) {
   .skill-toast { gap: 8px; padding: 5px 11px 5px 8px; border-radius: 18px; }
   .skill-toast-medallion { --medallion-size: 26px; }

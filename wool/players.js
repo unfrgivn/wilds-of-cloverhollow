@@ -33,6 +33,7 @@ const YAW = {down: 0, up: Math.PI, right: Math.PI / 2, left: -Math.PI / 2};
 export function createCrowd(scene, area, toWorld, styles = {}, nudge = {}) {
   const groups = new Map(), sx = scene.scale.x, sz = scene.scale.z; let last = 0;
   for (const npc of area.npcs ?? []) {
+    if (npc.id === 'bus-stop') continue; // a place to look at, not a person
     const animal = npc.id.startsWith('sanctuary-') ? npc.id.slice(10) : null, g = new T.Group(); g.scale.set(1 / sx, 1, 1 / sz); g.visible = false; scene.add(g);
     const model = animal ? createCritterModel(animal === 'pup' ? 'pup' : animal, g) : doll(g, npc.id, styles[npc.id]), [ox, oz] = nudge[npc.id] ?? [0, 0], p = toWorld(npc.point.x, npc.point.y);
     g.position.set(p.x + ox, 0, p.z + oz); g.userData.npcId = npc.id; groups.set(npc.id, {g, body: model.root, model, animal, ox, oz, tx: p.x + ox, tz: p.z + oz, yaw: YAW[npc.facing] ?? 0, fresh: true, phase: groups.size * 1.4});

@@ -1807,7 +1807,7 @@ describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
       expect(pillCss).toContain("@media (prefers-reduced-motion: reduce)");
       expect(pillCss).toContain(':root[data-reduced-motion="on"]');
       expect(pillCss).toContain("-webkit-touch-callout: none");
-      expect(pillCss).toContain(".battle-peek-card:not([hidden])");
+      expect(pillCss).toContain('[data-shown~="battle-peek-card"]');
       expect(pillCss).toContain(".battle-cutin-ribbon:not([hidden])");
       expect(pillCss).toContain(".battle-phase2-banner:not([hidden])");
       expect(pillCss).toContain(".battle-peek-row.is-encore[hidden]");
@@ -2603,7 +2603,9 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     );
     expect(peekCardTs).toContain("peekOdds.row, skyRow.row,");
     expect(weatherCss).toContain(".battle-peek-row.is-sky[hidden]");
-    expect(weatherCss).toContain(":root:has(.battle-peek-card:not([hidden])) .battle-weather-pill");
+    expect(weatherCss).toContain(
+      ':root[data-shown][data-shown~="battle-peek-card"] .battle-weather-pill',
+    );
     expect(weatherCss).toContain(".battle-peek-row.is-sky .battle-peek-label { color: #2c6b8e; }");
     expect(weatherCss).toContain(".battle-peek-sky-text");
     expect(weatherCss).toContain("@media (forced-colors: active)");

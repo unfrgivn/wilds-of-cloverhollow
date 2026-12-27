@@ -20,7 +20,11 @@ function plant(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
   doors: readonly Doorway[]): void {
   const roll = seeded(`${area.id}-trees`); let step = 0;
   alongEdge(area, bounds.pts, 2.3, (at, out) => {
-    step += 1; if (nearDoor(doors, at, 1.6)) return;
+    step += 1;
+    // Nothing tall between the camera and a way out either.
+    const veils = doors.some((door) => Math.abs(at.x - door.cx) < door.w / 2 + 8 &&
+      at.z > door.cz - 1 && at.z < door.cz + door.d / 2 + 13);
+    if (veils || nearDoor(doors, at, 1.6)) return;
     const reach = 1.5 + roll() * 2.2; const x = at.x + out.x * reach;
     const z = at.z + out.z * reach;
     // Tall trees keep off the south side, where they would stand before the camera.
@@ -30,31 +34,6 @@ function plant(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
     const kind = theme.trees?.[step % theme.trees.length];
     if (kind !== undefined) paintedTree(target, x, z, 0.75 + roll() * 0.45, kind);
   });
-}
-
-function doorways(target: Object3D, world: World, theme: WildTheme, bounds: Bounds,
-  doors: readonly Doorway[]): void {
-  for (const door of doors) {
-    const name = world.areas[door.target.area]?.name ?? door.id;
-    const back = door.cz <= bounds.cz; const z = back ? door.cz - door.d / 2 - 0.2 : door.cz;
-    if (theme.ground === "hollow" && back) {
-      const at = groupAt(target, door.cx, z); const half = Math.max(1.1, door.w / 2 + 0.2);
-      const color = theme.rim?.accent ?? "#6a6688";
-      for (const side of [-1, 1]) {
-        part(at, "stone", color, [side * half, 1.1, 0], [0.9, 2.5, 0.8], { ry: side });
-      }
-      part(at, "box", color, [0, 2.45, 0], [half * 2 + 0.9, 0.55, 0.7]);
-      part(at, "box", "#fff1c4", [0, 1.05, -0.2], [half * 2 - 0.5, 2.1, 0.06],
-        { glow: 0.75, cast: false });
-      sign(at, name, 0, 2.5, 0.42, 0, { w: 2.1, h: 0.5, post: false });
-    } else {
-      const side = door.cx < bounds.cx ? 1 : -1;
-      sign(target, name, door.cx + (door.w < door.d ? 0 : side * (door.w / 2 + 0.9)),
-        1.25, door.w < door.d ? door.cz - door.d / 2 - 0.5 : z, 0, { w: 1.9, h: 0.56 });
-    }
-    part(target, "box", "#ffe9a8", [door.cx, 0.035, door.cz], [door.w * 0.8, 0.03, door.d * 0.8],
-      { glow: 0.3, cast: false });
-  }
 }
 
 const boxOf = (polygon: Polygon): { x: number; y: number; w: number; h: number } => {
@@ -127,7 +106,6 @@ export function wildBuilder(world: World): StageBuilder {
     if (deck) layDeck(target, area, theme, bounds); else ground.position.y = UNDER_DECK;
     rimHollow(target, area, theme, bounds, doors);
     plant(ground, area, theme, bounds, doors);
-    doorways(target, world, theme, bounds, doors);
     fillBlockers(target, area, theme, at); landmarks(target, area, at);
     const people = placeNpcs(target, area, Object.fromEntries(area.npcs
       .filter(({ id }) => id.startsWith("fairy-")).map(({ id }) => [id, { kid: true,

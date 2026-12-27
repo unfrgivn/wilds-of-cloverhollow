@@ -22,6 +22,12 @@
 :root[data-view="3d"][data-battle="open"]
   [class^="battle-"]:not(.battle-reward, .battle-reward *, .battle-defeat, .battle-defeat *) { display: none !important; }
 :root[data-arena="on"] .sticker-dialogue { display: none !important; }
+/* A phone is too short for the full sticker above the line that reads it out. */
+@media (max-height: 500px) {
+  .battle-reward { top: calc(var(--safe-top) + 100px); width: 190px; padding: 8px 12px 10px; }
+  .battle-reward-image { width: 100px; margin: 4px auto; }
+  .battle-reward-name { font-size: 18px; }
+}
 
 .arena-hud {
   position: fixed;
@@ -111,7 +117,24 @@
   .arena-song { bottom: auto; top: calc(108px + env(safe-area-inset-top)); left: 12px; padding: 6px 12px; }
   .arena-help { bottom: auto; right: 12px; left: 12px; max-width: none; top: calc(186px + env(safe-area-inset-top)); font-size: 15px; }
 }
+/* Thumbs own the bottom corners: hearts go up top, and the hint sits between the stick
+   and the song buttons. */
 :root[data-touch="on"] .arena-song { bottom: auto; top: calc(16px + env(safe-area-inset-top)); }
+:root[data-touch="on"] .arena-help {
+  top: auto;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  left: calc(152px + env(safe-area-inset-left));
+  right: calc(232px + env(safe-area-inset-right));
+  width: fit-content;
+  max-width: 400px;
+  margin-inline: auto;
+}
+@media (max-width: 1000px) {
+  :root[data-touch="on"] .arena-song { top: calc(108px + env(safe-area-inset-top)); }
+}
+@media (max-height: 500px) {
+  :root[data-touch="on"] .arena-help { padding: 9px 22px; font-size: 15px; }
+}
 @keyframes arena-hurt {
   25% { transform: translateX(-7px); }
   60% { transform: translateX(5px); }
@@ -194,5 +217,4 @@
 :root:is([data-title], [data-photo="on"], [data-workbench], [data-decor], [data-shrine], [data-defeat],
   [data-credits], [data-discovery="open"], [data-qa-console]) .guide { display: none; }
 /* Rewards land in the same corner. */
-:root:has(:is(.gem-toast, .skill-toast, .party-toast, .ribbon-toast, .heart-toast, .blessing-toast):not(
-  [hidden])) .guide { visibility: hidden; }
+:root[data-shown*="-toast"] .guide { visibility: hidden; }

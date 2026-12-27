@@ -100,7 +100,7 @@ onConfirmHold: handleConfirmHold, onHole: createMoleHoleHandler(touch), onLaneSt
 touch.tapArrow({ x: d, y: 0 }), onPickTopping: createTacoToppingHandler(touch), onCancel: () =>
 touch.tapButton("cancel") }), { mapCentres, partyCommands } = await warmInitialArea(world, state,
 view, assets), devLog = qaEnabled ? (await import("./dev/state-log")).createDevLoggers(world,
-uiRoot, state) : null, ch = mountClubhouseHub(uiRoot, { world, getState, playEffect, lightHaptic,
+state) : null, ch = mountClubhouseHub(uiRoot, { world, getState, playEffect, lightHaptic,
 celebrateHaptic, onClose: () => { swallowed.add("cancel"); inv(); }, applyState: (n) => {
 applyState(n); ss.markDirty(); if (!isQaRestricted()) void ss.save(); inv(); } }), ctx = ():
 OverlayGateContext => ({ state, titleMode: tc.mode(), photoMode: photo.isActive(), shrineOpen:
@@ -191,7 +191,7 @@ syncOpenFlag("workbench", ch.workbench.isOpen()); if ((!canOverworldSteer(ctx())
 undefined || al.isTravelVignetteActive()) touch.resetStick(); if (inB && !wasB) void
 assets.warmBattlePortraits(state).then(inv); const cmdView = buildCommandMenuView(state, battle,
 assets.checkV2Art); commandMenu.render(cmdView); syncOpenFlag("battleCommands", cmdView.visible);
-wasB = inB; devLog?.logBattleButtons(inB, state); renderBattleAndDialogue({ world, state, battle,
+wasB = inB; renderBattleAndDialogue({ world, state, battle,
 arcadeState, partyCommands, paused, canPeek: canBattlePeek(gate), peekOpen: bp.isOpen(),
 levelUpNotice: te.currentLevelUpNotice(), inputMode, view, assets }); journal.render(
 buildJournalView({ world, state, mapCentres, art: assets, muted: sound.muted(), notes:

@@ -20878,7 +20878,36 @@ Sound follow-ups from Milestone 37:
   the eleven `build-*` scripts for the old paintings were deleted and their recipes
   marked superseded.
 
-## Milestone 666: Paper-Pop Speech, Labels, Goal and Battle Display in the 3D Game
+## Milestone 666: Doors, Paths and the Bus Stop **Status:** ✅ Completed (2026-12-27)
+- `wool/exit-plan.js` decides how every exit in the game looks from where it leads, and
+  `wool/exits.js` sews it: signposted paths outdoors, whole houses, and indoor doors set
+  in walls. The floating arches are gone. `play-check.mjs areas` fails on an undrawn exit.
+- The bus stop is a bench and sign, not a person. Flora, Sammy and Bram stand clear of
+  the scenery that swallowed them.
+- Assumption: level data (triggers, outlines, spawn points) stays as it was; only what is
+  drawn moved.
+
+## Milestone 667: Touch Play on iPhone and iPad **Status:** ✅ Completed (2026-12-27)
+- Act 1 was played start to finish by touch on the iPhone 17 and iPad Air 11-inch (M4)
+  simulators. All 54 areas, all seven minigames, the tools, journal, photo mode,
+  workbench, decor picker and dream shrine open, work and close by touch on both. The
+  game also comes back from the background and from a lost WebGL context.
+- Fixed: the battle hint and hearts sat under the thumbs; the reward card covered its own
+  text on phones; prompts could be tapped through the open journal; a finished
+  Boop-a-Mole round ignored taps on its holes; the defeat tip and the minigames' way out
+  named keyboard keys; and very slow devices never got the lighter picture.
+- Fixed: on iOS the game could freeze for three seconds the first time the journal opened.
+  `:root:has(.toast:not([hidden]))` rules made WebKit match the whole page again on every
+  `hidden` change (32 ms each, now 2.5). The root's `data-shown` lists open overlays
+  instead (`src/shell/shown-overlays.ts`), and `css-cost.test.ts` forbids the pattern.
+- `GameViewController` locks landscape on iPadOS 27, keeps edge swipes from leaving the
+  game mid-fight and sets a smallest window.
+- `just ios-smoke` was rewritten for the 3D game and runs on iPhone or iPad;
+  `touch-play.spec.ts` covers the same ground in Chromium and WebKit.
+- Known: iPadOS draws its status bar above the game although the app asks for it hidden.
+  It clears the HUD. Frame rate and heat on real devices are untested.
+
+## Milestone 668: Paper-Pop Speech, Labels, Goal and Battle Display in the 3D Game
 - The owner chose cut-paper pop for the interface and bare counters for status, with
   cartoon faces kept to the journal (`art/review/ui-options-*.jpg`, 2026-12-27).
 - Speech balloons sit beside whoever talks and avoid faces; answers, prompts, passing

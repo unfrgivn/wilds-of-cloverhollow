@@ -23,13 +23,13 @@
   content: ""; position: absolute; inset: 4px; border-radius: 17px;
   border: 1.5px dashed #4d3b7840; pointer-events: none;
 }
-:root:has(.ribbon-toast:not([hidden])) .gem-toast,
-:root:has(.blessing-toast:not([hidden])) .gem-toast,
-:root:has(.heart-toast:not([hidden])) .gem-toast { top: calc(92px + var(--safe-top)); }
-:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])) .gem-toast,
-:root:has(.ribbon-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast,
-:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(166px + var(--safe-top)); }
-:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(240px + var(--safe-top)); }
+:root[data-shown][data-shown~="ribbon-toast"] .gem-toast,
+:root[data-shown][data-shown~="blessing-toast"] .gem-toast,
+:root[data-shown][data-shown~="heart-toast"] .gem-toast { top: calc(92px + var(--safe-top)); }
+:root[data-shown][data-shown~="ribbon-toast"][data-shown][data-shown~="blessing-toast"] .gem-toast,
+:root[data-shown][data-shown~="ribbon-toast"][data-shown][data-shown~="heart-toast"] .gem-toast,
+:root[data-shown][data-shown~="blessing-toast"][data-shown][data-shown~="heart-toast"] .gem-toast { top: calc(166px + var(--safe-top)); }
+:root[data-shown][data-shown~="ribbon-toast"][data-shown][data-shown~="blessing-toast"][data-shown][data-shown~="heart-toast"] .gem-toast { top: calc(240px + var(--safe-top)); }
 .gem-toast.is-interactive {
   pointer-events: auto; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent; transition: filter 110ms ease-out;
@@ -94,13 +94,13 @@
   max-width: min(344px, calc(100vw - 160px - var(--safe-left) - var(--safe-right)));
   transform: translateX(-50%); animation-name: gem-toast-touch-in;
 }
-:root[data-touch="on"]:has(.ribbon-toast:not([hidden])) .gem-toast,
-:root[data-touch="on"]:has(.blessing-toast:not([hidden])) .gem-toast,
-:root[data-touch="on"]:has(.heart-toast:not([hidden])) .gem-toast { top: calc(78px + var(--safe-top)); }
-:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])) .gem-toast,
-:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast,
-:root[data-touch="on"]:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(144px + var(--safe-top)); }
-:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(210px + var(--safe-top)); }
+:root[data-touch="on"][data-shown][data-shown~="ribbon-toast"] .gem-toast,
+:root[data-touch="on"][data-shown][data-shown~="blessing-toast"] .gem-toast,
+:root[data-touch="on"][data-shown][data-shown~="heart-toast"] .gem-toast { top: calc(78px + var(--safe-top)); }
+:root[data-touch="on"][data-shown][data-shown~="ribbon-toast"][data-shown][data-shown~="blessing-toast"] .gem-toast,
+:root[data-touch="on"][data-shown][data-shown~="ribbon-toast"][data-shown][data-shown~="heart-toast"] .gem-toast,
+:root[data-touch="on"][data-shown][data-shown~="blessing-toast"][data-shown][data-shown~="heart-toast"] .gem-toast { top: calc(144px + var(--safe-top)); }
+:root[data-touch="on"][data-shown][data-shown~="ribbon-toast"][data-shown][data-shown~="blessing-toast"][data-shown][data-shown~="heart-toast"] .gem-toast { top: calc(210px + var(--safe-top)); }
 @media (max-height: 500px) {
   .gem-toast { gap: 8px; padding: 5px 11px 5px 8px; border-radius: 18px; }
   .gem-toast-emblem { flex-basis: 28px; width: 28px; height: 28px; border-radius: 9px; }

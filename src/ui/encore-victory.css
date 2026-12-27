@@ -2,7 +2,7 @@
 .sticker-ui.encore-victory-card[hidden],
 .encore-victory-trophy-banner[hidden],
 :root[data-photo="on"] .sticker-ui.encore-victory-card,
-:root:has(.encore-victory-card:not([hidden])) .encore-battle-banner { display: none; }
+:root[data-shown][data-shown~="encore-victory-card"] .encore-battle-banner { display: none; }
 
 .sticker-ui.encore-victory-card {
   position: fixed;

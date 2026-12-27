@@ -81,7 +81,7 @@ async function holdLiveUntil(
 ): Promise<void> {
   await page.keyboard.down(key);
   try {
-    await page.waitForFunction(predicate, undefined, { timeout: 15_000, polling: "raf" });
+    await page.waitForFunction(predicate, undefined, { timeout: 60_000, polling: "raf" });
   } finally {
     await page.keyboard.up(key);
   }

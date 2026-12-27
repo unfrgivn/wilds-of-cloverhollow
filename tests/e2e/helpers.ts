@@ -677,3 +677,26 @@ export function bunFindReplayTick(
   }
   return parsed.tick;
 }
+
+export type LiveBox = {
+  text: string; lane: string; left: number; right: number; top: number; bottom: number;
+};
+
+// Popups remove themselves after 900 ms, sooner than a slow CI runner gets from one
+// check to the next. Start this before the key press, await it after: it measures them
+// in the frame that first shows `count` of them.
+export async function watchPopups(
+  page: Page, selector: string, count: number, text = "",
+): Promise<LiveBox[]> {
+  const seen = await page.waitForFunction(({ find, least, includes }) => {
+    const boxes = [...document.querySelectorAll<HTMLElement>(find)]
+      .filter((node) => (node.textContent ?? "").includes(includes) && node.checkVisibility())
+      .map((node) => {
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const lane = node.dataset.popupLane ?? "";
+        return { text: node.textContent ?? "", lane, left, right, top, bottom };
+      });
+    return boxes.length >= least ? boxes : null;
+  }, { find: selector, least: count, includes: text }, { polling: "raf", timeout: 30_000 });
+  return await seen.jsonValue() ?? [];
+}

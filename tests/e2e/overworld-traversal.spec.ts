@@ -1097,9 +1097,17 @@ test.describe("overworld traversal and area effects", () => {
       await expect(vitalMeters.nth(2)).toHaveAttribute("aria-valuetext", "1/4");
       await expect(vitalMeters.nth(2)).toHaveAttribute("aria-label", "Magic 1 of 4");
 
-      await page.keyboard.down("Enter");
-      await page.waitForTimeout(45);
-      await page.keyboard.up("Enter");
+      // Focus the toast in the frame it appears: that pauses its countdown, which a slow
+      // CI runner could otherwise outlast while reading it.
+      await Promise.all([
+        page.waitForFunction(() => {
+          const el = document.querySelector<HTMLElement>(".overworld-heal-toast");
+          if (el === null || el.hidden) return false;
+          el.focus();
+          return el.classList.contains("is-paused");
+        }, undefined, { polling: "raf", timeout: 30_000 }),
+        page.keyboard.press("Enter", { delay: 45 }),
+      ]);
 
       await expect(toast).toBeVisible();
       await expect(toast).toHaveText("Rested! Life & Magic full");
@@ -1116,6 +1124,7 @@ test.describe("overworld traversal and area effects", () => {
 
       // WCAG 2.2.1 hover pause + clean resume on overworld heal toast
       await toast.hover();
+      await toast.blur();
       await expect(toast).toHaveClass(/is-paused/);
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&

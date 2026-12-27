@@ -14,6 +14,8 @@ import {
   resetPaused,
   step,
   walk,
+  watchPopups,
+  type LiveBox,
 } from "./helpers";
 
 type LiveBattle = NonNullable<State["battle"]>;
@@ -1149,10 +1151,10 @@ test.describe("advanced battle systems", () => {
       );
 
       // Confirm revival and step into active VFX window [0, 28).
-      await tapKey(page, "Enter", 6);
-      await expect(
-        page.locator(".battle-popups .battle-popup", { hasText: "REVIVED! ★" }),
-      ).toBeVisible();
+      await Promise.all([
+        watchPopups(page, ".battle-popups .battle-popup", 1, "REVIVED! ★"),
+        tapKey(page, "Enter", 6),
+      ]);
       const afterRevive = await readBattle(page);
       expect(afterRevive?.phase).toBe("result");
       expect(afterRevive?.partyVitals?.sue?.life).toBe(4);
@@ -3468,37 +3470,12 @@ test.describe("advanced battle systems", () => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
-      const assertPopupsSeparated = async (
+      const assertPopupsSeparated = (
+        popupMetrics: readonly LiveBox[],
         width: number,
         height: number,
         minCount: number,
-      ): Promise<string[]> => {
-        const faePopups = page.locator(".battle-popups .battle-popup.is-fae");
-        await expect.poll(() => faePopups.count()).toBeGreaterThanOrEqual(minCount);
-        const popupMetrics = await page.evaluate(() => {
-          const nodes = Array.from(
-            document.querySelectorAll<HTMLElement>(".battle-popups .battle-popup.is-fae"),
-          );
-          return nodes
-            .filter((el) => {
-              const style = getComputedStyle(el);
-              return style.display !== "none" && style.visibility !== "hidden";
-            })
-            .map((el) => {
-              const r = el.getBoundingClientRect();
-              return {
-                text: el.textContent ?? "",
-                lane: el.dataset.popupLane ?? "",
-                left: r.left,
-                right: r.right,
-                top: r.top,
-                bottom: r.bottom,
-                width: r.width,
-                height: r.height,
-              };
-            });
-        });
-
+      ): string[] => {
         expect(
           popupMetrics.length,
           `Expected >=${minCount} simultaneous fae popups at ${width}x${height}`,
@@ -3572,7 +3549,10 @@ test.describe("advanced battle systems", () => {
           await step(page, 1);
         }
         await expect(shieldRow).toHaveAttribute("aria-selected", "true");
-        await tapKey(page, "Enter", 6);
+        const [popups] = await Promise.all([
+          watchPopups(page, ".battle-popups .battle-popup.is-fae", 3),
+          tapKey(page, "Enter", 6),
+        ]);
 
         const battle = await readBattle(page);
         expect(battle?.phase).toBe("result");
@@ -3587,7 +3567,7 @@ test.describe("advanced battle systems", () => {
         const info = await renderInfo(page);
         expect(info.battle?.vfxCount ?? 0).toBeGreaterThanOrEqual(6);
 
-        const lanes = await assertPopupsSeparated(width, height, 3);
+        const lanes = assertPopupsSeparated(popups, width, height, 3);
         if (clearCheatPopup) {
           expect(lanes).toEqual(["0", "1", "2"]);
         }

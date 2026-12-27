@@ -37,7 +37,7 @@ export function createArena() {
   // behind on either side and calm down along with it.
   const FLANKS = [[0, 0], [-1.75, -.95], [1.75, -.95], [0, -2.1]], LEAD = 1.32;
   // Companions stand behind Fae as she faces the fizzer: [back, toward the viewer].
-  const HEELS = [[.95, .55], [1.15, -.75], [1.95, 1.0], [1.55, -1.7], [1.35, 1.75], [.5, -1.6]];
+  const HEELS = [[.95, .55], [1.15, -.75], [.1, 1.6], [1.95, 1.0], [.1, -1.6], [1.55, -1.7]];
   // A friend's turn: out, do it, home again (seconds).
   const OUT = .5, ACT = .65, HOME = .55, dashes = new Map();
   // Where each singer heads: in front of the fizzer, off to their own side of Fae.

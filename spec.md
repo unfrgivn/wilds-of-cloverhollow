@@ -216,6 +216,11 @@ Reserve Maddie's extra puzzle hints for player requests. Keep Fae and Maddie
 fully 3D with the original compact proportions, not the taller redesign.
 See the [3D work queue](docs/plan.md#3d-refactor-handoff) and the
 [Three.js agent guide](docs/three-roam.md) for setup and testing.
+Between places, a slanted sheet of plum cut paper slides on from the left, waits
+while the next area loads, and slides off to the right (`src/view3d/stage-overlay.ts`,
+`doorFadeTicks` each way). Reduced Motion fades plum in and out instead, and
+waking up after a lost battle keeps its dark fade. The 3D travel card leaves out
+the cartoon party faces; those stay in the journal.
 For campaign scene layout, `bun scene-plan.mjs <area-id>` prints authored
 and world coordinates and writes a scratch SVG. This development aid does
 not simulate live collision. Follow the [scene checklist](docs/scene-workshop.md).
@@ -227,20 +232,19 @@ references. These are authoring aids, not runtime assets or new campaign rules.
 - Ship target: iOS (iPhone and iPad, landscape only) via Capacitor 8.
   Development and tests run in desktop Chrome/Chromium. `index.html` links a
   standalone landscape web app manifest (`public/manifest.webmanifest`,
-  `#f8edcf` paper theme/background, referencing `icons/icon-512.png` alongside
-  the inline SVG icon), iOS web-app shell meta tags
-  (`apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`,
-  `apple-mobile-web-app-title`, `theme-color`, `description`),
-  `<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">`,
-  and an inline four-leaf clover SVG favicon matching the title plate emblem
-  (Milestone 97, expanded with bespoke storybook PNGs in Milestone 112). The
-  deterministic generator `tools/art/build-brand-icons.ts` builds the custom
-  hand-inked storybook four-leaf clover iOS App Icon
+  `#3b2a63` plum theme/background, referencing `icons/icon-512.png`), iOS
+  web-app shell meta tags (`apple-mobile-web-app-capable`,
+  `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`,
+  `theme-color`, `description`), `icons/favicon.png` and
+  `<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">`.
+  The emblem is a felt four-leaf clover. `bun tools/art/wool-brand/bake.ts`
+  models it with the game's own wool kit and writes the iOS App Icon
   (`ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`,
-  1024x1024 opaque 24-bit RGB PNG with zero alpha channel), the seamless
-  `#f8edcf` iOS Launch Splash medallion (`Splash.imageset/splash-2732x2732*.png`,
-  2732x2732 opaque RGB PNGs), and the PWA icons (`public/icons/icon-512.png`,
-  512x512; `public/icons/apple-touch-icon.png`, 180x180).
+  1024x1024 opaque RGB PNG with no alpha channel), the launch pictures
+  (`Splash.imageset/splash-2732x2732*.png`, the clover on plain plum), the page
+  icons (`public/icons/`), the boot loader's clover
+  (`public/assets/ui/boot/clover.webp`), the five travel cards and the ending
+  postcard (Milestone 670).
 - Nintendo Switch: deferred. It would be a separate port, so keep content
   portable (Ink, JSON, PNG).
 - Language: TypeScript with `strict`. No `any`; avoid `as` casts by modeling
@@ -1163,13 +1167,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `webglcontextrestored` (invalidating the cached blurred battle/arcade
   backdrop via `view.invalidateBackdrop()`, reloading the active area via
   `areaLoader.ensureArea(true)`, and redrawing). If `boot()` ever rejects,
-  `renderBootError` mounts a self-contained inline-styled `#f8edcf` / `#47321f`
-  storybook recovery card (`"Cloverhollow hit a bump!"`, safe error summary,
+  `renderBootError` mounts a self-contained inline-styled cut-paper
+  recovery card on plum (`"Cloverhollow hit a bump!"`, safe error summary,
   and `"Reload"` button) inside `#app` with zero cost on normal boot. During
-  startup, `index.html` renders a static `#boot-loader` splash (`#f8edcf`
-  backdrop, Fae's `./assets/characters/fae/fae.webp` `500% 500%` walk loop with
-  ground shadow, clover/dot trail, `"Loading..."` label, and a calm
-  `down_idle_01` fallback under both OS `prefers-reduced-motion: reduce` and
+  startup, `index.html` renders a static `#boot-loader` that carries on the iOS
+  launch picture: the same plum, with the felt clover at the same place and size
+  (`17vmax`, the clover's share of the launch picture), swaying above a
+  `"Loading..."` label (Milestone 670). It holds still under both OS
+  `prefers-reduced-motion: reduce` and
   the saved in-game Reduced Motion preference `:root[data-reduced-motion="on"]`,
   hydrated synchronously before `#boot-loader` renders via a resilient pre-boot
   inline `<script>` reading `CapacitorStorage.cloverhollow-settings`, Milestone

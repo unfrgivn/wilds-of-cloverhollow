@@ -35,6 +35,7 @@ journal gallery baselines were viewed at phone and desktop sizes.
 
 | Item | Why it's waiting |
 | --- | --- |
+| Wool app icon, launch, loader, travel cards, ending postcard and paper doors (Milestone 670) | Review `art/review/wool-app-icon.jpg`, `wool-travel-cards.jpg`, `wool-brand-before-after.jpg` and `wool-door-paper.jpg`. They replace the hand-painted versions. |
 | Footsteps by surface | Review `art/review/<area>-surfaces.jpg` against each painting and approve defaults/regions; no clip ships yet. Candidate clips are listed below. |
 
 | Surface | Clip | Creator | Confirmed license | Duration | URL | Checked |

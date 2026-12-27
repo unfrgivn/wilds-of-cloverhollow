@@ -2,7 +2,7 @@
   "asset": "travel-vignettes",
   "wave": "Art Wave C2 (Elevation Track E14)",
   "date": "2026-11-27",
-  "status": "owner-review-ready",
+  "status": "superseded by art/recipes/wool-brand.json (2026-12-27)",
   "model": "gemini-3-pro-image-preview",
   "aspectRatio": "16:9",
   "imageSize": "1K",

@@ -192,8 +192,9 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       if (reveal === 0) revealAt = null;
       const door = fadeAlpha(state.transition, world.tunables.doorFadeTicks);
       const loading = live?.area.id !== state.area;
-      overlay.fade(loading ? 1 : Math.max(door, reveal),
-        reveal > door || state.transition?.tone === "dark");
+      overlay.cover({ alpha: loading ? 1 : Math.max(door, reveal), waiting: loading,
+        dark: reveal > door || state.transition?.tone === "dark",
+        leaving: state.transition?.phase === "in", reducedMotion: isReducedMotionActive() });
       const scene = cutsceneView(state);
       bars = computeLetterboxHeight(scene, height, isReducedMotionActive());
       overlay.cutscene(bars, scene?.skipProgress ?? 0);

@@ -20935,6 +20935,21 @@ Sound follow-ups from Milestone 37:
 - Evidence: `cast-wardrobe.test.ts`, `step-back.test.ts`, `play-check.mjs route`, and
   `art/review/pop-menus-desktop.jpg`, `pop-menus-phone.jpg` and `townsfolk-before-after.jpg`.
 
+## Milestone 670: Wool App Icon, Launch, Loader, Travel Cards and Paper Doors
+- The app icon, launch picture, page icons and boot loader show one felt clover on plum. The
+  loader keeps the launch picture's colour, position and size, so opening the app has no jump.
+- The five travel cards and the ending postcard are wool sets drawn by the game's own lens,
+  same filenames and sizes. `tools/art/wool-brand/bake.ts` rebuilds everything; no paid calls.
+- Doors slide a sheet of plum cut paper across instead of flashing blank cream. Reduced Motion
+  fades, and a lost battle still goes dark.
+- The boot error card, credits page, emote bubbles, skip dot and 3D travel card lost their
+  brown outlines and cream; the travel card no longer shows cartoon party faces.
+- Assumption: the clover stays the emblem, as on the old icon and the title. The credits' cast
+  wall and the journal keep their cartoon portraits.
+- `classic.html` shares the new loader and icons; the PixiJS world behind it is unchanged.
+- Evidence: `launch-art.test.ts`, and `art/review/wool-app-icon.jpg`,
+  `wool-travel-cards.jpg`, `wool-brand-before-after.jpg` and `wool-door-paper.jpg`.
+
 ## Milestone 671: Jump, Action and Tools Under the Right Thumb
 - Walking by touch had a stick and the prompt to tap, and nothing under the right thumb. It
   now has an action button that names what is near, and Jump, in the places Attack and Jump

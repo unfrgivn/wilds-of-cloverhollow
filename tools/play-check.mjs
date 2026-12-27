@@ -123,10 +123,10 @@ async function drawn(name) {
   return p;
 }
 
-const authored = id => JSON.parse(readFileSync(new URL(`content/areas/${id}.json`, import.meta.url), 'utf8'));
+const authored = id => JSON.parse(readFileSync(new URL(`../content/areas/${id}.json`, import.meta.url), 'utf8'));
 const AREA_IDS = readdirSync(new URL('../content/areas/', import.meta.url)).map(name => name.replace('.json', ''))
   .filter(id => id !== 'harness').sort();
-const savedGame = name => JSON.parse(readFileSync(new URL(`content/qa/saves/${name}.json`, import.meta.url), 'utf8'));
+const savedGame = name => JSON.parse(readFileSync(new URL(`../content/qa/saves/${name}.json`, import.meta.url), 'utf8'));
 // A validated late save moved to any spot, brought in through the shell's own backup import.
 async function visit(id, spot, {save = 'mist', edit} = {}) {
   const spawn = spot ?? Object.values(authored(id).spawns)[0], game = savedGame(save), {state} = game;

@@ -1398,14 +1398,14 @@ function buildClassroom(scene, area, ctx) {
   }
 
   // Plush beanbags in their real footprints.
-  const bean = (info, color, dark, light) => {
+  const bean = (info, color, dark, light, slide = 0) => {
     if (!info) return;
-    const {fb} = info, x = fb.cx, z = (fb.minZ + fb.maxZ) / 2, s = Math.min(1.1, fb.w * .4), hex = c => `#${c.toString(16).padStart(6, '0')}`;
+    const {fb} = info, s = Math.min(1.1, fb.w * .4), {x, z} = edgePoint(e1, alongEdge(e1, fb) + slide, s * .5 + .26), hex = c => `#${c.toString(16).padStart(6, '0')}`;
     shadow(scene, x, z, s * 2.4, s * 1.7, .027);
     pouf(scene, x, z, hex(color), hex(light), hex(dark), s * .82);
   };
   bean(props.get('beanbag-green'), 0xf0bd62, 0xb9793f, 0xfff0cf);
-  bean(props.get('beanbag-pink'), 0xeda4b0, 0xb96474, 0xfff0e2);
+  bean(props.get('beanbag-pink'), 0xeda4b0, 0xb96474, 0xfff0e2, .45); // past the end of the bookcase
   // connecting rug, picture-book stack and a plush bunny between the beanbags.
   ovalRug(scene, -3.35, -6.0, 3.2, 2.35, [0xe8d1b0, 0xc8b3d9, 0xf6e6c9, 0xf0b9bf, 0xa9d3c8, 0xf6d891], 'braid', .022);
   ovlBooks: {
@@ -2491,9 +2491,10 @@ function buildArtRoom(scene, area, ctx) {
     tableTopY = .995;
     const tr = rig(scene, fb.cx, fb.cz, 0, 0);
     const legs = [[-4.12, -.58], [1.28, -1.98], [4.68, -.18], [.38, 2.02], [-2.22, -1.28], [2.68, .92]];
-    for (const [lx, lz] of legs) {
-      if (!pointInPoly(fb.cx + lx, fb.cz + lz, poly)) continue;
-      tr.lathe(C.oakDark, lx, 0, lz, turnedProfile(.72, .075), {segments: 14});
+    for (const spot of legs) {
+      let [lx, lz] = spot; // each leg slides in from its corner until the top covers it
+      while (!pointInPoly(fb.cx + lx * 1.12, fb.cz + lz * 1.12, poly)) { lx *= .95; lz *= .95; }
+      tr.lathe(C.oakDark, lx, 0, lz, turnedProfile(.72, .2), {segments: 14});
       tr.ball(C.brass, lx, .055, lz, .06, .06, .06, false);
       tr.torus(C.brassDark, lx, .6, lz, .095, .025, {rx: PI / 2}, false);
     }
@@ -2600,12 +2601,12 @@ function buildArtRoom(scene, area, ctx) {
       counterR.ball(C.brass, lx, .25, 1.06, .055, .055, .04, false);
     }
     // hutch back, sides, shelves, crown
-    counterR.box(0xfff0d4, 0, 1.46, .12, sw - .16, 1.14, .06, .03, false);
-    for (const s of [-1, 1]) counterR.box(C.oak, s * (sw / 2 - .08), 1.46, .48, .16, 1.14, .84, .045);
+    counterR.box(0xfff0d4, 0, 1.61, .12, sw - .16, 1.44, .06, .03, false);
+    for (const s of [-1, 1]) counterR.box(C.oak, s * (sw / 2 - .08), 1.61, .48, .16, 1.44, .84, .045);
     for (const y of [1.34, 1.76]) counterR.box(C.oakLight, 0, y, .5, sw - .2, .07, .84, .035, false);
-    counterR.box(C.oak, 0, 2.06, .48, sw + .12, .13, .94, .05);
-    counterR.box(C.oakDark, 0, 2.15, .48, sw + .24, .08, 1.02, .04, false);
-    counterR.box(C.oakLight, 0, 2.02, .86, sw - .2, .05, .08, .025, false);
+    counterR.box(C.oak, 0, 2.36, .48, sw + .12, .13, .94, .05);
+    counterR.box(C.oakDark, 0, 2.45, .48, sw + .24, .08, 1.02, .04, false);
+    counterR.box(C.oakLight, 0, 2.3, .86, sw - .2, .05, .08, .025, false);
     // jars and bins on the counter top
     for (const [lx, col, sz] of [[-1.92, C.coral, 1.0], [-1.32, C.butter, .82], [-.55, C.teal, .9]]) {
       counterR.lathe(0xfff1dc, lx, .95, .62, [[0, 0], [.16 * sz, 0], [.18 * sz, .06], [.17 * sz, .3 * sz], [.13 * sz, .34 * sz], [0, .32 * sz]], {segments: 16});
@@ -2614,7 +2615,7 @@ function buildArtRoom(scene, area, ctx) {
     }
     counterR.box(C.sky, .25, 1.11, .6, .68, .32, .52, .07);
     counterR.box(C.paper, .25, 1.295, .6, .56, .05, .42, .025, false);
-    for (let i = 0; i < 5; i++) counterR.box(i % 2 ? C.paper : 0xfff4e2, -.06 + i * .03, 1.07 + i * .035, .04, .88, .035, .64, .025, false).rotation.y = .08 * i;
+    for (let i = 0; i < 5; i++) counterR.box(i % 2 ? C.paper : 0xfff4e2, 1.02 + i * .015, .96 + i * .035, .52, .62, .035, .5, .025, false).rotation.y = .08 * i;
     counterR.lathe(C.mint, 1.62, .95, .58, [[0, 0], [.14, 0], [.17, .07], [.16, .28], [.11, .32], [0, .3]], {segments: 16});
     for (let i = 0; i < 4; i++) counterR.rod(C.oakLight, 1.55 + i * .06, 1.46, .58, .025, .52, .02, false, {rz: (i - 1.5) * .12});
     // labelled bins on the hutch shelves
@@ -2629,7 +2630,7 @@ function buildArtRoom(scene, area, ctx) {
       }
     }
     const cp = counterR.world(0, .14);
-    sign(scene, 'ART SUPPLIES', cp.x, 2.42, cp.z, e0.ry, {w: 2.35, h: .42, bg: '#5f8a8c', paper: '#fff6e8', ink: '#2f4f54', post: false, cast: false});
+    sign(scene, 'ART SUPPLIES', cp.x, 2.76, cp.z, e0.ry, {w: 2.35, h: .42, bg: '#5f8a8c', paper: '#fff6e8', ink: '#2f4f54', post: false, cast: false});
   }
 
   // -- Tall supply shelf at the right end of the real supply-shelves footprint. --
@@ -2641,7 +2642,8 @@ function buildArtRoom(scene, area, ctx) {
     const r = wallRig(scene, e0, tShelf, .08, 0);
     const wp = r.world(0, sd / 2);
     shadow(scene, wp.x, wp.z, sw + .6, 1.45, .029);
-    r.box(C.oak, 0, sh / 2, sd * .44, sw, sh, sd, .075);
+    for (const lx of [-1, 1]) r.box(C.oak, lx * (sw / 2 - .06), sh / 2, sd * .44, .12, sh, sd, .04);
+    r.box(C.oakDark, 0, .1, sd * .44, sw - .1, .2, sd - .04, .04);
     r.box(C.oakDark, 0, sh + .05, sd * .44, sw + .2, .14, sd + .14, .055);
     r.box(C.oakLight, 0, sh + .13, sd * .44, sw + .04, .05, sd + .02, .03, false);
     r.extrude(archShape(sw * .56, .32, .22), C.oak, .09, 0, sh + .12, -.02, {bevel: .018});
@@ -2759,7 +2761,9 @@ function buildArtRoom(scene, area, ctx) {
     const sw = 3.35, sd = .95, sh = 2.08;
     const wp = r.world(0, sd / 2);
     shadow(scene, wp.x, wp.z, sw + .6, 1.45, .029);
-    r.box(C.oak, 0, sh / 2, sd * .44, sw, sh, sd, .075);
+    // An open cupboard: two sides and a plinth, so the bins and jars can be seen.
+    for (const lx of [-1, 1]) r.box(C.oak, lx * (sw / 2 - .06), sh / 2, sd * .44, .12, sh, sd, .04);
+    r.box(C.oakDark, 0, .1, sd * .44, sw - .1, .2, sd - .04, .04);
     r.box(C.oakDark, 0, sh + .04, sd * .44, sw + .2, .14, sd + .14, .055);
     r.box(C.oakLight, 0, sh + .12, sd * .44, sw + .04, .05, sd + .02, .03, false);
     r.extrude(archShape(sw * .5, .3, .2), C.oak, .09, 0, sh + .1, -.02, {bevel: .018});

@@ -1658,15 +1658,16 @@ function clubhouseRoom(ctx) {
   // Mossy plum beanbag reading nook, filling its authored footprint.
   const br = propBounds(area, 'beanbag');
   if (br) {
-    const cx = br.cx, cz = br.cz;
-    const W = Math.min(3.45, br.w * .85), D = Math.min(1.48, br.d * .88);
-    const f = makeFrame(scene, cx, cz, 0);
+    const W = Math.min(2.9, br.w * .72), D = Math.min(1.2, br.d * .88);
+    const p = projectWall(ctx, br.cx, br.cz), room = p.wall.len / 2 - W / 2 - .3;
+    const spot = wallSpot(p.wall, Math.max(-room, Math.min(room, p.offset)), .4 + D / 2, W / 2);
+    const f = makeFrame(scene, spot.x, spot.z, p.wall.ry);
     f.shadow(0, 0, W * 1.06, D * 1.25, .03);
     // Soft base pouf and three plump lobes
     f.soft(0x7c63ad, 0, .16, 0, W, .28, D * .94, .14);
     const lobes = [[-W * .28, .45, .08, 1.28, .72, 1.3, 0x8a6fbc], [W * .2, .44, -.02, 1.36, .7, 1.34, 0x9277c3], [0, .68, -.26, W * .8, .72, 1.0, 0x7a5eab]];
     for (const [lx, y, lz, w, h, d, color] of lobes) {
-      const m = f.ball(color, lx, y, lz, w * .58, h * .54, d * .62);
+      const m = f.ball(color, lx, y, lz, w * .58, h * .54, d * D * .42);
     }
     // Back cushion and throw pillows
     f.soft(0x6d569a, 0, .82, -D * .34, W * .84, .78, .34, .14, -.1);
@@ -1674,7 +1675,7 @@ function clubhouseRoom(ctx) {
     f.soft(0x9fd0cf, W * .23, .9, .0, .62, .18, .52, .1, -.35, true, -.1);
     f.soft(0xfff0d4, W * .02, .98, -D * .2, .82, .17, .56, .1, .15);
     // Draped patchwork blanket over the right lobe
-    drapeCloth(scene, makeFrame(scene, f.x(W * .25, 0), f.z(W * .25, 0), 0), -W * .2, W * .2, D * .3, .78, .24, quiltMat('pastel'), {seed: 4});
+    drapeCloth(scene, makeFrame(scene, f.x(W * .25, 0), f.z(W * .25, 0), p.wall.ry), -W * .2, W * .2, D * .3, .78, .24, quiltMat('pastel'), {seed: 4});
     // Floor cushion and a little basket of yarn inside the footprint edge
     f.lathe([[0, 0], [.2, 0], [.26, .05], [.25, .3], [.22, .34], [0, .34]], mat(0xc79a6e), W * .36, 0, D * .32, 14);
     f.ball(0xf6a8c0, W * .36, .36, D * .32, .12, .1, .12, false);
@@ -2383,8 +2384,8 @@ function gelatoCart(scene, cx, cz, ry, W = 3.9, D = 1.0) {
     sundae(scene, f.x(rx - .2, .1), 1.12, f.z(rx - .2, .1), 0xf4a9bb, .95); sundae(scene, f.x(rx + .16, .02), 1.12, f.z(rx + .16, .02), 0xa8d8c0, .95);
   }
   // Overhead sign on two poles
-  for (const s of [-1, 1]) f.rod(0xd9a441, s * W * .36, 1.75, -D * .3, .035, 1.35, .045, true);
-  marqueePlane(scene, f, 'GELATO', 0xe9899f, 0x5d3346, 2.2, .48, 0, 2.52, -D * .12 + .05);
+  for (const s of [-1, 1]) f.rod(0xd9a441, s * W * .36, 1.92, -D * .3, .035, 1.7, .045, true);
+  marqueePlane(scene, f, 'GELATO', 0xe9899f, 0x5d3346, W * .72 + .16, .5, 0, 2.86, -D * .3 + .07);
   return {f, front};
 }
 
@@ -3572,7 +3573,6 @@ function lodgeRoom(ctx) {
       f.rod(0xd9a441, ux, topY + .62, .31, .035, .2, .04, true, {rx: Math.PI / 2});
       f.rod(0xd9a441, ux, topY + .5, .36, .028, .14, .03, true);
       f.ball(0x6f4a33, ux, topY + .43, .36, .05, .05, .05, false);
-      f.soft(0x9c6b48, ux, topY + 1.22, -.02, .36, .08, .34, .05);
       // Tray of mugs beside the urn
       f.soft(0x6f4c36, ux + .68, topY + .05, .1, .9, .06, .6, .04);
       for (let i = 0; i < 4; i++) {

@@ -427,10 +427,9 @@ function boulderCluster(scene, fp, color = 0xb6a99a, seed = 5, opts = {}) {
   const pts = opts.line ? lineSamples(fp, opts.line, seed) : samplesInFp(fp, opts.spacing ?? .95, seed, {jitter: .45});
   const list = pts.length ? pts : [{x: fp.cx, z: fp.cz}];
   const r = rng(seed * 13 + 4);
-  list.forEach((pt, i) => {
+  list.forEach(pt => {
     const s = (opts.min ?? .6) + r() * (opts.vary ?? .45);
     rock(scene, pt.x, pt.z, s, color);
-    if (i % 2 === 0) ball(scene, 0x86a66b, pt.x + .08, .5 * s + .1, pt.z - .05, .48 * s, .15 * s, .4 * s, false);
   });
   if (opts.flowers !== false) {
     for (let i = 0; i < Math.min(3, list.length); i++) {
@@ -460,24 +459,34 @@ function reedsClump(scene, x, z, spreadX = .8, spreadZ = .5, seed = 1) {
     const px = x + (r() - .5) * spreadX, pz = z + (r() - .5) * spreadZ;
     const h = .7 + r() * .75;
     const lean = (r() - .5) * .18;
-    rod(scene, greens[i % 3], px, h / 2, pz, .026, h, .04, false, {rz: lean});
-    if (i % 3 === 0) ball(scene, 0x8a6547, px - Math.sin(lean) * h * .5, h * .88, pz, .055, .17, .055, false);
-    else if (i % 4 === 1) soft(scene, 0x7fae72, px + .05, h * .45, pz, .05, .05, .42, .02, r() * tau, false, .5);
+    if (i % 3 === 0) {
+      rod(scene, greens[1], px, h / 2, pz, .016, h, .026, false, {rz: lean});
+      ball(scene, 0x8a6547, px - Math.sin(lean) * h * .4, h * .88, pz, .055, .17, .055, false);
+    }
+    // Blades fan out from the foot of each stem and taper to a point.
+    for (let k = 0; k < 3; k++) {
+      const tall = h * (.55 + r() * .4), rz = (r() - .5) * .9, rx = (r() - .5) * .5;
+      rod(scene, greens[(i + k) % 3], px - Math.sin(rz) * tall / 2, Math.cos(rz) * Math.cos(rx) * tall / 2 - .02, pz + Math.sin(rx) * tall / 2, .004, tall, .034, false, {rz, rx});
+    }
   }
 }
-function logFall(scene, x, z, len = 2.6, ry = 0, color = 0x9a7658, seed = 1) {
+function logFall(scene, x, z, len = 2.6, ry = 0, color = 0x9a7658, seed = 1, mossy = true) {
   const r = rng(seed * 11 + 3);
   rod(scene, color, x, .3, z, .28, len, .32, true, {rx: Math.PI / 2, ry});
   rod(scene, 0x7d5f47, x, .45, z, .1, len * .65, .12, false, {rx: Math.PI / 2, ry: ry + .12});
   for (const s of [-1, 1]) {
-    const off = len / 2 * s;
+    const off = (len / 2 + .014) * s; // proud of the bark, or the two flicker
     const cap = new T.Mesh(new T.CircleGeometry(.28, 16), new T.MeshBasicMaterial({color: 0xe2c59b}));
     cap.position.set(x + Math.sin(ry) * off, .3, z + Math.cos(ry) * off); cap.rotation.y = s > 0 ? ry : ry + Math.PI; scene.add(cap);
     const ring = new T.Mesh(new T.TorusGeometry(.17, .022, 5, 14), mat(0xb79469));
     ring.position.copy(cap.position); ring.rotation.y = cap.rotation.y; scene.add(ring);
   }
-  // Moss saddle and a little mushroom shelf.
-  soft(scene, 0x7fa367, x + .05, .58, z, .55, .07, len * .62, .03, ry, false);
+  if (!mossy) return;
+  // Moss humps over the top of the bark, and a little mushroom shelf.
+  for (let i = 0; i < 6; i++) {
+    const t = ((i + .5) / 6 - .5) * len * .6 + (r() - .5) * .16;
+    ball(scene, [0x7fa367, 0x8fb274, 0x74985f][i % 3], x + Math.sin(ry) * t, .52, z + Math.cos(ry) * t, .2 + r() * .07, .12 + r() * .03, .22 + r() * .07, false);
+  }
   for (let i = 0; i < 3; i++) {
     const t = (r() - .5) * len * .6;
     soft(scene, 0xb9a07e, x + Math.sin(ry) * t + .16, .46, z + Math.cos(ry) * t + .14, .16, .06, .2, .03, ry + .5, false);
@@ -1143,9 +1152,7 @@ function fieldWorld(scene, area) {
     } else if (id === 'racks') {
       soft(scene, 0xb88a62, x, .72, z, fp.w * .78, .14, .5, .06);
       for (let i = 0; i < 4; i++) for (const s of [-1, 1]) rod(scene, 0xa47a58, x - fp.w * .33 + i * fp.w * .22, .36, z + s * .18, .045, .72, .06);
-      for (let i = 0; i < 3; i++) ball(scene, [0xf5bd5a, 0xee8f7e, 0x9fd3c4][i], x - fp.w * .25 + i * fp.w * .25, .93, z, .21);
-      soft(scene, 0xf6e7c8, x - .35, 1.08, z + .08, .55, .06, .28, .04, 0, false);
-      soft(scene, 0xf6e7c8, x + .32, 1.08, z - .05, .55, .06, .28, .04, .4, false);
+      for (let i = 0; i < 3; i++) ball(scene, [0xf5bd5a, 0xee8f7e, 0x9fd3c4][i], x - fp.w * .25 + i * fp.w * .25, .99, z, .21);
     } else if (id === 'hedge') {
       const r = rng(seed + 4);
       const n = Math.max(6, Math.round(fp.w / 1.05));
@@ -1407,8 +1414,8 @@ function bayWorld(scene, area) {
     } else if (id.includes('driftwood')) {
       const line = axisLine(fp);
       const len = Math.min(4.6, Math.max(1.8, fp.w * .78));
-      logFall(scene, x, z, len, line.ryZ, 0xcdb296, seed + hash(e.pid) % 4);
-      if (fp.w > 4) logFall(scene, x + .35, z - .5, len * .65, line.ryZ + .45, 0xbfa385, seed + 2);
+      logFall(scene, x, z, len, line.ryZ, 0xcdb296, seed + hash(e.pid) % 4, false);
+      if (fp.w > 4) logFall(scene, x + .35, z - .5, len * .65, line.ryZ + .45, 0xbfa385, seed + 2, false);
       for (let i = 0; i < 3; i++) {
         const fx = x + (i - 1) * 1.1, fz = z + .55;
         if (fp.polygons.some(poly => insidePoly(poly, fx, fz))) flowerPatch(scene, fx, fz, .4, 4, seed + i);
@@ -1838,20 +1845,25 @@ function mountainLodge(scene, fp, seed = 1) {
 function trailWorld(scene, area) {
   const theme = {...themeFor('trail'), pine: true, rock: 0xc0a891, floor: 'grass', outer: 0xb7c985,
     palette: ['#cbd490', '#c2ce85', '#d5dc9b', '#b8c67d', '#dcd9ae'], tile: 13};
-  const base = buildRoom(scene, area, {walls: false, theme});
+  // Stream and bridge traced from the painted map, as fractions of its size.
+  const trace = ([u, v]) => at(u * area.width, v * area.height);
+  const stream = [[.8, -3], [.752, .1], [.745, .35], [.738, .375], [.727, .394], [.71, .407], [.697, .418], [.688, .435], [.684, .467], [.692, .51], [.719, .539], [.747, .561], [.766, .582], [.792, .597], [.822, .604], [.856, .608], [.89, .607], [.93, .604], [1.05, .6], [3, .7],
+    [3, .5], [1.05, .545], [.95, .54], [.92, .536], [.89, .54], [.86, .546], [.834, .55], [.808, .546], [.787, .534], [.768, .513], [.744, .496], [.716, .47], [.717, .442], [.724, .425], [.737, .412], [.752, .395], [.761, .375], [.768, .35], [.79, .1], [.9, -3]].map(trace);
+  const base = buildRoom(scene, area, {walls: false, theme, sea: stream, banks: true});
   const npc = placeNpcs(scene, area);
   const {bounds} = base;
   const model = modelFor(area);
+  model.solid.push(stream);
   const seed = 51;
   groundPaint(scene, model, {
     seed, style: 'pebble', width: 1.2,
     path: {edge: '#b99d78', fill: '#e8d3ab', center: '#f3e2c1', stones: ['#dcc198', '#cdae82', '#efdcbb', '#c4a67d', '#e7d0ab']},
     specks: ['#fff7dc', '#ffe08a', '#ffb1c2', '#c9a9ef', '#8db972'], speckCount: 230,
     routes: [
-      [[-22.8, -11.2], [-19.3, -11.2], [-15.0, -11.7], [-8.5, -12.7], [-2.8, -13.2], [1.6, -11.6], [5.2, -8.8], [8.0, -4.6], [8.6, -2.8]],
-      [[8.6, -2.8], [10.2, -2.3], [12.4, -4.2], [15.2, -5.2], [17.8, -4.2], [19.0, -2.0], [20.2, 1.4], [19.6, 6.0], [17.0, 9.9], [13.6, 11.6], [11.7, 12.1]],
-      [[8.6, -2.8], [5.0, -3.0], [1.2, -3.3]],
-      [[1.2, -3.3], [5.4, -1.8], [8.8, -1.0], [12.0, .8], [16.0, 1.0], [20.2, 1.4]],
+      [[-22.8, -11.2], [-19.3, -11.2], [-15.0, -11.7], [-8.5, -12.7], [-2.8, -13.2], [1.6, -11.6], [5.2, -8.8], [6.8, -5.4], [6.9, -2.8]],
+      [[10.6, -2.2], [12.5, -2.85], [14, -3.5], [15.8, -4.3], [17.8, -3.9]],
+      [[6.9, -2.8], [7.4, -1.1], [8.4, .8], [10.8, 2.4], [13.6, 3.1], [17.0, 3.3], [19.4, 4.8], [19.2, 7.4], [17.0, 9.9], [13.6, 11.6], [11.7, 12.1]],
+      [[6.9, -2.8], [5.0, -3.0], [1.2, -3.3]],
       [[15.2, -5.2], [17.0, -2.8]],
       [[19.6, 6.0], [20.6, 7.6]],
       [[-19.3, -11.2], [-18.6, -6.0], [-19.2, -1.6]],
@@ -1875,13 +1887,7 @@ function trailWorld(scene, area) {
       bench(scene, x, z, Math.PI, 0xbc885e);
       flowerBox(scene, x, z + .65, 1.4, .38, seed + 5);
     } else if (id === 'bridge-rail') {
-      plankBridge(scene, fp, 0x9e7654, 0xbc8f66);
-      for (const side of [-1, 1]) {
-        const l = axisLine(fp);
-        const px = l.mx - l.uz * side * 1.0, pz = l.mz + l.ux * side * 1.0;
-        rod(scene, 0x9e7654, px, .82, pz, .06, 1.2, .08);
-        ball(scene, 0xffe2a2, px, 1.48, pz, .1, .13, .1, false);
-      }
+      footbridge(scene, [[.672, .528], [.776, .473]].map(p => { const q = trace(p); return [q.x, q.z]; }), 2.5);
     } else if (id.includes('reeds')) {
       for (const poly of fp.polygons) {
         const minX = Math.min(...poly.map(p => p.x)), maxX = Math.max(...poly.map(p => p.x));
@@ -2216,7 +2222,7 @@ function greenhouseFrame(scene, bounds, model, seed = 1) {
     soft(scene, wood, x, .16, zN, .28, .32, .28, .08, 0, false);
     ball(scene, 0xc7b9a1, x, eave + .03, zN, .11, .11, .11, false);
   }
-  soft(scene, frame, (x0 + x1) / 2, eave * .5, zN, x1 - x0, .13, .14, .05, 0, false);
+  for (const [a, b] of [[x0, -6.8], [-1.6, x1]]) soft(scene, frame, (a + b) / 2, eave * .5, zN, b - a, .13, .14, .05, 0, false);
   soft(scene, frame, (x0 + x1) / 2, eave, zN, x1 - x0 + .3, .16, .18, .06, 0, false);
   // Pale glass lites along the back wall either side of the door bay.
   soft(scene, 0xd6ecdf, (x0 - 6.8) / 2 - .25, 1.72, zN + .03, Math.max(.8, -6.8 - x0 - .5), 2.25, .05, .03, 0, false);
@@ -2230,7 +2236,7 @@ function greenhouseFrame(scene, bounds, model, seed = 1) {
   const arch = new T.Mesh(new T.TorusGeometry(1.95, .095, 6, 24, Math.PI), mat(frame));
   arch.position.set(-4.2, 2.12, zN + .32); arch.scale.set(1, .55, 1); scene.add(arch);
   soft(scene, wood, -4.2, 2.2, zN + .32, 4.5, .16, .16, .06, 0, false);
-  postedSign(scene, 'Old Greenhouse', -4.2, 3.05, zN + .2, 0, {w: 2.9, h: .62, bg: '#6e9b7c', ink: '#35554a', post: false, cast: false});
+  postedSign(scene, 'Old Greenhouse', -4.2, 2.86, zN + .5, 0, {w: 2.9, h: .62, bg: '#6e9b7c', ink: '#35554a', post: false, cast: false});
   // Side walls are slim posts and low glass lites along the wings only.
   for (const sx of [bounds.minX - .5, bounds.maxX + .5]) {
     for (let k = 0; k < 4; k++) {

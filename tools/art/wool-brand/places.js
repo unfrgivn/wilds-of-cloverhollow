@@ -15,26 +15,54 @@ function riders(scene, place, list) {
     who.root.scale.multiplyScalar(size); who.pos.set(...at); who.root.rotation.y = yaw;
     for (let i = 0; i < 40; i++) who.draw(0, 0, 1.3 + i / 60, 1 / 60, cat ? {faceYaw: yaw, sit: true, happy: true} : {faceYaw: yaw, still: true, wave});
     if (sill === undefined) continue;
-    ride.updateMatrixWorld(true); const line = place.at[1] + sill * (place.size ?? 1), box = new T.Box3();
-    who.root.traverse(o => { if (o.isMesh && box.setFromObject(o).getCenter(new T.Vector3()).y < line) o.visible = false; });
+    ride.updateMatrixWorld(true); trim(who.root, place.at[1] + sill * (place.size ?? 1));
   }
 }
-// Heads out of the two middle windows, waving at home.
-const busRiders = [{id: 'fae', at: [.05, .82, 1.06], size: .9, wave: true, sill: 1.66}, {id: 'maddie', at: [-.95, 1.36, 1.1], size: .92, yaw: .15, sill: 1.62}];
+// Whatever hangs below a window sill is inside the bus, so it is cut away.
+function trim(root, line) {
+  const v = new T.Vector3();
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.name === 'fibres') { trimFur(o, v, line); return; }
+    const g = o.geometry, at = g.getAttribute('position'), from = g.index ? g.index.array : Array.from({length: at.count}, (_, i) => i), keep = [];
+    const low = i => v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld).y < line;
+    for (let i = 0; i < from.length; i += 3) if (![from[i], from[i + 1], from[i + 2]].some(low)) keep.push(from[i], from[i + 1], from[i + 2]);
+    const cut = g.clone(); cut.setIndex(keep); o.geometry = cut;
+  });
+}
+// Fur is one strand drawn many times over, so whole strands are dropped.
+function trimFur(o, v, line) {
+  const g = o.geometry.clone(), at = g.getAttribute('iP'), keep = [];
+  for (let i = 0; i < g.instanceCount; i++) if (v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld).y >= line) keep.push(i);
+  for (const name of ['iP', 'iN', 'iC', 'iR', 'iS', 'iF']) {
+    const from = g.getAttribute(name), size = from.itemSize, data = new from.array.constructor(keep.length * size);
+    keep.forEach((i, to) => data.set(from.array.subarray(i * size, (i + 1) * size), to * size));
+    g.setAttribute(name, new T.InstancedBufferAttribute(data, size, from.normalized));
+  }
+  g.instanceCount = o.userData.hairs = keep.length; o.geometry = g;
+}
+// Leaning out of the two big middle windows, waving at home.
+const busRiders = [{id: 'fae', at: [.24, .42, 1.22], size: 1.2, wave: true, sill: 1.34}, {id: 'maddie', at: [-1.1, 1.08, 1.27], size: 1.2, yaw: .15, sill: 1.34}];
 const upright = (r, [x, y, z], n = 18) => ringPoints(r, [0, 0, 0], n).map(([a, , c]) => [x + a, y + c, z]);
 
 function bus(b, place) {
   b.within(place, () => {
     b.add(pillow(5.2, 2.05, 2.1, .5, .05, .25), {color: (_, y) => y < -.12 ? TEAL : BUTTER, at: [0, 1.52, 0], ...FUZZ, hair: 700});
     b.add(pillow(4.7, .34, 1.8, .17, .04, .3), {color: CREAM, at: [-.05, 2.6, 0], kind: 'knit', ...FUZZ, hair: 600});
-    const belt = []; for (const [x, z] of [[-2.5, 1.0], [0, 1.09], [2.5, 1.0], [2.64, 0], [2.5, -1.0], [0, -1.09], [-2.5, -1.0], [-2.64, 0]]) belt.push([x, 1.4, z]);
+    const belt = []; for (const [x, z] of [[-2.5, 1.0], [0, 1.09], [2.5, 1.0], [2.64, 0], [2.5, -1.0], [0, -1.09], [-2.5, -1.0], [-2.64, 0]]) belt.push([x, 1.22, z]);
     b.add(yarn(belt, .07, {closed: true, tension: .3}), {color: CREAM, kind: 'yarn', ...SHORT});
-    for (const x of [-1.95, -.95, .05, 1.05]) windowPane(b, x, 1.95, 1.05, .74, .66);
+    for (const x of [-2.08, 1.3]) windowPane(b, x, 1.95, 1.05, .38, .66);
+    // Open windows, dark inside, so whoever leans out stands out.
+    for (const x of [-1.12, .22]) b.within({at: [x, 1.84, 1.12]}, () => {
+      b.add(pillow(1.18, .96, .1, .05, .01, .14), {color: 0x2c1f4a, ...SHORT});
+      b.add(yarn([[-.59, -.48, .06], [.59, -.48, .06], [.59, .48, .06], [-.59, .48, .06]], .065, {closed: true, tension: .12}), {color: CREAM, kind: 'yarn', ...SHORT});
+      b.add(pillow(1.42, .13, .26, .06, .01), {color: CREAM, at: [0, -.56, .1], ...SHORT});
+    });
     b.add(pillow(.62, 1.5, .12, .08, .02, .2), {color: CORAL, at: [2, 1.45, 1.06], ...FUZZ}); windowPane(b, 2, 1.85, 1.12, .36, .5);
     b.within({at: [2.6, 1.95, 0], turn: [0, Math.PI / 2, 0]}, () => windowPane(b, 0, .02, 0, 1.56, .8));
     for (const z of [-.66, .66]) { b.add(ball(.09, .19, .19), {color: 0xffe2a0, kind: 'glow', at: [2.62, 1.06, z]}); b.add(yarn(ringPoints(.2, [0, 0, 0]).map(([a, , c]) => [2.63, 1.06 + a, z + c]), .055, {closed: true}), {color: CREAM, kind: 'yarn'}); }
     b.add(pillow(.2, .24, 2, .09, .02, .2), {color: CREAM, at: [2.6, .66, 0], ...SHORT});
-    for (const x of [-1.6, 1.35]) for (const z of [-.98, .98]) { b.add(yarn(upright(.36, [x, .46, z]), .17, {closed: true}), {color: 0x3c3348, kind: 'yarn', ...FUZZ}); b.add(ball(.24, .24, .16, 16), {color: GOLD, at: [x, .46, z * 1.04], ...SHORT}); b.add(yarn(Array.from({length: 7}, (_, i) => { const a = i / 6 * Math.PI; return [x + Math.cos(a) * .64, .52 + Math.sin(a) * .62, z * 1.09]; }), .06), {color: CREAM, kind: 'yarn', ...SHORT}); }
+    for (const x of [-1.6, 1.02]) for (const z of [-.98, .98]) { b.add(yarn(upright(.36, [x, .46, z]), .17, {closed: true}), {color: 0x3c3348, kind: 'yarn', ...FUZZ}); b.add(ball(.24, .24, .16, 16), {color: GOLD, at: [x, .46, z * 1.04], ...SHORT}); b.add(yarn(Array.from({length: 7}, (_, i) => { const a = i / 6 * Math.PI; return [x + Math.cos(a) * .64, .52 + Math.sin(a) * .62, z * 1.09]; }), .06), {color: CREAM, kind: 'yarn', ...SHORT}); }
     star(b, {at: [-.45, 1, 1.12], turn: [Math.PI / 2, 0, 0]}, .27, GOLD);
     // Somebody is going away for a while.
     [[-1.5, .8, .5, CORAL], [-.55, .7, .66, LILAC], [.35, .85, .42, 0x5fb3b8]].forEach(([x, w, h, color]) => { b.add(pillow(w, h, .8, .1, .03, .2), {color, at: [x, 2.76 + h / 2, 0], ...FUZZ}); b.add(yarn([[x - w * .22, 2.77, .43], [x - w * .22, 2.77 + h, .4]], .035), {color: CREAM, kind: 'yarn'}); });
@@ -72,14 +100,17 @@ const snowy = (x, z) => blend(0xc9bfe0, 0xfff0dc, .3 + .7 * sum(x * 1.3, z * 1.3
 
 function busHills() {
   const set = stage('bus-hills'), {scene} = set; reseed(411);
-  const lane = x => 1.1 + .8 * Math.sin(x * .16), height = (x, z) => .8 * Math.sin(x * .16 + .6) * smooth(3, 8, Math.abs(z - lane(x))) + (z < -4 ? smooth(-4, -16, z) * 3 : 0);
+  const lane = x => 1.1 + .8 * Math.sin(x * .16), roll = (x, z) => .8 * Math.sin(x * .16 + .6) * smooth(3, 8, Math.abs(z - lane(x))) + (z < -4 ? smooth(-4, -16, z) * 3 : 0);
+  // Level under the cottage, easing back into the hill around it.
+  const height = (x, z) => { const off = smooth(1, 1.7, Math.hypot((x - 4.6) / 3.4, (z + 11.2) / 3)); return roll(x, z) * off + roll(4.6, -9.5) * (1 - off); };
   const road = Array.from({length: 13}, (_, i) => { const x = -18 + i * 3; return [x, lane(x)]; }), bare = (x, z) => Math.abs(z - lane(x)) < 1.75;
   const grass = new Batch(); lawn(grass, [-22, 22, -20, 9], .3, height, bare, {hair: 330, near: (x, z) => Math.abs(x) < 15 && z > -11}); split(scene, grass, 4);
   const b = new Batch(); runner(b, road, 3.6, [0xd9a47c, 0xeac79c]); b.mesh(scene, {cast: false});
+  const up = new Batch(); for (let i = 0; i < 9; i++) { const x = 4.6 - .1 * i, z = -9.1 + .8 * i; up.add(ball(.42, .05, .3, 16), {color: 0xeac79c, at: [x, height(x, z) + .03, z], ...SHORT}); } up.mesh(scene, {cast: false});
   const ride = new Batch(), seat = {at: [-.4, .04, lane(0) - .1], turn: [0, -.5, 0], size: 1.12}; bus(ride, seat); ride.mesh(scene); riders(scene, seat, busRiders);
   const far = new Batch(); hills(far, [[-20, -27, 17, 12, 0x2f6a66], [5, -36, 25, 14, 0x24565e], [26, -28, 17, 11, 0x2c625f]]); far.mesh(scene, {cast: false});
   for (const [x, z, s] of [[-8.6, -5, 1], [-11.5, -8, 1.1], [9.4, -6.5, 1.05], [12.8, -4, .95]]) { const t = paintedTree(scene, x, z, s, x < -9 ? 'autumn' : 'green'); t.position.y = height(x, z) - .1; }
-  const home = new Batch(); home.within({at: [0, height(4.6, -9.5) - .2, 0]}, () => cottage(home, {x: 4.6, z: -9.5, w: 4.4, d: 3.8, h: 2.7, tall: 2.3, wall: 0xf5d7a4, roof: CORAL, windows: [[-1.35, 1.5, .9, .9], [1.35, 1.5, .9, .9]]})); home.mesh(scene);
+  const home = new Batch(); home.within({at: [0, height(4.6, -9.5) - .1, 0]}, () => cottage(home, {x: 4.6, z: -9.5, w: 4.4, d: 3.8, h: 2.7, tall: 2.3, wall: 0xf5d7a4, roof: CORAL, windows: [[-1.35, 1.5, .9, .9], [1.35, 1.5, .9, .9]]})); home.mesh(scene);
   set.flowers = flock(scene, height, 260, () => { let x, z; do { x = between(-11, 11); z = between(-5, 7); } while (Math.abs(z - lane(x)) < 2.3); return [x, z]; });
   return {scene, camera: [[2.4, 3.5, 13.6], [-.1, 2.1, 0], 33]};
 }
@@ -122,10 +153,10 @@ function boatIsland() {
     row.add(ball(1.75, .03, .74, 30), {color: WOOD, at: [0, .34, 0], ...SHORT});
     for (const x of [-.95, .3]) row.add(pillow(.42, .12, 1.62, .06, .02), {color: WOOD, at: [x, .58, 0], ...SHORT});
     for (const k of [-1, 1]) {
-      const lock = k > 0 ? [-.28, .9, 1.03] : [-.72, 1.02, -1.03], tip = k > 0 ? [.3, .46, 2.0] : [-1.7, 1.35, -2.1];
-      row.add(yarn([[-.45, k > 0 ? .9 : 1.25, k * .34], lock, tip], .048), {color: WOOD, kind: 'yarn', ...SHORT});
+      const lock = k > 0 ? [-.28, .9, 1.03] : [.1, .9, -1.03], tip = k > 0 ? [.3, .46, 2.0] : [1.0, .46, -2.0];
+      row.add(yarn([[-.45, .9, k * .34], lock, tip], .048), {color: WOOD, kind: 'yarn', ...SHORT});
       row.add(yarn([[lock[0], .72, lock[2]], [lock[0], .94, lock[2]]], .07), {color: GOLD, kind: 'yarn', ...SHORT});
-      row.add(ball(.19, .045, .44, 16), {color: CORAL, at: [tip[0] + (k > 0 ? .12 : -.18), tip[1] - .05, tip[2] + k * .2], turn: [k * .4, k > 0 ? .55 : Math.PI + 1, 0], ...SHORT});
+      row.add(ball(.19, .045, .44, 16), {color: CORAL, at: [tip[0] + .12, tip[1] - .05, tip[2] + k * .2], turn: [k * .4, k > 0 ? .55 : Math.PI - .55, 0], ...SHORT});
     }
     row.add(ball(.13, .1, .13), {color: DARKWOOD, at: [1.8, .82, 0]}); row.add(yarn([[1.8, .8, 0], [1.8, 1.55, 0]], .06), {color: DARKWOOD, kind: 'yarn'}); row.add(ball(.2, .24, .2, 16), {color: 0xffc862, kind: 'glow', at: [1.8, 1.72, 0]}); row.add(spin([[.24, 0], [.02, .2]], {detail: 16}), {color: CORAL, at: [1.8, 1.9, 0]});
     row.add(pillow(.72, .46, .62, .1, .04), {color: LILAC, at: [-1.35, .82, 0], ...FUZZ}); row.add(pillow(.76, .1, .66, .04), {color: GOLD, at: [-1.35, 1.02, 0], ...SHORT});

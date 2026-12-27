@@ -1149,7 +1149,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   factories start hidden) until the first `render(); app.render();` pass
   reveals `uiRoot` and calls `fadeBootLoader(document)`, a 250 ms fade that
   takes no taps (`renderBootError` removes the loader at once with
-  `dismissBootLoader` so boot error cards are never obscured).
+  `dismissBootLoader` so boot error cards are never obscured). When the 3D
+  title will show, boot does not build the room behind it: the room is built
+  once play starts, with the paper door closed until it is ready. No-render and
+  QA boots, which show no title, build it at boot (Milestone 674).
 - Tactile haptics (`src/platform/haptics.ts`, Milestones 91, 121, 122, 142 &
   165):
   progressive enhancement with zero new npm dependencies. `createHaptics()`

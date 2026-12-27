@@ -201,8 +201,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
         continueDetail: continueDetail(deps.world, deps.getState(), recs),
         continueMeta: saved !== null
           ? buildTitleContinueMeta(deps.world, saved, activeSlot, recs) : undefined,
-        bookmarks: { activeSlot, occupiedSlots: deps.slotManager.occupiedFlags(),
-          inputMode, touchActive },
+        bookmarks: { activeSlot, inputMode, touchActive },
       });
       if (bookmarks.isOpen()) bookmarks.render(buildBookmarksView(true));
     },

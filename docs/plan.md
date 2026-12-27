@@ -21015,9 +21015,15 @@ Sound follow-ups from Milestone 37:
 - Travel cards rebaked: one golden evening, Fae and Maddie aboard, knitted
   mountains, a rowboat in the water with oars. App icon checked at 120, 80, 58
   and 40 px and kept. The ending postcard is a morning on purpose and is kept.
-- Load: the title takes longer to appear than the old room backdrop, about
-  0.6 to 0.7 s on a desktop (about 1.8 s with a 4x CPU slowdown), because the
-  room is still built behind the title's own set. Entering play is no slower.
+- Second pass: the thread is the tail of the last stroke, "Wilds of" is a
+  knitted patch in one lockup with the name, dusk light, the village on its own
+  hillock with a lane, bigger Fae and Maddie, matching menu buttons, clearer
+  riders on the bus cards.
+- Load: the room is no longer built at boot when the title shows; it is built
+  when play starts, behind the closed paper (the room builders cannot be
+  paused, so none of it is built behind the title). Desktop, title shown:
+  New game 1.74 to 1.91 s, Continue 3.17 to 1.95 s. Press to room visible:
+  New game 0.16 to 0.88 s, Continue 0.16 to 1.65 s.
 - Assumptions: eggs are not saved; the fight and HUD one-frame settling seen
   while filming is left to the touch and HUD work.
 - Evidence: `title-frame.test.ts`, the title journeys in `render.spec.ts`,

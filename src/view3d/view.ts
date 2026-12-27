@@ -33,7 +33,6 @@ import type { Egg, TitleMarks } from "./title-view";
 
 const HOP_TICKS = 36;
 const REVEAL_MS = 900;
-/** Each half of the paper door that hides the change from the title to the room. */
 export type ViewHost = {
   /** Null when nothing is drawn (`?no-render`): no sight maps, no shader compiles. */
   renderer: WebGLRenderer | null; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
@@ -163,9 +162,11 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       if (state.playground?.active !== undefined) return;
       if (leap || !view.promptView(state, true).visible) jump.start();
     },
+    drawsTitle: () => host.renderer !== null,
     setArea: async (areaId) => {
       const area = world.areas[areaId];
       if (area === undefined) return;
+      await titles.covered();
       const scene = scenes.open(area);
       if (live !== scene) { host.renderer?.compile(scene.stage.scene, camera); live = scene; }
       view.resetCamera();

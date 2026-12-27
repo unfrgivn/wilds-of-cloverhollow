@@ -17,6 +17,14 @@ async function open(page: Page): Promise<void> {
   await ready(page);
 }
 
+/** Past the title into the game, for tests of what is drawn there. */
+async function openPlay(page: Page): Promise<void> {
+  await open(page);
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
+  await expect(page.locator(".stage-paper")).toBeHidden();
+}
+
 function firstSpawn(id: string): { x: number; y: number; facing: string } {
   const area: { spawns: Record<string, { x: number; y: number; facing?: string }> } =
     JSON.parse(readFileSync(`content/areas/${id}.json`, "utf8"));
@@ -226,7 +234,7 @@ test.describe("with reduced motion", () => {
 
 test("a fight is drawn in its arena @render @smoke", async ({ page }) => {
   const errors = pageErrors(page);
-  await open(page);
+  await openPlay(page);
   await loadSave(page, "breakfast", { area: "plaza", player: { x: 870, y: 820 } });
   await page.keyboard.down("ArrowRight");
   for (let i = 0; i < 40; i += 1) {
@@ -246,7 +254,7 @@ for (let shard = 0; shard < SHARDS; shard += 1) {
   }) => {
     test.setTimeout(240_000);
     const errors = pageErrors(page);
-    await open(page);
+    await openPlay(page);
     for (const id of AREAS.filter((_, index) => index % SHARDS === shard)) {
       const spawn = firstSpawn(id);
       await loadSave(page, "mist", { area: id, facing: spawn.facing, player: spawn,

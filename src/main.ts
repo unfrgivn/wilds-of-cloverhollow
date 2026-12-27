@@ -69,7 +69,8 @@ swallow: swB, clearTaps: clrTaps, invalidate: inv }), tc = createTitleSlotContro
 uiRoot, title, slotManager, getState, isQaOpen, initialMode: initMode, applyState, playEffect,
 onPlaySlot: () => resetTransient(true), createFreshState: freshState, minigameRecords: getRecords,
 onStartNewGame: (clear = true) => { if (clear) ss.clear(); resetTransient(view.loadedAreaId() !==
-state.area); }, isQaRestricted, onPreviewAreaChanged: () => void al.ensureArea(true), lightHaptic,
+state.area); }, isQaRestricted, onPreviewAreaChanged:
+() => { if (tc.mode() === null || !view.drawsTitle()) void al.ensureArea(true); }, lightHaptic,
 invalidate: inv, speakerPortrait: (s, e) => assets.speakerPortrait(s, e), swallow: swB,
 warmPortraits: () => void Promise.all(PORTRAIT_ATLASES.map(assets.decodeAtlasImage)).then(inv),
 clearKeyboardTaps: () => keyboard.clearTaps() }), ss = createSaveSession({ store: saveStore, world,
@@ -100,9 +101,10 @@ canPhotoMode: () => canPhotoMode({ ...ctx(), qaConsoleOpen: false }) }) }); if (
 title.onQa(qa.openMenu); const assets = createShellAssets({ world, uiRoot, invalidate: inv,
 onConfirmHold: handleConfirmHold, onHole: createMoleHoleHandler(touch), onLaneStep: (d) =>
 touch.tapArrow({ x: d, y: 0 }), onPickTopping: createTacoToppingHandler(touch), onCancel: () =>
-touch.tapButton("cancel") }), { mapCentres, partyCommands } = await warmInitialArea(world, state,
-view, assets), devLog = qaEnabled ? (await import("./dev/state-log")).createDevLoggers(world,
-state) : null, ch = mountClubhouseHub(uiRoot, { world, getState, playEffect, lightHaptic,
+touch.tapButton("cancel") }), { mapCentres, partyCommands } = await warmInitialArea(
+world, state, view, assets, initMode === null || !view.drawsTitle()), devLog = qaEnabled
+? (await import("./dev/state-log")).createDevLoggers(world, state) : null,
+ch = mountClubhouseHub(uiRoot, { world, getState, playEffect, lightHaptic,
 celebrateHaptic, onClose: () => { swallowed.add("cancel"); inv(); }, applyState: (n) => {
 applyState(n); ss.markDirty(); if (!isQaRestricted()) void ss.save(); inv(); } }), ctx = ():
 OverlayGateContext => ({ state, titleMode: tc.mode(), photoMode: photo.isActive(), shrineOpen:
@@ -162,7 +164,10 @@ titleOrQa), inputMode = is.inputMode(), arcadeState = arcadeView(world, state, g
 getCozyWeatherMode()); devLog?.logMusic(soundtrack); assets.renderOverlays(arcadeState,
 te.activeArcadeRecord(), inputMode); assets.warmJournalOnRender(state, wasJ, () =>
 state.journalOpen); wasJ = state.journalOpen;
-view.showTitle(titleMode !== null, tc.friends()); view.render(state, window.innerHeight,
+view.showTitle(titleMode !== null, tc.friends());
+// Behind the title no room is built: it is made under the paper when play starts.
+if (titleMode === null && view.loadedAreaId() !== state.area && !al.isLoading()) void
+al.ensureArea(); view.render(state, window.innerHeight,
 { paused, alpha: paused ? 1 : alpha, previousState }); const
 touchActive = isTouchOn(), hasLevelUp = te.hasLevelUpNotice(), overworldFree = isOverworldFree(gate,
 hasLevelUp), freeHud = overworldFree && !al.isTravelVignetteActive(); dc.syncPresentation({ canShow:
@@ -229,7 +234,8 @@ gamepad, f = g.frame(); if (tc.isBookmarksOpen()) tc.pollGamepad(f, g.consumeBum
 (dc.isOpen()) dc.pollGamepad(f, g.consumeBumperStep());
 al.pollTravelGamepadSkip(al.isTravelVignetteActive() && (f.confirm || f.cancel), skipTravel); },
 onRender: render, onTick: () => {
-tick(input.next()); if (view.loadedAreaId() === state.area) return false; void al.ensureArea();
+tick(input.next()); if (tc.mode() !== null || view.loadedAreaId() === state.area) return false;
+void al.ensureArea();
 return true; }, onPageHide: ss.flushOnHide, onSuspend: () => { keyboard.clearAll();
 gamepad.clearTaps(); releasePointer(); touch.releaseArrows(); touch.resetStick(); ss.flushOnHide();
 }, onContextRestored: () => { void al.ensureArea(true); inv(); } });

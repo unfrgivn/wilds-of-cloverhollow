@@ -110,9 +110,9 @@ function bunting(b, a, c, drop = .7) {
 }
 function hills(b, list) { for (const [x, z, r, h, c] of list) b.add(ball(r, h, r * .8, 44), {color: (_, py) => blend(c, 0x8aa868, clamp(py / h, 0, 1) * .3), kind: 'hill', uv: .3, at: [x, -h * .3, z], hair: 5, len: .42, wide: .03, open: (_, py) => .5 + .5 * clamp(py / h, 0, 1)}); }
 
-function yarnBall(b, x, y, z, r, color) {
+function yarnBall(b, x, y, z, r, color, thick = r * .07) {
   b.add(ball(r * .94, undefined, undefined, 24), {color: blend(color, 0x503020, .35), at: [x, y, z]});
-  for (let k = 0; k < 26; k++) { const a = k * 2.4, tilt = Math.acos(1 - 2 * ((k % 13) + .5) / 13), off = (rnd() - .5) * .9 * r; b.within({at: [x, y, z], turn: [tilt, a, 0]}, () => b.add(yarn(ringPoints(Math.sqrt(r * r - off * off) * .97, [0, off, 0], 14), r * .07, {closed: true, around: 9, step: r * .12}), {color: blend(color, CREAM, rnd() * .25), kind: 'yarn', hair: 200, len: .07, wide: .005})); }
+  for (let k = 0; k < 26; k++) { const a = k * 2.4, tilt = Math.acos(1 - 2 * ((k % 13) + .5) / 13), off = (rnd() - .5) * .9 * r; b.within({at: [x, y, z], turn: [tilt, a, 0]}, () => b.add(yarn(ringPoints(Math.sqrt(r * r - off * off) * .97, [0, off, 0], 14), thick, {closed: true, around: 9, step: r * .12}), {color: blend(color, CREAM, rnd() * .25), kind: 'yarn', hair: 200, len: .07, wide: .005})); }
 }
 
 // ---------- plaza ----------
@@ -136,7 +136,7 @@ function lawn(b, [x0, x1, z0, z1], cell, height, bare, {hair = 150, near = () =>
 }
 function split(scene, b, cell) { // lawn hair in tiles, so distant and off-screen ones cost nothing
   const tiles = new Map(), all = b.h;
-  for (let n = 0; n < all.length; n++) { const row = all.row(n), key = `${Math.floor(row[0] / cell)},${Math.floor(row[2] / cell)}`; if (!tiles.has(key)) tiles.set(key, new Fleece()); tiles.get(key).push(...row); }
+  for (let n = 0; n < all.length; n++) { const row = all.row(n), key = `${Math.floor(row[0] / cell)},${Math.floor(row[2] / cell)}`; if (!tiles.has(key)) tiles.set(key, new Fleece()); tiles.get(key).take(all, n); }
   b.h = new Fleece(); b.mesh(scene, {cast: false, name: 'lawn'});
   for (const [key, tile] of tiles) { const [i, j] = key.split(',').map(Number); tile.brush(scene, new T.Sphere(new T.Vector3((i + .5) * cell, tile.row(0)[1], (j + .5) * cell), cell * .75)); }
 }

@@ -2,8 +2,9 @@ import { Vector3, type PerspectiveCamera, type Scene } from "three";
 import { woolOf } from "../wool/frame.js";
 import { title, type EggKind, type Spot } from "../wool/title.js";
 import {
-  CLOVER_AT, EYE_HEIGHT, FAE_AT, FRIENDS_AT, FRIENDS_DEPTH, LETTERS, MADDIE_AT, TITLE_FOV,
-  frameTitle, groundHit, pickBox, type Box,
+  BALL_AT, CLOVER_AT, EYE_HEIGHT, FAE_AT, FRIENDS_AT, FRIENDS_DEPTH, FROG_AT, LETTERS,
+  MADDIE_AT, TAIL_DROP, TAIL_LAID,
+  TITLE_FOV, TREES_AT, frameTitle, groundHit, pickBox, type Box,
 } from "./title-frame";
 
 export type Egg = { kind: EggKind; index: number };
@@ -41,6 +42,19 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
     ray.set(u * 2 - 1, 1 - v * 2, 0.5).unproject(camera).sub(camera.position).normalize();
     return groundHit(camera.position, ray, set.height);
   };
+  const tail = (ball: Spot): Spot[] => {
+    const [x, y, z] = set.end; const end = ray.set(x, y, z).project(camera);
+    const u = (end.x + 1) / 2; const v = (1 - end.y) / 2;
+    // Hangs in the lettering's own plane, so it cannot cross a letter.
+    const hung = TAIL_DROP.map(({ right, down }) => {
+      ray.set((u + right) * 2 - 1, 1 - (v + down) * 2, 0.5).unproject(camera)
+        .sub(camera.position).normalize();
+      const far = (z - camera.position.z) / ray.z;
+      return { x: camera.position.x + ray.x * far, y: camera.position.y + ray.y * far, z };
+    });
+    const laid = TAIL_LAID.map((at) => { const on = stand(at); return { ...on, y: on.y + 0.09 }; });
+    return [...hung, ...laid, { x: ball.x, y: ball.y + 0.3, z: ball.z + 0.3 }];
+  };
   const eggs = (): TitleMarks["eggs"] => set.pokables()
     .map(({ kind, index, x, y, z, wide, tall }) =>
       ({ kind, index, box: box(x, y, z, wide, tall) }));
@@ -50,8 +64,8 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
       clear: {
         letters: box((LETTERS.left + LETTERS.right) / 2, LETTERS.bottom, 0,
           LETTERS.right - LETTERS.left, LETTERS.top - LETTERS.bottom),
-        fae: box(faeAt.x, faeAt.y, faeAt.z, 0.9, 1.75),
-        maddie: box(catAt.x, catAt.y, catAt.z, 0.8, 0.95),
+        fae: box(faeAt.x, faeAt.y, faeAt.z, 1.05, 2.1),
+        maddie: box(catAt.x, catAt.y, catAt.z, 0.95, 1.15),
       },
       eggs: eggs(), ...set.state(),
     }),
@@ -71,15 +85,24 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
       camera.updateMatrixWorld();
       // Everybody keeps their place while the lens drifts.
       faeAt = stand(FAE_AT); catAt = stand(MADDIE_AT);
-      const cloverAt = stand(CLOVER_AT);
-      const across = (distance - FRIENDS_DEPTH) * Math.tan(TITLE_FOV * Math.PI / 360) * aspect * 2;
+      const cloverAt = stand(CLOVER_AT); const frogAt = stand(FROG_AT);
+      const ballAt = stand(BALL_AT);
+      const spread = (depth: number): number =>
+        (distance - depth) * Math.tan(TITLE_FOV * Math.PI / 360) * aspect * 2;
+      const back = (u: number): Spot =>
+        ({ x: (u - 0.5) * spread(TREES_AT.depth), y: 0, z: TREES_AT.depth });
+      const treesAt = { left: back(TREES_AT.left), right: back(TREES_AT.right) };
+      const across = spread(FRIENDS_DEPTH);
       const friendsAt = new Map(Object.entries(FRIENDS_AT)
         .filter(([id]) => friends.includes(id))
         .map(([id, u]) => [id, { x: (u - 0.5) * across, y: 0, z: FRIENDS_DEPTH }]));
       camera.position.x = sway * 0.35 * Math.sin(clock * 0.17);
       camera.position.y += sway * 0.1 * Math.sin(clock * 0.23);
       camera.lookAt(0, EYE_HEIGHT, 0);
-      set.pose({ faeAt, catAt, cloverAt, friendsAt, clock, dt, age, still });
+      set.pose({
+        faeAt, catAt, cloverAt, frogAt, ballAt, tailAt: tail(ballAt), treesAt, friendsAt,
+        clock, dt, age, still,
+      });
       wool.feet = [[faeAt.x, faeAt.y, faeAt.z, 0.36], [catAt.x, catAt.y, catAt.z, 0.36]];
       wool.at = { x: 0, z: 2.5 }; wool.focus = distance - 3;
     },

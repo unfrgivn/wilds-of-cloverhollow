@@ -73,6 +73,7 @@
 }
 .title-option,
 .title-confirm-button {
+  min-height: 52px;
   padding: 0 4px;
   font-family: var(--pop-title);
   font-size: 21px;
@@ -82,7 +83,6 @@
 .title-confirm-button[aria-selected="true"] {
   --patch: url("/assets/ui/title/patch-coral.webp");
   color: #fff;
-  transform: translateX(8px) rotate(-1.2deg);
 }
 .title-option:focus-visible,
 .title-confirm-button:focus-visible,
@@ -94,7 +94,7 @@
   .title-option:not([aria-selected="true"]):hover,
   .title-confirm-button:not([aria-selected="true"]):hover,
   .title-bookmarks-btn:hover {
-    transform: translateX(4px);
+    filter: drop-shadow(0 4px 2px #140d2e66) brightness(1.08);
   }
 }
 .title-option-label {
@@ -178,8 +178,10 @@
   align-items: center;
   gap: 8px;
   width: min(292px, 41.5vw);
-  min-height: 44px;
+  min-height: 52px;
   padding: 0;
+  border-top-width: 9px;
+  border-bottom-width: 9px;
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -212,36 +214,18 @@
   stroke-width: 1.3;
 }
 .title-bookmarks-label {
+  display: grid;
   min-width: 0;
   margin-right: auto;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: left;
+  font-family: var(--pop-title);
+  font-size: 17px;
+  line-height: 1.1;
 }
-.title-bookmarks-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.title-bookmarks-dot {
-  width: 9px;
-  height: 9px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  background: #ffffff4d;
-}
-.title-bookmarks-dot[data-slot="1"].is-filled {
-  background: #78b464;
-}
-.title-bookmarks-dot[data-slot="2"].is-filled {
-  background: #de84a2;
-}
-.title-bookmarks-dot[data-slot="3"].is-filled {
-  background: #dfb543;
-}
-.title-bookmarks-dot.is-active {
-  box-shadow: 0 0 0 2px #fff;
+.title-bookmarks-slot {
+  font-family: var(--pop-body);
+  font-size: 12px;
+  font-weight: 700;
 }
 .title-bookmarks-key {
   display: inline-flex;
@@ -261,9 +245,10 @@
   .title-options { gap: 5px; }
   .title-option { min-height: 44px; border-width: 11px 16px; border-image-width: 11px 16px; font-size: 19px; }
   .title-option-detail { font-size: 12px; }
+  .title-bookmarks-btn { min-height: 44px; border-width: 6px 16px; border-image-width: 11px 16px; }
 }
 @media (forced-colors: active) {
-  .title-confirm-card, .title-bookmarks-key, .title-bookmarks-dot {
+  .title-confirm-card, .title-bookmarks-key {
     forced-color-adjust: auto; background: Canvas; color: CanvasText;
     border-color: CanvasText; box-shadow: none;
   }
@@ -274,7 +259,6 @@
   .title-option[aria-selected="true"], .title-confirm-button[aria-selected="true"] {
     background: Highlight; color: HighlightText; border-color: Highlight;
   }
-  .title-bookmarks-dot.is-filled { forced-color-adjust: none; background: Highlight; }
   .title-bookmarks-icon-fill { fill: Highlight; stroke: CanvasText; }
   .title-option:focus-visible, .title-confirm-button:focus-visible,
   .title-bookmarks-btn:focus-visible { outline: 3px solid Highlight; }

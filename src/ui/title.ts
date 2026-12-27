@@ -4,7 +4,7 @@ import { createTitleContinueMeta, type TitleContinueMeta } from "./title-continu
 export type { TitleContinueMeta };
 export type TitleChoiceId = "continue" | "new-game" | "confirm-yes" | "confirm-no";
 export type TitleBookmarksTriggerView = {
-  activeSlot: 1 | 2 | 3; occupiedSlots: readonly [boolean, boolean, boolean];
+  activeSlot: 1 | 2 | 3;
   inputMode?: "keyboard" | "gamepad"; touchActive?: boolean;
 };
 export type TitleView = {
@@ -100,19 +100,13 @@ export function createTitleScreen(root: HTMLElement): {
   bookmarksButton.hidden = true;
   bookmarksButton.dataset.slot = "1";
   const bookmarksLabel = element("span", "title-bookmarks-label");
-  bookmarksLabel.textContent = "Bookmark 1 · Save Slots";
-  const bookmarksDots = element("span", "title-bookmarks-dots");
-  bookmarksDots.setAttribute("aria-hidden", "true");
-  const dotSlots: readonly (1 | 2 | 3)[] = [1, 2, 3];
-  const bookmarkDots = dotSlots.map((slot) => {
-    const dot = element("span", "title-bookmarks-dot", bookmarksDots);
-    dot.dataset.slot = String(slot);
-    return dot;
-  });
+  element("span", "title-bookmarks-name", bookmarksLabel).textContent = "Save slots";
+  const bookmarksSlot = element("span", "title-bookmarks-slot", bookmarksLabel);
+  bookmarksSlot.textContent = "Bookmark 1";
   const bookmarksKey = element("span", "title-bookmarks-key");
   bookmarksKey.setAttribute("aria-hidden", "true");
   bookmarksKey.textContent = "B";
-  bookmarksButton.append(bookmarkRibbonIcon(), bookmarksLabel, bookmarksDots, bookmarksKey);
+  bookmarksButton.append(bookmarkRibbonIcon(), bookmarksLabel, bookmarksKey);
   bookmarksButton.addEventListener("click", () => openBookmarks());
   screen.append(logo, options, bookmarksButton);
   screen.addEventListener("pointerdown", (event) => {
@@ -177,9 +171,7 @@ export function createTitleScreen(root: HTMLElement): {
       const mode = bm.inputMode ?? "keyboard";
       const touch = bm.touchActive === true;
       const hiddenByConfirm = view.mode === "confirm";
-      const sig =
-        `${bm.activeSlot}|${bm.occupiedSlots.join(",")}|${mode}|${touch ? 1 : 0}|` +
-        `${hiddenByConfirm ? 1 : 0}`;
+      const sig = `${bm.activeSlot}|${mode}|${touch ? 1 : 0}|${hiddenByConfirm ? 1 : 0}`;
       if (sig === lastBookmarksSig) return;
       lastBookmarksSig = sig;
       bookmarksButton.hidden = false;
@@ -188,14 +180,9 @@ export function createTitleScreen(root: HTMLElement): {
       setAttribute(bookmarksButton, "title",
         `Open Storybook Save Bookmarks (${mode === "gamepad" ? "Y" : "B"})`);
       bookmarksButton.tabIndex = hiddenByConfirm ? -1 : 0;
-      setText(bookmarksLabel, `Bookmark ${bm.activeSlot} · Save Slots`);
-      bookmarkDots.forEach((dot, idx) => {
-        const slot = dotSlots[idx] ?? 1;
-        dot.classList.toggle("is-filled", bm.occupiedSlots[idx] === true);
-        dot.classList.toggle("is-active", slot === bm.activeSlot);
-      });
-      bookmarksKey.hidden = touch;
-      if (!touch) setText(bookmarksKey, mode === "gamepad" ? "Y" : "B");
+      setText(bookmarksSlot, `Bookmark ${bm.activeSlot}`);
+      // Only a keyboard has a key to name.
+      bookmarksKey.hidden = touch || mode !== "keyboard";
     },
   };
 }

@@ -22,6 +22,8 @@ export type GameView = {
   resetCamera: () => void;
   /** Shows the title picture over whatever room is loaded, with friends from the save. */
   showTitle: (shown: boolean, friends: readonly string[]) => void;
+  /** False when nothing is drawn, so there is no title picture to hide a room behind. */
+  drawsTitle: () => boolean;
   /** A tap on the title picture: the little surprise it found, if any. */
   pokeTitle: (x: number, y: number) => { kind: "maddie" | "clover" | "frog" | "letter";
     index: number } | null;

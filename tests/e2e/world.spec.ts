@@ -88,12 +88,21 @@ test("the lantern lights and goes out", async ({ page }) => {
   expect((await readState(page)).lantern).toBe(false);
 });
 
-test("sitting on a bench rests the party, and any step gets up", async ({ page }) => {
+test("a bench seats Fae even with Maddie beside her, and any step gets up", async ({ page }) => {
   await start(page, "clubhouse");
-  await patch(page, { player: { x: 790, y: 475 }, facing: "up", party: [] });
+  await patch(page, { player: { x: 790, y: 475 }, facing: "up" });
   await tap(page, "z", 8);
   await expect.poll(() =>
     page.evaluate(() => window.__cloverhollow?.renderInfo().resting)).not.toBeNull();
   await hold(page, "ArrowLeft", 6);
   expect(await page.evaluate(() => window.__cloverhollow?.renderInfo().resting)).toBeNull();
+});
+
+test("the old greenhouse opens off Clover Hills and leads back there", async ({ page }) => {
+  await start(page, "hills");
+  await patch(page, { player: { x: 340, y: 385 }, facing: "up" }, { club_open: true });
+  await throughDoor(page, "ArrowUp", "greenhouse");
+  await throughDoor(page, "ArrowUp", "hills");
+  const { player } = await readState(page);
+  expect(Math.hypot(player.x - 340, player.y - 385)).toBeLessThan(60);
 });

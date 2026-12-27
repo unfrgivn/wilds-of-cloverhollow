@@ -1268,7 +1268,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   safe-area width, while `TouchInput` in `src/platform/touch.ts` retains
   `confirm` and `cancel` for UI callbacks): overworld interactions use tappable
   `.sticker-prompt` pills (including touch-only `SIT` for rest benches/rugs and
-  `PET` for pettable companions and calm Sanctuary critters via
+  `PET` for calm Sanctuary critters via
   `computePromptScreenView`'s `touchUi` flag in `src/render/view-projections.ts`,
   leaving desktop untouched), playground rides and vista binoculars show
   `.touch-ride-bar` (`.touch-ride-pump` `"Pump"` and `.touch-ride-exit`
@@ -1352,10 +1352,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`canOverworldSteer` in `src/shell/input-shortcuts.ts`). On `pointerup`, a
   brief low-drag click near Fae (`isOverworldTap`: `<= 12 px` drag, `<= 260 ms`,
   within `96 px` of `playerScreen`) invokes `onTapNearPlayer`, which triggers
-  overworld `confirm` only when Fae is resting (`view.isResting()`), at a rest
-  spot (`findRestSpot`), or beside a pettable companion (`findPettableCompanion`)
-  so random canvas clicks never open unintended dialogue while clicking near
-  Maddie or a bench cleanly pets or rests. Crisp open-ground clicks outside the
+  overworld `confirm` only when Fae is resting (`view.isResting()`) or beside something
+  she can use, so random canvas clicks never open unintended dialogue. Crisp
+  open-ground clicks outside the
   near-player radius trigger `onTapGround` only when `isOverworldGroundTap`
   holds (Milestone 183: `<= 12 px` pointer drag, `<= 260 ms` duration, outside
   `isOverworldTap`, and Fae's screen and world travel during the press stays
@@ -2563,14 +2562,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/render/overworld-heal-vfx.ts`) with optional custom `anchorOverride` on
   `GameView.triggerHealBurst` / `OverworldEffectsController.triggerHealBurst`
   to celebrate live living-world interactions in `src/shell/tick-effects.ts`
-  (`"maddie-pet"` 7 sprites: warm apricot `softGlow` + 3 ear-framing floating
-  pastel-rose/gold `heart`s + 3 warm `sparkle`s anchored on Maddie;
-  `"sanctuary-pet"` 9 sprites: soft pastel `softGlow` + expanding friendship
+  (`"sanctuary-pet"` 9 sprites: soft pastel `softGlow` + expanding friendship
   `energyRing` + 3 rising `heart`s + 4 rainbow `sparkle`s anchored on any of
-  the 22 Wildlife Sanctuary critters AND — since Milestone 576 — on all 3
-  befriended pettable animal party companions `pond-pup`, `acorn-squirrel`,
-  and `ribbon-bunny` at their party member position, completing 4-of-4 pettable
-  animal companion watercolor heart burst VFX; and `"pebble-skip"` 6 sprites: expanding
+  the 22 Wildlife Sanctuary critters; and `"pebble-skip"` 6 sprites: expanding
   aqua `energyRing` ripple + 5 arc-splashing `sparkle` droplets anchored at
   `spot.launch`), and in Milestone 449 extended via pure zero-Pixi/zero-DOM
   `src/render/overworld-tool-vfx.ts` (`OverworldToolBurstKind`, `TOOL_BURST_TINTS`,
@@ -2845,8 +2839,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   and `emoteHeart`) with `emoteQuestion` / `emoteExclaim` over noticing/chasing
   chaos roamers, contented drifting `emoteNote` (`♪`) on a 90-tick loop over
   calmed critters within 185 units of Fae, sleepy `emoteZzz` on a 100-tick loop
-  staggered across all 4-of-4 pettable animal companions (`PETTABLE_IDS`:
-  `maddie`, `pond-pup`, `acorn-squirrel`, `ribbon-bunny` via
+  staggered across all four animal companions
+  (`maddie`, `pond-pup`, `acorn-squirrel`, `ribbon-bunny` via
   `computeOverworldEmoteInputs` in `src/render/overworld-vfx-glints.ts`,
   `stillTicks >= 240`, while `OverworldEmotesRenderer` preserves Maddie-specific
   NPC-chatter suppression via `member.id === "maddie" && member.stillTicks >= 240`
@@ -4564,28 +4558,13 @@ ios/            Capacitor iOS project (from Milestone 4).
       Fish-to-Coin (+14c) trade-ins via `EXTERNAL fishCount()` and
       `# trade-fish:` backed by `state.decor.fishTraded` without ever erasing
       Catch Book entries in `state.caughtFish` (audited in `tools/sim/balance.ts`).
-  - `findPettableCompanion` & `findRestSpot` (`src/render/companions.ts`): on a
-    fresh overworld confirm press when no real interactable (`targetInteractable`)
-    or overlay is active, Fae can pet Maddie or any active Flute Friend
-    (`pond-pup`, `acorn-squirrel`, `ribbon-bunny`) within range — `78u` in front
-    and `56u` close with zero human followers ahead, scaling by `+52u` per human
-    party member standing ahead of the pet in canonical party order (`130u`/`108u`
-    behind 1 human, `182u`/`160u` behind 2 humans, Milestone 183) while
-    `findRestSpot` still wins whenever Fae stands at a rest spot facing away from
-    a farther pet (triggering a
-    42-tick joyful squash-and-stretch double bounce, affectionate nod, 3 rising
-    `emoteHeart` + pastel `sparkle` puffs, and a synthesized species affection
-    cue via `AudioController.playEffect`), or relax at curated painted benches,
-    chairs, rugs, picnic blanket, glades, overlooks, and the Clubhouse beanbag
-    across all 32 playable areas (`plaza`, `park`, `bay`, `island`, `cafe`,
-    `market`, `parlor`, `lodge`, `clubhouse`, `sue-cottage`, `jordan-cabin`,
-    `milo-house`, `rosie-cottage`, `sanctuary`, `bedroom`, `kitchen`, `pass`,
-    `summit`, `trail`, `woods`, `hills`, `enchanted`, `cavern`, `mist`,
-    `field`, `music`, `art-room`, `arcade`, `school`, `east-hall`, `classroom`,
-    and `gym` — 33 curated spots in total, 100% playable-world coverage,
-    Milestone 159), settling into a cozy seated-rest
-    pose with a warm harp chord and lazily drifting `emoteNote` (`♪`) until any
-    movement, cancel, menu, or confirm input stands her back up.
+  - Friends who walk with Fae have no action of their own (Milestone 685): petting Maddie or a
+    Flute Friend used to take the press from benches, people and things nearby. `findRestSpot`
+    (`src/core/rest.ts`) and `targetInteractable` ignore where the party stands. Sanctuary
+    critters, who stay put, can still be petted.
+    At one of the 33 curated rest spots (benches, chairs, rugs and overlooks across 32 areas,
+    Milestone 159) a confirm press seats Fae, with a warm harp chord, until any movement,
+    cancel, menu or confirm stands her up.
   - `renderInfo()` exposes `clubhouseDisplay` (visible display item count),
     `atmosphereParticles` (active `BiomeAtmosphere` particle count),
     `footstepPuffs` (active footstep gouache puff count),
@@ -11031,13 +11010,12 @@ trunks keep its two exits.
   `Rotate`, `Hold`, `Call Back`, `Play`) / playground prop (`targetPlaygroundProp`:
   `Swing`, `Slide`, `Seesaw`, `Dig`, `Peek`) prompt or `Talk` (Milestone 270 /
   Track E19AJ, matching `computePromptScreenView` 1-to-1), `Stand` while
-  resting, `Pet` when actively facing a pettable companion with forward dot
-  `>= 0.15`, `Rest` at a rest spot, `Skip` at a shoreline pebble-skipping spot,
+  resting, `Rest` at a rest spot, `Skip` at a shoreline pebble-skipping spot,
   `Pet` beside a calm Sanctuary critter, or inactive `Talk`, Milestone 237 /
   Track E19V; `computePromptScreenView` in `src/render/view-projections.ts`
   likewise projects a crisp floating `SKIP` world prompt at `park-pond-skip`,
   `bay-surf-skip`, and `island-cove-skip` while yielding to real interactables,
-  puzzles, pettable companions, and rest spots), Lantern (`L` / `X`,
+  puzzles, and rest spots), Lantern (`L` / `X`,
   shown once unlocked, glowing lavender when lit, and syncing WCAG 4.1.2
   `aria-pressed`), Flute (`F` / `RB`, shown
   once unlocked), Rainbow Lasso (`R` / `LB`, `[data-hint="lasso"]`,
@@ -11123,9 +11101,7 @@ trunks keep its two exits.
     when Key Hints is on or while the butterfly is active, suppressed under
     `:root[data-touch="on"]` during `vista`, `discovery`, and `playground` in
     addition to modal/battle/dialogue/photo/travel states, Milestone 283 / Track
-    E19AO). Petting Maddie with `Confirm` (`Z` / `Enter` / `Space`) stays a pure
-    petting interaction (hearts/purr/animation) and does not summon the hint or
-    wayfinder. Displays a
+    E19AO). Displays a
     non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
     `aria-live="polite"`, auto-fading after `5500 ms`, suppressed across all
     modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner

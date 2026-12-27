@@ -38,8 +38,8 @@ export const MAP_LANDMARK_SPECS: readonly LandmarkSpec[] = [
   {
     id: "park", areaId: "park", landId: "cloverhollow", name: "Meadow Park",
     kind: "landmark", x: 888, y: 1218,
-    memberAreas: ["park", "playground", "greenhouse"], gemVar: "gem_park",
-    summary: "Sunny clover meadow, playground, and Old Greenhouse.",
+    memberAreas: ["park", "playground"], gemVar: "gem_park",
+    summary: "Sunny clover meadow, playground, and the tree house.",
   },
   {
     id: "school-basement", areaId: "school-basement", landId: "cloverhollow",
@@ -132,8 +132,9 @@ export const MAP_LANDMARK_SPECS: readonly LandmarkSpec[] = [
   },
   {
     id: "hills", areaId: "hills", landId: "hills", name: "Clover Hills",
-    kind: "landmark", x: 572, y: 374, memberAreas: ["hills", "crossing"], gemVar: "gem_hills",
-    summary: "Rolling clover uplands, Willowbrook, and Taco Truck.",
+    kind: "landmark", x: 572, y: 374,
+    memberAreas: ["hills", "crossing", "greenhouse"], gemVar: "gem_hills",
+    summary: "Clover uplands, Old Greenhouse, Willowbrook, and Taco Truck.",
   },
   {
     id: "sanctuary", areaId: "sanctuary", landId: "hills", name: "Wildlife Sanctuary",

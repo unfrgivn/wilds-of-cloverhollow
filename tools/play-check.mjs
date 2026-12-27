@@ -35,7 +35,8 @@ const say = (name, detail) => console.log(`  ok ${name}${detail === undefined ? 
 async function open(query = '') {
   await page.goto(`${base}/?${query}`, {waitUntil: 'commit'});
   await until(() => window.__cloverhollow !== undefined && window.__play3d !== undefined &&
-    window.__play3d.area() === window.__cloverhollow.getState().area, null, 90000);
+    (window.__play3d.title() !== null || // no room is built behind the title
+      window.__play3d.area() === window.__cloverhollow.getState().area), null, 90000);
 }
 async function settle() {
   await until(() => { const s = window.__cloverhollow.getState(); return s.transition === null && window.__play3d.area() === s.area; });

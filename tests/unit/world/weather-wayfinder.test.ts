@@ -32,6 +32,7 @@ import {
   type Battle,
   type FishGame,
   type State,
+  targetInteractable,
 } from "../../../src/core";
 import { applyPlainSnack } from "../../../src/core/battle-assists";
 import { resolveCritterCheck } from "../../../src/core/battle-view";
@@ -115,8 +116,7 @@ import {
   writeVisitedAreas,
   type VisitedAreasStorage,
 } from "../../../src/platform/visited-areas";
-import { PETTABLE_IDS } from "../../../src/core/rest";
-import { performOverworldConfirm } from "../../../src/shell/feedback";
+import { findRestSpot } from "../../../src/core/rest";
 import { createAreaBannerTracker } from "../../../src/shell/overworld-postcards";
 import { createAreaBanner, formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
 import {
@@ -1377,65 +1377,22 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
 
   });
 
-  it("fires maddie-pet for Maddie and sanctuary-pet for all 3 befriended animal companions (M576)",
-    () => {
-      expect([...PETTABLE_IDS]).toEqual([
-        "maddie", "pond-pup", "acorn-squirrel", "ribbon-bunny",
-      ]);
-      const base = makeState({ area: "plaza" });
-      for (const companionId of PETTABLE_IDS) {
-        const companionPt = { x: 896, y: 740 };
-        const st: State = {
-          ...base,
-          player: { x: 860, y: 740 },
-          facing: "right",
-          party: [
-            {
-              id: companionId,
-              xp: 0,
-              x: companionPt.x,
-              y: companionPt.y,
-              facing: "left",
-              motion: { distance: 0, moving: false },
-              stillTicks: 0,
-              trail: [],
-            },
-          ],
-        };
-        const petted: string[] = [];
-        const bursts: { kind: string; pt: { x: number; y: number } }[] = [];
-        performOverworldConfirm(world, st, {
-          isResting: () => false,
-          setResting: () => undefined,
-          triggerPet: (id) => {
-            petted.push(id);
-            const pt = st.party.find((m) => m.id === id) ?? st.player;
-            bursts.push({
-              kind: id === "maddie" ? "maddie-pet" : "sanctuary-pet",
-              pt: { x: pt.x, y: pt.y },
-            });
-          },
-          playEffect: () => undefined,
-          lightHaptic: () => undefined,
-        });
-        expect(petted, companionId).toEqual([companionId]);
-        expect(bursts, companionId).toEqual([
-          {
-            kind: companionId === "maddie" ? "maddie-pet" : "sanctuary-pet",
-            pt: companionPt,
-          },
-        ]);
-        const sprites = computeOverworldHealBurst(
-          [companionPt],
-          6,
-          companionId === "maddie" ? "maddie-pet" : "sanctuary-pet",
-          false,
-        );
-        expect(sprites.length, `${companionId} burst particles`).toBeGreaterThanOrEqual(7);
-        expect(sprites.some((p) => p.sprite === "heart"), `${companionId} heart`).toBe(true);
-      }
-
-    });
+  it("never lets a friend walking with Fae take the press from what is beside her", () => {
+    const base = makeState({ area: "plaza" });
+    const member = base.party.find(({ id }) => id === "maddie");
+    if (member === undefined) throw new Error("Maddie should be with Fae");
+    const bench = findRestSpot(world, { ...base, player: { x: 690, y: 650 }, party: [] });
+    expect(bench?.id).toBe("plaza-sw-bench");
+    for (const facing of ["up", "down", "left", "right"] as const) {
+      const step = { up: [0, -30], down: [0, 30], left: [-30, 0], right: [30, 0] }[facing];
+      const [dx = 0, dy = 0] = step;
+      const beside = { ...member, x: 690 + dx, y: 650 + dy };
+      const state: State = { ...base, player: { x: 690, y: 650 }, facing, party: [beside] };
+      const alone: State = { ...state, party: [] };
+      expect(findRestSpot(world, state)?.id, facing).toBe(findRestSpot(world, alone)?.id);
+      expect(targetInteractable(world, state)?.id).toBe(targetInteractable(world, alone)?.id);
+    }
+  });
 
   it(
     "evaluates Enchanted starlight-gaze sky play & 6-way staggered companion offsets (M637)",

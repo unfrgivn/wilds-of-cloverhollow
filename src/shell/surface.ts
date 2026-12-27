@@ -41,7 +41,6 @@ export type GameView = {
   triggerPebbleSkip: (spot: PebbleSkipSpot, tick: number) => void;
   triggerSanctuaryHop: (npcId: string, tick: number) => void;
   triggerHealBurst: (kind: HealBurstKind, anchor?: Point | null) => void;
-  triggerPet: (id: string, tick: number) => void;
   setResting: (spot: RestSpot | null, tick: number) => void;
   isResting: () => boolean;
   setPhotoMode: (on: boolean) => void;

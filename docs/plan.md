@@ -21146,3 +21146,13 @@ Follow-up pass, after review of the sheets:
 - Also: `fountainNearness` (Milestone 682) used `Math.hypot`, which core purity bans; now `Math.sqrt`.
 - Evidence: `progression-arcs.test.ts`; `story.spec.ts` plays the chain with real key presses;
   `art/review/story-time-rosie-hint.jpg`.
+
+## Milestone 685: No Petting in the Way, and a Greenhouse You Can Find
+- The owner found petting Maddie often blocked the action they wanted. Friends walking with Fae
+  (Maddie, Pond Pup, Acorn Squirrel, Ribbon Bunny) are no longer an action at all. Critters
+  living in the Sanctuary still are.
+- The Old Greenhouse stood behind the Meadow Park tree house. Its door is now in Clover
+  Hills, up the first path on the way in from the park, still opened by the tree house story.
+- Assumption: "the new screen towards the Taco Truck" is Clover Hills.
+- Evidence: `weather-wayfinder.test.ts`, `content-integrity.test.ts`, `world.spec.ts`,
+  `art/review/greenhouse-hills.jpg`.

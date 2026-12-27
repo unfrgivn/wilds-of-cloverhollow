@@ -2,7 +2,7 @@ import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction, type State, type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio";
-import { findPettableCompanion, findRestSpot, type RestSpot } from "../core/rest";
+import { findRestSpot, type RestSpot } from "../core/rest";
 import { findPebbleSkipSpot, type PebbleSkipSpot } from "../motion/beach";
 import { findNearbySanctuaryCritter } from "../motion/sanctuary";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
@@ -16,15 +16,7 @@ export {
   type AreaBannerTracker,
 } from "./overworld-postcards";
 
-/** Selects the cozy pet sound effect matching a party companion id. */
-export function petEffectForCompanion(id: string): CompanionAudioEffect {
-  if (id === "pond-pup") return "pet-pup";
-  if (id === "acorn-squirrel") return "pet-squirrel";
-  if (id === "ribbon-bunny") return "pet-bunny";
-  return "pet-cat";
-}
-
-/** True when a free-overworld confirm edge should inspect resting or companion petting. */
+/** True when a free-overworld confirm edge should inspect resting and other small actions. */
 export function isOverworldConfirm(
   confirmEdge: boolean,
   dismissedLevelUp: boolean,
@@ -52,7 +44,7 @@ export function hasOverworldTapAction(world: World, state: State, isResting: boo
     targetInteractable(world, state) !== undefined ||
     targetPuzzleAction(world, state) !== undefined ||
     targetPlaygroundProp(world, state) !== undefined || findRestSpot(world, state) !== null ||
-    findPettableCompanion(world, state) !== null || findPebbleSkipSpot(world, state) !== null ||
+    findPebbleSkipSpot(world, state) !== null ||
     findNearbySanctuaryCritter(world, state) !== null
   );
 }
@@ -123,7 +115,6 @@ export function performOverworldConfirm(
   deps: {
     isResting: () => boolean;
     setResting: (spot: RestSpot | null, tick: number) => void;
-    triggerPet: (id: string, tick: number) => void;
     triggerPebbleSkip?: (spot: PebbleSkipSpot, tick: number) => void;
     triggerSanctuaryHop?: (npcId: string, tick: number) => void;
     playEffect: (effect: CompanionAudioEffect) => void;
@@ -134,11 +125,6 @@ export function performOverworldConfirm(
   const restSpot = findRestSpot(world, state);
   if (restSpot !== null) {
     deps.setResting(restSpot, state.tick); deps.playEffect("rest-sit"); return;
-  }
-  const companion = findPettableCompanion(world, state);
-  if (companion !== null) {
-    deps.triggerPet(companion.id, state.tick);
-    deps.playEffect(petEffectForCompanion(companion.id)); deps.lightHaptic(); return;
   }
   const skipSpot = findPebbleSkipSpot(world, state);
   if (skipSpot !== null && deps.triggerPebbleSkip !== undefined) {

@@ -78,12 +78,3 @@ test("the clubhouse can be redecorated, and it is remembered", async ({ page }) 
   const backup = await page.evaluate(() => window.__cloverhollow?.save.exportBackup?.() ?? "");
   expect(backup).toContain("starlight-cozy");
 });
-
-test("Fae can pet Maddie without starting a conversation", async ({ page }) => {
-  await start(page, "clubhouse");
-  await tap(page, "ArrowLeft");
-  await tap(page, "z", 6);
-  const info = await page.evaluate(() => window.__cloverhollow?.renderInfo());
-  expect(info?.petting).toBe("maddie");
-  expect(info?.dialogue.open).toBe(false);
-});

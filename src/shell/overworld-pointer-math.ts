@@ -62,7 +62,7 @@ export function computeOverworldSteer(
 /**
  * Returns true when a pointerdown/pointerup pair is a brief, low-drag click
  * within `nearPlayerRadius` of Fae's screen anchor, qualifying for quick
- * overworld companion petting or bench resting without accidental steering.
+ * bench resting without accidental steering.
  */
 export function isOverworldTap(
   downPoint: Point, upPoint: Point, elapsedMs: number, playerScreen: Point | null,
@@ -79,7 +79,7 @@ export function isOverworldTap(
 
 /**
  * Returns true when a pointerdown/pointerup pair qualifies as an open-ground
- * click-to-walk tap: brief, low-drag, outside the near-player pet/rest radius,
+ * click-to-walk tap: brief, low-drag, outside the near-player radius,
  * and without hold-steering already walking Fae while the button was held.
  */
 export function isOverworldGroundTap(

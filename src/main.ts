@@ -123,7 +123,9 @@ setBattlePeek: bp.set, playToggleFeedback, onToggleWayfinder: bindToggle(mw.togg
 mw.isEnabled), onConfirmHold: handleConfirmHold }); es = mountEncoreShrineSession({ uiRoot, world,
 getState, setState: applyState, stickerArt: assets.stickerArt, playEffect, warmEncoreArt:
 assets.warmEncoreArt, warmBattlePortraits: assets.warmBattlePortraits, playCue, textSpeed:
-gs.textSpeed, ensureCritterAtlas: (id) => assets.domAtlas(world.critters[id]?.atlas ?? "").then(() => {}), lightHaptic, swallow: swB,
+gs.textSpeed,
+ensureCritterAtlas: (id) => assets.domAtlas(world.critters[id]?.atlas ?? "").then(() => {}),
+lightHaptic, swallow: swB,
 clearTaps: clrTaps, releasePointer, invalidate: inv }); const is = createInputShortcuts({
 getContext: ctx, journal, gamepad, getBattlePeekOpen: bp.isOpen, setBattlePeek: bp.set,
 stepBattleTarget, pickBattleMenuByIndex: commandMenu.pickByIndex, setPhotoMode: photo.setMode,
@@ -134,7 +136,8 @@ decorPicker: ch.shortcuts, clearKeyboardTaps: () => keyboard.clearTaps(), scroll
 credits.scrollStep, swallow: swB, playChoiceMove: () => { sound.play("choice-move", state.tick); }
 }), al = createAreaLoader({ getArea: (id) => world.areas[id], getState, invalidate: inv,
 loadedAreaId: () => view.loadedAreaId(), setArea: (a) => view.setArea(a.id), prefetchArea:
-assets.prefetchAreaMedia, warmAreaOverlays: assets.warmAreaOverlays, warmAreaMedia: assets.warmAreaMedia, warmBattlePortraits:
+assets.prefetchAreaMedia, warmAreaOverlays: assets.warmAreaOverlays,
+warmAreaMedia: assets.warmAreaMedia, warmBattlePortraits:
 assets.warmBattlePortraits, onLoaded: (s) => { view.resetCamera(); navFollower.clear();
 previousState = s; }, travelVignette: { isPaused, isReducedMotion: isReducedMotionActive, preload:
 travelOverlay.preload, hide: travelOverlay.hide, onStart: (spec) => { sound.playEffect(

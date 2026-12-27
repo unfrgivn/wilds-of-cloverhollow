@@ -39,7 +39,8 @@ export function mountBootInputs(deps: AudioSyncDeps) {
   const clearAllTaps = (): void => { keyboard.clearTaps(); gamepad.clearTaps(); };
   const getRecords = () => minigameRecords.records();
   return {
-    touch, keyboard, gamepad, minigameRecords, getRecords, bannerTracker, audioSync, navFollower, notesNow, clearAllTaps,
+    touch, keyboard, gamepad, minigameRecords, getRecords,
+    bannerTracker, audioSync, navFollower, notesNow, clearAllTaps,
   };
 }
 

@@ -45,7 +45,7 @@ async function finger(
 }
 
 async function openTitle(page: Page): Promise<void> {
-  await page.goto("./?touch=1");
+  await page.goto("./?touch=1&no-render");
   await page.waitForFunction(() => window.__cloverhollow?.boot.title() === "fresh" &&
     window.__play3d?.area() === "bedroom");
 }

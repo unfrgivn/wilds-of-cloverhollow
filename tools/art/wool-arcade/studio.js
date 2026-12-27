@@ -96,7 +96,7 @@ function open() {
 export function photograph(w, h, make, {ppm = 320, seed = 5, lamps = [], sun = LOOK.sunDir} = {}) {
   if (!renderer) open();
   reseed(seed); const b = new Picture(w, h, ppm), scene = new T.Scene(); dress(scene, {indoor: true}); scene.children.filter(o => o.userData.sky).forEach(o => scene.remove(o));
-  make(b); const far = b.distant?.mesh(scene, {cast: false}), near = b.mesh(scene); settle(); setLight({...LOOK, sunDir: sun}); U.uTime.value = 0; U.uWindow.value.set(0, 0, 0, 0);
+  make(b, scene); const far = b.distant?.mesh(scene, {cast: false}), near = b.mesh(scene); settle(); setLight({...LOOK, sunDir: sun}); U.uTime.value = 0; U.uWindow.value.set(0, 0, 0, 0);
   for (let i = 0; i < LAMPS; i++) { const l = lamps[i]; if (l) { U.uLamp.value[i].set(...b.at(l.x, l.y, l.z), l.reach); U.uLampTint.value[i].setRGB(...l.tint); } else { U.uLamp.value[i].set(0, -99, 0, 1); U.uLampTint.value[i].setRGB(0, 0, 0); } }
   const light = scene.userData.wool.sun, d = U.uSunDir.value, span = Math.hypot(w, h) / ppm * .56, s = light.shadow.camera;
   light.shadow.mapSize.set(4096, 4096); light.shadow.radius = 5; light.shadow.normalBias = .02; light.position.set(d.x * 20, d.y * 20, d.z * 20); s.left = s.bottom = -span; s.right = s.top = span; s.near = 1; s.far = 40; s.updateProjectionMatrix();

@@ -54,7 +54,8 @@ for (const key of ["now", ...keys]) {
     magick(`${work}/${key}-cut.png`, "-trim", "+repage", "-resize", "900x900", "-gravity", "center",
       "-background", "none", "-extent", "1024x1024", "(", "+clone", "-fill", "#1d1238",
       "-colorize", "100", "-channel", "A", "-evaluate", "multiply", "0.45", "+channel",
-      "-roll", "+0+22", ")", "+swap", "-background", "none", "-flatten", `${work}/${key}-loader.png`);
+      "-roll", "+0+22", ")", "+swap", "-background", "none", "-flatten",
+      `${work}/${key}-loader.png`);
   }
   const masked = (size: number): string => {
     const out = `${work}/${key}-${size}.png`, r = Math.round(size * 0.2237);

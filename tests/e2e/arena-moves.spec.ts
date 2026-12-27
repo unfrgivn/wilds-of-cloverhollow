@@ -240,16 +240,17 @@ for (const { width, height } of [
         }
       }
 
-      // Big enough to read on a phone: kids about a quarter of the screen, Maddie is a small dog.
+      // Big enough to read on a phone: kids about a quarter of the screen, Maddie is a cat.
       for (const { id, top, bottom } of (await fight(page))!.marks.party)
         expect(bottom - top, id).toBeGreaterThanOrEqual(id === "maddie" ? 0.18 : 0.23);
 
       await hold(pad("attack"), "pointerdown");
       await dangerStaysInView(page, { width, height });
-      const zooms = [(await fight(page))!.marks.zoom];
       await tap(page, cards[1]!);
       expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
-      // A friend running out and back does not pump the camera.
+      // A friend running out and back does not pump the camera. Measured from when they set
+      // out: the camera may still be making room for a ring before that.
+      const zooms: number[] = [];
       for (let i = 0; i < 12; i += 1) {
         await step(page, 5);
         zooms.push((await fight(page))!.marks.zoom);

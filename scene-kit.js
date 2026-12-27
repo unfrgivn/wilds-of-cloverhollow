@@ -55,10 +55,17 @@ export function ribbon(scene, area, rawPoints, width = .9, color = 0xf0d6ad, edg
 // footprint and door comes from the shipped area data; this module only turns
 // those measurements into rounded, cozy Three.js geometry.
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mapPoint} from './campaign-math.js';
-import {foliage, shade, tau} from './paint.js';
+import {shade, tau} from './paint.js';
+import {paintedBush, paintedTree, sprigs} from './foliage.js';
+import {folk, hasFolk} from './folk.js';
+import {curtainArt, doorLeaf, floorArt, hallBeyond, letter, lightSpill, viewArt, wallArt} from './drawn.js';
+import {grain} from './watercolor.js';
+import {paintedLand} from './land.js';
 import {spiralGeometry} from './frog.js';
+import {part, stand} from './clay.js';
 
 export const at = (px, py) => mapPoint(px, py);
 export const FACING_YAW = {down: 0, up: Math.PI, right: Math.PI / 2, left: -Math.PI / 2};
@@ -72,7 +79,7 @@ export function mat(color, extra) {
 }
 function roundedGeometry(w, h, d, r) {
   const key = `${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}|${r.toFixed(3)}`;
-  if (!geometryCache.has(key)) geometryCache.set(key, new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.05, h / 2.05, d / 2.05)));
+  if (!geometryCache.has(key)) geometryCache.set(key, grain(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.05, h / 2.05, d / 2.05)), (w + h * 3 + d * 7) % 9));
   return geometryCache.get(key);
 }
 export function soft(scene, color, x, y, z, w, h, d, r = .12, ry = 0, cast = true, rx = 0, rz = 0) {
@@ -87,7 +94,7 @@ export function ball(scene, color, x, y, z, w, h = w, d = w, cast = true) {
   scene.add(mesh); return mesh;
 }
 export function rod(scene, color, x, y, z, r, h, base = r, cast = true, opts = {}) {
-  const mesh = new T.Mesh(new T.CylinderGeometry(r, base, h, 14), mat(color));
+  const mesh = new T.Mesh(grain(new T.CylinderGeometry(r, base, h, 14), (x * 3 + z * 5) % 9), mat(color));
   mesh.position.set(x, y, z); mesh.rotation.set(opts.rx ?? 0, opts.ry ?? 0, opts.rz ?? 0, 'YXZ');
   mesh.castShadow = cast; mesh.receiveShadow = true; scene.add(mesh); return mesh;
 }
@@ -100,18 +107,19 @@ export function canvas(w, h, draw) {
   const g = cv.getContext('2d'); draw(g, w, h);
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; return tex;
 }
+// Alpha .7 asks the watercolour pass to keep this surface crisp enough to read.
+const lettering = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a=.7;'); };
 export function sign(scene, text, x, y, z, ry = 0, o = {}) {
-  const {w = 2.45, h = .78, bg = '#b85c4a', ink = '#5b3530', paper = '#fff3d6', post = true, cast = true} = o;
+  const {w = 2.45, h = .78, bg = '#b85c4a', paper = '#fff3d6', post = true, cast = true} = o;
+  // Boards are always pale, so pale lettering would vanish.
+  const ink = o.ink && new T.Color(o.ink).getHSL({h: 0, s: 0, l: 0}).l < .5 ? o.ink : '#4a2b28';
   const tex = canvas(512, Math.round(512 * h / w), (g, W, H) => {
     g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, W, H, H * .22); g.fill();
     g.fillStyle = paper; g.beginPath(); g.roundRect(H * .06, H * .06, W - H * .12, H - H * .12, H * .17); g.fill();
     g.strokeStyle = bg; g.lineWidth = Math.max(3, H * .03); g.beginPath(); g.roundRect(H * .1, H * .1, W - H * .2, H - H * .2, H * .13); g.stroke();
-    g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let size = H * .48; g.font = `bold ${size}px Georgia, "Times New Roman", serif`;
-    while (g.measureText(text).width > W - H * .42 && size > 18) { size -= 2; g.font = `bold ${size}px Georgia, "Times New Roman", serif`; }
-    g.fillText(text, W / 2, H * .52, W - H * .42);
+    letter(g, text, W / 2, H * .53, W - H * .42, H * .52, ink);
   });
-  const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: tex, side: T.DoubleSide}));
+  const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: tex, side: T.DoubleSide, alphaTest: .5, onBeforeCompile: lettering}));
   mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.castShadow = cast; scene.add(mesh);
   if (post) {
     rod(scene, 0x9a6a4f, x, y / 2, z, .065, y, .085);
@@ -124,40 +132,7 @@ export function rug(scene, x, z, w, d, base, border, accent, y = .03) {
   soft(scene, base, x, y + .026, z, w, .028, d, .18, 0, false);
   soft(scene, accent, x, y + .047, z, w * .64, .014, d * .46, .14, 0, false);
 }
-const viewCache = new Map();
-function windowView(view) {
-  if (viewCache.has(view)) return viewCache.get(view);
-  const base = css(view);
-  const tex = canvas(384, 256, (g, W, H) => {
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#9fd5e6'); sky.addColorStop(.45, base); sky.addColorStop(1, '#fff1d1');
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const sun = g.createRadialGradient(W * .76, H * .23, 4, W * .76, H * .23, W * .34);
-    sun.addColorStop(0, 'rgba(255,247,203,.95)'); sun.addColorStop(.4, 'rgba(255,231,164,.38)'); sun.addColorStop(1, 'rgba(255,231,164,0)');
-    g.fillStyle = sun; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,252,240,.72)';
-    for (const [cx, cy, s] of [[W * .24, H * .28, 1], [W * .55, H * .2, .72], [W * .86, H * .38, .55]]) {
-      for (const [dx, dy, rx, ry] of [[-28, 3, 34, 12], [0, -4, 40, 16], [28, 4, 28, 11]]) {
-        g.beginPath(); g.ellipse(cx + dx * s, cy + dy * s, rx * s, ry * s, 0, 0, tau); g.fill();
-      }
-    }
-    for (const [y0, amp, color] of [[.62, .09, '#bbd6c2'], [.73, .08, '#97bd9c'], [.84, .065, '#769f7f']]) {
-      g.fillStyle = color; g.beginPath(); g.moveTo(0, H * (y0 + .03));
-      g.bezierCurveTo(W * .25, H * (y0 - amp), W * .55, H * (y0 + amp), W, H * (y0 - amp * .45));
-      g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
-    }
-    g.fillStyle = '#855f46'; g.fillRect(W * .14, H * .67, 9, H * .17);
-    g.fillStyle = '#76a67a';
-    for (const [x, y, r] of [[W * .15, H * .62, 34], [W * .1, H * .68, 23], [W * .2, H * .68, 26], [W * .15, H * .72, 19]]) {
-      g.beginPath(); g.arc(x, y, r, 0, tau); g.fill();
-    }
-    g.fillStyle = '#dfab93'; g.beginPath(); g.moveTo(W * .67, H * .74); g.lineTo(W * .78, H * .62); g.lineTo(W * .89, H * .74); g.closePath(); g.fill();
-    g.fillStyle = '#f5e8cf'; g.fillRect(W * .71, H * .74, W * .14, H * .15);
-    g.fillStyle = '#9ac6cf'; g.fillRect(W * .76, H * .79, W * .04, H * .055);
-  });
-  viewCache.set(view, tex); return tex;
-}
-export function windowArt(scene, x, y, z, ry, w = 2.0, h = 1.35, curtain = 0xe8bb79, view = 0xb7e5f6) {
+export function windowArt(scene, x, y, z, ry, w = 2.0, h = 1.35, curtain = 0xe8bb79) {
   const group = new T.Group(); group.position.set(x, y, z); group.rotation.y = ry; scene.add(group);
   const add = (color, px, py, pz, ww, hh, dd, r = .06, cast = false) => {
     const m = new T.Mesh(roundedGeometry(ww, hh, dd, r), mat(color));
@@ -166,24 +141,12 @@ export function windowArt(scene, x, y, z, ry, w = 2.0, h = 1.35, curtain = 0xe8b
   // Layered casing, recessed glass and a real sill.
   add(0xfff3dc, 0, 0, .1, w + .28, h + .28, .15, .07, false);
   add(0xc49a6c, 0, 0, .165, w + .08, h + .08, .08, .045, false);
-  const glass = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({map: windowView(view), color: 0xffffff}));
+  const glass = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({map: viewArt(Math.abs(Math.round(x * 3 + z * 7)) % 12)}));
   glass.position.set(0, 0, .21); group.add(glass);
   add(0xfff3dc, 0, 0, .225, .07, h, .045, .02, false); add(0xfff3dc, 0, 0, .225, w, .065, .045, .02, false);
-  add(0xfff6e2, 0, h / 2 + .12, .235, w + .4, .13, .26, .055, false);
+  add(0xfff6e2, 0, h / 2 + .12, .2, w + .2, .13, .2, .055, false); // behind the curtains, never through them
   add(0x9e6d4e, 0, -h / 2 - .14, .25, w + .44, .14, .34, .065, false);
-  const rod = new T.Mesh(new T.CylinderGeometry(.035, .035, w + .76, 10), mat(0x8f644c));
-  rod.rotation.z = Math.PI / 2; rod.position.set(0, h / 2 + .36, .29); group.add(rod);
-  for (const s of [-1, 1]) {
-    const fin = new T.Mesh(new T.SphereGeometry(.075, 10, 7), mat(0xf0c36e)); fin.position.set(s * (w / 2 + .41), h / 2 + .36, .29); group.add(fin);
-    // Gathered curtain folds read as fabric instead of two solid slabs.
-    for (let f = 0; f < 5; f++) {
-      const fx = s * (w / 2 + .12 + f * .035 + Math.sin(f * 1.8) * .012);
-      add(f % 2 ? curtain : 0xffffff, fx, .06, .255 + f * .007, .075, h + .24, .085 + f * .004, .045, false).material = mat(f % 2 ? curtain : curtain, {transparent: true, opacity: f % 2 ? .94 : .76});
-    }
-    add(curtain, s * (w / 2 + .19), -h * .03, .29, .12, .5, .075, .055, false);
-    const tie = new T.Mesh(new T.SphereGeometry(.062, 8, 6), mat(0x8f674f)); tie.position.set(s * (w / 2 + .19), -h * .07, .34); group.add(tie);
-  }
-  add(curtain, 0, h / 2 + .22, .275, w + .3, .09, .09, .045, false);
+  const cloth = curtainArt(w, h, curtain); cloth.position.set(0, .06, .36); group.add(cloth);
   return group;
 }
 
@@ -206,6 +169,18 @@ export function areaBounds(area) {
   const xs = pts.map(p => p.x), zs = pts.map(p => p.z);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
   return {pts, minX, maxX, minZ, maxZ, cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, w: maxX - minX, d: maxZ - minZ};
+}
+// The walkable shape stops at counters and shelves; the room itself goes on to
+// the wall behind them. That wall is the shape's hull, minus tiny jogs.
+function roomOutline(pts) {
+  const sorted = [...pts].sort((a, b) => a.x - b.x || a.z - b.z), turn = (o, a, b) => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
+  const half = list => { const out = []; for (const p of list) { while (out.length > 1 && turn(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
+  let hull = [...half(sorted), ...half(sorted.reverse())];
+  for (let i = 0; i < hull.length && hull.length > 4;) {
+    const p = hull[i], a = hull[(i + hull.length - 1) % hull.length], b = hull[(i + 1) % hull.length], off = Math.abs(turn(a, b, p)) / Math.hypot(b.x - a.x, b.z - a.z);
+    if (off < .45) hull.splice(i, 1); else i++;
+  }
+  return hull;
 }
 export function triggerWorld(area) {
   return (area.triggers ?? []).flatMap(t => {
@@ -272,14 +247,11 @@ const FLOOR_PAINTERS = {
     }
   },
   carpet(c, g, W, H, colors) {
-    g.fillStyle = colors[0]; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 85; i++) {
-      const x = (i * 113) % W, y = (i * 79) % H, r = 12 + (i % 4) * 5;
-      g.fillStyle = colors[1 + (i % (colors.length - 1))] + 'b0';
-      g.beginPath();
-      for (let k = 0; k < 8; k++) { const a = k * tau / 8, q = r * (k % 2 ? .32 : 1); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
-      g.closePath(); g.fill();
-    }
+    g.fillStyle = colors[0]; g.fillRect(0, 0, W, H); let s = 77; const r = () => ((s = s * 16807 % 2147483647) / 2147483647);
+    const at = (x, y, q, draw) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) if (x + ox > -q && x + ox < W + q && y + oy > -q && y + oy < H + q) draw(x + ox, y + oy); };
+    for (let i = 0; i < 70; i++) { const x = r() * W, y = r() * H, q = 40 + r() * 90, color = ['#8f7cc4', '#3f3a72', '#5f78b8', '#a77bb4'][i % 4]; at(x, y, q, (u, v) => { const f = g.createRadialGradient(u, v, q * .2, u, v, q); f.addColorStop(0, color); f.addColorStop(.7, color); f.addColorStop(1, color + '00'); g.globalAlpha = .2; g.fillStyle = f; g.fillRect(u - q, v - q, q * 2, q * 2); }); }
+    for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H, q = 5 + r() * r() * 22, turn = r() * tau, kind = i % 5, color = colors[1 + i % (colors.length - 1)]; at(x, y, q, (u, v) => { g.save(); g.translate(u, v); g.rotate(turn); g.globalAlpha = .75; g.fillStyle = g.strokeStyle = color; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); if (kind < 2) { for (let n = 0; n < 10; n++) { const a = n * tau / 10, e = q * (n % 2 ? .45 : 1); g.lineTo(Math.cos(a) * e, Math.sin(a) * e); } g.closePath(); g.fill(); } else if (kind === 2) { g.arc(0, 0, q * .6, 0, tau); g.stroke(); } else if (kind === 3) { g.moveTo(-q, 0); g.bezierCurveTo(-q * .4, -q, q * .4, q, q, 0); g.stroke(); } else { g.arc(0, 0, q * .28, 0, tau); g.fill(); } g.restore(); }); }
+    g.globalAlpha = 1;
   },
 };
 
@@ -289,20 +261,20 @@ const THEMES = {
   gym: {floor: 'planks', palette: ['#efd0a0', '#e8c793', '#f4d7aa', '#c79a63'], wall: 0xf7e6c8, trim: 0x6f9aa0, wainscot: 0x7eb9bc, base: '#dba870', baseColor: 0xdba870, tile: 14, outer: 0xe6d7bb, fog: '#f4e6cb'},
   music: {floor: 'planks', palette: ['#dab6bf', '#ceabc0', '#e6c3bf', '#a67e91'], wall: 0xf5e1dc, trim: 0x98707f, wainscot: 0xb39ac9, base: '#a787a1', baseColor: 0xa787a1, tile: 10, outer: 0xe7d7d4, fog: '#f3e3e6'},
   art: {floor: 'checker', palette: ['#f9edd8', '#f0e3ca', '#b4a48c'], wall: 0xf9e7c9, trim: 0xa16d4e, wainscot: 0xf0b9aa, base: '#e0c79e', baseColor: 0xe0c79e, tile: 9, outer: 0xead9be, fog: '#f8e8cf'},
-  arcade: {floor: 'carpet', palette: ['#3b365d', '#f6bd63', '#6fc3d7', '#e482a8', '#9d8ad8'], wall: 0x40395f, trim: 0x262340, wainscot: 0x645589, base: '#282442', baseColor: 0x282442, tile: 10, outer: 0x211e38, fog: '#2b2746'},
+  arcade: {floor: 'carpet', palette: ['#5a5291', '#f8c873', '#86d0dd', '#ee9ab8', '#c0abea'], wall: 0x8274b0, trim: 0x4d3f6b, wainscot: 0x9f8cc9, base: '#57508a', baseColor: 0x57508a, tile: 10, outer: 0x5a5291, fog: '#d9cdea'},
   clubhouse: {floor: 'planks', palette: ['#c79a6e', '#bd8e60', '#d0a579', '#8d6248'], wall: 0xd8bd94, trim: 0x6f4d3a, wainscot: 0xa17a58, base: '#a47b59', baseColor: 0xa47b59, tile: 10, outer: 0xa7b080, fog: '#d9e0be'},
   park: {floor: 'grass', palette: ['#bfd383', '#cee093', '#b3cb77', '#d9e5a0'], baseColor: 0x9bb36c, outer: 0xb5c97e, fog: '#f4ecd2'},
   field: {floor: 'grass', palette: ['#b9d37c', '#afcf73', '#c5dc88', '#a6c76c'], baseColor: 0x93af6a, outer: 0xafc77a, fog: '#f4ecd2'},
   lane: {floor: 'grass', palette: ['#c5d58a', '#bccf80', '#d1de97', '#d7d49d'], baseColor: 0xa4bb76, outer: 0xb6ca84, fog: '#f6ecd7'},
   hills: {floor: 'grass', palette: ['#c9cf84', '#d5d89a', '#bfca7a', '#dcd5aa'], baseColor: 0xa5b274, outer: 0xbdca8b, fog: '#f7ecd4'},
-  bay: {floor: 'sand', palette: ['#f4dfbd', '#ecd3aa', '#f8e8ca'], baseColor: 0xe3cda4, outer: 0x8fd0dc, fog: '#e8f7fa'},
-  pass: {floor: 'stone', palette: ['#e7e7e2', '#f1efe7', '#d9e1e2', '#bba88c', '#8f765e'], baseColor: 0xc6c7b7, outer: 0xd8d9ca, fog: '#eef2f1'},
+  bay: {floor: 'sand', wild: 0xb4c983, palette: ['#f4dfbd', '#ecd3aa', '#f8e8ca'], baseColor: 0xe3cda4, outer: 0x8fd0dc, fog: '#e8f7fa'},
+  pass: {floor: 'stone', snow: true, wild: 0xcfd4e6, palette: ['#f6f5f0', '#e6e8f0', '#fbf9f4', '#bba88c', '#8f765e'], baseColor: 0xc6c7b7, outer: 0xd8d9ca, fog: '#eef2f1'},
   trail: {floor: 'grass', palette: ['#c9cf83', '#d6d598', '#bdc879', '#ded3ad'], baseColor: 0xb6b17e, outer: 0xc5ba8e, fog: '#f7edda'},
   woods: {floor: 'grass', palette: ['#9fbb7a', '#aec78b', '#91af6e', '#b7cc94'], baseColor: 0x7f9b65, outer: 0x8fa974, fog: '#dfe8ca'},
   cave: {floor: 'stone', palette: ['#77758a', '#68677e', '#858197', '#4d4c60', '#353447'], baseColor: 0x4c4a60, outer: 0x252433, fog: '#3e3d50'},
   caveWarm: {floor: 'stone', palette: ['#b9a390', '#aa9380', '#c9b4a1', '#736059', '#4f3f3b'], baseColor: 0x79645d, outer: 0x392f33, fog: '#4b3c3f'},
   warmHome: {floor: 'planks', palette: ['#e4bf90', '#d9af7d', '#ecce9e', '#ad7d56'], wall: 0xf6e5c9, trim: 0xa16d4e, wainscot: 0xe8cbaa, base: '#c89869', baseColor: 0xc89869, tile: 12, outer: 0xead7bd, fog: '#f5e3ca'},
-  cafe: {floor: 'checker', palette: ['#f8ead4', '#efd9bd', '#b7a085'], wall: 0xf8e2cc, trim: 0xa2624c, wainscot: 0xe6a993, base: '#e5c8a5', baseColor: 0xe5c8a5, tile: 9, outer: 0xead6bc, fog: '#f7e4d0'},
+  cafe: {floor: 'checker', palette: ['#f5dfc0', '#d9a786', '#a87a62'], wall: 0xf0cfa8, trim: 0xa2624c, wainscot: 0xd9927c, base: '#e5c8a5', baseColor: 0xe5c8a5, tile: 9, outer: 0xead6bc, fog: '#f7e4d0'},
   shop: {floor: 'checker', palette: ['#f7e9d1', '#e8d2b1', '#b39c80'], wall: 0xf7e5c8, trim: 0x9b6a50, wainscot: 0xc7d6a9, base: '#d8bc94', baseColor: 0xd8bc94, tile: 9, outer: 0xead5b9, fog: '#f6e7cc'},
   floral: {floor: 'planks', palette: ['#e6c9ad', '#dcbb9f', '#efd5ba', '#b48772'], wall: 0xfae9d9, trim: 0xb27b69, wainscot: 0xf2b8c3, base: '#d6b39c', baseColor: 0xd6b39c, tile: 10, outer: 0xf0ddcf, fog: '#f7e8dd'},
   greenhouse: {floor: 'stone', palette: ['#e7d7bc', '#dbc7a7', '#f0e2c9', '#b8a387', '#8e7963'], baseColor: 0xbfa98a, outer: 0x86b88c, fog: '#e3f1d6'},
@@ -321,216 +293,97 @@ export function themeFor(areaId) {
   return THEMES.warmHome;
 }
 function floorTexture(theme) {
-  const ext = theme.floor === 'grass' || theme.floor === 'pebble' || theme.floor === 'sand' ? 'jpg' : 'jpg';
   return canvas(768, 768, (g, W, H) => FLOOR_PAINTERS[theme.floor](theme, g, W, H, theme.palette.map(c => c.startsWith('#') ? c : `#${c.toString(16).padStart(6, '0')}`)));
 }
 
-function intervalsSubtract(length, cuts) {
-  let spans = [[0, length]];
-  for (const [a, b] of cuts.sort((p, q) => p[0] - q[0])) {
-    spans = spans.flatMap(([lo, hi]) => {
-      if (b <= lo || a >= hi) return [[lo, hi]];
-      const out = []; if (a > lo + .04) out.push([lo, a]); if (b < hi - .04) out.push([b, hi]); return out;
-    });
-  }
-  return spans;
-}
 
-// Build the exact authored floor, a finished diorama base, optional north-facing
-// walls and low edge trim. Door gaps come from real transition polygons so the
-// player can see every exit without relying on the HUD.
-const surfaceCache = new Map();
 function css(hex) { return `#${Number(hex).toString(16).padStart(6, '0')}`; }
-function surfaceTextures(theme) {
-  const key = `${theme.wall}|${theme.wainscot ?? theme.trim}|${theme.trim}`;
-  if (surfaceCache.has(key)) return surfaceCache.get(key);
-  const wall = canvas(256, 256, (g, W, H) => {
-    g.fillStyle = css(theme.wall); g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,250,235,.18)';
-    for (let x = 12; x < W; x += 32) g.fillRect(x, 0, 5, H);
-    g.strokeStyle = 'rgba(255,248,228,.30)'; g.lineWidth = 2;
-    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
-      const x = 16 + col * 32 + (row % 2) * 16, y = 18 + row * 32;
-      g.beginPath(); g.ellipse(x - 3, y, 3, 6, -.5, 0, tau); g.stroke();
-      g.beginPath(); g.ellipse(x + 3, y, 3, 6, .5, 0, tau); g.stroke();
-    }
-    g.fillStyle = 'rgba(112,77,50,.05)';
-    for (let i = 0; i < 22; i++) {
-      g.beginPath(); g.ellipse((i * 67) % W, (i * 41) % H, 28 + i % 14, 2 + i % 3, .06, 0, tau); g.fill();
-    }
-  });
-  const wainscot = canvas(512, 128, (g, W, H) => {
-    g.fillStyle = css(theme.wainscot ?? theme.trim); g.fillRect(0, 0, W, H);
-    for (let x = 0; x < W; x += 24) {
-      g.fillStyle = 'rgba(255,250,231,.23)'; g.fillRect(x, 0, 5, H);
-      g.fillStyle = 'rgba(70,45,30,.12)'; g.fillRect(x + 5, 0, 2, H);
-    }
-    g.fillStyle = 'rgba(255,246,224,.24)'; g.fillRect(0, 0, W, 7);
-    const softPaint = g.createLinearGradient(0, H * .55, 0, H);
-    softPaint.addColorStop(0, 'rgba(255,255,255,0)'); softPaint.addColorStop(1, 'rgba(70,50,35,.10)');
-    g.fillStyle = softPaint; g.fillRect(0, 0, W, H);
-  });
-  const out = {wall, wainscot};
-  surfaceCache.set(key, out); return out;
-}
-function mappedPanel(scene, tex, color, x, y, z, w, h, d, r, ry, repeatW, repeatH) {
-  const t = tex.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping;
-  t.repeat.set(Math.max(.35, repeatW), Math.max(.35, repeatH));
-  const mesh = new T.Mesh(roundedGeometry(w, h, d, r), new T.MeshLambertMaterial({map: t, color}));
-  mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.castShadow = false; mesh.receiveShadow = true; scene.add(mesh); return mesh;
-}
+// Every room picks its own wallpaper.
+const PAPERS = {cafe: {motif: 'cherry', stripes: false}, market: {motif: 'leaf'}, parlor: {motif: 'cherry'}, arcade: {motif: 'star', stripes: false}, school: {motif: 'clover', stripes: false}, classroom: {motif: 'leaf', stripes: false}, 'east-hall': {motif: 'clover', stripes: false}};
+// Walls run up past the top of the page, so a room never shows its lid.
+export const WALL = 5.6;
 export function buildRoom(scene, area, options = {}) {
   const theme = options.theme ?? themeFor(area.id);
   const bounds = areaBounds(area);
-  const {pts} = bounds;
   const indoor = options.walls !== false;
+  const pts = indoor ? roomOutline(bounds.pts) : bounds.pts;
   const triggers = triggerWorld(area);
   const shape = new T.Shape();
   pts.forEach((p, i) => i === 0 ? shape.moveTo(p.x, -p.z) : shape.lineTo(p.x, -p.z));
   shape.closePath();
-  const texture = floorTexture(theme);
-  texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  texture.repeat.set(1 / (theme.tile ?? 10), 1 / (theme.tile ?? 10));
-  const floor = new T.Mesh(new T.ShapeGeometry(shape), new T.MeshLambertMaterial({map: texture, side: T.DoubleSide}));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = .011; floor.receiveShadow = true; scene.add(floor);
-  // A thin painted edge lip keeps the floor from reading as a cut paper shape.
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
-    if (len < .15) continue;
-    soft(scene, theme.edge ?? theme.outer, (a.x + b.x) / 2, -.025, (a.z + b.z) / 2, .16, .08, len + .08, .045, Math.atan2(dx, dz), false);
+  scene.userData.snow = theme.snow === true;
+  if (!indoor) {
+    const [a, b, c] = theme.palette, wild = theme.wild ?? theme.baseColor;
+    paintedLand(scene, pts, bounds, {palette: [a, b, c, wild], sea: options.sea, banks: options.banks, snow: theme.snow, woods: options.woods ?? (theme.snow ? 'snow' : 'green'), tufts: theme.floor === 'grass'});
+  } else {
+    const own = theme.floor !== 'planks' && theme.floor !== 'checker';
+    scene.add(floorArt(pts, {floor: theme.floor, palette: theme.palette, outer: css(theme.outer)}, own ? floorTexture(theme).image : null));
   }
 
-  // Surrounding land. Outdoors reuse the painted ground palette so the authored
-  // walkable shape blends into the diorama instead of ending in a hard seam.
-  const farTex = floorTexture(theme); farTex.wrapS = farTex.wrapT = T.RepeatWrapping;
-  farTex.repeat.set(indoor ? 8 : 26, indoor ? 7 : 22);
-  const far = new T.Mesh(new T.PlaneGeometry(260, 210),
-    indoor ? mat(theme.outer) : new T.MeshLambertMaterial({map: farTex, color: 0xd3d8a9}));
-  far.rotation.x = -Math.PI / 2; far.position.set(bounds.cx, indoor ? -.075 : -.018, bounds.cz); far.receiveShadow = true; scene.add(far);
-  if (indoor) {
-    // Layered wooden plinth: outer shadow, inset lip, base slab.
-    soft(scene, 0x5b4436, bounds.cx, -.285, bounds.cz, bounds.w + 1.42, .22, bounds.d + 1.42, .42, 0, false);
-    soft(scene, theme.baseColor ?? theme.base, bounds.cx, -.15, bounds.cz, bounds.w + 1.22, .24, bounds.d + 1.22, .36, 0, false);
-    soft(scene, 0xfff0d8, bounds.cx, -.032, bounds.cz, bounds.w + 1.02, .06, bounds.d + 1.02, .28, 0, false);
-  }
-
-  const gapsFor = (ax, az, bx, bz, halfWidth = 1.15) => {
+  const nearestSide = door => { let best = 0, low = Infinity; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], dx = b.x - a.x, dz = b.z - a.z, u = Math.max(0, Math.min(1, ((door.cx - a.x) * dx + (door.cz - a.z) * dz) / (dx * dx + dz * dz))), far = Math.hypot(door.cx - a.x - dx * u, door.cz - a.z - dz * u); if (far < low) { low = far; best = i; } }); return best; };
+  const gapsFor = (ax, az, bx, bz, halfWidth, index) => {
     const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
     if (len < 1e-4) return [];
     const ux = dx / len, uz = dz / len, cuts = [];
     for (const door of triggers) {
+      if (indoor && nearestSide(door) !== index) continue; // a door by a corner belongs to one wall only
       const t = ((door.cx - ax) * ux + (door.cz - az) * uz) / len;
       const px = ax + ux * t * len, pz = az + uz * t * len;
       const dist = Math.hypot(door.cx - px, door.cz - pz);
       if (dist > 2.0) continue;
       const half = Math.max(halfWidth, Math.min(2.5, Math.max(door.w, door.d) * .58 + .5));
       const a = Math.max(0, t * len - half), b = Math.min(len, t * len + half);
-      if (b > a + .1) cuts.push([a, b]);
+      if (b > a + .1) cuts.push([a, b, door.target?.area === 'plaza', door.id]);
     }
     return {len, ux, uz, cuts};
   };
 
-  const northEdges = [];
-  const walls = surfaceTextures(theme);
+  // Upper corners where the wall just stops get a dry-brush ending.
+  const northEdges = [], drawnWalls = [], ends = new Map();
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
     const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
     if (len < .1) continue;
     const mid = {x: (a.x + b.x) / 2, z: (a.z + b.z) / 2};
-    const isNorth = mid.z < bounds.cz - bounds.d * .16;
-    const cutsData = gapsFor(a.x, a.z, b.x, b.z, indoor ? 1.15 : .8);
+    const faces = dx * (bounds.cz - a.z) - dz * (bounds.cx - a.x) > 0 ? dx : -dx; // the wall's inward direction, toward the reader
+    const isNorth = faces / len > .2 && len > 1.2 && mid.z < bounds.cz + bounds.d * .1;
+    const cutsData = gapsFor(a.x, a.z, b.x, b.z, indoor ? 1.15 : .8, i);
     if (indoor && isNorth) {
       northEdges.push({a, b, len});
-      const ry = Math.atan2(dx, dz);
       let nx = dz / len, nz = -dx / len;
       if ((mid.x - bounds.cx) * nx + (mid.z - bounds.cz) * nz < 0) { nx = -nx; nz = -nz; }
-      const wallH = options.wallHeight ?? 3.25;
-      const cuts = cutsData.cuts.sort((p, q) => p[0] - q[0]);
-      const spans = intervalsSubtract(len, cuts);
+      const wallH = WALL;
+      for (const [p, q] of [[a, b], [b, a]]) { const key = `${p.x.toFixed(2)},${p.z.toFixed(2)}`; if (ends.has(key)) { ends.set(key, null); soft(scene, mixColor(theme.trim, 0xffefcb, .12), p.x, wallH / 2, p.z, .2, wallH, .2, .06, 0, false); } else ends.set(key, {p, q, wallH}); }
+      const cuts = cutsData.cuts.sort((p, q) => p[0] - q[0]), doorH = 2.55;
+      if (options.doorWidth) for (const cut of cuts) { const c = (cut[0] + cut[1]) / 2, half = Math.min(cut[1] - cut[0], options.doorWidth) / 2; cut[0] = c - half; cut[1] = c + half; }
+      northEdges[northEdges.length - 1].cuts = cuts;
       const along = (t, out = 0) => ({x: a.x + cutsData.ux * t + nx * out, z: a.z + cutsData.uz * t + nz * out});
-      for (const [lo, hi] of spans) {
-        const span = hi - lo, c = (lo + hi) / 2;
-        const wx = a.x + cutsData.ux * c + nx * .13, wz = a.z + cutsData.uz * c + nz * .13;
-        const trimIn = along(c, -.025);
-        // Wallpaper wall panel, painted beadboard wainscot, chair rail, base and crown.
-        mappedPanel(scene, walls.wall, 0xffffff, wx, wallH / 2, wz, .22, wallH, span, .035, ry, span / 2.6, wallH / 2.6);
-        mappedPanel(scene, walls.wainscot, 0xffffff, trimIn.x, .82, trimIn.z, .075, 1.22, span, .03, ry, span / 1.9, 1);
-        soft(scene, theme.trim, trimIn.x, 1.47, trimIn.z, .15, .11, span, .035, ry, false);
-        soft(scene, theme.trim, trimIn.x, .13, trimIn.z, .15, .24, span, .045, ry, false);
-        soft(scene, mixColor(theme.trim, 0xffefcb, .36), trimIn.x, 1.38, trimIn.z, .105, .055, span, .025, ry, false);
-        soft(scene, mixColor(theme.trim, 0x402533, .27), trimIn.x, .045, trimIn.z, .19, .09, span, .025, ry, false);
-        soft(scene, theme.trim, wx, wallH - .045, wz, .34, .16, span + .04, .05, ry, false);
-        // Subtle vertical battens turn the wainscot into real joinery.
-        const battens = Math.max(1, Math.round(span / 1.45));
-        for (let k = 1; k < battens; k++) {
-          const t = lo + span * k / battens, p = along(t, -.07);
-          soft(scene, theme.trim, p.x, .82, p.z, .035, 1.2, .055, .015, ry, false);
-        }
-      }
-      for (const [lo, hi] of cuts) {
-        const span = hi - lo, c = (lo + hi) / 2;
-        const doorH = Math.min(2.55, wallH - .4);
-        const x = a.x + cutsData.ux * c + nx * .13, z = a.z + cutsData.uz * c + nz * .13;
-        // Lintel, then a recessed hallway with real side walls, floor, runner,
-        // back wall and picture instead of a flat bright cutout.
-        mappedPanel(scene, walls.wall, 0xffffff, x, (doorH + wallH) / 2, z, .25, wallH - doorH, span, .035, ry, span / 2.6, 1.1);
-        const recessDepth = 1.48;
-        const mid = along(c, .14 + recessDepth / 2);
-        soft(scene, theme.hallFloor ?? 0xd9b486, mid.x, .036, mid.z, recessDepth, .07, span + .32, .035, ry, false);
-        // Threshold saddle inside the room and a small two-tone runner.
-        const saddle = along(c, -.02);
-        soft(scene, theme.trim, saddle.x, .075, saddle.z, .34, .12, span - .12, .045, ry, false);
-        const matP = along(c, -.34);
-        soft(scene, theme.doorMat ?? 0xbf8e6b, matP.x, .035, matP.z, .72, .045, span * .76, .12, ry, false);
-        const runner = along(c, .16 + recessDepth * .5);
-        soft(scene, 0xe6b98e, runner.x, .084, runner.z, recessDepth * .58, .022, span * .58, .09, ry, false);
-        soft(scene, 0xf6d6b1, runner.x, .1, runner.z, recessDepth * .54, .018, span * .5, .08, ry, false);
-        for (const side of [-1, 1]) {
-          const sideP = along(c + side * (span / 2 + .095), .14 + recessDepth / 2);
-          mappedPanel(scene, walls.wall, 0xffffff, sideP.x, doorH / 2, sideP.z, recessDepth, doorH, .19, .035, ry, recessDepth / 2.4, doorH / 2.4);
-          const baseP = along(c + side * (span / 2 + .016), .14 + recessDepth / 2);
-          soft(scene, theme.trim, baseP.x, .14, baseP.z, recessDepth, .2, .07, .03, ry, false);
-        }
-        const back = along(c, .14 + recessDepth);
-        mappedPanel(scene, walls.wall, 0xfff0d8, back.x, doorH / 2, back.z, .2, doorH, span + .38, .035, ry, span / 2.5, doorH / 2.5);
-        const backBase = along(c, .14 + recessDepth - .095);
-        soft(scene, theme.trim, backBase.x, .13, backBase.z, .07, .22, span + .34, .035, ry, false);
-        soft(scene, theme.trim, backBase.x, 1.38, backBase.z, .075, .09, span + .28, .03, ry, false);
-        // A tiny framed seascape/hillside and a warm wall light make the depth legible.
-        const art = along(c + span * .16, .14 + recessDepth - .09);
-        soft(scene, theme.trim, art.x, 1.78, art.z, .075, .6, .82, .045, ry, false);
-        soft(scene, 0xfff4de, art.x - .02, 1.78, art.z, .035, .48, .69, .03, ry, false);
-        soft(scene, 0xa9cfd4, art.x - .045, 1.8, art.z, .02, .31, .52, .02, ry, false);
-        soft(scene, 0x89b48e, art.x - .058, 1.7, art.z, .02, .13, .52, .02, ry, false);
-        const sconce = along(c - span * .2, .14 + recessDepth - .13);
-        soft(scene, 0xf5d58a, sconce.x, 2.03, sconce.z, .12, .24, .24, .08, ry, false);
-        soft(scene, 0xfff0c4, sconce.x - .075, 2.03, sconce.z, .06, .17, .17, .06, ry, false);
-        // Frame casing sits just proud of the opening.
-        for (const q of [lo, hi]) {
-          const p = along(q, -.015);
-          soft(scene, theme.trim, p.x, doorH / 2, p.z, .2, doorH, .22, .05, ry, false);
-          soft(scene, 0xe2bd93, p.x - nx * .085, doorH / 2, p.z - nz * .085, .065, doorH - .14, .055, .025, ry, false);
-        }
-        const top = along(c, -.015);
-        soft(scene, theme.trim, top.x, doorH + .07, top.z, .22, .22, span + .14, .05, ry, false);
-        soft(scene, 0xe2bd93, top.x - nx * .095, doorH - .015, top.z - nz * .095, .065, .055, span - .12, .025, ry, false);
-      }
-    } else if (indoor) {
-      // Low perimeter trim, leaving real door gaps open.
-      const spans = intervalsSubtract(len, cutsData.cuts);
-      for (const [lo, hi] of spans) {
-        const span = hi - lo, c = (lo + hi) / 2;
-        const x = a.x + cutsData.ux * c, z = a.z + cutsData.uz * c;
-        soft(scene, theme.trim, x, .075, z, .14, .15, span, .045, Math.atan2(dx, dz), false);
-        soft(scene, theme.trim, x, .19, z, .07, .055, span, .025, Math.atan2(dx, dz), false);
+      drawnWalls.push({a, b, len, nx, nz, wallH, doorH, cuts, i});
+      // Past each opening lies a dusky hall; a fused casing frames it.
+      const ry = Math.atan2(-nx, -nz);
+      for (const [lo, hi, street] of cuts) {
+        const span = hi - lo, c = (lo + hi) / 2, back = along(c, street ? 3.05 : .42), hall = hallBeyond(span + (street ? 0 : 1.1), doorH + .3, street, [css(theme.wall), css(theme.wainscot ?? theme.trim)]); hall.position.set(back.x, 0, back.z); hall.rotation.y = ry; scene.add(hall);
+        if (street) { const spill = lightSpill(span * .8, 3), p = along(c, -.1); spill.position.set(p.x, .045, p.z); spill.rotation.y = ry; scene.add(spill); }
+        if (options.casing === false) continue;
+        const post = (t, out, y, w, h, d, color) => { const p = along(t, out); soft(scene, color, p.x, y, p.z, w, h, d, .05, ry, false); };
+        for (const q of [lo, hi]) { post(q, -.02, doorH / 2, .22, doorH + .04, .2, theme.trim); post(q, -.12, doorH / 2, .09, doorH - .1, .06, 0xe2bd93); post(q, -.05, .16, .3, .32, .26, theme.trim); }
+        post(c, -.02, doorH + .06, span + .34, .24, .24, theme.trim); post(c, -.05, doorH + .2, span + .48, .08, .32, 0xe2bd93);
+        for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * Math.sign(nx * dz - nz * dx || 1), .06), leaf = doorLeaf(span * .46, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry + (s < 0 ? 1.95 : Math.PI - 1.95); scene.add(leaf); }
+        post(c, .04, .012, span, .03, .3, mixColor(theme.trim, 0xffefcb, .25)); post(c, -.42, .035, span * .76, .045, .72, theme.doorMat ?? 0xbf8e6b);
       }
     }
+  }
+  for (const {a, b, len, nx, nz, wallH, doorH, cuts, i} of drawnWalls) {
+    // Seen from inside, the wall's left end is whichever end lies along +x of its frame.
+    const ry = Math.atan2(-nx, -nz), flip = (b.x - a.x) * Math.cos(ry) - (b.z - a.z) * Math.sin(ry) < 0, [p, q] = flip ? [b, a] : [a, b];
+    const free = v => ends.get(`${v.x.toFixed(2)},${v.z.toFixed(2)}`) !== null, holes = cuts.map(([lo, hi]) => flip ? [len - hi, len - lo, doorH] : [lo, hi, doorH]);
+    const wall = wallArt(len, wallH, {paper: css(theme.wall), dado: css(theme.wainscot ?? theme.trim), trim: css(theme.trim), holes, dry: [free(p), free(q)], seed: i + 1, ...PAPERS[area.id]}); wall.position.set(p.x + nx * .03, 0, p.z + nz * .03); wall.rotation.y = ry; scene.add(wall);
   }
   const doors = triggers.map(door => ({
     ...door,
     threshold: new T.Vector3(door.cx, 0, door.cz),
   }));
-  return {bounds, theme, triggers: doors, northEdges, indoor, floor, update() {}};
+  return {bounds, theme, triggers: doors, northEdges, indoor, update() {}};
 }
 
 // ---------------------------------------------------------------------------
@@ -743,6 +596,7 @@ function makeSeatedBaby(look = {}) {
   return group;
 }
 export function makePerson(look = {}) {
+  if (hasFolk(look.id) && !look.seated) return folk(look.id, {critter: look.critter});
   look = {...(PEOPLE[look.id] ?? {}), ...look};
   if (look.baby || look.id === 'oliver') return makeSeatedBaby(look);
   const group = new T.Group();
@@ -993,6 +847,8 @@ export function makePerson(look = {}) {
   else if (look.kid) group.scale.setScalar(.9);
   return group;
 }
+// Somebody whose 2D spot would hide them behind a doorway arrival here, in metres.
+const NUDGE = {rosie: [1.5, -.2]};
 export function placeNpcs(scene, area, styles = {}) {
   const groups = new Map();
   const sx = scene.scale?.x ?? 1, sz = scene.scale?.z ?? 1;
@@ -1007,7 +863,7 @@ export function placeNpcs(scene, area, styles = {}) {
     root.visible = false;
     root.scale.set(inverse.x, 1, inverse.z);
     root.add(body);
-    const p = at(npc.point.x, npc.point.y);
+    const p = at(npc.point.x, npc.point.y), [ox, oz] = area.id === 'classroom' && NUDGE[npc.id] || [0, 0]; p.x += ox; p.z += oz;
     // Keep the visual body clear of any authored arrival point. Core interaction
     // still uses the real NPC point; interiors keep the exact mapped point so the
     // counter-scale wrapper never shifts a figure on its furniture or doorway.
@@ -1022,14 +878,14 @@ export function placeNpcs(scene, area, styles = {}) {
     root.position.set(p.x, 0, p.z);
     scene.add(root);
     groups.set(npc.id, {
-      g: root, body, tx: p.x, tz: p.z, tyaw: body.rotation.y,
+      g: root, body, ox, oz, tx: p.x, tz: p.z, tyaw: body.rotation.y,
       phase: groups.size * 1.4, step: 0, seated: body.userData.seated === true,
     });
   }
   let lastT = 0;
   function setNpc(id, px, py, facing) {
     const n = groups.get(id); if (!n) return;
-    const p = at(px, py); n.tx = p.x; n.tz = p.z;
+    const p = at(px, py); n.tx = p.x + n.ox; n.tz = p.z + n.oz;
     if (FACING_YAW[facing] !== undefined) n.tyaw = FACING_YAW[facing];
     n.g.visible = true;
   }
@@ -1055,18 +911,8 @@ export function placeNpcs(scene, area, styles = {}) {
 }
 
 // Small reusable plants and props shared by the town and school grounds.
-let leafCache = null;
-function leafMaterial(pink) {
-  if (leafCache === null) leafCache = [false, true].map(p => new T.SpriteMaterial({map: foliage(p), alphaTest: .5, transparent: false}));
-  return leafCache[Number(pink)];
-}
-function crown(scene, x, y, z, size, pink, yaw = 0) {
-  const sp = new T.Sprite(leafMaterial(pink)); sp.position.set(x, y, z); sp.scale.setScalar(size); sp.renderOrder = 1; scene.add(sp); return sp;
-}
-const canopyGeo = new T.SphereGeometry(1, 12, 8);
 const lowSphereGeo = new T.SphereGeometry(1, 7, 5);
-const stemGeo = new T.CylinderGeometry(1, 1, 1, 5);
-const coneGeo = new T.ConeGeometry(1, 1, 10);
+// Five cupped petals; the instance colour tints them, a separate bead is the eye.
 const instancedMat = new T.MeshLambertMaterial({color: 0xffffff});
 function instanced(scene, geo, entries, cast = true) {
   const mesh = new T.InstancedMesh(geo, instancedMat, entries.length);
@@ -1079,50 +925,18 @@ function instanced(scene, geo, entries, cast = true) {
   mesh.castShadow = cast; mesh.receiveShadow = true; scene.add(mesh); return mesh;
 }
 export function tree(scene, x, z, size = 1, pink = false, yaw = 0) {
-  const trunk = pink ? 0x986a53 : 0x805f49;
-  for (const mesh of [rod(scene, trunk, x, 1.28 * size, z, .18 * size, 2.56 * size, .29 * size),
-    rod(scene, trunk, x + .26 * size, 1.72 * size, z, .085 * size, 1.9 * size, .15 * size, true, {rz: -.42}),
-    rod(scene, trunk, x - .22 * size, 1.7 * size, z + .08, .07 * size, 1.6 * size, .13 * size, true, {rz: .5})]) mesh.userData.cameraOccluder = true;
-  const leaf = pink ? [0xea92aa, 0xf4a8ba, 0xffc5d1, 0xf7b6c2] : [0x679b5a, 0x7fb168, 0x95c47d, 0x5c8d55];
-  // Rounded, asymmetric clusters build a full canopy without balloon spheres.
-  const blobs = [[0, 3.25, 0, 1.02, .84], [-.68, 2.96, .18, .8, .68], [.72, 3.02, -.08, .78, .66],
-    [.12, 2.9, .66, .78, .62], [-.12, 3.1, -.64, .74, .6], [-.42, 3.65, -.2, .72, .6],
-    [.44, 3.62, .2, .76, .62], [0, 4.08, -.04, .68, .55], [.18, 2.68, -.3, .6, .5], [-.55, 3.15, .55, .56, .5],
-    [.58, 3.25, -.45, .58, .5]];
-  const entries = blobs.map(([ox, oy, oz, r, ry], i) => [x + ox * size, oy * size, z + oz * size, r * size, ry * size, r * size, leaf[i % 4]]);
-  if (pink) for (let i = 0; i < 9; i++) {
-    const a = i * 2.4 + yaw, d = (.55 + (i % 3) * .22) * size;
-    entries.push([x + Math.sin(a) * d, (2.8 + (i % 4) * .32) * size, z + Math.cos(a) * d * .8, .16 * size, .12 * size, .15 * size, 0xffe7ed]);
-  }
-  instanced(scene, canopyGeo, entries).userData.cameraOccluder = true;
-  // A light watercolor silhouette softens the silhouette edge; keep it modest.
-  crown(scene, x - .55 * size, 3.38 * size, z + .2, 2.15 * size, pink, yaw);
-  crown(scene, x + .56 * size, 3.16 * size, z - .1, 2.0 * size, pink, yaw);
-  crown(scene, x, 3.78 * size, z - .18, 1.7 * size, pink, yaw);
-  shadow(scene, x, z, 3.1 * size, 2.4 * size);
+  shadow(scene, x, z, 4.2 * size, 3.4 * size);
+  return paintedTree(scene, x, z, size, pink ? 'pink' : 'green', yaw);
 }
 export function pine(scene, x, z, size = 1) {
-  rod(scene, 0x77543f, x, .9 * size, z, .16 * size, 1.8 * size, .24 * size).userData.cameraOccluder = true;
-  const entries = [];
-  for (let i = 0; i < 4; i++) {
-    const y = 1.65 * size + i * .78 * size, r = (1.2 - i * .18) * size;
-    entries.push([x, y, z, r, 1.35 * size, r, [0x4f8060, 0x5f946c, 0x6fa378][i % 3]]);
-    if (i === 3) entries.push([x, y + .5 * size, z, r * .62, .34 * size, r * .62, 0xf5fbff]);
-  }
-  instanced(scene, coneGeo, entries).userData.cameraOccluder = true;
-  shadow(scene, x, z, 2.6 * size, 2.2 * size);
+  shadow(scene, x, z, 3.1 * size, 2.6 * size);
+  return paintedTree(scene, x, z, size, scene.userData.snow ? 'snow' : 'pine');
 }
 export function bush(scene, x, z, size = 1, pink = false, flowers = true) {
-  const leaf = pink ? 0xe99cab : 0x6da463;
-  const entries = [
-    [x - .46 * size, .32 * size, z + .12, .56 * size, .37 * size, .5 * size, 0x5f965a],
-    [x + .4 * size, .3 * size, z + .18, .52 * size, .34 * size, .46 * size, 0x7aad6d],
-    [x, .4 * size, z - .16, .68 * size, .44 * size, .58 * size, leaf],
-    [x + .22 * size, .52 * size, z - .05, .48 * size, .36 * size, .43 * size, pink ? 0xf6b5c0 : 0x95c47f],
-    [x - .2 * size, .56 * size, z + .1, .4 * size, .32 * size, .37 * size, pink ? 0xf3a4b4 : 0x84b575],
-  ];
+  const winter = scene.userData.snow, shrub = paintedBush(scene, x, z, size, winter ? 'snow' : pink ? 'pink' : 'green');
+  const entries = [];
   if (flowers) {
-    const colors = [0xff8fa6, 0xfff2c0, 0xffcf63, 0xc5a6ea, 0xffffff];
+    const colors = winter ? [0xc9525f] : [0xff8fa6, 0xfff2c0, 0xffcf63, 0xc5a6ea, 0xffffff];
     for (let i = 0; i < 9; i++) {
       const a = i * 2.5 + .4, r = (.2 + (i % 4) * .12) * size;
       const px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r * .78, py = (.46 + (i % 4) * .075) * size;
@@ -1130,25 +944,35 @@ export function bush(scene, x, z, size = 1, pink = false, flowers = true) {
       if (i % 3 === 0) entries.push([px - .05 * size, py - .05 * size, pz + .02, .025 * size, .06 * size, .025 * size, 0x659b5c]);
     }
   }
-  instanced(scene, lowSphereGeo, entries, false);
+  if (entries.length) instanced(scene, lowSphereGeo, entries, false);
+  return shrub;
 }
-export function flowerPatch(scene, x, z, radius = 1.2, count = 12, seed = 1) {
+export function flowerPatch(scene, x, z, radius = 1.2, count = 12, seed = 1, y = 0) {
   let s = seed * 197 % 2147483647;
   const r = () => ((s = s * 16807 % 2147483647) / 2147483647);
-  const colors = [0xff8fa6, 0xfff3c7, 0xffcc5e, 0xc5a6ee, 0xffb37d, 0xffffff];
-  const stems = [], heads = [];
+  const spots = [];
   for (let i = 0; i < count; i++) {
     const a = i * 2.4 + r(), d = radius * Math.sqrt((i + .5) / count);
-    const px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d * .7;
-    stems.push([px, .17, pz, .025, .34, .025, 0x6e9f57]);
-    heads.push([px, .37 + (i % 3) * .04, pz, .095, .075, .095, colors[(i + seed) % colors.length]]);
+    spots.push({x: x + Math.sin(a) * d, y, z: z + Math.cos(a) * d * .7, s: .34 + r() * .16, n: i + seed});
   }
-  instanced(scene, stemGeo, stems, false);
-  instanced(scene, lowSphereGeo, heads, false);
+  sprigs(scene, spots.sort((p, q) => p.z - q.z), Boolean(scene.userData.snow));
 }
+// Field stones: a few worn slabs leaning into each other, pale where the sky
+// falls on them, with a cushion of moss (or snow) on the shoulder.
+const STONES = [
+  [['box', -.12, .3, 0, 1.15, .82, .95, .2, .3, .1], ['box', .42, .2, .16, .72, .5, .7, -.3, -.5, -.16], ['box', -.2, .1, .4, .8, .3, .45, .1, .2, 0]],
+  [['box', 0, .24, 0, 1.45, .62, .95, -.06, .15, .1], ['box', -.34, .42, -.1, .72, .52, .66, .1, .7, .16], ['box', .5, .1, .34, .5, .3, .4, 0, .6, .1]],
+  [['box', .1, .42, -.05, .85, 1.05, .8, .1, .5, -.13], ['box', -.36, .2, .1, .8, .5, .74, .08, -.3, .2]],
+];
 export function rock(scene, x, z, size = 1, color = 0xb9aaa0) {
-  const b = new T.Mesh(new T.IcosahedronGeometry(1, 1), mat(color));
-  b.position.set(x, .35 * size, z); b.scale.set(.78 * size, .52 * size, .63 * size); b.rotation.y = x * 1.3; b.castShadow = true; b.receiveShadow = true; scene.add(b);
+  const kind = Math.floor(Math.abs(x * 7.3 + z * 3.1)) % STONES.length, snow = !!scene.userData.snow, tint = new T.Color(color);
+  return stand(scene, `rock${kind}${color}${snow}`, () => {
+    const slabs = STONES[kind].map(([shape, px, py, pz, w, h, d, tx, ty, tz], i) => part(shape, tint.clone().offsetHSL(i * .02, 0, [.05, -.03, -.07][i]), [px, py, pz], [w, h, d], {turn: [tx, ty, tz], round: .085, blend: .045}));
+    const [, px, py, pz, w, h, d] = STONES[kind][0], top = py + h / 2;
+    slabs.push(part('ball', snow ? 0xf4f8fb : 0x9db36b, [px - w * .16, top - .02, pz], [w * (snow ? .46 : .3), snow ? .1 : .075, d * (snow ? .42 : .3)], {turn: [STONES[kind][0][7], 0, STONES[kind][0][9]], blend: .05}));
+    if (!snow) slabs.push(part('ball', 0x88a25c, [px + w * .3, .04, pz + d * .5], [.32, .1, .16], {blend: .06}));
+    return slabs;
+  }, {x, z, y: -.04, yaw: x * 1.3, s: size * .72, cell: .03});
 }
 export function fence(scene, x, z, length = 3, ry = 0, color = 0xf1dfbb) {
   const count = Math.max(2, Math.round(length / .72));
@@ -1171,7 +995,7 @@ export function bench(scene, x, z, ry = 0, color = 0xc28556) {
   shadow(scene, x, z, 2.3, 1.2, .027);
 }
 export function lamp(scene, x, z, height = 3, color = 0x4d5566) {
-  rod(scene, color, x, height / 2, z, .075, height, .11).userData.cameraOccluder = true;
+  rod(scene, color, x, height / 2, z, .075, height, .11);
   ball(scene, 0xffe5a6, x, height + .16, z, .24, .3, .24, false);
   const ring = new T.Mesh(new T.TorusGeometry(.24, .03, 6, 18), mat(0xffcf6e)); ring.rotation.x = Math.PI / 2; ring.position.set(x, height + .16, z); scene.add(ring);
   soft(scene, color, x, height + .42, z, .32, .08, .32, .04, 0, false);
@@ -1192,8 +1016,8 @@ export function board(scene, title, x, y, z, ry, w = 2.8, h = 1.45, accent = 0x6
   add(0x8f6146, 0, 0, 0, w + .18, h + .18, .13, .08);
   add(accent, 0, 0, .075, w - .08, h - .08, .045, .04);
   const tex = canvas(512, 256, (c2, W, H) => {
-    c2.fillStyle = '#7b9b83'; c2.fillRect(0, 0, W, H); c2.fillStyle = '#f7e7bd'; c2.textAlign = 'center'; c2.font = 'bold 54px Georgia, serif'; c2.fillText(title, W / 2, 77, W - 50);
-    for (let i = 0; i < 3; i++) { c2.fillStyle = 'rgba(255,247,218,.75)'; c2.beginPath(); c2.roundRect(58 + i * 142, 118, 122, 94, 8); c2.fill(); }
+    c2.fillStyle = '#6f9179'; c2.fillRect(0, 0, W, H); letter(c2, title, W / 2, 62, W - 50, 62, '#fff3cf');
+    for (let i = 0; i < 3; i++) { c2.fillStyle = 'rgba(255,247,218,.75)'; c2.save(); c2.translate(119 + i * 142, 165); c2.rotate((i - 1) * .05 + .02); c2.fillStyle = ['#fff6dc', '#fbe3cf', '#eef0d4'][i]; c2.beginPath(); c2.roundRect(-58, -47, 116, 92, 6); c2.fill(); c2.fillStyle = ['#f0a3a8', '#f2c767', '#9ac7a3'][i]; c2.beginPath(); if (i === 1) { for (let q = 0; q < 10; q++) { const a = q * tau / 10 - tau / 4, e = q % 2 ? 9 : 20; c2.lineTo(Math.cos(a) * e, -14 + Math.sin(a) * e); } } else { c2.ellipse(0, -14, 22, 17, 0, 0, tau); } c2.fill(); c2.strokeStyle = '#8a6a5c'; c2.lineWidth = 3; c2.beginPath(); for (const y of [16, 27]) { c2.moveTo(-36, y); c2.quadraticCurveTo(0, y + (i - 1) * 3, y > 20 ? 18 : 36, y); } c2.stroke(); c2.restore(); }
   });
   const page = new T.Mesh(new T.PlaneGeometry(w - .25, h - .25), new T.MeshLambertMaterial({map: tex})); page.position.z = .11; g.add(page);
   return g;

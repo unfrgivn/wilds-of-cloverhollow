@@ -1,0 +1,47 @@
+.arcade-leave {
+  position: fixed;
+  z-index: calc(var(--z-hud) + 1);
+  right: calc(16px + var(--safe-right, 0px));
+  bottom: calc(16px + var(--safe-bottom, 0px));
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 3px solid var(--sticker-rim);
+  border-radius: 22px;
+  background: var(--sticker-paper);
+  color: var(--sticker-ink);
+  font: 800 15px var(--sticker-font);
+  box-shadow: var(--sticker-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.arcade-leave[hidden] {
+  display: none;
+}
+.arcade-leave:focus-visible {
+  outline: 3px solid #47321f;
+  outline-offset: 2px;
+}
+.arcade-leave:active {
+  transform: translateY(2px);
+}
+@media (hover: hover) {
+  .arcade-leave:hover {
+    background: var(--sticker-rim);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-leave:active {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .arcade-leave {
+    border-color: CanvasText;
+  }
+}
+:root[data-reduced-motion="on"] .arcade-leave:active {
+  transform: none;
+}

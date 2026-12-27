@@ -1,14 +1,15 @@
 import * as T from 'three';
 import {tau,rand} from './paint.js';
+import {unlined} from './watercolor.js';
 
 export function fountain(scene,{add,place}) {
-  const jade=0x54ac83,mint=0xa5dd94,gold=0xffb637,ink=0x54323a;
-  const stone=0xe4b092,ivory=0xffe6bc,teal=0x448b91;
+  const jade=0x8fd3a6,mint=0xd3efb4,gold=0xffc658,ink=0x7a4a4e;
+  const stone=0xe4b092,ivory=0xffe6bc,teal=0x86bfc0;
   add('contact',0xffffff,0,.018,0,6.5,6.5,1,0,-Math.PI/2);
   // Turned stonework: outer lip, recessed mosaic, water and scalloped pedestal.
   for(const [y,r,h,color] of [[.08,2.26,.16,stone],[.19,2.17,.09,ivory],
     [.39,2.07,.36,teal],[.56,2.11,.065,gold],[.66,2.19,.16,ivory],
-    [.75,1.95,.03,0x2b7f97],[.91,.61,.26,stone],
+    [.75,1.95,.03,0x9fd3dc],[.91,.61,.26,stone],
     [1.1,.44,.32,teal],[1.22,.51,.09,gold],[1.34,.69,.2,stone],[1.49,.94,.15,ivory],
     [1.59,.83,.07,0x66ccbc]]) {
     const mesh=new T.Mesh(new T.CylinderGeometry(r,r,h,64),new T.MeshLambertMaterial({color}));
@@ -48,10 +49,10 @@ export function fountain(scene,{add,place}) {
   const poolMaterial=new T.ShaderMaterial({
     uniforms:{
       uTime:{value:0},
-      uDeep:{value:new T.Color(0x247f9e)},
-      uLight:{value:new T.Color(0x7ddeea)},
+      uDeep:{value:new T.Color(0x86c9d8)},
+      uLight:{value:new T.Color(0xd6f1ee)},
       uFoam:{value:new T.Color(0xf4ffff)},
-      uReflect:{value:new T.Color(0x4eb383)},
+      uReflect:{value:new T.Color(0xbfe3cf)},
       uPoolCenter:{value:new T.Vector2(rootPos.x,rootPos.z)},
     },
     vertexShader:`varying vec2 vPool; varying vec2 vWorld; void main(){ vPool=position.xy; vWorld=(modelMatrix*vec4(position,1.0)).xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
@@ -86,7 +87,7 @@ export function fountain(scene,{add,place}) {
         col=mix(col,uReflect*.34,clamp(eyes,0.,1.)*(.38+.18*shimmer));
         col=mix(col,uFoam,clamp(rings*.36+glint*.7,0.,1.));
         col*=1.0-.14*smoothstep(1.35,1.86,r);
-        gl_FragColor=vec4(col,.98);
+        gl_FragColor=vec4(col,.1); // no pen lines on water
         #include <colorspace_fragment>
       }`,
     side:T.DoubleSide,
@@ -140,7 +141,7 @@ export function fountain(scene,{add,place}) {
   streamGeometry.setAttribute('aSeed',new T.Float32BufferAttribute(streamSeed,1));
   streamGeometry.setIndex(triangles);
   const streamMaterial=new T.ShaderMaterial({
-    uniforms:{uTime:{value:0},uWater:{value:new T.Color(0x50cbe7)},uFoam:{value:new T.Color(0xf2ffff)}},
+    uniforms:{uTime:{value:0},uWater:{value:new T.Color(0x9fdde8)},uFoam:{value:new T.Color(0xf2ffff)}},
     vertexShader:`uniform float uTime; attribute float aSeed; varying vec2 vStream; varying float vSeed; varying float vFacing;
       void main(){ vStream=uv; vSeed=aSeed;
         vec3 p=position;
@@ -159,19 +160,22 @@ export function fountain(scene,{add,place}) {
         float gap=smoothstep(.24,.64,.5+.5*sin(flow*1.3+v*3.0));
         float body=mix(.8+.2*ripple,.32+.68*gap,shred);
         float soft=smoothstep(.015,.42,vFacing);
-        float highlight=pow(vFacing,2.4);
+        float highlight=pow(max(vFacing,0.),2.4); // edge samples can extrapolate below zero, and pow then gives NaN
         float ends=(1.0-smoothstep(.95,1.0,u));
         vec3 col=mix(uWater,uFoam,clamp(.08+.36*ripple+.62*highlight,0.,1.));
         gl_FragColor=vec4(col,soft*body*(.78+.22*highlight)*ends*.94);
         #include <colorspace_fragment>
       }`,
     transparent:true, depthWrite:false, side:T.FrontSide,
+    // Water lowers the target's alpha, which keeps ink lines behind it from
+    // being drawn across the jets.
+    blending:T.CustomBlending, blendSrc:T.SrcAlphaFactor, blendDst:T.OneMinusSrcAlphaFactor, blendSrcAlpha:T.ZeroFactor, blendDstAlpha:T.OneMinusSrcAlphaFactor,
   });
   const streamMesh=new T.Mesh(streamGeometry,streamMaterial);
   streamMesh.frustumCulled=false; streamMesh.renderOrder=2;
   scene.add(streamMesh);
 
-  const droplets=new T.InstancedMesh(new T.SphereGeometry(1,7,5),new T.MeshBasicMaterial({color:0xffffff}),128);
+  const droplets=new T.InstancedMesh(new T.SphereGeometry(1,7,5),new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}),128);
   const ripples=new T.InstancedMesh(new T.RingGeometry(.84,1,36).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}),16);
   const dropFoam=new T.Color(0xffffff), dropMint=new T.Color(0xd3fcff);
@@ -186,7 +190,7 @@ export function fountain(scene,{add,place}) {
   scene.add(droplets,ripples,nozzles);
   const part=new T.Object3D(), tangent=new T.Vector3(), zAxis=new T.Vector3(0,0,1);
   const foam=new T.Color(0xffffff), waterTint=new T.Color(0x62d4e2), tint=new T.Color();
-  const petals=new T.InstancedMesh(new T.SphereGeometry(1,7,4),new T.MeshBasicMaterial(),108);
+  const petals=new T.InstancedMesh(new T.SphereGeometry(1.5,7,4),new T.MeshBasicMaterial({onBeforeCompile:unlined}),40);
   const origins=Array.from({length:petals.count},(_,i)=>{
     petals.setColorAt(i,new T.Color(i%3?0xffa7b0:0xfff5cc));
     return [rand()*20-10,rand()*7,rand()*20-10];

@@ -1,10 +1,10 @@
 import type { Area, State, World } from "../core";
-import type { GameView } from "../render/view";
 import { vignetteEnvelope } from "../render/fade";
 import { classifyTravelVignette, shouldShowTravelVignette, travelMarkerMotion,
   type TravelVignetteSpec } from "../render/travel-vignette";
 import type { TravelOverlayView } from "../ui/travel-overlay";
 import type { createShellAssets } from "./assets";
+import type { GameViewLike } from "./surface";
 export type TravelVignetteDeps = {
   isPaused: () => boolean; isReducedMotion: () => boolean; preload: (assetUrl: string) => void;
   render: (view: TravelOverlayView) => void; hide: () => void;
@@ -221,7 +221,7 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
 }
 /** Preloads permanent core sheets, map centres, and the initial area media before first render. */
 export async function warmInitialArea(
-  world: World, state: State, view: GameView, assets: ReturnType<typeof createShellAssets>,
+  world: World, state: State, view: GameViewLike, assets: ReturnType<typeof createShellAssets>,
 ) {
   const partyCommands: Record<string, string | null> = Object.fromEntries(
     Object.entries(world.party).map(([id, member]) => [id, member.command?.id ?? null]),

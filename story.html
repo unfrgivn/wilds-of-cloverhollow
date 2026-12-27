@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-view="3d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,7 +49,8 @@
  #battleCommands button:hover:not(:disabled),#battleCommands button:focus-visible {border-color:#9b6d4d;outline:2px solid #ffdf8a;outline-offset:1px}
  #battleHelp {display:block;text-align:right;font-size:11px;color:#8b6758;margin-top:7px}
  [hidden] {display:none!important}
- body.in-battle :is(footer,header,aside) {display:none}
+ body:is(.in-battle,.in-game) :is(footer,header,aside) {display:none}
+ body.in-game .touch-controls {display:none}
  body.in-battle #battlePanel {top:calc(8px + env(safe-area-inset-top));bottom:auto;width:min(390px,90vw);padding:8px 14px;pointer-events:none}
  .atb {display:flex;align-items:center;gap:8px;font-size:12px;margin-top:5px}
  .atb-track {position:relative;flex:1;border-radius:8px;overflow:hidden;height:10px;background:#e3d6cc}

@@ -1,0 +1,61 @@
+import {
+  wildMarks, type NpcLifeSnapshot, type Point, type State, type World,
+} from "../core";
+import {
+  computeNoticeMarkViews, computeNpcChatterScreenAnchor, computePromptScreenView,
+  type NoticeMarkView, type PromptScreenView,
+} from "../render/view-projections";
+import type { NpcChatterView } from "../ui/npc-chatter";
+import type { Projector } from "./projector";
+import { namedPrompt } from "./target-name";
+
+// The 2D rules decide what to show and where in the world. Handing them a camera that
+// changes nothing returns those world points untouched, ready for the 3D camera.
+const FLAT = { camera: { x: 500, y: 500 }, size: 1000 } as const;
+const PROMPT_LIFT = 74;
+const HIDDEN: PromptScreenView = { visible: false, label: "", x: 0, y: 0 };
+
+export function promptOnScreen(
+  world: World, state: State, projector: Projector, touch: boolean, resting: boolean,
+): PromptScreenView {
+  const area = world.areas[state.area];
+  const { camera, size } = FLAT;
+  const flat = computePromptScreenView(
+    world, state, camera, size, size, size, size, touch, resting,
+  );
+  if (area === undefined || !flat.visible) return HIDDEN;
+  const at = projector.toScreen(area, flat, PROMPT_LIFT);
+  return at === null ? HIDDEN : { ...flat, ...at, label: namedPrompt(world, state, flat.label) };
+}
+
+export function noticesOnScreen(
+  world: World, state: State, projector: Projector,
+): NoticeMarkView[] {
+  const area = world.areas[state.area];
+  if (area === undefined) return [];
+  const { camera, size } = FLAT;
+  const marked = new Map(wildMarks(world, state).map((item) => [item.key, item]));
+  return computeNoticeMarkViews(world, state, camera, size, size, size, size).flatMap((view) => {
+    const item = marked.get(view.key);
+    const kind = item === undefined ? undefined : world.critters[item.kind];
+    if (item === undefined || kind === undefined) return [];
+    const at = projector.toScreen(area, item.point, Math.min(70, kind.overworldHeight) + 12);
+    return at === null ? [] : [{ ...view, ...at }];
+  });
+}
+
+export function chatterOnScreen(
+  world: World, state: State, projector: Projector, chatter: NpcLifeSnapshot["chatter"],
+  suppressNpcId: string | null,
+): NpcChatterView | null {
+  const area = world.areas[state.area];
+  const { camera, size } = FLAT;
+  const flat = computeNpcChatterScreenAnchor(
+    world, state, chatter, suppressNpcId, camera, size, size, size, size,
+  );
+  if (area === undefined || flat === null || chatter === null) return null;
+  const feet: Point = { x: chatter.x, y: chatter.y };
+  const lift = world.party[chatter.npcId]?.sits === true ? 42 : chatter.adult ? 76 : 68;
+  const at = projector.toScreen(area, feet, lift);
+  return at === null ? null : { ...flat, ...at };
+}

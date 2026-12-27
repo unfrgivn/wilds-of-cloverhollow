@@ -28,9 +28,10 @@ function spot(c,x,y,r,color,h=r,angle=0) {
 
 export const shade=painted(128,c=>{
   const g=c.createRadialGradient(0,0,0,0,0,1);
-  g.addColorStop(0,'#482342b0');
-  g.addColorStop(.5,'#59294b60');
-  g.addColorStop(1,'#74406000');
+  g.addColorStop(0,'#9c82bc88');
+  g.addColorStop(.62,'#a189c078');
+  g.addColorStop(.86,'#a98fc222');
+  g.addColorStop(1,'#a98fc200');
   spot(c,0,0,1,g);
 });
 

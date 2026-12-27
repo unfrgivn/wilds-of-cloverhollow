@@ -2,6 +2,9 @@
 // authored floor polygon and prop footprints from scene-kit; walls and door gaps
 // come from buildRoom so the cutaway never invents side walls.
 import * as T from 'three';
+import {part, stand} from './clay.js';
+import {bouquet, gelatoPan, sundae, windowSeat} from './treats.js';
+import {arcadeArt, caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -33,8 +36,8 @@ const THEME_TWEAKS = {
   cafe: {},
   market: {},
   parlor: {
-    palette: ['#fdf0dc', '#f4d2d8', '#c9b3a4'], wall: 0xfbe5d8, trim: 0xb37b6e,
-    wainscot: 0xa8ded3, base: '#ecd2c4', baseColor: 0xecd2c4, outer: 0xead6cf, fog: '#f8e8e2',
+    palette: ['#f9e3cf', '#e9adb4', '#b98a88'], wall: 0xf3cdc6, trim: 0xa9695f,
+    wainscot: 0x93cfc0, base: '#ecd2c4', baseColor: 0xecd2c4, outer: 0xead6cf, fog: '#f8e8e2',
   },
   'milo-house': {
     palette: ['#e6c59b', '#dcb98d', '#efd2ab', '#b1855e'], wall: 0xf6e6d3, trim: 0x8f6a56,
@@ -223,7 +226,7 @@ function woodMat(tone = 'honey') {
       g.beginPath(); g.ellipse((i * 79 + 34) % W, (i * 53 + 18) % H, 6 + (i % 4), 2.4, .25, 0, TAU); g.stroke();
     }
   })}));
-  return MATC.get(key);
+  MATC.get(key).userData.tone = new T.Color(base).getHex(); return MATC.get(key);
 }
 
 function clothMat(kind) {
@@ -361,15 +364,9 @@ function rugMat(kind) {
   if (MATC.has(key)) return MATC.get(key);
   const draw = {
     retro(g, W, H) {
-      g.fillStyle = '#38325e'; g.fillRect(0, 0, W, H);
-      for (let y = 20; y < H - 16; y += 34) {
-        for (let x = 22 + ((y / 34) % 2) * 22; x < W - 10; x += 44) {
-          g.fillStyle = ['#f6bd63', '#6fc3d7', '#e482a8', '#9d8ad8', '#fff0c4'][((x + y) / 11 | 0) % 5];
-          g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-5, -5, 10, 10); g.restore();
-        }
-      }
-      g.strokeStyle = '#f6bd63'; g.lineWidth = 6; g.strokeRect(6, 6, W - 12, H - 12);
-      g.strokeStyle = '#6fc3d7'; g.lineWidth = 3; g.strokeRect(15, 15, W - 30, H - 30);
+      const r = random(31); g.fillStyle = '#6a5f9e'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9; i++) { const x = (i + .5) * W / 9, y = H * (.5 + .2 * Math.sin(i * 2.1)), q = 13 + r() * 7; g.save(); g.translate(x, y); g.rotate(r() * 3); g.globalAlpha = .9; g.fillStyle = ['#f8d083', '#96d4d8', '#f0a8c0', '#cbb8ec', '#fff0cc'][i % 5]; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * TAU / 10, e = k % 2 ? q * .45 : q; g.lineTo(Math.cos(a) * e, Math.sin(a) * e * 1.3); } g.closePath(); g.fill(); g.restore(); }
+      for (let i = 0; i < 40; i++) { g.globalAlpha = .8; g.fillStyle = ['#fff0cc', '#96d4d8', '#f0a8c0'][i % 3]; g.beginPath(); g.arc(r() * W, r() * H, 1.5 + r() * 2.5, 0, TAU); g.fill(); } g.globalAlpha = 1;
     },
     market(g, W, H) {
       g.fillStyle = '#b9c8a0'; g.fillRect(0, 0, W, H);
@@ -520,10 +517,8 @@ function chalkMat(lines) {
     g.fillStyle = '#38443d'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#b98a5c'; g.lineWidth = 18; g.strokeRect(9, 9, W - 18, H - 18);
     g.strokeStyle = 'rgba(255,244,222,.2)'; g.lineWidth = 3; g.strokeRect(24, 24, W - 48, H - 48);
-    g.textAlign = 'center'; g.fillStyle = '#fff3da';
-    g.font = 'bold 42px Georgia, serif'; g.fillText(lines[0], W / 2, 78);
-    g.font = '26px Georgia, serif'; g.fillStyle = '#f6d9a4';
-    for (let i = 1; i < lines.length; i++) g.fillText(lines[i], W / 2, 78 + i * 44);
+    letter(g, lines[0], W / 2, 72, W - 70, 52, '#fff3da');
+    for (let i = 1; i < lines.length; i++) letter(g, lines[i], W / 2, 82 + i * 48, W - 70, 36, '#f6d9a4', {weight: 700});
     g.strokeStyle = 'rgba(255,243,218,.45)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(70, 96); g.lineTo(W - 70, 96); g.stroke();
   })}));
@@ -547,7 +542,8 @@ function matOf(materialOrColor, extra) {
 }
 
 function colorOf(materialOrColor) {
-  return materialOrColor && materialOrColor.isMaterial ? materialOrColor.color.getHex() : materialOrColor;
+  if (!materialOrColor?.isMaterial) return materialOrColor;
+  return materialOrColor.userData.tone ?? materialOrColor.color.getHex(); // a drawn wood is white underneath its map
 }
 
 let shadowMatCache = null;
@@ -567,14 +563,6 @@ function contactShadow(scene, x, z, w, d, y = .027, opacity = .5) {
   mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, y, z); mesh.renderOrder = 0; scene.add(mesh); return mesh;
 }
 
-function flatPlane(scene, material, x, y, z, w, d, ry = 0) {
-  const m = new T.Mesh(new T.PlaneGeometry(w, d), material);
-  m.rotation.order = 'YXZ';
-  m.rotation.set(-Math.PI / 2, ry, 0);
-  m.position.set(x, y, z);
-  m.receiveShadow = true;
-  scene.add(m); return m;
-}
 
 function glassPane(scene, x, y, z, w, h, ry = 0, opacity = .16, color = 0xd8f2f6) {
   const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({
@@ -742,28 +730,32 @@ function makeFrame(scene, cx, cz, ry = 0) {
 // ---------------------------------------------------------------------------
 function computeWalls(room) {
   const {bounds} = room;
-  const all = (room.northEdges ?? []).map(({a, b, len}) => {
+  const all = (room.northEdges ?? []).map(({a, b, len, cuts}) => {
     const dx = b.x - a.x, dz = b.z - a.z;
     const ux = dx / len, uz = dz / len;
     let nx = dz / len, nz = -dx / len;
     const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
     if ((mx - bounds.cx) * nx + (mz - bounds.cz) * nz < 0) { nx = -nx; nz = -nz; }
     const ix = -nx, iz = -nz;
-    return {a, b, len, mx, mz, ux, uz, ix, iz, ry: Math.atan2(ix, iz)};
+    return {a, b, len, cuts, mx, mz, ux, uz, ix, iz, ry: Math.atan2(ix, iz)};
   }).filter(wall => wall.len >= .8).sort((p, q) => q.len - p.len);
   const left = all.filter(wall => wall.mx < bounds.cx + .5).sort((p, q) => q.len - p.len);
   const right = all.filter(wall => wall.mx >= bounds.cx - .5).sort((p, q) => q.len - p.len);
   return {all, left, right};
 }
 
-function wallSpot(wall, offset = 0, inset = .24) {
+// Anything hung on a wall steps aside for a doorway.
+function wallSpot(wall, offset = 0, inset = .24, half = .6) {
+  if (inset < .6) for (const [lo, hi] of wall.cuts ?? []) { const a = lo - wall.len / 2 - half - .25, b = hi - wall.len / 2 + half + .25; if (offset > a && offset < b) offset = b < wall.len / 2 - .5 && (offset > (a + b) / 2 || a < .5 - wall.len / 2) ? b : a; }
   return {x: wall.mx + wall.ux * offset + wall.ix * inset, z: wall.mz + wall.uz * offset + wall.iz * inset};
 }
 
 function wallFor(ctx, mx, mz) {
   let best = ctx.walls.all[0], bestDist = Infinity;
   for (const wall of ctx.walls.all) {
-    const dist = Math.hypot(wall.mx - mx, wall.mz - mz);
+    // Distance to the wall itself, not to its middle.
+    const t = Math.max(0, Math.min(wall.len, (mx - wall.a.x) * wall.ux + (mz - wall.a.z) * wall.uz));
+    const dist = Math.hypot(wall.a.x + wall.ux * t - mx, wall.a.z + wall.uz * t - mz);
     if (dist < bestDist) { bestDist = dist; best = wall; }
   }
   return best;
@@ -801,16 +793,48 @@ function wallFit(ctx, propRect, desiredD, margin = .03) {
   return {cx: along.x, cz: along.z, ry: wall.ry, wall, offset: offset + shift, depth, width, avail};
 }
 
+// What already stands or hangs on a wall, in the wall's own run, height and depth.
+function onWall(scene, wall) {
+  const found = [], v = new T.Vector3(); scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.userData.wall || !o.visible) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox, m = {t0: 1e9, t1: -1e9, d0: 1e9, d1: -1e9, y0: 1e9, y1: -1e9};
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld); scene.worldToLocal(v);
+      const x = v.x - wall.mx, z = v.z - wall.mz, t = x * wall.ux + z * wall.uz, d = x * wall.ix + z * wall.iz;
+      m.t0 = Math.min(m.t0, t); m.t1 = Math.max(m.t1, t); m.d0 = Math.min(m.d0, d); m.d1 = Math.max(m.d1, d); m.y0 = Math.min(m.y0, v.y); m.y1 = Math.max(m.y1, v.y);
+    }
+    const w = m.t1 - m.t0;
+    if (m.y1 > .9 && m.d0 < .7 && m.d0 > -.35 && m.d1 < 2.2 && w < wall.len * .75 && Math.max(w, m.y1 - m.y0) > .22) found.push(m);
+  });
+  return found;
+}
+// Slides a hanging along its wall to the nearest place where it is clear of doorways,
+// corners, its neighbours and the furniture before it (seen from above, a deep piece
+// hides some of the wall over it). It may shrink a little; with no room it is left out.
+function clearSpot(scene, wall, offset, half, y, h, must = false) {
+  const things = onWall(scene, wall), y0 = y - h / 2 + .08, y1 = y + h / 2 - .08;
+  const free = (at, w) => Math.abs(at) + w < wall.len / 2 - .2 &&
+    !(wall.cuts ?? []).some(([lo, hi]) => at + w > lo - wall.len / 2 - .36 && at - w < hi - wall.len / 2 + .36) &&
+    !things.some(m => m.y0 < y1 && m.y1 + .45 * Math.max(0, Math.min(1.4, m.d1) - .15) > y0 && at + w + .1 > m.t0 && at - w - .1 < m.t1);
+  for (const k of must ? [1] : [1, .84, .7]) for (let far = 0; far <= 4.5; far += .1) for (const side of [1, -1]) if (free(offset + far * side, half * k)) return {offset: offset + far * side, k};
+  return must ? {offset, k: 1} : null;
+}
+
 function addWallWindow(scene, wall, offset, o = {}) {
-  const {y = 2.12, w = 2.0, h = 1.26, curtain = 0xe8bb79, view = 0xb7e5f6, inset = .05} = o;
-  const p = wallSpot(wall, offset, inset);
-  windowArt(scene, p.x, y, p.z, wall.ry, w, h, curtain, view);
+  const {y = 2.12, w = 2.0, h = 1.26, curtain = 0xe8bb79, inset = .05} = o;
+  const spot = clearSpot(scene, wall, offset, w / 2 + .42, y, h + .7);
+  (wall.windows ??= new Map()).set(offset, spot); if (!spot) return null;
+  const p = wallSpot(wall, spot.offset, inset, 0);
+  windowArt(scene, p.x, y, p.z, wall.ry, w * spot.k, h * spot.k, curtain);
   return p;
 }
 
 function addWallSign(scene, wall, offset, text, o = {}) {
   const {y = 2.62, w = 2.5, h = .62, bg = '#e46a9a', ink = '#3b1f4d', paper = '#fff0f6', frame = 0x8a5a44} = o;
-  const p = wallSpot(wall, offset, .06);
+  offset = clearSpot(scene, wall, offset, w / 2 + .22, y, h, true).offset;
+  const p = wallSpot(wall, offset, .06, 0);
   const f = makeFrame(scene, p.x, p.z, wall.ry);
   f.soft(frame, 0, y, -.035, w + .24, h + .22, .08, .06, 0, false);
   f.ball(PAL.brass, 0, y + h / 2 + .16, .03, .045, .045, .03, false);
@@ -819,54 +843,35 @@ function addWallSign(scene, wall, offset, text, o = {}) {
 }
 
 function addWallBoard(scene, wall, offset, title, o = {}) {
-  const {y = 2.28, w = 2.4, h = 1.1, inset = .16, accent = 0x6c9a83, frame = 0x8a5a44} = o;
-  const p = wallSpot(wall, offset, .06);
+  const {y = 2.28, accent = 0x6c9a83, frame = 0x8a5a44} = o; let {w = 2.4, h = 1.1} = o;
+  const spot = clearSpot(scene, wall, offset, w / 2 + .1, y, h + .1); if (!spot) return null;
+  w *= spot.k; h *= spot.k;
+  const p = wallSpot(wall, spot.offset, .06, 0);
   const f = makeFrame(scene, p.x, p.z, wall.ry);
   f.soft(frame, 0, y, -.045, w + .18, h + .18, .07, .045, 0, false);
   return board(scene, title, f.x(0, .02), y, f.z(0, .02), wall.ry, w, h, accent);
 }
 
-function addWindowAt(scene, ctx, nearX, nearZ, offset, o = {}) {
-  return addWallWindow(scene, wallFor(ctx, nearX, nearZ), offset, o);
-}
 
-function addSignAt(scene, ctx, nearX, nearZ, offset, text, o = {}) {
-  return addWallSign(scene, wallFor(ctx, nearX, nearZ), offset, text, o);
-}
 
 function addBoardAt(scene, ctx, nearX, nearZ, offset, title, o = {}) {
   return addWallBoard(scene, wallFor(ctx, nearX, nearZ), offset, title, o);
 }
 
-function wallStringLights(scene, wall, from, to, y = 3.02, colors = [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xfff2ce], inset = .14, sagAmt = .16) {
-  const n = Math.max(2, Math.round(Math.abs(to - from) / .55));
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, offset = from + (to - from) * u, sag = Math.sin(u * Math.PI) * sagAmt;
-    const p = wallSpot(wall, offset, inset);
-    ball(scene, colors[i % colors.length], p.x, y - sag, p.z, .075, .09, .075, false);
-    if (i > 0) {
-      const q = wallSpot(wall, offset, inset - .035);
-      soft(scene, 0x8b6a55, q.x, y - sag + .045, q.z, Math.abs(to - from) / n, .016, .016, .006, wall.ry, false);
-    }
-  }
+// Cords hang from the wall's own ends, never past them.
+function strung(scene, wall, from, to, y, colors, inset, sag, lamps) {
+  const lo = Math.max(from, -wall.len / 2 + .2), hi = Math.min(to, wall.len / 2 - .2); if (hi - lo < .6) return;
+  const middle = (lo + hi) / 2, p = {x: wall.mx + wall.ux * middle + (wall.ix ?? 0) * inset, z: wall.mz + wall.uz * middle + (wall.iz ?? 0) * inset}, cord = strungArt(hi - lo, colors, {sag: sag * .5, lamps});
+  cord.position.set(p.x, 3.62, p.z); cord.rotation.y = wall.ry; scene.add(cord);
 }
-
-function wallGarland(scene, wall, from, to, y = 2.58, colors = [0xff9db0, 0xfff3c9, 0xffd164, 0xc7a6f2], inset = .14) {
-  const n = Math.max(3, Math.round(Math.abs(to - from) / .34));
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, offset = from + (to - from) * u, sag = Math.sin(u * Math.PI) * .16;
-    const p = wallSpot(wall, offset, inset);
-    ball(scene, i % 3 ? 0x6fa561 : 0x557e4f, p.x, y - sag, p.z, .115, .1, .09, false);
-    if (i % 2 === 0) {
-      const q = wallSpot(wall, offset, inset + .075);
-      ball(scene, colors[(i / 2) % colors.length], q.x, y - sag + .055, q.z, .075, .065, .075, false);
-      ball(scene, 0xfff3c7, q.x, y - sag + .07, q.z, .028, .025, .028, false);
-    }
-  }
+function wallStringLights(scene, wall, from, to, y = 3.02, colors = [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xfff2ce], inset = .14, sag = .16) {
+  strung(scene, wall, from, to, y, colors, inset, sag, true);
 }
 
 function windowFlowerBox(scene, wall, offset, y, w, colors = [0xff8fa6, 0xfff2c0, 0xffcf63, 0xffffff]) {
-  const p = wallSpot(wall, offset, .46);
+  const over = wall.windows?.get(offset); if (over === null) return;
+  if (over) { offset = over.offset; w *= over.k; }
+  const p = wallSpot(wall, offset, .46, 0);
   const f = makeFrame(scene, p.x, p.z, wall.ry);
   f.tex(woodMat('honey'), 0, y, 0, w + .14, .2, .28, .05);
   f.soft(0x8f6146, 0, y + .1, 0, w + .18, .05, .31, .03, 0, false);
@@ -881,8 +886,10 @@ function windowFlowerBox(scene, wall, offset, y, w, colors = [0xff8fa6, 0xfff2c0
 }
 
 function framedArt(scene, wall, offset, y, kind, o = {}) {
-  const {w = .78, h = .94, frame = 0x8f6146} = o;
-  const p = wallSpot(wall, offset, .05);
+  const {frame = 0x8f6146} = o; let {w = .78, h = .94} = o;
+  const spot = clearSpot(scene, wall, offset, w / 2 + .1, y, h + .2); if (!spot) return;
+  w *= spot.k; h *= spot.k;
+  const p = wallSpot(wall, spot.offset, .05, 0);
   const f = makeFrame(scene, p.x, p.z, wall.ry);
   f.soft(frame, 0, y, .018, w + .16, h + .16, .06, .04, 0, false);
   f.soft(0xfff6e6, 0, y, .055, w + .03, h + .03, .028, .02, 0, false);
@@ -931,32 +938,9 @@ function addShadowUnder(scene, bounds, scale = .92, y = .026) {
   shadow(scene, cx, cz, w * scale, d * scale, y);
 }
 
-function pendantLamp(scene, x, z, o = {}) {
-  const {
-    topY = 3.16, y = 2.56, shade = 0xf2b7c2, metal = 0xd9a441, cord = 0x4a3a30,
-    size = .46, h = .34, light = 0xffdca8, intensity = 4.2, distance = 6.5,
-    shape = 'bell', bulb = 0xfff3cc, canopy = true,
-  } = o;
-  const f = makeFrame(scene, x, z, 0);
-  if (canopy) {
-    f.lathe([[0, 0], [.11, 0], [.15, .025], [.12, .06], [.04, .08], [0, .09]], metal, 0, topY - .09, 0, 16, false);
-    f.ball(0x3f3028, 0, topY - .085, 0, .055, .04, .055, false);
-  }
-  const shadeTop = y + h + .02;
-  if (topY > shadeTop + .02) {
-    const len = topY - shadeTop;
-    f.rod(cord, 0, shadeTop + len / 2, 0, .022, len, .024, false);
-    f.rod(metal, 0, shadeTop + .02, 0, .035, .05, .035, false);
-  }
-  const shadeMat = new T.MeshLambertMaterial({color: shade, emissive: shade, emissiveIntensity: .52, side: T.DoubleSide});
-  const prof = shape === 'drum'
-    ? [[size * .72, 0], [size * .78, .025], [size * .74, h * .5], [size * .7, h], [size * .68, h + .02]]
-    : shape === 'cone'
-      ? [[size, 0], [size * .97, .025], [size * .62, h * .5], [size * .3, h * .84], [size * .14, h], [size * .1, h + .02]]
-      : [[size * .86, 0], [size * .9, .025], [size * .74, h * .42], [size * .44, h * .76], [size * .2, h * .94], [size * .12, h + .02]];
-  f.lathe(prof, shadeMat, 0, y, 0, 20, false);
-  f.lathe([[size * .84, 0], [size * .9, .015], [size * .885, .05], [size * .82, .05]], metal, 0, y, 0, 20, false);
-  f.ball(bulb, 0, y + .045, 0, .085, .1, .085, false);
+// Light from above. The camera looks in over the wall, so a hanging lamp would
+// only float in front of the room; its glow is what matters.
+function pendantLamp(scene, x, z, {y = 2.56, light = 0xffdca8, intensity = 4.2, distance = 6.5} = {}) {
   return pointLight(scene, light, x, y - .08, z, intensity, distance);
 }
 
@@ -1018,7 +1002,7 @@ function vaseFlowers(scene, x, y, z, o = {}) {
 }
 
 function cake(scene, x, y, z, o = {}) {
-  const {r = .22, h = .18, color = 0xffc2d1, icing = 0xfff6e8, candles = 1, seed = 1, stand = true, dome = false} = o;
+  const {r = .22, h = .18, color = 0xffc2d1, icing = 0xfff6e8, candles = 1, seed = 1, stand = true} = o;
   let base = y;
   if (stand) {
     lathe(scene, [[0, 0], [r * 1.35, 0], [r * 1.45, .03], [r * 1.05, .07], [r * .32, .1], [r * .28, .2], [r * 1.2, .26], [r * 1.26, .29]], mat(0xfff6e8), x, y, z, 18);
@@ -1038,12 +1022,6 @@ function cake(scene, x, y, z, o = {}) {
     const ox = (i - (candles - 1) / 2) * .12;
     rod(scene, 0xf6c96a, x + ox, base + h + .12, z, .014, .2, .014, false);
     ball(scene, 0xffe08a, x + ox, base + h + .25, z, .03, .045, .03, false);
-  }
-  if (dome) {
-    const domeMesh = new T.Mesh(new T.SphereGeometry(1, 20, 14, 0, TAU, 0, Math.PI / 2),
-      new T.MeshLambertMaterial({color: 0xe6f4f6, transparent: true, opacity: .2, depthWrite: false}));
-    domeMesh.position.set(x, base + h + .05, z); domeMesh.scale.set(r * 1.6, r * 1.45, r * 1.6); domeMesh.renderOrder = 2; scene.add(domeMesh);
-    ball(scene, 0xf3c965, x, base + h + .05 + r * 1.45, z, .06, .07, .06, false);
   }
   return base;
 }
@@ -1088,20 +1066,6 @@ function cozyChair(scene, x, z, ry, o = {}) {
   return f;
 }
 
-function cozyStool(scene, x, z, ry = 0, o = {}) {
-  const {wood = woodMat('honey'), seat = 0xe0b080, cushion = null, h = .58, r = .36, legs = 4} = o;
-  const f = makeFrame(scene, x, z, ry);
-  for (let i = 0; i < legs; i++) {
-    const a = i / legs * TAU + Math.PI / 4;
-    f.leg(wood, Math.cos(a) * r * .72, 0, Math.sin(a) * r * .72, h - .06, .04);
-  }
-  const ring = new T.Mesh(new T.TorusGeometry(r * .72, .022, 6, 20), matOf(wood));
-  ring.rotation.x = Math.PI / 2; ring.position.set(x, .2, z); ring.castShadow = true; scene.add(ring);
-  lathe(scene, [[0, 0], [r * .9, 0], [r, .03], [r, .08], [r * .86, .11], [0, .11]], mat(seat), x, h - .06, z, 20);
-  if (cushion !== null) lathe(scene, [[0, 0], [r * .84, 0], [r * .86, .02], [r * .84, .06], [0, .07]], mat(cushion), x, h + .05, z, 20);
-  f.shadow(0, 0, r * 2.5, r * 2.5, .026);
-  return f;
-}
 
 function roundTable(scene, x, z, o = {}) {
   const {ry = 0, r = .75, h = .78, wood = woodMat('walnut'), topMat = null, top = 0xfff2df, cloth = null} = o;
@@ -1140,6 +1104,11 @@ function rectTable(scene, x, z, o = {}) {
 function woodShelf(scene, cx, cz, ry, w, d, h, opts = {}) {
   const {tone = 'honey', tiers = 4, back = true, crown = true, dividers = 0, shadowOn = true, plinth = .16} = opts;
   const f = makeFrame(scene, cx, cz, ry);
+  if (opts.rows) { // a full case: one body, its front drawn with everything on it
+    f.soft(0xc08a5c, 0, h / 2, 0, w + .1, h, d, .07); f.soft(0xd2a06d, 0, h + .05, .01, w + .22, .13, d + .1, .05);
+    const front = caseArt(w + .06, h - .04, opts.rows, {seed: opts.seed ?? 3}); front.position.set(f.x(0, d / 2 + .07), .02, f.z(0, d / 2 + .07)); front.rotation.y = ry; scene.add(front);
+    f.shadow(0, 0, w * 1.12, d * 1.3, .027); return {f, ys: [], topY: h + .12, w, d};
+  }
   const wood = woodMat(tone), dark = woodMat('walnut');
   if (back) f.tex(woodMat('oak'), 0, plinth + (h - plinth) / 2, -d / 2 + .04, w + .02, h - plinth, .07, .02);
   for (const sx of [-1, 1]) f.tex(wood, sx * (w / 2), plinth + (h - plinth) / 2, 0, .11, h - plinth, d, .035);
@@ -1246,16 +1215,8 @@ function cozyBed(scene, cx, cz, ry, o = {}) {
   return f;
 }
 
-function ovalRug(scene, x, z, rx, rz, ry, colors, y = .03) {
-  colors.forEach((color, i) => {
-    const k = 1 - i * .15;
-    const mesh = new T.Mesh(new T.CircleGeometry(1, 48), mat(color));
-    mesh.rotation.order = 'YXZ';
-    mesh.rotation.set(-Math.PI / 2, ry, 0);
-    mesh.position.set(x, y + i * .012, z);
-    mesh.scale.set(Math.max(.05, (rx + .08) * k), Math.max(.05, (rz + .08) * k), 1);
-    mesh.receiveShadow = true; scene.add(mesh);
-  });
+function ovalRug(scene, x, z, rx, rz, ry, colors) {
+  const rug = ovalRugArt(rx, rz, colors.slice(0, 5)); rug.position.x = x; rug.position.z = z; rug.rotation.y = ry; scene.add(rug);
 }
 
 function doorRunner(scene, ctx, door, kind, border, frame = 0xfff0da, w = 2.1, d = .86) {
@@ -1273,55 +1234,11 @@ function doorRunner(scene, ctx, door, kind, border, frame = 0xfff0da, w = 2.1, d
   return {x, z, ry};
 }
 
+// One woven piece: fringe, border, band and pattern are a single drawing.
 function patternedRug(scene, x, z, w, d, ry, kind, border, frame = 0xfff0da, y = .03) {
-  const f = makeFrame(scene, x, z, ry);
-  f.soft(border, 0, y, 0, w + .28, .034, d + .28, Math.min(.2, d / 2), 0, false);
-  f.soft(frame, 0, y + .02, 0, w + .08, .022, d + .08, .1, 0, false);
-  flatPlane(scene, rugMat(kind), x, y + .038, z, w, d, ry);
-  // Short tassel bands at both ends give the rug a finished edge.
-  for (const sx of [-1, 1]) {
-    f.soft(frame, sx * (w / 2 + .19), y + .005, 0, .14, .02, d * .8, .04, 0, false);
-  }
-  return f;
+  const rug = rugArt(w, d, rugMat(kind).map.image, border, frame); rug.position.set(x, y, z); rug.rotation.y = ry; scene.add(rug); return makeFrame(scene, x, z, ry);
 }
 
-// ---------------------------------------------------------------------------
-// Per-room builders start here
-// ---------------------------------------------------------------------------
-// ---------------------------------------------------------------------------
-// Arcade
-// ---------------------------------------------------------------------------
-function screenTexture(variant, primary, accent) {
-  const patterns = [
-    ['..XXXX..', '.XXXXXX.', 'XX.XX.XX', 'XXXXXXXX', 'X.XXXX.X', 'X.X..X.X', '..X..X..'],
-    ['...XX...', '..XXXX..', '.XXXXXX.', 'XX.XX.XX', 'XXXXXXXX', 'X.X..X.X', '.X....X.'],
-    ['.X....X.', '..XXXX..', '.XXXXXX.', 'XX.XX.XX', 'XXXXXXXX', 'X..XX..X', '.X....X.'],
-    ['X......X', '.X.XX.X.', '..XXXX..', '.XXXXXX.', 'XXXXXXXX', 'XX.XX.XX', '..X..X..'],
-    ['..X..X..', '.XXXXXX.', 'XX.XX.XX', 'XXXXXXXX', 'XX.XX.XX', '.X.XX.X.', 'X......X'],
-  ];
-  const key = `screen-${variant % 5}`;
-  if (MATC.has(key)) return MATC.get(key);
-  const pattern = patterns[((variant % patterns.length) + patterns.length) % patterns.length];
-  MATC.set(key, new T.MeshBasicMaterial({map: texCanvas(key, 160, 120, (g, W, H) => {
-    const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#1a1435'); grad.addColorStop(1, '#0b091b');
-    g.fillStyle = grad; g.fillRect(0, 0, W, H);
-    const cell = Math.min((W - 24) / pattern[0].length, (H - 30) / pattern.length);
-    const ox = (W - cell * pattern[0].length) / 2, oy = 12;
-    for (let r = 0; r < pattern.length; r++) for (let c = 0; c < pattern[r].length; c++) {
-      if (pattern[r][c] !== '.') {
-        g.fillStyle = css(r < 2 ? accent : primary);
-        g.beginPath(); g.roundRect(ox + c * cell, oy + r * cell, cell - 2, cell - 2, 2); g.fill();
-      }
-    }
-    for (let x = 8; x < W - 8; x += 22) { g.fillStyle = css(accent); g.fillRect(x, H - 11, 10, 3); }
-    g.fillStyle = 'rgba(255,255,255,.14)';
-    for (let y = 0; y < H; y += 5) g.fillRect(0, y, W, 1);
-    g.fillStyle = 'rgba(255,255,255,.12)';
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(W * .42, 0); g.lineTo(W * .18, H); g.lineTo(0, H); g.closePath(); g.fill();
-  })}));
-  return MATC.get(key);
-}
 
 function marqueePlane(scene, f, label, bg, ink, w, h, lx, y, lz) {
   const key = `marquee-${label}-${bg}-${ink}`;
@@ -1331,10 +1248,7 @@ function marqueePlane(scene, f, label, bg, ink, w, h, lx, y, lz) {
       g.fillStyle = 'rgba(255,255,255,.28)';
       for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(18 + i * 44, 11, 3, 0, TAU); g.fill(); }
       g.strokeStyle = css(ink); g.lineWidth = 4; g.beginPath(); g.roundRect(7, 7, W - 14, H - 14, 12); g.stroke();
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      let size = 40; g.font = `bold ${size}px Georgia, "Times New Roman", serif`;
-      while (g.measureText(label).width > W - 36 && size > 14) { size -= 2; g.font = `bold ${size}px Georgia, "Times New Roman", serif`; }
-      g.fillStyle = css(ink); g.fillText(label, W / 2, H / 2 + 2);
+      letter(g, label, W / 2, H / 2 + 2, W - 36, 44, css(ink));
     })}));
   }
   const m = new T.Mesh(new T.PlaneGeometry(w, h), MATC.get(key));
@@ -1349,64 +1263,20 @@ function plushToy(scene, f, lx, y, lz, color, s = 1) {
   f.ball(0x4a3340, lx, y + .115 * s, lz + .15 * s, .022 * s, .018 * s, .014 * s, false);
 }
 
-function wallBunting(scene, wall, from, to, y = 3.0, colors = [0xff9db0, 0xfff3c9, 0xffd164, 0x9fd0cf], inset = .16, sagAmt = .2) {
-  const n = Math.max(4, Math.round(Math.abs(to - from) / .46));
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, offset = from + (to - from) * u, sag = Math.sin(u * Math.PI) * sagAmt;
-    const p = wallSpot(wall, offset, inset);
-    soft(scene, colors[i % colors.length], p.x, y - sag - .06, p.z, .26, .26, .035, .02, wall.ry, false, 0, Math.PI / 4);
-    if (i > 0) {
-      const q = wallSpot(wall, offset, inset - .03);
-      soft(scene, 0x9b765d, q.x, y - sag + .02, q.z, Math.abs(to - from) / n, .015, .015, .005, wall.ry, false);
-    }
-  }
+function wallBunting(scene, wall, from, to, y = 3.0, colors = [0xff9db0, 0xfff3c9, 0xffd164, 0x9fd0cf], inset = .16, sag = .2) {
+  strung(scene, wall, from, to, y, colors, inset, sag, false);
 }
 
+// Each machine is its own height, with air either side of it.
 function arcadeCabinet(scene, cx, cz, ry, W, D, spec, label) {
-  const {body, light, accent, variant = 0} = spec;
-  const f = makeFrame(scene, cx, cz, ry);
-  const front = D / 2;
-  f.shadow(0, 0, W * 1.12, D * 1.7, .029);
-  // Kick plinth, body and slightly narrower upper hood.
-  f.soft(0x17142b, 0, .09, 0, W * .98, .18, D * .99, .05);
-  f.soft(body, 0, .72, 0, W, 1.2, D, .1);
-  f.soft(body, 0, 1.66, -D * .05, W * .95, 1.12, D * .84, .1);
-  for (const sx of [-1, 1]) {
-    f.soft(accent, sx * (W / 2 - .015), .76, .02, .045, .95, D * .86, .02, 0, false);
-    f.soft(light, sx * (W / 2 - .01), 1.66, -D * .05, .035, .82, D * .68, .018, 0, false);
-  }
-  // Coin door, kick plate and glowing coin slot.
-  f.soft(0x2a253f, 0, .5, front + .005, W * .32, .42, .05, .035, 0, false);
-  f.soft(0x161326, 0, .52, front + .032, W * .23, .2, .03, .02, 0, false);
-  f.glowBox(light, 0, .68, front + .047, W * .11, .035, .018);
-  f.soft(0x221d36, 0, .2, front + .01, W * .78, .12, .04, .025, 0, false);
-  // Screen cowl and glowing CRT.
-  f.soft(0x141126, 0, 1.62, front * .86, W * .84, .78, .1, .06, 0, false);
-  f.soft(light, 0, 1.22, front * .86, W * .78, .05, .06, .02, 0, false);
-  const screen = new T.Mesh(new T.PlaneGeometry(W * .66, .58), screenTexture(variant, light, accent));
-  screen.position.set(f.x(0, front * .86 + .053), 1.64, f.z(0, front * .86 + .053));
-  screen.rotation.y = ry; scene.add(screen);
-  f.soft(0x15122a, 0, 2.0, front * .86, W * .72, .045, .06, .02, 0, false);
-  // Sloped control deck, joystick, buttons.
-  f.soft(accent, 0, 1.12, front * .98, W * .95, .13, D * .55, .06, .16);
-  f.soft(0x2a253f, 0, 1.185, front * 1.0, W * .8, .03, D * .4, .02, .16, false);
-  const jx = -W * .2;
-  f.rod(0x9aa5ae, jx, 1.26, front * 1.03, .045, .1, .05);
-  f.rod(0x3a3554, jx, 1.4, front * 1.03, .028, .32, .03, true, {rz: -.12});
-  f.ball(0xe2465c, jx - .04, 1.58, front * 1.03, .09, .09, .09);
-  for (let i = 0; i < 3; i++) {
-    const bx = -W * .01 + i * .27, bc = [light, accent, 0xe4425c][i % 3];
-    f.rod(bc, bx, 1.255, front * 1.03, .07, .06, .075);
-    f.ball(0xfff3d6, bx, 1.295, front * 1.03, .026, .022, .026, false);
-  }
-  // Lit marquee header and top cap.
-  f.soft(accent, 0, 2.12, front * .55, W * .97, .44, D * .55, .07, .05);
-  f.glowBox(light, 0, 2.12, front * .55 + D * .275 + .015, W * .9, .31, .02);
-  marqueePlane(scene, f, label, light, body, W * .8, .31, 0, 2.12, front * .55 + D * .275 + .05);
-  f.soft(0x241f39, 0, 2.36, 0, W * .99, .1, D * .98, .05);
-  // Little token tray and cup holder.
-  f.soft(0x241f39, -W * .36, 1.0, front * .5, .22, .14, D * .35, .04);
-  f.glowBox(0xffd166, W * .18, .82, front + .032, .06, .14, .02);
+  const {body, light, accent, variant = 0} = spec, f = makeFrame(scene, cx, cz, ry), front = D / 2, w = W * .9, h = 2.2 + [.1, .34, 0, .26, .14][variant];
+  f.shadow(0, 0, W * 1.1, D * 1.7, .029);
+  f.soft(body, 0, h / 2, 0, w + .1, h, D, .16); f.soft(new T.Color(body).multiplyScalar(.7).getHex(), 0, .08, .02, w + .04, .16, D, .05);
+  const face = arcadeArt(w, h - .14, {body, light, accent, variant}, label); face.position.set(f.x(0, front + .025), .07, f.z(0, front + .025)); face.rotation.y = ry; scene.add(face);
+  // The control shelf stands proud of the drawing.
+  const y = h - 1.52; f.soft(accent, 0, y, front + .1, w + .04, .15, .4, .07, .14);
+  f.rod(0x57466f, -w * .24, y + .17, front + .12, .026, .2, .03, true, {rz: -.12}); f.ball(0xe8586c, -w * .24 - .02, y + .3, front + .12, .075, .075, .075);
+  for (let i = 0; i < 3; i++) f.ball([light, 0xf2707e, 0x8fd8cc][i], w * (.04 + i * .14), y + .085, front + .15, .06, .035, .06, false);
   return f;
 }
 
@@ -1418,21 +1288,6 @@ function arcadeRoom(ctx) {
   // a smaller lane mat in the southern bay.
   patternedRug(scene, -12.2, -1.35, 6.8, 2.2, -.06, 'retro', 0x241d3e, 0xf6bd63);
   patternedRug(scene, -4.2, 0.75, 4.0, 1.3, .16, 'retro', 0x241d3e, 0x6fc3d7);
-
-  // Glowing dance-floor tiles in the centre: flat, walkable arcade decor.
-  {
-    const f = makeFrame(scene, -10.3, -2.35, -.08);
-    f.soft(0x241f3e, 0, .022, 0, 3.25, .034, 2.15, .1, 0, false);
-    f.soft(0x151228, 0, .044, 0, 3.0, .03, 1.9, .08, 0, false);
-    const tiles = [0xff6fae, 0x7fe7ff, 0xffd166, 0xb59cff, 0x8ee6b0, 0xff9d75];
-    for (let i = 0; i < 6; i++) {
-      const lx = -1.0 + (i % 3) * 1.0, lz = i < 3 ? -.48 : .48;
-      f.soft(0x3a335c, lx, .06, lz, .86, .03, .82, .03, 0, false);
-      f.glowBox(tiles[i], lx, .085, lz, .68, .02, .64);
-      f.soft(0x241f3e, lx, .095, lz, .82, .02, .78, .03, 0, false);
-      f.soft(tiles[i], lx, .108, lz, .58, .018, .54, .03, 0, false);
-    }
-  }
 
   // Entry mat inside the real doorway, kept clear of the floor rim.
   const door = room.triggers[0];
@@ -1453,17 +1308,13 @@ function arcadeRoom(ctx) {
     ['cabinet-fourth', {body: 0x2e9a8a, light: 0xffb3d9, accent: 0xffe27a, variant: 3}, 'NEON'],
     ['cabinet-rear', {body: 0xd8743f, light: 0x9ff2d4, accent: 0xf6a8c0, variant: 4}, 'STAR'],
   ];
-  for (const [id, spec, label] of cabinets) {
-    const r = propRect(area, id);
-    if (!r) continue;
-    const m = wallFit(ctx, r, 1.0);
-    const W = Math.min(2.52, m.width * .88);
-    // Keep every cabinet a solid arcade-cabinet depth even where the authored
-    // corner footprint hugs the wall; a hair of front spill reads far better
-    // than a paper-thin slab.
-    const D = Math.max(.66, Math.min(1.02, m.depth));
-    const c = D > m.depth + .001 ? wallSpot(m.wall, m.offset, .06 + D / 2) : {x: m.cx, z: m.cz};
-    arcadeCabinet(scene, c.x, c.z, m.ry, W, D, spec, label);
+  // The authored footprints touch, so each wall's row is dealt out evenly.
+  const rows = new Map();
+  for (const [id, spec, label] of cabinets) { const r = propRect(area, id); if (!r) continue; const m = wallFit(ctx, r, 1); if (!rows.has(m.wall)) rows.set(m.wall, []); rows.get(m.wall).push({m, spec, label}); }
+  for (const [wall, row] of rows) {
+    row.sort((p, q) => p.m.offset - q.m.offset);
+    const lo = Math.max(-wall.len / 2 + .15, row[0].m.offset - row[0].m.width / 2), hi = Math.min(wall.len / 2 - .15, row.at(-1).m.offset + row.at(-1).m.width / 2), each = (hi - lo) / row.length, W = Math.min(1.9, each * .98);
+    row.forEach(({spec, label}, i) => { const c = wallSpot(wall, lo + each * (i + .5), .5, W / 2); arcadeCabinet(scene, c.x, c.z, wall.ry, W, .8, spec, label); });
   }
 
   // Token machine tucked into the wall gap between the door and the cabinets.
@@ -1537,7 +1388,7 @@ function arcadeRoom(ctx) {
       vf.soft(i % 2 ? 0xf6c96a : 0xe88973, lx, 2.44, .05, W / stripes, .28, .07, .03, 0, false);
       vf.ball(0xfff0dc, lx, 2.28, .09, .13, .11, .05, false);
     }
-    addWallSign(scene, m.wall, m.offset, 'TICKETS', {y: 2.86, w: 2.1, h: .52, bg: '#e9b24c', ink: '#4a2e2a', paper: '#fff3d2', frame: 0x8c4a40});
+    addWallSign(scene, m.wall, m.offset, 'TICKETS', {y: 3.02, w: 2.1, h: .52, bg: '#e9b24c', ink: '#4a2e2a', paper: '#fff3d2', frame: 0x8c4a40});
     for (const lx of [-W * .26, W * .26]) {
       lamps.push(pendantLamp(scene, f.x(lx, 0.05), f.z(lx, 0.05), {y: 2.58, shade: 0xf6c96a, metal: 0xd9a441, size: .46, light: 0xffdfa8, intensity: 6.6, distance: 7.2}));
     }
@@ -1603,7 +1454,8 @@ function arcadeRoom(ctx) {
   const sr = propRect(area, 'skee-ball');
   if (sr) {
     const W = Math.min(7.7, sr.w * .95), D = Math.min(1.25, sr.d * .94);
-    const f = makeFrame(scene, sr.cx, sr.cz, sr.ry);
+    // Drawn forward along its own run so the score board clears the wall behind.
+    const f = makeFrame(scene, sr.cx - Math.cos(sr.ry) * .4, sr.cz + Math.sin(sr.ry) * .4, sr.ry);
     const length = W - .5, rise = .92, ang = Math.atan2(rise, length);
     const midY = .16 + rise / 2 + .1;
     f.shadow(0, 0, W * .95, D * 1.5, .029);
@@ -1643,8 +1495,6 @@ function arcadeRoom(ctx) {
     }
     sign(scene, 'SKEE-BALL', f.x(hx - .13, 0), 2.29, f.z(hx - .13, 0), f.ry - Math.PI / 2,
       {w: 1.25, h: .28, bg: '#6fc3d7', ink: '#214a5c', paper: '#eaf9fc', post: false, cast: false});
-    // A warm low glow strip along the lane's near edge.
-    f.glowBox(0xffd166, -length * .1, .2, D * .45, length * .45, .035, .025);
   }
 
   // Classic globe gumball machine by the south edge, sized to its footprint.
@@ -1678,16 +1528,15 @@ function arcadeRoom(ctx) {
     ball(scene, 0xf3c965, x, 1.94, z, .085, .075, .085, false);
     // A small callout sign on a wire so the machine reads at a glance.
     f.rod(0x9aa5ae, .3, 1.55, .1, .015, .7, .015, false);
-    marqueePlane(scene, f, 'GUMBALL', 0xf3c965, 0x5a2c2c, .62, .18, .3, 1.92, .12);
   }
 
   // Wall dressing: marquee sign, neon posters, high-score board, lights.
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
-    addWallSign(scene, leftWall, 1.9, 'ARCADE', {y: 2.71, w: 2.5, h: .5, bg: '#e46a9a', ink: '#3b1f4d', paper: '#fff0f7', frame: 0x5a3f72});
+    addWallSign(scene, leftWall, 1.9, 'ARCADE', {y: 3.02, w: 2.5, h: .5, bg: '#e46a9a', ink: '#3b1f4d', paper: '#fff0f7', frame: 0x5a3f72});
     framedArt(scene, leftWall, 4.6, 2.64, 'arcade', {w: .7, h: .84, frame: 0x5a3f72});
     framedArt(scene, leftWall, 6.2, 2.6, 'comic', {w: .62, h: .78, frame: 0x6a4d86});
-    wallStringLights(scene, leftWall, 0.5, 7.3, 3.2, [0xff7ad9, 0x7ce7ff, 0xffd166, 0xb39dff], .16, .14);
+    wallStringLights(scene, leftWall, 3.4, 7.3, 3.2, [0xff7ad9, 0x7ce7ff, 0xffd166, 0xb39dff], .16, .14);
   }
   if (rightWall) {
     addBoardAt(scene, ctx, 1.1, -5.6, -1.3, 'High Scores', {y: 2.34, w: 2.2, h: .92, accent: 0x7d5fae});
@@ -1988,12 +1837,12 @@ function clubhouseRoom(ctx) {
   // Walls: green-view windows, Workshop board, club banner, bunting and lights.
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
-    addWallWindow(scene, leftWall, -2.45, {y: 2.18, w: 1.95, h: 1.22, curtain: 0x9fbf82, view: 0xa8d69a});
+    addWallWindow(scene, leftWall, -2.45, {y: 2.18, w: 1.95, h: 1.22, curtain: 0x9fbf82});
     addBoardAt(scene, ctx, -11.63, -6.97, .7, 'Workshop', {y: 2.62, w: 2.35, h: .88, accent: 0x7ea27a});
     wallStringLights(scene, leftWall, -4.2, 3.9, 3.18, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xf1e4b8], .16, .12);
   }
   if (rightWall) {
-    addWallWindow(scene, rightWall, -3.3, {y: 2.16, w: 1.95, h: 1.22, curtain: 0x9fbf82, view: 0x9fd28c});
+    addWallWindow(scene, rightWall, -3.3, {y: 2.16, w: 1.95, h: 1.22, curtain: 0x9fbf82});
     addWallSign(scene, rightWall, 4.15, 'CLUBHOUSE', {y: 2.7, w: 2.25, h: .5, bg: '#7ea27a', ink: '#33492f', paper: '#fff3d4', frame: 0x795138});
     framedArt(scene, rightWall, -4.75, 2.36, 'flower', {w: .66, h: .8, frame: 0x8f6146});
     wallStringLights(scene, rightWall, -5.2, 5.1, 3.18, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xf1e4b8], .16, .12);
@@ -2025,38 +1874,31 @@ function clubhouseRoom(ctx) {
 // ---------------------------------------------------------------------------
 // Small shared dressing helpers for the shops
 // ---------------------------------------------------------------------------
-function fabricValance(scene, wall, offset, y, w, colors, o = {}) {
-  const {drop = .26, inset = .08} = o;
-  const p = wallSpot(wall, offset, inset);
-  const f = makeFrame(scene, p.x, p.z, wall.ry);
-  const n = Math.max(4, Math.round(w / .44));
-  f.rod(0x8a5a3c, 0, y + .05, .04, .028, w + .14, .028, true, {rz: Math.PI / 2});
-  for (const s of [-1, 1]) f.ball(0xd9a441, s * (w / 2 + .08), y + .05, .04, .055, .055, .045, false);
-  for (let i = 0; i < n; i++) {
-    const lx = -w / 2 + (i + .5) * w / n;
-    const col = colors[i % colors.length];
-    f.soft(col, lx, y - drop / 2, .06, w / n + .012, drop, .055, .025, 0, false);
-    f.ball(col, lx, y - drop - .02, .075, w / n * .46, .085, .05, false);
-  }
+function fabricValance(scene, wall, offset, y, w, colors, {drop = .26, inset = .08} = {}) {
+  const p = wallSpot(wall, offset, inset + .1, w / 2 + .1), cloth = skirtArt(w, drop + .14, colors); cloth.position.set(p.x, y + .06, p.z); cloth.rotation.y = wall.ry; scene.add(cloth);
 }
 
-function floorMenuBoard(scene, x, z, ry, lines, o = {}) {
-  const {w = .92, h = 1.06, tilt = .13} = o;
-  const f = makeFrame(scene, x, z, ry);
-  f.shadow(0, 0, w * 1.35, .7, .026);
-  // A-frame easel: two tilted chalkboards and wooden legs.
-  for (const s of [-1, 1]) {
-    f.soft(woodMat('walnut'), s * (w / 2 - .02), h / 2, -s * .12, .08, h + .06, .08, .03, 0, true, s * tilt);
-    f.soft(woodMat('walnut'), s * (w / 2 - .02), h / 2, -s * .12 + .37, .07, h + .02, .07, .03, 0, true, -s * tilt);
+// A sandwich board: two framed slates hinged along the top, each leaning out on
+// its own two feet. It stands square to the floor tiles. The room's plan is
+// scaled, so the board undoes that and keeps its true shape.
+function floorMenuBoard(scene, x, z, lines, {w = .74, h = 1.12, lean = .2} = {}) {
+  const board = new T.Group(); board.position.set(x, 0, z); board.scale.set(1 / scene.scale.x, 1, 1 / scene.scale.z); scene.add(board);
+  const wood = '#a8714b', slate = texCanvas(`slate-${lines.join('|')}`, 384, 460, (g, W, H) => {
+    g.fillStyle = '#38443d'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,244,222,.28)'; g.lineWidth = 4; g.strokeRect(18, 18, W - 36, H - 36);
+    letter(g, lines[0], W / 2, 96, W - 80, 76, '#fff3da'); g.strokeStyle = 'rgba(255,243,218,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(84, 156); g.lineTo(W - 84, 156); g.stroke();
+    for (let i = 1; i < lines.length; i++) letter(g, lines[i], W / 2, 164 + i * 88, W - 76, 58, '#f6d9a4', {weight: 700});
+  });
+  for (const side of [0, Math.PI]) {
+    const turn = new T.Group(); turn.rotation.y = side; board.add(turn);
+    const leaf = new T.Group(); leaf.position.set(0, h, .025); leaf.rotation.x = -lean; turn.add(leaf); // hangs from the hinge
+    const long = h / Math.cos(lean);
+    stand(leaf, `sandwich-board-${w}-${h}`, () => [
+      ...[-1, 1].map(s => part('box', wood, [s * (w / 2 - .035), -long / 2, 0], [.07, long, .05], {round: .018, blend: .01})),
+      ...[-.035, -(long - .2)].map(y => part('box', wood, [0, y, 0], [w, .07, .05], {round: .018, blend: .01})),
+    ], {cell: .013});
+    const face = new T.Mesh(new T.PlaneGeometry(w - .12, long - .27), new T.MeshLambertMaterial({map: slate})); face.position.set(0, -(long - .2 + .035) / 2, .008); face.receiveShadow = true; leaf.add(face);
   }
-  for (const s of [-1, 1]) {
-    const m = f.tex(chalkMat(lines), 0, h * .56, -s * .11, w, h * .92, .055, .03, s * tilt);
-    f.soft(0x6f4a34, 0, h * .56 + h * .46, -s * .11 + (s > 0 ? .01 : -.01), w + .1, .07, .1, .035, 0, true, s * tilt);
-  }
-  // Front face label plane
-  const face = new T.Mesh(new T.PlaneGeometry(w * .86, h * .8), chalkMat(lines));
-  face.position.set(f.x(0, .11), h * .58, f.z(0, .11)); face.rotation.set(tilt, ry, 0, 'YXZ'); scene.add(face);
-  return f;
+  return board;
 }
 
 // ---------------------------------------------------------------------------
@@ -2147,7 +1989,7 @@ function cafeCounter(scene, cx, cz, ry, W, D) {
   }
 
   // Cake stand with dome and a tall layer cake.
-  cake(scene, f.x(-W * .07 + 1.28, .04), topY + .02, f.z(-W * .07 + 1.28, .04), {r: .26, h: .23, color: 0xffc2d1, icing: 0xfff6e8, candles: 0, seed: 2, dome: true});
+  cake(scene, f.x(-W * .07 + 1.28, .04), topY + .02, f.z(-W * .07 + 1.28, .04), {r: .26, h: .23, color: 0xffc2d1, icing: 0xfff6e8, candles: 0, seed: 2});
   // Register towards the right end.
   {
     const rx = W * .28, base = topY;
@@ -2216,7 +2058,7 @@ function cafeRoom(ctx) {
     const ft = rectTable(scene, cx, cz, {w: 2.15, d: .98, h: .8, wood: woodMat('walnut'), topMat: woodMat('honey'), runnerMat: clothMat('ginghamPink')});
     for (const s of [-1, 1]) cozyChair(scene, cx + s * 1.48, cz, s < 0 ? Math.PI / 2 : -Math.PI / 2, {wood: woodMat('walnut'), seat: 0xcf8f7a, cushion: 0xfff2dd, pillow: 0xa8ded3});
     // Domed cake, tall milkshakes, flower vase.
-    cake(scene, cx - .55, .82, cz + .02, {r: .2, h: .17, color: 0xfff0cf, icing: 0xf4a3b4, candles: 0, seed: 3, dome: true});
+    cake(scene, cx - .55, .82, cz + .02, {r: .2, h: .17, color: 0xfff0cf, icing: 0xf4a3b4, candles: 0, seed: 3});
     for (const [ox, col] of [[.1, 0xf6c9a0], [.42, 0xe8c4d6]]) {
       lathe(scene, [[0, 0], [.090, 0], [.105, .02], [.095, .35], [.08, .42], [0, .42]], mat(0xf6f1e4), cx + ox, .81, cz + .04, 14);
       lathe(scene, [[0, 0], [.082, 0], [.082, .12], [0, .12]], mat(col), cx + ox, .95, cz + .04, 14, false);
@@ -2273,17 +2115,11 @@ function cafeRoom(ctx) {
     for (const s of [-1, 1]) f.rod(0x8f6146, s * .56, 1.24, -.02, .032, 1.12, .036, true);
     f.rod(0x8f6146, 0, 1.8, -.02, .028, 1.16, .028, false, {rz: Math.PI / 2});
     sign(scene, 'Fresh Bakes', f.x(0, .0), 1.56, f.z(0, .0), 0, {w: 1.2, h: .38, bg: '#c9876b', ink: '#5d3a30', paper: '#fff3d6', post: false, cast: false});
-    for (let i = 0; i < 5; i++) {
-      const lx = -.48 + i * .24;
-      soft(scene, [0xf4a3b4, 0xfff3c9, 0xa8dcc4][i % 3], f.x(lx, .05), 1.74 - Math.abs(lx) * .18, f.z(lx, .05), .17, .17, .03, .015, 0, false, 0, Math.PI / 4);
-    }
     // A little chalkboard "fresh today" card leaning at the base
     const mini = new T.Mesh(new T.PlaneGeometry(.44, .3), new T.MeshBasicMaterial({map: chalkMat(['BAKED', 'this am']).map}));
     mini.position.set(f.x(.62, .34), .74, f.z(.62, .34)); mini.rotation.set(-.16, .2, 0, 'YXZ'); scene.add(mini);
   }
 
-  // A-frame specials board off the main walking lane.
-  floorMenuBoard(scene, -11.9, -.85, .26, ['TODAY', 'Soup + Tart', 'Latte 4'], {w: .9, h: 1.04});
 
   // Doorway: runner mat plus two flanking pots.
   if (door) {
@@ -2299,9 +2135,9 @@ function cafeRoom(ctx) {
   // Wall dressing: window, menu board, shelves, sign, valances and art.
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
-    addWallWindow(scene, leftWall, .05, {y: 2.16, w: 2.05, h: 1.26, curtain: 0xf4c9b2, view: 0xbfe8f3});
+    addWallWindow(scene, leftWall, .05, {y: 2.16, w: 2.05, h: 1.26, curtain: 0xf4c9b2});
     windowFlowerBox(scene, leftWall, .05, 1.4, 2.05, [0xffb37d, 0xfff3c9, 0xf4a3b4]);
-    addWallSign(scene, leftWall, 2.95, 'Bon Appetit', {y: 2.72, w: 2.45, h: .52, bg: '#a2624c', ink: '#5d3a30', paper: '#fff3d6', frame: 0x7d4a38});
+    addWallSign(scene, leftWall, 3.45, 'Bon Appetit', {y: 2.72, w: 2.45, h: .52, bg: '#a2624c', ink: '#5d3a30', paper: '#fff3d6', frame: 0x7d4a38});
     framedArt(scene, leftWall, -2.2, 2.2, 'cupcake', {w: .6, h: .74, frame: 0x8f6146});
     wallStringLights(scene, leftWall, -1.5, 4.9, 3.18, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xfff2ce], .16, .12);
   }
@@ -2309,7 +2145,7 @@ function cafeRoom(ctx) {
     addWallBoard(scene, rightWall, -1.9, 'Menu', {y: 2.38, w: 2.55, h: 1.1, accent: 0xe0a077});
     wallShelf(scene, rightWall, 1.0, 2.22, 1.85, {tone: 'honey', items: 'jars', colors: [0xf3c964, 0xef8e8d, 0xa0d3c5, 0xfff0cf, 0xe88973], seed: 3});
     framedArt(scene, rightWall, -4.9, 2.34, 'flower', {w: .6, h: .76, frame: 0x8f6146});
-    addWallWindow(scene, rightWall, 4.35, {y: 2.16, w: 1.85, h: 1.22, curtain: 0xf4c9b2, view: 0xbfe8f3});
+    addWallWindow(scene, rightWall, 4.35, {y: 2.16, w: 1.85, h: 1.22, curtain: 0xf4c9b2});
     wallStringLights(scene, rightWall, 2.8, 5.8, 3.16, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xfff2ce], .16, .12);
     fabricValance(scene, rightWall, -1.9, 2.96, 2.75, [0xf4a3b4, 0xfff3df], {drop: .18});
   }
@@ -2360,11 +2196,7 @@ function marketRoom(ctx) {
     f.tex(clothMat('stripesSage'), 0, .63, front + .015, W * .95, .5, .06, .025);
     f.soft(0xfff3df, 0, 1.02, 0, W + .14, .12, D + .1, .055);
     f.soft(0x8a5f40, 0, 1.08, front + .01, W + .1, .07, .08, .03, 0, false);
-    for (let i = 0; i < 12; i++) {
-      const lx = -W * .46 + i * W * .92 / 11;
-      f.ball(0xfff3df, lx, .89, front + .05, .13, .07, .055, false);
-      f.soft(i % 2 ? 0x8fae7c : 0xf6e6c8, lx, .34, front + .045, .13, .16, .045, .03, 0, false);
-    }
+    const skirt = skirtArt(W + .06, .52, [0x9dbb86, 0xfff3df]); skirt.position.set(f.x(0, front + .09), 1.0, f.z(0, front + .09)); skirt.rotation.y = f.ry; scene.add(skirt);
     // Panel posts on the front corners
     for (const s of [-1, 1]) f.soft(0x8a5f40, s * (W / 2 - .07), .58, front + .01, .14, .9, .1, .035);
     // Four tilted crates of produce
@@ -2419,69 +2251,32 @@ function marketRoom(ctx) {
     const f = makeFrame(scene, br.cx, br.cz, br.ry);
     f.shadow(0, 0, W * 1.1, D * 1.6, .03);
     const bx = -W * .22;
-    f.lathe([[0, 0], [.25, 0], [.29, .05], [.34, .34], [.35, .58], [.31, .86], [.27, .9], [0, .9]], woodMat('oak'), bx, 0, 0, 18);
-    f.lathe([[0, 0], [.3, 0], [.31, .035], [.26, .06], [0, .06]], woodMat('walnut'), bx, .88, 0, 18, false);
-    for (const [hy, rr] of [[.14, .3], [.46, .35], [.78, .325]]) {
-      const hoop = new T.Mesh(new T.TorusGeometry(rr, .03, 6, 22), mat(0x5c6470));
-      hoop.rotation.x = Math.PI / 2; hoop.position.set(f.x(bx, 0), hy, f.z(bx, 0)); hoop.castShadow = true; scene.add(hoop);
-    }
-    const berries = [0x4f64b8, 0xd94c6a, 0x7c4bb0, 0xe4587a, 0x5470c8, 0xc23c5e, 0x3d4da0];
-    for (let i = 0; i < 22; i++) {
-      const a = i * 2.35, rr = .05 + (i % 4) * .062;
-      f.ball(berries[i % berries.length], bx + Math.cos(a) * rr, .95 + (i % 3) * .045, Math.sin(a) * rr * .9, .07, .065, .07, false);
-    }
-    for (let i = 0; i < 4; i++) f.ball(0x6fa561, bx + (i - 1.5) * .11, 1.08, .03, .085, .04, .06, false);
-    // Two berry punnets
-    for (let i = 0; i < 2; i++) {
-      const px = W * .26 + i * .29, pz = .05 - i * .12;
-      f.lathe([[0, 0], [.11, 0], [.14, .03], [.13, .16], [.15, .2], [.13, .2], [.1, .12], [0, .11]], mat(i % 2 ? 0xf6e6c8 : 0xe9d3ab), px, .02, pz, 14);
-      for (let k = 0; k < 7; k++) f.ball(berries[(k + i * 2) % berries.length], px + ((k % 3) - 1) * .055, .17 + (k % 2) * .025, pz + (Math.floor(k / 3) - .7) * .05, .05, .048, .05, false);
-    }
-    f.rod(0x8a6a4e, W * .16, .38, -.22, .02, .7, .024, false);
-    marqueePlane(scene, f, 'BERRIES', 0x6f5a9c, 0xfff3ea, .62, .18, W * .16, .76, -.22);
+    const tub = new T.Group(); tub.position.set(f.x(bx, 0), 0, f.z(bx, 0)); tub.rotation.y = br.ry; scene.add(tub);
+    stand(tub, 'berry-barrel', () => {
+      const heap = [], tones = ['#5d74c4', '#d9586f', '#8a62bd', '#e4778a'];
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, q = .27 * Math.sqrt(i / 26); heap.push(part('ball', tones[i % 4], [Math.cos(a) * q, .97 - q * .28, Math.sin(a) * q], [.075, .07, .075], {blend: .008})); }
+      return [part('post', '#c08a58', [0, .46, 0], [.31, .9, .31], {blend: .02}), part('ball', '#c89462', [0, .45, 0], [.37, .4, .37], {blend: .12}), part('ring', '#7b7f8c', [0, .2, 0], [.352, .352, .35], {turn: [Math.PI / 2, 0, 0], tube: .07, blend: .01}), part('ring', '#7b7f8c', [0, .7, 0], [.352, .352, .35], {turn: [Math.PI / 2, 0, 0], tube: .07, blend: .01}), part('ring', '#a8734a', [0, .9, 0], [.31, .31, .31], {turn: [Math.PI / 2, 0, 0], tube: .1, blend: .02}), ...heap];
+    }, {cell: .025});
   }
 
   // Long pantry shelf against the northwest wall.
-  const pj = projectWall(ctx, -12.4, -6.3);
+  const pj = projectWall(ctx, -12.4, -6.3); pj.offset += .55;
   {
     const spot = wallSpot(pj.wall, pj.offset, .04 + .29);
     const W = Math.min(3.45, pj.wall.len * .86);
-    const shelf = woodShelf(scene, spot.x, spot.z, pj.wall.ry, W, .58, 2.4, {tone: 'oak', tiers: 5, dividers: 2});
-    const ys = shelf.ys;
-    shelfJars(shelf.f, [ys[0] + .02], W - .3, {per: 4, height: .28, seed: 1, kind: 'boxes', colors: [0xd9b184, 0xc7a06d, 0xe9cda4, 0xb9885c]});
-    shelfJars(shelf.f, [ys[1] + .02], W - .26, {per: 7, height: .3, seed: 2, kind: 'bottles', colors: [0x9b7c5a, 0x7f9a6a, 0xd9a441, 0xb98c6a, 0x8aa5a0, 0xc97b5a]});
-    shelfJars(shelf.f, [ys[2] + .02], W - .26, {per: 7, height: .27, seed: 3, kind: 'jars', colors: [0xf3c964, 0xef8e8d, 0xa0d3c5, 0xfff0cf, 0xe88973, 0x9bc97a, 0xb99fd2]});
-    shelfJars(shelf.f, [ys[3] + .02], W - .28, {per: 6, height: .25, seed: 5, kind: 'jars', colors: [0xa0d3c5, 0xf3c964, 0xef8e8d, 0xfff0cf, 0xd9a07f, 0x9bc97a]});
-    shelfJars(shelf.f, [ys[4] + .02], W - .32, {per: 5, height: .24, seed: 4, kind: 'boxes', colors: [0xdcb98d, 0xc9a273, 0xeed4ab, 0xb98d60, 0xd6b485]});
+    const shelf = woodShelf(scene, spot.x, spot.z, pj.wall.ry, W, .58, 2.4, {rows: ['jars', 'crockery', 'jars', 'cups', 'drawers:4'], seed: 21});
     // Baskets and potted herbs on top
     produceBasket(scene, shelf.f.x(-W * .28, .05), shelf.topY, shelf.f.z(-W * .28, .05), .86, 0xc79a6e, [0xd94c4c, 0xe86a56, 0xf6bd63]);
     produceBasket(scene, shelf.f.x(W * .27, .05), shelf.topY, shelf.f.z(W * .27, .05), .82, 0xb9885c, [0xe9c649, 0xf6d24e, 0xbfd66c]);
-    pottedPlant(scene, shelf.f.x(.02, .05), shelf.topY, shelf.f.z(.02, .05), {s: .6, pot: 0xcf8d6c, leaf: 0x72a968, blooms: [0xff9db0, 0xfff3c9], spread: .22, stem: .28, potR: .14, potH: .2, seed: 5, leaves: 5});
     addShadowUnder(scene, {cx: spot.x, cz: spot.z, w: W, d: 1.1}, .86, .027);
   }
 
   // Bakery rack against the northwest wall, left of the pantry.
-  const bj = projectWall(ctx, -15.15, -5.28);
+  const bj = projectWall(ctx, -15.15, -5.28); bj.offset += .42;
   if (bj.wall) {
     const spot = wallSpot(bj.wall, bj.offset, .04 + .29);
     const W = Math.min(1.95, bj.wall.len * .6);
-    const rack = woodShelf(scene, spot.x, spot.z, bj.wall.ry, W, .58, 1.86, {tone: 'pine', tiers: 3, dividers: 1});
-    const ys = rack.ys;
-    // Baskets of loaves and bagged breads
-    for (let r = 0; r < ys.length; r++) {
-      for (let i = 0; i < 5; i++) {
-        const lx = -W / 2 + .24 + i * (W - .48) / 4;
-        const y = ys[r] + .02;
-        if (r === 0) {
-          rack.f.soft(0xc79a6e, lx, y + .16, .02, .32, .26, .36, .08);
-          rack.f.ball(i % 2 ? 0xe7b06c : 0xd99a55, lx, y + .3, .02, .24, .15, .17, false);
-        } else {
-          rack.f.ball(i % 2 ? 0xe2aa65 : 0xd79a55, lx, y + .13, .02, .26, .15, .16, false);
-          rack.f.ball(0xf6d49c, lx - .04, y + .2, .04, .12, .03, .07, false);
-          if (i % 2 === 0) rack.f.soft(0xf6e9cf, lx, y + .18, -.14, .2, .26, .16, .05);
-        }
-      }
-    }
+    const rack = woodShelf(scene, spot.x, spot.z, bj.wall.ry, W, .58, 1.86, {rows: ['loaves', 'loaves', 'loaves', 'doors:2'], seed: 22});
     produceBasket(scene, rack.f.x(.3, .04), rack.topY, rack.f.z(.3, .04), .95, 0xc79a6e, [0xe7b06c, 0xf0c98f]);
     produceBasket(scene, rack.f.x(-.32, .04), rack.topY, rack.f.z(-.32, .04), .9, 0xb9885c, [0xf6d24e, 0xe9c649]);
     addShadowUnder(scene, {cx: spot.x, cz: spot.z, w: W, d: 1.1}, .86, .027);
@@ -2492,18 +2287,13 @@ function marketRoom(ctx) {
   {
     const W = Math.min(2.25, gj.wall.len * .82);
     const spot = wallSpot(gj.wall, gj.offset, .04 + .26);
-    const shelf = woodShelf(scene, spot.x, spot.z, gj.wall.ry, W, .52, 2.44, {tone: 'honey', tiers: 4, dividers: 1});
-    const ys = shelf.ys;
-    shelfJars(shelf.f, [ys[0] + .02], W - .26, {per: 5, height: .26, seed: 6, kind: 'boxes', colors: [0xdcb98d, 0xc9a273, 0xeed4ab, 0xb98d60, 0xd6b485]});
-    shelfJars(shelf.f, [ys[1] + .02], W - .26, {per: 5, height: .27, seed: 7, kind: 'bottles', colors: [0x9b7c5a, 0x7f9a6a, 0xd9a441, 0xb98c6a, 0x8aa5a0]});
-    shelfJars(shelf.f, [ys[2] + .02], W - .26, {per: 5, height: .25, seed: 8, kind: 'jars', colors: [0xf3c964, 0xef8e8d, 0xa0d3c5, 0xfff0cf, 0x9bc97a]});
-    shelfJars(shelf.f, [ys[3] + .02], W - .28, {per: 4, height: .24, seed: 9, kind: 'jars', colors: [0xef8e8d, 0xa0d3c5, 0xfff0cf, 0xf3c964]});
+    const shelf = woodShelf(scene, spot.x, spot.z, gj.wall.ry, W, .52, 2.44, {rows: ['jars', 'cups', 'jars', 'books', 'doors:3'], seed: 23});
     pottedPlant(scene, shelf.f.x(0, .05), shelf.topY, shelf.f.z(0, .05), {s: .7, pot: 0xd9a87e, leaf: 0x72a968, blooms: [0xfff3c9], spread: .2, stem: .24, potR: .13, potH: .18, seed: 7, leaves: 5});
     addShadowUnder(scene, {cx: spot.x, cz: spot.z, w: W, d: 1.0}, .86, .027);
   }
 
   // A-frame board near the left aisle, off the entry path.
-  floorMenuBoard(scene, -12.75, -.7, .22, ['FARM', 'Today', 'Apples 2'], {w: .9, h: 1.04});
+  floorMenuBoard(scene, -12.75, -.7, ['FARM', 'Today', 'Apples 2']);
 
   // Doorway pots
   if (door) {
@@ -2520,15 +2310,13 @@ function marketRoom(ctx) {
   if (leftWall) {
     addWallSign(scene, leftWall, pj.offset, 'FRESH MARKET', {y: 2.9, w: 2.85, h: .44, bg: '#7d9c6d', ink: '#35452f', paper: '#fff7e2', frame: 0x6f4c36});
     const winOff = Math.min(6.6, Math.max(pj.offset + 3.6, 4.6));
-    addWallWindow(scene, leftWall, winOff, {y: 2.16, w: 1.85, h: 1.22, curtain: 0xd9a87e, view: 0xc5e6d2});
+    addWallWindow(scene, leftWall, winOff, {y: 2.16, w: 1.85, h: 1.22, curtain: 0xd9a87e});
     windowFlowerBox(scene, leftWall, winOff, 1.42, 1.85, [0xffb37d, 0xf3c964, 0xfff3d6]);
     addWallSign(scene, leftWall, bj.offset, 'BAKERY', {y: 2.64, w: 1.75, h: .44, bg: '#c98a5a', ink: '#5a3725', paper: '#fff3de', frame: 0x7c5238});
     framedArt(scene, leftWall, -5.6, 2.2, 'flower', {w: .58, h: .72, frame: 0x7c5238});
     wallStringLights(scene, leftWall, -1.1, 7.4, 3.2, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xf1e4b8], .16, .12);
-    fabricValance(scene, leftWall, pj.offset, 3.0, 3.0, [0x8fae7c, 0xfff3df], {drop: .16});
   }
   if (rightWall) {
-    addWallWindow(scene, rightWall, -Math.min(1.4, rightWall.len * .28), {y: 2.2, w: 1.5, h: 1.12, curtain: 0xd9a87e, view: 0xc5e6d2});
     wallStringLights(scene, rightWall, -2.2, 2.2, 3.2, [0xffd76e, 0xffb37d, 0xa5ddcf, 0xf1e4b8], .16, .1);
   }
 
@@ -2571,11 +2359,7 @@ function gelatoCart(scene, cx, cz, ry, W = 3.9, D = 1.0) {
     for (let i = 0; i < 8; i++) {
       const lx = caseX - caseW * .36 + (i % 4) * caseW * .24;
       const lz = i < 4 ? -.18 : .18;
-      f.soft(0xf2f1ea, lx, caseFloor + .14, lz, caseW * .21, .055, caseD * .34, .04, 0, false);
-      const col = panCols[i];
-      f.soft(col, lx, caseFloor + .175, lz, caseW * .18, .07, caseD * .29, .045, 0, false);
-      f.ball(col, lx - .06, caseFloor + .23, lz + .02, .13, .075, .1, false);
-      f.ball(0xfffaf2, lx + .12, caseFloor + .22, lz - .02, .085, .05, .07, false);
+      gelatoPan(scene, f.x(lx, lz), caseFloor + .11, f.z(lx, lz), ry, caseW * .23, caseD * .44, panCols[i]);
     }
     // Frame posts and top
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.rod(0xd9a441, caseX + sx * (caseW / 2 - .02), caseFloor + .52, sz * (caseD / 2 - .02), .032, .84, .032, true);
@@ -2596,27 +2380,11 @@ function gelatoCart(scene, cx, cz, ry, W = 3.9, D = 1.0) {
   // Right-hand counter: sundae glasses, cups, sprinkles and register
   {
     const rx = W * .3;
-    const glass = [[-.24, 0xffc2d1], [0, 0xa8dcc4], [.24, 0xfff0cf]];
-    for (let i = 0; i < 3; i++) {
-      const [ox, col] = glass[i], lx = rx + ox;
-      f.lathe([[0, 0], [.07, 0], [.08, .03], [.045, .1], [.04, .24], [.085, .3], [.095, .32], [0, .32]], 0xfff8ee, lx, 1.12, .08, 14, false);
-      f.lathe([[0, 0], [.07, 0], [.07, .1], [0, .1]], col, lx, 1.2, .08, 14, false);
-      f.ball(0xfff8ee, lx, 1.53, .08, .11, .09, .11, false);
-      f.ball(0xe4425c, lx + .02, 1.62, .08, .045, .045, .045, false);
-    }
-    f.soft(0xfff4e6, rx + .32, 1.36, .02, .32, .18, .34, .05);
-    f.soft(0xf4a3b4, rx + .32, 1.46, .02, .24, .04, .26, .03, 0, false);
-    f.ball(0xd9a441, rx + .32, 1.5, .02, .045, .035, .045, false);
-    pottedPlant(scene, f.x(rx + .46, -.2), 1.09, f.z(rx + .46, -.2), {s: .74, pot: 0x9fd0cf, leaf: 0x77ad62, blooms: [0xff9db0, 0xfff3c9], spread: .18, stem: .2, potR: .1, potH: .15, seed: 3, leaves: 4});
+    sundae(scene, f.x(rx - .2, .1), 1.12, f.z(rx - .2, .1), 0xf4a9bb, .95); sundae(scene, f.x(rx + .16, .02), 1.12, f.z(rx + .16, .02), 0xa8d8c0, .95);
   }
-  // Overhead post sign
-  for (const s of [-1, 1]) {
-    f.rod(0xd9a441, s * (W * .36), 1.72, -D * .12, .035, 1.0, .045, true);
-    f.ball(0xfff4e2, s * (W * .36), 2.2, -D * .12, .075, .075, .07, false);
-  }
-  f.rod(0xd9a441, 0, 2.2, -D * .12, .028, W * .76, .028, false, {rz: Math.PI / 2});
-  marqueePlane(scene, f, 'GELATO', 0xe9899f, 0x5d3346, 2.2, .48, 0, 2.02, -D * .12 + .05);
-  wallBunting(scene, {a: {x: f.x(-W * .36, -D * .12), z: f.z(-W * .36, -D * .12)}, b: {x: f.x(W * .36, -D * .12), z: f.z(W * .36, -D * .12)}, len: W * .72, mx: f.x(0, -D * .12), mz: f.z(0, -D * .12), ux: Math.cos(ry), uz: -Math.sin(ry), ix: Math.sin(ry), iz: Math.cos(ry), ry}, -W * .34, W * .34, 1.84, [0xffc2d1, 0xfff3df, 0xa8ded3, 0xffd166], .06, .12);
+  // Overhead sign on two poles
+  for (const s of [-1, 1]) f.rod(0xd9a441, s * W * .36, 1.75, -D * .3, .035, 1.35, .045, true);
+  marqueePlane(scene, f, 'GELATO', 0xe9899f, 0x5d3346, 2.2, .48, 0, 2.52, -D * .12 + .05);
   return {f, front};
 }
 
@@ -2636,15 +2404,7 @@ function parlorRoom(ctx) {
     roundTable(scene, cx, cz, {r: .8, h: .79, wood: woodMat('walnut'), topMat: woodMat('birch')});
     for (const s of [-1, 1]) cozyChair(scene, cx + s * 1.36, cz + s * .05, s < 0 ? Math.PI / 2 : -Math.PI / 2, {wood: woodMat('walnut'), seat: 0xe98f9e, cushion: 0xfff2e2, pillow: 0xa8ded3});
     // Sundaes, cake and flowers on top
-    for (const [ox, col] of [[-.22, 0xf4a3b4], [.22, 0xa8dcc4]]) {
-      lathe(scene, [[0, 0], [.085, 0], [.1, .03], [.055, .1], [.05, .26], [.1, .32], [.11, .35], [0, .35]], mat(0xfff8ee), cx + ox, .8, cz + .18, 16);
-      lathe(scene, [[0, 0], [.08, 0], [.08, .12], [0, .12]], mat(col), cx + ox, .92, cz + .18, 14, false);
-      ball(scene, 0xfff8ee, cx + ox, 1.26, cz + .18, .12, .1, .12, false);
-      ball(scene, 0xe4425c, cx + ox + .03, 1.35, cz + .18, .05, .045, .05, false);
-      rod(scene, 0xf6c96a, cx + ox - .04, 1.36, cz + .18, .015, .3, .015, false, {rz: .2});
-    }
-    vaseFlowers(scene, cx - .04, .8, cz - .22, {vase: 0xf6c9d4, blooms: [0xff9db0, 0xfff3c9, 0xffd164], h: .26, r: .09, spread: .16, seed: 5});
-    cake(scene, cx + .28, .8, cz - .24, {r: .12, h: .1, color: 0xfff0cf, icing: 0xf4a3b4, candles: 0, seed: 2, stand: true});
+    sundae(scene, cx - .26, .8, cz + .2, 0xf4a3b4); sundae(scene, cx + .24, .8, cz + .22, 0xa8dcc4); bouquet(scene, cx - .02, .8, cz - .24, .62, '#f0b9c6');
   }
 
   // Rectangular east table with two end chairs.
@@ -2653,14 +2413,8 @@ function parlorRoom(ctx) {
     const cx = te.cx, cz = te.cz;
     rectTable(scene, cx, cz, {w: 2.3, d: .92, h: .8, wood: woodMat('walnut'), topMat: woodMat('honey'), runnerMat: clothMat('ginghamPink')});
     for (const s of [-1, 1]) cozyChair(scene, cx + s * 1.5, cz, s < 0 ? Math.PI / 2 : -Math.PI / 2, {wood: woodMat('walnut'), seat: 0xf0a6b6, cushion: 0xfff2e2, pillow: 0xfff0cf});
-    cake(scene, cx - .55, .82, cz + .02, {r: .2, h: .18, color: 0xfff6e8, icing: 0xf4a3b4, candles: 2, seed: 3, dome: true});
-    for (const [ox, col] of [[.08, 0xffc2d1], [.42, 0xb9e3d2]]) {
-      lathe(scene, [[0, 0], [.085, 0], [.1, .02], [.075, .14], [.06, .34], [.08, .38], [0, .38]], mat(0xfff8ee), cx + ox, .82, cz + .02, 14);
-      lathe(scene, [[0, 0], [.07, 0], [.07, .1], [0, .1]], mat(col), cx + ox, 1.01, cz + .02, 14, false);
-      ball(scene, 0xfff8ee, cx + ox, 1.3, cz + .02, .105, .09, .105, false);
-      ball(scene, 0xe4425c, cx + ox + .02, 1.39, cz + .02, .045, .04, .045, false);
-    }
-    vaseFlowers(scene, cx + .82, .82, cz - .02, {vase: 0xa8ded3, blooms: [0xfff3c9, 0xff9db0], h: .22, r: .08, spread: .14, seed: 6});
+    cake(scene, cx - .55, .82, cz + .02, {r: .2, h: .18, color: 0xfff6e8, icing: 0xf4a3b4, candles: 2, seed: 3});
+    sundae(scene, cx + .12, .82, cz + .1, 0xffb9c9); bouquet(scene, cx + .72, .82, cz - .04, .7, '#a8ded3');
   }
 
   // Pastel gelato cart near the open right side, with lit case and sign.
@@ -2672,48 +2426,28 @@ function parlorRoom(ctx) {
   // Banquette nook under the north-west window.
   const bwall = wallFor(ctx, -12.41, -6.58);
   if (bwall) {
-    const bs = wallSpot(bwall, 0, .04 + .32);
+    const mid = .7; // the nook sits clear of the doorway
+    const bs = wallSpot(bwall, mid, .04 + .32);
     const bf = makeFrame(scene, bs.x, bs.z, bwall.ry);
     const BW = 3.65, BD = .64;
     bf.shadow(0, 0, BW * 1.06, BD * 1.6, .03);
-    bf.soft(0x7c5238, 0, .08, 0, BW + .06, .16, BD + .03, .04, 0, false);
-    bf.tex(woodMat('honey'), 0, .28, 0, BW, .28, BD, .05);
-    bf.soft(0xfff2e2, 0, .5, .04, BW - .2, .16, BD - .12, .11);
-    bf.soft(0xf4a3b4, 0, .52, .06, BW - .3, .1, BD - .22, .09);
-    // Tufted backrest against the wall
-    bf.tex(woodMat('honey'), 0, .86, -BD / 2 + .1, BW, .86, .2, .07);
-    for (let i = 0; i < 6; i++) {
-      const lx = -BW / 2 + .42 + i * (BW - .84) / 5;
-      bf.soft(i % 2 ? 0xffd3dc : 0xfff0e4, lx, .86, -BD / 2 + .23, .52, .7, .13, .09);
-      bf.ball(0xd9a441, lx, 1.08, -BD / 2 + .31, .04, .04, .025, false);
-    }
-    for (const s of [-1, 1]) {
-      bf.soft(0xe9899f, s * (BW / 2 - .1), .7, .02, .22, .72, BD, .12);
-      bf.ball(0xfff4e2, s * (BW / 2 - .1), 1.08, .02, .12, .09, .12, false);
-    }
-    // Throw cushions
-    bf.soft(0xfff0cf, -1.15, .76, .02, .6, .42, .18, .1, .14, true, -.24);
-    bf.soft(0xa8ded3, 1.05, .76, .02, .58, .4, .18, .1, -.16, true, -.24);
-    bf.soft(0xf6c9d4, .15, .74, -.04, .5, .36, .16, .09, .04, true, -.2);
+    windowSeat(scene, bs.x, bs.z, bwall.ry, BW, BD + .1);
 
     // Little round table and two chairs in front of the banquette.
-    const ts = wallSpot(bwall, 0, .04 + BD + .86);
+    const ts = wallSpot(bwall, mid, .04 + BD + .86);
     const tf = makeFrame(scene, ts.x, ts.z, bwall.ry);
     roundTable(scene, ts.x, ts.z, {r: .52, h: .74, wood: woodMat('walnut'), topMat: woodMat('birch')});
     for (const s of [-1, 1]) {
       const cxp = tf.x(s * 1.05, .05), czp = tf.z(s * 1.05, .05);
       cozyChair(scene, cxp, czp, bwall.ry + (s < 0 ? Math.PI / 2 : -Math.PI / 2), {wood: woodMat('walnut'), seat: 0xe98f9e, cushion: 0xfff2e2, scale: .92});
     }
-    cake(scene, ts.x, .76, ts.z - .04, {r: .16, h: .14, color: 0xfff6e8, icing: 0xa8ded3, candles: 0, seed: 4, stand: true, dome: true});
-    for (const s of [-1, 1]) cup(scene, ts.x + s * .22, .76, ts.z + .22, {color: 0xfff8ee, s: 1.0});
+    sundae(scene, ts.x, .76, ts.z, 0xc9b0e4, 1.05);
     // Oval nook rug
     ovalRug(scene, ts.x, ts.z, 1.25, .72, bwall.ry, [0x9bd2cf, 0xfff2e2, 0xf4a8b8, 0xfff7ec]);
 
     // Window over the banquette, valance and shelf of cones.
-    addWallWindow(scene, bwall, 0, {y: 2.18, w: 2.2, h: 1.28, curtain: 0xf2b7c2, view: 0xbfe8f3});
-    fabricValance(scene, bwall, 0, 3.0, 2.7, [0xf4a3b4, 0xfff3df, 0xa8ded3], {drop: .2});
-    framedArt(scene, bwall, 2.1, 2.36, 'cupcake', {w: .58, h: .72, frame: 0x8f6146});
-    wallShelf(scene, bwall, -1.8, 2.18, 1.15, {tone: 'birch', items: 'jars', colors: [0xf4a3b4, 0xfff0cf, 0xa8dcc4], seed: 3});
+    addWallWindow(scene, bwall, mid, {y: 2.62, w: 2.2, h: 1.28, curtain: 0xf2b7c2});
+    fabricValance(scene, bwall, mid, 3.42, 2.7, [0xf4a3b4, 0xfff3df, 0xa8ded3], {drop: .2});
     wallStringLights(scene, bwall, -2.6, 2.6, 3.17, [0xffd0dc, 0xa8ded3, 0xfff3cf, 0xfff2ce], .16, .12);
     lamps.push(pendantLamp(scene, ts.x, ts.z + .12, {y: 2.56, shade: 0xffe0c2, metal: 0xd9a441, size: .42, light: 0xffe2b8, intensity: 5.6, distance: 6.4}));
   }
@@ -2722,11 +2456,10 @@ function parlorRoom(ctx) {
   const boardWall = wallFor(ctx, -7.55, -4.51);
   if (boardWall && boardWall !== bwall) {
     addWallBoard(scene, boardWall, 0, 'Sweet Scoop', {y: 2.34, w: 2.15, h: 1.0, accent: 0xf0b7c9});
-    wallGarland(scene, boardWall, -1.1, 1.1, 2.86, [0xff9db0, 0xfff3c9, 0xa8ded3, 0xc7a6f2], .16);
   }
 
   // A-board near the right side.
-  floorMenuBoard(scene, -2.15, -.42, -.3, ['GELATO', '2 a scoop', 'Sundae 4'], {w: .86, h: 1.0});
+  floorMenuBoard(scene, -2.15, -.42, ['GELATO', '2 a scoop', 'Sundae 4']);
 
   // Potted fern near the door side and a strawberry pot at the right.
   pottedPlant(scene, -16.2, 0, -1.15, {s: 1.05, pot: 0xf4a3b4, leaf: 0x72a968, blooms: [0xfff3c9, 0xff9db0], spread: .34, stem: .42, potR: .23, potH: .32, seed: 2, leaves: 6});
@@ -2949,12 +2682,12 @@ function miloHouseRoom(ctx) {
   // Wall dressing: windows, pinboard wall, posters, string lights.
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
-    addWallWindow(scene, leftWall, leftWall.len * .26, {y: 2.16, w: 2.05, h: 1.26, curtain: 0xb99fd2, view: 0xc9d9f2});
+    addWallWindow(scene, leftWall, leftWall.len * .26, {y: 2.16, w: 2.05, h: 1.26, curtain: 0xb99fd2});
     wallStringLights(scene, leftWall, -leftWall.len * .38, leftWall.len * .38, 3.18, [0xb99fd2, 0xffd76e, 0xa5ddcf, 0xfff2ce], .16, .12);
     framedArt(scene, leftWall, -leftWall.len * .28, 2.32, 'flower', {w: .62, h: .78, frame: 0x8f6146});
   }
   const bp = projectWall(ctx, -11.4, -4.1);
-  addWallWindow(scene, bp.wall, bp.offset, {y: 2.34, w: 1.75, h: 1.05, curtain: 0xf4c2cd, view: 0xc9d9f2});
+  addWallWindow(scene, bp.wall, bp.offset, {y: 2.34, w: 1.75, h: 1.05, curtain: 0xf4c2cd});
   if (rightWall) {
     wallStringLights(scene, rightWall, -2.2, 2.3, 3.18, [0xb99fd2, 0xffd76e, 0xa5ddcf, 0xfff2ce], .16, .12);
     addWallSign(scene, rightWall, -.85, "Milo's Loft", {y: 2.76, w: 1.9, h: .44, bg: '#816b9d', ink: '#3d2c4e', paper: '#fff3f7', frame: 0x5f4b72});
@@ -2962,7 +2695,7 @@ function miloHouseRoom(ctx) {
   {
     const wp = projectWall(ctx, 3.6, -2.6);
     if (wp.wall) {
-      if (wp.wall !== bp.wall) addWallWindow(scene, wp.wall, wp.offset, {y: 2.15, w: 1.75, h: 1.18, curtain: 0xe8bb79, view: 0xc9d9f2});
+      if (wp.wall !== bp.wall) addWallWindow(scene, wp.wall, wp.offset, {y: 2.15, w: 1.75, h: 1.18, curtain: 0xe8bb79});
       framedArt(scene, wp.wall, wp.offset + 1.55, 2.3, 'comic', {w: .62, h: .76, frame: 0x8f6146});
     }
   }
@@ -3032,8 +2765,8 @@ function rosieCottageRoom(ctx) {
   // Flower-arranging table against the wall, dense with vases and shears.
   const tp = projectWall(ctx, -5.2, -4.656);
   if (tp.wall) {
+    const W = 2.95, D = .9, topY = .84, room = tp.wall.len / 2 - W / 2 - .3; tp.offset = Math.max(-room, Math.min(room, tp.offset));
     const spot = wallSpot(tp.wall, tp.offset, .06 + .46);
-    const W = 2.95, D = .9, topY = .84;
     const f = makeFrame(scene, spot.x, spot.z, tp.wall.ry);
     f.shadow(0, 0, W * 1.06, D * 1.5, .03);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.leg(woodMat('walnut'), sx * (W / 2 - .16), 0, sz * (D / 2 - .13), topY - .13, .06);
@@ -3081,9 +2814,8 @@ function rosieCottageRoom(ctx) {
       f.ball([0xff9db0, 0xfff3c9, 0xffd164, 0xc7a6f2, 0xffb37d][i], lx, topY + .57, -.28, .095, .085, .095, false);
     }
     addShadowUnder(scene, {cx: spot.x, cz: spot.z, w: W, d: 1.35}, .86, .027);
-    // Blooms sign and garland on the wall above the table
+    // Blooms sign on the wall above the table
     addWallSign(scene, tp.wall, .25, 'Blooms', {y: 2.74, w: 2.0, h: .46, bg: '#b27b69', ink: '#6b4036', paper: '#fff3e6', frame: 0x7c5238});
-    wallGarland(scene, tp.wall, -1.5, 1.9, 2.86, [0xff9db0, 0xfff3c9, 0xffd164, 0xc7a6f2], .16);
     framedArt(scene, tp.wall, -1.95, 2.32, 'flower', {w: .58, h: .74, frame: 0x8f6146});
     wallStringLights(scene, tp.wall, -2.1, 2.2, 3.18, [0xffd0dc, 0xfff3cf, 0xa8ded3, 0xffd164], .16, .12);
     lamps.push(pendantLamp(scene, f.x(0, .05), f.z(0, .05), {y: 2.56, shade: 0xf4a3b4, metal: 0xd9a441, size: .46, light: 0xffe2c4, intensity: 6.2, distance: 7}));
@@ -3201,14 +2933,14 @@ function rosieCottageRoom(ctx) {
   const leftWall = walls.left[0];
   if (leftWall) {
     const winOff = Math.min(leftWall.len * .5 - 1.2, 3.7);
-    addWallWindow(scene, leftWall, winOff, {y: 2.18, w: 1.9, h: 1.24, curtain: 0xf2b7c2, view: 0xd3eccf});
+    addWallWindow(scene, leftWall, winOff, {y: 2.18, w: 1.9, h: 1.24, curtain: 0xf2b7c2});
     windowFlowerBox(scene, leftWall, winOff, 1.42, 1.9, [0xff9db0, 0xffd164, 0xfff3c9, 0xffb37d]);
     wallStringLights(scene, leftWall, -1.8, leftWall.len * .46, 3.18, [0xffd0dc, 0xfff3cf, 0xa8ded3, 0xffd164], .16, .12);
   }
   {
     const bp = projectWall(ctx, -11.0, -4.2);
     if (bp.wall !== leftWall) {
-      addWallWindow(scene, bp.wall, bp.offset, {y: 2.34, w: 1.8, h: 1.08, curtain: 0xf2b7c2, view: 0xd3eccf});
+      addWallWindow(scene, bp.wall, bp.offset, {y: 2.34, w: 1.8, h: 1.08, curtain: 0xf2b7c2});
       windowFlowerBox(scene, bp.wall, bp.offset, 1.66, 1.8, [0xff9db0, 0xfff3c9, 0xc7a6f2]);
     }
   }
@@ -3322,7 +3054,7 @@ function sueCottageRoom(ctx) {
       shelf.f.soft([0xfff2df, 0xf4c1b0, 0x9fd0cf, 0xe8c89a][i], -W * .32 + i * W * .21, ys[0] + .21, .04, W * .18, .1, .38, .04);
     }
     // Glass floats (rope-wrapped) and shells on top
-    for (const [lx, col, s] of [[-.75, 0x9fd0cf, .95], [-.36, 0xf4c1b0, .78], [.56, 0xa8dcc4, .86]]) {
+    for (const [lx, col, s] of [[-.36, 0xf4c1b0, .78], [.56, 0xa8dcc4, .86]]) {
       shelf.f.ball(col, lx, shelf.topY + .2, .02, .21 * s, .22 * s, .21 * s);
       shelf.f.ball(0xfffaf0, lx - .06 * s, shelf.topY + .26 * s, .1 * s, .07 * s, .065 * s, .06 * s, false);
       for (let k = 0; k < 2; k++) {
@@ -3340,7 +3072,7 @@ function sueCottageRoom(ctx) {
     const spot = wallSpot(spb.wall, spb.offset, .3);
     leaningSurfboard(scene, spot.x, spot.z, spb.wall.ry, {color: 0x6fb3b8, stripe: 0xfff2df, accent: 0xe88973, h: 2.32, w: .64, lean: -.15});
     contactShadow(scene, spot.x, spot.z, 1.0, .6, .028, .45);
-    addWallSign(scene, spb.wall, spb.offset, "Sue's Beach", {y: 2.88, w: 2.3, h: .46, bg: '#5fa9b5', ink: '#21444f', paper: '#fff7e8', frame: 0x7a5a40});
+    addWallSign(scene, spb.wall, spb.wall.cuts?.length ? Math.max(1.5, (spb.wall.cuts[0][0] + spb.wall.cuts[0][1]) / 2) - spb.wall.len / 2 : spb.offset, "Sue's Beach", {y: 3.08, w: 2.3, h: .46, bg: '#5fa9b5', ink: '#21444f', paper: '#fff7e8', frame: 0x7a5a40});
   }
 
   // Beachcombing workbench against the right wall.
@@ -3482,12 +3214,12 @@ function sueCottageRoom(ctx) {
   if (leftWall) wallStringLights(scene, leftWall, -1.6, leftWall.len * .45, 3.18, [0xfff0cf, 0x9fd0cf, 0xf4c1b0, 0xffd76e], .16, .12);
   {
     const bp = projectWall(ctx, -10.8, -4.4);
-    addWallWindow(scene, bp.wall, bp.offset, {y: 2.33, w: 1.8, h: 1.06, curtain: 0x8fc7cf, view: 0xa7e0ec});
+    addWallWindow(scene, bp.wall, bp.offset, {y: 2.33, w: 1.8, h: 1.06, curtain: 0x8fc7cf});
     windowFlowerBox(scene, bp.wall, bp.offset, 1.69, 1.8, [0xfff3df, 0xf4c1b0, 0x9fd0cf]);
   }
   if (rightWall) {
     const wp = projectWall(ctx, 2.6, -2.9);
-    addWallWindow(scene, wp.wall, Math.max(-wp.wall.len * .28, wp.offset - 2.1), {y: 2.16, w: 1.9, h: 1.2, curtain: 0x8fc7cf, view: 0x9fdcea});
+    addWallWindow(scene, wp.wall, Math.max(-wp.wall.len * .28, wp.offset - 2.1), {y: 2.16, w: 1.9, h: 1.2, curtain: 0x8fc7cf});
     wallStringLights(scene, rightWall, -wp.wall.len * .34, wp.wall.len * .38, 3.18, [0xfff0cf, 0x9fd0cf, 0xf4c1b0, 0xffd76e], .16, .12);
     framedArt(scene, rightWall, -wp.wall.len * .3, 2.3, 'shell', {w: .62, h: .78, frame: 0x7a5a40});
   }
@@ -3607,7 +3339,7 @@ function jordanCabinRoom(ctx) {
       // Stone plinth, main breast and chimney
       f.tex(dark, 0, .1, .04, W + .22, .2, D + .22, .08);
       f.tex(stone, 0, .93, 0, W, 1.45, D, .09);
-      f.tex(stone, 0, 2.25, -D * .12, W * .64, 1.2, D * .72, .09);
+      f.tex(stone, 0, 3.62, -D * .12, W * .64, 3.94, D * .72, .09);
       // Arch surround and firebox
       const arch = archRingShape(1.8, 1.24, .4, 1.14, 0, .95);
       f.extrude(arch, dark, .16, 0, .24, front - .06, {bevel: .025});
@@ -3754,31 +3486,27 @@ function jordanCabinRoom(ctx) {
 
   // A fireside chair between bed and table, turned toward the hearth.
   {
-    const c = cozyChair(scene, -9.05, -2.72, 1.95, {wood: woodMat('walnut'), seat: 0x9c5a44, cushion: 0xe7c99e, pillow: 0x55755a, scale: 1.05});
-    c.tex(clothMat('gingham'), 0, .88, -.36, .5, .14, .6, .06);
+    cozyChair(scene, -9.05, -2.72, 1.95, {wood: woodMat('walnut'), seat: 0x9c5a44, cushion: 0xe7c99e, pillow: 0x55755a, scale: 1.05});
   }
 
   // Wall dressing
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
     wallStringLights(scene, leftWall, -leftWall.len * .32, leftWall.len * .36, 3.18, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xd9b48a], .16, .12);
-    wallGarland(scene, leftWall, leftWall.len * .2, leftWall.len * .42, 2.84, [0xd94c4c, 0xf3c965, 0x55755a, 0xfff3c9], .16);
     framedArt(scene, leftWall, -leftWall.len * .28, 2.28, 'bear', {w: .62, h: .76, frame: 0x6f4c36});
   }
   {
     const bp = projectWall(ctx, -11.2, -4.3);
-    addWallWindow(scene, bp.wall, bp.offset, {y: 2.36, w: 1.8, h: 1.06, curtain: 0xb56b52, view: 0xd3e8f4});
-    framedArt(scene, bp.wall, bp.offset - 1.45, 2.32, 'mountain', {w: .58, h: .72, frame: 0x6f4c36});
+    addWallWindow(scene, bp.wall, bp.offset, {y: 2.36, w: 1.8, h: 1.06, curtain: 0xb56b52});
   }
   if (rightWall) {
     wallStringLights(scene, rightWall, -2.4, 2.6, 3.18, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xd9b48a], .16, .12);
-    wallGarland(scene, rightWall, -1.8, 1.4, 2.86, [0xd94c4c, 0xf3c965, 0x55755a, 0xfff3c9], .16);
     framedArt(scene, rightWall, 1.9, 2.28, 'map', {w: .62, h: .74, frame: 0x6f4c36});
   }
   {
     const wp = projectWall(ctx, 1.4, -3.0);
     if (wp.wall && wp.wall !== rightWall) {
-      addWallWindow(scene, wp.wall, wp.offset, {y: 2.18, w: 1.85, h: 1.16, curtain: 0x8aa06a, view: 0xd3e8f4});
+      addWallWindow(scene, wp.wall, wp.offset, {y: 2.18, w: 1.85, h: 1.16, curtain: 0x8aa06a});
       windowFlowerBox(scene, wp.wall, wp.offset, 1.44, 1.85, [0xd94c4c, 0xfff3c9, 0xf3c965]);
     }
   }
@@ -3893,7 +3621,7 @@ function lodgeRoom(ctx) {
       // Wall board above the counter
       addWallBoard(scene, wall, offset + .35, 'Guestbook', {y: 2.44, w: 2.0, h: .88, accent: 0x8f7a5c});
       // Wall shelf with tins and cups left of the board
-      wallShelf(scene, wall, offset - 2.1, 2.14, 1.8, {tone: 'walnut', items: 'jars', colors: [0xc97b5a, 0xd9a441, 0xfff3e0, 0x9fc5c4, 0x9a6c47], seed: 4});
+      wallShelf(scene, wall, offset - 2.1, 2.8, 1.8, {tone: 'walnut', items: 'jars', colors: [0xc97b5a, 0xd9a441, 0xfff3e0, 0x9fc5c4, 0x9a6c47], seed: 4});
     }
   }
 
@@ -4075,7 +3803,7 @@ function lodgeRoom(ctx) {
       const wall = bp.wall;
       const W = 2.1, D = .6;
       const limit = (counterOffset ?? (wall.len / 2 - 1)) - (counterFrame ? 3.2 : 0) - W / 2 - .35;
-      const offset = Math.max(-wall.len / 2 + W / 2 + .25, Math.min(bp.offset, limit));
+      const offset = Math.max(-wall.len / 2 + W / 2 + .25, (wall.cuts?.at(-1)?.[1] ?? 0) - wall.len / 2 + W / 2 + .45, Math.min(bp.offset, limit));
       const spot = wallSpot(wall, offset, .06 + .05 + D / 2);
       const f = makeFrame(scene, spot.x, spot.z, wall.ry);
       const front = D / 2;
@@ -4120,12 +3848,12 @@ function lodgeRoom(ctx) {
   const leftWall = walls.left[0], rightWall = walls.right[0];
   if (leftWall) {
     const winOff = counterOffset !== null ? Math.min(leftWall.len / 2 - .9, counterOffset + 2.2) : 6.4;
-    addWallWindow(scene, leftWall, winOff, {y: 2.5, w: 1.5, h: .74, curtain: 0xb56b52, view: 0xa9c6e8});
+    addWallWindow(scene, leftWall, winOff, {y: 2.5, w: 1.5, h: .74, curtain: 0xb56b52});
     wallStringLights(scene, leftWall, -leftWall.len * .44, leftWall.len * .46, 3.22, [0xffd76e, 0xffb37d, 0xa5ddcf, 0xfff2ce], .16, .1);
   }
   if (rightWall) {
     const winOff = fireOffset !== null ? Math.max(-rightWall.len / 2 + 1.25, fireOffset - 5.7) : -4.4;
-    addWallWindow(scene, rightWall, winOff, {y: 2.24, w: 2.0, h: 1.16, curtain: 0xb56b52, view: 0xa9c6e8});
+    addWallWindow(scene, rightWall, winOff, {y: 2.24, w: 2.0, h: 1.16, curtain: 0xb56b52});
     const artOff = fireOffset !== null ? fireOffset - 3.84 : -2.9;
     framedArt(scene, rightWall, artOff, 2.3, 'bear', {w: .58, h: .72, frame: 0x6f4c36});
     wallStringLights(scene, rightWall, -rightWall.len * .44, rightWall.len * .46, 3.22, [0xffd76e, 0xffb37d, 0xa5ddcf, 0xfff2ce], .16, .1);

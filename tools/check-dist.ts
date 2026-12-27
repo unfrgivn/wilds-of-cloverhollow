@@ -83,6 +83,41 @@ export function verifyEntryStylesheets(directory: string, entryHtml = "index.htm
   }
 }
 
+/** The scripts and preloads an entry page asks for before anything runs. */
+export function entryScripts(directory: string, entryHtml: string): string[] {
+  const html = readFileSync(`${directory}/${entryHtml}`, "utf8");
+  return [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((match) => match[1] ?? "");
+}
+
+/**
+ * Each page must start from one entry script. When two pages share a module that
+ * boots itself, Vite drops the entry and lists the shared chunks as scripts, and
+ * they run in an order that breaks their imports.
+ */
+export function verifySingleEntry(directory: string, entryHtml: string): void {
+  const html = readFileSync(`${directory}/${entryHtml}`, "utf8");
+  const entries = [...html.matchAll(/<script\b[^>]*type="module"[^>]*\bsrc="/g)].length;
+  if (entries !== 1) throw new Error(`${entryHtml} has ${entries} entry scripts, expected 1`);
+}
+
+/** `play.html` ships beside the game: complete, and without weighing on `index.html`. */
+export function verifyPlayEntry(directory: string): void {
+  verifyEntryStylesheets(directory, "play.html");
+  const missing = entryScripts(directory, "play.html")
+    .filter((src) => !existsSync(`${directory}/${src.replace(/^\.\//, "")}`));
+  if (missing.length > 0) {
+    throw new Error(`play.html asks for missing script(s): ${missing.join(", ")}`);
+  }
+  const is3d = (src: string): boolean => /\/(vendor-three|scene-|play-)/.test(src);
+  if (!entryScripts(directory, "play.html").some(is3d)) {
+    throw new Error("play.html loads no 3D chunks");
+  }
+  const strays = entryScripts(directory, "index.html").filter(is3d);
+  if (strays.length > 0) {
+    throw new Error(`index.html must not load 3D chunk(s): ${strays.join(", ")}`);
+  }
+}
+
 function bundleText(directory: string): string {
   const files = readdirSync(directory, { recursive: true })
     .filter((file): file is string => typeof file === "string")
@@ -111,12 +146,16 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   }
   verifyRuntimeStoryAsset(directory);
   verifyEntryStylesheets(directory, "index.html");
+  verifySingleEntry(directory, "index.html");
+  verifySingleEntry(directory, "play.html");
+  verifyPlayEntry(directory);
   if (isHarness) {
     verifyEntryStylesheets(directory, "ui-gallery.html");
   }
   const text = bundleText(directory);
   const containsHook =
     text.includes("__cloverhollow") || text.includes("window.__cloverhollow");
+  const containsHook3d = text.includes("__play3d");
   const containsStateLog = text.includes("[cloverhollow] state");
   const containsGallery = text.includes("Cloverhollow sticker gallery");
   const containsEditor =
@@ -126,6 +165,11 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   if (isHarness ? !containsHook : containsHook) {
     throw new Error(
       isHarness ? "harness hook missing" : "harness hook leaked into production",
+    );
+  }
+  if (isHarness ? !containsHook3d : containsHook3d) {
+    throw new Error(
+      isHarness ? "harness 3D hook missing" : "3D hook leaked into production",
     );
   }
   if (isHarness ? !containsStateLog : containsStateLog) {
@@ -159,10 +203,12 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
     console.log("production hook leak check: passed");
     console.log("production app chunk budget check: passed (<500 kB)");
     console.log("production runtime story asset check: passed");
+    console.log("production play.html entry check: passed");
     return;
   }
   console.log("harness hook presence check: passed");
   console.log("harness runtime story asset check: passed");
+  console.log("harness play.html entry check: passed");
 }
 
 if (import.meta.main) {

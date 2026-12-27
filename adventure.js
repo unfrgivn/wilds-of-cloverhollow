@@ -218,7 +218,7 @@ export function adventure(p,scene) {
       label('action',`${verb} ${site.name}`);
     }
 
-    if(fx) fx.update(dt,time,{...view,phase:state.phase,inBattle,events},p);
+    if(fx) fx.update(dt,time,{...view,phase:state.phase,inBattle,events},p,scene.userData.camera);
     return {...state,...last};
   }
   return {tick,act,busy};

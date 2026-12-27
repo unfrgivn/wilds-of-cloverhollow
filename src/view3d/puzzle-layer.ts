@@ -1,0 +1,179 @@
+import type { Group, Mesh, MeshLambertMaterial, Object3D } from "three";
+import { PLAZA_SCALE } from "../../campaign-math.js";
+import {
+  isPressurePlateActive, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation,
+  pushablePosition, tracePrismBeams, type Area, type LassoArcState, type Point, type Polygon,
+  type PrismOrientation, type State, type World,
+} from "../core";
+import {
+  evaluateSolveBurstParticles, goalAnchor, LASSO_RAINBOW, mirrorArms, SOLVE_SPARKLE_COUNT,
+  type SolveBurstParticle,
+} from "../render/puzzles-render-geom";
+import { groupAt, paint, part } from "./parts";
+import {
+  buildBell, buildGate, buildGrapple, buildPlate, buildPushable,
+} from "./puzzle-parts";
+
+type Ground = { x: number; z: number };
+type OnStage = (x: number, y: number) => Ground;
+export type PuzzleLayer = {
+  update: (state: State, previous: State | undefined, alpha: number) => void;
+  sparkles: (state: State, reducedMotion: boolean) => SolveBurstParticle[];
+  info: () => { beams: number; lasso: boolean; stonesLit: string[]; platesOn: string[] };
+};
+const BEAM_HEIGHT = 0.75; const ROPE_KNOTS = 18; const CHIME_TICKS = 40;
+
+/** Turns a mirror so that its face joins the two directions it bends light between. */
+function mirrorYaw(orientation: PrismOrientation): number {
+  const [a, b] = mirrorArms(orientation); return Math.atan2(a.x + b.x, a.y + b.y);
+}
+
+/** Every pushable, plate, mirror, bell, post, gate and stone, drawn from live puzzle state. */
+export function createPuzzleLayer(
+  world: World, parent: Object3D, area: Area, onStage: OnStage,
+): PuzzleLayer | null {
+  const puzzles = area.puzzles; if (puzzles === undefined) return null;
+  const root = groupAt(parent, 0, 0);
+  const stand = (point: Point): Group => {
+    const { x, z } = onStage(point.x, point.y); return groupAt(root, x, z);
+  };
+  const pit = (polygon: Polygon): { at: Group; wide: number; deep: number } => {
+    const xs = polygon.map(([x]) => x); const ys = polygon.map(([, y]) => y);
+    const low = onStage(Math.min(...xs), Math.min(...ys));
+    const high = onStage(Math.max(...xs), Math.max(...ys));
+    return { at: groupAt(root, (low.x + high.x) / 2, (low.z + high.z) / 2),
+      wide: high.x - low.x, deep: high.z - low.z };
+  };
+  const pushables = (puzzles.pushables ?? []).map((def) =>
+    ({ def, group: buildPushable(root, def) }));
+  const plates = (puzzles.plates ?? []).map((def) => ({ def, plate: buildPlate(stand(def), def) }));
+  const emitters = (puzzles.emitters ?? []).map((def) => {
+    const at = stand(def); part(at, "taper", "#9c98a6", [0, 0.3, 0], [0.6, 0.6, 0.6]);
+    return { def, gem: part(at, "gem", "#ffd98a", [0, BEAM_HEIGHT, 0], [0.42, 0.56, 0.42]) };
+  });
+  const mirrors = (puzzles.mirrors ?? []).map((def) => {
+    const at = stand(def); part(at, "rod", "#8f8a94", [0, 0.12, 0], [0.8, 0.24, 0.8]);
+    const pane = groupAt(at, 0, 0);
+    part(pane, "box", "#e0b45c", [0, BEAM_HEIGHT, -0.06], [0.86, 0.94, 0.08]);
+    part(pane, "box", "#d8f2fb", [0, BEAM_HEIGHT, 0], [0.7, 0.78, 0.08], { glow: 0.45 });
+    return { def, pane };
+  });
+  const receivers = (puzzles.receivers ?? []).map((def) => {
+    const at = stand(def); part(at, "taper", "#9c98a6", [0, 0.28, 0], [0.8, 0.56, 0.8]);
+    return { def, gem: part(at, "ball", "#8be2d8", [0, BEAM_HEIGHT, 0], [0.5, 0.5, 0.5]) };
+  });
+  const bells = (puzzles.bells ?? []).map((def) => {
+    const { x, z } = onStage(def.x, def.y);
+    return { def, bell: buildBell(groupAt(root, x, z - 0.35), def) };
+  });
+  const grapples = (puzzles.grapples ?? []).map((def) =>
+    ({ def, grapple: buildGrapple(stand(def), def) }));
+  const gates = (puzzles.bridges ?? []).map((def) => {
+    const { at, wide, deep } = pit(def.polygon);
+    return { def, gate: buildGate(at, def, wide, deep) };
+  });
+  const crossings = (puzzles.steppingStones ?? []).map((def) => {
+    const { at, wide, deep } = pit(def.gapPolygon);
+    part(at, "box", "#4c4a72", [0, 0.012, 0], [wide, 0.02, deep], { cast: false });
+    const stones = def.stones.map((stone) => part(stand(stone), "rod", "#cbb8f5", [0, 0.07, 0],
+      [0.8, 0.12, 0.66], { cast: false }));
+    return { def, stones };
+  });
+  const beams: Mesh<MeshLambertMaterial>[] = [];
+  const rope = Array.from({ length: ROPE_KNOTS }, (_, i) => {
+    const color = LASSO_RAINBOW[i % LASSO_RAINBOW.length] ?? 0xfff59d;
+    return part(root, "ball", `#${color.toString(16).padStart(6, "0")}`, [0, 0, 0],
+      [0.15, 0.15, 0.15], { glow: 0.6, cast: false });
+  });
+  let info = { beams: 0, lasso: false, stonesLit: [""], platesOn: [""] };
+
+  const drawBeams = (state: State): number => {
+    const light = tracePrismBeams(area, state);
+    for (const { def, gem } of emitters) {
+      gem.material = paint(def.requiresLantern === true ? "#b98eff" : "#ffd98a",
+        light.activeEmitters.includes(def.id) ? 0.95 : 0.12);
+    }
+    for (const { def, gem } of receivers) {
+      gem.material = paint("#8be2d8", light.energizedReceivers.includes(def.id) ? 0.95 : 0.1);
+    }
+    light.segments.forEach((segment, i) => {
+      const from = onStage(segment.from.x, segment.from.y);
+      const to = onStage(segment.to.x, segment.to.y);
+      const beam = beams[i] ?? part(root, "box", "#ffd98a", [0, 0, 0], [1, 1, 1], { cast: false });
+      beams[i] = beam; beam.material = paint(segment.requiresLantern === true
+        ? "#b98eff" : "#ffd98a", 0.95);
+      beam.position.set((from.x + to.x) / 2, BEAM_HEIGHT, (from.z + to.z) / 2);
+      beam.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+      beam.scale.set(0.1, 0.1, Math.max(0.05, Math.hypot(to.x - from.x, to.z - from.z)));
+    });
+    beams.forEach((beam, i) => { beam.visible = i < light.segments.length; });
+    return light.segments.length;
+  };
+  const drawRope = (lasso: LassoArcState | undefined): void => {
+    for (const knot of rope) knot.visible = lasso !== undefined;
+    if (lasso === undefined) return;
+    const from = onStage(lasso.from.x, lasso.from.y); const to = onStage(lasso.to.x, lasso.to.y);
+    const u = Math.min(1, Math.max(0, lasso.tick / Math.max(1, lasso.duration)));
+    // Out in the first third, then it holds while it pulls or swings.
+    const reach = Math.min(1, u * 3) * (lasso.kind === "miss" ? Math.min(1, (1 - u) * 2) : 1);
+    rope.forEach((knot, i) => {
+      const t = (i / (ROPE_KNOTS - 1)) * reach;
+      knot.position.set(from.x + (to.x - from.x) * t,
+        0.85 + Math.sin(t * Math.PI) * 0.9 + t * (lasso.kind === "swing" ? 1.6 : 0),
+        from.z + (to.z - from.z) * t);
+    });
+  };
+
+  return {
+    info: () => info,
+    sparkles: (state, reducedMotion) => {
+      const solved = state.area === area.id ? state.puzzleArea?.lastSolved : undefined;
+      return solved === undefined ? [] : evaluateSolveBurstParticles(
+        goalAnchor(area, state, solved.id), state.tick - solved.tick, SOLVE_SPARKLE_COUNT,
+        reducedMotion);
+    },
+    update: (state, previous, alpha) => {
+      const live = state.puzzleArea; const platesOn: string[] = []; const stonesLit: string[] = [];
+      for (const { def, group } of pushables) {
+        const now = pushablePosition(area, state, def);
+        const last = previous === undefined ? now : pushablePosition(area, previous, def);
+        const { x, z } = onStage(last.x + (now.x - last.x) * alpha,
+          last.y + (now.y - last.y) * alpha);
+        // A sliding snowball rolls as far as it travels.
+        if (def.kind === "snowball") {
+          group.children[0]?.rotation.set(z * PLAZA_SCALE * 0.05, 0, -x * PLAZA_SCALE * 0.05);
+        }
+        group.position.set(x, 0, z);
+      }
+      for (const { def, plate } of plates) {
+        const on = isPressurePlateActive(area, state, def); plate.set(on);
+        if (on) platesOn.push(def.id);
+      }
+      for (const { def, pane } of mirrors) {
+        pane.rotation.y = mirrorYaw(mirrorOrientation(area, state, def));
+      }
+      const chime = live?.recentChime; const age = chime === undefined
+        ? CHIME_TICKS : state.tick - chime.tick;
+      for (const { def, bell } of bells) {
+        const rung = live?.fluteWheel?.bellId === def.id || Math.hypot(
+          state.player.x - def.x, state.player.y - def.y) < (def.radius ?? 130);
+        bell.set(live?.solvedBells?.includes(def.id) === true, rung && age < CHIME_TICKS
+          ? Math.sin(age * 0.5) * 0.35 * (1 - age / CHIME_TICKS) : 0);
+      }
+      const opened = (id: string): boolean => (puzzles.goals ?? []).some((goal) =>
+        goal.requireLevers?.includes(id) === true && isPuzzleSolved(world, state, goal.id));
+      for (const { def, grapple } of grapples) {
+        grapple.set(live?.pulledLevers?.includes(def.id) === true || opened(def.id));
+      }
+      for (const { def, gate } of gates) gate.visible = !isPuzzleSolved(world, state, def.opensOn);
+      for (const { def, stones } of crossings) {
+        const lit = isSteppingStoneGroupLit(world, state, def); if (lit) stonesLit.push(def.id);
+        for (const stone of stones) {
+          stone.material = paint("#cbb8f5", lit ? 0.8 : 0); stone.position.y = lit ? 0.07 : -0.05;
+        }
+      }
+      const count = drawBeams(state); drawRope(live?.lasso);
+      info = { beams: count, lasso: live?.lasso !== undefined, stonesLit, platesOn };
+    },
+  };
+}

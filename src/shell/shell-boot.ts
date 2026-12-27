@@ -1,4 +1,4 @@
-import type { Point, State, World } from "../core";
+import type { ActionFrame, Point, State, World } from "../core";
 import { createAudio } from "../platform/audio";
 import { combineInputFrames, GamepadInput } from "../platform/gamepad";
 import { preventPinchZoom } from "../platform/gestures";
@@ -56,6 +56,7 @@ export type OverworldInputDeps = {
   keyboard: Keyboard; touch: TouchInput; gamepad: GamepadInput; navFollower: NavPathFollower;
   getState: () => State; canSteer: () => boolean; isPhotoMode: () => boolean;
   onPhotoSnap: () => void; onPhotoExit: () => void; invalidate: () => void;
+  steer?: (frame: ActionFrame, state: State) => ActionFrame;
 };
 
 /** Wires canvas pointer steering, nav-path tap-to-walk, and merged keyboard/touch/gamepad input. */
@@ -86,8 +87,10 @@ export function mountOverworldInput(deps: OverworldInputDeps): {
   const releasePointer = (): void => { overworldPointer.release(); deps.navFollower.clear(); };
   const input = createInputSource(() => {
     overworldPointer.sync();
+    const frame =
+      combineInputFrames(deps.keyboard.frame(), deps.touch.sample(), deps.gamepad.frame());
     return mergeNavSteerInput(
-      combineInputFrames(deps.keyboard.frame(), deps.touch.sample(), deps.gamepad.frame()),
+      deps.steer?.(frame, deps.getState()) ?? frame,
       overworldPointer.isActive(), deps.canSteer(), deps.navFollower, deps.getState(),
     );
   });

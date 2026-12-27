@@ -13,6 +13,8 @@ import {
   fence, bench, lamp, water, board, areaBounds,
 } from './scene-kit.js';
 import {tau} from './paint.js';
+import {paintedBush, paintedPalm, sprigs} from './foliage.js';
+import {part, stand} from './clay.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -25,9 +27,6 @@ function insidePoly(poly, x, z) {
     if ((a.z > z) !== (b.z > z) && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) hit = !hit;
   }
   return hit;
-}
-function pointInWalkable(area, x, z) {
-  return insidePoly(area.walkable.map(([px, py]) => at(px, py)), x, z);
 }
 function segDist(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
@@ -140,118 +139,28 @@ function smoothPath(pts) {
   }
   return out;
 }
-function drawStyledPath(g, pts, width, style, pal, r, skipEdge = false) {
-  const edge = pal.edge ?? '#b89a72', fill = pal.fill ?? '#efd9b5', center = pal.center ?? '#fbf0d8';
-  if (!skipEdge) drawStroke(g, pts, width + .6, edge, .6);
-  drawStroke(g, pts, width, fill, 1);
-  if (style === 'snow') drawStroke(g, pts, width * .5, center, .72);
-  else if (style === 'stone' || style === 'cobble' || style === 'pebble') drawStroke(g, pts, width * .55, center, .2);
-  else drawStroke(g, pts, width * .52, center, style === 'dirt' ? .42 : .28);
-
-  for (let s = 0; s < pts.length - 1; s++) {
-    const [ax, az] = pts[s], [bx, bz] = pts[s + 1];
-    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-    if (len < .05) continue;
-    const ux = dx / len, uz = dz / len, px = -uz, pz = ux, rot = Math.atan2(dz, dx);
-    if (style === 'snow') {
-      for (let d = .15; d < len; d += .5) {
-        const side = (Math.floor(d / .5) % 2 ? 1 : -1) * width * .15;
-        drawDab(g, ax + ux * d + px * side, az + uz * d + pz * side, .12, .07, rot, '#b7c8d6', .5);
-      }
-      for (let d = 0; d < len; d += .32) {
-        drawDab(g, ax + ux * d + px * (r() - .5) * width * .8, az + uz * d + pz * (r() - .5) * width * .8, .035, .02, rot, r() < .5 ? '#ffffff' : '#dbe6ee', .8);
-      }
-      continue;
-    }
-    if (style === 'sand') {
-      for (let d = .2; d < len; d += .44) {
-        const off = (r() - .5) * width * .72;
-        drawDab(g, ax + ux * d + px * off, az + uz * d + pz * off, .16, .035, rot + (r() - .5) * .5, r() < .5 ? '#e6cb9d' : '#fff3da', .55);
-        if (r() < .16) drawDab(g, ax + ux * d + px * (r() - .5) * width * .8, az + uz * d + pz * (r() - .5) * width * .8, .055, .045, r(), r() < .5 ? '#ffd9d0' : '#fff8e8', .85);
-      }
-      continue;
-    }
-    if (style === 'grass') {
-      for (let d = .1; d < len; d += .3) {
-        const side = (r() < .5 ? -1 : 1) * (width * .5 + .12 + r() * .22);
-        const cx = ax + ux * d + px * side, cz = az + uz * d + pz * side;
-        drawStroke(g, [[cx, cz], [cx + (r() - .5) * .1, cz - .16 - r() * .1]], .035, r() < .5 ? '#7fa35c' : '#9eb86d', .7);
-        if (r() < .16) drawDab(g, ax + ux * d + px * (r() - .5) * width * .7, az + uz * d + pz * (r() - .5) * width * .7, .05, .04, 0, '#fff6db', .75);
-      }
-      continue;
-    }
-    if (style === 'leaf') {
-      for (let d = .18; d < len; d += .34) {
-        const side = (r() - .5) * width * .95;
-        const col = ['#c58f54', '#d6ab63', '#8fae66', '#b47848', '#e0bd7a'][Math.floor(r() * 5)];
-        drawDab(g, ax + ux * d + px * side, az + uz * d + pz * side, .09, .045, r() * tau, col, .55);
-      }
-      continue;
-    }
-    if (style === 'stone' || style === 'cobble' || style === 'pebble') {
-      const palette = pal.stones ?? ['#e6cfae', '#d9be98', '#f0debf', '#cdb18d', '#e2c7a6'];
-      const step = style === 'pebble' ? .24 : .43;
-      const half = width * .38;
-      const rowW = style === 'pebble' ? .15 : .26;
-      let row = 0;
-      for (let d = .12; d < len; d += step, row++) {
-        for (let off = -half; off <= half; off += rowW) {
-          const o = off + (row % 2) * rowW * .5 + (r() - .5) * .05;
-          const cx = ax + ux * d - uz * o + (r() - .5) * .05, cz = az + uz * d + ux * o + (r() - .5) * .05;
-          const s = style === 'pebble' ? .055 + r() * .03 : .12 + r() * .05;
-          drawDab(g, cx, cz, s * 1.15, s * .78, rot + (r() - .5) * .3, palette[Math.floor(r() * palette.length)], .82);
-        }
-      }
-      continue;
-    }
-    // dirt and unknown: pebbles, wheel marks, soft cracks
-    for (let d = .15; d < len; d += .36) {
-      if (r() < .5) {
-        const off = (r() - .5) * width * .72;
-        drawDab(g, ax + ux * d + px * off, az + uz * d + pz * off, .045 + r() * .03, .03 + r() * .02, r() * tau, r() < .5 ? '#d9bb92' : '#fff2d8', .75);
-      }
-      if (r() < .2) drawDab(g, ax + ux * d + px * (r() - .5) * width * .9, az + uz * d + pz * (r() - .5) * width * .9, .28, .05, rot + (r() - .5) * .32, '#d2b183', .35);
-      if (r() < .24) {
-        const side = (r() < .5 ? -1 : 1) * (width * .5 + .14 + r() * .16);
-        const cx = ax + ux * d + px * side, cz = az + uz * d + pz * side;
-        drawStroke(g, [[cx, cz], [cx + (r() - .5) * .08, cz - .14]], .03, '#89aa62', .65);
-      }
-    }
-  }
-}
 function groundPaint(scene, model, spec = {}) {
   const b = model.bounds, pad = 1.4;
   const minX = b.minX - pad, maxX = b.maxX + pad, minZ = b.minZ - pad, maxZ = b.maxZ + pad;
   const w = maxX - minX, d = maxZ - minZ;
-  const scale = Math.min(44, 1024 / w, 1024 / d);
+  const scale = Math.min(64, 2048 / w, 2048 / d);
   const W = Math.max(64, Math.round(w * scale)), H = Math.max(64, Math.round(d * scale));
-  const mottle = spec.mottle ?? ['#ffffff18', '#6b8f5220'];
   const specks = spec.specks ?? [];
   const pathPal = spec.path ?? {};
   const style = spec.style ?? 'dirt';
   const routes = (spec.routes ?? []).map(r => Array.isArray(r) ? {pts: r} : r);
   const seed = spec.seed ?? 1;
+  if (routes.length) scene.userData.land.setPaths(routes.map(route => ({pts: smoothPath(route.pts), width: (route.width ?? spec.width ?? 1.05) + .35})), {
+    fill: pathPal.fill ?? '#efd9b5', light: pathPal.center ?? '#fbf0d8', edge: pathPal.edge ?? '#b89a72',
+    kind: ['stone', 'cobble', 'pebble'].includes(style) ? 'cobble' : style === 'snow' ? 'snow' : 'plain',
+  });
   const tex = canvas(W, H, g => {
     const sx = W / w, sy = H / d;
     g.setTransform(sx, 0, 0, sy, -minX * sx, -minZ * sy);
     const r = rng(seed * 17 + 5);
-    // Soft watercolour patches across the walkable floor.
-    for (let i = 0; i < 160; i++) {
-      const x = minX + r() * w, z = minZ + r() * d;
-      if (!insidePoly(model.walkPoly, x, z)) continue;
-      drawDab(g, x, z, .6 + r() * 2.4, .4 + r() * 1.5, r() * tau, mottle[Math.floor(r() * mottle.length)], .55);
-    }
     // Custom flat markings (sports lines, creeks, hopscotch, pebbles).
     if (spec.draw) spec.draw({g, r, dab: (x, z, rx, rz, rot, color, alpha) => drawDab(g, x, z, rx, rz, rot, color, alpha),
       stroke: (pts, width, color, alpha) => drawStroke(g, pts, width, color, alpha)});
-    for (const route of routes) {
-      const w = route.width ?? spec.width ?? 1.05, pal = {...pathPal, ...(route.pal ?? {})};
-      drawStroke(g, smoothPath(route.pts), w + .6, pal.edge ?? '#b89a72', .6);
-    }
-    for (const route of routes) {
-      drawStyledPath(g, smoothPath(route.pts), route.width ?? spec.width ?? 1.05, route.style ?? style,
-        {...pathPal, ...(route.pal ?? {})}, r, true);
-    }
     // Sparse flat ground speckles and tiny blossoms.
     if (specks.length) {
       const count = spec.speckCount ?? 160;
@@ -368,6 +277,7 @@ function northBelt(scene, model, opts = {}) {
       const x = b.minX - margin + i * step + (r() - .5) * 1.4;
       const z = zBase - (i % 3) * 1.5 - r() * 1.8;
       const size = row ? 1.12 + r() * .24 : .92 + r() * .2;
+      if (insideSolid(model, x, z)) continue;
       if (pines || (row === 1 && i % 3 === 1) || i % 6 === 4) pine(scene, x, z, size + .08);
       else tree(scene, x, z, size, pinkEvery > 0 && i % pinkEvery === 0, r() * 5);
     }
@@ -477,34 +387,6 @@ function postedSign(scene, text, x, y, z, ry = 0, o = {}) {
     }
   }
 }
-function perimeterLamps(scene, model, opts = {}) {
-  const {count = 4, seed = 3, h = 2.75, color = 0x4d5566} = opts;
-  const poly = model.walkPoly, b = model.bounds;
-  const edges = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], c = poly[(i + 1) % poly.length];
-    const len = Math.hypot(c.x - a.x, c.z - a.z);
-    if (len > 1.2 && len < 15) edges.push({a, c, len});
-  }
-  const r = rng(seed * 23 + 1);
-  const placed = [];
-  let tries = 0;
-  while (placed.length < count && tries < count * 18 && edges.length) {
-    tries++;
-    const e = edges[Math.floor(r() * edges.length)];
-    const u = .12 + r() * .76;
-    const dx = e.c.x - e.a.x, dz = e.c.z - e.a.z, ux = dx / e.len, uz = dz / e.len;
-    let nx = uz, nz = -ux;
-    const mx = e.a.x + dx * u, mz = e.a.z + dz * u;
-    if ((mx - b.cx) * nx + (mz - b.cz) * nz < 0) { nx = -nx; nz = -nz; }
-    const px = mx + nx * (1.15 + r() * .35), pz = mz + nz * (1.15 + r() * .35);
-    if (!clearOf(model, px, pz, .35)) continue;
-    if (placed.some(p => Math.hypot(p.x - px, p.z - pz) < 5)) continue;
-    lampPost(scene, px, pz, h, color);
-    placed.push({x: px, z: pz});
-  }
-  return placed;
-}
 function addGates(scene, model, opts = {}) {
   const built = [];
   for (const t of model.triggers) if (exitGate(scene, model, t, opts)) built.push(t);
@@ -514,44 +396,6 @@ function addGates(scene, model, opts = {}) {
 // ---------------------------------------------------------------------------
 // Layered natural props: palms, willows, oaks, boulders, logs, reeds, ferns.
 // ---------------------------------------------------------------------------
-function palm(scene, x, z, s = 1, seed = 0) {
-  const r = rng(seed * 11 + 7);
-  const lean = .3 * s;
-  const h = 3.45 * s;
-  // Smooth ringed trunk instead of visibly stepped segments.
-  rod(scene, 0x9a7559, x + lean * .28, h / 2, z, .2 * s, h, .3 * s);
-  for (let i = 0; i < 6; i++) {
-    const f = (i + .6) / 7, y = f * h - .1 * s;
-    const ring = new T.Mesh(new T.TorusGeometry((.29 - f * .08) * s, .035 * s, 5, 14), mat(i % 2 ? 0xb08a66 : 0x8a674d));
-    ring.rotation.x = Math.PI / 2; ring.position.set(x + lean * .28, y, z); scene.add(ring);
-  }
-  const topX = x + lean * .28, topY = h + .12 * s, topZ = z;
-  const greens = [0x5f9c67, 0x73ad70, 0x88bf7c, 0x6ca46b];
-  // Layered crown mass anchors every frond to the trunk.
-  for (const [ox, oy, oz, rr] of [[0, 0, 0, .46], [.26, .1, .1, .34], [-.24, .08, -.08, .34], [.05, .22, -.2, .3], [-.08, .18, .22, .3]]) {
-    ball(scene, greens[Math.abs(Math.round(ox * 10)) % 4], topX + ox * s, topY + oy * s, topZ + oz * s, rr * s, rr * .74 * s, rr * s);
-  }
-  const fronds = 9;
-  for (let i = 0; i < fronds; i++) {
-    const a = i * tau / fronds + r() * .12;
-    const dirX = Math.cos(a), dirZ = Math.sin(a), ry = Math.atan2(dirX, dirZ);
-    const frondLen = 1.85 * s, tipX = topX + dirX * frondLen, tipZ = topZ + dirZ * frondLen;
-    rod(scene, 0x8aab72, topX + dirX * frondLen * .2, topY + .08 * s, topZ + dirZ * frondLen * .2, .028 * s, frondLen * .55, .035 * s, false, {ry, rx: 1.08});
-    for (let k = 0; k < 4; k++) {
-      const dist = (.26 + k * .38) * s;
-      const droop = (k * k) * .072 * s;
-      const px = topX + dirX * dist, pz = topZ + dirZ * dist;
-      const py = topY + .17 * s - droop;
-      soft(scene, greens[(i + k) % 4], px, py, pz, (.42 - k * .045) * s, .09 * s, (.54 - k * .02) * s, .07, ry, true, -(.16 + k * .09));
-    }
-    ball(scene, greens[i % 4], tipX, topY + .17 * s - 1.05 * s + .05 * s, tipZ, .2 * s, .12 * s, .2 * s, false);
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = i * 2.1 + .4;
-    ball(scene, 0x9b6c4d, topX + Math.cos(a) * .2 * s, topY - .16 * s, topZ + Math.sin(a) * .2 * s, .16 * s, .17 * s, .16 * s);
-  }
-  shadow(scene, x, z, 2.4 * s, 2.0 * s);
-}
 function willow(scene, x, z, s = 1, yaw = 0) {
   tree(scene, x, z, s, false, yaw);
   const r = rng(Math.round(x * 19 + z * 7) + 5);
@@ -567,14 +411,6 @@ function willow(scene, x, z, s = 1, yaw = 0) {
 }
 function greatTree(scene, x, z, s = 1.5, opts = {}) {
   tree(scene, x, z, s, opts.pink ?? false, opts.yaw ?? .6);
-  const r = rng(opts.seed ?? 5);
-  const greens = [0x679b5a, 0x7fb168, 0x95c47d, 0x5c8d55];
-  for (let i = 0; i < 8; i++) {
-    const a = i * tau / 8 + r() * .3, d = (1.15 + r() * .55) * s;
-    const y = (3.15 + r() * .95) * s;
-    const rad = (.48 + r() * .28) * s;
-    ball(scene, greens[i % 4], x + Math.cos(a) * d, y, z + Math.sin(a) * d * .85, rad, rad * .82, rad);
-  }
   if (opts.lantern) {
     rod(scene, 0x7b5942, x + .75 * s, 2.5 * s, z + .75 * s, .04 * s, 1.1 * s, .05 * s, false, {rz: -.55});
     ball(scene, 0xffe2a2, x + 1.05 * s, 2.15 * s, z + .75 * s, .15 * s, .2 * s, .15 * s, false);
@@ -670,14 +506,20 @@ function pinesInFp(scene, fp, seed = 1, opts = {}) {
     }
   });
 }
+// Waymark: flat river stones balanced by hand, each a little askew.
 function cairn(scene, fp, seed = 1) {
-  const r = rng(seed * 3 + 7);
-  const base = .62 + r() * .12;
-  for (let i = 0; i < 4; i++) {
-    const s = base * (1 - i * .19);
-    ball(scene, [0xbcb4a6, 0xaba69c, 0xc9c2b6][i % 3], fp.cx + (r() - .5) * .1, .2 + i * .32 * base, fp.cz + (r() - .5) * .1, s, s * .55, s * .82);
-    if (i < 3) soft(scene, 0xf7fbff, fp.cx, .34 + i * .32 * base, fp.cz, s * .8, .07, s * .62, .04, 0, false);
-  }
+  const snow = !!scene.userData.snow, turn = seed % 3;
+  if (!snow) sprigs(scene, [0, 1, 2, 3].map(i => ({x: fp.cx + Math.sin(i * 1.4 - 2) * .56, y: 0, z: fp.cz + .2 + Math.cos(i * 1.4 - 2) * .4, s: .26, n: i * 2 + seed})));
+  stand(scene, `cairn${turn}${snow}`, () => {
+    const parts = []; let y = 0;
+    [[.62, .3, 0xb7aa9d], [.5, .24, 0xcbbfae], [.4, .27, 0xa9a3a0], [.27, .2, 0xd6c8b2], [.15, .15, 0xb79f92]].forEach(([w, h, color], i) => {
+      const at = [Math.sin(i * 2.3 + turn) * .07, y + h / 2, Math.cos(i * 1.9 + turn) * .05];
+      parts.push(part('box', color, at, [w * 2, h, w * 1.6], {turn: [Math.sin(i * 3 + turn) * .07, i * 1.1 + turn, Math.cos(i * 2 + turn) * .08], round: h * .48, blend: .016}));
+      if (snow && i > 2) parts.push(part('ball', 0xf4f8fb, [at[0], y + h, at[2]], [w * .8, .05, w * .66], {blend: .03}));
+      y += h * .93;
+    });
+    return parts;
+  }, {x: fp.cx, y: -.03, z: fp.cz, yaw: seed, s: .8, cell: .026});
 }
 function fernClump(scene, fp, seed = 1) {
   const pts = samplesInFp(fp, .8, seed, {jitter: .4});
@@ -719,7 +561,7 @@ function flowerBox(scene, x, z, w = 1.7, d = .62, seed = 1, ry = 0, colors) {
   const n = Math.max(1, Math.round(w / .55));
   for (let i = 0; i < n; i++) {
     const off = n === 1 ? 0 : (i / (n - 1) - .5) * (w - .45);
-    flowerPatch(scene, x + Math.cos(ry) * off, z - Math.sin(ry) * off, .4, 5, seed + i * 2);
+    flowerPatch(scene, x + Math.cos(ry) * off, z - Math.sin(ry) * off, Math.min(.24, d * .4), 7, seed + i * 2, .5);
   }
   if (colors) for (let i = 0; i < 4; i++) ball(scene, colors[i % colors.length], x + (i % 2 ? .2 : -.2), .56, z + (i < 2 ? .08 : -.08), .06, false);
 }
@@ -747,7 +589,7 @@ function produceStall(scene, x, z, opts = {}) {
     soft(scene, 0xb8875c, bx, 1.2, z + .32, .46, .14, .55, .07, 0, false);
     for (let j = 0; j < 3; j++) ball(scene, goods[(k + j) % goods.length], bx - .12 + j * .12, 1.36 + (j % 2) * .07, z + .32, .12, .12, .12, false);
   }
-  postedSign(scene, label, x, 2.2, z - .42, 0, {w: 1.55, h: .46, bg, paper: '#fff1cc', ink: '#5b3530', post: false, cast: false});
+  postedSign(scene, label, x, 3.36, z + .5, 0, {w: 1.9, h: .6, bg, paper: '#fff1cc', ink: '#5b3530', post: false, cast: false});
   crate(scene, x + 1.35, 0, z + .25, .52, 0xb98a60);
   ball(scene, goods[0], x + 1.35, .64, z + .25, .15, false);
   crate(scene, x - 1.38, 0, z - .05, .44, 0xc79a6c);
@@ -777,7 +619,6 @@ function parkWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'dirt',
     path: {edge: '#cfb083', fill: '#f2dcb7', center: '#fbeed4', stones: ['#e6c9a1', '#d8b78d', '#f8ead0', '#cbb08a']},
-    mottle: ['#f8f1d6', '#c8dc92', '#b4cc7f', '#dce6a7', '#a9c174'],
     specks: ['#ff9fb1', '#fff5d8', '#ffd263', '#c9a8ef', '#8fbf7a'], speckCount: 180,
     routes: [
       [[-13.8, 5.9], [-15.6, 5.2], [-17.2, 7.1], [-18.4, 9.2]],
@@ -870,11 +711,9 @@ function parkWorld(scene, area) {
     soft(scene, 0x8a5e4a, x + 1.3, 4.72, front - 1.45, .5, 1.25, .5, .08);
     soft(scene, 0xd9c4a5, x + 1.3, 5.38, front - 1.45, .66, .14, .66, .06, 0, false);
     // Leafy topiary hugging the roof; small sprigs rather than balloon masses.
-    const greens = [0x679b5a, 0x7fb168, 0x95c47d, 0x5c8d55];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 11; i++) {
       const a = i * 2.4 + .3, rr = 1.55 + (i % 3) * .38;
-      const px = x - 1.15 + Math.cos(a) * rr * .65, py = 4.15 + (i % 4) * .28, pz = z - .85 + Math.sin(a) * rr * .42;
-      ball(scene, greens[i % 4], px, py, pz, .55 + (i % 2) * .16, .46, .52);
+      paintedBush(scene, x - 1.15 + Math.cos(a) * rr * .8, z - .95 + Math.sin(a) * rr * .42, .95 + (i % 3) * .22).position.y = 3.95 + (i % 4) * .3;
     }
     for (let i = 0; i < 5; i++) {
       const px = x - 2.6 + i * 1.15;
@@ -995,7 +834,6 @@ function laneWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'cobble', width: 1.35,
     path: {edge: '#c9a679', fill: '#efd6b1', center: '#f8e8ca', stones: ['#e8cba3', '#dfc096', '#f4dfbf', '#d3b28a', '#ecd4b5']},
-    mottle: ['#d8e6a3', '#c4d78c', '#e7e3b2', '#b7cc82', '#f4e6c2'],
     specks: ['#ff9fb0', '#fff4d8', '#ffd263', '#c7a6ee', '#8db970'], speckCount: 260,
     routes: [
       [[-22.4, -3.6], [-18, -2.6], [-13, -2.2], [-8, -2.0], [-2.5, -1.0], [4, -1.4], [9.5, -2.1], [15.5, -1.0], [23, -1.2], [31, -1.0], [39.3, -1.4], [42.2, -1.3]],
@@ -1066,66 +904,28 @@ function laneWorld(scene, area) {
 }
 
 function crossingWorld(scene, area) {
-  const theme = {...themeFor('lane'), floor: 'planks', palette: ['#d9b485', '#cfa776', '#e3c090', '#9c7352'], tile: 9, outer: 0x8fd3d9, baseColor: 0x8acdd3, edge: 0xb28c62};
-  const base = buildRoom(scene, area, {walls: false, theme});
+  // Stream and bridge traced from the painted map, as fractions of its size.
+  const trace = ([u, v]) => at(u * area.width, v * area.height), line = pts => pts.map(p => { const q = trace(p); return [q.x, q.z]; });
+  const theme = themeFor('lane');
+  const stream = [[.45, -7], [.62, -.8], [.63, .04], [.605, .13], [.595, .18], [.555, .25], [.53, .31], [.5, .42], [.455, .54], [.43, .62], [.385, .71], [.335, .8], [.3, .88], [.255, .965], [.18, 1.8], [-.2, 7],
+    [.2, 7], [.46, 1.8], [.495, .965], [.525, .88], [.545, .8], [.57, .73], [.595, .65], [.625, .53], [.655, .42], [.66, .37], [.68, .31], [.705, .25], [.725, .11], [.72, -.1], [.74, -.8], [.6, -7]].map(trace);
+  const base = buildRoom(scene, area, {walls: false, theme, sea: stream, banks: true});
   const npc = placeNpcs(scene, area);
   const {bounds} = base;
   const model = modelFor(area);
+  model.solid.push(stream);
   const seed = 28;
   groundPaint(scene, model, {
-    seed, style: 'stone', width: 1.25,
-    path: {edge: '#a9855f', fill: '#c9a878', center: '#e0c59b', stones: ['#d6b78c', '#c19a6d', '#e7cda5', '#b48d63']},
-    mottle: ['#f0dfbd', '#c9d99c', '#d5e3ae', '#b9cf96', '#e9d8b6'],
-    specks: ['#fff4d8', '#ffd263', '#ff9fb0', '#9ed5d8', '#8fbf7a'], speckCount: 200,
-    draw({g, r, dab}) {
-      // Lily pads and ripples on the water around the boardwalk.
-      for (let i = 0; i < 34; i++) {
-        const a = r() * tau, rad = .45 + r() * .55;
-        const x = bounds.cx + Math.cos(a) * bounds.w * .62 * rad, z = bounds.cz + Math.sin(a) * bounds.d * .75 * rad;
-        if (insidePoly(model.walkPoly, x, z)) continue;
-        dab(x, z, .3 + r() * .25, .16 + r() * .1, r() * tau, i % 3 ? '#76b7a6' : '#8fcdbb', .7);
-      }
-    },
+    seed, style: 'dirt', width: 2.3,
+    path: {edge: '#b98a5c', fill: '#e6c49a', center: '#f3dcb8'},
+    specks: ['#fff4d8', '#ffd263', '#ff9fb0', '#8fbf7a'], speckCount: 120,
     routes: [
-      [[-22.4, -5.6], [-18.5, -4.6], [-13, -4.8], [-8, -3.5], [-4, -1.0], [-.6, 1.5], [2.2, -1.1], [5.2, -2.3], [10, -2.7], [15, -2.4], [20, -1.6], [23.2, -1.4], [30, -1.6], [36.5, -1.0], [39.3, -0.8], [42.2, -0.8]],
-      [[5.2, -2.3], [6.2, -5.6]],
-      [[-4, -1.0], [-5.2, 1.8], [-5.4, 4.0]],
-      [[23.2, -1.4], [20, 1.5], [14, 3.5], [6, 4.6]],
+      line([[-.03, .38], [.07, .32], [.15, .29], [.22, .28], [.285, .31], [.34, .35], [.4, .41], [.455, .435]]),
+      line([[.64, .565], [.715, .64], [.785, .67], [.84, .66], [.9, .615], [.985, .545], [1.04, .53]]),
     ],
   });
-  // Mid-river islands and banks outside the boardwalk.
-  for (let i = 0; i < 4; i++) {
-    const a = i * tau / 4 + .5;
-    const x = bounds.cx + Math.cos(a) * bounds.w * .38, z = bounds.cz + Math.sin(a) * bounds.d * .34;
-    if (!clearOf(model, x, z, 1.8)) continue;
-    soft(scene, 0xb8cf90, x, -.1, z, 5.2 + (i % 2), .42, 3.4, .8, a, false);
-    rock(scene, x - 1.2, z + .4, .62, 0xbcb09e);
-    flowerPatch(scene, x + 1.0, z - .3, .75, 8, seed + i);
-    if (tallOk(model, x, z, .55)) willow(scene, x, z, 1.05 + (i % 2) * .12, i);
-    else bush(scene, x + .4, z - .3, .95, false, true);
-  }
-  // Rails along the boardwalk edge, keeping real door gaps and bench space open.
-  const pts = model.walkPoly;
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], c = pts[(i + 1) % pts.length];
-    const dx = c.x - a.x, dz = c.z - a.z, len = Math.hypot(dx, dz);
-    if (len > 12 || len < .8) continue;
-    const midx = (a.x + c.x) / 2, midz = (a.z + c.z) / 2;
-    const nearDoor = model.triggers.some(t => Math.hypot(t.cx - midx, t.cz - midz) < 3.2);
-    const nearKeep = model.interactPts.some(p => Math.hypot(p.x - midx, p.z - midz) < 1.8);
-    if (nearDoor || nearKeep) continue;
-    const ry = Math.atan2(dx, dz);
-    const n = Math.max(2, Math.round(len / 1.9));
-    for (let k = 0; k <= n; k++) {
-      const t = k / n, px = a.x + dx * t, pz = a.z + dz * t;
-      soft(scene, 0x8e664c, px, .52, pz, .14, 1.04, .14, .045, ry, false);
-      soft(scene, 0xb98e68, px, 1.08, pz, .18, .11, .18, .05, ry, false);
-      if (k % 3 === 1) ball(scene, 0xffe2a2, px, 1.24, pz, .11, .14, .11, false);
-    }
-    soft(scene, 0x9f7657, midx, .95, midz, .11, .1, len, .04, ry, false);
-    soft(scene, 0x9f7657, midx, .55, midz, .075, .075, len, .03, ry, false);
-    if (len > 3) soft(scene, 0x8a6448, midx, .75, midz, .05, .42, len - .5, .025, ry, false);
-  }
+  const deck = line([[.445, .43], [.53, .445], [.585, .49], [.65, .575]]);
+  footbridge(scene, smoothPath(deck), 2.9);
   for (const e of model.props) {
     const fp = e.fp; if (!fp) continue;
     const id = e.id;
@@ -1135,15 +935,9 @@ function crossingWorld(scene, area) {
       fernClump(scene, fp, seed + 5);
     } else if (id.includes('fence')) fenceFootprint(scene, fp, 0xf3e2be);
   }
-  // North grassy bank with willows, distant trees and flowers.
-  const bankZ = bounds.minZ - 11.5;
-  soft(scene, 0xb4cc87, bounds.cx, -.2, bankZ, bounds.w + 20, .5, 9.5, .9, 0, false);
-  for (let i = 0; i < Math.ceil((bounds.w + 12) / 5.2); i++) {
-    const x = bounds.minX - 6 + i * 5.2;
-    const z = bankZ - .8 - (i % 3) * 1.1;
-    if (i % 2 === 0) willow(scene, x, z, 1.0 + (i % 3) * .08, i);
-    else bush(scene, x, z, 1.0 + (i % 2) * .18, false, true);
-    if (i % 2 === 0) flowerPatch(scene, x + 1.2, z + .9, .7, 7, seed + i);
+  for (const [u, v, s] of [[.5, .1, 1.15], [.76, .06, 1.25], [.36, .02, 1.05], [.9, .1, 1.1]]) {
+    const p = trace([u, v]), spot = findOutside(model, p.x, p.z, 0, -1, .8, .6);
+    if (spot) willow(scene, spot.x, spot.z, s, u * 9);
   }
   for (let i = 0; i < 8; i++) {
     const x = bounds.minX + 2 + i * (bounds.w / 9), z = bounds.minZ - 2.6;
@@ -1162,6 +956,25 @@ function crossingWorld(scene, area) {
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
 
+// Planks follow the walked line at foot level; posts and rope rails stand beside it.
+function footbridge(scene, pts, width) {
+  const step = .34, posts = [[], []]; let carry = 0, k = 0;
+  for (let s = 0; s + 1 < pts.length; s++) {
+    const [ax, az] = pts[s], [bx, bz] = pts[s + 1], len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, ry = Math.atan2(ux, uz);
+    for (let d = carry; d < len; d += step, k++) {
+      const x = ax + ux * d, z = az + uz * d;
+      soft(scene, [0xb98a5e, 0xc79a6c, 0xad7f55, 0xd0a676][(k * 7) % 4], x, -.03, z, width + ((k * 5) % 3) * .08, .12, step - .035, .03, ry);
+      if (k % 6 === 0) [-1, 1].forEach((side, i) => posts[i].push([x + uz * side * width / 2, z - ux * side * width / 2]));
+      carry = d + step - len;
+    }
+  }
+  for (const row of posts) row.forEach(([x, z], i) => {
+    rod(scene, 0x8a6248, x, .35, z, .085, 1.5, .105); ball(scene, 0xe6c58f, x, 1.13, z, .12, .08, .12);
+    if (!i) return;
+    const [px, pz] = row[i - 1], len = Math.hypot(x - px, z - pz), ry = Math.atan2(x - px, z - pz);
+    for (const y of [.52, .92]) soft(scene, 0xa87d58, (x + px) / 2, y, (z + pz) / 2, .08, .09, len, .035, ry);
+  });
+}
 function playgroundWorld(scene, area) {
   const theme = themeFor('park');
   const base = buildRoom(scene, area, {walls: false, theme});
@@ -1172,7 +985,6 @@ function playgroundWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'dirt', width: 1.25,
     path: {edge: '#d2b183', fill: '#f1d7aa', center: '#fbe7c4', stones: ['#e8caa0', '#d9b88c', '#f9e6c8', '#ceaf86']},
-    mottle: ['#cde192', '#b9d07f', '#dbe8a8', '#e9e0b6', '#f4dcb8'],
     specks: ['#ff9fb0', '#fff4d8', '#ffd263', '#c7a6ee', '#86b978'], speckCount: 190,
     draw({g, r, dab, stroke}) {
       // Painted hopscotch and chalk games inside the open lawn.
@@ -1201,36 +1013,6 @@ function playgroundWorld(scene, area) {
       [[-2.0, 3.2], [-5.4, 5.0], [-8.4, 6.4]],
     ],
   });
-  const placeEquipment = (x0, z0, dx, dz, rad) => findOutside(model, x0, z0, dx, dz, 1.5, rad);
-  // Swing set on the northern lawn, clear of every walk lane.
-  const sw = placeEquipment(-9.8, bounds.minZ + .1, 0, -1, 2.6);
-  if (sw) {
-    swingSet(scene, sw.x, sw.z, 0);
-    const p = {x: sw.x, z: sw.z + 1.5};
-    soft(scene, 0xf3dfb9, p.x, .035, p.z, 5.1, .06, 1.5, .3, 0, false);
-  }
-  const sl = placeEquipment(4.6, bounds.minZ + .1, 0, -1, 2.0);
-  if (sl) {
-    slide(scene, sl.x, sl.z + .2, 0);
-    soft(scene, 0xf3dfb9, sl.x, .034, sl.z + 1.2, 2.2, .06, 2.6, .3, 0, false);
-  }
-  // Sandbox with timber kerb, toys and a little flag.
-  const sb = placeEquipment(-2.6, bounds.minZ + .1, 0, -1, 2.6);
-  if (sb) {
-    const sx = sb.x, sz = sb.z - .6;
-    soft(scene, 0xf0d49f, sx, .08, sz, 4.4, .13, 3.1, .22, 0, false);
-    for (const s of [-1, 1]) { soft(scene, 0xbd8f63, sx + s * 2.22, .24, sz, .2, .36, 3.2, .06, 0, false); soft(scene, 0xbd8f63, sx, .24, sz + s * 1.58, 4.45, .36, .2, .06, 0, false); }
-    for (const s of [-1, 1]) for (const t of [-1, 1]) ball(scene, 0xd9b286, sx + s * 2.22, .46, sz + t * 1.58, .14, .14, .14, false);
-    ball(scene, 0xf18d79, sx - .75, .34, sz + .2, .27);
-    soft(scene, 0x86b8c9, sx + .6, .26, sz - .3, .72, .28, .44, .07);
-    rod(scene, 0xe7cfa5, sx + 1.2, .42, sz + .45, .03, .9, .04, false, {rz: .6});
-    ball(scene, 0xffd263, sx + .18, .25, sz + .65, .13);
-    rod(scene, 0x8f6a50, sx - 1.7, .58, sz - 1.1, .03, 1.1, .04);
-    soft(scene, 0xf6a5b5, sx - 1.38, 1.03, sz - 1.1, .45, .26, .04, .03, 0, false);
-    // low sand mound and a pail.
-    ball(scene, 0xf5dfb2, sx - 1.3, .14, sz - .4, 1.1, .24, .8, false);
-    rod(scene, 0xe98776, sx + 1.2, .22, sz - .8, .18, .36, .15);
-  }
   // Low benches outside the southern edge, flanking the spawn gate.
   for (const [bx, bz, dx, dz] of [[-10.8, 8.2, 0, 1], [4.4, 9.0, .2, 1]]) {
     const p = findOutside(model, bx, bz, dx, dz, 1.1, 1.0);
@@ -1256,40 +1038,6 @@ function playgroundWorld(scene, area) {
   warmLight(scene, bounds.cx, bounds.cz, {intensity: 2.2, distance: 20, y: 3.4});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
-function swingSet(scene, x, z, ry = 0) {
-  const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-  const add = (c, px, py, pz, w, h, d, rx = 0, rz = 0, r = .08) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)); m.position.set(px, py, pz); m.rotation.set(rx, 0, rz);
-    m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
-  };
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(0x6fa6a3, sx * 2.2 + sz * .45, 1.05, sz * .46, .12, 2.35, .12, 0, sz * .16);
-  add(0xf1c56e, 0, 2.2, 0, 5.15, .14, .17, 0, 0, .06);
-  for (const sx of [-1, .25]) {
-    for (const side of [-1, 1]) add(0xe7e2d7, sx + side * .3, 1.32, 0, .035, 1.65, .035, 0, 0, .02);
-    add(0xe98776, sx, .5, 0, .82, .11, .38, 0, 0, .05);
-    add(0xf6c4b8, sx, .57, 0, .76, .05, .33, 0, 0, .02);
-  }
-  shadow(scene, x, z, 6, 2.2, .024);
-}
-function slide(scene, x, z, ry = 0) {
-  const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-  const add = (c, px, py, pz, w, h, d, rx = 0, rz = 0, r = .07) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c)); m.position.set(px, py, pz); m.rotation.set(rx, 0, rz);
-    m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
-  };
-  add(0x9e7b5d, 0, .65, -1, 1.5, 1.3, 1.5);
-  add(0xb98e68, 0, .08, -1, 1.8, .18, 1.8);
-  add(0xc79d72, 0, 1.38, -1, 1.55, .12, 1.55);
-  add(0x6fa6a3, 0, 2.12, -1, 1.72, .16, 1.72, 0, 0, .08);
-  add(0xf2c766, 0, 1.14, .26, .92, .12, 2.3, .55);
-  for (const sx of [-.64, .64]) {
-    add(0xe78372, sx, 1.98, -1, .12, .95, .12, 0, 0, .05);
-    add(0xf6d6a6, sx, 2.34, -1, .16, .12, .16, 0, 0, .04);
-  }
-  add(0x6fa6a3, 0, 2.42, -1, 1.5, .13, .13, 0, 0, .06);
-  for (let k = 0; k < 4; k++) add(0xc79d72, 0, 1.72 + k * .28, -1.76, .95, .07, .07, 0, 0, .02);
-  shadow(scene, x, z, 2.8, 3.4, .024);
-}
 
 function fieldWorld(scene, area) {
   const theme = themeFor('field');
@@ -1306,7 +1054,6 @@ function fieldWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'grass', width: 1.35,
     path: {edge: '#93b267', fill: '#c9dd96', center: '#e0edb2'},
-    mottle: ['#d4e79e', '#c2d987', '#e3edb3', '#b5d07b', '#d9e6a6'],
     specks: ['#fff7dd', '#ffe08a', '#ffb3c1', '#a9d38b'], speckCount: 240,
     draw({g, r, dab, stroke}) {
       // Chalk field markings.
@@ -1494,7 +1241,6 @@ function hillsWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'dirt', width: 1.1,
     path: {edge: '#cdb27f', fill: '#f0dbb0', center: '#f9ebc9', stones: ['#e3c89b', '#d4b689', '#f5e3c1', '#cbb083']},
-    mottle: ['#d7dc97', '#c4cf85', '#e3dfaa', '#b8c77a', '#ede0b4'],
     specks: ['#fff7dc', '#ffe08a', '#ffb1c2', '#c9a9ef', '#8db972'], speckCount: 230,
     routes: [
       [[-22.0, -1.6], [-18.6, 0.6], [-13, -1.0], [-6, 0.8], [2, -1.8], [9, -4.0], [15.5, -5.3], [18.4, -5.7]],
@@ -1615,28 +1361,20 @@ function stoneLedge(scene, fp, seed = 1) {
 
 function bayWorld(scene, area) {
   const theme = {...themeFor('bay'), outer: 0x73c8d7, edge: 0xe2cba1};
-  const base = buildRoom(scene, area, {walls: false, theme});
+  // Shoreline traced from the painted map, as fractions of its size.
+  const sea = [[-9, -9], [-9, -.6], [-3, -.42], [-.3, -.34], [.12, -.22], [.27, -.06], [.30, 0], [.31, .06], [.35, .12], [.38, .19], [.43, .23], [.49, .25], [.53, .29], [.56, .34], [.63, .42], [.70, .49],
+    [.74, .53], [.79, .56], [.84, .58], [.87, .61], [1, .61], [3, .7], [9, .9], [9, -9]].map(([u, v]) => at(u * area.width, v * area.height));
+  const base = buildRoom(scene, area, {walls: false, theme, sea});
   const npc = placeNpcs(scene, area);
   const {bounds} = base;
   const model = modelFor(area);
+  model.solid.push(sea); // nothing gets planted in the water
   const seed = 28;
   groundPaint(scene, model, {
     seed, style: 'sand', width: 1.45,
     path: {edge: '#bf9a6b', fill: '#f2d8b0', center: '#fff0d1', stones: ['#ecd3aa', '#f8e7c9', '#dcc097']},
-    mottle: ['#f8e8cb', '#efd9b6', '#e8d0aa', '#f6e6c6', '#d9c9a2'],
     specks: ['#fff8e6', '#ffd9d3', '#f6c5a1', '#bfe4de', '#e5c9a4'], speckCount: 250,
     draw({g, r, dab, stroke}) {
-      // Wet sand and gentle foam arcs along the shoreline.
-      for (let i = 0; i < 3; i++) {
-        const y = bounds.maxZ - 1.4 - i * 1.15;
-        const pts = [];
-        for (let k = 0; k <= 18; k++) {
-          const x = bounds.minX + 2 + k * ((bounds.w - 4) / 18);
-          pts.push([x, y + Math.sin(k * .85 + i) * .45]);
-        }
-        stroke(pts, .28 + i * .1, '#d9f3ef', .55);
-        stroke(pts.map(([x, z]) => [x, z + .28]), .12, '#f5fcfa', .5);
-      }
       // Little shell clusters scattered on the sand.
       for (let i = 0; i < 38; i++) {
         const x = bounds.minX + 3 + r() * (bounds.w - 6), z = bounds.minZ + 4 + r() * (bounds.d - 6);
@@ -1663,7 +1401,7 @@ function bayWorld(scene, area) {
     const fp = e.fp; if (!fp) continue;
     const id = e.id, x = fp.cx, z = fp.cz;
     if (id.includes('palm')) {
-      palm(scene, x, z, Math.max(.9, Math.min(1.2, fp.w * .9)), seed + hash(e.pid) % 7);
+      paintedPalm(scene, x, z, Math.max(.9, Math.min(1.2, fp.w * .9)), seed + hash(e.pid) % 7);
     } else if (id === 'umbrella') {
       umbrellaSetup(scene, fp, seed);
     } else if (id.includes('driftwood')) {
@@ -1678,18 +1416,18 @@ function bayWorld(scene, area) {
     } else if (id.includes('beach-ball')) {
       beachBall(scene, x, z, .32 + (hash(e.pid) % 3) * .04, seed + hash(e.pid) % 5);
     } else if (id === 'spade-near' || id === 'spade-bottom') {
-      soft(scene, 0xf7dca8, x + .35, .09, z + .15, .7, .18, .5, .12, .2, false);
-      rod(scene, 0xe7cfa5, x, .48, z, .035, 1.0, .045, true, {rz: .18});
-      soft(scene, 0x7fb0bb, x + .08, .06, z - .08, .3, .1, .38, .06, .1, false);
-      ball(scene, 0xf2b16e, x - .45, .15, z + .1, .19, .17, .19, false);
+      // A spade left standing in its own little heap.
+      ball(scene, 0xf3dcb0, x, .05, z, .52, .2, .42, false);
+      rod(scene, 0xd9ab74, x + .07, .66, z, .032, .9, .036, true, {rz: -.12});
+      soft(scene, 0xe4776f, x + .13, 1.1, z, .26, .075, .075, .03, 0, true, 0, -.12);
+      soft(scene, 0xe4776f, x + .01, .24, z, .27, .3, .05, .08, 0, true, 0, -.12);
     } else if (id === 'picnic-basket') {
       rug(scene, x, z, 2.5, 1.7, 0xf5d2c3, 0xfff0d2, 0xf7a8b4, .02);
-      soft(scene, 0xd4a56c, x, .26, z, 1.05, .34, .62, .14);
-      soft(scene, 0xa87855, x, .44, z, 1.1, .07, .15, .04);
+      basket(scene, x, .03, z, 1.15);
       for (let i = 0; i < 3; i++) ball(scene, [0xffb5a3, 0xffd77b, 0xb8e1d0][i], x + .45 + i * .16, .16, z - .1 + i * .12, .13, .12, .13, false);
     } else if (id === 'bucket') {
-      soft(scene, 0xf2b16e, x, .24, z, .42, .46, .42, .13);
-      ball(scene, 0xffe6b4, x, .47, z, .32, .05, .32, false);
+      rod(scene, 0xf0a35c, x, .24, z, .25, .46, .18); rod(scene, 0xf7c088, x, .46, z, .27, .05, .27);
+      ball(scene, 0xf3dcb0, x, .46, z, .23, .13, .23, false);
       const handle = new T.Mesh(new T.TorusGeometry(.23, .025, 5, 14, Math.PI), mat(0xb87a4f));
       handle.position.set(x, .48, z); handle.rotation.z = 0; scene.add(handle);
     } else if (id === 'bottle') {
@@ -1723,10 +1461,9 @@ function bayWorld(scene, area) {
   }
   // Distant golden sandbars with palms and little umbrellas across the bay.
   for (const [ix, iz, iw, idepth, s] of [[bounds.minX + 2, bounds.minZ - 7, 14, 4.5, 1], [bounds.cx + 2, bounds.minZ - 9.5, 17, 5, 2], [bounds.maxX - 2, bounds.minZ - 5, 12, 4, 3]]) {
-    soft(scene, 0xf0d8ae, ix, -.2, iz, iw, .7, idepth, .5, 0, false);
-    soft(scene, 0xe7cd9f, ix + iw * .12, -.16, iz + .2, iw * .55, .5, idepth * .5, .4, .2, false);
-    palm(scene, ix - iw * .22, iz, .85, seed + s);
-    palm(scene, ix + iw * .2, iz + .3, .72, seed + s + 3);
+    for (const [o, w, d] of [[0, .32, .5], [-.24, .2, .36], [.25, .24, .4]]) ball(scene, 0xf3dfb8, ix + iw * o, -.12, iz + o * 2, iw * w, .42, idepth * d, false);
+    paintedPalm(scene, ix - iw * .22, iz, .85, seed + s);
+    paintedPalm(scene, ix + iw * .2, iz + .3, .72, seed + s + 3);
     ball(scene, 0xf27f8f, ix + iw * .08, .32, iz - .1, .32, .18, .32, false);
   }
   for (const [lx, lz, dx, dz] of [[-14, -2.8, 0, -1], [0.8, 8.2, .2, 1], [14, 10.4, .4, 1], [20.6, 4.2, 1, 0]]) {
@@ -1743,30 +1480,42 @@ function bayWorld(scene, area) {
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
 function beachBall(scene, x, z, r = .32, seed = 0) {
-  const colors = [0xf18a97, 0x7bbcd0, 0xffd36b, 0x9ed3a0, 0xf6efe1];
-  ball(scene, 0xf6efe1, x, r, z, r);
-  const rr = rng(seed + 2);
-  for (let i = 0; i < 4; i++) {
-    const a = i * tau / 4 + rr();
-    soft(scene, colors[i], x + Math.cos(a) * r * .52, r + (i % 2 ? .07 : -.04), z + Math.sin(a) * r * .52, r * .55, r * .5, r * .26, r * .2, -a + Math.PI / 2, false, .2);
+  // Six painted gores on one sphere, tipped over as if it just rolled there.
+  const g = new T.SphereGeometry(r, 24, 14).toNonIndexed(), uv = g.attributes.uv, col = [], c = new T.Color();
+  const gores = [0xf18a97, 0xfff4e2, 0x7bbcd0, 0xfff4e2, 0xffd36b, 0xfff4e2];
+  for (let i = 0; i < uv.count; i += 3) { c.set(gores[Math.floor((uv.getX(i) + uv.getX(i + 1) + uv.getX(i + 2)) * 1.9999) % 6]); for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  const m = new T.Mesh(g, new T.MeshLambertMaterial({vertexColors: true}));
+  m.position.set(x, r, z); m.rotation.set(.7, seed, .5); m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+// Woven tub with an arched handle and fruit showing over the rim.
+function basket(scene, x, y, z, s = 1) {
+  rod(scene, 0xd0a068, x, y + .17 * s, z, .36 * s, .34 * s, .27 * s);
+  for (const [h, w] of [[.08, .3], [.18, .335], [.28, .36]]) {
+    const band = new T.Mesh(new T.TorusGeometry(w * s, .022 * s, 5, 20), mat(0xa9774b)); band.rotation.x = Math.PI / 2; band.position.set(x, y + h * s, z); scene.add(band);
   }
+  const handle = new T.Mesh(new T.TorusGeometry(.33 * s, .028 * s, 6, 20, Math.PI), mat(0x98693f)); handle.position.set(x, y + .32 * s, z); handle.castShadow = true; scene.add(handle);
+  [0xe2675c, 0xf6c14f, 0x9cc46a].forEach((c, i) => ball(scene, c, x + (i - 1) * .15 * s, y + .37 * s, z + (i % 2 ? -.07 : .06) * s, .115 * s));
 }
 function umbrellaSetup(scene, fp, seed = 1) {
   const x = fp.cx, z = fp.cz;
   rug(scene, x, z, 2.6, 2.0, 0xf5d2c3, 0xfff0d2, 0xf7a8b4, .02);
   rod(scene, 0xf2e7cf, x, 1.22, z, .055, 2.44, .07);
   ball(scene, 0xdccab0, x, .11, z, .32, .1, .32, false);
-  const top = new T.Mesh(new T.ConeGeometry(1.18, .46, 12), mat(0xf27f8f));
-  top.position.set(x, 2.46, z); top.castShadow = true; scene.add(top);
-  for (let i = 0; i < 6; i++) {
-    const a = i * tau / 6;
-    const panel = new T.Mesh(new T.ConeGeometry(.24, .47, 5), mat(0xfff2d5));
-    panel.position.set(x + Math.cos(a) * .55, 2.45, z + Math.sin(a) * .55); panel.castShadow = false; scene.add(panel);
-    ball(scene, 0xfff2d5, x + Math.cos(a) * .92, 2.22, z + Math.sin(a) * .92, .1, .08, .1, false);
+  // Eight sewn gores: each sags between its ribs and ends in a curved hem.
+  const pos = [], col = [], tint = new T.Color(), R = 1.35;
+  const at3 = (a, u, sag) => [Math.cos(a) * R * u, .55 * (1 - u * u) - sag * u, Math.sin(a) * R * u];
+  for (let g = 0; g < 8; g++) for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) {
+    tint.set(g % 2 ? 0xfff1d6 : 0xf0808f);
+    const p = (q, w) => at3((g + q / 4) * tau / 8, w / 5, .1 * Math.sin(q / 4 * Math.PI));
+    for (const v of [p(i, j), p(i + 1, j + 1), p(i + 1, j), p(i, j), p(i, j + 1), p(i + 1, j + 1)]) { pos.push(...v); col.push(tint.r, tint.g, tint.b); }
   }
+  const cloth = new T.BufferGeometry();
+  cloth.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); cloth.setAttribute('color', new T.Float32BufferAttribute(col, 3)); cloth.computeVertexNormals();
+  const top = new T.Mesh(cloth, new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide}));
+  top.position.set(x, 2.16, z); top.castShadow = true; scene.add(top);
   ball(scene, 0xffd26b, x, 2.74, z, .095);
-  soft(scene, 0xd8a66d, x + .78, .22, z - .35, .95, .3, .58, .12);
-  soft(scene, 0xa87855, x + .78, .39, z - .35, 1.0, .06, .15, .035);
+  basket(scene, x + .78, .03, z - .35);
   ball(scene, 0xffb2a0, x - .5, .14, z + .35, .15, .12, .15, false);
   ball(scene, 0xffd477, x - .85, .14, z + .15, .13, .11, .13, false);
   flatGlow(scene, x, z, 1.5, 1.4, 0xffe1a8, .1);
@@ -1782,7 +1531,6 @@ function bayPier(scene, fp, seed = 1) {
     const pz = line.a.z + (line.b.z - line.a.z) * (i + .5) / n;
     soft(scene, i % 3 === 0 ? 0xb88a5d : i % 2 ? 0xc59a6a : 0xcfa678, px, deckY, pz, w, .14, len / n - .05, .04, line.ryZ + Math.PI / 2, true);
   }
-  soft(scene, 0x9c7352, line.mx, deckY + .02, line.mz, .14, .1, len, .04, line.ryZ, false);
   const posts = Math.max(4, Math.round(len / 1.8));
   for (let i = 0; i <= posts; i++) {
     const t = i / posts;
@@ -1793,13 +1541,15 @@ function bayPier(scene, fp, seed = 1) {
       soft(scene, 0xe6c58f, px, 1.46, pz, .22, .12, .22, .05, 0, false);
     }
     if (i % 2 === 0) {
-      rod(scene, 0x8f6a50, bx, 1.55, bz, .035, 1.2, .04, false);
-      ball(scene, 0xffe2a2, bx, 2.2, bz, .13, .17, .13, false);
+      const lx = bx + line.uz * (w / 2 - .15), lz = bz - line.ux * (w / 2 - .15);
+      rod(scene, 0x8f6a50, lx, 1.8, lz, .04, .7, .045, false);
+      ball(scene, 0xffe2a2, lx, 2.2, lz, .13, .17, .13, false);
     }
   }
+  const mx = (line.a.x + line.b.x) / 2, mz = (line.a.z + line.b.z) / 2;
   for (const side of [-1, 1]) {
-    soft(scene, 0xa47a58, line.mx - line.uz * side * (w / 2 - .15), .98, line.mz + line.ux * side * (w / 2 - .15), .075, .075, len * .92, .03, line.ryZ, false);
-    soft(scene, 0xc19a74, line.mx - line.uz * side * (w / 2 - .15), .56, line.mz + line.ux * side * (w / 2 - .15), .06, .06, len * .92, .025, line.ryZ, false);
+    soft(scene, 0xa47a58, mx - line.uz * side * (w / 2 - .15), .98, mz + line.ux * side * (w / 2 - .15), .075, .075, len, .03, line.ryZ, false);
+    soft(scene, 0xc19a74, mx - line.uz * side * (w / 2 - .15), .56, mz + line.ux * side * (w / 2 - .15), .06, .06, len, .025, line.ryZ, false);
   }
   // End-of-pier treasure: crates, rope coil, crab pot and sign.
   const endX = line.b.x, endZ = line.b.z;
@@ -1823,7 +1573,6 @@ function passWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'snow', width: 1.35,
     path: {edge: '#b6c7d5', fill: '#eef3f5', center: '#ffffff'},
-    mottle: ['#f7fbfd', '#dfe9ef', '#e9f1f4', '#cfdde6', '#f2e8d8'],
     specks: ['#ffffff', '#d8e7f0', '#b9d3e4', '#f4e3bf', '#c5d8c4'], speckCount: 220,
     draw({g, r, dab}) {
       // Sparkles and little snow drifts.
@@ -1878,8 +1627,9 @@ function passWorld(scene, area) {
       liftTower(scene, fp, seed + hash(e.pid) % 4);
     } else if (id === 'trail-sign' || id === 'signpost' || id === 'bus-sign') {
       const label = id === 'bus-sign' ? 'Bus Stop' : id === 'trail-sign' ? 'Cliffside Trail' : 'Pinecone Pass';
-      postedSign(scene, label, x, 1.32, z, 0, {w: 2.15, h: .6, bg: '#6c8e9c', ink: '#30464f'});
-      soft(scene, 0xf7fbff, x, 1.7, z, 2.25, .08, .14, .04, 0, false);
+      const low = id === 'bus-sign'; // it stands right before the reader, so it is a small one
+      postedSign(scene, label, x, low ? .82 : 1.32, z, 0, {w: low ? 1.35 : 2.15, h: low ? .42 : .6, bg: '#6c8e9c', ink: '#30464f'});
+      soft(scene, 0xf7fbff, x, low ? 1.08 : 1.7, z, low ? 1.4 : 2.25, .08, .14, .04, 0, false);
       soft(scene, 0xd9c9b0, x, .08, z, 1.2, .16, .5, .06, 0, false);
     } else if (id === 'scarf') {
       // No footprint; keep the scarf flat against the snow if it is off the lanes.
@@ -2084,9 +1834,6 @@ function mountainLodge(scene, fp, seed = 1) {
   }
   flatGlow(scene, dx, front + 1.1, 2.4, 1.6, 0xffdc95, .15);
 }
-function snowDrift(scene, x, z, w = 1.4, d = .8) {
-  ball(scene, 0xf8fbfd, x, .12, z, w, .34, d, false);
-}
 
 function trailWorld(scene, area) {
   const theme = {...themeFor('trail'), pine: true, rock: 0xc0a891, floor: 'grass', outer: 0xb7c985,
@@ -2099,7 +1846,6 @@ function trailWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'pebble', width: 1.2,
     path: {edge: '#b99d78', fill: '#e8d3ab', center: '#f3e2c1', stones: ['#dcc198', '#cdae82', '#efdcbb', '#c4a67d', '#e7d0ab']},
-    mottle: ['#e3dcab', '#cfd28d', '#d9d297', '#c4c981', '#ece0b9'],
     specks: ['#fff7dc', '#ffe08a', '#ffb1c2', '#c9a9ef', '#8db972'], speckCount: 230,
     routes: [
       [[-22.8, -11.2], [-19.3, -11.2], [-15.0, -11.7], [-8.5, -12.7], [-2.8, -13.2], [1.6, -11.6], [5.2, -8.8], [8.0, -4.6], [8.6, -2.8]],
@@ -2178,7 +1924,6 @@ function woodsWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'leaf', width: 1.55,
     path: {edge: '#967650', fill: '#e8ca9a', center: '#f8e5bd', stones: ['#d9bd93', '#c8a97e', '#ecd4ae', '#b99a72']},
-    mottle: ['#b3cb94', '#9ebb80', '#c6d7a4', '#8eae74', '#dccfa2'],
     specks: ['#d6a85f', '#c98f58', '#f5e8c7', '#ffd263', '#8fae66', '#fff2d0'], speckCount: 260,
     routes: [
       [[-18.6, -2.3], [-13.0, -2.6], [-7.5, -2.0], [-3.9, -1.4], [.4, -1.5], [5.2, -2.4], [10.2, -2.6], [15.0, -2.0], [20.1, -1.8]],
@@ -2334,7 +2079,6 @@ function greenhouseWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'stone', width: 1.15,
     path: {edge: '#a48f74', fill: '#d9c8ad', center: '#efe1c7', stones: ['#e3d2b8', '#d2bfa2', '#f1e4cc', '#c6b196']},
-    mottle: ['#efe6d2', '#dcebd5', '#cfe0c8', '#e7dcc5', '#c2d6bc'],
     specks: ['#8fbf7a', '#b8d89c', '#fff4d8', '#ffd263', '#ff9fb0', '#9ed8b0'], speckCount: 200,
     draw({g, r, dab}) {
       // Moss and tiny blooms creeping between the flagstones.
@@ -2524,7 +2268,6 @@ function sanctuaryWorld(scene, area) {
   groundPaint(scene, model, {
     seed, style: 'dirt', width: 1.25,
     path: {edge: '#c9ad7d', fill: '#efd9b0', center: '#f9e9c8', stones: ['#e4c99c', '#d6b789', '#f4e0bc', '#cbb083']},
-    mottle: ['#cfe39a', '#b9d282', '#dce9ac', '#aec979', '#e8dfb1'],
     specks: ['#fff7dc', '#ffe08a', '#ffb1c2', '#c9a9ef', '#8db972', '#ffffff'], speckCount: 240,
     draw({g, r, dab, stroke}) {
       // Clover drifts and hay wisps near the barn.

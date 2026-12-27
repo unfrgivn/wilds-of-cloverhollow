@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {clayMaterial,clusters,fuse,rigid} from './clay.js';
+import {unlined} from './watercolor.js';
 import {foliage,paving,rand,shade,tau} from './paint.js';
 
 const timber=0x874938,cream=0xffe5b4,gold=0xf4ae46,bronze=0x485062;
@@ -16,7 +18,7 @@ export function workshop(scene) {
     origin.position.set(x,0,z);
     origin.rotation.y=angle;
     origin.scale.setScalar(scale);
-    origin.updateMatrix();
+    origin.updateMatrix(); origin.matrix=origin.matrix.clone();
   }
   function add(kind,color,x,y,z,w,h=w,d=w,rz=0,rx=0,ry=0) {
     part.position.set(x,y,z);
@@ -24,12 +26,40 @@ export function workshop(scene) {
     part.rotation.set(rx,ry,rz,'YXZ');
     part.updateMatrix();
     if(!batches.has(kind)) batches.set(kind,[]);
-    batches.get(kind).push([color,origin.matrix.clone().multiply(part.matrix)]);
+    batches.get(kind).push([color,origin.matrix.clone().multiply(part.matrix),origin.matrix]);
+  }
+  // Solid parts that touch become one piece of clay; loose bits stay instanced.
+  const solids={box:'box',round:'ball',post:'post',spike:'cone',rim:'ring'};
+  function sculptProps() {
+    const parts=[];
+    for(const kind of Object.keys(solids)) {
+      for(const item of batches.get(kind)??[]) {
+        const {matrix,scale}=rigid(item[1]);
+        parts.push({kind:solids[kind],color:item[0],matrix,size:scale,from:item,batch:kind,origin:item[2]});
+      }
+      batches.delete(kind);
+    }
+    const back=part=>{ if(!batches.has(part.batch)) batches.set(part.batch,[]); batches.get(part.batch).push(part.from); };
+    const makes=new Map();
+    for(const set of clusters(parts)) {
+      // Hairline parts are thinner than the clay can hold.
+      const body=set.filter(p=>Math.min(...p.size)*(p.kind==='box'?1:2)>.035);
+      set.filter(p=>!body.includes(p)).forEach(back);
+      if(body.length<2) { body.forEach(back); continue; }
+      const home=body[0].origin, g=fuse(body,home);
+      if(!makes.has(g)) makes.set(g,[]);
+      makes.get(g).push(home);
+    }
+    for(const [g,homes] of makes) {
+      const mesh=new T.InstancedMesh(g,clayMaterial(),homes.length);
+      homes.forEach((m,i)=>mesh.setMatrixAt(i,m)); mesh.castShadow=mesh.receiveShadow=true; mesh.computeBoundingSphere(); scene.add(mesh);
+    }
   }
   function finish() {
+    sculptProps();
     for(const [kind,items] of batches) {
       const flat=kind==='contact';
-      const mat=flat?new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}):new T.MeshLambertMaterial();
+      const mat=flat?new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}):kind==='petal'?new T.MeshBasicMaterial({onBeforeCompile:unlined}):new T.MeshLambertMaterial();
       const mesh=new T.InstancedMesh(shapes[kind],mat,items.length);
       items.forEach(([color,matrix],i)=>{
         mesh.setMatrixAt(i,matrix);
@@ -39,7 +69,7 @@ export function workshop(scene) {
       scene.add(mesh);
     }
   }
-  return {add,place,finish};
+  return {add,place,finish,scene};
 }
 
 function cottage(add,i) {

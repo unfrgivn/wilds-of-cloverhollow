@@ -43,7 +43,7 @@ bun run dev --host 127.0.0.1 --port 5198
 
 Open [the playtest](http://127.0.0.1:5198/roam.html). If 5198 is busy, choose
 another port and substitute it in both the URL and the browser test. The
-standard production build does not package this prototype as a release page.
+production build ships `index.html` and `play.html`, not this prototype.
 
 ## Play the baseline before changing it
 
@@ -138,6 +138,41 @@ for the later route. The page never writes a save slot.
   adding `&no-render` to a URL does the same for a manual session.
   When adding real props, colliders or rooms, render them from real
   coordinates and verify with the same scripts.
+
+## The full game in 3D (`/play.html`)
+
+This is the page to play and polish. It runs the real shell on `src/view3d/`.
+Move with WASD or arrows, Space or Enter to talk, Q/E to orbit outdoors, C for the
+high view, Shift+Q for the QA menu. In a fight hold J to sing, K for a star song (it
+also wins back a heart), Space to hop a ring.
+
+| Task | Files |
+| --- | --- |
+| Boot and canvas | `src/play.ts`, `src/view3d/surface.ts`, `src/shell/surface.ts` |
+| Scene per area, camera, cutaway | `stage.js`, `src/view3d/area-scene.ts`, `src/view3d/view.ts` |
+| Basement and Old Mill | `mill-world.js` (scenes), `contraptions.js` (puzzle pieces in every area) |
+| People and critters | `src/view3d/actors.ts`, `src/view3d/companions.ts` |
+| Fights | `combat.js` (rules), `story-arena.js`, `combat-fx.js`, `src/view3d/arena-*.ts` |
+| Prompts and names | `src/view3d/screen-marks.ts`, `src/view3d/target-name.ts` |
+
+Check it against the dev server with real key presses:
+
+```sh
+node play-check.mjs route     # title to the Fountain Frog, then save and Continue
+node play-check.mjs chapter   # New Game to the end of Act 1, about seven minutes
+node play-check.mjs lose      # run out of hearts, resume, win the rematch
+node play-check.mjs mash      # random keys in every early room and mid-fight
+node play-check.mjs feel      # start and stop times, the cutaway, frame times
+node play-check.mjs areas     # every area loads, draws and lets Fae move
+```
+
+`just build` puts this page in `dist/` beside `index.html`. A new root scene file
+needs a line in the `scene-*` groups in `vite.config.ts`, or it lands in the `play`
+chunk, which has a 500 kB limit.
+
+A new attack pattern is a line in `VOLLEYS`. `combat.test.mjs` checks that hopping
+alone can beat every pattern, so keep rings under Fae either within one hop or a
+full hop (0.62 seconds) apart.
 
 ## Physics and live combat
 

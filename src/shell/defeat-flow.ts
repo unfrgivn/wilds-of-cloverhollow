@@ -22,6 +22,7 @@ export {
 export type DefeatControllerDeps = {
   world: World;
   overlay?: BattleDefeatOverlay;
+  tip?: ((world: World, critterId: string | null) => string) | undefined;
   uiRoot?: HTMLElement;
   getState: () => State;
   applyState: (next: State) => void;
@@ -154,7 +155,7 @@ export function createDefeatController(deps: DefeatControllerDeps): DefeatContro
       message: battle.message,
       selected,
       resumeDetail: defeatResumeDetail(deps.world, state, saved, deps.minigameRecords?.()),
-      tip: battleDefeatCoachTip(deps.world, state.battle?.critterId ?? null),
+      tip: (deps.tip ?? battleDefeatCoachTip)(deps.world, state.battle?.critterId ?? null),
     });
   };
 

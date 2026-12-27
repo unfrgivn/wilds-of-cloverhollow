@@ -1,4 +1,3 @@
-import type { Application } from "pixi.js";
 import type { State, World } from "../core";
 import type { AudioController } from "../platform/audio";
 import {
@@ -17,9 +16,10 @@ import {
   canCyclePhotoWeather, createPhotoGridToggler, createPhotoStampCycler,
   createPhotoWeatherCycler, createPostcardSnapper,
 } from "./photo-actions";
+import type { GameSurface } from "./surface";
 
 export type PhotoModeControllerDeps = {
-  app: Application; world: World; uiRoot: HTMLElement;
+  app: Pick<GameSurface, "render" | "snapshot">; world: World; uiRoot: HTMLElement;
   view: { setPhotoMode: (on: boolean) => void };
   sound: AudioController; saveToast: { hide: () => void };
   getState: () => State; applyState: (next: State) => void;

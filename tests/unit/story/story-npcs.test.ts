@@ -55,7 +55,7 @@ describe("story bridge NPC visibility", () => {
       {},
       {
         get(target, key) {
-          if (key === "createRadialGradient") {
+          if (key === "createRadialGradient" || key === "createLinearGradient") {
             return () => ({ addColorStop() {} });
           }
           const value: unknown = Reflect.get(target, key);

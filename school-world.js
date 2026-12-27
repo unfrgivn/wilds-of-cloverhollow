@@ -3,6 +3,9 @@
 // footprint and NPC point comes from the shipped area data via scene-kit, so
 // the soft diorama lines up with the real core collision and walkable paths.
 import * as T from 'three';
+import {part, stand} from './clay.js';
+import {pouf} from './treats.js';
+import {caseArt, ovalRugArt, rugArt} from './drawn.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -87,8 +90,8 @@ function rig(scene, x, z, ry = 0, y = 0) {
     },
     panel(texture, lx, ly, lz, w, h, opts = {}) {
       const material = opts.basic
-        ? new T.MeshBasicMaterial({map: texture, side: T.DoubleSide, transparent: !!opts.transparent, opacity: opts.opacity ?? 1, alphaTest: opts.alphaTest ?? 0})
-        : new T.MeshLambertMaterial({map: texture, side: T.DoubleSide, transparent: !!opts.transparent, opacity: opts.opacity ?? 1, alphaTest: opts.alphaTest ?? 0});
+        ? new T.MeshBasicMaterial({map: texture, side: T.DoubleSide, transparent: !!opts.transparent, opacity: opts.opacity ?? 1, alphaTest: opts.alphaTest ?? (opts.transparent ? 0 : .5)})
+        : new T.MeshLambertMaterial({map: texture, side: T.DoubleSide, transparent: !!opts.transparent, opacity: opts.opacity ?? 1, alphaTest: opts.alphaTest ?? (opts.transparent ? 0 : .5)});
       const m = new T.Mesh(new T.PlaneGeometry(w, h), material);
       m.position.set(lx, ly, lz);
       m.rotation.set(opts.rx ?? 0, opts.ry ?? 0, opts.rz ?? 0, 'YXZ');
@@ -113,25 +116,10 @@ function rig(scene, x, z, ry = 0, y = 0) {
   };
 }
 
-function addMesh(scene, geo, color, x = 0, y = 0, z = 0, cast = true, receive = true) {
-  const m = new T.Mesh(geo, mat(color)); m.position.set(x, y, z);
-  m.castShadow = cast; m.receiveShadow = receive; scene.add(m); return m;
-}
 function latheAt(scene, color, x, y, z, profile, o = {}) {
   const geo = new T.LatheGeometry(profile.map(([r, h]) => new T.Vector2(r, h)), o.segments ?? 16);
   const m = new T.Mesh(geo, o.material ?? mat(color));
   m.position.set(x, y, z); m.castShadow = o.cast ?? true; m.receiveShadow = true; scene.add(m); return m;
-}
-function extrudeAt(scene, shape, color, depth, x, y, z, o = {}) {
-  const bevel = o.bevel ?? .02;
-  const geo = new T.ExtrudeGeometry(shape, {
-    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel,
-    bevelSegments: 2, curveSegments: 12, steps: 1,
-  });
-  if (o.center) geo.translate(0, 0, -depth / 2);
-  const m = new T.Mesh(geo, o.material ?? mat(color));
-  m.position.set(x, y, z); m.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0, 'YXZ');
-  m.castShadow = o.cast ?? true; m.receiveShadow = true; scene.add(m); return m;
 }
 function segment(scene, color, x1, y1, z1, x2, y2, z2, r = .03, base = r, cast = true) {
   const a = new T.Vector3(x1, y1, z1), b = new T.Vector3(x2, y2, z2);
@@ -151,17 +139,28 @@ function pointLight(scene, color, x, y, z, intensity = 2, distance = 8) {
 // Walkable edge frames, wall spans and footprint helpers.
 // The authored polygons run with interior on the left, so inward = (-uz, ux).
 // ---------------------------------------------------------------------------
-function edgeFrames(bounds) {
-  const pts = bounds.pts, out = [];
+// The walkable outline steps in round the furniture, but the room is drawn with
+// long straight walls. Each stretch of outline is carried back onto the wall that
+// is really there, so whatever is placed along it stands or hangs on that wall.
+function edgeFrames({bounds, northEdges}) {
+  const pts = bounds.pts, out = [], frame = (a, b, len, idx, from) => { const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len; return {a, b, len, ux, uz, nx: -uz, nz: ux, ry: Math.atan2(-uz, ux), idx, from}; };
   for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length];
-    const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
-    if (len < .08) continue;
-    const ux = dx / len, uz = dz / len, nx = -uz, nz = ux;
-    out.push({a, b, len, ux, uz, nx, nz, ry: Math.atan2(nx, nz), idx: i});
+    const a = pts[i], b = pts[(i + 1) % pts.length], len = Math.hypot(b.x - a.x, b.z - a.z); if (len < .08) continue;
+    const edge = frame(a, b, len, i, a), mid = {x: (a.x + b.x) / 2, z: (a.z + b.z) / 2}; let best = null;
+    for (const wall of northEdges) {
+      let ux = (wall.b.x - wall.a.x) / wall.len, uz = (wall.b.z - wall.a.z) / wall.len, start = wall.a;
+      if (ux * edge.ux + uz * edge.uz < 0) { ux = -ux; uz = -uz; start = wall.b; }
+      const along = (mid.x - start.x) * ux + (mid.z - start.z) * uz, off = Math.abs((mid.x - start.x) * uz - (mid.z - start.z) * ux);
+      if (ux * edge.ux + uz * edge.uz > .64 && along > -.5 && along < wall.len + .5 && off < 4.2 && (!best || off < best.off)) best = {ux, uz, start, off};
+    }
+    if (!best) { out.push(edge); continue; }
+    const on = p => { const t = (p.x - best.start.x) * best.ux + (p.z - best.start.z) * best.uz; return {x: best.start.x + best.ux * t, z: best.start.z + best.uz * t}; }, p = on(a), q = on(b);
+    out.push(frame(p, q, Math.hypot(q.x - p.x, q.z - p.z), i, a));
   }
   return out;
 }
+// How far along an edge's wall a footprint's middle lies.
+const alongEdge = (edge, fb) => (fb.cx - edge.a.x) * edge.ux + (fb.cz - edge.a.z) * edge.uz;
 function edgeCutData(edge, doors) {
   const cuts = [];
   for (const door of doors) {
@@ -187,12 +186,12 @@ function edgePoint(edge, t, inset = 0) {
   return {x: edge.a.x + edge.ux * t + edge.nx * inset, z: edge.a.z + edge.uz * t + edge.nz * inset};
 }
 function edgeAt(edges, ax, az) {
-  const edge = edges.find(e => Math.abs(e.a.x - ax) < .06 && Math.abs(e.a.z - az) < .06);
+  const edge = edges.find(e => Math.abs(e.from.x - ax) < .06 && Math.abs(e.from.z - az) < .06);
   if (!edge) throw new Error(`Missing walkable edge at (${ax}, ${az})`);
   return edge;
 }
 function cutFor(edge, doors, id) {
-  return edgeCutData(edge, doors).cuts.find(c => c.id === id) ?? null;
+  return doors.find(d => d.id === id)?.onWall ?? edgeCutData(edge, doors).cuts.find(c => c.id === id) ?? null;
 }
 function wallRig(scene, edge, t, inset = .06, y = 0) {
   const p = edgePoint(edge, t, inset);
@@ -278,18 +277,6 @@ function archShape(width, height, arch, base = 0) {
   s.quadraticCurveTo(-hw, height, -hw, straight);
   s.lineTo(-hw, base); s.closePath();
   return s;
-}
-function archRingShape(outerW, outerH, arch, innerW, innerBottom, innerH) {
-  const innerArch = Math.max(.04, arch * .72);
-  const shape = archShape(outerW, outerH, arch);
-  const hole = new T.Path(), hw = innerW / 2;
-  hole.moveTo(-hw, innerBottom);
-  hole.lineTo(-hw, innerBottom + innerH - innerArch);
-  hole.quadraticCurveTo(-hw, innerBottom + innerH, 0, innerBottom + innerH);
-  hole.quadraticCurveTo(hw, innerBottom + innerH, hw, innerBottom + innerH - innerArch);
-  hole.lineTo(hw, innerBottom); hole.closePath();
-  shape.holes.push(hole);
-  return shape;
 }
 function roundRectShape(w, h, r) {
   const s = new T.Shape(), hw = w / 2, hh = h / 2, rr = Math.min(r, hw, hh);
@@ -498,10 +485,10 @@ function chalkboardTex() {
     // chalk-wood frame hint along edges
     g.strokeStyle = 'rgba(255,244,216,.20)'; g.lineWidth = 10; g.strokeRect(18, 18, W - 36, H - 36);
     g.lineCap = g.lineJoin = 'round';
-    g.fillStyle = '#fff4d8'; g.font = 'italic bold 62px Georgia, serif'; g.textAlign = 'left';
+    g.fillStyle = '#fff4d8'; g.font = '900 62px Nunito, sans-serif'; g.textAlign = 'left';
     g.fillText('Our Water Cycle', 64, 104);
     g.strokeStyle = '#fff4d8'; g.lineWidth = 5; g.beginPath(); g.moveTo(62, 124); g.lineTo(514, 124); g.stroke();
-    g.font = '34px Georgia, serif'; g.fillStyle = '#ffe1a8'; g.fillText('Sun  →  Cloud  →  Rain', 66, 176);
+    g.font = '34px Nunito, sans-serif'; g.fillStyle = '#ffe1a8'; g.fillText('Sun  →  Cloud  →  Rain', 66, 176);
     g.fillStyle = '#f7d06a'; g.beginPath(); g.arc(790, 118, 48, 0, TAU); g.fill();
     g.strokeStyle = '#f7d06a'; g.lineWidth = 7;
     for (let i = 0; i < 10; i++) { const a = i * TAU / 10; g.beginPath(); g.moveTo(790 + Math.cos(a) * 62, 118 + Math.sin(a) * 62); g.lineTo(790 + Math.cos(a) * 84, 118 + Math.sin(a) * 84); g.stroke(); }
@@ -516,7 +503,7 @@ function chalkboardTex() {
     g.fillStyle = '#f7e0a0'; starPath(g, 320, 408, 30, 13); g.fill();
     g.fillStyle = '#f1a6b4'; g.beginPath(); g.arc(470, 404, 20, 0, TAU); g.fill(); g.beginPath(); g.arc(500, 414, 14, 0, TAU); g.fill();
     // little chalk notes in the corner
-    g.fillStyle = '#fff4d8'; g.font = '28px Georgia, serif';
+    g.fillStyle = '#fff4d8'; g.font = '28px Nunito, sans-serif';
     g.fillText('★', 820, 420); g.fillText('★', 870, 440);
     g.fillStyle = 'rgba(255,244,216,.16)'; g.fillRect(0, H - 16, W, 16);
   }));
@@ -525,7 +512,7 @@ function songBoardTex() {
   return cached('song', () => canvas(512, 320, (g, W, H) => {
     g.fillStyle = '#fff6e4'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#e4d2b7'; g.lineWidth = 3; g.strokeRect(8, 8, W - 16, H - 16);
-    g.fillStyle = '#5a4137'; g.font = 'italic bold 40px Georgia, serif'; g.textAlign = 'center';
+    g.fillStyle = '#5a4137'; g.font = '900 40px Nunito, sans-serif'; g.textAlign = 'center';
     g.fillText('Do-Re-Mi Song Map', W / 2, 54);
     const notes = ['#e78d7a', '#f2b25b', '#f3d266', '#93c37c', '#78b1d8', '#a48bcf'];
     for (let row = 0; row < 3; row++) {
@@ -546,7 +533,7 @@ function musicSheetTex() {
   return cached('sheet', () => canvas(256, 192, (g, W, H) => {
     g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#d8c9b2'; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10);
-    g.fillStyle = '#5a4137'; g.font = 'italic bold 22px Georgia, serif'; g.textAlign = 'center'; g.fillText('Twinkle', W / 2, 34);
+    g.fillStyle = '#5a4137'; g.font = '900 22px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('Twinkle', W / 2, 34);
     for (let row = 0; row < 3; row++) {
       const top = 58 + row * 42; g.strokeStyle = '#b8a692'; g.lineWidth = 1.5;
       for (let l = 0; l < 5; l++) { g.beginPath(); g.moveTo(22, top + l * 6); g.lineTo(W - 22, top + l * 6); g.stroke(); }
@@ -561,7 +548,7 @@ function labelTex(text, bg) {
   return cached(`label-${text}-${bg}`, () => canvas(192, 112, (g, W, H) => {
     g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, 18); g.fill();
     g.strokeStyle = '#fff2d8'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#fff7e6'; g.font = 'bold 34px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#fff7e6'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     let size = 34; g.font = `bold ${size}px Georgia, serif`;
     while (g.measureText(text).width > W - 28 && size > 14) { size -= 2; g.font = `bold ${size}px Georgia, serif`; }
     g.fillText(text, W / 2, H / 2 + 2);
@@ -620,7 +607,7 @@ function posterTex(kind) {
     g.textAlign = 'center'; g.lineCap = g.lineJoin = 'round';
     if (kind === 'wash') {
       g.fillStyle = '#cfe9f1'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#4a7f8f'; g.font = 'bold 56px Georgia, serif'; g.fillText('WASH YOUR HANDS', W / 2, 92);
+      g.fillStyle = '#4a7f8f'; g.font = '900 56px Nunito, sans-serif'; g.fillText('WASH YOUR HANDS', W / 2, 92);
       for (const [x, y, r] of [[120, 180, 54], [236, 160, 70], [360, 196, 58], [176, 268, 42], [306, 288, 48], [408, 286, 28]]) {
         g.fillStyle = 'rgba(255,255,255,.82)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
         g.strokeStyle = 'rgba(120,180,200,.7)'; g.lineWidth = 5; g.stroke();
@@ -632,12 +619,12 @@ function posterTex(kind) {
       const cols = ['#e98a83', '#f3b35b', '#f2d36a', '#8fbf82', '#7fb2d8', '#a48ccf'];
       cols.forEach((col, i) => { g.strokeStyle = col; g.lineWidth = 16; g.beginPath(); g.arc(W / 2, 236, 142 - i * 15, PI, 2 * PI); g.stroke(); });
       g.fillStyle = '#e87f82'; heartPath(g, 176, 288, 26); g.fill(); heartPath(g, 336, 288, 26); g.fill();
-      g.fillStyle = '#5b4137'; g.font = 'bold 54px Georgia, serif'; g.fillText('BE KIND', W / 2, 96);
-      g.font = 'italic 28px Georgia, serif'; g.fillText('every day, every way', W / 2, 342);
+      g.fillStyle = '#5b4137'; g.font = '900 54px Nunito, sans-serif'; g.fillText('BE KIND', W / 2, 96);
+      g.font = 'italic 28px Nunito, sans-serif'; g.fillText('every day, every way', W / 2, 342);
     } else if (kind === 'rules') {
       g.fillStyle = '#f8edd8'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#b06a55'; g.font = 'bold 52px Georgia, serif'; g.fillText('CLASS RULES', W / 2, 86);
-      g.fillStyle = '#6b5140'; g.font = '26px Georgia, serif'; g.textAlign = 'left';
+      g.fillStyle = '#b06a55'; g.font = '900 52px Nunito, sans-serif'; g.fillText('CLASS RULES', W / 2, 86);
+      g.fillStyle = '#6b5140'; g.font = '26px Nunito, sans-serif'; g.textAlign = 'left';
       const lines = ['1. Be kind and helpful', '2. Listen when others share', '3. Try your very best', '4. Take care of our room'];
       lines.forEach((line, i) => {
         g.fillStyle = ['#e98a83', '#f3b35b', '#8fbf82', '#7fb2d8'][i]; g.beginPath(); g.arc(58, 142 + i * 46, 9, 0, TAU); g.fill();
@@ -651,10 +638,10 @@ function posterTex(kind) {
       g.beginPath(); g.moveTo(252, 174); g.lineTo(252, 324); g.stroke();
       g.strokeStyle = '#b8c6cf'; g.lineWidth = 4;
       for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(124, 198 + i * 22); g.lineTo(228, 188 + i * 22); g.moveTo(276, 188 + i * 22); g.lineTo(382, 198 + i * 22); g.stroke(); }
-      g.fillStyle = '#4f7f6a'; g.font = 'bold 50px Georgia, serif'; g.fillText('READ, DREAM, GROW', W / 2, 92);
+      g.fillStyle = '#4f7f6a'; g.font = '900 50px Nunito, sans-serif'; g.fillText('READ, DREAM, GROW', W / 2, 92);
     } else if (kind === 'music') {
       g.fillStyle = '#efe4f6'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#6f588f'; g.font = 'bold 50px Georgia, serif'; g.fillText('MAKE A JOYFUL SOUND', W / 2, 86);
+      g.fillStyle = '#6f588f'; g.font = '900 40px Nunito, sans-serif'; g.fillText('MAKE A JOYFUL SOUND', W / 2, 84, W - 90);
       const cols = ['#e98a83', '#f3b35b', '#f2d36a', '#8fbf82', '#7fb2d8', '#a48ccf'];
       for (let row = 0; row < 3; row++) {
         g.strokeStyle = '#bcabc9'; g.lineWidth = 3;
@@ -669,7 +656,7 @@ function posterTex(kind) {
       g.fillStyle = '#e98a83'; heartPath(g, 448, 322, 20); g.fill();
     } else if (kind === 'art') {
       g.fillStyle = '#fff0e6'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#b9694f'; g.font = 'bold 50px Georgia, serif'; g.fillText('EVERY ARTIST WAS', W / 2, 78); g.fillText('ONCE A BEGINNER', W / 2, 134);
+      g.fillStyle = '#b9694f'; g.font = '900 50px Nunito, sans-serif'; g.fillText('EVERY ARTIST WAS', W / 2, 78); g.fillText('ONCE A BEGINNER', W / 2, 134);
       const splats = [[120, 220, 56, '#e87068'], [210, 270, 42, '#f4c655'], [300, 214, 50, '#8bbf7d'], [388, 274, 44, '#7fb0d8'], [262, 326, 34, '#b498d6']];
       for (const [x, y, r, col] of splats) {
         g.fillStyle = col; g.beginPath(); g.ellipse(x, y, r, r * .72, -.2, 0, TAU); g.fill();
@@ -677,8 +664,8 @@ function posterTex(kind) {
       }
     } else if (kind === 'sport') {
       g.fillStyle = '#e5f1ef'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#3f747c'; g.font = 'bold 54px Georgia, serif'; g.fillText('GOOD SPORT', W / 2, 90);
-      g.font = 'italic bold 38px Georgia, serif'; g.fillText('Play fair · Cheer loud', W / 2, 348);
+      g.fillStyle = '#3f747c'; g.font = '900 54px Nunito, sans-serif'; g.fillText('GOOD SPORT', W / 2, 90);
+      g.font = '900 38px Nunito, sans-serif'; g.fillText('Play fair · Cheer loud', W / 2, 348);
       g.fillStyle = '#f2c15e'; g.beginPath(); g.moveTo(190, 172); g.lineTo(322, 172); g.lineTo(306, 256); g.quadraticCurveTo(256, 286, 206, 256); g.closePath(); g.fill();
       g.strokeStyle = '#b58a3b'; g.lineWidth = 8; g.stroke();
       g.beginPath(); g.arc(190, 190, 32, PI * .5, PI * 1.5); g.stroke(); g.beginPath(); g.arc(322, 190, 32, -PI * .5, PI * .5); g.stroke();
@@ -686,9 +673,9 @@ function posterTex(kind) {
       g.fillStyle = '#f2c15e'; starPath(g, 118, 200, 26, 12); g.fill(); starPath(g, 396, 216, 22, 10); g.fill();
     } else if (kind === 'menu') {
       g.fillStyle = '#fffdf5'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#5f8a8c'; g.font = 'bold 50px Georgia, serif'; g.fillText('THIS WEEK FOR LUNCH', W / 2, 78);
+      g.fillStyle = '#5f8a8c'; g.font = '900 50px Nunito, sans-serif'; g.fillText('THIS WEEK FOR LUNCH', W / 2, 78);
       const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-      g.font = 'bold 24px Georgia, serif';
+      g.font = '900 24px Nunito, sans-serif';
       days.forEach((d, i) => {
         const x = 40 + i * 90;
         g.fillStyle = ['#e98a83', '#f3b35b', '#8fbf82', '#7fb2d8', '#a48ccf'][i];
@@ -699,10 +686,10 @@ function posterTex(kind) {
       });
     } else {
       g.fillStyle = '#f4ead8'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#6c5a48'; g.font = 'bold 54px Georgia, serif'; g.fillText(kind === 'lost' ? 'LOST & FOUND' : 'STAR BOARD', W / 2, 86);
+      g.fillStyle = '#6c5a48'; g.font = '900 54px Nunito, sans-serif'; g.fillText(kind === 'lost' ? 'LOST & FOUND' : 'STAR BOARD', W / 2, 86);
       g.fillStyle = '#e98a83'; g.beginPath(); g.roundRect(150, 140, 212, 150, 26); g.fill();
       g.fillStyle = '#f2c15e'; g.beginPath(); g.arc(256, 190, 36, 0, TAU); g.fill();
-      g.fillStyle = '#7fb0d8'; g.font = 'italic 30px Georgia, serif'; g.fillText(kind === 'lost' ? 'Ask the office' : 'Keep shining!', W / 2, 340);
+      g.fillStyle = '#7fb0d8'; g.font = 'italic 30px Nunito, sans-serif'; g.fillText(kind === 'lost' ? 'Ask the office' : 'Keep shining!', W / 2, 340);
     }
   }));
 }
@@ -714,7 +701,7 @@ function crestTex() {
     g.quadraticCurveTo(70, 214, 46, 164); g.lineTo(30, 70); g.quadraticCurveTo(60, 22, 128, 12); g.closePath(); g.fill();
     g.strokeStyle = '#f2c15e'; g.lineWidth = 10; g.stroke();
     g.fillStyle = '#8fc08a'; cloverPath(g, 128, 106, 52); g.fill();
-    g.fillStyle = '#9bc9c0'; g.font = 'bold 26px Georgia, serif'; g.textAlign = 'center';
+    g.fillStyle = '#9bc9c0'; g.font = '900 26px Nunito, sans-serif'; g.textAlign = 'center';
     g.fillText('CLOVERHOLLOW', 128, 204);
   }));
 }
@@ -738,40 +725,6 @@ function grainTex(base, seed = 3) {
     g.fillStyle = grad; g.fillRect(0, 0, W, H);
   }));
 }
-function ovalRugTex(palette, style = 'braid') {
-  return cached('rug-' + style + '-' + palette.join('-'), () => canvas(512, 512, (g, W, H) => {
-    const cols = palette.map(css), n = cols.length;
-    g.fillStyle = cols[0]; g.fillRect(0, 0, W, H);
-    const rings = n + 1;
-    for (let i = 0; i < rings; i++) {
-      const f = 1 - i / rings * .9;
-      g.fillStyle = cols[i % n];
-      g.beginPath(); g.arc(256, 256, 252 * f, 0, TAU); g.fill();
-      // braided stitch band
-      g.strokeStyle = 'rgba(255,250,236,.34)'; g.lineWidth = 3.5; g.setLineDash([9, 11]);
-      g.beginPath(); g.arc(256, 256, 248 * f, 0, TAU); g.stroke(); g.setLineDash([]);
-      g.strokeStyle = 'rgba(80,55,38,.15)'; g.lineWidth = 2;
-      g.beginPath(); g.arc(256, 256, 252 * f + 1, 0, TAU); g.stroke();
-    }
-    const cx = 256, cy = 256, rc = 252 * .16;
-    if (style === 'sun') {
-      g.fillStyle = cols[(n - 1) % n]; g.beginPath(); g.arc(cx, cy, rc * 1.15, 0, TAU); g.fill();
-      g.strokeStyle = cols[1 % n]; g.lineWidth = 4;
-      for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.beginPath(); g.arc(cx + Math.cos(a) * rc * 1.4, cy + Math.sin(a) * rc * 1.4, rc * .34, 0, TAU); g.stroke(); }
-    } else if (style === 'clover') {
-      g.fillStyle = cols[1 % n]; cloverPath(g, cx, cy - 8, rc * .76); g.fill();
-    } else {
-      g.fillStyle = 'rgba(255,247,232,.55)'; starPath(g, cx, cy, rc * .95, rc * .44); g.fill();
-      g.fillStyle = cols[0]; g.beginPath(); g.arc(cx, cy, rc * .28, 0, TAU); g.fill();
-    }
-    // subtle woven scuffs
-    const r = rng(19);
-    for (let i = 0; i < 70; i++) {
-      g.fillStyle = i % 2 ? 'rgba(255,250,235,.10)' : 'rgba(92,62,42,.08)';
-      g.beginPath(); g.ellipse(r() * W, r() * H, 8 + r() * 26, 2 + r() * 4, r() * PI, 0, TAU); g.fill();
-    }
-  }));
-}
 function runnerTex(palette, style = 'diamond') {
   return cached('runner-' + style + '-' + palette.join('-'), () => canvas(512, 256, (g, W, H) => {
     const cols = palette.map(css), n = cols.length;
@@ -785,8 +738,8 @@ function runnerTex(palette, style = 'diamond') {
         g.beginPath(); g.moveTo(x, 44); g.lineTo(x + 22, H / 2); g.lineTo(x, H - 44); g.lineTo(x + 38, H - 44); g.lineTo(x + 16, H / 2); g.lineTo(x + 38, 44); g.closePath(); g.fill();
       }
     } else {
-      for (let x = 70; x < W - 50; x += 92) {
-        g.fillStyle = cols[(2 + (x / 92) | 0) % n];
+      for (let x = 84; x < W - 100; x += 88) {
+        g.fillStyle = cols[2 + ((x / 88) | 0) % (n - 2)];
         g.beginPath(); g.moveTo(x, H / 2); g.lineTo(x + 38, 76); g.lineTo(x + 76, H / 2); g.lineTo(x + 38, H - 76); g.closePath(); g.fill();
         g.fillStyle = 'rgba(255,248,232,.7)'; g.beginPath(); g.moveTo(x + 38, H / 2 - 26); g.lineTo(x + 56, H / 2); g.lineTo(x + 38, H / 2 + 26); g.lineTo(x + 20, H / 2); g.closePath(); g.fill();
       }
@@ -796,22 +749,6 @@ function runnerTex(palette, style = 'diamond') {
     g.strokeRect(30, 30, W - 60, H - 60); g.setLineDash([]);
     const r = rng(23);
     for (let i = 0; i < 50; i++) { g.fillStyle = i % 2 ? 'rgba(255,248,232,.10)' : 'rgba(80,55,38,.07)'; g.beginPath(); g.ellipse(r() * W, r() * H, 10 + r() * 26, 2 + r() * 3, 0, 0, TAU); g.fill(); }
-  }));
-}
-function corridorTex(tint = '#ffe2b0') {
-  return cached('corridor-' + tint, () => canvas(256, 384, (g, W, H) => {
-    const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#fff4d6'); grad.addColorStop(.55, tint); grad.addColorStop(1, '#e8b98a');
-    g.fillStyle = grad; g.fillRect(0, 0, W, H);
-    // glowing far doorway
-    g.fillStyle = 'rgba(255,252,235,.85)'; g.beginPath(); g.moveTo(78, H); g.lineTo(78, 154); g.quadraticCurveTo(128, 84, 178, 154); g.lineTo(178, H); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(168,118,78,.5)'; g.lineWidth = 8; g.stroke();
-    // hallway floor & runner
-    g.fillStyle = 'rgba(210,160,112,.8)'; g.fillRect(0, H - 96, W, 96);
-    g.fillStyle = 'rgba(236,190,146,.9)'; g.beginPath(); g.moveTo(96, H); g.lineTo(112, H - 96); g.lineTo(144, H - 96); g.lineTo(160, H); g.closePath(); g.fill();
-    // side walls wainscot hint
-    g.fillStyle = 'rgba(196,144,102,.35)'; g.fillRect(0, 222, 42, H - 222); g.fillRect(W - 42, 222, 42, H - 222);
-    g.fillStyle = 'rgba(255,236,190,.55)'; g.beginPath(); g.arc(46, 140, 16, 0, TAU); g.fill(); g.beginPath(); g.arc(W - 46, 140, 16, 0, TAU); g.fill();
   }));
 }
 function courtTex() {
@@ -843,8 +780,8 @@ function courtTex() {
     g.beginPath(); g.ellipse(0, 8, 20, 16, 0, 0, TAU); g.fill();
     for (const [ox, oy] of [[-22, -10], [-8, -22], [8, -22], [22, -10]]) { g.beginPath(); g.ellipse(ox, oy, 8, 10, 0, 0, TAU); g.fill(); }
     g.restore();
-    g.fillStyle = 'rgba(255,244,224,.72)'; g.font = 'italic bold 46px Georgia, serif'; g.textAlign = 'center';
-    g.save(); g.translate(W / 2, H - 58); g.fillText('CLOVERHOLLOW GYM', 0, 0); g.restore();
+    g.fillStyle = 'rgba(255,244,224,.72)'; g.font = '900 46px Nunito, sans-serif'; g.textAlign = 'center';
+    g.save(); g.translate(W / 2, H - 58); g.scale(1, -1); g.fillText('CLOVERHOLLOW GYM', 0, 0); g.restore(); // the floor shows this sheet from behind
     const r = rng(9); for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,246,226,.07)'; g.beginPath(); g.ellipse(r() * W, r() * H, 10 + r() * 40, 3 + r() * 10, r() * PI, 0, TAU); g.fill(); }
   }));
 }
@@ -853,7 +790,7 @@ function backboardTex() {
     g.fillStyle = '#fff8ea'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#dd866d'; g.lineWidth = 22; g.strokeRect(16, 16, W - 32, H - 32);
     g.strokeStyle = '#e07e5f'; g.lineWidth = 14; g.strokeRect(W / 2 - 82, H - 182, 164, 150);
-    g.fillStyle = '#3f747c'; g.font = 'bold 56px Georgia, serif'; g.textAlign = 'center'; g.fillText('WILDCATS', W / 2, 70);
+    g.fillStyle = '#3f747c'; g.font = '900 56px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('WILDCATS', W / 2, 70);
     g.fillStyle = '#e07e5f'; cloverPath(g, W / 2, 212, 26); g.fill();
     g.fillStyle = 'rgba(255,255,255,.16)'; for (let y = 0; y < H; y += 9) g.fillRect(0, y, W, 2);
   }));
@@ -862,12 +799,12 @@ function scoreboardTex() {
   return cached('scoreboard', () => canvas(512, 256, (g, W, H) => {
     g.fillStyle = '#2f3440'; g.beginPath(); g.roundRect(0, 0, W, H, 22); g.fill();
     g.strokeStyle = '#c79655'; g.lineWidth = 10; g.stroke();
-    g.fillStyle = '#ffe58a'; g.font = 'bold 34px Georgia, serif'; g.textAlign = 'center';
+    g.fillStyle = '#ffe58a'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center';
     g.fillText('HOME', 132, 56); g.fillText('GUEST', 380, 56);
     g.fillStyle = '#ff9d5c'; g.font = 'bold 108px "Courier New", monospace';
     g.fillText('42', 132, 158); g.fillStyle = '#9fe3fb'; g.fillText('38', 380, 158);
-    g.fillStyle = '#ffe58a'; g.font = 'bold 38px Georgia, serif'; g.fillText(':', 256, 138);
-    g.fillStyle = '#ffd8a0'; g.font = 'italic 30px Georgia, serif'; g.fillText('CLOVERHOLLOW WILDCATS', 256, 218);
+    g.fillStyle = '#ffe58a'; g.font = '900 38px Nunito, sans-serif'; g.fillText(':', 256, 138);
+    g.fillStyle = '#ffd8a0'; g.font = 'italic 30px Nunito, sans-serif'; g.fillText('CLOVERHOLLOW WILDCATS', 256, 218);
   }));
 }
 function globeTex() {
@@ -879,16 +816,6 @@ function globeTex() {
     }
     g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 2;
     for (let x = 0; x < W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
-  }));
-}
-function chalkBoardMini(title, lines, bg = '#3f5a4e') {
-  return cached('mini-' + title, () => canvas(384, 256, (g, W, H) => {
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#fff4dc'; g.font = 'italic bold 40px Georgia, serif'; g.textAlign = 'left';
-    g.fillText(title, 26, 56);
-    g.strokeStyle = '#fff4dc'; g.lineWidth = 3; g.beginPath(); g.moveTo(24, 70); g.lineTo(W - 24, 70); g.stroke();
-    g.font = '26px Georgia, serif'; g.fillStyle = '#ffe7b4';
-    lines.forEach((line, i) => g.fillText(line, 28, 116 + i * 40));
   }));
 }
 
@@ -903,37 +830,17 @@ function mountSign(scene, edge, t, y, text, o = {}) {
     paper: o.paper ?? SIGN_STYLE.paper, post: false, cast: false,
   });
 }
-function camFaceYaw(x, z, bounds) {
-  return Math.atan2(bounds.cx - x, 12.5);
-}
-function cutawayDoor(scene, edge, cut, text, o = {}) {
-  const width = Math.max(2.0, Math.min(o.maxWidth ?? 3.6, cut.width - (o.trim ?? .4)));
-  const outerH = o.height ?? 2.5, arch = o.arch ?? .48;
+const DOOR = 3; // every school doorway's clear width
+function cutawayDoor(scene, nearest, cut, text, o = {}) {
+  const edge = cut.edge ?? nearest;
+  const width = Math.min(DOOR, cut.width);
+  const outerH = o.height ?? 2.72;
   const p = edgePoint(edge, cut.center, o.inset ?? .02);
   const r = rig(scene, p.x, p.z, edge.ry, 0);
   const signH = o.signH ?? .46, signW = o.signW ?? Math.min(3.0, Math.max(2.25, text.length * .24));
-  // Arch frame, plinth blocks and a lighter inner beading.
-  const ring = archRingShape(width + .46, outerH, arch + .12, width, .02, outerH - .08);
-  r.extrude(ring, o.color ?? C.oak, .2, 0, 0, -.02, {center: true, bevel: .028, cast: false});
-  const beading = archRingShape(width + .16, outerH - .12, arch, width, .03, outerH - .24);
-  r.extrude(beading, o.accent ?? C.oakLight, .06, 0, .04, .09, {center: false, bevel: .012, cast: false});
-  for (const s of [-1, 1]) {
-    r.lathe(C.oakDark, s * (width / 2 + .16), 0, .03, [[0, 0], [.15, 0], [.15, .1], [.12, .14], [.13, .3], [.11, .36], [0, .36]], {segments: 14});
-    r.ball(C.brass, s * (width / 2 + .16), .42, .06, .07, .07, .07, false);
-  }
-  // Keystone with a tiny carved clover.
-  r.box(C.oakDark, 0, outerH - .04, .09, .34, .3, .14, .05, false);
-  r.ball(C.brass, 0, outerH - .03, .18, .07, .07, .05, false);
-  // Bright warm passage beyond so the doorway reads as an exit, never a blank panel.
-  r.panel(corridorTex(o.tint ?? '#ffe2b0'), 0, outerH / 2 - .02, -.13, width - .06, outerH - .16, {basic: true});
-  // Threshold boards and a soft mat spilling into the room.
-  r.box(C.oakDark, 0, .04, -.12, width + .3, .08, .55, .04, false);
-  r.box(C.oak, 0, .052, .2, width - .1, .05, .5, .05, false);
-  r.box(o.mat ?? C.mint, 0, .085, .52, width - .55, .05, .72, .12, false);
-  r.box(C.butter, 0, .098, .52, width - .9, .028, .34, .1, false);
-  // Sign mounted over the arch; optional camera-facing board for side exits.
+  // Sign mounted over the arch; flat on the wall like everything else.
   const signWorld = r.world(0, .16);
-  const yaw = o.faceCamera ? camFaceYaw(signWorld.x, signWorld.z, o.bounds) : edge.ry;
+  const yaw = edge.ry;
   const signY = outerH + .07 + signH / 2;
   // Backing plaque so the sign has thickness from every angle.
   const bgMesh = soft(scene, C.oakDark, signWorld.x, signY, signWorld.z, signW + .16, signH + .16, .11, .06, yaw, false);
@@ -942,20 +849,7 @@ function cutawayDoor(scene, edge, cut, text, o = {}) {
     w: signW, h: signH, bg: o.bg ?? SIGN_STYLE.bg, ink: o.ink ?? SIGN_STYLE.ink,
     paper: o.paper ?? SIGN_STYLE.paper, post: false, cast: false,
   });
-  // Little brass hangers tying sign to the arch crown.
-  const tx = Math.cos(yaw), tz = -Math.sin(yaw);
-  for (const s of [-1, 1]) {
-    const hx = signWorld.x + tx * s * signW * .3, hz = signWorld.z + tz * s * signW * .3;
-    segment(scene, C.brassDark, hx, outerH - .06, hz, hx, signY - signH / 2 - .04, hz, .026, .026, false);
-  }
   return {r, width};
-}
-function bladeSign(scene, x, y, z, yaw, text, o = {}) {
-  const w = o.w ?? 2.2, h = o.h ?? .44;
-  soft(scene, C.oakDark, x, y, z, w + .14, h + .14, .1, .06, yaw, false);
-  sign(scene, text, x + Math.sin(yaw) * .07, y, z + Math.cos(yaw) * .07, yaw, {
-    w, h, bg: o.bg ?? SIGN_STYLE.bg, ink: o.ink ?? SIGN_STYLE.ink, paper: o.paper ?? SIGN_STYLE.paper, post: false, cast: false,
-  });
 }
 function frameArt(r, tex, lx, ly, lz, w, h, frameColor = C.oakDark, tilt = 0) {
   r.box(frameColor, lx, ly, lz + .035, w + .14, h + .14, .07, .03, false);
@@ -1030,22 +924,7 @@ function stringLights(r, x0, x1, y, colors = [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xff
 function wallClock(r, lx, ly, lz, size = .62) {
   r.torus(C.oakDark, lx, ly, lz, size / 2 + .025, .045, null, false);
   r.ball(C.paper, lx, ly, lz - .02, size / 2, size / 2, .07, false);
-  r.panel(clockTex(), lx, ly, lz + .02, size, size, {cast: false});
-}
-function trophyCup(r, lx, ly, lz, size = 1, metal = C.brass, ribbon = null) {
-  const s = size;
-  r.lathe(C.walnut, lx, ly, lz, [[0, 0], [.15 * s, 0], [.15 * s, .05 * s], [.1 * s, .09 * s], [.06 * s, .13 * s], [0, .13 * s]], {segments: 14});
-  r.lathe(metal, lx, ly + .1 * s, lz, [[.045 * s, 0], [.03 * s, .06 * s], [.06 * s, .22 * s], [.12 * s, .3 * s], [.16 * s, .42 * s], [.155 * s, .44 * s]], {segments: 16});
-  r.torus(metal, lx, ly + .54 * s, lz, .155 * s, .022 * s, {rx: PI / 2}, false);
-  r.ball(metal, lx, ly + .54 * s, lz, .15 * s, .03 * s, .15 * s, false);
-  for (const side of [-1, 1]) {
-    const handle = r.torus(metal, lx + side * .185 * s, ly + .47 * s, lz, .085 * s, .022 * s, {ry: side * .18}, false);
-    handle.scale.set(1, 1.15, 1);
-  }
-  if (ribbon !== null) {
-    r.box(ribbon, lx + .08 * s, ly + .32 * s, lz + .11 * s, .07 * s, .24 * s, .025 * s, .014, false);
-    r.box(ribbon, lx + .17 * s, ly + .45 * s, lz + .11 * s, .17 * s, .065 * s, .02 * s, .012, false).rotation.z = .35;
-  }
+  r.panel(clockTex(), lx, ly, lz + .055, size, size, {cast: false});
 }
 function pottedPlant(scene, x, z, o = {}) {
   const s = o.s ?? 1, pot = o.pot ?? C.coral, baseY = o.y ?? 0;
@@ -1093,59 +972,20 @@ function vaseFlowers(scene, x, y, z, s = 1, colors = [C.pink, C.butter, C.lavend
     ball(scene, 0x7eae72, ex - Math.sin(a) * .06 * s, y + .46 * s, ez - Math.cos(a) * .05 * s, .07 * s, .05 * s, .12 * s, false).rotation.y = a;
   });
 }
-function ovalRug(scene, x, z, rx, rz, palette, style = 'braid', y = .022) {
-  const base = new T.Mesh(new T.CircleGeometry(1, 52), mat(palette[0]));
-  base.rotation.x = -PI / 2; base.position.set(x, .006, z); base.scale.set(rx * 1.03, rz * 1.05, 1); base.receiveShadow = true; scene.add(base);
-  const top = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshLambertMaterial({map: ovalRugTex(palette, style)}));
-  top.rotation.x = -PI / 2; top.position.set(x, y, z); top.scale.set(rx, rz, 1); top.receiveShadow = true; scene.add(top);
-  return top;
+function ovalRug(scene, x, z, rx, rz, palette) {
+  const rug = ovalRugArt(rx, rz, palette); rug.position.x = x; rug.position.z = z; scene.add(rug); return rug;
 }
-function runnerRug(scene, cx, cz, w, d, ry, palette, style = 'diamond', y = .022) {
-  const g = new T.Group(); g.position.set(cx, 0, cz); g.rotation.y = ry; scene.add(g);
-  const base = new T.Mesh(rboxGeo(w + .26, .03, d + .26, .14), mat(palette[0]));
-  base.position.y = .014; base.receiveShadow = true; g.add(base);
-  const trim = new T.Mesh(rboxGeo(w + .1, .018, d + .1, .12), mat(palette[1])); trim.position.y = .022; g.add(trim);
-  const top = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshLambertMaterial({map: runnerTex(palette, style)}));
-  top.rotation.x = -PI / 2; top.position.y = trim.position.y + .011; top.receiveShadow = true; g.add(top);
-  return g;
+function runnerRug(scene, cx, cz, w, d, ry, palette, style = 'diamond', y = .03) {
+  const rug = rugArt(w, d, runnerTex(palette, style).image, palette[0], palette[1]); rug.position.set(cx, y, cz); rug.rotation.y = ry; scene.add(rug); return rug;
 }
 function floorDecal(scene, tex, x, z, w, d, ry = 0, y = .017) {
   const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshLambertMaterial({map: tex, transparent: true, depthWrite: false, side: T.DoubleSide}));
   m.position.set(x, y, z); m.rotation.set(-PI / 2, ry, 0, 'YXZ'); // yaw applied in plane
   m.receiveShadow = false; m.renderOrder = 2; scene.add(m); return m;
 }
-function medallionTex() {
-  return cached('medallion', () => canvas(512, 512, (g, W, H) => {
-    g.clearRect(0, 0, W, H);
-    const cx = 256, cy = 256;
-    g.fillStyle = 'rgba(63,111,106,.82)'; g.beginPath(); g.arc(cx, cy, 240, 0, TAU); g.fill();
-    g.strokeStyle = '#f2d99f'; g.lineWidth = 12; g.beginPath(); g.arc(cx, cy, 222, 0, TAU); g.stroke();
-    g.strokeStyle = 'rgba(255,246,224,.5)'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 188, 0, TAU); g.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = i * TAU / 8;
-      g.strokeStyle = 'rgba(255,240,205,.55)'; g.lineWidth = 10;
-      g.beginPath(); g.moveTo(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92); g.lineTo(cx + Math.cos(a) * 208, cy + Math.sin(a) * 208); g.stroke();
-      g.fillStyle = 'rgba(242,217,159,.85)'; g.beginPath(); g.arc(cx + Math.cos(a + PI / 8) * 150, cy + Math.sin(a + PI / 8) * 150, 10, 0, TAU); g.fill();
-    }
-    g.fillStyle = '#f3e6c4'; g.beginPath(); g.arc(cx, cy, 90, 0, TAU); g.fill();
-    g.fillStyle = '#6fa561'; cloverPath(g, cx, cy - 8, 58); g.fill();
-    g.strokeStyle = '#3f6f6a'; g.lineWidth = 8; g.beginPath(); g.arc(cx, cy, 90, 0, TAU); g.stroke();
-  }));
-}
-function pendantLamp(scene, x, z, o = {}) {
-  const y = o.y ?? 3.08, topY = o.topY ?? 4.9, r = o.r ?? .36, color = o.color ?? C.butter;
-  const rodLen = Math.max(.2, topY - (y + r * .9));
-  rod(scene, o.cord ?? C.ink, x, topY - rodLen / 2, z, .018, rodLen, .022, false);
-  const capY = y + r * .62;
-  latheAt(scene, color, x, capY - .14, z, [[0, 0], [r * .18, 0], [r * .32, .06], [r * .6, .16], [r * .88, .3], [r, .38]], {segments: 20, material: mat(color, {side: T.DoubleSide})});
-  const rim = new T.Mesh(new T.TorusGeometry(r * .99, .032, 6, 22), mat(o.rim ?? C.brassDark));
-  rim.rotation.x = PI / 2; rim.position.set(x, y, z); scene.add(rim);
-  ball(scene, C.brassDark, x, topY - .03, z, .05, .06, .05, false);
-  const bulb = new T.Mesh(new T.SphereGeometry(.1, 12, 8), new T.MeshBasicMaterial({color: 0xfff3c4}));
-  bulb.position.set(x, y + .06, z); scene.add(bulb);
-  const halo = new T.Mesh(new T.SphereGeometry(.23, 12, 8), new T.MeshBasicMaterial({color: 0xffe6a8, transparent: true, opacity: .26, depthWrite: false}));
-  halo.position.set(x, y + .06, z); scene.add(halo);
-  if (o.light) pointLight(scene, 0xffdfa8, x, y - .12, z, o.light, o.distance ?? 12);
+// Light from above; the camera looks in over the wall, so no lamp hangs in view.
+function pendantLamp(scene, x, z, {y = 3.08, light = 0, distance = 12} = {}) {
+  if (light) pointLight(scene, 0xffdfa8, x, y - .12, z, light, distance);
 }
 function wallSconce(r, lx, ly, lz, o = {}) {
   r.box(C.brassDark, lx, ly, lz + .03, .16, .26, .06, .03, false);
@@ -1165,23 +1005,6 @@ function deskLamp(scene, x, y, z, o = {}) {
   bulb.position.set(x + dir * .27 * s, y + .43 * s, z); scene.add(bulb);
   if (o.light) pointLight(scene, 0xffdfa8, x + dir * .2 * s, y + .42 * s, z + .1, o.light, o.distance ?? 4);
 }
-function bookRow(r, x0, x1, y, z, colors, o = {}) {
-  const depth = o.d ?? .3, maxH = o.maxH ?? .34, minH = o.minH ?? .2, seed = o.seed ?? 1;
-  let x = x0, i = 0;
-  const rnd = rng(seed * 13 + 5);
-  while (x < x1 - .07) {
-    const bw = Math.min(.11 + (i % 3) * .035, x1 - x);
-    const bh = minH + ((i * 5 + seed * 3) % 5) / 4 * (maxH - minH);
-    const col = colors[(i * 3 + seed) % colors.length];
-    const lean = (i % 7 === 5) ? .16 : 0;
-    const m = r.box(col, x + bw / 2, y + bh / 2, z, bw, bh, depth, .025, false);
-    if (lean) m.rotation.z = -lean;
-    if (i % 3 === 0) r.box(C.paper, x + bw / 2, y + bh * .72, z + depth / 2 + .006, bw * .74, .035, .012, .006, false);
-    if (i % 4 === 1) r.box(C.brass, x + bw / 2, y + bh * .3, z + depth / 2 + .006, bw * .74, .02, .012, .006, false);
-    x += bw + (lean ? .06 : .022); i++;
-    if (i % 9 === 8) x += .12;
-  }
-}
 function bookStack(r, lx, y, lz, count, colors, o = {}) {
   const w = o.w ?? .62, d = o.d ?? .44, thick = o.thick ?? .075;
   for (let i = 0; i < count; i++) {
@@ -1189,9 +1012,6 @@ function bookStack(r, lx, y, lz, count, colors, o = {}) {
     r.box(colors[(i + (o.seed ?? 0)) % colors.length], lx + (i % 2 ? .02 : -.02), y + thick / 2 + i * thick, lz, w - i * .04, thick, d - i * .025, .025, false).rotation.y = ry;
     r.box(C.paper, lx + (i % 2 ? .02 : -.02), y + thick / 2 + i * thick, lz + .01, w - i * .04 - .05, thick * .6, d - i * .025 - .01, .015, false).rotation.y = ry;
   }
-}
-function bookStackAt(scene, x, y, z, count, colors, o = {}) {
-  bookStack(rig(scene, x, z, o.ry ?? 0, 0), 0, y, 0, count, colors, o);
 }
 function wallShelf(scene, edge, t, y, w, o = {}) {
   const r = wallRig(scene, edge, t, o.inset ?? .1, 0);
@@ -1216,15 +1036,15 @@ function buildSchool(scene, area, ctx) {
   // Three clearly different exits from the real trigger gaps.
   const frontCut = cutFor(e0, doors, 'front-doors');
   if (frontCut) cutawayDoor(scene, e0, frontCut, 'FRONT DOORS', {
-    maxWidth: 3.7, bg: '#b0604a', paper: '#fff6e4', ink: '#5c3127', mat: C.coral, tint: '#ffe7bd',
+    street: true, bg: '#b0604a', paper: '#fff6e4', ink: '#5c3127', mat: C.coral,
   });
   const classCut = cutFor(e2, doors, 'classroom-door');
   if (classCut) cutawayDoor(scene, e2, classCut, 'CLASSROOM', {
-    maxWidth: 3.2, signW: 2.9, bg: '#7c6aa8', paper: '#fff4e4', ink: '#3f3358', mat: C.butter,
+    signW: 2.9, bg: '#7c6aa8', paper: '#fff4e4', ink: '#3f3358', mat: C.butter,
   });
   const eastCut = cutFor(e10, doors, 'east-hall');
   if (eastCut) cutawayDoor(scene, e10, eastCut, 'EAST HALL', {
-    maxWidth: 3.2, bg: '#4f7f86', paper: '#fff4e2', ink: '#2f4f54', mat: C.mint, faceCamera: true, bounds, trim: .5,
+    bg: '#4f7f86', paper: '#fff4e2', ink: '#2f4f54', mat: C.mint, trim: .5,
   });
 
   // Hero landmark: recessed oak trophy cabinet with turned pilasters, a carved
@@ -1261,34 +1081,13 @@ function buildSchool(scene, area, ctx) {
     // glass backing and shelves
     r.box(0x6b4733, 0, 1.72, .24, width - .32, 2.24, .06, .025, false);
     r.box(0x5e3c2b, 0, 1.72, .29, width - .5, 2.08, .025, .02, false);
-    for (const y of [.96, 1.62, 2.26]) {
-      r.box(C.oakLight, 0, y, depth / 2 + .02, width - .34, .08, depth - .28, .03);
-      r.box(0x9b6a4c, 0, y - .065, depth - .17, width - .32, .05, .07, .02, false);
-      // tiny shelf-edge lace / trim beads
-      for (let k = 0; k < 9; k++) r.ball(C.brass, -width / 2 + .36 + k * (width - .72) / 8, y - .07, depth - .17, .026, .026, .02, false);
-    }
     // lower cupboard doors with raised panels and brass knobs
     for (const s of [-1, 1]) {
       r.box(C.oakLight, s * width / 4, .67, depth - .04, width / 2 - .3, .5, .12, .045);
       r.box(C.oak, s * width / 4, .67, depth + .022, width / 2 - .44, .34, .04, .025);
       r.ball(C.brass, s * .12, .67, depth + .07, .08, .08, .05, false);
     }
-    // lathed cups and awards
-    const rows = [
-      {y: 1.0, items: [[-1.38, .8, C.brass, null], [-.68, .92, C.silver, null], [.02, .74, C.brass, C.red], [.72, .86, C.brass, null], [1.36, .78, C.silver, null]]},
-      {y: 1.66, items: [[-1.34, .9, C.brass, null], [-.64, .76, C.silver, null], [.04, .96, C.brass, C.plum], [.74, .8, C.brass, null], [1.36, .88, C.brass, null]]},
-      {y: 2.3, items: [[-1.24, .84, C.silver, null], [-.55, .92, C.brass, null], [.28, .76, C.brass, null], [1.12, .84, C.brass, null]]},
-    ];
-    for (const row of rows) for (const [lx, size, metal, ribbon] of row.items) trophyCup(r, lx, row.y, depth * .58, size, metal, ribbon);
-    frameArt(r, drawingTex(3), 1.32, 2.6, depth * .56, .46, .36, C.walnut, -.06);
-    // a star trophy and a medal plaque on the top shelf
-    r.extrude(archShape(.38, .44, .12), C.oakDark, .07, .74, 2.36, depth * .55, {bevel: .015});
-    r.ball(C.gold, .74, 2.68, depth * .55 + .06, .08, .08, .04, false);
-    r.torus(C.coral, .72, 2.56, depth * .52, .12, .035, {rz: .2}, false);
-    r.box(C.coral, .72, 2.36, depth * .53, .06, .23, .025, .012, false).rotation.z = .2;
-    r.box(C.butter, .72, 2.36, depth * .535, .08, .06, .03, .012, false).rotation.z = .2;
-    r.box(C.brass, 0, 1.22, depth - .13, .86, .1, .035, .025, false);
-    r.box(C.brassDark, 0, .92, depth - .12, width - .34, .05, .05, .02, false);
+    const cups = caseArt(width - .4, 2.2, ['trophies', 'trophies', 'trophies'], {seed: 5, wood: '#a8734e'}); cups.position.set(0, .66 + .28, depth - .1); r.group.add(cups);
     // warm cabinet picture lights
     for (const sx of [-.9, .9]) {
       r.box(C.brassDark, sx, 2.88, depth - .18, .06, .04, .34, .02, false);
@@ -1301,14 +1100,14 @@ function buildSchool(scene, area, ctx) {
   }
 
   // North wall dressing around the cabinet.
-  const winP = edgePoint(e3, 6.78, .06);
-  windowArt(scene, winP.x, 2.02, winP.z, e3.ry, 1.62, 1.16, 0xe8bb79, 0xb7e5f6);
-  const boardP = edgePoint(e3, 8.66, .09);
+  const winP = edgePoint(e3, 7.42, .06);
+  windowArt(scene, winP.x, 2.02, winP.z, e3.ry, 1.62, 1.16, 0xe8bb79);
+  const boardP = edgePoint(e3, 9.6, .09);
   board(scene, 'Star Students', boardP.x, 2.02, boardP.z, e3.ry, 1.05, .88, 0x7fb4b8);
-  wallClock(wallRig(scene, e3, 8.66, .09, 0), 0, 2.86, 0, .46);
+  wallClock(wallRig(scene, e3, 9.6, .09, 0), 0, 2.86, 0, .46);
   // small sill plant under the wall window
   {
-    const sr = wallRig(scene, e3, 6.78, .3, 0);
+    const sr = wallRig(scene, e3, 7.42, .3, 0);
     const wp = sr.world(0, 0);
     pottedPlant(scene, wp.x, wp.z, {s: .55, pot: C.teal, y: 1.48, leaves: 5, shadow: false});
   }
@@ -1348,23 +1147,22 @@ function buildSchool(scene, area, ctx) {
     for (let i = 0; i < 4; i++) postR.box(i % 2 ? C.paper : 0xfff4e4, -.75 + i * .08, .82 + i * .02, .22, .68, .035, .28, .02, false).rotation.y = .1 - i * .05;
     const sgn = postR.world(0, .12);
     sign(scene, 'HALL NOTES', sgn.x, 2.66, sgn.z, e0.ry, {w: 2.5, h: .48, bg: '#4f7f86', ink: '#2f4f54', paper: '#fff5e2', post: false, cast: false});
-    postR.box(C.oak, -1.22, .3, .18, .42, .34, .4, .07);
-    const pp = postR.world(-1.22, .18);
-    pottedPlant(scene, pp.x, pp.z, {s: .72, pot: C.coral, y: .46, leaves: 6, blooms: [C.pink, C.butter]});
   }
 
   // Pastel locker bank on the real notch footprint, just outside the low trim.
   const lockers = props.get('block-lockers');
   if (lockers) {
-    const p = edgePoint(e6, 1.68, -1.0);
+    const width = 3.74, depth = 1.2, p = edgePoint(e6, alongEdge(e6, lockers.fb), depth / 2 + .05);
     const r = rig(scene, p.x, p.z, e6.ry, 0);
-    const front = r.world(0, .86);
+    const front = r.world(0, depth / 2);
     shadow(scene, front.x, front.z, 4.15, 1.4, .027);
-    const width = 3.74, depth = 1.7;
     r.box(0x7d6a63, 0, .15, 0, width, .22, depth - .06, .05);
     r.box(0x8a9da6, 0, 1.36, -.02, width, 2.2, depth - .12, .1);
     r.box(0x7f8f96, 0, 2.48, 0, width + .1, .14, depth + .04, .055);
     r.box(C.oakDark, 0, 2.58, 0, width + .2, .1, depth + .1, .045);
+    // A changing bench stands before them, where nobody can walk.
+    stand(r.group, 'locker-bench', () => [part('box', '#d9ab78', [0, .46, 0], [2.7, .1, .5], {round: .045}), ...[-1, 1].flatMap(q => [part('box', '#8d5d3f', [q * .98, .22, 0], [.12, .44, .36], {round: .04, blend: .03}), part('box', '#8d5d3f', [q * .98, .05, 0], [.16, .1, .5], {round: .04, blend: .03})]), part('box', '#a9744d', [0, .2, 0], [1.9, .08, .08], {round: .03, blend: .03})], {z: depth / 2 + 1.0, cell: .022});
+    r.box(C.coral, .75, .66, depth / 2 + 1.0, .46, .3, .3, .1); r.box(C.cream, .75, .7, depth / 2 + 1.16, .2, .12, .03, .02, false);
     // rounded crown + tiny lockers header plaque
     r.box(C.oakLight, 0, 2.57, depth / 2 + .02, 1.5, .24, .06, .04, false);
     const doorCols = [0x9fc3d9, 0x9fd0b8, 0xafbbe4, 0xf0d6a8, 0xe7b1a0, 0x9fc3d9];
@@ -1409,54 +1207,23 @@ function buildSchool(scene, area, ctx) {
   const mega = at(450, 750);
   const cart = rig(scene, mega.x - .2, Math.min(3.0, mega.z - .2), -.24, 0);
   shadow(scene, cart.x, cart.z, 1.7, .95, .028);
-  for (const s of [-1, 1]) for (const t of [-1, 1]) {
-    cart.rod(C.dark, s * .46, .13, t * .19, .115, .075, .115, false, {rz: PI / 2});
-    cart.ball(C.brass, s * .46, .13, t * .36, .05, .05, .05, false);
-    cart.rod(C.metal, s * .46, .25, t * .19, .032, .26, .032, false);
-  }
-  cart.box(C.oak, 0, .67, 0, 1.02, .58, .5, .08);
-  cart.box(C.oakLight, 0, .97, 0, 1.12, .08, .58, .05);
-  cart.box(C.oakDark, 0, .46, 0, .86, .09, .42, .035);
-  for (const s of [-1, 1]) cart.box(C.oakLight, s * .36, .67, .26, .3, .32, .035, .025, false);
-  cart.box(C.brass, 0, .67, .285, .46, .07, .025, .02, false);
-  // push handle
-  for (const s of [-1, 1]) cart.rod(C.metal, .56, .86, s * .16, .028, .4, .028, false, {rz: -.5});
-  cart.rod(C.wood, .68, 1.0, 0, .036, .38, .036, false, {rx: PI / 2});
-  // megaphone on a little stand
-  cart.rod(C.brassDark, -.2, 1.08, 0, .035, .22, .045, false);
-  const cone = new T.Mesh(new T.ConeGeometry(.3, .62, 22, 1, true), mat(C.coral, {side: T.DoubleSide}));
-  cone.rotation.z = -PI / 2; cone.position.set(.14, 1.28, 0); cone.castShadow = true; cart.group.add(cone);
-  cart.torus(C.cream, .44, 1.28, 0, .29, .032, {ry: PI / 2}, false);
-  cart.ball(C.dark, .44, 1.28, 0, .24, .24, .025);
-  cart.rod(C.cream, -.16, 1.28, 0, .14, .16, .12, false, {rz: PI / 2});
-  cart.rod(C.dark, -.24, 1.24, 0, .05, .2, .06, false);
-  cart.rod(C.red, -.22, .94, 0, .035, .26, .035, false);
-  // morning announcements and a little brass bell
-  cart.box(C.teal, .24, 1.02, .02, .34, .06, .3, .03);
-  cart.box(C.butter, .24, 1.08, .02, .3, .06, .26, .03);
-  cart.box(C.cream, .24, 1.12, .02, .26, .02, .2, .015, false);
-  latheAt(cart.group, C.brass, -.36, 1.02, .1, [[0, 0], [.1, 0], [.11, .04], [.09, .12], [.05, .18], [0, .18]], {segments: 14});
-  cart.ball(C.brassDark, -.36, 1.2, .1, .035, .05, .035, false);
+  // The morning megaphone, resting on a painted stool.
+  stand(cart.group, 'megaphone', () => [
+    part('post', '#c98a5c', [0, .66, 0], [.42, .1, .36], {blend: .03}), part('post', '#7fb3a6', [0, .58, 0], [.36, .08, .3], {blend: .02}),
+    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => part('post', '#b97c52', [a * .27, .29, b * .2], [.05, .6, .05], {turn: [b * -.12, 0, a * .14], blend: .03})),
+    part('ring', '#b97c52', [0, .24, 0], [.29, .24, .29], {turn: [Math.PI / 2, 0, 0], tube: .1, blend: .02}),
+    {...part('post', '#ec7f72', [.12, .95, 0], [.3, .56, .3], {turn: [0, 0, -1.35], top: .28, blend: .02})}, part('post', '#fff0cf', [.38, 1.0, 0], [.33, .08, .33], {turn: [0, 0, -1.35], blend: .02}), part('ball', '#7d4a58', [.41, 1.01, 0], [.05, .25, .25], {turn: [0, 0, .2], blend: .005}),
+    part('post', '#fff0cf', [-.22, .87, 0], [.1, .12, .1], {turn: [0, 0, -1.35], blend: .02}), part('ring', '#7fb3a6', [-.02, .79, 0], [.1, .12, .1], {tube: .28, blend: .02}),
+  ], {cell: .02});
 
-  // Front-door dressing: umbrella stand and a potted plant beside the trim.
+  // A potted plant beside the front doors.
   const plantP = edgePoint(e0, 7.55, .72);
   pottedPlant(scene, plantP.x, plantP.z, {s: .86, pot: C.teal, blooms: [C.butter, C.pink]});
-  const umbP = edgePoint(e0, 6.62, .6);
-  {
-    const ur = rig(scene, umbP.x, umbP.z, e0.ry, 0);
-    shadow(scene, umbP.x, umbP.z, .9, .7, .028);
-    ur.lathe(C.mint, 0, 0, 0, [[0, 0], [.22, 0], [.24, .1], [.26, .56], [.3, .62], [.28, .68], [.24, .62], [0, .6]], {segments: 18});
-    ur.torus(C.brassDark, 0, .46, 0, .255, .025, {rx: PI / 2}, false);
-    ur.rod(C.coral, -.06, .78, .02, .032, .9, .028, false, {rz: .1, rx: .08});
-    ur.ball(C.coral, -.14, 1.22, .06, .06, .12, .06, false);
-    ur.rod(C.butter, .12, .82, -.04, .03, .72, .026, false, {rz: -.12});
-    ur.torus(C.brass, .08, 1.19, -.04, .07, .025, {rx: .3}, false);
-  }
 
   // One woven path from the entrance to the school crest.
   const centre = {x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2};
   const medX = -3.9, medZ = .55;
-  floorDecal(scene, medallionTex(), medX, medZ, 4.6, 3.3, 0, .017);
+  ovalRug(scene, medX, medZ, 2.3, 1.45, [0x5f938b, 0xf5dfae, 0x86b5a8, 0xfff0d2, 0xe9a996]);
   runnerRug(scene, -11, .28, 8.7, 1.55, -.055, [0x7fa9a1, 0xfff0d2, 0xe9b39d, 0xf3d48c, 0x9fc3d9]);
 
   // Warm hallway pendants.
@@ -1548,15 +1315,12 @@ function buildClassroom(scene, area, ctx) {
   const anims = [];
   const doorCut = cutFor(e0, doors, 'door');
   if (doorCut) {
-    mountSign(scene, e0, doorCut.center, 2.86, 'ROOM 2', {w: 2.45, h: .48, bg: '#b0745a', paper: '#fff4e4', ink: '#5a3326', inset: .14});
-    // little welcome bunting over the doorway
-    const dr = wallRig(scene, e0, doorCut.center, .1, 0);
-    bunting(dr, -1.75, 1.75, 2.62, [C.mint, C.coral, C.butter, C.lavender], {z: .15, sag: .12, count: 8});
+    mountSign(scene, e0, doorCut.center, 3.12, 'ROOM 2', {w: 2.45, h: .48, bg: '#b0745a', paper: '#fff4e4', ink: '#5a3326', inset: .14});
   }
 
   // Chalkboard with real chalk tray and a line of wet paintings.
-  const boardR = wallRig(scene, e0, 9.25, .07, 0);
-  const bw = 4.66, bh = 1.72, by = 1.76;
+  const boardR = wallRig(scene, e0, 8.95, .07, 0);
+  const bw = 4.3, bh = 1.72, by = 1.76;
   boardR.box(C.oakDark, 0, by, .045, bw + .24, bh + .24, .1, .055, false);
   boardR.box(C.oak, 0, by, .1, bw, bh, .06, .03, false);
   boardR.box(0x2d4038, 0, by, .135, bw - .14, bh - .14, .03, .02, false);
@@ -1569,11 +1333,11 @@ function buildClassroom(scene, area, ctx) {
   boardR.box(C.slate, .34, by - bh / 2 - .01, .22, .24, .075, .12, .03, false);
   boardR.box(C.felt ?? 0xd9c9a8, .34, by - bh / 2 + .035, .22, .22, .022, .1, .02, false);
   boardR.rod(C.oak, -1.95, by - bh / 2 - .02, .19, .022, 1.05, .016, false, {rz: PI / 2, ry: .25});
-  artClothesline(boardR, -2.1, 2.1, 3.06, [0, 2, 5, 4, 1], {z: .15, sag: .07, w: .4, h: .3});
+  artClothesline(boardR, -2, 2, 3.26, [0, 2, 5, 4, 1], {z: .15, sag: .07, w: .4, h: .3});
 
   // Little schedule / class rules poster between door and chalkboard.
   {
-    const pr = wallRig(scene, e0, 6.2, .1, 0);
+    const pr = wallRig(scene, e0, 5.95, .1, 0);
     frameArt(pr, posterTex('rules'), 0, 2.08, .08, .88, .7, C.oakLight);
     wallSconce(pr, 0, 2.78, .02, {s: .8});
   }
@@ -1592,10 +1356,7 @@ function buildClassroom(scene, area, ctx) {
     r.box(C.oakLight, 0, sh + .09, sd * .32, sw + .06, .05, sd + .04, .03, false);
     r.box(0x6d4a38, 0, sh / 2, .1, sw - .16, sh - .22, .05, .02, false);
     for (const sx of [-1, 1]) r.box(C.oakDark, sx * (sw / 2 - .06), sh / 2, sd * .32, .1, sh, sd, .03, false);
-    for (const y of [.32, .73]) r.box(C.oakLight, 0, y, sd * .42, sw - .18, .06, sd - .14, .025, false);
-    const cols = [C.coral, C.butter, C.sky, C.mint, C.lavender, C.pink, C.cream, 0xe6a56f, 0xd98b7a, 0x8fba90];
-    bookRow(r, -sw / 2 + .18, sw / 2 - .18, .36, sd * .46, cols, {maxH: .32, minH: .2, d: sd * .62, seed: 2});
-    bookRow(r, -sw / 2 + .2, sw / 2 - .22, .76, sd * .46, cols, {maxH: .32, minH: .21, d: sd * .62, seed: 5});
+    const books = caseArt(sw - .06, sh - .06, ['books', 'books'], {seed: 14}); books.position.set(0, .03, sd * .82 + .02); r.group.add(books);
     // plant, little globe and a leaning frame on top
     const pp = r.world(sw / 2 - .32, sd * .42);
     pottedPlant(scene, pp.x, pp.z, {s: .48, pot: C.coral, y: sh + .08, leaves: 5, shadow: false});
@@ -1603,100 +1364,48 @@ function buildClassroom(scene, area, ctx) {
     const gl = new T.Mesh(new T.SphereGeometry(.15, 16, 10), new T.MeshLambertMaterial({map: globeTex()}));
     gl.position.set(-sw / 2 + .38, sh + .33, sd * .42); gl.castShadow = true; r.group.add(gl);
     const winP = edgePoint(e1, tShelf, .07);
-    windowArt(scene, winP.x, 2.2, winP.z, e1.ry, 2.55, 1.26, 0xd9b8c8, 0xb7e5f6);
+    windowArt(scene, winP.x, 2.52, winP.z, e1.ry, 2.3, 1.2, 0xd9b8c8);
   } else {
     const winP = edgePoint(e1, tShelf, .07);
-    windowArt(scene, winP.x, 2.2, winP.z, e1.ry, 2.55, 1.26, 0xd9b8c8, 0xb7e5f6);
+    windowArt(scene, winP.x, 2.52, winP.z, e1.ry, 2.3, 1.2, 0xd9b8c8);
   }
 
   // Reading-corner chart and a bunting line on the right wall.
-  const cardR = wallRig(scene, e1, 7.75, .08, 0);
+  const cardR = wallRig(scene, e1, 8.4, .08, 0);
   const cardP = cardR.world(0, .1);
   board(scene, 'Star Readers', cardP.x, 2.1, cardP.z, e1.ry, 2.05, .98, 0x7f9fba);
   artClothesline(cardR, -1.55, 1.55, 2.86, [6, 3, 1, 7, 5], {z: .13, sag: .09, w: .34, h: .26});
-  // small autumn-ish chalk cards under the board
-  for (let i = 0; i < 4; i++) {
-    const px = -1.15 + i * .76;
-    pinPaper(cardR, paperTex(i + 2), px, 1.28, .115, .44, .52, ((i % 3) - 1) * .05, [C.red, C.butter, C.leaf, C.plum][i]);
-  }
   // clock over the teacher's desk corner
   wallClock(wallRig(scene, e1, 12.55, .1, 0), 0, 2.9, 0, .5);
 
   // Cubbies against the top corner, inside their real footprint.
   const cub = props.get('cubbies');
   if (cub) {
-    const w = Math.min(5.3, cub.fb.w - .3), depth = 1.12, h = 1.46;
-    const x = cub.fb.cx, z = cub.fb.maxZ - depth / 2 - .03;
-    const r = rig(scene, x, z, 0, 0);
+    const w = 4.1, depth = .84, h = 1.46;
+    const {x, z} = edgePoint(e0, Math.min(alongEdge(e0, cub.fb), e0.len - w / 2 - .45), depth / 2 + .05);
+    const r = rig(scene, x, z, e0.ry, 0);
     shadow(scene, x, z, w + .66, depth + .55, .027);
     r.box(C.oak, 0, h / 2, -.02, w, h, depth, .07);
     r.box(C.oakDark, 0, h - .02, -.02, w + .2, .13, depth + .14, .055);
     r.box(C.oakLight, 0, h + .08, -.02, w + .06, .07, depth + .08, .04, false);
-    // crown arch
-    r.extrude(archShape(w * .58, .34, .24), C.oak, .1, 0, h + .1, -depth / 2 + .1, {bevel: .02});
-    r.ball(C.brass, 0, h + .52, -depth / 2 + .16, .075, .075, .05, false);
-    const cols = 6, rows = 2, innerW = w - .22, innerH = h - .32, cellW = innerW / cols, cellH = innerH / rows;
-    const frontZ = depth / 2 - .1;
-    for (let c = 0; c <= cols; c++) r.box(C.oakDark, -innerW / 2 + c * cellW, h / 2 - .03, .06, .075, innerH + .04, depth - .3, .025, false);
-    for (let rw = 0; rw <= rows; rw++) r.box(C.oakDark, 0, .17 + rw * cellH, .06, innerW, .07, depth - .3, .025, false);
-    r.box(0xfff0d8, 0, h / 2 - .02, frontZ - .06, innerW, innerH, .04, .02, false);
-    const binCols = [C.sky, C.coral, C.butter, C.mint, C.lavender, C.pink];
-    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-      const cx = -innerW / 2 + (col + .5) * cellW, cy = .17 + (row + .5) * cellH, idx = row * cols + col, kind = idx % 5;
-      r.box(C.cream, cx, h - .14, frontZ + .0, cellW * .5, .085, .03, .02, false);
-      r.box(C.oakDark, cx, h - .14, frontZ - .012, cellW * .36, .018, .02, .008, false);
-      if (kind === 0 || kind === 3) {
-        r.box(binCols[(idx + 1) % 6], cx - .05, cy - .1, .28, cellW * .52, cellH * .56, depth * .46, .055, false);
-        r.box(C.paper, cx + .16, cy - .04, .3, cellW * .32, cellH * .44, depth * .34, .035, false).rotation.y = .16;
-      } else if (kind === 1) {
-        for (let b = 0; b < 3; b++) r.box(binCols[(idx + b) % 6], cx - .12 + b * .08, cy - .15 + b * .035, .34, cellW * .54, .075, depth * .32, .025, false).rotation.y = .1 - b * .08;
-        r.ball(C.butter, cx + .12, cy + .02, .28, .1, .1, .1, false);
-      } else if (kind === 2) {
-        r.lathe(C.butter, cx - .15, cy - .18, .3, [[0, 0], [.09, 0], [.1, .24], [.06, .3], [0, .32]], {segments: 12, cast: false});
-        r.lathe(C.coral, cx + .12, cy - .22, .3, [[0, 0], [.085, 0], [.09, .2], [.05, .25], [0, .27]], {segments: 12, cast: false});
-      } else if (kind === 4) {
-        r.box(C.teal, cx, cy - .06, .3, cellW * .6, cellH * .5, depth * .44, .07, false);
-        r.box(C.cream, cx, cy + .12, .3, cellW * .46, .09, depth * .32, .025, false);
-        r.box(C.pink, cx, cy + .02, .38, cellW * .3, .02, .12, .01, false);
-      }
-    }
-    // hanging coat and backpack at the right end
-    r.rod(C.brass, w / 2 - .22, 1.32, frontZ, .035, .14, .035, false, {rx: PI / 2});
-    r.ball(C.brass, w / 2 - .22, 1.4, frontZ + .08, .05, .05, .05, false);
-    const coat = lPillow(r, C.blue, w / 2 - .22, 1.05, frontZ + .16, .34, .5, .16, 0, 0, 0);
-    coat.rotation.z = .04;
-    r.box(C.sky, w / 2 - .22, 1.36, frontZ + .16, .26, .2, .14, .08, false);
-    const bp = rig(scene, x + w / 2 - .15, z + frontZ + .08, .12, 0);
-    bp.box(C.coral, 0, .78, 0, .34, .44, .2, .09);
-    bp.box(C.oakLight, 0, .66, .12, .24, .16, .07, .04, false);
-    bp.torus(C.oakLight, 0, 1.02, 0, .12, .03, null, false);
+    const frontZ = depth / 2 - .1, bins = caseArt(w - .08, h - .1, ['jars', 'books', 'drawers:6'], {seed: 12}); bins.position.set(0, .05, depth / 2 - .02 + .02); r.group.add(bins);
     // top of cubbies: books, a basket and a trailing plant
-    bookStack(r, -1.85, h + .12, -.02, 3, [C.coral, C.sky, C.butter], {w: .52, d: .36, thick: .06});
-    const bpTop = r.world(1.65, -.05);
+    bookStack(r, -1.5, h + .12, -.02, 3, [C.coral, C.sky, C.butter], {w: .52, d: .36, thick: .06});
+    const bpTop = r.world(1.55, -.05);
     pottedPlant(scene, bpTop.x, bpTop.z, {s: .62, pot: C.teal, y: h + .12, leaves: 5, shadow: false});
-    r.box(0xd9b07a, 1.0, h + .22, -.02, .62, .26, .42, .07);
-    r.box(C.paper, .95, h + .36, .2, .34, .14, .03, .02, false);
+    r.box(0xd9b07a, .8, h + .22, -.02, .62, .26, .42, .07);
+    r.box(C.paper, .75, h + .36, .2, .34, .14, .03, .02, false);
   }
 
   // Plush beanbags in their real footprints.
   const bean = (info, color, dark, light) => {
     if (!info) return;
-    const {fb} = info, x = fb.cx, z = (fb.minZ + fb.maxZ) / 2;
-    shadow(scene, x, z, Math.min(2.6, fb.w * .95), Math.min(1.25, fb.d * .95), .027);
-    const rx = Math.min(1.22, fb.w * .42), rz = Math.min(.55, fb.d * .42);
-    ball(scene, dark, x, .2, z, rx, .3, rz);
-    for (const [ox, oz, w, h, d, col] of [
-      [-rx * .42, rz * .12, rx * .56, .44, rz * .92, color],
-      [rx * .42, rz * .08, rx * .56, .42, rz * .92, color],
-      [0, -rz * .24, rx * .66, .52, rz * .8, color],
-      [0, rz * .16, rx * .62, .24, rz * .72, light],
-      [-rx * .22, rz * .22, rx * .34, .18, rz * .46, light],
-    ]) ball(scene, col, x + ox, .36 + (oz < 0 ? .06 : 0), z + oz, w, h, d);
-    ball(scene, 0xfff1d4, x + .1, .58, z + .02, .28, .07, .2, false);
-    ball(scene, dark, x, .64, z - rz * .34, .1, .05, .1, false);
+    const {fb} = info, x = fb.cx, z = (fb.minZ + fb.maxZ) / 2, s = Math.min(1.1, fb.w * .4), hex = c => `#${c.toString(16).padStart(6, '0')}`;
+    shadow(scene, x, z, s * 2.4, s * 1.7, .027);
+    pouf(scene, x, z, hex(color), hex(light), hex(dark), s * .82);
   };
-  bean(props.get('beanbag-green'), 0x90bf80, 0x6fa165, 0xa9d196);
-  bean(props.get('beanbag-pink'), 0xeda4b0, 0xd48292, 0xf6c3ca);
+  bean(props.get('beanbag-green'), 0xf0bd62, 0xb9793f, 0xfff0cf);
+  bean(props.get('beanbag-pink'), 0xeda4b0, 0xb96474, 0xfff0e2);
   // connecting rug, picture-book stack and a plush bunny between the beanbags.
   ovalRug(scene, -3.35, -6.0, 3.2, 2.35, [0xe8d1b0, 0xc8b3d9, 0xf6e6c9, 0xf0b9bf, 0xa9d3c8, 0xf6d891], 'braid', .022);
   ovlBooks: {
@@ -1731,7 +1440,7 @@ function buildClassroom(scene, area, ctx) {
       r.lathe(C.oakDark, s * (w / 2 - .34), 0, deskZ + d / 2 - .14, [[0, 0], [.08, 0], [.09, .04], [.06, .1], [0, .1]], {segments: 10, cast: false});
     }
     r.box(C.oak, 0, .75, deskZ, w - 1.28, .2, d - .1, .04);
-    r.box(C.oak, 0, .84, deskZ + d / 2 - .06, w - 1.3, .16, .05, .03, false);
+    const front = caseArt(w - .06, .86, ['drawers:3', 'doors:3'], {seed: 6}); front.position.set(0, .03, deskZ + d / 2 + .075); r.group.add(front);
     r.box(C.oakLight, 0, topY, deskZ, w, .12, d + .1, .065);
     r.panel(grainTex(C.oakLight, 7), 0, topY + .062, deskZ, w - .16, d - .06, {rx: -PI / 2, cast: false});
     r.box(C.oakLight, 0, topY - .07, deskZ - d / 2 + .04, w * .92, .1, .08, .04, false);
@@ -1777,11 +1486,8 @@ function buildClassroom(scene, area, ctx) {
     }
   }
 
-  // Morning-meeting rug and a couple of chalk stars on the floor.
+  // Morning-meeting rug.
   ovalRug(scene, -12.15, -.15, 3.15, 2.1, [0xf3e2c4, 0x9dc9c0, 0xefc1bc, 0xf5d78f, 0xb9c7e0, 0xf6ead4], 'sun', .022);
-  for (const [dx, dz, col] of [[-13.4, .3, C.butter], [-11.2, -.6, C.coral], [-10.4, .6, C.mint], [-12.7, -1.0, C.sky]]) {
-    soft(scene, col, dx, .036, dz, .38, .015, .38, .17, .2, false);
-  }
   // small reading tent/canopy? keep a plant in the far corner and by the window.
   const plantP = edgePoint(e1, 13.85, .72);
   pottedPlant(scene, plantP.x, plantP.z, {s: .86, pot: C.coral, blooms: [C.butter, C.lavender]});
@@ -1851,21 +1557,17 @@ function buildEastHall(scene, area, ctx) {
   // -- Exits: warm arches for the cutaway doors, readable wall signs for the
   // recessed north doors. --
   const westCut = cutFor(e0, doors, 'west');
-  if (westCut) cutawayDoor(scene, e0, westCut, 'SCHOOL', {maxWidth: 2.1, trim: .12, bg: '#4f7f86', ink: '#2f4f54', mat: C.teal, faceCamera: true, bounds, signW: 2.0});
+  if (westCut) cutawayDoor(scene, e0, westCut, 'SCHOOL', {maxWidth: 2.1, trim: .12, bg: '#4f7f86', ink: '#2f4f54', mat: C.teal, signW: 2.0});
   const gymCut = cutFor(e1, doors, 'gym-doors');
-  if (gymCut) cutawayDoor(scene, e1, gymCut, 'GYM', {maxWidth: 3.2, bg: '#b5644f', ink: '#5c3127', mat: C.coral, signW: 2.1, faceCamera: true, bounds});
+  if (gymCut) cutawayDoor(scene, e1, gymCut, 'GYM', {bg: '#b5644f', ink: '#5c3127', mat: C.coral, signW: 2.1});
   const baseCut = cutFor(e7, doors, 'school-basement');
-  if (baseCut) cutawayDoor(scene, e7, baseCut, 'BASEMENT', {maxWidth: 2.9, trim: .5, bg: '#55646b', ink: '#2f3a3f', mat: C.slate, faceCamera: true, bounds, signW: 2.45, tint: '#ffe8c0'});
+  if (baseCut) cutawayDoor(scene, e7, baseCut, 'BASEMENT', {maxWidth: 2.9, trim: .5, bg: '#55646b', ink: '#2f3a3f', mat: C.slate, signW: 2.45});
   const musicCut = cutFor(e2, doors, 'music-door');
   if (musicCut) mountSign(scene, e2, musicCut.center, 2.86, 'MUSIC', {w: 2.15, h: .46, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', inset: .14});
   const artCut = cutFor(e4, doors, 'art-door');
-  if (artCut) mountSign(scene, e4, artCut.center, 2.86, 'ART ROOM', {w: 2.45, h: .46, bg: '#c97759', paper: '#fff4e4', ink: '#5c3526', inset: .14});
+  if (artCut) mountSign(scene, e4, artCut.center, 3.07, 'ART ROOM', {w: 2.45, h: .46, bg: '#c97759', paper: '#fff4e4', ink: '#5c3526', inset: .26});
 
   // Music and art door icons beside the doorways.
-  const noteIcon = wallRig(scene, e2, 3.08, .1, 0);
-  noteIcon.box(C.oakDark, 0, 2.84, .06, .54, .54, .09, .045, false);
-  noteIcon.box(C.paper, 0, 2.84, .11, .46, .46, .03, .03, false);
-  noteIcon.panel(iconTex('note'), 0, 2.84, .14, .42, .42, {cast: false});
   const palIcon = wallRig(scene, e4, 3.72, .1, 0);
   palIcon.box(C.oakDark, 0, 2.82, .06, .54, .54, .09, .045, false);
   palIcon.box(C.paper, 0, 2.82, .11, .46, .46, .03, .03, false);
@@ -1882,11 +1584,11 @@ function buildEastHall(scene, area, ctx) {
   ], {inset: .08});
   {
     const p = edgePoint(e2, 1.64, .16);
-    sign(scene, 'GALLERY', p.x, 2.82, p.z, e2.ry, {w: 2.15, h: .42, bg: '#4f7f86', ink: '#2f4f54', paper: '#fff5e2', post: false, cast: false});
+    sign(scene, 'GALLERY', p.x, 2.93, p.z, e2.ry, {w: 2.15, h: .42, bg: '#4f7f86', ink: '#2f4f54', paper: '#fff5e2', post: false, cast: false});
   }
 
   // -- Star of the Week chart right of the music door. --
-  const starP = edgePoint(e2, 9.02, .09);
+  const starP = edgePoint(e2, 8.75, .09);
   board(scene, 'Star of the Week', starP.x, 1.98, starP.z, e2.ry, 1.52, .98, 0xd9a25e);
   wallSconce(wallRig(scene, e2, 9.75, .1, 0), 0, 2.72, 0, {s: .8});
 
@@ -1918,7 +1620,7 @@ function buildEastHall(scene, area, ctx) {
   cornerR.rod(C.cream, 1.02, 1.16, .2, .03, .5, .03, false, {rz: .1});
   // drinking fountain with tiled splashback and brass bubbler
   {
-    const f = wallRig(scene, e3, 4.05, .08, 0);
+    const f = wallRig(scene, e3, 4.8, .08, 0);
     const fw = f.world(0, .26);
     shadow(scene, fw.x, fw.z, .78, .68, .027);
     f.box(0xf6e9d6, 0, 1.06, .08, .66, .64, .1, .05, false);
@@ -1946,8 +1648,7 @@ function buildEastHall(scene, area, ctx) {
   if (lockers) {
     const fit = edgeFit(lockers.fb, e6);
     const width = Math.min(5.85, fit.tW - .25), depth = .82;
-    const dCenter = fit.dMax - depth / 2 - .01, tCenter = fit.tC + .02;
-    const p = edgePoint(e6, tCenter, dCenter);
+    const p = edgePoint(e6, Math.min(fit.tC, e6.len - width / 2 - .3), depth / 2 + .04);
     const r = rig(scene, p.x, p.z, e6.ry, 0);
     const front = r.world(0, depth / 2);
     shadow(scene, front.x, front.z, width + .5, 1.2, .027);
@@ -1995,14 +1696,14 @@ function buildEastHall(scene, area, ctx) {
   // -- Window seat on the hall-bench footprint, window above it. --
   const hallBench = props.get('hall-bench');
   if (hallBench) {
-    const yaw = longestEdgeYaw(hallBench.fb);
+    const yaw = e4.ry;
     const r = rig(scene, hallBench.fb.cx, hallBench.fb.cz, yaw, 0);
     hallWindowBench(scene, r, 3.5);
   }
   // A compact side bench by the right wall, clamped inside the floor.
   if (props.get('edge-bench-east')) {
     const eb = props.get('edge-bench-east');
-    const yaw = longestEdgeYaw(eb.fb);
+    const yaw = e6.ry;
     const r = rig(scene, 12.05, -1.9, yaw, 0);
     shadow(scene, 12.05, -1.9, 2.9, .95, .027);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) r.lathe(C.walnut, sx * 1.15, 0, sz * .22, turnedProfile(.44, .055), {segments: 12});
@@ -2015,19 +1716,11 @@ function buildEastHall(scene, area, ctx) {
 
   // -- Window over the hall bench and a second one near the art door wall. --
   const winP = edgePoint(e4, 5.0, .07);
-  windowArt(scene, winP.x, 2.13, winP.z, e4.ry, 1.95, 1.16, 0x90bab6, 0xb7e5f6);
+  windowArt(scene, winP.x, 2.13, winP.z, e4.ry, 1.95, 1.16, 0x90bab6);
 
-  // -- Floor: long woven runner, round rug near lockers, paw-print path. --
+  // -- Floor: long woven runner, round rug near lockers. --
   runnerRug(scene, -5.2, .15, 18.0, 3.3, -.11, [0x6f9aa0, 0xf5e6c8, 0xe9b0a1, 0xf2d38b, 0xb6c8de], 'diamond', .022);
   ovalRug(scene, 8.3, .7, 3.2, 2.15, [0xe7cfae, 0xaecfc9, 0xf6ead0, 0xeab4a4, 0xf4d991, 0xb6c7de], 'braid', .022);
-  // hop-scotch paw prints leading toward the art room
-  const pawMat = mat(0xd9b687, {transparent: true, opacity: .62});
-  for (let i = 0; i < 6; i++) {
-    const px = -16.2 + i * 3.0, pz = -1.6 + i * 1.05, yaw = .2 + i * .12;
-    const pad = soft(scene, 0xd9b687, px, .03, pz, .42, .014, .34, .17, yaw, false); pad.material = pawMat;
-    for (let k = 0; k < 3; k++) soft(scene, 0xd9b687, px + (k - 1) * .16, .03, pz + .28, .14, .014, .18, .07, yaw, false).material = pawMat;
-  }
-
   // -- Plants and warm pendants along the corridor. --
   const pf = edgePoint(e3, 4.9, .38);
   pottedPlant(scene, pf.x, pf.z, {s: .78, pot: C.mint, blooms: [C.butter, C.coral]});
@@ -2123,7 +1816,7 @@ function buildGym(scene, area, ctx) {
 
   // Door portal to the hallway and field door sign on the real gaps.
   const doorCut = cutFor(e0, doors, 'door');
-  if (doorCut) cutawayDoor(scene, e0, doorCut, 'HALLWAY', {maxWidth: 3.2, bg: '#4f7f86', ink: '#2f4f54', mat: C.mint, faceCamera: true, bounds: ctx.bounds, signW: 2.3});
+  if (doorCut) cutawayDoor(scene, e0, doorCut, 'HALLWAY', {bg: '#4f7f86', ink: '#2f4f54', mat: C.mint, signW: 2.3});
   const fieldCut = cutFor(e2, doors, 'back-door');
   if (fieldCut) mountSign(scene, e2, fieldCut.center, 2.86, 'PLAY FIELD', {w: 2.55, h: .46, bg: '#5d8f7c', paper: '#f6fff4', ink: '#2f4d3d', inset: .14});
 
@@ -2144,8 +1837,6 @@ function buildGym(scene, area, ctx) {
   const hw = hoop.world(0, .9);
   shadow(scene, hw.x, hw.z, 1.35, 1.2, .026);
   hoop.box(C.slate, 0, 2.76, .12, .16, .16, .26, .04, false);
-  hoop.box(C.metal, 0, 3.12, .2, .1, .1, .46, .035, false);
-  hoop.rod(C.metal, 0, 3.22, .38, .04, .34, .04, false, {rx: -.6, rz: 0});
   // padded backboard frame + textured face
   hoop.box(0xdd866d, 0, 2.7, .3, 1.76, 1.24, .09, .06, false);
   hoop.box(0xfff6e8, 0, 2.7, .352, 1.62, 1.1, .045, .045, false);
@@ -2180,7 +1871,7 @@ function buildGym(scene, area, ctx) {
     const dRope = Math.max(.9, (ropeSpot.x - e1.a.x) * e1.nx + (ropeSpot.z - e1.a.z) * e1.nz - .06);
     const r = wallRig(scene, e1, tRope, .06, 0);
     r.box(C.oakDark, 0, 3.12, dRope / 2, .12, .12, dRope + .24, .045, false);
-    r.rod(C.oakDark, 0, 2.86, .2, .045, .66, .05, false, {rx: -.68});
+    r.rod(C.oakDark, 0, 2.86, .25, .045, .7, .05, false, {rx: .78});
     r.ball(C.metal, 0, 3.12, dRope, .12, .12, .12, false);
     r.rod(0xdcb684, 0, 1.7, dRope, .058, 2.68, .07, true);
     // braided wraps and knots down the rope
@@ -2205,7 +1896,7 @@ function buildGym(scene, area, ctx) {
   bunting(signL, -1.75, 1.75, 3.12, [C.teal, C.coral, C.butter, C.plum], {z: .14, sag: .14, count: 9});
   // scoreboard between hoop and rope
   {
-    const sr = wallRig(scene, e1, 7.55, .08, 0);
+    const sr = wallRig(scene, e1, tHoop + 2.35, .08, 0);
     sr.box(C.oakDark, 0, 2.62, .05, 2.08, 1.06, .12, .06, false);
     sr.box(0x2f3440, 0, 2.62, .12, 1.9, .9, .06, .04, false);
     sr.panel(scoreboardTex(), 0, 2.62, .155, 1.82, .84, {cast: false});
@@ -2218,7 +1909,6 @@ function buildGym(scene, area, ctx) {
   posterR.box(C.oakDark, 0, 2.04, .06, 1.3, 1.24, .09, .05, false);
   posterR.box(C.paper, 0, 2.04, .11, 1.18, 1.12, .03, .03, false);
   posterR.panel(posterTex('sport'), 0, 2.04, .135, 1.1, 1.02, {cast: false});
-  wallClock(wallRig(scene, e1, 12.55, .09, 0), 0, 2.86, 0, .46);
 
   const cornerSign = wallRig(scene, e2, 2.3, .07, 0);
   const csp = cornerSign.world(0, .1);
@@ -2226,16 +1916,15 @@ function buildGym(scene, area, ctx) {
   bunting(cornerSign, -1.7, 1.7, 3.1, [C.butter, C.coral, C.mint, C.lavender], {z: .14, sag: .15, count: 8});
   for (const t of [9.95, 12.45, 14.95]) {
     const p = edgePoint(e2, t, .07);
-    windowArt(scene, p.x, 2.58, p.z, e2.ry, 1.44, .74, 0x7eb9bc, 0xc9ebf5);
+    windowArt(scene, p.x, 2.58, p.z, e2.ry, 1.44, .74, 0x7eb9bc);
   }
 
   // -- Folded blue mats in the real corner footprint. --
   const mats = props.get('blue-mats');
   if (mats) {
-    const yaw = longestEdgeYaw(mats.fb);
-    const r = rig(scene, mats.fb.cx, mats.fb.cz, yaw, 0);
-    shadow(scene, mats.fb.cx, mats.fb.cz, 3.4, 1.45, .026);
-    const mw = 3.3, md = 1.08;
+    const mw = 3.3, md = 1.08, spot = edgePoint(e2, Math.max(alongEdge(e2, mats.fb), mw / 2 + .5), md / 2 + .06);
+    const r = rig(scene, spot.x, spot.z, e2.ry, 0);
+    shadow(scene, spot.x, spot.z, 3.4, 1.45, .026);
     r.box(0x6d96b1, 0, .11, 0, mw, .22, md, .075);
     r.box(0x85b1c9, 0, .29, -.02, mw - .08, .16, md - .04, .065).rotation.y = .025;
     r.box(0x6d96b1, 0, .44, .02, mw - .14, .15, md - .08, .06, false).rotation.y = -.02;
@@ -2260,7 +1949,7 @@ function buildGym(scene, area, ctx) {
   // -- Bleachers along the north-east wall, crafted wooden tiers and rails. --
   const bleachers = props.get('bleachers');
   if (bleachers) {
-    const cx = 7.5, cz = -1.72, yaw = -.02, W = 8.65;
+    const W = 8.65, yaw = e2.ry, {x: cx, z: cz} = edgePoint(e2, alongEdge(e2, bleachers.fb), 2.04); // its back rail is at -1.98
     const r = rig(scene, cx, cz, yaw, 0);
     shadow(scene, cx, cz, W + .5, 4.9, .03);
     const rows = [
@@ -2425,7 +2114,7 @@ function buildMusic(scene, area, ctx) {
   const e1 = edgeAt(edges, -7.47, -7.82);
   const anims = [];
   const doorCut = cutFor(e0, doors, 'door');
-  if (doorCut) mountSign(scene, e0, doorCut.center, 2.86, 'MUSIC ROOM', {w: 2.75, h: .48, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', inset: .14});
+  if (doorCut) mountSign(scene, e0, doorCut.center, 3.07, 'MUSIC ROOM', {w: 2.75, h: .48, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', inset: .26});
 
   // -- Grand upright piano against the north-west wall near the corner. --
   const piano = props.get('piano');
@@ -2519,7 +2208,6 @@ function buildMusic(scene, area, ctx) {
     {tex: songBoardTex(), x: -.02, y: -.04, w: 2.2, h: 1.14, tilt: -.015, pin: C.red},
     {tex: paperTex(0), x: .8, y: -.42, w: .3, h: .3, tilt: .05, pin: C.plum},
   ], {inset: .08});
-  bunting(songR, -1.7, 1.7, 3.12, [C.pink, C.butter, C.mint, C.sky, C.lavender], {z: .14, sag: .1, count: 9});
   const sp = songR.world(0, .16);
   sign(scene, 'DO-RE-MI', sp.x, 2.86, sp.z, e0.ry, {w: 2.05, h: .4, bg: '#7c6398', paper: '#fff4e6', ink: '#3f3358', post: false, cast: false});
   // poster, note plaque and small shelf between song board and piano
@@ -2538,21 +2226,13 @@ function buildMusic(scene, area, ctx) {
     for (let i = 0; i < 4; i++) sr.rod([C.coral, C.butter, C.teal, C.plum][i], -.36 + i * .24, 2.38, .2, .05, .3, .045, false);
     sr.ball(C.butter, .0, 2.24, .2, .07, .07, .07, false);
   }
-  stringLights(wallRig(scene, e0, 9.3, .12, 0), -3.5, 3.5, 3.12, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xfff2ce], {z: .06, sag: .16});
+  stringLights(wallRig(scene, e0, 10.6, .12, 0), -2.2, 2.2, 3.12, [0xffd76e, 0xf6aaa2, 0xa5ddcf, 0xfff2ce], {z: .06, sag: .16});
 
   // -- Window, poster and bunting on the north-east wall. --
-  const winP = edgePoint(e1, 6.5, .07);
-  windowArt(scene, winP.x, 2.1, winP.z, e1.ry, 2.55, 1.24, 0xd9bfe3, 0xb7e5f6);
+  const winP = edgePoint(e1, 7.0, .07);
+  windowArt(scene, winP.x, 2.1, winP.z, e1.ry, 2.55, 1.24, 0xd9bfe3);
   const buntL = wallRig(scene, e1, 2.65, .08, 0);
   bunting(buntL, -2.05, 2.05, 3.06, [C.pink, C.butter, C.mint, C.lavender], {z: .14, sag: .15, count: 10});
-  const buntR = wallRig(scene, e1, 11.75, .08, 0);
-  bunting(buntR, -3.0, 3.0, 3.08, [C.sky, C.butter, C.coral, C.mint, C.plum], {z: .14, sag: .18, count: 14});
-  {
-    const pr = wallRig(scene, e1, 9.1, .09, 0);
-    pr.box(C.oakDark, 0, 2.04, .06, .98, 1.16, .09, .05, false);
-    pr.box(C.paper, 0, 2.04, .11, .86, 1.04, .03, .03, false);
-    pr.panel(drawingTex(6), 0, 2.04, .135, .8, .96, {cast: false});
-  }
 
   // -- Instrument cubby shelf along the wall near the corner. --
   const shelf = props.get('instrument-shelf');
@@ -2795,7 +2475,7 @@ function buildArtRoom(scene, area, ctx) {
   const e3 = edgeAt(edges, -21.92, -2.34);  // north-west wall: door, gallery board, closet
   const anims = [];
   const doorCut = cutFor(e3, doors, 'door');
-  if (doorCut) mountSign(scene, e3, doorCut.center, 2.86, 'ART ROOM', {w: 2.6, h: .48, bg: '#c97759', paper: '#fff4e4', ink: '#5c3526', inset: .14});
+  if (doorCut) mountSign(scene, e3, doorCut.center, 3.07, 'ART ROOM', {w: 2.6, h: .48, bg: '#c97759', paper: '#fff4e4', ink: '#5c3526', inset: .26});
 
   // -- Big paint-splattered work table on its exact footprint, over an oval rug. --
   const work = props.get('work-table');
@@ -2999,7 +2679,7 @@ function buildArtRoom(scene, area, ctx) {
 
   // -- Sink window and porcelain sink in the alcove between the blockers. --
   const sinkWinP = edgePoint(e0, 3.65, .07);
-  windowArt(scene, sinkWinP.x, 2.14, sinkWinP.z, e0.ry, 1.95, 1.22, 0xf0c082, 0xb9def0);
+  windowArt(scene, sinkWinP.x, 2.14, sinkWinP.z, e0.ry, 1.95, 1.22, 0xf0c082);
   const sinkR = wallRig(scene, e0, 3.65, .07, 0);
   {
     const swp = sinkR.world(0, .34);
@@ -3038,8 +2718,8 @@ function buildArtRoom(scene, area, ctx) {
   }
 
   // -- Art-wall gallery board on the north-west wall at its real look point. --
-  const artBoardR = wallRig(scene, e3, 9.3, .08, 0);
-  corkBoard(scene, e3, 9.3, 1.86, 4.3, 1.5, [
+  const artBoardR = wallRig(scene, e3, 9.75, .08, 0);
+  corkBoard(scene, e3, 9.75, 1.86, 4.3, 1.5, [
     {tex: drawingTex(0), x: -1.62, y: .3, w: .7, h: .52, tilt: -.05, pin: C.red},
     {tex: drawingTex(2), x: -.74, y: .34, w: .62, h: .48, tilt: .04, pin: C.brass},
     {tex: drawingTex(1), x: .08, y: .28, w: .64, h: .52, tilt: -.03, pin: C.leaf},
@@ -3209,7 +2889,7 @@ function softInRig(r, color, lx, ly, lz, w, h, d, radius, ry = 0) {
 // ---------------------------------------------------------------------------
 export function schoolWorld(scene, _kit, area, areaId) {
   const theme = areaId === 'east-hall' ? themeFor('school') : themeFor(areaId);
-  const room = buildRoom(scene, area, {theme});
+  const room = buildRoom(scene, area, {theme, doorWidth: DOOR});
   const builders = {
     school: buildSchool, classroom: buildClassroom, 'east-hall': buildEastHall,
     gym: buildGym, music: buildMusic, 'art-room': buildArtRoom,
@@ -3217,9 +2897,15 @@ export function schoolWorld(scene, _kit, area, areaId) {
   const builder = builders[areaId];
   if (!builder) throw new Error(`No school scene builder for ${areaId}`);
   const ctx = {
-    bounds: room.bounds, theme, room, edges: edgeFrames(room.bounds),
+    bounds: room.bounds, theme, room, edges: edgeFrames(room),
     doors: triggerWorld(area), props: propTable(area),
   };
+  // A door in the room's drawn back wall is dressed where that wall was cut.
+  for (const {a, b, len, cuts} of room.northEdges) for (const [lo, hi, , id] of cuts) {
+    const door = ctx.doors.find(d => d.id === id), ahead = (b.x - a.x) * (room.bounds.cz - a.z) - (b.z - a.z) * (room.bounds.cx - a.x) > 0; if (!door) continue;
+    const [p, q, from, to] = ahead ? [a, b, lo, hi] : [b, a, len - hi, len - lo], ux = (q.x - p.x) / len, uz = (q.z - p.z) / len;
+    door.onWall = {id, lo: from, hi: to, center: (from + to) / 2, width: hi - lo, edge: {a: p, b: q, len, ux, uz, nx: -uz, nz: ux, ry: Math.atan2(-uz, ux)}};
+  }
   const anims = builder(scene, area, ctx) ?? [];
   const npcs = placeNpcs(scene, area, NPC_STYLES);
   return {

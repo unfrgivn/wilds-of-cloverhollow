@@ -1,4 +1,3 @@
-import { Rectangle, type Application } from "pixi.js";
 import type { State, World } from "../core";
 import {
   stepPhotoWeatherMode,
@@ -12,6 +11,7 @@ import { stepPostcardStamp } from "../platform/postcard-stamps";
 import { getCozyWeatherMode, setCozyWeatherMode } from "../platform/weather-prefs";
 import { postcardToastMessage, type PostcardCapture } from "../ui/postcard";
 import { deliverAreaPostcard } from "./feedback";
+import type { GameSurface } from "./surface";
 
 /** Returns true when Photo Mode's live sky cycler can change weather in `areaId`. */
 export function canCyclePhotoWeather(areaId: string): boolean {
@@ -65,9 +65,9 @@ export function createPhotoGridToggler(deps: {
   };
 }
 
-/** Captures a framed watercolor postcard from the Pixi stage and delivers it. */
+/** Captures a framed watercolor postcard from the live scene and delivers it. */
 export function createPostcardSnapper(deps: {
-  app: Application;
+  app: Pick<GameSurface, "render" | "snapshot">;
   world: World;
   getState: () => State;
   isPhotoMode: () => boolean;
@@ -86,13 +86,7 @@ export function createPostcardSnapper(deps: {
     deps.lightHaptic();
     deps.renderNow();
     deps.app.render();
-    const extracted = deps.app.renderer.extract.canvas({
-      target: deps.app.stage,
-      frame: new Rectangle(0, 0, deps.app.screen.width, deps.app.screen.height),
-      resolution: deps.app.renderer.resolution,
-      clearColor: 0xf8edcf,
-    });
-    const sourceCanvas = extracted instanceof HTMLCanvasElement ? extracted : deps.app.canvas;
+    const sourceCanvas = deps.app.snapshot();
     const current = deps.getState();
     const weather =
       deps.getWeather?.() ?? weatherForArea(current.area, current.tick, getCozyWeatherMode()).kind;

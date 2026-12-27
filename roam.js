@@ -15,8 +15,10 @@ const scene=new T.Scene();
 scene.background=new T.Color('#b5e7f7');
 scene.fog=new T.Fog('#ffefdb',11,40);
 const camera=new T.PerspectiveCamera(49,1,3.8,70);
-const renderer=new T.WebGLRenderer({antialias:true});
+const canvas=document.createElement('canvas');
+const renderer=new T.WebGLRenderer({canvas,context:canvas.getContext('webgl2',{alpha:false,antialias:true})});
 document.body.append(renderer.domElement);
+scene.userData.camera=camera;
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
   renderer.setSize(innerWidth,innerHeight);

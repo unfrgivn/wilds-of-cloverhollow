@@ -169,6 +169,7 @@ export function fizzyFrog(scene) {
   }
   const mouth = new T.Mesh(geometry.mouth, mat(INK));
   head.add(mouth);
+  const gape = solid(0x7a2f3a, head, 0, -.085, headZ(0, -.085) - .02, .1, .1, .05), tongue = solid(CHEEK, gape, 0, -.45, .5, .62, .4, .7);
   for (const s of [-1, 1]) solid(INK, head, s * 0.178, -0.042, headZ(0.178, -0.042) + 0.004, 0.018, 0.018, 0.018, {small: true});
   for (const s of [-1, 1]) solid(INK, head, s * 0.045, -0.013, headZ(0.045, -0.013) - 0.004, 0.012, 0.015, 0.01, {small: true});
 
@@ -250,7 +251,8 @@ export function fizzyFrog(scene) {
   let lastT = 0, calm = 0, started = false;
   const HOP_PERIOD = 0.86;
 
-  function update(t, calmFraction) {
+  // gulp: breathing in to blow a bubble. swoon: how hard the last note landed.
+  function update(t, calmFraction, gulp = 0, swoon = 0) {
     const target = Number.isFinite(calmFraction) ? clamp(calmFraction, 0, 1) : 0;
     if (!started) { calm = target; started = true; lastT = t; }
     const dt = clamp(t - lastT, 0, 0.1);
@@ -288,7 +290,9 @@ export function fizzyFrog(scene) {
     // Blink: quicker when fizzy, slow contented blinks when calm.
     const blinkPeriod = 3.8 - chaos * 1.7;
     const blinkPhase = ((t + 0.9) % blinkPeriod + blinkPeriod) % blinkPeriod;
-    const eyeOpen = Math.min(1, 0.09 + Math.abs(blinkPhase - blinkPeriod * 0.7) * 10);
+    const eyeOpen = Math.min(1, 0.09 + Math.abs(blinkPhase - blinkPeriod * 0.7) * 10) * (1 - .75 * swoon) * (1 + .12 * gulp);
+    const open = Math.max(gulp, swoon * .5); gape.visible = open > .06; mouth.visible = !gape.visible; gape.scale.set(.1 * (.5 + .9 * open), .13 * open, .05);
+    head.rotation.x += .16 * swoon - .2 * gulp; head.rotation.z += (.12 + .24 * swoon) * swoon * Math.sin(t * 7); rig.rotation.z += .12 * swoon * Math.sin(t * 7 + .6);
     const showSwirl = chaos > 0.02, showCalm = calm > 0.02;
     spiralMat.opacity = Math.min(1, chaos * 1.5);
     calmEyeMat.opacity = Math.min(1, calm * 1.5);
@@ -307,7 +311,7 @@ export function fizzyFrog(scene) {
 
     for (const {arm, s} of arms) {
       arm.rotation.x = chaos * (-0.32 * air + 0.12 * land - 0.06 * crouch) + calm * 0.035 * Math.sin(t * 1.4 + s);
-      arm.rotation.z = s * (chaos * (0.42 * air + 0.16 * crouch - 0.1 * land) + calm * 0.025 * Math.sin(t * 1.2 + s * 1.4));
+      arm.rotation.z = s * .5 * gulp + s * (chaos * (0.42 * air + 0.16 * crouch - 0.1 * land) + calm * 0.025 * Math.sin(t * 1.2 + s * 1.4));
     }
 
     for (const {foot} of feet) {

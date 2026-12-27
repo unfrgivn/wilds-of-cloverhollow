@@ -71,6 +71,9 @@ export function stepArcade(
   const snacks = state.snacks;
   if (game === null)
     return { arcade: null, prizes: state.prizes, tickets: state.tickets, snacks };
+  // Cancel walks away from any unfinished game; the price stays paid.
+  if (game.phase !== "result" && input.cancel && !state.previousInput.cancel)
+    return { arcade: null, prizes: state.prizes, tickets: state.tickets, snacks };
   switch (game.game) {
     case "claw":
       return { ...stepClaw(world, state, game, input, gentleTiming), snacks };

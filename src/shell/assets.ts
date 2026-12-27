@@ -5,9 +5,8 @@ import { parseClawCalibration, parseCometCalibration, parseCookCalibration, pars
   parseTacoCalibration } from "../content/load";
 import { assetUrl } from "../platform/assets";
 import type { ArcadeInfo } from "../ui/arcade";
-import { createArcadeChallengerPill } from "../ui/arcade-challenger";
+import { createArcadeChrome } from "../ui/arcade-chrome";
 import type { ArcadeRecordBadge } from "../ui/arcade-popups";
-import { createArcadeTrophyPill } from "../ui/arcade-trophy";
 import { createClaw, type ClawInfo } from "../ui/claw";
 import { createComet, type CometInfo } from "../ui/comet";
 import { createCook, type CookInfo } from "../ui/cook";
@@ -188,14 +187,12 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   const warmEncoreArt = async (bossIds: readonly string[]): Promise<void> => {
     await Promise.all(encoreBossAtlases(world, bossIds).map((atlas) => decodeAtlasImage(atlas)));
   };
-  const trophyPill = createArcadeTrophyPill(uiRoot);
-  const challengerPill = createArcadeChallengerPill(uiRoot);
+  const chrome = createArcadeChrome(uiRoot, world.arcade.prizes.length, () => onCancel?.());
   const renderOverlays = (
     arcadeState: ArcadeView | null, record: ArcadeRecordBadge | null = null,
     inputMode: HudInputMode = "keyboard", prizesOwned?: number,
   ): void => {
-    trophyPill.render(arcadeState, record, prizesOwned, world.arcade.prizes.length);
-    challengerPill.render(arcadeState, prizesOwned, world.arcade.prizes.length);
+    chrome.render(arcadeState, record, prizesOwned);
     if (arcadeState !== null) {
       if (arcadeState.game === "claw" && clawOverlay.get() === null)
         void ensureClawOverlay().then(invalidate);

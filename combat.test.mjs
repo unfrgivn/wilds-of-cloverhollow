@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {CALM_MAX,createCombat,distanceToRaccoon,stepCombat} from './combat.js';
+import {CALM_MAX,VOLLEYS,combatView,createCombat,distanceToRaccoon,stepCombat} from './combat.js';
 
 const stand={x:2,y:0,z:-41.5};
 function run(input,{seconds=30,player=()=>stand,initial=createCombat()}={}) {
@@ -62,4 +62,54 @@ test('leaving the arena withdraws safely without reward or damage', () => {
   assert.equal(r.outcome,'withdraw');
   assert.equal(r.state.calm,0);
   assert.ok(distanceToRaccoon(2,-54)>9);
+});
+
+// A careful player: hops when a ring under her is about to pop.
+function hopper() {
+  let y=0,vy=0;
+  return state=>{
+    const due=state.pulses.some(p=>!p.resolved && Math.hypot(p.x-stand.x,p.z-stand.z)<p.radius && state.rules.telegraph-p.age<.16);
+    if(y===0 && due) vy=6.2;
+    vy-=20/60; y=Math.max(0,y+vy/60); if(y===0) vy=0;
+    return {...stand,y};
+  };
+}
+function fight(rules,{dodge}) {
+  let result={state:createCombat(rules),events:[],outcome:null}; const all=[], hop=hopper();
+  for(let n=0;n<90*60 && result.outcome===null;n++) {
+    result=stepCombat(result.state,1/60,dodge?hop(result.state):stand,{primary:true});
+    all.push(...result.events);
+  }
+  return {...result,events:all};
+}
+
+test('every pattern can be beaten by hopping, and a boss beats anyone who ignores the rings',()=>{
+  for(const volley of Object.keys(VOLLEYS)) {
+    const rules={volley,hearts:5,mercy:1,goal:160,gap:1.5,secondWind:true};
+    const careful=fight(rules,{dodge:true}), careless=fight(rules,{dodge:false});
+    assert.equal(careful.outcome,'victory',`${volley} is fair`);
+    assert.equal(careless.outcome,'defeat',`${volley} matters`);
+    assert.equal(careless.state.hearts,0);
+    assert.equal(careless.events.at(-1).type,'defeat');
+  }
+});
+
+test('the first volley is always a single ring, and a boss gets one second wind',()=>{
+  const r=fight({volley:'chain',hearts:Infinity,goal:160,secondWind:true},{dodge:true});
+  const starts=r.events.filter(e=>e.type==='pulse-start');
+  const popped=r.events.findIndex(e=>e.type==='pulse-burst');
+  assert.equal(r.events.slice(0,popped).filter(e=>e.type==='pulse-start').length,1);
+  assert.ok(starts.length>4);
+  assert.equal(r.events.filter(e=>e.type==='second-wind').length,1);
+});
+
+test('mercy stops overlapping rings from taking two hearts at once, and a chorus gives one back',()=>{
+  let state={...createCombat({hearts:5,mercy:1,comfort:1}),hearts:3,charge:1};
+  state.pulses=[1,2].map(id=>({id,x:stand.x,z:stand.z,radius:2,age:.99,hit:false,resolved:false}));
+  let result=stepCombat(state,1/60,stand,{});
+  assert.equal(result.state.hearts,2);
+  result=stepCombat(result.state,1/60,stand,{special:true});
+  for(let n=0;n<30;n++) result=stepCombat(result.state,1/60,stand,{});
+  assert.equal(result.state.hearts,3);
+  assert.equal(combatView(result.state).heartsMax,5);
 });

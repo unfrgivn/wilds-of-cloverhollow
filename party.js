@@ -1,72 +1,70 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {press} from './clay.js';
 import {shade} from './paint.js';
 
 const ink=0x5b3530, skin=0xffc59f, paper=0xfff9ed, gold=0xffd565, coral=0xf68676;
 const hair=0x94553e, auburn=0xaf6948, plum=0x756492, lilac=0x9981bc;
 const ginger=0xffad63, stripe=0xd87240, cream=0xffebcd;
 const sides=[-1,1];
-const wash=new T.MeshLambertMaterial({vertexColors:true});
+const wash=new T.MeshLambertMaterial({vertexColors:true}); wash.defines={MOVING:''};
 
 // Sculpt in centimetres. Bake the painted pieces into one mesh per moving joint.
-function joint(parent,x=0,y=0,z=0) {
+export function joint(parent,x=0,y=0,z=0) {
   const node=new T.Group();
   node.position.set(x,y,z);
   parent.add(node);
   return node;
 }
 
-function sculpt(node,build) {
-  const pieces=[];
+// Everything soft is pressed into one skin; hairlines, stars and shapes given
+// with `add` are laid on top. `crisp` keeps small things, like eyes, as they are.
+export function sculpt(node,build,{crisp=false,melt=1.5}={}) {
+  const pieces=[], clay=[];
+  const tinted=hex=>new T.Color(hex).toArray();
   function add(shape,color,x=0,y=0,z=0,roll=0,yaw=0) {
     const g=shape.index ? shape.toNonIndexed() : shape;
     g.rotateZ(roll).rotateY(yaw).translate(x,y,z);
-    const normals=g.attributes.normal;
-    const solid=typeof color==='number' ? new T.Color(color) : null;
-    const rgb=new Float32Array(normals.count*3);
-    for(let i=0;i<normals.count;i++) {
-      const paint=solid ?? color(i), light=.95+.07*normals.getY(i);
-      rgb[3*i]=paint.r*light;
-      rgb[3*i+1]=paint.g*light;
-      rgb[3*i+2]=paint.b*light;
-    }
-    g.setAttribute('color',new T.BufferAttribute(rgb,3));
+    const c=new T.Color(color), n=g.attributes.position.count, rgb=new Float32Array(n*3);
+    for(let i=0;i<n;i++) rgb.set([c.r,c.g,c.b],3*i);
+    g.setAttribute('color',new T.BufferAttribute(rgb,3)); g.deleteAttribute('uv');
     pieces.push(g);
   }
+  const put=(kind,color,at,size,roll=0,yaw=0,more={})=>clay.push({kind,color,size,blend:melt,...more,
+    matrix:new T.Matrix4().makeRotationY(yaw).multiply(new T.Matrix4().makeRotationZ(roll)).setPosition(...at)});
   // Top to bottom: [height, half-width, half-depth, x, z, band below, pitch].
-  // Share normals across rings, then paint crisp seams on the expanded triangles.
-  function profile(base,rows,n=12) {
-    const vertices=[],indices=[],bands=[];
-    let paint=new T.Color(base);
-    rows.forEach(([y,w,d,x=0,z=0,tint,pitch=0],i)=>{
-      if(tint!==undefined) paint=new T.Color(tint);
-      bands.push(paint);
-      for(let j=0;j<n;j++) {
-        const a=j*2*Math.PI/n, depth=d*Math.sin(a);
-        vertices.push(x+w*Math.cos(a),y-depth*Math.sin(pitch),z+depth*Math.cos(pitch));
-        if(i===0) continue;
-        const p=(i-1)*n+j, q=(i-1)*n+(j+1)%n;
-        indices.push(p,q,p+n,q,q+n,p+n);
-      }
-    });
-    const g=new T.BufferGeometry();
-    g.setIndex(indices);
-    g.setAttribute('position',new T.BufferAttribute(new Float32Array(vertices),3));
-    g.setAttribute('uv',new T.BufferAttribute(new Float32Array(rows.length*n*2),2));
-    g.computeVertexNormals();
-    add(g,i=>bands[Math.floor(i/(6*n))]);
+  function profile(base,rows) {
+    if(rows.some(r=>r[6])) { // a leaning tail: string its rings into a tube
+      let hue=base; const path=rows.map(([y,w,d,x=0,z=0,tint])=>{ hue=tint??hue; return [x,y,z,Math.max(.6,(w+d)/2),hue]; });
+      for(let i=1;i<path.length;i++) line(path[i-1][4],0,path[i-1],path[i]);
+      return;
+    }
+    const bands=[]; let hue=tinted(base);
+    for(const row of rows) { if(row[5]!==undefined) hue=tinted(row[5]); bands.push([row[0],hue]); }
+    const lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9];
+    for(const [y,w,d,x=0,z=0] of rows) [[x,w],[y,0],[z,d]].forEach(([v,r],i)=>{ lo[i]=Math.min(lo[i],v-r); hi[i]=Math.max(hi[i],v+r); });
+    const middle=lo.map((v,i)=>(v+hi[i])/2), size=lo.map((v,i)=>Math.max(.5,(hi[i]-v)/2));
+    put('profile',base,middle,size,0,0,{rows,middle,stain:bands.some(b=>b[1]!==bands[0][1]) ? y=>{
+      let paint=bands[0][1]; for(const [top,c] of bands) if(y+middle[1]<=top) paint=c; return paint;
+    } : undefined});
   }
-  function oval(c,x,y,z,w,h,d,roll,yaw) {
-    const n=Math.max(w,h,d)>18 ? 24 : 12;
-    add(new T.SphereGeometry(1,n,n/2+2).scale(w,h,d),c,x,y,z,roll,yaw);
+  function oval(c,x,y,z,w,h,d,roll=0,yaw=0) {
+    if(crisp || Math.min(w,h,d)<1.45) add(new T.SphereGeometry(1,12,8).scale(w,h,d),c,x,y,z,roll,yaw);
+    else put('ball',c,[x,y,z],[w,h,d],roll,yaw,Math.max(w,h,d)<3.5?{blend:.3}:{});
   }
   function box(c,x,y,z,w,h,d,r,roll=0) {
-    add(new RoundedBoxGeometry(w,h,d,2,r),c,x,y,z,roll);
+    if(Math.min(w,h,d)<2.6) add(new RoundedBoxGeometry(w,h,d,2,r),c,x,y,z,roll);
+    else put('box',c,[x,y,z],[w,h,d],roll,0,{round:Math.min(r*1.25,w/2.1,h/2.1,d/2.1)});
   }
   function line(c,r,...points) {
-    const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
-    add(new T.TubeGeometry(path,12,r,8),c);
+    if(r && (crisp || r<1.6)) {
+      const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+      return add(new T.TubeGeometry(path,12,r,6),c);
+    }
+    const path=r ? new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))).getPoints(10).map(p=>[p.x,p.y,p.z,r]) : points;
+    const size=[0,1,2].map(i=>Math.max(...path.map(p=>Math.abs(p[i])+p[3])));
+    put('tube',c,[0,0,0],size,0,0,{points:path});
   }
   function star(c,x,y,z,size,yaw=0) {
     const shape=new T.Shape();
@@ -78,10 +76,11 @@ function sculpt(node,build) {
     add(new T.ExtrudeGeometry(shape,{depth:1,bevelThickness:.45,bevelSize:.5,bevelSegments:1}),c,x,y,z,0,yaw);
   }
   build({add,oval,box,line,star,profile});
-  node.add(new T.Mesh(mergeGeometries(pieces),wash));
+  if(clay.length) { const g=press(clay,{cell:1.05}); g.deleteAttribute('aGrain'); node.add(new T.Mesh(g,wash)); }
+  if(pieces.length) node.add(new T.Mesh(mergeGeometries(pieces),wash));
 }
 
-function eyes(head,x,y,z) {
+export function eyes(head,x,y,z) {
   const lids=joint(head,0,y,z);
   sculpt(lids,({oval})=>{
     for(const s of sides) {
@@ -90,17 +89,25 @@ function eyes(head,x,y,z) {
       oval(0x301e29,x*s,.45,1.72,2.18,3,.62,0,s*.35);
       oval(paper,x*s-.8,1.6,2.38,1.05,1.12,.5);
     }
-  });
+  },{crisp:true});
   return lids;
 }
 
 function fae(body) {
-  const head=joint(body,0,141,0), lids=eyes(head,13,-4,30.7);
+  const head=joint(body,0,141,0), lids=eyes(head,13,-4,30.2), song=joint(head,0,-13.2,31.2);
+  sculpt(song,({add})=>{ // wide open and smiling: flat on top, corners up, bent round the face
+    const open=(k,z)=>{
+      const g=new T.ShapeGeometry(new T.Shape().moveTo(-7*k,2.6*k).quadraticCurveTo(0,.6*k,7*k,2.6*k).bezierCurveTo(6.6*k,-9.4*k,-6.6*k,-9.4*k,-7*k,2.6*k),14), at=g.attributes.position;
+      for(let i=0;i<at.count;i++) at.setZ(i,z-at.getX(i)**2*.017-Math.min(0,at.getY(i))**2*.012);
+      g.computeVertexNormals(); return g;
+    };
+    add(open(1.16,1.1),ink); add(open(1,1.5),0x8a2f3c); add(open(.52,1.9).translate(0,-2.9,0),0xf08f8c);
+  });
   sculpt(head,({oval,line,star,profile})=>{
-    profile(0x78412f,[[35,0,0],[30,22,21,0,-5],[20,33,30,0,-6],[6,38,33,0,-6],
+    profile(0x8e503a,[[35,0,0],[30,22,21,0,-5],[20,33,30,0,-6],[6,38,33,0,-6],
       [-9,37,31,0,-8],[-21,33,25,0,-11],[-29,25,17,0,-14],[-33,0,0,0,-15]],24);
     oval(skin,0,-2,5,34,29,28);
-    line(ink,.8,[-4,-12,31],[0,-13.6,30.8],[4,-12,31]);
+    line(ink,.85,[-6.4,-11.2,30.7],[-3.2,-13.4,31],[0,-14.1,31],[3.2,-13.4,31],[6.4,-11.2,30.7]);
     oval(hair,0,15,-3,37,22,33);
     oval(0xb4b3be,-8,30,-17,11,7,12);
     oval(hair,-10,33,-22,15,11,14);
@@ -109,21 +116,25 @@ function fae(body) {
       oval(skin,s*33,-6,4,5,7,5);
       oval(0xf18f80,s*20,-10,26.2,5,2.6,1,0,s*.58);
       profile(hair,[[24,4,6,s*22,9],[14,9,12,s*29,10],[1,7,11,s*32,11],
-        [-13,5,8,s*32,12],[-21,3,5,s*35,10],[-26,0,0,s*42,6]]);
-      profile(auburn,[[16,3,4,s*26,17],[6,5,6,s*30,17],[-7,3,4,s*30,18],[-20,0,0,s*34,15]]);
-      profile(hair,[[18,5,9,s*27,-10],[0,9,15,s*31,-10],[-16,7,12,s*32,-11],
-        [-26,4,8,s*35,-14],[-31,0,0,s*40,-19]]);
+        [-13,5,8,s*32,12],[-22,3.6,5,s*32,11],[-30,0,0,s*30,9]]);
+      profile(auburn,[[16,3,4,s*26,17],[6,5,6,s*30,17],[-7,3,4,s*30,18],[-21,0,0,s*29,15]]);
+      profile(hair,[[27,0,0,s*20,-9],[23,3,5,s*24,-9.5],[16,6,10,s*28,-10],[0,9,15,s*31,-10],[-16,7,12,s*32,-11],
+        [-26,5,7,s*31,-14],[-35,0,0,s*29,-17]]);
       profile(auburn,[[31,4,4,s*9,13],[24,11,9,s*15,19],[15,11,9,s*21,20],
         [7,6,6,s*26,21],[0,0,0,s*30,20]]);
-      line(ink,.85,[s*9,4,31],[s*13,5,30],[s*17,4,28]);
+      line(ink,.85,[s*8.5,5.4,31],[s*12.5,6.1,30.2],[s*17,4.2,28]);
     }
+    // From behind: broad locks that fall from the crown and turn in at the nape.
+    for(const [x,low,tone] of [[-29,-27,hair],[29,-28,hair],[-16,-33,0x9b5a42],[16,-34,0x9b5a42],[0,-36,hair]]) profile(tone,
+      [[34,0,0,x*.2,-15],[31,4,4,x*.28,-18],[25,8,7,x*.46,-25],[14,11,8,x*.78,-30.5],[-2,12,8,x*.98,-33],[-18,10,7,x,-31],[-28,6,5,x*.95,-26],[low,0,0,x*.86,-21]]);
+    for(const [x,k] of [[-9,-1],[8,1],[23,1]]) line(auburn,1.7,[x*.45,25,-31],[x*.85,10,-38.5+Math.abs(x)*.12],[x*1.02,-6,-40+Math.abs(x)*.14],[x*1.04+k,-20,-36+Math.abs(x)*.1]);
     profile(hair,[[33,2,3,2,12],[27,12,9,-3,20],[19,14,10,-9,24],
       [11,10,7,-15,25],[6,5,4,-20,26],[2,0,0,-25,24]]);
     profile(auburn,[[33,2,3,5,12],[25,10,9,8,22],[16,11,9,6,26],
       [9,7,5,2,30],[3,0,0,-6,33]]);
     line(0xcf8960,1.1,[-16,24,29],[-21,20,29],[-24,16,28]);
-    star(ink,26,11,28,9,.65);
-    star(0xe8f5fc,27,11,29.3,8,.65);
+    star(ink,24.6,14.5,28.6,9,.62);
+    star(gold,25.2,14.5,29.6,8,.62);
   });
   sculpt(body,({oval,box,line,star,profile})=>{
     box(0x3c5683,0,58,0,40,21,30,8);
@@ -173,12 +184,15 @@ function fae(body) {
   });
   return (t,step,move,pose={})=>{
     const air=pose.air??0, land=pose.land??0;
-    const attack=pose.attack??0, special=pose.special??0;
+    const sing=pose.sing??0, special=pose.special??0;
     const swing=Math.sin(step)*move;
     head.rotation.z=.035*Math.sin(t*2)-swing*.045;
-    head.rotation.y=.09*Math.sin(t*1.5)*(1-move)-attack*.2+special*.06*Math.sin(t*8);
-    head.rotation.x=-.12*special+.1*land-.04*air+.024*Math.sin(t*2.1)*(1-move);
-    body.rotation.y=-.42*attack+.05*Math.sin(t*9)*special-.075*swing*(1-air);
+    head.rotation.y=.09*Math.sin(t*1.5)*(1-move)+special*.06*Math.sin(t*8);
+    head.rotation.z=sing*.09*Math.sin(t*2.6);
+    song.visible=sing>.05 || special>.05;
+    song.scale.set(1,Math.max(.45,(.84+.16*Math.sin(t*13)*Math.sin(t*5.3))*Math.max(sing,special)),1);
+    head.rotation.x=-.12*special-.17*sing+.1*land-.04*air+.024*Math.sin(t*2.1)*(1-move);
+    body.rotation.y=.1*sing*Math.sin(t*2.6)+.05*Math.sin(t*9)*special-.075*swing*(1-air);
     lids.scale.y=blink(t);
     for(const {arm,leg,s} of limbs) {
       let armX=s*swing*.72-.08, armZ=s*(.16+.026*Math.sin(t*2.1)*(1-move));
@@ -193,15 +207,11 @@ function fae(body) {
       armX+=-.22*land;
       armZ+=s*.3*land;
       legX+=land*(s>0?-.24:.18);
-      // Primary attack: a clear forward swat with the lead arm.
-      if(s>0) {
-        armX=armX*(1-attack)+attack*(-1.68);
-        armZ=armZ*(1-attack)+attack*.6;
-        legX-=attack*.28;
-      } else {
-        armX+=attack*.24;
-        legX+=attack*.16;
-      }
+      // Singing: one hand carries the song out, the other rests on her heart.
+      const lilt=Math.sin(t*5.2)*.12;
+      armX+=((s>0 ? -1.95+lilt : -.95)-armX)*sing;
+      armZ+=((s>0 ? .5 : .62)-armZ)*sing;
+
       // Special cast: both arms lift into a storybook spell-casting V.
       const castBob=Math.sin(t*9)*.07*special;
       armX=armX*(1-special)+special*(-2.15+castBob);
@@ -286,14 +296,15 @@ export function actor(scene,name) {
   group.name=name;
   body.scale.setScalar(.01);
   const animate=cat?maddie(body):fae(body);
+  body.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
   const shadow=new T.Mesh(new T.PlaneGeometry(cat ? .85 : 1.12,cat ? 1.3 : .69),
     new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;
   shadow.position.y=.022;
   group.add(shadow);
-  let step=0, move=0, air=0, land=0, wasGrounded=true;
+  let sing=0, step=0, move=0, air=0, land=0, wasGrounded=true;
   const clamp01=value=>Math.min(1,Math.max(0,Number.isFinite(value)?value:0));
-  return {pos:group.position,draw(dx,dz,t,dt=1/60,pose={}) {
+  return {root:group,pos:group.position,draw(dx,dz,t,dt=1/60,pose={}) {
     const distance=Math.hypot(dx,dz);
     if(Number.isFinite(pose.faceYaw)) {
       const turn=pose.faceYaw-group.rotation.y;
@@ -302,6 +313,8 @@ export function actor(scene,name) {
       const turn=Math.atan2(dx,dz)-group.rotation.y;
       group.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-19*dt));
     }
+    // One note runs into the next, so the pose holds between them.
+    sing=pose.attackPose>.05 ? Math.min(1,sing+dt*9) : Math.max(0,sing-dt*2.6);
     const grounded=pose.grounded!==false;
     if(!wasGrounded && grounded) land=1;
     wasGrounded=grounded;
@@ -317,11 +330,11 @@ export function actor(scene,name) {
     animate(t,step,move,{
       air,
       land,
-      attack:clamp01(pose.attackPose),
+      sing,
       special:clamp01(pose.specialPose)
     });
   },reset() {
-    step=0; move=0; air=0; land=0; wasGrounded=true;
+    sing=0; step=0; move=0; air=0; land=0; wasGrounded=true;
     body.position.y=0;
     body.rotation.y=0;
     group.rotation.y=0;

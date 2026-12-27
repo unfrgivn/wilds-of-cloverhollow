@@ -8,6 +8,8 @@ const noRender = process.env.STORY_NO_RENDER === '1';
 const storyUrl = (...params) => `${base}/story.html?${[...params, ...(noRender ? ['no-render'] : [])].join('&')}`;
 const browser = await chromium.launch({args: ['--enable-unsafe-swiftshader']});
 const page = await browser.newPage({viewport: noRender ? {width: 400, height: 225} : {width: 800, height: 450}});
+// A file saved mid-run must not reload the page.
+await page.routeWebSocket(/.*/, () => {});
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') console.error(message.text()); });

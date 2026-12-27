@@ -145,6 +145,28 @@ reference material only.
 
 ## 2. Platforms and stack (locked)
 
+`/play.html` plays the whole shipped shell (title, saves, journal, dialogue,
+minigames, sound) on the Three.js view. `src/play.ts` calls the same `boot()` as
+`src/game.ts`, the entry of `index.html`, with a different `GameSurface`
+(`src/shell/surface.ts`), so rules, content and the save format are shared, and a
+save made on either page opens on the other. `index.html` still draws with PixiJS
+and is what `/` serves. Production builds ship both pages; `tools/check-dist.ts`
+checks that each starts from one entry script, that `index.html` loads no 3D chunk
+and that neither dev hook is in the bundle. The school basement and the Old Mill
+(yard, gearhouse, loft) are built in `mill-world.js`; their wheels turn once
+`mill_wheel_restored` is set. `contraptions.js` holds the crates, plates, levers,
+bells, swing posts and barriers used by every area. Battles on `/play.html` run in the
+real-time arena; the turn-based panel stays hidden. Each critter's authored
+`burst.check.kind` picks its ring pattern (`VOLLEYS` in `combat.js`), its `calmMax`
+and Fae's Soothe power set the length, and Fae's level sets her hearts. Every
+fight starts at full hearts. A ring that catches Fae costs one heart and some calm, a landed
+Star Chorus gives one back, and bosses (critters with a `windUp`) get a second wind
+at half calm. A win enters the core's `soothed` phase and an empty heart row its
+`rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
+running from an arena fight. Scenery between the camera and Fae opens a dotted
+window (`openSight`, `aimSight` in `stage.js`). Prompts name their target.
+`node play-check.mjs` plays all of this with real keys.
+
 Current `main` is the Three.js campaign track. The last shipping PixiJS 2D
 game is preserved on `archive/pixi-2d` at tag `archive/pixi-2d-final`.
 `/roam.html` is the standalone Three.js sandbox with articulated 3D Fae and
@@ -244,6 +266,8 @@ references. These are authoring aids, not runtime assets or new campaign rules.
   real shapes and narrowing with type guards.
 - Tooling: Vite 8 / Rolldown (dev server and production/harness builds with
   `build.rolldownOptions.output.codeSplitting` into `vendor-pixi`, `vendor-ink`,
+  `vendor-three` and `scene-{art,cast,town,school,wild}` (the root 3D scene files,
+  loaded only by `play.html`; each layer imports only from the ones before it),
   `area-content`, `critter-content` (`content/critters/*` & `content/fixtures/*`,
   priority 19), `audio-scores` (`scores*.ts`, `score-liner-notes.ts`, `stingers.ts`, `footstep-foley.ts`,
   `audio-recipes.ts`, `audio-cue-recipes.ts`, `audio-effects.ts`,
@@ -8461,8 +8485,8 @@ trunks keep its two exits.
   plays it with real keys and its state must hash the same as Bun's replay,
   and wins the pup with two holds of the touch confirm sticker on a phone, in
   both engines.
-- While a game runs, Fae, doors, triggers, targeting, the menu, the journal,
-  and cancel are ignored, and the party settles as in battle. A game's end
+- While a game runs, Fae, doors, triggers, targeting, the menu, and the
+  journal are ignored, and the party settles as in battle. A game's end
   autosaves. The claw's cues: `claw-move` (each hold starts), `claw-drop`,
   `claw-grab` or `claw-miss` (stuck or empty), and `prize-won`.
 - Skee-ball (Milestone 45): the lane on the arcade's floor (spec 6), `play:
@@ -9110,9 +9134,10 @@ trunks keep its two exits.
   closing the minigame cleanly). In the free Clubhouse Microwave (`cook`), a
   fresh `cancel` edge press during `phase === "ready"` also closes the
   microwave cleanly without cooking (matching free Bubblegum Bay Fishing's
-  `aim` / `waiting` cancel exit), while paid arcade machines (`claw`, `skee`,
-  `mole`, `comet`) never exit on `ready` so players cannot accidentally forfeit
-  spent coins.
+  `aim` / `waiting` cancel exit), and a fresh `cancel`
+  leaves any other unfinished game too, paid machines included
+  (`stepArcade`): nobody is ever stuck in a round, and the price stays paid.
+  The 3D pages show an `Esc · Leave` button (`src/ui/arcade-leave.ts`).
 - **Universal 7-of-7 Minigame WCAG 4.1.3 & iOS VoiceOver Accessibility Parity
   (`src/ui/{claw,skee,mole,comet,cook,fish,taco}.ts`, Milestone 225 / Track
   E19O):** Every minigame overlay (`claw`, `skee`, `mole`, `comet`, `cook`,

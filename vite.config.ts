@@ -10,6 +10,7 @@ export interface ChunkGroup {
 
 export const chunkGroups: ChunkGroup[] = [
   { name: "vendor-pixi", test: /node_modules\/pixi\.js\//, priority: 30 },
+  { name: "vendor-three", test: /node_modules\/three\//, priority: 30 },
   { name: "vendor-ink", test: /node_modules\/inkjs\//, priority: 25 },
   { name: "area-content", test: /\/content\/(areas|props)\//, priority: 20 },
   { name: "critter-content", test: /\/content\/(critters|fixtures)\//, priority: 19 },
@@ -62,7 +63,45 @@ export const chunkGroups: ChunkGroup[] = [
     priority: 14,
     includeDependenciesRecursively: false,
   },
+  // The 3D scene files `play.html` draws with, one layer per chunk: each only
+  // imports from the ones above it.
+  {
+    name: "scene-art",
+    test: new RegExp(
+      "/(campaign-math|clay|contraptions|drawn|foliage|fountain|land|paint|rides|song-art|town|" +
+        "treats|village|watercolor)\\.js$",
+    ),
+    priority: 13,
+    includeDependenciesRecursively: false,
+  },
+  {
+    name: "scene-cast",
+    test: /\/(chimes|critter-models|folk|frog|party|scene-kit|small-critters)\.js$/,
+    priority: 13,
+    includeDependenciesRecursively: false,
+  },
+  {
+    name: "scene-town",
+    test: /\/(house-world|town-indoor)\.js$/,
+    priority: 13,
+    includeDependenciesRecursively: false,
+  },
+  {
+    name: "scene-school",
+    test: /\/(mill-world|school-world)\.js$/,
+    priority: 13,
+    includeDependenciesRecursively: false,
+  },
+  {
+    name: "scene-wild",
+    test: /\/(nature-world|story-world)\.js$/,
+    priority: 13,
+    includeDependenciesRecursively: false,
+  },
 ];
+
+const pages: Record<string, string> = { game: "index.html", play: "play.html" };
+const devPages = { ...pages, gallery: "ui-gallery.html", editor: "area-editor.html" };
 
 export default defineConfig(({ mode }) => ({
   base: "./",
@@ -77,13 +116,11 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: mode === "harness" ? "dist-harness" : "dist",
     // PixiJS 8 is one atomic ~610 kB (176 kB gzip) vendor chunk that cannot be
-    // split internally without circular class-extends errors; all app and
-    // content chunks stay below 500 kB.
+    // split internally without circular class-extends errors. Three.js is another,
+    // and only `play.html` loads it. All app and content chunks stay below 500 kB.
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
-      input: mode === "development" || mode === "harness"
-        ? { game: "index.html", gallery: "ui-gallery.html", editor: "area-editor.html" }
-        : undefined,
+      input: mode === "development" || mode === "harness" ? devPages : pages,
       output: {
         codeSplitting: { groups: chunkGroups },
       },

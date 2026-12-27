@@ -277,7 +277,11 @@ describe("background lifecycle freeze, autosave flush, WebGL recovery, and minig
     }
     for (const paid of ["claw", "skee", "mole", "comet"] as const) {
       const opened = openArcade(world, baseState, paid, 1);
-      expect(step(world, { ...opened, previousInput: blankInput() }, cancelPress).state.arcade)
+      const left = step(world, { ...opened, previousInput: blankInput() }, cancelPress).state;
+      expect(left.arcade).toBeNull();
+      expect(left.coins).toBe(opened.coins);
+      // A cancel still held from before the game opened does not leave it.
+      expect(step(world, { ...opened, previousInput: cancelPress }, cancelPress).state.arcade)
         .not.toBeNull();
     }
   });

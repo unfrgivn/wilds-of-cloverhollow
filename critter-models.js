@@ -30,7 +30,7 @@ export function createCritterModel(species, scene) {
       draw(t, calm, opts = {}) {
         const dx = opts.x ?? 0, dz = opts.z ?? 1;
         if (Math.hypot(dx, dz) > .001) frog.root.rotation.y = Math.atan2(dx, dz);
-        frog.update(t, Math.max(0, Math.min(1, calm ?? 0)));
+        frog.update(t, Math.max(0, Math.min(1, calm ?? 0)), opts.gulp, opts.swoon);
       },
     };
   }

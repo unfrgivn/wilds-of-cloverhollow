@@ -551,7 +551,8 @@ export function auditProductionDist(directory = "dist"): DistAuditReport {
     errors.push(`non-vendor chunk(s) exceed 500 kB: ${oversized.join(", ")}`);
   }
   const indexChunk = chunks.find(
-    (chunk) => chunk.name.startsWith("index-") && chunk.name.endsWith(".js"),
+    // The shell is `main-*`: `index.html` and `play.html` share it.
+    (chunk) => /^(index|main)-/.test(chunk.name) && chunk.name.endsWith(".js"),
   );
   const indexChunkBytes = indexChunk?.bytes ?? 0;
   if (indexChunk !== undefined && indexChunk.bytes > MAX_INDEX_CHUNK_BYTES) {
@@ -580,6 +581,7 @@ export function auditProductionDist(directory = "dist"): DistAuditReport {
   const combinedText = allFiles.map((file) => readFileSync(file, "utf8")).join("\n");
   const forbiddenMarkers: readonly [string, string][] = [
     ["__cloverhollow", "dev hook leaked into production"],
+    ["__play3d", "3D dev hook leaked into production"],
     ["[cloverhollow] state", "state logger leaked into production"],
     ["Cloverhollow sticker gallery", "UI gallery leaked into production"],
     ["QA console", "QA console leaked into production"],

@@ -2,7 +2,6 @@ import { autosaveNeeded, blankInput, type ActionFrame, type State, type World } 
 import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecordsController } from "../platform/minigame-records";
 import { findSanctuaryCritterByKnot } from "../render/micro-delights";
-import type { GameView } from "../render/view";
 import type { ArcadeRecordBadge } from "../ui/arcade-popups";
 import type { ClubhouseHubController } from "../ui/clubhouse-hub";
 import type { AudioSyncController } from "./audio-sync";
@@ -13,6 +12,7 @@ import { collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, res
 import type { InputShortcutsController } from "./input-shortcuts";
 import type { NavPathFollower } from "./nav-steer";
 import type { SaveSession } from "./save-storage";
+import type { GameViewLike } from "./surface";
 import { clubhouseCloseBurstKind, overworldCelebrationBurstForTick, resetPushablePointForTick,
   snapshotClubhouseActivity, type ClubhouseActivitySnapshot, type PostStepInput,
   type SwallowButton } from "./tick-effects-eval";
@@ -22,7 +22,7 @@ export { clubhouseCloseBurstKind, overworldCelebrationBurstForTick, resetPushabl
   snapshotClubhouseActivity, type ClubhouseActivitySnapshot, type PostStepInput,
   type SwallowButton };
 export type TickEffectsDeps = {
-  world: World; qaEnabled: boolean; view: GameView; audioSync: AudioSyncController;
+  world: World; qaEnabled: boolean; view: GameViewLike; audioSync: AudioSyncController;
   gameSettings: GameSettingsController; minigameRecords: MinigameRecordsController;
   saveSession: SaveSession; navFollower: NavPathFollower; bannerTracker: AreaBannerTracker;
   swallowed: Set<SwallowButton>; swallowFromFrame: (frame: ActionFrame) => void;

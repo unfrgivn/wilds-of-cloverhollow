@@ -1,6 +1,5 @@
 import type { ArcadeView, BattleView, State, World } from "../core";
 import type { TouchInput } from "../platform/touch";
-import type { GameView } from "../render/view";
 import { createDialogueBox, createNoticeMarks, createPrompt } from "../ui/sticker";
 import {
   createBattleCheck, createBattleHud, createCommandMenu, createFeelingBubble,
@@ -20,13 +19,14 @@ import { createHudHints, type HudInputMode } from "../ui/hud-hints";
 import { createSaveToast } from "../ui/save-toast";
 import { createFluteWheel } from "../ui/flute-wheel";
 import { syncOpenFlag } from "./shell-bindings";
+import type { GameViewLike } from "./surface";
 
 type ShellAssets = ReturnType<typeof createShellAssets>;
 export type BattleChromeRenderInput = {
   world: World; state: State; battle: BattleView | null; arcadeState: ArcadeView | null;
   partyCommands: Record<string, string | null>; paused: boolean; canPeek: boolean;
   peekOpen: boolean; levelUpNotice: string | null; inputMode: HudInputMode;
-  view: GameView; assets: ShellAssets;
+  view: GameViewLike; assets: ShellAssets;
 };
 
 /** Mounts all persistent DOM overlay chrome singletons and touch tool button bindings. */
@@ -94,7 +94,7 @@ export function mountGameChrome(
     syncOpenFlag("dialogue", dv !== null);
   };
   const renderOverworldPrompts = (
-    view: GameView, state: State, touchActive: boolean, visible: boolean,
+    view: GameViewLike, state: State, touchActive: boolean, visible: boolean,
   ): void => {
     prompt.render(visible ? view.promptView(state, touchActive)
       : { visible: false, label: "", x: 0, y: 0 });

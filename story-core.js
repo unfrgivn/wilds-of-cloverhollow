@@ -3,16 +3,17 @@
 // src/core. This module only loads a real checkpoint and formats a view.
 import {loadBrowserContent} from './src/content/load.ts';
 import {
-  battleView, blankInput, createState, effectiveAreaNpcs, npcLivePoint, npcVisible, parseSave,
-  presentCritters, stableHash, step, targetInteractable,
+  battleView, blankInput, createState, parseSave, stableHash, step, targetInteractable,
 } from './src/core/index.ts';
 import {resolveWayfinder} from './src/core/wayfinder.ts';
 import {resolveSoothedPhase, resolveRewardPhase} from './src/core/battle-resolve.ts';
+import {soothedBattle} from './src/view3d/arena-outcome.ts';
+import {targetName} from './src/view3d/target-name.ts';
+export {crittersIn, npcsIn} from './src/view3d/cast.ts';
 
 export function awardArenaVictory(world, state) {
   const battle = state.battle, critter = world.critters[battle.critterId];
-  const won = {...battle, calm: critter.calmMax ?? 100, phase: 'soothed'};
-  if (battle.foes) won.foes = battle.foes.map(f => ({...f, calm:f.calmMax, soothed:true}));
+  const won = soothedBattle(world, battle);
   const reward = resolveSoothedPhase(world, state, won, critter);
   return resolveRewardPhase(world, state, state, reward, critter, 'clear');
 }
@@ -52,20 +53,6 @@ export const QA_CHECKPOINTS = {
   woods: woodsSave,
   hills: hillsSave,
 };
-const NAMES = {
-  fountain: 'Fountain', 'lullaby-plaza': 'Lullaby Stone', notice_board: 'Notice Board',
-  'plaza-errand-board': 'Errand Board', bakery: 'Bakery', grocery: 'Grocery',
-  'ice-cream': 'Ice Cream Cart', flora: 'Flora', sammy: 'Sammy', gus: 'Gus',
-  'bus-stop': 'Bus Stop', 'fountain-frog': 'Fountain Frog',
-};
-
-export function targetName(target) {
-  if (!target) return '';
-  const raw = String(target.id ?? target.knot ?? '');
-  const key = raw.replace(/^(npc|critter|glow):/, '');
-  return NAMES[key] ?? key.split(/[-_]/).map(part => part[0]?.toUpperCase() + part.slice(1)).join(' ');
-}
-
 export async function loadStory(checkpointId = CHECKPOINT_ID) {
   const {world, fixtures} = await loadBrowserContent();
   const fresh = createState(world, fixtures['new-game']);
@@ -89,32 +76,6 @@ export function stepStory(world, state, input) {
   return step(world, state, input, {textSpeed: 'instant', gentleTiming: state.battle !== null});
 }
 
-export function npcsIn(world, state, areaId = state.area) {
-  const area = world.areas[areaId];
-  if (area === undefined) return [];
-  return effectiveAreaNpcs(world, state, area)
-    .filter(npc => npcVisible(world, state, npc))
-    .map(npc => {
-      const live = npcLivePoint(state, npc);
-      return {id: npc.id, px: live.x, py: live.y, facing: live.facing, moving: live.moving};
-    });
-}
-
-export function crittersIn(world, state, areaId = state.area) {
-  if (state.area !== areaId || world.areas[areaId] === undefined) return [];
-  const animals = presentCritters(world, state).map(critter => ({
-    id: critter.key, species: critter.kind.species, mood: critter.mood,
-    px: critter.point.x, py: critter.point.y,
-  }));
-  // The waiting flag ends the password interaction, not residence in the plaza.
-  const id = 'school-raccoon';
-  if (areaId === 'plaza' && state.critters[id] === 'calm' && !animals.some(a => a.id === id)) {
-    const spot = world.areas[areaId].critters.find(piece => piece.id === id);
-    if (spot) animals.push({id, species:'raccoon', mood:'calm', px:spot.point.x, py:spot.point.y});
-  }
-  return animals;
-}
-
 export function snapshot(world, state, checkpointId = CHECKPOINT_ID) {
   const objective = resolveWayfinder(world, state);
   const target = targetInteractable(world, state);
@@ -135,19 +96,20 @@ export function snapshot(world, state, checkpointId = CHECKPOINT_ID) {
       complete: objective.complete,
     },
     prompt: target === undefined ? null : {
-      id: target.id ?? target.knot, name: targetName(target), verb: target.prompt,
+      id: target.id ?? target.knot, name: targetName(world, state, target), verb: target.prompt,
       x: target.point.x, y: target.point.y,
     },
     dialogue,
     transition: state.transition === null ? null : {area: state.transition.target.area, phase: state.transition.phase, elapsed: state.transition.elapsed},
     battle: state.battle !== null,
+    arcade: state.arcade === null ? null : {game: state.arcade.game, phase: state.arcade.phase}, coins: state.coins,
     battleView: state.battle === null ? null : battleView(world, state),
     critters: {...state.critters},
   };
 }
 
-export function moveFrame(move, confirm, choose) {
-  const input = {...blankInput(), move, confirm: !!confirm};
+export function moveFrame(move, confirm, choose, cancel) {
+  const input = {...blankInput(), move, confirm: !!confirm, cancel: !!cancel};
   if (choose !== undefined && choose !== null) input.choose = choose;
   return input;
 }

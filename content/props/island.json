@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/island/props-0.json"
-  ],
   "props": {
     "lighthouse": {
       "canopy": false,

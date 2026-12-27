@@ -4,7 +4,6 @@
   "land": "pass",
   "width": 1400,
   "height": 950,
-  "ground": "cavern-heart",
   "ambient": [
     {
       "id": "heart-light-crown",

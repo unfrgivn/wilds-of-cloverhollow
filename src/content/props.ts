@@ -22,7 +22,7 @@ type CatalogueProp = {
   home: [number, number];
   states: Record<string, CatalogueState>;
 };
-export type PropCatalogue = { atlases: string[]; props: Record<string, CatalogueProp> };
+export type PropCatalogue = { props: Record<string, CatalogueProp> };
 export type PropPlacement = {
   id: string;
   prop: string;
@@ -79,8 +79,6 @@ function silhouette(value: unknown, file: string, name: string): Silhouette {
 
 export function parsePropCatalogue(value: unknown, file: string): PropCatalogue {
   if (!record(value) || !record(value.props)) fail(file, "catalogue");
-  const atlases = (items(value.atlases) ?? fail(file, "atlases")).map((atlas) =>
-    typeof atlas === "string" ? atlas : fail(file, "atlases"));
   const props: Record<string, CatalogueProp> = {};
   for (const [id, raw] of Object.entries(value.props)) {
     if (!record(raw) || typeof raw.canopy !== "boolean" || typeof raw.painted !== "boolean" ||
@@ -118,7 +116,7 @@ export function parsePropCatalogue(value: unknown, file: string): PropCatalogue 
       throw new Error(`${file}: prop ${id} is never there (every state is hidden)`);
     props[id] = { canopy: raw.canopy, painted: raw.painted, home: raw.home, states };
   }
-  return { atlases, props };
+  return { props };
 }
 
 export function parsePropPlacements(value: unknown, file: string): PropPlacement[] {

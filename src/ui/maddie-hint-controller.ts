@@ -2,8 +2,8 @@ import type { Point, State, World } from "../core";
 import { resolveStoryHint } from "../core/story-hint";
 import { resolveWayfinder } from "../core/wayfinder";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
-import type { GuidingButterflySummonMeta } from "../render/guiding-butterfly";
-import type { HealBurstKind } from "../render/overworld-heal-vfx";
+import type { GuidingButterflySummonMeta } from "../motion/butterfly";
+import type { HealBurstKind } from "../motion/heal-burst";
 import { createMaddieHint, type MaddieHintControl } from "./maddie-hint";
 
 export type AskMaddieViewTarget = {

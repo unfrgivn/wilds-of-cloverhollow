@@ -1,9 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/clubhouse/props-0.json",
-    "assets/areas/clubhouse/props-1.json",
-    "assets/props/clubhouse-garden/clubhouse-garden.json"
-  ],
   "props": {
     "fridge": {
       "canopy": false,

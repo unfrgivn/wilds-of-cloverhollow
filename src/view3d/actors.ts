@@ -9,8 +9,8 @@ import {
   cutsceneView, effectiveAreaNpcs, type Area, type Direction,
   type Point, type State, type World,
 } from "../core";
-import { interpolatePoint } from "../render/camera";
-import { sanctuaryCritterHopPose } from "../render/micro-delights";
+import { interpolatePoint } from "../motion/pose";
+import { sanctuaryCritterHopPose } from "../motion/sanctuary";
 import type { ActorFrame, ActorInfo, ActorLayer } from "./actor-info";
 import { crittersIn, npcsIn } from "./cast";
 import { cheatOut, createChatRoom, type Ground } from "./step-back";

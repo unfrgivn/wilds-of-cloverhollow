@@ -4,7 +4,6 @@
   "land": "pass",
   "width": 1650,
   "height": 1100,
-  "ground": "hot-springs",
   "glows": [
     {
       "id": "springs-hiker-notes",

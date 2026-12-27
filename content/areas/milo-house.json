@@ -2,7 +2,6 @@
   "id": "milo-house",
   "name": "Milo's Sketch Loft",
   "land": "cloverhollow",
-  "ground": "milo-house",
   "width": 1200,
   "height": 800,
   "walkable": [

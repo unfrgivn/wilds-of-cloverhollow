@@ -1,57 +1,71 @@
-import { Application } from "pixi.js";
-import type { ActionFrame, SoundCue, State, step, World } from "../core";
-import { GameView } from "../render/view";
+import type {
+  ActionFrame, Point, SoundCue, State, step, World,
+} from "../core";
+import type { RestSpot } from "../core/rest";
+import type { PebbleSkipSpot } from "../motion/beach";
+import type { GuidingButterflySummonMeta } from "../motion/butterfly";
+import type { HealBurstKind } from "../motion/heal-burst";
+import type { NpcLifeRenderInfo } from "../motion/npc-life-info";
+import type { BattleCheckGeometry } from "../ui/battle-check-geometry";
+import type { NpcChatterView } from "../ui/npc-chatter";
 import type { DialogueView } from "../ui/sticker";
-import { mountPixiSurface } from "./lifecycle";
+import type { RenderInfo } from "../view3d/render-info";
+import type { NoticeMarkView, PromptScreenView } from "../view3d/screen-marks";
 
-/** Everything the shell asks of a renderer, whichever library draws it. */
-export type GameViewLike = Pick<GameView, Exclude<keyof GameView, "root">> & {
-  /** Puts the dialogue box beside its speaker, for a view that knows where everybody stands. */
-  placeDialogue?: (box: HTMLElement, view: DialogueView, state: State) => void;
+export type RenderFrame = { paused: boolean; alpha: number; previousState: State };
+
+/** Everything the shell asks of the thing that draws the world. */
+export type GameView = {
+  setArea: (areaId: string) => Promise<void>;
+  loadedAreaId: () => string;
+  render: (state: State, height: number, frame: RenderFrame) => void;
+  resetCamera: () => void;
+  playerScreenPoint: (state: State) => Point | null;
+  screenToWorldPoint: (client: Point) => Point | null;
+  promptView: (state: State, touchUi?: boolean) => PromptScreenView;
+  noticeMarks: (state: State) => NoticeMarkView[];
+  npcLifeInfo: () => NpcLifeRenderInfo | null;
+  npcChatterScreen: (state: State, suppressNpcId: string | null) => NpcChatterView | null;
+  /** Puts the dialogue box beside its speaker. */
+  placeDialogue: (box: HTMLElement, view: DialogueView, state: State) => void;
+  observeNpcTick: (state: State) => void;
+  stepMicroDelights: (state: State) => { beachBallKicked: boolean };
+  triggerPebbleSkip: (spot: PebbleSkipSpot, tick: number) => void;
+  triggerSanctuaryHop: (npcId: string, tick: number) => void;
+  triggerHealBurst: (kind: HealBurstKind, anchor?: Point | null) => void;
+  triggerPet: (id: string, tick: number) => void;
+  setResting: (spot: RestSpot | null, tick: number) => void;
+  isResting: () => boolean;
+  setPhotoMode: (on: boolean) => void;
+  triggerDarkReveal: () => void;
+  clearDarkReveal: () => void;
+  summonGuidingButterfly: (
+    origin: Point, target: Point, meta: GuidingButterflySummonMeta,
+  ) => void;
+  clearGuidingButterfly: () => void;
+  isGuidingButterflyActive: () => boolean;
+  /** Where the turn-based battle screen's checks and bubbles hang, if the view draws one. */
+  battleCheckGeometry: (state: State) => BattleCheckGeometry | null;
+  battleFeelingAnchor: (state: State) => Point | null;
+  renderInfo: (state: State) => RenderInfo;
 };
 
-export type GameViewOptions = { debugLabel: boolean; onAssetReady: () => void };
-
-/** One canvas plus the frame loop, view and optional rules hooks that go with it. */
+/** One canvas plus the frame loop, view and real-time rules that go with it. */
 export type GameSurface = {
   canvas: HTMLCanvasElement;
-  ticker: { add: (fn: () => void) => void };
+  onFrame: (fn: () => void) => void;
   render: () => void;
-  resolution: () => number;
   /** Copies the current picture for a postcard. Call right after `render()`. */
   snapshot: () => HTMLCanvasElement;
-  createView: (world: World, options: GameViewOptions) => GameViewLike;
-  /** Stands in for the core step, for a surface that plays battles in real time. */
-  step?: typeof step;
-  /** Turns screen-relative input into world axes when the camera can orbit. */
-  steer?: (frame: ActionFrame, state: State) => ActionFrame;
+  createView: (world: World) => GameView;
+  /** Stands in for the core step, so battles play in real time. */
+  step: typeof step;
+  /** Turns screen-relative input into world axes while the camera orbits. */
+  steer: (frame: ActionFrame, state: State) => ActionFrame;
   /** Hands over the sound player, for moments the core rules never see. */
-  listen?: (play: (cue: SoundCue, tick: number) => void) => void;
-  /** Advice for the rest screen when battles have their own rules. */
-  defeatTip?: (world: World, critterId: string | null) => string;
+  listen: (play: (cue: SoundCue, tick: number) => void) => void;
+  /** Advice for the rest screen under the real-time battle rules. */
+  defeatTip: (world: World, critterId: string | null) => string;
 };
 
 export type MountSurface = () => Promise<GameSurface>;
-
-/** Mounts the PixiJS storybook renderer that `classic.html` plays on. */
-export async function mountPixiGame(): Promise<GameSurface> {
-  const app = new Application();
-  await mountPixiSurface(app);
-  return {
-    canvas: app.canvas, ticker: app.ticker, render: () => app.render(),
-    resolution: () => app.renderer.resolution,
-    snapshot: () => {
-      const { canvas, renderer, screen, stage } = app;
-      const copy = renderer.extract.canvas({
-        target: stage, frame: screen.clone(),
-        resolution: renderer.resolution, clearColor: 0xf8edcf,
-      });
-      return copy instanceof HTMLCanvasElement ? copy : canvas;
-    },
-    createView: (world, options) => {
-      const view = new GameView(world, { ...options, renderer: app.renderer });
-      app.stage.addChild(view.root);
-      return view;
-    },
-  };
-}

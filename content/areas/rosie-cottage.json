@@ -2,7 +2,6 @@
   "id": "rosie-cottage",
   "name": "Rosie's Flower Cottage",
   "land": "cloverhollow",
-  "ground": "rosie-cottage",
   "width": 1200,
   "height": 800,
   "walkable": [

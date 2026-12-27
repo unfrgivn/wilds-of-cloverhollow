@@ -50,12 +50,10 @@ export async function mountThreeGame(): Promise<GameSurface> {
   let view: ThreeView | null = null;
 
   return {
-    canvas, resolution: () => renderer.getPixelRatio(),
-    ticker: {
-      add: (fn) => {
-        const loop = (): void => { requestAnimationFrame(loop); fn(); };
-        requestAnimationFrame(loop);
-      },
+    canvas,
+    onFrame: (fn) => {
+      const loop = (): void => { requestAnimationFrame(loop); fn(); };
+      requestAnimationFrame(loop);
     },
     render: () => {
       if (shown === null || skipDraw) return;
@@ -68,7 +66,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
       copy.getContext("2d")?.drawImage(canvas, 0, 0);
       return copy;
     },
-    createView: (world, options) => {
+    createView: (world) => {
       view = createThreeView(world, {
         renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
         present: (scene) => { shown = scene; },
@@ -81,7 +79,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
         const scene = current.active();
         return scene?.stage.indoor !== true && scene?.cavern !== true;
       });
-      if (HOOKED && options.debugLabel) {
+      if (HOOKED) {
         window.__play3d = {
           area: () => current.active()?.area.id ?? null,
           actors: () => current.active()?.actors.info() ?? null,

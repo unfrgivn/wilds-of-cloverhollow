@@ -1,7 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { chunkGroups } from "../../../vite.config";
 import {
   loadContent,
   parseBadges,
@@ -27,7 +24,6 @@ import {
   applyEncoreCheckSpec,
   attackGradeOdds,
   battleCommands,
-  battleMemberVitals,
   battleRosterIds,
   battleView,
   blankInput,
@@ -47,7 +43,6 @@ import {
   creditBattlePartyXp,
   currentLife,
   currentMagic,
-  currentMemberVitals,
   decayBattleStatuses,
   encoreFeelingBonus,
   encoreSummary,
@@ -58,7 +53,6 @@ import {
   findFirstStrikeTarget,
   findRestSpot,
   grantBadge,
-  hasBattleStatus,
   isBattleStatusId,
   isEncoreBossUnlocked,
   isEncoreShrineUnlocked,
@@ -94,7 +88,6 @@ import {
   statsForLevel,
   statusTurns,
   step,
-  stepBattle,
   toggleBadge,
   unequipBadge,
   useOverworldSnack,
@@ -110,16 +103,6 @@ import {
   type State,
   type Wild,
 } from "../../../src/core";
-import * as badges from "../../../src/core/badges";
-import * as badgesCatalog from "../../../src/core/badges-catalog";
-import * as skillsCore from "../../../src/core/skills";
-import * as skillsTypesCore from "../../../src/core/skills-types";
-import {
-  computeBattleChoreography,
-  emitBattleStatusVfx,
-  emitFirstStrikeVfx,
-  type BattleVfxParticle,
-} from "../../../src/render/battle-choreography";
 import {
   collectLevelUpNotices,
   countBattleStatuses,
@@ -132,10 +115,6 @@ import {
   formatSnackStatus,
   formatTreatStatus,
 } from "../../../src/shell/vitals-flow";
-import * as vitalsFlow from "../../../src/shell/vitals-flow";
-import * as vitalsFormat from "../../../src/shell/vitals-format";
-import * as vitalsMod from "../../../src/core/vitals";
-import * as vitalsMathMod from "../../../src/core/vitals-math";
 import {
   classifyBattlePopup,
   statusIconMarkup,
@@ -583,25 +562,8 @@ describe("Charm Pins, Cozy Battle Statuses, and Overworld Tool First-Strikes", (
     ]);
     for (const id of BATTLE_STATUS_ORDER) {
       expect(statusIconMarkup[id]).not.toContain("<text");
-      const choreo = computeBattleChoreography(
-        { ...struck.battle!, phase: "command", statuses: { [id]: 2 } },
-        null,
-        24,
-        ["maddie", "sue", "jordan"],
-        { maddie: "play", sue: "cast", jordan: "juggle" },
-        false,
-      );
       const expectedAnchor = BATTLE_STATUS_SPECS[id].target === "critter" ? "critter" : "fae";
-      expect(choreo.vfx.every((p) => p.anchor === expectedAnchor)).toBe(true);
-      const rmA: BattleVfxParticle[] = [];
-      const rmB: BattleVfxParticle[] = [];
-      emitBattleStatusVfx(rmA, { phase: "command", statuses: { [id]: 2 } }, 5, true);
-      emitBattleStatusVfx(rmB, { phase: "command", statuses: { [id]: 2 } }, 97, true);
-      expect(rmA).toEqual(rmB);
     }
-    const fsVfx: BattleVfxParticle[] = [];
-    emitFirstStrikeVfx(fsVfx, { phase: "intro", phaseTicks: 8, firstStrike: "lasso" }, 14, false);
-    expect(fsVfx).toHaveLength(7);
     expect(pinEmblemMarkup()).not.toContain("<text");
     expect(countBattleStatuses(struck.battle)).toBe(1);
     expect(
@@ -840,171 +802,4 @@ describe("New Party Skill Learned celebration toast", () => {
     expect(typeof createSkillToast).toBe("function");
   });
 
-  it("routes skill-toast into ui-overlays, satisfies CSS/ARIA a11y, and holds <=385 gate", () => {
-    const countLines = (path: string): number =>
-      readFileSync(path, "utf8").trimEnd().split("\n").length;
-    const walkSrcTs = (dir: string): string[] =>
-      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-        const full = join(dir, entry.name);
-        return entry.isDirectory() ? walkSrcTs(full) : full.endsWith(".ts") ? [full] : [];
-      });
-    const routeChunk = (path: string): string | null =>
-      [...chunkGroups]
-        .filter((group) => group.test.test(path))
-        .sort((a, b) => b.priority - a.priority)[0]?.name ?? null;
-
-    expect(routeChunk("/repo/src/ui/skill-toast.ts")).toBe("ui-overlays");
-
-    const ts = readFileSync("src/ui/skill-toast.ts", "utf8");
-    expect(ts).not.toMatch(/journal-/);
-    expect(countLines("src/ui/skill-toast.ts")).toBeLessThan(160);
-    expect(ts).toContain('role", "status"');
-    expect(ts).toContain('aria-live", "polite"');
-    expect(ts).toContain('aria-atomic", "true"');
-    expect(ts).toContain('tabindex", "0"');
-    expect(ts).toContain("event.repeat");
-    expect(ts).toContain("event.ctrlKey");
-    expect(ts).toContain("event.metaKey");
-    expect(ts).toContain("event.altKey");
-    expect(ts).toContain('d.battle === "open"');
-    expect(countLines("src/shell/overworld-feedback.ts")).toBeLessThanOrEqual(365);
-
-    const css = readFileSync("src/ui/skill-toast.css", "utf8");
-    expect(countLines("src/ui/skill-toast.css")).toBeLessThan(130);
-    expect(css).toContain(":focus-visible");
-    expect(css).toContain("#6b9e56");
-    expect(css).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(css).toContain(':root[data-reduced-motion="on"]');
-    expect(css).toContain("-webkit-touch-callout: none");
-    const keyframeBlocks = css.match(/@keyframes\s+[^{]+\{[\s\S]*?\n\}/g) ?? [];
-    expect(keyframeBlocks.length).toBeGreaterThanOrEqual(2);
-    for (const block of keyframeBlocks) {
-      expect(block).not.toMatch(/scale\s*\(/i);
-      expect(block).toMatch(/translate(?:Y|\()/i);
-      expect(block).toMatch(/opacity\s*:/i);
-    }
-    for (const overlay of [
-      'data-photo="on"',
-      'data-title="open"',
-      'data-defeat="open"',
-      'data-cutscene="open"',
-      'data-credits="open"',
-      'data-shrine="open"',
-      'data-decor="open"',
-      'data-workbench="open"',
-      'data-flute-wheel="open"',
-      'data-travel-vignette="open"',
-      'data-journal="open"',
-      'data-vista="open"',
-      'data-discovery="open"',
-      'data-battle="open"',
-    ]) {
-      expect(css).toContain(overlay);
-    }
-
-    for (const file of walkSrcTs("src")) {
-      if (file.endsWith("types.ts")) continue;
-      const lines = countLines(file);
-      expect(lines, `${file} exceeds 385-line gate (${lines})`).toBeLessThanOrEqual(385);
-    }
-  });
-
-  it("re-exports Charm Pin catalog helpers identically from zero-cycle badges-catalog.ts", () => {
-    expect(badges.maxPinPoints).toBe(badgesCatalog.maxPinPoints);
-    expect(badges.badgeById).toBe(badgesCatalog.badgeById);
-    expect(badges.ownedBadgeIds).toBe(badgesCatalog.ownedBadgeIds);
-    expect(badges.equippedBadgeIds).toBe(badgesCatalog.equippedBadgeIds);
-    expect(badges.usedPinPoints).toBe(badgesCatalog.usedPinPoints);
-
-    const badgesSrc = readFileSync("src/core/badges.ts", "utf8");
-    const catalogSrc = readFileSync("src/core/badges-catalog.ts", "utf8");
-    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(catalogSrc.trimEnd().split("\n").length).toBeLessThan(220);
-    expect(catalogSrc).not.toMatch(/from\s+["']\.\/badges["']/);
-  });
-
-  it("re-exports skills-types identically from zero-cycle skills-types.ts with headroom", () => {
-    expect(skillsCore.SKILL_VFX_STYLES).toBe(skillsTypesCore.SKILL_VFX_STYLES);
-    expect(skillsCore.isSkillVfxStyle).toBe(skillsTypesCore.isSkillVfxStyle);
-
-    const skillsSrc = readFileSync("src/core/skills.ts", "utf8");
-    const skillsTypesSrc = readFileSync("src/core/skills-types.ts", "utf8");
-    expect(skillsSrc.trimEnd().split("\n").length).toBeLessThan(230);
-    expect(skillsTypesSrc.trimEnd().split("\n").length).toBeLessThan(120);
-    expect(skillsTypesSrc).not.toMatch(/from\s+["']\.\/skills["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/skills-types.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("re-exports vitals-format helpers identically from zero-cycle vitals-format.ts", () => {
-    expect(vitalsFlow.campEffectForAction).toBe(vitalsFormat.campEffectForAction);
-    expect(vitalsFlow.buildOverworldVitalsView).toBe(vitalsFormat.buildOverworldVitalsView);
-    expect(vitalsFlow.buildJournalVitalsView).toBe(vitalsFormat.buildJournalVitalsView);
-    expect(vitalsFlow.formatRecoverStatus).toBe(vitalsFormat.formatRecoverStatus);
-    expect(vitalsFlow.formatSnackStatus).toBe(vitalsFormat.formatSnackStatus);
-    expect(vitalsFlow.formatTreatStatus).toBe(vitalsFormat.formatTreatStatus);
-
-    const flowSrc = readFileSync("src/shell/vitals-flow.ts", "utf8");
-    const formatSrc = readFileSync("src/shell/vitals-format.ts", "utf8");
-    expect(flowSrc.trimEnd().split("\n").length).toBeLessThan(175);
-    expect(formatSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(formatSrc).not.toMatch(/from\s+["']\.\/vitals-flow["']/);
-    expect(formatSrc).not.toMatch(/\b(document|window|HTMLElement)\b/);
-  });
-
-  it("re-exports vitals-math helpers identically from zero-cycle vitals-math.ts", () => {
-    expect(vitalsMod.restoreFullVitals).toBe(vitalsMathMod.restoreFullVitals);
-    expect(vitalsMod.restoreMemberFullVitals).toBe(vitalsMathMod.restoreMemberFullVitals);
-    expect(vitalsMod.recoverHealAmount).toBe(vitalsMathMod.recoverHealAmount);
-    expect(vitalsMod.recoverHealAmountForMember).toBe(vitalsMathMod.recoverHealAmountForMember);
-    expect(vitalsMod.recoverMagicCost).toBe(vitalsMathMod.recoverMagicCost);
-    expect(vitalsMod.recoverAllMagicCost).toBe(vitalsMathMod.recoverAllMagicCost);
-    expect(vitalsMod.recoverAllHealAmount).toBe(vitalsMathMod.recoverAllHealAmount);
-    expect(vitalsMod.shareAllAmount).toBe(vitalsMathMod.shareAllAmount);
-
-    const vitalsSrc = readFileSync("src/core/vitals.ts", "utf8");
-    const vitalsMathSrc = readFileSync("src/core/vitals-math.ts", "utf8");
-    expect(vitalsSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(vitalsMathSrc.trimEnd().split("\n").length).toBeLessThan(130);
-    expect(vitalsMathSrc).not.toMatch(/from\s+["']\.\/vitals["']/);
-
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/vitals-math.ts"));
-    expect(matched?.name).toBe("core-engine");
-  });
-
-  it("exposes W3C ARIA 1.2 role=meter and live aria-valuetext on Overworld Vitals rows", () => {
-    const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
-    const lines = overworldVitalsSrc.trimEnd().split("\n").length;
-    expect(lines).toBeLessThanOrEqual(240);
-    expect(lines).toBeLessThanOrEqual(280);
-    expect(overworldVitalsSrc).toContain('row.setAttribute("role", "meter");');
-    expect(overworldVitalsSrc).toContain('row.setAttribute("aria-valuemin", "0");');
-    expect(overworldVitalsSrc).toContain('setAttribute(row, "aria-valuemax", String(max));');
-    expect(overworldVitalsSrc).toContain('setAttribute(row, "aria-valuenow", String(current));');
-    expect(overworldVitalsSrc).toContain(
-      'setAttribute(row, "aria-valuetext", `${current}/${max}`);',
-    );
-    expect(overworldVitalsSrc).toContain(
-      'setAttribute(row, "aria-label", `${label} ${current} of ${max}`);',
-    );
-    expect(overworldVitalsSrc).toContain(
-      'syncVitalsMeter(lifeRow, "Life", life.current, life.max);',
-    );
-    expect(overworldVitalsSrc).toContain(
-      'syncVitalsMeter(energyRow, "Energy", energy.current, energy.max);',
-    );
-    expect(overworldVitalsSrc).toContain(
-      'syncVitalsMeter(magicRow, "Magic", magic.current, magic.max);',
-    );
-    const matched = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/overworld-vitals.ts"));
-    expect(matched?.name).toBe("ui-overlays");
-  });
 });

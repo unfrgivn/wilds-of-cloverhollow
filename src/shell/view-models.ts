@@ -2,9 +2,10 @@ import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction,
   type BattleView, type State, type World,
 } from "../core";
-import { findPettableCompanion, findRestSpot } from "../render/companions";
-import { findNearbySanctuaryCritter, findPebbleSkipSpot } from "../render/micro-delights";
-import type { BattleCheckGeometry } from "../render/view";
+import { findPettableCompanion, findRestSpot } from "../core/rest";
+import { findNearbySanctuaryCritter } from "../motion/sanctuary";
+import { findPebbleSkipSpot } from "../motion/beach";
+import type { BattleCheckGeometry } from "../ui/battle-check-geometry";
 import type { AtlasImage } from "../ui/atlas";
 import type { BattleCheckView as BattleCheckOverlayView, CommandMenuView } from "../ui/battle";
 import type { EncoreVictoryView } from "../ui/encore-victory";

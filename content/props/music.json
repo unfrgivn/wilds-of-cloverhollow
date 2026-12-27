@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/music/props-0.json"
-  ],
   "props": {
     "xylophone": {
       "canopy": false,

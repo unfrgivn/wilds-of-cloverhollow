@@ -2,7 +2,6 @@
   "id": "jordan-cabin",
   "name": "Jordan's Mountain Cabin",
   "land": "pass",
-  "ground": "jordan-cabin",
   "width": 1200,
   "height": 800,
   "walkable": [

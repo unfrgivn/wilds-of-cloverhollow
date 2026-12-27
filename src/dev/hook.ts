@@ -1,20 +1,9 @@
 import { createState, serializeSave, stableHash, startCutscene,
   type ActionFrame, type Fixture, type State, type TextSpeed, type World } from "../core";
-import type { CozyWeatherKind } from "../core/weather";
 import type { InputSource } from "../platform/input"; import type { AudioController } from
   "../platform/audio"; import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
-import type { BattleCheckInfo } from "../render/view";
-import type { BattleDefeatRenderInfo } from "../render/battle-defeat-render";
-import type { PinnedPostcardRenderInfo } from "../render/clubhouse-display";
-import type { CutsceneRenderInfo } from "../render/cutscene-render";
-import type { GuidingButterflyRenderInfo } from "../render/guiding-butterfly";
-import type { MicroDelightsRenderInfo } from "../render/micro-delights-render";
-import type { NpcLifeRenderInfo } from "../render/npc-life";
-import type { HealBurstRenderInfo } from "../render/overworld-heal-vfx";
-import type { PlaygroundRenderInfo } from "../render/playground-render";
-import type { PuzzleRenderInfo } from "../render/puzzles-render";
-import type { TimeOfDayPhase } from "../render/time-of-day";
+import type { RenderInfo } from "../view3d/render-info";
 import { formatSaveBackup, parseSaveBackup } from "../shell/save-backup";
 import type { SaveStore } from "../shell/save-storage";
 import type { ArcadeInfo } from "../ui/arcade"; import type { PostcardCapture } from
@@ -25,48 +14,7 @@ export type CloverhollowHook = {
   input: (frame: ActionFrame, ticks: number) => void;
   getState: () => State; hash: () => string;
   reset: (options?: { seed?: number; fixture?: string }) => Promise<void>;
-  renderInfo: () => {
-    area: string; finale: State["finale"];
-    credits: { entries: { section: "friends" | "met"; name: string }[] } | null;
-    drawOrder: { label: string; zIndex: number }[];
-    animation: string; frame: number; paperFlipScaleX: number;
-    party: { id: string; hidden: number; animation: string; frame: number }[];
-    fade: number; cachedAreaTextures: string[];
-    prompt: { visible: boolean; label: string; x: number; y: number };
-    dialogue: { open: boolean; speaker: string | null; revealed: number; length: number;
-      choices: string[]; selected: number };
-    critters: { id: string; kind: string; frame: string; x: number; y: number }[];
-    npcs: { id: string; frame: string; facing: string }[];
-    npcLife: NpcLifeRenderInfo; ambient: { id: string; x: number; y: number; frame: number }[];
-    canopies: { id: string; alpha: number }[];
-    props: { id: string; state: string; flat: boolean; hidden: boolean;
-      strips: { left: number; right: number; zIndex: number }[] }[];
-    lantern: { on: boolean; glows: string[] };
-    marks: { key: string; mark: "?" | "!"; x: number; y: number }[];
-    clubhouseDisplay: number; pinnedPostcard: PinnedPostcardRenderInfo | null;
-    atmosphereParticles: number; footstepPuffs: number; starGemGlints: number;
-    healBurst: HealBurstRenderInfo; restingMotes: number;
-    petting: string | null; resting: string | null; timeOfDay: TimeOfDayPhase; photoMode: boolean;
-    microDelights: MicroDelightsRenderInfo; puzzles: PuzzleRenderInfo;
-    playground: PlaygroundRenderInfo;
-    battle: {
-      phase: string | null; check: BattleCheckInfo | null;
-      critter: { id: string; frame: string } | null; foeFlips?: boolean[];
-      faePose: string | null; partyPoses: Record<string, string>;
-      layout: {
-        critter: { x: number; baseline: number; height: number };
-        fae: { x: number; baseline: number; height: number };
-        party: { x: number; y: number }[];
-      } | null;
-      backdrop: { x: number; y: number; width: number; height: number } | null;
-      overworldVisible: boolean; auraAlpha: number;
-      weather: { kind: CozyWeatherKind; count: number };
-      defeat?: BattleDefeatRenderInfo | null; vfxCount?: number;
-    };
-    cutscene: CutsceneRenderInfo | null;
-    wayfinder?: GuidingButterflyRenderInfo | null;
-    arcade: ArcadeInfo | null;
-  };
+  renderInfo: () => RenderInfo & { arcade: ArcadeInfo | null };
   save: {
     clear: () => Promise<void>;
     last: () => { tick: number; hash: string } | null;
@@ -75,8 +23,6 @@ export type CloverhollowHook = {
   };
   boot: { title: () => "fresh" | "continue" | "confirm" | null };
   qa: { active: () => boolean; packs: () => QaPack[] };
-  navOverlay?: (visible?: boolean) => boolean;
-  previewDialogueTags?: (tags: string[] | null) => void;
   cutscene?: {
     play: (id: string) => Promise<boolean>; active: () => string | null; list: () => string[];
   };
@@ -105,8 +51,6 @@ export function installHook(deps: {
   reset: (options: { seed?: number; fixture?: string }) => Promise<void>;
   renderInfo: CloverhollowHook["renderInfo"]; save: CloverhollowHook["save"];
   boot: CloverhollowHook["boot"]; qa: CloverhollowHook["qa"];
-  navOverlay?: (visible?: boolean) => boolean;
-  previewDialogueTags?: (tags: string[] | null) => void;
   cutscene?: CloverhollowHook["cutscene"]; sound: CloverhollowHook["sound"];
   settings: CloverhollowHook["settings"];
 }): void {
@@ -146,9 +90,6 @@ export function installHook(deps: {
       deps.setPaused(true); deps.input.clear(); await deps.reset(options); deps.render();
     },
     renderInfo: deps.renderInfo, save: deps.save, boot: deps.boot, qa: deps.qa,
-    ...(deps.navOverlay !== undefined ? { navOverlay: deps.navOverlay } : {}),
-    ...(deps.previewDialogueTags !== undefined
-      ? { previewDialogueTags: deps.previewDialogueTags } : {}),
     ...(deps.cutscene !== undefined ? { cutscene: deps.cutscene } : {}),
     sound: deps.sound, settings: deps.settings,
   };
@@ -167,8 +108,7 @@ export function installShellHook(deps: {
   sound: AudioController; gameSettings: GameSettingsController;
   photoMode: () => boolean; setPhotoMode: (on: boolean) => void;
   snapPostcard: (options?: { download?: boolean }) => Promise<PostcardCapture | null>;
-  minigameRecords: () => MinigameRecords; navOverlay?: (visible?: boolean) => boolean;
-  previewDialogueTags?: (tags: string[] | null) => void; setCutsceneState?: (next: State) => void;
+  minigameRecords: () => MinigameRecords; setCutsceneState?: (next: State) => void;
 }): void {
   const invalidateAfter = <Args extends unknown[]>(fn: (...args: Args) => void) =>
     (...args: Args): void => { fn(...args); deps.invalidate(); };
@@ -186,9 +126,6 @@ export function installShellHook(deps: {
       await deps.applyResetState(createState(deps.world, fixture, options.seed));
     },
     renderInfo: deps.renderInfo, boot: deps.boot, qa: deps.qa,
-    ...(deps.navOverlay !== undefined ? { navOverlay: deps.navOverlay } : {}),
-    ...(deps.previewDialogueTags !== undefined
-      ? { previewDialogueTags: deps.previewDialogueTags } : {}),
     ...(deps.setCutsceneState !== undefined ? { cutscene: {
       play: async (id: string) => {
         if (deps.world.cutscenes[id] === undefined) return false;

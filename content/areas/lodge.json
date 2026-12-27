@@ -2,7 +2,6 @@
   "id": "lodge",
   "name": "Mountain Lodge",
   "land": "pass",
-  "ground": "lodge",
   "width": 1200,
   "height": 800,
   "walkable": [

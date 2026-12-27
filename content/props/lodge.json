@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/lodge/props-0.json"
-  ],
   "props": {
     "counter": {
       "canopy": false,

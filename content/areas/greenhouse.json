@@ -2,7 +2,6 @@
   "id": "greenhouse",
   "name": "Cloverhollow Old Greenhouse",
   "land": "cloverhollow",
-  "ground": "greenhouse",
   "width": 1450,
   "height": 950,
   "walkable": [

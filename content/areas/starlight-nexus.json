@@ -4,7 +4,6 @@
   "land": "enchanted",
   "width": 1500,
   "height": 1000,
-  "ground": "starlight-nexus",
   "ambient": [
     {
       "id": "nexus-fairy-west",
@@ -380,7 +379,6 @@
       "y": 345
     }
   ],
-  "atlases": [],
   "spawns": {
     "canopy-gate": {
       "x": 350,

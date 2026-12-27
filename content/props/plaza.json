@@ -1,9 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/plaza/props-0.json",
-    "assets/areas/plaza/props-1.json",
-    "assets/areas/park/props-0.json"
-  ],
   "props": {
     "bench-north": {
       "canopy": false,

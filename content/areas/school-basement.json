@@ -2,7 +2,6 @@
   "id": "school-basement",
   "name": "School Craft & Supply Cellar",
   "land": "cloverhollow",
-  "ground": "school-basement",
   "width": 1350,
   "height": 900,
   "walkable": [

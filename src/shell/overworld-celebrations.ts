@@ -4,7 +4,7 @@ import { heartToHeartSummary, type HeartToHeartSummary } from "../core/heart-to-
 import { journalStarGems, type StarGemEntry } from "../core/journal-progress";
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
 import { evaluatePartySkillBook, type PartySkillBookSummary } from "../core/skills";
-import { BOSS_CHEST_SPECS } from "../render/boss-chest-math";
+import { BOSS_CHEST_SPECS } from "./boss-chest-specs";
 import { createBlessingToast, newlyAwakenedBlessings } from "../ui/blessing-toast";
 import { createGemToast, newlyFoundStarGems, type GemToastProgress } from "../ui/gem-toast";
 import { createHeartToast, newlyCompletedHearts } from "../ui/heart-toast";

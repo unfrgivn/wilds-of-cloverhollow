@@ -1,6 +1,6 @@
 import "./travel-overlay.css";
 import { weatherLabel, type CozyWeatherKind } from "../core/weather";
-import type { TravelMode } from "../render/travel-vignette";
+import type { TravelMode } from "../motion/travel";
 import { element, setAttribute, setStyle, setText } from "./dom";
 import { minigameWeatherIcon } from "./minigame-weather";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";

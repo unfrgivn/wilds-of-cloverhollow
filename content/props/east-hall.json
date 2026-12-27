@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/east-hall/props-0.json"
-  ],
   "props": {
     "lockers": {
       "canopy": false,

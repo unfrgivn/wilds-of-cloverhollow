@@ -4,7 +4,6 @@
   "land": "hills",
   "width": 2520,
   "height": 1080,
-  "ground": "crossing",
   "ambient": [
     {
       "id": "crossing-blue-west",

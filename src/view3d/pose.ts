@@ -1,5 +1,5 @@
 import type { CutscenePose } from "../core";
-import { computeCutscenePoseTransform } from "../render/cutscene-math";
+import { computeCutscenePoseTransform } from "../motion/cutscene";
 
 /** A cutscene pose as height off the ground and lean. */
 export function poseOf(

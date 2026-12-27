@@ -2,7 +2,6 @@
   "id": "sue-cottage",
   "name": "Sue's Beach Cottage",
   "land": "bay",
-  "ground": "sue-cottage",
   "width": 1200,
   "height": 800,
   "walkable": [

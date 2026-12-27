@@ -1,8 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/mist/props-0.json",
-    "assets/areas/trail/props-0.json"
-  ],
   "props": {
     "pine-west": {
       "canopy": true,

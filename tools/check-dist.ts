@@ -89,39 +89,24 @@ export function entryScripts(directory: string, entryHtml: string): string[] {
   return [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((match) => match[1] ?? "");
 }
 
-/**
- * Each page must start from one entry script. When two pages share a module that
- * boots itself, Vite drops the entry and lists the shared chunks as scripts, and
- * they run in an order that breaks their imports.
- */
+/** The page starts from one entry script, or its chunks run in an order that breaks them. */
 export function verifySingleEntry(directory: string, entryHtml: string): void {
   const html = readFileSync(`${directory}/${entryHtml}`, "utf8");
   const entries = [...html.matchAll(/<script\b[^>]*type="module"[^>]*\bsrc="/g)].length;
   if (entries !== 1) throw new Error(`${entryHtml} has ${entries} entry scripts, expected 1`);
 }
 
-/** `index.html` is the 3D game, complete. The PixiJS page, where built, loads none of it. */
-export function verifyGameEntries(directory: string, withClassic: boolean): void {
+/** `index.html` is the whole game: one entry, its styles, and the 3D chunks. */
+export function verifyGameEntry(directory: string): void {
   verifyEntryStylesheets(directory, "index.html");
   verifySingleEntry(directory, "index.html");
-  const missing = entryScripts(directory, "index.html")
-    .filter((src) => !existsSync(`${directory}/${src.replace(/^\.\//, "")}`));
+  const scripts = entryScripts(directory, "index.html");
+  const missing = scripts.filter((src) => !existsSync(`${directory}/${src.replace(/^\.\//, "")}`));
   if (missing.length > 0) {
     throw new Error(`index.html asks for missing script(s): ${missing.join(", ")}`);
   }
-  const is3d = (src: string): boolean => /\/(vendor-three|scene-|play-)/.test(src);
-  if (!entryScripts(directory, "index.html").some(is3d)) {
+  if (!scripts.some((src) => /\/(vendor-three|scene-|play-)/.test(src))) {
     throw new Error("index.html loads no 3D chunks");
-  }
-  if (withClassic !== existsSync(`${directory}/classic.html`)) {
-    throw new Error(withClassic ? "classic.html missing" : "classic.html leaked into production");
-  }
-  if (!withClassic) return;
-  verifyEntryStylesheets(directory, "classic.html");
-  verifySingleEntry(directory, "classic.html");
-  const strays = entryScripts(directory, "classic.html").filter(is3d);
-  if (strays.length > 0) {
-    throw new Error(`classic.html must not load 3D chunk(s): ${strays.join(", ")}`);
   }
 }
 
@@ -152,18 +137,12 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
     throw new Error(`story JSON must not be bundled as JS chunk(s): ${storyChunks.join(", ")}`);
   }
   verifyRuntimeStoryAsset(directory);
-  verifyGameEntries(directory, isHarness);
-  if (isHarness) {
-    verifyEntryStylesheets(directory, "ui-gallery.html");
-  }
+  verifyGameEntry(directory);
   const text = bundleText(directory);
   const containsHook =
     text.includes("__cloverhollow") || text.includes("window.__cloverhollow");
   const containsHook3d = text.includes("__play3d");
   const containsStateLog = text.includes("[cloverhollow] state");
-  const containsGallery = text.includes("Cloverhollow sticker gallery");
-  const containsEditor =
-    text.includes("Cloverhollow area editor") || text.includes("__areaEditor");
   const containsQa = text.includes("QA save library") && text.includes("golden-jordan");
   const containsConsole = text.includes("QA console");
   if (isHarness ? !containsHook : containsHook) {
@@ -179,14 +158,6 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   if (isHarness ? !containsStateLog : containsStateLog) {
     throw new Error(
       isHarness ? "harness state logger missing" : "state logger leaked into production",
-    );
-  }
-  if (isHarness ? !containsGallery : containsGallery) {
-    throw new Error(isHarness ? "harness gallery missing" : "gallery leaked into production");
-  }
-  if (isHarness ? !containsEditor : containsEditor) {
-    throw new Error(
-      isHarness ? "harness area editor missing" : "area editor leaked into production",
     );
   }
   if (isHarness ? !containsQa : containsQa) {
@@ -212,7 +183,7 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   }
   console.log("harness hook presence check: passed");
   console.log("harness runtime story asset check: passed");
-  console.log("harness game entries check: passed");
+  console.log("harness game entry check: passed");
 }
 
 if (import.meta.main) {

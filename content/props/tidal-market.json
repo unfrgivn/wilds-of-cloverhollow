@@ -1,8 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/clubhouse/props-1.json",
-    "assets/areas/market/props-0.json"
-  ],
   "props": {
     "crate": {
       "canopy": true,

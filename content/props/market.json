@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/market/props-0.json"
-  ],
   "props": {
     "produce-island": {
       "canopy": false,

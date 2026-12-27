@@ -2,7 +2,6 @@
   "id": "mill-yard",
   "name": "Old Mill Creek Yard",
   "land": "cloverhollow",
-  "ground": "mill-yard",
   "width": 1650,
   "height": 1050,
   "walkable": [

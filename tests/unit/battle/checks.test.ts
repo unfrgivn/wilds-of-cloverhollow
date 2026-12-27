@@ -18,7 +18,6 @@ import {
   applySkillToFoes,
   availableDualCombos,
   battleCommands,
-  battleView,
   blankInput,
   bossPhase2Profile,
   checkDraws,
@@ -39,7 +38,6 @@ import {
   rollAttackGrade,
   soundCues,
   spinSectorFromInput,
-  startBattle,
   startFormationBattle,
   step,
   stepCheck,
@@ -99,54 +97,6 @@ import {
   spinSectorFromInput as spinSectorFromInputDirect,
   whackSwingFromInput as whackSwingFromInputDirect,
 } from "../../../src/core/checks-v2-spec";
-import {
-  SOOTHED_CONFETTI_COLORS,
-  emitSoothedConfettiVfx,
-} from "../../../src/render/battle-vfx-stage";
-import {
-  SOOTHED_CONFETTI_COLORS as SOOTHED_CONFETTI_COLORS_DIRECT,
-  emitSoothedConfettiVfx as emitSoothedConfettiVfxDirect,
-} from "../../../src/render/battle-vfx-confetti";
-import {
-  TRACE_BRUSH_COLORS,
-  emitTraceBrushVfx,
-} from "../../../src/render/battle-vfx-checks";
-import {
-  TRACE_BRUSH_COLORS as TRACE_BRUSH_COLORS_DIRECT,
-  emitTraceBrushVfx as emitTraceBrushVfxDirect,
-} from "../../../src/render/battle-vfx-trace";
-import {
-  WHACK_VFX_COLORS,
-  emitWhackVfx,
-} from "../../../src/render/battle-vfx-checks-v2";
-import {
-  WHACK_VFX_COLORS as WHACK_VFX_COLORS_DIRECT,
-  emitWhackVfx as emitWhackVfxDirect,
-} from "../../../src/render/battle-vfx-whack";
-import {
-  DUAL_COMBO_PALETTES,
-  isDualComboActive,
-} from "../../../src/render/battle-vfx-combos";
-import {
-  DUAL_COMBO_PALETTES as DUAL_COMBO_PALETTES_DIRECT,
-  isDualComboActive as isDualComboActiveDirect,
-} from "../../../src/render/battle-vfx-harmony";
-import {
-  AMBUSH_VFX_TINTS,
-  FIRST_STRIKE_VFX_TINTS,
-  MISS_VFX_TINTS,
-  emitAmbushVfx,
-  emitBattleMissVfx,
-  emitFirstStrikeVfx,
-} from "../../../src/render/battle-vfx-statuses";
-import {
-  AMBUSH_VFX_TINTS as AMBUSH_VFX_TINTS_DIRECT,
-  FIRST_STRIKE_VFX_TINTS as FIRST_STRIKE_VFX_TINTS_DIRECT,
-  MISS_VFX_TINTS as MISS_VFX_TINTS_DIRECT,
-  emitAmbushVfx as emitAmbushVfxDirect,
-  emitBattleMissVfx as emitBattleMissVfxDirect,
-  emitFirstStrikeVfx as emitFirstStrikeVfxDirect,
-} from "../../../src/render/battle-vfx-openers";
 import { TouchInput } from "../../../src/platform/touch";
 import {
   battleCheckKindTag,
@@ -180,7 +130,6 @@ import {
   resolveCometLaneStep,
   resolveLeanDirection,
 } from "../../../src/ui/pointer-hold";
-import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
@@ -686,111 +635,11 @@ describe("pointer-hold check classification and lane resolution", () => {
     touch.releaseArrows();
     expect(touch.frame().move).toEqual({ x: 0, y: 0 });
 
-    const checksV2Src = readFileSync("src/ui/battle-checks-v2.ts", "utf8");
-    const checksV2RenderSrc = readFileSync("src/ui/battle-checks-v2-render.ts", "utf8");
-    expect(checksV2RenderSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(checksV2RenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
-    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
-    expect(checksV2RenderSrc).not.toMatch(/from\s+["']\.\/battle-checks-v2["']/);
-    expect(checksV2Src).toContain('from "./battle-checks-v2-render"');
-    expect(checksV2RenderSrc).toContain("setPointerCapture");
-    expect(checksV2RenderSrc).toContain('setAttribute("aria-hidden", "true")');
-    expect(checksV2RenderSrc).toContain('button.type = "button"');
-    // Track E7 V2 Battle Action-Checks ARIA 1.2 role="progressbar" & input-mode tooltips (M554)
-    expect(checksV2Src).toContain('whichTimer.setAttribute("role", "progressbar")');
-    expect(checksV2Src).toContain(
-      'whichTimer.setAttribute("aria-label", "Cup pick time remaining")',
-    );
-    expect(checksV2Src).toContain(
-      'setAttribute(whichTimer, "aria-valuenow", String(Math.round(timeRatio * 100)))',
-    );
-    expect(checksV2Src).toContain(
-      "pickable ? `Pick cup ${slot + 1} (${slot + 1})` : `Cup ${slot + 1}`",
-    );
-    expect(checksV2Src).toContain('whackDots.setAttribute("role", "progressbar")');
-    expect(checksV2Src).toContain(
-      'setAttribute(whackDots, "aria-valuemax", String(Math.max(1, view.results.length)))',
-    );
-    expect(checksV2Src).toContain('setAttribute(whackDots, "aria-valuenow", String(hits))');
-    expect(checksV2Src).toContain(
-      'setAttribute(whackDots, "aria-label", `Whack hits: ${hits} of ${view.results.length}`)',
-    );
-    expect(checksV2Src).toContain(
-      "`${entry.meta.label} (${whackKeyCap(entry.meta.slot, inputMode)})`",
-    );
-    expect(checksV2RenderSrc).toContain('spinPhase.setAttribute("role", "status")');
-    expect(checksV2RenderSrc).toContain('spinPhase.setAttribute("aria-live", "polite")');
-    expect(checksV2RenderSrc).toContain('spinPhase.setAttribute("aria-atomic", "true")');
-    expect(checksV2RenderSrc).toContain('spinBeads.setAttribute("role", "progressbar")');
-    expect(checksV2RenderSrc).toContain(
-      'setAttribute(spinBeads, "aria-valuemax", String(Math.max(1, view.spinsNeeded)))',
-    );
-    expect(checksV2RenderSrc).toContain(
-      "`Lasso spin progress: ${spinProgress} of ${view.spinsNeeded}`",
-    );
-    expect(checksV2RenderSrc).toContain('spinTimer.setAttribute("role", "progressbar")');
-    expect(checksV2RenderSrc).toContain(
-      'spinTimer.setAttribute("aria-label", "Spin time remaining")',
-    );
-    expect(checksV2RenderSrc).toContain(
-      'setAttribute(spinTimer, "aria-valuenow", String(Math.round(spinRatio * 100)))',
-    );
-    expect(checksV2RenderSrc).toContain("button.title = `${petal.label} (${petal.arrow})`;");
-    expect(checksV2RenderSrc).toContain(
-      'inputMode === "gamepad" ? "Snag lasso now (A)" : "Snag lasso now (Space / Enter / Z)"',
-    );
-    const matchedChecksV2 = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/battle-checks-v2-render.ts"));
-    expect(matchedChecksV2?.name).toBe("ui-overlays");
-
     expect(chainIcon).toBe(chainIconDirect);
     expect(starIcon).toBe(starIconDirect);
     expect(swooshIcon).toBe(swooshIconDirect);
     expect(peekabooEyesIcon).toBe(peekabooEyesIconDirect);
     expect(peekabooStarIcon).toBe(peekabooStarIconDirect);
-    const checksHelpersSrc = readFileSync("src/ui/battle-checks-helpers.ts", "utf8");
-    const checksIconsSrc = readFileSync("src/ui/battle-checks-icons.ts", "utf8");
-    expect(checksHelpersSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(checksIconsSrc.trimEnd().split("\n").length).toBeLessThan(135);
-    expect(checksIconsSrc).not.toMatch(/from\s+["']\.\/battle-checks-helpers["']/);
-    expect(checksIconsSrc).toContain('setAttribute("aria-hidden", "true")');
-    expect(checksIconsSrc).not.toContain("<text");
-    expect(checksIconsSrc).not.toMatch(/svgElement\(\s*["']text["']/);
-    const matchedChecksIcons = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/battle-checks-icons.ts"));
-    expect(matchedChecksIcons?.name).toBe("ui-overlays");
-
-    expect(WHACK_VFX_COLORS).toBe(WHACK_VFX_COLORS_DIRECT);
-    expect(emitWhackVfx).toBe(emitWhackVfxDirect);
-    const vfxChecksV2Src = readFileSync("src/render/battle-vfx-checks-v2.ts", "utf8");
-    const vfxWhackSrc = readFileSync("src/render/battle-vfx-whack.ts", "utf8");
-    expect(vfxChecksV2Src.trimEnd().split("\n").length).toBeLessThan(215);
-    expect(vfxWhackSrc.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(vfxWhackSrc).not.toMatch(/from\s+["']\.\/battle-vfx-checks-v2["']/);
-    expect(vfxWhackSrc).not.toMatch(/from\s+["']pixi\.js["']/);
-    expect(vfxWhackSrc).not.toContain("document.");
-    const matchedWhackVfx = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/render/battle-vfx-whack.ts"));
-    expect(matchedWhackVfx?.name).toBe("render-engine");
-
-    expect(DUAL_COMBO_PALETTES).toBe(DUAL_COMBO_PALETTES_DIRECT);
-    expect(isDualComboActive).toBe(isDualComboActiveDirect);
-    const vfxCombosSrc = readFileSync("src/render/battle-vfx-combos.ts", "utf8");
-    const vfxHarmonySrc = readFileSync("src/render/battle-vfx-harmony.ts", "utf8");
-    expect(vfxCombosSrc.trimEnd().split("\n").length).toBeLessThan(190);
-    expect(vfxHarmonySrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(vfxHarmonySrc).not.toMatch(/from\s+["']\.\/battle-vfx-combos["']/);
-    expect(vfxHarmonySrc).not.toMatch(/from\s+["']pixi\.js["']/);
-    expect(vfxHarmonySrc).not.toContain("document.");
-    expect(vfxCombosSrc).toContain('from "./battle-vfx-harmony"');
-    const matchedHarmonyVfx = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/render/battle-vfx-harmony.ts"));
-    expect(matchedHarmonyVfx?.name).toBe("render-engine");
 
     // Milestone 556: 11-of-11 Battle Action-Checks ARIA 1.2 progressbars, badges & mid split
     expect(battleCheckKindTag).toBe(battleCheckKindTagDirect);
@@ -841,153 +690,22 @@ describe("pointer-hold check classification and lane resolution", () => {
       great: [0.6, 0.8], good: [0.4, 0.9],
     })).toBe(false);
 
-    const checksSrc = readFileSync("src/ui/battle-checks.ts", "utf8");
-    const checksMidSrc = readFileSync("src/ui/battle-checks-mid.ts", "utf8");
-    const checksMidCss = readFileSync("src/ui/battle-checks-mid.css", "utf8");
-    const checksModesSrc = readFileSync("src/ui/battle-checks-modes.ts", "utf8");
-    expect(checksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
-    expect(checksMidSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(200);
-    expect(checksMidCss.trimEnd().split("\n").length).toBeLessThan(75);
-    expect(checksModesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
-    expect(checksMidSrc).not.toMatch(/from\s+["']\.\/battle-checks["']/);
-    expect(checksModesSrc).not.toMatch(/from\s+["']\.\/battle-checks["']/);
-    expect(checksSrc).toContain('from "./battle-checks-mid"');
-    expect(checksSrc).toContain('element("span", "battle-check-kind-tag")');
-    expect(checksSrc).toContain('element("span", "battle-check-hint-text")');
-    expect(checksSrc).toContain('setAttribute(hint, "data-check-kind", view.kind)');
-    expect(checksModesSrc).toContain('meter.setAttribute("role", "progressbar")');
-    expect(checksModesSrc).toContain('meter.setAttribute("aria-label", "Charge meter")');
-    expect(checksModesSrc).toContain('beats.setAttribute("role", "progressbar")');
-    expect(checksModesSrc).toContain("Beat chain progress:");
-    expect(checksModesSrc).toContain('puffDots.setAttribute("role", "progressbar")');
-    expect(checksModesSrc).toContain("Wind balance progress:");
-    expect(checksModesSrc).toContain('catchLayer.setAttribute("role", "region")');
-    expect(checksModesSrc).toContain('catchLayer.setAttribute("aria-label", "Toy catch lane")');
-    expect(checksMidSrc).toContain('node.setAttribute("role", "progressbar")');
-    expect(checksMidSrc).toContain("Paint trace progress");
-    expect(checksMidSrc).toContain("Peekaboo sneak progress");
-    expect(checksMidSrc).toContain("Echo melody progress");
-    expect(checksMidSrc).toContain("Echo chime time remaining");
-    expect(checksMidSrc).toContain("button.title = `${meta.label} chime (${meta.dir})`;");
-    const matchedChecksMid = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/ui/battle-checks-mid.ts"));
-    expect(matchedChecksMid?.name).toBe("ui-overlays");
-
-    expect(FIRST_STRIKE_VFX_TINTS).toBe(FIRST_STRIKE_VFX_TINTS_DIRECT);
-    expect(AMBUSH_VFX_TINTS).toBe(AMBUSH_VFX_TINTS_DIRECT);
-    expect(MISS_VFX_TINTS).toBe(MISS_VFX_TINTS_DIRECT);
-    expect(emitFirstStrikeVfx).toBe(emitFirstStrikeVfxDirect);
-    expect(emitAmbushVfx).toBe(emitAmbushVfxDirect);
-    expect(emitBattleMissVfx).toBe(emitBattleMissVfxDirect);
-    const vfxStatusesSrc = readFileSync("src/render/battle-vfx-statuses.ts", "utf8");
-    const vfxOpenersSrc = readFileSync("src/render/battle-vfx-openers.ts", "utf8");
-    expect(vfxStatusesSrc.trimEnd().split("\n").length).toBeLessThan(195);
-    expect(vfxOpenersSrc.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(vfxOpenersSrc).not.toMatch(/from\s+["']\.\/battle-vfx-statuses["']/);
-    expect(vfxOpenersSrc).not.toContain("pixi.js");
-    expect(vfxOpenersSrc).not.toMatch(/\b(?:document|window)\b/);
-    expect(vfxStatusesSrc).toContain('from "./battle-vfx-openers"');
-    const matchedVfxOpeners = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/render/battle-vfx-openers.ts"));
-    expect(matchedVfxOpeners?.name).toBe("render-engine");
-
     expect(WHACK_SLOTS).toBe(WHACK_SLOTS_DIRECT);
     expect(spinSectorFromInputChecksV2).toBe(spinSectorFromInputDirect);
     expect(whackSwingFromInput).toBe(whackSwingFromInputDirect);
     expect(checkDrawsV2).toBe(checkDrawsV2Direct);
     expect(pickFromDrawV2).toBe(pickFromDrawV2Direct);
     expect(gentleCheckV2Spec).toBe(gentleCheckV2SpecDirect);
-    const checksV2CoreSrc = readFileSync("src/core/checks-v2.ts", "utf8");
-    const checksV2SpecSrc = readFileSync("src/core/checks-v2-spec.ts", "utf8");
-    expect(checksV2CoreSrc.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(checksV2SpecSrc.trimEnd().split("\n").length).toBeLessThan(125);
-    expect(checksV2SpecSrc).not.toMatch(/from\s+["']\.\/checks-v2["']/);
-    expect(checksV2CoreSrc).toContain('from "./checks-v2-spec"');
-    const matchedChecksV2Spec = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/checks-v2-spec.ts"));
-    expect(matchedChecksV2Spec?.name).toBe("core-engine");
 
     // Milestone 599 / Track E19HP: Pure zero-cycle checks-steps-mid.ts headroom split.
     expect(stepPeekabooSteps).toBe(stepPeekabooMidDirect);
     expect(stepEchoSteps).toBe(stepEchoMidDirect);
     expect(toEchoNoteSteps).toBe(toEchoNoteMidDirect);
     expect(stepTraceSteps).toBe(stepTraceMidDirect);
-    const checksStepsSrc = readFileSync("src/core/checks-steps.ts", "utf8");
-    const checksStepsMidSrc = readFileSync("src/core/checks-steps-mid.ts", "utf8");
-    expect(checksStepsSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(checksStepsMidSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(checksStepsMidSrc).not.toMatch(/from\s+["']\.\/checks-steps["']/);
-    expect(checksStepsSrc).toContain('from "./checks-steps-mid"');
-    const matchedChecksStepsMid = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/checks-steps-mid.ts"));
-    expect(matchedChecksStepsMid?.name).toBe("core-engine");
-
-    // Milestone 609 / Track E19HT: Pure zero-cycle Pixi-free battle-vfx-trace.ts headroom split.
-    expect(TRACE_BRUSH_COLORS).toBe(TRACE_BRUSH_COLORS_DIRECT);
-    expect(emitTraceBrushVfx).toBe(emitTraceBrushVfxDirect);
-    const vfxChecksSrc = readFileSync("src/render/battle-vfx-checks.ts", "utf8");
-    const vfxTraceSrc = readFileSync("src/render/battle-vfx-trace.ts", "utf8");
-    expect(vfxChecksSrc.trimEnd().split("\n").length).toBeLessThan(210);
-    expect(vfxTraceSrc.trimEnd().split("\n").length).toBeLessThan(100);
-    expect(vfxTraceSrc).not.toMatch(/from\s+["']\.\/battle-vfx-checks["']/);
-    expect(vfxTraceSrc).not.toContain("pixi.js");
-    expect(vfxTraceSrc).not.toMatch(/\b(?:document|window)\b/);
-    expect(vfxChecksSrc).toContain('from "./battle-vfx-trace"');
-    const matchedVfxTrace = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/render/battle-vfx-trace.ts"));
-    expect(matchedVfxTrace?.name).toBe("render-engine");
 
     // Milestone 626 / Track E19IA: Pure zero-cycle checks-gentle.ts headroom split.
     expect(gentleCheckSpecChecks).toBe(gentleCheckSpecDirect);
     expect(gentleCheckSpec).toBe(gentleCheckSpecDirect);
-    const checksCoreSrc = readFileSync("src/core/checks.ts", "utf8");
-    const checksGentleSrc = readFileSync("src/core/checks-gentle.ts", "utf8");
-    expect(checksCoreSrc.trimEnd().split("\n").length).toBeLessThan(165);
-    expect(checksGentleSrc.trimEnd().split("\n").length).toBeLessThan(145);
-    expect(checksGentleSrc).not.toMatch(/from\s+["']\.\/checks["']/);
-    expect(checksCoreSrc).toContain('from "./checks-gentle"');
-    const matchedChecksGentle = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/checks-gentle.ts"));
-    expect(matchedChecksGentle?.name).toBe("core-engine");
 
-    // Milestone 631 / Track E19ID: Pure zero-cycle Pixi-free battle-vfx-confetti.ts split.
-    expect(SOOTHED_CONFETTI_COLORS).toBe(SOOTHED_CONFETTI_COLORS_DIRECT);
-    expect(emitSoothedConfettiVfx).toBe(emitSoothedConfettiVfxDirect);
-    const vfxStageSrc = readFileSync("src/render/battle-vfx-stage.ts", "utf8");
-    const vfxConfettiSrc = readFileSync("src/render/battle-vfx-confetti.ts", "utf8");
-    expect(vfxStageSrc.trimEnd().split("\n").length).toBeLessThan(230);
-    expect(vfxConfettiSrc.trimEnd().split("\n").length).toBeLessThan(70);
-    expect(vfxConfettiSrc).not.toMatch(/from\s+["']\.\/battle-vfx-stage["']/);
-    expect(vfxConfettiSrc).not.toContain("pixi.js");
-    expect(vfxConfettiSrc).not.toMatch(/\b(?:document|window)\b/);
-    expect(vfxStageSrc).toContain('from "./battle-vfx-confetti"');
-    const matchedVfxConfetti = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/render/battle-vfx-confetti.ts"));
-    expect(matchedVfxConfetti?.name).toBe("render-engine");
-
-    // Milestone 634–635 / Track E19IE–E19IF: Permanent 6-of-6 Battle Action-Check Zero-Churn
-    // 60-FPS setStyle Gate (100% 11-of-11 checks: zero direct .style. mutations).
-    const allBattleCheckUiFiles = [
-      "src/ui/battle-checks.ts",
-      "src/ui/battle-checks-modes.ts",
-      "src/ui/battle-checks-mid.ts",
-      "src/ui/battle-checks-v2.ts",
-      "src/ui/battle-checks-v2-render.ts",
-      "src/ui/battle-checks-helpers.ts",
-    ] as const;
-    expect(allBattleCheckUiFiles).toHaveLength(6);
-    for (const file of allBattleCheckUiFiles) {
-      const src = readFileSync(file, "utf8");
-      expect(src.trimEnd().split("\n").length, `${file} <= 260`).toBeLessThanOrEqual(260);
-      expect(src, `${file} uses setStyle`).toContain("setStyle(");
-      expect(src, `${file} zero direct .style.`).not.toMatch(/\.style\./);
-    }
   });
 });

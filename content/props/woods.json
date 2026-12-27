@@ -1,10 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/woods/props-0.json",
-    "assets/areas/woods/props-1.json",
-    "assets/areas/woods/props-2.json",
-    "assets/areas/summit/props-0.json"
-  ],
   "props": {
     "oak-west": {
       "canopy": true,

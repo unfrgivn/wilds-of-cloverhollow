@@ -2,7 +2,6 @@
   "id": "cafe",
   "name": "Bon Appetit Café",
   "land": "cloverhollow",
-  "ground": "cafe",
   "width": 1200,
   "height": 800,
   "walkable": [

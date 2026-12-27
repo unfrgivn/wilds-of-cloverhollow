@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/classroom/props-0.json"
-  ],
   "props": {
     "desk-rear-left": {
       "canopy": false,

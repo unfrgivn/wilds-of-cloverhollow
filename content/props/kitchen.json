@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/kitchen/props-0.json"
-  ],
   "props": {
     "island": {
       "canopy": false,

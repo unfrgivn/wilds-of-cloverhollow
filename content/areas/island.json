@@ -4,7 +4,6 @@
   "land": "bay",
   "width": 1650,
   "height": 1100,
-  "ground": "island",
   "ambient": [
     {
       "id": "island-pink-meadow",

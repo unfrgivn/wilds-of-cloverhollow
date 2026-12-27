@@ -1,5 +1,5 @@
 import type { NpcLifeSnapshot, Point, State } from "../core";
-import type { PlaygroundEntityOverrides } from "../render/playground-math";
+import type { PlaygroundEntityOverrides } from "../motion/playground";
 import type { Ground } from "./step-back";
 
 /** Where everybody was last drawn: people in metres, townsfolk and critters in authored pixels. */

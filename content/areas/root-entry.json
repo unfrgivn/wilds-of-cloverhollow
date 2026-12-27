@@ -4,7 +4,6 @@
   "land": "enchanted",
   "width": 1650,
   "height": 1100,
-  "ground": "root-entry",
   "ambient": [
     {
       "id": "root-spore-west",
@@ -287,7 +286,6 @@
       "flip": true
     }
   ],
-  "atlases": [],
   "spawns": {
     "mist-gate": {
       "x": 465,

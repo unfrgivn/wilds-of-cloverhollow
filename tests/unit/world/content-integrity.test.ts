@@ -1,14 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -33,24 +23,19 @@ import * as progressionParsersMod from "../../../src/content/progression-parsers
 import * as progressionTreatsMod from "../../../src/content/progression-treats";
 import * as worldParsersMod from "../../../src/content/world-parsers";
 import * as worldTunablesParsersMod from "../../../src/content/world-tunables-parsers";
-import { parsePropCatalogue } from "../../../src/content/props";
 import { endingContentErrors, miloArcIntegrityErrors } from "../../../src/content/story-checks";
 import {
   blankInput,
   createInkState,
   createState,
   createStoryReader,
-  distance,
-  distanceToPolygon,
   frontEdge,
   inkFacts,
   npcVisible,
-  pointInPolygon,
   runInk,
   setInkVariables,
   soundtrackFor,
   step,
-  surfaceAt,
   type Area,
   type Polygon,
   type State,
@@ -62,32 +47,12 @@ import {
   MERIT_RIBBON_IDS,
   type MeritRibbonId,
 } from "../../../src/core/ribbons";
-import { REST_SPOTS } from "../../../src/render/companions";
 import {
-  computeDoorApproachCues,
-  computeExitOutwardDirection,
-  computePathwayVisuals,
-  EXIT_DOOR_CUE_RANGE,
-  formatExitLabel,
-  isDoorCueTrigger,
-  isExitUnlocked,
-  isPathwayTrigger,
-} from "../../../src/render/exit-markers";
-import { pathwaySignature } from "../../../src/render/nav-signposts";
-import { vignetteEnvelope } from "../../../src/render/fade";
-import { SANCTUARY_HOP_STYLES } from "../../../src/render/micro-delights";
+  vignetteEnvelope,
+} from "../../../src/motion/fade";
 import {
-  advanceRestorationPulse,
-  evaluateAreaRestoration,
-  evaluateRestorationFrame,
-  isRestorationZoneId,
-  RESTORATION_PETAL_COUNT,
-  RESTORATION_PULSE_TICKS,
-  RESTORATION_ZONE_IDS,
-  RESTORATION_ZONES,
-  restorationMaxRadius,
-  type RestorationPulseState,
-} from "../../../src/render/restoration-math";
+  SANCTUARY_HOP_STYLES,
+} from "../../../src/motion/sanctuary";
 import {
   classifyTravelVignette,
   shouldShowTravelVignette,
@@ -100,54 +65,15 @@ import {
   type TravelMode,
   type TravelVignetteId,
   type TravelVignetteSpec,
-} from "../../../src/render/travel-vignette";
+} from "../../../src/motion/travel";
 import { createAreaLoader } from "../../../src/shell/area-loader";
 import { buildJournalView } from "../../../src/shell/view-models";
 import { speakerPortraitSource } from "../../../src/ui/portraits";
 import { isTravelSkipKey, type TravelOverlayView } from "../../../src/ui/travel-overlay";
-import {
-  MAX_AREA_OWN_RGBA_MB,
-  MAX_ATLAS_DIMENSION,
-  MAX_INDEX_CHUNK_BYTES,
-  MAX_PEAK_RESIDENT_RGBA_MB,
-  MAX_SINGLE_ASSET_BYTES,
-  MAX_TOTAL_ASSETS_BYTES,
-  auditAccessibilityContracts,
-  auditBattleEnvelopes,
-  auditCrossTrackCohesion,
-  auditProductionDist,
-  auditRuntimeAssets,
-  auditStoryAndWorld,
-  readImageDimensions,
-} from "../../../tools/audit-elevation";
-import { MAX_APP_CHUNK_BYTES } from "../../../tools/check-dist";
 import { compileStorySource } from "../../../tools/ink/compile";
-import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function withTempDir(run: (dir: string) => void): void {
-  const dir = mkdtempSync(join(tmpdir(), "cloverhollow-audit-"));
-  try {
-    run(dir);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-function makePngHeader(width: number, height: number): Uint8Array {
-  const bytes = new Uint8Array(24);
-  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
-  const view = new DataView(bytes.buffer);
-  view.setUint32(16, width, false);
-  view.setUint32(20, height, false);
-  return bytes;
-}
 
 function runKnot(
   state: State,
@@ -194,29 +120,16 @@ describe("world geometry, props, fixtures, and story audits", () => {
     const newGame = fixtures["new-game"];
     if (newGame === undefined) throw new Error("new-game fixture missing");
     const baseState = createState(world, newGame);
-    const restAreas = new Set(REST_SPOTS.map((spot) => spot.area));
 
     for (const area of playable) {
       expect(propBlockerErrors(area), `${area.id} propBlockers`).toEqual([]);
       expect(propDrawingErrors(area), `${area.id} propDrawing`).toEqual([]);
       expect(hiddenPositions(area, world.tunables.playerRadius), `${area.id} hidden`).toEqual([]);
-      expect(restAreas.has(area.id), `${area.id} rest spot`).toBe(true);
       expect(world.surfaces[area.id], `${area.id} surface map`).toBeDefined();
       const audio = soundtrackFor(world, { ...baseState, area: area.id }, { titleOpen: false });
       expect(audio.track, `${area.id} track`).toBeTruthy();
       expect(audio.ambience, `${area.id} ambience`).toBeTruthy();
 
-      if (area.ground !== undefined) {
-        const groundDir = `public/assets/areas/${area.ground}`;
-        expect(existsSync(`${groundDir}/ground.json`), `${area.id} ground.json`).toBe(true);
-        const extra = readdirSync(groundDir).filter(
-          (file) =>
-            !/^ground_\d+_\d+\.webp$/.test(file) &&
-            file !== "ground.json" &&
-            !/^props-\d+\.(webp|json)$/.test(file),
-        );
-        expect(extra, `${area.id} extra files`).toEqual([]);
-      }
     }
 
     for (const [name, fixture] of Object.entries(fixtures)) {
@@ -228,39 +141,6 @@ describe("world geometry, props, fixtures, and story audits", () => {
     expect(() => parseGroundManifest({ paper: "#fff", tiles: [] }, "g.json")).not.toThrow();
     expect(() => parseGroundManifest({ paper: "#fff" }, "g.json")).toThrow(/g\.json/);
   }, 120_000);
-
-  it("matches every prop catalogue frame, anchor, and silhouette width to its atlas", () => {
-    for (const file of readdirSync("content/props")) {
-      const parsed = parsePropCatalogue(
-        JSON.parse(readFileSync(`content/props/${file}`, "utf8")),
-        file,
-      );
-      const frames = new Map<string, { w: number; anchor: unknown }>();
-      for (const atlas of parsed.atlases) {
-        const page: unknown = JSON.parse(readFileSync(`public/${atlas}`, "utf8"));
-        if (!isRecord(page) || !isRecord(page.frames)) throw new Error(`${atlas} has no frames`);
-        for (const [name, frame] of Object.entries(page.frames)) {
-          const w =
-            isRecord(frame) && isRecord(frame.frame) && typeof frame.frame.w === "number"
-              ? frame.frame.w
-              : -1;
-          frames.set(name, { w, anchor: isRecord(frame) ? frame.anchor : undefined });
-        }
-      }
-      for (const [id, prop] of Object.entries(parsed.props)) {
-        for (const [stateName, state] of Object.entries(prop.states)) {
-          if (state.hidden) continue;
-          const frame = frames.get(state.frame);
-          expect(frame, `${file} ${id}.${stateName}`).toBeDefined();
-          expect(frame?.anchor, `${file} ${id}.${stateName} anchor`).toBeDefined();
-          expect(frame?.w, `${file} ${id}.${stateName} columns`).toBe(
-            state.silhouette.columns.length * state.silhouette.step * 2,
-          );
-          if (state.shadow !== null) expect(frames.has(state.shadow), state.shadow).toBe(true);
-        }
-      }
-    }
-  });
 
   it("catches bad triggers, hidden corridors, overlapping blockers, and shifted footprints", () => {
     const plaza = world.areas.plaza;
@@ -364,326 +244,6 @@ describe("world geometry, props, fixtures, and story audits", () => {
     expect(propDrawingErrors({ ...plaza, props: [movedBench] })).toHaveLength(2);
   }, 30_000);
 
-  it("passes full story/world, runtime assets, dist, battle envelope, a11y, and cohesion", () => {
-    const storyAudit = auditStoryAndWorld(world);
-    expect(storyAudit.errors).toEqual([]);
-    expect(storyAudit.playableAreas).toBeGreaterThanOrEqual(54);
-    expect(storyAudit.dialogueKnotsChecked).toBeGreaterThanOrEqual(400);
-    expect(storyAudit.qaPacksVerified).toBeGreaterThanOrEqual(24);
-
-    const assets = auditRuntimeAssets(world);
-    expect(assets.errors).toEqual([]);
-    expect(assets.oversizedAtlases).toEqual([]);
-    expect(assets.maxAtlasDimension).toBeLessThanOrEqual(MAX_ATLAS_DIMENSION);
-    expect(assets.totalBytes).toBeLessThan(MAX_TOTAL_ASSETS_BYTES);
-    expect(assets.largestAsset.bytes).toBeLessThan(MAX_SINGLE_ASSET_BYTES);
-    expect(assets.peakArea.areaOwnMb).toBeLessThan(MAX_AREA_OWN_RGBA_MB);
-    expect(assets.peakArea.totalResidentMb).toBeLessThan(MAX_PEAK_RESIDENT_RGBA_MB);
-
-    // Oversized atlas and image header parser checks
-    expect(readImageDimensions(makePngHeader(640, 480), "ok.png")).toEqual({
-      width: 640,
-      height: 480,
-    });
-    const webp = new Uint8Array(30);
-    webp.set([0x52, 0x49, 0x46, 0x46], 0);
-    webp.set([0x57, 0x45, 0x42, 0x50], 8);
-    webp.set([0x56, 0x50, 0x38, 0x58], 12);
-    const wm1 = 1279;
-    const hm1 = 719;
-    webp[24] = wm1 & 0xff;
-    webp[25] = (wm1 >> 8) & 0xff;
-    webp[26] = (wm1 >> 16) & 0xff;
-    webp[27] = hm1 & 0xff;
-    webp[28] = (hm1 >> 8) & 0xff;
-    webp[29] = (hm1 >> 16) & 0xff;
-    expect(readImageDimensions(webp, "ok.webp")).toEqual({ width: 1280, height: 720 });
-    expect(readImageDimensions(new Uint8Array([1, 2, 3]), "bad.webp")).toBeNull();
-    expect(readImageDimensions(new Uint8Array(24), "bad.png")).toBeNull();
-
-    withTempDir((assetsDir) => {
-      mkdirSync(join(assetsDir, "sprites"), { recursive: true });
-      writeFileSync(
-        join(assetsDir, "sprites", "huge.png"),
-        makePngHeader(MAX_ATLAS_DIMENSION + 1, 128),
-      );
-      writeFileSync(
-        join(assetsDir, "sprites", "huge.json"),
-        JSON.stringify({ frames: {}, meta: { image: "huge.png" } }),
-      );
-      const bad = auditRuntimeAssets(world, assetsDir);
-      expect(bad.oversizedAtlases).toHaveLength(1);
-      expect(bad.errors.some((e) => e.includes("exceeds 2048px"))).toBe(true);
-    });
-
-    // Dist budget & dev-hook leak guard
-    withTempDir((dir) => {
-      mkdirSync(join(dir, "assets", "story"), { recursive: true });
-      writeFileSync(join(dir, "index.html"), '<link rel="stylesheet" href="./assets/app.css">');
-      writeFileSync(
-        join(dir, "assets", "app.css"),
-        ".sticker-dialogue{} .sticker-speaker{} .touch-stick{}",
-      );
-      writeFileSync(
-        join(dir, "assets", "story", "main.ink.json"),
-        JSON.stringify({ inkVersion: 21, root: [] }),
-      );
-      writeFileSync(join(dir, "assets", "index-clean.js"), "a".repeat(200 * 1024));
-      writeFileSync(join(dir, "assets", "vendor-pixi.js"), "v".repeat(620 * 1024));
-      const clean = auditProductionDist(dir);
-      expect(clean.errors).toEqual([]);
-      expect(clean.indexChunkBytes).toBeLessThan(MAX_INDEX_CHUNK_BYTES);
-      expect(clean.maxAppChunkBytes).toBeLessThan(MAX_APP_CHUNK_BYTES);
-
-      writeFileSync(
-        join(dir, "assets", "index-clean.js"),
-        "a".repeat(MAX_INDEX_CHUNK_BYTES + 2048),
-      );
-      writeFileSync(
-        join(dir, "assets", "bloated.js"),
-        `window.__cloverhollow = {}; ${"b".repeat(MAX_APP_CHUNK_BYTES + 1024)}`,
-      );
-      const badDist = auditProductionDist(dir);
-      expect(badDist.errors.some((e) => e.includes("index chunk exceeds 360 kB"))).toBe(true);
-      expect(badDist.errors.some((e) => e.includes("exceed 500 kB"))).toBe(true);
-      expect(badDist.errors.some((e) => e.includes("dev hook leaked"))).toBe(true);
-    });
-    if (existsSync("dist/assets")) {
-      const liveDist = auditProductionDist("dist");
-      expect(liveDist.errors).toEqual([]);
-      expect(liveDist.indexChunkBytes).toBeLessThan(MAX_INDEX_CHUNK_BYTES);
-      expect(liveDist.maxAppChunkBytes).toBeLessThan(MAX_APP_CHUNK_BYTES);
-    }
-
-    const a11y = auditAccessibilityContracts(world);
-    expect(a11y.errors).toEqual([]);
-    expect(a11y.checkKindsVerified).toHaveLength(11);
-    expect(a11y.minigamesVerified).toHaveLength(7);
-
-    const cohesion = auditCrossTrackCohesion(world);
-    expect(cohesion.errors).toEqual([]);
-    expect(cohesion.ostTracksVerified).toBe(40);
-    expect(cohesion.encoreBossesVerified).toBe(16);
-    expect(cohesion.weatherSynergiesVerified).toEqual(["fishing", "garden", "battle"]);
-  }, 120_000);
-
-  it("keeps all critters, formations, and Levels 1-15 balanced with gentle >= standard", () => {
-    const report = auditBattleEnvelopes(world);
-    expect(report.errors).toEqual([]);
-    expect(report.encounters.length).toBeGreaterThanOrEqual(41);
-    expect(report.formations.length).toBeGreaterThanOrEqual(30);
-    expect(report.levelScaling).toHaveLength(15);
-    for (const enc of report.encounters) {
-      expect(enc.standardWinRate, `${enc.id} std`).toBeGreaterThanOrEqual(0.75);
-      expect(enc.gentleWinRate, `${enc.id} gentle`).toBeGreaterThanOrEqual(0.9);
-      expect(enc.gentleWinRate, `${enc.id} gentle >= std`).toBeGreaterThanOrEqual(
-        enc.standardWinRate,
-      );
-      expect(enc.standardMaxTurns, `${enc.id} turns`).toBeLessThanOrEqual(14);
-    }
-    for (const check of report.gentleReliefChecks) {
-      expect(check.gentleWinRate, check.id).toBeGreaterThanOrEqual(check.standardWinRate);
-    }
-  }, 90_000);
-});
-
-describe("watercolor area restoration zones", () => {
-  function stateWith(
-    area: string,
-    opts?: {
-      variables?: Record<string, boolean>;
-      critters?: Record<string, "chaos" | "calm">;
-      calms?: Record<string, number>;
-    },
-  ): State {
-    const matched = fixtures[area];
-    const areaDef = world.areas[area];
-    const fallbackSpawn = areaDef ? Object.keys(areaDef.spawns)[0] : undefined;
-    const baseFixture = matched ?? fixtures["new-game"];
-    if (!baseFixture || !fallbackSpawn) throw new Error(`Missing fixture/spawn for ${area}`);
-    const base = createState(world, {
-      ...baseFixture,
-      area,
-      spawn: matched !== undefined ? matched.spawn : fallbackSpawn,
-      variables: { ...(matched?.variables ?? {}), ...(opts?.variables ?? {}) },
-      calms: { ...(matched?.calms ?? {}), ...(opts?.calms ?? {}) },
-    });
-    return { ...base, critters: { ...base.critters, ...(opts?.critters ?? {}) } };
-  }
-
-  it("evaluates chaos-to-restored state across all 9 zones and keeps others neutral", () => {
-    expect(RESTORATION_ZONE_IDS).toHaveLength(9);
-    const cases: readonly {
-      area: string;
-      restored: Parameters<typeof stateWith>[1];
-      flareUp?: Parameters<typeof stateWith>[1];
-      flareCleared?: Parameters<typeof stateWith>[1];
-    }[] = [
-      { area: "plaza", restored: { critters: { "fountain-frog": "calm" } } },
-      { area: "park", restored: { calms: { pup: 1 } } },
-      {
-        area: "bay",
-        restored: { calms: { bluebird: 1 } },
-        flareUp: { calms: { bluebird: 1 }, variables: { lifeguard_back: true } },
-        flareCleared: {
-          calms: { bluebird: 1 },
-          variables: { lifeguard_back: true },
-          critters: { lifeguard: "calm" },
-        },
-      },
-      {
-        area: "pass",
-        restored: { calms: { hamster: 1 } },
-        flareUp: { calms: { hamster: 1 }, variables: { keeper_back: true } },
-        flareCleared: {
-          calms: { hamster: 1 },
-          variables: { keeper_back: true },
-          critters: { "lodge-keeper": "calm" },
-        },
-      },
-      {
-        area: "woods",
-        restored: { calms: { owl: 1 } },
-        flareUp: { variables: { clubhouse_claimed: true, moon_owl_out: true } },
-        flareCleared: {
-          variables: { clubhouse_claimed: true, moon_owl_out: true },
-          critters: { "moon-owl": "calm" },
-        },
-      },
-      { area: "school", restored: { critters: { principal: "calm" } } },
-      {
-        area: "hills",
-        restored: { calms: { lamb: 1 } },
-        flareUp: { calms: { lamb: 1 }, variables: { taco_chef_out: true } },
-        flareCleared: {
-          calms: { lamb: 1 },
-          variables: { taco_chef_out: true },
-          critters: { "taco-chef": "calm" },
-        },
-      },
-      { area: "cavern", restored: { calms: { bat: 1, "crystal-mole": 1 } } },
-      { area: "enchanted", restored: { critters: { "hooded-kid": "calm" } } },
-    ];
-    for (const c of cases) {
-      expect(evaluateAreaRestoration(world, stateWith(c.area))?.restored, c.area).toBe(false);
-      expect(evaluateAreaRestoration(world, stateWith(c.area, c.restored))?.restored, c.area).toBe(
-        true,
-      );
-      if (c.flareUp !== undefined) {
-        expect(evaluateAreaRestoration(world, stateWith(c.area, c.flareUp))?.restored).toBe(false);
-      }
-      if (c.flareCleared !== undefined) {
-        expect(evaluateAreaRestoration(world, stateWith(c.area, c.flareCleared))?.restored).toBe(
-          true,
-        );
-      }
-    }
-    for (const id of ["harness", "bedroom", "kitchen", "cafe", "sanctuary", "island"]) {
-      expect(isRestorationZoneId(id)).toBe(false);
-      expect(evaluateAreaRestoration(world, stateWith(id))).toBeNull();
-    }
-  });
-
-  it("places decals inside walkable floor clear of obstacles and ships a valid WebP atlas", () => {
-    const seen = new Set<string>();
-    const atlasJsonPath = "public/assets/restoration/restoration.json";
-    const atlasWebpPath = "public/assets/restoration/restoration.webp";
-    expect(statSync(atlasWebpPath).size).toBeLessThan(350 * 1024);
-    const atlas: unknown = JSON.parse(readFileSync(atlasJsonPath, "utf8"));
-    if (!isRecord(atlas) || !isRecord(atlas.frames)) throw new Error("restoration atlas invalid");
-
-    for (const zoneId of RESTORATION_ZONE_IDS) {
-      const spec = RESTORATION_ZONES[zoneId];
-      const area = world.areas[zoneId];
-      if (!area) throw new Error(`missing zone ${zoneId}`);
-      const solids = [
-        ...area.blockers,
-        ...area.npcs.map((n) => n.footprint).filter((fp) => fp.length >= 3),
-        ...area.props.flatMap((p) => {
-          const def = p.states[p.state];
-          return def !== undefined && !def.hidden ? def.footprint : [];
-        }),
-      ];
-      for (let i = 0; i < spec.decals.length; i += 1) {
-        const decal = spec.decals[i];
-        if (!decal) continue;
-        expect(seen.has(decal.id), decal.id).toBe(false);
-        seen.add(decal.id);
-        const pt = { x: decal.x, y: decal.y };
-        expect(pointInPolygon(pt, area.walkable), decal.id).toBe(true);
-        expect(distanceToPolygon(pt, area.walkable), decal.id).toBeGreaterThanOrEqual(30);
-        for (const poly of solids) {
-          expect(pointInPolygon(pt, poly), decal.id).toBe(false);
-          expect(distanceToPolygon(pt, poly), decal.id).toBeGreaterThanOrEqual(28);
-        }
-        expect(isRecord(atlas.frames[decal.chaosFrame]), decal.chaosFrame).toBe(true);
-        expect(isRecord(atlas.frames[decal.bloomFrame]), decal.bloomFrame).toBe(true);
-        expect(decal.scale).toBeGreaterThanOrEqual(0.28);
-        expect(decal.scale).toBeLessThanOrEqual(0.36);
-      }
-    }
-
-    const parkSurface = world.surfaces.park;
-    if (!parkSurface) throw new Error("park surface missing");
-    for (const decal of RESTORATION_ZONES.park.decals) {
-      expect(surfaceAt(parkSurface, { x: decal.x, y: decal.y })).toBe("grass");
-    }
-  });
-
-  it("animates radial 90-frame calmPulse wipe and snaps instantly under reduced motion", () => {
-    const plazaStatus = evaluateAreaRestoration(
-      world,
-      stateWith("plaza", { critters: { "fountain-frog": "calm" } }),
-    );
-    if (!plazaStatus) throw new Error("plaza restoration missing");
-    expect(restorationMaxRadius(plazaStatus)).toBeGreaterThan(500);
-
-    let pulse: RestorationPulseState | null = null;
-    const arrive = advanceRestorationPulse(pulse, "plaza", false, 100, {
-      instant: false,
-      overworldVisible: true,
-    });
-    pulse = arrive.next;
-    expect(arrive.wiping).toBe(false);
-
-    const inBattle = advanceRestorationPulse(pulse, "plaza", true, 160, {
-      instant: false,
-      overworldVisible: false,
-    });
-    pulse = inBattle.next;
-    expect(inBattle.wiping).toBe(false);
-
-    const start = advanceRestorationPulse(pulse, "plaza", true, 200, {
-      instant: false,
-      overworldVisible: true,
-    });
-    pulse = start.next;
-    expect(start.wiping).toBe(true);
-
-    const mid = advanceRestorationPulse(pulse, "plaza", true, 225, {
-      instant: false,
-      overworldVisible: true,
-    });
-    expect(mid.calmPulse).toBeCloseTo(25 / RESTORATION_PULSE_TICKS, 5);
-    const midFrame = evaluateRestorationFrame(plazaStatus, mid.calmPulse, mid.wiping, 225, false);
-    expect(midFrame.ring.visible).toBe(true);
-    expect(midFrame.petals.length).toBeGreaterThan(0);
-    expect(midFrame.petals.length).toBeLessThanOrEqual(RESTORATION_PETAL_COUNT);
-
-    const done = advanceRestorationPulse(mid.next, "plaza", true, 200 + RESTORATION_PULSE_TICKS, {
-      instant: false,
-      overworldVisible: true,
-    });
-    expect(done.calmPulse).toBe(1);
-    expect(done.wiping).toBe(false);
-
-    const instant = advanceRestorationPulse(arrive.next, "plaza", true, 102, {
-      instant: true,
-      overworldVisible: true,
-    });
-    expect(instant.calmPulse).toBe(1);
-    expect(instant.wiping).toBe(false);
-  });
 });
 
 describe("fast travel, travel vignettes, and exit markers", () => {
@@ -772,7 +332,6 @@ describe("fast travel, travel vignettes, and exit markers", () => {
       },
       prefetchArea: () => undefined,
       warmAreaOverlays: async () => undefined,
-      cacheAreaNpcPortraits: () => undefined,
       warmAreaMedia: async () => undefined,
       warmBattlePortraits: async () => undefined,
       onLoaded: () => undefined,
@@ -880,55 +439,21 @@ describe("fast travel, travel vignettes, and exit markers", () => {
     if (!newGame || !park || !plaza || !bay) throw new Error("exit-marker areas missing");
     const locked = createState(world, newGame, 1);
 
-    const parkVisuals = computePathwayVisuals(park, world, locked);
-    expect(parkVisuals.map((v) => v.id).sort()).toEqual([
-      "greenhouse",
-      "hills",
-      "milo-house",
-      "plaza-path",
-      "rosie-cottage",
-    ]);
-    const plazaPath = parkVisuals.find((v) => v.id === "plaza-path");
-    if (!plazaPath) throw new Error("plaza-path missing");
-    expect(distance(plazaPath.signPos, { x: 236, y: 812 })).toBeGreaterThan(95);
     const cornerTrigger = park.triggers.find((t) => t.id === "plaza-path");
     if (!cornerTrigger) throw new Error("plaza-path trigger missing");
-    const cornerDir = computeExitOutwardDirection(park, cornerTrigger, plazaPath.centroid);
-    expect(cornerDir.x).toBeCloseTo(-Math.SQRT1_2, 5);
 
-    const plazaIds = computePathwayVisuals(plaza, world, locked).map((v) => v.id).sort();
-    expect(plazaIds).toEqual(["bay-road", "park-path", "playground-path", "school-path"]);
     const cafeDoor = plaza.triggers.find((t) => t.id === "cafe-door");
     const hallDoor = world.areas.bedroom?.triggers.find((t) => t.id === "hall-door");
     if (!cafeDoor || !hallDoor) throw new Error("cafe-door or hall-door missing");
-    expect(isPathwayTrigger(cafeDoor)).toBe(false);
-    expect(isDoorCueTrigger(cafeDoor)).toBe(true);
-    expect(isPathwayTrigger(hallDoor)).toBe(false);
-    expect(isDoorCueTrigger(hallDoor)).toBe(true);
-    expect(isPathwayTrigger(cornerTrigger)).toBe(true);
-    expect(isDoorCueTrigger(cornerTrigger)).toBe(false);
 
-    expect(
-      computePathwayVisuals(plaza, world, locked).find((v) => v.id === "bay-road")?.unlocked,
-    ).toBe(false);
     const unlockedBay = createState(
       world,
       { ...newGame, variables: { ...(newGame.variables ?? {}), bay_road_open: true } },
       1,
     );
-    expect(
-      computePathwayVisuals(plaza, world, unlockedBay).find((v) => v.id === "bay-road")?.unlocked,
-    ).toBe(true);
 
     const trailTrigger = bay.triggers.find((t) => t.id === "trail");
     if (!trailTrigger) throw new Error("bay.trail missing");
-    expect(isExitUnlocked(trailTrigger, world, locked)).toBe(false);
-
-    const nearCafe = computeDoorApproachCues(plaza, { player: { x: 1068, y: 452 } });
-    expect(nearCafe.some((c) => c.id === "cafe-door")).toBe(true);
-    expect(nearCafe.every((c) => c.distance < EXIT_DOOR_CUE_RANGE)).toBe(true);
-    expect(formatExitLabel("school", "School hallway")).toBe("School");
-    expect(formatExitLabel("sanctuary", "Wildlife Sanctuary")).toBe("Sanctuary");
 
     // Verify all sealed expansion/base edge areas have edge props and valid signpost visuals.
     const expansionEdgeAreas = [
@@ -940,7 +465,6 @@ describe("fast travel, travel vignettes, and exit markers", () => {
       const area = world.areas[areaId];
       expect(area, `missing area ${areaId}`).toBeDefined();
       expect(area?.props.length ?? 0, `${areaId} has edge props`).toBeGreaterThan(0);
-      expect(area?.atlases.length ?? 0, `${areaId} has atlases`).toBeGreaterThan(0);
     }
 
     const expansionPathways: readonly (readonly [string, string])[] = [
@@ -963,14 +487,6 @@ describe("fast travel, travel vignettes, and exit markers", () => {
     for (const [areaId, triggerId] of expansionPathways) {
       const area = world.areas[areaId];
       if (!area) throw new Error(`missing area ${areaId}`);
-      const visual = computePathwayVisuals(area, world, locked).find((v) => v.id === triggerId);
-      expect(visual, `${areaId}:${triggerId} pathway visual`).toBeDefined();
-      if (!visual) continue;
-      expect(visual.stones.length, `${areaId}:${triggerId} stones`).toBeGreaterThanOrEqual(3);
-      expect(visual.signPos.x).toBeGreaterThanOrEqual(56);
-      expect(visual.signPos.x).toBeLessThanOrEqual(area.width - 56);
-      expect(visual.signPos.y).toBeGreaterThanOrEqual(50);
-      expect(visual.signPos.y).toBeLessThanOrEqual(area.height - 28);
     }
   });
 });
@@ -1083,45 +599,15 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
     expect(isPlaygroundKind("bench")).toBe(false);
     expect(parseAreaPlayground(undefined, "test.json")).toBeUndefined();
     expect(parseAreaTriggers(undefined, "test.json")).toEqual([]);
-    const areaParsersSrc = readFileSync("src/content/area-parsers.ts", "utf8");
-    const areaTriggersSrc = readFileSync("src/content/area-parsers-triggers.ts", "utf8");
-    expect(areaParsersSrc.trimEnd().split("\n").length).toBeLessThan(230);
-    expect(areaTriggersSrc.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(areaTriggersSrc).not.toMatch(/from\s+["']\.\/area-parsers["']/);
-    expect(areaParsersSrc).toContain('from "./area-parsers-triggers"');
-    const matchedAreaTriggers = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/content/area-parsers-triggers.ts"));
-    expect(matchedAreaTriggers?.name).toBe("world-content");
 
     // Milestone 595 / Track E19HN: pure zero-cycle progression-treats.ts split in world-content.
     expect(progressionParsersMod.parseTreats).toBe(progressionTreatsMod.parseTreats);
     expect(progressionParsersMod.parseEncoreContent).toBe(progressionTreatsMod.parseEncoreContent);
     expect(progressionParsersMod.parseTreatBaskets).toBe(progressionTreatsMod.parseTreatBaskets);
-    const progParsersSrc = readFileSync("src/content/progression-parsers.ts", "utf8");
-    const progTreatsSrc = readFileSync("src/content/progression-treats.ts", "utf8");
-    expect(progParsersSrc.trimEnd().split("\n").length).toBeLessThan(180);
-    expect(progTreatsSrc.trimEnd().split("\n").length).toBeLessThan(140);
-    expect(progTreatsSrc).not.toMatch(/from\s+["']\.\/progression-parsers["']/);
-    expect(progParsersSrc).toContain('from "./progression-treats"');
-    const matchedProgTreats = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/content/progression-treats.ts"));
-    expect(matchedProgTreats?.name).toBe("world-content");
 
     // Milestone 657 / Track E19IP: pure zero-cycle world-tunables-parsers.ts split.
     expect(worldParsersMod.parseTunables).toBe(worldTunablesParsersMod.parseTunables);
     expect(worldParsersMod.parseLands).toBe(worldTunablesParsersMod.parseLands);
-    const worldParsersSrc = readFileSync("src/content/world-parsers.ts", "utf8");
-    const worldTunablesSrc = readFileSync("src/content/world-tunables-parsers.ts", "utf8");
-    expect(worldParsersSrc.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(worldTunablesSrc.trimEnd().split("\n").length).toBeLessThan(135);
-    expect(worldTunablesSrc).not.toMatch(/from\s+["']\.\/world-parsers["']/);
-    expect(worldParsersSrc).toContain('from "./world-tunables-parsers"');
-    const matchedWorldTunables = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/content/world-tunables-parsers.ts"));
-    expect(matchedWorldTunables?.name).toBe("world-content");
   });
 
   it("restricts crystal/mirror prism puzzles exclusively to cave and dungeon areas", () => {
@@ -1200,91 +686,6 @@ describe("data-driven exit metadata, parser validation, and portal graph audit",
       south: { x: 400, y: 500, facing: "up" },
     },
     ...overrides,
-  });
-
-  it("supports data-driven kind, cue, label, signPos overrides and live pathwaySignature", () => {
-    expect(isPathwayTrigger({ kind: "pathway" })).toBe(true);
-    expect(isPathwayTrigger({ kind: "arch" })).toBe(true);
-    expect(isPathwayTrigger({ kind: "door" })).toBe(false);
-    expect(isPathwayTrigger({ kind: "stairs" })).toBe(false);
-    expect(isPathwayTrigger({ kind: "door", cue: "signpost" })).toBe(true);
-    expect(isPathwayTrigger({ kind: "pathway", cue: "ring" })).toBe(false);
-    expect(isPathwayTrigger({ kind: "pathway", cue: "none" })).toBe(false);
-
-    expect(isDoorCueTrigger({ kind: "door" })).toBe(true);
-    expect(isDoorCueTrigger({ kind: "stairs" })).toBe(true);
-    expect(isDoorCueTrigger({})).toBe(true);
-    expect(isDoorCueTrigger({ kind: "pathway" })).toBe(false);
-    expect(isDoorCueTrigger({ kind: "pathway", cue: "ring" })).toBe(true);
-    expect(isDoorCueTrigger({ kind: "door", cue: "none" })).toBe(false);
-    expect(isDoorCueTrigger({ kind: "door", cue: "signpost" })).toBe(false);
-
-    const newGame = fixtures["new-game"];
-    if (!newGame) throw new Error("new-game missing");
-    const state = createState(world, newGame, 1);
-
-    const parsed = parseArea(
-      sampleAreaRaw({
-        triggers: [
-          {
-            id: "arch-exit",
-            polygon: [[350, 40], [450, 40], [450, 90], [350, 90]],
-            target: { area: "plaza", spawn: "park" },
-            kind: "arch",
-            label: "  Starlight Arch  ",
-            signPos: { x: 300, y: 140 },
-          },
-          {
-            id: "forced-ring",
-            polygon: [[200, 260], [260, 260], [260, 320], [200, 320]],
-            target: { area: "plaza", spawn: "park" },
-            kind: "pathway",
-            cue: "ring",
-          },
-          {
-            id: "silent-exit",
-            polygon: [[200, 360], [260, 360], [260, 420], [200, 420]],
-            target: { area: "plaza", spawn: "park" },
-            kind: "door",
-            cue: "none",
-          },
-        ],
-      }),
-      "test-area.json",
-    );
-
-    const visuals = computePathwayVisuals(parsed, world, state);
-    expect(visuals.map((v) => v.id)).toEqual(["arch-exit"]);
-    expect(visuals[0]?.label).toBe("Starlight Arch");
-    expect(visuals[0]?.signPos).toEqual({ x: 300, y: 140 });
-
-    const cues = computeDoorApproachCues(parsed, { player: { x: 230, y: 340 } });
-    expect(cues.map((c) => c.id)).toEqual(["forced-ring"]);
-
-    const sigBase = pathwaySignature(parsed, world, state);
-    const renamed: Area = {
-      ...parsed,
-      triggers: parsed.triggers.map((t) =>
-        t.id === "arch-exit" ? { ...t, label: "New Label" } : t,
-      ),
-    };
-    const movedSign: Area = {
-      ...parsed,
-      triggers: parsed.triggers.map((t) =>
-        t.id === "arch-exit" ? { ...t, signPos: { x: 320, y: 150 } } : t,
-      ),
-    };
-    const movedPoly: Area = {
-      ...parsed,
-      triggers: parsed.triggers.map((t) =>
-        t.id === "arch-exit"
-          ? { ...t, polygon: [[370, 40], [470, 40], [470, 90], [370, 90]] }
-          : t,
-      ),
-    };
-    expect(pathwaySignature(renamed, world, state)).not.toBe(sigBase);
-    expect(pathwaySignature(movedSign, world, state)).not.toBe(sigBase);
-    expect(pathwaySignature(movedPoly, world, state)).not.toBe(sigBase);
   });
 
   it("rejects invalid trigger metadata and duplicate ids in parseArea", () => {

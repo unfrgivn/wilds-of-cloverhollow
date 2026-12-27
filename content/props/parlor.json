@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/parlor/props-0.json"
-  ],
   "props": {
     "table-west": {
       "canopy": false,

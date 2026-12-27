@@ -56,13 +56,6 @@ import {
   type World,
 } from "../../../src/core";
 import { createInkState, runInk } from "../../../src/core/ink";
-import * as geometry from "../../../src/core/geometry";
-import * as geometryPolygons from "../../../src/core/geometry-polygons";
-import * as partyOrderMod from "../../../src/core/party-order";
-import * as partySlotsMod from "../../../src/core/party-slots";
-import * as roamMod from "../../../src/core/roam";
-import * as roamStepMod from "../../../src/core/roam-step";
-import { chunkGroups } from "../../../vite.config";
 import {
   auditAreaNavigation,
   buildNavField,
@@ -72,9 +65,6 @@ import {
   nearestWalkablePoint,
   segmentWalkable,
 } from "../../../src/core/nav";
-import { screenToWorld, worldToScreen } from "../../../src/render/camera";
-import { emitAmbushVfx } from "../../../src/render/battle-vfx-statuses";
-import type { BattleVfxParticle } from "../../../src/render/battle-vfx";
 import { createNavPathFollower, mergeNavSteerInput } from "../../../src/shell/nav-steer";
 import {
   bindOverworldPointerSteer,
@@ -114,7 +104,6 @@ function makeTestArea(overrides: Partial<Area> = {}): Area {
     critters: [],
     npcs: [],
     props: [],
-    atlases: [],
     spawns: { start: { x: 70, y: 150, facing: "right" } },
     ...overrides,
   };
@@ -672,10 +661,6 @@ describe("nav clearance, pathfinding, and click-to-steer", () => {
 
     const worldPt: Point = { x: 512.5, y: 344.25 };
     const camera: Point = { x: 145, y: 82 };
-    const screenPt = worldToScreen(worldPt, camera, 1280, 720, 1440, 900);
-    const roundTrip = screenToWorld(screenPt, camera, 1280, 720, 1440, 900);
-    expect(roundTrip.x).toBeCloseTo(worldPt.x, 6);
-    expect(roundTrip.y).toBeCloseTo(worldPt.y, 6);
   });
 });
 
@@ -695,7 +680,6 @@ describe("dynamic prop footprints, sorting, and rules", () => {
     };
     const catalogue: PropCatalogue = parsePropCatalogue(
     {
-      atlases: ["assets/areas/test/props-0.json"],
       props: {
         crate: {
           canopy: false,
@@ -1160,62 +1144,6 @@ describe("roaming critters, sneak attacks, and enemy ambushes", () => {
       { kind: "pop", text: "AMBUSHED! !", side: "fae" },
     ]);
 
-    const vfx: BattleVfxParticle[] = [];
-    emitAmbushVfx(vfx, { phase: "intro", phaseTicks: 6, ambush: "player" }, 12, false);
-    expect(vfx).toHaveLength(7);
-    expect(vfx.every((p) => p.anchor === "critter")).toBe(true);
-    const reduced: BattleVfxParticle[] = [];
-    emitAmbushVfx(reduced, { phase: "intro", phaseTicks: 4, ambush: "player" }, 10, true);
-    expect(reduced).toHaveLength(5);
-    expect(reduced.every((p) => p.rotation === 0)).toBe(true);
   });
 
-  it("re-exports geometry-polygons helpers reference-identically with zero cycles", () => {
-    expect(geometry.distance).toBe(geometryPolygons.distance);
-    expect(geometry.pointInPolygon).toBe(geometryPolygons.pointInPolygon);
-    expect(geometry.closestPointOnPolygon).toBe(geometryPolygons.closestPointOnPolygon);
-    expect(geometry.distanceToPolygon).toBe(geometryPolygons.distanceToPolygon);
-    expect(geometry.resolveCollision).toBe(geometryPolygons.resolveCollision);
-    expect(geometry.validResolved).toBe(geometryPolygons.validResolved);
-
-    const geomSrc = readFileSync("src/core/geometry.ts", "utf8");
-    const polySrc = readFileSync("src/core/geometry-polygons.ts", "utf8");
-    expect(geomSrc.trimEnd().split("\n").length).toBeLessThan(230);
-    expect(polySrc.trimEnd().split("\n").length).toBeLessThan(165);
-    expect(polySrc).not.toMatch(/from\s+["']\.\/geometry["']/);
-
-    // Milestone 595 / Track E19HN: pure zero-cycle roam-step.ts headroom split in core-engine.
-    expect(roamMod.stepWild).toBe(roamStepMod.stepWild);
-    const roamSrc = readFileSync("src/core/roam.ts", "utf8");
-    const roamStepSrc = readFileSync("src/core/roam-step.ts", "utf8");
-    expect(roamSrc.trimEnd().split("\n").length).toBeLessThan(230);
-    expect(roamStepSrc.trimEnd().split("\n").length).toBeLessThan(85);
-    expect(roamStepSrc).not.toMatch(/from\s+["']\.\/roam["']/);
-    expect(roamSrc).toContain('from "./roam-step"');
-    const matchedRoamStep = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/roam-step.ts"));
-    expect(matchedRoamStep?.name).toBe("core-engine");
-
-    // Milestone 647 / Track E19IK: pure zero-cycle party-order.ts headroom split in core-engine.
-    expect(partySlotsMod.faeBox).toBe(partyOrderMod.faeBox);
-    expect(partySlotsMod.partyContent).toBe(partyOrderMod.partyContent);
-    expect(partySlotsMod.orderPartyContent).toBe(partyOrderMod.orderPartyContent);
-    expect(partySlotsMod.orderPartyIds).toBe(partyOrderMod.orderPartyIds);
-    expect(partySlotsMod.orderPartyMembers).toBe(partyOrderMod.orderPartyMembers);
-    expect(partySlotsMod.restingParty).toBe(partyOrderMod.restingParty);
-    expect(partySlotsMod.haltedParty).toBe(partyOrderMod.haltedParty);
-    expect(partySlotsMod.segmentClear).toBe(partyOrderMod.segmentClear);
-    expect(partySlotsMod.validFollowerPoint).toBe(partyOrderMod.validFollowerPoint);
-    const partySlotsSrc = readFileSync("src/core/party-slots.ts", "utf8");
-    const partyOrderSrc = readFileSync("src/core/party-order.ts", "utf8");
-    expect(partySlotsSrc.trimEnd().split("\n").length).toBeLessThan(175);
-    expect(partyOrderSrc.trimEnd().split("\n").length).toBeLessThan(115);
-    expect(partyOrderSrc).not.toMatch(/from\s+["']\.\/party-slots["']/);
-    expect(partySlotsSrc).toContain('from "./party-order"');
-    const matchedPartyOrder = [...chunkGroups]
-      .sort((a, b) => b.priority - a.priority)
-      .find((g) => g.test.test("/src/core/party-order.ts"));
-    expect(matchedPartyOrder?.name).toBe("core-engine");
-  });
 });

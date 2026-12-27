@@ -4,7 +4,6 @@
   "land": "hills",
   "width": 1650,
   "height": 1100,
-  "ground": "sanctuary",
   "ambient": [
     {
       "id": "pink-pond",

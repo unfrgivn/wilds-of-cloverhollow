@@ -1,7 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/rosie-cottage/props-0.json"
-  ],
   "props": {
     "rattan-stool": {
       "canopy": false,

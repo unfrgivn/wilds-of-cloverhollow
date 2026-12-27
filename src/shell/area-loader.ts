@@ -1,10 +1,10 @@
 import type { Area, State, World } from "../core";
-import { vignetteEnvelope } from "../render/fade";
+import { vignetteEnvelope } from "../motion/fade";
 import { classifyTravelVignette, shouldShowTravelVignette, travelMarkerMotion,
-  type TravelVignetteSpec } from "../render/travel-vignette";
+  type TravelVignetteSpec } from "../motion/travel";
 import type { TravelOverlayView } from "../ui/travel-overlay";
 import type { createShellAssets } from "./assets";
-import type { GameViewLike } from "./surface";
+import type { GameView } from "./surface";
 export type TravelVignetteDeps = {
   isPaused: () => boolean; isReducedMotion: () => boolean; preload: (assetUrl: string) => void;
   render: (view: TravelOverlayView) => void; hide: () => void;
@@ -16,7 +16,7 @@ export type AreaLoaderDeps<TState extends Pick<State, "area" | "battle">> = {
   getArea: (areaId: string) => Area | undefined; getState: () => TState;
   loadedAreaId: () => string | null; setArea: (area: Area) => Promise<void>;
   prefetchArea: (area: Area) => void; warmAreaOverlays: (areaId: string) => Promise<void>;
-  cacheAreaNpcPortraits: (area: Area) => void; warmAreaMedia: (area: Area) => Promise<void>;
+  warmAreaMedia: (area: Area) => Promise<void>;
   warmBattlePortraits: (state: TState) => Promise<void>; onLoaded: (state: TState) => void;
   invalidate: () => void; travelVignette?: TravelVignetteDeps;
 };
@@ -134,7 +134,7 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
         }
       }
       const assetsPromise = Promise.all([
-        deps.setArea(area).then(() => deps.cacheAreaNpcPortraits(area)),
+        deps.setArea(area),
         deps.warmAreaMedia(area),
         current.battle !== null ? deps.warmBattlePortraits(current) : Promise.resolve(),
       ]);
@@ -221,23 +221,16 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
 }
 /** Preloads permanent core sheets, map centres, and the initial area media before first render. */
 export async function warmInitialArea(
-  world: World, state: State, view: GameViewLike, assets: ReturnType<typeof createShellAssets>,
+  world: World, state: State, view: GameView, assets: ReturnType<typeof createShellAssets>,
 ) {
   const partyCommands: Record<string, string | null> = Object.fromEntries(
     Object.entries(world.party).map(([id, member]) => [id, member.command?.id ?? null]),
   );
+  const area = world.areas[state.area];
+  if (area === undefined) throw new Error("Missing initial area");
   const [mapCentres] = await Promise.all([
-    assets.loadMapCentres(), assets.preloadCoreAtlasMeta(),
-    view.ready.then(async () => {
-      assets.seedCoreSheets();
-      const area = world.areas[state.area];
-      if (area === undefined) throw new Error("Missing initial area");
-      await Promise.all([
-        view.setArea(area).then(() => assets.cacheAreaNpcPortraits(area)),
-        assets.warmAreaMedia(area), assets.warmJournalAssets(state),
-        assets.warmBootBattleAtlases(),
-      ]);
-    }),
+    assets.loadMapCentres(), assets.preloadCoreAtlasMeta(), view.setArea(area.id),
+    assets.warmAreaMedia(area), assets.warmJournalAssets(state), assets.warmBootBattleAtlases(),
   ]);
   return { mapCentres, partyCommands };
 }

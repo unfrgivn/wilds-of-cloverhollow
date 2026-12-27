@@ -3,7 +3,6 @@
   "name": "Bubblegum Bay",
   "width": 1750,
   "height": 1100,
-  "ground": "bay",
   "walkable": [
     [
       0,

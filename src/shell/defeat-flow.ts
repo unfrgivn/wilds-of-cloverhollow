@@ -4,13 +4,13 @@ import {
 import type { CompanionAudioEffect } from "../platform/audio";
 import type { MinigameRecords } from "../platform/minigame-records";
 import { isReducedMotionActive } from "../platform/reduced-motion";
-import { defeatOptionsReady } from "../render/battle-defeat";
 import {
   createBattleDefeat, type BattleDefeatOverlay, type DefeatChoiceId,
 } from "../ui/battle-defeat";
 import {
   battleDefeatCoachTip, defeatEffectForTransition, defeatFlow, defeatInputFromFrames,
   defeatResumeDetail, type DefeatAction, type DefeatInput, type DefeatResult,
+  defeatOptionsReady,
 } from "./defeat-flow-logic";
 import type { TitleMode } from "./title-flow";
 

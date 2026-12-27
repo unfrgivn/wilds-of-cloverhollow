@@ -4,29 +4,26 @@ import { settle, tickWool, woolOf } from "../wool/frame.js";
 import type { ArenaView } from "../scene/story-arena.js";
 import type { ActionFrame, Area, NpcLifeSnapshot, Point, State, World } from "../core";
 import { cutsceneView } from "../core";
-import { isReducedMotionActive } from "../platform/reduced-motion";
-import { interpolatePoint } from "../render/camera";
-import type { RestSpot } from "../render/companions";
-import { scenicBenchZoom } from "../render/micro-delights-scenic";
-import { computeCutsceneBurstParticles, computeLetterboxHeight } from "../render/cutscene-math";
-import { fadeAlpha } from "../render/fade";
-import { NpcLifeController } from "../render/npc-life";
-import { computeOverworldHealBurst, type HealBurstKind } from "../render/overworld-heal-vfx";
-import {
-  computePlaygroundEntityOverrides, resolvePlaygroundVista,
-} from "../render/playground-math";
-import { createVfxTextures } from "../render/vfx-textures";
+import type { RestSpot } from "../core/rest";
+import { computeCutsceneBurstParticles, computeLetterboxHeight } from "../motion/cutscene";
+import { fadeAlpha } from "../motion/fade";
+import { computeOverworldHealBurst, type HealBurstKind } from "../motion/heal-burst";
+import { NpcLifeController } from "../motion/npc-life";
+import { buildNpcLifeRenderInfo } from "../motion/npc-life-info";
 import {
   isOverworldClear, resolveActivePetReaction, resolveActiveRestSpot,
-} from "../render/view-projections";
-import type { GameViewLike } from "../shell/surface";
+} from "../motion/overworld";
+import { computePlaygroundEntityOverrides, resolvePlaygroundVista } from "../motion/playground";
+import { interpolatePoint } from "../motion/pose";
+import { scenicBenchZoom } from "../motion/scenic-rest";
+import { isReducedMotionActive } from "../platform/reduced-motion";
+import type { GameView } from "../shell/surface";
 import type { ArenaBridge } from "./arena-bridge";
 import { createBalloon } from "./balloon";
 import { createSceneCache, type AreaScene } from "./area-scene";
 import { createButterfly } from "./delights";
 import type { Guide } from "./guide";
 import { createHop } from "./hop";
-import { createPortraitSheets } from "./portrait-sheets";
 import { createProjector } from "./projector";
 import { buildRenderInfo } from "./render-info";
 import { chatterOnScreen, noticesOnScreen, promptOnScreen } from "./screen-marks";
@@ -40,7 +37,7 @@ export type ViewHost = {
   onArena: (view: ArenaView | null, state: State) => void;
   guide: Guide;
 };
-export type ThreeView = GameViewLike & {
+export type ThreeView = GameView & {
   active: () => AreaScene | null;
   /** Fae hops when the action key has nothing else to do. It is only for show. */
   hop: (input: ActionFrame, state: State) => void;
@@ -49,10 +46,10 @@ export type ThreeView = GameViewLike & {
 /** Draws the campaign in 3D behind the shell's unchanged DOM interface. */
 export function createThreeView(world: World, host: ViewHost): ThreeView {
   const { camera, overlay, rig, arena } = host;
-  const scenes = createSceneCache(world, host.renderer); const sheets = createPortraitSheets(world);
+  const scenes = createSceneCache(world, host.renderer);
   const projector = createProjector(camera); const balloon = createBalloon(world, camera);
-  const npcLife = new NpcLifeController(world, createVfxTextures());
-  let live: AreaScene | null = null; let photoMode = false; let heatmap = false;
+  const npcLife = new NpcLifeController(world);
+  let live: AreaScene | null = null; let photoMode = false;
   let pet: { id: string; startTick: number } | null = null;
   let rest: { spot: RestSpot; startTick: number } | null = null;
   let hop: { npcId: string; startTick: number } | null = null;
@@ -102,7 +99,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const player = previous === undefined
       ? state.player : interpolatePoint(previous.player, state.player, alpha);
     const resting = activeRest(state);
-    npcLife.update(state, !reducedMotion, reducedMotion);
+    npcLife.update(state, reducedMotion);
     scene.update({
       state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(),
       rides: computePlaygroundEntityOverrides(scene.area, state, reducedMotion),
@@ -142,7 +139,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   };
 
   const view: ThreeView = {
-    active: () => live, ready: sheets.ready,
+    active: () => live,
     hop: (input, state) => {
       if (!input.confirm || state.previousInput.confirm) return;
       if (live === null || rest !== null || !isOverworldClear(state)) return;
@@ -150,15 +147,13 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
         jump.start();
       }
     },
-    setArea: async (area) => {
-      await sheets.enter(area);
+    setArea: async (areaId) => {
+      const area = world.areas[areaId];
+      if (area === undefined) return;
       const scene = scenes.open(area);
       if (live !== scene) { host.renderer.compile(scene.stage.scene, camera); live = scene; }
       view.resetCamera();
     },
-    prefetch: (area) => sheets.prefetch(area),
-    // The surface follows the window itself; projections always read the live camera.
-    resize: () => {},
     triggerPet: (id, tick) => { pet = { id, startTick: tick }; },
     setResting: (spot, tick) => { rest = spot === null ? null : { spot, startTick: tick }; },
     isResting: () => rest !== null,
@@ -175,16 +170,14 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       rig.reset(); npcLife.clear(); settle(); jump.reset(); pull = { x: 0, y: 0 }; zoom = 1;
       pet = rest = hop = burst = null;
     },
-    setPreviewDialogueTags: () => {}, invalidateBackdrop: () => {},
     loadedAreaId: () => live?.area.id ?? "",
-    ensureCritterAtlas: (id) => sheets.critter(id),
-    setPhotoMode: (on) => { photoMode = on; }, isPhotoMode: () => photoMode,
+    setPhotoMode: (on) => { photoMode = on; },
     triggerDarkReveal: () => { revealAt = performance.now(); },
     clearDarkReveal: () => { revealAt = null; },
     summonGuidingButterfly: butterfly.summon, clearGuidingButterfly: butterfly.clear,
     isGuidingButterflyActive: butterfly.isActive,
-    render: (state, _width, height, _resolution, frame) => {
-      const now = performance.now(); const { paused = false, alpha = 1 } = frame ?? {};
+    render: (state, height, { paused, alpha, previousState: before }) => {
+      const now = performance.now();
       const passed = paused ? (state.tick - lastTick) / 60 : Math.min(0.08, (now - lastMs) / 1000);
       const dt = Math.max(0, passed); // paused, only stepped ticks pass
       lastMs = now; clock += dt; tickWool(clock); lastTick = state.tick;
@@ -206,24 +199,19 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
         return;
       }
       host.onArena(null, state);
-      const before = frame?.previousState;
-      drawOverworld(live, state, before?.area === state.area ? before : undefined, alpha, dt);
+      drawOverworld(live, state, before.area === state.area ? before : undefined, alpha, dt);
     },
-    sceneTransform: () => ({ offsetX: 0, offsetY: 0, scale: 1 }),
     playerScreenPoint: (state) => {
       const area = areaOf(state);
       return area === undefined || live === null ? null : projector.toScreen(area, state.player);
     },
     screenToWorldPoint: (client) =>
       live === null ? null : projector.toGround(live.area, client),
-    // The debug heatmap is drawn over the painted 2D ground; here it is only a flag.
-    setNavHeatmap: (visible) => { heatmap = visible ?? !heatmap; return heatmap; },
-    isNavHeatmapVisible: () => heatmap, setNavOverlayData: () => {},
     promptView: (state, touch) => promptOnScreen(world, state, projector,
       touch ?? document.documentElement.dataset.touch === "on", rest !== null,
       live?.stage.marks),
-    npcLifeInfo: () => (life() === null ? null : npcLife.renderInfo()),
-    npcChatterScreen: (state, _width, _height, suppress) =>
+    npcLifeInfo: () => (life() === null ? null : buildNpcLifeRenderInfo(life())),
+    npcChatterScreen: (state, suppress) =>
       chatterOnScreen(world, state, projector, life()?.chatter ?? null, suppress,
         view.promptView(state)),
     placeDialogue: (box, line, state) => balloon.place(box, line, state, live),
@@ -231,12 +219,12 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     // The arena has no timing checks, so nothing anchors to a battle portrait.
     battleCheckGeometry: () => null, battleFeelingAnchor: () => null,
     renderInfo: (state) => buildRenderInfo({
-      world, state, loadedArea: view.loadedAreaId(), sheets: sheets.loaded(), photoMode,
+      world, state, loadedArea: view.loadedAreaId(), photoMode,
       prompt: view.promptView(state), marks: view.noticeMarks(state), npcLife: life(),
       actors: live?.actors.info() ?? null, petting: activePet(state)?.id ?? null,
       resting: activeRest(state)?.spot.id ?? null, glows: live?.lantern.glows() ?? [],
       wayfinder: butterfly.info(), letterboxPx: bars, delights: live?.delights.info() ?? null,
-      zoom, hopNpc: hop?.npcId ?? null,
+      zoom, hopNpc: hop?.npcId ?? null, cutscene: cutsceneView(state),
       burst: { active: burst !== null, kind: burst?.kind ?? null, particles: burstCount },
     }),
   };

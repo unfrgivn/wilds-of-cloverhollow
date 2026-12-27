@@ -4,7 +4,6 @@
   "land": "bay",
   "width": 1650,
   "height": 1100,
-  "ground": "kelp-cove",
   "ambient": [
     {
       "id": "kelp-cove-blue-islets",

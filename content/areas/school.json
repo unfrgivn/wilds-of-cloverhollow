@@ -3,7 +3,6 @@
   "name": "School hallway",
   "width": 1400,
   "height": 900,
-  "ground": "school",
   "walkable": [
     [
       45,

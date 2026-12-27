@@ -14,6 +14,11 @@ export type DefeatInput = {
 };
 export type DefeatAction = DefeatChoiceId | null;
 
+/** The rest screen's buttons wait for the fall to finish, or barely at all when motion is off. */
+export function defeatOptionsReady(phaseTicks: number, reducedMotion: boolean): boolean {
+  return phaseTicks >= (reducedMotion ? 18 : 112);
+}
+
 export type DefeatResult = {
   selected: DefeatChoiceId;
   action: DefeatAction;

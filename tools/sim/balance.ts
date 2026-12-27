@@ -9,7 +9,7 @@ import {
 import { levelForXp, statsForCommand } from "../../src/core/levels";
 import { loadContent } from "../../src/content/load";
 import { parseScript } from "../../src/content/script";
-import { auditBattleEnvelopes } from "../audit-elevation";
+import { auditBattleEnvelopes } from "./envelopes";
 import { runE7FormationSim } from "./formations";
 
 // Replay the careful-player routes used by the story, then compare the Fae

@@ -2,7 +2,6 @@
   "id": "bedroom",
   "width": 1050,
   "height": 700,
-  "ground": "bedroom",
   "walkable": [
     [
       210,

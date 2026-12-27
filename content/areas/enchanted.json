@@ -2,7 +2,6 @@
   "id": "enchanted",
   "name": "The Enchanted Forest",
   "land": "enchanted",
-  "ground": "enchanted",
   "ambient": [
     {
       "id": "pink-glade",
@@ -588,7 +587,6 @@
       "flip": true
     }
   ],
-  "atlases": [],
   "spawns": {
     "mist": {
       "x": 300,

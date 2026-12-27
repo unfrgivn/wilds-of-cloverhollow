@@ -4,7 +4,6 @@
   "land": "bay",
   "width": 1650,
   "height": 1050,
-  "ground": "tidal-market",
   "ambient": [
     {
       "id": "tidal-market-blue-pier",

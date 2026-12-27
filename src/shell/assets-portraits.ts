@@ -1,5 +1,4 @@
-import { Assets, type Spritesheet } from "pixi.js";
-import { CLUBHOUSE_VISITORS, type Area, type World } from "../core";
+import type { World } from "../core";
 import { assetUrl } from "../platform/assets";
 import {
   atlasImage, atlasImagePath, parseAtlasJson, type AtlasImage, type AtlasJson,
@@ -29,8 +28,6 @@ export type AtlasPortraitStore = {
   badgeArt: (frameName: string) => AtlasImage | null;
   toyArt: (frameName: string) => AtlasImage | null;
   checkV2Art: (frameName: string) => AtlasImage | null;
-  seedCoreSheets: () => void;
-  cacheAreaNpcPortraits: (area: Area) => void;
   preloadCoreAtlasMeta: () => Promise<void>;
   warmBootBattleAtlases: () => Promise<void>;
 };
@@ -99,13 +96,12 @@ export function createAtlasPortraitStore(
   };
 
   const decodeAtlasImage = async (file: string): Promise<void> => {
-    const cached = atlasJsonCache.get(file) ?? Assets.get<Spritesheet | undefined>(file)?.data;
-    const data = cached ?? await ensureAtlasMeta(file);
+    const data = await ensureAtlasMeta(file);
     await decodeOnce(atlasImagePath(file, data));
   };
 
   const atlasFrame = (file: string, frameName: string): AtlasImage | null => {
-    const data = atlasJsonCache.get(file) ?? Assets.get<Spritesheet | undefined>(file)?.data;
+    const data = atlasJsonCache.get(file);
     return data === undefined
       ? null
       : atlasImage(data, assetUrl(atlasImagePath(file, data)), frameName);
@@ -120,8 +116,7 @@ export function createAtlasPortraitStore(
     source: ReturnType<typeof speakerPortraitSource>,
   ): AtlasImage | null => {
     if (source === null) return null;
-    const data =
-      atlasJsonCache.get(source.atlas) ?? Assets.get<Spritesheet | undefined>(source.atlas)?.data;
+    const data = atlasJsonCache.get(source.atlas);
     if (data === undefined) {
       void ensureAtlasMeta(source.atlas)
         .then((loaded) => decodeOnce(atlasImagePath(source.atlas, loaded)))
@@ -152,54 +147,25 @@ export function createAtlasPortraitStore(
   const fishArt = (frameName: string): AtlasImage | null => atlasFrame(FISH_ATLAS, frameName);
   const badgeArt = (frameName: string): AtlasImage | null => atlasFrame(BADGES_ATLAS, frameName);
 
-  const toyArt = (frameName: string): AtlasImage | null => {
-    const atlas = world.battle.toyAtlas;
-    const sheet = Assets.get<Spritesheet | undefined>(atlas);
-    const rect = sheet?.data.frames[frameName]?.frame;
-    const size = sheet?.data.meta.size;
-    if (sheet === undefined || rect === undefined || size === undefined) return null;
-    return {
-      src: assetUrl(atlasImagePath(atlas, sheet.data)),
-      frame: { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
-      atlas: { w: size.w, h: size.h },
-    };
-  };
+  const toyArt = (frameName: string): AtlasImage | null =>
+    atlasFrame(world.battle.toyAtlas, frameName);
 
   const checkV2Art = (frameName: string): AtlasImage | null =>
     atlasFrame(BATTLE_CHECKS_V2_ATLAS, frameName);
 
-  const seedCoreSheets = (): void => {
-    const faeSheet = Assets.get<Spritesheet | undefined>("fae-sheet");
-    if (faeSheet !== undefined) atlasJsonCache.set(FAE_ATLAS, faeSheet.data);
-    for (const [id, member] of Object.entries(world.party)) {
-      const sheet = Assets.get<Spritesheet | undefined>(`${id}-sheet`);
-      if (sheet !== undefined) atlasJsonCache.set(member.atlas, sheet.data);
-    }
-  };
-
-  const cacheAreaNpcPortraits = (area: Area): void => {
-    const ids = area.npcs.map((npc) => npc.id);
-    if (area.id === "clubhouse") {
-      for (const visitor of CLUBHOUSE_VISITORS) ids.push(visitor.id);
-    }
-    for (const id of ids) {
-      const character = world.characters[id];
-      if (character === undefined || atlasJsonCache.has(character.atlas)) continue;
-      const sheet = Assets.get<Spritesheet | undefined>(`${id}-sheet`);
-      if (sheet !== undefined) atlasJsonCache.set(character.atlas, sheet.data);
-    }
-  };
-
   const preloadCoreAtlasMeta = async (): Promise<void> => {
-    const critterJsonFiles = [
-      ...new Set(Object.values(world.critters).map((critter) => critter.atlas)),
-    ];
+    const castJsonFiles = new Set([
+      FAE_ATLAS,
+      world.battle.toyAtlas,
+      ...Object.values(world.party).map((member) => member.atlas),
+      ...Object.values(world.critters).map((critter) => critter.atlas),
+    ]);
     await Promise.all([
       ...PORTRAIT_ATLASES.map((atlas) => ensureAtlasMeta(atlas)),
       ensureAtlasMeta(world.arcade.atlas),
       ensureAtlasMeta(BATTLE_CHECKS_V2_ATLAS),
       ensureAtlasMeta(BADGES_ATLAS),
-      ...critterJsonFiles.map((file) => ensureAtlasMeta(file)),
+      ...[...castJsonFiles].map((file) => ensureAtlasMeta(file)),
     ]);
   };
 
@@ -213,7 +179,7 @@ export function createAtlasPortraitStore(
 
   return {
     decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art, seedCoreSheets,
-    cacheAreaNpcPortraits, preloadCoreAtlasMeta, warmBootBattleAtlases,
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art,
+    preloadCoreAtlasMeta, warmBootBattleAtlases,
   };
 }

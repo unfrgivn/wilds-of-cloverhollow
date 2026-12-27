@@ -3,8 +3,7 @@ import {
   type Object3D,
 } from "three";
 import { activeBlessingEffects, type Area, type Point, type State, type World } from "../core";
-import { computeGlowTransform } from "../render/overworld-render";
-import { computeLanternVisuals } from "../render/view-projections";
+import { computeGlowTransform, computeLanternVisuals } from "../motion/lantern";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 
 type OnStage = (x: number, y: number) => { x: number; z: number };

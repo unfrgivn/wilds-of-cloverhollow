@@ -4,7 +4,6 @@
   "land": "bay",
   "width": 1300,
   "height": 900,
-  "ground": "grotto-heart",
   "ambient": [
     {
       "id": "grotto-heart-light-basin",

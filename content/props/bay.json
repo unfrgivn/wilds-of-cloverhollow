@@ -1,9 +1,4 @@
 {
-  "atlases": [
-    "assets/areas/bay/props-0.json",
-    "assets/areas/bay/props-1.json",
-    "assets/areas/trail/props-0.json"
-  ],
   "props": {
     "dock-rail-south": {
       "canopy": false,

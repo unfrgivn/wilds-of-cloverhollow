@@ -386,6 +386,9 @@
 :root[data-view="3d"] .discovery-ribbon-star { color: #ffc93d; }
 :root[data-view="3d"] .discovery-medallion { border: 0; background: var(--disc-tint); box-shadow: none; }
 :root[data-view="3d"] .discovery-dismiss-btn { border: 0; background: var(--pop-red); box-shadow: 0 4px 0 #2b1b3d57; color: #fff; }
+:root[data-view="3d"] .sticker-ui.travel-overlay { background: var(--pop-plum); }
+/* Cartoon faces stay in the journal. */
+:root[data-view="3d"] .travel-party-strip { display: none; }
 :root[data-view="3d"] .travel-card { border: 0; border-radius: 0; background: var(--pop-paper); box-shadow: var(--sticker-shadow); }
 :root[data-view="3d"] .travel-caption { font: 400 21px/1.15 var(--pop-title); }
 :root[data-view="3d"] :is(.travel-badge, .travel-weather-pill) { border: 0; border-radius: 2px; background: var(--pop-plum); color: #fff; }
@@ -394,4 +397,17 @@
 
 /* ---- Credits: the last page is centred, whatever the touch buttons would need ---- */
 :root[data-view="3d"] .credits-screen { padding-inline: 24px; background: var(--pop-paper); }
+:root[data-view="3d"] .credits-title {
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: var(--pop-red);
+  box-shadow: none;
+  color: #fff;
+  font-weight: 400;
+  clip-path: polygon(0 10%, 100% 0, 98% 92%, 2% 100%);
+}
+:root[data-view="3d"] .credits-postcard { border: 0; border-radius: 2px; background: #fff; }
+:root[data-view="3d"] .credits-postcard:not(:focus-visible) { outline: 0; }
+:root[data-view="3d"] .credits-thanks { border: 0; outline: 0; background: none; box-shadow: none; }
 :root[data-view="3d"] .credits-summary { font-size: 15px; }

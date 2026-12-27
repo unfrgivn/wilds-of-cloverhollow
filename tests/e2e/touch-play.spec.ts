@@ -123,6 +123,62 @@ for (const { name, width, height } of SCREENS) {
       await expect(page.locator("html")).not.toHaveAttribute("data-journal", "open");
     });
 
+    test("walking has jump, action and every tool under the right thumb", async ({ page }) => {
+      await openTitle(page);
+      await loadSave(page, "mist", { area: "mist", player: { x: 780, y: 500 }, facing: "right" });
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 90);
+      const act = page.locator('[data-press="act"]');
+      const hop = page.locator('[data-press="hop"]');
+      const lantern = page.locator(".touch-lantern"); const flute = page.locator(".touch-flute");
+      const lasso = page.locator(".touch-lasso"); const round = [act, hop, lantern, flute, lasso];
+      const circles = (await Promise.all(round.map(boxOf))).map((box) =>
+        ({ ...middle(box), r: box.width / 2 }));
+      for (const [index, a] of circles.entries()) {
+        expect(a.r * 2).toBeGreaterThanOrEqual(44);
+        expect(a.x - a.r).toBeGreaterThan(width / 2); expect(a.x + a.r).toBeLessThanOrEqual(width);
+        expect(a.y + a.r).toBeLessThanOrEqual(height);
+        for (const b of circles.slice(index + 1))
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r + 6);
+      }
+      const top = Math.min(...circles.map(({ y, r }) => y - r));
+      for (const above of [".touch-menu", ".guide", ".hud-wayfinder-touch"]) {
+        const box = await page.locator(above).boundingBox();
+        if (box !== null) expect(box.y + box.height, above).toBeLessThanOrEqual(top);
+      }
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1")
+        await page.screenshot({ path: `art/scratch/touch-tools-${width}.png` });
+
+      // Nothing is in reach but the rope's post: the action button rests and the lasso glows.
+      await expect(act).toHaveAttribute("aria-disabled", "true");
+      await expect(lasso).toHaveClass(/is-ready/); await expect(flute).not.toHaveClass(/is-ready/);
+      const height3d = (): Promise<number> =>
+        page.evaluate(() => window.__play3d?.height() ?? 0);
+      await tap(page, act); await step(page, 2); await page.waitForTimeout(80);
+      expect(await height3d()).toBe(0);
+      await tap(page, hop); await step(page, 2);
+      await expect.poll(height3d, { intervals: [16] }).toBeGreaterThan(0);
+
+      await tap(page, lantern); await step(page, 2);
+      expect((await readState(page)).lantern).toBe(true);
+      await tap(page, lasso); await step(page, 60);
+      expect((await readState(page)).puzzleArea?.pulledLevers).toContain("mist-gully-post");
+    });
+
+    test("the action button names what is near and does it", async ({ page }) => {
+      await openTitle(page);
+      await loadSave(page, "breakfast", { area: "kitchen" });
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 60);
+      const act = page.locator('[data-press="act"]');
+      await expect(act).toHaveText("Talk");
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1")
+        await page.screenshot({ path: `art/scratch/touch-talk-${width}.png` });
+      await tap(page, act); await step(page, 4);
+      await expect(page.locator(".sticker-dialogue")).toBeVisible();
+      await expect(act).toBeHidden(); await expect(page.locator('[data-press="hop"]')).toBeHidden();
+    });
+
     test("a fight can be won by touch, with every control in reach", async ({ page }) => {
       test.setTimeout(120_000);
       await besideFrog(page);

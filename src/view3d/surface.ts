@@ -1,6 +1,7 @@
 import { PCFShadowMap, PerspectiveCamera, WebGLRenderer, type Scene } from "three";
 import { createCameraRig } from "../scene/stage.js";
 import { createWoolPipeline } from "../wool/frame.js";
+import { toolsInReach, type World } from "../core";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
 import { mountArenaDeck } from "./arena-deck-hud";
@@ -51,6 +52,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
   let view: ThreeView | null = null;
+  let loaded: World | null = null;
 
   return {
     canvas, resolution: () => renderer.getPixelRatio(),
@@ -72,6 +74,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
       return copy;
     },
     createView: (world, options) => {
+      loaded = world;
       view = createThreeView(world, {
         renderer, camera, overlay, rig, arena, guide: mountGuide(root, world),
         present: (scene) => { shown = scene; },
@@ -92,7 +95,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
           camera: () => ({ yaw: rig.yaw, high: rig.high }),
           draw: () => ({ ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats() }),
           puzzles: () => current.active()?.puzzles?.info() ?? null,
-          fight: () => arena.view(),
+          fight: () => arena.view(), height: () => current.height(),
           hand: () => arena.hand(),
           sight: () => {
             const scene = current.active(); return scene === null ? null : sightOf(scene, camera);
@@ -109,7 +112,14 @@ export async function mountThreeGame(): Promise<GameSurface> {
       return view;
     },
     step: arena.step, steer: (frame, state) => {
-      const next = controls.steer(frame, state); view?.hop(next, state); return next;
+      const next = controls.steer(frame, state);
+      if (view === null || loaded === null) return next;
+      const { pad } = controls; const prompt = view.promptView(state, true);
+      const action = view.isResting() ? { label: "Get up" } : prompt.visible ? prompt : null;
+      const tapped = pad.takeAction() && action !== null;
+      pad.showAction(action); pad.showReach(toolsInReach(loaded, state));
+      const input = tapped ? { ...next, confirm: true } : next;
+      view.hop(input, state, pad.takeJump()); return input;
     }, listen: arena.listen,
     defeatTip: (world, id) => arenaTip(id === null ? undefined : world.critters[id],
       document.documentElement.dataset.touch === "on"),

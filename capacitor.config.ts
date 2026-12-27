@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.unfrgivn.cloverhollow",
   appName: "Cloverhollow",
   webDir: process.env.CLOVERHOLLOW_WEB_DIR ?? "dist",
-  backgroundColor: "#f8edcf",
+  backgroundColor: "#3b2a63",
   ios: {
     loggingBehavior: "debug",
     scrollEnabled: false,

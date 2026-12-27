@@ -3,6 +3,7 @@ import type { CameraRig } from "../scene/stage.js";
 import type { ActionFrame, State } from "../core";
 import { isOverworldClear } from "../render/view-projections";
 import type { ArenaButtons } from "./arena-bridge";
+import { mountThumbPad, type ThumbPad } from "./thumb-pad";
 
 const ORBIT_SPEED = 1.75;
 /** Share of the gap to full speed closed each tick: a few frames to start, fewer to stop. */
@@ -16,6 +17,7 @@ const MENUS = [
 
 export type CampaignControls = {
   arena: ArenaButtons;
+  pad: ThumbPad;
   steer: (frame: ActionFrame, state: State) => ActionFrame;
   setBattle: (on: boolean) => void;
   bind: (canOrbit: () => boolean) => void;
@@ -45,6 +47,7 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
     if (free) {
       rig.yaw += dt * ORBIT_SPEED * (Number(held.has("KeyQ")) - Number(held.has("KeyE")));
     }
+    pad.setRoaming(!battle && !menuOpen());
     requestAnimationFrame(turn);
   };
 
@@ -72,9 +75,10 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
   const press = (name: string, down: boolean): void => {
     if (down) { held.add(name); taps.add(name); } else held.delete(name);
   };
-  mountTouchPad(press);
+  const pad = mountThumbPad(press);
 
   return {
+    pad,
     arena: {
       attack: () => take("attack"), jump: () => take("jump"),
       special: () => take("special") || take("KeyK"),
@@ -98,30 +102,4 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
     },
     bind: (allowed) => { canOrbit = allowed; requestAnimationFrame(turn); },
   };
-}
-
-/**
- * Thumb buttons for touch screens. CSS shows the arena set in battle and the camera set outside.
- */
-function mountTouchPad(press: (name: string, down: boolean) => void): void {
-  const pad = document.createElement("div"); pad.className = "play-pad";
-  for (const [name, label, group] of [
-    ["attack", "Attack", "arena"], ["special", "Special", "arena"], ["jump", "Jump", "arena"],
-    ["KeyQ", "⟲", "camera"], ["KeyE", "⟳", "camera"],
-  ] as const) {
-    const button = document.createElement("button");
-    button.type = "button"; button.className = `play-pad-button play-pad-${group}`;
-    button.dataset.press = name; button.textContent = label;
-    button.setAttribute("aria-label",
-      name === "KeyQ" ? "Turn camera left" : name === "KeyE" ? "Turn camera right" : label);
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault(); press(name, true);
-      try { button.setPointerCapture(event.pointerId); } catch { /* The pointer already left. */ }
-    });
-    for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      button.addEventListener(end, () => press(name, false));
-    }
-    pad.append(button);
-  }
-  document.body.append(pad);
 }

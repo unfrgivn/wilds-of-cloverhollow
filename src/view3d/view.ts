@@ -42,8 +42,9 @@ export type ViewHost = {
 };
 export type ThreeView = GameViewLike & {
   active: () => AreaScene | null;
-  /** Fae hops when the action key has nothing else to do. It is only for show. */
-  hop: (input: ActionFrame, state: State) => void;
+  /** Fae hops on `leap`, or when the action key has nothing else to do. It is only for show. */
+  hop: (input: ActionFrame, state: State, leap: boolean) => void;
+  height: () => number;
 };
 
 /** Draws the campaign in 3D behind the shell's unchanged DOM interface. */
@@ -142,13 +143,12 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   };
 
   const view: ThreeView = {
-    active: () => live, ready: sheets.ready,
-    hop: (input, state) => {
-      if (!input.confirm || state.previousInput.confirm) return;
+    active: () => live, ready: sheets.ready, height: () => jump.height().y,
+    hop: (input, state, leap) => {
+      if (!leap && (!input.confirm || state.previousInput.confirm)) return;
       if (live === null || rest !== null || !isOverworldClear(state)) return;
-      if (state.playground?.active === undefined && !view.promptView(state).visible) {
-        jump.start();
-      }
+      if (state.playground?.active !== undefined) return;
+      if (leap || !view.promptView(state, true).visible) jump.start();
     },
     setArea: async (area) => {
       await sheets.enter(area);
@@ -192,8 +192,9 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       if (reveal === 0) revealAt = null;
       const door = fadeAlpha(state.transition, world.tunables.doorFadeTicks);
       const loading = live?.area.id !== state.area;
-      overlay.fade(loading ? 1 : Math.max(door, reveal),
-        reveal > door || state.transition?.tone === "dark");
+      overlay.cover({ alpha: loading ? 1 : Math.max(door, reveal), waiting: loading,
+        dark: reveal > door || state.transition?.tone === "dark",
+        leaving: state.transition?.phase === "in", reducedMotion: isReducedMotionActive() });
       const scene = cutsceneView(state);
       bars = computeLetterboxHeight(scene, height, isReducedMotionActive());
       overlay.cutscene(bars, scene?.skipProgress ?? 0);

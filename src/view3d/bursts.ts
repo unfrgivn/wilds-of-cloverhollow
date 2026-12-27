@@ -27,14 +27,15 @@ export function sparkleTexture(): CanvasTexture {
 }
 
 const glyphs = new Map<string, CanvasTexture>();
-/** A storybook speech bubble holding one glyph, for emotes. */
+/** A disc of cut paper holding one glyph, for emotes. */
 export function glyphTexture(glyph: string, ink: string): CanvasTexture {
   const key = `${glyph}${ink}`;
   const found = glyphs.get(key);
   if (found !== undefined) return found;
   const texture = painted((brush) => {
-    brush.fillStyle = "#fffaf0"; brush.strokeStyle = "#47321f"; brush.lineWidth = 3;
-    brush.beginPath(); brush.arc(0, -3, 25, 0, Math.PI * 2); brush.fill(); brush.stroke();
+    for (const [paint, y] of [["#2b1b3d57", 1], ["#fffaf0", -3]] as const) {
+      brush.fillStyle = paint; brush.beginPath(); brush.arc(0, y, 26, 0, Math.PI * 2); brush.fill();
+    }
     brush.fillStyle = ink; brush.font = "800 34px Nunito, 'Trebuchet MS', sans-serif";
     brush.textAlign = "center"; brush.textBaseline = "middle"; brush.fillText(glyph, 0, -1);
   });

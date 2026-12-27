@@ -1,0 +1,44 @@
+{
+  "asset": "App icon, launch picture, boot loader clover, five travel cards and the ending postcard, in wool",
+  "date": "2026-12-27",
+  "model": "none: modelled in code with the game's own wool kit (wool/knit.js, wool/dolls.js, wool/sets.js) and photographed in Chrome",
+  "calls": 0,
+  "replaces": [
+    "art/recipes/travel-vignettes.json",
+    "art/recipes/ending-postcard.json",
+    "tools/art/build-brand-icons.ts"
+  ],
+  "references": [
+    "art/review/wool-title.jpg",
+    "art/review/wool-game-plaza.jpg"
+  ],
+  "method": [
+    "emblem.js sews the clover and the knitted icon ground, photographed by tools/art/wool-arcade/studio.js.",
+    "places.js builds each journey and the walk to school as a set, drawn by the game's own lens (wool/frame.js). The ending borrows the lens's morning light.",
+    "bake.ts shoots at twice the size, scales the whole picture down once and encodes it. The icon and launch pictures are written without alpha.",
+    "The clover is 17% of the launch picture's side; index.html and classic.html use 17vmax so the page picks up where iOS leaves off."
+  ],
+  "outputs": {
+    "app": [
+      "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "ios/App/App/Assets.xcassets/Splash.imageset/splash.png"
+    ],
+    "page": [
+      "public/icons/icon-512.png",
+      "public/icons/apple-touch-icon.png",
+      "public/icons/favicon.png",
+      "public/assets/ui/boot/clover.webp"
+    ],
+    "cards": [
+      "public/assets/travel/*.webp",
+      "public/assets/ending/morning-postcard.webp"
+    ],
+    "rebuild": "bun tools/art/wool-brand/bake.ts [icon|launch|place ...] [--try]"
+  },
+  "review": [
+    "art/review/wool-app-icon.jpg",
+    "art/review/wool-travel-cards.jpg",
+    "art/review/wool-brand-before-after.jpg",
+    "art/review/wool-door-paper.jpg"
+  ]
+}

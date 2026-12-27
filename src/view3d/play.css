@@ -193,12 +193,11 @@
   width: 84px;
   height: 84px;
 }
-/* Over any name tag that drifts this way, so it never looks half a button. */
+/* At the foot of the screen beside the stick, under the world's prompts and pets. */
 .play-pad-camera { width: 50px; height: 50px; padding: 0; z-index: 60; }
-.play-pad-button[data-press="KeyQ"] { left: calc(20px + env(safe-area-inset-left)); }
-/* At the two shoulders of the stick, so a thumb can't hit one for the other. */
-.play-pad-button[data-press="KeyE"] { left: calc(102px + env(safe-area-inset-left)); }
-.play-pad-camera { bottom: calc(154px + env(safe-area-inset-bottom)); }
+.play-pad-button[data-press="KeyQ"] { left: calc(152px + env(safe-area-inset-left)); }
+.play-pad-button[data-press="KeyE"] { left: calc(214px + env(safe-area-inset-left)); }
+.play-pad-camera { bottom: calc(18px + env(safe-area-inset-bottom)); }
 :root[data-orbit="on"] .play-pad-camera { display: grid; place-items: center; }
 
 /* Tools fan out around the action button. Each keeps its own place, earned or not yet. */
@@ -252,3 +251,18 @@
   [data-credits], [data-discovery="open"], [data-qa-console]) .guide { display: none; }
 /* Rewards land in the same corner. */
 :root[data-shown*="-toast"] .guide { visibility: hidden; }
+
+/* A short screen's fight gives the fighters the room: smaller thumb buttons and stick, all
+   still far over the 44pt a finger needs, and cards down at the very foot. */
+@media (max-height: 400px) {
+  :root[data-arena="on"] .play-pad-button[data-press="attack"] { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); width: 88px; height: 88px; }
+  :root[data-arena="on"] .play-pad-button[data-press="special"] { right: calc(108px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); width: 70px; height: 70px; font-size: 14px; }
+  :root[data-arena="on"] .play-pad-button[data-press="jump"] { right: calc(20px + env(safe-area-inset-right)); bottom: calc(108px + env(safe-area-inset-bottom)); width: 70px; height: 70px; font-size: 16px; }
+  :root[data-view="3d"][data-arena="on"] .touch-lasso { --fan-right: 27px; --fan-bottom: 188px; }
+  :root[data-view="3d"][data-arena="on"] .touch-stick { left: calc(12px + var(--safe-left)); bottom: calc(12px + var(--safe-bottom)); scale: 0.82; transform-origin: 0 100%; }
+  :root[data-arena="on"][data-touch="on"] { --deck-bottom: calc(5px + env(safe-area-inset-bottom)); --deck-left: calc(112px + env(safe-area-inset-left)); --deck-right: calc(188px + env(safe-area-inset-right)); }
+}
+/* A small phone's Jump sits low and small, under where the world's signs pass. */
+@media (max-height: 400px) {
+  :root[data-view="3d"][data-touch="on"] .play-pad-button[data-press="hop"] { width: 66px; height: 66px; bottom: calc(127px + env(safe-area-inset-bottom)); }
+}

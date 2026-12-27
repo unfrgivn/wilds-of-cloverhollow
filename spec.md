@@ -200,7 +200,11 @@ the arena.
 (`src/motion/frame-fit.ts`, `src/view3d/arena-safe.ts`) until Fae, the critter, the
 party and every warning ring are under the banner, above the cards and out from
 under the hearts and thumb controls; it only shrinks as far as it must, and leaves
-combat rules alone. The card a hint speaks of is the one that bobs. On short touch
+combat rules alone. Fighters are drawn large, each friend at least about a quarter of
+the screen high (Maddie, a small dog, about a fifth), and a friend running out for a
+move does not pump the zoom. To allow that, Fae's room to walk in a fight is an oval
+around the critter, 5 units to each side, 3.5 behind and 2.4 toward the camera. It is
+still wide enough to leave any ring. The card a hint speaks of is the one that bobs. On short touch
 screens the hearts and song stay in the top-left corner, the banner runs between
 them and the buttons, and in a fight the lasso stacks over Jump. When nothing is in
 reach, the Action button rests as a stitched patch with a paw. Button and card

@@ -21020,3 +21020,15 @@ Sound follow-ups from Milestone 37:
 - Fight rules and balance are unchanged.
 - Evidence: `frame-fit.test.ts`, geometry checks in `arena-moves.spec.ts` and
   `touch-play.spec.ts` at four screen sizes, and `art/review/polish-675-*.jpg`.
+
+Follow-up pass, after review of the sheets:
+- Fighters are larger at every size. Fae's movement in a fight is now a smaller oval
+  (a movement limit, not a rule or balance change).
+- Readability: bigger card and Together text, a cream ring on the taught card, a
+  higher contrast boss name, counters on a soft card.
+- Controls: turn buttons moved beside the stick, orbit and lasso icons redrawn, a
+  rounder flute, a light rim on every round button, a lower Jump on small phones.
+- Scenery: the bay pennant, a pass lamp post, pass exit posts and Professor Pebble
+  moved so nothing crosses a talking spot or steals its prompt.
+- Assumption: the walking stick can still overlap signs and pets at the foot of the
+  screen, as it must sit somewhere.

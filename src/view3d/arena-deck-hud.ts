@@ -203,7 +203,8 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
         hidden: touch || kit.lasso === null, title: "Lasso", detail: "pop a ring",
         key: touch ? "" : "R", ready: 1, off: state.lassoUsed,
       });
-      stars.hidden = kit.together === null || (fight.sparkle === 0 && kit.feelings.length === 0);
+      // Nothing to count yet means nothing on the screen.
+      stars.hidden = kit.together === null || fight.sparkle === 0;
       pips.forEach((pip, index) => pip.classList.toggle("is-lit", index < fight.sparkle));
       stars.setAttribute("aria-label", `${fight.sparkle} of 3 Together sparkles`);
       feeling.hidden = state.feeling === null;

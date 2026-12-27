@@ -179,6 +179,14 @@ async function dangerStaysInView(
   expect(marks.rings.length).toBeGreaterThan(0);
   // A few points of slack for the outline's rounding.
   const x = 3 / screen.width; const y = 3 / screen.height;
+  // Everybody is whole on screen, Maddie included.
+  expect(marks.party.map((member) => member.id)).toContain("maddie");
+  for (const member of marks.party) {
+    expect(member.left, member.id).toBeGreaterThanOrEqual(-x);
+    expect(member.right, member.id).toBeLessThanOrEqual(1 + x);
+    expect(member.top, member.id).toBeGreaterThanOrEqual(-y);
+    expect(member.bottom, member.id).toBeLessThanOrEqual(1 + y);
+  }
   for (const ring of marks.rings) {
     expect(ring.left).toBeGreaterThanOrEqual(-x);
     expect(ring.right).toBeLessThanOrEqual(1 + x);
@@ -232,10 +240,21 @@ for (const { width, height } of [
         }
       }
 
+      // Big enough to read on a phone: kids about a quarter of the screen, Maddie is a small dog.
+      for (const { id, top, bottom } of (await fight(page))!.marks.party)
+        expect(bottom - top, id).toBeGreaterThanOrEqual(id === "maddie" ? 0.18 : 0.23);
+
       await hold(pad("attack"), "pointerdown");
       await dangerStaysInView(page, { width, height });
+      const zooms = [(await fight(page))!.marks.zoom];
       await tap(page, cards[1]!);
       expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
+      // A friend running out and back does not pump the camera.
+      for (let i = 0; i < 12; i += 1) {
+        await step(page, 5);
+        zooms.push((await fight(page))!.marks.zoom);
+      }
+      expect(Math.max(...zooms) - Math.min(...zooms), zooms.join(" ")).toBeLessThan(0.1);
       await tap(page, cards[0]!);
       expect((await hand(page))!.song).toBe(1);
       for (let i = 0; i < 100 && (await fight(page))!.charge < 1; i += 1) await step(page, 10);

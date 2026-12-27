@@ -124,8 +124,9 @@ function pathExit(scene, b, area, frame, plan, name, {height, deck, ground, at})
   const {c, nx, nz, ax, az, span, walk} = frame, south = nz > .5, tall = south ? 1.05 : 2.2;
   if (ground) path(b, frame, plan.look, height, deck);
   const people = area.npcs.map(n => n.point);
-  // The camera looks from the south, so neither side may stand in front of anyone.
-  const hides = (x, z, p) => z > p.z && z - p.z < 5 && Math.abs(x - p.x) < 1.6;
+  // The camera looks from the south, so neither side may stand in front of anyone, or of
+  // where Fae stands beside them to talk.
+  const hides = (x, z, p) => z > p.z && z - p.z < 5 && Math.abs(x - p.x) < 3;
   const free = (x, z) => !inside(walk, x, z) && people.every(q => {
     const p = frame.spot(q);
     return Math.hypot(x - p.x, z - p.z) > .9 && !hides(x, z, p);
@@ -138,7 +139,8 @@ function pathExit(scene, b, area, frame, plan, name, {height, deck, ground, at})
       if (!pick && free(x, z) && free(x + .35, z) && free(x - .35, z) && free(x, z + .35)) pick = [x, z];
     }
     // With no room off the path, stand on it, far enough out to leave people in view.
-    const spare = [1.8, 2.8, 4].map(out => [c.x + ax * half * s + nx * out, c.z + az * half * s + nz * out]);
+    const spare = [0, 1.5, 3].flatMap(more => [1.8, 2.8, 4].map(out =>
+      [c.x + ax * (half + more) * s + nx * out, c.z + az * (half + more) * s + nz * out]));
     const [x, z] = pick ?? spare.find(([x, z]) => people.every(q => !hides(x, z, frame.spot(q)))) ?? spare[0], y = deck ? 0 : height(x, z);
     // Whichever stands on the camera's side of a side exit stays low enough to see over.
     const high = az * s > .5 ? 1.05 : tall;

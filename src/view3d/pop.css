@@ -566,3 +566,16 @@
   :root[data-view="3d"] .touch-button.is-ready { outline: 4px solid Highlight; }
   :root[data-view="3d"] .sticker-dialogue .sticker-choice { outline: 2px solid CanvasText; }
 }
+
+.arena-hud .arena-name { background: #0f5a50; color: #fff; text-shadow: 0 2px 0 #06231f; }
+@media (max-height: 400px) {
+  :root[data-view="3d"][data-touch="on"] .arena-hud .arena-song { --icon: 19px; }
+  :root[data-view="3d"] .arena-hud .arena-song .deck-sparkles { margin-top: 5px; justify-self: start; width: max-content; }
+}
+
+/* Every round button wears the same light rim. */
+:root[data-view="3d"] .play-pad-button:not([aria-disabled="true"], .play-pad-camera) { box-shadow: 0 0 0 2px #fffaf0d9, 0 5px 0 #2b1b3d80; }
+:root[data-view="3d"] .play-pad-button:not([aria-disabled="true"], .play-pad-camera):active { box-shadow: 0 0 0 2px #fffaf0d9; }
+/* The counters sit on their own soft card, readable over any foliage. */
+:root[data-view="3d"] .overworld-vitals { padding: 6px 12px 8px 8px; border-radius: 16px; background: #14122ea6; }
+:root[data-view="3d"] .overworld-vitals::before { display: none; }

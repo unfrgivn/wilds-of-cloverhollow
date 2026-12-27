@@ -209,3 +209,14 @@
 @keyframes deck-glow { 50% { transform: translateY(-5px) scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .deck-card.is-glow .deck-face { animation: none; } }
 :root[data-reduced-motion="on"] .deck-card.is-glow .deck-face { animation: none; }
+
+/* The hint's card is ringed in cream, which the red warning rings never are. */
+.deck-card.is-taught .deck-face,
+.touch-button.is-taught { outline: 4px solid #fffaf0; filter: drop-shadow(0 0 7px #ffc93d); }
+/* Small words and stars hold their own against the card and the plum. */
+.deck-song .deck-detail::before { filter: drop-shadow(0 0 1px #47321f) drop-shadow(0 1px 0 #47321f); }
+.deck-sparkle { background: #d9ccf5; }
+.deck-sparkle.is-lit { background: #ffd23d; }
+@media (min-width: 760px) and (min-height: 600px) {
+  .deck-detail { font-size: max(13px, 0.9em); }
+}

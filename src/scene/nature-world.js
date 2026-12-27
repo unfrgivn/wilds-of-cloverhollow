@@ -1606,7 +1606,7 @@ function passWorld(scene, area) {
   }
   edgeDecor(scene, model, {seed, density: .4, trees: true, pines: true, pinkEvery: 0, rockColor: 0xafb3b6});
   northBelt(scene, model, {seed: 31, pinkEvery: 0, pines: true, margin: 12});
-  for (const [lx, lz, dx, dz] of [[-6, 9.2, -.3, 1], [4.2, 9.6, .3, 1], [11.8, -5.6, .3, -1], [-12.4, -3.8, -.4, -1]]) {
+  for (const [lx, lz, dx, dz] of [[-6, 9.2, -.3, 1], [3, 9.6, .3, 1], [11.8, -5.6, .3, -1], [-12.4, -3.8, -.4, -1]]) {
     const p = findOutside(model, lx, lz, dx, dz, 1.2, .36);
     if (p) lampPost(scene, p.x, p.z, 2.7, 0x596273);
   }

@@ -5974,6 +5974,26 @@ trunks keep its two exits.
   closing them without a snapshot is a bug and throws.
 
 ## 8. Calm-down battles (v0)
+- The 3D game fights in a real-time arena; the turn rules below describe the core
+  and `classic.html`. In the arena (`src/scene/combat.js`, `src/view3d/arena-*.ts`,
+  Milestone 673):
+  - Friends are cards (keys 1 to 3). Play, Cast and Juggle are always known;
+    learned skills join at their core unlock levels, and the card holds out the
+    most useful one. Refills take 6 to 16 seconds. Friends take no damage.
+  - Fae's learned songs are chosen with L or the song chip and sung with K: one
+    star, two for Starlight Chorus and Prism Lullaby. Only Star Chorus and healing
+    songs give a heart back.
+  - Snacks and treats (key 4, Tab to change) leave the basket through the core's
+    own helpers. A carried Wake-Up Tea saves Fae from resting once a fight. Pure
+    Heart puts snacks away.
+  - Statuses are timed or counted in volleys: Sleepy, Distracted, Tangled,
+    Bubbled, Giddy and a softened volley. There is no timing test.
+  - The critter shows its feeling; the matching card or song gives a bonus. After
+    a first calmed critter, three sparkles turn K into Together!.
+  - Flute friends (F) play once or twice a fight and the lasso (R) pops one ring,
+    once. On touch both use their round tool buttons.
+  - Singing and hopping alone wins every fight. A fight lasts at least 10 seconds
+    against a critter and 30 against a boss, whatever is pressed.
 - Talk phases: a critter kind may carry `talk` (`label`, the command's name;
   `prompt`, the battle's line while Talk is the only command; `talkAt`; three
   Ink knots; and great/good/miss calm amounts) and `canRun` (default true).

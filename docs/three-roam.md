@@ -11,8 +11,9 @@ bun run dev --host 127.0.0.1 --port 5198
 
 Move with WASD or arrows. Space or Enter talks, and hops when there is nothing to
 talk to. Q/E orbit outdoors, C is the high view, Shift+Q opens the QA menu. In a
-fight hold J to sing, K spends a star on a big song (it also wins back a heart),
-and Space hops a ring. Add `?touch=1` for the thumb buttons
+fight hold J to sing, K spends a star on a big song, L picks the song, and Space
+hops a ring. Keys 1 to 3 call friends, 4 eats a snack (Tab changes it), F is the
+flute and R the lasso. Add `?touch=1` for the thumb buttons
 (`src/view3d/thumb-pad.ts`).
 
 ## Where things live
@@ -51,6 +52,13 @@ and Space hops a ring. Add `?touch=1` for the thumb buttons
   the art, because the warm light lifts them.
 - **Warning rings are red.** Keep red, coral and rust off arena floors.
 - `U.uWave.z` must rest at `1e7`. A large negative value opens every flower.
+
+A new move needs a skill in `content/skills.json` (its effect is read from the
+fields in `src/view3d/arena-moves.ts`) and, for a new `vfxStyle`, a shape and a
+moment in `src/wool/moves.js`. `combat.js` applies every effect in one place,
+`applyEffect`. The cards are pure (`arena-deck.ts`, `arena-turn.ts`), so
+`tests/unit/world/arena-balance.test.ts` can play every critter headlessly; run it
+after touching a number, and read the table it prints.
 
 A new attack pattern is a line in `VOLLEYS`. `combat.test.mjs` checks that hopping
 alone can beat every pattern, so keep rings under Fae either within one hop or a

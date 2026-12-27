@@ -63,6 +63,7 @@ export function createFishRigSvg(stage: HTMLElement, calibration: FishCalibratio
       viewBox: `${index * ROD_SLICE} 0 ${ROD_SLICE + 1} 64`, preserveAspectRatio: "none",
       y: "-30", height: "60",
     });
+    slice.setAttribute("aria-hidden", "true");
     svgElement("image", slice, {
       href: assetUrl("assets/arcade/tools/rod.webp"), width: String(ROD_SLICE * ROD_SLICES),
       height: "64",

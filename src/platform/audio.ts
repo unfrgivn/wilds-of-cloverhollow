@@ -43,7 +43,7 @@ export type AudioController = {
   toggle: () => void; muted: () => boolean;
   setLevel: (level: AudioLevel) => void; level: () => AudioLevel;
   setSoundtrack: (next: SoundtrackState, adaptive?: MusicAdaptiveState) => void;
-  setWeather: (weather: ActiveWeatherKind) => void;
+  setWeather: (weather: ActiveWeatherKind) => void; setFountain: (nearness: number) => void;
   toggleMusic: () => void; musicMuted: () => boolean;
   setMusicLevel: (level: AudioLevel) => void; musicLevel: () => AudioLevel;
   toggleAmbience: () => void; ambienceMuted: () => boolean;
@@ -221,7 +221,8 @@ export function createAudio(
     play: sfx.play, playAmbientChatter: sfx.playAmbientChatter,
     playEffect: sfx.playCompanionEffect, effects: sfx.effects, clearEffects: sfx.clearEffects,
     toggle, muted: () => muted, setLevel, level: () => level,
-    setSoundtrack, setWeather, toggleMusic, musicMuted: () => musicMuted,
+    setSoundtrack, setWeather, setFountain: (nearness) => ambiencePlayer?.setFountain(nearness),
+    toggleMusic, musicMuted: () => musicMuted,
     setMusicLevel, musicLevel: () => musicLevel,
     toggleAmbience, ambienceMuted: () => ambienceMuted,
     music: () => ({

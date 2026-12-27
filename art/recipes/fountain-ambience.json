@@ -1,0 +1,13 @@
+{
+  "description": "Soft trickle for the plaza fountain, heard only near it. A 12 s loop with spare ends; src/platform/fountain-ambience.ts loops 0.25 to 12.25 s.",
+  "clip": "small fountain",
+  "creator": "roman_cgr",
+  "license": "CC0 1.0",
+  "url": "https://freesound.org/people/roman_cgr/sounds/415027",
+  "previewUrl": "https://cdn.freesound.org/previews/415/415027_639300-hq.mp3",
+  "checked": "2026-12-27",
+  "output": "public/assets/audio/ambience/fountain.mp3",
+  "format": "mono 44.1 kHz 96 kbps MP3",
+  "gainDb": 18.4,
+  "command": "ffmpeg -i preview.mp3 -filter_complex '[0:a]aformat=channel_layouts=mono,aresample=44100,highpass=f=180,lowpass=f=3200,asplit[p][q];[p]atrim=16:28,asetpts=PTS-STARTPTS[a];[q]atrim=15:16,asetpts=PTS-STARTPTS[b];[a][b]acrossfade=d=1:c1=qsin:c2=qsin,aloop=loop=2:size=529200,atrim=11.75:24.35,asetpts=PTS-STARTPTS,volume=18.4dB,alimiter=limit=0.7:level=disabled' -map_metadata -1 -b:a 96k public/assets/audio/ambience/fountain.mp3"
+}

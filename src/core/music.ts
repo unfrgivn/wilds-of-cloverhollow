@@ -169,3 +169,17 @@ export function soundtrackFor(
   const duck = state.dialogue !== null || state.journalOpen || state.arcade !== null;
   return makeSoundtrack(track, ambience, duck);
 }
+
+const PLAZA_FOUNTAIN = { x: 885, y: 575, full: 165, silent: 380 } as const;
+
+/** How clearly Fae hears the plaza fountain: 1 beside it, fading to 0 a short walk away. */
+export function fountainNearness(
+  state: Pick<State, "area" | "player" | "battle" | "arcade" | "finale">,
+): number {
+  if (state.area !== "plaza" || state.battle !== null || state.arcade !== null ||
+    state.finale === "credits") return 0;
+  const { x, y, full, silent } = PLAZA_FOUNTAIN;
+  const away = Math.hypot(state.player.x - x, state.player.y - y);
+  const near = Math.min(1, Math.max(0, (silent - away) / (silent - full)));
+  return near * near;
+}

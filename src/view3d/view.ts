@@ -188,9 +188,8 @@ export function createThreeView(
     isGuidingButterflyActive: butterfly.isActive,
     render: (state, _width, height, _resolution, frame) => {
       const now = performance.now(); const { paused = false, alpha = 1 } = frame ?? {};
-      // Paused, only stepped ticks pass, and the camera has to see them too.
-      const dt = paused ? Math.max(0, state.tick - lastTick) / 60
-        : Math.min(0.08, Math.max(0, (now - lastMs) / 1000));
+      const passed = paused ? (state.tick - lastTick) / 60 : Math.min(0.08, (now - lastMs) / 1000);
+      const dt = Math.max(0, passed); // paused, only stepped ticks pass
       lastMs = now; clock += dt; tickWool(clock); lastTick = state.tick;
       const reveal = revealAt === null ? 0 : Math.max(0, 1 - (now - revealAt) / REVEAL_MS);
       if (reveal === 0) revealAt = null;

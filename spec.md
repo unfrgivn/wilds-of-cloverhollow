@@ -3673,7 +3673,10 @@ ios/            Capacitor iOS project (from Milestone 4).
 - The gym (Milestone 31): its double doors are in the east hall (below),
   locked until `pe_time` (knot `gym_hall`). Ms. Maple sets `pe_time` the first time Fae talks to her in the classroom
   after glimpsing the hood (`saw_hood`): story time is over. If Fae hasn't
-  heard her dragon story yet, she reads it first, in the same talk. `gym`,
+  heard her dragon story yet, she reads it first, in the same talk. Until the
+  glimpse, Ms. Maple's repeat line, Maddie's hint, and the objective marker point
+  to Rosie, then (while `hood_waiting`) to the hooded kid in the hall, and only
+  after it back to Ms. Maple. `gym`,
   "School Gym", is a 1400x900 painted cutaway in the school's style (no
   concept sheet): a honey-wood court, double doors on the
   back-left wall (trigger `door` to `east-hall.gym-doors`, a slanted band along
@@ -9459,8 +9462,8 @@ trunks keep its two exits.
   stopwatch, and where the clipboard is (somewhere up high, stuck on the hoop,
   then the lasso lent), and the kid knocking over his cart and running out
   the back door; time for PE; the locked gym doors, once Fae has tried them,
-  until PE; the kid in the purple hood running off toward the gym; story
-  time, until the glimpse; the way back to school for story time, until it
+  until PE; the kid in the purple hood running off toward the gym; Rosie's
+  sighting, while the kid waits in the hall; story time, until the glimpse; the way back to school for story time, until it
   starts; once Mr. Pip is calm, his fizzy soda from the kid in the purple hood and the
   scribbled-out Star Racer initials; before that, once the clubhouse is
   claimed, its note sending Fae to the arcade; the garden planted and the

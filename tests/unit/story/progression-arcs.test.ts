@@ -50,7 +50,9 @@ import {
 } from "../../../src/core/story-chronicle";
 import { SCENE_SPECS } from "../../../src/core/story-chronicle-specs";
 import { SCENE_SPECS as SCENE_SPECS_DIRECT } from "../../../src/core/story-chronicle-scenes";
-import { findAreaRoute, type WayfinderEdge } from "../../../src/core/wayfinder";
+import {
+  findAreaRoute, resolveWayfinderObjective, type WayfinderEdge,
+} from "../../../src/core/wayfinder";
 import { creditsConfirmAllowed } from "../../../src/shell/credits-flow";
 import { titleFlow } from "../../../src/shell/title-flow";
 import { buildCreditsView, type AtlasFrameResolver } from "../../../src/shell/view-models";
@@ -229,6 +231,30 @@ describe("chapter one replay and story pacing gates", () => {
         "story_time",
       ),
     ).toBe(true);
+
+    // Story time: every guide leads to Rosie, then the hood, then back to Ms. Maple
+    const storyTime = playKnot("teacher", {
+      facts: { calmed: { "arcade-keeper": true, principal: true } },
+    }).ink;
+    const afterDragon = playKnot("classroom_teacher", { ink: storyTime }).ink;
+    const afterRosie = playKnot("rosie", { ink: afterDragon }).ink;
+    const afterHood = playKnot("hood_glimpse", { ink: afterRosie }).ink;
+    const spoken = (ink: string): string => textOf(playKnot("classroom_teacher", { ink }));
+    expect(spoken(afterDragon)).toContain("Rosie has been waving");
+    expect(spoken(afterRosie)).toContain("out in the hall");
+    expect(inkVariable(story, playKnot("classroom_teacher", { ink: afterHood }).ink, "pe_time"))
+      .toBe(true);
+    for (const [ink, area, npc, hint] of [
+      [afterDragon, "classroom", "rosie", "Talk to Rosie"],
+      [afterRosie, "school", "hooded-kid", "Follow the kid in the purple hood"],
+      [afterHood, "classroom", "teacher", "Talk to Ms. Maple"],
+    ] as const) {
+      const at: State = { ...makeState({ area: "classroom" }), ink };
+      const target = resolveWayfinderObjective(world, at);
+      expect(target.area).toBe(area);
+      expect(target.targetPoint).toEqual(world.areas[area]?.npcs.find((n) => n.id === npc)?.point);
+      expect(resolveStoryHint(world, at).whatToDo).toContain(hint);
+    }
 
     // Act 2 -> Trail: bay_trail_open requires full Bay arc, not bluebird alone
     const birdOnly = playKnot("on_calm", { facts: { calmed: { bluebird: true } } });

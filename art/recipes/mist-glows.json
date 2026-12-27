@@ -3,7 +3,7 @@
   "date": "2026-10-17",
   "model": "gemini-3-pro-image",
   "calls": 1,
-  "source": "art/scratch/1792284829040-gemini-3-pro-image-0.png",
+  "source": "art/source/glows/bluebells-raw.png",
   "prompt": "Four separate bluebell flowers on pure black, luminous watercolor-and-ink blacklight strokes, no scene or text.",
   "processing": [
     "Crop the 2048x2048 2x2 source into four 1024x1024 quadrants.",

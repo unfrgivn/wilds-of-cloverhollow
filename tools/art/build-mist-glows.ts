@@ -4,7 +4,7 @@
 // for pixel after packing so existing frames cannot drift.
 export {};
 
-const source = "art/scratch/1792284829040-gemini-3-pro-image-0.png";
+const source = "art/source/glows/bluebells-raw.png";
 const scratch = "art/scratch/mist-glow-build";
 const oldAtlas = "public/assets/glows/glows.png";
 

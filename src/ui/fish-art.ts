@@ -1,8 +1,10 @@
 import type { FishCalibration, FishView } from "../core";
-import { setStyle } from "./dom";
+import { assetUrl } from "../platform/assets";
+import { setAttribute, setStyle } from "./dom";
 import type { FishLayout } from "./fish-layout";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const ROD_SLICES = 16, ROD_SLICE = 40; // slices of the 640 px rod picture, and one's width
 
 function svgElement<K extends keyof SVGElementTagNameMap>(
   tag: K,
@@ -19,14 +21,8 @@ export type FishRigSvg = {
   shadowGroup: SVGGElement;
   rippleNodes: readonly SVGEllipseElement[];
   rodGroup: SVGGElement;
-  rodOutline: SVGPathElement;
-  rodWood: SVGPathElement;
-  rodHighlight: SVGPathElement;
-  rodGrip: SVGPathElement;
-  rodGripHi: SVGPathElement;
+  rodSlices: readonly SVGSVGElement[];
   rodReel: SVGGElement;
-  rodRing: SVGCircleElement;
-  rodEyelet: SVGCircleElement;
   lineShadow: SVGPathElement;
   lineGlow: SVGPathElement;
   bobberGroup: SVGGElement;
@@ -48,50 +44,42 @@ export function createFishRigSvg(stage: HTMLElement, calibration: FishCalibratio
     d: "M -24 0 L -42 -11 L -38 0 L -42 11 Z", fill: "#286675",
   });
 
-  // Expanding concentric cream ripple rings.
+  // Expanding rings of cream running stitch.
   const rippleGroup = svgElement("g", svg);
   const rippleNodes: SVGEllipseElement[] = ["4.5", "3.5", "3"].map((width) =>
-    svgElement("ellipse", rippleGroup, { fill: "none", stroke: "#fffdf2", "stroke-width": width }),
+    svgElement("ellipse", rippleGroup, { fill: "none", stroke: "#fffdf2", "stroke-width": width,
+      "stroke-dasharray": "15 7", "stroke-linecap": "round" }),
   );
 
-  // Hand-crafted wooden fishing rod with cork grip, brass reel, and guide rings.
-  const rodGroup = svgElement("g", svg);
+  // A yarn-wrapped fishing rod, cut in slices so it can bend, and its felt reel.
+  const rodGroup = svgElement("g", svg, { class: "fish-rod" });
   const strokePath = (parent: SVGElement, stroke: string, width: string, opacity?: string) =>
     svgElement("path", parent, {
       fill: "none", stroke, "stroke-width": width, "stroke-linecap": "round",
       ...(opacity === undefined ? {} : { opacity }),
     });
-  const rodOutline = strokePath(rodGroup, "#5c3d2e", "21");
-  const rodWood = strokePath(rodGroup, "#d9924c", "13");
-  const rodHighlight = strokePath(rodGroup, "#f8d49a", "4");
-  const rodGrip = strokePath(rodGroup, "#7a4e32", "24");
-  const rodGripHi = strokePath(rodGroup, "#b97a49", "14");
+  const rodSlices = Array.from({ length: ROD_SLICES }, (_, index) => {
+    const slice = svgElement("svg", svgElement("g", rodGroup), {
+      viewBox: `${index * ROD_SLICE} 0 ${ROD_SLICE + 1} 64`, preserveAspectRatio: "none",
+      y: "-30", height: "60",
+    });
+    svgElement("image", slice, {
+      href: assetUrl("assets/arcade/tools/rod.webp"), width: String(ROD_SLICE * ROD_SLICES),
+      height: "64",
+    });
+    return slice;
+  });
   const rodReel = svgElement("g", rodGroup);
-  svgElement("circle", rodReel, {
-    cx: "0", cy: "0", r: "18", fill: "#f2c357", stroke: "#5c3d2e", "stroke-width": "4",
-  });
-  svgElement("circle", rodReel, {
-    cx: "0", cy: "0", r: "7", fill: "#fff4d4", stroke: "#5c3d2e", "stroke-width": "3",
-  });
-  svgElement("line", rodReel, {
-    x1: "0", y1: "0", x2: "19", y2: "13", stroke: "#5c3d2e", "stroke-width": "4.5",
-    "stroke-linecap": "round",
-  });
-  svgElement("circle", rodReel, {
-    cx: "20", cy: "14", r: "4.5", fill: "#7a4e32", stroke: "#5c3d2e", "stroke-width": "2.5",
-  });
-  const rodRing = svgElement("circle", rodGroup, {
-    r: "6", fill: "none", stroke: "#f7cf65", "stroke-width": "3.5",
-  });
-  const rodEyelet = svgElement("circle", rodGroup, {
-    r: "7", fill: "#f7cf65", stroke: "#5c3d2e", "stroke-width": "3.5",
+  svgElement("image", rodReel, {
+    href: assetUrl("assets/arcade/tools/reel.webp"), x: "-25", y: "-25", width: "50", height: "50",
   });
 
   // Live quadratic Bezier fishing line.
-  const lineShadow = strokePath(svg, "#5c3d2e", "4.5", "0.7");
-  const lineGlow = strokePath(svg, "#fff8eb", "2", "0.85");
+  const lineShadow = strokePath(svg, "#b3653a", "5", "0.9");
+  const lineGlow = strokePath(svg, "#fff1d6", "3.5");
+  lineGlow.setAttribute("stroke-dasharray", "7 5");
 
-  // Crisp hand-crafted SVG red-and-cream cork bobber + bite splash droplets.
+  // The woolly red-and-cream bobber, its middle on the waterline, and bite splashes.
   const bobberGroup = svgElement("g", svg);
   const splashGroup = svgElement("g", bobberGroup);
   svgElement("path", splashGroup, {
@@ -101,44 +89,26 @@ export function createFishRigSvg(stage: HTMLElement, calibration: FishCalibratio
   svgElement("circle", splashGroup, { cx: "-46", cy: "-30", r: "5", fill: "#fffdf5" });
   svgElement("circle", splashGroup, { cx: "46", cy: "-28", r: "5", fill: "#fffdf5" });
   svgElement("circle", splashGroup, { cx: "16", cy: "-42", r: "4", fill: "#fffdf5" });
-  svgElement("circle", bobberGroup, {
-    cx: "0", cy: "-21", r: "5", fill: "#f7cf65", stroke: "#5c3d2e", "stroke-width": "3",
-  });
-  svgElement("path", bobberGroup, {
-    d: "M -20 0 A 20 20 0 0 1 20 0 Z", fill: "#e85a50", stroke: "#5c3d2e", "stroke-width": "4",
-  });
-  svgElement("path", bobberGroup, {
-    d: "M -20 0 A 20 20 0 0 0 20 0 Z", fill: "#fff6df", stroke: "#5c3d2e", "stroke-width": "4",
-  });
-  svgElement("ellipse", bobberGroup, {
-    cx: "-7", cy: "-9", rx: "5.5", ry: "3", fill: "#ffffff", opacity: "0.85",
+  svgElement("image", bobberGroup, {
+    href: assetUrl("assets/arcade/tools/bobber.webp"),
+    x: "-28.8", y: "-45", width: "57.6", height: "72",
   });
 
   return {
-    shadowGroup, rippleNodes, rodGroup, rodOutline, rodWood, rodHighlight, rodGrip, rodGripHi,
-    rodReel, rodRing, rodEyelet, lineShadow, lineGlow, bobberGroup, splashGroup,
+    shadowGroup, rippleNodes, rodGroup, rodSlices, rodReel, lineShadow, lineGlow, bobberGroup,
+    splashGroup,
   };
 }
 
-/** Builds the hand-inked coral fish SVG icon inside the Watercolor Reel-In Meter. */
+/** Builds the little felt fish that swims in the Reel-In Meter. */
 export function createReelFishIcon(): SVGSVGElement {
-  const fishIcon = document.createElementNS(SVG_NS, "svg");
-  fishIcon.setAttribute("viewBox", "0 0 40 40");
-  fishIcon.setAttribute("aria-hidden", "true");
-  svgElement("path", fishIcon, {
-    d: "M 13 20 L 3 10 L 6 20 L 3 30 Z",
-    fill: "#e85a50", stroke: "#3d281c", "stroke-width": "2.8", "stroke-linejoin": "round",
+  const icon = document.createElementNS(SVG_NS, "svg");
+  icon.setAttribute("viewBox", "0 0 40 40");
+  icon.setAttribute("aria-hidden", "true");
+  svgElement("image", icon, {
+    href: assetUrl("assets/arcade/tools/reel-fish.webp"), x: "0", y: "0", width: "40", height: "40",
   });
-  svgElement("ellipse", fishIcon, {
-    cx: "23", cy: "20", rx: "13", ry: "9.5",
-    fill: "#f06855", stroke: "#3d281c", "stroke-width": "2.8",
-  });
-  svgElement("ellipse", fishIcon, {
-    cx: "24", cy: "23", rx: "8", ry: "4", fill: "#fff5dc", opacity: "0.85",
-  });
-  svgElement("circle", fishIcon, { cx: "29", cy: "17.5", r: "2.6", fill: "#2d1a12" });
-  svgElement("circle", fishIcon, { cx: "29.9", cy: "16.6", r: "1", fill: "#ffffff" });
-  return fishIcon;
+  return icon;
 }
 
 /** Updates SVG rod flex, Bezier line, submerged shadow, ripple rings, and cork bobber pose. */
@@ -151,27 +121,22 @@ export function updateFishRigSvg(rig: FishRigSvg, view: FishView, layout: FishLa
       : view.phase === "casting" ? 34 : 18;
     const midX = layout.rodBase.x * 0.44 + layout.rodTip.x * 0.56;
     const midY = layout.rodBase.y * 0.44 + layout.rodTip.y * 0.56 - flex;
-    const rodPath = `M ${layout.rodBase.x.toFixed(1)} ${layout.rodBase.y.toFixed(1)} ` +
-      `Q ${midX.toFixed(1)} ${midY.toFixed(1)} ` +
-      `${layout.rodTip.x.toFixed(1)} ${layout.rodTip.y.toFixed(1)}`;
-    rig.rodOutline.setAttribute("d", rodPath);
-    rig.rodWood.setAttribute("d", rodPath);
-    rig.rodHighlight.setAttribute("d", rodPath);
-    const gripEndX = layout.rodBase.x * 0.72 + midX * 0.28;
-    const gripEndY = layout.rodBase.y * 0.72 + midY * 0.28;
-    const gripPath = `M ${layout.rodBase.x.toFixed(1)} ${layout.rodBase.y.toFixed(1)} ` +
-      `L ${gripEndX.toFixed(1)} ${gripEndY.toFixed(1)}`;
-    rig.rodGrip.setAttribute("d", gripPath);
-    rig.rodGripHi.setAttribute("d", gripPath);
-    const reelX = gripEndX - 10;
-    const reelY = gripEndY + 14;
-    rig.rodReel.setAttribute("transform", `translate(${reelX.toFixed(1)} ${reelY.toFixed(1)})`);
-    const ringX = 0.25 * layout.rodBase.x + 0.5 * midX + 0.25 * layout.rodTip.x;
-    const ringY = 0.25 * layout.rodBase.y + 0.5 * midY + 0.25 * layout.rodTip.y;
-    rig.rodRing.setAttribute("cx", ringX.toFixed(1));
-    rig.rodRing.setAttribute("cy", ringY.toFixed(1));
-    rig.rodEyelet.setAttribute("cx", layout.rodTip.x.toFixed(1));
-    rig.rodEyelet.setAttribute("cy", layout.rodTip.y.toFixed(1));
+    // Each slice of the picture lies along its own stretch of the bent rod.
+    const along = (t: number): { x: number; y: number } => ({
+      x: (1 - t) ** 2 * layout.rodBase.x + 2 * t * (1 - t) * midX + t * t * layout.rodTip.x,
+      y: (1 - t) ** 2 * layout.rodBase.y + 2 * t * (1 - t) * midY + t * t * layout.rodTip.y,
+    });
+    rig.rodSlices.forEach((slice, index) => {
+      const from = along(index / ROD_SLICES), to = along((index + 1) / ROD_SLICES);
+      const dx = to.x - from.x, dy = to.y - from.y;
+      setAttribute(slice, "width", (Math.hypot(dx, dy) * (1 + 1 / ROD_SLICE)).toFixed(1));
+      if (slice.parentElement !== null) setAttribute(slice.parentElement, "transform",
+        `translate(${from.x.toFixed(1)} ${from.y.toFixed(1)}) ` +
+          `rotate(${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2)})`);
+    });
+    const reel = along(0.26);
+    setAttribute(rig.rodReel, "transform",
+      `translate(${(reel.x - 6).toFixed(1)} ${(reel.y + 22).toFixed(1)})`);
   }
 
   const lineVisible = layout.bobber.visible;

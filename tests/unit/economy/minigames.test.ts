@@ -2304,7 +2304,7 @@ describe("minigame records, popups, and trophy ledger", () => {
     // Milestone 638 / Track E19IG: Zero-churn 60-FPS Fishing Rig setStyle optimization.
     const fishArtTs = readFileSync("src/ui/fish-art.ts", "utf8");
     expect(fishArtTs.trimEnd().split("\n").length).toBeLessThanOrEqual(260);
-    expect(fishArtTs).toContain('import { setStyle } from "./dom";');
+    expect(fishArtTs).toContain('import { setAttribute, setStyle } from "./dom";');
     expect(fishArtTs).toContain('setStyle(rig.rodGroup, "display",');
     expect(fishArtTs).toContain('setStyle(rig.bobberGroup, "display",');
     expect(fishArtTs).not.toContain(".style.");

@@ -323,7 +323,7 @@
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Four direct-click / direct-tap painted ceramic topping bowls flanking the placemat */
+/* Four direct-click / direct-tap felt topping mats flanking the placemat */
 .taco-bowl {
   z-index: 8;
   display: flex;
@@ -331,12 +331,11 @@
   align-items: center;
   justify-content: space-between;
   margin: 0;
-  border: 2.5px solid #5c3d2e;
+  border: 0;
   border-radius: 24px;
-  background: radial-gradient(circle at 50% 38%, #fffdf6 0%, #f8ebd3 74%, #e5c69b 100%);
+  background: url("/assets/arcade/tools/bowl.webp") 0 0 / 100% 100% no-repeat;
   box-shadow:
-    0 6px 12px rgb(62 38 22 / 26%),
-    0 0 0 3px rgb(240 198 140 / 48%) inset;
+    0 6px 12px rgb(62 38 22 / 26%);
   font-family: inherit;
   color: #3d281c;
   cursor: pointer;

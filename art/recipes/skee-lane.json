@@ -1,4 +1,5 @@
 {
+  "superseded_by": "art/recipes/wool-arcade.json",
   "asset": "skee-ball close-up",
   "date": "2026-10-17",
   "model": "gemini-3-pro-image-preview",

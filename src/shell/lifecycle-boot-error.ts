@@ -36,7 +36,7 @@ export type BootErrorRoot = BootErrorSurface<BootErrorElement>;
 export function summarizeBootError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   const trimmed = raw.replace(/\s+/g, " ").trim();
-  if (trimmed.length === 0) return "Something went sideways while opening the sketchbook.";
+  if (trimmed.length === 0) return "Something went sideways while opening the game.";
   return trimmed.length > 200 ? `${trimmed.slice(0, 197)}...` : trimmed;
 }
 
@@ -50,15 +50,15 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
   wrap.className = "boot-error-wrap"; wrap.setAttribute("role", "alert");
   wrap.style.cssText = [
     "display:flex", "align-items:center", "justify-content:center", "width:100%", "height:100%",
-    "padding:24px", "box-sizing:border-box", "background:#f8edcf", "color:#47321f",
-    "font-family:'Fredoka','Nunito','Trebuchet MS',system-ui,sans-serif",
+    "padding:24px", "box-sizing:border-box", "background:#3b2a63", "color:#2b1b3d",
+    "font-family:Figtree,'Trebuchet MS',system-ui,sans-serif",
   ].join(";");
   const card = doc.createElement("div"); card.className = "boot-error-card";
   card.setAttribute("role", "alertdialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-labelledby", "boot-error-heading");
   card.style.cssText = [
-    "max-width:420px", "width:100%", "padding:24px 28px", "background:#fff9eb",
-    "border:3px solid #47321f", "border-radius:20px", "box-shadow:0 6px 0 #47321f",
+    "max-width:420px", "width:100%", "padding:26px 30px", "background:#fffaf0",
+    "border-radius:2px", "box-shadow:0 7px 0 #2b1b3d57",
     "text-align:center",
   ].join(";");
 
@@ -66,7 +66,8 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
   heading.id = "boot-error-heading";
   heading.setAttribute("id", "boot-error-heading");
   heading.textContent = "Cloverhollow hit a bump!";
-  heading.style.cssText = "margin:0 0 10px;font-size:24px;line-height:1.2;color:#47321f;";
+  heading.style.cssText =
+    "margin:0 0 10px;font:400 28px/1.15 'Lilita One','Trebuchet MS',sans-serif;color:#2b1b3d;";
 
   const summary = doc.createElement("p");
   summary.className = "boot-error-detail";
@@ -75,7 +76,7 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
     "margin:0 0 18px",
     "font-size:15px",
     "line-height:1.45",
-    "color:#5f4630",
+    "color:#54436a",
     "word-break:break-word",
   ].join(";");
 
@@ -90,11 +91,11 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
     "font:inherit",
     "font-size:16px",
     "font-weight:700",
-    "color:#47321f",
-    "background:#a2ce8f",
-    "border:2.5px solid #47321f",
-    "border-radius:999px",
-    "box-shadow:0 3px 0 #47321f",
+    "color:#fff",
+    "background:#cf3a56",
+    "border:0",
+    "border-radius:2px",
+    "box-shadow:0 4px 0 #8f2038",
     "cursor:pointer",
   ].join(";");
   button.addEventListener("click", () => {
@@ -111,7 +112,7 @@ function isDomElement(root: HTMLElement | BootErrorRoot): root is HTMLElement {
 }
 
 /**
- * Renders a self-contained Cloverhollow storybook recovery card inside `root`
+ * Renders a self-contained recovery card inside `root`
  * when `boot()` rejects, with zero runtime cost on normal boot.
  */
 export function renderBootError(root: HTMLElement | BootErrorRoot | null, error: unknown): void {

@@ -472,12 +472,17 @@
   color: #fff;
   font: 400 19px/1 var(--pop-title);
 }
-:root[data-view="3d"] .play-pad-button[data-press="attack"] { background: #cf3a56f0; font-size: 22px; }
+:root[data-view="3d"] .play-pad-button:is([data-press="attack"], [data-press="act"]) { background: #cf3a56f0; font-size: 22px; }
+:root[data-view="3d"] .play-pad-button.is-long { font-size: 18px; }
+:root[data-view="3d"] .play-pad-button[aria-disabled="true"] { background: #3b2a63a6; color: #ffffffb3; box-shadow: none; }
+/* A flute or lasso that would do something here. */
+:root[data-view="3d"] .touch-button.is-ready { background: #ffe07a; box-shadow: 0 0 0 4px #ffc93d, 0 0 20px #ffc93d; }
 :root[data-view="3d"] .play-pad-button:active { box-shadow: none; translate: 0 4px; }
 
 @media (prefers-reduced-motion: reduce) { .pop-in .pop-paper, .pop-in .sticker-speaker { animation: none; } }
 :root[data-reduced-motion="on"] .pop-in :is(.pop-paper, .sticker-speaker) { animation: none; }
 @media (forced-colors: active) {
   .pop-sheet { fill: Canvas; stroke: CanvasText; }
+  :root[data-view="3d"] .touch-button.is-ready { outline: 4px solid Highlight; }
   :root[data-view="3d"] .sticker-dialogue .sticker-choice { outline: 2px solid CanvasText; }
 }

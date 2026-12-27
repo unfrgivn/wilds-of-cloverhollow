@@ -12,7 +12,8 @@ bun run dev --host 127.0.0.1 --port 5198
 Move with WASD or arrows. Space or Enter talks, and hops when there is nothing to
 talk to. Q/E orbit outdoors, C is the high view, Shift+Q opens the QA menu. In a
 fight hold J to sing, K spends a star on a big song (it also wins back a heart),
-and Space hops a ring.
+and Space hops a ring. Add `?touch=1` for the thumb buttons
+(`src/view3d/thumb-pad.ts`).
 
 ## Where things live
 

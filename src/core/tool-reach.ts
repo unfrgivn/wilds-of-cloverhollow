@@ -17,9 +17,10 @@ export function toolsInReach(world: World, state: State): ToolReach {
     targets.some((list) => (list?.length ?? 0) > 0)
     ? triggerLasso(world, area, () => area, state, state.previousInput).puzzleArea?.lasso
     : undefined;
+  const { bellRadiusScale } = fluteTierBonuses(state);
   return {
     flute: owns("has_flute") &&
-      nearbyResonanceBell(area, state.player, fluteTierBonuses(state).bellRadiusScale) !== undefined,
+      nearbyResonanceBell(area, state.player, bellRadiusScale) !== undefined,
     lasso: thrown !== undefined && thrown.kind !== "miss",
   };
 }

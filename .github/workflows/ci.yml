@@ -13,11 +13,13 @@ concurrency:
   cancel-in-progress: true
 
 # Every job checks out only what runs (sparse): art/ and docs/ stay out.
-# The e2e shards split each Playwright project by recorded running time
-# (tools/ci/shard.ts, tests/e2e/timings.json).
+# Browser journeys run with drawing off, so they need no GPU and run on Linux.
+# Only the @render specs draw, and software GL is far too slow for the wool
+# shaders, so they have the one macOS job.
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,7 +28,6 @@ jobs:
             /*
             !/art/
             !/docs/
-            !/tests/e2e/*-snapshots/
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.5
@@ -35,15 +36,31 @@ jobs:
       - run: bun run check
       - run: bun run build
 
-  # Chromium on macOS runners: they have a GPU (Apple's paravirtual Metal
-  # device), where the gameplay flows run fast and match the Chromium baselines.
-  chromium:
-    runs-on: macos-15
+  e2e:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    name: e2e ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
-    name: chromium ${{ matrix.shard }}
+        include:
+          - name: chromium 1
+            os: ubuntu-latest
+            browser: chromium
+            args: --project=chromium --grep-invert @render --shard=1/2
+          - name: chromium 2
+            os: ubuntu-latest
+            browser: chromium
+            args: --project=chromium --grep-invert @render --shard=2/2
+          # The iOS engine, on the journeys tagged @smoke.
+          - name: webkit smoke
+            os: ubuntu-latest
+            browser: webkit
+            args: --project=webkit --grep-invert @render
+          - name: render
+            os: macos-15
+            browser: chromium
+            args: --project=chromium --grep @render
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,79 +75,31 @@ jobs:
       - run: bun install --frozen-lockfile
       - uses: actions/cache@v4
         with:
-          path: ~/Library/Caches/ms-playwright
-          key: playwright-${{ runner.os }}-chromium-shell-${{ hashFiles('bun.lock') }}
-      - run: bunx playwright install --only-shell chromium
-      - run: bun tools/ci/shard.ts chromium ${{ matrix.shard }}/${{ strategy.job-total }} shard.txt
-      - run: bunx playwright test --project=chromium --test-list shard.txt --reporter=dot,json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: report.json
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-report-chromium-${{ matrix.shard }}
-          path: report.json
-          if-no-files-found: ignore
-          retention-days: 30
-      - if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-results-chromium-${{ matrix.shard }}
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 14
-
-  # WebKit on Linux runners. Snapshots are disabled on WebKit (Chromium owns
-  # visual baselines).
-  webkit:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    name: webkit ${{ matrix.shard }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/art/
-            !/docs/
-            !/tests/e2e/*-snapshots/
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.5
-      - run: bun install --frozen-lockfile
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-webkit-${{ hashFiles('bun.lock') }}
-      - id: debs
+          path: |
+            ~/.cache/ms-playwright
+            ~/Library/Caches/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('bun.lock') }}
+      - if: matrix.browser == 'chromium'
+        run: bunx playwright install --only-shell chromium
+      # WebKit needs system packages; keep the downloads between runs.
+      - if: matrix.browser == 'webkit'
+        id: debs
         run: echo "key=webkit-debs-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - if: matrix.browser == 'webkit'
+        uses: actions/cache@v4
         with:
           path: ~/webkit-debs
           key: ${{ steps.debs.outputs.key }}
-      - run: |
+      - if: matrix.browser == 'webkit'
+        run: |
           sudo cp ~/webkit-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
           bunx playwright install --with-deps webkit
           mkdir -p ~/webkit-debs && cp /var/cache/apt/archives/*.deb ~/webkit-debs/
-      - run: bun tools/ci/shard.ts webkit ${{ matrix.shard }}/${{ strategy.job-total }} shard.txt
-      - run: bunx playwright test --project=webkit --test-list shard.txt --reporter=dot,json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: report.json
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-report-webkit-${{ matrix.shard }}
-          path: report.json
-          if-no-files-found: ignore
-          retention-days: 30
+      - run: bunx playwright test ${{ matrix.args }}
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-results-webkit-${{ matrix.shard }}
+          name: e2e-results-${{ matrix.name }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 14

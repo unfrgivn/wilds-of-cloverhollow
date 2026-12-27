@@ -1,4 +1,5 @@
 {
+  "superseded_by": "art/recipes/wool-arcade.json",
   "asset": "fishing",
   "date": "2026-11-26",
   "summary": "Bubblegum Bay Fishing Minigame assets (NOTES.md): 1600x1048 sunlit watercolor wooden dock & turquoise bay backdrop (`fishing-dock.webp`) and 6-item 3x2 lake catches atlas (`fish-catches.{png,json}`: minnow, perch, shell, koi, jelly, starfish) built deterministically by `tools/art/build-fish.ts`.",

@@ -141,10 +141,16 @@
 }
 .arcade-cable {
   border-radius: 2px;
-  background: var(--sticker-ink);
+  background: repeating-linear-gradient(155deg, #c98a3c 0 3px, #f3cd84 3px 6px);
 }
+/* The knitted claw, open or shut, its prong tips on the box's bottom edge.
+   Both pictures stay listed so the first grab doesn't blink. */
 .arcade-claw {
-  overflow: visible;
+  background-image: url("/assets/arcade/tools/claw-open.webp"),
+    url("/assets/arcade/tools/claw-shut.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 0 0;
+  filter: drop-shadow(0 3px 3px #47321f38);
   transform-origin: 50% 0%;
   transition: transform 140ms ease-out;
 }
@@ -154,36 +160,8 @@
 .arcade-claw.is-sway-left {
   transform: rotate(-5deg);
 }
-.arcade-claw-head {
-  fill: #f49ab4;
-  stroke: var(--sticker-ink);
-  stroke-width: 5;
-}
-.arcade-claw-collar {
-  fill: #73bdb5;
-  stroke: var(--sticker-ink);
-  stroke-width: 4;
-}
-.arcade-prong-ink,
-.arcade-prong {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.arcade-prong-ink {
-  stroke: var(--sticker-ink);
-  stroke-width: 11;
-}
-.arcade-prong {
-  stroke: #e6ded6;
-  stroke-width: 5;
-}
-.arcade-prongs-curled,
-.arcade-claw.is-closed .arcade-prongs-spread {
-  display: none;
-}
-.arcade-claw.is-closed .arcade-prongs-curled {
-  display: inline;
+.arcade-claw.is-closed {
+  background-size: 0 0, 100% 100%;
 }
 .arcade-gantry {
   position: absolute;
@@ -193,23 +171,22 @@
   z-index: 1000;
   overflow: visible;
 }
-.arcade-rail-ink,
+/* Rails and crossbar of plied yarn: a dark core with lighter strands over it. */
+.arcade-rail-ink {
+  stroke: #cf6484;
+  stroke-linecap: round;
+}
 .arcade-crossbar-ink {
-  stroke: var(--sticker-ink);
+  stroke: #4c9793;
   stroke-linecap: round;
 }
 .arcade-rail {
-  stroke: #e98da6;
-  stroke-linecap: round;
+  stroke: #f29ab2;
+  stroke-dasharray: 7 2;
 }
 .arcade-crossbar {
   stroke: #73bdb5;
-  stroke-linecap: round;
-}
-.arcade-carriage {
-  fill: #f49ab4;
-  stroke: var(--sticker-ink);
-  stroke-width: 3;
+  stroke-dasharray: 7 2;
 }
 .arcade-reflections {
   position: absolute;
@@ -296,8 +273,7 @@
   }
   .arcade-tries-dots, .arcade-plate-text { color: CanvasText; }
   .arcade-cable { forced-color-adjust: none; background: CanvasText; }
-  .arcade-claw-head, .arcade-claw-collar, .arcade-carriage { fill: Highlight; stroke: CanvasText; }
-  .arcade-prong-ink, .arcade-rail-ink, .arcade-crossbar-ink { stroke: CanvasText; }
-  .arcade-prong, .arcade-rail, .arcade-crossbar { stroke: Highlight; }
+  .arcade-rail-ink, .arcade-crossbar-ink { stroke: CanvasText; }
+  .arcade-rail, .arcade-crossbar { stroke: Highlight; }
   .arcade-machine:focus-visible, .claw-cabinet:focus-visible { outline: 3px solid Highlight; }
 }

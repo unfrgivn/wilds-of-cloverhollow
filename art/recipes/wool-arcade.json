@@ -1,0 +1,44 @@
+{
+  "asset": "The seven minigame close-ups, their sprites and the prize plushes, in wool",
+  "date": "2026-12-27",
+  "model": "none: modelled in code with the game's own wool kit (wool/knit.js) and photographed in Chrome",
+  "calls": 0,
+  "references": [
+    "art/review/wool-game-plaza.jpg",
+    "art/review/wool-title.jpg",
+    "wool/dolls.js"
+  ],
+  "method": [
+    "machines.js models each machine over its existing calibration JSON, so holes, glass, plates and lanes stay on their calibrated pixels; no calibration, frame size or anchor changed.",
+    "sprites.js models every atlas frame and the loose pieces (claw, carriage, mallet, yarn ball, bobber, reel, rod, meter fish, topping mat).",
+    "studio.js lights and photographs them on a clear ground with the wool materials and the lens's film curve.",
+    "bake.ts packs the atlases and encodes WebP with alpha. No frame is resized, keyed or retouched afterwards."
+  ],
+  "outputs": {
+    "machines": [
+      "public/assets/arcade/claw-machine.webp",
+      "public/assets/arcade/skee-lane.webp",
+      "public/assets/arcade/mole-cabinet.webp",
+      "public/assets/arcade/comet-cabinet.webp",
+      "public/assets/arcade/microwave.webp",
+      "public/assets/arcade/fishing-dock.webp",
+      "public/assets/arcade/taco-truck.webp"
+    ],
+    "atlases": [
+      "public/assets/arcade/moles.webp",
+      "public/assets/arcade/comet.webp",
+      "public/assets/arcade/cook-food.webp",
+      "public/assets/arcade/fish-catches.webp",
+      "public/assets/arcade/taco-ingredients.webp",
+      "public/assets/prizes/prizes.webp"
+    ],
+    "pieces": "public/assets/arcade/tools/*.webp",
+    "rebuild": "bun tools/art/wool-arcade/bake.ts [name ...] [--try]"
+  },
+  "review": [
+    "art/review/wool-arcade-live-1280.jpg",
+    "art/review/wool-arcade-live-874.jpg",
+    "art/review/wool-arcade-play-1280.jpg",
+    "art/review/wool-arcade-prizes.jpg"
+  ]
+}

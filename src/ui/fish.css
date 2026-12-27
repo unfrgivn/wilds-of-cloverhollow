@@ -19,6 +19,9 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.fish-rod {
+  filter: drop-shadow(0 9px 3px #3a1e1066);
+}
 .fish-overlay[hidden] {
   display: none;
 }

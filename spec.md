@@ -8362,6 +8362,16 @@ trunks keep its two exits.
     returns `false` and does not prematurely pick a choice.
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
+- All seven close-ups (claw machine, skee-ball, Boop-a-Mole, Comet Cruise, the
+  microwave, the fishing dock, the taco truck), their sprites and the prize
+  plushes are wool, like the world round them. `tools/art/wool-arcade/bake.ts`
+  models them in code with `wool/knit.js` and photographs them into
+  `public/assets/arcade/` and `public/assets/prizes/`. Each machine is modelled
+  from its calibration JSON, so what a player aims at stays on the calibrated
+  pixels. "Painted" below means these pictures. The pieces that move on their
+  own (claw, carriage, mallet, yarn ball, rod, reel, bobber, topping mats) are in
+  `public/assets/arcade/tools/`; the skee-ball rings are part of the machine's
+  picture, and the page only letters and lights them.
 - The claw machine, skee-ball, Boop-a-Mole, and Comet Cruise, once Mr. Pip
   is calm (`calmed("arcade-keeper")`): a line tagged `play: <game> <price>`
   (`claw`, `skee`, `mole`, or `comet`, 2 coins each) opens the game when the
@@ -8772,13 +8782,13 @@ trunks keep its two exits.
   message.
 - The close-up (`src/ui/cook.ts`, laid out by `layoutCook`): the painted
   microwave on the clubhouse's navy fridge (`public/assets/arcade/
-  microwave.webp`, 1600x1048, cut by `tools/art/build-microwave.ts`), fit to
+  microwave.webp`, 1600x1048), fit to
   the safe area like skee-ball's. Its calibration (`microwave.json`, read by
   `parseCookCalibration`), in the image's pixels: the door's `glass` (with its
   corner radius `r`), the turntable's rim (`plate`), the `display`,
   the start `button`, and the fridge's `front`. Mom's dish
   (`public/assets/arcade/cook-food.json`: `nuggets` and `mac`, 512x320 cells
-  anchored at the dish's foot, cut by `tools/art/build-cook-food.ts`) stands on
+  anchored at the dish's foot) stands on
   the turntable at (plate.cx, plate.cy + 0.4 plate.ry), clipped to the glass;
   its frost is its own shape in white at 0.7 of `frost`; overcooking darkens
   it (brightness 1 - 0.62d, sepia 0.35d); the inside is dim with the light off
@@ -8824,8 +8834,8 @@ trunks keep its two exits.
   `src/ui/fish-layout.ts`, loaded on demand in `bay`) renders the painted dock
   vista (`public/assets/arcade/fishing-dock.{webp,json}`, parsed by
   `parseFishCalibration`), the 6-item catch atlas (`public/assets/arcade/
-  fish-catches.{png,json}`, built by `tools/art/build-fish.ts`), a live SVG
-  wooden fishing rod, quadratic Bezier line, cork bobber, water ripples, and
+  fish-catches.{webp,json}`), a live SVG
+  yarn-wrapped fishing rod, quadratic Bezier line, woolly bobber, water ripples, and
   submerged fish shadow, plus the top-left Bubblegum Bay Catch Book (`N / 6`,
   exposing W3C ARIA 1.2 `role="progressbar"` progress semantics across `0..6`
   species caught with `aria-valuemin`/`aria-valuemax`/`aria-valuenow`/`aria-valuetext`/`aria-label`/`title`

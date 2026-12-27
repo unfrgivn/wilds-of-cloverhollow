@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Wool arcade studio</title>
+<script type="module">
+  import {photograph} from './studio.js';
+  import {machines} from './machines.js';
+  import {sheets, tools} from './sprites.js';
+  import arcade from '../../../content/arcade.json';
+  const calibrations = import.meta.glob('../../../public/assets/arcade/*.json', {eager: true, import: 'default'});
+  window.studio = {
+    machines: Object.keys(machines), sheets: Object.keys(sheets), tools: Object.keys(tools),
+    machine(name) { const c = calibrations[`../../../public/assets/arcade/${name}.json`]; return photograph(c.size.w, c.size.h, b => machines[name](b, c, arcade)); },
+    frame(sheet, name) { const {w, h, ppm, frames} = sheets[sheet]; return photograph(w, h, frames[name], {ppm, seed: name.length * 31 + 7}); },
+    frames: sheet => Object.keys(sheets[sheet].frames),
+    tool(name) { const {w, h, ppm, make, options} = tools[name]; return photograph(w, h, make, {ppm, ...options}); },
+  };
+</script>

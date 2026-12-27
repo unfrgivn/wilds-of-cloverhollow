@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { devicePlan, signingTeamId } from "../../../tools/ios/device";
+import { type Device, devicePlan, deviceReach, pickDevice, signingTeamId } from "../../../tools/ios/device";
 
 const production = {
   mode: "production",
@@ -54,5 +54,32 @@ describe("iOS device signing", () => {
 
   it("leaves installs unsigned when no team is available", () => {
     expect(signingTeamId(devicePlan(["--install"]), undefined)).toBeUndefined();
+  });
+});
+
+describe("iOS device choice", () => {
+  const phone: Device = { name: "Phone", udid: "P1", reach: "connected" };
+  const tablet: Device = { name: "Tablet", udid: "T1", reach: "idle" };
+  const away: Device = { name: "Away", udid: "A1", reach: "unavailable" };
+
+  it("reads a closed tunnel as idle, not as a missing device", () => {
+    expect(deviceReach("connected")).toBe("connected");
+    expect(deviceReach("disconnected")).toBe("idle");
+    expect(deviceReach("unavailable")).toBe("unavailable");
+    expect(deviceReach(undefined)).toBe("unavailable");
+  });
+
+  it("picks the named device while it is idle, by name or UDID", () => {
+    expect(pickDevice([phone, tablet], "Tablet")).toBe(tablet);
+    expect(pickDevice([phone, tablet], "T1")).toBe(tablet);
+  });
+
+  it("prefers an open connection when no device is named", () => {
+    expect(pickDevice([away, tablet, phone], undefined)).toBe(phone);
+    expect(pickDevice([away, tablet], undefined)).toBe(tablet);
+  });
+
+  it("never swaps in another device for a named one it can't reach", () => {
+    expect(() => pickDevice([phone, away], "Away")).toThrow(/matching "Away".*Away \(unavailable\)/);
   });
 });

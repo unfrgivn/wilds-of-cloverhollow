@@ -1,1 +1,4 @@
 CAPACITOR_DEBUG = true
+
+// Your personal team for builds run from Xcode; see .env.ios.example.
+#include? "signing.local.xcconfig"

@@ -1381,9 +1381,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `generic/platform=iOS` unsigned. `just ios-device` signs it automatically
   with `DEVELOPMENT_TEAM=$CLOVERHOLLOW_TEAM_ID` (`-allowProvisioningUpdates`,
   device registration allowed), then installs and launches it with `xcrun
-  devicectl` on the first connected physical iOS device, or the one named by
-  `CLOVERHOLLOW_DEVICE`. The team id lives only in the gitignored `.env.ios`,
-  which `just` loads; `.env.ios.example` documents it. Missing team or device
+  devicectl` on the first reachable physical iOS device (an open connection first, then
+  an idle paired device, which `devicectl` connects on demand), or the one
+  named by `CLOVERHOLLOW_DEVICE`. The team id lives only in gitignored files:
+  `.env.ios`, which `just` loads, and `ios/signing.local.xcconfig`, which
+  `ios/debug.xcconfig` optionally includes so Debug builds run from Xcode sign
+  too; `.env.ios.example` documents both. Missing team or device
   fails with a one-paragraph message.
   The shell is landscape-only on iPhone and iPad, uses full screen, hides the
   status bar, disables WebView scrolling and zoom, and uses `#f8edcf` as its

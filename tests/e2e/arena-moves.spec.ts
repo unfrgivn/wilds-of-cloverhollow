@@ -18,7 +18,7 @@ function pupSpot(): Point {
 
 /** A late saved game with all three friends, two treats in the basket, beside the Zoomie Pup. */
 async function besidePup(page: Page, touch: boolean): Promise<void> {
-  await page.goto(`./?touch=${touch ? 1 : 0}`);
+  await page.goto(`./?no-render&touch=${touch ? 1 : 0}`);
   await page.waitForFunction(() => window.__cloverhollow?.boot.title() === "fresh" &&
     window.__play3d?.area() === "bedroom");
   const save: { state: Record<string, unknown> & { critters: Record<string, unknown> } } =

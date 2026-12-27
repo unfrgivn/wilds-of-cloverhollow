@@ -12,13 +12,11 @@ const ASSETS = "ios/App/App/Assets.xcassets";
 const OPAQUE_RGB = 2;
 
 describe("launch art", () => {
-  it("ships the app icon and launch pictures opaque and at Apple's sizes", () => {
+  it("ships the app icon and launch pictures opaque and full size", () => {
     expect(png(`${ASSETS}/AppIcon.appiconset/AppIcon-512@2x.png`))
       .toEqual({ width: 1024, height: 1024, colorType: OPAQUE_RGB });
-    for (const end of ["", "-1", "-2"]) {
-      expect(png(`${ASSETS}/Splash.imageset/splash-2732x2732${end}.png`))
-        .toEqual({ width: 2732, height: 2732, colorType: OPAQUE_RGB });
-    }
+    const splash = png(`${ASSETS}/Splash.imageset/splash.png`);
+    expect(splash).toEqual({ width: 2732, height: 2732, colorType: OPAQUE_RGB });
   });
 
   it("carries the launch picture's paper and clover size on to the page", () => {

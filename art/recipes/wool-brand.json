@@ -21,7 +21,7 @@
   "outputs": {
     "app": [
       "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
-      "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732*.png"
+      "ios/App/App/Assets.xcassets/Splash.imageset/splash.png"
     ],
     "page": [
       "public/icons/icon-512.png",

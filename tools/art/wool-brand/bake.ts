@@ -69,13 +69,11 @@ try {
     await run("magick", cut, "-filter", "Lanczos", "-resize", "512x512", `${work}/clover-512.png`);
     await run("cwebp", "-quiet", "-q", "88", "-alpha_q", "95", "-m", "6",
       `${work}/clover-512.png`, "-o", place(loader));
-    for (const end of ["", "-1", "-2"]) {
-      const path = place(`${ASSETS}/Splash.imageset/splash-2732x2732${end}.png`);
-      await run("magick", "-size", `${SPLASH}x${SPLASH}`, `xc:${PLUM}`, "(", cut, "-filter",
-        "Lanczos", "-resize", `${wide}x${wide}`, ")", "-gravity", "center", "-composite",
-        "-alpha", "off", "-strip", `PNG24:${path}`);
-      console.log(path);
-    }
+    const path = place(`${ASSETS}/Splash.imageset/splash.png`);
+    await run("magick", "-size", `${SPLASH}x${SPLASH}`, `xc:${PLUM}`, "(", cut, "-filter",
+      "Lanczos", "-resize", `${wide}x${wide}`, ")", "-gravity", "center", "-composite",
+      "-alpha", "off", "-strip", `PNG24:${path}`);
+    console.log(path);
   }
   for (const name of [...TRAVEL, "morning-postcard"]) if (wanted(name)) {
     const ending = name === "morning-postcard", [w, h] = ending ? [960, 540] : [800, 450];

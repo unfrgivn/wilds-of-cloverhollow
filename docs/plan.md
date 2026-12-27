@@ -20947,7 +20947,11 @@ Sound follow-ups from Milestone 37:
 - Assumption: the clover stays the emblem, as on the old icon and the title. The credits' cast
   wall and the journal keep their cartoon portraits.
 - `classic.html` shares the new loader and icons; the PixiJS world behind it is unchanged.
-- Evidence: `launch-art.test.ts`, and `art/review/wool-app-icon.jpg`,
+- `GameViewController` holds the launch picture over the web view until the page has drawn;
+  before, a fresh install showed about 1.5 seconds of blank background there.
+- Known: `just ios-sim` builds are unsigned, and iOS shows black instead of their launch
+  screen. Sign a copy (`codesign -f --deep -s -`) to see it.
+- Evidence: `launch-art.test.ts`, `art/review/wool-launch-frames.jpg`, `wool-app-icon.jpg`,
   `wool-travel-cards.jpg`, `wool-brand-before-after.jpg` and `wool-door-paper.jpg`.
 
 ## Milestone 671: Jump, Action and Tools Under the Right Thumb

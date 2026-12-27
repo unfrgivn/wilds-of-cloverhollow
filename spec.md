@@ -241,7 +241,8 @@ references. These are authoring aids, not runtime assets or new campaign rules.
   models it with the game's own wool kit and writes the iOS App Icon
   (`ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`,
   1024x1024 opaque RGB PNG with no alpha channel), the launch pictures
-  (`Splash.imageset/splash-2732x2732*.png`, the clover on plain plum), the page
+  (`Splash.imageset/splash.png`, 2732x2732, the clover on plain plum;
+  `GameViewController` keeps it up over the web view until the page has drawn), the page
   icons (`public/icons/`), the boot loader's clover
   (`public/assets/ui/boot/clover.webp`), the five travel cards and the ending
   postcard (Milestone 670).

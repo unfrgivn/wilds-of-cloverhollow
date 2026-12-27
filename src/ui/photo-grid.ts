@@ -10,7 +10,7 @@ export type PhotoGridControl = {
 
 /**
  * Opt-in Photo Mode Rule-of-Thirds viewfinder grid and corner brackets.
- * Strictly hidden by default and excluded from Pixi WebGL postcard captures.
+ * Strictly hidden by default and excluded from WebGL postcard captures.
  */
 export function createPhotoGrid(root: HTMLElement): PhotoGridControl {
   const overlay = element("div", "photo-grid-overlay", root);

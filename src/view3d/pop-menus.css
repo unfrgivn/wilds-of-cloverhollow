@@ -1,5 +1,5 @@
 /* index.html (the 3D game) only: the cut-paper look for menus, notices and the title.
-   Shared component styles read these tokens and fall back to the stickers in classic.html. */
+   Shared component styles read these tokens and fall back to their own sticker look. */
 :root[data-view="3d"] {
   --edge: transparent;
   --stitch: transparent;

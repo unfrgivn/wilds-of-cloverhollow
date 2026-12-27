@@ -590,7 +590,7 @@ export type TreatsContent = {
   treats: TreatItem[];
 };
 export type ArcadeContent = {
-  // The prize atlas (Pixi spritesheet JSON), one frame per prize.
+  // The prize atlas (spritesheet JSON), one frame per prize.
   atlas: string;
   claw: ClawContent;
   skee: SkeeContent;

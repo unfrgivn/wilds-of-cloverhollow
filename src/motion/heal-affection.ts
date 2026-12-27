@@ -76,7 +76,7 @@ function pushAffectionLanes(
   }
 }
 
-/** Pure zero-Pixi evaluator for living-world affection & pebble-skip watercolor bursts. */
+/** Pure DOM-free evaluator for living-world affection & pebble-skip watercolor bursts. */
 export function emitAffectionBurst(
   out: OverworldHealParticle[], anchor: Point, elapsedTicks: number,
   kind: OverworldAffectionKind, reducedMotion: boolean,

@@ -122,7 +122,7 @@
 
 .journal-frame-name { line-height: 1.1; }
 
-/* Desktop Photo Mode floating studio control bar (excluded from Pixi captures). */
+/* Desktop Photo Mode floating studio control bar (excluded from postcard captures). */
 .photo-frame-bar {
   display: none;
 }

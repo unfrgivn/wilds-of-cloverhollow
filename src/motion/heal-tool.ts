@@ -113,7 +113,7 @@ const pushRing = (
 ): void => { out.push({ sprite: "energyRing", x, y: cy + r[0], rotation: 0,
   tint: tints[r[1]] ?? tints[0] ?? 0x9fd8ff, scale: rm ? r[2] : r[3] + ease * r[4],
   alpha: (rm ? r[5] : r[6] * (1 - p * r[7])) * env }); };
-/** Pure zero-Pixi evaluator for overworld tool, arcade, encore, rewind, keepsake & heart bursts. */
+/** Pure DOM-free evaluator for overworld tool, arcade, encore, rewind, keepsake & heart bursts. */
 export function emitToolBurst(
   out: OverworldHealParticle[], anchor: Point, elapsed: number, kind: OverworldToolBurstKind,
   reducedMotion: boolean, companions?: readonly Point[],

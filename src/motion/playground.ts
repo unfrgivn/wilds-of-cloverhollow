@@ -40,7 +40,7 @@ export type PlaygroundEntityOverrides = {
   party: ReadonlyMap<string, PlaygroundActorOverride>;
 };
 
-/** Computes pure Pixi-free actor render overrides for Fae & party during playground rides. */
+/** Computes pure actor render overrides for Fae & party during playground rides. */
 export function computePlaygroundEntityOverrides(
   area: Area,
   state: State,
@@ -157,7 +157,7 @@ export function resolvePlaygroundVista(
   return binocularsVistaCamera(active, playerPos, reducedMotion);
 }
 
-/** Pure Pixi-free diagnostic snapshot of active playground props and ride state. */
+/** Pure diagnostic snapshot of active playground props and ride state. */
 export function playgroundRenderInfo(area: Area | undefined, state: State): PlaygroundRenderInfo {
   const active = state.playground?.active;
   return {

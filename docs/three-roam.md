@@ -26,6 +26,7 @@ and Space hops a ring.
 | Light, shadows, lens, speed | `wool/frame.js`, `wool/lens.js` |
 | People and critters | `wool/cast.js` (who wears what), `wool/dolls.js`, `wool/players.js`, `small-critters.js`, `src/view3d/actors.ts` |
 | Fights | `combat.js` (rules), `story-arena.js`, `arena-stage.js`, `wool/song.js`, `src/view3d/arena-*.ts` |
+| Minigame close-ups, prizes | `tools/art/wool-arcade/` (`machines.js`, `sprites.js`, then `bun tools/art/wool-arcade/bake.ts`), drawn by `src/ui/{claw,skee,mole,comet,cook,fish,taco}*` |
 | Puzzle pieces | `contraptions.js`, `rides.js`, `src/view3d/puzzle-*.ts` |
 | Prompts and names | `src/view3d/screen-marks.ts`, `src/view3d/target-name.ts` |
 | Speech balloons | `src/view3d/speaker.ts` (who talks), `src/view3d/balloon-layout.ts` (where it goes), `src/view3d/balloon.ts` |

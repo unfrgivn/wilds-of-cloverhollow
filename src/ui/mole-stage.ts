@@ -2,20 +2,6 @@ import type { MoleHole } from "../core";
 import { createArcadePopupLayer, type ArcadePopupLayer } from "./arcade-popups";
 import { element, setAttribute, setStyle } from "./dom";
 
-// A squeaky toy hammer in the sticker style: a red barrel head with yellow
-// caps on a yellow handle, its head's centre at (40, 76) of 100.
-const hammerMarkup =
-  '<path d="M44 66 L86 10" stroke="#47321f" stroke-width="13" stroke-linecap="round"/>' +
-  '<path d="M44 66 L86 10" stroke="#f2c94c" stroke-width="8" stroke-linecap="round"/>' +
-  '<rect x="14" y="62" width="52" height="28" rx="9" fill="#e86a5c" stroke="#47321f" ' +
-  'stroke-width="3"/>' +
-  '<rect x="8" y="64" width="10" height="24" rx="4" fill="#f2c94c" stroke="#47321f" ' +
-  'stroke-width="3"/>' +
-  '<rect x="62" y="64" width="10" height="24" rx="4" fill="#f2c94c" stroke="#47321f" ' +
-  'stroke-width="3"/>' +
-  '<path d="M24 69 L50 69" stroke="#ffffff" stroke-width="3" stroke-linecap="round" ' +
-  'opacity=".7"/>';
-
 const HOLE_HINTS: Readonly<Record<MoleHole, string>> = {
   up: "↑ / W", left: "← / A", middle: "Z / Space", right: "→ / D", down: "↓ / S",
 };
@@ -41,11 +27,11 @@ export type MoleStage = {
   score: HTMLSpanElement;
   left: HTMLSpanElement;
   holes: HoleNodes[];
-  hammer: SVGSVGElement;
+  hammer: HTMLDivElement;
   pop: HTMLDivElement;
 };
 
-/** Mounts the Boop-a-Mole cabinet dialog, HUD, 5 interactive hole targets, and hammer SVG. */
+/** Mounts the Boop-a-Mole cabinet dialog, HUD, five touchable holes, and the knitted mallet. */
 export function buildMoleStage(
   root: HTMLElement,
   image: string,
@@ -107,12 +93,7 @@ export function buildMoleStage(
     });
     return { hole, box, sprite, hit, key, face: "" };
   });
-  const hammer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  hammer.setAttribute("class", "mole-hammer");
-  hammer.setAttribute("viewBox", "0 0 100 100");
-  hammer.setAttribute("aria-hidden", "true");
-  hammer.innerHTML = hammerMarkup;
-  machine.append(hammer);
+  const hammer = element("div", "mole-hammer", machine);
   const pop = element("div", "mole-pop", machine);
   pop.textContent = "Boop!";
   return {

@@ -39,7 +39,7 @@
   position: absolute;
   inset: 0;
   background-repeat: no-repeat;
-  mask-image: linear-gradient(to bottom, #000 var(--fade), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(67% + var(--fade) / 3), transparent);
   filter: drop-shadow(0 8px 14px #47321f33);
 }
 .mole-plate,
@@ -89,10 +89,11 @@
   outline-offset: 2px;
 }
 
-/* The squeaky hammer, turning about its head's centre as it lifts away. */
+/* The knitted mallet, its head's centre at (40%, 76%), turning about its head's centre as it lifts away. */
 .mole-hammer {
   z-index: 5;
-  overflow: visible;
+  background: url("/assets/arcade/tools/mallet.webp") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 4px #47321f48);
   transform-origin: 40% 76%;
   pointer-events: none;
 }

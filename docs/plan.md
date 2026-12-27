@@ -20866,6 +20866,18 @@ Sound follow-ups from Milestone 37:
   `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
 
+## Milestone 665: Minigames in Wool **Status:** ✅ Completed (2026-12-27)
+- All seven close-ups (claw machine, skee-ball, Boop-a-Mole, Comet Cruise, microwave,
+  fishing dock, taco truck), their sprite atlases and the thirteen prizes are modelled
+  with the wool kit and photographed by `tools/art/wool-arcade/bake.ts`. Calibration,
+  frame sizes, rules and touch targets are unchanged.
+- The drawn claw, carriage, mallet, ball, rod, reel, bobber and topping bowls became
+  wool pictures in `public/assets/arcade/tools/`; rails, line and ripples are stitches.
+- The save toast no longer shows under "Leave" while a minigame is open.
+- Assumptions: speech cards and HUD stay cream paper, as in the rest of the wool game;
+  the eleven `build-*` scripts for the old paintings were deleted and their recipes
+  marked superseded.
+
 ## Milestone 666: Paper-Pop Speech, Labels, Goal and Battle Display in the 3D Game
 - The owner chose cut-paper pop for the interface and bare counters for status, with
   cartoon faces kept to the journal (`art/review/ui-options-*.jpg`, 2026-12-27).

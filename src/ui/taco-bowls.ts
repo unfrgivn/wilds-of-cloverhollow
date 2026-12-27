@@ -66,9 +66,9 @@ export function syncTacoBowls(
     setStyle(nodes.button, "padding", `${bPadY}px ${bPadX}px`);
     setStyle(nodes.button, "border-radius", `${Math.max(12, Math.round(layout.scale * 28))}px`);
     setText(nodes.key, spec.arrow);
-    setStyle(nodes.key, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.17))}px`);
+    setStyle(nodes.key, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.15))}px`);
     setText(nodes.label, spec.label);
-    setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.185))}px`);
+    setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.16))}px`);
     setAttribute(nodes.button, "aria-label", `Add ${spec.label}`);
     setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);
     if (!nodes.loaded) {

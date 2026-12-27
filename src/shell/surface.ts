@@ -1,10 +1,14 @@
 import { Application } from "pixi.js";
 import type { ActionFrame, SoundCue, State, step, World } from "../core";
 import { GameView } from "../render/view";
+import type { DialogueView } from "../ui/sticker";
 import { mountPixiSurface } from "./lifecycle";
 
 /** Everything the shell asks of a renderer, whichever library draws it. */
-export type GameViewLike = Pick<GameView, Exclude<keyof GameView, "root">>;
+export type GameViewLike = Pick<GameView, Exclude<keyof GameView, "root">> & {
+  /** Puts the dialogue box beside its speaker, for a view that knows where everybody stands. */
+  placeDialogue?: (box: HTMLElement, view: DialogueView, state: State) => void;
+};
 
 export type GameViewOptions = { debugLabel: boolean; onAssetReady: () => void };
 

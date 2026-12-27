@@ -28,6 +28,8 @@ and Space hops a ring.
 | Fights | `combat.js` (rules), `story-arena.js`, `arena-stage.js`, `wool/song.js`, `src/view3d/arena-*.ts` |
 | Puzzle pieces | `contraptions.js`, `rides.js`, `src/view3d/puzzle-*.ts` |
 | Prompts and names | `src/view3d/screen-marks.ts`, `src/view3d/target-name.ts` |
+| Speech balloons | `src/view3d/speaker.ts` (who talks), `src/view3d/balloon-layout.ts` (where it goes), `src/view3d/balloon.ts` |
+| Paper-pop styles | `src/view3d/pop.css` |
 
 ## Rules of the wool
 

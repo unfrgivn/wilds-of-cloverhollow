@@ -8,7 +8,8 @@ import { findPettableCompanion, findRestSpot } from "./companions";
 import { findNearbySanctuaryCritter, findPebbleSkipSpot } from "./micro-delights";
 
 export type PromptScreenView = {
-  visible: boolean; label: string; x: number; y: number; tone?: "default" | "heart";
+  visible: boolean; label: string; name?: string; x: number; y: number;
+  tone?: "default" | "heart";
 };
 export type NoticeMarkView = { key: string; mark: "?" | "!"; x: number; y: number };
 export type DialogueRenderInfo = {

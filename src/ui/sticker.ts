@@ -53,6 +53,7 @@ export function createDialogueBox(root: HTMLElement): {
   onAdvance: (callback: () => void) => void;
   pickChoiceByIndex: (index: number) => boolean;
   hide: () => void;
+  element: HTMLElement;
 } {
   const advanceTap = document.createElement("button");
   advanceTap.type = "button"; advanceTap.className = "dialogue-advance-tap";
@@ -220,7 +221,7 @@ export function createDialogueBox(root: HTMLElement): {
     }
   };
   return {
-    render, onChoose, onAdvance,
+    render, onChoose, onAdvance, element: box,
     pickChoiceByIndex: (index: number): boolean => {
       if (box.hidden || choices.hidden || index < 0 || index >= choices.children.length)
         return false;

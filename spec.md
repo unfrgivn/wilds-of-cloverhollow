@@ -5352,6 +5352,23 @@ trunks keep its two exits.
   by keyboard, gamepad, and touch.
 
 ### 7.1 Sticker UI layout
+- **The 3D game's paper-pop interface** (owner, 2026-12-27). At `/`,
+  `src/view3d/pop.css` restyles speech, answers, prompts, passing remarks, the
+  next-stop tab, the battle display and the thumb buttons as bold cut paper.
+  `classic.html` keeps the stickers described in the rest of this section, and
+  so do the 3D game's journal, shops, toasts and arcade until they are converted.
+  - A line of dialogue is a balloon beside its speaker, with a tail that follows
+    their head. `src/view3d/speaker.ts` finds the speaker (a person, companion,
+    critter, or the sign being read) and `src/view3d/balloon-layout.ts`, which is
+    pure, picks the spot that covers the fewest faces. A balloon stays put until
+    another spot is clearly better. With no speaker on screen it rests along the
+    bottom without a tail. The three-line height limit does not apply here.
+  - Answers take whichever edge covers least and never move once shown.
+  - No portraits in dialogue. Faces belong to the journal, and stay cartoons.
+  - One name-tag colour per `speakerAccent` group. Titles are Lilita One and
+    lines are Figtree, both OFL, in `src/assets/fonts`.
+  - Status has no panel: felt counters rendered by the wool engine
+    (`public/assets/ui/pop`) on a soft dark corner. It hides during dialogue.
 - Global iOS WKWebView / Mobile Safari tap-highlight & double-tap-zoom hygiene
   (Milestone 364 / Track E19CK): `index.html` declares
   `-webkit-tap-highlight-color: transparent` on `html, body, #app`, and

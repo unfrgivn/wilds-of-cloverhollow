@@ -1,0 +1,13 @@
+{
+  "asset": "felt status counters (leaf, bolt, star, gold star, heart, and their spent versions)",
+  "date": "2026-12-27",
+  "status": "owner-review-ready",
+  "model": "none: rendered by the game's own wool engine (wool/felt.js, wool/knit.js)",
+  "source": "art/source/ui/wool-kit.js",
+  "selected": "public/assets/ui/pop/",
+  "steps": [
+    "With `bun run dev` running, load wool-kit.js as a module on a page served by Vite.",
+    "Call `make(name)` for leaf, leaf-off, bolt, bolt-off, star, gold-off, gold, heart and heart-off. Each returns an 88x88 transparent PNG data URL.",
+    "Save as WebP at quality 90. gold-off is shipped as star-off.webp."
+  ]
+}

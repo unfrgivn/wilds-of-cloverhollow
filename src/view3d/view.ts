@@ -21,6 +21,7 @@ import {
 } from "../render/view-projections";
 import type { GameViewLike } from "../shell/surface";
 import type { ArenaBridge } from "./arena-bridge";
+import { createBalloon } from "./balloon";
 import { createSceneCache, type AreaScene } from "./area-scene";
 import { createButterfly } from "./delights";
 import type { Guide } from "./guide";
@@ -33,7 +34,6 @@ import type { StageOverlay } from "./stage-overlay";
 
 const HOP_TICKS = 36;
 const REVEAL_MS = 900;
-
 export type ViewHost = {
   renderer: WebGLRenderer; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
   arena: ArenaBridge; present: (scene: Scene) => void;
@@ -47,12 +47,10 @@ export type ThreeView = GameViewLike & {
 };
 
 /** Draws the campaign in 3D behind the shell's unchanged DOM interface. */
-export function createThreeView(
-  world: World, host: ViewHost,
-): ThreeView {
+export function createThreeView(world: World, host: ViewHost): ThreeView {
   const { camera, overlay, rig, arena } = host;
   const scenes = createSceneCache(world, host.renderer); const sheets = createPortraitSheets(world);
-  const projector = createProjector(camera);
+  const projector = createProjector(camera); const balloon = createBalloon(world, camera);
   const npcLife = new NpcLifeController(world, createVfxTextures());
   let live: AreaScene | null = null; let photoMode = false; let heatmap = false;
   let pet: { id: string; startTick: number } | null = null;
@@ -64,7 +62,6 @@ export function createThreeView(
   let revealAt: number | null = null; let pull = { x: 0, y: 0 };
 
   const jump = createHop();
-
   const activePet = (state: State) => {
     const active = resolveActivePetReaction(pet, state);
     if (active === null) pet = null;
@@ -227,7 +224,9 @@ export function createThreeView(
       live?.stage.marks),
     npcLifeInfo: () => (life() === null ? null : npcLife.renderInfo()),
     npcChatterScreen: (state, _width, _height, suppress) =>
-      chatterOnScreen(world, state, projector, life()?.chatter ?? null, suppress),
+      chatterOnScreen(world, state, projector, life()?.chatter ?? null, suppress,
+        view.promptView(state)),
+    placeDialogue: (box, line, state) => balloon.place(box, line, state, live),
     noticeMarks: (state) => noticesOnScreen(world, state, projector),
     // The arena has no timing checks, so nothing anchors to a battle portrait.
     battleCheckGeometry: () => null, battleFeelingAnchor: () => null,

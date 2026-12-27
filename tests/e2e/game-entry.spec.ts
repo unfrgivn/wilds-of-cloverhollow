@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { resetPaused, step } from "./helpers";
+import { resetPaused, step, walk } from "./helpers";
 
 // Every other spec drives the shared shell through `classic.html`. This one keeps
 // the address players open on the 3D game.
@@ -85,4 +85,53 @@ test("the guide leads to the next stop and turns off, and prompts sit on targets
     await hold(page, await keysAlongArrow(page), 12);
   }
   expect(await area()).not.toBe("bedroom");
+});
+
+test("speech hangs beside whoever talks, and its answers can be picked", async ({
+  page,
+}) => {
+  await page.goto("./?touch=0");
+  await page.waitForFunction(() =>
+    window.__cloverhollow !== undefined && window.__play3d?.area() !== undefined);
+  await resetPaused(page, "kitchen");
+  await page.waitForFunction(() => window.__play3d?.area() === "kitchen");
+  await walk(page, "x", 615);
+  await walk(page, "y", 575);
+  await hold(page, ["ArrowUp"], 4);
+  await expect(page.locator(".sticker-prompt")).toHaveAttribute("aria-label", "TALK · Mom");
+  await page.keyboard.press("Space");
+  await step(page, 240);
+
+  const box = page.locator(".sticker-dialogue");
+  await expect(page.locator(".sticker-speaker")).toHaveText("Mom");
+  await expect(page.locator(".sticker-portrait")).toBeHidden();
+  await expect(page.locator(".pop-sheet polygon").last()).toHaveAttribute("points", /\d/);
+  const paper = await box.boundingBox();
+  if (paper === null) throw new Error("no balloon");
+  // balloon-layout.test.ts covers faces. Here, all of the paper is on screen.
+  expect(paper.x).toBeGreaterThanOrEqual(0);
+  expect(paper.y).toBeGreaterThanOrEqual(0);
+  expect(paper.x + paper.width).toBeLessThanOrEqual(1280);
+  expect(paper.y + paper.height).toBeLessThanOrEqual(720);
+
+  const answers = page.locator(".sticker-choice");
+  for (let line = 0; line < 4 && await answers.count() === 0; line += 1) {
+    await page.keyboard.press("Space");
+    await step(page, 240);
+  }
+  await expect(answers).toHaveText(["Eat a pancake", "Give Mom a hug"]);
+  const list = await page.locator(".sticker-choices").boundingBox();
+  const words = await box.boundingBox();
+  if (list === null || words === null) throw new Error("no answers");
+  expect(list.x >= words.x + words.width || list.x + list.width <= words.x ||
+    list.y >= words.y + words.height || list.y + list.height <= words.y).toBe(true);
+  await page.screenshot({
+    path: test.info().outputPath("answers.png"), animations: "disabled",
+  });
+  await page.keyboard.press("ArrowDown");
+  await step(page, 2);
+  await expect(answers.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Space");
+  await step(page, 240);
+  await expect(page.locator(".sticker-text-full")).toHaveText("Aww. Now eat up, sweetie.");
 });

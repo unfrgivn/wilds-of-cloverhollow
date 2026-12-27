@@ -20865,3 +20865,15 @@ Sound follow-ups from Milestone 37:
   SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 21/21 Chromium & WebKit
   `minigames`, and 5/5 Chromium `accessibility-ui` (`0` DOM churn, `0` snapshot diffs,
   `0` dirtied review shots).
+
+## Milestone 666: Paper-Pop Speech, Labels, Goal and Battle Display in the 3D Game
+- The owner chose cut-paper pop for the interface and bare counters for status, with
+  cartoon faces kept to the journal (`art/review/ui-options-*.jpg`, 2026-12-27).
+- Speech balloons sit beside whoever talks and avoid faces; answers, prompts, passing
+  remarks, the next-stop tab, the battle display and thumb buttons share one cut-paper
+  style. A passing remark gives way to a prompt it would cover.
+- Assumption: `classic.html` keeps the old stickers, since it is only for development.
+- Next: journal, then shops, map, toasts, title and arcade.
+- Evidence: `tests/unit/world/balloon-layout.test.ts`, the breakfast choice with real
+  keys in `tests/e2e/game-entry.spec.ts`, `play-check.mjs route`, and
+  `art/review/pop-ui-desktop.jpg` and `pop-ui-phone.jpg`.

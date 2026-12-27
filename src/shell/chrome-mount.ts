@@ -90,7 +90,8 @@ export function mountGameChrome(
       world: i.world, state: i.state, battle: i.battle, arcadeState: i.arcadeState,
       levelUpNotice: i.levelUpNotice, speakerPortrait: i.assets.speakerPortrait,
     });
-    if (dv === null) dialogueBox.hide(); else dialogueBox.render(dv);
+    if (dv === null) dialogueBox.hide();
+    else { dialogueBox.render(dv); i.view.placeDialogue?.(dialogueBox.element, dv, i.state); }
     syncOpenFlag("dialogue", dv !== null);
   };
   const renderOverworldPrompts = (

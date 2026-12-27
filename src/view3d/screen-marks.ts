@@ -8,7 +8,7 @@ import {
 } from "../render/view-projections";
 import type { NpcChatterView } from "../ui/npc-chatter";
 import type { Projector } from "./projector";
-import { namedPrompt } from "./target-name";
+import { promptName } from "./target-name";
 
 // The 2D rules decide what to show and where in the world. Handing them a camera that
 // changes nothing returns those world points untouched, ready for the 3D camera.
@@ -31,7 +31,7 @@ export function promptOnScreen(
   const thing = marks?.get(targetInteractable(world, state)?.id ?? "");
   const at = thing !== undefined ? projector.spotToScreen(thing)
     : projector.toScreen(area, flat, flat.label === "PET" ? PET_LIFT : PROMPT_LIFT);
-  return at === null ? HIDDEN : { ...flat, ...at, label: namedPrompt(world, state, flat.label) };
+  return at === null ? HIDDEN : { ...flat, ...at, name: promptName(world, state) };
 }
 
 export function noticesOnScreen(
@@ -52,7 +52,7 @@ export function noticesOnScreen(
 
 export function chatterOnScreen(
   world: World, state: State, projector: Projector, chatter: NpcLifeSnapshot["chatter"],
-  suppressNpcId: string | null,
+  suppressNpcId: string | null, prompt: PromptScreenView,
 ): NpcChatterView | null {
   const area = world.areas[state.area];
   const { camera, size } = FLAT;
@@ -63,5 +63,10 @@ export function chatterOnScreen(
   const feet: Point = { x: chatter.x, y: chatter.y };
   const lift = world.party[chatter.npcId]?.sits === true ? 42 : chatter.adult ? 76 : 68;
   const at = projector.toScreen(area, feet, lift);
-  return at === null ? null : { ...flat, ...at };
+  // A label names something Fae can do, so a passing remark gives way to it.
+  if (at === null) return null;
+  const { innerWidth, innerHeight } = window;
+  if (prompt.visible && Math.abs(prompt.x - at.x) < Math.max(210, innerWidth * 0.17) &&
+    Math.abs(prompt.y - at.y) < Math.max(100, innerHeight * 0.16)) return null;
+  return { ...flat, ...at };
 }

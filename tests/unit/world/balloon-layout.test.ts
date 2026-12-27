@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import {
+  nearest, placeBalloon, placeChoices, tailPoints, type Box, type Head,
+} from "../../../src/view3d/balloon-layout";
+
+const desktop: Box = { x: 26, y: 44, w: 1228, h: 650 };
+const phone: Box = { x: 26, y: 30, w: 822, h: 346 };
+
+const covers = (box: Box, { x, y, r }: Head): boolean => {
+  const edge = nearest(box, { x, y }); return Math.hypot(edge.x - x, edge.y - y) < r;
+};
+
+describe("speech balloon placement", () => {
+  const size = { w: 420, h: 150 };
+  const rooms: [string, Box, number, { w: number; h: number }][] = [
+    ["desktop", desktop, 60, size], ["phone", phone, 34, { w: 300, h: 102 }],
+  ];
+  for (const [name, room, r, paper] of rooms) {
+    it(`keeps every face in view wherever the speaker stands (${name})`, () => {
+      for (const across of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+        for (const down of [0.3, 0.5, 0.7]) {
+          const speaker = { x: room.x + room.w * across, y: room.y + room.h * down, r };
+          const fae = { x: speaker.x + r * 2, y: speaker.y + r * 1.2, r };
+          const at = placeBalloon(paper, speaker, [fae], room); const box = { ...at, ...paper };
+          expect(covers(box, speaker)).toBe(false); expect(covers(box, fae)).toBe(false);
+          expect(at.x).toBeGreaterThanOrEqual(room.x);
+          expect(at.y).toBeGreaterThanOrEqual(room.y);
+          expect(at.x + paper.w).toBeLessThanOrEqual(room.x + room.w + 0.01);
+          expect(at.y + paper.h).toBeLessThanOrEqual(room.y + room.h + 0.01);
+        }
+      }
+    });
+  }
+
+  it("stays put while the speaker sways, and moves once it would hide a face", () => {
+    const speaker = { x: 600, y: 330, r: 60 };
+    const now = placeBalloon(size, speaker, [], desktop);
+    expect(placeBalloon(size, { ...speaker, x: 612 }, [], desktop, now)).toEqual(now);
+    const under = { x: now.x + size.w / 2, y: now.y + size.h / 2, r: 60 };
+    expect(placeBalloon(size, under, [], desktop, now)).not.toEqual(now);
+  });
+
+  it("never runs the tail across somebody standing beside the speaker", () => {
+    const mom = { x: 590, y: 260, r: 60 }; const fae = { x: 690, y: 330, r: 62 };
+    const at = placeBalloon(size, mom, [fae], desktop); const box = { ...at, ...size };
+    const tail = tailPoints(box, mom); if (tail === null) throw new Error("no tail");
+    const [a, b, tip] = tail; const root = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    for (let t = 0; t <= 1; t += 0.05) {
+      const x = root.x + (tip.x - root.x) * t; const y = root.y + (tip.y - root.y) * t;
+      expect(Math.hypot(x - fae.x, y - fae.y)).toBeGreaterThan(fae.r);
+    }
+  });
+
+  it("ends the tail just outside the speaker's head", () => {
+    const head = { x: 640, y: 400, r: 60 };
+    const tail = tailPoints({ x: 200, y: 80, w: 400, h: 150 }, head);
+    const tip = tail?.[2] ?? { x: 0, y: 0 };
+    const away = Math.hypot(tip.x - head.x, tip.y - head.y);
+    expect(away).toBeGreaterThan(head.r); expect(away).toBeLessThan(head.r * 1.2);
+    expect(tailPoints({ x: 560, y: 330, w: 400, h: 150 }, head)).toBeNull();
+  });
+
+  it("lists answers clear of the balloon and of faces", () => {
+    const balloon = { x: 800, y: 480, w: 420, h: 150 };
+    const at = placeChoices({ w: 340, h: 200 }, balloon, [], desktop);
+    expect(at.x + 340 <= balloon.x || at.y + 200 <= balloon.y).toBe(true);
+    const face = { x: 1080, y: 560, r: 70 };
+    const box = { ...placeChoices({ w: 340, h: 200 }, { x: 40, y: 50, w: 300, h: 120 }, [face],
+      desktop), w: 340, h: 200 };
+    expect(covers(box, face)).toBe(false);
+  });
+});

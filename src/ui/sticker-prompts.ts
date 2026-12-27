@@ -2,6 +2,8 @@ import { setStyle } from "./dom";
 
 export type PromptView = {
   label: string;
+  /** What the action is for, such as "Notice Board". */
+  name?: string;
   x: number;
   y: number;
   visible: boolean;
@@ -46,6 +48,7 @@ export function createPrompt(root: HTMLElement): {
     activateHandler();
   });
   const label = document.createElement("span");
+  const name = document.createElement("b"); name.className = "sticker-prompt-name";
   const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   arrow.classList.add("sticker-prompt-arrow");
   arrow.setAttribute("viewBox", "0 0 44 41");
@@ -63,7 +66,7 @@ export function createPrompt(root: HTMLElement): {
   tip.setAttribute("cy", "31");
   tip.setAttribute("r", "1");
   arrow.append(rim, ink, tip);
-  prompt.append(label, arrow);
+  prompt.append(label, name, arrow);
   root.append(prompt);
   const probe = document.createElement("div");
   setStyle(probe, "position", "fixed");
@@ -90,14 +93,16 @@ export function createPrompt(root: HTMLElement): {
   let lastView: PromptView | null = null;
   const apply = (view: PromptView): void => {
     label.textContent = view.label;
+    name.textContent = view.name ?? "";
+    const said = [view.label, view.name ?? ""].filter((part) => part !== "").join(" · ");
     prompt.hidden = !view.visible;
     const isHeart = view.visible && view.tone === "heart";
     prompt.classList.toggle("is-heart", isHeart);
     if (isHeart) prompt.dataset.tone = "heart";
     else delete prompt.dataset.tone;
     if (view.visible) {
-      prompt.setAttribute("aria-label", view.label);
-      prompt.setAttribute("title", `${view.label} — Click or press Enter`);
+      prompt.setAttribute("aria-label", said);
+      prompt.setAttribute("title", `${said} — Click or press Enter`);
       const insets = currentInsets();
       const position = clampPromptPosition(
         view.x,
@@ -138,7 +143,7 @@ export function createPrompt(root: HTMLElement): {
     render: (view) => {
       lastView = view;
       const key = view.visible
-        ? `${view.label}|${view.tone ?? "default"}|${view.x}|${view.y}|` +
+        ? `${view.label}|${view.name ?? ""}|${view.tone ?? "default"}|${view.x}|${view.y}|` +
           `${window.innerWidth}x${window.innerHeight}`
         : "hidden";
       if (key === lastKey) return;

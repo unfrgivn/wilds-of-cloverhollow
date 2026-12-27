@@ -1,0 +1,483 @@
+/* index.html (the 3D game) only: cut-paper speech, labels and goal over the wool world.
+   The status corner has no paper at all. The shared sticker styles stay for classic.html. */
+@font-face {
+  font-family: "Figtree";
+  src: url("../assets/fonts/figtree/Figtree-Latin.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 300 900;
+}
+@font-face {
+  font-family: "Lilita One";
+  src: url("../assets/fonts/lilita-one/LilitaOne-Latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root[data-view="3d"] {
+  --pop-ink: #2b1b3d;
+  --pop-paper: #fffaf0;
+  --pop-plum: #3b2a63;
+  --pop-red: #cf3a56;
+  --pop-size: clamp(17px, min(2vw, 3.55vh), 38px);
+  --pop-title: "Lilita One", "Trebuchet MS", sans-serif;
+  --pop-body: Figtree, "Trebuchet MS", sans-serif;
+  --pop-cut: polygon(1.5% 8%, 98% 0, 100% 90%, 2.5% 100%);
+}
+
+/* ---- Speech ---- */
+.pop-room {
+  position: fixed;
+  inset: calc(1.7 * var(--pop-size) + var(--safe-top)) max(calc(26px + var(--safe-right)), var(--touch-reserve-right))
+    calc(26px + var(--safe-bottom)) calc(26px + var(--safe-left));
+  visibility: hidden;
+  pointer-events: none;
+}
+:root[data-view="3d"] .sticker-dialogue.sticker-ui {
+  right: auto;
+  bottom: auto;
+  width: max-content;
+  max-width: min(var(--wide, 20em), calc(100vw - 40px - var(--safe-left) -
+    max(calc(26px + var(--safe-right)), var(--touch-reserve-right))));
+  min-width: 8em;
+  min-height: 0;
+  max-height: none;
+  padding: 1.15em 1.5em 0.95em 1.3em;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pop-ink);
+  font: 700 var(--pop-size) / 1.3 var(--pop-body);
+  --accent: var(--pop-plum);
+}
+:root[data-view="3d"] .sticker-dialogue.sticker-ui:has(.sticker-text-full:empty) { min-width: 0; }
+:root[data-view="3d"] .sticker-dialogue::before,
+:root[data-view="3d"] .sticker-dialogue::after,
+:root[data-view="3d"] .sticker-dialogue .sticker-tail,
+:root[data-view="3d"] .sticker-dialogue .sticker-portrait { display: none; }
+.pop-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pop-shade { fill: var(--pop-ink); opacity: 0.34; transform: translateY(8px); }
+.pop-sheet { fill: var(--pop-paper); }
+.pop-in .pop-paper, .pop-in .sticker-speaker { animation: pop-in 190ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes pop-in { from { opacity: 0; scale: 0.86; } }
+
+:root[data-view="3d"] .sticker-dialogue .sticker-text {
+  width: var(--tight, auto);
+  max-width: none;
+  min-height: 0;
+  font-size: 1em;
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-text-full { text-wrap: balance; }
+:root[data-view="3d"] .sticker-dialogue .sticker-text-full,
+:root[data-view="3d"] .sticker-dialogue .sticker-text-revealed { max-height: none; overflow: visible; }
+:root[data-view="3d"] .sticker-dialogue .sticker-subtitle { color: #54436a; font-size: 0.72em; }
+:root[data-view="3d"] .sticker-dialogue .sticker-speaker {
+  top: -1.02em;
+  left: 0.35em;
+  padding: 0.16em 0.72em 0.22em;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: 400 1.16em/1.1 var(--pop-title);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  rotate: -3deg;
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-speaker::before {
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: var(--accent);
+  opacity: 1;
+  transform: none;
+  clip-path: polygon(0 10%, 97% 0, 100% 92%, 3% 100%);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-speaker::after { display: none; }
+/* One colour for each circle of people. White lettering clears 4.5:1 on every one. */
+:root[data-view="3d"] [data-accent="fae"] { --accent: #cf3a56; }
+:root[data-view="3d"] [data-accent="family"] { --accent: #bf4f17; }
+:root[data-view="3d"] [data-accent="friend"] { --accent: #1b7a6d; }
+:root[data-view="3d"] [data-accent="school"] { --accent: #3565b3; }
+:root[data-view="3d"] [data-accent="town"] { --accent: #8a5a12; }
+:root[data-view="3d"] [data-accent="fairy"] { --accent: #8b45b5; }
+:root[data-view="3d"] [data-accent="critter"] { --accent: #46761f; }
+
+:root[data-view="3d"] .sticker-dialogue .sticker-advance {
+  right: 0.42em;
+  bottom: 0.3em;
+  width: 0.95em;
+  height: 0.8em;
+  background: var(--accent);
+  clip-path: polygon(0 6%, 100% 0, 54% 100%);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-advance::before { display: none; }
+
+/* ---- Answers ---- */
+:root[data-view="3d"] .sticker-dialogue .sticker-choices {
+  right: auto;
+  bottom: auto;
+  gap: 0.5em;
+  width: max-content;
+  min-width: 10em;
+  max-width: min(19em, 46vw);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-choice {
+  isolation: isolate;
+  min-height: max(44px, 2.15em);
+  padding: 0.4em 1.15em 0.46em;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: 400 1.02em/1.15 var(--pop-title);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-choice::before,
+:root[data-view="3d"] .sticker-dialogue .sticker-choice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  background: var(--pop-plum);
+  clip-path: polygon(0 5%, 98.5% 0, 100% 95%, 1.5% 100%);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-choice::before { background: transparent; }
+:root[data-view="3d"] .sticker-dialogue .sticker-choice:nth-child(even)::after {
+  clip-path: polygon(1.5% 0, 100% 6%, 98.5% 100%, 0 94%);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-choice[aria-selected="true"] {
+  background: none;
+  box-shadow: none;
+  transform: rotate(-1.4deg) scale(1.06);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-choice[aria-selected="true"]::before {
+  inset: -5px;
+  background: var(--pop-paper);
+}
+:root[data-view="3d"] .sticker-dialogue .sticker-choice[aria-selected="true"]::after { background: var(--pop-red); }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-view="3d"] .sticker-dialogue .sticker-choice:not([aria-selected="true"]):hover { background: none; }
+  :root[data-view="3d"] .sticker-dialogue .sticker-choice:not([aria-selected="true"]):hover::after { background: #56408a; }
+}
+
+/* ---- Labels on things ---- */
+:root[data-view="3d"] .sticker-prompt.sticker-ui {
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.3em 0.75em 0.38em 0.42em;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: 400 clamp(17px, min(1.75vw, 3.1vh), 34px) / 1.15 var(--pop-title);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: nowrap;
+  filter: drop-shadow(0 5px 0 #2b1b3d57);
+  transform: translate(-50%, calc(-100% - 0.8em));
+  --tag: var(--pop-red);
+}
+:root[data-view="3d"] .sticker-prompt[hidden] { display: none; }
+:root[data-view="3d"] .sticker-prompt.is-heart { --tag: #a8346f; }
+:root[data-view="3d"] .sticker-prompt.sticker-ui::before {
+  inset: 0;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  background: var(--tag);
+  opacity: 1;
+  clip-path: var(--pop-cut);
+}
+:root[data-view="3d"] .sticker-prompt.sticker-ui::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 0.22em);
+  left: 50%;
+  z-index: -1;
+  width: 1em;
+  height: 0.84em;
+  translate: -50% 0;
+  background: var(--tag);
+  clip-path: polygon(0 0, 100% 0, 46% 100%);
+}
+:root[data-view="3d"] .sticker-prompt > span:first-child {
+  padding: 0.24em 0.5em 0.28em;
+  background: var(--pop-paper);
+  color: var(--tag);
+  font: 800 0.66em/1 var(--pop-body);
+  letter-spacing: 0.06em;
+  animation: none;
+  clip-path: polygon(0 6%, 100% 0, 97% 100%, 3% 95%);
+}
+:root[data-view="3d"] .sticker-prompt > span { animation: none; }
+.sticker-prompt-name { font-weight: inherit; }
+.sticker-prompt-name:empty { display: none; }
+:root[data-view="3d"] .sticker-prompt:has(.sticker-prompt-name:empty) { padding-right: 0.42em; }
+:root[data-view="3d"] .sticker-prompt-arrow { visibility: hidden; }
+:root[data-view="3d"] .sticker-prompt:focus-visible,
+:root[data-view="3d"] .sticker-dialogue .sticker-choice:focus-visible {
+  outline: 3px solid #ffc93d;
+  outline-offset: 5px;
+}
+
+/* ---- Passing remarks ---- */
+:root[data-view="3d"] .npc-chatter {
+  padding: 0.5em 0.85em 0.55em;
+  max-width: min(17em, calc(100vw - 28px));
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pop-ink);
+  font: 700 clamp(14px, min(1.3vw, 2.3vh), 25px) / 1.25 var(--pop-body);
+}
+:root[data-view="3d"] .npc-chatter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pop-paper);
+  clip-path: polygon(0 5%, 98% 0, 100% 95%, 2% 100%);
+}
+:root[data-view="3d"] .npc-chatter .npc-chatter-header > :not(.npc-chatter-speaker) { display: none; }
+:root[data-view="3d"] .npc-chatter-speaker {
+  font: 400 0.95em/1.15 var(--pop-title);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+:root[data-view="3d"] .npc-chatter-text { max-width: none; color: inherit; font-size: 1em; line-height: inherit; }
+:root[data-view="3d"] .npc-chatter-tail { top: calc(100% - 4px); width: 20px; height: 15px; }
+:root[data-view="3d"] .npc-chatter[data-side="right"] .npc-chatter-tail,
+:root[data-view="3d"] .npc-chatter[data-side="left"] .npc-chatter-tail { top: 50%; }
+:root[data-view="3d"] .npc-chatter-tail > * { fill: var(--pop-paper); stroke: none; }
+
+/* ---- The next stop ---- */
+:root[data-view="3d"] .guide {
+  top: calc(18px + env(safe-area-inset-top));
+  right: 0;
+  gap: 0.35em;
+  min-height: 0;
+  max-width: 46vw;
+  padding: 0.42em calc(0.95em + env(safe-area-inset-right)) 0.5em 1.1em;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: var(--pop-plum);
+  box-shadow: none;
+  color: #fff;
+  font: 400 clamp(17px, min(1.95vw, 3.4vh), 36px) / 1.1 var(--pop-title);
+  clip-path: polygon(0 12%, 100% 0, 100% 100%, 0.55em 92%);
+}
+:root[data-view="3d"][data-touch="on"] .guide { right: calc(76px + env(safe-area-inset-right)); max-width: 40vw; }
+:root[data-view="3d"] .guide.is-pointing { padding-left: 0.75em; }
+:root[data-view="3d"] .guide-arrow { width: 1.4em; height: 1.4em; }
+:root[data-view="3d"] .guide-arrow-shape { fill: #ffc93d; stroke: none; }
+
+/* ---- Status: only the counters, on a soft dark corner ---- */
+:root[data-view="3d"] .overworld-vitals {
+  --icon: clamp(20px, min(2.35vw, 4.2vh), 44px);
+  top: calc(14px + var(--safe-top));
+  left: calc(18px + var(--safe-left));
+  gap: 0.1em;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff3d9;
+}
+:root[data-view="3d"] .overworld-vitals::before {
+  content: "";
+  position: absolute;
+  inset: -40px -130px -90px -40px;
+  z-index: -1;
+  background: radial-gradient(closest-side at 28% 34%, #14122eb8, #14122e80 45%, #14122e00);
+  pointer-events: none;
+}
+:root[data-view="3d"] .overworld-vitals-row > div { gap: 0; }
+:root[data-view="3d"] .overworld-vitals :is(.overworld-leaf, .overworld-energy-bolt, .overworld-magic-star) {
+  width: var(--icon);
+  height: var(--icon);
+  margin-right: calc(var(--icon) * -0.1);
+  background: var(--off) center / contain no-repeat;
+  filter: drop-shadow(0 0 1px #14122e) drop-shadow(0 2px 2px #14122ec0);
+}
+:root[data-view="3d"] .overworld-vitals :is(.overworld-leaf, .overworld-energy-bolt, .overworld-magic-star):not(.is-full) {
+  filter: brightness(0.6) drop-shadow(0 0 1px #fff3d9) drop-shadow(0 0 1px #fff3d9);
+}
+:root[data-view="3d"] .overworld-vitals .is-compact > * { --icon: clamp(17px, min(1.95vw, 3.5vh), 36px); }
+:root[data-view="3d"] .overworld-vitals .is-capped > * { --icon: clamp(14px, min(1.5vw, 2.7vh), 28px); }
+:root[data-view="3d"] .overworld-vitals svg > * { display: none; }
+:root[data-view="3d"] .overworld-leaf { --off: url("/assets/ui/pop/leaf-off.webp"); }
+:root[data-view="3d"] .overworld-leaf.is-full { --off: url("/assets/ui/pop/leaf.webp"); }
+:root[data-view="3d"] .overworld-energy-bolt { --off: url("/assets/ui/pop/bolt-off.webp"); }
+:root[data-view="3d"] .overworld-magic-star { --off: url("/assets/ui/pop/star-off.webp"); }
+:root[data-view="3d"] .overworld-energy-bolt.is-full { --off: url("/assets/ui/pop/bolt.webp"); }
+:root[data-view="3d"] .overworld-magic-star.is-full { --off: url("/assets/ui/pop/star.webp"); }
+:root[data-view="3d"] :is(.overworld-vitals-en, .overworld-vitals-mp) { display: none; }
+:root[data-view="3d"] :is(.overworld-vitals-lv, .overworld-vitals-count) {
+  margin-left: 0.55em;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff3d9;
+  font: 400 clamp(15px, min(1.55vw, 2.8vh), 30px) / 1 var(--pop-title);
+  text-shadow: 0 2px 3px #14122ee0, 0 0 10px #14122e;
+}
+:root[data-view="3d"] .overworld-vitals[data-low-life="on"]::before {
+  background: radial-gradient(closest-side at 28% 34%, #7a1230a8, #7a123060 45%, #7a123000);
+}
+/* A conversation has the screen to itself. */
+:root[data-view="3d"][data-dialogue="open"] :is(.overworld-vitals, .hud-hints) { display: none; }
+
+/* ---- Battle: a paper banner for the critter, bare counters for Fae ---- */
+.arena-hud { color: #fff; font: 700 clamp(15px, min(1.45vw, 2.6vh), 28px) / 1.3 var(--pop-body); }
+.arena-hud .arena-foe {
+  top: calc(16px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  width: min(40em, calc(100vw - 32px));
+  padding: 0 1.5em 0 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--pop-plum);
+  filter: none;
+  clip-path: polygon(0 0, 100% 7%, 98.6% 93%, 0.8% 100%);
+}
+.arena-hud .arena-name {
+  flex: none;
+  padding: 0.3em 1em 0.38em 0.8em;
+  background: #1b7a6d;
+  font: 400 1.62em/1.15 var(--pop-title);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.4em) 100%, 0 100%);
+}
+.arena-hud .arena-meter { flex: 1; gap: 0.7em; }
+.arena-hud .arena-label { color: #f0e6ff; font-size: 1em; }
+.arena-hud .arena-bar {
+  height: 1.25em;
+  border: 0;
+  border-radius: 0;
+  background: #8b79ba;
+  clip-path: polygon(0 8%, 100% 0, 99.2% 92%, 0.6% 100%);
+}
+.arena-hud .arena-fill { border-radius: 0; background: #ffc93d; }
+.arena-hud .arena-song {
+  isolation: isolate;
+  gap: 0.05em 0;
+  grid-template-columns: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  filter: none;
+  --icon: clamp(26px, min(3vw, 5.4vh), 56px);
+}
+.arena-hud .arena-song::before {
+  content: "";
+  position: absolute;
+  inset: -70px -110px -50px -50px;
+  z-index: -1;
+  background: radial-gradient(closest-side, #14122e90, #14122e58 50%, #14122e00);
+}
+.arena-hud .arena-face { display: none; }
+.arena-hud :is(.arena-hearts, .arena-charge) { gap: 0; }
+.arena-hud :is(.arena-heart, .arena-pip) {
+  position: relative;
+  width: var(--icon);
+  height: var(--icon);
+  background: url("/assets/ui/pop/heart.webp") center / contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(0 2px 2px #14122ea0);
+}
+.arena-hud .arena-heart-empty {
+  background-image: url("/assets/ui/pop/heart-off.webp");
+  filter: brightness(0.6) drop-shadow(0 0 1px #fff3d9) drop-shadow(0 0 1px #fff3d9);
+}
+.arena-hud .arena-pip { background-image: url("/assets/ui/pop/star-off.webp"); }
+/* The gold star fills from the bottom as Fae sings. */
+.arena-hud .arena-pip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/ui/pop/gold.webp") center / contain no-repeat;
+  clip-path: inset(calc(100% - var(--fill, 0%)) 0 0);
+}
+.arena-hud .arena-help {
+  max-width: none;
+  padding: 0.6em 1.3em 0.68em;
+  background: var(--pop-paper);
+  color: var(--pop-ink);
+  filter: none;
+  clip-path: polygon(0 7%, 98.8% 0, 100% 94%, 1% 100%);
+}
+.arena-hud .arena-help.arena-warn {
+  background: var(--pop-red);
+  color: #fff;
+  font: 400 1.4em/1.2 var(--pop-title);
+}
+/* Thumbs own both bottom corners on touch, so the hint hangs under the banner. */
+:root[data-touch="on"] .arena-hud .arena-foe { width: min(34em, calc(100vw - 370px)); }
+:root[data-touch="on"] .arena-hud .arena-help {
+  top: calc(16px + 2.9em + env(safe-area-inset-top));
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
+}
+:root[data-touch="on"] .arena-hud .arena-help.arena-warn { top: calc(16px + 2.1em + env(safe-area-inset-top)); }
+@media (max-width: 760px) {
+  :root[data-view="3d"] .arena-hud .arena-foe { width: calc(100vw - 32px); }
+  :root[data-view="3d"] .arena-hud .arena-song { top: calc(74px + env(safe-area-inset-top)); padding: 0; }
+  :root[data-view="3d"] .arena-hud .arena-help { max-width: calc(100vw - 32px); }
+  :root[data-view="3d"] .arena-hud .arena-help, :root[data-view="3d"] .arena-hud .arena-help.arena-warn {
+    top: calc(160px + env(safe-area-inset-top));
+  }
+}
+.arena-hud.arena-hurt .arena-song { background: none; }
+.arena-hud.arena-hurt .arena-song::before { background: radial-gradient(closest-side, #a8143cc0, #a8143c60 50%, #a8143c00); }
+
+/* ---- Thumb buttons ---- */
+:root[data-view="3d"] .play-pad-button {
+  border: 0;
+  background: #3b2a63e6;
+  box-shadow: 0 5px 0 #2b1b3d57;
+  color: #fff;
+  font: 400 19px/1 var(--pop-title);
+}
+:root[data-view="3d"] .play-pad-button[data-press="attack"] { background: #cf3a56f0; font-size: 22px; }
+:root[data-view="3d"] .play-pad-button:active { box-shadow: none; translate: 0 4px; }
+
+@media (prefers-reduced-motion: reduce) { .pop-in .pop-paper, .pop-in .sticker-speaker { animation: none; } }
+:root[data-reduced-motion="on"] .pop-in :is(.pop-paper, .sticker-speaker) { animation: none; }
+@media (forced-colors: active) {
+  .pop-sheet { fill: Canvas; stroke: CanvasText; }
+  :root[data-view="3d"] .sticker-dialogue .sticker-choice { outline: 2px solid CanvasText; }
+}

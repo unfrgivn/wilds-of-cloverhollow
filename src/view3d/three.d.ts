@@ -114,6 +114,10 @@ declare module "three" {
     constructor(fov: number, aspect: number, near: number, far: number);
     zoom: number; fov: number; aspect: number; near: number; far: number;
     updateProjectionMatrix(): void;
+    view: { enabled: boolean } | null;
+    setViewOffset(fullWidth: number, fullHeight: number, x: number, y: number,
+      width: number, height: number): void;
+    clearViewOffset(): void;
   }
   export class Ray { origin: Vector3; direction: Vector3; }
   export class Raycaster { ray: Ray; far: number;

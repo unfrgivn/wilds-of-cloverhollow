@@ -119,55 +119,6 @@
   width: 34px;
   height: 34px;
 }
-.lantern-icon-handle {
-  fill: none;
-  stroke: #513b32;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.lantern-icon-cap {
-  fill: #dfb457;
-  stroke: #513b32;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.lantern-icon-base {
-  fill: #c9933c;
-  stroke: #513b32;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.lantern-icon-glass {
-  fill: #8e82a8;
-}
-.lantern-icon-shine {
-  fill: #cfc6e2;
-  opacity: 0.72;
-}
-.lantern-icon-glow {
-  fill: #faf2ff;
-  opacity: 0;
-}
-.lantern-icon-outline {
-  fill: none;
-  stroke: #513b32;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.lantern-icon-star {
-  fill: #ffe678;
-  stroke: #6a4388;
-  stroke-width: 1.1;
-  stroke-linejoin: round;
-  opacity: 0;
-}
-.lantern-icon-rays {
-  fill: none;
-  stroke: #8c5cd6;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0;
-}
 .touch-flute {
   display: inline-flex;
   align-items: center;
@@ -180,39 +131,6 @@
   width: 34px;
   height: 34px;
 }
-.flute-icon-body {
-  fill: #e8b878;
-}
-.flute-icon-highlight {
-  fill: #f3ce95;
-}
-.flute-icon-band-coral {
-  fill: #ef8fa6;
-}
-.flute-icon-band-teal {
-  fill: #6ec6d4;
-}
-.flute-icon-divider {
-  fill: none;
-  stroke: #513b32;
-  stroke-width: 1.1;
-}
-.flute-icon-outline {
-  fill: none;
-  stroke: #513b32;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.flute-icon-cap {
-  fill: #d99c57;
-  stroke: #513b32;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}
-.flute-icon-lip,
-.flute-icon-hole {
-  fill: #513b32;
-}
 .touch-lasso {
   display: inline-flex;
   align-items: center;
@@ -224,42 +142,6 @@
 .touch-lasso svg {
   width: 34px;
   height: 34px;
-}
-.lasso-icon-loop,
-.lasso-icon-tail {
-  fill: none;
-  stroke: #513b32;
-  stroke-width: 4.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lasso-icon-rope {
-  fill: none;
-  stroke-width: 2.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lasso-icon-band-coral { stroke: #ef7e9d; }
-.lasso-icon-band-gold { stroke: #f7c948; }
-.lasso-icon-band-mint { stroke: #6cc98a; }
-.lasso-icon-band-sky { stroke: #5fc0e3; }
-.lasso-icon-band-lavender { stroke: #b48be8; }
-.lasso-icon-knot {
-  fill: #f3ce95;
-  stroke: #513b32;
-  stroke-width: 1.5;
-}
-.lasso-icon-cinch {
-  fill: none;
-  stroke: #513b32;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-.lasso-icon-star {
-  fill: #f5cb5c;
-  stroke: #513b32;
-  stroke-width: 1.3;
-  stroke-linejoin: round;
 }
 /* The tools and journal button do nothing in conversations or minigames
    (spec 3.2), so they step aside. */
@@ -277,26 +159,8 @@
   background-color: #eadbff;
   box-shadow: 0 0 18px #b894f0;
 }
-.touch-lantern.is-on .lantern-icon-cap {
-  fill: #f6cb5a;
-}
-.touch-lantern.is-on .lantern-icon-base {
-  fill: #e5ac47;
-}
 .touch-lantern.is-on .lantern-icon-glass {
-  fill: #c89bff;
-}
-.touch-lantern.is-on .lantern-icon-shine {
-  opacity: 0;
-}
-.touch-lantern.is-on .lantern-icon-glow {
-  opacity: 1;
-}
-.touch-lantern.is-on .lantern-icon-star {
-  opacity: 1;
-}
-.touch-lantern.is-on .lantern-icon-rays {
-  opacity: 1;
+  fill: #ffe678;
 }
 
 .touch-menu {
@@ -438,24 +302,6 @@
 .touch-menu svg {
   width: 32px;
   height: 32px;
-}
-.journal-icon-page {
-  fill: #fffdf7;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.journal-icon-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-.journal-icon-quill {
-  fill: var(--sticker-teal);
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
 }
 .photo-touch-frame,
 .photo-touch-stamp,
@@ -710,7 +556,6 @@
   :root[data-active-weather]:not([data-active-weather="clear"]) .photo-touch-weather {
     background: Highlight; color: HighlightText; border-color: Highlight; box-shadow: none;
   }
-  .lantern-icon-outline, .lantern-icon-handle, .flute-icon-outline, .lasso-icon-loop,
   .photo-frame-icon-mat, .photo-stamp-icon-edge, .photo-grid-icon-frame { stroke: CanvasText; }
   .touch-button:focus-visible, .touch-pill:focus-visible, .photo-touch-btn:focus-visible {
     outline: 3px solid Highlight;

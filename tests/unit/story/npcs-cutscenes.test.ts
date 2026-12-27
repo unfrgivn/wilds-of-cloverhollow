@@ -38,6 +38,7 @@ import {
   journalNotes,
   matchesNpcCondition,
   npcFacing,
+  targetPuzzleAction,
   npcLiveFootprint,
   npcLivePoint,
   npcStrollAt,
@@ -994,5 +995,22 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
     expect(parseCameraTarget({ x: 12, y: 34 }, "test.json", "to")).toEqual({ x: 12, y: 34 });
     expect(parseTrigger({ kind: "manual" }, "test.json", ctx)).toEqual({ kind: "manual" });
     expect(parseTrigger(undefined, "test.json", ctx)).toBeUndefined();
+  });
+});
+
+describe("talking to Professor Pebble beside the cavern mirrors", () => {
+  it("offers Talk from every side, with no mirror in reach to take the prompt", () => {
+    const { point } = findNpc("cavern", "pebble");
+    const sides = [
+      { x: -55, y: 0, facing: "right" }, { x: 55, y: 0, facing: "left" },
+      { x: 0, y: -40, facing: "down" }, { x: 0, y: 55, facing: "up" },
+    ] as const;
+    for (const { x, y, facing } of sides) {
+      const state: State = {
+        ...makeState("cavern", "entrance"), player: { x: point.x + x, y: point.y + y }, facing,
+      };
+      expect(targetInteractable(world, state)?.prompt, facing).toBe("Talk");
+      expect(targetPuzzleAction(world, state), facing).toBeUndefined();
+    }
   });
 });

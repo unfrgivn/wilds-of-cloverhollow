@@ -28,7 +28,7 @@ async function besidePup(page: Page, touch: boolean): Promise<void> {
   delete save.state.critters[PUP.id];
   Object.assign(save.state, {
     area: PUP.area, player, facing: "right", dialogue: null, battle: null, transition: null,
-    snacks: 0, treats: { [TREAT]: 2 },
+    snacks: 0, treats: { [TREAT]: 2, "orchard-apple": 1 },
   });
   await page.evaluate(async (raw) => {
     if (await window.__cloverhollow?.save.importBackup?.(raw) !== true)
@@ -154,8 +154,63 @@ async function hold(target: Locator, type: "pointerdown" | "pointerup"): Promise
   await target.dispatchEvent(type, { pointerId: 7, pointerType: "touch", bubbles: true });
 }
 
+/** Whatever is drawn over the fight, each as shares of the screen. */
+const covers = (page: Page) => page.evaluate(() => [...document.querySelectorAll(
+  ".arena-foe, .arena-help, .arena-song, .deck-face, .deck-swap, .play-pad-arena, .touch-lasso",
+)].flatMap((node) => {
+  const box = node.getBoundingClientRect();
+  return box.width === 0 || box.height === 0 ? [] : [{
+    name: node.className, left: box.left / innerWidth, right: box.right / innerWidth,
+    top: box.top / innerHeight, bottom: box.bottom / innerHeight,
+  }];
+}));
+
+/** With a warning up, its whole edge is on screen and nothing solid lies over the middle of it. */
+async function dangerStaysInView(
+  page: Page, screen: { width: number; height: number },
+): Promise<void> {
+  for (let i = 0; i < 200; i += 1) {
+    if ((await fight(page))!.pulses.some((pulse) => pulse.phase === "telegraph" &&
+      pulse.age > pulse.telegraph * 0.5)) break;
+    await step(page, 4);
+  }
+  await step(page, 2);
+  const { marks } = (await fight(page))!;
+  expect(marks.rings.length).toBeGreaterThan(0);
+  // A few points of slack for the outline's rounding.
+  const x = 3 / screen.width; const y = 3 / screen.height;
+  // Everybody is whole on screen, Maddie included.
+  expect(marks.party.map((member) => member.id)).toContain("maddie");
+  for (const member of marks.party) {
+    expect(member.left, member.id).toBeGreaterThanOrEqual(-x);
+    expect(member.right, member.id).toBeLessThanOrEqual(1 + x);
+    expect(member.top, member.id).toBeGreaterThanOrEqual(-y);
+    expect(member.bottom, member.id).toBeLessThanOrEqual(1 + y);
+  }
+  for (const ring of marks.rings) {
+    expect(ring.left).toBeGreaterThanOrEqual(-x);
+    expect(ring.right).toBeLessThanOrEqual(1 + x);
+    for (const cover of await covers(page)) {
+      if (!/deck-face|arena-foe|arena-help/.test(cover.name)) continue;
+      const apart = ring.right <= cover.left + x || cover.right <= ring.left + x ||
+        ring.bottom <= cover.top + y || cover.bottom <= ring.top + y;
+      expect(apart, `${cover.name} lies over a ring: ${JSON.stringify([ring, cover])}`).toBe(true);
+    }
+  }
+  for (const member of marks.party) {
+    for (const cover of await covers(page)) {
+      const wide = Math.min(member.right, cover.right) - Math.max(member.left, cover.left);
+      const tall = Math.min(member.bottom, cover.bottom) - Math.max(member.top, cover.top);
+      const hidden = Math.max(0, wide) * Math.max(0, tall) /
+        ((member.right - member.left) * (member.bottom - member.top));
+      expect(hidden, `${cover.name} hides ${member.id}`).toBeLessThan(0.25);
+    }
+  }
+}
+
 for (const { width, height } of [
-  { width: 667, height: 375 }, { width: 874, height: 402 }, { width: 1180, height: 820 },
+  { width: 667, height: 375 }, { width: 874, height: 402 }, { width: 956, height: 440 },
+  { width: 1180, height: 820 },
 ]) {
   test.describe(`touch at ${width}x${height} @smoke`, () => {
     test.use({ viewport: { width, height }, hasTouch: true });
@@ -169,8 +224,8 @@ for (const { width, height } of [
         page.locator(`${name} >> .deck-face`));
       const others = [pad("attack"), pad("special"), pad("jump"), page.locator(".touch-stick"),
         page.locator(".arena-song"), page.locator(".arena-foe"), page.locator(".arena-help")];
-      // The lasso keeps its own round button, and nothing may crowd it either.
-      cards.push(page.locator(".touch-lasso"));
+      // The lasso keeps its own round button and the snack swap its own tap space.
+      cards.push(page.locator(".touch-lasso"), page.locator(".deck-swap"));
       const tappable = await Promise.all(cards.map(boxOf));
       const taken = await Promise.all(others.map(boxOf));
       for (const [index, a] of tappable.entries()) {
@@ -185,9 +240,21 @@ for (const { width, height } of [
         }
       }
 
+      // Big enough to read on a phone: kids about a quarter of the screen, Maddie is a small dog.
+      for (const { id, top, bottom } of (await fight(page))!.marks.party)
+        expect(bottom - top, id).toBeGreaterThanOrEqual(id === "maddie" ? 0.18 : 0.23);
+
       await hold(pad("attack"), "pointerdown");
+      await dangerStaysInView(page, { width, height });
+      const zooms = [(await fight(page))!.marks.zoom];
       await tap(page, cards[1]!);
       expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
+      // A friend running out and back does not pump the camera.
+      for (let i = 0; i < 12; i += 1) {
+        await step(page, 5);
+        zooms.push((await fight(page))!.marks.zoom);
+      }
+      expect(Math.max(...zooms) - Math.min(...zooms), zooms.join(" ")).toBeLessThan(0.1);
       await tap(page, cards[0]!);
       expect((await hand(page))!.song).toBe(1);
       for (let i = 0; i < 100 && (await fight(page))!.charge < 1; i += 1) await step(page, 10);

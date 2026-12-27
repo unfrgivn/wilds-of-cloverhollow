@@ -594,10 +594,10 @@
     {
       "id": "pebble",
       "point": {
-        "x": 740,
-        "y": 680
+        "x": 840,
+        "y": 655
       },
-      "facing": "up",
+      "facing": "down",
       "knot": "npc_pebble",
       "prompt": "Talk",
       "footprint": [

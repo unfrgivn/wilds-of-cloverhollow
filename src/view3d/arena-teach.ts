@@ -4,9 +4,10 @@ import { pickSnack } from "./arena-deck";
 
 /** The hint line teaches one new thing at a time, the first time it can be used. */
 export type Lesson = "friend" | "snack" | "song" | "feeling" | "flute" | "lasso" | "together";
+export type Teaching = { lesson: Lesson; line: string };
 export type Lessons = {
-  /** The line to show now, if there is something new to learn. */
-  next: (hand: Hand, fight: ArenaView, touch: boolean, seconds: number) => string | null;
+  /** The line to show now, if there is something new to learn, and what it is about. */
+  next: (hand: Hand, fight: ArenaView, touch: boolean, seconds: number) => Teaching | null;
   /** Fae has done it, so it needs no more telling. */
   learned: (lesson: Lesson) => void;
 };
@@ -45,7 +46,7 @@ export function createLessons(): Lessons {
       const [lesson, , line] = found;
       if (lesson !== current) { current = lesson; since = seconds; }
       if (seconds - since > SHOWN_FOR) known.add(lesson);
-      return line();
+      return { lesson, line: line() };
     },
   };
 }

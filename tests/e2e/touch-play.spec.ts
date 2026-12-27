@@ -6,6 +6,7 @@ import { readBattle, readState, step } from "./helpers";
 const SCREENS = [
   { name: "iPhone SE", width: 667, height: 375 },
   { name: "iPhone 17", width: 874, height: 402 },
+  { name: "iPhone 17 Pro Max", width: 956, height: 440 },
   { name: "iPad Air", width: 1180, height: 820 },
 ] as const;
 const FROG = { x: 1000, y: 820 };
@@ -143,6 +144,24 @@ for (const { name, width, height } of SCREENS) {
         expect(a.y + a.r).toBeLessThanOrEqual(height);
         for (const b of circles.slice(index + 1))
           expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r + 6);
+      }
+      // The left thumb's side: stick, turn buttons and journal all stand clear of each other
+      // and of the hearts.
+      const turns = await page.locator(".play-pad-camera").all();
+      const others = await Promise.all(
+        [page.locator(".touch-stick"), ...turns, page.locator(".touch-menu")].map(boxOf));
+      const left = others.map((box) => ({ ...middle(box), r: box.width / 2 }));
+      expect(left).toHaveLength(4);
+      for (const [index, a] of left.entries()) {
+        expect(a.r * 2).toBeGreaterThanOrEqual(44);
+        for (const b of [...left.slice(index + 1), ...circles])
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r);
+      }
+      const vitals = await boxOf(page.locator(".overworld-vitals"));
+      for (const { x, y, r } of [...left, ...circles]) {
+        const near = Math.hypot(x - Math.max(vitals.x, Math.min(x, vitals.x + vitals.width)),
+          y - Math.max(vitals.y, Math.min(y, vitals.y + vitals.height)));
+        expect(near).toBeGreaterThanOrEqual(r);
       }
       const top = Math.min(...circles.map(({ y, r }) => y - r));
       for (const above of [".touch-menu", ".guide", ".hud-wayfinder-touch"]) {

@@ -50,6 +50,15 @@ only what the change touches: one spec on Chromium
 (`just unit tests/unit/bay.test.ts`), or the last run's failures
 (`just e2e --last-failed`). Don't rerun a full gate to check a one-spec fix.
 
+- Match the check to the change. Docs or a comment: nothing. A test file: that test.
+  One module: its unit tests and the one or two specs that use it. CSS or layout: the
+  spec for that screen, on one browser.
+- When several branches land together, run the full gates once, on the combined result.
+  An agent on one of those branches runs only its own specs and says which.
+- Don't repeat a gate someone already passed on the same commit; read their output.
+- Repeat a test many times only to chase a flake, and only that test at that size.
+- Load timings: one before and one after, not on every edit.
+
 ## Agent tooling
 - Chrome DevTools MCP (project `opencode.json`) opens an isolated Chrome at
   1280x720. Drive the game with real key presses and the `window.__cloverhollow`

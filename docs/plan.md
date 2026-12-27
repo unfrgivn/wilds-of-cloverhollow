@@ -28,6 +28,11 @@
 3. **Redraw the paper parts** that still look painted: dialogue portraits,
    critter stickers, views through doorways and the HUD.
 4. **Measure a real iPhone.** The plaza draws about six million triangles.
+5. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
+   of generated originals. The owner is keeping it here for now (2026-12-27). Later:
+   drop what only the 2D game used, agree on a home for the rest, copy and verify
+   it there, point `art/recipes/` at it, then take it out of git and its history.
+   `art/review/` stays.
 
 ## Original game milestones
 

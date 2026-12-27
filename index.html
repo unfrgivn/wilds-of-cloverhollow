@@ -16,13 +16,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Cloverhollow">
-    <link rel="preload" as="image" href="/assets/ui/boot/clover.webp">
+    <link rel="preload" as="image" href="/assets/ui/boot/walk.webp">
     <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.webmanifest">
     <title>Wilds of Cloverhollow</title>
     <style>
-      /* The loader is the launch picture carried on: same paper, same clover, same place. */
+      /* The loader is the launch picture carried on: same paper, same pair, same place,
+         and here they walk. */
       @font-face {
         font-family: "Lilita One";
         src: url("./src/assets/fonts/lilita-one/LilitaOne-Latin.woff2") format("woff2");
@@ -64,41 +65,48 @@
         pointer-events: none;
       }
 
-      /* 17vmax is the clover's share of the iOS launch picture (tools/art/wool-brand/bake.ts). */
-      .boot-loader-clover {
+      /* 22vmax is the pair's share of the iOS launch picture (tools/art/wool-brand/bake.ts). */
+      .boot-loader-pair {
         position: absolute;
-        top: calc(50% - 8.5vmax);
-        left: calc(50% - 8.5vmax);
-        width: 17vmax;
-        height: 17vmax;
-        background: url("/assets/ui/boot/clover.webp") center / contain no-repeat;
-        animation: boot-clover-sway 2.4s ease-in-out infinite;
+        top: calc(50% - 11vmax);
+        left: calc(50% - 11vmax);
+        width: 22vmax;
+        height: 22vmax;
+        overflow: hidden;
+      }
+
+      /* Ten frames side by side, stepped by transform alone so the walk carries on while the
+         main thread is busy building the valley. */
+      .boot-loader-pair img {
+        display: block;
+        width: 1000%;
+        max-width: none;
+        height: 100%;
+        will-change: transform;
+        animation: boot-walk 800ms steps(10) infinite;
       }
 
       .boot-loader-label {
         position: absolute;
-        top: calc(50% + 9.4vmax);
+        top: calc(50% + 12vmax);
         width: 100%;
         text-align: center;
         letter-spacing: 0.02em;
       }
 
-      @keyframes boot-clover-sway {
-        25% {
-          transform: rotate(-7deg);
-        }
-        75% {
-          transform: rotate(7deg);
+      @keyframes boot-walk {
+        to {
+          transform: translateX(-100%);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .boot-loader-clover {
+        .boot-loader-pair img {
           animation: none;
         }
       }
 
-      :root[data-reduced-motion="on"] .boot-loader-clover {
+      :root[data-reduced-motion="on"] .boot-loader-pair img {
         animation: none;
       }
     </style>
@@ -119,7 +127,9 @@
       aria-live="polite"
       aria-label="Loading Wilds of Cloverhollow"
     >
-      <div class="boot-loader-clover" aria-hidden="true"></div>
+      <div class="boot-loader-pair" aria-hidden="true">
+        <img src="/assets/ui/boot/walk.webp" alt="">
+      </div>
       <div class="boot-loader-label">Loading...</div>
     </div>
     <div id="app"></div>

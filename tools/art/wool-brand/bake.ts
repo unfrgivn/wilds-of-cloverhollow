@@ -15,9 +15,13 @@ const place = (path: string): string => trying ? `${work}/try-${path.split("/").
 
 /** The paper behind the launch picture, the page's loader and the doors. */
 const PLUM = "#3b2a63";
-/** How much of the screen's longer side the clover takes; index.html says the same. */
-const CLOVER_SHARE = 0.17;
+/** How much of the screen's longer side the emblem takes; index.html says the same. */
+const EMBLEM_SHARE = 0.22;
 const SPLASH = 2732;
+/** Pixels to a side of each frame of the loader's walk. */
+const FRAME = 360;
+/** WALK in emblem.js; index.html and play.css step through this many. */
+const FRAMES = 10;
 // An untagged picture is read as the screen's own wider gamut natively and as sRGB
 // by the page, so the launch picture says which it is.
 const SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc";
@@ -63,17 +67,39 @@ try {
     await solid(icon, "public/icons/favicon.png", 64);
   }
   if (wanted("launch")) {
-    // The same cut-out goes on the launch picture and the page, so one becomes the other.
-    const bare = await shoot("studio.clover()", "clover"), cut = `${work}/clover-cut.png`;
-    await run("magick", bare, "(", "+clone", "-fill", "#1d1238", "-colorize", "100",
-      "-channel", "A", "-evaluate", "multiply", "0.45", "+channel", "-roll", "+0+22", ")",
-      "+swap", "-background", "none", "-flatten", cut);
-    const wide = Math.round(SPLASH * CLOVER_SHARE), loader = "public/assets/ui/boot/clover.webp";
-    await run("magick", cut, "-filter", "Lanczos", "-resize", "512x512", `${work}/clover-512.png`);
-    await run("cwebp", "-quiet", "-q", "88", "-alpha_q", "95", "-m", "6",
-      `${work}/clover-512.png`, "-o", place(loader));
+    // The launch picture is the walk's first frame, so it simply starts walking on the page.
+    const raw: string[] = [];
+    for (let i = 0; i < FRAMES; i++) raw.push(await shoot(`studio.walk(${i})`, `walk-${i}`));
+    // One square round every frame's figures and their shadows.
+    const box = Bun.spawnSync(["magick", ...raw, "-background", "none", "-flatten",
+      "-format", "%@", "info:"]).stdout.toString();
+    const [w = 0, h = 0, x = 0, y = 0] = box.split(/[x+]/).map(Number);
+    const side = Math.round(Math.max(w, h) * 1.06);
+    const left = Math.round(x + w / 2 - side / 2), top = Math.round(y + h / 2 - side / 2);
+    const signed = (n: number): string => n < 0 ? `${n}` : `+${n}`;
+    const shadow = `${work}/shadow.png`, foot = y + h - 12;
+    await run("magick", "-size", "1536x1536", "xc:none", "-fill", "#1d123873", "-draw",
+      `ellipse ${Math.round(x + w * 0.27)},${foot - 60} ${Math.round(w * 0.2)},24 0,360`, "-draw",
+      `ellipse ${Math.round(x + w * 0.72)},${foot} ${Math.round(w * 0.25)},22 0,360`,
+      "-blur", "0x14", shadow);
+    const frames = await Promise.all(raw.map(async (file, i) => {
+      const out = `${work}/frame-${i}.png`;
+      await run("magick", shadow, file, "-background", "none", "-flatten", "-crop",
+        `${side}x${side}${signed(left)}${signed(top)}`, "-background", "none", "-extent",
+        `${side}x${side}${signed(Math.min(left, 0))}${signed(Math.min(top, 0))}`, "+repage", out);
+      return out;
+    }));
+    const strip = `${work}/walk-strip.png`, loader = "public/assets/ui/boot/walk.webp";
+    await run("magick", ...frames, "-filter", "Lanczos", "-resize", `${FRAME}x${FRAME}`,
+      "+repage", "+append", "-background", PLUM, "-flatten", "-depth", "8", strip);
+    // Flat on the page's own plum, which costs half what a clear ground does.
+    await run("cwebp", "-quiet", "-q", "76", "-m", "6", strip, "-o", place(loader));
+    await run("webpmux", "-set", "icc", SRGB, place(loader), "-o", place(loader));
+    console.log(place(loader), `${Math.round(Bun.file(place(loader)).size / 1024)} KB`);
+    const wide = Math.round(SPLASH * EMBLEM_SHARE), first = frames[0];
+    if (first === undefined) throw new Error("the walk has no first frame");
     const path = place(`${ASSETS}/Splash.imageset/splash.png`);
-    await run("magick", "-size", `${SPLASH}x${SPLASH}`, `xc:${PLUM}`, "(", cut, "-filter",
+    await run("magick", "-size", `${SPLASH}x${SPLASH}`, `xc:${PLUM}`, "(", first, "-filter",
       "Lanczos", "-resize", `${wide}x${wide}`, ")", "-gravity", "center", "-composite",
       "-alpha", "off", "-strip", `PNG24:${path}`);
     await run("sips", "--embedProfile", SRGB, path);

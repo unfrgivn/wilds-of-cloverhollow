@@ -28,6 +28,8 @@ export function mountStageOverlay(host: HTMLElement): StageOverlay {
     return element;
   };
   const veil = layer("stage-veil"); const paper = layer("stage-paper");
+  const walk = document.createElement("div");
+  walk.className = "stage-walk"; paper.append(walk);
   const top = layer("stage-bar stage-bar-top"); const bottom = layer("stage-bar stage-bar-bottom");
   const skip = layer("stage-skip");
   return {

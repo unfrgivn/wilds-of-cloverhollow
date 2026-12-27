@@ -394,9 +394,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   in Milestone 322 / Track E19BL for declarative playground types, tuning
   constants, `SANDBOX_TREASURES`, `isInteractivePlaygroundKind`, and
   `playgroundPromptLabel`), pure zero-cycle `src/core/playground-poses.ts`
-  (`< 220` lines, extracted in Milestone 330 / Track E19BQ for `smoothWave`,
-  `swingSeatPose`, `swingCheerSlots`, `slideRiderPose`, `pickSeesawPartner`,
-  `seesawPose`, `sandboxTreasureRoll`, and `binocularsVistaCamera`, re-exported
+  (`< 220` lines, extracted in Milestone 330 / Track E19BQ for `swingCheerSlots`, `pickSeesawPartner`,
+  `sandboxTreasureRoll`, and `binocularsVistaCamera`, re-exported
   identically via `src/core/playground.ts` `< 460` lines), pure zero-cycle
   `src/core/npc-conditions.ts` and `src/core/npc-party.ts` (`< 210` lines,
   extracted in Milestone 330 / Track E19BQ for `PartyAttention`,
@@ -1208,9 +1207,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
   `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
   `"medium"` on Enemy Ambush battle entry (`previous.battle === null` into
-  `next.battle.ambush === "enemy"`, Milestone 328), `GREAT!` `battle-hit`, Coral Slide landing
-  (`playground.active.kind === "slide"` crossing `Math.floor(duration * 0.84)`),
-  `comet-bump`, `lasso-twirl`, `cook-ding`,
+  `next.battle.ambush === "enemy"`, Milestone 328), `GREAT!` `battle-hit`, `comet-bump`, `lasso-twirl`, `cook-ding`,
   `taco-oops`, and `battle-faint`; and `"light"` on newly applied Cozy Battle
   Statuses (`countBattleStatuses(next.battle) > countBattleStatuses(previous.battle)`),
   `whack` ticket hits,
@@ -3389,9 +3386,28 @@ ios/            Capacitor iOS project (from Milestone 4).
     cheering party beside the frame), companion `park-seesaw` at `(1000, 395)`
     (`SEESAW` or direct step-on auto-boarding at either seat end watching
     Maddie, Sue, or Jordan hop onto the opposite end to teeter-totter together),
-    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, 60-tick climb -> crest ->
-    swoosh -> landing dust-puff & sparkle burst), and cozy `park-sandbox` at
+    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, about five seconds: walk to
+    the ladder, climb, sit, push off, slide and step away; see **Playground
+    rides** below), and cozy `park-sandbox` at
     `(1015, 635)` (`DIG`, seeded deterministic shell & coin finds).
+  - **Playground rides (Milestone 684):** `src/core/ride-geometry.ts` holds each
+    ride's measurements in metres; `src/scene/rides.js` builds from them and the
+    rider poses (`ride-swing.ts`, `ride-slide.ts`, `ride-seesaw.ts`, posing a
+    `RiderPose` from `rider-pose.ts`) sit on them. `src/motion/playground.ts` draws
+    them between ticks, hops riders off (0.45 s, after the rules have let go) and
+    lets an empty seat or plank settle. Dolls grow knees while riding. Reduced
+    Motion swings about a third as wide, keeps arms on the rails and rocks less.
+    - *Swing:* seat, ropes and rider turn together about the top bar (frame yawed
+      so the arc reads). 44 ticks to get on, then a 144-tick period, up to 0.95 rad.
+      The visible swing eases after the pumped `amplitude`. She leans back and
+      stretches going forward, leans in and tucks coming back.
+    - *Slide:* 30 to 100 ticks walking to the ladder, then 283: six moves up the
+      rungs, sit, push, gravity down the chute's curve, stand, settle, walk away.
+      `X` still ends it at once. The swoosh and landing sounds follow those marks.
+    - *See-saw:* 58 ticks to get on (she walks over and hops up, then her friend),
+      then a 132-tick cycle: the low end lands with a soft bump, its rider pushes,
+      and the other floats a little off the seat. Bounces count after tick 14, as
+      before. The camera rests toward the plank's middle.
   - **Cloverhollow Playground Story Moments (`resolvePlaygroundStoryTrigger` in
     `src/core/playground.ts`, wired after `stepPlaygroundActivity` in
     `src/core/sim.ts`, Ink knots in `content/story/town/living_npcs_valley.ink`

@@ -13,7 +13,7 @@ import { buildNpcLifeRenderInfo } from "../motion/npc-life-info";
 import {
   isOverworldClear, resolveActivePetReaction, resolveActiveRestSpot,
 } from "../motion/overworld";
-import { computePlaygroundEntityOverrides, resolvePlaygroundVista } from "../motion/playground";
+import { createRideMotion, resolvePlaygroundVista } from "../motion/playground";
 import { interpolatePoint } from "../motion/pose";
 import { scenicBenchZoom } from "../motion/scenic-rest";
 import { isReducedMotionActive } from "../platform/reduced-motion";
@@ -71,7 +71,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   const butterfly = createButterfly(); let zoom = 1; let clock = 0;
   let revealAt: number | null = null; let pull = { x: 0, y: 0 };
 
-  const jump = createHop();
+  const jump = createHop(); const rideMotion = createRideMotion();
   const activePet = (state: State) => {
     const active = resolveActivePetReaction(pet, state);
     if (active === null) pet = null;
@@ -113,9 +113,9 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       ? state.player : interpolatePoint(previous.player, state.player, alpha);
     const resting = activeRest(state);
     npcLife.update(state, reducedMotion);
+    const rides = rideMotion.update(scene.area, previous, state, alpha, dt, reducedMotion);
     scene.update({
-      state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(),
-      rides: computePlaygroundEntityOverrides(scene.area, state, reducedMotion),
+      state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
       seated: resting !== null, jump: jump.height(), lens: camera.position,
@@ -127,7 +127,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const vista = resolvePlaygroundVista(state, player, reducedMotion);
     // A roped post is eased halfway into view, so the loop is seen to land.
     const roped = scene.puzzles?.roped() ?? null;
-    const wanted = state.cutscene?.camera ?? vista?.point ?? (roped === null ? player
+    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? (roped === null ? player
       : { x: (player.x + roped.x) / 2, y: (player.y + roped.y) / 2 });
     const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
     pull = {

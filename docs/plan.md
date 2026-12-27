@@ -21146,3 +21146,18 @@ Follow-up pass, after review of the sheets:
 - Also: `fountainNearness` (Milestone 682) used `Math.hypot`, which core purity bans; now `Math.sqrt`.
 - Evidence: `progression-arcs.test.ts`; `story.spec.ts` plays the chain with real key presses;
   `art/review/story-time-rosie-hint.jpg`.
+
+## Milestone 684: Playground Rides That Move Like Rides
+- The owner found the swing, slide and see-saw animations unnatural: the seat slid sideways
+  with its ropes, the slide rider hopped up a straight line, and the plank tilted under
+  riders that moved separately.
+- All three are redone from one set of measurements (spec, **Playground rides**). Rules,
+  rewards and saves are unchanged; getting on now takes a moment.
+- Timing changes: swing period 1.2 s to 2.4 s; slide 1 s to about 5 to 6 s (X still leaves);
+  see-saw boarding 0.23 s to 1 s, cycle 1.07 s to 2.2 s.
+- Assumptions: the swing frame is turned about 60 degrees so the arc can be seen; riding
+  dolls get knee joints (built once, the first time they ride); getting off is drawn after
+  the rules let go, so controls are not delayed.
+- Evidence: `playground-rides.test.ts`, `puzzles-tools.test.ts`, the swing case in
+  `puzzles.spec` on Chromium, `art/review/playground-rides.jpg`.
+

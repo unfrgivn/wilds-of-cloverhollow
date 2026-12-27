@@ -18,7 +18,10 @@ import {
   PUSHABLE_RESET_EPSILON,
   SANDBOX_DIG_DURATION,
   SANDBOX_MAX_PAID_DIGS,
+  SEESAW_BOARD_TICKS,
   SEESAW_HOP_TICKS,
+  slidePhase,
+  SWING_MOUNT_TICKS,
   SEESAW_SEAT_OFFSET_X,
   SLIDE_DURATION,
   STAR_GEM_VARIABLES,
@@ -53,16 +56,13 @@ import {
   resolveStoryHint,
   rotateOrientation,
   sandboxTreasureRoll,
-  seesawPose,
   serializeSave,
   setInkVariables,
-  slideRiderPose,
   soundCues,
   stableHash,
   starGemsFound,
   startDialogue,
   step,
-  swingSeatPose,
   targetInteractable,
   targetPlaygroundProp,
   targetPuzzleAction,
@@ -134,7 +134,7 @@ import {
   NEUTRAL_POSE,
 } from "../../../src/motion/pose";
 import {
-  computePlaygroundEntityOverrides,
+  createRideMotion,
   resolvePlaygroundVista,
 } from "../../../src/motion/playground";
 import {
@@ -951,9 +951,11 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
     const active = s.playground?.active;
     expect(active?.kind).toBe("swing");
     if (active?.kind === "swing") {
-      expect(swingSeatPose(swing, active.tick, active.amplitude).lift).toBeGreaterThanOrEqual(10);
+      expect(active.pumps).toBe(1);
     }
-    expect(computePlaygroundEntityOverrides(pg, s, false)?.fae?.pose).toBe("sit");
+    const seatedLater = walkTicks(s, { x: 0, y: 0 }, SWING_MOUNT_TICKS);
+    expect(createRideMotion().update(pg, undefined, seatedLater, 1, 1 / 60, false).fae?.pose)
+      .toBe("sit");
     const coasted = walkTicks(s, { x: 0, y: 0 }, 300);
     if (coasted.playground?.active?.kind === "swing") {
       expect(coasted.playground.active.amplitude).toBeCloseTo(SWING_MIN_AMPLITUDE, 3);
@@ -970,10 +972,10 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
       press({ confirm: true }),
     ).state;
     const phases = new Set<string>();
-    for (let i = 0; i < SLIDE_DURATION + 4 && sl.playground?.active !== undefined; i += 1) {
+    for (let i = 0; i < SLIDE_DURATION + 120 && sl.playground?.active !== undefined; i += 1) {
       sl = step(world, sl, none).state;
       if (sl.playground?.active?.kind === "slide") {
-        phases.add(slideRiderPose(slide, sl.playground.active.tick, SLIDE_DURATION).phase);
+        phases.add(slidePhase(sl.playground.active.tick, sl.playground.active.walkTicks));
       }
     }
     expect([...phases]).toEqual(expect.arrayContaining(["climb", "crest", "swoosh", "land"]));
@@ -989,7 +991,7 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
     }
     expect(ss.playground?.active?.kind).toBe("seesaw");
     if (ss.playground?.active?.kind === "seesaw") {
-      expect(seesawPose(seesaw, ss.playground.active).partnerHopping).toBe(true);
+      expect(ss.playground.active.tick).toBeLessThan(SEESAW_BOARD_TICKS);
     }
     ss = walkTicks(ss, { x: 0, y: 0 }, SEESAW_HOP_TICKS + 4);
     ss = step(world, ss, press({ confirm: true })).state;
@@ -2057,7 +2059,7 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
 
     const origin = { x: 535, y: 472 };
     const swingZero = describePlaygroundActivity({
-      kind: "swing", propId: "park-swing", tick: 0, amplitude: 0.34,
+      kind: "swing", swing: 0, from: origin, propId: "park-swing", tick: 0, amplitude: 0.34,
       pumps: 0, lastPumpTick: -1, returnPoint: origin,
     });
     expect(swingZero.hint).toBe("Z Pump · X Hop Off");
@@ -2067,7 +2069,7 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     });
 
     const swingSoaring = describePlaygroundActivity({
-      kind: "swing", propId: "park-swing", tick: 40, amplitude: 0.96,
+      kind: "swing", swing: 0, from: origin, propId: "park-swing", tick: 40, amplitude: 0.96,
       pumps: 4, lastPumpTick: 32, returnPoint: origin,
     });
     expect(swingSoaring.badge).toBe("★ Soaring High! (4 pumps)");
@@ -2076,7 +2078,7 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     });
 
     const seesawMid = describePlaygroundActivity({
-      kind: "seesaw", propId: "park-seesaw", tick: 18, faeSide: "left",
+      kind: "seesaw", swing: 0.65, from: origin, propId: "park-seesaw", tick: 18, faeSide: "left",
       partnerId: "maddie", partnerStart: origin, tilt: 0.5, amplitude: 0.8,
       bounces: 2, lastBounceTick: 14, autoBoarded: false, returnPoint: origin,
     });
@@ -2087,7 +2089,7 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     });
 
     const seesawSoaring = describePlaygroundActivity({
-      kind: "seesaw", propId: "park-seesaw", tick: 36, faeSide: "left",
+      kind: "seesaw", swing: 0.65, from: origin, propId: "park-seesaw", tick: 36, faeSide: "left",
       partnerId: "sue", partnerStart: origin, tilt: 0.9, amplitude: 1,
       bounces: 3, lastBounceTick: 30, autoBoarded: true, returnPoint: origin,
     });
@@ -2097,7 +2099,8 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
 
     expect(
       describePlaygroundActivity({
-        kind: "slide", propId: "park-slide", tick: 10, duration: 60, returnPoint: origin,
+        kind: "slide", from: origin,
+        walkTicks: 20, propId: "park-slide", tick: 10, duration: 60, returnPoint: origin,
       }).momentum,
     ).toBeNull();
     expect(

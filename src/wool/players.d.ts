@@ -1,6 +1,6 @@
 // Types for the slice of wool/players.js that src/view3d uses.
 import type { Object3D, Scene, Vector3 } from "three";
-import type { Area, Direction } from "../core";
+import type { Area, Direction, RiderPose } from "../core";
 export type Actor = {
   root: Object3D; pos: Vector3; reset: () => void;
   draw: (dx: number, dz: number, seconds: number, dt: number, pose?: {
@@ -9,6 +9,8 @@ export type Actor = {
     /** One arm thrown out, forward (x) and aside (z): the right unless `left`. */
     toss?: { x: number; z: number; left?: boolean } | null;
   }) => void;
+  /** Poses them on a playground ride standing at (x, z). Critters have no ride pose. */
+  ride?: (pose: RiderPose, x: number, z: number, seconds: number, dt: number) => void;
   /** Dolls only: where a hand is in the world. */
   hand?: (out: Vector3, left?: boolean) => Vector3;
 };

@@ -24,13 +24,17 @@ function star(b, o, r = .07, color = 0xf4b81e) {
 // ---------- people ----------
 // Joints for a doll 1.75 tall. Townsfolk are the same doll, let out or taken in.
 const HIP = .47, SHOULDER = .86, NECK = .95, HEAD = .32;
-function legs(b, s, look) {
-  const {pants, skin, shoes, socks, shorts, boots} = look, r = .092;
+// A leg is one cushion, or a thigh and a shin with a knee between them for the rides.
+const THIGH = .23, SHIN = .24;
+const LEG_PATHS = {whole: [[0, .03, 0], [0, -.16, .004], [0, -.36, 0]], thigh: [[0, .03, 0], [0, -.11, 0], [0, -THIGH, 0]], shin: [[0, 0, 0], [0, -.06, 0], [0, -.13, 0]]};
+function legs(b, s, look, half = 'whole') {
+  const {pants, skin, shoes, socks, shorts, boots} = look, r = .092, drop = half === 'shin' ? THIGH : 0;
   const sock = y => socks ? socks[Math.min(socks.length - 1, Math.floor((-y - .2) / .155 * socks.length))] ?? skin : skin;
-  b.add(yarn([[0, .03, 0], [0, -.16, .004], [0, -.36, 0]], r, {ply: 0, around: 12, step: .016}), {color: (x, y) => y > -.13 || !shorts ? pants : y > -.2 ? skin : sock(y), kind: shorts ? 'felt' : 'knit', uv: .9, ...SHORT});
-  if (shorts) b.add(spin([[.085, .05], [.125, 0], [.13, -.1], [.12, -.145], [.09, -.14]], {detail: 14, smooth: 3}), {color: pants, ...FUZZ});
-  b.add(ball(.1, .075, .165, 14), {color: (x, y, z) => boots ? shoes : y < -.03 ? look.sole ?? blend(shoes, 0x000000, .35) : z > .1 ? look.toe ?? shoes : shoes, at: [0, -.395, .05], ...SHORT});
-  if (look.sole) { b.add(yarn([[-.05, -.35, .13], [.05, -.35, .13]], .011, {ply: 0}), {color: 0xffffff}); b.add(yarn([[-.05, -.33, .09], [.05, -.33, .09]], .011, {ply: 0}), {color: 0xffffff}); }
+  b.add(yarn(LEG_PATHS[half], r, {ply: 0, around: 12, step: .016}), {color: (x, at) => { const y = at - drop; return y > -.13 || !shorts ? pants : y > -.2 ? skin : sock(y); }, kind: shorts ? 'felt' : 'knit', uv: .9, ...SHORT});
+  if (shorts && half !== 'shin') b.add(spin([[.085, .05], [.125, 0], [.13, -.1], [.12, -.145], [.09, -.14]], {detail: 14, smooth: 3}), {color: pants, ...FUZZ});
+  if (half === 'thigh') return;
+  b.add(ball(.1, .075, .165, 14), {color: (x, y, z) => boots ? shoes : y < -.03 ? look.sole ?? blend(shoes, 0x000000, .35) : z > .1 ? look.toe ?? shoes : shoes, at: [0, -.395 + drop, .05], ...SHORT});
+  if (look.sole) { b.add(yarn([[-.05, -.35 + drop, .13], [.05, -.35 + drop, .13]], .011, {ply: 0}), {color: 0xffffff}); b.add(yarn([[-.05, -.33 + drop, .09], [.05, -.33 + drop, .09]], .011, {ply: 0}), {color: 0xffffff}); }
 }
 function arm(b, s, look) {
   const {shirt, skin, sleeves, stripes, coat} = look, cloth = coat ?? shirt, end = {short: -.13, none: .02}[sleeves] ?? -.25;
@@ -217,16 +221,75 @@ function person(b, look) { // returns the moving parts
     const spell = spellbound(root, neck, [[-.118, HEAD * .92 - .01, HEAD * .97], [.118, HEAD * .92 - .01, HEAD * .97]], 1.5);
   return {root, body, spell, chest, legL, legR, armL, armR, neck, locks, eyes, smile, mouth, pack, sit: look.sit};
 }
+// Reaching for places: knees for the legs, aimed and slightly stretchy arms.
+function rider(d, look, size) {
+  const w = look.slim ?? 1, root = d.root, pole = new T.Vector3(), to = new T.Vector3(), bend = new T.Vector3(), knee = new T.Vector3(), unturn = new T.Quaternion(), shoulder = new T.Vector3(), down = new T.Vector3(0, -1, 0);
+  let knees = null, riding = false;
+  const local = (out, spot, ox, oz) => out.set(spot.x + ox, spot.y, spot.z + oz).sub(root.position).applyQuaternion(unturn).divideScalar(size);
+  const kneel = () => [1, -1].map(s => {
+    reseed(look.seed ?? 11);
+    const thigh = part(d.body, [s * .115 * w, HIP, 0], b => legs(b, s, look, 'thigh'));
+    return {thigh, shin: part(thigh, [0, -THIGH, 0], b => legs(b, s, look, 'shin'))};
+  });
+  const bendLeg = ({thigh, shin}, spot, ox, oz) => {
+    local(to, spot, ox, oz).sub(thigh.position);
+    const far = clamp(to.length(), .08, THIGH + SHIN - .001), open = Math.acos(clamp((THIGH * THIGH + far * far - SHIN * SHIN) / (2 * THIGH * far), -1, 1));
+    to.normalize(); pole.set(to.x * .4, .25, 1); bend.copy(pole).addScaledVector(to, -pole.dot(to)).normalize();
+    knee.copy(to).multiplyScalar(Math.cos(open)).addScaledVector(bend, Math.sin(open));
+    thigh.quaternion.setFromUnitVectors(down, knee);
+    shin.quaternion.copy(thigh.quaternion).invert();
+    knee.multiplyScalar(THIGH); to.multiplyScalar(far).sub(knee).normalize().applyQuaternion(shin.quaternion);
+    shin.quaternion.setFromUnitVectors(down, to);
+  };
+  const aim = (arm, s, spot, ox, oz) => {
+    local(to, spot, ox, oz).sub(arm.position); shoulder.set(s * .018, -.335, .035);
+    const long = shoulder.length(), stretch = clamp(to.length() / long, .72, 1.45);
+    arm.scale.set(1, stretch, 1); arm.quaternion.setFromUnitVectors(shoulder.normalize(), to.normalize());
+  };
+  return {
+    take(pose, ox, oz) {
+      knees ??= kneel(); riding = true;
+      for (const k of knees) k.thigh.visible = true;
+      d.legL.visible = d.legR.visible = false;
+      root.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ'); unturn.copy(root.quaternion).invert();
+      to.set(0, HIP * size, 0).applyQuaternion(root.quaternion);
+      root.position.set(pose.hip.x + ox, pose.hip.y, pose.hip.z + oz).sub(to);
+      const q = pose.squash; d.body.scale.set(1 - q * .55, 1 + q, 1 - q * .55); d.body.position.set(0, 0, 0); d.body.rotation.set(0, 0, 0); d.chest.rotation.set(0, 0, 0);
+      bendLeg(knees[0], pose.footA, ox, oz); bendLeg(knees[1], pose.footB, ox, oz);
+      aim(d.armR, 1, pose.handA, ox, oz); aim(d.armL, -1, pose.handB, ox, oz);
+      d.neck.rotation.set(pose.head, 0, 0); d.locks.rotation.set(pose.hair, 0, 0);
+      if (d.pack) d.pack.rotation.set(pose.hair * .5, 0, 0);
+    },
+    /** Back on her own two feet. */
+    rest() {
+      if (!riding) return;
+      riding = false;
+      for (const k of knees) k.thigh.visible = false;
+      d.legL.visible = d.legR.visible = true;
+      for (const limb of [d.legL, d.legR, d.armL, d.armR]) limb.rotation.set(0, 0, 0);
+      const yaw = Math.atan2(2 * (root.quaternion.w * root.quaternion.y + root.quaternion.x * root.quaternion.z), 1 - 2 * (root.quaternion.y * root.quaternion.y + root.quaternion.x * root.quaternion.x));
+      root.rotation.set(0, yaw, 0, 'XYZ'); d.body.position.set(0, 0, 0); d.locks.rotation.set(0, 0, 0);
+    },
+  };
+}
 export function doll(scene, id, extra) {
   const look = lookOf(id, extra), fae = id === 'fae', d = person(null, look), {root, body} = d; scene.add(root);
   const size = look.tall ?? 1, offset = (id.length * 1.7 + id.charCodeAt(0)) % 6, squash = spring(260, 15), sway = spring(110, 9), nod = spring(90, 8);
   let walk = 0, phase = 0, turnRate = 0, wasDown = true, air = 0, idle = 0, sung = 0;
+  const reach = rider(d, look, size);
   return {
     root, pos: root.position, height: 1.75 * size,
+    /** Sits, climbs or stands her exactly as a ride asks (see src/core/rider-pose.ts). */
+    ride(pose, ox, oz, t) {
+      reach.take(pose, ox, oz);
+      const blinkAt = (t * .31 + offset * .37) % 1; d.eyes.scale.y = blinkAt < .035 ? .1 : pose.sat > .5 ? .7 : 1;
+      d.mouth.scale.setScalar(.001); d.smile.scale.setScalar(1); d.spell(0, t); walk = air = 0; wasDown = true;
+    },
     /** Where a rope leaves the bottom of a fist, in the world. */
     hand(out, left) { const arm = left ? d.armL : d.armR; arm.updateWorldMatrix(true, false); return arm.localToWorld(out.set(left ? -.018 : .018, -.405, .06)); },
     reset() { walk = phase = air = 0; wasDown = true; squash.reset(); sway.reset(); nod.reset(); },
     draw(dx, dz, t, dt, pose = {}) {
+      reach.rest();
       const far = Math.hypot(dx, dz), speed = dt > 0 ? far / dt : 0, grounded = pose.grounded ?? true, sing = Math.max(pose.attackPose ?? 0, pose.specialPose ?? 0, pose.sing ?? 0);
       const want = far > 1e-4 && !pose.still ? Math.atan2(dx, dz) : pose.faceYaw ?? root.rotation.y, turn = Math.atan2(Math.sin(want - root.rotation.y), Math.cos(want - root.rotation.y));
       const step = turn * ease(15, dt); root.rotation.y += step; turnRate += (step / Math.max(dt, .001) - turnRate) * ease(10, dt);
@@ -287,9 +350,19 @@ export function pet(scene, kind) {
   for (let i = 0; i < 6; i++) { const seg = part(from, i ? [0, 0, -.095] : [0, 0, 0], b => b.add(ball((look.mask ? .092 : .064) - i * .004, (look.mask ? .092 : .064) - i * .004, .1, 12), {color: i === 5 && !look.mask ? cream : i % 2 ? stripe : coat, at: [0, 0, -.05], ...fur})); tail.push(seg); from = seg; }
   const size = look.size ?? 1, spell = spellbound(root, neck, [[-.098, .185, .262], [.098, .185, .262]], 1.1); root.scale.setScalar(size);
   let phase = 0, walk = 0, turnRate = 0, sit = 0, rest = 0;
-  return {
+  let riding = false;
+  const me = {
     root, pos: root.position, height: .95 * size, reset() { phase = walk = rest = 0; },
+    /** Sat on a seat, or trotting over to it, as a ride asks. */
+    ride(pose, ox, oz, t, dt) {
+      const x = pose.hip.x + ox, z = pose.hip.z + oz, up = pose.sat > .5;
+      const dx = riding && !up ? x - root.position.x : 0, dz = riding && !up ? z - root.position.z : 0;
+      if (up) sit = 1;
+      me.draw(dx, dz, t, dt, {sit: up, faceYaw: pose.yaw, riding: true}); riding = true;
+      root.position.set(x, pose.hip.y - .47 + .35 * pose.sat, z); root.rotation.set(pose.pitch * pose.sat, pose.yaw, 0, 'YXZ');
+    },
     draw(dx, dz, t, dt, pose = {}) {
+      if (riding && !pose.riding) { riding = false; root.rotation.set(0, pose.faceYaw ?? 0, 0, 'XYZ'); }
       const far = Math.hypot(dx, dz), want = far > 1e-4 ? Math.atan2(dx, dz) : pose.faceYaw ?? root.rotation.y, turn = Math.atan2(Math.sin(want - root.rotation.y), Math.cos(want - root.rotation.y)), step = turn * ease(12, dt);
       root.rotation.y += step; turnRate += (step / Math.max(dt, .001) - turnRate) * ease(8, dt); walk += (clamp(far / Math.max(dt, .001) / 4.2, 0, 1.1) - walk) * ease(11, dt); rest = walk < .05 ? rest + dt : 0;
       sit += (Number(rest > .7 || pose.sit === true) - sit) * ease(6, dt); phase += far / size / 1.15 * TAU;
@@ -303,6 +376,7 @@ export function pet(scene, kind) {
       const wild = pose.wild ?? 0; spell(wild, t); if (wild > .02) { body.rotation.z = .09 * wild * Math.sin(t * 7); body.position.y += .08 * wild * Math.abs(Math.sin(t * 6)); } else body.rotation.z = 0;
     },
   };
+  return me;
 }
 
 // ---------- the Fountain Frog, very full of fizz ----------

@@ -15,6 +15,7 @@ import type { ActorFrame, ActorInfo, ActorLayer } from "./actor-info";
 import { crittersIn, npcsIn } from "./cast";
 import { cheatOut, createChatRoom, type Ground } from "./step-back";
 import { companionOf } from "./companions";
+import type { PlaygroundActorOverride } from "../motion/playground";
 import { poseOf } from "./pose";
 
 type Spot = {
@@ -81,6 +82,21 @@ export function createActorLayer(
     root.rotation.z = spot.tilt ?? 0;
   };
 
+  /** Somebody a ride has hold of: placed exactly, limbs and all. */
+  const mount = (
+    who: Actor, ride: PlaygroundActorOverride, frame: ActorFrame, fresh: boolean,
+  ): boolean => {
+    if (ride.rider === null) return false;
+    const { x, z } = onStage(ride.prop.x, ride.prop.y);
+    if (fresh) who.reset();
+    if (who.ride !== undefined) who.ride(ride.rider, x, z, frame.seconds, frame.dt);
+    else {
+      const { hip } = ride.rider;
+      who.pos.set(x + hip.x, Math.max(0, hip.y - 0.47), z + hip.z);
+    }
+    return true;
+  };
+
   const posed = (
     key: string, base: Spot, state: State, reducedMotion: boolean,
   ): Spot => {
@@ -105,6 +121,9 @@ export function createActorLayer(
       const last = previous?.party[index];
       const walked = last?.id === member.id ? interpolatePoint(last, member, alpha) : member;
       const ride = rides?.party.get(member.id);
+      if (ride !== undefined && mount(who, ride, frame, fresh)) {
+        return { id: member.id, x: who.pos.x, z: who.pos.z };
+      }
       const byId = posed(`party:${member.id}`, {
         point: ride ?? walked, facing: ride?.facing ?? member.facing, lift: ride?.lift ?? 0,
       }, state, reducedMotion);
@@ -212,13 +231,12 @@ export function createActorLayer(
     },
     update: (frame) => {
       const { state, rides, reducedMotion } = frame;
-      const ride = rides?.fae;
+      const ride = rides?.fae ?? undefined;
       const spot = posed("fae", {
         point: ride ?? frame.player, facing: ride?.facing ?? state.facing, lift: ride?.lift ?? 0,
-        tilt: ride?.rotation ?? 0,
       }, state, reducedMotion);
       const roping = state.puzzleArea?.lasso !== undefined;
-      move(fae, {
+      if (ride === undefined || !mount(fae, ride, frame, !faeSettled)) move(fae, {
         ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}),
         ...(roping ? { toss: { x: -1.45, z: 0.5 } } : {}),
       }, frame, !faeSettled, chatRoom(state, frame.dt, !faeSettled));

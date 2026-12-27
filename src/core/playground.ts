@@ -1,22 +1,33 @@
 import type { ActionFrame, Area, Direction, State, World } from "./types";
 import { restingParty } from "./party";
 import {
-  SANDBOX_REWARD_TICK, SEESAW_HOP_TICKS, SEESAW_PERIOD, SWING_DECAY_PER_TICK,
+  SANDBOX_REWARD_TICK, SEESAW_HOP_TICKS, SWING_DECAY_PER_TICK,
   SWING_MAX_AMPLITUDE, SWING_MIN_AMPLITUDE, SWING_PUMP_BOOST,
   type SeesawActivity, type SwingActivity,
 } from "./playground-types";
-import { seesawPose, slideRiderPose, smoothWave } from "./playground-poses";
+import { mapToRide, rideToMap, SLIDE } from "./ride-geometry";
+import { createRiderPose } from "./rider-pose";
+import { SWING_MOUNT_TICKS } from "./ride-swing";
+import { slidePhase, slidePose } from "./ride-slide";
+import { SEESAW_BOARD_TICKS, seesawHeight, seesawRiderPose } from "./ride-seesaw";
 import {
   finishPlaygroundActivity, playgroundSoundCues, resolvePlaygroundStoryTrigger,
 } from "./playground-cues";
 
 export * from "./playground-types";
 export * from "./playground-poses";
+export * from "./ride-geometry";
+export * from "./rider-pose";
+export * from "./ride-swing";
+export * from "./ride-slide";
+export * from "./ride-seesaw";
 export { playgroundSoundCues, resolvePlaygroundStoryTrigger };
 export {
   clearPlaygroundState, startPlaygroundActivity, targetPlaygroundProp, tryPlaygroundConfirm,
   trySeesawAutoBoard,
 } from "./playground-start";
+
+const scratch = createRiderPose();
 
 /** Steps any active playground ride, dig, or binocular vista sweep by one 60 Hz tick. */
 export function stepPlaygroundActivity(
@@ -49,6 +60,9 @@ export function stepPlaygroundActivity(
     const nextActive: SwingActivity = {
       ...active, tick: active.tick + 1,
       amplitude: pumped ? Math.min(SWING_MAX_AMPLITUDE, decayed + SWING_PUMP_BOOST) : decayed,
+      // The seat builds up over a couple of swings and dies down the same way.
+      swing: active.tick < SWING_MOUNT_TICKS
+        ? 0 : active.swing + (active.amplitude - active.swing) * 0.025,
       pumps: pumped ? active.pumps + 1 : active.pumps,
       lastPumpTick: pumped ? state.tick + 1 : active.lastPumpTick,
     };
@@ -60,9 +74,12 @@ export function stepPlaygroundActivity(
     if (cancelEdge || nextTick >= active.duration) {
       return finishPlaygroundActivity(world, solid, state, input, active.returnPoint, "down", true);
     }
-    const pose = slideRiderPose(prop, nextTick, active.duration);
+    const pose = slidePose(
+      scratch, mapToRide(prop, active.from), nextTick, active.walkTicks,
+    );
     return {
-      ...base, player: { x: pose.x, y: pose.y }, facing: pose.phase === "land" ? "down" : "right",
+      ...base, player: rideToMap(prop, pose.hip.x, SLIDE.z),
+      facing: slidePhase(nextTick, active.walkTicks) === "land" ? "down" : "right",
       playground: { ...(state.playground ?? {}), active: { ...active, tick: nextTick } },
     };
   }
@@ -76,22 +93,24 @@ export function stepPlaygroundActivity(
     const nextAmp = bounced
       ? Math.min(1, active.amplitude + 0.18) : Math.max(0.58, active.amplitude - 0.002);
     const sign = active.faeSide === "left" ? -1 : 1;
-    const tilt = nextTick < SEESAW_HOP_TICKS
-      ? sign * (0.45 - 0.25 * (nextTick / SEESAW_HOP_TICKS))
-      : smoothWave(nextTick - SEESAW_HOP_TICKS, SEESAW_PERIOD) * nextAmp * sign;
+    const swing = active.swing + (nextAmp - active.swing) * 0.04;
     const nextActive: SeesawActivity = {
-      ...active, tick: nextTick, tilt, amplitude: nextAmp,
+      ...active, tick: nextTick, amplitude: nextAmp, swing,
+      tilt: -sign * seesawHeight(Math.max(SEESAW_BOARD_TICKS, nextTick), swing),
       bounces: bounced ? active.bounces + 1 : active.bounces,
       lastBounceTick: bounced ? state.tick + 1 : active.lastBounceTick,
     };
-    const pose = seesawPose(prop, nextActive);
+    const partner = seesawRiderPose(
+      scratch, -sign, sign, 1, mapToRide(prop, active.partnerStart), nextTick, swing,
+    );
+    const partnerAt = rideToMap(prop, partner.hip.x, partner.hip.z);
     const partnerFacing: Direction = active.faeSide === "left" ? "left" : "right";
     const party = state.party.map((member) =>
       member.id === active.partnerId
         ? {
-            ...member, x: pose.partnerX, y: pose.partnerY, facing: partnerFacing,
+            ...member, ...partnerAt, facing: partnerFacing,
             motion: { ...member.motion, moving: false }, stillTicks: 0,
-            trail: [{ x: pose.partnerX, y: pose.partnerY }],
+            trail: [partnerAt],
           }
         : member,
     );

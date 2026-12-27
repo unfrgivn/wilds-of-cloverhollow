@@ -1,14 +1,25 @@
 import {
   binocularsVistaCamera,
-  seesawPose,
-  slideRiderPose,
+  blendPose,
+  copyPose,
+  createRiderPose,
+  mapToRide,
+  plankAngle,
+  rideToMap,
+  SEESAW_REST_TILT,
+  seesawPlank,
+  seesawRiderPose,
+  slidePose,
+  stand,
+  swingAngle,
   swingCheerSlots,
-  swingSeatPose,
+  swingPose,
+  SWING,
   type Area,
   type Direction,
   type PlaygroundPropDef,
   type Point,
-  type SandboxFindKind,
+  type RiderPose,
   type State,
   type VistaCameraState,
 } from "../core";
@@ -31,119 +42,196 @@ export type PlaygroundActorOverride = {
   lift: number;
   facing: Direction;
   pose: "sit" | "cheer" | "walk";
-  rotation: number;
-  zIndex: number;
+  /** Exactly how the body is placed, in metres from `prop` and turned to the world. */
+  rider: RiderPose | null;
+  prop: Point;
 };
 
 export type PlaygroundEntityOverrides = {
   fae: PlaygroundActorOverride | null;
   party: ReadonlyMap<string, PlaygroundActorOverride>;
+  /** The swing seat's angle forward, or the plank's turn, by prop id. */
+  moving: ReadonlyMap<string, number>;
+  /** Where the camera should rest to show the whole ride, or null to follow Fae. */
+  focus: Point | null;
 };
 
-/** Computes pure actor render overrides for Fae & party during playground rides. */
-export function computePlaygroundEntityOverrides(
-  area: Area,
-  state: State,
-  reducedMotion: boolean,
-): PlaygroundEntityOverrides | null {
-  const active = state.playground?.active;
-  if (active === undefined || area.playground === undefined) return null;
-  const prop = area.playground.find((item) => item.id === active.propId);
-  if (prop === undefined) return null;
+const LEAVE_SECONDS = 0.45;
+const FRONT: Record<Direction, number> = { down: 0, right: 1.5708, up: 3.14159, left: -1.5708 };
 
+function turn(spot: { x: number; z: number }, yaw: number): void {
+  const x = spot.x, z = spot.z, c = Math.cos(yaw), s = Math.sin(yaw);
+  spot.x = x * c + z * s; spot.z = z * c - x * s;
+}
+function turnPose(pose: RiderPose, yaw: number): void {
+  if (yaw === 0) return;
+  turn(pose.hip, yaw); turn(pose.footA, yaw); turn(pose.footB, yaw);
+  turn(pose.handA, yaw); turn(pose.handB, yaw); pose.yaw += yaw;
+}
+
+type Rider = {
+  over: PlaygroundActorOverride; live: RiderPose; from: RiderPose; to: RiderPose;
+  /** Seconds since stepping off, or null while still riding. */
+  left: number | null;
+};
+
+/**
+ * Turns the ride's ticks into bodies and moving parts, smoothly between ticks, and sees a
+ * rider off the ride once the rules have let go of them. Keeps its poses from frame to frame.
+ */
+export function createRideMotion() {
+  const riders = new Map<string, Rider>();
+  const moving = new Map<string, number>();
   const party = new Map<string, PlaygroundActorOverride>();
+  const out: PlaygroundEntityOverrides = { fae: null, party, moving, focus: null };
+  let areaId = "";
+  let empty: { id: string; clock: number; swing: number } | null = null;
 
-  if (active.kind === "swing") {
-    const pose = swingSeatPose(prop, reducedMotion ? 0 : active.tick, active.amplitude);
-    const fae: PlaygroundActorOverride = {
-      x: pose.seatX,
-      y: prop.y + 4,
-      lift: pose.lift + 14,
-      facing: "down",
-      pose: "sit",
-      rotation: reducedMotion ? 0 : pose.tiltNorm * 0.12,
-      zIndex: prop.y + 12,
-    };
-    const pumpAge = active.lastPumpTick >= 0 ? state.tick - active.lastPumpTick : 999;
-    const cheerHop = !reducedMotion && pumpAge >= 0 && pumpAge < 16
-      ? 4 * (pumpAge / 16) * (1 - pumpAge / 16) * 14
-      : 0;
+  const riderFor = (id: string, prop: Point): Rider => {
+    let rider = riders.get(id);
+    if (rider === undefined) {
+      const live = createRiderPose();
+      rider = {
+        live, from: createRiderPose(), to: createRiderPose(), left: null,
+        over: {
+          x: 0, y: 0, lift: 0, facing: "down", pose: "sit", rider: live, prop,
+        },
+      };
+      riders.set(id, rider);
+    }
+    rider.left = null; rider.over.prop = prop;
+    return rider;
+  };
+  const show = (id: string, rider: Rider, facing: Direction): void => {
+    const { over, live } = rider, at = rideToMap(over.prop, live.hip.x, live.hip.z);
+    over.x = at.x; over.y = at.y; over.facing = facing;
+    over.pose = live.sat > 0.5 ? "sit" : "walk";
+    if (id === "fae") out.fae = over;
+    else party.set(id, over);
+  };
+
+  const ride = (
+    area: Area, previous: State | undefined, state: State, alpha: number, reduced: boolean,
+  ): string | null => {
+    const active = state.playground?.active;
+    const prop = area.playground?.find((item) => item.id === active?.propId);
+    if (active === undefined || prop === undefined) return null;
+    const last = previous?.playground?.active;
+    const same = last?.propId === active.propId ? last : undefined;
+    // Drawn between the previous tick and this one.
+    const clock = same === undefined ? active.tick : same.tick + (active.tick - same.tick) * alpha;
+
+    if (active.kind === "swing") {
+      const was = same?.kind === "swing" ? same.swing : active.swing;
+      const swing = was + (active.swing - was) * alpha;
+      const rider = riderFor("fae", prop);
+      swingPose(rider.live, mapToRide(prop, active.from, SWING.yaw), clock, swing, reduced);
+      turnPose(rider.live, SWING.yaw);
+      show("fae", rider, "down");
+      moving.set(prop.id, swingAngle(clock, swing, reduced));
+      empty = { id: prop.id, clock, swing };
+    } else if (active.kind === "slide") {
+      const rider = riderFor("fae", prop);
+      slidePose(rider.live, mapToRide(prop, active.from), clock, active.walkTicks, reduced);
+      show("fae", rider, "right");
+    } else if (active.kind === "seesaw") {
+      const was = same?.kind === "seesaw" ? same.swing : active.swing;
+      const swing = was + (active.swing - was) * alpha;
+      // Both ends of the plank in the picture, leaning a little to Fae's.
+      const sign = active.faeSide === "left" ? -1 : 1;
+      out.focus = { x: prop.x + sign * 12, y: prop.y };
+      const fae = riderFor("fae", prop);
+      seesawRiderPose(
+        fae.live, sign, sign, 0, mapToRide(prop, active.from), clock, swing, reduced,
+      );
+      show("fae", fae, sign < 0 ? "right" : "left");
+      if (state.party.some((member) => member.id === active.partnerId)) {
+        const friend = riderFor(active.partnerId, prop);
+        seesawRiderPose(
+          friend.live, -sign, sign, 1, mapToRide(prop, active.partnerStart), clock, swing,
+          reduced,
+        );
+        show(active.partnerId, friend, sign < 0 ? "left" : "right");
+      }
+      moving.set(prop.id, seesawPlank(clock, sign, reduced ? Math.min(0.45, swing) : swing));
+    } else if (active.kind === "sandbox") {
+      const celebrating = active.tick >= 16;
+      const u = (active.tick - 16) / 20;
+      out.fae = {
+        x: state.player.x, y: state.player.y,
+        lift: !reduced && celebrating ? Math.max(0, 40 * u * (1 - u)) : 0,
+        facing: state.facing, pose: celebrating ? "cheer" : "sit", rider: null, prop,
+      };
+    }
+    return prop.id;
+  };
+
+  const cheer = (area: Area, state: State, reduced: boolean): void => {
+    const active = state.playground?.active;
+    const prop = area.playground?.find((item) => item.id === active?.propId);
+    if (active?.kind !== "swing" || prop === undefined) return;
+    const age = active.lastPumpTick >= 0 ? state.tick - active.lastPumpTick : 999;
+    const hop = !reduced && age >= 0 && age < 16 ? 56 * (age / 16) * (1 - age / 16) : 0;
     for (const slot of swingCheerSlots(prop, state.party)) {
       const member = state.party.find((item) => item.id === slot.id);
       if (member === undefined) continue;
       party.set(member.id, {
-        x: member.x,
-        y: member.y,
-        lift: cheerHop,
-        facing: slot.facing,
-        pose: "cheer",
-        rotation: 0,
-        zIndex: member.y,
+        x: member.x, y: member.y, lift: hop, facing: slot.facing, pose: "cheer", rider: null,
+        prop,
       });
     }
-    return { fae, party };
-  }
+  };
 
-  if (active.kind === "slide") {
-    const pose = slideRiderPose(prop, active.tick, active.duration);
-    const fae: PlaygroundActorOverride = {
-      x: pose.x,
-      y: prop.y + 12,
-      lift: pose.lift,
-      facing: pose.phase === "land" ? "down" : "right",
-      pose: pose.pose,
-      rotation: !reducedMotion && pose.phase === "swoosh" ? 0.14 : 0,
-      zIndex: prop.y + 16,
-    };
-    return { fae, party };
-  }
-
-  if (active.kind === "seesaw") {
-    const pose = seesawPose(prop, active);
-    const faeFacing: Direction = active.faeSide === "left" ? "right" : "left";
-    const partnerFacing: Direction = active.faeSide === "left" ? "left" : "right";
-    const fae: PlaygroundActorOverride = {
-      x: pose.faeX,
-      y: pose.faeY,
-      lift: pose.faeLift,
-      facing: faeFacing,
-      pose: "sit",
-      rotation: reducedMotion ? 0 : pose.tilt * 0.08,
-      zIndex: prop.y + 14,
-    };
-    const partnerPresent = state.party.some((member) => member.id === active.partnerId);
-    if (partnerPresent) {
-      party.set(active.partnerId, {
-        x: pose.partnerX,
-        y: pose.partnerY,
-        lift: pose.partnerLift,
-        facing: partnerFacing,
-        pose: active.partnerId === "maddie" ? "cheer" : "sit",
-        rotation: reducedMotion ? 0 : pose.tilt * 0.08,
-        zIndex: prop.y + 14,
-      });
+  /** Hops whoever just left from where they were to where the rules have put them. */
+  const seeOff = (state: State, dt: number): void => {
+    const riding = state.playground?.active !== undefined;
+    for (const [id, rider] of riders) {
+      const member = id === "fae" ? undefined : state.party.find((item) => item.id === id);
+      const spot = id === "fae" ? state.player : member;
+      if (riding && (id === "fae" ? out.fae !== null : party.has(id))) continue;
+      if (spot === undefined || riding || (id === "fae" && state.motion.moving)) {
+        riders.delete(id); continue;
+      }
+      if (rider.left === null) { copyPose(rider.from, rider.live); rider.left = 0; }
+      rider.left += dt;
+      if (rider.left >= LEAVE_SECONDS) { riders.delete(id); continue; }
+      const facing = id === "fae" ? state.facing : member?.facing ?? "down";
+      const at = mapToRide(rider.over.prop, spot);
+      stand(rider.to, at.x, at.z, FRONT[facing]);
+      blendPose(rider.live, rider.from, rider.to, rider.left / LEAVE_SECONDS, 0.18);
+      show(id, rider, facing);
     }
-    return { fae, party };
-  }
+  };
 
-  if (active.kind === "sandbox") {
-    const celebrating = active.tick >= 16;
-    const bounce = !reducedMotion && celebrating
-      ? Math.max(0, 4 * ((active.tick - 16) / 20) * (1 - (active.tick - 16) / 20) * 10)
-      : 0;
-    const fae: PlaygroundActorOverride = {
-      x: state.player.x,
-      y: state.player.y,
-      lift: bounce,
-      facing: state.facing,
-      pose: celebrating ? "cheer" : "sit",
-      rotation: 0,
-      zIndex: state.player.y,
-    };
-    return { fae, party };
-  }
+  /** An empty seat swings itself out; an empty plank settles. */
+  const settle = (area: Area, busy: string | null, dt: number): void => {
+    for (const prop of area.playground ?? []) {
+      if (prop.id === busy) continue;
+      if (prop.kind === "seesaw") {
+        const rest = plankAngle(SEESAW_REST_TILT), now = moving.get(prop.id) ?? rest;
+        moving.set(prop.id, now + (rest - now) * (1 - Math.exp(-dt * 6)));
+      } else if (prop.kind === "swing") {
+        if (empty?.id !== prop.id) { moving.set(prop.id, 0); continue; }
+        empty.clock += dt * 60; empty.swing *= Math.exp(-dt * 2.5);
+        moving.set(prop.id, swingAngle(empty.clock, empty.swing));
+      }
+    }
+  };
 
-  return null;
+  return {
+    update(
+      area: Area, previous: State | undefined, state: State, alpha: number, dt: number,
+      reducedMotion: boolean,
+    ): PlaygroundEntityOverrides {
+      if (area.id !== areaId) { areaId = area.id; riders.clear(); moving.clear(); empty = null; }
+      out.fae = null; out.focus = null; party.clear();
+      const busy = ride(area, previous, state, alpha, reducedMotion);
+      cheer(area, state, reducedMotion);
+      seeOff(state, dt);
+      settle(area, busy, dt);
+      return out;
+    },
+  };
 }
 
 /** Evaluates active binocular vista camera focus & zoom, or null when not peeking. */

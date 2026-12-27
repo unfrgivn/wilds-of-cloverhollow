@@ -4,10 +4,12 @@ import { restingParty } from "./party";
 import { nextRandom } from "./random";
 import {
   BINOCULARS_SWEEP_TICKS, DEFAULT_PLAYGROUND_RANGE, SANDBOX_DIG_DURATION, SEESAW_SEAT_OFFSET_X,
-  SEESAW_SEAT_TRIGGER_RADIUS, SLIDE_DURATION, isInteractivePlaygroundKind, playgroundPromptLabel,
+  SEESAW_SEAT_TRIGGER_RADIUS, isInteractivePlaygroundKind, playgroundPromptLabel,
   type BinocularsActivity, type PlaygroundActionTarget, type PlaygroundPropDef,
   type SandboxActivity, type SeesawActivity, type SlideActivity, type SwingActivity,
 } from "./playground-types";
+import { mapToRide, rideToMap, SWING } from "./ride-geometry";
+import { SLIDE_AWAY, SLIDE_DURATION, slideWalkTicks } from "./ride-slide";
 import { pickSeesawPartner, sandboxTreasureRoll, swingCheerSlots } from "./playground-poses";
 
 /** Clears transient playground state cleanly on area transitions and respawns. */
@@ -61,7 +63,7 @@ export function startPlaygroundActivity(
   };
   if (prop.kind === "swing") {
     const returnPoint = resolveCollision(
-      { x: prop.x, y: prop.y + 34 }, solid, world.tunables.playerRadius,
+      rideToMap(prop, 0, 0.9, SWING.yaw), solid, world.tunables.playerRadius,
     );
     const cheerSlots = swingCheerSlots(prop, state.party);
     const party = state.party.map((member) => {
@@ -75,6 +77,7 @@ export function startPlaygroundActivity(
     });
     const active: SwingActivity = {
       kind: "swing", propId: prop.id, tick: 0, amplitude: 0.42,
+      swing: 0, from: { x: state.player.x, y: state.player.y },
       pumps: 0, lastPumpTick: -1, returnPoint,
     };
     return { ...base, player: { x: prop.x, y: prop.y + 2 }, facing: "down", party,
@@ -82,12 +85,15 @@ export function startPlaygroundActivity(
   }
   if (prop.kind === "slide") {
     const returnPoint = resolveCollision(
-      { x: prop.x + 50, y: prop.y + 18 }, solid, world.tunables.playerRadius,
+      rideToMap(prop, SLIDE_AWAY.x, SLIDE_AWAY.z), solid, world.tunables.playerRadius,
     );
+    const from = { x: state.player.x, y: state.player.y };
+    const walkTicks = slideWalkTicks(mapToRide(prop, from));
     const active: SlideActivity = {
-      kind: "slide", propId: prop.id, tick: 0, duration: SLIDE_DURATION, returnPoint,
+      kind: "slide", propId: prop.id, tick: 0, duration: walkTicks + SLIDE_DURATION, from,
+      walkTicks, returnPoint,
     };
-    return { ...base, player: { x: prop.x - 32, y: prop.y + 8 }, facing: "right",
+    return { ...base, facing: "right",
       party: restingParty(state.party), playground: { ...basePg, active } };
   }
   if (prop.kind === "seesaw") {
@@ -102,6 +108,7 @@ export function startPlaygroundActivity(
     const active: SeesawActivity = {
       kind: "seesaw", propId: prop.id, tick: 0, faeSide, partnerId: partner?.id ?? "maddie",
       partnerStart, tilt: faeSide === "left" ? -0.45 : 0.45, amplitude: 0.65,
+      swing: 0.65, from: { x: state.player.x, y: state.player.y },
       bounces: 0, lastBounceTick: -1, autoBoarded, returnPoint,
     };
     const seatX = prop.x + (faeSide === "left" ? -SEESAW_SEAT_OFFSET_X : SEESAW_SEAT_OFFSET_X);

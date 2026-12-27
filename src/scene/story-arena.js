@@ -3,6 +3,7 @@ import {arenaStage} from './arena-stage.js';
 import {disposeStage} from './stage.js';
 import {actor, companion, createCritterModel} from '../wool/players.js';
 import {songFx} from '../wool/song.js';
+import {moveFx} from '../wool/moves.js';
 import {now, ripple, settle, sweep} from '../wool/frame.js';
 import {RACCOON, ARENA_RADIUS, createCombat, combatView, stepCombat} from './combat.js';
 import {FIXED_STEP, moveInput} from './campaign-math.js';
@@ -12,8 +13,9 @@ import {FIXED_STEP, moveInput} from './campaign-math.js';
 export function createArena() {
   // Everyone in the fight, moved whole from one stage to the next.
   const cast = new T.Group(); cast.name = 'cast';
-  const fx = songFx(cast), fae = actor(cast, 'fae'), friends = new Map(), {x, z} = RACCOON;
+  const fx = songFx(cast), moves = moveFx(cast), fae = actor(cast, 'fae'), friends = new Map(), {x, z} = RACCOON;
   let party = [], stage = null, place = null;
+  const head = new T.Vector3();
   function setStage(areaId) {
     if (place === areaId) return;
     cast.removeFromParent(); if (stage) disposeStage(stage);
@@ -35,12 +37,20 @@ export function createArena() {
   // behind on either side and calm down along with it.
   const FLANKS = [[0, 0], [-1.75, -.95], [1.75, -.95], [0, -2.1]], LEAD = 1.32;
   // Companions stand behind Fae as she faces the fizzer: [back, toward the viewer].
-  const HEELS = [[.95, .55], [1.15, -.75], [1.95, 1.0], [2.1, -.35]];
+  const HEELS = [[.95, .55], [1.15, -.75], [1.95, 1.0], [1.55, -1.7], [1.35, 1.75], [.5, -1.6]];
+  // A friend's turn: out, do it, home again (seconds).
+  const OUT = .5, ACT = .65, HOME = .55, dashes = new Map();
+  // Where each singer heads: in front of the fizzer, off to their own side of Fae.
+  function front(i) {
+    const far = Math.hypot(p.x - x, p.z - z) || 1, bx = (p.x - x) / far, bz = (p.z - z) / far, side = i % 2 ? -1 : 1, wide = 1.7 + .5 * Math.floor(i / 2);
+    return [x + bx * 2.2 - bz * side * wide, z + bz * 2.2 + bx * side * wide];
+  }
+  function dash(ids, style) { for (const who of ids) if (party.some(friend => friend.id === who)) dashes.set(who, {age: 0, style}); }
   function heel(i) {
     const dx = p.x - x, dz = p.z - z, far = Math.hypot(dx, dz) || 1, bx = dx / far, bz = dz / far, near = bx < 0 ? -1 : 1, [back, side] = HEELS[i];
     return [p.x + bx * back - bz * side * near, p.z + bz * back + bx * side * near];
   }
-  let line = [], combat, id, species, events = [], heard = [], oldX, oldZ;
+  let line = [], combat, id, species, events = [], heard = [], latest = [], oldX, oldZ;
   // Fae's pace, and how hard each side is still reeling from the last hit (0 to 1).
   let swing = 0, lean = 1, high = 0, fall = 0, vx = 0, vz = 0, flinch = 0, hurt = 0;
   const p = fae.pos;
@@ -56,11 +66,12 @@ export function createArena() {
     for (const friend of friends.values()) friend.root.visible = false;
     party = (options.party ?? [{id: 'maddie'}]).slice(0, HEELS.length).map((member, i) => {
       const friend = friendFor(member);
+      friend.id = member.id;
       friend.root.visible = true; const [hx,hz]=heel(i); friend.pos.set(hx,0,hz); friend.reset();
       return friend;
     });
-    stage.reset(); settle();
-    events=[]; heard=[]; vx=vz=flinch=hurt=swing=0; lean=1; fx.clear(); combat=createCombat(options.rules);
+    stage.reset(); settle(); dashes.clear(); moves.clear();
+    events=[]; heard=[]; latest=[]; vx=vz=flinch=hurt=swing=0; lean=1; fx.clear(); combat=createCombat(options.rules);
     if (options.calm) combat = {...combat, active: false, calm: 100};
   }
   function constrain() {
@@ -68,19 +79,20 @@ export function createArena() {
     const radius=Math.max(1.55,Math.min(ARENA_RADIUS-.35,distance));
     p.x=x+dx*radius/distance; p.z=z+dz*radius/distance;
   }
-  function tick(dx,dy,y,primary,special) {
+  function tick(dx,dy,y,primary,special,extra={}) {
     // Up is always up the screen, however far the view has swung.
     const c=Math.cos(swing), n=Math.sin(swing), move=moveInput(dx*c+dy*n,dy*c-dx*n);
     // Up to speed in a few frames, and stopped a little sooner.
     const grip=1-Math.exp(-FIXED_STEP*(move.x || move.y ? 20 : 26));
     vx+=(move.x*5-vx)*grip; vz+=(move.y*5-vz)*grip;
     p.x+=vx*FIXED_STEP; p.z+=vz*FIXED_STEP; p.y=y; constrain();
-    const result=stepCombat(combat,FIXED_STEP,p,{primary,special});
-    combat=result.state;
+    const result=stepCombat(combat,FIXED_STEP,p,{...extra,primary,special});
+    combat=result.state; latest=result.events;
     for(const event of result.events) {
       if(event.type==='pulse-hit') {p.x=event.toX; p.z=event.toZ; vx=vz=0; hurt=1; constrain();}
       else if(event.type==='impact') flinch=Math.max(flinch,.45);
       else if(event.type==='special-hit') flinch=1;
+      else if(event.type==='effect') flinch=Math.max(flinch,.7);
       if(event.type==='pulse-burst') ripple(event.x,event.z);
       else if(event.type==='impact' || event.type==='special-hit') { ripple(x,z); stage.wake(x,z,6+combat.calm*.035,now()); }
       else if(event.type==='victory') { sweep(x,z,0,6); stage.wake(x,z,30,now()); }
@@ -102,8 +114,19 @@ export function createArena() {
     oldX=p.x; oldZ=p.z;
     party.forEach((friend, i) => {
       const ox=friend.pos.x, oz=friend.pos.z, k=1-Math.exp(-6*dt);
-      const [hx,hz]=heel(i); friend.pos.x+=(hx-ox)*k; friend.pos.z+=(hz-oz)*k;
-      friend.draw(friend.pos.x-ox,friend.pos.z-oz,t,dt,{faceYaw:toward(friend.pos.x,friend.pos.z)});
+      let [hx,hz]=heel(i), pose={}, lift=0, quick=k;
+      const turn=dashes.get(friend.id);
+      if (turn) {
+        turn.age+=dt;
+        const u=turn.age, [ax,az]=front(i);
+        if (u<OUT+ACT) { hx=ax; hz=az; quick=1-Math.exp(-11*dt); }
+        else quick=1-Math.exp(-8*dt);
+        if (u>OUT && u<OUT+ACT) { const q=(u-OUT)/ACT; pose={specialPose:Math.sin(Math.PI*q),attackPose:1,happy:true}; lift=still ? 0 : Math.abs(Math.sin(q*Math.PI*(turn.style==='pounce'||turn.style==='play' ? 2 : 1)))*.45; }
+        if (u>OUT+ACT+HOME) dashes.delete(friend.id);
+      }
+      friend.pos.x+=(hx-ox)*quick; friend.pos.z+=(hz-oz)*quick;
+      friend.draw(friend.pos.x-ox,friend.pos.z-oz,t,dt,{...pose,faceYaw:toward(friend.pos.x,friend.pos.z)});
+      friend.pos.y=lift;
     });
     // They breathe in as a ring charges, let go as it pops, and rock back on every note.
     const away=Math.hypot(x-p.x,z-p.z)||1, pulse=v.pulse, sum=!still && pulse?.phase==='telegraph' ? pulse.progress : 0;
@@ -123,14 +146,19 @@ export function createArena() {
     if (Math.abs(across)>1.2) lean=Math.sign(across);
     const want=still ? 0 : T.MathUtils.clamp(1-Math.asin(Math.min(1,Math.abs(x-p.x)/away)),0,1)*lean*(p.z>z ? 1 : -1);
     swing+=(want-swing)*(1-Math.exp(-2.2*dt)); const flat=reach*Math.cos(.43);
-    camera.position.set(mx+Math.sin(swing)*flat,1.15+reach*Math.sin(.43),mz+ahead*.3+Math.cos(swing)*flat); camera.lookAt(mx,1.55,mz);
+    camera.position.set(mx+Math.sin(swing)*flat,1.15+reach*Math.sin(.43),mz+ahead*.3+Math.cos(swing)*flat); camera.lookAt(mx,1.15,mz);
     const {wool}=stage.scene.userData; wool.focus=reach; wool.at.x=mx; wool.at.z=mz; wool.feet=[[p.x,p.y,p.z,.34],...party.map(friend=>[friend.pos.x,0,friend.pos.z,.34]),...line.map(({dx,dz},i)=>[x+dx,0,z+dz,i ? .5 : .75])];
     stage.update(t);
     if (!still && hurt>.55) { camera.position.x+=Math.sin(t*61)*.16*(hurt-.55); camera.position.y+=Math.cos(t*53)*.12*(hurt-.55); }
-    camera.updateMatrixWorld(); fx.update(dt,t,v,p,camera); events=[];
-    return {...combatView(combat),id,species,x:p.x,z:p.z,visible:line[0].model.root.visible};
+    camera.updateMatrixWorld(); fx.update(dt,t,v,p,camera);
+    moves.update(dt,t,{events:v.events,status:v.status,fae:p,friends:party,still,camera:camera.position});
+    events=[];
+    // Beside the head, to the right of it as we look.
+    head.set(x+Math.cos(swing)*1.05, species==='frog' ? 1.75 : 2.15, z-Math.sin(swing)*1.05).project(camera);
+    return {...combatView(combat),id,species,x:p.x,z:p.z,visible:line[0].model.root.visible,head:{x:(head.x+1)/2,y:(1-head.y)/2}};
   }
   // Everything that happened since the last call, for sound and haptics.
   function listen() { const out=heard; heard=[]; return out; }
-  return {get scene() { return stage.scene; }, get indoor() { return stage.indoor; }, start, tick, draw, listen};
+  function sight() { const {hearts, heartsMax, due, status} = combatView(combat); return {hearts, heartsMax, due, bubble: status.bubble, events: latest}; }
+  return {get scene() { return stage.scene; }, get indoor() { return stage.indoor; }, start, tick, draw, listen, sight, dash};
 }

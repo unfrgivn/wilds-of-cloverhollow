@@ -22,7 +22,7 @@ export function songFx(cast) {
   function hear(e, p) {
     if (e.type === 'note') { const n = notes[next++ % notes.length]; n.age = 0; n.life = e.life ?? .5; n.x = p.x; n.z = p.z; }
     else if (e.type === 'impact') burst(X, 1.5, Z, 2, 1.4);
-    else if (e.type === 'special-start') sung = 1;
+    else if (e.type === 'special-start') sung = ['chorus', 'star-chorus', 'together'].includes(e.tag) ? 1 : sung;
     else if (e.type === 'special-hit') burst(X, 2.4, Z, 9, 3);
     else if (e.type === 'pulse-dodge') burst(p.x, .4, p.z, 4, 1.3);
     else if (e.type === 'pulse-hit') burst(p.x, .8, p.z, 6, 2.6);

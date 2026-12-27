@@ -19,6 +19,7 @@ import { poseOf } from "./pose";
 
 type Spot = {
   point: Point; facing: Direction; lift?: number; tilt?: number; jump?: ActorFrame["jump"];
+  toss?: { x: number; z: number };
 };
 
 /** How far apart friends stand indoors, in metres. */
@@ -75,7 +76,7 @@ export function createActorLayer(
     if (fresh) { who.reset(); root.rotation.y = FACING_YAW[spot.facing]; }
     who.draw(dx, dz, frame.seconds, frame.dt, {
       grounded: lift < 0.02, vy, attackPose: 0, specialPose: 0,
-      faceYaw: FACING_YAW[spot.facing],
+      faceYaw: FACING_YAW[spot.facing], toss: spot.toss ?? null,
     });
     root.rotation.z = spot.tilt ?? 0;
   };
@@ -191,6 +192,7 @@ export function createActorLayer(
 
   return {
     info: () => info,
+    hand: (out) => fae.hand?.(out) ?? out.copy(fae.pos),
     feet: () => [
       [fae.pos.x, fae.pos.y, fae.pos.z, 0.34],
       ...[...info.party, ...bystanders()].map(({ x, z }): [number, number, number, number] =>
@@ -215,8 +217,11 @@ export function createActorLayer(
         point: ride ?? frame.player, facing: ride?.facing ?? state.facing, lift: ride?.lift ?? 0,
         tilt: ride?.rotation ?? 0,
       }, state, reducedMotion);
-      move(fae, { ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}) }, frame,
-        !faeSettled, chatRoom(state, frame.dt, !faeSettled));
+      const roping = state.puzzleArea?.lasso !== undefined;
+      move(fae, {
+        ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}),
+        ...(roping ? { toss: { x: -1.45, z: 0.5 } } : {}),
+      }, frame, !faeSettled, chatRoom(state, frame.dt, !faeSettled));
       faeSettled = true;
       const friends = drawParty(frame);
       info = {

@@ -1,4 +1,4 @@
-import type { Object3D, WebGLRenderer } from "three";
+import { Vector3, type Object3D, type WebGLRenderer } from "three";
 import {
   SUPPORTED, buildStage, disposeStage, stagePoint, type Stage,
 } from "../scene/stage.js";
@@ -52,7 +52,7 @@ export function createAreaScene(
     const mover = buildPlayground(groupAt(parent, x, z), def.kind);
     return mover === null ? [] : [{ def, mover }];
   });
-  const actors = createActorLayer(world, area, stage, onStage);
+  const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
@@ -65,7 +65,7 @@ export function createAreaScene(
       for (const work of works) {
         work.run(world.storyVariable(state.ink, "mill_wheel_restored") === true);
       }
-      puzzles?.update(state, frame.previous, frame.alpha);
+      puzzles?.update(state, frame.previous, frame.alpha, actors.hand(hand));
       lantern.update(state, frame.player, reducedMotion);
       const active = state.playground?.active;
       for (const { def, mover } of rides) {

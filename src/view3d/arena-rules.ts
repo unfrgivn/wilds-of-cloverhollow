@@ -60,6 +60,8 @@ export function arenaCue(event: ArenaEvent): SoundCue | null {
     case "bubble-pop": case "pulse-pop": return "mole-boop";
     case "rescue": return "battle-recover";
     case "denied": return "choice-move";
+    // The rope pulling tight.
+    case "effect": return event.tag === "lasso" ? "battle-great" : null;
     default: return null;
   }
 }

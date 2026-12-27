@@ -21103,3 +21103,19 @@ Follow-up pass, after review of the sheets:
 - Evidence: `art/review/camera-two-fingers.jpg` (real touch events in Chromium),
   `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
   screen sizes.
+
+## Milestone 680: Friends Help on Their Own and a Rope Lasso **Status:** ✅ Completed (2026-12-27)
+- The owner asked for party friends to attack when ready. Their cards are badges now, keys
+  1 to 3 and the "Press 1" lesson are gone, and the choice rules are in spec section 8. The
+  snack, song, flute, lasso and Together! are still the player's.
+- The owner found the lasso weak. It is a real rope now (`src/wool/rope.js`), with a slip
+  knot and an oval loop, joined to whichever of Fae's arms is nearer the camera. It holds
+  the critter still for 3 seconds and calms 9 (was 5). The button icon is redrawn.
+- No friend refill or strength changed. Headless with a full party: critters about 6 to 9
+  seconds, bosses 19 to 27, and Fae still does at least half the calming.
+- Assumptions: friends never save a move for later; a throwing arm stretches a little so
+  the hand shows past Fae's head; keys 1 to 3 are swallowed so they cannot reach the
+  hidden turn-based menu.
+- Evidence: `arena-balance.test.ts`, `arena-moves.test.ts`, `arena.spec`,
+  `arena-moves.spec`, `art/review/party-lasso.jpg`.
+

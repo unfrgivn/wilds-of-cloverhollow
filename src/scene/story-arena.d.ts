@@ -7,11 +7,13 @@ import type { Room } from "../motion/frame-fit";
 export type ArenaEffect = {
   calm?: number; heal?: number; stars?: number; sparkle?: number; sleepy?: number; giddy?: number;
   bubble?: number; distracted?: number; tangled?: number; soften?: number; pop?: number;
+  /** Seconds the lasso holds the critter, and the ring it is on its way to catch. */
+  held?: number; snare?: number;
 };
 export type ScreenBox = { left: number; right: number; top: number; bottom: number };
 export type ArenaStatus = {
   sleepy: number; giddy: number; bubble: number; distracted: number; tangled: number;
-  soften: number;
+  soften: number; held: number;
 };
 export type ArenaOrder = { delay: number; tag: string; effect: ArenaEffect };
 /** What Fae brings to one tick besides her feet and the two song buttons. */
@@ -43,7 +45,7 @@ export type ArenaEvent = {
     "pulse-dodge" | "pulse-hit" | "pulse-burst" | "second-wind" | "victory" | "defeat" |
     "withdraw" |
     "effect" | "sparkle" | "bubble-pop" | "pulse-pop" | "volley-skip" | "rescue";
-  color?: number; jump?: boolean;
+  color?: number; jump?: boolean; amount?: number;
   /** The song that was sung, and the look of whatever landed. */
   id?: number | string; tag?: string;
   /** Where a ring is, how wide, and how long it warns. */
@@ -58,8 +60,11 @@ export type Arena = {
     extra?: ArenaExtra) => string | null;
   /** The part of the fight the deck plans around, with what happened on the last tick. */
   sight: () => {
-    hearts: number; heartsMax: number; due: number; bubble: number; events: ArenaEvent[];
+    hearts: number; heartsMax: number; due: number; bubble: number; over: boolean;
+    events: ArenaEvent[];
   };
+  /** Fae twirls the rope and throws it over the critter, or the ring it is popping. */
+  lasso: () => void;
   /** Friends run out, do something in the given style and trot back. */
   dash: (ids: readonly string[], style: string) => void;
   draw: (camera: PerspectiveCamera, seconds: number, dt: number,

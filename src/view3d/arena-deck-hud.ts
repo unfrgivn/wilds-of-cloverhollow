@@ -4,6 +4,8 @@ import type { Hand } from "./arena-bridge";
 import { NO_PRESSES, pickSnack, SNACK_WAIT, type DeckPresses } from "./arena-deck";
 import { createLessons } from "./arena-teach";
 import { popIcon } from "../ui/touch-icons";
+import { createPortraitMedallion } from "../ui/portrait-medallion";
+import { EXPRESSION_CAST_SPEAKERS } from "../ui/portraits-catalog";
 
 export type DeckHud = {
   /** The presses since the last tick, and then forgotten. */
@@ -12,11 +14,13 @@ export type DeckHud = {
   render: (hand: Hand | null, fight: ArenaView | null) => string | null;
 };
 
-const FRIEND_KEYS = ["Digit1", "Digit2", "Digit3"];
+/** How long a friend's badge shows the move they are out making. */
+const ACTING = 1.7;
+/** The friends take their own turns: these digits do nothing, and must not reach the turn menu. */
+const QUIET_KEYS = ["Digit1", "Digit2", "Digit3"];
 
 function pressFor(code: string): Partial<DeckPresses> | null {
-  const friend = FRIEND_KEYS.indexOf(code);
-  if (friend >= 0) return { friend };
+  if (QUIET_KEYS.includes(code)) return {};
   switch (code) {
     case "Digit4": return { snack: true };
     case "Tab": return { nextSnack: true };
@@ -27,6 +31,10 @@ function pressFor(code: string): Partial<DeckPresses> | null {
   }
 }
 
+type Badge = {
+  root: HTMLElement; face: HTMLElement; portrait: HTMLElement; title: HTMLElement;
+  detail: HTMLElement;
+};
 type Card = {
   root: HTMLElement; button: HTMLButtonElement; title: HTMLElement; detail: HTMLElement;
   key: HTMLElement;
@@ -47,15 +55,15 @@ const say = (node: HTMLElement, text: string): void => {
 };
 
 /**
- * Friends, snacks, helpers and the song chip: small paper cards with their own keys and taps.
- * Mount before the shared controls, so Tab and the digits are heard first during a fight.
+ * Snacks, helpers and the song chip are small paper cards with their own keys and taps; friends
+ * are badges that only show what they are up to. Mount before the shared controls, so Tab and
+ * the digits are heard first during a fight.
  */
 export function mountArenaDeck(host: HTMLElement): DeckHud {
   let queued: DeckPresses = NO_PRESSES; let shown = false;
   const lessons = createLessons();
   const press = (more: Partial<DeckPresses>): void => {
     queued = { ...queued, ...more };
-    if (more.friend !== undefined) lessons.learned("friend");
     if (more.snack === true) lessons.learned("snack");
     if (more.song === true) lessons.learned("song");
     if (more.flute === true) lessons.learned("flute");
@@ -110,7 +118,40 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
     return { root, button, title, detail, key };
   };
   const chip = card("song", () => ({ song: true }));
-  const friends = FRIEND_KEYS.map((_, index) => card("friend", () => ({ friend: index })));
+  const badge = (): Badge => {
+    const root = element("div", "deck-badge deck-friend", deck);
+    const face = element("div", "deck-face", root); face.setAttribute("role", "img");
+    const portrait = element("span", "deck-portrait", face);
+    const text = element("span", "deck-text", face);
+    const title = element("span", "deck-title", text);
+    const detail = element("span", "deck-detail", text);
+    return { root, face, portrait, title, detail };
+  };
+  const friends: Badge[] = [];
+  const showFriend = (into: Badge, hand: Hand, index: number): void => {
+    const friend = hand.kit.friends[index]; const own = hand.deck.friends[index];
+    into.root.hidden = friend === undefined || own === undefined;
+    if (friend === undefined || own === undefined) return;
+    const cast = EXPRESSION_CAST_SPEAKERS[friend.id];
+    if (into.portrait.dataset.friend !== friend.id) {
+      into.portrait.dataset.friend = friend.id;
+      into.portrait.replaceChildren(
+        ...(cast === undefined ? [] : [createPortraitMedallion(cast, "happy")]));
+    }
+    const acting = own.last !== null && own.total - own.wait < ACTING;
+    const shownId = acting ? own.last : own.offer;
+    const move = friend.moves.find((item) => item.id === shownId);
+    const ready = own.wait === 0 ? 1 : 1 - own.wait / own.total;
+    say(into.title, friend.name); say(into.detail, move?.label ?? "");
+    into.portrait.style.setProperty("--ready", String(Math.round(ready * 100)));
+    into.root.classList.toggle("is-ready", ready >= 1);
+    into.root.classList.toggle("is-acting", acting);
+    const wants = hand.deck.feeling?.answer;
+    into.root.classList.toggle("is-glow", !acting && wants !== undefined &&
+      move?.answers === wants);
+    into.face.setAttribute("aria-label", `${friend.name}: ${move?.label ?? "help"}, ` +
+      (acting ? "now" : ready >= 1 ? "next" : "getting ready"));
+  };
   const snack = card("snack", () => ({ snack: true }));
   const swap = element("button", "deck-swap", deck);
   swap.type = "button";
@@ -166,16 +207,11 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
         glow: together || (wants !== undefined && sung?.answers === wants),
       });
       chip.root.classList.toggle("is-together", together);
-      friends.forEach((into, index) => {
-        const friend = kit.friends[index]; const own = state.friends[index];
-        const move = friend?.moves.find((item) => item.id === own?.offer);
-        show(into, {
-          hidden: friend === undefined, title: friend?.name ?? "",
-          detail: move?.label ?? "soon", key: touch ? "" : String(index + 1),
-          ready: own === undefined || own.wait === 0 ? 1 : 1 - own.wait / own.total,
-          glow: move !== undefined && wants !== undefined && move.answers === wants,
-        });
-      });
+      // A badge each, made as the party turns up and kept ahead of the snack.
+      while (friends.length < kit.friends.length) {
+        const made = badge(); deck.insertBefore(made.root, snack.root); friends.push(made);
+      }
+      friends.forEach((into, index) => showFriend(into, hand, index));
       const treat = pickSnack(snacks, state.snack);
       show(snack, {
         hidden: treat === null, title: treat?.name ?? "", detail: `×${treat?.count ?? 0}`,
@@ -200,7 +236,7 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
         off: fluteSpent,
       });
       show(lasso, {
-        hidden: touch || kit.lasso === null, title: "Lasso", detail: "pop a ring",
+        hidden: touch || kit.lasso === null, title: "Lasso", detail: "hold it still",
         key: touch ? "" : "R", ready: 1, off: state.lassoUsed,
       });
       // Nothing to count yet means nothing on the screen.
@@ -219,7 +255,7 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
       const teaching = lessons.next(hand, fight, touch, performance.now() / 1000);
       // The card the hint speaks of is the only one that bobs.
       const taught = teaching === null ? null : {
-        friend: friends[0]?.root, snack: snack.root, song: chip.root, together: chip.root,
+        snack: snack.root, song: chip.root, together: chip.root,
         flute: touch ? document.querySelector(".touch-flute") : flute.root,
         lasso: touch ? document.querySelector(".touch-lasso") : lasso.root, feeling: null,
       }[teaching.lesson] ?? null;

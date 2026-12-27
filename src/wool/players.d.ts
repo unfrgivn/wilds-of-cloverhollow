@@ -6,7 +6,11 @@ export type Actor = {
   draw: (dx: number, dz: number, seconds: number, dt: number, pose?: {
     grounded?: boolean; vy?: number; faceYaw?: number; attackPose?: number; specialPose?: number;
     talk?: boolean;
+    /** One arm thrown out, forward (x) and aside (z): the right unless `left`. */
+    toss?: { x: number; z: number; left?: boolean } | null;
   }) => void;
+  /** Dolls only: where a hand is in the world. */
+  hand?: (out: Vector3, left?: boolean) => Vector3;
 };
 export type Companion = { id: string; species?: string | undefined };
 export type FieldAnimal = {

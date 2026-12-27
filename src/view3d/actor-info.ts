@@ -1,3 +1,4 @@
+import type { Vector3 } from "three";
 import type { NpcLifeSnapshot, Point, State } from "../core";
 import type { PlaygroundEntityOverrides } from "../motion/playground";
 import type { Ground } from "./step-back";
@@ -22,6 +23,8 @@ export type ActorFrame = {
 };
 export type ActorLayer = {
   update: (frame: ActorFrame) => void; info: () => ActorInfo;
+  /** Where Fae's right hand is, for the rope. */
+  hand: (out: Vector3) => Vector3;
   /** Where everybody presses the grass down. */
   feet: () => [number, number, number, number][];
   /** Somebody else's spot stands right between Fae and the lens. */

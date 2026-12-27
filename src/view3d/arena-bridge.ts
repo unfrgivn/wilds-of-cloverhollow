@@ -105,7 +105,7 @@ export function createArenaBridge(
             .map((member) => member.id), "flute");
           play("flute", tick);
           break;
-        case "lasso": play("lasso-twirl", tick); break;
+        case "lasso": fight.lasso(); play("lasso-twirl", tick); break;
         case "song":
           song = held.kit.songs[turn.hand.deck.song]?.id ?? null;
           play("choice-move", tick);

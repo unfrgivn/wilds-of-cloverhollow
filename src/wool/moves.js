@@ -55,7 +55,7 @@ const SHAPES = {
   beam: b => { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; strand(b, [[Math.cos(a) * .35, 3.4, Math.sin(a) * .35], [Math.cos(a) * .95, .1, Math.sin(a) * .95]], i % 2 ? CREAM : 0xbfd8ff, .018); } loop(b, .95, CREAM, .035, .08); },
   rainbow: b => { RAINBOW.forEach((c, i) => strand(b, Array.from({length: 17}, (_, k) => { const a = k / 16 * Math.PI, r = 2.2 - i * .15; return [Math.cos(a) * r, Math.sin(a) * r, 0]; }), c, .085)); },
   treat: b => { pompom(b, .15, 0xf2b45a); b.add(ball(.16, .09, .16, 12), {color: CREAM, at: [0, .08, 0]}); b.add(ball(.05), {color: LEAF, at: [0, .18, 0]}); },
-  lassoLoop: b => { loop(b, 1, 0xd9a35a, .06); for (let i = 0; i < 6; i++) pompom(b, .07, RAINBOW[i], [Math.cos(i / 6 * TAU), 0, Math.sin(i / 6 * TAU)]); },
+  coil: b => RAINBOW.forEach((color, i) => strand(b, Array.from({length: 7}, (_, k) => { const u = (i + k / 6) / 6, a = u * TAU * 2; return [Math.cos(a), u * .3 - .15, Math.sin(a) * .86]; }), color, .085)),
 };
 
 // ---------- moments ----------
@@ -88,7 +88,6 @@ const MOMENTS = {
   starlight: [1.8, [piece('star', 14, (m, i, u, c) => { const k = clamp(u * 1.7 - (i % 7) * .09); orbit(m, X, mix(3.8, .6 + (i % 4) * .4, k), Z, .6 + (i % 5) * .38, i * 2.4); aim(m, m.position, c.camera); m.rotation.z = u * 4 + i; m.scale.setScalar((.8 + (i % 3) * .3) * swell(k)); })]],
   together: [2.2, [piece('rainbow', 1, (m, i, u, c) => { m.position.set(X, -.1, Z - .9); aim(m, m.position, c.camera); m.scale.set(swell(u) * (.75 + .25 * clamp(u * 3)), clamp(u * 3) * swell(u), 1); }), piece('star', 10, (m, i, u) => { orbit(m, X, .7 + (i % 4) * .4 + u * .6, Z, 1.2 + u * 1.4, i * TAU / 10 + u * 2); m.scale.setScalar(swell(u)); }), piece('heart', 6, (m, i, u, c) => { const k = clamp(u * 1.4 - (i % 3) * .1); fly(m, c.fae, c.to, k, 1.8, 1.4, 2.6); m.position.x += (i - 2.5) * .3; m.scale.setScalar(swell(k)); })]],
   flute: [1.6, [piece('note', 7, (m, i, u, c) => { const k = clamp(u * 1.6 - i * .09); fly(m, c.fae, c.to, k, .6, 1.5, 1.8); m.position.y += Math.sin(k * 9 + i) * .3; aim(m, m.position, c.camera); m.scale.setScalar(1.2 * swell(k)); })]],
-  lasso: [1.0, [piece('lassoLoop', 1, (m, i, u, c) => { const k = clamp(u * 2.2); fly(m, c.fae, c.pop, k, 1.4, 1.2, .2); m.rotation.y = u * 14; m.scale.setScalar(Math.max(.001, (.35 + k * .9) * (1 - clamp(u * 2.4 - 1.4)) * 1.1)); })]],
   snack: [1.3, [piece('treat', 1, (m, i, u, c) => { m.position.set(c.fae.x, 2.1 + arc(u * 2) * .4, c.fae.z); m.rotation.y = u * 6; m.scale.setScalar(1.4 * swell(clamp(u * 1.8))); }), piece('heart', 5, (m, i, u, c) => { const k = clamp(u * 1.6 - .5); orbit(m, c.fae.x, .5 + k * 2 + (i % 2) * .2, c.fae.z, .75, i * 1.26 + u * 2); m.scale.setScalar(k > 0 ? .8 * swell(k) : .001); })]],
   feeling: [1.0, [piece('heart', 5, (m, i, u, c) => { orbit(m, X, head + u * 1.2 + (i % 2) * .2, Z, .5 + u * .6, i * 1.26); aim(m, m.position, c.camera); m.scale.setScalar(1.3 * swell(u)); })]],
   popped: [.8, [piece('bubble', 8, (m, i, u, c) => { orbit(m, c.fae.x, .9 + Math.sin(i) * .5 + u * .6, c.fae.z, .7 + u * 1.4, i * TAU / 8); m.scale.setScalar(swell(u)); })]],
@@ -97,6 +96,8 @@ const MOMENTS = {
 
 // Statuses stay on show as long as they last, so they read without a word.
 const LASTING = {
+  // Once the rope has gone home, a few turns of it stay on until the critter can move again.
+  held: [piece('coil', 1, (m, i, t, c) => { m.position.set(X, .85, Z); m.rotation.y = c.still ? 0 : Math.sin(t * 9) * .12; m.scale.setScalar(c.status.held > 2.25 ? .001 : c.girth * 1.04); })],
   bubble: [piece('dome', 1, (m, i, t, c) => { m.position.set(c.fae.x, 1, c.fae.z); aim(m, m.position, c.camera); m.scale.setScalar((c.status.bubble > 1 ? 1.14 : 1) * (c.still ? 1 : 1 + .03 * Math.sin(t * 3))); })],
   sleepy: [piece('zed', 3, (m, i, t, c) => { const k = c.still ? i / 3 : (t * .45 + i / 3) % 1; m.position.set(X + .8 + k * .6, head - .6 + k * .9, Z); aim(m, m.position, c.camera); m.scale.setScalar(.9 + k * .7); }), piece('moon', 1, (m, i, t, c) => { m.position.set(X - 1.2, head - .1, Z); aim(m, m.position, c.camera); m.scale.setScalar(1.2); })],
   distracted: [piece('butterfly', 1, (m, i, t, c) => { const a = c.still ? 1 : t * 2.2; orbit(m, X, head - .45 + Math.sin(a * 3) * .2, Z, 1.25, a); m.rotation.y = c.still ? 0 : Math.sin(t * 14) * .7; m.scale.setScalar(1.7); })],
@@ -121,7 +122,7 @@ export function moveFx(cast) {
     return {group, parts: pieces.map(({shape: name, n, at: place}) => ({place, meshes: Array.from({length: n}, () => { const m = shape(name); m.rotation.order = 'YXZ'; group.add(m); return m; })}))};
   }
   const lay = (made, u, c) => { for (const {place, meshes} of made.parts) meshes.forEach((m, i) => place(m, i, u, c)); };
-  const context = {from: at(), to: at().set(X, 0, Z), fae: at(), side: at(), end: at(), pop: at(), camera: at(), status: {}, still: false};
+  const context = {from: at(), to: at().set(X, 0, Z), fae: at(), side: at(), end: at(), pop: at(), camera: at(), status: {}, still: false, girth: 1};
   let popped = null;
   function play(style, from) {
     if (!MOMENTS[style]) return;
@@ -137,11 +138,11 @@ export function moveFx(cast) {
     else if (e.type === 'effect') {
       // Friends take turns being the one a move comes from, the one who just ran out.
       const out = friends.filter(f => f.root.visible).map(f => f.root.position).sort((a, b) => a.distanceToSquared(context.to) - b.distanceToSquared(context.to))[0];
-      play(e.tag, out && !['flute', 'snack', 'lasso', 'feeling'].includes(e.tag) ? out : fae);
+      play(e.tag, out && !['flute', 'snack', 'feeling'].includes(e.tag) ? out : fae);
     }
   }
-  function update(dt, t, {events, status, fae, friends, still, camera}) {
-    context.fae.copy(fae).setY(0); context.status = status; context.still = still;
+  function update(dt, t, {events, status, fae, friends, still, camera, girth}) {
+    context.fae.copy(fae).setY(0); context.status = status; context.still = still; context.girth = girth;
     if (camera) context.camera.copy(camera);
     // Beside her, on the side away from the fizzer, never in front.
     const far = Math.hypot(fae.x - X, fae.z - Z) || 1; context.side.set(fae.x + (fae.z - Z) / far * 1.4 + (X - fae.x) / far * 1.5, 0, fae.z - (fae.x - X) / far * 1.4 + (Z - fae.z) / far * 1.5);

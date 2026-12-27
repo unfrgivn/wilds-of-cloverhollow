@@ -1,10 +1,12 @@
 import type { FeelingId } from "../core/types";
+import { LASSO } from "../scene/combat.js";
 import type { ArenaEffect, ArenaEvent, ArenaOrder } from "../scene/story-arena.js";
 import type { Move, Song } from "./arena-moves";
 
 /**
- * Everything Fae can reach for in a fight besides her voice: friends, snacks, helpers, and what
- * the critter is feeling. Pure: the same kit, presses and sights always play out the same way.
+ * Everything in a fight besides Fae's voice: friends who take their own turns, the snacks and
+ * helpers she reaches for, and what the critter is feeling. Pure: the same kit, presses and
+ * sights always play out the same way.
  */
 export type Friend = { id: string; name: string; moves: Move[] };
 export type Snack = {
@@ -20,23 +22,28 @@ export type DeckKit = {
   seed: number; foes: number;
 };
 export type FriendState = {
-  wait: number; total: number; used: Record<string, number>; offer: string | null;
+  wait: number; total: number; used: Record<string, number>;
+  /** The move they will make next, and the one they made last. */
+  offer: string | null; last: string | null;
+  /** Seconds they have been ready and waiting for their turn. */
+  idle: number;
 };
 export type Deck = {
-  friends: FriendState[]; song: number; snack: string | null; snackWait: number;
+  friends: FriendState[]; turnWait: number; song: number; snack: string | null; snackWait: number;
   fluteUses: number; fluteWait: number; lassoUsed: boolean; rescued: boolean;
   feeling: Feeling | null; feelingTimer: number; feelingCount: number;
 };
 export type DeckPresses = {
-  friend: number | null; song: boolean; snack: boolean; nextSnack: boolean;
+  song: boolean; snack: boolean; nextSnack: boolean;
   flute: boolean; lasso: boolean;
 };
 export const NO_PRESSES: DeckPresses = {
-  friend: null, song: false, snack: false, nextSnack: false, flute: false, lasso: false,
+  song: false, snack: false, nextSnack: false, flute: false, lasso: false,
 };
 /** What the deck may look at in the fight itself. `events` are from the last tick. */
 export type Sight = {
-  hearts: number; heartsMax: number; due: number; bubble: number; events: ArenaEvent[];
+  hearts: number; heartsMax: number; due: number; bubble: number; over: boolean;
+  events: ArenaEvent[];
 };
 export type DeckAct =
   | { type: "friend"; index: number; move: Move }
@@ -47,46 +54,72 @@ export type DeckAct =
   | { type: "answered" };
 
 export const SNACK_WAIT = 6;
+/** The first friend waits this long, so Fae's critter is seen before anyone helps. */
+const FIRST_HELP = 2.4;
+const HELP_STAGGER = 1.2;
+/** One friend at a time: the next holds back until this one is nearly home. */
+export const TURN_GAP = 1.3;
+/** Everyone runs out for Together!, and nobody crosses the lasso: no new turns meanwhile. */
+const TOGETHER_PAUSE = 2;
+const LASSO_PAUSE = 2.2;
 const FLUTE_WAIT = 8;
-const DELAY = { friend: 0.7, flute: 0.6, lasso: 0.3, snack: 0.15, feeling: 0.3 };
+const DELAY = { friend: 0.7, flute: 0.6, snack: 0.15, feeling: 0.3 };
 const FIRST_FEELING = 4;
 const FEELING_LASTS = 9;
 
 export function createDeck(kit: DeckKit, song: string | null): Deck {
   return {
-    // Friends arrive one after another, so the first fight meets them one at a time.
-    friends: kit.friends.map((_, index) => ({
-      wait: 1.5 + index * 1.5, total: 1.5 + index * 1.5, used: {}, offer: null,
-    })),
+    friends: kit.friends.map((_, index) => {
+      const wait = FIRST_HELP + index * HELP_STAGGER;
+      return { wait, total: wait, used: {}, offer: null, last: null, idle: 0 };
+    }),
+    turnWait: 0,
     song: Math.max(0, kit.songs.findIndex((item) => item.id === song)),
     snack: null, snackWait: 0, fluteUses: 0, fluteWait: 0, lassoUsed: false, rescued: false,
     feeling: null, feelingTimer: FIRST_FEELING, feelingCount: 0,
   };
 }
 
-const hurt = (sight: Sight): boolean =>
-  sight.hearts < sight.heartsMax && sight.hearts <= Math.max(2, sight.heartsMax - 2);
+const hurt = (sight: Sight): boolean => sight.hearts < sight.heartsMax;
+const heals = (move: Move): boolean => (move.effect.heal ?? 0) > 0;
+const shields = (move: Move): boolean => (move.effect.bubble ?? 0) > 0;
+/** A heal or a shield that would do Fae no good right now. */
+const wasted = (move: Move, sight: Sight): boolean => (heals(move) || shields(move)) &&
+  !(heals(move) && hurt(sight)) && !(shields(move) && sight.bubble === 0);
 
 /**
- * The move a friend's card holds out: a heal when hearts are low, a shield when rings are
- * coming, otherwise whichever has been used least (area moves first against several critters,
- * then the strongest), so every learned skill comes up over a fight.
+ * The move a friend will make: one that suits how the critter feels, else a heal if Fae has lost
+ * a heart, else a bubble if rings are coming, otherwise calming, whichever has been used least
+ * (area moves first against several critters, then the strongest), so every learned skill comes
+ * up over a fight.
  */
 export function bestMove(
   friend: Friend, used: Record<string, number>, sight: Sight, foes: number,
+  answer: string | null = null,
 ): Move {
   const uses = (move: Move): number => used[move.id] ?? 0;
-  const least = Math.min(...friend.moves.map(uses));
   const order = [...friend.moves].sort((a, b) =>
     uses(a) - uses(b) || (foes > 1 ? Number(b.area) - Number(a.area) : 0) || b.level - a.level);
-  const useful = (wanted: (move: Move) => boolean): Move | undefined =>
-    order.find((move) => wanted(move) && uses(move) <= least + 1);
-  const heal = hurt(sight) ? useful((move) => (move.effect.heal ?? 0) > 0) : undefined;
-  const shield = sight.due < 1 && sight.bubble === 0
-    ? useful((move) => (move.effect.bubble ?? move.effect.soften ?? 0) > 0) : undefined;
-  const move = heal ?? shield ?? order[0];
+  const move = order.find((item) => item.answers === answer && answer !== null) ??
+    (hurt(sight) ? order.find(heals) : undefined) ??
+    (sight.due < 1 && sight.bubble === 0 ? order.find(shields) : undefined) ??
+    order.find((item) => !heals(item) && !shields(item)) ?? order[0];
   if (move === undefined) throw new Error(`${friend.name} knows no moves`);
   return move;
+}
+
+/** Holds to the move they showed, unless it would be wasted now or a better need turns up. */
+function nextMove(
+  friend: Friend, state: FriendState, sight: Sight, foes: number, answer: string | null,
+): Move {
+  const better = bestMove(friend, state.used, sight, foes, answer);
+  const offered = friend.moves.find((move) => move.id === state.offer);
+  if (offered === undefined || wasted(offered, sight)) return better;
+  if (answer !== null && offered.answers === answer) return offered;
+  const needed = (answer !== null && better.answers === answer) ||
+    (hurt(sight) && heals(better) && !heals(offered)) ||
+    (sight.due < 1 && sight.bubble === 0 && shields(better) && !shields(offered));
+  return needed ? better : offered;
 }
 
 /** The chosen snack while she still has it, else the critter's favourite, else the best heal. */
@@ -109,6 +142,7 @@ export function stepDeck(
   const deck: Deck = {
     ...before, friends: before.friends.map((friend) => ({ ...friend })),
     snackWait: Math.max(0, before.snackWait - dt), fluteWait: Math.max(0, before.fluteWait - dt),
+    turnWait: Math.max(0, before.turnWait - dt),
   };
   const orders: ArenaOrder[] = []; const acts: DeckAct[] = [];
   const answer = (command: string | null, delay: number): void => {
@@ -135,25 +169,36 @@ export function stepDeck(
     deck.feelingCount += 1; deck.feelingTimer = FEELING_LASTS;
   }
 
-  deck.friends.forEach((state, index) => {
+  if (sight.events.some((event) => event.type === "special-start" && event.id === "together")) {
+    deck.turnWait = TOGETHER_PAUSE;
+  }
+  const moves = deck.friends.map((state, index) => {
     const friend = kit.friends[index];
-    if (friend === undefined) return;
+    if (friend === undefined) return null;
     state.wait = Math.max(0, state.wait - dt);
-    if (state.wait > 0) return;
-    const offered = friend.moves.find((move) => move.id === state.offer);
-    const better = bestMove(friend, state.used, sight, kit.foes);
-    // The offer holds still under a finger, unless hearts run low and a heal turns up.
-    const urgent = hurt(sight) && (better.effect.heal ?? 0) > 0 &&
-      (offered?.effect.heal ?? 0) === 0;
-    const move = offered === undefined || urgent ? better : offered;
+    state.idle = state.wait > 0 ? 0 : state.idle + dt;
+    const move = nextMove(friend, state, sight, kit.foes, deck.feeling?.answer ?? null);
     state.offer = move.id;
-    if (presses.friend !== index) return;
-    state.used = { ...state.used, [move.id]: (state.used[move.id] ?? 0) + 1 };
-    state.wait = state.total = move.recharge; state.offer = null;
-    orders.push({ delay: DELAY.friend, tag: move.vfx, effect: move.effect });
-    acts.push({ type: "friend", index, move });
-    answer(move.answers, DELAY.friend);
+    return move;
   });
+  // Turns: whoever suits the feeling goes first, else whoever has waited longest.
+  const suits = (index: number): number =>
+    Number(deck.feeling !== null && moves[index]?.answers === deck.feeling.answer);
+  const next = deck.friends.map((_, index) => index)
+    .filter((index) => deck.friends[index]?.wait === 0)
+    .sort((a, b) =>
+      suits(b) - suits(a) || (deck.friends[b]?.idle ?? 0) - (deck.friends[a]?.idle ?? 0))[0];
+  const state = next === undefined ? undefined : deck.friends[next];
+  const move = next === undefined ? null : moves[next];
+  if (deck.turnWait === 0 && !sight.over && next !== undefined && state !== undefined &&
+      move !== null && move !== undefined) {
+    state.used = { ...state.used, [move.id]: (state.used[move.id] ?? 0) + 1 };
+    state.wait = state.total = move.recharge; state.offer = null; state.last = move.id;
+    state.idle = 0; deck.turnWait = TURN_GAP;
+    orders.push({ delay: DELAY.friend, tag: move.vfx, effect: move.effect });
+    acts.push({ type: "friend", index: next, move });
+    answer(move.answers, DELAY.friend);
+  }
 
   if (presses.song && kit.songs.length > 1) {
     deck.song = (deck.song + 1) % kit.songs.length;
@@ -182,7 +227,10 @@ export function stepDeck(
   }
   if (presses.lasso && lasso !== null && !deck.lassoUsed) {
     deck.lassoUsed = true;
-    orders.push({ delay: DELAY.lasso, tag: "lasso", effect: lasso.effect });
+    deck.turnWait = Math.max(deck.turnWait, LASSO_PAUSE);
+    // The ring it is after waits for the loop; everything else lands as the rope pulls tight.
+    orders.push({ delay: 0, tag: "snare", effect: { snare: 1 } });
+    orders.push({ delay: LASSO.cinch, tag: "lasso", effect: lasso.effect });
     acts.push({ type: "lasso", coins: lasso.coins });
   }
   return { deck, orders, acts };

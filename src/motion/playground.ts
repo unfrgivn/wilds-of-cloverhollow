@@ -13,30 +13,6 @@ import {
   type VistaCameraState,
 } from "../core";
 
-export const PLAYGROUND_LEAF_TINTS: readonly number[] = [0x9fd98a, 0xffe484, 0xffb3a7, 0x9ad4e8];
-export const PLAYGROUND_FIND_TINTS: Readonly<Record<SandboxFindKind, number>> = {
-  "scallop-shell": 0xffb5c8,
-  "sea-glass-star": 0x8be2d8,
-  "sand-dollar": 0xffe07d,
-  "clover-pebble": 0xa6de94,
-};
-
-export function playgroundPropScale(kind: PlaygroundPropDef["kind"]): number {
-  if (kind === "slide") return 0.72;
-  if (kind === "pennant") return 0.64;
-  return 0.56;
-}
-
-export function playgroundFrameName(kind: PlaygroundPropDef["kind"]): string {
-  if (kind === "swing") return "swing-frame";
-  if (kind === "slide") return "park-slide";
-  if (kind === "seesaw") return "seesaw-base";
-  if (kind === "sandbox") return "sandbox";
-  if (kind === "binoculars") return "vista-binoculars";
-  if (kind === "pennant") return "bay-pennant";
-  return "pass-signpost";
-}
-
 export type PlaygroundRenderInfo = {
   propCount: number;
   activeKind: NonNullable<State["playground"]>["active"] extends infer A

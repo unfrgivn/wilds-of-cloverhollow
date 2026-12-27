@@ -7,9 +7,6 @@ export const GUIDING_BUTTERFLY_REDUCED_REACH = 240;
 const LAUNCH_END = 0.58;
 const HOVER_END = 0.82;
 const REDUCED_FADE_START = 0.85;
-export const TRAIL_POOL_SIZE = 10;
-export const TRAIL_STEP_MS = 105;
-export const BUTTERFLY_BASE_SCALE = 0.82;
 
 export type GuidingButterflyFlight = {
   origin: Point;

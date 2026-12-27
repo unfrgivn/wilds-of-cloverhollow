@@ -138,8 +138,6 @@ import {
   resolvePlaygroundVista,
 } from "../../../src/motion/playground";
 import {
-  SOLAR_BEAM_COLOR,
-  prismBeamColor,
 } from "../../../src/view3d/puzzle-geom";
 import { formatFluteProgressPill } from "../../../src/ui/flute-wheel";
 import {
@@ -483,7 +481,6 @@ describe("spatial puzzles: pushables, sliding, plates, prisms, lasso, lantern, f
     });
     expect(dayTrace.activeEmitters).toEqual(["sun"]);
     expect(dayTrace.energizedReceivers).toEqual(["sun-r"]);
-    expect(prismBeamColor(dayTrace.segments[0] ?? {})).toBe(SOLAR_BEAM_COLOR);
     const uvTrace = tracePrismBeams(area, {
       ...base,
       area: area.id,

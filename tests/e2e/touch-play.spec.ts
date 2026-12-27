@@ -128,7 +128,8 @@ for (const { name, width, height } of SCREENS) {
       await loadSave(page, "mist", { area: "mist", player: { x: 780, y: 500 }, facing: "right" });
       await page.evaluate(() => window.__cloverhollow?.pause());
       await step(page, 90);
-      const act = page.locator('[data-press="act"]'); const hop = page.locator('[data-press="hop"]');
+      const act = page.locator('[data-press="act"]');
+      const hop = page.locator('[data-press="hop"]');
       const lantern = page.locator(".touch-lantern"); const flute = page.locator(".touch-flute");
       const lasso = page.locator(".touch-lasso"); const round = [act, hop, lantern, flute, lasso];
       const circles = (await Promise.all(round.map(boxOf))).map((box) =>

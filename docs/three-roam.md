@@ -84,5 +84,22 @@ just unit tests/unit/world/campaign.test.mjs tests/unit/world/combat.test.mjs
 Run `chapter` on its own: after another check it inherits that check's save. Look
 at the pictures as well, at full size. Shrunken contact sheets hide the stitches.
 
+`just e2e` runs the player journeys with drawing off (`?no-render`); only
+`render.spec.ts` draws. New rules belong in a unit test, new journeys in the
+spec for their part of the game.
+
 `just build` puts the game in `dist/`. A new root scene file needs a line in the
 `scene-*` groups in `vite.config.ts`.
+
+## Not drawn in 3D
+The removed 2D page drew these and this view doesn't, neither before nor after
+the removal.
+
+- Ambient flyers (each area's `ambient` list)
+- Time-of-day colour grading and falling weather
+- Footstep puffs and splashes (the footstep sounds play)
+- The boss rooms' chest changing between sealed, ready and opened, with its beacon
+- The companions' sky-watching play
+- Drifting petals and motes on the title
+- Camera shake on heavy impacts
+

@@ -3,10 +3,9 @@
 This repo is built by autonomous agents. Read `spec.md` first; it is the single
 source of truth. Work comes from `docs/plan.md`.
 
-**3D main branch:** `main` is now the Three.js campaign, and `/` opens it. The
-PixiJS page is `/classic.html`, for development and e2e tests only. The world
-is drawn as wool (`docs/three-roam.md`). Two older looks are archived, not to be
-merged back: `archive/cartoon-3d-final` and `archive/pixi-2d-final`. Work locally unless
+**3D main branch:** `main` is the Three.js campaign, and `/` opens it. The
+world is drawn as wool (`docs/three-roam.md`). Two older looks are archived, not
+to be merged back: `archive/cartoon-3d-final` and `archive/pixi-2d-final`. Work locally unless
 asked to push. For scenes, cast and encounters run `bun tools/workshop/workshop.mjs` and
 follow the [workshop checklist](docs/scene-workshop.md). Keep generated pages
 in scratch.
@@ -24,7 +23,7 @@ in scratch.
    milestone's needs, store or account actions, and deleting owner content
    (`NOTES.md`, `docs/art/concepts/`).
 4. Keep diffs small. Build nothing from spec section 13 ("Out of scope").
-5. Functional core, imperative shell: `src/core` stays pure (no DOM, Pixi,
+5. Functional core, imperative shell: `src/core` stays pure (no DOM, Three.js,
    timers, `Date`, `Math.random`, or I/O).
 6. TypeScript is `strict`. No `any`. Avoid `as` casts; model real shapes and
    narrow with type guards.

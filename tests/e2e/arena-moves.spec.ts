@@ -1,0 +1,198 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { readBattle, readState, step } from "./helpers";
+
+// Friends, songs and snacks in the live fight, by real keys and real fingers.
+const PUP = { id: "gym-pup", area: "gym" };
+const TREAT = "fish-cracker";
+
+type Point = { x: number; y: number };
+
+function pupSpot(): Point {
+  const area: { critters: { id: string; point: Point }[] } =
+    JSON.parse(readFileSync(`content/areas/${PUP.area}.json`, "utf8"));
+  const found = area.critters.find((critter) => critter.id === PUP.id);
+  if (found === undefined) throw new Error("The pup has left the gym");
+  return found.point;
+}
+
+/** A late saved game with all three friends, two treats in the basket, beside the Zoomie Pup. */
+async function besidePup(page: Page, touch: boolean): Promise<void> {
+  await page.goto(`./?touch=${touch ? 1 : 0}`);
+  await page.waitForFunction(() => window.__cloverhollow?.boot.title() === "fresh" &&
+    window.__play3d?.area() === "bedroom");
+  const save: { state: Record<string, unknown> & { critters: Record<string, unknown> } } =
+    JSON.parse(readFileSync("content/qa/saves/mist.json", "utf8"));
+  const point = pupSpot();
+  const player = { x: point.x - 130, y: point.y };
+  delete save.state.critters[PUP.id];
+  Object.assign(save.state, {
+    area: PUP.area, player, facing: "right", dialogue: null, battle: null, transition: null,
+    snacks: 0, treats: { [TREAT]: 2 },
+  });
+  await page.evaluate(async (raw) => {
+    if (await window.__cloverhollow?.save.importBackup?.(raw) !== true)
+      throw new Error("The save did not import");
+  }, JSON.stringify(save));
+  await page.waitForFunction((area) => window.__play3d?.area() === area, PUP.area);
+  await step(page, 2);
+  for (let i = 0; i < 10 && (await readState(page)).dialogue !== null; i += 1) {
+    await page.keyboard.down("Space"); await step(page, 2);
+    await page.keyboard.up("Space"); await step(page, 30);
+  }
+  await page.keyboard.down("d");
+  for (let i = 0; i < 60 && (await readBattle(page)) === null; i += 1) await step(page, 6);
+  await page.keyboard.up("d");
+  expect((await readBattle(page))?.critterId).toBe(PUP.id);
+  await step(page, 120); // Friends settle in and their cards fill.
+}
+
+const hand = (page: Page) => page.evaluate(() => {
+  const held = window.__play3d?.hand();
+  return held === null || held === undefined ? null : {
+    waits: held.deck.friends.map((friend) => friend.wait), song: held.deck.song,
+    treats: held.snacks.map((snack) => snack.count),
+  };
+});
+const fight = (page: Page) => page.evaluate(() => window.__play3d?.fight() ?? null);
+const treatsLeft = async (page: Page): Promise<number> =>
+  (await readState(page)).treats?.[TREAT] ?? 0;
+
+async function press(page: Page, key: string): Promise<void> {
+  await page.keyboard.down(key); await step(page, 2); await page.keyboard.up(key);
+}
+
+/** Sings on, hopping whatever rings are under her, until the reward card. */
+async function singToTheEnd(page: Page, jump: () => Promise<void>): Promise<void> {
+  for (let i = 0; i < 900; i += 1) {
+    const phase = (await readBattle(page))?.phase;
+    if (phase === undefined || phase === "reward" || phase === "rest") break;
+    const ringed = await page.evaluate(() => {
+      const now = window.__play3d?.fight();
+      return now?.pulses.some((pulse) => pulse.phase === "telegraph" &&
+        Math.hypot(pulse.x - now.x, pulse.z - now.z) < pulse.radius &&
+        pulse.telegraph - pulse.age < 0.24) === true;
+    });
+    if (ringed) await jump();
+    await step(page, 4);
+  }
+  expect((await readBattle(page))?.phase).toBe("reward");
+}
+
+/** The count in the autosave, once the game has written the finished fight. */
+async function savedTreats(page: Page): Promise<number> {
+  const raw = await page.evaluate(() => window.__cloverhollow?.save.exportBackup?.() ?? "");
+  const saved: { state: { treats?: Record<string, number> } } = JSON.parse(raw);
+  return saved.state.treats?.[TREAT] ?? 0;
+}
+
+test("a friend's move, a new song, a treat and a win by keyboard @smoke", async ({ page }) => {
+  test.setTimeout(120_000);
+  await besidePup(page, false);
+  await expect(page.locator(".deck-friend")).toHaveCount(3);
+  await page.keyboard.down("j");
+  await step(page, 60);
+
+  const before = (await fight(page))!.calm;
+  await press(page, "1");
+  expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
+  await step(page, 60);
+  expect((await fight(page))!.calm).toBeGreaterThan(before);
+
+  const chip = page.locator(".deck-song .deck-title");
+  await expect(chip).toHaveText("Star Chorus");
+  await press(page, "l");
+  await step(page, 2);
+  await expect(chip).not.toHaveText("Star Chorus");
+  expect((await hand(page))!.song).toBe(1);
+  for (let i = 0; i < 100 && (await fight(page))!.charge < 1; i += 1) await step(page, 10);
+  const charge = (await fight(page))!.charge;
+  await press(page, "k");
+  expect((await fight(page))!.charge).toBeLessThan(charge);
+
+  await press(page, "4");
+  await expect.poll(() => treatsLeft(page)).toBe(1);
+  await expect(page.locator(".deck-snack .deck-detail")).toHaveText("×1");
+
+  await singToTheEnd(page, () => press(page, "Space"));
+  await page.keyboard.up("j");
+  expect(await treatsLeft(page)).toBe(1);
+  await step(page, 60);
+  for (let i = 0; i < 20 && (await readBattle(page)) !== null; i += 1) {
+    await press(page, "Space"); await step(page, 30);
+  }
+  expect(await readBattle(page)).toBeNull();
+  await expect(page.locator(".arena-deck")).toBeHidden();
+  await expect.poll(() => savedTreats(page)).toBe(1);
+});
+
+type Box = { x: number; y: number; width: number; height: number };
+
+async function boxOf(target: Locator): Promise<Box> {
+  const box = await target.boundingBox();
+  if (box === null) throw new Error("The target is not on screen");
+  return box;
+}
+
+/** Taps the middle of a target, as long as nothing lies on top of it. */
+async function tap(page: Page, target: Locator): Promise<void> {
+  const box = await boxOf(target);
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  expect(await target.evaluate((node, { x, y }) =>
+    node.contains(document.elementFromPoint(x, y)), at)).toBe(true);
+  await page.touchscreen.tap(at.x, at.y);
+  await step(page, 2);
+}
+
+/** A thumb resting on a button while the other hand taps cards. */
+async function hold(target: Locator, type: "pointerdown" | "pointerup"): Promise<void> {
+  await target.dispatchEvent(type, { pointerId: 7, pointerType: "touch", bubbles: true });
+}
+
+for (const { width, height } of [{ width: 874, height: 402 }, { width: 667, height: 375 }]) {
+  test.describe(`touch at ${width}x${height} @smoke`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true });
+
+    test("every card is in reach, clear of the thumb buttons, and works", async ({ page }) => {
+      test.setTimeout(120_000);
+      await besidePup(page, true);
+      const pad = (name: string): Locator => page.locator(`[data-press="${name}"]`);
+      const cards = [".deck-song", ".deck-friend >> nth=0", ".deck-friend >> nth=1",
+        ".deck-friend >> nth=2", ".deck-snack"].map((name) =>
+        page.locator(`${name} >> .deck-face`));
+      const others = [pad("attack"), pad("special"), pad("jump"), page.locator(".touch-stick"),
+        page.locator(".arena-song"), page.locator(".arena-foe"), page.locator(".arena-help")];
+      const tappable = await Promise.all(cards.map(boxOf));
+      const taken = await Promise.all(others.map(boxOf));
+      for (const [index, a] of tappable.entries()) {
+        expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(44);
+        expect(a.x).toBeGreaterThanOrEqual(0);
+        expect(a.x + a.width).toBeLessThanOrEqual(width);
+        expect(a.y + a.height).toBeLessThanOrEqual(height);
+        for (const b of [...taken, ...tappable.slice(index + 1)]) {
+          const apart = a.x + a.width <= b.x || b.x + b.width <= a.x ||
+            a.y + a.height <= b.y || b.y + b.height <= a.y;
+          expect(apart, `card ${index} is covered: ${JSON.stringify([a, b])}`).toBe(true);
+        }
+      }
+
+      await hold(pad("attack"), "pointerdown");
+      await tap(page, cards[1]!);
+      expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
+      await tap(page, cards[0]!);
+      expect((await hand(page))!.song).toBe(1);
+      for (let i = 0; i < 100 && (await fight(page))!.charge < 1; i += 1) await step(page, 10);
+      const charge = (await fight(page))!.charge;
+      await tap(page, pad("special"));
+      expect((await fight(page))!.charge).toBeLessThan(charge);
+      await tap(page, cards[4]!);
+      await expect.poll(() => treatsLeft(page)).toBe(1);
+
+      await singToTheEnd(page, async () => {
+        await hold(pad("jump"), "pointerdown"); await step(page, 2);
+        await hold(pad("jump"), "pointerup");
+      });
+      expect(await treatsLeft(page)).toBe(1);
+    });
+  });
+}

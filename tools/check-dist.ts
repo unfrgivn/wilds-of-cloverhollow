@@ -100,21 +100,28 @@ export function verifySingleEntry(directory: string, entryHtml: string): void {
   if (entries !== 1) throw new Error(`${entryHtml} has ${entries} entry scripts, expected 1`);
 }
 
-/** `play.html` ships beside the game: complete, and without weighing on `index.html`. */
-export function verifyPlayEntry(directory: string): void {
-  verifyEntryStylesheets(directory, "play.html");
-  const missing = entryScripts(directory, "play.html")
+/** `index.html` is the 3D game, complete. The PixiJS page, where built, loads none of it. */
+export function verifyGameEntries(directory: string, withClassic: boolean): void {
+  verifyEntryStylesheets(directory, "index.html");
+  verifySingleEntry(directory, "index.html");
+  const missing = entryScripts(directory, "index.html")
     .filter((src) => !existsSync(`${directory}/${src.replace(/^\.\//, "")}`));
   if (missing.length > 0) {
-    throw new Error(`play.html asks for missing script(s): ${missing.join(", ")}`);
+    throw new Error(`index.html asks for missing script(s): ${missing.join(", ")}`);
   }
   const is3d = (src: string): boolean => /\/(vendor-three|scene-|play-)/.test(src);
-  if (!entryScripts(directory, "play.html").some(is3d)) {
-    throw new Error("play.html loads no 3D chunks");
+  if (!entryScripts(directory, "index.html").some(is3d)) {
+    throw new Error("index.html loads no 3D chunks");
   }
-  const strays = entryScripts(directory, "index.html").filter(is3d);
+  if (withClassic !== existsSync(`${directory}/classic.html`)) {
+    throw new Error(withClassic ? "classic.html missing" : "classic.html leaked into production");
+  }
+  if (!withClassic) return;
+  verifyEntryStylesheets(directory, "classic.html");
+  verifySingleEntry(directory, "classic.html");
+  const strays = entryScripts(directory, "classic.html").filter(is3d);
   if (strays.length > 0) {
-    throw new Error(`index.html must not load 3D chunk(s): ${strays.join(", ")}`);
+    throw new Error(`classic.html must not load 3D chunk(s): ${strays.join(", ")}`);
   }
 }
 
@@ -145,10 +152,7 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
     throw new Error(`story JSON must not be bundled as JS chunk(s): ${storyChunks.join(", ")}`);
   }
   verifyRuntimeStoryAsset(directory);
-  verifyEntryStylesheets(directory, "index.html");
-  verifySingleEntry(directory, "index.html");
-  verifySingleEntry(directory, "play.html");
-  verifyPlayEntry(directory);
+  verifyGameEntries(directory, isHarness);
   if (isHarness) {
     verifyEntryStylesheets(directory, "ui-gallery.html");
   }
@@ -203,12 +207,12 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
     console.log("production hook leak check: passed");
     console.log("production app chunk budget check: passed (<500 kB)");
     console.log("production runtime story asset check: passed");
-    console.log("production play.html entry check: passed");
+    console.log("production game entry check: passed");
     return;
   }
   console.log("harness hook presence check: passed");
   console.log("harness runtime story asset check: passed");
-  console.log("harness play.html entry check: passed");
+  console.log("harness game entries check: passed");
 }
 
 if (import.meta.main) {

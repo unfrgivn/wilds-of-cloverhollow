@@ -551,7 +551,7 @@ export function auditProductionDist(directory = "dist"): DistAuditReport {
     errors.push(`non-vendor chunk(s) exceed 500 kB: ${oversized.join(", ")}`);
   }
   const indexChunk = chunks.find(
-    // The shell is `main-*`: `index.html` and `play.html` share it.
+    // The shell is `main-*`: `index.html` and `classic.html` share it.
     (chunk) => /^(index|main)-/.test(chunk.name) && chunk.name.endsWith(".js"),
   );
   const indexChunkBytes = indexChunk?.bytes ?? 0;

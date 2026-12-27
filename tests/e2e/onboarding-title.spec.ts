@@ -37,7 +37,7 @@ const FORBIDDEN_BOOT_OVERLAYS: readonly string[] = [
 ];
 
 async function bootGame(page: Page, query = ""): Promise<void> {
-  await page.goto(`./${query}`);
+  await page.goto(`./classic.html${query}`);
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
 }
 
@@ -388,7 +388,7 @@ test.describe("onboarding and title flow", () => {
       }
     });
 
-    await page.goto("./", { waitUntil: "domcontentloaded" });
+    await page.goto("./classic.html", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#boot-loader")).toBeVisible();
     await expect(page.locator("#boot-loader .boot-loader-label")).toHaveText("Loading...");
 

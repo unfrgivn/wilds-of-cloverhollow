@@ -195,7 +195,7 @@ test.describe("Accessibility, Settings, Contrast, and Responsive UI", () => {
           });
 
       // Title screen interactive option disables text selection.
-      await page.goto("./");
+      await page.goto("./classic.html");
       await expect(page.locator(".title-option").first()).toBeVisible();
       expect(await readUserSelect(".title-option")).toBe("none");
 
@@ -217,7 +217,7 @@ test.describe("Accessibility, Settings, Contrast, and Responsive UI", () => {
       expect((await renderInfo(page)).footstepPuffs).toBe(0);
 
       // Ambient flyers drift normally when off, then stay perched when Reduced Motion is on.
-      await page.goto("./?qa=woods");
+      await page.goto("./classic.html?qa=woods");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate(() => {
         window.__cloverhollow?.pause();

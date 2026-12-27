@@ -1,4 +1,4 @@
-/* play.html only: layers between the 3D canvas and the shell's own DOM. */
+/* index.html (the 3D game) only: layers between the 3D canvas and the shell's own DOM. */
 .stage-veil,
 .stage-bar { position: fixed; left: 0; right: 0; pointer-events: none; }
 .stage-veil { inset: 0; opacity: 0; background: #f8edcf; }

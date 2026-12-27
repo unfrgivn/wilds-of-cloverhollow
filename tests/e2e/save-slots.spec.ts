@@ -33,7 +33,7 @@ function collectErrors(page: Page): string[] {
 }
 
 async function bootGame(page: Page, query = ""): Promise<void> {
-  await page.goto(`./${query}`);
+  await page.goto(`./classic.html${query}`);
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
 }
 

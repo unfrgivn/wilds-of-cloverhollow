@@ -212,7 +212,7 @@ test.describe("core battle loop and scene composition", () => {
     { tag: "@smoke" },
     async ({ page }, testInfo) => {
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.goto("./");
+      await page.goto("./classic.html");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "plaza");
       for (const [key, ticks] of APPROACH_FROG) await hold(page, key, ticks);
@@ -339,7 +339,7 @@ test.describe("core battle loop and scene composition", () => {
     { tag: "@smoke" },
     async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.goto("./");
+      await page.goto("./classic.html");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "plaza");
       const fountainSpawn = (await readState(page)).player;
@@ -452,7 +452,7 @@ test.describe("core battle loop and scene composition", () => {
     { tag: "@smoke" },
     async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.goto("./");
+      await page.goto("./classic.html");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "plaza");
       for (const [key, ticks] of APPROACH_FROG) await hold(page, key, ticks);
@@ -526,7 +526,7 @@ test.describe("core battle loop and scene composition", () => {
     });
     const page = await context.newPage();
     try {
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "plaza");
       for (const [key, ticks] of APPROACH_FROG) await hold(page, key, ticks);
@@ -594,7 +594,7 @@ test.describe("core battle loop and scene composition", () => {
       });
       const page = await context.newPage();
       try {
-        await page.goto(size.touch ? "./?touch=1" : "./");
+        await page.goto(size.touch ? "./classic.html?touch=1" : "./classic.html");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(page, "plaza");
 

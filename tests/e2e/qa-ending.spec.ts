@@ -38,7 +38,7 @@ function catalogueCount(file: string, field: string): number {
 }
 
 async function pickPaused(page: Page, label: string): Promise<void> {
-  await page.goto("./");
+  await page.goto("./classic.html");
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
   await page.keyboard.press("q");
   await step(page, 2);
@@ -58,7 +58,7 @@ test.describe("QA Tools and Ending Credits", () => {
     "QA menu loads a pack with real keys and never writes the player slot",
     { tag: "@smoke" },
     async ({ page }, testInfo) => {
-      await page.goto("./");
+      await page.goto("./classic.html");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       const before = await page.evaluate(() => {
         localStorage.setItem("CapacitorStorage.cloverhollow-save", "player-save-sentinel");
@@ -98,7 +98,7 @@ test.describe("QA Tools and Ending Credits", () => {
   );
 
   test("picked QA pack keeps the real-time loop ticking", async ({ page }) => {
-    await page.goto("./");
+    await page.goto("./classic.html");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.keyboard.press("q");
     await expect(page.locator(".qa-menu")).toBeVisible();
@@ -119,7 +119,7 @@ test.describe("QA Tools and Ending Credits", () => {
   });
 
   test("URL ?qa= boots named pack and unknown QA URL freezes cleanly", async ({ page }) => {
-    await page.goto("./?qa=jordan");
+    await page.goto("./classic.html?qa=jordan");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await expect(page.locator(".qa-badge")).toContainText("Jordan at Pinecone Pass");
     expect(await page.evaluate(() => window.__cloverhollow?.qa.active())).toBe(true);
@@ -127,7 +127,7 @@ test.describe("QA Tools and Ending Credits", () => {
     await page.addInitScript(() => {
       localStorage.setItem("CapacitorStorage.cloverhollow-save", "player-save-sentinel");
     });
-    await page.goto("./?qa=not-a-real-pack");
+    await page.goto("./classic.html?qa=not-a-real-pack");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await expect(page.locator(".qa-error")).toContainText("Known saves");
     const before = await readState(page);
@@ -213,7 +213,7 @@ test.describe("QA Tools and Ending Credits", () => {
     });
     const page = await context.newPage();
     try {
-      await page.goto("./?touch=1");
+      await page.goto("./classic.html?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await expect(page.locator(".qa-touch-trigger")).toBeHidden();
 
@@ -602,7 +602,7 @@ test.describe("QA Tools and Ending Credits", () => {
         await expect(page.locator(".photo-grid-overlay")).toBeHidden();
 
         const touchPage = await touchContext.newPage();
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(touchPage, "plaza");
         await touchPage.evaluate(() => {

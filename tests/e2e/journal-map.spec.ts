@@ -127,7 +127,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(touchPage, "new-game");
         const tap = async (selector: string): Promise<void> => {
@@ -168,7 +168,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       await expect(page.locator(".journal-complete-ribbon")).toHaveCount(0);
 
       // Full collection unlock shows all ribbons, fish atlas, keepsake SVGs, and Field Notes.
-      await page.goto("./?qa=fountain-frog");
+      await page.goto("./classic.html?qa=fountain-frog");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate(() => window.__cloverhollow?.pause());
       await step(page, 1);
@@ -247,7 +247,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
     { tag: "@smoke" },
     async ({ page }, testInfo) => {
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.goto("./?qa=woods");
+      await page.goto("./classic.html?qa=woods");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate(() => window.__cloverhollow?.pause());
       await step(page, 1);
@@ -407,7 +407,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
     });
     const phonePage = await phoneCtx.newPage();
     try {
-      await phonePage.goto("./?touch=1");
+      await phonePage.goto("./classic.html?touch=1");
       await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(phonePage, "plaza");
       await openMap(phonePage);
@@ -551,7 +551,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         });
         const phonePage = await phoneCtx.newPage();
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await phonePage.evaluate(() => {
             localStorage.setItem(
@@ -756,7 +756,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await step(phonePage, 2);
@@ -924,7 +924,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         });
         const phonePage = await phoneCtx.newPage();
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await phonePage.evaluate(() => {
             localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["plaza", "park"]));
@@ -1113,7 +1113,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         });
         const phonePage = await phoneCtx.newPage();
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await phonePage.evaluate(() => {
             localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["plaza", "park"]));
@@ -1317,7 +1317,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         });
         const phonePage = await phoneCtx.newPage();
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await phonePage.evaluate(() => {
             localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["plaza", "park"]));
@@ -1486,7 +1486,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         });
         const phonePage = await phoneCtx.newPage();
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await phonePage.evaluate(() => {
             localStorage.setItem(
@@ -1698,7 +1698,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "woods");
         await patchInkFlags(phonePage, heartFlags);
@@ -1963,7 +1963,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "woods");
         await seedEncore(phonePage);
@@ -2271,7 +2271,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         });
         const phonePage = await phoneCtx.newPage();
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await resetPaused(phonePage, "woods");
           await seedProgress(phonePage);
@@ -2502,7 +2502,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "festival");
         const phoneSolved = await verifyChroniclePuzzles(
@@ -2780,7 +2780,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await seedChronicle(phonePage);
@@ -3012,7 +3012,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const phonePage = await phoneCtx.newPage();
         phonePage.on("pageerror", (error) => errors.push(error.message));
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await phonePage.evaluate(() => {
             localStorage.removeItem("cloverhollow-weather-mode");
@@ -3243,7 +3243,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "clubhouse");
         await seedCampParty(phonePage);
@@ -3462,7 +3462,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       });
       const phonePage = await phoneCtx.newPage();
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await seedCollection(phonePage);
@@ -3732,7 +3732,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const phonePage = await phoneCtx.newPage();
         phonePage.on("pageerror", (error) => errors.push(error.message));
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await resetPaused(phonePage, "woods");
           await seedAtlasState(phonePage);
@@ -4026,7 +4026,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "woods");
         await seedCraftState(phonePage);
@@ -4301,7 +4301,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "woods");
         await seedShowcase(phonePage);
@@ -4485,7 +4485,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const phonePage = await phoneCtx.newPage();
         phonePage.on("pageerror", (error) => errors.push(error.message));
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await resetPaused(phonePage, "park");
           await seedAtlasChips(phonePage);
@@ -4712,7 +4712,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await step(phonePage, 1);
@@ -4954,7 +4954,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const phonePage = await phoneCtx.newPage();
         phonePage.on("pageerror", (error) => errors.push(error.message));
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await resetPaused(phonePage, "plaza");
           await seedPostcards(phonePage);
@@ -5180,7 +5180,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await seedTreasuresState(phonePage);
@@ -5351,7 +5351,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await seedBestiaryMastery(phonePage);
@@ -5548,7 +5548,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await verifySoundtrackAndShelf(
@@ -5778,7 +5778,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "new-game");
         await patchChronicleState(phonePage, {
@@ -6023,7 +6023,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "woods");
         await seedFullPartyJournal(phonePage);
@@ -6229,7 +6229,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       const phonePage = await phoneCtx.newPage();
       phonePage.on("pageerror", (error) => errors.push(error.message));
       try {
-        await phonePage.goto("./?touch=1");
+        await phonePage.goto("./classic.html?touch=1");
         await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
         await resetPaused(phonePage, "plaza");
         await seedFieldNoteCalms(phonePage);
@@ -6480,7 +6480,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const phonePage = await phoneCtx.newPage();
         phonePage.on("pageerror", (error) => errors.push(error.message));
         try {
-          await phonePage.goto("./?touch=1");
+          await phonePage.goto("./classic.html?touch=1");
           await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
           await resetPaused(phonePage, "park");
           await seedMasteredBay(phonePage);

@@ -145,17 +145,18 @@ reference material only.
 
 ## 2. Platforms and stack (locked)
 
-`/play.html` plays the whole shipped shell (title, saves, journal, dialogue,
+`/` (`index.html`) plays the whole shipped shell (title, saves, journal, dialogue,
 minigames, sound) on the Three.js view. `src/play.ts` calls the same `boot()` as
-`src/game.ts`, the entry of `index.html`, with a different `GameSurface`
+`src/game.ts`, the entry of `classic.html`, with a different `GameSurface`
 (`src/shell/surface.ts`), so rules, content and the save format are shared, and a
-save made on either page opens on the other. `index.html` still draws with PixiJS
-and is what `/` serves. Production builds ship both pages; `tools/check-dist.ts`
-checks that each starts from one entry script, that `index.html` loads no 3D chunk
-and that neither dev hook is in the bundle. The school basement and the Old Mill
+save made on either page opens on the other. `classic.html` is the earlier
+PixiJS page. It exists in development and harness builds only, where the e2e suite
+drives the shared shell through it; `/play.html` redirects to `/`.
+`tools/check-dist.ts` checks that each page starts from one entry script, that
+`classic.html` loads no 3D chunk and never ships, and that neither dev hook is in the bundle. The school basement and the Old Mill
 (yard, gearhouse, loft) are built in `mill-world.js`; their wheels turn once
 `mill_wheel_restored` is set. `contraptions.js` holds the crates, plates, levers,
-bells, swing posts and barriers used by every area. Battles on `/play.html` run in the
+bells, swing posts and barriers used by every area. Battles in the 3D game run in the
 real-time arena; the turn-based panel stays hidden. Each critter's authored
 `burst.check.kind` picks its ring pattern (`VOLLEYS` in `combat.js`), its `calmMax`
 and Fae's Soothe power set the length, and Fae's level sets her hearts. Every

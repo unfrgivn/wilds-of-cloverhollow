@@ -1,4 +1,4 @@
-// Plays the real campaign on play.html with real key presses.
+// Plays the real campaign on the game's own page with real key presses.
 //   node play-check.mjs [base] [route|chapter|lose|mash|feel|areas ...]
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
@@ -33,7 +33,7 @@ const until = (check, arg, timeout = 15000) => page.waitForFunction(check, arg, 
 const say = (name, detail) => console.log(`  ok ${name}${detail === undefined ? '' : ` ${JSON.stringify(detail)}`}`);
 
 async function open(query = '') {
-  await page.goto(`${base}/play.html?${query}`, {waitUntil: 'commit'});
+  await page.goto(`${base}/?${query}`, {waitUntil: 'commit'});
   await until(() => window.__cloverhollow !== undefined && window.__play3d !== undefined &&
     window.__play3d.area() === window.__cloverhollow.getState().area, null, 90000);
 }

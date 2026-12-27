@@ -121,7 +121,7 @@ test.describe("Arcade and Valley Minigames", () => {
     page.on("pageerror", (error) => errors.push(error.message));
 
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("./?qa=arcade-open");
+    await page.goto("./classic.html?qa=arcade-open");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => window.__cloverhollow?.pause());
     await step(page, 2);
@@ -330,7 +330,7 @@ test.describe("Arcade and Valley Minigames", () => {
     });
     const touchPage = await touchCtx.newPage();
     try {
-      await touchPage.goto("./?touch=1");
+      await touchPage.goto("./classic.html?touch=1");
       await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(touchPage, "bay");
       await patchState(
@@ -456,7 +456,7 @@ test.describe("Arcade and Valley Minigames", () => {
       page.on("pageerror", (error) => errors.push(error.message));
 
       await page.setViewportSize({ width: 1280, height: 720 });
-      await page.goto("./?qa=arcade-open");
+      await page.goto("./classic.html?qa=arcade-open");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate(() => window.__cloverhollow?.pause());
       await step(page, 2);
@@ -929,7 +929,7 @@ test.describe("Arcade and Valley Minigames", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await setupTaco(touchPage);
         await openMinigameDialogue(touchPage, "taco", (choice) => choice.includes("Taco Truck"));
@@ -1221,7 +1221,7 @@ test.describe("Arcade and Valley Minigames", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await openMicrowave(touchPage);
         await touchPage.keyboard.down("z");
@@ -1403,7 +1403,7 @@ test.describe("Arcade and Valley Minigames", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await setupDock(touchPage);
         await catchOneFish(touchPage, false);
@@ -1485,7 +1485,7 @@ test.describe("Arcade and Valley Minigames", () => {
 
       // 1. Desktop 1280x720: Skee-Ball live pace pill -> roll balls -> result handoff.
       await page.setViewportSize({ width: 1280, height: 720 });
-      await openArcadeQa(page, "./?qa=arcade-open");
+      await openArcadeQa(page, "./classic.html?qa=arcade-open");
       await walk(page, "y", 540);
       await walk(page, "x", 820);
       await walk(page, "y", 593);
@@ -1638,7 +1638,7 @@ test.describe("Arcade and Valley Minigames", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await openArcadeQa(touchPage, "./?qa=arcade-open&touch=1");
+        await openArcadeQa(touchPage, "./classic.html?qa=arcade-open&touch=1");
         await walk(touchPage, "y", 540);
         await walk(touchPage, "x", 820);
         await walk(touchPage, "y", 593);
@@ -1781,7 +1781,7 @@ test.describe("Arcade and Valley Minigames", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await setupTaco(touchPage);
         await openMinigameDialogue(touchPage, "taco", (choice) => choice.includes("Taco Truck"));
@@ -1972,7 +1972,7 @@ test.describe("Arcade and Valley Minigames", () => {
       });
       const touchPage = await touchCtx.newPage();
       try {
-        await touchPage.goto("./?touch=1");
+        await touchPage.goto("./classic.html?touch=1");
         await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
         await setupTaco(touchPage);
         await finishFirstTacoShift(touchPage, true);
@@ -2012,7 +2012,7 @@ test.describe("Arcade and Valley Minigames", () => {
       }
 
       // 3. Boop-a-Mole hole live tooltips (.mole-hit[title]) & aria-labels.
-      await page.goto("./?qa=arcade-open");
+      await page.goto("./classic.html?qa=arcade-open");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate(() => window.__cloverhollow?.pause());
       await step(page, 2);

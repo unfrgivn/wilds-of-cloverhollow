@@ -9,7 +9,7 @@ import type { CloverhollowHook } from "../../src/dev/hook";
 type RenderInfo = ReturnType<CloverhollowHook["renderInfo"]>;
 
 export async function openHarness(page: Page): Promise<void> {
-  await page.goto("./");
+  await page.goto("./classic.html");
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
 }
 

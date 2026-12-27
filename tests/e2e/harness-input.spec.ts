@@ -88,14 +88,14 @@ test.describe("viewport and touch input", () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
     expect(await page.locator(".touch-controls").count()).toBe(0);
-    await page.goto("./?touch=1");
+    await page.goto("./classic.html?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     expect(await page.locator(".touch-controls").count()).toBe(1);
 
     const touchContext = await browser.newContext({ hasTouch: true });
     try {
       const touchPage = await touchContext.newPage();
-      await touchPage.goto("./?touch=1");
+      await touchPage.goto("./classic.html?touch=1");
       await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(touchPage);
       await expect(touchPage.locator(".touch-confirm")).toHaveCount(0);
@@ -117,7 +117,7 @@ test.describe("viewport and touch input", () => {
     browserName,
   }) => {
     test.skip(browserName !== "chromium", "CDP touch dispatch is Chromium-only");
-    await page.goto("./?touch=1");
+    await page.goto("./classic.html?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await resetPaused(page);
 
@@ -244,7 +244,7 @@ test.describe("viewport and touch input", () => {
   }) => {
     test.skip(browserName !== "webkit", "WebKit layout coverage");
     await page.setViewportSize({ width: 874, height: 402 });
-    await page.goto("./?touch=1");
+    await page.goto("./classic.html?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await resetPaused(page);
     const menu = await page.locator(".touch-menu").boundingBox();

@@ -32,19 +32,24 @@ const DOWN = `uniform sampler2D tMap; uniform vec2 uStep; uniform float uCut; va
 void main() { vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec2 o = vec2(i % 2, i / 2) * 2. - 1.; vec3 s = min(texture2D(tMap, vUv + o * uStep).rgb, vec3(12.)); if (uCut > 0.) { float l = max(s.r, max(s.g, s.b)); s *= clamp((l - uCut) / (l + .001), 0., 1.) / (1. + l * .12); } c += s; } gl_FragColor = vec4(c * .25, 1.); }`;
 const UP = `uniform sampler2D tMap, tWide; uniform vec2 uStep; varying vec2 vUv;
 void main() { vec3 c = texture2D(tMap, vUv).rgb, w = vec3(0.); for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) w += texture2D(tWide, vUv + vec2(x, y) * uStep).rgb * (2. - abs(float(x))) * (2. - abs(float(y))) / 16.; gl_FragColor = vec4(c + w, 1.); }`;
-const FILM = `uniform sampler2D tMap, tDepth, tGlow; uniform vec2 uSize; uniform vec4 uLens; uniform float uExposure, uTime, uFade, uSoft; uniform vec2 uIris; varying vec2 vUv;
+const FILM = `uniform sampler2D tMap, tDepth, tGlow; uniform vec2 uSize; uniform vec4 uLens; uniform float uExposure, uTime, uFade, uSoft, uGlow; uniform vec2 uIris; varying vec2 vUv;
+#ifdef SOFT
 float dist(vec2 uv) { float z = texture2D(tDepth, uv).r * 2. - 1.; return 2. * uLens.x * uLens.y / (uLens.y + uLens.x - z * (uLens.y - uLens.x)); }
 // Only things well outside the focus band go soft; the set stays crisp.
 float coc(float d) { float f = uLens.z, off = d < f ? (f * .62 - d) / f * 2.2 : (d - f * 2.1) / d * .75; return clamp(off, 0., 1.) * uLens.w * uSoft; }
+#endif
 vec3 aces(vec3 x) { return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 void main() {
-  float here = dist(vUv), r = coc(here); vec3 col = texture2D(tMap, vUv).rgb; vec2 px = 1. / uSize;
+  vec3 col = texture2D(tMap, vUv).rgb;
+#ifdef SOFT
+  float here = dist(vUv), r = coc(here); vec2 px = 1. / uSize;
   if (uSoft > 0.) {
     float reach = r; for (int i = 0; i < 6; i++) { float a = float(i) * 1.047; vec2 at = vUv + vec2(cos(a), sin(a)) * px * uLens.w * .6; float d = dist(at); if (d < here) reach = max(reach, coc(d) * .8); }
     if (reach > .6) { vec3 sum = col; float n = 1.;
       for (int i = 1; i < 26; i++) { float k = sqrt(float(i) / 25.) * reach, a = float(i) * 2.39996; vec2 at = vUv + vec2(cos(a), sin(a)) * k * px; float w = smoothstep(k - 1.5, k + .5, max(coc(dist(at)), min(r, coc(dist(at)) + 1.))); sum += min(texture2D(tMap, at).rgb, vec3(6.)) * w; n += w; }
       col = sum / n; } }
-  col += texture2D(tGlow, vUv).rgb * .085;
+#endif
+  col += texture2D(tGlow, vUv).rgb * uGlow;
   vec2 q = vUv - .5; col *= 1. - .62 * smoothstep(.12, .62, dot(q, q) * 1.5);
   col = aces(col * uExposure * .74);
   float grey = dot(col, vec3(.299, .587, .114)); col = mix(vec3(grey), col, 1.06);
@@ -56,12 +61,14 @@ void main() {
   gl_FragColor = vec4(col, 1.);
 }`;
 
-export function createLens(renderer) {
+export function createLens(renderer, {samples, soft, bloom}) {
   const scene = new T.Scene(), eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
-  const half = {type: T.HalfFloatType, depthBuffer: false}, main = new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType)});
-  const LEVELS = 5, down = Array.from({length: LEVELS}, () => new T.WebGLRenderTarget(4, 4, half)), up = Array.from({length: LEVELS - 1}, () => new T.WebGLRenderTarget(4, 4, half));
+  // Without the soft focus nothing reads the depth, so it need never leave the tile.
+  const half = {type: T.HalfFloatType, depthBuffer: false}, main = new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples, ...(soft ? {depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType)} : {resolveDepthBuffer: false})});
+  const LEVELS = bloom, down = Array.from({length: LEVELS}, () => new T.WebGLRenderTarget(4, 4, half)), up = Array.from({length: LEVELS - 1}, () => new T.WebGLRenderTarget(4, 4, half));
   const shrink = pass(DOWN, {tMap: {value: null}, uStep: {value: new T.Vector2()}, uCut: {value: 0}}), grow = pass(UP, {tMap: {value: null}, tWide: {value: null}, uStep: {value: new T.Vector2()}});
-  const film = pass(FILM, {tMap: {value: main.texture}, tDepth: {value: main.depthTexture}, tGlow: {value: up[0].texture}, uSize: {value: new T.Vector2()}, uLens: {value: new T.Vector4(.1, 200, 8, 9)}, uExposure: {value: 1}, uTime: U.uTime, uFade: {value: 1}, uSoft: {value: 1}, uIris: {value: new T.Vector2(.5, .5)}});
+  const film = pass(FILM, {tMap: {value: main.texture}, tDepth: {value: main.depthTexture}, uGlow: {value: .085 * 5 / LEVELS}, tGlow: {value: up[0].texture}, uSize: {value: new T.Vector2()}, uLens: {value: new T.Vector4(.1, 200, 8, 9)}, uExposure: {value: 1}, uTime: U.uTime, uFade: {value: 1}, uSoft: {value: 1}, uIris: {value: new T.Vector2(.5, .5)}});
+  if (soft) film.defines = {SOFT: ''};
   const draw = (material, target) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(scene, eye); };
   return {
     film: film.uniforms,

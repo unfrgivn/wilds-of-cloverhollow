@@ -1,9 +1,10 @@
+import { readoutOn, setReadout } from "../view3d/readout";
 import type { State, TextSpeed } from "../core";
 import type { ConsoleContext, ConsoleOutcome } from "./console";
 import { qaEl as el, type PackState, type QaPack } from "./qa-packs";
 
 export type QaSettingToggleId =
-  | "gentleTiming" | "keyHints" | "reducedMotion" | "muted" | "photoMode";
+  | "gentleTiming" | "keyHints" | "reducedMotion" | "muted" | "photoMode" | "readout";
 
 export const QA_SETTING_TOGGLES: readonly { id: QaSettingToggleId; label: string }[] = [
   { id: "gentleTiming", label: "Gentle Timing" },
@@ -11,6 +12,7 @@ export const QA_SETTING_TOGGLES: readonly { id: QaSettingToggleId; label: string
   { id: "reducedMotion", label: "Reduced Motion" },
   { id: "muted", label: "Mute Audio" },
   { id: "photoMode", label: "Photo Mode" },
+  { id: "readout", label: "Frame Readout" },
 ];
 
 export function qaSettingPressed(
@@ -28,6 +30,7 @@ export type QaSettingsSnapshot = {
   textSpeed: TextSpeed;
   photoMode: boolean;
   canPhotoMode: boolean;
+  readout?: boolean;
 };
 
 export type QaConsoleSnapshot = {
@@ -157,6 +160,7 @@ export function buildSettingsTab(handlers: QaConsoleHandlers, onSync: () => void
     reducedMotion: handlers.toggleReducedMotion,
     muted: handlers.toggleMute,
     photoMode: handlers.togglePhotoMode,
+    readout: () => { setReadout(!readoutOn()); },
   };
   const settingButtons = new Map<QaSettingToggleId, HTMLButtonElement>();
   for (const spec of QA_SETTING_TOGGLES) {

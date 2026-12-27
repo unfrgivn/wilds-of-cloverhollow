@@ -276,3 +276,9 @@
 @media (max-height: 400px) {
   :root[data-view="3d"][data-touch="on"] .play-pad-button[data-press="hop"] { width: 66px; height: 66px; bottom: calc(127px + env(safe-area-inset-bottom)); }
 }
+.readout {
+  position: fixed; z-index: 1000; left: 50%; top: max(4px, env(safe-area-inset-top));
+  transform: translateX(-50%); padding: 3px 8px; border-radius: 8px; pointer-events: none;
+  background: rgb(20 12 36 / 0.78); color: #fff5dc; white-space: nowrap;
+  font: 11px/1.4 ui-monospace, Menlo, monospace;
+}

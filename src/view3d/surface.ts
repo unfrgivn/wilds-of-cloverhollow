@@ -1,6 +1,8 @@
 import { PCFShadowMap, PerspectiveCamera, WebGLRenderer, type Scene } from "three";
 import { createCameraRig } from "../scene/stage.js";
+import { budgetFor } from "../wool/budget";
 import { createWoolPipeline } from "../wool/frame.js";
+import { drawRate } from "../wool/pace";
 import { toolsInReach, type World } from "../core";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
@@ -9,6 +11,7 @@ import { mountArenaHud } from "./arena-hud";
 import { arenaTip } from "./arena-rules";
 import { createCampaignControls } from "./controls";
 import { mountGuide } from "./guide";
+import { mountReadout } from "./readout";
 import { sightOf } from "./sight";
 import { mountStageOverlay } from "./stage-overlay";
 import { createThreeView, type ThreeView } from "./view";
@@ -31,11 +34,19 @@ export async function mountThreeGame(): Promise<GameSurface> {
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.localClippingEnabled = true;
   root.append(canvas);
-  Object.assign(renderer.shadowMap, { enabled: true, type: PCFShadowMap, autoUpdate: true });
+  Object.assign(renderer.shadowMap, { enabled: true, type: PCFShadowMap });
   // Several passes make one frame, so the counters are cleared by hand once per draw.
   renderer.info.autoReset = false;
   const camera = new PerspectiveCamera(38, 1, 0.12, 170);
-  const pipeline = createWoolPipeline(renderer, { steady: query.has("steady") });
+  const budget = budgetFor(window.location.search,
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+  const pipeline = createWoolPipeline(renderer, { steady: query.has("steady"), budget });
+  const readout = mountReadout(query.has("readout"));
+  // When anything was last touched or steered, for easing off while nothing is.
+  let active = performance.now();
+  const stir = (): void => { active = performance.now(); };
+  for (const type of ["keydown", "keyup", "pointerdown", "pointermove", "pointerup"])
+    window.addEventListener(type, stir, { capture: true, passive: true });
   const resize = (): void => {
     pipeline.fit(); renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -51,19 +62,29 @@ export async function mountThreeGame(): Promise<GameSurface> {
   const arena = createArenaBridge(controls.arena, deck.take); const hud = mountArenaHud(root);
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
+  let refreshed = 0;
   let view: ThreeView | null = null;
   let loaded: World | null = null;
 
   return {
     canvas,
     onFrame: (fn) => {
-      const loop = (): void => { requestAnimationFrame(loop); fn(); };
+      const loop = (time: number): void => {
+        requestAnimationFrame(loop); refreshed = time;
+        const began = performance.now(); fn(); readout.spent(performance.now() - began);
+      };
       requestAnimationFrame(loop);
     },
-    render: () => {
+    render: (live) => {
       if (shown === null || skipDraw) return;
+      const now = live === undefined ? performance.now() : refreshed;
+      const rate = live === undefined ? null
+        : drawRate(document.documentElement.dataset, now - active, budget.rests);
+      if (rate !== null && live?.force !== true && !pipeline.due(rate, now)) return;
       renderer.info.reset();
-      pipeline.render(shown, camera);
+      pipeline.render(shown, camera, rate, now);
+      const { quality, cap, budget: name } = pipeline.stats();
+      readout.frame(now, { quality, cap, budget: name, scale: renderer.getPixelRatio() });
     },
     snapshot: () => {
       const copy = document.createElement("canvas");
@@ -76,6 +97,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
       view = createThreeView(world, {
         renderer: skipDraw ? null : renderer, camera, overlay, rig, arena,
         guide: mountGuide(root, world),
+        keep: Number(query.get("areas") ?? budget.areas),
         present: (scene) => { shown = scene; },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null);
@@ -113,6 +135,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
     },
     step: arena.step, steer: (frame, state) => {
       const next = controls.steer(frame, state);
+      if (frame.move.x !== 0 || frame.move.y !== 0 || frame.confirm || frame.cancel) stir();
       if (view === null || loaded === null) return next;
       const { pad } = controls; const prompt = view.promptView(state, true);
       const action = view.isResting() ? { label: "Get up" } : prompt.visible ? prompt : null;

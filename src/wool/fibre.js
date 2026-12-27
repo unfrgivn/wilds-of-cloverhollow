@@ -64,7 +64,7 @@ function tangle({layers, count, length, width, curl, along = false}) {
   return {height: level(height), density: level(density)};
 }
 
-function pack(z, body, dye, slope) {
+function pack(z, body, dye, slope, anisotropy) {
   const out = new Uint8Array(N * N * 4), byte = v => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const q = at(x, y);
@@ -76,13 +76,13 @@ function pack(z, body, dye, slope) {
   const map = new T.DataTexture(out, N, N, T.RGBAFormat);
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.magFilter = T.LinearFilter; map.minFilter = T.LinearMipmapLinearFilter;
-  map.generateMipmaps = true; map.anisotropy = 8; map.needsUpdate = true;
+  map.generateMipmaps = true; map.anisotropy = anisotropy; map.needsUpdate = true;
   return map;
 }
 const blend = (...parts) => level(parts[0][0].map((_, i) => parts.reduce((sum, [data, weight]) => sum + data[i] * weight, 0)));
 
 // nap: compressed felt.  pile: long loose curls.  ply: fibres combed one way.
-export function spinTextures() {
+export function spinTextures(anisotropy) {
   seed = 60451;
   const broad = noise(26), middle = noise(8), fine = noise(1);
   const nap = tangle({layers: 4, count: 2300, length: 92, width: .8, curl: .05});
@@ -90,8 +90,8 @@ export function spinTextures() {
   const ply = tangle({layers: 4, count: 1500, length: 180, width: .85, curl: .006, along: true});
   const dye = blend([broad, 1], [middle, .5], [fine, .15]);
   return {
-    nap: pack(blend([nap.height, 1], [fine, .4], [middle, .9]), blend([nap.height, .6], [nap.density, .4], [middle, .25]), dye, .19),
-    pile: pack(blend([pile.height, 1], [middle, .3]), blend([pile.height, .7], [pile.density, .5]), blend([pile.height, .8], [broad, .5]), .24),
-    ply: pack(blend([ply.height, 1], [fine, .3]), blend([ply.height, .7], [ply.density, .4]), dye, .19),
+    nap: pack(blend([nap.height, 1], [fine, .4], [middle, .9]), blend([nap.height, .6], [nap.density, .4], [middle, .25]), dye, .19, anisotropy),
+    pile: pack(blend([pile.height, 1], [middle, .3]), blend([pile.height, .7], [pile.density, .5]), blend([pile.height, .8], [broad, .5]), .24, anisotropy),
+    ply: pack(blend([ply.height, 1], [fine, .3]), blend([ply.height, .7], [ply.density, .4]), dye, .19, anisotropy),
   };
 }

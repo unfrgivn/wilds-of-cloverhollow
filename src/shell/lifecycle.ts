@@ -107,11 +107,13 @@ export function startLiveLoop(deps: LiveLoopDeps): void {
         if (deps.onTick()) { accumulator = 0; break; }
     }
     const stillLoading = deps.isAreaLoading();
-    if (!contextLost && ((!paused && !document.hidden) || stillLoading || deps.isDrawPending())) {
+    const pending = deps.isDrawPending();
+    if (!contextLost && ((!paused && !document.hidden) || stillLoading || pending)) {
       deps.clearDrawPending();
       const alpha = paused || stillLoading
         ? 1 : Math.min(1, Math.max(0, accumulator / (1000 / 60)));
-      deps.onRender(alpha); deps.app.render();
+      deps.onRender(alpha);
+      deps.app.render(paused ? undefined : { force: pending || stillLoading });
     }
   });
   const suspend = (): void => { accumulator = 0; deps.onSuspend(); };

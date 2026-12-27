@@ -21103,3 +21103,27 @@ Follow-up pass, after review of the sheets:
 - Evidence: `art/review/camera-two-fingers.jpg` (real touch events in Chromium),
   `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
   screen sizes.
+
+## Milestone 687: Cooler Phones **Status:** ✅ Completed (2026-12-27)
+- The owner's iPhone was choppy and hot. The old pacing climbed back whenever it could, so
+  it ran the GPU at its limit and lost quality all session (on a simulator, 1.0 down to
+  0.44 by the journal).
+- Touch screens with no hover get their own budget from the first frame (`budget.ts`), and
+  pacing settles on 60 or an even 30 (`pace.ts`). Spec section 2 and `docs/three-roam.md`
+  say what each does.
+- Cost per frame on a Mac GPU, uncapped, phone budget against full: plaza -29%, fight
+  -34%, bedroom -18%, woods -10% (woods is held by its draw calls).
+- iPhone 17 simulator, two back-to-back pairs against `main`: WebContent plus GPU-process
+  CPU fell about 14% over the route, all of it at rest (title, standing and journal 23
+  to 37% less). Walking and fighting use the same CPU. The simulator says nothing of heat.
+- Memory: every area visited stayed in memory for good. `stage.js` recorded which stage
+  owned each shared part by holding the stage itself, so one long-lived part pinned its
+  first scene, and three.js kept that scene's draw lists. Buffers went 368 to 586 MB over
+  two rounds of seven areas; now they hold at 165 MB. Also: actors' and puzzles' own parts
+  are freed with their area, only the scene on screen keeps a shadow map, and a phone
+  keeps two built areas.
+- Assumptions: resting at 30 after 2.5 seconds is acceptable; a journal refreshed five
+  times a second behind its own card is not noticed.
+- Not done: the first fight still stalls while its arena is built (about 0.85 s on the
+  simulator), and the arena files were in use elsewhere.
+- Evidence: `pace.test.ts`, the "let go" spec in `render.spec.ts`, `art/review/phone-budget.jpg`.

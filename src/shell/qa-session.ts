@@ -6,6 +6,7 @@ import { createQaBadge, createQaConsole, createQaError, createQaMenu, createQaTo
   type QaPack, type QaSettingsSnapshot } from "../dev/qa";
 import type { ShortcutQaControl } from "./input-shortcuts";
 import { qaFlow } from "./qa-flow";
+import { readoutOn } from "../view3d/readout";
 import type { TitleMode } from "./title-flow";
 export type QaBoot = {
   packs: PackState[]; slots: PackState[]; urlPack: PackState | null; error: string | null;
@@ -41,7 +42,7 @@ export function readQaSettingsSnapshot(settings: QaSessionSettingsDeps): QaSetti
     gentleTiming: settings.gentleTiming(), keyHints: settings.keyHints(),
     reducedMotion: settings.reducedMotion(), muted: settings.muted(),
     textSpeed: settings.textSpeed(), photoMode: settings.photoMode(),
-    canPhotoMode: settings.canPhotoMode(),
+    canPhotoMode: settings.canPhotoMode(), readout: readoutOn(),
   };
 }
 /** Loads QA save packs, console slots, and any `?qa=<id>` boot target. */

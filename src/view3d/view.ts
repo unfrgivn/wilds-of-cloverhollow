@@ -37,6 +37,8 @@ export type ViewHost = {
   /** Null when nothing is drawn (`?no-render`): no sight maps, no shader compiles. */
   renderer: WebGLRenderer | null; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
   arena: ArenaBridge; present: (scene: Scene) => void;
+  /** How many built areas to hold on to. */
+  keep: number;
   onArena: (view: ArenaView | null, state: State) => void;
   guide: Guide;
 };
@@ -53,7 +55,7 @@ export type ThreeView = GameView & {
 /** Draws the campaign in 3D behind the shell's unchanged DOM interface. */
 export function createThreeView(world: World, host: ViewHost): ThreeView {
   const { camera, overlay, rig, arena } = host;
-  const scenes = createSceneCache(world, host.renderer);
+  const scenes = createSceneCache(world, host.renderer, host.keep);
   const titles = createTitleStage({ camera, overlay, canDraw: () => host.renderer !== null,
     roomIsUp: (state) => live?.area.id === state.area,
     present: (scene, state) => {

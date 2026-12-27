@@ -177,6 +177,24 @@ Townsfolk, human critters, Fae and Maddie are dolls (`src/wool/cast.js`,
 pompoms, and every species keeps its own model with no fallback. Everyone named in
 an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches their portrait art.
 
+**Phones draw less, and less often.** A touch screen with no hover is given its own
+budget from the first frame (`src/wool/budget.ts`): drawing scale 1.3 (desktop 1.6),
+2x MSAA (4x), a 1024 shadow map redrawn every second frame (2048, every frame), no
+depth softness, three glow levels (five), and 55% of the fibres, each 1.3 times as wide.
+`?budget=phone` and `?budget=full` override it. Every device draws at 60 until a second
+of frames runs late, then at an even 30 with the picture unchanged; only a device that
+cannot hold 30 loses fibres and pixels, and it tries for more rarely, doubling the wait
+after a failure (`src/wool/pace.ts`). That rule also lands on 30 in iOS Low Power Mode
+without degrading anything. On a phone, 30 is also used while nothing has been steered
+for 2.5 seconds and in talk, the title and shop screens, and 5 frames a second behind
+the journal, minigames and credits; the rules still step at 60. A readout of frames a
+second, worst frame, budget, drawing scale and script time is off until three fingers
+are held on the screen for a second, `?readout`, or the QA menu's Settings.
+
+**An area left behind gives its memory back.** A phone keeps two built areas and a
+desktop four. Dropping one frees every geometry and texture that only it used, and only
+the scene on screen keeps a shadow map.
+
 **Every way out stands for where it goes.** `src/wool/exit-plan.js` decides it for each
 trigger from the destination, with no fallback, and `src/wool/exits.js` sews it. Outdoors a
 worn path runs between two landmarks (gate posts, woods, snow, shore and so on) under a

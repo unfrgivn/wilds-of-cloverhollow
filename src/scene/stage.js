@@ -82,7 +82,10 @@ export function buildStage(area, build, nameOf = id => id) {
 
 // Foliage, boxes and plain colours come from caches every scene shares, so a
 // closing stage may only free what it alone uses.
-const owners = new WeakMap(), shared = new WeakSet();
+// An owner is a number, not the stage: a shared part lives for ever, and would keep
+// its first stage, and everything in it, alive for just as long.
+const owners = new WeakMap(), marks = new WeakMap(), shared = new WeakSet();
+let claims = 0;
 let cachesMarked = false;
 function markCaches() {
   if (cachesMarked) return;
@@ -93,18 +96,22 @@ function markCaches() {
   shelf.traverse(o => { if (o.geometry) shared.add(o.geometry); });
 }
 function claim(stage) {
+  const mark = ++claims; marks.set(stage, mark);
   stage.scene.traverse(o => {
     for (const part of [o.geometry, o.material?.map]) {
       if (!part) continue;
       const owner = owners.get(part);
-      if (owner === undefined) owners.set(part, stage);
-      else if (owner !== stage) shared.add(part);
+      if (owner === undefined) owners.set(part, mark);
+      else if (owner !== mark) shared.add(part);
     }
   });
 }
 export function disposeStage(stage) {
   markCaches();
-  const mine = part => part && owners.get(part) === stage && !shared.has(part) && !part.userData?.shared && part.type !== 'RoundedBoxGeometry';
+  const mark = marks.get(stage);
+  // Actors, puzzles and props join after the stage is claimed, and nobody else owns
+  // them. Left alone they stay in the renderer for good, and the phone runs out.
+  const mine = part => part && (owners.get(part) ?? mark) === mark && !shared.has(part) && !part.userData?.shared && part.type !== 'RoundedBoxGeometry';
   stage.scene.traverse(o => {
     if (o.isInstancedMesh) o.dispose();
     if (mine(o.geometry)) o.geometry.dispose();

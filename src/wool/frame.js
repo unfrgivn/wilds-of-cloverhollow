@@ -2,6 +2,8 @@ import * as T from 'three';
 import {FEET, LAMPS, U, sky, threadTextures} from './felt.js';
 import {DUSK, INSIDE, createLens, setLight} from './lens.js';
 import {thin} from './knit.js';
+import {FULL} from './budget';
+import {STEPS, due, observe, startPace} from './pace';
 
 // Everything a finished scene needs to be photographed as wool: its sky, its
 // light, who is standing on the grass, and where the ripples start.
@@ -41,26 +43,33 @@ function sunOn({sun, at, indoor, span = indoor ? 11 : 14}) {
   if (s.right !== span) { s.left = s.bottom = -span; s.right = s.top = span; s.near = 1; s.far = 85; s.updateProjectionMatrix(); }
 }
 
-const MOST = 1.6; // drawn pixels to each CSS pixel
-export function createWoolPipeline(renderer, {steady = false} = {}) {
-  threadTextures(); renderer.outputColorSpace = T.LinearSRGBColorSpace; const lens = createLens(renderer), size = new T.Vector2(), old = new T.Vector2();
-  let quality = 1, pace = 16, last = 0, checked = 0, good = 0, hairs = 0, late = 0;
-  const fit = () => { const pixels = Math.min(devicePixelRatio, MOST) * (quality < .5 ? .72 : quality < .8 ? .86 : 1); if (renderer.getPixelRatio() !== pixels) renderer.setPixelRatio(pixels); };
-  // Fibres go first, then pixels, before the frame rate suffers. One long frame is a
-  // hiccup, such as a new area loading; a run of them is a device that needs the help.
-  function keepPace() {
-    const t = performance.now(), ms = t - last; last = t; late = ms > 60 ? late + 1 : 0; if (steady || document.hidden || late > 0 && late < 8) return; pace += (Math.min(ms, 200) - pace) * .05; if (t - checked < 1600) return; checked = t;
-    if (pace > 19.5) { quality = Math.max(.3, quality - .12); good = 0; } else if (pace < 17.2 && quality < 1 && ++good > 5) { quality = Math.min(1, quality + .08); good = 0; } fit();
+export function createWoolPipeline(renderer, {steady = false, budget = FULL} = {}) {
+  threadTextures(budget.anisotropy); U.uPlump.value = budget.plump;
+  renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.shadowMap.autoUpdate = false;
+  const lens = createLens(renderer, budget), size = new T.Vector2(), old = new T.Vector2();
+  let pace = startPace(), drawn = -1e9, ms = 16.7, hairs = 0, sun = null, age = 0;
+  const fit = () => { const pixels = Math.min(devicePixelRatio, budget.scale) * STEPS[pace.step].pixels; if (renderer.getPixelRatio() !== pixels) renderer.setPixelRatio(pixels); };
+  // A still scene hardly needs its shadows drawn again, and a moving one not every frame.
+  function shade(light) {
+    const map = light.shadow; if (map.mapSize.x !== budget.shadow) { map.mapSize.set(budget.shadow, budget.shadow); map.map?.dispose(); map.map = null; }
+    // Only the scene on screen keeps a shadow map; an area left behind would hold one for good.
+    if (sun && light !== sun) { sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    renderer.shadowMap.needsUpdate = light !== sun || age++ % budget.shadowEvery === 0; sun = light;
   }
   return {
-    fit, stats: () => ({quality, ms: pace, hairs}),
-    render(scene, camera) {
-      keepPace(); renderer.getDrawingBufferSize(size); if (!size.equals(old)) { lens.size(size.x, size.y); old.copy(size); }
+    fit, stats: () => ({quality: STEPS[pace.step].wool, ms, hairs, cap: pace.cap, budget: budget.name}),
+    due: (rate, now) => due(pace, rate, drawn, now),
+    // `rate` is null for a frame outside the live loop, which says nothing about speed.
+    // `now` is the refresh's own timestamp, which does not wobble with what ran before.
+    render(scene, camera, rate = null, now = performance.now()) {
+      if (drawn > 0 && now - drawn < 250) ms += (now - drawn - ms) * .1; drawn = now;
+      if (!steady && rate !== null) pace = observe(pace, rate, now);
+      fit(); renderer.getDrawingBufferSize(size); if (!size.equals(old)) { lens.size(size.x, size.y); old.copy(size); }
       const wool = scene.userData.wool, look = wool.dark ? CAVE : wool.window ? INSIDE.dusk : wool.indoor ? ROOM : DUSK; setLight(look);
       if (wool.window) { const w = wool.window; U.uWindow.value.set(w.x, w.y, w.w, w.h); U.uWindowZ.value = w.z; } else U.uWindow.value.z = wool.indoor && !wool.dark ? -1 : 0;
       for (let i = 0; i < FEET; i++) { const f = wool.feet[i]; if (f) U.uFeet.value[i].set(...f); else U.uFeet.value[i].set(0, -50, 0, .3); }
-      lamps(wool); sunOn(wool); camera.updateMatrixWorld(); U.uPixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom * size.y);
-      hairs = thin(scene, camera, quality); lens.film.uFade.value = 1; lens.film.uSoft.value = quality < .4 ? 0 : 1; lens.draw(scene, camera, wool.focus);
+      lamps(wool); sunOn(wool); shade(wool.sun); camera.updateMatrixWorld(); U.uPixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom * size.y);
+      hairs = thin(scene, camera, STEPS[pace.step].wool * budget.hair); lens.film.uFade.value = 1; lens.film.uSoft.value = pace.step < 2 ? 1 : 0; lens.draw(scene, camera, wool.focus);
     },
   };
 }

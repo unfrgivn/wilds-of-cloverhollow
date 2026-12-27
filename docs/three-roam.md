@@ -26,7 +26,8 @@ flute and R the lasso. Add `?touch=1` for the thumb buttons
 | Hand-knit sets and props | `src/wool/sets.js` (bedroom, kitchen, plaza, meadow), `src/wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
 | Felted areas | `src/scene/scene-kit.js`, `src/scene/school-world.js`, `src/scene/town-indoor.js`, `src/scene/nature-world.js`, `src/scene/mill-world.js`, `src/view3d/wild-*.ts` |
 | Turning older models into wool | `src/wool/fleece.js`, and the Lambert and Basic patch in `src/wool/felt.js` |
-| Light, shadows, lens, speed | `src/wool/frame.js`, `src/wool/lens.js` |
+| Light, shadows, lens | `src/wool/frame.js`, `src/wool/lens.js` |
+| Speed: what a device draws, and how often | `src/wool/budget.ts`, `src/wool/pace.ts`, `src/view3d/readout.ts` |
 | People and critters | `src/wool/cast.js` (who wears what), `src/wool/dolls.js`, `src/wool/players.js`, `src/scene/small-critters.js`, `src/view3d/actors.ts` |
 | Fights | `src/scene/combat.js` (rules), `src/scene/story-arena.js`, `src/scene/arena-stage.js`, `src/wool/song.js`, `src/view3d/arena-*.ts` |
 | Minigame close-ups, prizes | `tools/art/wool-arcade/` (`machines.js`, `sprites.js`, then `bun tools/art/wool-arcade/bake.ts`), drawn by `src/ui/{claw,skee,mole,comet,cook,fish,taco}*` |
@@ -46,7 +47,7 @@ flute and R the lasso. Add `?touch=1` for the thumb buttons
 - **Knit big flat things.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes a wall,
   floor or rug whose picture is stitched one colour per stitch. Set
   `material.defines` after construction: three.js ignores it in the options.
-- **Fibres cast no shadow** and thin out first when a device is slow, then pixels.
+- **Fibres cast no shadow.**
 - **People are data.** Add a line to `CAST` in `src/wool/cast.js`. Everyone named in
   an area's `npcs` needs one that matches their portrait or 2D art (`cast-wardrobe.test.ts`);
   only fairies draw a wardrobe from their name. Dye ochres and olives a shade deeper than
@@ -64,6 +65,21 @@ after touching a number, and read the table it prints.
 A new attack pattern is a line in `VOLLEYS`. `combat.test.mjs` checks that hopping
 alone can beat every pattern, so keep rings under Fae either within one hop or a
 full hop (0.62 seconds) apart.
+
+## Speed and heat
+A phone or tablet (a screen with touch and no hover) has its own budget, `PHONE` in
+`budget.ts`, from the first frame. `?budget=phone` or `?budget=full` overrides it.
+
+`pace.ts` draws at 60 until a second of frames runs late, then at an even 30 with the
+picture unchanged. Only a device that cannot hold 30 loses fibres and pixels. It tries
+for more after half a minute of keeping up, and waits twice as long after a failed try.
+Low Power Mode holds the screen to 30, so it lands on 30 and stays whole. A resting phone
+draws at 30 while nothing is steered or in talk, and five times a second behind the
+journal, a minigame or the credits. `?steady` turns the adjusting off.
+
+For a readout on a real phone, hold three fingers on the screen for a second (this works
+in the installed game), add `?readout`, or use the QA menu's Settings. It shows frames a
+second, the worst frame, the budget, the drawing scale and script time per refresh.
 
 ## Prompts and marks
 A prompt hangs over the thing it names. The builder that makes the thing calls

@@ -266,3 +266,25 @@ for (let shard = 0; shard < SHARDS; shard += 1) {
     expect(errors).toEqual([]);
   });
 }
+
+// A scene left behind once stayed in memory for good, until a tablet ran out.
+test("areas walked through are let go @render", async ({ page }) => {
+  test.slow();
+  await openPlay(page);
+  const cdp = await page.context().newCDPSession(page);
+  // More areas than are kept built, so each round builds and drops them again.
+  const round = async (): Promise<number> => {
+    for (const id of ["plaza", "woods", "school", "kitchen", "bedroom", "bay", "field"]) {
+      const spawn = firstSpawn(id);
+      await loadSave(page, "mist", { area: id, player: { x: spawn.x, y: spawn.y } });
+      await page.waitForTimeout(300);
+    }
+    await cdp.send("HeapProfiler.collectGarbage");
+    const usage: { backingStorageSize?: number } = await cdp.send("Runtime.getHeapUsage");
+    return (usage.backingStorageSize ?? 0) / 1e6;
+  };
+  const first = await round();
+  await round();
+  expect(first).toBeGreaterThan(0);
+  expect(await round()).toBeLessThan(first * 1.2);
+});

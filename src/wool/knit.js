@@ -244,12 +244,12 @@ export class Batch {
 
 // Fibres thin out with distance; they were shuffled, so any count looks even.
 const _far = new T.Vector3();
-export function thin(scene, camera, quality) {
+export function thin(scene, camera, share) {
   let drawn = 0;
   scene.traverseVisible(mesh => {
     const all = mesh.userData.hairs; if (!all) return;
     const s = mesh.geometry.boundingSphere, far = Math.max(0, _far.copy(s.center).applyMatrix4(mesh.matrixWorld).distanceTo(camera.position) - s.radius);
-    mesh.geometry.instanceCount = Math.floor(all * quality * Math.max(.06, Math.min(1, 1.25 - far / 26)));
+    mesh.geometry.instanceCount = Math.floor(all * share * Math.max(.06, Math.min(1, 1.25 - far / 26)));
     drawn += mesh.geometry.instanceCount;
   });
   return drawn;

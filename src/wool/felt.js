@@ -19,15 +19,15 @@ export const U = {
   uFeet: {value: vecs(FEET, () => new T.Vector4(0, -50, 0, .3))},
   uLamp: {value: vecs(LAMPS, () => new T.Vector4(0, -99, 0, 1))}, uLampTint: {value: vecs(LAMPS, () => new T.Color(0))},
   uWeave: {value: 1e3}, uWindow: {value: new T.Vector4(0, 0, 0, 0)}, uWindowZ: {value: 0},
-  uPixel: {value: .001},
+  uPixel: {value: .001}, uPlump: {value: 1},
 };
-export function threadTextures() {
-  const {nap, pile, ply} = spinTextures();
+export function threadTextures(anisotropy) {
+  const {nap, pile, ply} = spinTextures(anisotropy);
   U.uNap.value = nap; U.uPile.value = pile; U.uPly.value = ply;
 }
 
 const SHARED = /* glsl */`
-uniform float uTime, uWeave, uClouds, uWindowZ, uPixel;
+uniform float uTime, uWeave, uClouds, uWindowZ, uPixel, uPlump;
 uniform vec3 uSunDir, uSun, uSkyFill, uLowFill, uCard, uHaze, uGlowHaze;
 uniform vec2 uHazeDepth; uniform vec4 uWave, uWindow;
 uniform vec3 uPulse[${PULSES}]; uniform vec4 uFeet[${FEET}], uLamp[${LAMPS}]; uniform vec3 uLampTint[${LAMPS}];
@@ -250,12 +250,12 @@ void main() {
   vec3 a = normalize(cross(n, vec3(cos(turn), sin(turn * 1.7) * .9 + .05, sin(turn)))), b = cross(n, a);
   float len = iS.x * .5 * size * (.55 + .9 * iR.y) * (1. - smoothstep(26., 46., far));
   vec3 p = root + kink(t, len, a, b, n), q = root + kink(t + .06, len, a, b, n), v = normalize(cameraPosition - p);
-  float wide = max(iS.y * .04 * size * (1. - t * t * t * .85), uPixel * far * (.95 - .6 * t)) * .5;
+  float wide = max(iS.y * .04 * size * uPlump * (1. - t * t * t * .85), uPixel * far * (.95 - .6 * t)) * .5;
   p += normalize(cross(q - p, v) + 1e-6) * position.x * wide;
   p += wind(p, vF.z);
   if (vF.x == 1. || vF.x == 2.) { p.y += ripple(root.xz); p.xz += t * t * len * .22 * vec2(sin(uTime * 1.6 + root.x * 1.8 + root.z), cos(uTime * 1.3 + root.z * 1.4)); }
   // A hair thinner than a pixel is drawn a pixel wide, so fewer of them are drawn.
-  float cover = iS.y * .04 * size / max(uPixel * far * .95, 1e-5);
+  float cover = iS.y * .04 * size * uPlump / max(uPixel * far * .95, 1e-5);
   if (vF.w > uWeave || len <= 0. || fract(iR.x * 7.31 + iR.w * 3.17) > pow(min(cover, 1.), .8)) p = vec3(0., -80., 0.);
   vP = p; vN = n;
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0

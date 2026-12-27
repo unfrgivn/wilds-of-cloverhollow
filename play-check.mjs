@@ -43,6 +43,8 @@ async function settle() {
 async function press(code, ms = 60) {
   await page.keyboard.down(code); await page.waitForTimeout(ms); await page.keyboard.up(code); await page.waitForTimeout(60);
 }
+// A fresh choice list ignores confirm until the presses that sped the text along stop.
+async function confirmLine(s) { if (s.dialogue?.choices.length && s.dialogue.revealed >= s.dialogue.text.length) await page.waitForTimeout(400); await press('Space'); }
 async function hold(want, held) {
   for (const code of want) if (!held.has(code)) { await page.keyboard.down(code); held.add(code); }
   for (const code of [...held]) if (!want.has(code)) { await page.keyboard.up(code); held.delete(code); }
@@ -71,7 +73,7 @@ async function route(points, options) {
   return read();
 }
 async function talk(max = 40) {
-  for (let i = 0; i < max && (await read()).dialogue; i++) { await press('Space'); await page.waitForTimeout(60); }
+  for (let i = 0; i < max; i++) { const s = await read(); if (!s.dialogue) break; await confirmLine(s); await page.waitForTimeout(60); }
   assert.equal((await read()).dialogue, null, 'the conversation ends');
 }
 // Keep singing and hop whenever a pulse is about to land.
@@ -205,7 +207,7 @@ async function clear(picks = []) {
     }
     if (!s.dialogue && !s.cutscene && !s.transition && !s.card) return;
     if (s.card) { cards += 1; await press('Enter'); await page.waitForTimeout(200); }
-    else if (s.dialogue || s.cutscene) await press('Space'); else await page.waitForTimeout(50);
+    else if (s.dialogue || s.cutscene) await confirmLine(s); else await page.waitForTimeout(50);
   }
   throw new Error(`stuck in a scene: ${JSON.stringify((await read()).dialogue)}`);
 }
@@ -268,7 +270,7 @@ async function walkInto(spot) {
   }
   assert.ok((await read()).battle, 'the fight starts');
 }
-async function clearTalk() { for (let i = 0; i < 60; i++) { const s = await read(); if (!s.dialogue && !s.cutscene && !s.card) return; await press(s.card ? 'Enter' : 'Space'); } }
+async function clearTalk() { for (let i = 0; i < 60; i++) { const s = await read(); if (!s.dialogue && !s.cutscene && !s.card) return; if (s.card) await press('Enter'); else await confirmLine(s); } }
 
 const checks = {
   // Losing: stand in every ring, reach the rest screen, resume, and win the rematch.
@@ -297,7 +299,7 @@ const checks = {
         if (s.battle?.phase === 'rest') { await page.waitForTimeout(600); await press('Enter'); continue; }
         if (s.battle) { await winBattle().catch(error => { if (!error.message.startsWith('lost')) throw error; }); continue; }
         if (!open.length && !s.dialogue && !s.cutscene && !s.transition) break;
-        if (s.dialogue || s.cutscene || s.card) await press('Space'); else await press('Escape');
+        if (s.dialogue || s.cutscene || s.card) await confirmLine(s); else await press('Escape');
       }
       const from = await read(); let moved = 0;
       for (const code of ['KeyD', 'KeyA', 'KeyS', 'KeyW']) { await press(code, 260); const s = await read(); if (s.area !== from.area) { moved = 99; break; } moved = Math.max(moved, Math.hypot(s.x - from.x, s.y - from.y)); }

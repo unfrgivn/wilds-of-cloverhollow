@@ -31,13 +31,14 @@ export { activeBattleActor, battleCommands, battleTurnRoster, battleView, reveal
 export function stepBattle(
   world: World, state: State, input: ActionFrame, gentleTiming = false,
   textSpeed?: TextSpeed, weatherMode: CozyWeatherMode = "clear", _bossSignatureChecks = false,
+  settle = false,
 ): State {
-  const next = stepBattleInner(world, state, input, gentleTiming, textSpeed, weatherMode);
+  const next = stepBattleInner(world, state, input, gentleTiming, textSpeed, weatherMode, settle);
   return revealBattleInstant(next, textSpeed === "instant");
 }
 function stepBattleInner(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
-  textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode,
+  textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, settle: boolean,
 ): State {
   const battle = state.battle;
   if (battle === null) return state;
@@ -49,7 +50,7 @@ function stepBattleInner(
   let next = { ...battle, phaseTicks: battle.phaseTicks + 1 };
   if (next.phase === "talk" && next.talk !== undefined && next.talk !== null)
     return stepTalkPhase(
-      world, state, nextBase, next, critter, input, confirm, textSpeed, nextTurn);
+      world, state, nextBase, next, critter, input, confirm, textSpeed, nextTurn, settle);
   if (next.revealed < next.message.length) {
     const revealed = confirm
       ? next.message.length

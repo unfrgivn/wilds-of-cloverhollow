@@ -2,6 +2,7 @@ import type { ActionFrame, Event, State, World } from "./types";
 import { openArcade } from "./arcade";
 import { revealCharacters, type TextSpeed } from "./battle";
 import { applyItemTags } from "./battle-assists";
+import { choicesSettling, settleChoices } from "./choice-settle";
 import { runInk, storyHasKnot } from "./ink";
 import { restingParty, spawnParty } from "./party";
 import { inkFacts } from "./roam";
@@ -102,6 +103,7 @@ export function closeDialogue(
  *   typing ──ticks────▶ shown (revealPerTick characters per tick)
  *   shown, choices    ──up/down──▶ move the selection (wraps)
  *   shown, choices    ──confirm / touch choose──▶ Ink choose ▶ next line
+ *                       (live play: a confirm waits for the list to settle)
  *   shown, no choices ──confirm──▶ Ink next ▶ next line, or closed when ended
  */
 export function dialogueStep(
@@ -110,6 +112,7 @@ export function dialogueStep(
   input: ActionFrame,
   textSpeed: TextSpeed | undefined,
   gentleTiming = false,
+  settle = false,
 ): { state: State; events: Event[] } {
   const dialogue = state.dialogue;
   if (dialogue === null) return { state, events: [] };
@@ -143,7 +146,8 @@ export function dialogueStep(
   }
   const tapped = input.choose !== undefined && input.choose >= 0 && input.choose < count
     ? input.choose : undefined;
-  const chosen = tapped ?? (confirm ? dialogue.selected : undefined);
+  const settling = settle && choicesSettling(dialogue);
+  const chosen = tapped ?? (confirm && !settling ? dialogue.selected : undefined);
   if (chosen !== undefined) {
     const result = runInk(
       world.story, state.ink, { type: "choose", index: chosen }, inkFacts(world, state),
@@ -159,7 +163,9 @@ export function dialogueStep(
   }
   const up = input.move.y < -0.5 && previous.move.y >= -0.5;
   const down = input.move.y > 0.5 && previous.move.y <= 0.5;
-  if (!up && !down) return { state: next, events: [] };
+  const moved = up || down;
+  const list = settling ? settleChoices(dialogue, confirm, moved) : dialogue;
+  if (!moved) return { state: { ...next, dialogue: list }, events: [] };
   const selected = (dialogue.selected + (down ? 1 : -1) + count) % count;
-  return { state: { ...next, dialogue: { ...dialogue, selected } }, events: [] };
+  return { state: { ...next, dialogue: { ...list, selected } }, events: [] };
 }

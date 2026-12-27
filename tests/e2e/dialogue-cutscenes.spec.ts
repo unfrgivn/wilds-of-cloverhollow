@@ -9,6 +9,7 @@ import {
   readState,
   renderInfo,
   resetPaused,
+  resume,
   step,
   walk,
 } from "./helpers";
@@ -612,6 +613,27 @@ test.describe("dialogue and cutscenes", () => {
     ).toBeVisible();
     await tapKey(page, "j");
     expect(errors).toEqual([]);
+  });
+
+  test("mashing Enter through live dialogue stops at the choices", async ({ page }) => {
+    const { box, text, choices } = dialogueParts(page);
+    await openHarness(page);
+    await resetPaused(page, "new-game");
+    await walkToWindow(page);
+    await tapKey(page, "Enter");
+    await expect(box).toBeVisible();
+    await resume(page);
+    for (let count = 0; count < 25; count += 1) {
+      await page.keyboard.press("Enter", { delay: 40 });
+      await page.waitForTimeout(60);
+    }
+    await expect(text).toHaveText(secondLine);
+    await expect(choices).toHaveCount(2);
+
+    await page.waitForTimeout(600);
+    await page.keyboard.press("Enter", { delay: 40 });
+    await expect(choices).toHaveCount(0);
+    await expect(text).not.toHaveText(secondLine);
   });
 
   test(

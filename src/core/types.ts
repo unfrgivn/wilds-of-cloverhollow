@@ -1024,6 +1024,7 @@ export type BattleTalk = {
   selected: number;
   ended: boolean;
   grade: Grade | null;
+  settled?: number;
 };
 // How a battle check plays (spec 8): a friend's command and Soothe name one,
 // and each critter names its burst's.
@@ -1723,6 +1724,8 @@ export type State = {
     revealed: number;
     choices: string[];
     selected: number;
+    // Quiet ticks since live choices appeared; a confirm can't pick one too soon.
+    settled?: number;
     ended: boolean;
     sound?: StorySound;
     travel?: { area: string; spawn: string };

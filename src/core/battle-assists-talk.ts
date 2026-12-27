@@ -3,6 +3,7 @@ import { moveOn } from "./battle-items";
 import {
   calmLimit, revealCharacters, taggedGrade, talkContent, talkLine, type TextSpeed,
 } from "./battle-view";
+import { choicesSettling, settleChoices } from "./choice-settle";
 import { withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";
 import { inkFacts } from "./roam";
@@ -17,6 +18,7 @@ export function stepTalkPhase(
   confirm: boolean,
   textSpeed: TextSpeed | undefined,
   onNextTurn: (world: World, state: State, battle: Battle, critter: Critter) => State,
+  settle = false,
 ): State {
   const talk = next.talk;
   if (talk === undefined || talk === null) return { ...nextBase, battle: next };
@@ -30,7 +32,8 @@ export function stepTalkPhase(
   const tapped = input.choose !== undefined && input.choose >= 0 && input.choose < count
     ? input.choose
     : undefined;
-  const chosen = tapped ?? (confirm && count > 0 ? talk.selected : undefined);
+  const settling = settle && count > 0 && choicesSettling(talk);
+  const chosen = tapped ?? (confirm && count > 0 && !settling ? talk.selected : undefined);
   if (chosen !== undefined) {
     const result = runInk(
       world.story,
@@ -59,11 +62,12 @@ export function stepTalkPhase(
   if (count > 0) {
     const up = input.move.y < -0.5 && state.previousInput.move.y >= -0.5;
     const down = input.move.y > 0.5 && state.previousInput.move.y <= 0.5;
+    const list = settling ? settleChoices(talk, confirm, up || down) : talk;
     if (up || down) {
       const selected = (talk.selected + (down ? 1 : -1) + count) % count;
-      return { ...nextBase, battle: { ...next, talk: { ...talk, selected } } };
+      return { ...nextBase, battle: { ...next, talk: { ...list, selected } } };
     }
-    return { ...nextBase, battle: next };
+    return { ...nextBase, battle: { ...next, talk: list } };
   }
   if (!confirm) return { ...nextBase, battle: next };
   const result = runInk(

@@ -33,6 +33,7 @@ import {
   type CutscenePose,
   type State,
 } from "../../../src/core";
+import { CHOICE_SETTLE_TICKS } from "../../../src/core/choice-settle";
 import * as simDialogue from "../../../src/core/sim-dialogue";
 import * as simDialogueOpen from "../../../src/core/sim-dialogue-open";
 import { readGamePreferences, writeGamePreferences } from "../../../src/platform/game-settings";
@@ -369,6 +370,42 @@ describe("dialogue state machine and text speed modes", () => {
       "Note to self: fizzing fountain. Check after school.",
     ]);
     expect(sim.dialogue).toBeNull();
+  });
+
+  it("never lets the press that finishes a live line also pick a choice", () => {
+    const live = { settleChoices: true };
+    const play = (from: State, frames: ActionFrame[], textSpeed?: "instant"): State =>
+      frames.reduce((state, frame) => step(world, state, frame,
+        textSpeed === undefined ? live : { ...live, textSpeed }).state, from);
+    const quiet = (ticks: number): ActionFrame[] => Array.from({ length: ticks }, () => none);
+    const mash = Array.from({ length: 12 }, () => [confirm, none, none, none, none, none]).flat();
+    const typing = press(press(startDialogue(world, createState(world, newGame), "window")));
+    const length = secondLine.length;
+    expect(typing.dialogue?.text).toBe(secondLine);
+    if (typing.dialogue === null) throw new Error("window dialogue closed");
+
+    // The line finishes by itself on the tick just before the press lands.
+    const ending: State = { ...typing, dialogue: { ...typing.dialogue, revealed: length - 0.5 } };
+    const shown = play(ending, [none]);
+    expect(shown.dialogue?.revealed).toBe(length);
+    expect(play(shown, [confirm]).dialogue?.text).toBe(secondLine);
+    expect(step(world, shown, confirm).state.dialogue?.text, "replays keep their timing")
+      .not.toBe(secondLine);
+
+    // Mashing or holding stops at the list, at every text speed.
+    const mashed = play(typing, mash);
+    expect(mashed.dialogue?.text).toBe(secondLine);
+    expect(play(typing, mash, "instant").dialogue?.text).toBe(secondLine);
+    expect(play(typing, Array.from({ length: 200 }, () => confirm)).dialogue?.text)
+      .toBe(secondLine);
+
+    // A quiet moment, a moved selection, or a tap on a choice makes it deliberate.
+    expect(play(mashed, [...quiet(CHOICE_SETTLE_TICKS - 6), confirm]).dialogue?.text)
+      .toBe(secondLine);
+    expect(play(mashed, [...quiet(CHOICE_SETTLE_TICKS), confirm]).dialogue?.text)
+      .not.toBe(secondLine);
+    expect(play(shown, [down, confirm]).dialogue?.text).not.toBe(secondLine);
+    expect(play(shown, [{ ...none, choose: 0 }]).dialogue?.text).not.toBe(secondLine);
   });
 
   it("supports cozy, brisk, and instant reveal speeds and persists preferences cleanly", () => {

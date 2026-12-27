@@ -6,7 +6,10 @@ import {ringPoints, star} from './dolls.js';
 // What friends' moves, star songs, snacks and statuses look like. Every effect is a
 // handful of small wool shapes, stitched once and cloned, laid out by how far through
 // its moment it is (u, from 0 to 1). Nothing on the floor is red: that is what warns.
-const TAU = Math.PI * 2, {x: X, z: Z} = RACCOON;
+const TAU = Math.PI * 2;
+// Where the fizzer stands. Read when the effects are made: a built bundle may load
+// this file before the rules.
+let X = 0, Z = 0;
 const RAINBOW = [0xf2708f, 0xf8aa27, 0xf7e08a, 0x8fcf7a, 0x64b4d8, 0xb79ade];
 const GOLD = 0xffd23d, CREAM = 0xfff4d8, SKY = 0x7cc8e8, LILAC = 0xb79ade, MINT = 0x8fd9b6, PINK = 0xff9ab0, LEAF = 0x6fb35a, BARK = 0x8a5a38;
 const FUR = {hair: 700, len: .045, wide: .004};
@@ -103,6 +106,7 @@ const LASTING = {
 export const EFFECT_STYLES = Object.keys(MOMENTS);
 
 export function moveFx(cast) {
+  ({x: X, z: Z} = RACCOON);
   const root = new T.Group(); root.name = 'moves'; root.userData.live = true; cast.add(root);
   const stitched = new Map(), playing = new Map(), lasting = new Map();
   const at = () => new T.Vector3();

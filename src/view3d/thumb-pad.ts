@@ -1,5 +1,4 @@
 import type { ToolReach } from "../core";
-import { popIcon, type PopIconName } from "../ui/touch-icons";
 
 /** What the action button would do now, and to whom; null when nothing is in reach. */
 export type PadAction = { label: string; name?: string } | null;
@@ -17,13 +16,7 @@ export type ThumbPad = {
 const BUTTONS = [
   ["attack", "Attack", "arena"], ["special", "Special", "arena"], ["jump", "Jump", "arena"],
   ["act", "Action", "roam"], ["hop", "Jump", "roam"],
-  ["KeyQ", "", "camera"], ["KeyE", "", "camera"],
 ] as const;
-const NAMES: Partial<Record<string, string>> = {
-  KeyQ: "Turn camera left", KeyE: "Turn camera right",
-};
-
-const TURNS: Partial<Record<string, PopIconName>> = { KeyQ: "turnLeft", KeyE: "turnRight" };
 
 /** "♥ HEART" is a prompt's label, "Heart" a button's. */
 export function actionWord(label: string): string {
@@ -33,7 +26,7 @@ export function actionWord(label: string): string {
 
 /**
  * Thumb buttons for touch screens. Jump keeps one place in and out of battle, and the action
- * button sits where Attack does. CSS picks the set: walking, battle or camera.
+ * button sits where Attack does. CSS picks the set: walking or battle.
  */
 export function mountThumbPad(press: (name: string, down: boolean) => void): ThumbPad {
   const root = document.documentElement; const taps = new Set<string>();
@@ -43,9 +36,7 @@ export function mountThumbPad(press: (name: string, down: boolean) => void): Thu
     const button = document.createElement("button");
     button.type = "button"; button.className = `play-pad-button play-pad-${group}`;
     button.dataset.press = name; button.textContent = label;
-    button.setAttribute("aria-label", NAMES[name] ?? label);
-    const turn = TURNS[name];
-    if (turn !== undefined) button.append(popIcon(turn));
+    button.setAttribute("aria-label", label);
     const roam = group === "roam";
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();

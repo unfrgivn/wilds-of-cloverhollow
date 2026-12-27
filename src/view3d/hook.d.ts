@@ -3,7 +3,7 @@ interface Window {
   __play3d?: {
     area: () => string | null;
     actors: () => import("./actor-info").ActorInfo | null;
-    camera: () => { yaw: number; high: boolean };
+    camera: () => { yaw: number; zoom: number };
     draw: () => {
       calls: number; triangles: number; geometries: number; textures: number;
       quality: number; ms: number; hairs: number;

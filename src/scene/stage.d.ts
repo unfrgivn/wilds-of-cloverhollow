@@ -23,7 +23,11 @@ export type Stage = {
 };
 export type StageBuilder = (target: Object3D, kit: unknown, area: Area) => StagePlace;
 export type CameraRig = {
-  yaw: number; high: boolean; reset: () => void;
+  yaw: number;
+  /** 0 is the usual view, 1 the high one, and below 0 is closer in. */
+  zoom: number; reset: () => void;
+  /** Brings the camera nearer by a pinch's ratio, or farther for one under 1. */
+  pinch: (ratio: number) => void;
   follow: (camera: PerspectiveCamera, stage: Stage, focus: {
     x: number; z: number; y?: number; talking?: boolean; dt: number; crowd?: Ground | null;
   }) => number;

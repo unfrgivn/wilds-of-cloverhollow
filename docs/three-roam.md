@@ -10,7 +10,8 @@ bun run dev --host 127.0.0.1 --port 5198
 ```
 
 Move with WASD or arrows. Space or Enter talks, and hops when there is nothing to
-talk to. Q/E orbit outdoors, C is the high view, Shift+Q opens the QA menu. In a
+talk to. Q/E orbit outdoors, C is the high view (on a touch
+screen, two fingers turn the camera and a pinch zooms it), Shift+Q opens the QA menu. In a
 fight hold J to sing, K spends a star on a big song, L picks the song, and Space
 hops a ring. Keys 1 to 3 call friends, 4 eats a snack (Tab changes it), F is the
 flute and R the lasso. Add `?touch=1` for the thumb buttons

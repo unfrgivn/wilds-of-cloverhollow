@@ -1,5 +1,6 @@
 import type { Point } from "../core";
 import { shouldShowTouchControls, TouchInput } from "../platform/touch";
+import { CameraFingers } from "./camera-fingers";
 import { place, setStyle } from "./dom";
 import "./touch-controls.css";
 import { fluteIcon, journalIcon, lanternIcon, lassoIcon } from "./touch-icons";
@@ -165,18 +166,28 @@ export function mountTouchControls(): TouchInput {
   const releaseStick = (event: PointerEvent): void => {
     input.endStick(event);
   };
+  const fingers = new CameraFingers(); let walker: PointerEvent | undefined;
   surface.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     try { surface.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-    const origin: Point = { x: event.clientX, y: event.clientY };
-    input.beginStick(event, origin);
+    if (fingers.press(event) === 1) {
+      walker = event; input.beginStick(event, { x: event.clientX, y: event.clientY });
+    } else if (walker !== undefined) {
+      // A second finger means the camera. A thumb on the stick itself keeps walking.
+      input.endStick(walker); walker = undefined;
+    }
   });
   surface.addEventListener("pointermove", (event) => {
     input.moveStick(event);
+    const drag = fingers.move(event, window.innerWidth);
+    if (drag !== null) input.onCameraDrag(drag);
   });
-  surface.addEventListener("pointerup", releaseStick);
-  surface.addEventListener("pointercancel", releaseStick);
-  surface.addEventListener("lostpointercapture", releaseStick);
+  const liftFinger = (event: PointerEvent): void => {
+    fingers.lift(event.pointerId); releaseStick(event);
+  };
+  surface.addEventListener("pointerup", liftFinger);
+  surface.addEventListener("pointercancel", liftFinger);
+  surface.addEventListener("lostpointercapture", liftFinger);
   stick.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     try { stick.setPointerCapture(event.pointerId); } catch { /* ignore */ }
@@ -198,10 +209,10 @@ export function mountTouchControls(): TouchInput {
   window.addEventListener("touchcancel", (event) => {
     if (event.touches.length === 0) input.resetStick();
   }, { passive: true });
-  window.addEventListener("blur", () => { input.resetStick(); });
-  window.addEventListener("pagehide", () => { input.resetStick(); });
+  const letGo = (): void => { fingers.clear(); input.resetStick(); };
+  window.addEventListener("blur", letGo); window.addEventListener("pagehide", letGo);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) input.resetStick();
+    if (document.hidden) letGo();
   });
   trace.addEventListener("pointerdown", (event) => {
     event.preventDefault();

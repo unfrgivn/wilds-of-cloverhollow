@@ -21091,3 +21091,15 @@ Follow-up pass, after review of the sheets:
   Headless, singing only: about 6 to 11 seconds for a critter, 25 to 34 for a boss.
 - The kitchen's stairs and front door have no name boards: the doors speak for themselves.
 - Evidence: `arena-balance.test.ts`, `exits.test.ts`.
+
+## Milestone 678: Two Fingers Move the Camera
+- The owner asked for no camera buttons on iOS. Two fingers dragged sideways turn the camera
+  outdoors, and a pinch zooms it, indoors too, from closer than the usual view out to the
+  high one. The turn buttons and their icons are gone. Q, E and C still work on a keyboard.
+- One finger still walks. A second one stops that walk, and the finger left behind when one
+  lifts does nothing until it lifts too.
+- Assumptions: zoom goes back to the usual view on entering an area, as the turn does. A
+  vertical two-finger drag does nothing, since tilt follows zoom. Fights frame themselves.
+- Evidence: `art/review/camera-two-fingers.jpg` (real touch events in Chromium),
+  `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
+  screen sizes.

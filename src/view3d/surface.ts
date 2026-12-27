@@ -91,7 +91,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
         window.__play3d = {
           area: () => current.active()?.area.id ?? null,
           actors: () => current.active()?.actors.info() ?? null,
-          camera: () => ({ yaw: rig.yaw, high: rig.high }),
+          camera: () => ({ yaw: rig.yaw, zoom: rig.zoom }),
           draw: () => ({ ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats() }),
           puzzles: () => current.active()?.puzzles?.info() ?? null,
           fight: () => arena.view(), height: () => current.height(),
@@ -120,7 +120,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
       pad.showAction(action); pad.showReach(toolsInReach(loaded, state));
       const input = tapped ? { ...next, confirm: true } : next;
       view.hop(input, state, pad.takeJump()); return input;
-    }, listen: arena.listen,
+    }, dragCamera: controls.drag, listen: arena.listen,
     defeatTip: (world, id) => arenaTip(id === null ? undefined : world.critters[id],
       document.documentElement.dataset.touch === "on"),
   };

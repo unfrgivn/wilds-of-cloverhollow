@@ -1410,6 +1410,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   overlay states including `:root[data-travel-vignette="open"]`, Milestone 302 /
   Track E19AZ) also lets players
   drag anywhere on the open overworld screen relative to the touch-down point
+  with one finger. A second finger there stops that walk and moves the camera instead,
+  until both lift (`src/ui/camera-fingers.ts`): the pair dragged sideways turns it outdoors
+  (a full screen width is half a turn), and a pinch zooms anywhere Fae can walk, from closer
+  than the usual view out to the high one. A new area starts at the usual view. A thumb on
+  the stick itself keeps walking meanwhile. There are no camera buttons,
   while `.touch-stick` remains anchored in the lower-left and `.touch-stick-knob`
   animates to reflect movement. Active stick input resets automatically (clearing
   the tracked pointer, zeroing movement, and re-centering `.touch-stick-knob`)

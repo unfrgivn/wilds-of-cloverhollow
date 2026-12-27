@@ -21,6 +21,8 @@ export function tracePointer(point: Point, rect: TraceRect): Point {
 export class TouchInput {
   setTraceElement: (rect: TraceRect | undefined) => void = () => undefined;
   onStickChange: (move: Point) => void = () => undefined;
+  /** Two fingers on the open screen: moved together (share of its width) and apart (ratio). */
+  onCameraDrag: (drag: { across: number; pinch: number }) => void = () => undefined;
   private readonly buttons = new Set<Button>();
   private tapped = new Set<Button>();
   private last: ReadonlySet<Button> = new Set();

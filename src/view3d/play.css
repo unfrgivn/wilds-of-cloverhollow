@@ -209,12 +209,6 @@
   width: 84px;
   height: 84px;
 }
-/* At the foot of the screen beside the stick, under the world's prompts and pets. */
-.play-pad-camera { width: 50px; height: 50px; padding: 0; z-index: 60; }
-.play-pad-button[data-press="KeyQ"] { left: calc(152px + env(safe-area-inset-left)); }
-.play-pad-button[data-press="KeyE"] { left: calc(214px + env(safe-area-inset-left)); }
-.play-pad-camera { bottom: calc(18px + env(safe-area-inset-bottom)); }
-:root[data-orbit="on"] .play-pad-camera { display: grid; place-items: center; }
 
 /* Tools fan out around the action button. Each keeps its own place, earned or not yet. */
 :root[data-view="3d"] :is(.touch-lantern, .touch-flute, .touch-lasso) {

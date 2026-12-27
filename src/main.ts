@@ -116,7 +116,7 @@ lightHaptic }), { overworldPointer, releasePointer, input } = mountOverworldInpu
 app.canvas, world, view, keyboard, touch, gamepad, navFollower, getState, isPhotoMode:
 photo.isActive, canSteer: () => canOverworldSteer(ctx()), onPhotoSnap: photo.snapDownload,
 onPhotoExit: () => photo.setMode(false), invalidate: inv,
-steer: app.steer }); journal.onEnterPhotoMode(
+steer: app.steer }); touch.onCameraDrag = app.dragCamera; journal.onEnterPhotoMode(
 photo.enterFromJournal); bindShellUiControls({ world, sound, getState,
 gameSettings: gs, ui: { journal, touch, battleCheck, dialogueBox, prompt, commandMenu,
 rewardSticker, battleHud, credits, hudHints, photoToast: photo.toast }, applyBadgeState: (n) => {

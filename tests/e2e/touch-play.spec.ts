@@ -145,14 +145,11 @@ for (const { name, width, height } of SCREENS) {
         for (const b of circles.slice(index + 1))
           expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r + 6);
       }
-      // The left thumb's side: stick, turn buttons and journal all stand clear of each other
-      // and of the hearts.
-      const turns = await page.locator(".play-pad-camera").all();
+      // The left thumb's side: stick and journal stand clear of each other and of the hearts.
       const others = await Promise.all(
-        [page.locator(".touch-stick"), ...turns, page.locator(".touch-menu")].map(boxOf));
+        [page.locator(".touch-stick"), page.locator(".touch-menu")].map(boxOf));
       const left = others.map((box) => ({ ...middle(box), r: box.width / 2 }));
-      expect(left).toHaveLength(4);
-      for (const [index, a] of left.entries()) {
+            for (const [index, a] of left.entries()) {
         expect(a.r * 2).toBeGreaterThanOrEqual(44);
         for (const b of [...left.slice(index + 1), ...circles])
           expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(a.r + b.r);
@@ -185,6 +182,56 @@ for (const { name, width, height } of SCREENS) {
       expect((await readState(page)).lantern).toBe(true);
       await tap(page, lasso); await step(page, 60);
       expect((await readState(page)).puzzleArea?.pulledLevers).toContain("mist-gully-post");
+    });
+
+    test("two fingers turn and zoom the camera, and one still walks", async ({ page }) => {
+      await openTitle(page);
+      await loadSave(page, "breakfast", { area: "plaza", player: { x: 700, y: 900 } });
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 90);
+      await expect(page.locator('[aria-label^="Turn camera"]')).toHaveCount(0);
+      const open = page.locator(".touch-stick-surface");
+      const camera = (): Promise<{ yaw: number; zoom: number }> => page.evaluate(() => {
+        const now = window.__play3d?.camera();
+        if (now === undefined) throw new Error("There is no camera");
+        return now;
+      });
+      const player = async (): Promise<{ x: number; y: number }> => {
+        const { x, y } = (await readState(page)).player; return { x, y };
+      };
+      const [start, stood] = [await camera(), await player()];
+      const wide = width / 5;
+      await finger(open, 1, "pointerdown");
+      await finger(open, 2, "pointerdown");
+      // Side by side to the right: the world follows, with no zoom once both have moved.
+      await finger(open, 2, "pointermove", { x: 60, y: 0 });
+      const apart = await camera();
+      for (let i = 1; i <= 20; i += 1) {
+        await finger(open, 1, "pointermove", { x: wide * i / 20, y: 0 });
+        await finger(open, 2, "pointermove", { x: wide * i / 20 + 60, y: 0 });
+      }
+      const turned = await camera();
+      expect(turned.yaw).toBeCloseTo(apart.yaw - Math.PI / 5, 2);
+      expect(turned.zoom).toBeCloseTo(apart.zoom, 2);
+      // Fingers apart come closer, together go farther out.
+      await finger(open, 2, "pointermove", { x: wide + 80, y: 0 });
+      const closer = await camera();
+      expect(closer.zoom).toBeLessThan(start.zoom);
+      await finger(open, 2, "pointermove", { x: wide + 20, y: 0 });
+      expect((await camera()).zoom).toBeGreaterThan(closer.zoom);
+      await step(page, 20);
+      expect(await player()).toEqual(stood);
+      // The finger left behind does not start walking; a fresh one does.
+      await finger(open, 2, "pointerup");
+      await finger(open, 1, "pointermove", { x: wide - 56, y: 0 });
+      await step(page, 20);
+      expect(await player()).toEqual(stood);
+      await finger(open, 1, "pointerup");
+      await finger(open, 3, "pointerdown");
+      await finger(open, 3, "pointermove", { x: 56, y: 0 });
+      await step(page, 20);
+      expect(await player()).not.toEqual(stood);
+      await finger(open, 3, "pointerup");
     });
 
     test("the action button names what is near and does it", async ({ page }) => {

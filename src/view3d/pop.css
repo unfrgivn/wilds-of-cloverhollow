@@ -532,7 +532,7 @@
 }
 :root[data-view="3d"] .play-pad-button:active { box-shadow: none; translate: 0 4px; }
 
-/* ---- Tools, journal and turning: one set of cut paper on plum ---- */
+/* ---- Tools and journal: one set of cut paper on plum ---- */
 :root[data-view="3d"] :is(.touch-menu, .touch-lantern, .touch-flute, .touch-lasso) {
   display: inline-flex;
   align-items: center;
@@ -543,7 +543,7 @@
   box-shadow: 0 0 0 2px #fffaf0d9, 0 5px 0 #2b1b3d80;
 }
 :root[data-view="3d"] :is(.touch-lantern, .touch-flute, .touch-lasso)[hidden] { display: none; }
-:root[data-view="3d"] :is(.touch-menu, .touch-lantern, .touch-flute, .touch-lasso, .play-pad-camera) .pop-icon {
+:root[data-view="3d"] :is(.touch-menu, .touch-lantern, .touch-flute, .touch-lasso) .pop-icon {
   width: 68%;
   height: 68%;
   filter: drop-shadow(0 2px 0 #14102a80);
@@ -576,8 +576,8 @@
 }
 
 /* Every round button wears the same light rim. */
-:root[data-view="3d"] .play-pad-button:not([aria-disabled="true"], .play-pad-camera) { box-shadow: 0 0 0 2px #fffaf0d9, 0 5px 0 #2b1b3d80; }
-:root[data-view="3d"] .play-pad-button:not([aria-disabled="true"], .play-pad-camera):active { box-shadow: 0 0 0 2px #fffaf0d9; }
+:root[data-view="3d"] .play-pad-button:not([aria-disabled="true"]) { box-shadow: 0 0 0 2px #fffaf0d9, 0 5px 0 #2b1b3d80; }
+:root[data-view="3d"] .play-pad-button:not([aria-disabled="true"]):active { box-shadow: 0 0 0 2px #fffaf0d9; }
 /* The counters sit on their own soft card, readable over any foliage. */
 :root[data-view="3d"] .overworld-vitals { padding: 6px 12px 8px 8px; border-radius: 16px; background: #14122ea6; }
 :root[data-view="3d"] .overworld-vitals::before { display: none; }

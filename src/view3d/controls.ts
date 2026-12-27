@@ -1,11 +1,14 @@
 import { moveInput } from "../scene/campaign-math.js";
 import type { CameraRig } from "../scene/stage.js";
 import type { ActionFrame, State } from "../core";
+import type { CameraDrag } from "../ui/camera-fingers";
 import { isOverworldClear } from "../motion/overworld";
 import type { ArenaButtons } from "./arena-bridge";
 import { mountThumbPad, type ThumbPad } from "./thumb-pad";
 
 const ORBIT_SPEED = 1.75;
+/** Two fingers drawn right across the screen turn the camera half way round. */
+const DRAG_TURN = Math.PI;
 /** Share of the gap to full speed closed each tick: a few frames to start, fewer to stop. */
 const START_GRIP = 0.34;
 const STOP_GRIP = 0.5;
@@ -19,6 +22,7 @@ export type CampaignControls = {
   arena: ArenaButtons;
   pad: ThumbPad;
   steer: (frame: ActionFrame, state: State) => ActionFrame;
+  drag: (drag: CameraDrag) => void;
   setBattle: (on: boolean) => void;
   bind: (canOrbit: () => boolean) => void;
 };
@@ -41,10 +45,7 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
 
   const turn = (): void => {
     const now = performance.now(); const dt = Math.min(0.08, (now - last) / 1000); last = now;
-    const free = !battle && canOrbit() && !menuOpen();
-    if (free) document.documentElement.dataset.orbit = "on";
-    else delete document.documentElement.dataset.orbit;
-    if (free) {
+    if (!battle && canOrbit() && !menuOpen()) {
       rig.yaw += dt * ORBIT_SPEED * (Number(held.has("KeyQ")) - Number(held.has("KeyE")));
     }
     pad.setRoaming(!battle && !menuOpen());
@@ -67,7 +68,7 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
     if (menuOpen() || event.shiftKey) return;
     if ((code === "KeyQ" || code === "KeyE") && canOrbit()) {
       held.add(code); event.preventDefault(); event.stopImmediatePropagation();
-    } else if (code === "KeyC" && !event.repeat) rig.high = !rig.high;
+    } else if (code === "KeyC" && !event.repeat) rig.zoom = rig.zoom > 0.5 ? 0 : 1;
   }, { capture: true });
   window.addEventListener("keyup", (event) => held.delete(event.code), { capture: true });
   window.addEventListener("blur", () => { held.clear(); taps.clear(); });
@@ -95,6 +96,12 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
       };
       if (size === 0 && Math.hypot(pace.x, pace.y) < 0.08) pace = { x: 0, y: 0 };
       return { ...frame, move: { ...pace } };
+    },
+    drag: ({ across, pinch }) => {
+      if (battle || menuOpen()) return;
+      // The world follows the fingers, so the camera goes the other way.
+      if (canOrbit()) rig.yaw -= across * DRAG_TURN;
+      rig.pinch(pinch);
     },
     setBattle: (on) => {
       if (battle !== on) { held.clear(); taps.clear(); }

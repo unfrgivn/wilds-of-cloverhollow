@@ -7,6 +7,7 @@ import type { GuidingButterflySummonMeta } from "../motion/butterfly";
 import type { HealBurstKind } from "../motion/heal-burst";
 import type { NpcLifeRenderInfo } from "../motion/npc-life-info";
 import type { BattleCheckGeometry } from "../ui/battle-check-geometry";
+import type { CameraDrag } from "../ui/camera-fingers";
 import type { NpcChatterView } from "../ui/npc-chatter";
 import type { DialogueView } from "../ui/sticker";
 import type { RenderInfo } from "../view3d/render-info";
@@ -69,6 +70,8 @@ export type GameSurface = {
   step: typeof step;
   /** Turns screen-relative input into world axes while the camera orbits. */
   steer: (frame: ActionFrame, state: State) => ActionFrame;
+  /** Two fingers on the open screen turn the camera and pinch it nearer or farther. */
+  dragCamera: (drag: CameraDrag) => void;
   /** Hands over the sound player, for moments the core rules never see. */
   listen: (play: (cue: SoundCue, tick: number) => void) => void;
   /** Advice for the rest screen under the real-time battle rules. */

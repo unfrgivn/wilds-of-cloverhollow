@@ -17,11 +17,11 @@
   box-sizing: border-box;
   padding: 14px 20px 16px;
   border: 6px solid #fffdf7;
-  border-radius: 22px 26px 20px 24px;
-  outline: 3px solid #47321f;
-  background: #fbf5e4;
-  box-shadow: 0 10px 26px rgba(71, 50, 31, 0.34), inset 0 0 0 2px #d8c7a3;
-  color: #47321f;
+  border-radius: var(--corner, 22px 26px 20px 24px);
+  outline: 3px solid var(--edge, #47321f);
+  background: var(--card, #fbf5e4);
+  box-shadow: 0 10px 26px rgba(71, 50, 31, 0.34), inset 0 0 0 var(--inlay, 2px) #d8c7a3;
+  color: var(--ink-soft, #47321f);
   font-family: var(--sticker-font);
   pointer-events: auto;
   touch-action: manipulation;
@@ -33,7 +33,7 @@
 
 .flute-wheel:focus,
 .flute-wheel:focus-visible {
-  outline: 3px solid #47321f;
+  outline: 3px solid var(--edge, #47321f);
 }
 
 :root[data-flute-wheel="open"] .sticker-prompt {
@@ -87,8 +87,8 @@
   align-items: center;
   flex: 0 0 auto;
   padding: 2px 8px;
-  border: 1.5px solid #8a6db8;
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, #8a6db8);
+  border-radius: var(--corner, 999px);
   background: #f5effe;
   color: #4b2d7a;
   font-size: 11px;
@@ -101,8 +101,8 @@
 
 .flute-wheel-progress-pill.is-matched {
   border-color: #b77e16;
-  background: linear-gradient(180deg, #fff5b8 0%, #f6cf59 100%);
-  box-shadow: inset 0 0 0 1px #fffdf4;
+  background: linear-gradient(180deg, #fff5b8 var(--blend, 0%), #f6cf59 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffdf4;
   color: #472909;
 }
 
@@ -120,7 +120,7 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 2.5px solid var(--sticker-ink);
+  border: 2.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-rim);
   color: var(--sticker-ink);
@@ -151,9 +151,9 @@
   justify-content: center;
   gap: 10px;
   padding: 5px 14px;
-  border-radius: 999px;
-  background: #fffdf6;
-  border: 2px dashed #47321f55;
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffdf6);
+  border: 2px dashed var(--stitch, #47321f55);
 }
 
 .flute-wheel-clue-dot {
@@ -163,10 +163,10 @@
   width: 24px;
   height: 24px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--note-color, #fffdf7);
-  color: #3a2314;
+  color: var(--ink-soft, #3a2314);
   font-size: 11px;
   font-weight: 900;
   line-height: 1;
@@ -175,7 +175,7 @@
 
 .flute-wheel-clue-dot.is-done {
   opacity: 0.56;
-  box-shadow: inset 0 0 0 1.5px #fffdf7bb;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7bb;
 }
 
 .flute-wheel-clue-dot.is-next {
@@ -198,11 +198,11 @@
   width: 24px;
   height: 24px;
   box-sizing: border-box;
-  border: 2.5px solid var(--sticker-ink);
+  border: 2.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: #ebe2cc;
   box-shadow: inset 0 2px 0 #ffffff88;
-  color: #3a2314;
+  color: var(--ink-soft, #3a2314);
   font-size: 11px;
   font-weight: 900;
   line-height: 1;
@@ -226,10 +226,10 @@
 .flute-wheel-status {
   margin: 0;
   padding: 3px 12px;
-  border-radius: 999px;
-  border: 1.5px solid #47321f38;
-  background: #fffdf6;
-  color: #47321f;
+  border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #47321f38);
+  background: var(--card, #fffdf6);
+  color: var(--ink-soft, #47321f);
   font-size: 11.5px;
   font-weight: 800;
   line-height: 1.25;
@@ -269,10 +269,10 @@
   width: 56px;
   height: 56px;
   padding: 0;
-  border: 3px solid var(--sticker-ink);
+  border: 3px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--note-color, var(--sticker-rim));
-  box-shadow: inset 0 0 0 2px #fffdf7aa, 0 3px 0 #47321f33;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf7aa, 0 3px 0 #47321f33;
   color: var(--sticker-ink);
   cursor: pointer;
   font-family: var(--sticker-font);
@@ -293,14 +293,14 @@
   width: 17px;
   height: 17px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
-  background: #fffdf6;
-  color: #3a2314;
+  background: var(--card, #fffdf6);
+  color: var(--ink-soft, #3a2314);
   font-size: 9.5px;
   font-weight: 900;
   line-height: 1;
-  box-shadow: 0 1px 0 #47321f33;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f33;
   pointer-events: none;
 }
 
@@ -321,7 +321,7 @@
 .flute-wheel-btn:active,
 .flute-wheel-btn.is-last {
   transform: scale(0.95);
-  box-shadow: inset 0 0 0 2px #fffdf7dd, 0 0 12px var(--note-color, #ffe484);
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf7dd, 0 0 12px var(--note-color, #ffe484);
 }
 
 .flute-wheel-btn[data-note="up"] {
@@ -357,8 +357,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 2px solid #47321f44;
-  background: #fffdf6;
+  border: 2px solid var(--edge, #47321f44);
+  background: var(--card, #fffdf6);
   font-size: 16px;
   font-weight: 800;
 }
@@ -367,14 +367,14 @@
   font-size: 16px;
   font-weight: 900;
   line-height: 1;
-  color: #3a2314;
+  color: var(--ink-soft, #3a2314);
 }
 
 .flute-wheel-name {
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.02em;
-  color: #3a2314;
+  color: var(--ink-soft, #3a2314);
   line-height: 1;
   text-transform: uppercase;
 }

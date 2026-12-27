@@ -108,7 +108,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       rides: computePlaygroundEntityOverrides(scene.area, state, reducedMotion),
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
-      seated: resting !== null, jump: jump.height(),
+      seated: resting !== null, jump: jump.height(), lens: camera.position,
     });
     drawBursts(scene, state, player, reducedMotion);
     scene.delights.draw(state, scene.actors.find, reducedMotion);

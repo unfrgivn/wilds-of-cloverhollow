@@ -9,10 +9,10 @@
   gap: 5px;
   min-height: 30px;
   padding: 3px 11px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf8 0%, #dce8ff 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 2px 0 #47321f33;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #dce8ff 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7, 0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font: 900 11.5px/1.2 var(--sticker-font);
   white-space: nowrap;
@@ -25,8 +25,8 @@
 }
 
 .journal-skill-book-btn.is-complete {
-  background: linear-gradient(180deg, #fff3b5 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
+  background: linear-gradient(180deg, #fff3b5 var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 2px) 0 #47321f33;
 }
 
 .journal-skill-book-btn:focus-visible,
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--corner, 16px);
   background: rgb(71 50 31 / 0.36);
 }
 
@@ -59,9 +59,9 @@
   box-sizing: border-box;
   padding: 7px 12px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f5ebd7 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f5ebd7 100%);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
   user-select: none;
@@ -71,7 +71,7 @@
 
 .journal-skill-book-card:focus,
 .journal-skill-book-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
 }
 
 .journal-skill-book-head,
@@ -122,10 +122,10 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #dce8ff;
-  box-shadow: 0 1px 0 #47321f22;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -134,8 +134,8 @@
 }
 
 .journal-skill-book-count.is-complete {
-  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1px 0 #47321f33;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6d45c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 1px) 0 #47321f33;
 }
 
 .journal-skill-book-close {
@@ -143,7 +143,7 @@
   width: 44px;
   height: 44px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   color: var(--sticker-ink);
@@ -170,10 +170,10 @@
   min-width: 0;
   min-height: 36px;
   padding: 3px 9px 3px 5px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf0;
-  box-shadow: 0 1.5px 0 #47321f22;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf0);
+  box-shadow: 0 var(--lift, 1.5px) 0 #47321f22;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -187,14 +187,14 @@
 
 .journal-skill-book-tab[data-joined="false"] {
   border-style: dashed;
-  background: #f4ecda;
-  color: #5a4028;
+  background: var(--card, #f4ecda);
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-skill-book-tab[aria-pressed="true"] {
   border-style: solid;
-  background: linear-gradient(180deg, #fff5be 0%, #f7d96c 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 1.5px 0 #47321f33;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f7d96c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 var(--lift, 1.5px) 0 #47321f33;
   color: var(--sticker-ink);
 }
 
@@ -226,7 +226,7 @@
   font-size: 9.5px;
   font-weight: 800;
   line-height: 1.15;
-  color: #6b4e33;
+  color: var(--ink-soft, #6b4e33);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -241,7 +241,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding: 5px 4px 2px 2px;
-  border-top: 1.5px dashed #47321f30;
+  border-top: 1.5px dashed var(--stitch, #47321f30);
   scrollbar-width: thin;
   scrollbar-color: #b89a70 #f2e5cb;
 }
@@ -253,26 +253,26 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 6px 10px;
-  border-radius: 14px;
+  border-radius: var(--corner, 14px);
   touch-action: manipulation;
 }
 
 .journal-skill-card.is-learned {
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left: 5px solid #f2b35e;
-  background: linear-gradient(180deg, #fffdf7 0%, #f9efd8 100%);
-  box-shadow: inset 0 0 0 1px #fffaf2, 0 2px 0 #47321f24;
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #f9efd8 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf2, 0 var(--lift, 2px) 0 #47321f24;
 }
 
 .journal-skill-card.is-learned[data-kind="spell"] {
   border-left-color: #8cb8f5;
-  background: linear-gradient(180deg, #fffdf9 0%, #edf4ff 100%);
+  background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #edf4ff 100%);
 }
 
 .journal-skill-card.is-locked {
-  border: 1.5px dashed #47321f77;
-  background: #f4ecda;
-  color: #5a4028;
+  border: 1.5px dashed var(--stitch, #47321f77);
+  background: var(--card, #f4ecda);
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-skill-card.is-signature {
@@ -295,17 +295,17 @@
 
 .journal-skill-card.is-signature.is-learned,
 .journal-skill-card.is-signature.is-learned[data-kind="spell"] {
-  border: 2px solid #c98f22;
+  border: 2px solid var(--edge, #c98f22);
   border-left: 6px solid #e6a825;
-  background: linear-gradient(180deg, #fffdf2 0%, #fcecc2 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 2px 0 #47321f2e;
+  background: linear-gradient(180deg, #fffdf2 var(--blend, 0%), #fcecc2 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 var(--lift, 2px) 0 #47321f2e;
 }
 
 .journal-skill-card.is-signature.is-locked {
-  border: 1.5px dashed #b98324;
+  border: 1.5px dashed var(--stitch, #b98324);
   border-left: 5px dashed #c98f22;
-  background: linear-gradient(180deg, #faf2dc 0%, #f3e6c7 100%);
-  color: #5a4028;
+  background: linear-gradient(180deg, #faf2dc var(--blend, 0%), #f3e6c7 100%);
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-skill-card-head {
@@ -328,14 +328,14 @@
 }
 
 .journal-skill-card.is-locked .journal-skill-card-title {
-  color: #5a4028;
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-skill-level {
   flex-shrink: 0;
   padding: 1.5px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   font-size: 9.5px;
   font-weight: 900;
   line-height: 1.25;
@@ -343,15 +343,15 @@
 }
 
 .journal-skill-level.is-learned {
-  background: linear-gradient(180deg, #fff4b8 0%, #f6d156 100%);
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6d156 100%);
   color: var(--sticker-ink);
 }
 
 .journal-skill-level.is-locked {
   border-style: dashed;
   border-color: #47321f66;
-  background: #efe5cf;
-  color: #5a4028;
+  background: var(--card, #efe5cf);
+  color: var(--ink-soft, #5a4028);
 }
 
 .journal-skill-pills {
@@ -365,9 +365,9 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6.5px;
-  border: 1.3px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.3px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 9.2px;
   font-weight: 900;
@@ -398,20 +398,20 @@
 .journal-skill-pill.is-check {
   border-color: #47321f66;
   background: #fffdf8;
-  color: #5b4027;
+  color: var(--ink-soft, #5b4027);
 }
 
 .journal-skill-tier-pill {
   border-color: #9e6b12;
-  background: linear-gradient(180deg, #fff5be 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1px #fff9dc;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fff9dc;
   color: var(--sticker-ink);
   letter-spacing: 0.02em;
 }
 
 .journal-skill-card.is-locked .journal-skill-tier-pill {
   border-color: #9e6b1288;
-  background: linear-gradient(180deg, #fbf0cd 0%, #edd38b 100%);
+  background: linear-gradient(180deg, #fbf0cd var(--blend, 0%), #edd38b 100%);
 }
 
 .journal-skill-card.is-locked .journal-skill-pill {
@@ -422,7 +422,7 @@
 
 .journal-skill-summary {
   margin: 0;
-  color: #553b24;
+  color: var(--ink-soft, #553b24);
   font-size: 10.2px;
   font-weight: 700;
   line-height: 1.24;
@@ -436,9 +436,9 @@
   margin: 0;
   padding: 3px 10px;
   flex: 0 0 auto;
-  border: 1.5px dashed #47321f55;
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px dashed var(--stitch, #47321f55);
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 10px;
   font-weight: 800;
@@ -449,17 +449,17 @@
 .journal-skill-book-footer.is-complete {
   border-style: solid;
   border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #fff4b8 0%, #f6d156 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22;
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6d156 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .journal-skill-book-btn:hover {
-    background: linear-gradient(180deg, #fffdf9 0%, #cbe0ff 100%);
+    background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #cbe0ff 100%);
     transform: translateY(-1px);
   }
   .journal-skill-book-btn.is-complete:hover {
-    background: linear-gradient(180deg, #fff6c6 0%, #f8d45c 100%);
+    background: linear-gradient(180deg, #fff6c6 var(--blend, 0%), #f8d45c 100%);
   }
   .journal-skill-book-tab:hover {
     background: #fff3d2;

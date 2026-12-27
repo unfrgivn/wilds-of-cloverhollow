@@ -53,7 +53,7 @@
   padding: 6px 28px 9px;
   transform: rotate(-2deg);
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: var(--sticker-radius);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow), inset 0 0 0 2px var(--sticker-border);
@@ -70,13 +70,13 @@
   padding: 6px 6px 7px;
   transform: rotate(-1.2deg);
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 16px 14px 17px 15px / 15px 17px 14px 16px;
-  background: linear-gradient(180deg, #fffef9 0%, #f9f1de 100%);
+  background: linear-gradient(180deg, #fffef9 var(--blend, 0%), #f9f1de 100%);
   box-shadow:
     0 7px 0 #47321f22,
     0 12px 20px #47321f28,
-    inset 0 0 0 1.5px #e6d8bc;
+    inset 0 0 0 var(--inlay, 1.5px) #e6d8bc;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -95,14 +95,14 @@
     box-shadow:
       0 9px 0 #47321f26,
       0 15px 24px #47321f30,
-      inset 0 0 0 1.5px #e6d8bc;
+      inset 0 0 0 var(--inlay, 1.5px) #e6d8bc;
   }
 }
 .credits-postcard-frame {
   position: relative;
   padding: 4px;
-  border: 1.5px dashed #cbb58e;
-  border-radius: 10px;
+  border: 1.5px dashed var(--stitch, #cbb58e);
+  border-radius: var(--corner, 10px);
   background: #f4ebd4;
 }
 .credits-postcard-frame[data-frame="meadow"] {
@@ -125,8 +125,8 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 7px;
-  box-shadow: inset 0 0 0 1px #47321f22;
+  border-radius: var(--corner, 7px);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #47321f22;
 }
 .credits-postcard-stamp {
   position: absolute;
@@ -138,9 +138,9 @@
   height: 42px;
   padding: 2px;
   transform: rotate(7deg);
-  border: 2px dashed #c8a86b;
-  outline: 1.5px solid var(--sticker-ink);
-  border-radius: 5px;
+  border: 2px dashed var(--stitch, #c8a86b);
+  outline: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 5px);
   background: var(--sticker-rim);
   box-shadow: 0 3px 0 #47321f22, 0 4px 8px #47321f26;
   pointer-events: none;
@@ -262,7 +262,7 @@
   min-height: 132px;
   padding: 8px 8px 10px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: var(--sticker-radius);
   background: var(--sticker-rim);
   box-shadow: var(--sticker-shadow);
@@ -279,13 +279,13 @@
   box-sizing: border-box;
   width: 76px;
   height: 76px;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background-color: #fff6d9;
   box-shadow:
-    inset 0 0 0 1.5px #fffaf0,
+    inset 0 0 0 var(--inlay, 1.5px) #fffaf0,
     0 0 0 1px #e5b74a88,
-    0 2px 0 #47321f26;
+    0 var(--lift, 2px) 0 #47321f26;
 }
 .credits-screen[data-stickers="decoding"] .credits-entry-image,
 .credits-screen[data-stickers="decoding"] .credits-postcard-img { visibility: hidden; }
@@ -312,27 +312,27 @@
 }
 .credits-summary-pill {
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-paper);
   color: var(--sticker-ink);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: .02em;
-  box-shadow: 0 2px 0 #47321f22;
+  box-shadow: 0 var(--lift, 2px) 0 #47321f22;
 }
 .credits-summary-pill.is-master {
   background: #ffe68a;
-  color: #47321f;
+  color: var(--ink-soft, #47321f);
   font-weight: 900;
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #c98f2266;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 2px 0 #c98f2266;
 }
 .credits-thanks {
   margin: 4px 0 0;
   padding: 10px 20px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: var(--sticker-radius);
   background: var(--sticker-rim);
   box-shadow: var(--sticker-shadow);
@@ -438,7 +438,7 @@
     row-gap: 2px;
     padding: 4px 3px 5px;
     border-width: 3px;
-    border-radius: 14px;
+    border-radius: var(--corner, 14px);
     box-shadow: 0 4px 0 #47321f22, 0 6px 12px #47321f22;
   }
   .credits-entry-image {
@@ -465,7 +465,7 @@
     margin-top: 2px;
     padding: 6px 16px;
     border-width: 3px;
-    border-radius: 14px;
+    border-radius: var(--corner, 14px);
     font-size: 18px;
   }
   .credits-screen[data-cast-density="expanded"] {
@@ -494,7 +494,7 @@
     row-gap: 1px;
     padding: 3px 4px 4px;
     border-width: 2.5px;
-    border-radius: 12px;
+    border-radius: var(--corner, 12px);
   }
   .credits-screen[data-cast-density="expanded"] .credits-entry-image {
     width: 34px;

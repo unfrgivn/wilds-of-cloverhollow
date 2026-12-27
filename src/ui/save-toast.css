@@ -25,8 +25,8 @@
   box-sizing: border-box;
   padding: 5px 12px 5px 10px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   background: var(--sticker-paper);
   box-shadow: 0 4px 0 #47321f22, 0 6px 12px #47321f22, inset 0 0 0 1.5px var(--sticker-border);
   color: var(--sticker-ink);
@@ -75,8 +75,8 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 7px;
-  border: 1.5px solid #5c9148;
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, #5c9148);
+  border-radius: var(--corner, 999px);
   background: #e3f4db;
   color: var(--sticker-ink);
   font-size: 11px;

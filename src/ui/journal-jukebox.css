@@ -32,8 +32,8 @@
 .journal-jukebox-fav-btn {
   display: inline-flex;
   align-items: center;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   color: var(--sticker-ink);
   white-space: nowrap;
 }
@@ -42,8 +42,8 @@
   gap: 5px;
   min-height: 30px;
   padding: 3px 11px;
-  background: linear-gradient(180deg, #fffdf8 0%, #eadbf8 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 2px 0 #47321f33;
+  background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #eadbf8 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7, 0 var(--lift, 2px) 0 #47321f33;
   font: 900 11.5px/1.2 var(--sticker-font);
 }
 
@@ -63,7 +63,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--corner, 16px);
   background: rgb(71 50 31 / 0.36);
 }
 
@@ -78,9 +78,9 @@
   box-sizing: border-box;
   padding: 10px 13px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f5ebd7 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f5ebd7 100%);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
   user-select: none;
@@ -89,7 +89,7 @@
 }
 
 .journal-jukebox-card:focus,
-.journal-jukebox-card:focus-visible { outline: 2px solid var(--sticker-ink); }
+.journal-jukebox-card:focus-visible { outline: 2px solid var(--edge, var(--sticker-ink)); }
 
 .journal-jukebox-head,
 .journal-album-filters,
@@ -136,10 +136,10 @@
   max-width: 260px;
   overflow: hidden;
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
-  box-shadow: 0 1px 0 #47321f22;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -150,8 +150,8 @@
 .journal-jukebox-count-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .journal-jukebox-count.is-active {
-  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1px 0 #47321f33;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6d45c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 1px) 0 #47321f33;
 }
 
 .journal-jukebox-eq {
@@ -166,8 +166,8 @@
   display: block;
   width: 2.5px;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #f3b534 0%, #c47214 100%);
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #f3b534 var(--blend, 0%), #c47214 100%);
   box-shadow: 0 0 0 0.7px #47321f;
   transform-origin: bottom center;
   animation: jukebox-eq-bar 920ms ease-in-out infinite;
@@ -187,8 +187,8 @@
 .journal-album-reset {
   min-height: 32px;
   padding: 3px 11px;
-  background: linear-gradient(180deg, #fffdf7 0%, #dbedf7 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 2px 0 #47321f2c;
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #dbedf7 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7, 0 var(--lift, 2px) 0 #47321f2c;
   font: 900 11px/1.2 var(--sticker-font);
 }
 
@@ -197,7 +197,7 @@
   width: 44px;
   height: 44px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   color: var(--sticker-ink);
@@ -218,16 +218,16 @@
 .journal-jukebox-fav-btn {
   min-height: 30px;
   padding: 3px 10px;
-  background: #fffaf0;
-  box-shadow: 0 1.5px 0 #47321f22;
+  background: var(--card, #fffaf0);
+  box-shadow: 0 var(--lift, 1.5px) 0 #47321f22;
   font: 900 11px/1.2 var(--sticker-font);
 }
 
 .journal-album-filter { padding: 3px 8px; font-size: 10.5px; }
 
 .journal-album-filter[aria-pressed="true"] {
-  background: linear-gradient(180deg, #fff5be 0%, #f7d96c 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 1.5px 0 #47321f33;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f7d96c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 var(--lift, 1.5px) 0 #47321f33;
 }
 
 .journal-album-tools {
@@ -240,20 +240,20 @@
 
 .journal-album-shuffle,
 .journal-album-home-btn,
-.journal-jukebox-fav-btn { box-shadow: inset 0 0 0 1.5px #fffdf7, 0 1.5px 0 #47321f28; }
+.journal-jukebox-fav-btn { box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7, 0 var(--lift, 1.5px) 0 #47321f28; }
 
-.journal-jukebox-fav-btn { background: linear-gradient(180deg, #fffdf8 0%, #fae6ec 100%); }
-.journal-album-shuffle { background: linear-gradient(180deg, #fffdf8 0%, #e7ddf8 100%); }
-.journal-album-home-btn { background: linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%); }
+.journal-jukebox-fav-btn { background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #fae6ec 100%); }
+.journal-album-shuffle { background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #e7ddf8 100%); }
+.journal-album-home-btn { background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #f5ebd4 100%); }
 
 .journal-jukebox-fav-btn[aria-pressed="true"] {
-  background: linear-gradient(180deg, #ffe9f0 0%, #f4a8bf 100%);
-  box-shadow: inset 0 0 0 1.5px #fff5f8, 0 1.5px 0 #47321f33;
+  background: linear-gradient(180deg, #ffe9f0 var(--blend, 0%), #f4a8bf 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fff5f8, 0 var(--lift, 1.5px) 0 #47321f33;
 }
 
 .journal-album-home-btn[aria-pressed="true"] {
-  background: linear-gradient(180deg, #fff5be 0%, #f5cd52 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1.5px 0 #47321f33;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f5cd52 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 1.5px) 0 #47321f33;
 }
 
 .journal-jukebox-fav-btn:disabled,
@@ -268,7 +268,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding: 6px 5px 4px 2px;
-  border-top: 1.5px dashed #47321f30;
+  border-top: 1.5px dashed var(--stitch, #47321f30);
   scrollbar-width: thin;
   scrollbar-color: #b89a70 #f2e5cb;
 }
@@ -277,10 +277,10 @@
   grid-column: 1 / -1;
   align-self: center;
   padding: 20px 18px;
-  border: 2px dashed #b89464;
-  border-radius: 14px;
-  background: #fffaf0;
-  color: #5b4027;
+  border: 2px dashed var(--stitch, #b89464);
+  border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf0);
+  color: var(--ink-soft, #5b4027);
   font: 800 12px/1.45 var(--sticker-font);
   text-align: center;
 }
@@ -294,19 +294,19 @@
   min-height: 48px;
   box-sizing: border-box;
   padding: 6px 9px;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left-width: 5px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #fffdf7 0%, #f8f0dc 100%);
-  box-shadow: inset 0 0 0 1px #fffaf0, 0 2px 0 #47321f22;
+  border-radius: var(--corner, 13px);
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #f8f0dc 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf0, 0 var(--lift, 2px) 0 #47321f22;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
 }
 
 .journal-album-track.is-playing {
-  background: linear-gradient(180deg, #fffce2 0%, #fbe28f 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
+  background: linear-gradient(180deg, #fffce2 var(--blend, 0%), #fbe28f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 2px) 0 #47321f33;
 }
 
 .journal-album-num {
@@ -316,9 +316,9 @@
   width: 26px;
   height: 26px;
   box-sizing: border-box;
-  border: 1.5px solid #47321f38;
-  border-radius: 8px;
-  background: #fffaf0;
+  border: 1.5px solid var(--edge, #47321f38);
+  border-radius: var(--corner, 8px);
+  background: var(--card, #fffaf0);
   color: var(--sticker-ink);
   font-size: 10.5px;
   font-weight: 900;
@@ -351,47 +351,47 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 5px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   font-size: 8.8px;
   font-weight: 900;
   line-height: 1.25;
   white-space: nowrap;
 }
 
-.journal-album-playing { gap: 4px; border: 1.5px solid var(--sticker-ink); background: #ffe375; color: var(--sticker-ink); }
+.journal-album-playing { gap: 4px; border: 1.5px solid var(--edge, var(--sticker-ink)); background: #ffe375; color: var(--sticker-ink); }
 .journal-album-playing .journal-jukebox-eq { height: 8px; }
-.journal-album-home-tag { border: 1.5px solid #a86a12; background: linear-gradient(180deg, #fff6c8 0%, #f8d66b 100%); color: var(--sticker-ink); }
-.journal-jukebox-fav-tag { border: 1.5px solid #b5486e; background: linear-gradient(180deg, #fff0f5 0%, #f8bfd2 100%); color: #8f2449; }
+.journal-album-home-tag { border: 1.5px solid var(--edge, #a86a12); background: linear-gradient(180deg, #fff6c8 var(--blend, 0%), #f8d66b 100%); color: var(--sticker-ink); }
+.journal-jukebox-fav-tag { border: 1.5px solid var(--edge, #b5486e); background: linear-gradient(180deg, #fff0f5 var(--blend, 0%), #f8bfd2 100%); color: #8f2449; }
 
 .journal-album-track.is-playing.is-home-record .journal-album-playing,
 .journal-album-track.is-playing.is-home-record .journal-album-home-tag,
 .journal-album-track.is-playing.is-home-record .journal-jukebox-fav-tag,
 .journal-album-track.is-playing.is-home-record .journal-album-region { padding: 1px 4px; font-size: 8.2px; }
 
-.journal-album-region { border: 1px solid #47321f44; background: #f3e8d2; color: #5b4027; }
+.journal-album-region { border: 1px solid var(--edge, #47321f44); background: #f3e8d2; color: var(--ink-soft, #5b4027); }
 
 .journal-album-mood {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #5b4027;
+  color: var(--ink-soft, #5b4027);
   font-size: 9.8px;
   font-weight: 700;
   line-height: 1.2;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .journal-album-btn:hover { background: linear-gradient(180deg, #fffdf9 0%, #dfc9f5 100%); transform: translateY(-1px); }
-  .journal-album-reset:hover { background: linear-gradient(180deg, #fffdf9 0%, #c8e5f5 100%); transform: translateY(-1px); }
+  .journal-album-btn:hover { background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #dfc9f5 100%); transform: translateY(-1px); }
+  .journal-album-reset:hover { background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #c8e5f5 100%); transform: translateY(-1px); }
   .journal-album-filter:hover { background: #fff3d2; transform: translateY(-1px); }
-  .journal-jukebox-fav-btn:hover { background: linear-gradient(180deg, #fffdf9 0%, #f6cfd9 100%); transform: translateY(-1px); }
-  .journal-jukebox-fav-btn[aria-pressed="true"]:hover { background: linear-gradient(180deg, #fff0f5 0%, #f095b1 100%); }
-  .journal-album-shuffle:hover { background: linear-gradient(180deg, #fffdf9 0%, #dac7f5 100%); transform: translateY(-1px); }
-  .journal-album-home-btn:hover { background: linear-gradient(180deg, #fffdf9 0%, #f7e3ae 100%); transform: translateY(-1px); }
-  .journal-album-home-btn[aria-pressed="true"]:hover { background: linear-gradient(180deg, #fff8cc 0%, #f3c13d 100%); }
-  .journal-album-track:hover { background: linear-gradient(180deg, #fffef9 0%, #f8e9be 100%); transform: translateY(-1px); }
-  .journal-album-track.is-playing:hover { background: linear-gradient(180deg, #fffde8 0%, #f9db75 100%); }
+  .journal-jukebox-fav-btn:hover { background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #f6cfd9 100%); transform: translateY(-1px); }
+  .journal-jukebox-fav-btn[aria-pressed="true"]:hover { background: linear-gradient(180deg, #fff0f5 var(--blend, 0%), #f095b1 100%); }
+  .journal-album-shuffle:hover { background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #dac7f5 100%); transform: translateY(-1px); }
+  .journal-album-home-btn:hover { background: linear-gradient(180deg, #fffdf9 var(--blend, 0%), #f7e3ae 100%); transform: translateY(-1px); }
+  .journal-album-home-btn[aria-pressed="true"]:hover { background: linear-gradient(180deg, #fff8cc var(--blend, 0%), #f3c13d 100%); }
+  .journal-album-track:hover { background: linear-gradient(180deg, #fffef9 var(--blend, 0%), #f8e9be 100%); transform: translateY(-1px); }
+  .journal-album-track.is-playing:hover { background: linear-gradient(180deg, #fffde8 var(--blend, 0%), #f9db75 100%); }
   .journal-jukebox-close:hover { background: #fff9e6; transform: scale(1.05); }
 }
 

@@ -6,23 +6,23 @@
 .journal-world-atlas-btn {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 30px; padding: 3px 10px;
-  border: 2px solid var(--sticker-ink); border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf6 0%, #d8efd2 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 2px 0 #47321f33;
+  border: 2px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #d8efd2 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7, 0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink); font: 900 11.5px/1.2 var(--sticker-font);
   white-space: nowrap; cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: transform 110ms ease-out, background-color 110ms ease-out;
 }
 .journal-world-atlas-btn.is-complete {
-  background: linear-gradient(180deg, #fff3b5 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
+  background: linear-gradient(180deg, #fff3b5 var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 2px) 0 #47321f33;
 }
 
 .journal-world-atlas-overlay {
   position: absolute; inset: 8px; z-index: 8;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 16px; background: rgb(71 50 31 / 0.4);
+  border-radius: var(--corner, 16px); background: rgb(71 50 31 / 0.4);
 }
 
 .journal-world-atlas-card {
@@ -30,15 +30,15 @@
   width: min(820px, calc(100% - 8px)); height: calc(100% - 4px);
   max-height: calc(100% - 4px); overflow: hidden; box-sizing: border-box;
   padding: 6px 11px; border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink); border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f4ebd5 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f4ebd5 100%);
   box-shadow: var(--sticker-shadow); color: var(--sticker-ink);
   font-family: var(--sticker-font);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   animation: world-atlas-pop 160ms cubic-bezier(0.22, 1.25, 0.36, 1);
 }
 .journal-world-atlas-card:focus,
-.journal-world-atlas-card:focus-visible { outline: 2px solid var(--sticker-ink); }
+.journal-world-atlas-card:focus-visible { outline: 2px solid var(--edge, var(--sticker-ink)); }
 @keyframes world-atlas-pop {
   from { transform: translateY(5px); opacity: 0.01; }
   to { transform: translateY(0); opacity: 1; }
@@ -59,32 +59,32 @@
 }
 .journal-world-atlas-count {
   display: inline-flex; align-items: center; padding: 2px 9px;
-  border: 2px solid var(--sticker-ink); border-radius: 999px; background: #e2f2db;
+  border: 2px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px); background: #e2f2db;
   color: var(--sticker-ink); font-size: 10.5px; font-weight: 900;
   font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap;
 }
 .journal-world-atlas-count.is-complete {
-  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6d45c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22;
 }
 .journal-world-atlas-explored {
   display: inline-flex; align-items: center; padding: 2px 9px;
-  border: 2px solid #9d6d14; border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf0 0%, #f5ebc4 100%);
+  border: 2px solid var(--edge, #9d6d14); border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf0 var(--blend, 0%), #f5ebc4 100%);
   color: var(--sticker-ink); font-size: 10.5px; font-weight: 900;
   font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .journal-world-atlas-explored.is-complete {
   border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6d45c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22;
 }
 .journal-world-atlas-unvisited-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   min-height: 24px; padding: 2px 9px; box-sizing: border-box;
-  border: 2px solid var(--sticker-ink); border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+  border: 2px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #f5ebd6 100%);
   color: var(--sticker-ink); font: 900 10.5px/1.2 var(--sticker-font);
   font-variant-numeric: tabular-nums; white-space: nowrap;
   cursor: pointer; touch-action: manipulation;
@@ -93,30 +93,30 @@
 }
 .journal-world-atlas-unvisited-btn.is-done {
   border-color: #59854c;
-  background: linear-gradient(180deg, #f3fbf0 0%, #dcf0d4 100%);
+  background: linear-gradient(180deg, #f3fbf0 var(--blend, 0%), #dcf0d4 100%);
   color: #2f5226;
 }
 .journal-world-atlas-unvisited-btn[aria-pressed="true"] {
   border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 1.5px 0 #47321f33;
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 var(--lift, 1.5px) 0 #47321f33;
   color: var(--sticker-ink);
 }
 .journal-world-atlas-unvisited-btn[aria-pressed="true"].is-done {
-  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1.5px 0 #47321f33;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22, 0 var(--lift, 1.5px) 0 #47321f33;
 }
 .journal-world-atlas-empty {
   margin: 6px 0; padding: 18px 14px; flex: 1 1 auto;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  border: 2px solid var(--sticker-ink); border-radius: 16px;
-  background: linear-gradient(180deg, #fff8d6 0%, #f7e4a0 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf6, 0 2px 0 #47321f22;
+  border: 2px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 16px);
+  background: linear-gradient(180deg, #fff8d6 var(--blend, 0%), #f7e4a0 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf6, 0 var(--lift, 2px) 0 #47321f22;
   color: var(--sticker-ink); font-size: 13px; font-weight: 900; line-height: 1.35;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .journal-world-atlas-close {
   flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
-  border: 4px solid var(--sticker-rim); outline: 2px solid var(--sticker-ink); border-radius: 50%;
+  border: 4px solid var(--sticker-rim); outline: 2px solid var(--edge, var(--sticker-ink)); border-radius: 50%;
   background: var(--sticker-paper); color: var(--sticker-ink); cursor: pointer;
   font: 700 22px/1 var(--sticker-font); touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -129,8 +129,8 @@
 .journal-world-atlas-filter {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-height: 24px; padding: 2px 8px; box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
-  background: #fffaf2; color: #5a4028;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2); color: var(--ink-soft, #5a4028);
   font: 800 10px/1.15 var(--sticker-font); font-variant-numeric: tabular-nums;
   white-space: nowrap; cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -139,43 +139,43 @@
 .journal-world-atlas-filter.is-fog { border-style: dashed; background: #f3ead6; color: #705840; }
 .journal-world-atlas-filter.is-active {
   border-style: solid; background: #f6cf4f; color: var(--sticker-ink);
-  box-shadow: inset 0 0 0 1.5px #fffaf0;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0;
 }
 
 .journal-world-atlas-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start; gap: 6px; flex: 1 1 auto; min-height: 0;
   overflow-x: hidden; overflow-y: auto; padding: 5px 4px 4px 2px;
-  border-top: 1.5px dashed #47321f30;
+  border-top: 1.5px dashed var(--stitch, #47321f30);
   scrollbar-width: thin; scrollbar-color: #9e7e56 #f2e8d2;
 }
 
 .journal-world-atlas-item {
   display: flex; flex-direction: column; gap: 4px; min-width: 0; box-sizing: border-box;
-  padding: 6px 9px; border-radius: 13px;
-  border: 1.5px solid var(--sticker-ink); border-left-width: 5px;
-  background: linear-gradient(180deg, #fffdf8 0%, #f9f1de 100%);
-  box-shadow: inset 0 0 0 1px #fffaf2, 0 1.5px 0 #47321f22;
+  padding: 6px 9px; border-radius: var(--corner, 13px);
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-left-width: 5px;
+  background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #f9f1de 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffaf2, 0 var(--lift, 1.5px) 0 #47321f22;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: transform 100ms ease-out, box-shadow 100ms ease-out;
 }
 .journal-world-atlas-item.is-visited:not(.is-current) {
-  background: linear-gradient(180deg, #fffef9 0%, #f3f7e8 100%);
+  background: linear-gradient(180deg, #fffef9 var(--blend, 0%), #f3f7e8 100%);
 }
 .journal-world-atlas-item.is-mastered {
   border-color: #c98f22;
-  box-shadow: inset 0 0 0 1px #fffdf2, 0 1.5px 0 #c98f2240;
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffdf2, 0 1.5px 0 #c98f2240;
 }
 .journal-world-atlas-item.is-mastered:not(.is-current) {
-  background: linear-gradient(180deg, #fffef4 0%, #fdf2c7 100%);
+  background: linear-gradient(180deg, #fffef4 var(--blend, 0%), #fdf2c7 100%);
 }
 .journal-world-atlas-item.is-current {
   border-width: 2px; border-left-width: 6px;
-  background: linear-gradient(180deg, #fffef2 0%, #fbe7a8 100%);
-  box-shadow: inset 0 0 0 1.5px #fff9dc, 0 2px 0 #47321f33;
+  background: linear-gradient(180deg, #fffef2 var(--blend, 0%), #fbe7a8 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fff9dc, 0 var(--lift, 2px) 0 #47321f33;
 }
 .journal-world-atlas-item.is-unrevealed {
-  border: 1.5px dashed #47321f77; background: #f4ecda; color: #5b432b; box-shadow: none;
+  border: 1.5px dashed var(--stitch, #47321f77); background: var(--card, #f4ecda); color: var(--ink-soft, #5b432b); box-shadow: none;
 }
 
 .journal-world-atlas-row-top {
@@ -188,24 +188,24 @@
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--sticker-ink); font-size: 12px; font-weight: 900; line-height: 1.2;
 }
-.journal-world-atlas-item.is-unrevealed .journal-world-atlas-name { color: #6b5239; }
+.journal-world-atlas-item.is-unrevealed .journal-world-atlas-name { color: var(--ink-soft, #6b5239); }
 .journal-world-atlas-here {
   flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6.5px;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
-  background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1px #c98f22; color: var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #c98f22; color: var(--sticker-ink);
   font-size: 9px; font-weight: 900; line-height: 1.2; white-space: nowrap;
 }
 .journal-world-atlas-visited {
   flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6px;
-  border: 1.5px solid #59854c; border-radius: 999px;
-  background: linear-gradient(180deg, #f3fbf0 0%, #dcf0d4 100%);
+  border: 1.5px solid var(--edge, #59854c); border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #f3fbf0 var(--blend, 0%), #dcf0d4 100%);
   color: #2f5226; font-size: 8.8px; font-weight: 900; line-height: 1.2; white-space: nowrap;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .journal-world-atlas-land {
-  flex: 0 0 auto; padding: 1px 6.5px; border: 1px solid #47321f45; border-radius: 999px;
-  background: #fffaf2; color: #634930; font-size: 8.8px; font-weight: 800;
+  flex: 0 0 auto; padding: 1px 6.5px; border: 1px solid var(--edge, #47321f45); border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2); color: #634930; font-size: 8.8px; font-weight: 800;
   line-height: 1.25; white-space: nowrap;
 }
 .journal-world-atlas-land.is-fog { border-style: dashed; background: #efe6d1; color: #755b42; }
@@ -215,7 +215,7 @@
 }
 .journal-world-atlas-tag {
   display: inline-flex; align-items: center; padding: 1px 6px;
-  border: 1px solid #47321f44; border-radius: 999px; background: #fffdf7;
+  border: 1px solid var(--edge, #47321f44); border-radius: var(--corner, 999px); background: var(--card, #fffdf7);
   color: #533b24; font-size: 9.2px; font-weight: 800; line-height: 1.25; white-space: nowrap;
 }
 .journal-world-atlas-tag.is-rest { background: #e8f5e2; border-color: #59854c66; }
@@ -225,28 +225,28 @@
 }
 .journal-world-atlas-tag.is-puzzle.is-done {
   border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #fff4b8 0%, #f6d156 100%);
-  box-shadow: inset 0 0 0 1px #c98f22; color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6d156 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #c98f22; color: var(--sticker-ink);
 }
 .journal-world-atlas-tag.is-critters {
   background: #fff5e4; border-color: #c98c42; font-variant-numeric: tabular-nums;
 }
 .journal-world-atlas-tag.is-gem {
-  background: linear-gradient(180deg, #fbf3ff 0%, #f6ecff 100%);
-  border-color: #8e5ec9; box-shadow: inset 0 0 0 1px #f2c65299; color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fbf3ff var(--blend, 0%), #f6ecff 100%);
+  border-color: #8e5ec9; box-shadow: inset 0 0 0 var(--inlay, 1px) #f2c65299; color: var(--sticker-ink);
 }
 .journal-world-atlas-tag.is-done {
   background: #eaf7e2; border-color: #6b9e56; color: #26481e;
 }
 .journal-world-atlas-tag.is-gem.is-done {
-  background: linear-gradient(180deg, #f3fbf0 0%, #eaf7e2 100%);
-  border-color: #6b9e56; box-shadow: inset 0 0 0 1px #f2c652aa; color: #26481e;
+  background: linear-gradient(180deg, #f3fbf0 var(--blend, 0%), #eaf7e2 100%);
+  border-color: #6b9e56; box-shadow: inset 0 0 0 var(--inlay, 1px) #f2c652aa; color: #26481e;
 }
 .journal-world-atlas-tag.is-mastered {
   border-color: #c98f22;
-  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
-  box-shadow: inset 0 0 0 1px #fffdf2, 0 1px 0 #47321f28;
-  color: #47321f; font-weight: 900;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6d45c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffdf2, 0 var(--lift, 1px) 0 #47321f28;
+  color: var(--ink-soft, #47321f); font-weight: 900;
 }
 .journal-world-atlas-tag.is-music {
   background: #fbf2de; color: #5f452c; max-width: 100%;
@@ -259,14 +259,14 @@
 
 .journal-world-atlas-footer {
   margin: 0; padding: 3px 10px; flex: 0 0 auto;
-  border: 1.5px dashed #47321f55; border-radius: 999px; background: #fffaf2;
+  border: 1.5px dashed var(--stitch, #47321f55); border-radius: var(--corner, 999px); background: var(--card, #fffaf2);
   color: var(--sticker-ink); font-size: 10px; font-weight: 800;
   line-height: 1.2; text-align: center;
 }
 .journal-world-atlas-footer.is-complete {
   border-style: solid; border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #fff4b8 0%, #f6d156 100%);
-  box-shadow: inset 0 0 0 1.5px #c98f22;
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6d156 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #c98f22;
 }
 
 .journal-world-atlas-btn:focus-visible,
@@ -277,10 +277,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .journal-world-atlas-btn:hover {
-    background: linear-gradient(180deg, #fffdf8 0%, #c6e6be 100%); transform: translateY(-1px);
+    background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #c6e6be 100%); transform: translateY(-1px);
   }
   .journal-world-atlas-btn.is-complete:hover {
-    background: linear-gradient(180deg, #fff6c6 0%, #f8d45c 100%);
+    background: linear-gradient(180deg, #fff6c6 var(--blend, 0%), #f8d45c 100%);
   }
   .journal-world-atlas-unvisited-btn:hover:not([aria-pressed="true"]) {
     background: #fff3cb; transform: translateY(-1px);
@@ -335,7 +335,7 @@
   }
   .journal-world-atlas-filter { min-height: 24px; padding: 2px 8px; font-size: 9.6px; }
   .journal-world-atlas-grid { gap: 4px; padding: 4px 2px 2px; }
-  .journal-world-atlas-item { gap: 3px; padding: 4.5px 7px; border-radius: 11px; }
+  .journal-world-atlas-item { gap: 3px; padding: 4.5px 7px; border-radius: var(--corner, 11px); }
   .journal-world-atlas-name { font-size: 10.6px; }
   .journal-world-atlas-here { padding: 0.5px 5px; font-size: 8.2px; }
   .journal-world-atlas-visited { padding: 0.5px 5px; font-size: 8px; }

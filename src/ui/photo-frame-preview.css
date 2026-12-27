@@ -23,7 +23,7 @@
 }
 
 .photo-frame-preview-matte::after {
-  content: ""; position: absolute; inset: 4px; border-radius: 10px; pointer-events: none;
+  content: ""; position: absolute; inset: 4px; border-radius: var(--corner, 10px); pointer-events: none;
   border: 2px dashed color-mix(in srgb, var(--photo-frame-accent, #d6c3a1) 90%, transparent);
 }
 
@@ -35,7 +35,7 @@
   display: inline-flex; align-items: center; gap: 7px;
   max-width: min(320px, calc(100vw - 180px - var(--safe-left) - var(--safe-right)));
   padding: 6px 12px 6px 9px; box-sizing: border-box;
-  border: 2.5px solid #47321f; border-radius: 999px;
+  border: 2.5px solid var(--edge, #47321f); border-radius: var(--corner, 999px);
   background: color-mix(in srgb, var(--photo-frame-paper, #fbf6e8) 94%, transparent);
   box-shadow:
     inset 0 0 0 2px var(--photo-frame-accent, #d6c3a1),
@@ -65,7 +65,7 @@
 
 @media (max-height: 500px) {
   .photo-frame-preview-matte { border-width: 6px; }
-  .photo-frame-preview-matte::after { inset: 3px; border-radius: 8px; }
+  .photo-frame-preview-matte::after { inset: 3px; border-radius: var(--corner, 8px); }
   .photo-frame-preview-tag {
     left: calc(14px + var(--safe-left));
     bottom: calc(74px + var(--safe-bottom));

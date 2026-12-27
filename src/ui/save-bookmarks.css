@@ -47,10 +47,10 @@
   box-sizing: border-box;
   padding: 14px 16px 12px;
   border: 6px solid var(--sticker-rim);
-  outline: 2.5px solid var(--sticker-ink);
-  border-radius: 24px;
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 24px);
   background-color: var(--sticker-paper);
-  background-image: linear-gradient(180deg, #fcf8ec 0%, #f5ebd4 100%);
+  background-image: linear-gradient(180deg, #fcf8ec var(--blend, 0%), #f5ebd4 100%);
   box-shadow: var(--sticker-shadow), inset 0 0 0 2px var(--sticker-border);
   color: var(--sticker-ink);
   user-select: none;
@@ -61,7 +61,7 @@
 
 .save-bookmarks-card:focus,
 .save-bookmarks-card:focus-visible {
-  outline: 2.5px solid var(--sticker-ink);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
 }
 
 @keyframes bookmarks-card-in {
@@ -99,7 +99,7 @@
 
 .save-bookmarks-title {
   margin: 0;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 18px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -110,11 +110,11 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
-  box-shadow: 0 1px 0 #47321f22;
-  color: #362313;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
+  color: var(--ink-soft, #362313);
   font-size: 12px;
   font-weight: 900;
   line-height: 1.2;
@@ -132,11 +132,11 @@
   min-height: 44px;
   padding: 0;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   box-shadow: 0 3px 0 #47321f24;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   cursor: pointer;
   font: 800 24px/1 var(--sticker-font);
   touch-action: manipulation;
@@ -164,10 +164,10 @@
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
-  border: 3px solid var(--sticker-ink);
-  border-radius: 18px;
-  background: linear-gradient(180deg, #fffdf7 0%, var(--bm-tint) 100%);
-  box-shadow: inset 0 0 0 2px #fffdf7, 0 4px 0 #47321f22;
+  border: 3px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 18px);
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), var(--bm-tint) 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf7, 0 4px 0 #47321f22;
   transition: transform 110ms ease-out, box-shadow 110ms ease-out;
 }
 
@@ -210,9 +210,9 @@
   min-height: 36px;
   box-sizing: border-box;
   padding: 6px 10px;
-  border-bottom: 2px solid var(--sticker-ink);
+  border-bottom: 2px solid var(--edge, var(--sticker-ink));
   background: var(--bm-ribbon);
-  color: #362313;
+  color: var(--ink-soft, #362313);
 }
 
 .save-bookmark-label {
@@ -238,9 +238,9 @@
   display: inline-flex;
   align-items: center;
   padding: 1.5px 7px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  color: #362313;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  color: var(--ink-soft, #362313);
   font-size: 11px;
   font-weight: 900;
   line-height: 1.2;
@@ -248,7 +248,7 @@
 }
 
 .save-bookmark-active-badge {
-  background: #fffdf7;
+  background: var(--card, #fffdf7);
 }
 
 .save-bookmark-crown-pill {
@@ -286,10 +286,10 @@
   width: 36px;
   height: 36px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 11px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 11px);
   background-color: var(--land-accent, #d9caa8);
-  box-shadow: inset 0 0 0 2px #fffdf780;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf780;
 }
 
 .save-bookmark-swatch-icon {
@@ -307,7 +307,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 15px;
   font-weight: 900;
   line-height: 1.2;
@@ -319,7 +319,7 @@
   gap: 5px;
   min-width: 0;
   margin-top: 2px;
-  color: #573e28;
+  color: var(--ink-soft, #573e28);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
@@ -337,10 +337,10 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #e2f4df;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 10.5px;
   font-weight: 900;
   line-height: 1.15;
@@ -388,9 +388,9 @@
   overflow: hidden;
   border: 2.5px solid var(--sticker-rim);
   border-radius: 50%;
-  outline: 2px solid var(--sticker-ink);
-  background: #fbf3de;
-  box-shadow: 0 2px 0 #47321f22;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  background: var(--card, #fbf3de);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f22;
 }
 
 .save-bookmark-portrait-img {
@@ -401,7 +401,7 @@
 }
 
 .save-bookmark-portrait-initial {
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 13px;
   font-weight: 900;
   line-height: 1;
@@ -419,10 +419,10 @@
   align-items: center;
   gap: 4px;
   padding: 2.5px 7px;
-  border: 1.5px solid #47321f66;
-  border-radius: 999px;
-  background: #fffdf7;
-  color: #362313;
+  border: 1.5px solid var(--edge, #47321f66);
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffdf7);
+  color: var(--ink-soft, #362313);
   font-size: 11.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -443,10 +443,10 @@
   justify-content: center;
   gap: 5px;
   padding: 3px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 9px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 9px);
   background: #ffe68a;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 11.5px;
   font-weight: 900;
   line-height: 1.2;
@@ -472,8 +472,8 @@
   gap: 6px;
   min-height: 120px;
   padding: 10px 8px;
-  border: 2px dashed #47321f55;
-  border-radius: 12px;
+  border: 2px dashed var(--stitch, #47321f55);
+  border-radius: var(--corner, 12px);
   background: #fffdf7cc;
   text-align: center;
 }
@@ -485,14 +485,14 @@
 }
 
 .save-bookmark-empty-title {
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 14px;
   font-weight: 900;
   line-height: 1.2;
 }
 
 .save-bookmark-empty-sub {
-  color: #573e28;
+  color: var(--ink-soft, #573e28);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.25;
@@ -523,11 +523,11 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 6px 12px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 12px;
-  background: #fffdf7;
-  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 3px 0 #47321f26;
-  color: #362313;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
+  background: var(--card, #fffdf7);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7, 0 3px 0 #47321f26;
+  color: var(--ink-soft, #362313);
   cursor: pointer;
   font: 800 14px/1.15 var(--sticker-font);
   text-align: center;
@@ -557,7 +557,7 @@
 }
 
 .save-bookmark-btn.is-copy {
-  background: #fbf3de;
+  background: var(--card, #fbf3de);
 }
 
 .save-bookmark-btn.is-erase {
@@ -576,7 +576,7 @@
 
 .save-bookmarks-status {
   margin: 0;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.25;
@@ -584,7 +584,7 @@
 
 .save-bookmarks-hint {
   margin: 0 0 0 auto;
-  color: #573e28;
+  color: var(--ink-soft, #573e28);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.25;
@@ -609,16 +609,16 @@
   box-sizing: border-box;
   padding: 16px 18px;
   border: 5px solid var(--sticker-rim);
-  outline: 2.5px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fcf8ec 0%, #f5ebd4 100%);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fcf8ec var(--blend, 0%), #f5ebd4 100%);
   box-shadow: var(--sticker-shadow);
   text-align: center;
 }
 
 .save-bookmarks-prompt-title {
   margin: 0 0 6px;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 18px;
   font-weight: 900;
   line-height: 1.2;
@@ -626,7 +626,7 @@
 
 .save-bookmarks-prompt-body {
   margin: 0 0 14px;
-  color: #47321f;
+  color: var(--ink-soft, #47321f);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
@@ -651,11 +651,11 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 8px 14px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 12px;
-  background: #fffdf7;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
+  background: var(--card, #fffdf7);
   box-shadow: 0 3px 0 #47321f26;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   cursor: pointer;
   font: 800 14px/1.2 var(--sticker-font);
   touch-action: manipulation;
@@ -741,7 +741,7 @@
     gap: 5px;
     padding: 6px 8px 6px;
     border-width: 4px;
-    border-radius: 18px;
+    border-radius: var(--corner, 18px);
   }
   .save-bookmarks-emblem {
     width: 20px;
@@ -759,7 +759,7 @@
   }
   .save-bookmark-card {
     border-width: 2.5px;
-    border-radius: 14px;
+    border-radius: var(--corner, 14px);
   }
   .save-bookmark-ribbon {
     min-height: 28px;
@@ -786,7 +786,7 @@
     flex-basis: 28px;
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--corner, 8px);
   }
   .save-bookmark-swatch-icon {
     width: 15px;
@@ -861,7 +861,7 @@
     min-width: 44px;
     min-height: 44px;
     padding: 4px 5px;
-    border-radius: 10px;
+    border-radius: var(--corner, 10px);
     font-size: 11.5px;
   }
   .save-bookmark-btn.is-play {

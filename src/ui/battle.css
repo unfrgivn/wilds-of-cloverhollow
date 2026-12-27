@@ -64,8 +64,8 @@
   min-height: 58px;
   padding: 8px 12px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 15px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 15px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
 }
@@ -129,7 +129,7 @@
   height: 44px;
   border: 4px solid var(--sticker-rim);
   border-radius: 50%;
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   background-color: #f7f2e3;
   box-shadow: var(--sticker-shadow);
   transition: transform 140ms ease-out, border-color 140ms ease-out,
@@ -189,8 +189,8 @@
   bottom: -6px;
   transform: translateX(-50%);
   padding: 0 5px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f5e2e6;
   color: var(--sticker-ink);
   font-size: 8.5px;
@@ -205,15 +205,15 @@
   align-items: center;
   gap: 2px;
   padding: 1.5px 3px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-paper);
   box-shadow: 0 2px 4px #47321f26;
 }
 .battle-portrait-stat {
   display: inline-block;
   padding: 0.5px 3px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   color: var(--sticker-ink);
   font-size: 8.5px;
   font-weight: 900;
@@ -256,7 +256,7 @@
   box-sizing: border-box;
   border: 2px solid var(--sticker-rim);
   border-radius: 50%;
-  outline: 1.5px solid var(--sticker-ink);
+  outline: 1.5px solid var(--edge, var(--sticker-ink));
   background: var(--sticker-paper);
   box-shadow: 0 2px 4px #47321f33;
 }
@@ -349,8 +349,8 @@
   box-sizing: border-box;
   padding: 0 7px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -381,8 +381,8 @@
   box-sizing: border-box;
   padding: 0 7px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 14px 16px 13px 15px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px 16px 13px 15px);
   box-shadow: 0 4px 0 var(--sticker-ink), 0 8px 14px #47321f22;
   color: var(--sticker-ink);
   cursor: pointer;
@@ -459,8 +459,8 @@
 .battle-action-key {
   display: inline-block;
   padding: 2px 5px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 6px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 6px);
   background: var(--sticker-rim);
   color: var(--sticker-ink);
   font-size: 11px;
@@ -563,7 +563,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .battle-calm.is-peekable:focus-visible {
-  outline: 3px solid var(--sticker-ink);
+  outline: 3px solid var(--edge, var(--sticker-ink));
   outline-offset: 2px;
 }
 .battle-status-row {
@@ -598,8 +598,8 @@
   box-sizing: border-box;
   padding: 0 7px 0 6px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -639,9 +639,9 @@
 .battle-status-turns {
   display: inline-block;
   padding: 1px 5px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 10px;
   font-weight: 900;
@@ -851,8 +851,8 @@
   min-width: 0;
   height: 20px;
   overflow: hidden;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 10px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 10px);
   background: var(--sticker-border);
 }
 .battle-calm-track::after {
@@ -918,8 +918,8 @@
   box-sizing: border-box;
   padding: 4px 10px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 11px 13px 10px 12px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 11px 13px 10px 12px);
   background: #fff3c4;
   box-shadow: 0 3px 0 var(--sticker-border);
   color: var(--sticker-ink);
@@ -950,8 +950,8 @@
   box-sizing: border-box;
   padding: 2px 6px 2px 7px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 13px 16px 12px 15px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px 16px 12px 15px);
   background: var(--sticker-rim);
   box-shadow: 0 4px 0 var(--sticker-border);
   color: var(--sticker-ink);
@@ -1002,7 +1002,7 @@
   top: 50%;
   width: 3px;
   height: 14px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   background: #ffe27a;
   box-shadow: 0 0 0 1.5px var(--sticker-ink);
   transform: translateY(-50%);
@@ -1013,8 +1013,8 @@
     left: -13px;
     width: 10px;
     height: 10px;
-    border: 2px solid var(--sticker-ink);
-    border-radius: 2px 8px 2px 8px;
+    border: 2px solid var(--edge, var(--sticker-ink));
+    border-radius: var(--corner, 2px 8px 2px 8px);
     box-shadow: 0 0 0 2px var(--sticker-rim);
     transform: translateY(-50%) rotate(-12deg);
   }
@@ -1106,8 +1106,8 @@
   width: 260px;
   padding: 6px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 18px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 18px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   pointer-events: auto;
@@ -1120,8 +1120,8 @@
   left: 14px;
   padding: 2px 10px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 10px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 10px);
   background: var(--sticker-paper);
   color: var(--sticker-ink);
   font-size: 12px;
@@ -1174,8 +1174,8 @@
   box-sizing: border-box;
   padding: 4px 10px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 13px 15px 12px 14px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px 15px 12px 14px);
   background: var(--sticker-rim);
   box-shadow: 0 3px 0 var(--sticker-border);
   color: var(--sticker-ink);
@@ -1220,8 +1220,8 @@
   flex: 0 0 auto;
   gap: 3px;
   padding: 1px 6px 1px 4px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #fde2d8;
   color: var(--sticker-ink);
   font-size: 11px;
@@ -1264,7 +1264,7 @@
 }
 .battle-ally-target-detail {
   display: block;
-  color: #5a4028;
+  color: var(--ink-soft, #5a4028);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.15;
@@ -1280,8 +1280,8 @@
   width: 266px;
   padding: 6px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 18px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 18px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   pointer-events: auto;
@@ -1293,8 +1293,8 @@
   left: 14px;
   padding: 2px 10px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 10px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 10px);
   background: #fff3c4;
   color: var(--sticker-ink);
   font-size: 12px;
@@ -1348,8 +1348,8 @@
   box-sizing: border-box;
   padding: 4px 9px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 13px 15px 12px 14px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px 15px 12px 14px);
   background: var(--sticker-rim);
   box-shadow: 0 3px 0 var(--sticker-border);
   color: var(--sticker-ink);
@@ -1397,8 +1397,8 @@
 .battle-skill-kind {
   flex: 0 0 auto;
   padding: 1px 5px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #fde4b8;
   color: var(--sticker-ink);
   font-size: 10px;
@@ -1428,9 +1428,9 @@
   flex: 0 0 auto;
   margin-left: auto;
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 800;
@@ -1493,8 +1493,8 @@
   z-index: var(--z-ring);
   padding: 7px 14px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 13px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px);
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   font-size: 16px;
@@ -1523,8 +1523,8 @@
   box-sizing: border-box;
   padding: 18px 20px 20px;
   border: 6px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 22px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 22px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -1562,8 +1562,8 @@
   z-index: var(--z-ring);
   overflow: hidden;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   pointer-events: none;
@@ -1576,7 +1576,7 @@
 .battle-chain { position: fixed; inset: 0; z-index: var(--z-ring); pointer-events: none; }
 /* A cream rim round the dashed ink (like the ring's) and a soft paper fill, so
    the target reads as a sticker over whoever it sits on. */
-.battle-chain-target { position: absolute; box-sizing: border-box; transform: translate(-50%, -50%); border: 3px dashed var(--sticker-ink); border-radius: 50%; background: rgb(247 242 227 / 0.55); box-shadow: 0 0 0 3px var(--sticker-rim); }
+.battle-chain-target { position: absolute; box-sizing: border-box; transform: translate(-50%, -50%); border: 3px dashed var(--stitch, var(--sticker-ink)); border-radius: 50%; background: rgb(247 242 227 / 0.55); box-shadow: 0 0 0 3px var(--sticker-rim); }
 .battle-chain-beats { position: absolute; inset: 0; }
 .battle-chain-beat { position: absolute; width: 34px; height: 34px; transform: translate(-50%, -50%); transition: opacity 100ms, transform 100ms; }
 .battle-chain-beat.is-hit { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
@@ -1585,7 +1585,7 @@
    look; small ink dots mark the three lanes it moves between. */
 .battle-catch { position: fixed; inset: 0; z-index: var(--z-ring); pointer-events: none; }
 .battle-catch-lane { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--sticker-rim); box-shadow: 0 0 0 2px var(--sticker-ink); }
-.battle-catch-ring { position: absolute; box-sizing: border-box; transform: translate(-50%, -50%); border: 3px dashed var(--sticker-ink); border-radius: 50%; background: rgb(247 242 227 / 0.55); box-shadow: 0 0 0 3px var(--sticker-rim); transition: top 70ms ease-out; }
+.battle-catch-ring { position: absolute; box-sizing: border-box; transform: translate(-50%, -50%); border: 3px dashed var(--stitch, var(--sticker-ink)); border-radius: 50%; background: rgb(247 242 227 / 0.55); box-shadow: 0 0 0 3px var(--sticker-rim); transition: top 70ms ease-out; }
 .battle-catch-toy { position: absolute; transform: translate(-50%, -50%); background-repeat: no-repeat; transition: opacity 120ms, transform 120ms; }
 /* Caught: a quick pop into the catch. Missed: on past Fae, fading. */
 .battle-catch-toy.is-hit { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
@@ -1599,20 +1599,20 @@
 .battle-trace-path, .battle-trace-paint { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .battle-trace-path { stroke: #6e4caa; stroke-width: 42; opacity: .9; }
 .battle-trace-paint { stroke: #f4bccd; stroke-width: 54; opacity: .94; filter: blur(1.5px); }
-.battle-trace-dot { position: absolute; width: 18px; height: 18px; transform: translate(-50%, -50%); border: 3px solid #513b32; border-radius: 50%; background: #fff4d6; box-shadow: 0 0 0 4px #fff4d688; }
+.battle-trace-dot { position: absolute; width: 18px; height: 18px; transform: translate(-50%, -50%); border: 3px solid var(--edge, #513b32); border-radius: 50%; background: #fff4d6; box-shadow: 0 0 0 4px #fff4d688; }
 .battle-trace-dot.is-hit { background: #68b99d; }
 .battle-trace-dot.is-miss { background: #ddd6ca; }
 .battle-trace-dot.is-next { animation: trace-pulse 900ms ease-in-out infinite; }
-.battle-trace-brush { position: absolute; width: 30px; height: 30px; transform: translate(-50%, -50%) rotate(-35deg); border: 5px solid #513b32; border-radius: 55% 45% 50% 40%; background: #d58a9e; box-shadow: 12px 8px 0 -4px #b98155; }
-.battle-trace-dry { position: absolute; right: 12px; bottom: 12px; width: 22px; height: 22px; border: 4px solid #513b32; border-radius: 50%; background: conic-gradient(#e9c85b calc(var(--dry) * 1turn), #fff4d6 0); }
+.battle-trace-brush { position: absolute; width: 30px; height: 30px; transform: translate(-50%, -50%) rotate(-35deg); border: 5px solid var(--edge, #513b32); border-radius: 55% 45% 50% 40%; background: #d58a9e; box-shadow: 12px 8px 0 -4px #b98155; }
+.battle-trace-dry { position: absolute; right: 12px; bottom: 12px; width: 22px; height: 22px; border: 4px solid var(--edge, #513b32); border-radius: 50%; background: conic-gradient(#e9c85b calc(var(--dry) * 1turn), #fff4d6 0); }
 @keyframes trace-pulse { 50% { transform: translate(-50%, -50%) scale(1.35); } }
 .battle-lean-track {
   position: absolute;
   box-sizing: border-box;
   transform: translate(-50%, -50%);
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #f0a08a 0 10%, var(--sticker-paper) 10% 25%,
     var(--sticker-green) 25% 75%, var(--sticker-paper) 75% 90%, #f0a08a 90%);
   box-shadow: var(--sticker-shadow);
@@ -1653,8 +1653,8 @@
   box-sizing: border-box;
   padding: 4px 10px 4px 8px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #dff4e5;
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -1710,15 +1710,15 @@
   overflow: hidden;
   transform: translate(-50%, -50%);
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
 }
 .battle-peekaboo-fill {
   width: 0;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   background-color: var(--sticker-green);
   background-image: repeating-linear-gradient(
     -35deg,
@@ -1758,8 +1758,8 @@
   transform: translateX(-50%);
   padding: 6px 12px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 16px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 16px);
   background: var(--sticker-paper);
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
@@ -1880,8 +1880,8 @@
   box-sizing: border-box;
   padding: 5px 13px;
   border: 4px solid var(--sticker-rim);
-  outline: 2.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #dff2cf;
   box-shadow: 0 5px 0 #47321f2e, 0 9px 16px #47321f26;
   color: var(--sticker-ink);
@@ -1926,7 +1926,7 @@
 .battle-popup.is-magic,
 .battle-popup-magic {
   background: #e3ecff;
-  box-shadow: inset 0 0 0 2px #5a7be0, 0 5px 0 #47321f2e, 0 9px 16px #47321f26;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #5a7be0, 0 5px 0 #47321f2e, 0 9px 16px #47321f26;
   color: var(--sticker-ink);
   font-size: 19px;
   letter-spacing: 0.04em;
@@ -1934,21 +1934,21 @@
 .battle-popup.is-assist,
 .battle-popup-assist {
   background: #c7f0e8;
-  color: #47321f;
+  color: var(--ink-soft, #47321f);
   font-size: 19px;
   letter-spacing: 0.04em;
 }
 .battle-popup.is-steady,
 .battle-popup-steady {
   background: #ffe484;
-  color: #47321f;
+  color: var(--ink-soft, #47321f);
   font-size: 19px;
   letter-spacing: 0.04em;
 }
 .battle-popup.is-peek,
 .battle-popup-peek {
   background: #ede0ff;
-  color: #47321f;
+  color: var(--ink-soft, #47321f);
   font-size: 19px;
   letter-spacing: 0.04em;
 }
@@ -2009,8 +2009,8 @@
   box-sizing: border-box;
   padding: 5px 9px 6px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px 22px 18px 21px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px 22px 18px 21px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -2037,10 +2037,10 @@
   width: 18px;
   height: 18px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-rim);
-  color: #322014;
+  color: var(--ink-soft, #322014);
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
@@ -2065,10 +2065,10 @@
 }
 .battle-echo-phase {
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #ffe58f;
-  color: #322014;
+  color: var(--ink-soft, #322014);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -2083,8 +2083,8 @@
   width: 100%;
   height: 4px;
   overflow: hidden;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-border);
 }
 .battle-echo-time-fill {
@@ -2113,10 +2113,10 @@
   box-sizing: border-box;
   padding: 0 6px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 13px 15px 12px 14px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px 15px 12px 14px);
   box-shadow: 0 3px 0 var(--sticker-ink);
-  color: #322014;
+  color: var(--ink-soft, #322014);
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -2245,8 +2245,8 @@
   box-sizing: border-box;
   padding: 5px 12px 6px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 24px 28px 26px 22px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 24px 28px 26px 22px);
   background: var(--sticker-paper);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -2313,7 +2313,7 @@
   width: 64px;
   height: 64px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: radial-gradient(circle at 31% 27%, #fffdf7 0 8%, #e2f2f8 9% 100%);
   box-shadow: var(--sticker-shadow);
@@ -2325,7 +2325,7 @@
 .battle-windup-icon .battle-icon { display: block; width: 100%; height: 100%; }
 .battle-windup-bubble.is-popped {
   border-color: transparent;
-  outline: 2px dashed var(--sticker-taupe);
+  outline: 2px dashed var(--stitch, var(--sticker-taupe));
   background: transparent;
   box-shadow: none;
   animation: battle-windup-pop 240ms ease-out;
@@ -2360,8 +2360,8 @@
   width: min(440px, 84vw);
   padding: 10px 13px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 18px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 18px);
   background: #fbf6e8;
   box-shadow: var(--sticker-shadow), inset 0 0 0 1.5px var(--sticker-border);
   color: var(--sticker-ink);
@@ -2371,7 +2371,7 @@
 }
 .battle-peek-card:focus,
 .battle-peek-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
 }
 @media (min-width: 1180px) and (min-height: 600px) {
   .battle-peek-card {
@@ -2416,8 +2416,8 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   color: var(--sticker-ink);
   font-size: 11.5px;
   font-weight: 800;
@@ -2443,10 +2443,10 @@
   align-items: center;
   box-sizing: border-box;
   overflow: hidden;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
-  box-shadow: 0 2px 0 #47321f22;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f22;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -2461,7 +2461,7 @@
   box-sizing: border-box;
   padding: 0 4px;
   border: 0;
-  background: #f2e8cf;
+  background: var(--card, #f2e8cf);
   color: var(--sticker-ink);
   font: inherit;
   font-size: 17px;
@@ -2476,10 +2476,10 @@
   transition: transform 90ms ease-out, background-color 90ms ease-out;
 }
 .battle-peek-step:first-child {
-  border-right: 1.5px solid var(--sticker-ink);
+  border-right: 1.5px solid var(--edge, var(--sticker-ink));
 }
 .battle-peek-step:last-child {
-  border-left: 1.5px solid var(--sticker-ink);
+  border-left: 1.5px solid var(--edge, var(--sticker-ink));
 }
 .battle-peek-step:active {
   background: #f6e4a8;
@@ -2514,7 +2514,7 @@
   height: 34px;
   box-sizing: border-box;
   padding: 0;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-rim);
   color: var(--sticker-ink);
@@ -2535,7 +2535,7 @@
   }
 }
 .battle-peek-close:focus-visible {
-  outline: 3px solid var(--sticker-ink);
+  outline: 3px solid var(--edge, var(--sticker-ink));
   outline-offset: 2px;
 }
 .battle-peek-meta {
@@ -2568,8 +2568,8 @@
 }
 .battle-peek-status-text {
   padding: 2px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 10px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 10px);
   background: #fdeee4;
   color: var(--sticker-ink);
   font-size: 12px;
@@ -2581,9 +2581,9 @@
 }
 .battle-peek-odds-text {
   padding: 2px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #ecf8de 0%, #fbf1c9 100%);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 10px);
+  background: linear-gradient(180deg, #ecf8de var(--blend, 0%), #fbf1c9 100%);
   color: var(--sticker-ink);
   font-size: 12px;
   font-weight: 800;
@@ -2618,8 +2618,8 @@
 }
 .battle-peek-tip {
   padding: 6px 10px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 10px;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 10px);
   background: #f5eedc;
   color: var(--sticker-ink);
   font-size: 12px;
@@ -2634,7 +2634,7 @@
     gap: 4px;
     padding: 7px 10px;
     border-width: 4px;
-    border-radius: 15px;
+    border-radius: var(--corner, 15px);
   }
   .battle-peek-name {
     font-size: 14px;
@@ -2745,8 +2745,8 @@
   min-height: 44px;
   padding: 6px 10px 7px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 14px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
   background: #fbf6e8;
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -2796,8 +2796,8 @@
 .battle-foe-soothed {
   flex: 0 0 auto;
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #a2ce8f;
   color: var(--sticker-ink);
   font-size: 10px;
@@ -2810,8 +2810,8 @@
   width: 100%;
   height: 12px;
   overflow: hidden;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 7px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 7px);
   background: var(--sticker-border);
 }
 .battle-foe-fill {
@@ -2829,8 +2829,8 @@
   margin-top: 2px;
   padding: 2px 7px 2px 4px;
   border: 2px solid var(--sticker-rim);
-  outline: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #fff3c8;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -2867,8 +2867,8 @@
   max-width: min(360px, calc(100vw - 560px));
   padding: 4px 12px 5px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 16px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 16px);
   background: #fbf6e8;
   box-shadow: 0 4px 0 var(--phase2-accent, #6f44a8), var(--sticker-shadow);
   color: var(--sticker-ink);
@@ -2885,8 +2885,8 @@
 }
 .battle-phase2-crest {
   padding: 1px 9px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--phase2-accent, #6f44a8);
   color: #fffdf7;
   font-size: 11px;
@@ -2975,8 +2975,8 @@
   align-self: flex-start;
   margin-top: 1px;
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #ffe27a;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -3079,8 +3079,8 @@
   gap: 8px;
   padding: 10px 14px 12px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 22px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 22px);
   background: #fbf6e8f0;
   box-shadow: var(--sticker-shadow);
   font-family: var(--sticker-font);
@@ -3094,8 +3094,8 @@
 }
 .battle-which-one-phase {
   padding: 2px 10px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #ffe58f;
   color: var(--sticker-ink);
   font-size: 12px;
@@ -3110,8 +3110,8 @@
   flex: 1 1 auto;
   height: 7px;
   overflow: hidden;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-border);
 }
 .battle-which-one-time-fill {
@@ -3143,7 +3143,7 @@
   min-height: 64px;
   padding: 0;
   border: 3px solid transparent;
-  border-radius: 18px;
+  border-radius: var(--corner, 18px);
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
@@ -3157,7 +3157,7 @@
 }
 .battle-which-one-cup.is-cursor {
   border-color: var(--sticker-rim);
-  outline: 2.5px solid var(--sticker-ink);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
   background: #fff4c488;
   box-shadow: 0 0 0 4px #f5b82e99, 0 6px 12px #47321f28;
   transform: translate(-50%, -54%) scale(1.06);
@@ -3178,8 +3178,8 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 1px 7px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #fbf6e8;
   color: var(--sticker-ink);
   font-size: 11px;
@@ -3198,9 +3198,9 @@
   gap: 8px;
   padding: 10px 14px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 22px;
-  background: #fbf6e8f2;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 22px);
+  background: var(--card, #fbf6e8f2);
   box-shadow: var(--sticker-shadow);
   font-family: var(--sticker-font);
   pointer-events: auto;
@@ -3214,7 +3214,7 @@
   width: 14px;
   height: 14px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-rim);
 }
@@ -3237,9 +3237,9 @@
   min-height: 48px;
   padding: 2px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 16px;
-  background: #f4ecda;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 16px);
+  background: var(--card, #f4ecda);
   box-shadow: 0 3px 0 var(--sticker-ink);
   color: var(--sticker-ink);
   cursor: pointer;
@@ -3276,8 +3276,8 @@
   right: -5px;
   bottom: -5px;
   padding: 1px 5px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 6px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 6px);
   background: #fbf6e8;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -3305,8 +3305,8 @@
   gap: 8px;
   padding: 4px 10px;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #fbf6e8;
   box-shadow: var(--sticker-shadow);
   white-space: nowrap;
@@ -3319,7 +3319,7 @@
 .battle-spin-snag-bead {
   width: 10px;
   height: 10px;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-rim);
 }
@@ -3328,8 +3328,8 @@
 }
 .battle-spin-snag-phase {
   padding: 1px 7px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #ffe58f;
   color: var(--sticker-ink);
   font-size: 11px;
@@ -3343,8 +3343,8 @@
   width: 44px;
   height: 6px;
   overflow: hidden;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-border);
 }
 .battle-spin-snag-time-fill {
@@ -3361,7 +3361,7 @@
   height: 100%;
   box-sizing: border-box;
   border: 5px solid var(--sticker-rim);
-  outline: 2.5px solid var(--sticker-ink);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: radial-gradient(circle, #fffdf7e8 0%, #fdeaf3e6 70%, #f8d8e8e6 100%);
   box-shadow: var(--sticker-shadow);
@@ -3407,7 +3407,7 @@
   height: 44px;
   box-sizing: border-box;
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: #fbf6e8;
   box-shadow: 0 3px 0 var(--sticker-ink);
@@ -3451,7 +3451,7 @@
   min-height: 68px;
   padding: 0 12px;
   border: 4px solid var(--sticker-rim);
-  outline: 2.5px solid var(--sticker-ink);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: #ffe27a;
   box-shadow: 0 4px 0 var(--sticker-ink), 0 0 14px #f5b82e88;

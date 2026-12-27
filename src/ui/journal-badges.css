@@ -14,12 +14,12 @@
   min-width: 44px;
   padding: 3px 12px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf4 0%, #dff3d8 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #dff3d8 100%);
   box-shadow:
-    inset 0 0 0 1.5px #fffdf7,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font: 900 11.5px/1.2 var(--sticker-font);
   white-space: nowrap;
@@ -41,12 +41,12 @@
   margin: 12px 0 4px;
   padding: 7px 11px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fffdf4 0%, #e1f3da 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #e1f3da 100%);
   box-shadow:
-    inset 0 0 0 2px #fffdf7,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 2px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -89,8 +89,8 @@
 
 .journal-pins-banner-pp {
   padding: 2px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -102,9 +102,9 @@
 
 .journal-pins-banner-cta {
   padding: 2px 9px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -119,7 +119,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--corner, 16px);
   background: rgb(71 50 31 / 0.36);
 }
 
@@ -135,9 +135,9 @@
   box-sizing: border-box;
   padding: 7px 11px 8px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f6eed8 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f6eed8 100%);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
@@ -148,7 +148,7 @@
 
 .journal-pins-card:focus,
 .journal-pins-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
 }
 
 .journal-pins-head,
@@ -212,10 +212,10 @@
   align-items: center;
   gap: 6px;
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
-  box-shadow: 0 1px 0 #47321f22;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -234,9 +234,9 @@
   width: 7px;
   height: 7px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
-  background: #fffdf4;
+  background: var(--card, #fffdf4);
 }
 
 .journal-pins-pp-dot.is-used {
@@ -248,8 +248,8 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -273,7 +273,7 @@
   box-sizing: border-box;
   margin: 2px 2px 2px 0;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   color: var(--sticker-ink);
@@ -302,9 +302,9 @@
   min-height: 0;
   box-sizing: border-box;
   padding: 7px 8px;
-  border: 1.5px solid #47321f33;
-  border-radius: 14px;
-  background: #fffaf0;
+  border: 1.5px solid var(--edge, #47321f33);
+  border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf0);
 }
 
 .journal-pins-equipped-col {
@@ -331,7 +331,7 @@
 
 .journal-pins-album-head {
   padding-bottom: 5px;
-  border-bottom: 1.5px dashed #47321f44;
+  border-bottom: 1.5px dashed var(--stitch, #47321f44);
 }
 
 .journal-pins-col-title {
@@ -363,11 +363,11 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 4px 8px;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left-width: 4px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffdf7 0%, #f7f0da 100%);
-  box-shadow: 0 1px 0 #47321f22;
+  border-radius: var(--corner, 12px);
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #f7f0da 100%);
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -415,8 +415,8 @@
 .journal-pin-chip-pp {
   flex: 0 0 auto;
   padding: 1px 6px;
-  border: 1px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
   font-size: 10px;
   font-weight: 900;
@@ -434,8 +434,8 @@
 .journal-pins-empty {
   margin: 2px 0;
   padding: 10px 8px;
-  border: 1.5px dashed #47321f55;
-  border-radius: 10px;
+  border: 1.5px dashed var(--stitch, #47321f55);
+  border-radius: var(--corner, 10px);
   background: #f7f0de;
   color: var(--sticker-ink);
   font-size: 11px;
@@ -448,7 +448,7 @@
   padding-top: 6px;
   padding-bottom: 2px;
   flex: 0 0 auto;
-  border-top: 1.5px dashed #47321f44;
+  border-top: 1.5px dashed var(--stitch, #47321f44);
 }
 
 .journal-pins-effects-title {
@@ -484,8 +484,8 @@
   min-width: 44px;
   padding: 4px 10px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--sticker-paper);
   color: var(--sticker-ink);
   font: 800 11px/1.1 var(--sticker-font);
@@ -500,7 +500,7 @@
 
 .journal-pins-filter.is-active {
   background: #cfe8c4;
-  box-shadow: inset 0 0 0 1.5px #fffdf7;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7;
 }
 
 .journal-pins-list {
@@ -523,25 +523,25 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 6px 8px;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-left-width: 4px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #fffdf7 0%, #fbf3dc 100%);
-  box-shadow: 0 1px 0 #47321f22;
+  border-radius: var(--corner, 13px);
+  background: linear-gradient(180deg, #fffdf7 var(--blend, 0%), #fbf3dc 100%);
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
 }
 
 .journal-pin-card.is-equipped {
-  background: linear-gradient(180deg, #f9fff4 0%, #e1f3da 100%);
+  background: linear-gradient(180deg, #f9fff4 var(--blend, 0%), #e1f3da 100%);
 }
 
 .journal-pin-card.is-shop {
-  background: linear-gradient(180deg, #fffdf6 0%, #fdf2cf 100%);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #fdf2cf 100%);
 }
 
 .journal-pin-card.is-locked {
   border-style: dashed;
   border-left-style: solid;
-  background: #f4ecda;
+  background: var(--card, #f4ecda);
 }
 
 .journal-pin-icon {
@@ -551,15 +551,15 @@
   width: 48px;
   height: 48px;
   box-sizing: border-box;
-  border: 1.5px solid #47321f33;
-  border-radius: 11px;
-  background: #fffaf2;
+  border: 1.5px solid var(--edge, #47321f33);
+  border-radius: var(--corner, 11px);
+  background: var(--card, #fffaf2);
 }
 
 .journal-pin-card.is-locked .journal-pin-icon {
   border-style: dashed;
   border-color: #47321f66;
-  background: #efe5cf;
+  background: var(--card, #efe5cf);
 }
 
 .journal-pin-art {
@@ -602,8 +602,8 @@
 
 .journal-pin-pp {
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
   color: var(--sticker-ink);
   font-size: 10px;
@@ -639,8 +639,8 @@
   min-height: 44px;
   box-sizing: border-box;
   padding: 4px 10px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 12px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
   color: var(--sticker-ink);
   font: 900 11.5px/1.15 var(--sticker-font);
   white-space: nowrap;
@@ -652,20 +652,20 @@
 }
 
 .journal-pin-action.is-equip {
-  background: #fffdf4;
-  box-shadow: 0 2px 0 #47321f33;
+  background: var(--card, #fffdf4);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f33;
   cursor: pointer;
 }
 
 .journal-pin-action.is-equipped {
   background: #bfe3b4;
-  box-shadow: 0 2px 0 #47321f33;
+  box-shadow: 0 var(--lift, 2px) 0 #47321f33;
   cursor: pointer;
 }
 
 .journal-pin-action.is-buy {
-  background: linear-gradient(180deg, #fff3b5 0%, #f6cf4f 100%);
-  box-shadow: 0 2px 0 #47321f33;
+  background: linear-gradient(180deg, #fff3b5 var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f33;
   cursor: pointer;
 }
 
@@ -678,7 +678,7 @@
 
 .journal-pin-action.is-locked {
   border-style: dashed;
-  background: #efe5cf;
+  background: var(--card, #efe5cf);
   min-width: 58px;
 }
 

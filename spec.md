@@ -176,7 +176,8 @@ felted: plain materials take the wool light, walls, floors and rugs are knitted
 at a fixed stitch size, and fibres grow on everything solid (`wool/fleece.js`).
 Townsfolk, human critters, Fae and Maddie are dolls (`wool/cast.js`,
 `wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
-pompoms, and every species keeps its own model with no fallback.
+pompoms, and every species keeps its own model with no fallback. Everyone named in
+an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches their 2D art.
 
 **Every way out stands for where it goes.** `wool/exit-plan.js` decides it for each
 trigger from the destination, with no fallback, and `wool/exits.js` sews it. Outdoors a
@@ -5374,9 +5375,17 @@ trunks keep its two exits.
 ### 7.1 Sticker UI layout
 - **The 3D game's paper-pop interface** (owner, 2026-12-27). At `/`,
   `src/view3d/pop.css` restyles speech, answers, prompts, passing remarks, the
-  next-stop tab, the battle display and the thumb buttons as bold cut paper.
-  `classic.html` keeps the stickers described in the rest of this section, and
-  so do the 3D game's journal, shops, toasts and arcade until they are converted.
+  next-stop tab, the battle display and the thumb buttons as bold cut paper, and
+  `src/view3d/pop-menus.css` does the same for every menu, notice, card and the title.
+  `classic.html` keeps the stickers described in the rest of this section: shared
+  `src/ui` styles read tokens whose fallbacks are the sticker values.
+  - Menus are designed at 900x480 and grow with the window by `--menu-scale`
+    (1 to 2.8, phones stay at 1). Lists that scroll fade out at the foot.
+  - The journal is a plum cover with two cream sheets; albums fill the whole book
+    and sound lives on the options page only.
+  - While someone talks, Fae's doll stands at least 1.25 m away where furniture
+    allows, and the speaker half turns to the camera (`src/view3d/step-back.ts`).
+    Positions in the core don't change.
   - A line of dialogue is a balloon beside its speaker, with a tail that follows
     their head. `src/view3d/speaker.ts` finds the speaker (a person, companion,
     critter, or the sign being read) and `src/view3d/balloon-layout.ts`, which is

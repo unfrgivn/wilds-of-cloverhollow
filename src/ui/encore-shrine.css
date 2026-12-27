@@ -40,9 +40,9 @@
   box-sizing: border-box;
   padding: 14px 16px 14px;
   border: 6px solid var(--sticker-rim);
-  border-radius: 24px 26px 22px 25px;
-  outline: 2.5px solid var(--sticker-ink);
-  background: linear-gradient(180deg, #fcf7ea 0%, #f6ebd1 100%);
+  border-radius: var(--corner, 24px 26px 22px 25px);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
+  background: linear-gradient(180deg, #fcf7ea var(--blend, 0%), #f6ebd1 100%);
   box-shadow:
     0 12px 0 #47321f1c,
     0 18px 36px #47321f2b,
@@ -56,8 +56,8 @@
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 17px 19px 15px 18px;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 17px 19px 15px 18px);
   opacity: 0.22;
   pointer-events: none;
 }
@@ -109,10 +109,10 @@
   align-items: center;
   gap: 4px;
   padding: 3px 10px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f8e6b4 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf7;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f8e6b4 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf7;
   font-size: 12px;
   font-weight: 900;
   line-height: 1.2;
@@ -120,7 +120,7 @@
 }
 
 .encore-stat-pill.is-stars {
-  background: linear-gradient(180deg, #fffdf6 0%, #eae3fa 100%);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #eae3fa 100%);
 }
 
 .encore-close {
@@ -132,10 +132,10 @@
   min-height: 44px;
   padding: 0;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
-  background: linear-gradient(180deg, #fffdf6 0%, #f3e4c3 100%);
-  box-shadow: 0 2px 0 #47321f29;
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #f3e4c3 100%);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f29;
   color: var(--sticker-ink);
   font: 900 22px/1 var(--sticker-font);
   cursor: pointer;
@@ -183,12 +183,12 @@
   justify-content: space-between;
   gap: 6px;
   padding: 6px 9px;
-  border: 2px dashed var(--sticker-ink);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fffdf6 0%, #f5e8c8 100%);
+  border: 2px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #f5e8c8 100%);
   font-size: 11px;
   font-weight: 900;
-  color: #5b4128;
+  color: var(--ink-soft, #5b4128);
 }
 
 @media (min-height: 521px) and (min-width: 901px) {
@@ -223,9 +223,9 @@ button.encore-shelf-pip {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  border-radius: 999px;
-  border: 1.5px dashed #8c6e4e;
-  background: #fbf3de;
+  border-radius: var(--corner, 999px);
+  border: 1.5px dashed var(--stitch, #8c6e4e);
+  background: var(--card, #fbf3de);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -290,11 +290,11 @@ button.encore-shelf-pip:active {
   min-height: 82px;
   padding: 8px 8px;
   box-sizing: border-box;
-  border: 2.5px solid var(--sticker-ink);
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fffef8 0%, #f8eed4 100%);
+  border: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 16px);
+  background: linear-gradient(180deg, #fffef8 var(--blend, 0%), #f8eed4 100%);
   box-shadow:
-    inset 0 0 0 2px #fffdf8,
+    inset 0 0 0 var(--inlay, 2px) #fffdf8,
     0 3px 0 #47321f24;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
@@ -314,30 +314,30 @@ button.encore-shelf-pip:active {
 }
 
 .encore-boss-card.is-won:not(.is-selected) {
-  background: linear-gradient(180deg, #fffdf3 0%, #f9eac0 100%);
+  background: linear-gradient(180deg, #fffdf3 var(--blend, 0%), #f9eac0 100%);
 }
 
 .encore-boss-card.is-selected {
   border-color: #6b4b28;
-  background: linear-gradient(180deg, #fffbe4 0%, #f9e49e 100%);
+  background: linear-gradient(180deg, #fffbe4 var(--blend, 0%), #f9e49e 100%);
   box-shadow:
-    inset 0 0 0 2px #fffdf7,
+    inset 0 0 0 var(--inlay, 2px) #fffdf7,
     0 0 0 2.5px #d99d29,
     0 3px 0 #47321f2e;
 }
 
 .encore-boss-card.is-locked {
-  background: linear-gradient(180deg, #f3ebda 0%, #e8dec8 100%);
+  background: linear-gradient(180deg, #f3ebda var(--blend, 0%), #e8dec8 100%);
   border-style: dashed;
   color: #775d45;
 }
 
 .encore-boss-card.is-finale:not(.is-locked) {
-  background: linear-gradient(180deg, #faf4ff 0%, #ebe0fa 100%);
+  background: linear-gradient(180deg, #faf4ff var(--blend, 0%), #ebe0fa 100%);
 }
 
 .encore-boss-card.is-finale.is-selected {
-  background: linear-gradient(180deg, #fff9df 0%, #eed9fb 100%);
+  background: linear-gradient(180deg, #fff9df var(--blend, 0%), #eed9fb 100%);
 }
 
 .encore-boss-medallion-wrap {
@@ -364,13 +364,13 @@ button.encore-shelf-pip:active {
   width: 40px;
   height: 40px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink, #47321f);
+  border: 2px solid var(--edge, var(--sticker-ink, #47321f));
   border-radius: 50%;
   background-color: #fff6d9;
   box-shadow:
-    inset 0 0 0 1.5px #fffaf0,
+    inset 0 0 0 var(--inlay, 1.5px) #fffaf0,
     0 0 0 1px #e5b74a88,
-    0 1.5px 0 #47321f33;
+    0 var(--lift, 1.5px) 0 #47321f33;
   pointer-events: none;
 }
 
@@ -379,8 +379,8 @@ button.encore-shelf-pip:active {
   border-color: #47321f99;
   background-color: #f4e7d4;
   box-shadow:
-    inset 0 0 0 1.5px #fffaf0,
-    0 1.5px 0 #47321f26;
+    inset 0 0 0 var(--inlay, 1.5px) #fffaf0,
+    0 var(--lift, 1.5px) 0 #47321f26;
 }
 
 .encore-boss-corner-badge {
@@ -409,8 +409,8 @@ button.encore-shelf-pip:active {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border: 2px dashed #8a7054;
-  border-radius: 999px;
+  border: 2px dashed var(--stitch, #8a7054);
+  border-radius: var(--corner, 999px);
   background: #f9f3e4;
   font-size: 20px;
   font-weight: 900;
@@ -458,10 +458,10 @@ button.encore-shelf-pip:active {
   overflow-y: auto;
   padding: 10px 12px;
   box-sizing: border-box;
-  border: 2.5px solid var(--sticker-ink);
-  border-radius: 18px;
-  background: linear-gradient(180deg, #fffdf6 0%, #f7edd4 100%);
-  box-shadow: inset 0 0 0 2px #fffdf8;
+  border: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 18px);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #f7edd4 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf8;
 }
 
 .encore-spotlight {
@@ -477,8 +477,8 @@ button.encore-shelf-pip:active {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 16px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 16px);
   background: radial-gradient(circle at 50% 42%, #fffef8 0%, #f3e5c3 100%);
 }
 
@@ -522,8 +522,8 @@ button.encore-shelf-pip:active {
   align-items: center;
   gap: 8px;
   padding: 6px 9px;
-  border: 2px dashed var(--sticker-ink);
-  border-radius: 12px;
+  border: 2px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
   background: #fbf4e1;
   font-size: 12px;
   font-weight: 800;
@@ -537,7 +537,7 @@ button.encore-shelf-pip:active {
 .encore-trophy-strip.is-earned {
   border-style: solid;
   border-color: #c78b1d;
-  background: linear-gradient(180deg, #fff9d6 0%, #f8e196 100%);
+  background: linear-gradient(180deg, #fff9d6 var(--blend, 0%), #f8e196 100%);
 }
 
 .encore-trophy-mini {
@@ -576,10 +576,10 @@ button.encore-shelf-pip:active {
   min-height: 44px;
   padding: 6px 10px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: #fffdf6;
-  box-shadow: 0 2px 0 #47321f1f;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: var(--card, #fffdf6);
+  box-shadow: 0 var(--lift, 2px) 0 #47321f1f;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -592,10 +592,10 @@ button.encore-shelf-pip:active {
 }
 
 .encore-mod-pill.is-active {
-  background: linear-gradient(180deg, #fff6c9 0%, #f7da78 100%);
+  background: linear-gradient(180deg, #fff6c9 var(--blend, 0%), #f7da78 100%);
   box-shadow:
-    inset 0 0 0 1.5px #fffdf5,
-    0 2px 0 #47321f2b;
+    inset 0 0 0 var(--inlay, 1.5px) #fffdf5,
+    0 var(--lift, 2px) 0 #47321f2b;
 }
 
 .encore-mod-check {
@@ -605,9 +605,9 @@ button.encore-shelf-pip:active {
   justify-content: center;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fbf3de;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fbf3de);
 }
 
 .encore-mod-pill.is-active .encore-mod-check {
@@ -668,7 +668,7 @@ button.encore-shelf-pip:active {
   gap: 8px;
   font-size: 12px;
   font-weight: 900;
-  color: #5b4128;
+  color: var(--ink-soft, #5b4128);
 }
 
 .encore-launch {
@@ -676,11 +676,11 @@ button.encore-shelf-pip:active {
   min-height: 48px;
   padding: 10px 14px;
   box-sizing: border-box;
-  border: 2.5px solid var(--sticker-ink);
-  border-radius: 15px;
-  background: linear-gradient(180deg, #bce6a0 0%, #86c169 100%);
+  border: 2.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 15px);
+  background: linear-gradient(180deg, #bce6a0 var(--blend, 0%), #86c169 100%);
   box-shadow:
-    inset 0 0 0 2px #eefbe4,
+    inset 0 0 0 var(--inlay, 2px) #eefbe4,
     0 3px 0 #47321f33;
   color: var(--sticker-ink);
   font: 900 15px/1.15 var(--sticker-font);
@@ -704,7 +704,7 @@ button.encore-shelf-pip:active {
 }
 
 .encore-launch:disabled {
-  background: linear-gradient(180deg, #e7decb 0%, #d8ccb4 100%);
+  background: linear-gradient(180deg, #e7decb var(--blend, 0%), #d8ccb4 100%);
   box-shadow: none;
   color: #7b634b;
   cursor: not-allowed;
@@ -740,9 +740,9 @@ button.encore-shelf-pip:focus-visible {
   gap: 6px;
   padding: 4px 12px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
-  background: linear-gradient(180deg, #fff9de 0%, #f6df8d 100%);
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  background: linear-gradient(180deg, #fff9de var(--blend, 0%), #f6df8d 100%);
   box-shadow: 0 3px 0 #47321f26;
   color: var(--sticker-ink);
   font: 900 11.5px/1.2 var(--sticker-font);
@@ -763,7 +763,7 @@ button.encore-shelf-pip:focus-visible {
     gap: 5px;
     padding: 7px 10px;
     border-width: 4px;
-    border-radius: 18px;
+    border-radius: var(--corner, 18px);
   }
 
   .encore-trophy-icon {
@@ -792,7 +792,7 @@ button.encore-shelf-pip:focus-visible {
   .encore-shelf-bar {
     padding: 4px 8px;
     font-size: 10px;
-    border-radius: 10px;
+    border-radius: var(--corner, 10px);
   }
 
   button.encore-shelf-pip {
@@ -808,7 +808,7 @@ button.encore-shelf-pip:focus-visible {
   .encore-boss-card {
     min-height: 62px;
     padding: 5px 6px;
-    border-radius: 11px;
+    border-radius: var(--corner, 11px);
     gap: 6px;
   }
 
@@ -849,7 +849,7 @@ button.encore-shelf-pip:focus-visible {
   .encore-detail-pane {
     padding: 7px 9px;
     gap: 5px;
-    border-radius: 14px;
+    border-radius: var(--corner, 14px);
     overflow-y: hidden;
   }
 
@@ -860,7 +860,7 @@ button.encore-shelf-pip:focus-visible {
   .encore-spotlight-art {
     width: 44px;
     height: 44px;
-    border-radius: 11px;
+    border-radius: var(--corner, 11px);
   }
 
   .encore-spotlight-sprite {
@@ -913,7 +913,7 @@ button.encore-shelf-pip:focus-visible {
     gap: 2px;
     min-height: 48px;
     padding: 4px 5px;
-    border-radius: 11px;
+    border-radius: var(--corner, 11px);
     text-align: center;
   }
 
@@ -956,7 +956,7 @@ button.encore-shelf-pip:focus-visible {
   .encore-launch {
     min-height: 44px;
     padding: 7px 10px;
-    border-radius: 12px;
+    border-radius: var(--corner, 12px);
     font-size: 13px;
   }
 

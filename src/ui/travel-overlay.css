@@ -54,9 +54,9 @@
   max-width: 100%;
   padding: 14px 14px 12px;
   border: 6px solid var(--sticker-rim);
-  border-radius: 22px 24px 20px 23px;
-  outline: 2.5px solid var(--sticker-ink);
-  background: linear-gradient(180deg, #fcf7ea 0%, var(--sticker-paper) 100%);
+  border-radius: var(--corner, 22px 24px 20px 23px);
+  outline: 2.5px solid var(--edge, var(--sticker-ink));
+  background: linear-gradient(180deg, #fcf7ea var(--blend, 0%), var(--sticker-paper) 100%);
   box-shadow:
     0 12px 0 #47321f1c,
     0 18px 34px #47321f26,
@@ -69,8 +69,8 @@
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 14px 16px 13px 15px;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 14px 16px 13px 15px);
   opacity: 0.24;
   pointer-events: none;
 }
@@ -81,10 +81,10 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 13px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 13px);
   background: #f2e5c6;
-  box-shadow: inset 0 0 0 2px #fffdf788;
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf788;
 }
 
 .travel-art {
@@ -198,9 +198,9 @@
   max-width: calc(50% - 14px);
   padding: 4px 11px 4px 7px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
-  background: #fbf6e8f2;
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  background: var(--card, #fbf6e8f2);
   box-shadow: 0 3px 0 #47321f26;
   color: var(--sticker-ink);
   font-size: 12.5px;
@@ -259,8 +259,8 @@
   gap: 7px;
   padding: 5px 12px 5px 9px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   background: var(--travel-accent, #e8c468);
   box-shadow: 0 3px 0 #47321f26;
   color: var(--sticker-ink);
@@ -287,9 +287,9 @@
   align-items: center;
   padding: 4px 6px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
-  background: #fbf6e8f2;
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  background: var(--card, #fbf6e8f2);
   box-shadow: 0 3px 0 #47321f26;
   box-sizing: border-box;
   pointer-events: none;
@@ -374,8 +374,8 @@
   min-height: 36px;
   padding: 6px 14px;
   border: 3px solid var(--sticker-rim);
-  border-radius: 999px;
-  outline: 2px solid var(--sticker-ink);
+  border-radius: var(--corner, 999px);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   background: #fff9ec;
   box-shadow: 0 3px 0 #47321f22;
   color: var(--sticker-ink);
@@ -391,14 +391,14 @@
 @media (hover: hover) and (pointer: fine) {
   .travel-skip-btn:hover {
     background: var(--travel-accent, #e8c468);
-    outline: 2px solid var(--sticker-ink);
+    outline: 2px solid var(--edge, var(--sticker-ink));
     outline-offset: 1px;
   }
 }
 
 .travel-skip-btn:focus-visible {
   background: var(--travel-accent, #e8c468);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   outline-offset: 1px;
 }
 
@@ -442,7 +442,7 @@
   justify-content: center;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-rim);
 }
@@ -478,7 +478,7 @@
 .travel-track-line {
   width: 100%;
   height: 0;
-  border-top: 2.5px dashed #7f654d66;
+  border-top: 2.5px dashed var(--stitch, #7f654d66);
 }
 
 .travel-track-fill {
@@ -487,9 +487,9 @@
   left: 0;
   width: 0%;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   background: var(--travel-accent, #e8c468);
-  box-shadow: inset 0 0 0 1px #47321f77;
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #47321f77;
   transform: translateY(-50%);
   will-change: width;
 }
@@ -505,10 +505,10 @@
   height: 22px;
   padding: 2px 3px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: var(--travel-accent, #e8c468);
-  box-shadow: 0 2px 0 #47321f28;
+  box-shadow: 0 var(--lift, 2px) 0 #47321f28;
   transform: translate(-50%, calc(-50% + var(--travel-bob-y, 0px)))
     rotate(var(--travel-tilt, 0deg));
   will-change: left, transform;
@@ -543,17 +543,17 @@
     );
     padding: 8px 10px 8px;
     border-width: 4px;
-    border-radius: 16px 18px 15px 17px;
+    border-radius: var(--corner, 16px 18px 15px 17px);
   }
 
   .travel-card::after {
     inset: 4px;
-    border-radius: 10px 12px 10px 11px;
+    border-radius: var(--corner, 10px 12px 10px 11px);
   }
 
   .travel-art-wrap {
     max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 144px);
-    border-radius: 10px;
+    border-radius: var(--corner, 10px);
   }
 
   .travel-badge {

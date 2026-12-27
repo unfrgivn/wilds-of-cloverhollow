@@ -10,10 +10,10 @@
   gap: 4px 8px;
   padding: 5px 9px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 12px;
-  background: linear-gradient(180deg, #ecf8de 0%, #fbf1c9 100%);
-  box-shadow: inset 0 0 0 1.5px #fffdf8;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
+  background: linear-gradient(180deg, #ecf8de var(--blend, 0%), #fbf1c9 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffdf8;
   color: var(--sticker-ink);
   user-select: none;
   -webkit-user-select: none;
@@ -21,7 +21,7 @@
   transition: background 110ms ease-out;
 }
 .encore-odds-strip[data-brisk="on"] {
-  background: linear-gradient(180deg, #fef4d8 0%, #f9dfba 100%);
+  background: linear-gradient(180deg, #fef4d8 var(--blend, 0%), #f9dfba 100%);
 }
 .encore-odds-strip:focus-visible,
 .encore-mod-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
@@ -41,9 +41,9 @@
 .encore-odds-rules { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .encore-odds-rule {
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffdf6;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffdf6);
   font-size: 10px;
   font-weight: 800;
   line-height: 1.2;
@@ -72,8 +72,8 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   font-size: 9.8px;
   font-weight: 800;
   line-height: 1.2;
@@ -83,10 +83,10 @@
 }
 .encore-tactic-chip.is-feeling { background: #f2f8ff; border-color: #54749c; color: #283f5e; }
 .encore-tactic-chip.is-feeling.is-boosted {
-  background: linear-gradient(180deg, #f3fbd8 0%, #e6f7d4 100%);
+  background: linear-gradient(180deg, #f3fbd8 var(--blend, 0%), #e6f7d4 100%);
   border-color: #5c9148;
   color: #2d4c20;
-  box-shadow: 0 0 0 1px #e7c24b, inset 0 0 0 1px #fffdf5;
+  box-shadow: 0 0 0 1px #e7c24b, inset 0 0 0 var(--inlay, 1px) #fffdf5;
 }
 .encore-tactic-chip.is-treat { background: #fff1f5; border-color: #b45d78; color: #5b2638; }
 .encore-tactic-chip.is-treat.is-blocked {
@@ -111,11 +111,11 @@
   height: 17px;
   padding: 0 3px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 5px;
-  background: #fffdf6;
-  box-shadow: 0 1px 0 #47321f33;
-  color: #3a2314;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 5px);
+  background: var(--card, #fffdf6);
+  box-shadow: 0 var(--lift, 1px) 0 #47321f33;
+  color: var(--ink-soft, #3a2314);
   font-size: 10px;
   font-weight: 900;
   line-height: 1;
@@ -130,7 +130,7 @@
   .encore-trophy-strip { padding: 2px 6px; font-size: 9.8px; }
   .encore-modifiers { gap: 2px; }
   .encore-mod-pill { min-height: 44px; padding: 3px 4px; }
-  .encore-odds-strip { padding: 2px 6px; gap: 2px 5px; border-radius: 10px; }
+  .encore-odds-strip { padding: 2px 6px; gap: 2px 5px; border-radius: var(--corner, 10px); }
   .encore-odds-label,
   .encore-tactics-label { font-size: 8.4px; }
   .encore-odds-value { font-size: 9.8px; line-height: 1.12; }
@@ -141,7 +141,7 @@
   .encore-tactic-chip { padding: 0.5px 4px; font-size: 8.2px; line-height: 1.12; }
   .encore-launch-box { gap: 2px; }
   .encore-reward-preview { font-size: 10.2px; }
-  .encore-mod-key { min-width: 14px; height: 14px; font-size: 9px; border-radius: 4px; }
+  .encore-mod-key { min-width: 14px; height: 14px; font-size: 9px; border-radius: var(--corner, 4px); }
 }
 
 :root[data-reduced-motion="on"] .encore-odds-strip,

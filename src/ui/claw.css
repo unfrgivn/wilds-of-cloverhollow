@@ -41,8 +41,8 @@
   padding: 5px 10px 6px;
   background: var(--sticker-paper);
   border: 3px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 12px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 12px);
   box-shadow: var(--sticker-shadow);
   font-size: 14px;
   font-weight: 900;
@@ -132,7 +132,7 @@
 .arcade-marker {
   position: absolute;
   box-sizing: border-box;
-  border: 2px dashed #47321fb3;
+  border: 2px dashed var(--stitch, #47321fb3);
   border-radius: 50%;
   background: #f49ab452;
 }

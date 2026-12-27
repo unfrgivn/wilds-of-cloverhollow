@@ -75,8 +75,8 @@
   min-height: 48px;
   padding: 9px 22px 9px 34px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 14px;
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
   background-color: var(--sticker-paper);
   box-shadow: 0 4px 0 #05040a66, inset 0 0 0 1.5px var(--sticker-border);
   color: var(--sticker-ink);
@@ -106,8 +106,8 @@
   top: 50%;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 2px 8px 2px 8px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 2px 8px 2px 8px);
   background: #ffe27a;
   box-shadow: 0 0 0 2px var(--sticker-rim);
   transform: translateY(-50%) rotate(-12deg);
@@ -132,7 +132,7 @@
 
 .battle-defeat-option-detail {
   display: block;
-  color: #362313;
+  color: var(--ink-soft, #362313);
   font-size: 12.5px;
   font-weight: 700;
 }

@@ -445,14 +445,14 @@
 /* Thumbs own both bottom corners on touch, so the hint hangs under the banner. */
 :root[data-touch="on"] .arena-hud .arena-foe { width: min(34em, calc(100vw - 370px)); }
 :root[data-touch="on"] .arena-hud .arena-help {
-  top: calc(16px + 2.9em + env(safe-area-inset-top));
+  top: calc(24px + 2.9em + env(safe-area-inset-top));
   right: auto;
   bottom: auto;
   left: 50%;
   width: max-content;
   translate: -50% 0;
 }
-:root[data-touch="on"] .arena-hud .arena-help.arena-warn { top: calc(16px + 2.1em + env(safe-area-inset-top)); }
+:root[data-touch="on"] .arena-hud .arena-help.arena-warn { top: calc(24px + 2.1em + env(safe-area-inset-top)); }
 @media (max-width: 760px) {
   :root[data-view="3d"] .arena-hud .arena-foe { width: calc(100vw - 32px); }
   :root[data-view="3d"] .arena-hud .arena-song { top: calc(74px + env(safe-area-inset-top)); padding: 0; }

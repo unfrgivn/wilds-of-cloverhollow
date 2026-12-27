@@ -1,0 +1,397 @@
+/* index.html (the 3D game) only: the cut-paper look for menus, notices and the title.
+   Shared component styles read these tokens and fall back to the stickers in classic.html. */
+:root[data-view="3d"] {
+  --edge: transparent;
+  --stitch: transparent;
+  --corner: 2px;
+  --blend: 100%;
+  --inlay: 0px;
+  --lift: 0px;
+  --card: #f3e7d6;
+  --ink-soft: #54436a;
+  --sticker-font: var(--pop-body);
+  --sticker-paper: var(--pop-paper);
+  --sticker-rim: var(--pop-paper);
+  --sticker-border: transparent;
+  --sticker-ink: var(--pop-ink);
+  --sticker-taupe: #54436a;
+  --sticker-radius: 2px;
+  --sticker-shadow: 0 7px 0 #2b1b3d57;
+  --menu-shade: #14122e9e;
+  /* Lilita One has a single weight; a faked bold smears it. */
+  font-synthesis: none;
+}
+:root[data-view="3d"] :is(.journal-book, .title-screen, .title-confirm, .save-bookmarks-overlay,
+  .area-banner, .save-toast, .skill-toast, .party-toast, .heart-toast, .gem-toast,
+  .blessing-toast, .ribbon-toast, .overworld-heal-toast, .rest-plaque, .playground-plaque,
+  .maddie-hint, .flute-wheel, .encore-shrine, .encore-victory-card, .encore-battle-banner,
+  .decor-picker-backdrop, .workbench-backdrop, .discovery-backdrop, .battle-reward,
+  .battle-defeat, .photo-toast, .hud-hints) { zoom: var(--menu-scale, 1); }
+
+/* ---- Headings, everywhere ---- */
+:root[data-view="3d"] :is(.journal-heading, .journal-label, .journal-tab, .journal-member-name,
+  [class^="journal-"][class$="-title"], [class^="journal-"][class$="-heading"],
+  [class^="decor-"][class$="-title"], [class^="workbench-"][class$="-title"],
+  [class^="save-bookmarks-"][class$="-title"], [class$="-toast-title"], .encore-title,
+  .encore-spotlight-title, .encore-victory-title, .encore-boss-name, .discovery-title,
+  .flute-wheel-title, .map-fs-title, .battle-reward-title, .battle-reward-name,
+  .travel-title, .credits-title, .title-logo, .title-option, .title-confirm-button,
+  .area-banner-title) {
+  font-family: var(--pop-title);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+:root[data-view="3d"] .journal-heading { font-size: 20px; text-transform: capitalize; }
+
+/* ---- Title ---- */
+:root[data-view="3d"] .title-screen {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(34px + var(--safe-top)) 44px calc(34px + var(--safe-bottom)) calc(46px + var(--safe-left));
+  background: linear-gradient(90deg, #14122ec4 0%, #14122e80 32%, #14122e00 62%);
+}
+:root[data-view="3d"] .title-plate {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  transform: rotate(-3deg);
+  transform-origin: 0 50%;
+}
+:root[data-view="3d"] .title-plate > :not(.title-logo),
+:root[data-view="3d"] .title-plate::after { display: none; }
+:root[data-view="3d"] .title-logo {
+  width: min-content;
+  color: var(--pop-paper);
+  font-size: 74px;
+  line-height: 0.92;
+  text-align: left;
+  text-shadow: 0 5px 0 var(--pop-red), 0 10px 0 #2b1b3d99;
+  white-space: normal;
+}
+:root[data-view="3d"] :is(.title-option, .title-confirm-button) {
+  border: 0;
+  outline: 0;
+  background: var(--pop-plum);
+  box-shadow: 0 5px 0 #2b1b3d80;
+  color: #fff;
+  text-align: left;
+  font-size: 21px;
+}
+:root[data-view="3d"] .title-option { padding: 9px 22px; }
+:root[data-view="3d"] .title-confirm-button { padding: 8px 18px; font-size: 17px; text-align: center; }
+:root[data-view="3d"] :is(.title-option, .title-confirm-button)[aria-selected="true"] {
+  background: var(--pop-red);
+  box-shadow: 0 5px 0 #2b1b3d80;
+  transform: rotate(-1.2deg) scale(1.03);
+}
+:root[data-view="3d"] :is(.title-option, .title-confirm-button)[aria-selected="true"]::before { display: none; }
+:root[data-view="3d"] .title-option-detail { color: #fff; font-family: var(--pop-body); }
+:root[data-view="3d"] .title-options { width: 270px; }
+:root[data-view="3d"] .title-bookmarks-btn {
+  --sticker-ink: #2b1b3d;
+  width: 270px;
+  justify-content: flex-start;
+  padding: 6px 16px;
+  border: 0;
+  outline: 0;
+  background: var(--pop-plum);
+  box-shadow: 0 5px 0 #2b1b3d80;
+  color: #fff;
+}
+:root[data-view="3d"] .title-bookmarks-dot { width: 11px; height: 11px; background: #ffffff4d; }
+:root[data-view="3d"] .title-bookmarks-dot.is-active { box-shadow: 0 0 0 2px #fff; }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-view="3d"] .title-bookmarks-btn:hover { background: #56408a; }
+}
+:root[data-view="3d"] .title-bookmarks-key { margin-left: auto; }
+:root[data-view="3d"] .title-confirm { background: var(--menu-shade); }
+@media (max-height: 500px) {
+  :root[data-view="3d"] .title-screen { padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(18px + var(--safe-bottom)); }
+  :root[data-view="3d"] .title-logo { font-size: 58px; }
+}
+
+/* ---- Journal: a plum cover holding two loose sheets ---- */
+:root[data-view="3d"] .journal-book {
+  width: min(880px, calc(100vw / var(--menu-scale, 1) - 28px - var(--safe-left) - var(--safe-right)));
+  height: min(560px, calc(100vh / var(--menu-scale, 1) - 26px - var(--safe-top) - var(--safe-bottom)));
+  gap: 0 8px;
+  padding: 56px 10px 10px;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: var(--pop-plum);
+  box-shadow: 0 8px 0 #2b1b3dcc, 0 0 0 300vmax var(--menu-shade);
+}
+:root[data-view="3d"] :is(.journal-page, .journal-options-sound-page, .journal-options-play-page) {
+  background: var(--pop-paper);
+}
+:root[data-view="3d"] :is(.journal-page + .journal-page, .journal-options-play-page) {
+  border-left: 0;
+  box-shadow: none;
+}
+:root[data-view="3d"] :is(.journal-map-page, .journal-options-page) { inset: 56px 10px 10px; }
+:root[data-view="3d"] .journal-map-page { padding: 10px 12px; background: var(--pop-paper); }
+:root[data-view="3d"] .journal-atlas-story { width: 100%; max-width: 100%; }
+:root[data-view="3d"] .journal-options-page { gap: 0 8px; background: none; }
+:root[data-view="3d"] .journal-label {
+  top: 8px;
+  left: 10px;
+  padding: 6px 16px 8px 14px;
+  border: 0;
+  outline: 0;
+  background: var(--pop-red);
+  color: #fff;
+  font-size: 21px;
+  line-height: 1.1;
+  text-transform: capitalize;
+  text-box: normal;
+  rotate: -2deg;
+}
+:root[data-view="3d"] .journal-tabs { top: 6px; right: 60px; flex-direction: row; gap: 6px; }
+:root[data-view="3d"] .journal-tab {
+  width: auto;
+  min-width: 86px;
+  min-height: 44px;
+  padding: 4px 16px 6px;
+  border: 0;
+  background: #56408a;
+  box-shadow: none;
+  color: #fff;
+  font-size: 16px;
+  text-transform: capitalize;
+  writing-mode: horizontal-tb;
+  transform: none;
+}
+:root[data-view="3d"] .journal-tab[aria-selected="true"] { min-height: 50px; background: var(--pop-paper); color: var(--pop-ink); }
+:root[data-view="3d"] .journal-close {
+  top: 6px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  border-radius: 2px;
+  background: var(--pop-red);
+  color: #fff;
+}
+:root[data-view="3d"] :is(.journal-tab, .journal-close):focus-visible { outline: 3px solid #ffc93d; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-view="3d"] .journal-tab:not([aria-selected="true"]):hover { background: #6c53a6; transform: none; }
+  :root[data-view="3d"] .journal-close:hover { background: #e24c69; }
+}
+
+:root[data-view="3d"] :is(.journal-supply, .journal-tickets, .journal-audio, .journal-volume, .journal-unknown,
+  .journal-count, .journal-complete) { background-color: var(--card); box-shadow: none; }
+:root[data-view="3d"] .journal-unknown { color: #54436a8c; font: 400 26px var(--pop-title); }
+:root[data-view="3d"] .journal-slot:nth-child(3n) { rotate: 1.2deg; }
+:root[data-view="3d"] .journal-slot:nth-child(4n + 1) { rotate: -1.4deg; }
+:root[data-view="3d"] .journal-xp { background: #d9cbe0; border: 0; line-height: 18px; }
+:root[data-view="3d"] .journal-xp-fill { background: #ffc93d; }
+/* A soft edge shows there is more below, and goes once you reach the end. */
+:root[data-view="3d"] .journal-page {
+  background:
+    linear-gradient(#fffaf000, var(--pop-paper) 70%) 0 100% / 100% 40px no-repeat local,
+    linear-gradient(#2b1b3d00, #2b1b3d3d) 0 100% / 100% 16px no-repeat scroll,
+    var(--pop-paper);
+}
+
+/* ---- Where you have just arrived ---- */
+:root[data-view="3d"] .area-banner {
+  padding: 8px 26px 11px;
+  border: 0;
+  outline: 0;
+  background: var(--pop-plum);
+  box-shadow: 0 5px 0 #2b1b3d80;
+  color: #fff;
+}
+:root[data-view="3d"] .area-banner::after { display: none; }
+:root[data-view="3d"] .area-banner-title { color: #fff; font-size: 26px; line-height: 1.1; }
+:root[data-view="3d"] .area-banner-region { color: #ffd66b; letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
+:root[data-view="3d"] .area-banner-sprig { display: none; }
+
+/* ---- Notices ---- */
+:root[data-view="3d"] :is(.save-toast, .skill-toast, .party-toast, .heart-toast, .gem-toast,
+  .blessing-toast, .ribbon-toast, .overworld-heal-toast, .rest-plaque, .playground-plaque,
+  .maddie-hint) {
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: var(--pop-paper);
+  box-shadow: 0 5px 0 #2b1b3d6b;
+  rotate: -0.7deg;
+}
+:root[data-view="3d"] :is(.save-toast, .skill-toast, .party-toast, .heart-toast, .gem-toast,
+  .blessing-toast, .ribbon-toast, .rest-plaque, .playground-plaque, .maddie-hint)::after { display: none; }
+
+/* ---- Pop-ups inside the journal, and the full-screen ones ---- */
+:root[data-view="3d"] [class$="-close"]:is(button) {
+  border: 0;
+  outline: 0;
+  border-radius: 2px;
+  background: var(--pop-red);
+  box-shadow: none;
+  color: #fff;
+}
+:root[data-view="3d"] [class$="-close"]:is(button):focus-visible { outline: 3px solid #ffc93d; outline-offset: 2px; }
+:root[data-view="3d"] :is([class$="-backdrop"], [class$="-overlay"]):is([class^="journal-"], .save-bookmarks-overlay) {
+  border-radius: 0;
+  background-color: var(--menu-shade);
+}
+/* Viewport units grow with the zoom, so anything sized from the window divides it out. */
+:root[data-view="3d"] {
+  --menu-high: calc(100vh / var(--menu-scale, 1) - 24px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
+  --menu-wide: calc(100vw / var(--menu-scale, 1) - 32px - var(--safe-left, 0px) - var(--safe-right, 0px));
+}
+@media (max-height: 500px) {
+  :root[data-view="3d"] { --menu-high: calc(100vh - 12px - var(--safe-top, 0px) - var(--safe-bottom, 0px)); }
+}
+:root[data-view="3d"] :is(.workbench-modal, .decor-picker-modal) { max-height: min(676px, var(--menu-high)); }
+:root[data-view="3d"] :is(.rest-plaque, .playground-plaque) { max-width: min(560px, var(--menu-wide)); }
+:root[data-view="3d"] .maddie-hint { max-width: min(480px, calc(var(--menu-wide) * 0.6)); }
+:root[data-view="3d"] .flute-wheel { max-width: var(--menu-wide); }
+
+/* Every pop-up is a cream sheet under a plum strip that carries its name. */
+:root[data-view="3d"] :is(.workbench-modal, .decor-picker-modal, .encore-shrine-card, .encore-card,
+  .discovery-card, .save-bookmarks-card, .title-confirm-card, .battle-reward,
+  .encore-victory-card, [class^="journal-"][class$="-card"][role]) {
+  border-color: var(--pop-paper);
+  outline: 0;
+  border-radius: 0;
+  background: var(--pop-paper);
+}
+:root[data-view="3d"] :is([class^="journal-"][class$="-overlay"], [class^="journal-"][class$="-backdrop"]) > * {
+  border-color: var(--pop-paper);
+  border-radius: 0;
+  background: var(--pop-paper);
+  box-shadow: 0 7px 0 #2b1b3d80;
+}
+:root[data-view="3d"] :is(.workbench-header, .decor-picker-header, .save-bookmarks-header, .encore-head,
+  :is([class^="journal-"][class$="-overlay"], [class^="journal-"][class$="-backdrop"]) > * > [class$="-head"]) {
+  border: 0;
+  background: var(--pop-plum);
+}
+:root[data-view="3d"] :is([class^="journal-"][class$="-overlay"], [class^="journal-"][class$="-backdrop"]) > * > [class$="-head"] {
+  box-sizing: border-box;
+  padding: 5px 5px 5px 14px;
+}
+:root[data-view="3d"] :is(.workbench-title, .decor-picker-title, .save-bookmarks-title, .encore-title,
+  :is([class^="journal-"][class$="-overlay"], [class^="journal-"][class$="-backdrop"]) > * > [class$="-head"] [class$="-title"]) {
+  color: #fff;
+  font-size: 21px;
+  line-height: 1.1;
+  text-transform: none;
+}
+:root[data-view="3d"] :is(.workbench-subtitle, .decor-picker-subtitle, .encore-subtitle, .save-bookmarks-subtitle) { color: #e9dcff; }
+:root[data-view="3d"] :is(.workbench-close-btn, .decor-close-btn) {
+  border: 0;
+  outline: 0;
+  background: var(--pop-red);
+  box-shadow: none;
+  color: #fff;
+}
+:root[data-view="3d"] :is(.workbench-btn, .decor-btn):disabled { background: var(--card); color: #54436a; opacity: 1; }
+:root[data-view="3d"] :is(.workbench-tab.is-active, .journal-camp-target.is-selected) {
+  background: var(--pop-red);
+  color: #fff;
+}
+:root[data-view="3d"] :is(.workbench-backdrop, .decor-picker-backdrop, .discovery-backdrop) { background: var(--menu-shade); }
+
+/* Sound has its own page; NOTES keeps to coins, snacks and gems. */
+:root[data-view="3d"] :is(.journal-audio, .journal-volume) { display: none; }
+
+/* ---- Full-screen map ---- */
+:root[data-view="3d"] .map-fs-overlay { background: var(--pop-plum); --hud-scale: calc(0.4 + var(--menu-scale, 1) * 0.6); }
+:root[data-view="3d"] .map-fs-hud { zoom: var(--hud-scale); }
+:root[data-view="3d"] .map-fs-world { box-shadow: none; }
+:root[data-view="3d"] :is(.map-fs-story, .map-fs-inspector, .map-fs-pill-btn:not(.is-active, .map-fs-close-btn), .map-fs-ctrl-btn) { background: var(--pop-paper); }
+:root[data-view="3d"] .map-fs-close-btn { background: var(--pop-red); color: #fff; }
+:root[data-view="3d"] .map-fs-land { background: var(--pop-paper); font: 400 15px/1.2 var(--pop-title); }
+@media (min-height: 560px) {
+  :root[data-view="3d"] .map-fs-viewport { top: calc(100px * var(--hud-scale)); }
+}
+/* Maddie's hint is about right now; passing remarks wait. */
+:root[data-view="3d"][data-shown~="maddie-hint"] .npc-chatter { display: none; }
+/* Pages end in a soft fade, so a half-shown row reads as "scroll", not as a mistake. */
+:root[data-view="3d"] .journal-page::after {
+  content: "";
+  position: sticky;
+  bottom: -12px;
+  display: block;
+  height: 30px;
+  margin: 0 -18px -12px;
+  background: linear-gradient(#fffaf000, var(--pop-paper) 85%);
+  pointer-events: none;
+}
+
+/* ---- Save slots, the dream shrine and album pop-ups ---- */
+:root[data-view="3d"] :is(.save-bookmarks-head, .encore-head) { box-sizing: border-box; padding: 6px 6px 6px 14px; background: var(--pop-plum); }
+:root[data-view="3d"] .title-bookmarks-btn { width: 300px; }
+:root[data-view="3d"] .encore-shrine { background: var(--menu-shade); }
+:root[data-view="3d"] .encore-shelf-bar { position: static; box-shadow: none; background: var(--card); }
+:root[data-view="3d"] .encore-shelf-pips { flex-wrap: nowrap; }
+:root[data-view="3d"] .encore-shelf-pip { width: 15px; height: 15px; }
+/* An album takes the whole book, so no scraps of the page behind it show at the sides. */
+:root[data-view="3d"] :is([class^="journal-"][class$="-overlay"], [class^="journal-"][class$="-backdrop"]) {
+  inset: 0;
+  z-index: 8;
+  background: var(--pop-plum);
+}
+:root[data-view="3d"] .journal-camp-btn:disabled { color: #54436a; opacity: 1; }
+
+/* ---- Maddie's hint ---- */
+:root[data-view="3d"] .maddie-hint-close-glyph { background: none; color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-view="3d"] .maddie-hint-close:hover { background: #e24c69; }
+  :root[data-view="3d"] .maddie-hint-close:hover .maddie-hint-close-glyph { background: none; color: #fff; }
+}
+
+/* The star marks a town without covering its name. */
+:root[data-view="3d"] .map-fs-star { z-index: 2; }
+:root[data-view="3d"] .map-fs-ctrl-btn:disabled { color: #54436a; opacity: 0.85; }
+:root[data-view="3d"][data-shown~="save-bookmarks-overlay"] .title-screen > * { visibility: hidden; }
+/* On touch the "where next?" paw sits under the journal button, clear of the goal tab. */
+:root[data-view="3d"][data-touch="on"] .hud-wayfinder-touch {
+  top: calc(78px + env(safe-area-inset-top));
+  right: calc(20px + env(safe-area-inset-right));
+}
+
+/* ---- Minigames and photo mode ---- */
+:root[data-view="3d"] .arcade-challenger-pill { zoom: var(--menu-scale, 1); }
+:root[data-view="3d"] :is(.photo-frame-bar, .photo-badge) { zoom: calc(0.5 + var(--menu-scale, 1) * 0.5); }
+
+/* ---- Lists that scroll fade out at the foot; the spare room below lets the last row clear it. ---- */
+:root[data-view="3d"] :is(.journal-pins-list, .journal-pins-equipped-col, .journal-ribbons-card,
+  .journal-bestiary-roster, .journal-chronicle-grid, .journal-postcards-grid, .journal-album-grid,
+  .journal-cast-roster, .journal-arcade-grid, .encore-roster-pane, .encore-detail-pane,
+  .decor-picker-body) {
+  box-sizing: border-box;
+  padding-bottom: 26px;
+  mask-image: linear-gradient(#000 calc(100% - 26px), #0000);
+}
+
+/* ---- Discovery and travel cards ---- */
+:root[data-view="3d"] .discovery-card { background-image: none; box-shadow: var(--sticker-shadow); }
+:root[data-view="3d"] .discovery-card::after { display: none; }
+:root[data-view="3d"] .discovery-ribbon {
+  border: 0;
+  background: var(--pop-plum);
+  color: #fff;
+  font: 400 17px/1 var(--pop-title);
+  letter-spacing: 0.02em;
+  transform: rotate(-2deg);
+}
+:root[data-view="3d"] .discovery-ribbon-star { color: #ffc93d; }
+:root[data-view="3d"] .discovery-medallion { border: 0; background: var(--disc-tint); box-shadow: none; }
+:root[data-view="3d"] .discovery-dismiss-btn { border: 0; background: var(--pop-red); box-shadow: 0 4px 0 #2b1b3d57; color: #fff; }
+:root[data-view="3d"] .travel-card { border: 0; border-radius: 0; background: var(--pop-paper); box-shadow: var(--sticker-shadow); }
+:root[data-view="3d"] .travel-caption { font: 400 21px/1.15 var(--pop-title); }
+:root[data-view="3d"] :is(.travel-badge, .travel-weather-pill) { border: 0; border-radius: 2px; background: var(--pop-plum); color: #fff; }
+:root[data-view="3d"] .travel-skip-btn { border: 0; border-radius: 2px; background: var(--pop-red); box-shadow: none; color: #fff; }
+:root[data-view="3d"] .discovery-card button:focus-visible { outline: 3px solid #ffc93d; outline-offset: 2px; }
+
+/* ---- Credits: the last page is centred, whatever the touch buttons would need ---- */
+:root[data-view="3d"] .credits-screen { padding-inline: 24px; background: var(--pop-paper); }
+:root[data-view="3d"] .credits-summary { font-size: 15px; }

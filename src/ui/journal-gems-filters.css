@@ -7,7 +7,7 @@
 .journal-gems-toolbar {
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 6px; flex: 0 0 auto;
-  padding-bottom: 4px; border-bottom: 1.5px dashed #47321f28;
+  padding-bottom: 4px; border-bottom: 1.5px dashed var(--stitch, #47321f28);
 }
 
 .journal-gems-filters {
@@ -17,8 +17,8 @@
 .journal-gems-filter {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 22px; padding: 1px 9px; box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
-  background: #fffaf2; color: #5a4028;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2); color: var(--ink-soft, #5a4028);
   font: 900 10px/1.15 var(--sticker-font); font-variant-numeric: tabular-nums;
   white-space: nowrap; cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -26,8 +26,8 @@
 }
 
 .journal-gems-filter.is-active {
-  background: linear-gradient(180deg, #faf5ff 0%, #e4d1ff 100%);
-  box-shadow: inset 0 0 0 1px #fffdf9, 0 1px 0 #47321f28;
+  background: linear-gradient(180deg, #faf5ff var(--blend, 0%), #e4d1ff 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #fffdf9, 0 var(--lift, 1px) 0 #47321f28;
   color: var(--sticker-ink);
 }
 
@@ -35,20 +35,20 @@
 
 .journal-gems-geode {
   display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto;
-  padding: 2px 7px 2px 9px; border: 1.5px solid #47321f55; border-radius: 999px;
-  background: #fffaf2; box-shadow: inset 0 0 0 1px #fffdf8;
+  padding: 2px 7px 2px 9px; border: 1.5px solid var(--edge, #47321f55); border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2); box-shadow: inset 0 0 0 var(--inlay, 1px) #fffdf8;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 
 .journal-gems-geode.is-complete {
   border-color: var(--sticker-ink);
-  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
-  box-shadow: inset 0 0 0 1px #c98f22;
+  background: linear-gradient(180deg, #fff5be var(--blend, 0%), #f6d45c 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1px) #c98f22;
 }
 
 .journal-gems-geode-label {
   margin-right: 3px;
-  color: #6b4e33; font-size: 9px; font-weight: 900;
+  color: var(--ink-soft, #6b4e33); font-size: 9px; font-weight: 900;
   letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
 }
 
@@ -58,7 +58,7 @@ button.journal-gems-geode-pip {
   appearance: none; -webkit-appearance: none;
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   min-width: 28px; min-height: 28px; padding: 0; box-sizing: border-box;
-  border: 1.5px solid transparent; border-radius: 8px; background: transparent;
+  border: 1.5px solid transparent; border-radius: var(--corner, 8px); background: transparent;
   cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: transform 100ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out;
@@ -68,33 +68,33 @@ button.journal-gems-geode-pip:focus-visible { outline: 3px solid #6b9e56; outlin
 
 .journal-gems-geode-dot {
   display: block; width: 11px; height: 11px; box-sizing: border-box;
-  border-radius: 2.5px; transform: rotate(45deg); pointer-events: none;
+  border-radius: var(--corner, 2.5px); transform: rotate(45deg); pointer-events: none;
 }
 
 button.journal-gems-geode-pip.is-found .journal-gems-geode-dot {
-  border: 1.5px solid var(--sticker-ink);
-  box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / 0.55), 0 1px 0 #47321f26;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / 0.55), 0 var(--lift, 1px) 0 #47321f26;
 }
 
 button.journal-gems-geode-pip.is-missing .journal-gems-geode-dot {
-  border: 1.5px dashed #47321f66; background: #efe5cf;
+  border: 1.5px dashed var(--stitch, #47321f66); background: var(--card, #efe5cf);
 }
 
 .journal-gem-tile.is-jump-highlight {
   border-style: solid; border-color: #c98f22;
-  box-shadow: inset 0 0 0 1.5px #fff8d6, 0 0 0 3px #f6cf4f88, 0 2px 6px #47321f24;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fff8d6, 0 0 0 3px #f6cf4f88, 0 2px 6px #47321f24;
   animation: gem-jump-highlight 1400ms ease-out;
 }
 
 @keyframes gem-jump-highlight {
-  0% { box-shadow: inset 0 0 0 2px #fff8d6, 0 0 0 4px #f6cf4fcc, 0 2px 8px #c98f2244; }
-  100% { box-shadow: inset 0 0 0 1.5px #fff8d6, 0 0 0 2px #f6cf4f44, 0 1px 0 #47321f22; }
+  0% { box-shadow: inset 0 0 0 var(--inlay, 2px) #fff8d6, 0 0 0 4px #f6cf4fcc, 0 2px 8px #c98f2244; }
+  100% { box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fff8d6, 0 0 0 2px #f6cf4f44, 0 var(--lift, 1px) 0 #47321f22; }
 }
 
 .journal-gems-empty {
   margin: 4px 0; padding: 18px 14px;
-  border: 1.5px dashed #47321f66; border-radius: 14px;
-  background: #fffaf2; color: #5a4028;
+  border: 1.5px dashed var(--stitch, #47321f66); border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf2); color: var(--ink-soft, #5a4028);
   font-size: 11.5px; font-weight: 800; line-height: 1.35; text-align: center;
 }
 
@@ -104,7 +104,7 @@ button.journal-gems-geode-pip.is-missing .journal-gems-geode-dot {
 @media (hover: hover) and (pointer: fine) {
   .journal-gems-filter:hover { background: #f2e8ff; transform: translateY(-1px); }
   .journal-gems-filter.is-active:hover {
-    background: linear-gradient(180deg, #fcf9ff 0%, #dbc2ff 100%);
+    background: linear-gradient(180deg, #fcf9ff var(--blend, 0%), #dbc2ff 100%);
   }
   button.journal-gems-geode-pip:hover {
     background: #f2e8ff; border-color: #47321f44; transform: translateY(-1px);
@@ -149,9 +149,9 @@ button.journal-gems-geode-pip.is-missing .journal-gems-geode-dot {
 
 :root[data-touch="on"] .journal-gems-geode { gap: 1px; padding: 1px 6px; }
 :root[data-touch="on"] button.journal-gems-geode-pip {
-  min-width: 45px; min-height: 45px; border-radius: 10px;
+  min-width: 45px; min-height: 45px; border-radius: var(--corner, 10px);
 }
-:root[data-touch="on"] .journal-gems-geode-dot { width: 14px; height: 14px; border-radius: 3px; }
+:root[data-touch="on"] .journal-gems-geode-dot { width: 14px; height: 14px; border-radius: var(--corner, 3px); }
 
 @media (forced-colors: active) {
   .journal-gems-geode-label { background: transparent; color: CanvasText; }

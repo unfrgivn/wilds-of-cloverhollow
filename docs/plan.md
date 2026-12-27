@@ -20918,3 +20918,19 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/world/balloon-layout.test.ts`, the breakfast choice with real
   keys in `tests/e2e/game-entry.spec.ts`, `play-check.mjs route`, and
   `art/review/pop-ui-desktop.jpg` and `pop-ui-phone.jpg`.
+
+## Milestone 669: Paper-Pop Menus and Townsfolk Who Match Their Art
+- The journal, albums, map, shops, save slots, dream shrine, title, notices, photo mode,
+  minigame score chips and the discovery, travel, flute and credits cards follow the
+  cut-paper look in the 3D game (`src/view3d/pop-menus.css`). Menus grow with the window.
+- While someone talks, Fae's doll eases back to 1.25 m and the speaker half turns to the
+  camera, so faces no longer overlap (`src/view3d/step-back.ts`). Only the picture moves.
+- 21 townsfolk, Grandma Hazel among them, had no entry in `wool/cast.js` and wore random
+  hair, skin and clothes. They now match their 2D art. Eight cured bosses were redressed to
+  match their portraits; Caretaker Bramble and Sculptor Marina are otters again.
+- Fixed: the floor sliced the lantern's halo along a hard line across the room.
+- Assumption: Mom's apron and Fae's topknot differ from their portraits but match the
+  approved dolls, so they stay.
+- Known: scenery stands between the usual camera and Sal, Mina, the Pass Keeper and Pebble.
+- Evidence: `cast-wardrobe.test.ts`, `step-back.test.ts`, `play-check.mjs route`, and
+  `art/review/pop-menus-desktop.jpg`, `pop-menus-phone.jpg` and `townsfolk-before-after.jpg`.

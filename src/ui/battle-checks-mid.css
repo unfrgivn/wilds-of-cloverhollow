@@ -14,10 +14,10 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
-  border: 1.5px solid #3d281c55;
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, #3d281c55);
+  border-radius: var(--corner, 999px);
   background: #fff0b8;
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.05em;

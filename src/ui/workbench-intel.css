@@ -1,7 +1,7 @@
 .workbench-lovers-row {
   display: flex; align-items: flex-start; gap: 5px; min-width: 0; padding: 4px 8px;
-  border-radius: 10px; border: 1.5px solid #dfa3b4;
-  background: linear-gradient(180deg, #fff9fb 0%, #fceef2 100%); color: #54313c;
+  border-radius: var(--corner, 10px); border: 1.5px solid var(--edge, #dfa3b4);
+  background: linear-gradient(180deg, #fff9fb var(--blend, 0%), #fceef2 100%); color: #54313c;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .workbench-lovers-row.is-mystery {
@@ -15,13 +15,13 @@
 }
 .workbench-tool-puzzles {
   display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 8px;
-  border-radius: 10px; border: 1.5px solid #9ab58a;
-  background: linear-gradient(180deg, #f8fdf5 0%, #eef7e8 100%); color: #2f4627;
+  border-radius: var(--corner, 10px); border: 1.5px solid var(--edge, #9ab58a);
+  background: linear-gradient(180deg, #f8fdf5 var(--blend, 0%), #eef7e8 100%); color: #2f4627;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .workbench-tool-puzzles.is-complete {
   border-color: #c29228;
-  background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%); color: #4c3309;
+  background: linear-gradient(180deg, #fff9d9 var(--blend, 0%), #fae38a 100%); color: #4c3309;
 }
 .workbench-lovers-row:focus-visible,
 .workbench-tool-puzzles:focus-visible,
@@ -36,20 +36,20 @@
   font-size: 11px; font-weight: 800; line-height: 1.2;
 }
 .workbench-tool-puzzles-count {
-  flex: 0 0 auto; padding: 1px 6px; border-radius: 999px; border: 1.2px solid #6b9e56;
-  background: #fffdf7; color: #294d26; font-size: 10.5px; font-weight: 800; line-height: 1.2;
+  flex: 0 0 auto; padding: 1px 6px; border-radius: var(--corner, 999px); border: 1.2px solid #6b9e56;
+  background: var(--card, #fffdf7); color: #294d26; font-size: 10.5px; font-weight: 800; line-height: 1.2;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .workbench-tool-puzzles.is-complete .workbench-tool-puzzles-count {
   border-color: #b7851c; background: #fff6c9; color: #543707;
 }
 .workbench-tool-puzzles-track {
-  height: 8px; overflow: hidden; box-sizing: border-box; border-radius: 999px;
-  border: 1.5px solid var(--sticker-ink); background: #f5eedb;
+  height: 8px; overflow: hidden; box-sizing: border-box; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, var(--sticker-ink)); background: #f5eedb;
   box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
 }
 .workbench-tool-puzzles-fill {
-  display: block; height: 100%; width: 0%; border-radius: 999px;
+  display: block; height: 100%; width: 0%; border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #68b057 0%, #9fcb53 56%, #f0c243 100%);
   transition: width 220ms ease-out;
 }
@@ -59,14 +59,14 @@
 
 .workbench-gear-banner {
   display: flex; align-items: center; gap: 10px; min-width: 0; box-sizing: border-box;
-  padding: 8px 11px; border-radius: 14px; border: 2px solid #88a872;
-  background: linear-gradient(180deg, #fffdf4 0%, #eff6e3 100%);
+  padding: 8px 11px; border-radius: var(--corner, 14px); border: 2px solid var(--edge, #88a872);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #eff6e3 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 rgb(71 50 31 / 0.1); color: #2f4627;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .workbench-gear-banner.is-complete {
-  border-color: #c98f22; background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 2px 0 rgb(71 50 31 / 0.18); color: #4c3309;
+  border-color: #c98f22; background: linear-gradient(180deg, #fff9d9 var(--blend, 0%), #fae38a 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 2px 0 rgb(71 50 31 / 0.18); color: #4c3309;
 }
 .workbench-gear-jordan { flex: 0 0 auto; }
 .workbench-gear-main {
@@ -83,8 +83,8 @@
 .workbench-gear-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .workbench-gear-tier,
 .workbench-gear-puzzles {
-  display: inline-flex; align-items: center; padding: 1.5px 8px; border-radius: 999px;
-  border: 1.5px solid #7ea166; background: #fffdf5; color: #294d26; font-size: 11px;
+  display: inline-flex; align-items: center; padding: 1.5px 8px; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #7ea166); background: #fffdf5; color: #294d26; font-size: 11px;
   font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .workbench-gear-puzzles { border-color: #9e88d6; background: #f5f0ff; color: #3d2c70; }
@@ -92,12 +92,12 @@
   border-color: var(--sticker-ink); background: #f6cf4f; color: #4c3309;
 }
 .workbench-gear-meter {
-  height: 9px; overflow: hidden; box-sizing: border-box; border-radius: 999px;
-  border: 1.5px solid var(--sticker-ink); background: #f5eedb;
+  height: 9px; overflow: hidden; box-sizing: border-box; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, var(--sticker-ink)); background: #f5eedb;
   box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
 }
 .workbench-gear-fill {
-  display: block; height: 100%; width: 0%; border-radius: 999px;
+  display: block; height: 100%; width: 0%; border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #68b057 0%, #9fcb53 56%, #f0c243 100%);
   transition: width 220ms ease-out;
 }
@@ -107,19 +107,19 @@
 
 .workbench-snack-banner {
   display: flex; align-items: center; gap: 10px; min-width: 0; box-sizing: border-box;
-  padding: 8px 11px; border-radius: 14px; border: 2px solid #d4899e;
-  background: linear-gradient(180deg, #fffafb 0%, #fcebf0 100%);
+  padding: 8px 11px; border-radius: var(--corner, 14px); border: 2px solid var(--edge, #d4899e);
+  background: linear-gradient(180deg, #fffafb var(--blend, 0%), #fcebf0 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 rgb(71 50 31 / 0.1); color: #54313c;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .workbench-snack-banner.is-complete {
-  border-color: #c98f22; background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%);
-  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 2px 0 rgb(71 50 31 / 0.18); color: #4c3309;
+  border-color: #c98f22; background: linear-gradient(180deg, #fff9d9 var(--blend, 0%), #fae38a 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0, 0 2px 0 rgb(71 50 31 / 0.18); color: #4c3309;
 }
 .workbench-snack-ready,
 .workbench-snack-pack {
-  display: inline-flex; align-items: center; padding: 1.5px 8px; border-radius: 999px;
-  border: 1.5px solid #d4899e; background: #fff9fb; color: #632f40; font-size: 11px;
+  display: inline-flex; align-items: center; padding: 1.5px 8px; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, #d4899e); background: #fff9fb; color: #632f40; font-size: 11px;
   font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .workbench-snack-pack { border-color: #c99638; background: #fff6df; color: #5a390e; }
@@ -127,12 +127,12 @@
   border-color: var(--sticker-ink); background: #f6cf4f; color: #4c3309;
 }
 .workbench-snack-meter {
-  height: 9px; overflow: hidden; box-sizing: border-box; border-radius: 999px;
-  border: 1.5px solid var(--sticker-ink); background: #f5eedb;
+  height: 9px; overflow: hidden; box-sizing: border-box; border-radius: var(--corner, 999px);
+  border: 1.5px solid var(--edge, var(--sticker-ink)); background: #f5eedb;
   box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
 }
 .workbench-snack-fill {
-  display: block; height: 100%; width: 0%; border-radius: 999px;
+  display: block; height: 100%; width: 0%; border-radius: var(--corner, 999px);
   background: linear-gradient(90deg, #e07294 0%, #f09e6e 54%, #f4c84b 100%);
   transition: width 220ms ease-out;
 }
@@ -158,15 +158,15 @@
 :root[data-reduced-motion="on"] .workbench-snack-fill { transition: none; }
 
 @media (max-height: 500px) {
-  .workbench-lovers-row { padding: 3px 6px; gap: 4px; border-radius: 8px; }
+  .workbench-lovers-row { padding: 3px 6px; gap: 4px; border-radius: var(--corner, 8px); }
   .workbench-lovers-heart { font-size: 10.5px; }
   .workbench-lovers-text { font-size: 10px; line-height: 1.25; }
-  .workbench-tool-puzzles { padding: 4px 6px; gap: 3px; border-radius: 8px; }
+  .workbench-tool-puzzles { padding: 4px 6px; gap: 3px; border-radius: var(--corner, 8px); }
   .workbench-tool-puzzles-label { font-size: 10px; }
   .workbench-tool-puzzles-count { padding: 0.5px 5px; font-size: 9.5px; }
   .workbench-tool-puzzles-track { height: 6px; }
   .workbench-gear-banner,
-  .workbench-snack-banner { padding: 5px 8px; gap: 7px; border-radius: 11px; }
+  .workbench-snack-banner { padding: 5px 8px; gap: 7px; border-radius: var(--corner, 11px); }
   .workbench-gear-jordan { --medallion-size: 24px; }
   .workbench-gear-main { gap: 3px; }
   .workbench-gear-eyebrow { font-size: 9.5px; }

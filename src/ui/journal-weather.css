@@ -10,12 +10,12 @@
   gap: 5px;
   min-height: 30px;
   padding: 3px 11px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf6 0%, #d9eefc 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #d9eefc 100%);
   box-shadow:
-    inset 0 0 0 1.5px #fffdf7,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 1.5px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font: 900 11.5px/1.2 var(--sticker-font);
   white-space: nowrap;
@@ -42,7 +42,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--corner, 16px);
   background: rgb(71 50 31 / 0.36);
 }
 
@@ -58,9 +58,9 @@
   box-sizing: border-box;
   padding: 10px 14px 12px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f4ecd7 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f4ecd7 100%);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
   user-select: none;
@@ -70,7 +70,7 @@
 
 .journal-weather-card:focus,
 .journal-weather-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
 }
 
 .journal-weather-head,
@@ -124,10 +124,10 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 10px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #e4f3fc;
-  box-shadow: 0 1px 0 #47321f22;
+  box-shadow: 0 var(--lift, 1px) 0 #47321f22;
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -142,12 +142,12 @@
   min-height: 24px;
   padding: 2px 9px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf6 0%, #e1f2dd 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #fffdf6 var(--blend, 0%), #e1f2dd 100%);
   box-shadow:
-    inset 0 0 0 1px #fffdf7,
-    0 1.5px 0 #47321f28;
+    inset 0 0 0 var(--inlay, 1px) #fffdf7,
+    0 var(--lift, 1.5px) 0 #47321f28;
   color: var(--sticker-ink);
   font: 900 10.5px/1.2 var(--sticker-font);
   white-space: nowrap;
@@ -164,7 +164,7 @@
   width: 44px;
   height: 44px;
   border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   color: var(--sticker-ink);
@@ -191,12 +191,12 @@
   min-height: 50px;
   padding: 6px 9px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd4 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #f5ebd4 100%);
   box-shadow:
-    inset 0 0 0 1.5px #fffaf0,
-    0 2px 0 #47321f29;
+    inset 0 0 0 var(--inlay, 1.5px) #fffaf0,
+    0 var(--lift, 2px) 0 #47321f29;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -209,12 +209,12 @@
 }
 
 .journal-weather-option[aria-pressed="true"] {
-  border: 2.5px solid var(--sticker-ink);
+  border: 2.5px solid var(--edge, var(--sticker-ink));
   border-left: 6px solid #4ea2d8;
-  background: linear-gradient(180deg, #fffdf0 0%, #cceaff 100%);
+  background: linear-gradient(180deg, #fffdf0 var(--blend, 0%), #cceaff 100%);
   box-shadow:
-    inset 0 0 0 2px #fffdf7,
-    0 2px 0 #47321f48;
+    inset 0 0 0 var(--inlay, 2px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f48;
 }
 
 .journal-weather-option-svg {
@@ -242,11 +242,11 @@
   height: 17px;
   padding: 0 4px;
   box-sizing: border-box;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 5px;
-  background: #fffdf7;
-  box-shadow: 0 1px 0 #47321f2e;
-  color: #362313;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 5px);
+  background: var(--card, #fffdf7);
+  box-shadow: 0 var(--lift, 1px) 0 #47321f2e;
+  color: var(--ink-soft, #362313);
   font: 900 10px/1 var(--sticker-font);
   font-variant-numeric: tabular-nums;
   user-select: none;
@@ -279,10 +279,10 @@
   flex-direction: column;
   gap: 5px;
   padding: 9px 12px;
-  border: 2px dashed #47321f66;
+  border: 2px dashed var(--stitch, #47321f66);
   border-left: 5px solid #7cc8f0;
-  border-radius: 14px;
-  background: #fffaf0;
+  border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf0);
 }
 
 .journal-weather-effects-head {
@@ -316,7 +316,7 @@
 
 .journal-weather-effect-key {
   flex: 0 0 92px;
-  color: #6b4e33;
+  color: var(--ink-soft, #6b4e33);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -332,19 +332,19 @@
 
 @media (hover: hover) and (pointer: fine) {
   .journal-weather-btn:hover {
-    background: linear-gradient(180deg, #fffdf8 0%, #c8e7fc 100%);
+    background: linear-gradient(180deg, #fffdf8 var(--blend, 0%), #c8e7fc 100%);
     transform: translateY(-1px);
   }
   .journal-weather-reset:hover {
-    background: linear-gradient(180deg, #fffef8 0%, #cde9c7 100%);
+    background: linear-gradient(180deg, #fffef8 var(--blend, 0%), #cde9c7 100%);
     transform: translateY(-1px);
   }
   .journal-weather-option:hover {
-    background: linear-gradient(180deg, #fffef6 0%, #f9efcb 100%);
+    background: linear-gradient(180deg, #fffef6 var(--blend, 0%), #f9efcb 100%);
     transform: translateY(-1px);
   }
   .journal-weather-option[aria-pressed="true"]:hover {
-    background: linear-gradient(180deg, #fffdf2 0%, #cdeaff 100%);
+    background: linear-gradient(180deg, #fffdf2 var(--blend, 0%), #cdeaff 100%);
   }
   .journal-weather-close:hover {
     background: #fff9e6;
@@ -446,7 +446,7 @@
     min-width: 14px;
     height: 14px;
     padding: 0 3px;
-    border-radius: 4px;
+    border-radius: var(--corner, 4px);
     font-size: 8.5px;
   }
   .journal-weather-effects {

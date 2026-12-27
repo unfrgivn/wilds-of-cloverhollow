@@ -5,8 +5,8 @@
 .journal-cast-voice-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
   padding: 3px 8px; box-sizing: border-box;
-  border: 1.5px solid #47321f44; border-radius: 11px;
-  background: linear-gradient(180deg, #fffdf4 0%, #f9efd2 100%);
+  border: 1.5px solid var(--edge, #47321f44); border-radius: var(--corner, 11px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #f9efd2 100%);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 
@@ -16,14 +16,14 @@
 
 .journal-cast-timbre {
   display: inline-flex; align-items: center; flex: 0 0 auto; padding: 2px 8px;
-  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
   background: #fff9e2; color: var(--sticker-ink);
   font-size: 10px; font-weight: 900; line-height: 1.2; white-space: nowrap;
 }
 
 .journal-cast-voice-status {
   flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: #5b432b; font-size: 10px; font-weight: 800; line-height: 1.2;
+  color: var(--ink-soft, #5b432b); font-size: 10px; font-weight: 800; line-height: 1.2;
 }
 .journal-cast-voice-status:empty { display: none; }
 
@@ -31,9 +31,9 @@
   position: relative; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto;
   min-height: 26px; padding: 2px 10px 4px; box-sizing: border-box;
-  border: 2px solid var(--sticker-ink); border-radius: 999px;
-  background: linear-gradient(180deg, #eff8dc 0%, #d4ebb0 100%);
-  box-shadow: inset 0 0 0 1.5px #fffef7, 0 1.5px 0 #47321f33;
+  border: 2px solid var(--edge, var(--sticker-ink)); border-radius: var(--corner, 999px);
+  background: linear-gradient(180deg, #eff8dc var(--blend, 0%), #d4ebb0 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffef7, 0 var(--lift, 1.5px) 0 #47321f33;
   color: var(--sticker-ink); font: 900 10.5px/1.15 var(--sticker-font); white-space: nowrap;
   cursor: pointer; touch-action: manipulation;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -41,15 +41,15 @@
 }
 
 .journal-cast-voice-btn.is-speaking {
-  background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
-  box-shadow: inset 0 0 0 1.5px #fffef7, 0 0 0 2px #f6cf4f88;
+  background: linear-gradient(180deg, #fff4b8 var(--blend, 0%), #f6cf4f 100%);
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffef7, 0 0 0 2px #f6cf4f88;
 }
 
 .journal-cast-voice-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 
 .journal-cast-voice-progress {
   position: absolute; left: 8px; right: 8px; bottom: 1.5px; height: 3px;
-  border-radius: 999px; background: rgb(71 50 31 / 0.22);
+  border-radius: var(--corner, 999px); background: rgb(71 50 31 / 0.22);
   pointer-events: none; overflow: hidden; opacity: 0;
   transition: opacity 100ms ease-out;
 }
@@ -72,7 +72,7 @@
 }
 
 .journal-cast-wave-bar {
-  width: 2.5px; height: 5px; border-radius: 999px; background: #8c621b; transform-origin: bottom;
+  width: 2.5px; height: 5px; border-radius: var(--corner, 999px); background: #8c621b; transform-origin: bottom;
 }
 .journal-cast-wave-bar:nth-child(2) { height: 9px; }
 .journal-cast-wave-bar:nth-child(3) { height: 6.5px; }
@@ -90,7 +90,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .journal-cast-voice-btn:hover {
-    background: linear-gradient(180deg, #fff6ca 0%, #f7d96f 100%); transform: translateY(-1px);
+    background: linear-gradient(180deg, #fff6ca var(--blend, 0%), #f7d96f 100%); transform: translateY(-1px);
   }
 }
 

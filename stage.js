@@ -117,18 +117,25 @@ export function disposeStage(stage) {
 // of her the lens rises and looks over their head. `yaw` orbits outdoors, `high`
 // pulls back for the plan view.
 const VIEW = {out: {fov: 38, near: [.25, 8.8], high: [.72, 17]}, room: {fov: 40, near: [.29, 7.5], high: [.66, 12.5]}, school: {fov: 40, near: [.32, 8.3], high: [.68, 14.5]}};
+// Somebody facing us keeps their face to us: turn only until the heads are SHOULDER metres apart.
+const SHOULDER = .92;
+function chatTurn(across, deep) {
+  if (deep > 0) return Math.abs(across) < .8 ? 1.02 : .3;
+  const gap = Math.hypot(across, deep) || 1, needed = Math.asin(Math.min(1, SHOULDER / gap)) - Math.atan2(Math.abs(across), -deep);
+  return Math.max(.3, Math.min(1.02, needed / .7));
+}
 export function createCameraRig() {
   const rig = {yaw: 0, high: false, reset, follow}, aim = new T.Vector3(), want = new T.Vector3(); let pitch = 0, far = 0, side = 0, over = 0, seen = null, way = null;
   function reset() { rig.yaw = 0; rig.high = false; side = over = 0; seen = way = null; }
   function follow(camera, stage, {x, z, y = 0, talking = false, crowd = null, dt}) {
     const view = VIEW[stage.indoor ? stage.school ? 'school' : 'room' : 'out'], fresh = seen !== stage, ease = rate => fresh ? 1 : 1 - Math.exp(-rate * dt), [tilt, reach] = rig.high ? view.high : view.near; seen = stage;
-    const dx = crowd ? crowd.x - x : 0, dz = crowd ? crowd.z - z : 0, gap = Math.hypot(dx, dz), deep = dx * Math.sin(rig.yaw) + dz * Math.cos(rig.yaw), across = Math.abs(dx * Math.cos(rig.yaw) - dz * Math.sin(rig.yaw)), pair = talking && gap > .1 && gap < 2.6;
+    const dx = crowd ? crowd.x - x : 0, dz = crowd ? crowd.z - z : 0, gap = Math.hypot(dx, dz), deep = dx * Math.sin(rig.yaw) + dz * Math.cos(rig.yaw), across = dx * Math.cos(rig.yaw) - dz * Math.sin(rig.yaw), pair = talking && gap > .1 && gap < 2.6;
     const wide = Math.max(1, Math.min(1.75, 1.3 / camera.aspect)), {box} = stage, pad = 3.4 * Math.min(1, camera.aspect), hold = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
     want.set(pair ? x + dx / 2 : x, (stage.indoor ? 1.4 : 1.55) - (talking ? .45 : 0) + y * .25, pair ? z + dz / 2 : z); if (stage.indoor) { want.x = hold(want.x, box.left + pad, box.right - pad); want.z = hold(want.z, box.back + 2.3, box.front - 2.2); }
     way = stage.solid && !pair ? findView(stage.solid, {x, z}, want, rig.yaw, tilt, reach * wide, way) : null;
-    // In conversation, step to one side so neither face hides the other.
-    side += ((pair ? (Math.abs(dx) < .8 ? 1.02 : .3) * (dx >= 0 ? -1 : 1) * (stage.indoor ? .7 : 1) : way?.turn ?? 0) - side) * ease(pair ? 3.5 : 2.6);
-    over += (Number(!pair && deep > .1 && deep < 3.2 && across < .75) - over) * ease(4);
+    // In conversation, step to the side that slides the two heads apart, never together.
+    side += ((pair ? chatTurn(across, deep) * (across * deep > 0 ? -1 : 1) * (stage.indoor ? .7 : 1) : way?.turn ?? 0) - side) * ease(pair ? 3.5 : 2.6);
+    over += (Number(!pair && deep > .1 && deep < 3.2 && Math.abs(across) < .75) - over) * ease(4);
     if (fresh) aim.copy(want); else aim.lerp(want, ease(5.5)); pitch += ((way?.tilt ?? tilt) - pitch) * ease(4); far += (reach * wide * (talking ? .84 : 1) * (way?.near ?? 1) - far) * ease(4);
     if (camera.fov !== view.fov) { camera.fov = view.fov; camera.updateProjectionMatrix(); }
     const lean = Math.min(1.25, pitch + over * .42), turn = rig.yaw + side, flat = far * Math.cos(lean); camera.position.set(aim.x + Math.sin(turn) * flat, aim.y + far * Math.sin(lean), aim.z + Math.cos(turn) * flat);

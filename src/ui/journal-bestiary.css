@@ -13,12 +13,12 @@
   margin: 12px 0 4px;
   padding: 7px 11px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #fffdf4 0%, #e4f2de 100%);
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: linear-gradient(180deg, #fffdf4 var(--blend, 0%), #e4f2de 100%);
   box-shadow:
-    inset 0 0 0 2px #fffdf7,
-    0 2px 0 #47321f33;
+    inset 0 0 0 var(--inlay, 2px) #fffdf7,
+    0 var(--lift, 2px) 0 #47321f33;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
   text-align: left;
@@ -61,8 +61,8 @@
 
 .journal-bestiary-banner-count {
   padding: 2px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -74,9 +74,9 @@
 
 .journal-bestiary-banner-cta {
   padding: 2px 9px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font-size: 11px;
   font-weight: 900;
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--corner, 16px);
   background: rgb(71 50 31 / 0.4);
 }
 
@@ -107,9 +107,9 @@
   box-sizing: border-box;
   padding: 6px 10px 6px;
   border: 5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fbf6e9 0%, #f5edd6 100%);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 20px);
+  background: linear-gradient(180deg, #fbf6e9 var(--blend, 0%), #f5edd6 100%);
   box-shadow: var(--sticker-shadow);
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
@@ -121,7 +121,7 @@
 
 .journal-bestiary-card:focus,
 .journal-bestiary-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
 }
 
 @keyframes bestiary-pop {
@@ -170,8 +170,8 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #f9ebc0;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -188,7 +188,7 @@
   min-width: 36px;
   min-height: 36px;
   border: 3.5px solid var(--sticker-rim);
-  outline: 2px solid var(--sticker-ink);
+  outline: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: var(--sticker-paper);
   color: var(--sticker-ink);
@@ -216,9 +216,9 @@
   min-height: 26px;
   padding: 2px 9px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font: 800 10.5px/1.2 var(--sticker-font);
   white-space: nowrap;
@@ -232,7 +232,7 @@
 
 .journal-bestiary-filter.is-active {
   background: #f6cf4f;
-  box-shadow: inset 0 0 0 1.5px #fffaf0;
+  box-shadow: inset 0 0 0 var(--inlay, 1.5px) #fffaf0;
 }
 
 .journal-bestiary-body {
@@ -253,8 +253,8 @@
   overflow-y: auto;
   padding: 4px 4px 6px;
   box-sizing: border-box;
-  border: 2px dashed #47321f55;
-  border-radius: 14px;
+  border: 2px dashed var(--stitch, #47321f55);
+  border-radius: var(--corner, 14px);
   background: #f2e8d2;
   scrollbar-width: thin;
   scrollbar-color: #8f704e #f2e8d2;
@@ -268,9 +268,9 @@
   min-height: 32px;
   padding: 4px 8px;
   box-sizing: border-box;
-  border: 1.5px solid #47321f44;
-  border-radius: 10px;
-  background: #fffaf2;
+  border: 1.5px solid var(--edge, #47321f44);
+  border-radius: var(--corner, 10px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font: 800 11.5px/1.2 var(--sticker-font);
   text-align: left;
@@ -285,7 +285,7 @@
 .journal-bestiary-item[data-calmed="false"] {
   border-style: dashed;
   background: #f6efe0;
-  color: #5b432b;
+  color: var(--ink-soft, #5b432b);
 }
 
 .journal-bestiary-item.is-active {
@@ -293,7 +293,7 @@
   border-width: 2px;
   border-color: var(--sticker-ink);
   background: #ffe8a3;
-  box-shadow: 0 1.5px 0 #47321f33;
+  box-shadow: 0 var(--lift, 1.5px) 0 #47321f33;
   color: var(--sticker-ink);
 }
 
@@ -303,7 +303,7 @@
   height: 18px;
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--sticker-ink);
+  border: 1.5px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: #e5f4df;
   color: var(--sticker-ink);
@@ -318,7 +318,7 @@
 
 .journal-bestiary-item[data-calmed="false"] .journal-bestiary-badge {
   border-style: dashed;
-  background: #efe5cf;
+  background: var(--card, #efe5cf);
 }
 
 .journal-bestiary-item-name {
@@ -338,10 +338,10 @@
   overflow-y: auto;
   padding: 6px 9px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 14px;
-  background: #fffaf2;
-  box-shadow: inset 0 0 0 2px #fffdf8;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 14px);
+  background: var(--card, #fffaf2);
+  box-shadow: inset 0 0 0 var(--inlay, 2px) #fffdf8;
   scrollbar-width: thin;
   scrollbar-color: #8f704e #f2e8d2;
 }
@@ -360,10 +360,10 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
+  border: 2px solid var(--edge, var(--sticker-ink));
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fffdf8 0%, #f5e9cb 100%);
-  box-shadow: 0 2px 0 #47321f22;
+  box-shadow: 0 var(--lift, 2px) 0 #47321f22;
   overflow: hidden;
 }
 
@@ -430,8 +430,8 @@
   display: inline-flex;
   align-items: center;
   padding: 1.5px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #e4f2de;
   color: var(--sticker-ink);
   font-size: 10px;
@@ -454,7 +454,7 @@
 }
 
 .journal-bestiary-sub {
-  color: #5b432b;
+  color: var(--ink-soft, #5b432b);
   font-size: 10.5px;
   font-weight: 800;
   line-height: 1.15;
@@ -488,7 +488,7 @@
 }
 
 .journal-bestiary-section-label {
-  color: #5b432b;
+  color: var(--ink-soft, #5b432b);
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.07em;
@@ -509,8 +509,8 @@
   align-items: center;
   gap: 3px;
   padding: 1.5px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #fbf6e9;
   color: var(--sticker-ink);
   font-size: 10px;
@@ -537,9 +537,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 4px 7px;
-  border: 1.5px solid #47321f55;
-  border-radius: 10px;
-  background: #fbf5e4;
+  border: 1.5px solid var(--edge, #47321f55);
+  border-radius: var(--corner, 10px);
+  background: var(--card, #fbf5e4);
 }
 
 .journal-bestiary-hint-box {
@@ -561,9 +561,9 @@
 .journal-bestiary-empty {
   margin: 0;
   padding: 6px 9px;
-  border-radius: 10px;
+  border-radius: var(--corner, 10px);
   background: #f5eedc;
-  color: #5b432b;
+  color: var(--ink-soft, #5b432b);
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.35;
@@ -578,8 +578,8 @@
 
 .journal-bestiary-check-badge {
   padding: 0.5px 6px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #dceef7;
   color: var(--sticker-ink);
   font-size: 9.5px;
@@ -596,13 +596,13 @@
 }
 
 .journal-bestiary-phase2 {
-  border: 2px solid #532e6e;
-  background: linear-gradient(180deg, #faf3ff 0%, #f1e3fc 100%);
+  border: 2px solid var(--edge, #532e6e);
+  background: linear-gradient(180deg, #faf3ff var(--blend, 0%), #f1e3fc 100%);
 }
 
 .journal-bestiary-phase2-badge {
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   background: #532e6e;
   color: #fffdf7;
   font-size: 9.5px;
@@ -613,8 +613,8 @@
 
 .journal-bestiary-phase2-check {
   padding: 0.5px 6px;
-  border: 1.5px solid #532e6e;
-  border-radius: 999px;
+  border: 1.5px solid var(--edge, #532e6e);
+  border-radius: var(--corner, 999px);
   background: #fffdf8;
   color: #3f2157;
   font-size: 9.5px;
@@ -630,8 +630,8 @@
 
 .journal-bestiary-formation-chip {
   padding: 2px 8px;
-  border: 1.5px dashed var(--sticker-ink);
-  border-radius: 999px;
+  border: 1.5px dashed var(--stitch, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
   background: #edf5e4;
   color: var(--sticker-ink);
   font-size: 10.5px;
@@ -660,9 +660,9 @@
   min-height: 30px;
   padding: 0 8px;
   box-sizing: border-box;
-  border: 2px solid var(--sticker-ink);
-  border-radius: 999px;
-  background: #fffaf2;
+  border: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 999px);
+  background: var(--card, #fffaf2);
   color: var(--sticker-ink);
   font: 900 17px/1 var(--sticker-font);
   cursor: pointer;
@@ -687,7 +687,7 @@
 }
 
 .journal-bestiary-keys {
-  color: #5b432b;
+  color: var(--ink-soft, #5b432b);
   font-size: 10.5px;
   font-weight: 800;
   white-space: nowrap;

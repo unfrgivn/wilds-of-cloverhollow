@@ -8,10 +8,10 @@
   display: inline-block;
   margin-top: 2px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--corner, 999px);
   border: 1.5px solid color-mix(in srgb, var(--phase2-accent, #6f44a8) 55%, #47321f);
   background: color-mix(in srgb, var(--phase2-accent, #6f44a8) 14%, #fffdf7);
-  color: #3d281c;
+  color: var(--ink-soft, #3d281c);
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.03em;
@@ -38,9 +38,9 @@
   width: 34px;
   height: 34px;
   box-shadow:
-    inset 0 0 0 1.5px #fffaf0,
+    inset 0 0 0 var(--inlay, 1.5px) #fffaf0,
     0 0 0 1.5px var(--phase2-accent, #6f44a8),
-    0 1.5px 0 #47321f2e;
+    0 var(--lift, 1.5px) 0 #47321f2e;
 }
 @media (min-width: 1000px) {
   .battle-phase2-banner.has-portrait,

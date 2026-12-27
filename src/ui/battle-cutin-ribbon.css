@@ -26,6 +26,10 @@
     right: calc(14% + var(--popup-dx, 0px));
     top: calc(38% + var(--popup-dy, 0px));
   }
+  /* A tall stack climbs to the ribbon's height, so it climbs beside it. */
+  :root[data-shown][data-shown~="battle-cutin-ribbon"] .battle-popup.is-fae {
+    left: calc(7% + var(--popup-dx, 0px));
+  }
 }
 .battle-cutin-ribbon[data-cutin-kind="tier3-ultimate"] {
   border-color: #ffe285;

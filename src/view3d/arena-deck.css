@@ -7,11 +7,14 @@
 }
 /* Fae's hearts keep the left corner on desktop. */
 :root:not([data-touch="on"]) { --deck-left: 230px; --deck-right: 24px; }
-/* The stick owns the left thumb; Attack, Special and Jump own the right. */
+/* The stick owns the left thumb; Attack, Special and Jump own the right (play.css). */
 :root[data-touch="on"] {
   --deck-left: calc(148px + env(safe-area-inset-left));
   --deck-right: calc(228px + env(safe-area-inset-right));
   --deck-card: 92px;
+}
+@media (min-height: 700px) {
+  :root[data-touch="on"] { --deck-card: 118px; }
 }
 
 .arena-deck {
@@ -116,6 +119,12 @@
   touch-action: none;
   cursor: pointer;
 }
+/* The lasso button fans in above the snack's right shoulder, so touch swaps on the left. */
+:root[data-touch="on"] .deck-swap { right: auto; left: -2px; }
+/* On a short screen the bubble stays below the hint. */
+@media (max-height: 500px) {
+  :root[data-touch="on"] { --feeling-floor: 128px; }
+}
 .deck-sparkles {
   display: flex;
   justify-content: center;
@@ -152,7 +161,7 @@
   border-right: 10px solid var(--pop-paper);
 }
 /* The row takes the bottom edge, so the hint hangs under the banner, clear of the rings. */
-:root[data-deck]:not([data-touch="on"]) .arena-hud .arena-help {
+:root[data-deck] .arena-hud .arena-help {
   top: calc(24px + 2.9em + env(safe-area-inset-top));
   right: auto;
   bottom: auto;
@@ -166,6 +175,32 @@
   .deck-face { min-height: 54px; padding: 7px 4px; }
   .deck-key { font-size: 11px; }
   .deck-sparkle { width: 16px; height: 16px; }
+}
+/* On touch the flute and lasso keep their own round buttons, in the places they always have. */
+:root[data-view="3d"][data-battle="open"][data-deck-tools] .touch-buttons { display: flex; }
+:root[data-view="3d"][data-battle="open"][data-deck-tools] .touch-buttons > * { display: none; }
+:root[data-deck-tools~="flute"][data-view="3d"][data-battle="open"] .touch-buttons > .touch-flute,
+:root[data-deck-tools~="lasso"][data-view="3d"][data-battle="open"] .touch-buttons > .touch-lasso {
+  display: inline-flex;
+}
+.touch-button.deck-ready { box-shadow: 0 0 0 4px #ffc93d, 0 4px 8px #513b3240; }
+.touch-button.deck-spent { opacity: 0.45; }
+/* A small phone has no room for five cards abreast: the song chip waits under her hearts. */
+@media (max-width: 760px) {
+  :root[data-touch="on"] .deck-song {
+    position: fixed;
+    top: calc(136px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    width: 124px;
+  }
+  :root[data-deck][data-touch="on"] .arena-hud .arena-help {
+    left: auto;
+    right: 8px;
+    translate: none;
+  }
+  :root[data-touch="on"] .arena-deck { gap: 4px; }
+  :root[data-touch="on"] .deck-card { min-width: 46px; }
+  :root[data-touch="on"] .deck-title { font-size: 1em; }
 }
 @keyframes deck-glow { 50% { transform: translateY(-5px) scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .deck-card.is-glow .deck-face { animation: none; } }

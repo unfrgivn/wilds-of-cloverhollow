@@ -36,9 +36,9 @@ export function createLessons(): Lessons {
         ["feeling", deck.feeling !== null,
           () => "A glowing card suits how it feels. Try it!"],
         ["flute", kit.flute !== null,
-          () => `${touch ? "Tap Flute" : "F"}: flute friends help.`],
+          () => `${touch ? "Tap the flute" : "F"}: flute friends help.`],
         ["lasso", kit.lasso !== null && deck.friends.every((friend) => friend.wait > 0),
-          () => `${touch ? "Tap Lasso" : "R"}: the lasso pops a ring.`],
+          () => `${touch ? "Tap the lasso" : "R"}: it pops a ring.`],
       ];
       const found = lines.find(([lesson, usable]) => usable && !known.has(lesson));
       if (found === undefined) { current = null; return null; }

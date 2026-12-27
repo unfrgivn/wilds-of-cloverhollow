@@ -70,6 +70,26 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
     if (!event.repeat) press(pressed);
   }, { capture: true });
 
+  // On touch the flute and lasso are the shared round buttons; here is where they are heard.
+  const tool = (target: EventTarget | null): Partial<DeckPresses> | null => {
+    if (!shown || !(target instanceof Element)) return null;
+    if (target.closest(".touch-flute") !== null) return { flute: true };
+    return target.closest(".touch-lasso") !== null ? { lasso: true } : null;
+  };
+  document.addEventListener("pointerdown", (event) => {
+    const pressed = tool(event.target);
+    if (pressed !== null) press(pressed);
+  }, { capture: true });
+  document.addEventListener("click", (event) => {
+    const pressed = event.detail === 0 ? tool(event.target) : null;
+    if (pressed !== null) press(pressed);
+  }, { capture: true });
+  const mark = (name: string, ready: boolean, spent: boolean): void => {
+    const button = document.querySelector(`.touch-${name}`);
+    button?.classList.toggle("deck-ready", ready);
+    button?.classList.toggle("deck-spent", spent);
+  };
+
   const deck = element("section", "arena-deck", host);
   deck.hidden = true; deck.setAttribute("aria-label", "Friends and snacks");
   const onTap = (button: HTMLButtonElement, more: () => Partial<DeckPresses>): void => {
@@ -116,6 +136,8 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
   const hide = (): null => {
     shown = false; deck.hidden = true; feeling.hidden = true; queued = NO_PRESSES;
     delete document.documentElement.dataset.deck;
+    delete document.documentElement.dataset.deckTools;
+    mark("flute", false, false); mark("lasso", false, false);
     return null;
   };
 
@@ -156,13 +178,24 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
         glow: wants === "snack", heart: treat?.favourite === true,
       });
       swap.hidden = snacks.length < 2;
+      const fluteSpent = state.fluteUses >= (kit.flute?.uses ?? 0);
+      if (touch) {
+        document.documentElement.dataset.deckTools = [
+          kit.flute === null ? "" : "flute", kit.lasso === null ? "" : "lasso",
+        ].join(" ").trim();
+        if (document.documentElement.dataset.deckTools === "") {
+          delete document.documentElement.dataset.deckTools;
+        }
+        mark("flute", kit.flute !== null && !fluteSpent && state.fluteWait === 0, fluteSpent);
+        mark("lasso", kit.lasso !== null && !state.lassoUsed, state.lassoUsed);
+      }
       show(flute, {
-        hidden: kit.flute === null, title: "Flute", detail: kit.flute?.label ?? "",
+        hidden: touch || kit.flute === null, title: "Flute", detail: kit.flute?.label ?? "",
         key: touch ? "" : "F", ready: state.fluteWait > 0 ? 0 : 1,
-        off: state.fluteUses >= (kit.flute?.uses ?? 0),
+        off: fluteSpent,
       });
       show(lasso, {
-        hidden: kit.lasso === null, title: "Lasso", detail: "pop a ring",
+        hidden: touch || kit.lasso === null, title: "Lasso", detail: "pop a ring",
         key: touch ? "" : "R", ready: 1, off: state.lassoUsed,
       });
       stars.hidden = kit.together === null || (fight.sparkle === 0 && kit.feelings.length === 0);
@@ -172,7 +205,8 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
       if (state.feeling !== null) {
         say(feeling, state.feeling.label);
         feeling.style.left = `${Math.round(fight.head.x * 1000) / 10}%`;
-        feeling.style.top = `${Math.round(fight.head.y * 1000) / 10}%`;
+        feeling.style.top =
+          `max(${Math.round(fight.head.y * 1000) / 10}%, var(--feeling-floor, 0px))`;
       }
       return lessons.next(hand, fight, touch, performance.now() / 1000);
     },

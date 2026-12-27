@@ -51,7 +51,7 @@ const hand = (page: Page) => page.evaluate(() => {
   const held = window.__play3d?.hand();
   return held === null || held === undefined ? null : {
     waits: held.deck.friends.map((friend) => friend.wait), song: held.deck.song,
-    treats: held.snacks.map((snack) => snack.count),
+    treats: held.snacks.map((snack) => snack.count), lassoed: held.deck.lassoUsed,
   };
 });
 const fight = (page: Page) => page.evaluate(() => window.__play3d?.fight() ?? null);
@@ -113,6 +113,8 @@ test("a friend's move, a new song, a treat and a win by keyboard @smoke", async 
   await press(page, "k");
   expect((await fight(page))!.charge).toBeLessThan(charge);
 
+  await press(page, "r");
+  expect((await hand(page))!.lassoed).toBe(true);
   await press(page, "4");
   await expect.poll(() => treatsLeft(page)).toBe(1);
   await expect(page.locator(".deck-snack .deck-detail")).toHaveText("×1");
@@ -152,7 +154,9 @@ async function hold(target: Locator, type: "pointerdown" | "pointerup"): Promise
   await target.dispatchEvent(type, { pointerId: 7, pointerType: "touch", bubbles: true });
 }
 
-for (const { width, height } of [{ width: 874, height: 402 }, { width: 667, height: 375 }]) {
+for (const { width, height } of [
+  { width: 667, height: 375 }, { width: 874, height: 402 }, { width: 1180, height: 820 },
+]) {
   test.describe(`touch at ${width}x${height} @smoke`, () => {
     test.use({ viewport: { width, height }, hasTouch: true });
 
@@ -165,6 +169,8 @@ for (const { width, height } of [{ width: 874, height: 402 }, { width: 667, heig
         page.locator(`${name} >> .deck-face`));
       const others = [pad("attack"), pad("special"), pad("jump"), page.locator(".touch-stick"),
         page.locator(".arena-song"), page.locator(".arena-foe"), page.locator(".arena-help")];
+      // The lasso keeps its own round button, and nothing may crowd it either.
+      cards.push(page.locator(".touch-lasso"));
       const tappable = await Promise.all(cards.map(boxOf));
       const taken = await Promise.all(others.map(boxOf));
       for (const [index, a] of tappable.entries()) {
@@ -188,6 +194,8 @@ for (const { width, height } of [{ width: 874, height: 402 }, { width: 667, heig
       const charge = (await fight(page))!.charge;
       await tap(page, pad("special"));
       expect((await fight(page))!.charge).toBeLessThan(charge);
+      await tap(page, cards[5]!);
+      expect((await hand(page))!.lassoed).toBe(true);
       await tap(page, cards[4]!);
       await expect.poll(() => treatsLeft(page)).toBe(1);
 

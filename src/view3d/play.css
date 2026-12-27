@@ -148,7 +148,7 @@
   max-width: 400px;
   margin-inline: auto;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1240px) {
   :root[data-touch="on"] .arena-song { top: calc(108px + env(safe-area-inset-top)); }
 }
 @media (max-height: 500px) {
@@ -208,6 +208,8 @@
 :root[data-view="3d"] .touch-lantern { --fan-right: 138px; --fan-bottom: 24px; }
 :root[data-view="3d"] .touch-flute { --fan-right: 123px; --fan-bottom: 107px; }
 :root[data-view="3d"] .touch-lasso { --fan-right: 193px; --fan-bottom: 78px; }
+/* In a fight Special sits where the lasso would dip, so the lasso steps up. */
+:root[data-view="3d"][data-arena="on"] .touch-lasso { --fan-bottom: 112px; }
 
 :root[data-view="3d"][data-arena="on"] .touch-stick { display: flex; }
 :root[data-view="3d"][data-arena="on"] .touch-stick-surface { display: block; }

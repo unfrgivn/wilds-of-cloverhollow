@@ -38,17 +38,17 @@ export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, ba
   startFormationBattle, stepBattle, stepParty, stepWild, syncParty, targetInteractable,
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
 export type StepOptions = { gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
-  weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean };
+  weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean; settleChoices?: boolean };
 function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
-): { state: State; events: Event[] } {
+  settle: boolean): { state: State; events: Event[] } {
   if (state.finale === "credits") return { state: { ...state, tick: state.tick + 1,
     previousInput: { ...input }, motion: { ...state.motion, moving: false },
     party: restingParty(state.party) }, events: [] };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
   if (state.battle !== null) return { state: stepBattle(world, state, input, gentleTiming,
-    textSpeed, weatherMode, bossSignatureChecks), events: [] };
+    textSpeed, weatherMode, bossSignatureChecks, settle), events: [] };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
@@ -59,7 +59,7 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
       ...(s.caughtFish === undefined ? {} : { caughtFish: s.caughtFish }) }, events: [] };
   }
   if (state.dialogue !== null) {
-    const res = dialogueStep(world, state, input, textSpeed, gentleTiming);
+    const res = dialogueStep(world, state, input, textSpeed, gentleTiming, settle);
     return res.state.dialogue === null && res.state.cutscene?.dialogueWaiting === true
       ? { state: resumeCutsceneAfterDialogue(world, res.state), events: res.events } : res;
   }
@@ -219,7 +219,7 @@ export function step(world: World, state: State, input: ActionFrame,
   options?: StepOptions): { state: State; events: Event[] } {
   const weatherMode = options?.weatherMode ?? "clear",
     result = stepTick(world, state, input, options?.gentleTiming === true, options?.textSpeed,
-      weatherMode, options?.bossSignatureChecks === true),
+      weatherMode, options?.bossSignatureChecks === true, options?.settleChoices === true),
     synced = syncParty(world, result.state),
     joined = options?.textSpeed === "instant" && synced.dialogue !== null
       ? { ...synced, dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length } }

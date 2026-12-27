@@ -57,6 +57,7 @@ import {
   type World,
 } from "../../../src/core";
 import * as battleAssistsMod from "../../../src/core/battle-assists";
+import { CHOICE_SETTLE_TICKS } from "../../../src/core/choice-settle";
 import * as battleAssistsTalkMod from "../../../src/core/battle-assists-talk";
 import * as battleCommandsAssistsMod from "../../../src/core/battle-commands-assists";
 import * as battleCommandsMod from "../../../src/core/battle-commands";
@@ -516,6 +517,17 @@ describe("Sparkle Together!, Flute Friends, Feelings, Wind-ups, and Talk", () =>
     const answered = step(world, revealed, { ...none, choose: 0 }).state;
     expect(answered.battle?.lastGrade).toBe("great");
     expect(answered.rng).toBe(rngBefore);
+
+    // Live play: a press right after the line finishes can't also give the answer.
+    const live = { settleChoices: true };
+    let waiting = step(world, step(world, revealed, none, live).state,
+      { ...none, confirm: true }, live).state;
+    expect(waiting.battle?.talk?.text).toBe(revealed.battle?.talk?.text);
+    expect(waiting.battle?.talk?.choices.length).toBeGreaterThan(0);
+    for (let tick = 0; tick < CHOICE_SETTLE_TICKS; tick += 1)
+      waiting = step(world, waiting, none, live).state;
+    const deliberate = step(world, waiting, { ...none, confirm: true }, live).state;
+    expect(deliberate.battle?.lastGrade).not.toBeNull();
     expect(talkErrors(world.story, createInkState(world.story, 1), [kid])).toEqual([]);
     expect(storyTagErrors(["grade: nope"], {}, {})).toEqual(['invalid grade tag "grade: nope"']);
   });

@@ -209,8 +209,8 @@ p.area ? p : state; audioSync.emitCues(p, state); logTick(state); }); return; } 
 input.confirm && !state.previousInput.confirm, dismissedLevelUp = te.consumeLevelUp(confirmEdge),
 cred = te.stepCredits(state, confirmEdge); if (cred !== null) { applyState(cred); bt.clear();
 tc.openFromOverlay("continue", frame); return; } const live = !paused && !hs, previous = state,
-stepped = (app.step ?? step)(
-world, state, input, { ...baseOpts, bossSignatureChecks: live, cutscenes: live });
+stepped = (app.step ?? step)(world, state, input,
+{ ...baseOpts, bossSignatureChecks: live, cutscenes: live, settleChoices: live });
 state = stepped.state; previousState = state.area === previous.area ? previous : state;
 te.afterStep({ previous, state, input, events: stepped.events, confirmEdge, dismissedLevelUp,
 paused, harnessStepping: hs }); logTick(state); }, shellReset = createShellResetController({

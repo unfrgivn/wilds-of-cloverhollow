@@ -787,6 +787,10 @@ test.describe("overworld traversal and area effects", () => {
             expect(info.healBurst.particles).toBeGreaterThan(0);
             break;
           }
+          // Choices ignore Enter until the presses that sped the text along stop.
+          const { dialogue } = await readState(page);
+          if (dialogue !== null && dialogue.choices.length > 0 &&
+              dialogue.revealed >= dialogue.text.length) await page.waitForTimeout(400);
           await page.keyboard.down("Enter");
           await page.waitForTimeout(45);
           await page.keyboard.up("Enter");

@@ -5294,6 +5294,15 @@ trunks keep its two exits.
   shown, no choices ──confirm──▶ Ink next ▶ next line, or closed when ended
   ```
 
+  In live play, one press never both finishes a line and picks a choice. When
+  choices appear, confirm can't pick one until 18 ticks (0.3 s) pass with no
+  new confirm press (`src/core/choice-settle.ts`); each early press starts the
+  wait again, so mashing through a conversation stops at the list. Moving the
+  selection ends the wait, and tapping, clicking or pressing the number of a
+  choice always picks it. Battle Talk follows the same rule. The shell turns it
+  on with `StepOptions.settleChoices` when `!paused && !harnessStepping`, so
+  recorded replays keep their timing.
+
   While a line is typing, directions and choice taps are ignored. While
   dialogue is open Fae doesn't move, doors don't fire, cancel and menu are
   ignored (v0), and Maddie keeps settling until she sits. The press that

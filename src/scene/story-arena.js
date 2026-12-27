@@ -4,6 +4,7 @@ import {disposeStage} from './stage.js';
 import {actor, companion, createCritterModel} from '../wool/players.js';
 import {songFx} from '../wool/song.js';
 import {moveFx} from '../wool/moves.js';
+import {lassoThrow, WAIST} from '../wool/rope.js';
 import {now, ripple, settle, sweep} from '../wool/frame.js';
 import {RACCOON, PULSE, createCombat, combatView, stepCombat} from './combat.js';
 import {FIXED_STEP, moveInput} from './campaign-math.js';
@@ -15,7 +16,12 @@ export function createArena() {
   // Everyone in the fight, moved whole from one stage to the next.
   const cast = new T.Group(); cast.name = 'cast';
   const fx = songFx(cast), moves = moveFx(cast), fae = actor(cast, 'fae'), friends = new Map(), {x, z} = RACCOON;
-  let party = [], stage = null, place = null, crown = 2.25;
+  let party = [], stage = null, place = null, crown = 2.25, girth = .8;
+  // The lasso: the throw asked for, the shape its loop pulls to, and the critter's last free moment.
+  const lasso = lassoThrow(cast), grip = new T.Vector3(), mark = Object.assign(new T.Vector3(), {open: 1, tight: 1, top: 2, waist: new Float32Array(WAIST)});
+  // The waist's radius at a scale of one.
+  let girdle = .7;
+  let toss = false, stopped = null, snag = 0, left = false;
   const head = new T.Vector3(), spot = new T.Vector3();
   // How the picture is shrunk and slid so the fight stays clear of the buttons and cards.
   let fit = null;
@@ -66,6 +72,30 @@ export function createArena() {
     const far = Math.hypot(p.x - x, p.z - z) || 1, bx = (p.x - x) / far, bz = (p.z - z) / far, side = bx < 0 ? -1 : 1, wide = .5 + .6 * i;
     return [x + bx * 2.2 - bz * side * wide, z + bz * 2.2 + bx * side * wide];
   }
+  /** Measures the critter round its middle, once a throw, so the loop can hug it. */
+  function measure(model) {
+    const root = model.root, far = mark.waist.fill(0), v = new T.Vector3(), height = waistHeight();
+    root.updateWorldMatrix(true, true);
+    root.traverseVisible(part => {
+      if (!part.isMesh || part.isInstancedMesh) return;
+      const at = part.geometry.attributes.position;
+      for (let i = 0; i < at.count; i++) {
+        v.fromBufferAttribute(at, i).applyMatrix4(part.matrixWorld);
+        if (Math.abs(v.y - height) > .15) continue;
+        const dx = v.x - root.position.x, dz = v.z - root.position.z, k = Math.round((Math.atan2(dz, dx) / (Math.PI * 2) + 1) * WAIST) % WAIST;
+        far[k] = Math.max(far[k], Math.hypot(dx, dz));
+      }
+    });
+    // A tail or a drifting pompom must not stretch the loop, nor a gap pinch it.
+    const usual = [...far].filter(r => r > 0).sort((a, b) => a - b)[WAIST >> 1] || girth;
+    const even = Array.from(far, r => T.MathUtils.clamp(r || usual, usual * .8, usual * 1.25));
+    const smooth = even.map((r, i) => Math.max(r, (even[(i + WAIST - 1) % WAIST] + even[(i + 1) % WAIST]) / 2));
+    const mean = smooth.reduce((sum, r) => sum + r, 0) / WAIST;
+    // The rope lies on the fur, not in it.
+    smooth.forEach((r, i) => { far[i] = (r + .09) / (mean + .09); });
+    girdle = (mean + .09) / root.scale.x;
+  }
+  const waistHeight = () => Math.min(1.8, crown * LEAD * .5);
   function dash(ids, style) { for (const who of ids) if (party.some(friend => friend.id === who)) dashes.set(who, {age: 0, style}); }
   function heel(i) {
     const dx = p.x - x, dz = p.z - z, far = Math.hypot(dx, dz) || 1, bx = dx / far, bz = dz / far, near = bx < 0 ? -1 : 1, [back, side] = HEELS[i];
@@ -83,7 +113,10 @@ export function createArena() {
       model.root.position.set(x + dx, 0, z + dz); model.root.visible = true;
       return {model, dx, dz};
     });
-    crown = new T.Box3().setFromObject(line[0].model.root).max.y;
+    const lead = line[0].model.root; lead.scale.setScalar(1); lead.rotation.z = 0;
+    const box = new T.Box3().setFromObject(lead);
+    crown = box.max.y; girth = T.MathUtils.clamp(Math.min(box.max.x - box.min.x, box.max.z - box.min.z) * .5 * LEAD, .6, 1.1);
+    lasso.clear(); toss = false; stopped = null; snag = 0;
     p.set(x-3.1,0,z+1.7); oldX=p.x; oldZ=p.z; fae.reset();
     for (const friend of friends.values()) friend.root.visible = false;
     party = (options.party ?? [{id: 'maddie'}]).slice(0, HEELS.length).map((member, i) => {
@@ -118,7 +151,7 @@ export function createArena() {
       if(event.type==='pulse-hit') {p.x=event.toX; p.z=event.toZ; vx=vz=0; hurt=1; constrain();}
       else if(event.type==='impact') flinch=Math.max(flinch,.45);
       else if(event.type==='special-hit') flinch=1;
-      else if(event.type==='effect') flinch=Math.max(flinch,.7);
+      else if(event.type==='effect' && event.tag!=='snare') { flinch=Math.max(flinch,.7); if(event.tag==='lasso') { snag=1; ripple(x,z); } }
       if(event.type==='pulse-burst') ripple(event.x,event.z);
       else if(event.type==='impact' || event.type==='special-hit') { ripple(x,z); stage.wake(x,z,6+combat.calm*.035,now()); }
       else if(event.type==='victory') { sweep(x,z,0,6); stage.wake(x,z,30,now()); }
@@ -136,7 +169,10 @@ export function createArena() {
     flinch=Math.max(0,flinch-dt*3.4); hurt=Math.max(0,hurt-dt*1.5);
     const v={...combatView(combat),phase:'calm',events};
     fall=dt>0 ? (p.y-high)/dt : 0; if(high>0 && p.y===0) { ripple(p.x,p.z); stage.wake(p.x,p.z,1.8,t); } high=p.y;
-    fae.draw(p.x-oldX,p.z-oldZ,t,dt,{...v,grounded:p.y===0,vy:fall,faceYaw:toward(p.x,p.z),still:v.attackPose>.2});
+    // Thrown with whichever arm is nearer the reader, so the rope is seen in her hand.
+    if(toss) { toss=false; lasso.start(still); measure(line[0].model); left=Math.sin(toward(p.x,p.z)-swing)>0; }
+    const throwing=lasso.throwing, arm=lasso.arm();
+    fae.draw(p.x-oldX,p.z-oldZ,t,dt,{...v,grounded:p.y===0,vy:fall,faceYaw:toward(p.x,p.z),still:v.attackPose>.2 || throwing,toss:arm && {...arm,left}});
     fae.root.rotation.z=still ? 0 : Math.sin(t*26)*.2*hurt;
     oldX=p.x; oldZ=p.z;
     party.forEach((friend, i) => {
@@ -146,7 +182,8 @@ export function createArena() {
       if (turn) {
         turn.age+=dt;
         const u=turn.age, [ax,az]=front(i);
-        if (u<OUT+ACT) { hx=ax; hz=az; quick=1-Math.exp(-11*dt); }
+        // While Fae's rope is out she is the only way across, so friends act from where they are.
+        if (u<OUT+ACT && !lasso.busy) { hx=ax; hz=az; quick=1-Math.exp(-11*dt); }
         else quick=1-Math.exp(-8*dt);
         if (u>OUT && u<OUT+ACT) { const q=(u-OUT)/ACT; pose={specialPose:Math.sin(Math.PI*q),attackPose:1,happy:true}; lift=still ? 0 : Math.abs(Math.sin(q*Math.PI*(turn.style==='pounce'||turn.style==='play' ? 2 : 1)))*.45; }
         if (u>OUT+ACT+HOME) dashes.delete(friend.id);
@@ -156,15 +193,26 @@ export function createArena() {
       friend.pos.y=lift;
     });
     // They breathe in as a ring charges, let go as it pops, and rock back on every note.
-    const away=Math.hypot(x-p.x,z-p.z)||1, pulse=v.pulse, sum=!still && pulse?.phase==='telegraph' ? pulse.progress : 0;
-    const pop=!still && pulse?.phase==='burst' ? Math.max(0,1-(pulse.age-pulse.telegraph)/pulse.burst) : 0, sway=.025*Math.sin(t*3.1);
-    for (const {model,dx,dz} of line) model.draw(t,v.calm/100,
-      {x:p.x-x-dx,z:p.z-z-dz,pulse:v.pulse,specialPose:v.specialPose??0,gulp:Math.max(sum,pop),swoon:flinch,dt});
+    // Held in the lasso it stops dead where it was: no breathing in, no swaying.
+    const held=v.status.held>0; stopped=held ? stopped ?? t : null; snag=Math.max(0,snag-dt*.9);
+    const away=Math.hypot(x-p.x,z-p.z)||1, pulse=held ? null : v.pulse, sum=!still && pulse?.phase==='telegraph' ? pulse.progress : 0;
+    const pop=!still && pulse?.phase==='burst' ? Math.max(0,1-(pulse.age-pulse.telegraph)/pulse.burst) : 0, sway=held ? 0 : .025*Math.sin(t*3.1);
+    for (const {model,dx,dz} of line) model.draw(stopped ?? t,v.calm/100,
+      {x:p.x-x-dx,z:p.z-z-dz,pulse,specialPose:v.specialPose??0,gulp:Math.max(sum,pop),swoon:flinch,dt});
     line.forEach(({model,dx,dz},i) => {
       const size=i ? 1 : LEAD, puff=.16*sum*sum-.12*pop+.1*flinch;
       model.root.position.set(x+dx+(x-p.x)/away*(.3*flinch-.22*sum+.3*pop),.34*Math.sin(Math.PI*pop),z+dz+(z-p.z)/away*(.3*flinch-.22*sum+.3*pop));
-      model.root.scale.set(size*(1+puff),size*(1-.1*sum*sum+.16*pop-.14*flinch+sway),size*(1+puff));
+      // The rope squeezes it for as long as it holds, hardest as it pulls tight.
+      const pinch=i ? 0 : (held ? .1 : 0)+(still ? 0 : .14*snag*snag), tug=i || still ? 0 : .4*snag*snag;
+      model.root.position.x-=(x-p.x)/away*tug; model.root.position.z-=(z-p.z)/away*tug;
+      model.root.scale.set(size*(1+puff-pinch),size*(1-.1*sum*sum+.16*pop-.14*flinch+sway+pinch),size*(1+puff-pinch));
+      model.root.rotation.z=still ? 0 : Math.sin(t*21)*.2*snag*snag;
     });
+    if (lasso.busy) {
+      const root = line[0].model.root, at = root.position;
+      mark.set(at.x, at.y + waistHeight(), at.z); mark.tight = girdle * root.scale.x; mark.open = mark.tight * 1.9; mark.top = at.y + crown * LEAD + .1;
+      lasso.update(dt, head.set(p.x, p.y + 1.75, p.z), fae.hand(grip, left), mark, camera.position, held && combat.active);
+    }
     // Low enough to see where we are, and both singers under the calm meter.
     const mx=(x+p.x)/2, mz=(z+p.z)/2, ahead=p.z<z ? (z-p.z)*.5 : 0;
     const across=(x-p.x)*Math.cos(swing)-(z-p.z)*Math.sin(swing), reach=Math.max(8.2+Math.abs(z-p.z)*.4,(Math.abs(across)+4.4)*1.62/camera.aspect);
@@ -178,7 +226,7 @@ export function createArena() {
     stage.update(t);
     if (!still && hurt>.55) { camera.position.x+=Math.sin(t*61)*.16*(hurt-.55); camera.position.y+=Math.cos(t*53)*.12*(hurt-.55); }
     camera.updateMatrixWorld(); fx.update(dt,t,v,p,camera);
-    moves.update(dt,t,{events:v.events,status:v.status,fae:p,friends:party,still,camera:camera.position});
+    moves.update(dt,t,{events:v.events,status:v.status,fae:p,friends:party,still,camera:camera.position,girth});
     events=[];
     const view = combatView(combat);
     // Everything that has to stay in the clear: Fae, the friends, the critter and its bubble,
@@ -187,7 +235,9 @@ export function createArena() {
     const bodies = [{id: 'fae', points: body(camera, p.x, p.z, [.46, 1.75])}, ...party.map(friend => ({id: friend.id, points: body(camera, friend.pos.x, friend.pos.z, bodyOf(friend.id, friend))}))];
     // Framed by where each friend belongs, so running out for a move never pumps the zoom.
     const places = party.flatMap((friend, i) => { const [hx, hz] = heel(i); return body(camera, hx, hz, bodyOf(friend.id, friend)); });
-    const need = [...circle(camera, p.x, p.z, PULSE.radius), ...body(camera, x, z, [1.1, crown + .45]), ...rings.flat(), ...bodies[0].points, ...places];
+    // Room overhead for the twirl.
+    const whirl = lasso.throwing ? [-.7, .7].map(side => seen(camera, p.x + side, 3.15, p.z)) : [];
+    const need = [...whirl, ...circle(camera, p.x, p.z, PULSE.radius), ...body(camera, x, z, [1.1, crown + .45]), ...rings.flat(), ...bodies[0].points, ...places];
     const goal = safe ? fitAround(need, safe) : WHOLE;
     // Give way quickly, so a new ring is clear well before it pops, and drift back slowly.
     const ease = rate => dt > 0 ? 1 - Math.exp(-rate * dt) : 1;
@@ -209,6 +259,10 @@ export function createArena() {
   }
   // Everything that happened since the last call, for sound and haptics.
   function listen() { const out=heard; heard=[]; return out; }
-  function sight() { const {hearts, heartsMax, due, status} = combatView(combat); return {hearts, heartsMax, due, bubble: status.bubble, events: latest}; }
-  return {get scene() { return stage.scene; }, get indoor() { return stage.indoor; }, start, tick, draw, listen, sight, dash};
+  function sight() { const {hearts, heartsMax, due, status} = combatView(combat); return {hearts, heartsMax, due, bubble: status.bubble, over: !combat.active, events: latest,
+    charge: combat.charge, sparkle: combat.sparkle,
+    busy: combat.pending.length > 0 || combat.casting !== null || combat.notes.length > 0,
+    ringing: combat.pulses.length > 0 || combat.waiting.length > 0}; }
+  function throwLasso() { toss = true; }
+  return {get scene() { return stage.scene; }, get indoor() { return stage.indoor; }, start, tick, draw, listen, sight, dash, lasso: throwLasso};
 }

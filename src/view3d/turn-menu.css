@@ -1,0 +1,112 @@
+/* Playtest: Fae's commands when a fight is taken in turns, over her hearts on the left. Loose
+   strips of cut plum paper, like the answers in a talk and the title's menu. */
+.turn-menu {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(104px + env(safe-area-inset-bottom));
+  z-index: 31;
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+  font: 400 clamp(17px, min(1.75vw, 3.1vh), 34px) / 1.15 var(--pop-title);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+.turn-menu[hidden] { display: none; }
+/* The padding is room for the picked strip to tilt in: a scrolling list clips what leaves it. */
+.turn-list {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  width: 11.5em;
+  max-height: calc(100vh - 250px);
+  overflow: hidden auto;
+  scrollbar-width: none;
+  padding: 10px;
+  pointer-events: auto;
+}
+.turn-list + .turn-list { width: 14.5em; }
+.turn-row {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(44px, 2.15em);
+  padding: 0.35em 0.9em 0.42em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  cursor: pointer;
+  --strip: var(--pop-plum);
+}
+.turn-row::before, .turn-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(0 5%, 98.5% 0, 100% 95%, 1.5% 100%);
+}
+.turn-row::after { background: var(--strip); }
+.turn-row:nth-child(even)::after { clip-path: polygon(1.5% 0, 100% 6%, 98.5% 100%, 0 94%); }
+.turn-label { flex: 1; }
+.turn-count { font: 800 0.76em/1 var(--pop-body); }
+.turn-stars {
+  flex: none;
+  width: calc(var(--stars) * 1.1em);
+  height: 1.1em;
+  background: url("/assets/ui/pop/gold.webp") 0 center / 1.1em 1.1em repeat-x;
+}
+/* A cut arrow on a strip that opens another list. */
+.turn-row.is-list > .turn-label::after {
+  content: "";
+  position: absolute;
+  right: 0.8em;
+  top: calc(50% - 0.38em);
+  width: 0.62em;
+  height: 0.76em;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 46%, 6% 100%);
+}
+.turn-row.is-spent { --strip: #5b5270; color: #ddd4ea; }
+.turn-row.is-spent .turn-stars { filter: grayscale(0.8); }
+.turn-row.is-suited { --strip: #ffc93d; color: var(--pop-ink); }
+.turn-row.is-open { --strip: #56408a; color: #fff; }
+.turn-row.is-picked { --strip: var(--pop-red); color: #fff; transform: rotate(-1.4deg) scale(1.03); }
+.turn-row.is-picked.is-spent { --strip: #87485a; color: #f6e6ea; }
+.turn-row.is-picked::before { inset: -4px; background: var(--pop-paper); }
+.turn-row:focus-visible { outline: 3px solid #ffc93d; outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  .turn-row:not(.is-picked, .is-suited, .is-spent):hover { --strip: #56408a; }
+}
+@media (max-height: 500px) {
+  .turn-menu { left: calc(4px + env(safe-area-inset-left)); bottom: env(safe-area-inset-bottom); }
+  .turn-list { gap: 3px; width: 172px; max-height: calc(100vh - 58px); padding: 7px 8px; }
+  .turn-list + .turn-list { width: 232px; }
+  .turn-row { padding-inline: 0.7em; }
+}
+@media (max-width: 760px) and (min-height: 501px) {
+  .turn-menu { left: 4px; bottom: 16px; }
+  .turn-list { width: 164px; }
+  .turn-list + .turn-list { width: 210px; }
+}
+@media (forced-colors: active) { .turn-row { outline: 2px solid CanvasText; outline-offset: -2px; } }
+/* The live fight's own cards and song buttons have nothing to do here. */
+:root[data-turn] :is(.deck-card, .deck-swap),
+:root[data-turn] .play-pad-button:is([data-press="attack"], [data-press="special"]),
+:root[data-turn][data-view="3d"][data-battle="open"] .touch-buttons > :is(.touch-flute, .touch-lasso) { display: none; }
+/* The friends wait their turn while she picks. */
+:root[data-turn="choose"] .deck-badge { display: none; }
+/* Feet only matter on the critter's turn. */
+:root[data-turn]:not([data-turn="dodge"]) .play-pad-button[data-press="jump"],
+:root[data-turn][data-view="3d"][data-arena="on"]:not([data-turn="dodge"]) :is(.touch-stick, .touch-stick-surface) { display: none; }
+/* The QA label sits on the Calm bar, which a playtest needs to see. */
+:root[data-turn] .qa-badge { display: none; }

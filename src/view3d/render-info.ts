@@ -30,7 +30,6 @@ export type RenderInfo = {
   lantern: { on: boolean; glows: string[] };
   marks: NoticeMarkView[];
   healBurst: { active: boolean; kind: HealBurstKind | null; particles: number };
-  petting: string | null;
   resting: string | null;
   photoMode: boolean;
   microDelights: {
@@ -49,7 +48,7 @@ export type RenderInfo = {
 export type RenderInfoSources = {
   world: World; state: State; loadedArea: string; photoMode: boolean;
   prompt: PromptScreenView; marks: NoticeMarkView[]; npcLife: NpcLifeSnapshot | null;
-  actors: ActorInfo | null; petting: string | null; resting: string | null;
+  actors: ActorInfo | null; resting: string | null;
   burst: RenderInfo["healBurst"]; glows: string[];
   wayfinder: RenderInfo["wayfinder"]; letterboxPx: number;
   delights: { ball: Ball | null; skips: number } | null;
@@ -77,7 +76,7 @@ export function buildRenderInfo(s: RenderInfoSources): RenderInfo {
     npcs: (actors?.npcs ?? []).map(({ id }) => id),
     npcLife: buildNpcLifeRenderInfo(s.npcLife),
     lantern: { on: state.lantern, glows: s.glows }, marks: s.marks,
-    healBurst: s.burst, petting: s.petting, resting: s.resting, photoMode: s.photoMode,
+    healBurst: s.burst, resting: s.resting, photoMode: s.photoMode,
     microDelights: {
       beachBall: s.delights?.ball ?? null, activeSkips: s.delights?.skips ?? 0,
       activeHopNpc: s.hopNpc, zoom: s.zoom,

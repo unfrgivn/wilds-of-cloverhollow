@@ -48,6 +48,10 @@ Everyone in the village got very sticky. Settle in, everyone! # speaker: Ms. Map
     Oh, what a lovely woven Sanctuary Clover Wreath! Ranger Fern must be so proud of you, Fae! # speaker: Ms. Maple
 - gem_reward_all:
     All seven valley Star Gems? You have the brightest explorer's eye in Cloverhollow, Fae! # speaker: Ms. Maple
+- hood_waiting:
+    Somebody's out in the hall? Go and look, Fae. We'll save your spot on the rug! # speaker: Ms. Maple
+- not saw_hood:
+    Rosie has been waving at you from over by the door, Fae. Go and see what's up! # speaker: Ms. Maple
 - else:
     Remember, Fae: a kind word can calm almost anything. # speaker: Ms. Maple
 }

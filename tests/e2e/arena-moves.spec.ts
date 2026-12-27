@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readBattle, readState, step } from "./helpers";
 
-// Friends, songs and snacks in the live fight, by real keys and real fingers.
+// Friends taking their turns, and Fae's songs and snacks, by real keys and real fingers.
 const PUP = { id: "gym-pup", area: "gym" };
 const TREAT = "fish-cracker";
 
@@ -44,13 +44,12 @@ async function besidePup(page: Page, touch: boolean): Promise<void> {
   for (let i = 0; i < 60 && (await readBattle(page)) === null; i += 1) await step(page, 6);
   await page.keyboard.up("d");
   expect((await readBattle(page))?.critterId).toBe(PUP.id);
-  await step(page, 120); // Friends settle in and their cards fill.
 }
 
 const hand = (page: Page) => page.evaluate(() => {
   const held = window.__play3d?.hand();
   return held === null || held === undefined ? null : {
-    waits: held.deck.friends.map((friend) => friend.wait), song: held.deck.song,
+    made: held.deck.friends.map((friend) => friend.last), song: held.deck.song,
     treats: held.snacks.map((snack) => snack.count), lassoed: held.deck.lassoUsed,
   };
 });
@@ -60,6 +59,22 @@ const treatsLeft = async (page: Page): Promise<number> =>
 
 async function press(page: Page, key: string): Promise<void> {
   await page.keyboard.down(key); await step(page, 2); await page.keyboard.up(key);
+}
+
+/** Each friend in turn makes a move, and nobody has pressed anything for them. */
+async function friendsHelp(page: Page): Promise<void> {
+  const made = async () => (await hand(page))!.made.filter((id) => id !== null).length;
+  expect(await made()).toBe(0);
+  const before = (await fight(page))!.calm;
+  const seen: number[] = [];
+  for (let i = 0; i < 60 && await made() < 3; i += 1) {
+    await step(page, 6);
+    seen.push(await made());
+  }
+  expect(await made()).toBe(3);
+  expect(new Set(seen)).toEqual(new Set([0, 1, 2, 3]));
+  await step(page, 60);
+  expect((await fight(page))!.calm).toBeGreaterThan(before);
 }
 
 /** Sings on, hopping whatever rings are under her, until the reward card. */
@@ -89,18 +104,14 @@ async function savedTreats(page: Page): Promise<number> {
   return treatsLeft(page);
 }
 
-test("a friend's move, a new song, a treat and a win by keyboard @smoke", async ({ page }) => {
+test("friends help by themselves, and Fae plays her part by keyboard @smoke", async ({ page }) => {
   test.setTimeout(120_000);
   await besidePup(page, false);
   await expect(page.locator(".deck-friend")).toHaveCount(3);
-  await page.keyboard.down("j");
-  await step(page, 60);
-
-  const before = (await fight(page))!.calm;
+  // The friends are badges to look at: nothing to press, and the digits do nothing.
+  await expect(page.locator(".deck-friend button")).toHaveCount(0);
   await press(page, "1");
-  expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
-  await step(page, 60);
-  expect((await fight(page))!.calm).toBeGreaterThan(before);
+  await friendsHelp(page);
 
   const chip = page.locator(".deck-song .deck-title");
   await expect(chip).toHaveText("Star Chorus");
@@ -108,6 +119,7 @@ test("a friend's move, a new song, a treat and a win by keyboard @smoke", async 
   await step(page, 2);
   await expect(chip).not.toHaveText("Star Chorus");
   expect((await hand(page))!.song).toBe(1);
+  await page.keyboard.down("j");
   for (let i = 0; i < 100 && (await fight(page))!.charge < 1; i += 1) await step(page, 10);
   const charge = (await fight(page))!.charge;
   await press(page, "k");
@@ -115,6 +127,8 @@ test("a friend's move, a new song, a treat and a win by keyboard @smoke", async 
 
   await press(page, "r");
   expect((await hand(page))!.lassoed).toBe(true);
+  await step(page, 60);
+  expect((await fight(page))!.status.held).toBeGreaterThan(1);
   await press(page, "4");
   await expect.poll(() => treatsLeft(page)).toBe(1);
   await expect(page.locator(".deck-snack .deck-detail")).toHaveText("×1");
@@ -215,19 +229,32 @@ for (const { width, height } of [
   test.describe(`touch at ${width}x${height} @smoke`, () => {
     test.use({ viewport: { width, height }, hasTouch: true });
 
-    test("every card is in reach, clear of the thumb buttons, and works", async ({ page }) => {
+    test("cards in reach, badges clear of the thumbs, all of it works", async ({ page }) => {
       test.setTimeout(120_000);
       await besidePup(page, true);
       const pad = (name: string): Locator => page.locator(`[data-press="${name}"]`);
-      const cards = [".deck-song", ".deck-friend >> nth=0", ".deck-friend >> nth=1",
-        ".deck-friend >> nth=2", ".deck-snack"].map((name) =>
+      const cards = [".deck-song", ".deck-snack"].map((name) =>
         page.locator(`${name} >> .deck-face`));
+      const badges = [0, 1, 2].map((index) =>
+        page.locator(`.deck-friend >> nth=${index} >> .deck-face`));
       const others = [pad("attack"), pad("special"), pad("jump"), page.locator(".touch-stick"),
         page.locator(".arena-song"), page.locator(".arena-foe"), page.locator(".arena-help")];
       // The lasso keeps its own round button and the snack swap its own tap space.
       cards.push(page.locator(".touch-lasso"), page.locator(".deck-swap"));
       const tappable = await Promise.all(cards.map(boxOf));
-      const taken = await Promise.all(others.map(boxOf));
+      const taken = await Promise.all([...others, ...badges].map(boxOf));
+      // Badges are only to look at, and each is whole on screen and clear of everything else.
+      for (const [index, a] of (await Promise.all(badges.map(boxOf))).entries()) {
+        expect(a.x).toBeGreaterThanOrEqual(0);
+        expect(a.x + a.width).toBeLessThanOrEqual(width);
+        expect(a.y + a.height).toBeLessThanOrEqual(height);
+        for (const [other, b] of (await Promise.all([...others, ...badges].map(boxOf))).entries()) {
+          if (other === others.length + index) continue;
+          const apart = a.x + a.width <= b.x || b.x + b.width <= a.x ||
+            a.y + a.height <= b.y || b.y + b.height <= a.y;
+          expect(apart, `badge ${index} is covered: ${JSON.stringify([a, b])}`).toBe(true);
+        }
+      }
       for (const [index, a] of tappable.entries()) {
         expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(44);
         expect(a.x).toBeGreaterThanOrEqual(0);
@@ -246,10 +273,10 @@ for (const { width, height } of [
 
       await hold(pad("attack"), "pointerdown");
       await dangerStaysInView(page, { width, height });
-      await tap(page, cards[1]!);
-      expect((await hand(page))!.waits[0]).toBeGreaterThan(5);
-      // A friend running out and back does not pump the camera. Measured from when they set
-      // out: the camera may still be making room for a ring before that.
+      // A friend running out and back does not pump the camera. Measured from when the first
+      // sets out: the camera may still be making room for a ring before that.
+      for (let i = 0; i < 60 && (await hand(page))!.made[0] === null; i += 1) await step(page, 4);
+      expect((await hand(page))!.made[0]).not.toBeNull();
       const zooms: number[] = [];
       for (let i = 0; i < 12; i += 1) {
         await step(page, 5);
@@ -262,9 +289,9 @@ for (const { width, height } of [
       const charge = (await fight(page))!.charge;
       await tap(page, pad("special"));
       expect((await fight(page))!.charge).toBeLessThan(charge);
-      await tap(page, cards[5]!);
+      await tap(page, cards[2]!);
       expect((await hand(page))!.lassoed).toBe(true);
-      await tap(page, cards[4]!);
+      await tap(page, cards[1]!);
       await expect.poll(() => treatsLeft(page)).toBe(1);
 
       await singToTheEnd(page, async () => {

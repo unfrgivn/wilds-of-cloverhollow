@@ -2,6 +2,7 @@ import type { ActionFrame, Area, Direction, Point, State, World } from "./types"
 import { resolveCollision } from "./geometry";
 import { faeBox, partyContent, restingParty, visibleFollowerSlot } from "./party";
 import type { SoundCue } from "./sound";
+import { SLIDE_AT } from "./ride-slide";
 import {
   PLAYGROUND_SANDBOX_LOCKET_KNOT, PLAYGROUND_SWING_MEMORY_KNOT, PLAYGROUND_SWING_MEMORY_VAR,
   SWING_MEMORY_MIN_AMPLITUDE, SWING_MEMORY_MIN_PUMPS,
@@ -82,7 +83,7 @@ export function playgroundSoundCues(previous: State, next: State): SoundCue[] {
     const chime = SWING_PUMP_CHIMES[(n.pumps - 1) % SWING_PUMP_CHIMES.length];
     if (chime !== undefined) cues.push(chime);
   } else if (n.kind === "slide" && p.kind === "slide") {
-    const swoosh = Math.floor(n.duration * 0.46), land = Math.floor(n.duration * 0.84);
+    const swoosh = n.walkTicks + SLIDE_AT.push, land = n.walkTicks + SLIDE_AT.run;
     if (p.tick < swoosh && n.tick >= swoosh) cues.push("lasso-twirl");
     if (p.tick < land && n.tick >= land) cues.push("chime-yellow");
   } else if (n.kind === "seesaw" && p.kind === "seesaw" && n.bounces > p.bounces)

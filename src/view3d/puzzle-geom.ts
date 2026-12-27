@@ -3,9 +3,6 @@ import type {
 } from "../core";
 
 export const SOLVE_SPARKLE_COUNT = 14, SOLVE_BURST_TICKS = 36;
-export const LASSO_RAINBOW: readonly number[] = [
-  0xf48fb1, 0xffcc80, 0xfff59d, 0xa5d6a7, 0x90caf9,
-];
 export const SPARKLE_TINTS: readonly number[] = [
   0xffe885, 0xf7b2d9, 0xa8e6cf, 0xb8d8ff, 0xfff6cc,
 ];

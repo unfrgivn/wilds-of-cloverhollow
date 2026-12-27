@@ -126,6 +126,7 @@
 {pe_time and not gym_quest: Time for PE! The gym is down the east hall. # speaker: Fae}
 {saw_hood and gym_hall and not pe_time: The gym doors are locked during story time. Ms. Maple will know when it's over. # speaker: Fae}
 {saw_hood: A kid in a purple hood ran off toward the gym! They dropped a purple marker, the same purple as the Star Racer scribbles. # speaker: Fae}
+{hood_waiting: Rosie saw somebody in a purple hood run off down the school hall. I have to look! # speaker: Fae}
 {story_time and not saw_hood: Story time! Rosie and Milo are in my class. Maybe somebody saw the kid in the purple hood. # speaker: Fae}
 {calmed("principal"): I calmed Mr. Bell, the principal! Morning announcements sound like morning again. # speaker: Fae}
 {principal_out and not calmed("principal"): Mr. Bell the principal is fizzy in the hall, blaring announcements at everybody! # speaker: Fae}

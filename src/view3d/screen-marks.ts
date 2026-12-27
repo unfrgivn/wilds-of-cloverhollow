@@ -3,7 +3,7 @@ import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction, wildMarks,
   type NpcLifeSnapshot, type Point, type State, type World,
 } from "../core";
-import { findPettableCompanion, findRestSpot } from "../core/rest";
+import { findRestSpot } from "../core/rest";
 import { findPebbleSkipSpot } from "../motion/beach";
 import { isOverworldClear } from "../motion/overworld";
 import { findNearbySanctuaryCritter } from "../motion/sanctuary";
@@ -20,7 +20,7 @@ export type NoticeMarkView = { key: string; mark: "?" | "!"; x: number; y: numbe
 export type Prompt = { label: string; point: Point; tone?: "heart" };
 
 const PROMPT_LIFT = 74;
-// Cats and calm critters are knee high.
+// Calm critters are knee high.
 const PET_LIFT = 38;
 const HIDDEN: PromptScreenView = { visible: false, label: "", x: 0, y: 0 };
 
@@ -36,11 +36,9 @@ export function promptFor(
   }
   if (!isOverworldClear(state) || resting) return null;
   const restSpot = findRestSpot(world, state);
-  const companion = findPettableCompanion(world, state);
-  if (touchUi) {
-    if (restSpot !== null) return { label: "SIT", point: { x: restSpot.seatX, y: restSpot.seatY } };
-    if (companion !== null) return { label: "PET", point: { x: companion.x, y: companion.y } };
-  } else if (companion !== null || restSpot !== null) return null;
+  if (restSpot !== null) {
+    return touchUi ? { label: "SIT", point: { x: restSpot.seatX, y: restSpot.seatY } } : null;
+  }
   const skipSpot = findPebbleSkipSpot(world, state);
   if (skipSpot !== null) return { label: "SKIP", point: { x: skipSpot.x, y: skipSpot.y } };
   const critter = touchUi ? findNearbySanctuaryCritter(world, state) : null;

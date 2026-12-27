@@ -1,4 +1,5 @@
-import type { Group, Mesh, MeshLambertMaterial, Object3D } from "three";
+import { Vector3, type Group, type Mesh, type MeshLambertMaterial, type Object3D } from "three";
+import { lassoRope } from "../wool/rope.js";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import {
   isPressurePlateActive, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation,
@@ -6,7 +7,7 @@ import {
   type PrismOrientation, type State, type World,
 } from "../core";
 import {
-  evaluateSolveBurstParticles, goalAnchor, LASSO_RAINBOW, mirrorArms, SOLVE_SPARKLE_COUNT,
+  evaluateSolveBurstParticles, goalAnchor, mirrorArms, SOLVE_SPARKLE_COUNT,
   type SolveBurstParticle,
 } from "./puzzle-geom";
 import { groupAt, paint, part } from "./parts";
@@ -17,11 +18,21 @@ import {
 type Ground = { x: number; z: number };
 type OnStage = (x: number, y: number) => Ground;
 export type PuzzleLayer = {
-  update: (state: State, previous: State | undefined, alpha: number) => void;
+  update: (state: State, previous: State | undefined, alpha: number, hand: Vector3) => void;
   sparkles: (state: State, reducedMotion: boolean) => SolveBurstParticle[];
   info: () => { beams: number; lasso: boolean; stonesLit: string[]; platesOn: string[] };
+  /** What the rope is on, while the reader should be looking at it. */
+  roped: () => { x: number; y: number } | null;
 };
-const BEAM_HEIGHT = 0.75; const ROPE_KNOTS = 18; const CHIME_TICKS = 40;
+const BEAM_HEIGHT = 0.75; const CHIME_TICKS = 40;
+/** The brass ring on a swing crook, and the height of everything else she ropes. */
+const RING_HEIGHT = 1.27; const ROPE_HEIGHT = 0.8;
+/** A pulled post leans toward the reader, and the loop round it goes too. */
+const LEAN = 0.24;
+/** The rules pull in a fifth of a second; the loop stays on about a second to be seen. */
+const ON_TICKS = 66; const BACK_TICKS = 26;
+/** Walking this far from where she threw draws it in at once. */
+const LET_GO = 60;
 
 /** Turns a mirror so that its face joins the two directions it bends light between. */
 function mirrorYaw(orientation: PrismOrientation): number {
@@ -80,11 +91,9 @@ export function createPuzzleLayer(
     return { def, stones };
   });
   const beams: Mesh<MeshLambertMaterial>[] = [];
-  const rope = Array.from({ length: ROPE_KNOTS }, (_, i) => {
-    const color = LASSO_RAINBOW[i % LASSO_RAINBOW.length] ?? 0xfff59d;
-    return part(root, "ball", `#${color.toString(16).padStart(6, "0")}`, [0, 0, 0],
-      [0.15, 0.15, 0.15], { glow: 0.6, cast: false });
-  });
+  const rope = lassoRope(root); const loop = new Vector3();
+  let thrown: { arc: LassoArcState; landed: number } | null = null;
+  let roped: { x: number; y: number } | null = null;
   let info = { beams: 0, lasso: false, stonesLit: [""], platesOn: [""] };
 
   const drawBeams = (state: State): number => {
@@ -109,30 +118,62 @@ export function createPuzzleLayer(
     beams.forEach((beam, i) => { beam.visible = i < light.segments.length; });
     return light.segments.length;
   };
-  const drawRope = (lasso: LassoArcState | undefined): void => {
-    for (const knot of rope) knot.visible = lasso !== undefined;
-    if (lasso === undefined) return;
-    const from = onStage(lasso.from.x, lasso.from.y); const to = onStage(lasso.to.x, lasso.to.y);
+  /** The rope on a post or lever after the pull, `age` ticks since it landed. */
+  const leanOf = (lasso: LassoArcState): number =>
+    grapples.some(({ def }) => def.id === lasso.targetId && def.kind === "post") ? LEAN : 0;
+  const drawHeld = (lasso: LassoArcState, hand: Vector3, age: number): void => {
+    const to = onStage(lasso.to.x, lasso.to.y);
+    const home = Math.max(0, (age - ON_TICKS) / BACK_TICKS);
+    loop.set(to.x, ROPE_HEIGHT + Math.sin(home * Math.PI) * 0.5, to.z + leanOf(lasso))
+      .lerp(hand, home * home);
+    rope.lay(hand, loop, 0.3 + 0.2 * Math.min(1, home * 3) * (1 - home), {
+      turn: home * 6, sag: 0.45 * (1 - home), wave: age < 8 ? 0.05 : 0.012, t: age / 60,
+    });
+  };
+  const drawRope = (state: State, hand: Vector3): void => {
+    const lasso = state.puzzleArea?.lasso;
+    roped = null;
+    // Only what stays put keeps the loop: a swing and a yank move, and a miss catches nothing.
+    if (lasso?.kind === "pull" || lasso?.kind === "rotate") {
+      thrown = { arc: lasso, landed: state.tick + lasso.duration - lasso.tick };
+    }
+    if (lasso === undefined) {
+      const age = thrown === null ? -1 : state.tick - thrown.landed;
+      const gone = thrown !== null && Math.hypot(
+        state.player.x - thrown.arc.from.x, state.player.y - thrown.arc.from.y) > LET_GO;
+      if (thrown === null || age < -thrown.arc.duration || age >= ON_TICKS + BACK_TICKS || gone) {
+        thrown = null; rope.hide(); return;
+      }
+      if (age < ON_TICKS) roped = thrown.arc.to;
+      drawHeld(thrown.arc, hand, Math.max(0, age));
+      return;
+    }
+    if (thrown !== null && thrown.arc === lasso) roped = lasso.to;
+    const to = onStage(lasso.to.x, lasso.to.y);
     const u = Math.min(1, Math.max(0, lasso.tick / Math.max(1, lasso.duration)));
-    // Out in the first third, then it holds while it pulls or swings.
-    const reach = Math.min(1, u * 3) * (lasso.kind === "miss" ? Math.min(1, (1 - u) * 2) : 1);
-    rope.forEach((knot, i) => {
-      const t = (i / (ROPE_KNOTS - 1)) * reach;
-      knot.position.set(from.x + (to.x - from.x) * t,
-        0.85 + Math.sin(t * Math.PI) * 0.9 + t * (lasso.kind === "swing" ? 1.6 : 0),
-        from.z + (to.z - from.z) * t);
+    // Out and open in the first third, then pulled tight. A miss falls slack and comes back.
+    const out = Math.min(1, u * 3); const miss = lasso.kind === "miss";
+    const home = miss ? Math.max(0, u * 2 - 1) : 0; const tight = miss ? 0 : Math.min(1,
+      Math.max(0, u - 1 / 3) * 8);
+    const height = miss ? 0.12 : lasso.kind === "swing" ? RING_HEIGHT : ROPE_HEIGHT;
+    loop.set(to.x, height + Math.sin(out * Math.PI) * 0.7, to.z + leanOf(lasso) * tight)
+      .lerp(hand, 1 - out + out * home);
+    rope.lay(hand, loop, (0.55 - 0.25 * tight) * (0.35 + 0.65 * out * (1 - home)), {
+      turn: u * 20 * (1 - out), sag: miss ? 0.2 + home : 0.45 - 0.05 * tight,
+      wave: 0.05 * (1 - tight), t: lasso.tick / 60,
     });
   };
 
   return {
     info: () => info,
+    roped: () => roped,
     sparkles: (state, reducedMotion) => {
       const solved = state.area === area.id ? state.puzzleArea?.lastSolved : undefined;
       return solved === undefined ? [] : evaluateSolveBurstParticles(
         goalAnchor(area, state, solved.id), state.tick - solved.tick, SOLVE_SPARKLE_COUNT,
         reducedMotion);
     },
-    update: (state, previous, alpha) => {
+    update: (state, previous, alpha, hand) => {
       const live = state.puzzleArea; const platesOn: string[] = []; const stonesLit: string[] = [];
       for (const { def, group } of pushables) {
         const now = pushablePosition(area, state, def);
@@ -172,7 +213,7 @@ export function createPuzzleLayer(
           stone.material = paint("#cbb8f5", lit ? 0.8 : 0); stone.position.y = lit ? 0.07 : -0.05;
         }
       }
-      const count = drawBeams(state); drawRope(live?.lasso);
+      const count = drawBeams(state); drawRope(state, hand);
       info = { beams: count, lasso: live?.lasso !== undefined, stonesLit, platesOn };
     },
   };

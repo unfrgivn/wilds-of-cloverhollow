@@ -44,6 +44,25 @@ test("the playground swing is mounted, pumped and left", async ({ page }) => {
   expect((await info(page))?.playground.activeKind).toBeNull();
 });
 
+for (const ride of [
+  { kind: "slide", label: "SLIDE", x: 446, y: 647 },
+  { kind: "seesaw", label: "SEESAW", x: 946, y: 462 },
+]) {
+  test(`the playground ${ride.kind} is got on, got off, and left behind`, async ({ page }) => {
+    await start(page, "playground");
+    await patch(page, { player: { x: ride.x, y: ride.y }, facing: "up", wild: [] });
+    await step(page, 30);
+    expect((await info(page))?.prompt.label).toBe(ride.label);
+    await tap(page, "z", 90);
+    expect((await info(page))?.playground.activeKind).toBe(ride.kind);
+    await tap(page, "x", 60);
+    expect((await info(page))?.playground.activeKind).toBeNull();
+    const before = (await readState(page)).player;
+    await hold(page, "ArrowDown", 20);
+    expect((await readState(page)).player.y).toBeGreaterThan(before.y);
+  });
+}
+
 test("a kicked boulder can be put back where it started", async ({ page }) => {
   await start(page, "cavern");
   await patch(page, {

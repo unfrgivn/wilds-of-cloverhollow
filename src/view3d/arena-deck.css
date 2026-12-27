@@ -1,4 +1,4 @@
-/* The cards along the bottom of a fight. Move the whole row with these variables. */
+/* The friends' badges and Fae's cards along the bottom of a fight. Move the row with these. */
 :root {
   --deck-left: calc(16px + env(safe-area-inset-left));
   --deck-right: calc(16px + env(safe-area-inset-right));
@@ -30,8 +30,8 @@
   pointer-events: none;
   font: 700 14px/1.15 var(--pop-body);
 }
-.arena-deck[hidden], .deck-card[hidden], .deck-swap[hidden], .deck-sparkles[hidden],
-.deck-feeling[hidden] { display: none; }
+.arena-deck[hidden], .deck-card[hidden], .deck-badge[hidden], .deck-swap[hidden],
+.deck-sparkles[hidden], .deck-feeling[hidden] { display: none; }
 .deck-card {
   position: relative;
   flex: 1 1 0;
@@ -99,8 +99,42 @@
   vertical-align: -0.3em;
   background: url("/assets/ui/pop/heart.webp") center / contain no-repeat;
 }
+/* A friend's badge: their face in a ring that fills, and the move they will make next. */
+.deck-badge { flex: 0 0 auto; }
+.deck-badge .deck-face {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 124px;
+  min-height: 50px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 26px 16px 17px 26px;
+  background: var(--pop-paper);
+  cursor: default;
+}
+.deck-badge .deck-face::before { content: none; }
+.deck-portrait {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: conic-gradient(var(--deck-ring, #1b9a86) calc(var(--ready, 100) * 1%), #c9bfdd 0);
+}
+.deck-portrait .portrait-medallion { --medallion-size: 36px; }
+.deck-text { display: flex; flex-direction: column; align-items: flex-start; }
+.deck-badge .deck-title { font-size: 1.05em; }
+.deck-badge .deck-detail { white-space: nowrap; }
+.deck-badge.is-ready { --deck-ring: #ffc93d; }
+.deck-badge.is-glow .deck-face { background: #fff1ad; animation: deck-glow 0.9s ease-in-out infinite; }
+.deck-badge.is-acting .deck-face {
+  background: #fff1ad;
+  translate: 0 -6px;
+  outline: 3px solid #ffc93d;
+}
 /* Only the card the hint names moves; the others that suit the mood just stay lit. */
-.arena-deck.is-teaching .deck-card.is-glow:not(.is-taught) .deck-face { animation: none; }
+.arena-deck.is-teaching :is(.deck-card, .deck-badge).is-glow:not(.is-taught) .deck-face { animation: none; }
 .deck-card.is-taught .deck-face { animation: deck-glow 0.9s ease-in-out infinite; }
 .deck-card.is-taught .deck-face,
 .touch-button.is-taught { outline: 4px solid var(--pop-red); outline-offset: 1px; }
@@ -201,14 +235,37 @@
   }
   :root[data-touch="on"] .deck-song .deck-face { min-height: 52px; }
 }
+/* On a phone a badge is just the face with the move under it. */
+@media (max-height: 500px), (max-width: 760px) {
+  .deck-badge .deck-face {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    width: 54px;
+    min-width: 0;
+    min-height: 0;
+    padding: 3px 2px 4px;
+    border-radius: 14px 17px 13px 16px;
+  }
+  .deck-portrait { width: 34px; height: 34px; }
+  .deck-portrait .portrait-medallion { --medallion-size: 28px; }
+  .deck-text { align-items: center; max-width: 100%; }
+  .deck-badge .deck-title { display: none; }
+  /* A finger aimed at the snack must not land on a badge's edge, or look as if it might. */
+  .deck-badge + .deck-snack { margin-left: 5px; }
+  .deck-badge .deck-detail { font-size: 11px; white-space: normal; text-align: center; }
+  .deck-badge.is-acting .deck-face { translate: 0 -4px; }
+}
 @media (max-width: 760px) {
   :root[data-touch="on"] .arena-deck { gap: 5px; }
   :root[data-touch="on"] .deck-card { min-width: 46px; }
   :root[data-touch="on"] .deck-title { font-size: 1em; }
 }
 @keyframes deck-glow { 50% { transform: translateY(-5px) scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .deck-card.is-glow .deck-face { animation: none; } }
-:root[data-reduced-motion="on"] .deck-card.is-glow .deck-face { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.deck-card, .deck-badge).is-glow .deck-face { animation: none; }
+}
+:root[data-reduced-motion="on"] :is(.deck-card, .deck-badge).is-glow .deck-face { animation: none; }
 
 /* The hint's card is ringed in cream, which the red warning rings never are. */
 .deck-card.is-taught .deck-face,

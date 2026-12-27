@@ -25,6 +25,9 @@ export type SwingActivity = {
   propId: string;
   tick: number;
   amplitude: number;
+  /** How wide the seat really swings: it eases after `amplitude`. */
+  swing: number;
+  from: Point;
   pumps: number;
   lastPumpTick: number;
   returnPoint: Point;
@@ -35,6 +38,8 @@ export type SlideActivity = {
   propId: string;
   tick: number;
   duration: number;
+  from: Point;
+  walkTicks: number;
   returnPoint: Point;
 };
 
@@ -47,6 +52,8 @@ export type SeesawActivity = {
   partnerStart: Point;
   tilt: number;
   amplitude: number;
+  swing: number;
+  from: Point;
   bounces: number;
   lastBounceTick: number;
   autoBoarded: boolean;
@@ -82,36 +89,14 @@ export type PlaygroundState = {
 
 export type PlaygroundActionTarget = { prop: PlaygroundPropDef; point: Point; prompt: string };
 
-export type SwingSeatPose = {
-  seatX: number; seatY: number; lift: number; swayNorm: number; tiltNorm: number;
-};
-
-export type SlideRiderPose = {
-  x: number;
-  y: number;
-  lift: number;
-  phase: "climb" | "crest" | "swoosh" | "land";
-  pose: "walk" | "cheer" | "sit";
-  landingBurst: boolean;
-};
-
-export type SeesawPose = {
-  tilt: number;
-  faeX: number; faeY: number; faeLift: number;
-  partnerX: number; partnerY: number; partnerLift: number;
-  partnerHopping: boolean;
-};
-
 export type VistaCameraState = { point: Point; zoom: number; progress: number; label: string };
 
 export const DEFAULT_PLAYGROUND_RANGE = 56;
-export const SWING_PERIOD = 72;
 export const SWING_MIN_AMPLITUDE = 0.34;
 export const SWING_MAX_AMPLITUDE = 1.0;
 export const SWING_PUMP_BOOST = 0.22;
 export const SWING_DECAY_PER_TICK = 0.0022;
-export const SLIDE_DURATION = 60;
-export const SEESAW_PERIOD = 64;
+/** Ticks after mounting before the seesaw counts bounces and lets her step off sideways. */
 export const SEESAW_HOP_TICKS = 14;
 export const SEESAW_SEAT_OFFSET_X = 54;
 export const SEESAW_SEAT_TRIGGER_RADIUS = 20;

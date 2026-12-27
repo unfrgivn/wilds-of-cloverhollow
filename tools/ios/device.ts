@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Builds the game for a real iOS device and, with --install, puts it on the
-// first connected device (or the one named by CLOVERHOLLOW_DEVICE).
+// first reachable device, open connections first (or the one named by CLOVERHOLLOW_DEVICE).
 //
 // The default build is production: the web bundle in `dist`, checked for a
 // leaked harness hook. `--harness` builds the dev/QA harness into
@@ -17,10 +17,21 @@ import { join } from "node:path";
 // which still proves the arm64 app compiles and is the `just ios-device-build`
 // / `just ios-device-dev-build` gate.
 
-const bundleId = "com.unfrgivn.cloverhollow";
+export const bundleId = "com.unfrgivn.cloverhollow";
 const app = ".derived-data/Build/Products/Release-iphoneos/App.app";
 
-type Device = { name: string; udid: string; connected: boolean };
+/**
+ * devicectl opens tunnels on demand: "idle" is a reachable device with no tunnel
+ * open yet, and installing to it connects it.
+ */
+export type Reach = "connected" | "idle" | "unavailable";
+export type Device = { name: string; udid: string; reach: Reach };
+
+export function deviceReach(tunnelState: unknown): Reach {
+  if (tunnelState === "connected") return "connected";
+  if (tunnelState === "disconnected" || tunnelState === "connecting") return "idle";
+  return "unavailable";
+}
 
 export interface DevicePlan {
   mode: "production" | "harness";
@@ -56,7 +67,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function run(command: string, args: string[], env: Record<string, string> = {}): string {
+export function run(command: string, args: string[], env: Record<string, string> = {}): string {
   const result = spawnSync(command, args, {
     encoding: "utf8",
     env: { ...process.env, ...env },
@@ -68,7 +79,7 @@ function run(command: string, args: string[], env: Record<string, string> = {}):
   return result.stdout;
 }
 
-function devices(): Device[] {
+export function devices(): Device[] {
   const dir = mkdtempSync(join(tmpdir(), "cloverhollow-devicectl-"));
   const file = join(dir, "devices.json");
   try {
@@ -88,7 +99,7 @@ function devices(): Device[] {
       found.push({
         name: properties.name,
         udid: hardware.udid,
-        connected: connection.tunnelState === "connected",
+        reach: deviceReach(connection.tunnelState),
       });
     }
     return found;
@@ -97,21 +108,20 @@ function devices(): Device[] {
   }
 }
 
-function pickDevice(): Device {
-  const all = devices();
-  const wanted = process.env.CLOVERHOLLOW_DEVICE;
+export function pickDevice(all: ReadonlyArray<Device>, wanted: string | undefined): Device {
   const candidates = wanted === undefined
     ? all
     : all.filter((device) => device.name === wanted || device.udid === wanted);
-  const device = candidates.find((candidate) => candidate.connected);
+  const device = candidates.find((candidate) => candidate.reach === "connected") ??
+    candidates.find((candidate) => candidate.reach === "idle");
   if (device !== undefined) return device;
   const paired = all
-    .map((d) => `${d.name} (${d.connected ? "connected" : "not connected"})`)
+    .map((d) => `${d.name} (${d.reach})`)
     .join(", ");
   const seen = all.length === 0 ? "no iOS device is paired with this Mac" : `paired: ${paired}`;
   const matching = wanted === undefined ? "" : ` matching "${wanted}"`;
   throw new Error(
-    `No connected iOS device${matching}; ${seen}.\n` +
+    `No reachable iOS device${matching}; ${seen}.\n` +
       "Plug the device in over USB, unlock it, tap Trust, and turn on " +
       "Settings > Privacy & Security > Developer Mode.",
   );
@@ -150,7 +160,7 @@ function main(): void {
     );
   }
   const teamId = signingTeamId(plan, requestedTeamId);
-  const device = plan.install ? pickDevice() : null;
+  const device = plan.install ? pickDevice(devices(), process.env.CLOVERHOLLOW_DEVICE) : null;
 
   buildWeb(plan);
   buildApp(teamId);

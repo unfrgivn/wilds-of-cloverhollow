@@ -2,7 +2,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { ActionFrame } from "../../src/core";
-import { hold, readState, start, step, tap } from "./helpers";
+import {
+  hold, patch, readState, start, step, talkThrough, tap, throughDoor, walk,
+} from "./helpers";
 
 test("a cutscene bars the screen, runs, and hands back the game @smoke", async ({ page }) => {
   await start(page, "plaza");
@@ -30,6 +32,30 @@ test("holding cancel skips a cutscene", async ({ page }) => {
   const state = await readState(page);
   expect(state.cutscene).toBeUndefined();
   expect(state.cutscenesSeen).toContain("dawn-wakeup");
+});
+
+test("story time leads from Ms. Maple to Rosie, the hood in the hall, and PE", async ({ page }) => {
+  await start(page, "classroom");
+  const critters = (await readState(page)).critters;
+  await patch(page, { critters: { ...critters, "arcade-keeper": "calm", principal: "calm" } },
+    { story_time: true, maple_in_hall: false });
+  const talkTo = async (x: number, y: number, facing: string): Promise<string> => {
+    await patch(page, { player: { x, y }, facing });
+    await tap(page, "Space", 20);
+    return talkThrough(page);
+  };
+  expect(await talkTo(850, 510, "up")).toContain("dragon");
+  expect(await talkTo(850, 510, "up")).toContain("Rosie has been waving at you");
+  await patch(page, { player: { x: 280, y: 535 }, facing: "up" });
+  await walk(page, "y", 500);
+  await tap(page, "Space", 20);
+  expect(await talkThrough(page)).toContain("purple hood just peeked in");
+  expect(await talkTo(850, 510, "up")).toContain("out in the hall");
+  await patch(page, { player: { x: 280, y: 535 }, facing: "left" });
+  await throughDoor(page, "ArrowLeft", "school");
+  expect(await talkTo(1250, 640, "right")).toContain("purple marker");
+  await patch(page, { area: "classroom" });
+  expect(await talkTo(850, 510, "up")).toContain("Time for PE");
 });
 
 const scripts = "tests/sim/scripts/new-game";

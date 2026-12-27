@@ -12,7 +12,7 @@ Maybe Caretaker Bramble unlocks it once PE time starts! # speaker: Fae # expr: h
 
 === greenhouse_closed ===
 The glasshouse garden latch is hooked shut for now. # speaker: Fae # expr: neutral
-Let's check on the Meadow Park tree house first, then we can explore the old greenhouse! # speaker: Fae # expr: happy
+Let's go back to the tree house in Meadow Park first, then we can explore the old greenhouse! # speaker: Fae # expr: happy
 -> DONE
 
 === mill_path_closed ===

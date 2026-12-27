@@ -9,12 +9,15 @@ import type { Battle, Critter, State, World } from "../core/types";
 import { battleWeatherResonance } from "../core/weather-effects";
 import type { CozyWeatherMode } from "../core/weather";
 import { allSpecialtyTreats, fluteTierBonuses, lassoTierBonuses } from "../core/workbench";
+import { LASSO } from "../scene/combat.js";
 import type { ArenaEffect } from "../scene/story-arena.js";
 import type { DeckKit, Friend, Snack } from "./arena-deck";
 import { baseMove, faeSong, friendMove, starChorus } from "./arena-moves";
 
 /** Shipped calm numbers are for turns; the arena takes this share of them. */
 const ASSIST_SHARE = 0.3;
+/** The lasso is once a fight and thrown by hand, so it keeps more of its calm than a helper. */
+const LASSO_SHARE = 0.6;
 const SNACK_SHARE = 0.25;
 const CHORUS_CALM = 12;
 const TOGETHER_CALM = 22;
@@ -75,8 +78,9 @@ export function arenaKit(
     coins: world.battle.lassoAssist.coins + rope.overworldSnagCoins,
     effect: sparkly({
       pop: 1,
+      held: LASSO.hold,
       calm: Math.round((world.battle.lassoAssist.calm + rope.battleCalmBonus +
-        mods.lassoExtraCalm) * ASSIST_SHARE),
+        mods.lassoExtraCalm) * LASSO_SHARE),
       tangled: mods.lassoAppliesTangled ? 1 : 0,
       sparkle: friends.length === 0 ? 0 : rope.battleSparkleBonus,
     }),

@@ -328,6 +328,36 @@
         "spawn": "entrance"
       },
       "kind": "pathway"
+    },
+    {
+      "id": "greenhouse",
+      "polygon": [
+        [
+          297,
+          268
+        ],
+        [
+          383,
+          268
+        ],
+        [
+          383,
+          328
+        ],
+        [
+          297,
+          328
+        ]
+      ],
+      "target": {
+        "area": "greenhouse",
+        "spawn": "door"
+      },
+      "requires": {
+        "variable": "club_open",
+        "knot": "greenhouse_closed"
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [
@@ -505,6 +535,11 @@
       "x": 1495,
       "y": 405,
       "facing": "left"
+    },
+    "greenhouse": {
+      "x": 340,
+      "y": 385,
+      "facing": "down"
     }
   },
   "props": [
@@ -578,8 +613,8 @@
     {
       "id": "edge-bush-nw",
       "prop": "bush-left",
-      "x": 400,
-      "y": 285
+      "x": 520,
+      "y": 262
     }
   ]
 }

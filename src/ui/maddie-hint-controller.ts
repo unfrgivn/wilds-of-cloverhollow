@@ -31,8 +31,8 @@ export type AskMaddieController = {
 };
 
 /**
- * Coordinates Ask Maddie triggers (keyboard `H`, gamepad `R3`/`LB+Y`, paw-compass pill,
- * and petting Maddie): resolves the current wayfinder target, summons the golden butterfly,
+ * Coordinates Ask Maddie triggers (keyboard `H`, gamepad `R3`/`LB+Y`, paw-compass
+ * pill): resolves the current wayfinder target, summons the golden butterfly,
  * shows Maddie's cozy hint bubble, plays audio/haptics, and cleans up on area/overlay changes.
  */
 export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMaddieController {

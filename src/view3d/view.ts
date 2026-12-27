@@ -11,9 +11,9 @@ import { computeOverworldHealBurst, type HealBurstKind } from "../motion/heal-bu
 import { NpcLifeController } from "../motion/npc-life";
 import { buildNpcLifeRenderInfo } from "../motion/npc-life-info";
 import {
-  isOverworldClear, resolveActivePetReaction, resolveActiveRestSpot,
+  isOverworldClear, resolveActiveRestSpot,
 } from "../motion/overworld";
-import { computePlaygroundEntityOverrides, resolvePlaygroundVista } from "../motion/playground";
+import { createRideMotion, resolvePlaygroundVista } from "../motion/playground";
 import { interpolatePoint } from "../motion/pose";
 import { scenicBenchZoom } from "../motion/scenic-rest";
 import { isReducedMotionActive } from "../platform/reduced-motion";
@@ -65,7 +65,6 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   const projector = createProjector(camera); const balloon = createBalloon(world, camera);
   const npcLife = new NpcLifeController(world);
   let live: AreaScene | null = null; let photoMode = false;
-  let pet: { id: string; startTick: number } | null = null;
   let rest: { spot: RestSpot; startTick: number } | null = null;
   let hop: { npcId: string; startTick: number } | null = null;
   let burst: { kind: HealBurstKind; at: Point | null; startTick: number } | null = null;
@@ -73,12 +72,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   const butterfly = createButterfly(); let zoom = 1; let clock = 0;
   let revealAt: number | null = null; let pull = { x: 0, y: 0 };
 
-  const jump = createHop();
-  const activePet = (state: State) => {
-    const active = resolveActivePetReaction(pet, state);
-    if (active === null) pet = null;
-    return active;
-  };
+  const jump = createHop(); const rideMotion = createRideMotion();
   const activeRest = (state: State) => {
     const active = resolveActiveRestSpot(rest, state);
     if (active === null) rest = null;
@@ -115,9 +109,9 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       ? state.player : interpolatePoint(previous.player, state.player, alpha);
     const resting = activeRest(state);
     npcLife.update(state, reducedMotion);
+    const rides = rideMotion.update(scene.area, previous, state, alpha, dt, reducedMotion);
     scene.update({
-      state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(),
-      rides: computePlaygroundEntityOverrides(scene.area, state, reducedMotion),
+      state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
       seated: resting !== null, jump: jump.height(), lens: camera.position,
@@ -127,8 +121,11 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     butterfly.draw(scene.stage.scene, scene.area.id, scene.onStage, reducedMotion);
     // Cutscenes and binoculars borrow the camera, then hand it back without a jump.
     const vista = resolvePlaygroundVista(state, player, reducedMotion);
-    const wanted = state.cutscene?.camera ?? vista?.point ?? player;
-    const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * 4);
+    // A roped post is eased halfway into view, so the loop is seen to land.
+    const roped = scene.puzzles?.roped() ?? null;
+    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? (roped === null ? player
+      : { x: (player.x + roped.x) / 2, y: (player.y + roped.y) / 2 });
+    const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
     pull = {
       x: pull.x + (wanted.x - player.x - pull.x) * blend,
       y: pull.y + (wanted.y - player.y - pull.y) * blend,
@@ -173,7 +170,6 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       if (live !== scene) { host.renderer?.compile(scene.stage.scene, camera); live = scene; }
       view.resetCamera();
     },
-    triggerPet: (id, tick) => { pet = { id, startTick: tick }; },
     setResting: (spot, tick) => { rest = spot === null ? null : { spot, startTick: tick }; },
     isResting: () => rest !== null,
     observeNpcTick: (state) => npcLife.observeTick(state),
@@ -187,7 +183,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     },
     resetCamera: () => {
       rig.reset(); npcLife.clear(); settle(); jump.reset(); pull = { x: 0, y: 0 }; zoom = 1;
-      pet = rest = hop = burst = null;
+      rest = hop = burst = null;
     },
     loadedAreaId: () => live?.area.id ?? "",
     setPhotoMode: (on) => { photoMode = on; },
@@ -246,7 +242,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     renderInfo: (state) => buildRenderInfo({
       world, state, loadedArea: view.loadedAreaId(), photoMode,
       prompt: view.promptView(state), marks: view.noticeMarks(state), npcLife: life(),
-      actors: live?.actors.info() ?? null, petting: activePet(state)?.id ?? null,
+      actors: live?.actors.info() ?? null,
       resting: activeRest(state)?.spot.id ?? null, glows: live?.lantern.glows() ?? [],
       wayfinder: butterfly.info(), letterboxPx: bars, delights: live?.delights.info() ?? null,
       zoom, hopNpc: hop?.npcId ?? null, cutscene: cutsceneView(state),

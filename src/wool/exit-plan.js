@@ -30,7 +30,7 @@ const INSIDE = {
   'gym/door': 'scene', 'gym/back-door': 'scene', 'music/door': 'scene', 'art-room/door': 'scene',
   'arcade/door': 'scene', 'cafe/door': 'scene', 'market/door': 'scene', 'parlor/door': 'scene',
   'milo-house/door': 'scene', 'rosie-cottage/door': 'scene', 'sue-cottage/door': 'scene',
-  'jordan-cabin/door': 'scene', 'lodge/door': 'scene', 'clubhouse/ladder': 'hatch', 'greenhouse/park': 'scene',
+  'jordan-cabin/door': 'scene', 'lodge/door': 'scene', 'clubhouse/ladder': 'hatch', 'greenhouse/hills': 'scene',
   'mill-gearhouse/mill-yard': 'scene', 'mill-gearhouse/mill-loft': 'scene', 'mill-loft/mill-gearhouse': 'wall',
 };
 

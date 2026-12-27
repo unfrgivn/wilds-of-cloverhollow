@@ -68,7 +68,7 @@
   ],
   "triggers": [
     {
-      "id": "park",
+      "id": "hills",
       "polygon": [
         [
           660,
@@ -88,7 +88,7 @@
         ]
       ],
       "target": {
-        "area": "park",
+        "area": "hills",
         "spawn": "greenhouse"
       }
     }

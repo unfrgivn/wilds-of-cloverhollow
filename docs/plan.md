@@ -21104,6 +21104,99 @@ Follow-up pass, after review of the sheets:
   `camera-fingers.test.ts`, `camera-rig.test.ts`, `touch-play.spec.ts` at four
   screen sizes.
 
+## Milestone 679: A Flight Recorder for Test Builds
+- The game crashed a few times on the owner's iPad and left no crash report: the app was
+  still running with a newer web page process, which is how it looks when iOS kills the page.
+- Test builds now keep a log on the device that outlives the page, and `just ios-flight`
+  shows what led up to each crash (spec 3.2.1). Production has none of it.
+- Assumptions: WebKit doesn't tell a page its own memory use, so the log keeps what the game
+  can count: geometries, textures, triangles and canvas pixels.
+- Evidence: `flight-log.test.ts`, and killing the page's process in the iOS Simulator.
+
+## Milestone 680: Friends Help on Their Own and a Rope Lasso **Status:** ✅ Completed (2026-12-27)
+- The owner asked for party friends to attack when ready. Their cards are badges now, keys
+  1 to 3 and the "Press 1" lesson are gone, and the choice rules are in spec section 8. The
+  snack, song, flute, lasso and Together! are still the player's.
+- The owner found the lasso weak. It is a real rope now (`src/wool/rope.js`), with a slip
+  knot and an oval loop, joined to whichever of Fae's arms is nearer the camera. It holds
+  the critter still for 3 seconds and calms 9 (was 5). The button icon is redrawn.
+- No friend refill or strength changed. Headless with a full party: critters about 6 to 9
+  seconds, bosses 19 to 27, and Fae still does at least half the calming.
+- Assumptions: friends never save a move for later; a throwing arm stretches a little so
+  the hand shows past Fae's head; keys 1 to 3 are swallowed so they cannot reach the
+  hidden turn-based menu.
+- Second round on the lasso, after review: the extra coil left on a held critter is gone,
+  the loop hugs a waist measured from the critter at each throw and stays on while it is
+  held, friends no longer run through it, the camera shows the loop landing on a post, and
+  the icon is redrawn again. Evidence: `art/review/party-lasso-2.jpg`.
+- Evidence: `arena-balance.test.ts`, `arena-moves.test.ts`, `arena.spec`,
+  `arena-moves.spec`, `art/review/party-lasso.jpg`.
+
+## Milestone 681: Quieter Town Air
+- The owner heard a loud fountain that followed them out of the plaza. There is no fountain
+  sound: it was the `town-breeze` bed, a steady hiss shared by every town area. It is now a
+  low, faint breeze that comes and goes. The hiss in the `forest` and `enchanted-shimmer` beds is lower too.
+- Measured on the noise alone: town about 8 dB quieter, about 18 dB above 500 Hz (roughly what
+  a phone speaker plays). Not yet heard on a real phone.
+
+## Milestone 682: A Fountain You Hear Up Close
+- The plaza fountain trickles: full at the basin's edge, fading to nothing across
+  the square, and stopped in fights and other areas. CC0 Freesound clip (`art/recipes/fountain-ambience.json`)
+  with the hissy top cut, looped without a seam in Chromium and WebKit.
+- Chosen by measurement (most gurgle, least hiss of four). The owner has yet to approve it by ear.
+- Evidence: `audio-soundtrack.test.ts`; a walk from the fountain to the park in the real game.
+
+## Milestone 683: Story Time Points to Rosie
+- The owner got stuck at story time: Ms. Maple only repeated her kind-word line, and the
+  objective marker and hint kept sending Fae back to her. The next step was Rosie, by the door.
+- The marker, the hint, and Ms. Maple's repeat line now lead to Rosie, then the kid in the
+  purple hood in the hall, then back to Ms. Maple for PE. The journal notes Rosie's sighting.
+- Existing saves pick this up as they are; no story flag changed.
+- Also: `fountainNearness` (Milestone 682) used `Math.hypot`, which core purity bans; now `Math.sqrt`.
+- Evidence: `progression-arcs.test.ts`; `story.spec.ts` plays the chain with real key presses;
+  `art/review/story-time-rosie-hint.jpg`.
+
+## Milestone 684: Playground Rides That Move Like Rides
+- The owner found the swing, slide and see-saw animations unnatural: the seat slid sideways
+  with its ropes, the slide rider hopped up a straight line, and the plank tilted under
+  riders that moved separately.
+- All three are redone from one set of measurements (spec, **Playground rides**). Rules,
+  rewards and saves are unchanged; getting on now takes a moment.
+- Timing changes: swing period 1.2 s to 2.4 s; slide 1 s to about 4 s (X still leaves);
+  see-saw boarding 0.23 s to 1 s, cycle 1.07 s to 2.2 s.
+- Assumptions: the swing frame is turned about 60 degrees so the arc can be seen; riding
+  dolls get knee joints (built once, the first time they ride); getting off is drawn after
+  the rules let go, so controls are not delayed.
+- Evidence: `playground-rides.test.ts`, `puzzles-tools.test.ts`, the swing case in
+  `puzzles.spec` on Chromium, `art/review/playground-rides.jpg`.
+- Second round, after a strict review of the poses: everyone sits on the see-saw and the cat
+  hops over the plank; Fae stands, sits and pushes off at the top of the slide and lies back
+  with the drop; the swing leans and tucks harder and its frame no longer hides her. New e2e
+  cases cover the slide and see-saw. Evidence: `art/review/playground-rides-2.jpg`.
+
+## Milestone 685: No Petting in the Way, and a Greenhouse You Can Find
+- The owner found petting Maddie often blocked the action they wanted. Friends walking with Fae
+  (Maddie, Pond Pup, Acorn Squirrel, Ribbon Bunny) are no longer an action at all. Critters
+  living in the Sanctuary still are.
+- The Old Greenhouse stood behind the Meadow Park tree house. Its door is now in Clover
+  Hills, up the first path on the way in from the park, still opened by the tree house story.
+- Assumption: "the new screen towards the Taco Truck" is Clover Hills.
+- Evidence: `weather-wayfinder.test.ts`, `content-integrity.test.ts`, `world.spec.ts`,
+  `art/review/greenhouse-hills.jpg`.
+
+## Milestone 686: A Fight in Turns, to Try **Status:** ✅ Completed (2026-12-27)
+- The owner found it too tricky to keep moving while attacking. This playtest splits the two:
+  pick a command with no clock running, a friend helps, then walk or jump clear of one volley.
+  Behind `?fight=turns` in dev and harness builds; players still get the live fight.
+- Commands are a list on the left that opens a second list to its right, cut from the same
+  paper as the other menus. The hint line describes the picked row.
+- Headless, hopping every ring: critters 3 to 5 rounds, bosses 5 to 9. Bosses ask for about
+  half the live fight's calm, and songs land harder because they cost a whole turn.
+- Assumptions: feelings and refills move on once a round; friends still choose for themselves;
+  the second list may cover friends at the back, never Fae or the critter.
+- Left for when turns replace the live fight: the defeat tip, the live controls and lessons.
+- Evidence: `arena-turns.test.ts`, `turn-fight.spec.ts`, `art/review/turn-fight.jpg`.
+
 ## Milestone 687: Cooler Phones **Status:** ✅ Completed (2026-12-27)
 - The owner's iPhone was choppy and hot. The old pacing climbed back whenever it could, so
   it ran the GPU at its limit and lost quality all session (on a simulator, 1.0 down to

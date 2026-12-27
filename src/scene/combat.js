@@ -38,13 +38,16 @@ export const PULSE = Object.freeze({
 
 export const CHARGE = Object.freeze({ passive: 0.085, poseDecay: 5 });
 
-// What moves, songs and snacks can leave behind. `sleepy` and `giddy` last seconds; `bubble`
+// The lasso: seconds from the throw to the loop pulling tight, and how long it then holds.
+export const LASSO = Object.freeze({ cinch: 0.8, hold: 3 });
+
+// What moves, songs and snacks can leave behind. `held`, `sleepy` and `giddy` last seconds; `bubble`
 // counts rings it will take for Fae; the rest count volleys.
 export const STATUS = Object.freeze({
   slow: 1.35, giddyNotes: 0.72, giddyStars: 2, softRadius: 0.8, sparkles: 3, hopsPerSparkle: 3,
 });
 const NO_STATUS = Object.freeze({
-  sleepy: 0, giddy: 0, bubble: 0, distracted: 0, tangled: 0, soften: 0,
+  held: 0, sleepy: 0, giddy: 0, bubble: 0, distracted: 0, tangled: 0, soften: 0,
 });
 
 // How each kind of fizzer throws its pulses. A volley is a list of rings; every
@@ -166,7 +169,9 @@ export function combatView(s) {
 // here, so either style works). `song` is what K sings, `together` what it sings
 // when three sparkles are lit, `orders` are effects on their way from a friend,
 // a snack or a helper, and `rescue` is how many hearts a carried tea would give
-// back instead of resting. Returns fresh state, FX events and an outcome.
+// back instead of resting. When a fight is taken in turns, `hush` keeps new rings
+// and refills waiting and `volleyIn` sets the seconds to the next volley.
+// Returns fresh state, FX events and an outcome.
 export function stepCombat(state, dt, player, input = {}) {
   const s = {
     ...state,
@@ -197,10 +202,13 @@ export function stepCombat(state, dt, player, input = {}) {
   if (s.lastX !== null && step > 0) { s.vx = (px - s.lastX) / step; s.vz = (pz - s.lastZ) / step; }
   s.lastX = px; s.lastZ = pz;
   const giddy = s.status.giddy > 0;
-  s.status.sleepy = Math.max(0, s.status.sleepy - step);
-  s.status.giddy = Math.max(0, s.status.giddy - step);
+  s.status.held = Math.max(0, s.status.held - step);
+  const refill = input.hush ? 0 : step;
+  s.status.sleepy = Math.max(0, s.status.sleepy - refill);
+  s.status.giddy = Math.max(0, s.status.giddy - refill);
   s.charge = Math.min(MAX_CHARGE,
-    s.charge + CHARGE.passive * (giddy ? STATUS.giddyStars : 1) * step);
+    s.charge + CHARGE.passive * (giddy ? STATUS.giddyStars : 1) * refill);
+  if (input.volleyIn != null) s.nextPulse = input.volleyIn;
   for (const order of input.orders ?? []) s.pending.push({ ...order });
   for (const order of s.pending) order.delay -= step;
   for (const order of s.pending.filter(o => o.delay <= 0)) {
@@ -295,7 +303,8 @@ export function stepCombat(state, dt, player, input = {}) {
     s.windy = true;
     events.push({ type: 'second-wind', x: RACCOON.x, z: RACCOON.z });
   }
-  if (!s.pulses.length && !s.waiting.length) {
+  // A critter in the lasso cannot start anything new.
+  if (!input.hush && !s.pulses.length && !s.waiting.length && s.status.held <= 0) {
     s.nextPulse -= step;
     if (s.nextPulse <= 0 && s.status.tangled > 0) {
       s.status.tangled -= 1;
@@ -328,6 +337,8 @@ export function stepCombat(state, dt, player, input = {}) {
   }
   s.waiting = s.waiting.filter(w => w.wait > 0);
   for (const pulse of s.pulses) {
+    // A ring the rope is on its way to waits for it.
+    if (pulse.caught) continue;
     pulse.age += step;
     if (pulse.resolved || pulse.age + 1e-9 < warnOf(pulse, s)) continue;
     pulse.resolved = true;
@@ -399,7 +410,16 @@ function applyEffect(s, effect, events) {
   s.sparkle = Math.min(STATUS.sparkles, s.sparkle + (effect.sparkle ?? 0));
   if (s.sparkle > before) events.push({ type: 'sparkle', x: RACCOON.x, z: RACCOON.z });
   for (const key of Object.keys(NO_STATUS)) s.status[key] = Math.max(s.status[key], effect[key] ?? 0);
+  if (effect.snare) {
+    const ring = s.pulses.find(p => !p.resolved);
+    if (ring) ring.caught = true;
+  }
   let pop = effect.pop ?? 0;
+  // Held fast: whatever it had not thrown yet is dropped.
+  if (effect.held) {
+    s.waiting = [];
+    s.nextPulse = Math.max(s.nextPulse, breath(s));
+  }
   if (!pop) return;
   // Rings on the ground go first, then ones still in the air.
   for (const ring of s.pulses.filter(p => !p.resolved)) {

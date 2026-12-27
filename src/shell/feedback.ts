@@ -18,7 +18,7 @@ export {
 export {
   captureAreaPostcard, createAreaBannerTracker, createNpcChatterSync,
   createRibbonCelebrationSync, createToolEventChimeSync, deliverAreaPostcard,
-  hasOverworldTapAction, isOverworldConfirm, performOverworldConfirm, petEffectForCompanion,
+  hasOverworldTapAction, isOverworldConfirm, performOverworldConfirm,
   resolveAreaBannerContext, shouldPlayToolEventChime,
   type AreaBannerTracker, type RibbonCelebrationSync,
 } from "./overworld-feedback";

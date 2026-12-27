@@ -2,7 +2,7 @@ import {
   targetInteractable, targetPlaygroundProp, targetPuzzleAction,
   type BattleView, type State, type World,
 } from "../core";
-import { findPettableCompanion, findRestSpot } from "../core/rest";
+import { findRestSpot } from "../core/rest";
 import { findNearbySanctuaryCritter } from "../motion/sanctuary";
 import { findPebbleSkipSpot } from "../motion/beach";
 import type { BattleCheckGeometry } from "../ui/battle-check-geometry";
@@ -196,9 +196,6 @@ export function buildHudHintsView(params: HudHintsViewParams): HudHintsView {
         hasInteractable: activePlayground !== null || interactTarget !== undefined,
         interactPrompt: activePlayground ?? interactTarget?.prompt,
         isResting,
-        player: state.player,
-        facing: state.facing,
-        pettableCompanion: freeAction ? findPettableCompanion(world, state) : null,
         hasRestSpot: freeAction && findRestSpot(world, state) !== null,
         hasPebbleSkip: freeAction && findPebbleSkipSpot(world, state) !== null,
         hasSanctuaryPet: freeAction && findNearbySanctuaryCritter(world, state) !== null,

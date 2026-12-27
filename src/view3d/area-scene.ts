@@ -1,4 +1,4 @@
-import type { Object3D, WebGLRenderer } from "three";
+import { Vector3, type Object3D, type WebGLRenderer } from "three";
 import {
   SUPPORTED, buildStage, disposeStage, stagePoint, type Stage,
 } from "../scene/stage.js";
@@ -6,7 +6,7 @@ import { woolOf } from "../wool/frame.js";
 import { scoutScene } from "../wool/sight.js";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import { MILL_SCENES, millWorld, type MillPlace } from "../scene/mill-world.js";
-import { SEESAW_SEAT_OFFSET_X, type Area, type World } from "../core";
+import type { Area, World } from "../core";
 import type { ActorFrame, ActorLayer } from "./actor-info";
 import { createActorLayer } from "./actors";
 import { createBurstPool, type BurstPool } from "./bursts";
@@ -52,7 +52,7 @@ export function createAreaScene(
     const mover = buildPlayground(groupAt(parent, x, z), def.kind);
     return mover === null ? [] : [{ def, mover }];
   });
-  const actors = createActorLayer(world, area, stage, onStage);
+  const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
@@ -65,19 +65,12 @@ export function createAreaScene(
       for (const work of works) {
         work.run(world.storyVariable(state.ink, "mill_wheel_restored") === true);
       }
-      puzzles?.update(state, frame.previous, frame.alpha);
+      puzzles?.update(state, frame.previous, frame.alpha, actors.hand(hand));
       lantern.update(state, frame.player, reducedMotion);
-      const active = state.playground?.active;
       for (const { def, mover } of rides) {
-        const ride = active?.propId === def.id ? frame.rides?.fae : undefined;
-        if (def.kind === "seesaw") {
-          mover.rotation.z = Math.atan2(
-            -18 * (active?.kind === "seesaw" && ride != null ? active.tilt : -0.3),
-            SEESAW_SEAT_OFFSET_X);
-        } else {
-          mover.position.x = ride == null ? 0 : (ride.x - def.x) / PLAZA_SCALE;
-          mover.position.y = ride == null ? 0.1 : (ride.lift - 14) / PLAZA_SCALE;
-        }
+        const angle = frame.rides?.moving.get(def.id) ?? 0;
+        if (def.kind === "seesaw") mover.rotation.z = angle;
+        else if (def.kind === "swing") mover.rotation.x = -angle;
       }
     },
     dispose: () => disposeStage(stage),

@@ -3,7 +3,7 @@ import type { Hand } from "./arena-bridge";
 import { pickSnack } from "./arena-deck";
 
 /** The hint line teaches one new thing at a time, the first time it can be used. */
-export type Lesson = "friend" | "snack" | "song" | "feeling" | "flute" | "lasso" | "together";
+export type Lesson = "snack" | "song" | "feeling" | "flute" | "lasso" | "together";
 export type Teaching = { lesson: Lesson; line: string };
 export type Lessons = {
   /** The line to show now, if there is something new to learn, and what it is about. */
@@ -24,22 +24,16 @@ export function createLessons(): Lessons {
       const lines: [Lesson, boolean, () => string][] = [
         ["together", kit.together !== null && fight.sparkle >= 3,
           () => `Three sparkles! ${touch ? "Special" : "K"}: everyone sings Together!`],
-        ["friend", deck.friends[0]?.wait === 0, () => {
-          const friend = kit.friends[0];
-          const move = friend?.moves.find((item) => item.id === deck.friends[0]?.offer);
-          return `${touch ? "Tap the card" : "Press 1"}: ${friend?.name} runs in to ` +
-            `${move?.label ?? "help"}.`;
-        }],
         ["snack", pickSnack(snacks, deck.snack) !== null && fight.hearts < fight.heartsMax,
           () => `${touch ? "Tap the snack" : "Press 4"} to win back hearts.`],
         ["song", kit.songs.length > 1,
           () => `${touch ? "Tap the song" : "L"} to pick a new star song.`],
         ["feeling", deck.feeling !== null,
-          () => "A glowing card suits how it feels. Try it!"],
+          () => "A glow marks what suits how it feels."],
         ["flute", kit.flute !== null,
           () => `${touch ? "Tap the flute" : "F"}: flute friends help.`],
-        ["lasso", kit.lasso !== null && deck.friends.every((friend) => friend.wait > 0),
-          () => `${touch ? "Tap the lasso" : "R"}: it pops a ring.`],
+        ["lasso", kit.lasso !== null,
+          () => `${touch ? "Tap the lasso" : "R"}: it pops a ring and holds it still.`],
       ];
       const found = lines.find(([lesson, usable]) => usable && !known.has(lesson));
       if (found === undefined) { current = null; return null; }

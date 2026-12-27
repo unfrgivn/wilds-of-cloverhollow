@@ -1,6 +1,6 @@
 import type { Point } from "../core";
 
-export type OverworldAffectionKind = "maddie-pet" | "sanctuary-pet" | "pebble-skip";
+export type OverworldAffectionKind = "sanctuary-pet" | "pebble-skip";
 export type OverworldHealSpriteKind = "sparkle" | "heart" | "softGlow" | "energyRing" | "mistWisp";
 export type OverworldHealParticle = {
   sprite: OverworldHealSpriteKind; x: number; y: number;
@@ -10,12 +10,11 @@ export type OverworldHealParticle = {
 export const AFFECTION_BURST_TICKS = 38;
 const FADE_OUT_TICKS = 10;
 export const AFFECTION_BURST_TINTS: Readonly<Record<OverworldAffectionKind, readonly number[]>> = {
-  "maddie-pet": [0xff9ec4, 0xffd084, 0xffb8cf, 0xffe97a],
   "sanctuary-pet": [0xffa8c8, 0x9be8be, 0xffe478, 0x9fd8ff, 0xd4b6fa],
   "pebble-skip": [0x8be2f7, 0x9be8be, 0xd4f7ff, 0xffe97a],
 };
 export function isAffectionBurstKind(kind: string): kind is OverworldAffectionKind {
-  return kind === "maddie-pet" || kind === "sanctuary-pet" || kind === "pebble-skip";
+  return kind === "sanctuary-pet" || kind === "pebble-skip";
 }
 type AffectionLane = {
   dx: number; dy: number; rise: number; sway: number; scale: number; tintIndex: number;
@@ -23,13 +22,7 @@ type AffectionLane = {
 const ln = (
   dx: number, dy: number, rise: number, sway: number, scale: number, tintIndex: number,
 ): AffectionLane => ({ dx, dy, rise, sway, scale, tintIndex });
-// Ear-framing & above-crown lanes keep Maddie & Sanctuary faces 100% crisp and unobstructed.
-const MADDIE_HEARTS = [
-  ln(-22, -52, 26, -3, 0.78, 0), ln(2, -72, 28, 3, 0.72, 2), ln(24, -50, 26, 3, 0.76, 1),
-] as const;
-const MADDIE_SPARKLES = [
-  ln(-28, -32, 22, -3, 0.64, 3), ln(30, -34, 24, 3, 0.64, 1), ln(-14, -74, 24, 3, 0.6, 3),
-] as const;
+// Ear-framing & above-crown lanes keep Sanctuary faces 100% crisp and unobstructed.
 const SANCTUARY_HEARTS = [
   ln(-34, -48, 28, -4, 0.7, 0), ln(2, -66, 32, 3, 0.64, 2), ln(34, -46, 26, 4, 0.68, 4),
 ] as const;
@@ -90,18 +83,6 @@ export function emitAffectionBurst(
   const tints = AFFECTION_BURST_TINTS[kind];
   const p = elapsedTicks / AFFECTION_BURST_TICKS;
   const ease = 1 - (1 - p) * (1 - p);
-  if (kind === "maddie-pet") {
-    out.push({
-      sprite: "softGlow", x: anchor.x, y: anchor.y - 24, tint: tints[1] ?? 0xffd084, rotation: 0,
-      scale: reducedMotion ? 0.72 : 0.64 + 0.16 * Math.sin(p * Math.PI),
-      alpha: (reducedMotion ? 0.16 : 0.18) * env,
-    });
-    pushAffectionLanes(out, "heart", anchor, MADDIE_HEARTS, tints, elapsedTicks, env,
-      reducedMotion);
-    pushAffectionLanes(out, "sparkle", anchor, MADDIE_SPARKLES, tints, elapsedTicks, env,
-      reducedMotion);
-    return;
-  }
   if (kind === "sanctuary-pet") {
     out.push({
       sprite: "softGlow", x: anchor.x, y: anchor.y - 26, tint: tints[2] ?? 0xffe478, rotation: 0,

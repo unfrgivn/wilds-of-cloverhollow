@@ -13,7 +13,7 @@ Move with WASD or arrows. Space or Enter talks, and hops when there is nothing t
 talk to. Q/E orbit outdoors, C is the high view (on a touch
 screen, two fingers turn the camera and a pinch zooms it), Shift+Q opens the QA menu. In a
 fight hold J to sing, K spends a star on a big song, L picks the song, and Space
-hops a ring. Keys 1 to 3 call friends, 4 eats a snack (Tab changes it), F is the
+hops a ring. Friends help on their own. 4 eats a snack (Tab changes it), F is the
 flute and R the lasso. Add `?touch=1` for the thumb buttons
 (`src/view3d/thumb-pad.ts`).
 
@@ -58,7 +58,7 @@ flute and R the lasso. Add `?touch=1` for the thumb buttons
 A new move needs a skill in `content/skills.json` (its effect is read from the
 fields in `src/view3d/arena-moves.ts`) and, for a new `vfxStyle`, a shape and a
 moment in `src/wool/moves.js`. `combat.js` applies every effect in one place,
-`applyEffect`. The cards are pure (`arena-deck.ts`, `arena-turn.ts`), so
+`applyEffect`. The friends and the buttons are pure (`arena-deck.ts`, `arena-turn.ts`), so
 `tests/unit/world/arena-balance.test.ts` can play every critter headlessly; run it
 after touching a number, and read the table it prints.
 

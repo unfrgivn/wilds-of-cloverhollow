@@ -22,7 +22,9 @@ export function clearScreen(): Room | null {
   const top = Math.max(...banner.map((box) => box.bottom)) + AIR;
   const cards = boxes(".deck-friend .deck-face, .deck-snack .deck-face");
   const bottom = Math.min(height, ...cards.map((box) => box.top)) - AIR;
-  const stick = boxes(".touch-stick"); const pads = boxes(".play-pad-arena");
+  // A second list opens over the friends at the back, so the view holds still while she picks.
+  const stick = boxes(".touch-stick, .turn-list:first-child");
+  const pads = boxes(".play-pad-arena");
   const left = Math.max(0, ...stick.map((box) => box.right)) + AIR;
   const right = Math.min(width, ...pads.map((box) => box.left)) - AIR;
   const share = (l: number, r: number, t: number, b: number): NdcBox => ({

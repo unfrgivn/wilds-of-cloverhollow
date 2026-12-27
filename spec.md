@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-12-27 (Milestone 676 (Fae and Maddie Emblem) + Milestone 675 (Clearer Fights, Thumb Controls and Icons) + Milestone 667 (Touch play on iPhone and iPad) + Milestone 664 (Taco Truck Challenger Pace and Star-Rank Accessibility) + Milestone 663 (Track E19IR: 7-of-7 Valley Minigames Shared Headless-Safe measureContentBox Deduplication + Zero-Cycle encore-shrine-icons, battle-weather-rain & cutscene-trigger-parsers Splits) + Milestone 662 + Milestone 661 (Track E19IQ: Shared Headless-Safe computedGridColumns Deduplication + Historic 100% Global `<= 245`-Line `src/` Architecture Gate Across All 762 `src/` Modules + iOS Device Build) + Landmark Milestone 660 + Milestone 659 + Milestone 658 (Track E19IP: Whole-Repo matchMedia Safety Gate & isUiReducedMotion Deduplication + Zero-Cycle battle-vfx-defense-tints, world-tunables-parsers & story-milo-specs Splits) + Milestone 657 + Milestone 656 (Track E19IO: 100% 9/9 Window Keydown Text-Field Guard, Title Shift-Safe KeyB, 100% Zero .innerHTML="" Closure + Zero-Cycle cast-directory-specs, battle-assists-talk & cutscene-advance Splits) + Milestone 655 + Milestone 654 (Track E19IN: Historic 100% Whole-Game 241-of-241 `src/ui/*.ts` Zero Direct `.style.` Closure via `getStyle`/`setStyle`/`place` in `src/ui/dom.ts` + Permanent Whole-Repo Gate) + Milestone 653 (Track E19IM: 100% 80-of-80 src/ui/journal-*.ts Zero-Churn setStyle Closure + Historic 100% Global `<= 250`-Line `src/` Architecture Gate Across All 756 `src/` Modules + Full 267/267 Chromium+WebKit E2E & iOS Device Build) + Milestone 652 + Milestone 651 + Grand Landmark Milestone 650 + Milestone 649 (Track E19IL: 100% 9-of-9 Whole-Game Celebration Toasts, Popups, Photo Frame Preview, Jukebox Visualizer & Sky Almanac Zero-Churn setStyle Closure + Zero-Cycle ribbons-mastery, audio-cue-recipes-pitch & journal-options-dom Splits) + Milestone 648 (Track E19IK: 8-File Hot-Path Atlas/Battle HUD/Trophy/Plaque Zero-Churn setStyle Optimization + Zero-Cycle cook-stage, save-bookmarks-shell & party-order Splits) + Milestone 647 + Milestone 646 (Track E19IJ: 6-File Journal Map/Shrine/Blessings/Passport/Bookmarks Zero-Churn setStyle Optimization + Zero-Cycle claw-geometry, tick-effects-eval & overworld-vfx-puffs Splits) + Milestone 645 (Historic 100% 45-of-45 Whole-Repo W3C ARIA 1.2 `progressbar`/`meter` `aria-valuetext` & Hover Tooltip Closure across `journal-arcade.ts`, `journal-gems-ledger.ts`, `encore-shrine-filters.ts`, `encore-shrine-detail.ts`, & `claw-stage.ts` + Zero-Churn `setStyle` on `encore-shrine-filters.ts` + Permanent 100% Whole-Repo `aria-valuetext` Completeness Gate) + Milestone 644 + Milestone 643 (Track E19II: Zero-Churn 60-FPS Overworld Prompt, Dialogue, Battle Overlay & Fullscreen Map setStyle Optimization + Zero-Cycle nav-signposts-ground, pointer-hold-math & save-bookmarks-icons Splits) + Milestone 642 (Fullscreen Valley Map `Explored N/54` Live Sky-Blue W3C ARIA 1.2 Progressbar & Complete Filter/Story/Tour/Inspector Hover Tooltips + Battle Defeat Dynamic Save-Detail Resume Tooltip) + Milestone 641 + Landmark Milestone 640 (Track E19IH: iPhone Touch Controls & Valley Games Ledger Zero-Churn setStyle/place Optimization + Historic 100% Global `<= 255`-Line `src/` Architecture Gate Across All 744 `src/` Modules + iOS Device Build) + Milestone 639 + Milestone 638 (Track E19IG: Zero-Churn 60-FPS Fishing Rig & Multi-Foe Battle Fizz setStyle Optimization + Zero-Cycle defeat-flow-logic, decor-picker-shelves & nav-overlay-heatmap Splits) + Milestone 637 (Track E19IF: 100% 11-of-11 Zero-Churn 60-FPS Battle Check setStyle Closure + Zero-Cycle discovery-card-nav, taco-bowls & journal-badges-shell Splits) + Milestone 636 (100% 6-of-6 Whole-Repo Custom `role="button"` Keyboard-Operability Closure in `src/ui/sticker-prompts.ts` + Permanent Gate in `tests/unit/platform/input-accessibility.test.ts`, First-Principles `SKIP` Prompt Head-Clearance Fix `PEBBLE_SKIP_PROMPT_LIFT_Y = 144` in `src/render/view-projections-hud.ts`, & Hand-Painted High-Contrast Concentric Pebble Skip Water Ripples in `src/render/micro-delights-render.ts`) + Milestone 635 + Milestone 634 (Track E19IE: Zero-Churn 60-FPS Battle Check setStyle Optimization + Zero-Cycle comet-stage, journal-ribbons-card & credits-helpers Splits) + Milestone 633 + Milestone 632 (Track E19ID: Battle HUD Single-Foe Fizz ARIA valuetext, Zero-Churn Fill & Soften/Steady Tooltips + Zero-Cycle battle-vfx-confetti, portraits-catalog & workbench-costs Splits) + Milestone 631 + Landmark Milestone 630 (Track E19IC: Battle Victory Sticker Reward Card Keyboard Focus & OS-Modifier/Repeat-Safe Activation Parity (`src/ui/battle-status-reward.ts`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` `259–260`-Line `src/` Modules: `src/core/weather-specs.ts`, `src/render/weather-particles-rain.ts`, `src/ui/journal-encore-card.ts`) + Milestone 629 + Milestone 628 + Milestone 627 + Milestone 626 + Milestone 625 + Milestone 624 + Milestone 623 + Milestone 621 + Landmark Milestone 620 + Landmark Milestone 610 + Grand Century Milestone 600 + Landmark Milestone 590 + Landmark Milestone 580 + Landmark Milestone 570 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: First-Principles Battle Victory Stage Clarity & Framing Polish — Terminal-Phase Combat Popup Auto-Clear (`isBattlePopupClearPhase` in `src/ui/battle-popups.ts`) + Unobstructed Critter-Face & Party-Spanning Soothed Confetti (`src/render/battle-vfx-confetti.ts`, `src/render/battle-theater.ts`), World Explorer Atlas Golden `★ Mastered` Chips & Card Highlights on Grid Cards & Area Field Spotlights (`isAtlasAreaMastered` in `src/ui/journal-world-atlas-spot.ts`, `src/ui/journal-world-atlas-detail.ts`, `src/ui/journal-world-atlas.css`, `src/ui/journal-world-atlas-detail.css`) + Complete Land Filter, Header & Spotlight Hover Tooltips (`src/ui/journal-world-atlas-card.ts`), Overworld Area Arrival Banner Golden `★ Area Mastered` Celebration Chip, W3C `role="status"` & 6-Kind Feature Chip Tooltips (`areaBannerTagTooltip` in `src/ui/area-banner-theme.ts`, `src/ui/area-banner-theme.css`, `src/ui/area-banner.ts`) + Ambient NPC Chatter `aria-label` Parity (`src/ui/npc-chatter.ts`), 100% Whole-Party Overworld Celebration Echo VFX Closure Across All 8 Major Milestones (`"gem-found"`, `"party-join"`, `"heart-shared"`, `"skill-learned"`, `"encore-trophy"`, `"encore-win"`, `"keepsake-found"`, `"arcade-best"` in `src/render/overworld-tool-vfx.ts`, `src/render/overworld-heal-vfx.ts`), Ending Credits Live Reactive Commemorative Postcard Corner Stamp SVGs (`creditsPostcardStampSvg` for `clover`/`paw`/`star`/`music` with zero-churn `lastStamp` sync & forced-colors parity in `src/ui/credits-helpers.ts`, `src/ui/credits.ts`, `src/ui/credits.css`) + Credits Summary/Cast & Overworld Touch-Button Hover Tooltips (`src/ui/hud-hints.ts`, `src/ui/touch-controls.ts`) + Unsigned iOS Device Build, Spatial Puzzles Solved-Bell Luminous Golden Resonance Halo & WCAG 2.3.3 Reduced-Motion Static Solve Celebration Crown (`evaluateSolveBurstParticles` in `src/render/puzzles-render-geom.ts`, `drawFluteResonance` & `drawSolveBurst` in `src/render/puzzles-render-fx.ts`) + Clubhouse 16-Boss Trophy Fallback Parity (`src/render/clubhouse-display.ts`, `src/render/clubhouse-decor-glow.ts`), 100% (11-of-11) Battle Action-Checks W3C ARIA 1.2 `aria-valuetext` & `Which-One`/`Whack` Hover Tooltips (`src/ui/battle-checks-modes.ts`, `src/ui/battle-checks-mid.ts`, `src/ui/battle-checks-v2.ts`, `src/ui/battle-checks-v2-render.ts`) + Harmony Flute Shrine Wheel Exact Directional Arrow & Clue/Progress Tooltips (`src/ui/flute-wheel.ts`), 4-of-4 Pettable Animal Companion Cozy Staggered Nap `"Zzz"` Emote Bubbles & Dreamy Snooze Pose (`PETTABLE_IDS` in `src/render/overworld-vfx-glints.ts`, `src/render/overworld-emotes.ts`, `animalCompanionNapPose` in `src/render/companion-weather-idle.ts`, `src/render/entity-party-render.ts`) + Storybook Dialogue Advance Hover Tooltips (`src/ui/sticker.ts`) + Unsigned iOS Device Build, Enchanted-Forest `"starlight-gaze"` Companion Sky Play & 6-Way Staggered Companion/Animal Offsets (`resolveCompanionSkyWeather` in `src/render/companion-weather-idle.ts`, `src/render/entity-party-render.ts`) + Ranger Fern Sky Almanac 6-Mode Card & Control Tooltips (`src/ui/journal-weather.ts`, `src/ui/journal-weather-art.ts`), Living Valley Waters & Thresholds Expansion — 8-Spot Valley Pebble Skipping (`3 -> 8` geometry- & vision-verified shores in `src/render/micro-delights-beach.ts`), Wet-Shore Water-Ripple Footsteps (`enchanted`, `crossing`, `tidal-market`, `grotto-heart` in `src/render/ground-reactivity-footsteps.ts`), & Cozy Shop/Conservatory Door Bells (`tidal-market`, `greenhouse` in `src/render/micro-delights.ts`), 16-Spot Scenic Camera-Pullback Rest Benches & Warm Companion Chatter (`src/render/micro-delights-scenic.ts` zero-cycle split + `src/render/micro-delights.ts` re-export, expanding `6 -> 16` iconic valley landmarks with lifted zero-occlusion speech anchors) + Journal Camp Kitchen Vitals `aria-valuetext` & Recover/Snack Hover Tooltips (`src/ui/journal-camp-render.ts`, `src/ui/journal-camp.ts`), Dream Memory Shrine Overworld Sanctuary Trophy Burst VFX (`"encore-trophy"` 10-sprite lavender-and-starlight-gold dual-ring burst in `src/render/overworld-tool-vfx.ts`, `src/shell/tick-effects.ts` — Historic 200th Consecutive JRPG Craft Milestone!), Dream Encore Victory Trophy Card W3C ARIA 1.2 Star Progressbar (`0..3 ★`, raising permanent whole-repo progressbar/meter gate to `>= 43` files), Touch-Aware Continue Prompt Cue (`Press Enter or Click to continue` / `Tap to continue`), Hover Tooltip & Keyboard Activation (`src/ui/encore-victory.{ts,css}`) + Bespoke Clubhouse Boss Trophy Web-Audio Fanfare (`"encore-trophy"` in `src/platform/audio-cue-recipes-drama.ts`, `src/shell/audio-sync.ts`), 100% (108-of-108) Whole-Game iOS Touch-Callout & `user-select` CSS Hygiene Closure + save-slots-themes/overworld-heal-tints/checks-gentle Splits, 12-of-12 Bespoke Audio + Haptic + VFX Trinity Closure (`"arcade-best"`, `"counter-bell"`, `"encore-sparkle"`, `"treat-saver"`, `"boss-phase2"`, `"ally-revive"`, `"bubble-block"`, `"shield-up"`, `"gem-found"`, `"heart-shared"`, `"party-join"`, `"skill-learned"` + `"encore-trophy"` = 13 bespoke fanfares!), 100% (108-of-108) Whole-Game Dual Reduced-Motion CSS Parity Closure, Permanent 82-File WCAG 2.4.7 hover-to-focus-visible Gate + iOS Device Build, Dream Encore Battle HUD Pill W3C ARIA 1.2 Star Progressbar & Complete Hover Tooltips + Rich Tactical Hover Tooltips Across All 4-of-4 Battle Trays + Ask Maddie Route Stops Tooltip Parity, Clubhouse Workbench Live Chromium Forced-Colors Visual Verification & Backplate/Specificity Fix + Workbench Quick-Garden/Tab Tooltips & Title Continue Meta ARIA/Tooltips, Historic 100% (108-of-108) Whole-Game `@media (forced-colors: active)` Windows High-Contrast Mode CSS Closure & Permanent Whole-Repo Gate, 100% Journal & Field Treasures Encyclopedia Forced-Colors Closure + Soundtrack Studio Liner ARIA/Tooltips, Battle Tool-Assist Portrait Cut-In Ribbons (Harmony Flute Chorus & Rainbow Lasso Snag), Whole-Repo W3C ARIA 1.2 `tablist`/`listbox`/`slider` Completeness Gate, `TOGETHER!` 3-Star Friendship Finisher Painted Portrait Cut-In Ribbon + Star Gem Toast 7-Pip Geode ARIA `role="progressbar"`, Historic 100% Global `<= 265`-Line `src/` Architecture Gate Across All 727 `src/` Modules, Valley Games 7-of-7 Star-Trophy Result Ribbon Upgrade (`★ NEW BEST!` chip, ARIA progressbar, forced-colors) + Taco/Mole Tooltips & Skee HUD Status, Critterpedia Field Note Tactical `Feeling → Counter` Pills & Tooltips + Overworld Rest/Playground Plaque ARIA Parity, Main Journal ARIA Dialog+Modal Closure & 36-Dialog Whole-Repo Gate, Journal `NOTES` Party Roster Expression-Reactive Watercolor Portrait Medallions (`Fae`, `Maddie`, `Sue`, `Jordan`) & Supply Pill/Stat Tooltips, Battle Active Charm Pins `+N` Overflow Summary Pill + Battle/Minigame Weather Pill ARIA/Tooltip Parity + Save Bookmarks Stat Pill Tooltips, 100% Battle Stage VFX / Choreography / Flute Cameo WCAG 2.3.3 Reduced-Motion `rotation: 0` Static Parity Closure + 21-Scenario Invariant Gate, First-Principles 12-of-12 Specialty Treat & Crafted Clubhouse Snack Battle Theater VFX & Favourite Popup Fix + Docked Valley Map Footer/Inspector Tooltips, Valley Chronicle Pinned Story Banner Living Maddie Polish & 5-of-5 Card Accessible Summaries, Soundtrack Album Live Category Track Counts & 40-Track Position ARIA Progressbar + 100% Field Treasures Hub Shelf Launcher Tooltips + Full 239/239 Chromium/WebKit E2E, Grand Century Milestone 600 — Photo Mode Studio Bar & Postcard Album Bar Roving Keyboard Nav, Strategy Bestiary Detail Card Live Old Friend Bond (`0..3` emerald) & Dream Encore Star Mastery (`0..3 ★` lavender) Progressbar, Desktop Photo Mode Full Interactive Studio Control Bar (`Grid (G)`, Live `Sky (W)`, `Snap (Space)`, & `× Exit (Esc)`), Field Treasures Hub Keepsakes (`0..13` lavender) & Catch Book (`0..6` sky) Mastery Progressbars + Hand-Inked Keepsake SVG Charm Emblems + Overworld Vitals HUD ARIA `role="meter"`, First-Principles Arcade & Battle Popup Non-Overlapping Lane Allocators, 100% 6-of-6 Overworld Celebration Toast Bespoke VFX Closure (`"skill-learned"` Starry Spellbook Burst) + Battle `"shield-up"` Protective Emerald-Aqua Watercolor Dome VFX, Postcard Scrapbook Shared Rose-Gold ARIA Progressbar & Lightbox Tooltips, Complete 3-of-3 Battle Sub-Tray Live Header Summary Pills (`✦ N/M MP`, `🍪 N Treats`, `☕/♥ Party Triage`) & Inline 4 px Ally Triage HP Progressbars, Complete 7-of-7 Valley Minigames ARIA Closure, Critterpedia Field Note Enrichment Plaques Live ARIA 1.2 Progressbars, 100% Clubhouse Magical Garden / Workbench / Room Decor ARIA `aria-valuetext`, Tooltips & Affordable Seed Highlights, Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (9/9 Tactical Intel Rows), Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge, 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX, World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`), Overworld Area Arrival Banner Live Discovery Micro-Chips (`💎 Star Gem` & `🐾 N/M Critters`), Dream Memory Shrine 16-Boss Shelf Jump-Bar & Roving Keyboard Nav, Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-12-27 (Milestone 680 (Friends Help on Their Own and a Rope Lasso) + Milestone 676 (Fae and Maddie Emblem) + Milestone 675 (Clearer Fights, Thumb Controls and Icons) + Milestone 667 (Touch play on iPhone and iPad) + Milestone 664 (Taco Truck Challenger Pace and Star-Rank Accessibility) + Milestone 663 (Track E19IR: 7-of-7 Valley Minigames Shared Headless-Safe measureContentBox Deduplication + Zero-Cycle encore-shrine-icons, battle-weather-rain & cutscene-trigger-parsers Splits) + Milestone 662 + Milestone 661 (Track E19IQ: Shared Headless-Safe computedGridColumns Deduplication + Historic 100% Global `<= 245`-Line `src/` Architecture Gate Across All 762 `src/` Modules + iOS Device Build) + Landmark Milestone 660 + Milestone 659 + Milestone 658 (Track E19IP: Whole-Repo matchMedia Safety Gate & isUiReducedMotion Deduplication + Zero-Cycle battle-vfx-defense-tints, world-tunables-parsers & story-milo-specs Splits) + Milestone 657 + Milestone 656 (Track E19IO: 100% 9/9 Window Keydown Text-Field Guard, Title Shift-Safe KeyB, 100% Zero .innerHTML="" Closure + Zero-Cycle cast-directory-specs, battle-assists-talk & cutscene-advance Splits) + Milestone 655 + Milestone 654 (Track E19IN: Historic 100% Whole-Game 241-of-241 `src/ui/*.ts` Zero Direct `.style.` Closure via `getStyle`/`setStyle`/`place` in `src/ui/dom.ts` + Permanent Whole-Repo Gate) + Milestone 653 (Track E19IM: 100% 80-of-80 src/ui/journal-*.ts Zero-Churn setStyle Closure + Historic 100% Global `<= 250`-Line `src/` Architecture Gate Across All 756 `src/` Modules + Full 267/267 Chromium+WebKit E2E & iOS Device Build) + Milestone 652 + Milestone 651 + Grand Landmark Milestone 650 + Milestone 649 (Track E19IL: 100% 9-of-9 Whole-Game Celebration Toasts, Popups, Photo Frame Preview, Jukebox Visualizer & Sky Almanac Zero-Churn setStyle Closure + Zero-Cycle ribbons-mastery, audio-cue-recipes-pitch & journal-options-dom Splits) + Milestone 648 (Track E19IK: 8-File Hot-Path Atlas/Battle HUD/Trophy/Plaque Zero-Churn setStyle Optimization + Zero-Cycle cook-stage, save-bookmarks-shell & party-order Splits) + Milestone 647 + Milestone 646 (Track E19IJ: 6-File Journal Map/Shrine/Blessings/Passport/Bookmarks Zero-Churn setStyle Optimization + Zero-Cycle claw-geometry, tick-effects-eval & overworld-vfx-puffs Splits) + Milestone 645 (Historic 100% 45-of-45 Whole-Repo W3C ARIA 1.2 `progressbar`/`meter` `aria-valuetext` & Hover Tooltip Closure across `journal-arcade.ts`, `journal-gems-ledger.ts`, `encore-shrine-filters.ts`, `encore-shrine-detail.ts`, & `claw-stage.ts` + Zero-Churn `setStyle` on `encore-shrine-filters.ts` + Permanent 100% Whole-Repo `aria-valuetext` Completeness Gate) + Milestone 644 + Milestone 643 (Track E19II: Zero-Churn 60-FPS Overworld Prompt, Dialogue, Battle Overlay & Fullscreen Map setStyle Optimization + Zero-Cycle nav-signposts-ground, pointer-hold-math & save-bookmarks-icons Splits) + Milestone 642 (Fullscreen Valley Map `Explored N/54` Live Sky-Blue W3C ARIA 1.2 Progressbar & Complete Filter/Story/Tour/Inspector Hover Tooltips + Battle Defeat Dynamic Save-Detail Resume Tooltip) + Milestone 641 + Landmark Milestone 640 (Track E19IH: iPhone Touch Controls & Valley Games Ledger Zero-Churn setStyle/place Optimization + Historic 100% Global `<= 255`-Line `src/` Architecture Gate Across All 744 `src/` Modules + iOS Device Build) + Milestone 639 + Milestone 638 (Track E19IG: Zero-Churn 60-FPS Fishing Rig & Multi-Foe Battle Fizz setStyle Optimization + Zero-Cycle defeat-flow-logic, decor-picker-shelves & nav-overlay-heatmap Splits) + Milestone 637 (Track E19IF: 100% 11-of-11 Zero-Churn 60-FPS Battle Check setStyle Closure + Zero-Cycle discovery-card-nav, taco-bowls & journal-badges-shell Splits) + Milestone 636 (100% 6-of-6 Whole-Repo Custom `role="button"` Keyboard-Operability Closure in `src/ui/sticker-prompts.ts` + Permanent Gate in `tests/unit/platform/input-accessibility.test.ts`, First-Principles `SKIP` Prompt Head-Clearance Fix `PEBBLE_SKIP_PROMPT_LIFT_Y = 144` in `src/render/view-projections-hud.ts`, & Hand-Painted High-Contrast Concentric Pebble Skip Water Ripples in `src/render/micro-delights-render.ts`) + Milestone 635 + Milestone 634 (Track E19IE: Zero-Churn 60-FPS Battle Check setStyle Optimization + Zero-Cycle comet-stage, journal-ribbons-card & credits-helpers Splits) + Milestone 633 + Milestone 632 (Track E19ID: Battle HUD Single-Foe Fizz ARIA valuetext, Zero-Churn Fill & Soften/Steady Tooltips + Zero-Cycle battle-vfx-confetti, portraits-catalog & workbench-costs Splits) + Milestone 631 + Landmark Milestone 630 (Track E19IC: Battle Victory Sticker Reward Card Keyboard Focus & OS-Modifier/Repeat-Safe Activation Parity (`src/ui/battle-status-reward.ts`) + Three Pure Zero-Cycle Headroom Splits off Tied `#1` `259–260`-Line `src/` Modules: `src/core/weather-specs.ts`, `src/render/weather-particles-rain.ts`, `src/ui/journal-encore-card.ts`) + Milestone 629 + Milestone 628 + Milestone 627 + Milestone 626 + Milestone 625 + Milestone 624 + Milestone 623 + Milestone 621 + Landmark Milestone 620 + Landmark Milestone 610 + Grand Century Milestone 600 + Landmark Milestone 590 + Landmark Milestone 580 + Landmark Milestone 570 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: First-Principles Battle Victory Stage Clarity & Framing Polish — Terminal-Phase Combat Popup Auto-Clear (`isBattlePopupClearPhase` in `src/ui/battle-popups.ts`) + Unobstructed Critter-Face & Party-Spanning Soothed Confetti (`src/render/battle-vfx-confetti.ts`, `src/render/battle-theater.ts`), World Explorer Atlas Golden `★ Mastered` Chips & Card Highlights on Grid Cards & Area Field Spotlights (`isAtlasAreaMastered` in `src/ui/journal-world-atlas-spot.ts`, `src/ui/journal-world-atlas-detail.ts`, `src/ui/journal-world-atlas.css`, `src/ui/journal-world-atlas-detail.css`) + Complete Land Filter, Header & Spotlight Hover Tooltips (`src/ui/journal-world-atlas-card.ts`), Overworld Area Arrival Banner Golden `★ Area Mastered` Celebration Chip, W3C `role="status"` & 6-Kind Feature Chip Tooltips (`areaBannerTagTooltip` in `src/ui/area-banner-theme.ts`, `src/ui/area-banner-theme.css`, `src/ui/area-banner.ts`) + Ambient NPC Chatter `aria-label` Parity (`src/ui/npc-chatter.ts`), 100% Whole-Party Overworld Celebration Echo VFX Closure Across All 8 Major Milestones (`"gem-found"`, `"party-join"`, `"heart-shared"`, `"skill-learned"`, `"encore-trophy"`, `"encore-win"`, `"keepsake-found"`, `"arcade-best"` in `src/render/overworld-tool-vfx.ts`, `src/render/overworld-heal-vfx.ts`), Ending Credits Live Reactive Commemorative Postcard Corner Stamp SVGs (`creditsPostcardStampSvg` for `clover`/`paw`/`star`/`music` with zero-churn `lastStamp` sync & forced-colors parity in `src/ui/credits-helpers.ts`, `src/ui/credits.ts`, `src/ui/credits.css`) + Credits Summary/Cast & Overworld Touch-Button Hover Tooltips (`src/ui/hud-hints.ts`, `src/ui/touch-controls.ts`) + Unsigned iOS Device Build, Spatial Puzzles Solved-Bell Luminous Golden Resonance Halo & WCAG 2.3.3 Reduced-Motion Static Solve Celebration Crown (`evaluateSolveBurstParticles` in `src/render/puzzles-render-geom.ts`, `drawFluteResonance` & `drawSolveBurst` in `src/render/puzzles-render-fx.ts`) + Clubhouse 16-Boss Trophy Fallback Parity (`src/render/clubhouse-display.ts`, `src/render/clubhouse-decor-glow.ts`), 100% (11-of-11) Battle Action-Checks W3C ARIA 1.2 `aria-valuetext` & `Which-One`/`Whack` Hover Tooltips (`src/ui/battle-checks-modes.ts`, `src/ui/battle-checks-mid.ts`, `src/ui/battle-checks-v2.ts`, `src/ui/battle-checks-v2-render.ts`) + Harmony Flute Shrine Wheel Exact Directional Arrow & Clue/Progress Tooltips (`src/ui/flute-wheel.ts`), 4-of-4 Pettable Animal Companion Cozy Staggered Nap `"Zzz"` Emote Bubbles & Dreamy Snooze Pose (`PETTABLE_IDS` in `src/render/overworld-vfx-glints.ts`, `src/render/overworld-emotes.ts`, `animalCompanionNapPose` in `src/render/companion-weather-idle.ts`, `src/render/entity-party-render.ts`) + Storybook Dialogue Advance Hover Tooltips (`src/ui/sticker.ts`) + Unsigned iOS Device Build, Enchanted-Forest `"starlight-gaze"` Companion Sky Play & 6-Way Staggered Companion/Animal Offsets (`resolveCompanionSkyWeather` in `src/render/companion-weather-idle.ts`, `src/render/entity-party-render.ts`) + Ranger Fern Sky Almanac 6-Mode Card & Control Tooltips (`src/ui/journal-weather.ts`, `src/ui/journal-weather-art.ts`), Living Valley Waters & Thresholds Expansion — 8-Spot Valley Pebble Skipping (`3 -> 8` geometry- & vision-verified shores in `src/render/micro-delights-beach.ts`), Wet-Shore Water-Ripple Footsteps (`enchanted`, `crossing`, `tidal-market`, `grotto-heart` in `src/render/ground-reactivity-footsteps.ts`), & Cozy Shop/Conservatory Door Bells (`tidal-market`, `greenhouse` in `src/render/micro-delights.ts`), 16-Spot Scenic Camera-Pullback Rest Benches & Warm Companion Chatter (`src/render/micro-delights-scenic.ts` zero-cycle split + `src/render/micro-delights.ts` re-export, expanding `6 -> 16` iconic valley landmarks with lifted zero-occlusion speech anchors) + Journal Camp Kitchen Vitals `aria-valuetext` & Recover/Snack Hover Tooltips (`src/ui/journal-camp-render.ts`, `src/ui/journal-camp.ts`), Dream Memory Shrine Overworld Sanctuary Trophy Burst VFX (`"encore-trophy"` 10-sprite lavender-and-starlight-gold dual-ring burst in `src/render/overworld-tool-vfx.ts`, `src/shell/tick-effects.ts` — Historic 200th Consecutive JRPG Craft Milestone!), Dream Encore Victory Trophy Card W3C ARIA 1.2 Star Progressbar (`0..3 ★`, raising permanent whole-repo progressbar/meter gate to `>= 43` files), Touch-Aware Continue Prompt Cue (`Press Enter or Click to continue` / `Tap to continue`), Hover Tooltip & Keyboard Activation (`src/ui/encore-victory.{ts,css}`) + Bespoke Clubhouse Boss Trophy Web-Audio Fanfare (`"encore-trophy"` in `src/platform/audio-cue-recipes-drama.ts`, `src/shell/audio-sync.ts`), 100% (108-of-108) Whole-Game iOS Touch-Callout & `user-select` CSS Hygiene Closure + save-slots-themes/overworld-heal-tints/checks-gentle Splits, 12-of-12 Bespoke Audio + Haptic + VFX Trinity Closure (`"arcade-best"`, `"counter-bell"`, `"encore-sparkle"`, `"treat-saver"`, `"boss-phase2"`, `"ally-revive"`, `"bubble-block"`, `"shield-up"`, `"gem-found"`, `"heart-shared"`, `"party-join"`, `"skill-learned"` + `"encore-trophy"` = 13 bespoke fanfares!), 100% (108-of-108) Whole-Game Dual Reduced-Motion CSS Parity Closure, Permanent 82-File WCAG 2.4.7 hover-to-focus-visible Gate + iOS Device Build, Dream Encore Battle HUD Pill W3C ARIA 1.2 Star Progressbar & Complete Hover Tooltips + Rich Tactical Hover Tooltips Across All 4-of-4 Battle Trays + Ask Maddie Route Stops Tooltip Parity, Clubhouse Workbench Live Chromium Forced-Colors Visual Verification & Backplate/Specificity Fix + Workbench Quick-Garden/Tab Tooltips & Title Continue Meta ARIA/Tooltips, Historic 100% (108-of-108) Whole-Game `@media (forced-colors: active)` Windows High-Contrast Mode CSS Closure & Permanent Whole-Repo Gate, 100% Journal & Field Treasures Encyclopedia Forced-Colors Closure + Soundtrack Studio Liner ARIA/Tooltips, Battle Tool-Assist Portrait Cut-In Ribbons (Harmony Flute Chorus & Rainbow Lasso Snag), Whole-Repo W3C ARIA 1.2 `tablist`/`listbox`/`slider` Completeness Gate, `TOGETHER!` 3-Star Friendship Finisher Painted Portrait Cut-In Ribbon + Star Gem Toast 7-Pip Geode ARIA `role="progressbar"`, Historic 100% Global `<= 265`-Line `src/` Architecture Gate Across All 727 `src/` Modules, Valley Games 7-of-7 Star-Trophy Result Ribbon Upgrade (`★ NEW BEST!` chip, ARIA progressbar, forced-colors) + Taco/Mole Tooltips & Skee HUD Status, Critterpedia Field Note Tactical `Feeling → Counter` Pills & Tooltips + Overworld Rest/Playground Plaque ARIA Parity, Main Journal ARIA Dialog+Modal Closure & 36-Dialog Whole-Repo Gate, Journal `NOTES` Party Roster Expression-Reactive Watercolor Portrait Medallions (`Fae`, `Maddie`, `Sue`, `Jordan`) & Supply Pill/Stat Tooltips, Battle Active Charm Pins `+N` Overflow Summary Pill + Battle/Minigame Weather Pill ARIA/Tooltip Parity + Save Bookmarks Stat Pill Tooltips, 100% Battle Stage VFX / Choreography / Flute Cameo WCAG 2.3.3 Reduced-Motion `rotation: 0` Static Parity Closure + 21-Scenario Invariant Gate, First-Principles 12-of-12 Specialty Treat & Crafted Clubhouse Snack Battle Theater VFX & Favourite Popup Fix + Docked Valley Map Footer/Inspector Tooltips, Valley Chronicle Pinned Story Banner Living Maddie Polish & 5-of-5 Card Accessible Summaries, Soundtrack Album Live Category Track Counts & 40-Track Position ARIA Progressbar + 100% Field Treasures Hub Shelf Launcher Tooltips + Full 239/239 Chromium/WebKit E2E, Grand Century Milestone 600 — Photo Mode Studio Bar & Postcard Album Bar Roving Keyboard Nav, Strategy Bestiary Detail Card Live Old Friend Bond (`0..3` emerald) & Dream Encore Star Mastery (`0..3 ★` lavender) Progressbar, Desktop Photo Mode Full Interactive Studio Control Bar (`Grid (G)`, Live `Sky (W)`, `Snap (Space)`, & `× Exit (Esc)`), Field Treasures Hub Keepsakes (`0..13` lavender) & Catch Book (`0..6` sky) Mastery Progressbars + Hand-Inked Keepsake SVG Charm Emblems + Overworld Vitals HUD ARIA `role="meter"`, First-Principles Arcade & Battle Popup Non-Overlapping Lane Allocators, 100% 6-of-6 Overworld Celebration Toast Bespoke VFX Closure (`"skill-learned"` Starry Spellbook Burst) + Battle `"shield-up"` Protective Emerald-Aqua Watercolor Dome VFX, Postcard Scrapbook Shared Rose-Gold ARIA Progressbar & Lightbox Tooltips, Complete 3-of-3 Battle Sub-Tray Live Header Summary Pills (`✦ N/M MP`, `🍪 N Treats`, `☕/♥ Party Triage`) & Inline 4 px Ally Triage HP Progressbars, Complete 7-of-7 Valley Minigames ARIA Closure, Critterpedia Field Note Enrichment Plaques Live ARIA 1.2 Progressbars, 100% Clubhouse Magical Garden / Workbench / Room Decor ARIA `aria-valuetext`, Tooltips & Affordable Seed Highlights, Battle Field Guide Peek (`I`) Live `SKY` Weather Resonance Row (9/9 Tactical Intel Rows), Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge, 4-of-4 Pettable Animal Companion Watercolor Heart Burst VFX, World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`), Overworld Area Arrival Banner Live Discovery Micro-Chips (`💎 Star Gem` & `🐾 N/M Critters`), Dream Memory Shrine 16-Boss Shelf Jump-Bar & Roving Keyboard Nav, Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -164,6 +164,14 @@ Star Chorus gives one back, and bosses (critters with a `windUp`) get a second w
 at half calm. A win enters the core's `soothed` phase and an empty heart row its
 `rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
 running from an arena fight. Prompts name their target.
+
+**Fights in turns are a playtest.** In the dev and harness builds `?fight=turns` plays any
+fight in turns, and `?foe=<critter>` starts on one; `turn-test.html` on the dev server links to
+both. Players still get the live arena. Fae picks from a list with no clock running (Sing, star
+songs, snacks, flute, lasso, Together!), and songs and snacks open a second list to its right.
+One rested friend then helps, and the critter throws one volley that she only walks or jumps
+clear of. The lasso costs the critter its turn. `arena-turns.ts` decides whose turn it is and
+`combat.js` still holds the rules.
 `node tools/play-check.mjs` plays all of this with real keys.
 
 The world is drawn as wool (`src/wool/`), after the owner approved a playtest of it:
@@ -216,13 +224,13 @@ the arena.
 
 **Nothing in a fight hides under the display.** The camera zooms out and slides
 (`src/motion/frame-fit.ts`, `src/view3d/arena-safe.ts`) until Fae, the critter, the
-party and every warning ring are under the banner, above the cards and out from
+party and every warning ring are under the banner, above the badges and out from
 under the hearts and thumb controls; it only shrinks as far as it must, and leaves
 combat rules alone. Fighters are drawn large, each friend at least about a quarter of
 the screen high (Maddie, being a cat, about a fifth), and a friend running out for a
 move does not pump the zoom. To allow that, Fae's room to walk in a fight is an oval
 around the critter, 5 units to each side, 3.5 behind and 2.4 toward the camera. It is
-still wide enough to leave any ring. The card a hint speaks of is the one that bobs. On short touch
+still wide enough to leave any ring. The button a hint speaks of is the one that bobs. On short touch
 screens the hearts and song stay in the top-left corner, the banner runs between
 them and the buttons, and in a fight the lasso stacks over Jump. When nothing is in
 reach, the Action button rests as a stitched patch with a paw. Button and card
@@ -412,9 +420,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   in Milestone 322 / Track E19BL for declarative playground types, tuning
   constants, `SANDBOX_TREASURES`, `isInteractivePlaygroundKind`, and
   `playgroundPromptLabel`), pure zero-cycle `src/core/playground-poses.ts`
-  (`< 220` lines, extracted in Milestone 330 / Track E19BQ for `smoothWave`,
-  `swingSeatPose`, `swingCheerSlots`, `slideRiderPose`, `pickSeesawPartner`,
-  `seesawPose`, `sandboxTreasureRoll`, and `binocularsVistaCamera`, re-exported
+  (`< 220` lines, extracted in Milestone 330 / Track E19BQ for `swingCheerSlots`, `pickSeesawPartner`,
+  `sandboxTreasureRoll`, and `binocularsVistaCamera`, re-exported
   identically via `src/core/playground.ts` `< 460` lines), pure zero-cycle
   `src/core/npc-conditions.ts` and `src/core/npc-party.ts` (`< 210` lines,
   extracted in Milestone 330 / Track E19BQ for `PartyAttention`,
@@ -1226,9 +1233,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
   `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
   `"medium"` on Enemy Ambush battle entry (`previous.battle === null` into
-  `next.battle.ambush === "enemy"`, Milestone 328), `GREAT!` `battle-hit`, Coral Slide landing
-  (`playground.active.kind === "slide"` crossing `Math.floor(duration * 0.84)`),
-  `comet-bump`, `lasso-twirl`, `cook-ding`,
+  `next.battle.ambush === "enemy"`, Milestone 328), `GREAT!` `battle-hit`, `comet-bump`, `lasso-twirl`, `cook-ding`,
   `taco-oops`, and `battle-faint`; and `"light"` on newly applied Cozy Battle
   Statuses (`countBattleStatuses(next.battle) > countBattleStatuses(previous.battle)`),
   `whack` ticket hits,
@@ -1286,7 +1291,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   safe-area width, while `TouchInput` in `src/platform/touch.ts` retains
   `confirm` and `cancel` for UI callbacks): overworld interactions use tappable
   `.sticker-prompt` pills (including touch-only `SIT` for rest benches/rugs and
-  `PET` for pettable companions and calm Sanctuary critters via
+  `PET` for calm Sanctuary critters via
   `computePromptScreenView`'s `touchUi` flag in `src/render/view-projections.ts`,
   leaving desktop untouched), playground rides and vista binoculars show
   `.touch-ride-bar` (`.touch-ride-pump` `"Pump"` and `.touch-ride-exit`
@@ -1370,10 +1375,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`canOverworldSteer` in `src/shell/input-shortcuts.ts`). On `pointerup`, a
   brief low-drag click near Fae (`isOverworldTap`: `<= 12 px` drag, `<= 260 ms`,
   within `96 px` of `playerScreen`) invokes `onTapNearPlayer`, which triggers
-  overworld `confirm` only when Fae is resting (`view.isResting()`), at a rest
-  spot (`findRestSpot`), or beside a pettable companion (`findPettableCompanion`)
-  so random canvas clicks never open unintended dialogue while clicking near
-  Maddie or a bench cleanly pets or rests. Crisp open-ground clicks outside the
+  overworld `confirm` only when Fae is resting (`view.isResting()`) or beside something
+  she can use, so random canvas clicks never open unintended dialogue. Crisp
+  open-ground clicks outside the
   near-player radius trigger `onTapGround` only when `isOverworldGroundTap`
   holds (Milestone 183: `<= 12 px` pointer drag, `<= 260 ms` duration, outside
   `isOverworldTap`, and Fae's screen and world travel during the press stays
@@ -1399,9 +1403,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `generic/platform=iOS` unsigned. `just ios-device` signs it automatically
   with `DEVELOPMENT_TEAM=$CLOVERHOLLOW_TEAM_ID` (`-allowProvisioningUpdates`,
   device registration allowed), then installs and launches it with `xcrun
-  devicectl` on the first connected physical iOS device, or the one named by
-  `CLOVERHOLLOW_DEVICE`. The team id lives only in the gitignored `.env.ios`,
-  which `just` loads; `.env.ios.example` documents it. Missing team or device
+  devicectl` on the first reachable physical iOS device (an open connection first, then
+  an idle paired device, which `devicectl` connects on demand), or the one
+  named by `CLOVERHOLLOW_DEVICE`. The team id lives only in gitignored files:
+  `.env.ios`, which `just` loads, and `ios/signing.local.xcconfig`, which
+  `ios/debug.xcconfig` optionally includes so Debug builds run from Xcode sign
+  too; `.env.ios.example` documents both. Missing team or device
   fails with a one-paragraph message.
   The shell is landscape-only on iPhone and iPad, uses full screen, hides the
   status bar, disables WebView scrolling and zoom, and uses `#f8edcf` as its
@@ -1419,6 +1426,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   production tasks are unchanged. Because `just` exports `.env.ios` to every
   recipe, both `*-build` tasks deliberately drop the team id and stay unsigned;
   only the install tasks sign.
+- Flight recorder (test builds only, Milestone 679): when iOS kills the web page,
+  Capacitor reloads it and no crash report names the game. So the harness page
+  (`src/dev/flight-recorder.ts`) sends the native app a note each second (area,
+  fight, open overlays, draw counts, canvas memory) and on taps, errors and WebGL
+  context loss. `FlightRecorder.swift` adds memory warnings and trips to the
+  background, and writes each line at once to `flight.jsonl` in the app's
+  Application Support folder, keeping one previous log past 4 MB. Nothing leaves
+  the device until `just ios-flight` copies the log over and prints what led up
+  to each crash. `check-dist` fails if the recorder reaches production, and the
+  native side writes no file until a note arrives.
 - Touch controls are a temporary DOM sticker-style overlay. An anchored stick
   fixed in the bottom-left safe area uses a 56 CSS-pixel radius, 12% dead zone,
   and an inner thumb knob (`.touch-stick-knob`) that deflects within the ring;
@@ -1493,6 +1510,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   losing a fight and closing a finished Boop-a-Mole round from any hole.
 
 ### 3.3 Gameplay sound, soundtrack, and ambience
+- The plaza fountain has a soft recorded trickle, heard only near it: `fountainNearness` in
+  `src/core/music.ts` gives the volume by distance, and the clip stops out of earshot. It
+  follows the ambience and mute settings.
 - Sound effects, synthesized cozy JRPG soundtrack, and procedural ambience beds
   (still no voice acting, section 13). `src/core/sound.ts` derives a closed set
   of `SoundCue` values from state diffs, and `src/core/music.ts` projects
@@ -2575,14 +2595,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/render/overworld-heal-vfx.ts`) with optional custom `anchorOverride` on
   `GameView.triggerHealBurst` / `OverworldEffectsController.triggerHealBurst`
   to celebrate live living-world interactions in `src/shell/tick-effects.ts`
-  (`"maddie-pet"` 7 sprites: warm apricot `softGlow` + 3 ear-framing floating
-  pastel-rose/gold `heart`s + 3 warm `sparkle`s anchored on Maddie;
-  `"sanctuary-pet"` 9 sprites: soft pastel `softGlow` + expanding friendship
+  (`"sanctuary-pet"` 9 sprites: soft pastel `softGlow` + expanding friendship
   `energyRing` + 3 rising `heart`s + 4 rainbow `sparkle`s anchored on any of
-  the 22 Wildlife Sanctuary critters AND — since Milestone 576 — on all 3
-  befriended pettable animal party companions `pond-pup`, `acorn-squirrel`,
-  and `ribbon-bunny` at their party member position, completing 4-of-4 pettable
-  animal companion watercolor heart burst VFX; and `"pebble-skip"` 6 sprites: expanding
+  the 22 Wildlife Sanctuary critters; and `"pebble-skip"` 6 sprites: expanding
   aqua `energyRing` ripple + 5 arc-splashing `sparkle` droplets anchored at
   `spot.launch`), and in Milestone 449 extended via pure zero-Pixi/zero-DOM
   `src/render/overworld-tool-vfx.ts` (`OverworldToolBurstKind`, `TOOL_BURST_TINTS`,
@@ -2857,8 +2872,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   and `emoteHeart`) with `emoteQuestion` / `emoteExclaim` over noticing/chasing
   chaos roamers, contented drifting `emoteNote` (`♪`) on a 90-tick loop over
   calmed critters within 185 units of Fae, sleepy `emoteZzz` on a 100-tick loop
-  staggered across all 4-of-4 pettable animal companions (`PETTABLE_IDS`:
-  `maddie`, `pond-pup`, `acorn-squirrel`, `ribbon-bunny` via
+  staggered across all four animal companions
+  (`maddie`, `pond-pup`, `acorn-squirrel`, `ribbon-bunny` via
   `computeOverworldEmoteInputs` in `src/render/overworld-vfx-glints.ts`,
   `stillTicks >= 240`, while `OverworldEmotesRenderer` preserves Maddie-specific
   NPC-chatter suppression via `member.id === "maddie" && member.stillTicks >= 240`
@@ -3401,9 +3416,29 @@ ios/            Capacitor iOS project (from Milestone 4).
     cheering party beside the frame), companion `park-seesaw` at `(1000, 395)`
     (`SEESAW` or direct step-on auto-boarding at either seat end watching
     Maddie, Sue, or Jordan hop onto the opposite end to teeter-totter together),
-    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, 60-tick climb -> crest ->
-    swoosh -> landing dust-puff & sparkle burst), and cozy `park-sandbox` at
+    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, about four seconds: walk to
+    the ladder, climb, sit, push off, slide and step away; see **Playground
+    rides** below), and cozy `park-sandbox` at
     `(1015, 635)` (`DIG`, seeded deterministic shell & coin finds).
+  - **Playground rides (Milestone 684):** `src/core/ride-geometry.ts` holds each
+    ride's measurements in metres; `src/scene/rides.js` builds from them and the
+    rider poses (`ride-swing.ts`, `ride-slide.ts`, `ride-seesaw.ts`, posing a
+    `RiderPose` from `rider-pose.ts`) sit on them. `src/motion/playground.ts` draws
+    them between ticks, hops riders off (0.45 s, after the rules have let go) and
+    lets an empty seat or plank settle. Dolls grow knees while riding. Reduced
+    Motion swings about a third as wide, keeps arms on the rails and rocks less.
+    - *Swing:* seat, ropes and rider turn together about the top bar (frame yawed
+      on narrow A-frames so the arc reads and no post hides her). 44 ticks to get on,
+      then a 144-tick period, up to 0.9 rad.
+      The visible swing eases after the pumped `amplitude`. She leans back and
+      stretches going forward, leans in and tucks her legs under coming back.
+    - *Slide:* 18 to 56 ticks walking to the ladder, then 203: six moves up the
+      rungs, a beat on the deck, sit, rock back and push, gravity down the chute's curve, stand, settle, walk away.
+      `X` still ends it at once. The swoosh and landing sounds follow those marks.
+    - *See-saw:* 58 ticks to get on (she walks over and hops up, then her friend),
+      then a 132-tick cycle: the low end lands with a soft bump, its rider pushes,
+      and the other floats a little off the seat. Bounces count after tick 14, as
+      before. The camera rests toward the plank's middle.
   - **Cloverhollow Playground Story Moments (`resolvePlaygroundStoryTrigger` in
     `src/core/playground.ts`, wired after `stepPlaygroundActivity` in
     `src/core/sim.ts`, Ink knots in `content/story/town/living_npcs_valley.ink`
@@ -3688,7 +3723,10 @@ ios/            Capacitor iOS project (from Milestone 4).
 - The gym (Milestone 31): its double doors are in the east hall (below),
   locked until `pe_time` (knot `gym_hall`). Ms. Maple sets `pe_time` the first time Fae talks to her in the classroom
   after glimpsing the hood (`saw_hood`): story time is over. If Fae hasn't
-  heard her dragon story yet, she reads it first, in the same talk. `gym`,
+  heard her dragon story yet, she reads it first, in the same talk. Until the
+  glimpse, Ms. Maple's repeat line, Maddie's hint, and the objective marker point
+  to Rosie, then (while `hood_waiting`) to the hooded kid in the hall, and only
+  after it back to Ms. Maple. `gym`,
   "School Gym", is a 1400x900 painted cutaway in the school's style (no
   concept sheet): a honey-wood court, double doors on the
   back-left wall (trigger `door` to `east-hall.gym-doors`, a slanted band along
@@ -4573,28 +4611,13 @@ ios/            Capacitor iOS project (from Milestone 4).
       Fish-to-Coin (+14c) trade-ins via `EXTERNAL fishCount()` and
       `# trade-fish:` backed by `state.decor.fishTraded` without ever erasing
       Catch Book entries in `state.caughtFish` (audited in `tools/sim/balance.ts`).
-  - `findPettableCompanion` & `findRestSpot` (`src/render/companions.ts`): on a
-    fresh overworld confirm press when no real interactable (`targetInteractable`)
-    or overlay is active, Fae can pet Maddie or any active Flute Friend
-    (`pond-pup`, `acorn-squirrel`, `ribbon-bunny`) within range — `78u` in front
-    and `56u` close with zero human followers ahead, scaling by `+52u` per human
-    party member standing ahead of the pet in canonical party order (`130u`/`108u`
-    behind 1 human, `182u`/`160u` behind 2 humans, Milestone 183) while
-    `findRestSpot` still wins whenever Fae stands at a rest spot facing away from
-    a farther pet (triggering a
-    42-tick joyful squash-and-stretch double bounce, affectionate nod, 3 rising
-    `emoteHeart` + pastel `sparkle` puffs, and a synthesized species affection
-    cue via `AudioController.playEffect`), or relax at curated painted benches,
-    chairs, rugs, picnic blanket, glades, overlooks, and the Clubhouse beanbag
-    across all 32 playable areas (`plaza`, `park`, `bay`, `island`, `cafe`,
-    `market`, `parlor`, `lodge`, `clubhouse`, `sue-cottage`, `jordan-cabin`,
-    `milo-house`, `rosie-cottage`, `sanctuary`, `bedroom`, `kitchen`, `pass`,
-    `summit`, `trail`, `woods`, `hills`, `enchanted`, `cavern`, `mist`,
-    `field`, `music`, `art-room`, `arcade`, `school`, `east-hall`, `classroom`,
-    and `gym` — 33 curated spots in total, 100% playable-world coverage,
-    Milestone 159), settling into a cozy seated-rest
-    pose with a warm harp chord and lazily drifting `emoteNote` (`♪`) until any
-    movement, cancel, menu, or confirm input stands her back up.
+  - Friends who walk with Fae have no action of their own (Milestone 685): petting Maddie or a
+    Flute Friend used to take the press from benches, people and things nearby. `findRestSpot`
+    (`src/core/rest.ts`) and `targetInteractable` ignore where the party stands. Sanctuary
+    critters, who stay put, can still be petted.
+    At one of the 33 curated rest spots (benches, chairs, rugs and overlooks across 32 areas,
+    Milestone 159) a confirm press seats Fae, with a warm harp chord, until any movement,
+    cancel, menu or confirm stands her up.
   - `renderInfo()` exposes `clubhouseDisplay` (visible display item count),
     `atmosphereParticles` (active `BiomeAtmosphere` particle count),
     `footstepPuffs` (active footstep gouache puff count),
@@ -6013,9 +6036,15 @@ trunks keep its two exits.
 - The 3D game fights in a real-time arena; the turn rules below describe the core
   and the turn-based panel kept for the owner to decide on. In the arena (`src/scene/combat.js`, `src/view3d/arena-*.ts`,
   Milestone 673):
-  - Friends are cards (keys 1 to 3). Play, Cast and Juggle are always known;
-    learned skills join at their core unlock levels, and the card holds out the
-    most useful one. Refills take 6 to 16 seconds. Friends take no damage.
+  - Friends help on their own. Each shows a small badge (portrait, refill ring
+    and what they are about to do) that cannot be pressed. Play, Cast and Juggle
+    are always known; learned skills join at their core unlock levels. A refilled
+    friend answers the critter's feeling first, then heals a missing heart, then
+    puts up a bubble if a ring is due and Fae has none, and otherwise calms with
+    the move used least. Nothing is spent once the fight is won or during its
+    opening. The first help comes after 2.4 seconds, the friends start 1.2 seconds
+    apart, and turns are at least 1.3 seconds apart. Refills take 6 to 16
+    seconds. Friends take no damage.
   - Fae's learned songs are chosen with L or the song chip and sung with K: one
     star, two for Starlight Chorus and Prism Lullaby. Only Star Chorus and healing
     songs give a heart back.
@@ -6026,8 +6055,19 @@ trunks keep its two exits.
     Bubbled, Giddy and a softened volley. There is no timing test.
   - The critter shows its feeling; the matching card or song gives a bonus. After
     a first calmed critter, three sparkles turn K into Together!.
-  - Flute friends (F) play once or twice a fight and the lasso (R) pops one ring,
-    once. On touch both use their round tool buttons.
+  - Flute friends (F) play once or twice a fight. The lasso (R) is thrown once:
+    0.8 seconds later the loop pulls tight, pops the waiting ring, adds its calm
+    (9 at tier 1) and holds the critter for 3 seconds, so it starts no new rings.
+    Keys 1 to 3 do nothing in a fight. On touch both use their round tool buttons.
+  - The lasso is a twisted rope in rainbow yarn (`src/wool/rope.js`): twirled,
+    thrown, cinched round the critter's middle, then loosened, lifted off and drawn
+    home, with one end in Fae's hand. It is the only loop there is, and it always
+    goes to the critter, even when a ring on the floor is what pops. While it is
+    out, friends take their turns from where they stand, so nobody walks through
+    it. With reduced motion the loop appears tight and vanishes on release.
+  - Outside fights the same rope reaches posts, rings and levers. It stays about a
+    second on a post or mirror after the pull, and the camera eases halfway to it
+    (a cut with reduced motion). This is presentation only.
   - Singing and hopping alone wins every fight. A fight lasts at least 10 seconds
     against a critter and 30 against a boss, whatever is pressed.
 - Talk phases: a critter kind may carry `talk` (`label`, the command's name;
@@ -9474,8 +9514,8 @@ trunks keep its two exits.
   stopwatch, and where the clipboard is (somewhere up high, stuck on the hoop,
   then the lasso lent), and the kid knocking over his cart and running out
   the back door; time for PE; the locked gym doors, once Fae has tried them,
-  until PE; the kid in the purple hood running off toward the gym; story
-  time, until the glimpse; the way back to school for story time, until it
+  until PE; the kid in the purple hood running off toward the gym; Rosie's
+  sighting, while the kid waits in the hall; story time, until the glimpse; the way back to school for story time, until it
   starts; once Mr. Pip is calm, his fizzy soda from the kid in the purple hood and the
   scribbled-out Star Racer initials; before that, once the clubhouse is
   claimed, its note sending Fae to the arcade; the garden planted and the
@@ -11023,13 +11063,12 @@ trunks keep its two exits.
   `Rotate`, `Hold`, `Call Back`, `Play`) / playground prop (`targetPlaygroundProp`:
   `Swing`, `Slide`, `Seesaw`, `Dig`, `Peek`) prompt or `Talk` (Milestone 270 /
   Track E19AJ, matching `computePromptScreenView` 1-to-1), `Stand` while
-  resting, `Pet` when actively facing a pettable companion with forward dot
-  `>= 0.15`, `Rest` at a rest spot, `Skip` at a shoreline pebble-skipping spot,
+  resting, `Rest` at a rest spot, `Skip` at a shoreline pebble-skipping spot,
   `Pet` beside a calm Sanctuary critter, or inactive `Talk`, Milestone 237 /
   Track E19V; `computePromptScreenView` in `src/render/view-projections.ts`
   likewise projects a crisp floating `SKIP` world prompt at `park-pond-skip`,
   `bay-surf-skip`, and `island-cove-skip` while yielding to real interactables,
-  puzzles, pettable companions, and rest spots), Lantern (`L` / `X`,
+  puzzles, and rest spots), Lantern (`L` / `X`,
   shown once unlocked, glowing lavender when lit, and syncing WCAG 4.1.2
   `aria-pressed`), Flute (`F` / `RB`, shown
   once unlocked), Rainbow Lasso (`R` / `LB`, `[data-hint="lasso"]`,
@@ -11115,9 +11154,7 @@ trunks keep its two exits.
     when Key Hints is on or while the butterfly is active, suppressed under
     `:root[data-touch="on"]` during `vista`, `discovery`, and `playground` in
     addition to modal/battle/dialogue/photo/travel states, Milestone 283 / Track
-    E19AO). Petting Maddie with `Confirm` (`Z` / `Enter` / `Space`) stays a pure
-    petting interaction (hearts/purr/animation) and does not summon the hint or
-    wayfinder. Displays a
+    E19AO). Displays a
     non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
     `aria-live="polite"`, auto-fading after `5500 ms`, suppressed across all
     modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner

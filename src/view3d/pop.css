@@ -132,7 +132,7 @@
   min-width: 10em;
   max-width: min(19em, 46vw);
 }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice {
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn) {
   isolation: isolate;
   min-height: max(44px, 2.15em);
   padding: 0.4em 1.15em 0.46em;
@@ -145,8 +145,8 @@
   letter-spacing: 0.01em;
   text-wrap: balance;
 }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice::before,
-:root[data-view="3d"] .sticker-dialogue .sticker-choice::after {
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn)::before,
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -156,23 +156,23 @@
   background: var(--pop-plum);
   clip-path: polygon(0 5%, 98.5% 0, 100% 95%, 1.5% 100%);
 }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice::before { background: transparent; }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice:nth-child(even)::after {
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn)::before { background: transparent; }
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn):nth-child(even)::after {
   clip-path: polygon(1.5% 0, 100% 6%, 98.5% 100%, 0 94%);
 }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice[aria-selected="true"] {
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn)[aria-selected="true"] {
   background: none;
   box-shadow: none;
   transform: rotate(-1.4deg) scale(1.06);
 }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice[aria-selected="true"]::before {
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn)[aria-selected="true"]::before {
   inset: -5px;
   background: var(--pop-paper);
 }
-:root[data-view="3d"] .sticker-dialogue .sticker-choice[aria-selected="true"]::after { background: var(--pop-red); }
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn)[aria-selected="true"]::after { background: var(--pop-red); }
 @media (hover: hover) and (pointer: fine) {
-  :root[data-view="3d"] .sticker-dialogue .sticker-choice:not([aria-selected="true"]):hover { background: none; }
-  :root[data-view="3d"] .sticker-dialogue .sticker-choice:not([aria-selected="true"]):hover::after { background: #56408a; }
+  :root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn):not([aria-selected="true"]):hover { background: none; }
+  :root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button, .title-bookmarks-btn):not([aria-selected="true"]):hover::after { background: #56408a; }
 }
 
 /* ---- Labels on things ---- */
@@ -219,7 +219,7 @@
   background: var(--tag);
   clip-path: polygon(0 0, 100% 0, 46% 100%);
 }
-:root[data-view="3d"] .sticker-prompt > span:first-child {
+:root[data-view="3d"] :is(.sticker-prompt > span:first-child, .title-bookmarks-key, .title-continue-pill) {
   padding: 0.24em 0.5em 0.28em;
   background: var(--pop-paper);
   color: var(--tag);
@@ -234,7 +234,8 @@
 :root[data-view="3d"] .sticker-prompt:has(.sticker-prompt-name:empty) { padding-right: 0.42em; }
 :root[data-view="3d"] .sticker-prompt-arrow { visibility: hidden; }
 :root[data-view="3d"] .sticker-prompt:focus-visible,
-:root[data-view="3d"] .sticker-dialogue .sticker-choice:focus-visible {
+:root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button,
+  .title-bookmarks-btn):focus-visible {
   outline: 3px solid #ffc93d;
   outline-offset: 5px;
 }
@@ -564,7 +565,8 @@
 @media (forced-colors: active) {
   .pop-sheet { fill: Canvas; stroke: CanvasText; }
   :root[data-view="3d"] .touch-button.is-ready { outline: 4px solid Highlight; }
-  :root[data-view="3d"] .sticker-dialogue .sticker-choice { outline: 2px solid CanvasText; }
+  :root[data-view="3d"] :is(.sticker-dialogue .sticker-choice, .title-option, .title-confirm-button,
+    .title-bookmarks-btn) { outline: 2px solid CanvasText; }
 }
 
 .arena-hud .arena-name { background: #0f5a50; color: #fff; text-shadow: 0 2px 0 #06231f; }

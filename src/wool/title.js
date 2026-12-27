@@ -3,6 +3,7 @@ import {Batch, ball, between, blend, pillow, plant, reseed, rnd, yarn} from './k
 import {clamp, doll, frog, pet} from './dolls.js';
 import {CORAL, CREAM, cottage, lawn, smooth, split, stage, tree, yarnBall} from './sets.js';
 import {U} from './felt.js';
+import {WILDS_OF} from './wordmark.js';
 
 // The title: a field at dusk, the game's name sewing itself across the sky, Fae
 // waving and Maddie beside her. view3d/title-view.ts decides where the lens and
@@ -17,7 +18,6 @@ const PEN = {
   d: [1.08, [[.8, .72], [.48, .97], [.12, .74], [.06, .32], [.36, 0], [.66, .14], [.8, .4]], [[.82, 1.75], [.8, .9], [.82, .2], [.96, .04]]], s: [.86, [[.68, .82], [.42, .97], [.14, .8], [.22, .56], [.54, .44], [.68, .22], [.44, 0], [.08, .1]]],
   f: [.74, [[.66, 1.66], [.44, 1.76], [.26, 1.5], [.22, .8], [.22, 0]], [[.02, .97], [.56, .97]]], ' ': [.62],
 };
-const SHADE = 0x2a1a4e;
 // Words are sewn one stroke after another: `n` counts them for the weave. Each
 // letter of the name is its own piece, so that it can be flicked.
 function sew(b, ch, {x, y, size, thick, pace, n, color, z = 0, fuzz = 1}) {
@@ -29,13 +29,27 @@ function sew(b, ch, {x, y, size, thick, pace, n, color, z = 0, fuzz = 1}) {
   }
   return {n, wide: wide * size};
 }
-const span = (text, size) => [...text].reduce((sum, ch) => sum + PEN[ch][0] * size, 0);
 // A group that turns about its own middle, not the world's.
 function hung(scene, x, y, make) {
   const group = new T.Group(), inner = new T.Group(), b = new Batch(); group.position.set(x, y, 0); inner.position.set(-x, -y, 0); group.add(inner); scene.add(group); make(b); b.mesh(inner); return group;
 }
-// The name in yarn, with "Wilds of" on a knitted patch nestled between its
-// tall letters: one piece of work in one plum and cream.
+// "Wilds of" in a flowing script, smooth paint among all the wool.
+function script(scene, x, baseline, wide) {
+  const path = new T.ShapePath(), [left, low, right, top] = WILDS_OF.box, scale = wide / (right - left), at = (px, py) => [(px - (left + right) / 2) * scale, py * scale];
+  let pen = [0, 0];
+  for (const [, op, rest] of WILDS_OF.path.matchAll(/([MLHVQCZ])([^MLHVQCZ]*)/g)) {
+    const n = (rest.match(/-?\d+/g) ?? []).map(Number);
+    if (op === 'H') pen = [n[0], pen[1]]; else if (op === 'V') pen = [pen[0], n[0]]; else if (n.length) pen = n.slice(-2);
+    if (op === 'M') path.moveTo(...at(...pen)); else if (op === 'Q') path.quadraticCurveTo(...at(n[0], n[1]), ...at(...pen));
+    else if (op === 'C') path.bezierCurveTo(...at(n[0], n[1]), ...at(n[2], n[3]), ...at(...pen)); else if (op !== 'Z') path.lineTo(...at(...pen));
+  }
+  const ink = new T.MeshBasicMaterial({color: new T.Color(0xffedc4).multiplyScalar(1.25), transparent: true}), mesh = new T.Mesh(new T.ShapeGeometry(path.toShapes(), 16), ink);
+  // The group turns about the middle of the words, for the flick.
+  const group = new T.Group(), high = (top - low) * scale, mid = baseline + (top + low) / 2 * scale;
+  group.position.set(x, mid, .02); mesh.position.y = baseline - mid; group.add(mesh); scene.add(group);
+  return {group, ink, x, y: mid - high / 2, wide, tall: high};
+}
+// The name in yarn, with the script nestled between its tall letters.
 const SIZE = 1.1, BASE = 2.72, START = -5.98, ROOM_BEFORE = {6: .14, 9: .15, 11: .13};
 function name(scene) {
   const letters = []; let x = START, n = 0;
@@ -43,27 +57,17 @@ function name(scene) {
     x += ROOM_BEFORE[i] ?? 0; const wide = PEN[ch][0] * SIZE, at = {ch, i, x, wide, y: BASE + .07 * Math.sin(i * 1.9), tall: Math.max(...PEN[ch].slice(1).flat().map(([, c]) => c)) * SIZE};
     x += wide; return at;
   });
-  // The patch sits in the dip over "over", between the first "l" and the "h".
-  const small = .47, over = 'Wilds of', wide = span(over, small) + .5, mid = (spots[1].x + spots[1].wide + spots[6].x) / 2 - .05, high = 4.56, deep = 1.2;
-  const tag = hung(scene, mid, high, b => {
-    b.add(pillow(wide, deep, .2, .42, .06), {color: 0x543579, kind: 'knit', uv: .7, at: [mid, high, -.34], hair: 520, len: .06, wide: .005});
-    const hem = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); hem.push([mid + Math.sign(c) * Math.abs(c) ** .35 * (wide / 2 - .03), high + Math.sign(q) * Math.abs(q) ** .5 * (deep / 2 - .03), -.24]); }
-    b.add(yarn(hem, .065, {closed: true, ply: 3, twist: .9, step: .09}), {color: 0x7a5a9c, kind: 'yarn', hair: 320, len: .05, wide: .004});
-    let at = mid - span(over, small) / 2;
-    for (const ch of over) { if (ch !== ' ') n = sew(b, ch, {x: at, y: high - .39, size: small, thick: .064, pace: .24, n, color: 0xf1dcc0, z: -.1, fuzz: .7}).n; at += PEN[ch][0] * small; }
-  });
-  tag.rotation.z = -.02;
+  // The script sits in the dip over "over", between the first "l" and the "h".
+  const tag = script(scene, (spots[1].x + spots[1].wide + spots[6].x) / 2 - .05, 4.29, 3.8);
   for (const {ch, i, x: at, y, wide: across, tall} of spots) {
     const group = hung(scene, at + across / 2, y + tall / 2, b => {
-      // A soft plum shadow just beneath, then the letter itself.
-      sew(b, ch, {x: at, y: y - .085, size: SIZE, thick: .17, pace: .5, n, color: SHADE, z: -.2, fuzz: .5});
       n = sew(b, ch, {x: at, y, size: SIZE, thick: .132, pace: .5, n, color: blend(CREAM, 0xf5cf98, i % 3 * .16)}).n;
     });
     letters.push({group, x: at + across / 2, y, wide: across, tall});
   }
   // Where the last stroke of the last letter leaves off.
   const last = spots.at(-1), end = [last.x + 1.12 * SIZE, last.y + .98 * SIZE, .07 * SIZE * Math.sin(8 * 1.4)];
-  return {tag: {group: tag, x: mid, y: high - deep / 2, wide, tall: deep}, letters, end, strokes: n + 1};
+  return {tag, letters, end, strokes: n + 1};
 }
 
 // A daisy for a ladybird to sit on, and the ladybird herself.
@@ -198,6 +202,7 @@ export function title() {
     // the name is already sewn, the flowers already open and nothing moves on its own.
     pose({faeAt, catAt, ladyAt: cloverAt, frogAt, ballAt, tailAt, treesAt, friendsAt, clock, dt, age, still}) {
       seen = age;
+      word.tag.ink.opacity = still ? 1 : smooth(0, .8, age);
       U.uWeave.value = still ? word.strokes + 1 : Math.max(0, age) * STITCH_RATE;
       const hop = still ? 0 : hump(age - hopped, .55);
       fae.pos.set(faeAt.x, faeAt.y, faeAt.z); cat.pos.set(catAt.x, catAt.y + .42 * hop, catAt.z);
@@ -215,7 +220,7 @@ export function title() {
       // A flicked letter swings like it hangs from a pin, and settles.
       [...word.letters, word.tag].forEach(({group}, i) => {
         const since = age - (flicked.get(i) ?? -9), swing = !still && since < 1.4 ? Math.sin(since * 15) * Math.exp(-since * 3.2) : 0;
-        group.rotation.z = (i === word.letters.length ? -.025 : 0) + swing * .24; group.position.y = baseY[i] + (!still && since < .45 ? .22 * hump(since, .45) : 0); group.scale.setScalar(1 + (!still && since < .5 ? .09 * hump(since, .5) : 0));
+        group.rotation.z = swing * (i === word.letters.length ? .12 : .24); group.position.y = baseY[i] + (!still && since < .45 ? .22 * hump(since, .45) : 0); group.scale.setScalar(1 + (!still && since < .5 ? .09 * hump(since, .5) : 0));
       });
       for (const f of flies) if (!still) f.group.position.set(f.x + .5 * Math.sin(clock * .4 + f.turn), f.y + .25 * Math.sin(clock * .9 + f.turn * 2), f.z), f.group.scale.setScalar(.6 + .5 * Math.sin(clock * 2.2 + f.turn * 3) ** 2);
       // Found, the ladybird takes a turn round the daisy and hovers over it.

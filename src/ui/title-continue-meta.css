@@ -1,10 +1,6 @@
 /* Title Screen live Continue party watercolor medallions & Valley Mastery ribbon (M462). */
 .title-continue-meta[hidden] { display: none; }
 
-.title-option[data-id="continue"]:has(.title-continue-meta:not([hidden])) {
-  padding: 0 2px;
-}
-
 .title-continue-meta {
   font-family: var(--pop-body);
   display: flex;
@@ -13,7 +9,6 @@
   gap: 6px;
   margin-top: 5px;
   padding-top: 5px;
-  border-top: 1.5px dashed #00000026;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -44,21 +39,16 @@
   flex-wrap: nowrap;
 }
 
-/* Little stitched labels, in whatever thread the patch is lettered in. */
+/* Little paper tags, like the key on a prompt. */
 .title-continue-pill {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  padding: 1px 5px;
-  border: 1.5px dashed currentColor;
-  border-radius: 6px;
-  font: 700 11px/1.2 var(--pop-body);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.title-continue-pill.is-mastery.is-complete {
-  border-style: solid;
-  background: #f7df9a;
+:root[data-view="3d"] .title-continue-pill.is-mastery.is-complete {
+  background: #ffd66b;
   color: #2b1b3d;
 }
 
@@ -66,17 +56,11 @@
 :root[data-reduced-motion="on"] .title-continue-meta { animation: none; }
 
 @media (max-height: 500px) {
-  .title-option[data-id="continue"]:has(.title-continue-meta:not([hidden])) {
-    padding: 0 2px;
-    border-width: 7px 14px;
-    border-image-width: 11px 16px;
-  }
-  .title-continue-meta { gap: 5px; margin-top: 2px; padding-top: 0; border-top: 0; }
+  .title-continue-meta { gap: 5px; margin-top: 2px; padding-top: 0; }
   .title-continue-portraits .portrait-medallion { width: 19px; height: 19px; }
-  .title-continue-pill { padding: 0 4px; font-size: 10px; }
 }
 @media (forced-colors: active) {
-  .title-continue-meta { border-top-color: CanvasText; color: CanvasText; }
+  .title-continue-meta { color: CanvasText; }
   .title-continue-pill {
     forced-color-adjust: auto; background: Canvas; color: CanvasText;
     border-color: CanvasText; box-shadow: none;

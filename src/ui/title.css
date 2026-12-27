@@ -41,61 +41,36 @@
   forced-color-adjust: none;
 }
 
-/* Buttons are felt patches, sewn by tools/art/wool-brand/bake.ts. */
+/* Buttons are the game's cut-paper answer labels (view3d/pop.css). */
 .title-options {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   width: min(292px, 41.5vw);
 }
 .title-option,
 .title-confirm-button,
 .title-bookmarks-btn {
-  --patch: url("/assets/ui/title/patch-cream.webp");
   position: relative;
-  min-height: 48px;
   box-sizing: border-box;
-  border: 0 solid transparent;
-  border-width: 14px 18px;
-  border-image: var(--patch) 46 52 fill / 14px 18px;
-  background: none;
-  color: var(--sticker-ink);
   cursor: pointer;
-  font: inherit;
   text-align: center;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 4px 2px #140d2e66);
   transition: transform 110ms ease-out;
-}
-.title-option,
-.title-confirm-button {
-  min-height: 52px;
-  padding: 0 4px;
-  font-family: var(--pop-title);
-  font-size: 21px;
-  line-height: 1.15;
+  --tag: var(--pop-plum);
 }
 .title-option[aria-selected="true"],
 .title-confirm-button[aria-selected="true"] {
-  --patch: url("/assets/ui/title/patch-coral.webp");
-  color: #fff;
+  --tag: var(--pop-red);
 }
-.title-option:focus-visible,
-.title-confirm-button:focus-visible,
-.title-bookmarks-btn:focus-visible {
-  outline: 3px solid #f7df9a;
-  outline-offset: 3px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .title-option:not([aria-selected="true"]):hover,
-  .title-confirm-button:not([aria-selected="true"]):hover,
-  .title-bookmarks-btn:hover {
-    filter: drop-shadow(0 4px 2px #140d2e66) brightness(1.08);
-  }
+.title-option:active,
+.title-confirm-button:active,
+.title-bookmarks-btn:active {
+  translate: 0 3px;
 }
 .title-option-label {
   display: block;
@@ -169,23 +144,13 @@
   transition: none;
 }
 
-/* The save slots, on a smaller plum patch under the two ways in. */
+/* The save slots, a smaller label under the two ways in. */
 .title-bookmarks-btn {
-  --patch: url("/assets/ui/title/patch-plum.webp");
   --bm-slot-fill: #a2ce8f;
-  --sticker-ink: #2b1b3d;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   width: min(292px, 41.5vw);
-  min-height: 52px;
-  padding: 0;
-  border-top-width: 9px;
-  border-bottom-width: 9px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.2;
 }
 .title-bookmarks-btn[data-slot="1"] {
   --bm-slot-fill: #a2ce8f;
@@ -218,9 +183,11 @@
   min-width: 0;
   margin-right: auto;
   text-align: left;
-  font-family: var(--pop-title);
-  font-size: 17px;
   line-height: 1.1;
+}
+.title-screen,
+.title-confirm-buttons {
+  font-size: 18px;
 }
 .title-bookmarks-slot {
   font-family: var(--pop-body);
@@ -232,20 +199,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 18px;
-  height: 18px;
-  box-sizing: border-box;
-  border: 1.5px dashed currentColor;
-  border-radius: 6px;
-  font: 700 11px/1 var(--pop-body);
+  min-width: 2em;
 }
 /* Short screens: the same menu, drawn closer. */
 @media (max-height: 500px) {
+  .title-screen, .title-confirm-buttons { font-size: 17px; }
   .title-screen { gap: 5px; padding-bottom: calc(10px + var(--safe-bottom)); }
   .title-options { gap: 5px; }
-  .title-option { min-height: 44px; border-width: 11px 16px; border-image-width: 11px 16px; font-size: 19px; }
   .title-option-detail { font-size: 12px; }
-  .title-bookmarks-btn { min-height: 44px; border-width: 6px 16px; border-image-width: 11px 16px; }
 }
 @media (forced-colors: active) {
   .title-confirm-card, .title-bookmarks-key {
@@ -253,13 +214,10 @@
     border-color: CanvasText; box-shadow: none;
   }
   .title-option, .title-confirm-button, .title-bookmarks-btn {
-    forced-color-adjust: auto; border: 2px solid ButtonText; border-image: none;
-    background: ButtonFace; color: ButtonText; filter: none;
+    forced-color-adjust: auto; color: ButtonText;
   }
   .title-option[aria-selected="true"], .title-confirm-button[aria-selected="true"] {
-    background: Highlight; color: HighlightText; border-color: Highlight;
+    background: Highlight; color: HighlightText;
   }
   .title-bookmarks-icon-fill { fill: Highlight; stroke: CanvasText; }
-  .title-option:focus-visible, .title-confirm-button:focus-visible,
-  .title-bookmarks-btn:focus-visible { outline: 3px solid Highlight; }
 }

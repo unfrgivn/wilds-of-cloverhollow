@@ -260,7 +260,9 @@ references. These are authoring aids, not runtime assets or new campaign rules.
   the file is tagged sRGB so it is the same plum as the page), the page
   icons (`public/icons/`), the boot loader's clover
   (`public/assets/ui/boot/clover.webp`), the five travel cards and the ending
-  postcard (Milestone 670), and the title menu's felt patches. The travel cards
+  postcard (Milestone 670). The title menu uses the game's cut-paper answer
+  labels (`view3d/pop.css`); "Wilds of" is Pacifico (OFL) kept as outlines in
+  `src/wool/wordmark.js` (`art/recipes/title-wordmark.json`). The travel cards
   share one golden evening and show Fae and Maddie aboard (Milestone 674).
 - Nintendo Switch: deferred. It would be a separate port, so keep content
   portable (Ink, JSON, PNG).
@@ -5512,22 +5514,24 @@ trunks keep its two exits.
 ### 7.2 Title screen layout
 - **The yarn title** (the 3D game, Milestone 674). Its own wool picture
   (`src/wool/title.js`, framed by `src/view3d/title-frame.ts`) replaces the area
-  painting: a dusk field, Fae and Maddie, the little village with lamps lit,
-  "Cloverhollow" sewn in yarn and "Wilds of" on a stitched felt tag above it.
-  The `h1` stays in the DOM, unseen, over the lettering. The name sews itself
-  once; Reduced Motion shows it finished and holds the picture still. The menu
-  is felt patches in the bottom-left corner and covers neither the name, Fae nor
-  Maddie at 1280x720, 874x402, 667x375 and 1180x820. The description below of the
-  parchment plate and centred stickers is `classic.html`'s title.
+  painting: a deep blue starry sky with four-point sparkles, flowers sown to suit
+  the screen, Fae and Maddie, the little village with lamps lit, "Cloverhollow"
+  sewn in yarn and "Wilds of" above it in a smooth flowing script. The `h1`
+  stays in the DOM, unseen, over the lettering. The name sews itself once;
+  Reduced Motion shows it finished and holds the picture still. The menu is the
+  game's cut-paper answer labels in the bottom-left corner and covers neither the
+  name, Fae nor Maddie at 1280x720, 874x402, 667x375 and 1180x820. The
+  description below of the parchment plate and centred stickers is
+  `classic.html`'s title.
 - Starting play, the paper door slides over the title and off the room. The set
   is disposed then, and built again on return.
 - Little surprises, never needed and never a way to start the game: tapping or
   clicking the picture (never a button) makes Maddie purr, hop and send up felt
-  hearts; flicks a letter or the tag up with a note; lifts the one four-leaf
-  clover. Left quiet for 16 seconds, the Fountain Frog peeks out until tapped.
-  Friends in the active save's party (Sue, Jordan) wave from the field. A loose
-  thread ties the ball of yarn to the last letter. Sounds are existing cues and
-  follow the sound settings; nothing is saved or rewarded.
+  hearts; flicks a letter or "Wilds of" up with a note; sends the ladybird round
+  its daisy. Left quiet for 16 seconds, the Fountain Frog peeks out until tapped.
+  Friends in the active save's party (Sue, Jordan) wave from the field. A thread
+  ties the last letter to the ball of yarn. Sounds are existing cues and follow
+  the sound settings; nothing is saved or rewarded.
 - The title screen (`src/ui/title.ts`, Milestone 97 polish) is the top layer
   (`--z-title`) over a warm radial cream halo (`#fffaf070` -> `#fffaf028` ->
   `#f8edcf18`) above the area painting: the "Wilds of Cloverhollow" wordmark

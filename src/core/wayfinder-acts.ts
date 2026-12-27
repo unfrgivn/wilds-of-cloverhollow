@@ -143,8 +143,16 @@ export function resolveAct1Objective(
   }
   // 19. Act 1: Classroom Story Time
   if (isSet("story_time")) {
+    if (isSet("hood_waiting")) {
+      return goal("school", [{ kind: "npc", id: "hooded-kid" }], "Purple Hood in the Hall",
+        "Meow! Somebody in a purple hood is down the school hallway. Let's go look!");
+    }
+    if (!isSet("saw_hood")) {
+      return goal("classroom", [{ kind: "npc", id: "rosie" }], "Classroom Story Time",
+        "Meow! Rosie is by the classroom door. Let's hear what Rosie saw!");
+    }
     return goal("classroom", [{ kind: "npc", id: "teacher" }], "Classroom Story Time",
-      "Meow! Let's join story time in Ms. Maple's classroom!");
+      "Meow! Let's go back to Ms. Maple's classroom. Story time must be nearly over!");
   }
   // 20. Act 1: Principal Mr. Bell & Back to School
   if (calmed("arcade-keeper")) {

@@ -179,7 +179,8 @@ export function fountainNearness(
   if (state.area !== "plaza" || state.battle !== null || state.arcade !== null ||
     state.finale === "credits") return 0;
   const { x, y, full, silent } = PLAZA_FOUNTAIN;
-  const away = Math.hypot(state.player.x - x, state.player.y - y);
+  const dx = state.player.x - x, dy = state.player.y - y;
+  const away = Math.sqrt(dx * dx + dy * dy);
   const near = Math.min(1, Math.max(0, (silent - away) / (silent - full)));
   return near * near;
 }

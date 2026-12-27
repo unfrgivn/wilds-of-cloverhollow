@@ -21136,3 +21136,13 @@ Follow-up pass, after review of the sheets:
   with the hissy top cut, looped without a seam in Chromium and WebKit.
 - Chosen by measurement (most gurgle, least hiss of four). The owner has yet to approve it by ear.
 - Evidence: `audio-soundtrack.test.ts`; a walk from the fountain to the park in the real game.
+
+## Milestone 683: Story Time Points to Rosie
+- The owner got stuck at story time: Ms. Maple only repeated her kind-word line, and the
+  objective marker and hint kept sending Fae back to her. The next step was Rosie, by the door.
+- The marker, the hint, and Ms. Maple's repeat line now lead to Rosie, then the kid in the
+  purple hood in the hall, then back to Ms. Maple for PE. The journal notes Rosie's sighting.
+- Existing saves pick this up as they are; no story flag changed.
+- Also: `fountainNearness` (Milestone 682) used `Math.hypot`, which core purity bans; now `Math.sqrt`.
+- Evidence: `progression-arcs.test.ts`; `story.spec.ts` plays the chain with real key presses;
+  `art/review/story-time-rosie-hint.jpg`.

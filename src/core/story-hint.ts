@@ -181,8 +181,13 @@ function resolveStoryGuidance(
   }
 
   // 18. Act 1: Classroom Story Time
-  if (isSet("story_time"))
-    return guide("Act 1", "Talk to Ms. Maple in the classroom to join story time.");
+  if (isSet("story_time")) {
+    if (isSet("hood_waiting"))
+      return guide("Act 1", "Follow the kid in the purple hood down the school hallway.");
+    return guide("Act 1", isSet("saw_hood")
+      ? "Talk to Ms. Maple in the classroom to finish story time."
+      : "Talk to Rosie by the door in Ms. Maple's classroom.");
+  }
   // 19. Act 1: Principal Mr. Bell & Back to School after Arcade
   if (calmed("arcade-keeper")) {
     if (!calmed("principal")) {

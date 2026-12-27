@@ -27,12 +27,15 @@ function plant(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
     if (veils || nearDoor(doors, at, 1.6)) return;
     const reach = 1.5 + roll() * 2.2; const x = at.x + out.x * reach;
     const z = at.z + out.z * reach;
-    // Tall trees keep off the south side, where they would stand before the camera.
-    if (pointInArea(area, x, z) || pointInArea(area, x, z - 2.5)) return;
+    if (pointInArea(area, x, z)) return;
+    // The camera rides south of Fae, so a tree with floor anywhere that far to the north of it
+    // would hang in the lens.
+    const beforeCamera = [2.5, 4, 5.5, 7, 8.5].some((north) => pointInArea(area, x, z - north));
     if (theme.flowers === true && step % 2 === 0) flowerPatch(target, x, z, 0.8, 9, step);
-    if (theme.palms === true && step % 3 === 0) paintedPalm(target, x, z, 0.8 + roll() * 0.3, step);
+    if (theme.palms === true && step % 3 === 0 && !beforeCamera)
+      paintedPalm(target, x, z, 0.8 + roll() * 0.3, step);
     const kind = theme.trees?.[step % theme.trees.length];
-    if (kind !== undefined) paintedTree(target, x, z, 0.75 + roll() * 0.45, kind);
+    if (kind !== undefined && !beforeCamera) paintedTree(target, x, z, 0.75 + roll() * 0.45, kind);
   });
 }
 

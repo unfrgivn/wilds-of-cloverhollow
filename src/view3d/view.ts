@@ -201,6 +201,8 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
         return;
       }
       host.onArena(null, state);
+      // A fight slides and shrinks the picture to clear its cards; put it back.
+      if (camera.view?.enabled === true) camera.clearViewOffset();
       drawOverworld(live, state, before.area === state.area ? before : undefined, alpha, dt);
     },
     playerScreenPoint: (state) => {

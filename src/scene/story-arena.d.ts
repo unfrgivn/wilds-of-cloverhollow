@@ -2,11 +2,13 @@
 import type { PerspectiveCamera, Scene } from "three";
 import type { Critter } from "../core";
 import type { Companion } from "../wool/players.js";
+import type { Room } from "../motion/frame-fit";
 /** What a move, a song, a snack or a helper does when it lands. Seconds and counts. */
 export type ArenaEffect = {
   calm?: number; heal?: number; stars?: number; sparkle?: number; sleepy?: number; giddy?: number;
   bubble?: number; distracted?: number; tangled?: number; soften?: number; pop?: number;
 };
+export type ScreenBox = { left: number; right: number; top: number; bottom: number };
 export type ArenaStatus = {
   sleepy: number; giddy: number; bubble: number; distracted: number; tangled: number;
   soften: number;
@@ -24,6 +26,8 @@ export type ArenaView = {
   head: { x: number; y: number };
   hitsTaken: number; dodges: number; hearts: number; heartsMax: number; windy: boolean;
   pulse: { phase: "telegraph" | "burst" } | null;
+  /** Where the party and every ring are drawn, as shares of the screen. */
+  marks: { zoom: number; rings: ScreenBox[]; party: (ScreenBox & { id: string })[] };
   pulses: {
     x: number; z: number; radius: number; phase: "telegraph" | "burst";
     age: number; telegraph: number;
@@ -59,7 +63,7 @@ export type Arena = {
   /** Friends run out, do something in the given style and trot back. */
   dash: (ids: readonly string[], style: string) => void;
   draw: (camera: PerspectiveCamera, seconds: number, dt: number,
-    options?: { still?: boolean }) => ArenaView;
+    options?: { still?: boolean; safe?: Room | null }) => ArenaView;
   listen: () => ArenaEvent[];
 };
 export function createArena(): Arena;

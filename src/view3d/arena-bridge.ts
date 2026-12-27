@@ -13,6 +13,7 @@ import { dealHand, playTurn, type Hand } from "./arena-turn";
 import { restingBattle, soothedBattle } from "./arena-outcome";
 import { arenaCue, arenaRules } from "./arena-rules";
 import { companionsOf } from "./companions";
+import { clearScreen } from "./arena-safe";
 
 const CHEER_TICKS = 45;
 const JUMP_SPEED = 6.2;
@@ -179,7 +180,8 @@ export function createArenaBridge(
       if (battle === null) throw new Error("No battle to draw");
       const live = arena !== null && stagedFor === battle.critterId
         ? arena : stage(world, state, battle, !isArenaFight(battle));
-      seen = live.draw(camera, seconds, dt, { still: isReducedMotionActive() });
+      const still = isReducedMotionActive();
+      seen = live.draw(camera, seconds, dt, { still, safe: clearScreen() });
       return seen;
     },
   };

@@ -5,8 +5,9 @@ import {actor, companion, createCritterModel} from '../wool/players.js';
 import {songFx} from '../wool/song.js';
 import {moveFx} from '../wool/moves.js';
 import {now, ripple, settle, sweep} from '../wool/frame.js';
-import {RACCOON, ARENA_RADIUS, createCombat, combatView, stepCombat} from './combat.js';
+import {RACCOON, ARENA_RADIUS, PULSE, createCombat, combatView, stepCombat} from './combat.js';
 import {FIXED_STEP, moveInput} from './campaign-math.js';
+import {fitAround, WHOLE} from '../motion/frame-fit';
 
 // Keep the sandbox coordinate system local. The campaign party stays at its
 // collision-tested approach point while this scene owns movement and effects.
@@ -15,7 +16,22 @@ export function createArena() {
   const cast = new T.Group(); cast.name = 'cast';
   const fx = songFx(cast), moves = moveFx(cast), fae = actor(cast, 'fae'), friends = new Map(), {x, z} = RACCOON;
   let party = [], stage = null, place = null;
-  const head = new T.Vector3();
+  const head = new T.Vector3(), spot = new T.Vector3();
+  // How the picture is shrunk and slid so the fight stays clear of the buttons and cards.
+  let fit = null;
+  // Where a world point lands, -1 to 1 with up positive.
+  function seen(camera, px, py, pz) { spot.set(px, py, pz).project(camera); return {x: spot.x, y: spot.y}; }
+  const circle = (camera, cx, cz, radius) => Array.from({length: 12}, (_, i) => seen(camera, cx + Math.cos(i / 12 * Math.PI * 2) * radius, 0, cz + Math.sin(i / 12 * Math.PI * 2) * radius));
+  // Feet to hair and shoulder to shoulder, as wide and tall as each doll is knitted.
+  const bodyOf = (id, friend) => id === 'maddie' || friend.species ? [.42, 1.1] : [.46, 1.75];
+  function body(camera, px, pz, [half, tall]) {
+    const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    return [-half, half].flatMap(side => [seen(camera, px + right.x * side, 0, pz + right.z * side), seen(camera, px + right.x * side, tall, pz + right.z * side)]);
+  }
+  const share = points => {
+    const xs = points.map(p => (p.x + 1) / 2), ys = points.map(p => (1 - p.y) / 2);
+    return {left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys)};
+  };
   function setStage(areaId) {
     if (place === areaId) return;
     cast.removeFromParent(); if (stage) disposeStage(stage);
@@ -37,7 +53,8 @@ export function createArena() {
   // behind on either side and calm down along with it.
   const FLANKS = [[0, 0], [-1.75, -.95], [1.75, -.95], [0, -2.1]], LEAD = 1.32;
   // Companions stand behind Fae as she faces the fizzer: [back, toward the viewer].
-  const HEELS = [[.95, .55], [1.15, -.75], [.1, 1.6], [1.95, 1.0], [.1, -1.6], [1.55, -1.7]];
+  // Spread so no two overlap on screen: depth is squashed to less than half up there.
+  const HEELS = [[1.2, 1.15], [1.6, -1.75], [3.1, -.15], [3.2, 2], [.1, -2.6], [4.3, -1.7]];
   // A friend's turn: out, do it, home again (seconds).
   const OUT = .5, ACT = .65, HOME = .55, dashes = new Map();
   // Where each singer heads: in front of the fizzer, off to their own side of Fae.
@@ -71,7 +88,7 @@ export function createArena() {
       return friend;
     });
     stage.reset(); settle(); dashes.clear(); moves.clear();
-    events=[]; heard=[]; latest=[]; vx=vz=flinch=hurt=swing=0; lean=1; fx.clear(); combat=createCombat(options.rules);
+    events=[]; heard=[]; latest=[]; vx=vz=flinch=hurt=swing=0; lean=1; fit=null; fx.clear(); combat=createCombat(options.rules);
     if (options.calm) combat = {...combat, active: false, calm: 100};
   }
   function constrain() {
@@ -105,7 +122,8 @@ export function createArena() {
     const yaw=Math.atan2(x-px,z-pz), turn=Math.atan2(Math.sin(swing-yaw),Math.cos(swing-yaw));
     return yaw+Math.sign(turn)*Math.min(1.1,Math.max(0,Math.abs(turn)-.55));
   }
-  function draw(camera,t,dt,{still=false}={}) {
+  function draw(camera,t,dt,{still=false,safe=null}={}) {
+    camera.clearViewOffset(); camera.zoom=1;
     flinch=Math.max(0,flinch-dt*3.4); hurt=Math.max(0,hurt-dt*1.5);
     const v={...combatView(combat),phase:'calm',events};
     fall=dt>0 ? (p.y-high)/dt : 0; if(high>0 && p.y===0) { ripple(p.x,p.z); stage.wake(p.x,p.z,1.8,t); } high=p.y;
@@ -153,9 +171,30 @@ export function createArena() {
     camera.updateMatrixWorld(); fx.update(dt,t,v,p,camera);
     moves.update(dt,t,{events:v.events,status:v.status,fae:p,friends:party,still,camera:camera.position});
     events=[];
-    // Beside the head, to the right of it as we look.
-    head.set(x+Math.cos(swing)*1.05, species==='frog' ? 1.75 : 2.15, z-Math.sin(swing)*1.05).project(camera);
-    return {...combatView(combat),id,species,x:p.x,z:p.z,visible:line[0].model.root.visible,head:{x:(head.x+1)/2,y:(1-head.y)/2}};
+    const view = combatView(combat), tall = species === 'frog' ? 1.95 : 2.25;
+    // Everything that has to stay in the clear: Fae, the friends, the critter and its bubble,
+    // the widest ring that can land at Fae's feet, and every ring on the ground.
+    const rings = view.pulses.map(pulse => circle(camera, pulse.x, pulse.z, pulse.radius));
+    const bodies = [{id: 'fae', points: body(camera, p.x, p.z, [.46, 1.75])}, ...party.map(friend => ({id: friend.id, points: body(camera, friend.pos.x, friend.pos.z, bodyOf(friend.id, friend))}))];
+    const need = [...circle(camera, p.x, p.z, PULSE.radius), ...body(camera, x, z, [1.1, tall + .7]), ...rings.flat(), ...bodies.flatMap(one => one.points)];
+    const goal = safe ? fitAround(need, safe) : WHOLE;
+    // Give way quickly, so a new ring is clear well before it pops, and drift back slowly.
+    const ease = rate => dt > 0 ? 1 - Math.exp(-rate * dt) : 1;
+    if (!fit) fit = goal;
+    else {
+      const k = ease(goal.zoom < fit.zoom ? 12 : 1.5), slide = ease(9);
+      fit = {zoom: fit.zoom + (goal.zoom - fit.zoom) * k, x: fit.x + (goal.x - fit.x) * slide, y: fit.y + (goal.y - fit.y) * slide};
+    }
+    camera.zoom = fit.zoom; camera.setViewOffset(camera.aspect, 1, -fit.x * camera.aspect / 2, fit.y / 2, camera.aspect, 1);
+    camera.updateProjectionMatrix();
+    head.set(x, tall, z).project(camera);
+    const placed = points => points.map(point => ({x: point.x * fit.zoom + fit.x, y: point.y * fit.zoom + fit.y}));
+    return {...view,id,species,x:p.x,z:p.z,visible:line[0].model.root.visible,head:{x:(head.x+1)/2,y:(1-head.y)/2},
+      marks: {
+        zoom: fit.zoom,
+        rings: rings.map(points => share(placed(points))),
+        party: bodies.map(one => ({id: one.id, ...share(placed(one.points))})),
+      }};
   }
   // Everything that happened since the last call, for sound and haptics.
   function listen() { const out=heard; heard=[]; return out; }

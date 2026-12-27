@@ -49,7 +49,7 @@ export function buildDecorHeader(
   coins.dataset.decorCoins = String(state.coins);
   const tickets = el("span", "decor-currency-pill is-tickets", `${state.tickets} Tickets`);
   tickets.dataset.decorTickets = String(state.tickets);
-  const closeBtn = el("button", "decor-close-btn", "Done");
+  const closeBtn = el("button", "decor-close-btn", "×");
   closeBtn.type = "button";
   closeBtn.dataset.decorClose = "true";
   closeBtn.title = "Close Room Decor (Esc)";

@@ -3,6 +3,7 @@ import type { ArenaView } from "../scene/story-arena.js";
 import type { Hand } from "./arena-bridge";
 import { NO_PRESSES, pickSnack, SNACK_WAIT, type DeckPresses } from "./arena-deck";
 import { createLessons } from "./arena-teach";
+import { popIcon } from "../ui/touch-icons";
 
 export type DeckHud = {
   /** The presses since the last tick, and then forgotten. */
@@ -32,7 +33,7 @@ type Card = {
 };
 type Face = {
   title: string; detail: string; key: string; ready: number; glow?: boolean; off?: boolean;
-  heart?: boolean; hidden?: boolean;
+  heart?: boolean; hidden?: boolean; stars?: number;
 };
 
 const element = <K extends keyof HTMLElementTagNameMap>(
@@ -111,13 +112,14 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
   const chip = card("song", () => ({ song: true }));
   const friends = FRIEND_KEYS.map((_, index) => card("friend", () => ({ friend: index })));
   const snack = card("snack", () => ({ snack: true }));
-  const swap = element("button", "deck-swap", snack.root);
+  const swap = element("button", "deck-swap", deck);
   swap.type = "button";
-  swap.textContent = "⇄"; swap.setAttribute("aria-label", "Choose another snack");
+  swap.append(popIcon("swap")); swap.setAttribute("aria-label", "Choose another snack");
   onTap(swap, () => ({ nextSnack: true }));
   const flute = card("flute", () => ({ flute: true }));
   const lasso = card("lasso", () => ({ lasso: true }));
   const stars = element("div", "deck-sparkles", deck);
+  element("span", "deck-together", stars).textContent = "Together";
   const pips = [0, 1, 2].map(() => element("span", "deck-sparkle", stars));
   const feeling = element("div", "deck-feeling", host); feeling.hidden = true;
 
@@ -125,16 +127,19 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
     into.root.hidden = face.hidden === true;
     if (into.root.hidden) return;
     say(into.title, face.title); say(into.detail, face.detail); say(into.key, face.key);
+    into.detail.style.setProperty("--stars", String(face.stars ?? 0));
     into.button.style.setProperty("--ready", String(Math.round(face.ready * 100)));
     into.root.classList.toggle("is-ready", face.ready >= 1 && face.off !== true);
     into.root.classList.toggle("is-glow", face.glow === true);
     into.root.classList.toggle("is-off", face.off === true);
     into.root.classList.toggle("is-favourite", face.heart === true);
     into.button.setAttribute("aria-label", `${face.title}: ${face.detail}` +
+      (face.stars ? `, ${face.stars} stars` : "") +
       (face.glow === true ? ", suits how it feels" : ""));
   };
   const hide = (): null => {
     shown = false; deck.hidden = true; feeling.hidden = true; queued = NO_PRESSES;
+    stars.remove();
     delete document.documentElement.dataset.deck;
     delete document.documentElement.dataset.deckTools;
     mark("flute", false, false); mark("lasso", false, false);
@@ -154,8 +159,8 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
       show(chip, {
         hidden: sung === undefined || (kit.songs.length < 2 && !together),
         title: together ? "Together!" : sung?.label ?? "",
-        detail: together ? "everyone sings"
-          : `${"★".repeat(sung?.cost ?? 1)} ${sung?.line ?? ""}`,
+        detail: together ? "everyone sings" : sung?.line ?? "",
+        stars: together ? 0 : sung?.cost ?? 1,
         key: touch ? "" : together ? "K" : "L", ready: fight.charge >= (sung?.cost ?? 1) ||
           together ? 1 : fight.charge / (sung?.cost ?? 1),
         glow: together || (wants !== undefined && sung?.answers === wants),
@@ -205,10 +210,22 @@ export function mountArenaDeck(host: HTMLElement): DeckHud {
       if (state.feeling !== null) {
         say(feeling, state.feeling.label);
         feeling.style.left = `${Math.round(fight.head.x * 1000) / 10}%`;
-        feeling.style.top =
-          `max(${Math.round(fight.head.y * 1000) / 10}%, var(--feeling-floor, 0px))`;
+        feeling.style.top = `${Math.round(fight.head.y * 1000) / 10}%`;
       }
-      return lessons.next(hand, fight, touch, performance.now() / 1000);
+      // They count toward Fae's own song, so they sit with her hearts.
+      const status = host.querySelector(".arena-song");
+      if (status !== null && stars.parentElement !== status) status.append(stars);
+      const teaching = lessons.next(hand, fight, touch, performance.now() / 1000);
+      // The card the hint speaks of is the only one that bobs.
+      const taught = teaching === null ? null : {
+        friend: friends[0]?.root, snack: snack.root, song: chip.root, together: chip.root,
+        flute: touch ? document.querySelector(".touch-flute") : flute.root,
+        lasso: touch ? document.querySelector(".touch-lasso") : lasso.root, feeling: null,
+      }[teaching.lesson] ?? null;
+      for (const one of document.querySelectorAll(".deck-card, .touch-flute, .touch-lasso"))
+        one.classList.toggle("is-taught", one === taught);
+      deck.classList.toggle("is-teaching", taught !== null);
+      return teaching?.line ?? null;
     },
   };
 }

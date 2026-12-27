@@ -21001,3 +21001,22 @@ Sound follow-ups from Milestone 37:
 - Evidence: `arena-moves.test.ts`, `arena-balance.test.ts`,
   `arena-moves.spec.ts` in Chromium and WebKit, and
   `art/review/arena-moves-*.jpg`.
+
+## Milestone 675: Clearer Fights, Thumb Controls and Icons
+- Fights frame themselves so the party and warning rings stay clear of the banner,
+  cards and thumb controls (small phones zoom to about 0.6 to 0.7). Cards are
+  larger and spaced, the snack swap is its own button, the taught card matches the
+  hint, the Calm bar reads empty or full, the feeling bubble sits over the head,
+  and skip and comet effects are brighter.
+- Touch: a deliberate resting Action patch, ringed tool buttons, a clearer stick,
+  turn buttons at its shoulders, and one cut-paper icon set.
+- Menus: place names wrap, the rematch button stays in view, scrolling lists fade
+  until their end, and shop and workbench close with the same cross.
+- Scenery moved off townsfolk: the Woods exit tree (Mina), a pass lamp post, the bay
+  pennant (Sal), and Pebble steps aside from a cavern mirror. A tall tree beside the
+  camera in the woods is no longer planted.
+- Assumption: hearts, stars, leaf and bolt remain felt counters, as the style bible
+  says, so the new icon set covers buttons only.
+- Fight rules and balance are unchanged.
+- Evidence: `frame-fit.test.ts`, geometry checks in `arena-moves.spec.ts` and
+  `touch-play.spec.ts` at four screen sizes, and `art/review/polish-675-*.jpg`.

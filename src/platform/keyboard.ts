@@ -43,13 +43,27 @@ export function keyboardFrame(pressed: ReadonlySet<string>): ActionFrame {
 }
 
 /**
+ * The keys down for this tick, and the presses left for the next one. A key
+ * pressed again since the last tick still reads as down from before, so it is
+ * let up for one tick first; otherwise the second press would be lost.
+ */
+export function sampleKeys(
+  held: ReadonlySet<string>, tapped: ReadonlySet<string>, last: ReadonlySet<string>,
+): { down: Set<string>; waiting: Set<string> } {
+  const waiting = new Set([...tapped].filter((code) => last.has(code)));
+  const down = new Set([...held, ...tapped].filter((code) => !waiting.has(code)));
+  return { down, waiting };
+}
+
+/**
  * Samples the keyboard once per tick. A key pressed since the previous sample
  * counts as held for that sample, so a tap whose keydown and keyup both land
  * between two ticks still registers for exactly one tick.
  */
 export class Keyboard {
   private readonly held = new Set<string>();
-  private readonly tapped = new Set<string>();
+  private tapped = new Set<string>();
+  private last: ReadonlySet<string> = new Set();
 
   constructor() {
     window.addEventListener("keydown", (event) => {
@@ -60,7 +74,7 @@ export class Keyboard {
         return;
       if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
       this.held.add(event.code);
-      this.tapped.add(event.code);
+      if (!event.repeat) this.tapped.add(event.code);
       if (GAME_KEYS.has(event.code)) event.preventDefault();
     });
     window.addEventListener("keyup", (event) => this.held.delete(event.code));
@@ -79,8 +93,9 @@ export class Keyboard {
   }
 
   frame(): ActionFrame {
-    const active = new Set<string>([...this.held, ...this.tapped]);
-    this.tapped.clear();
-    return keyboardFrame(active);
+    const { down, waiting } = sampleKeys(this.held, this.tapped, this.last);
+    this.tapped = waiting;
+    this.last = down;
+    return keyboardFrame(down);
   }
 }

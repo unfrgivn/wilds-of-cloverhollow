@@ -184,7 +184,7 @@ named signpost. Where the way leads into a house, the whole house stands behind 
 trigger, built to suit its destination (glasshouse, brick gym, snow cabin, coloured
 cottages), and no tall tree is planted in front of it. Indoors a door, stair or ladder
 hatch is set into the room: a side door sits flush in a stretch of side wall that starts
-at the back wall's corner, with its name hung beside it. The one exception is the mill
+at the back wall's corner, with its name hung beside it (Fae's own kitchen needs no names). The one exception is the mill
 loft's stair door, which stands in its own short wall. Each scene tags an exit
 `exit:<trigger>`, and `node tools/play-check.mjs <url> areas` fails on an untagged one. The
 `bus-stop` NPC entry is drawn as a bench and stop sign, never as a person.

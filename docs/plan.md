@@ -21084,3 +21084,10 @@ Follow-up pass, after review of the sheets:
 - The manifest no longer offers the full-bleed icon as `maskable`, which would crop faces.
 - The clover stays wherever it belongs to the story and world.
 - Evidence: `launch-art.test.ts`, `art/review/icon-fae-maddie.jpg`, a simulator launch. `just render` not run.
+
+## Milestone 677: Shorter Fights and a Plain Kitchen
+- The owner found fights took too many hits. They now ask for half the calm (bosses 60%),
+  set by `TOUGHNESS` in `arena-rules.ts`; raise it toward 1 to make them longer again.
+  Headless, singing only: about 6 to 11 seconds for a critter, 25 to 34 for a boss.
+- The kitchen's stairs and front door have no name boards: the doors speak for themselves.
+- Evidence: `arena-balance.test.ts`, `exits.test.ts`.

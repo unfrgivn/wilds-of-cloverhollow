@@ -86,11 +86,11 @@ describe("arena balance", () => {
 
   it.each(results.map((result) => [result.critter.id, result] as const))(
     "%s: singing and hopping wins, and help never ends it too soon", (_, result) => {
-      const least = result.boss ? 30 : 10;
+      const least = result.boss ? 18 : 4;
       for (const run of [result.sing, result.friends, result.everything]) {
         expect(run.outcome).toBe("victory");
         expect(run.seconds).toBeGreaterThanOrEqual(least);
-        expect(run.seconds).toBeLessThanOrEqual(result.boss ? 150 : 80);
+        expect(run.seconds).toBeLessThanOrEqual(result.boss ? 60 : 20);
       }
       expect(result.everything.seconds).toBeLessThanOrEqual(result.sing.seconds);
       const { sing, friends, everything } = result;

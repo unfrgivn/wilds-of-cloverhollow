@@ -238,10 +238,7 @@ function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM, doo
     for (const [x0, x1] of door ? [[-long / 2, lo - .1], [hi + .1, long / 2]] : [[-long / 2, long / 2]]) { b.add(yarn([[x0, 1.16, .04], [x1, 1.16, .04]], .06), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[x0, .06, .05], [x1, .06, .05]], .09), {color: trim, kind: 'yarn', ...SHORT}); }
     b.add(yarn([[-long / 2 - .1, height, -.15], [long / 2 + .1, height, -.15]], .13), {color: trim, kind: 'yarn', ...FUZZ, hair: 500});
   }); b.mesh(scene, {cast}); };
-  // Its jamb mark is on the wall's face at the end nearer the back, where the sign hangs.
-  const hinge = (a, c, door) => { const t = (door.z - door.w / 2 - a.z) / (c.z - a.z); mark(scene, `jamb:${door.id}`, a.x + (c.x - a.x) * t, door.h + .38, door.z - door.w / 2); };
   wallAt(bl, br, false); wallAt(fl, bl, false, doors.left); wallAt(br, fr, false, doors.right);
-  if (doors.left) hinge(fl, bl, doors.left); if (doors.right) hinge(br, fr, doors.right);
   set.box = {left: fl.x, right: fr.x, back, front, center: (fl.x + fr.x) / 2};
   return set;
 }

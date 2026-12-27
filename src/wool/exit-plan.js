@@ -23,7 +23,7 @@ const LOOKS = {
 // is `hung`, whose name `exits.js` hangs beside it. `exits.js` sews `wall` and
 // `hatch` itself, where there is nothing to cut.
 const INSIDE = {
-  'bedroom/hall-door': 'scene', 'kitchen/stairs-up': 'hung', 'kitchen/front-door': 'hung',
+  'bedroom/hall-door': 'scene', 'kitchen/stairs-up': 'scene', 'kitchen/front-door': 'scene',
   'school/front-doors': 'scene', 'school/classroom-door': 'scene', 'school/east-hall': 'hung',
   'classroom/door': 'scene', 'east-hall/west': 'scene', 'east-hall/gym-doors': 'scene', 'east-hall/music-door': 'scene',
   'east-hall/art-door': 'scene', 'east-hall/school-basement': 'hung', 'school-basement/east-hall': 'scene',

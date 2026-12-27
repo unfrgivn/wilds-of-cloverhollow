@@ -12,6 +12,8 @@ const GENTLE_TELEGRAPH = 1.4;
 const MERCY = 1;
 /** Calm a fight never asks for less than, so a strong party still has a song to sing. */
 const LEAST = { plain: 105, boss: 340 };
+/** How much of that calm fights really ask for. Raise toward 1 to make them longer. */
+const TOUGHNESS = { plain: 0.5, boss: 0.6 };
 /** Each friend along asks for this much more, and each learned song a little. */
 const PER_FRIEND = 0.2;
 const PER_SONG = 0.04;
@@ -26,7 +28,8 @@ export function arenaRules(
   const friends = battleParty(world, state.party).length;
   const songs = learnedSkillsForActor(world, "fae", level).length;
   const authored = critter.calmMax * soothe(1) / soothe(level);
-  const sung = Math.max(boss ? LEAST.boss : LEAST.plain, authored);
+  const kind = boss ? "boss" : "plain";
+  const sung = Math.max(LEAST[kind], authored) * TOUGHNESS[kind];
   const mods = badgeModifiers(world, state);
   return {
     goal: sung * (1 + PER_FRIEND * Math.max(0, friends - 1) + PER_SONG * songs),

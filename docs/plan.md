@@ -20968,3 +20968,23 @@ Sound follow-ups from Milestone 37:
 - Assumption: tools stay out of fights, because the arena has no use for them yet.
 - Evidence: `tool-reach.test.ts`, `touch-play.spec.ts` on three screen sizes in Chromium and
   WebKit, and `art/review/thumb-pad-*.jpg`.
+
+## Milestone 673: Friends, Songs, Snacks and Skills in the Live Fight
+- All 20 skills, the plain snack, the 8 treats, friends' base moves, flute help,
+  the lasso and Together! work in the real-time arena, by key and by touch.
+- Friends run out to make their moves; the move looks and statuses are wool. A
+  paper bubble shows what the critter feels.
+- Fights ask for more calm than before, so help never ends one too soon:
+  headless, 11 to 20 seconds for a critter and 32 to 54 for a boss with a player
+  who hops every ring.
+- Skill menus show stars and waits instead of magic points. Skill, pin and treat
+  wording no longer speaks of turns.
+- Assumptions: a skill's best status always lands, as there is no timing test.
+  Feelings and Together! start after the first calmed critter and need one
+  friend. On touch the flute and lasso reuse their tool buttons; in a fight the
+  lasso sits a little higher to clear Special.
+- Not applied in the arena: Steady Star, Lucky Clover, Lullaby Bell, Encore
+  Ribbon, the extra statuses of Buddy Beat, and timing, echo and trace blessings.
+- Evidence: `arena-moves.test.ts`, `arena-balance.test.ts`,
+  `arena-moves.spec.ts` in Chromium and WebKit, and
+  `art/review/arena-moves-*.jpg`.

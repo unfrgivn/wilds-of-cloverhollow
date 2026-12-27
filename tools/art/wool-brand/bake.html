@@ -1,21 +1,25 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Wool brand studio</title>
+<link rel="icon" href="data:,">
 <script type="module">
   import * as T from 'three';
   import {photograph} from '../wool-arcade/studio.js';
   import {createWoolPipeline, settle, tickWool} from '../../../src/wool/frame.js';
   import {DUSK, MORNING} from '../../../src/wool/lens.js';
   import {camera, places} from './places.js';
-  import {clover, icon} from './emblem.js';
+  import {clover, icon, patch} from './emblem.js';
   const evening = {...DUSK};
+  // The journeys all happen in one golden evening: a low sun, a warm sky, no stars yet.
+  const golden = {...DUSK, sun: [3.45, 2.1, 1.05], sky: [.46, .46, .58], low: [.44, .27, .18], haze: [.44, .28, .24], glow: [.36, .17, .08], top: [.12, .2, .42], under: [.76, .45, .3], halo: [.85, .42, .18], stars: 0, exposure: .84};
   window.studio = {
     icon: () => photograph(1024, 1024, icon, {ppm: 400}),
     clover: () => photograph(1024, 1024, b => clover(b, 492, 440, 820), {ppm: 400}),
+    patch: name => photograph(540, 150, patch(name), {ppm: 320}),
     // Drawn by the game's own lens. Its outdoor light is DUSK, so a morning is lent to it.
     place(name, w, h) {
       const {scene, camera: view, light, feet = [], focus} = places[name]();
-      Object.assign(DUSK, light === 'morning' ? MORNING : evening); settle(); tickWool(3);
+      Object.assign(DUSK, light === 'morning' ? MORNING : light === 'evening' ? evening : golden); settle(); tickWool(3);
       const canvas = document.createElement('canvas'), context = canvas.getContext('webgl2', {alpha: false, preserveDrawingBuffer: true});
       const renderer = new T.WebGLRenderer({canvas, context}); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
       const pipeline = createWoolPipeline(renderer, {steady: true}); renderer.setPixelRatio(1); renderer.setSize(w, h, false);

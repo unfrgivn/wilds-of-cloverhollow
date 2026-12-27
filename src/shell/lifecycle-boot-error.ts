@@ -10,6 +10,20 @@ export function dismissBootLoader(doc: BootLoaderDocument | null | undefined): v
   doc?.getElementById("boot-loader")?.remove();
 }
 
+/**
+ * Lets the loader melt into the first picture. It stops taking taps at once, and is
+ * removed when the fade ends, or shortly after if no fade ran.
+ */
+export function fadeBootLoader(doc: Document): void {
+  const loader = doc.getElementById("boot-loader");
+  if (loader === null) return;
+  loader.classList.add("is-leaving"); loader.setAttribute("aria-hidden", "true");
+  loader.addEventListener("transitionend", (event) => {
+    if (event.target === loader) loader.remove();
+  });
+  window.setTimeout(() => loader.remove(), 600);
+}
+
 type BootErrorNodeBase = {
   id?: string;
   className: string;

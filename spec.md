@@ -240,10 +240,12 @@ references. These are authoring aids, not runtime assets or new campaign rules.
   (`ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`,
   1024x1024 opaque RGB PNG with no alpha channel), the launch pictures
   (`Splash.imageset/splash.png`, 2732x2732, the clover on plain plum;
-  `GameViewController` keeps it up over the web view until the page has drawn), the page
+  `GameViewController` keeps it up over the web view until the page has drawn;
+  the file is tagged sRGB so it is the same plum as the page), the page
   icons (`public/icons/`), the boot loader's clover
   (`public/assets/ui/boot/clover.webp`), the five travel cards and the ending
-  postcard (Milestone 670).
+  postcard (Milestone 670), and the title menu's felt patches. The travel cards
+  share one golden evening and show Fae and Maddie aboard (Milestone 674).
 - Nintendo Switch: deferred. It would be a separate port, so keep content
   portable (Ink, JSON, PNG).
 - Language: TypeScript with `strict`. No `any`; avoid `as` casts by modeling
@@ -1145,8 +1147,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   301 / Track E19AY), while
   `uiRoot` starts `hidden = true` (and dialogue, prompt, and battle-check UI
   factories start hidden) until the first `render(); app.render();` pass
-  reveals `uiRoot` and calls `dismissBootLoader(document)` (which
-  `renderBootError` also invokes so boot error cards are never obscured).
+  reveals `uiRoot` and calls `fadeBootLoader(document)`, a 250 ms fade that
+  takes no taps (`renderBootError` removes the loader at once with
+  `dismissBootLoader` so boot error cards are never obscured).
 - Tactile haptics (`src/platform/haptics.ts`, Milestones 91, 121, 122, 142 &
   165):
   progressive enhancement with zero new npm dependencies. `createHaptics()`
@@ -5488,6 +5491,24 @@ trunks keep its two exits.
   800, choices use 600, and body copy uses 400 for readable small-size text.
 
 ### 7.2 Title screen layout
+- **The yarn title** (the 3D game, Milestone 674). Its own wool picture
+  (`src/wool/title.js`, framed by `src/view3d/title-frame.ts`) replaces the area
+  painting: a dusk field, Fae and Maddie, the little village with lamps lit,
+  "Cloverhollow" sewn in yarn and "Wilds of" on a stitched felt tag above it.
+  The `h1` stays in the DOM, unseen, over the lettering. The name sews itself
+  once; Reduced Motion shows it finished and holds the picture still. The menu
+  is felt patches in the bottom-left corner and covers neither the name, Fae nor
+  Maddie at 1280x720, 874x402, 667x375 and 1180x820. The description below of the
+  parchment plate and centred stickers is `classic.html`'s title.
+- Starting play, the paper door slides over the title and off the room. The set
+  is disposed then, and built again on return.
+- Little surprises, never needed and never a way to start the game: tapping or
+  clicking the picture (never a button) makes Maddie purr, hop and send up felt
+  hearts; flicks a letter or the tag up with a note; lifts the one four-leaf
+  clover. Left quiet for 16 seconds, the Fountain Frog peeks out until tapped.
+  Friends in the active save's party (Sue, Jordan) wave from the field. A loose
+  thread ties the ball of yarn to the last letter. Sounds are existing cues and
+  follow the sound settings; nothing is saved or rewarded.
 - The title screen (`src/ui/title.ts`, Milestone 97 polish) is the top layer
   (`--z-title`) over a warm radial cream halo (`#fffaf070` -> `#fffaf028` ->
   `#f8edcf18`) above the area painting: the "Wilds of Cloverhollow" wordmark

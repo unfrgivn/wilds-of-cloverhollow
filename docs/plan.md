@@ -21001,3 +21001,26 @@ Sound follow-ups from Milestone 37:
 - Evidence: `arena-moves.test.ts`, `arena-balance.test.ts`,
   `arena-moves.spec.ts` in Chromium and WebKit, and
   `art/review/arena-moves-*.jpg`.
+
+## Milestone 674: The Yarn Title and Softer Transitions
+- The yarn title is back with our own spin: "Cloverhollow" in yarn under a
+  "Wilds of" felt tag, the village lit on the hill, felt-patch menu.
+- Surprises on the title: tap or click Maddie (purr, hop, hearts), a letter or
+  the tag (hop, wobble, note), the four-leaf clover in the grass (it rises and
+  spins); wait 16 quiet seconds for the Fountain Frog (tap to send it down);
+  return with Sue or Jordan in the party and they wave; follow the thread from
+  the yarn ball to the last letter.
+- Transitions: title to play goes through the paper door; the boot loader fades;
+  the launch picture is tagged sRGB, which ends the plum shift at launch.
+- Travel cards rebaked: one golden evening, Fae and Maddie aboard, knitted
+  mountains, a rowboat in the water with oars. App icon checked at 120, 80, 58
+  and 40 px and kept. The ending postcard is a morning on purpose and is kept.
+- Load: the title takes longer to appear than the old room backdrop, about
+  0.6 to 0.7 s on a desktop (about 1.8 s with a 4x CPU slowdown), because the
+  room is still built behind the title's own set. Entering play is no slower.
+- Assumptions: eggs are not saved; the fight and HUD one-frame settling seen
+  while filming is left to the touch and HUD work.
+- Evidence: `title-frame.test.ts`, the title journeys in `render.spec.ts`,
+  `art/review/title-before-after.jpg`, `title-easter-eggs.jpg`,
+  `wool-travel-cards-*.jpg`, `ios-launch-to-title.jpg`,
+  `title-to-play-frames.jpg`, `app-icon-small-sizes.jpg`.

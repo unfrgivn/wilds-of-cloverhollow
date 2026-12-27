@@ -27,6 +27,8 @@ export type TitleSlotControllerDeps = {
 export type TitleSlotController = {
   mode: () => TitleMode | null; setMode: (mode: TitleMode | null) => void;
   isBookmarksOpen: () => boolean; closeBookmarksSilent: () => void;
+  /** Who else is travelling with Fae in the active save. */
+  friends: () => readonly string[];
   openFromOverlay: (mode: Exclude<TitleMode, "confirm">, frame: ActionFrame) => void;
   stepTick: (frame: ActionFrame, previousFrame: ActionFrame) => void;
   pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
@@ -166,6 +168,8 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       else { selected = "confirm-no"; closeBookmarksSilent(); }
     },
     isBookmarksOpen: () => bookmarks.isOpen(),
+    friends: () => deps.slotManager.getState(deps.slotManager.activeSlot())
+      ?.party.map((member) => member.id) ?? [],
     closeBookmarksSilent,
     openFromOverlay: (nextMode, _frame) => {
       mode = nextMode; selected = nextMode === "continue" ? "continue" : "new-game";

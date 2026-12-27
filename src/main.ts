@@ -6,7 +6,8 @@ travelEffectForMode } from "./motion/travel"; import { getCozyWeatherMode } from
 "./platform/weather-prefs"; import { isReducedMotionActive } from "./platform/reduced-motion";
 import * as wayfinderPref from "./platform/wayfinder-pref"; import { mountGameChrome } from
 "./shell/chrome-mount"; import { createVitalsController } from "./shell/vitals-flow"; import {
-createTitleSlotController, type TitleMode } from "./shell/title-flow"; import {
+createTitleSlotController, type TitleMode } from "./shell/title-flow"; import { createTitlePoke }
+from "./shell/title-eggs"; import {
 createDefeatController } from "./shell/defeat-flow"; import { createAreaLoader, warmInitialArea }
 from "./shell/area-loader"; import { buildCommandMenuView, buildCreditsView, buildHudHintsView,
 buildJournalView, createMoleHoleHandler, createShellAssets, createTacoToppingHandler } from
@@ -17,7 +18,7 @@ createDiscoveryController } from "./shell/discoveries"; import { canBattlePeek, 
 canPhotoFromJournal, canPhotoMode, createInputShortcuts, isBannerEligible, isOverworldFree, type
 OverlayGateContext } from "./shell/input-shortcuts"; import { createPhotoModeController } from
 "./shell/photo-flow"; import { createBattlePeekController, createBootPlatform,
-createShellResetController, dismissBootLoader, mountBootServices, mountOverworldInput,
+createShellResetController, fadeBootLoader, mountBootServices, mountOverworldInput,
 startLiveLoop } from "./shell/lifecycle"; import {
 bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings, syncOpenFlag,
 syncOverlayDomFlags } from "./shell/shell-bindings"; import { createTickEffects } from
@@ -84,7 +85,9 @@ resetTransient(true); }, tip: app.defeatTip }), vitals = createVitalsController(
 journal, getState, applyState, lightHaptic, celebrateHaptic, playEffect, openJournal: () =>
 touch.tapButton("menu"), invalidate: inv, markDirty: ss.markDirty, onHealBurst: (k) =>
 view.triggerHealBurst(k), isOverworldFree: () => isOverworldFree(ctx(), te.hasLevelUpNotice()) });
-tc.bindKeyboard(); app.listen(playCue); qa = !qaM || !qaBoot ? null : qaM.createQaSession(qaBoot,
+tc.bindKeyboard(); app.listen(playCue); title.onPoke(createTitlePoke({ view,
+playEffect, playCue: (cue) => sound.play(cue, state.tick), lightHaptic }));
+qa = !qaM || !qaBoot ? null : qaM.createQaSession(qaBoot,
 { uiRoot, world, getState, setState: applyState, invalidate: inv, parseSave: ss.parse, getTitleMode:
 tc.mode, initialReturnMode: restored === null ? "fresh" : "continue", setTitleMode: tc.setMode,
 onEnterSandbox: ss.clearDirty, onPickPack: () => { swallowed.add("confirm"); resetTransient(); },
@@ -158,7 +161,8 @@ titleOrQa) jb = null; const { soundtrack, jukebox } = audioSync.syncSoundtrack(s
 titleOrQa), inputMode = is.inputMode(), arcadeState = arcadeView(world, state, gs.gentleTiming(),
 getCozyWeatherMode()); devLog?.logMusic(soundtrack); assets.renderOverlays(arcadeState,
 te.activeArcadeRecord(), inputMode); assets.warmJournalOnRender(state, wasJ, () =>
-state.journalOpen); wasJ = state.journalOpen; view.render(state, window.innerHeight,
+state.journalOpen); wasJ = state.journalOpen;
+view.showTitle(titleMode !== null, tc.friends()); view.render(state, window.innerHeight,
 { paused, alpha: paused ? 1 : alpha, previousState }); const
 touchActive = isTouchOn(), hasLevelUp = te.hasLevelUpNotice(), overworldFree = isOverworldFree(gate,
 hasLevelUp), freeHud = overworldFree && !al.isTravelVignetteActive(); dc.syncPresentation({ canShow:
@@ -229,7 +233,7 @@ tick(input.next()); if (view.loadedAreaId() === state.area) return false; void a
 return true; }, onPageHide: ss.flushOnHide, onSuspend: () => { keyboard.clearAll();
 gamepad.clearTaps(); releasePointer(); touch.releaseArrows(); touch.resetStick(); ss.flushOnHide();
 }, onContextRestored: () => { void al.ensureArea(true); inv(); } });
-render(); app.render(); uiRoot.hidden = false; dismissBootLoader(document); is.bind(); if
+render(); app.render(); uiRoot.hidden = false; fadeBootLoader(document); is.bind(); if
 (!qaEnabled) return; (await import("./dev/hook")).installShellHook({ world, fixtures, fresh,
 speciesXp: ss.speciesXp, input, get: getState, tick, render: renderNow, ensureArea: al.ensureArea,
 invalidate: inv, paused: isPaused, isQaRestricted, saveStore, sound, gameSettings: gs,

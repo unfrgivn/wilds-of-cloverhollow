@@ -1,7 +1,7 @@
 // Sews the app icon, the launch picture, the travel cards and the ending postcard in
 // the game's own wool, and writes them where the app and the page look for them.
 //   bun tools/art/wool-brand/bake.ts               bake everything
-//   bun tools/art/wool-brand/bake.ts bus-pass ...  only these: icon, launch, or a place
+//   bun tools/art/wool-brand/bake.ts bus-pass ...  only these: icon, launch, patches, or a place
 //   bun tools/art/wool-brand/bake.ts --try ...     write to art/scratch instead
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
@@ -18,6 +18,9 @@ const PLUM = "#3b2a63";
 /** How much of the screen's longer side the clover takes; index.html says the same. */
 const CLOVER_SHARE = 0.17;
 const SPLASH = 2732;
+// An untagged picture is read as the screen's own wider gamut natively and as sRGB
+// by the page, so the launch picture says which it is.
+const SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc";
 const ASSETS = "ios/App/App/Assets.xcassets";
 const TRAVEL = ["bus-hills", "bus-coast", "bus-pass", "boat-island", "lift-summit"];
 
@@ -34,6 +37,7 @@ async function solid(from: string, path: string, size: number): Promise<void> {
 
 await mkdir(work, { recursive: true });
 await mkdir("public/assets/ui/boot", { recursive: true });
+await mkdir("public/assets/ui/title", { recursive: true });
 const server = await createServer({ configFile: false, root: ".", publicDir: false,
   logLevel: "error", server: { port: 5196, strictPort: true, hmr: false, watch: null } });
 await server.listen();
@@ -73,7 +77,14 @@ try {
     await run("magick", "-size", `${SPLASH}x${SPLASH}`, `xc:${PLUM}`, "(", cut, "-filter",
       "Lanczos", "-resize", `${wide}x${wide}`, ")", "-gravity", "center", "-composite",
       "-alpha", "off", "-strip", `PNG24:${path}`);
+    await run("sips", "--embedProfile", SRGB, path);
     console.log(path);
+  }
+  if (wanted("patches")) for (const name of ["cream", "coral", "plum"]) {
+    const file = await shoot(`studio.patch(${JSON.stringify(name)})`, `patch-${name}`);
+    const path = place(`public/assets/ui/title/patch-${name}.webp`);
+    await run("cwebp", "-quiet", "-q", "86", "-alpha_q", "95", "-m", "6", file, "-o", path);
+    console.log(path, `${Math.round(Bun.file(path).size / 1024)} KB`);
   }
   for (const name of [...TRAVEL, "morning-postcard"]) if (wanted(name)) {
     const ending = name === "morning-postcard", [w, h] = ending ? [960, 540] : [800, 450];

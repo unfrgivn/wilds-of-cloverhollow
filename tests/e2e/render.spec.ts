@@ -1,6 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { loadSave, pageErrors, ready, step } from "./helpers";
+import type { Box } from "../../src/view3d/title-frame";
+import {
+  hold, loadSave, pageErrors, ready, readState, step, stepUntil, tap, throughDoor,
+} from "./helpers";
 
 // The only specs that draw: everything else runs with `?no-render`.
 test.use({ viewport: { width: 640, height: 360 } });
@@ -46,12 +49,179 @@ async function tones(page: Page): Promise<number> {
   }, image.toString("base64"));
 }
 
-test("the title is drawn over the world @render @smoke", async ({ page }) => {
+const SIZES = [[1280, 720], [874, 402], [667, 375], [1180, 820]] as const;
+
+const overlaps = (a: Box, b: Box): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+const geometries = (page: Page): Promise<number> =>
+  page.evaluate(() => window.__play3d?.draw().geometries ?? 0);
+
+/** Every button on the title, clear of the sewn name, Fae and Maddie, and on the screen. */
+async function expectClearMenu(page: Page, width: number, height: number): Promise<void> {
+  const marks = await page.evaluate(() => window.__play3d?.title());
+  if (marks === null || marks === undefined) throw new Error("No title picture");
+  for (const [name, mark] of Object.entries(marks.clear)) {
+    expect(mark.left, `${name} at ${width}`).toBeGreaterThanOrEqual(0);
+    expect(mark.right, `${name} at ${width}`).toBeLessThanOrEqual(width);
+    expect(mark.bottom, `${name} at ${width}`).toBeLessThanOrEqual(height);
+  }
+  for (const button of await page.locator(".title-screen button:visible").all()) {
+    const at = await button.boundingBox();
+    if (at === null) throw new Error("A title button is off screen");
+    expect(at.height).toBeGreaterThanOrEqual(44);
+    expect(at.y + at.height).toBeLessThanOrEqual(height);
+    const box = { left: at.x, top: at.y, right: at.x + at.width, bottom: at.y + at.height };
+    for (const [name, mark] of Object.entries(marks.clear))
+      expect(overlaps(box, mark), `${await button.textContent()} over ${name} at ${width}`)
+        .toBe(false);
+    for (const egg of marks.eggs)
+      expect(overlaps(box, egg.box), `${await button.textContent()} over the ${egg.kind}`)
+        .toBe(false);
+  }
+}
+
+/** Where to press to land in the middle of a surprise. */
+async function eggAt(page: Page, kind: string, index = 0): Promise<{ x: number; y: number }> {
+  const box = await page.evaluate(([k, i]) => window.__play3d?.title()?.eggs
+    .find((egg) => egg.kind === k && egg.index === i)?.box, [kind, index] as const);
+  if (box === undefined) throw new Error(`No ${kind} on the title`);
+  return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+}
+const found = (page: Page) => page.evaluate(() => window.__play3d?.title());
+
+test("the yarn title gives way to the bedroom by keyboard, and comes back @render @smoke", async ({
+  page,
+}) => {
   const errors = pageErrors(page);
   await open(page);
-  await expect(page.locator(".title-screen")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Wilds of Cloverhollow" })).toBeAttached();
   await expect.poll(() => tones(page)).toBeGreaterThan(24);
+  const sewing = await geometries(page);
+  await page.keyboard.press("Enter"); // While the name is still sewing itself.
+  await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
+  await expect.poll(() => page.evaluate(() => window.__play3d?.title())).toBeNull();
+  await expect(page.locator(".stage-paper")).toBeHidden();
+  expect((await readState(page)).area).toBe("bedroom");
+  expect(await geometries(page)).toBeLessThan(sewing);
+  expect(await tones(page)).toBeGreaterThan(24);
+
+  // Losing a fight can lead back to the title, which is sewn again.
+  await page.evaluate(() => window.__cloverhollow?.pause());
+  await loadSave(page, "breakfast", { area: "plaza", player: { x: 870, y: 820 } });
+  await page.keyboard.down("ArrowRight");
+  for (let i = 0; i < 40; i += 1) {
+    if (await page.evaluate(() => window.__play3d?.fight() !== null)) break;
+    await step(page, 6);
+  }
+  await page.keyboard.up("ArrowRight");
+  await stepUntil(page, "fight-over", 6000, 30);
+  await step(page, 240);
+  await page.getByRole("option", { name: /Main menu/ }).click();
+  await step(page, 4);
+  await expect(page.locator(".title-screen")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__play3d?.title() ?? null)).not.toBeNull();
+  await tap(page, "Enter"); // The fight left the game stepped by hand.
+  await expect(page.locator(".title-screen")).toBeHidden();
+  await expect(page.locator(".stage-paper")).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+for (const [width, height] of SIZES) {
+  test(`at ${width}x${height} the menu leaves the name, Fae and Maddie clear @render @smoke`,
+    async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
+      const page = await context.newPage();
+      const errors = pageErrors(page);
+      await page.goto("./?touch=1&steady");
+      await ready(page);
+      await expectClearMenu(page, width, height);
+      await page.getByRole("option", { name: "New game" }).tap();
+      await expect.poll(() => page.evaluate(() => window.__play3d?.title())).toBeNull();
+      await expect(page.locator(".stage-paper")).toBeHidden();
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+}
+
+test("clicks find the title's surprises, and never start the game @render @smoke", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const errors = pageErrors(page);
+  await open(page);
+  await expect.poll(() => found(page)).not.toBeNull();
+  expect((await found(page))?.found).toBe(false);
+  expect((await found(page))?.friends).toEqual([]);
+  // Maddie, a letter and the tag answer without anything else happening.
+  for (const [kind, index] of [["maddie", 0], ["letter", 0], ["letter", 12]] as const) {
+    const at = await eggAt(page, kind, index);
+    await page.mouse.click(at.x, at.y);
+  }
+  const clover = await eggAt(page, "clover");
+  await page.mouse.click(clover.x, clover.y);
+  await expect.poll(async () => (await found(page))?.found).toBe(true);
+  // Left alone, somebody comes to see; a click sends them down again.
+  await expect.poll(async () => (await found(page))?.peeking, { timeout: 40_000 }).toBe(true);
+  const frog = await eggAt(page, "frog");
+  await page.mouse.click(frog.x, frog.y);
+  await expect.poll(async () => (await found(page))?.peeking).toBe(false);
+  await page.mouse.click(1000, 100); // Empty sky.
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__cloverhollow?.boot.title())).toBe("fresh");
+  expect(errors).toEqual([]);
+});
+
+test("taps find them too, and a friend already met waves @render @smoke", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 874, height: 402 },
+    hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("./?touch=1&steady");
+  await ready(page);
+  await page.getByRole("option", { name: "New game" }).tap();
+  await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
+  await page.evaluate(() => window.__cloverhollow?.pause());
+  // A save with Sue and Jordan in the party, kept by importing it.
+  await loadSave(page, "breakfast", { area: "kitchen", player: { x: 700, y: 600 }, party: [
+    { id: "sue", xp: 0, x: 650, y: 600, facing: "down", motion: { distance: 0, moving: false },
+      stillTicks: 0, trail: [] },
+    { id: "jordan", xp: 0, x: 600, y: 600, facing: "down", motion: { distance: 0, moving: false },
+      stillTicks: 0, trail: [] },
+  ] });
+  await page.goto("./?touch=1&steady");
+  await ready(page);
+  await expect.poll(async () => (await found(page))?.friends).toEqual(["sue", "jordan"]);
+  const clover = await eggAt(page, "clover");
+  await page.touchscreen.tap(clover.x, clover.y);
+  await expect.poll(async () => (await found(page))?.found).toBe(true);
+  const maddie = await eggAt(page, "maddie");
+  await page.touchscreen.tap(maddie.x, maddie.y);
+  expect(await page.evaluate(() => window.__cloverhollow?.boot.title())).toBe("continue");
+  await context.close();
+});
+
+test("with a save, the taller Continue button still covers nothing @render", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await open(page);
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
+  await page.evaluate(() => window.__cloverhollow?.pause());
+  await hold(page, "x", 40); // Holding cancel skips the waking-up scene.
+  await throughDoor(page, "ArrowUp", "kitchen");
+  await page.waitForFunction(() => window.__cloverhollow?.save.last() !== null);
+  await open(page);
+  await expect(page.locator(".title-option-label")).toHaveText(["Continue", "New game"]);
+  await expectClearMenu(page, 667, 375);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("the name is already sewn and the lens holds still @render @smoke", async ({ page }) => {
+    await open(page);
+    const first = await page.evaluate(() => window.__play3d?.title());
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.__play3d?.title())).toEqual(first);
+  });
 });
 
 test("a fight is drawn in its arena @render @smoke", async ({ page }) => {

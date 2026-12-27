@@ -1290,6 +1290,17 @@ ios/            Capacitor iOS project (from Milestone 4).
   and `.touch-lasso` appears beside that once she has the lasso. The tool
   buttons and journal menu button step aside while a conversation,
   arcade/minigame, or battle is open.
+- The 3D game adds two thumb buttons for walking (`src/view3d/thumb-pad.ts`,
+  Milestone 671). The big one, in the corner where Attack sits in a fight, is
+  the action button: it takes the word of the prompt in reach (Talk, Look, Pet,
+  Get up), confirms on a tap, and is dim and does nothing when nothing is near.
+  Jump sits above it, in the same place as in a fight, and always hops, even
+  beside somebody; the hop is only for show. Tapping the prompt still works.
+  The lantern, flute and lasso fan out to the left of the action button, each
+  in its own fixed place whether or not the others are owned. The flute glows
+  beside a bell and the lasso glows when its rope would catch something
+  (`toolsInReach` in `src/core/tool-reach.ts`). `data-roam="on"` on the root
+  shows the set; menus, talk and fights put it away.
 - Gamepad (standard mapping) and touch (virtual stick plus buttons, section
   3.2.1) map to the same frame. The left stick uses a radial 25% dead zone,
   rescaled so its remaining range is 0..1; d-pad directions (standard buttons

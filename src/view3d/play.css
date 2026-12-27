@@ -155,7 +155,8 @@
   touch-action: none;
 }
 :root[data-arena="on"] .play-pad-arena { display: block; }
-.play-pad-button[data-press="attack"] {
+:root[data-roam="on"] .play-pad-roam { display: block; }
+.play-pad-button:is([data-press="attack"], [data-press="act"]) {
   right: calc(20px + env(safe-area-inset-right));
   bottom: calc(20px + env(safe-area-inset-bottom));
   width: 104px;
@@ -167,7 +168,7 @@
   width: 84px;
   height: 84px;
 }
-.play-pad-button[data-press="jump"] {
+.play-pad-button:is([data-press="jump"], [data-press="hop"]) {
   right: calc(20px + env(safe-area-inset-right));
   bottom: calc(134px + env(safe-area-inset-bottom));
   width: 84px;
@@ -178,6 +179,16 @@
 .play-pad-button[data-press="KeyE"] { left: calc(76px + env(safe-area-inset-left)); }
 .play-pad-camera { bottom: calc(150px + env(safe-area-inset-bottom)); }
 :root[data-orbit="on"] .play-pad-camera { display: block; }
+
+/* Tools fan out around the action button. Each keeps its own place, earned or not yet. */
+:root[data-view="3d"] :is(.touch-lantern, .touch-flute, .touch-lasso) {
+  position: fixed;
+  right: calc(var(--fan-right) + var(--safe-right));
+  bottom: calc(var(--fan-bottom) + var(--safe-bottom));
+}
+:root[data-view="3d"] .touch-lantern { --fan-right: 138px; --fan-bottom: 24px; }
+:root[data-view="3d"] .touch-flute { --fan-right: 123px; --fan-bottom: 107px; }
+:root[data-view="3d"] .touch-lasso { --fan-right: 193px; --fan-bottom: 78px; }
 
 :root[data-view="3d"][data-arena="on"] .touch-stick { display: flex; }
 :root[data-view="3d"][data-arena="on"] .touch-stick-surface { display: block; }

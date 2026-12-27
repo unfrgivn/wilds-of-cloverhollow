@@ -20934,3 +20934,13 @@ Sound follow-ups from Milestone 37:
 - Known: scenery stands between the usual camera and Sal, Mina, the Pass Keeper and Pebble.
 - Evidence: `cast-wardrobe.test.ts`, `step-back.test.ts`, `play-check.mjs route`, and
   `art/review/pop-menus-desktop.jpg`, `pop-menus-phone.jpg` and `townsfolk-before-after.jpg`.
+
+## Milestone 671: Jump, Action and Tools Under the Right Thumb
+- Walking by touch had a stick and the prompt to tap, and nothing under the right thumb. It
+  now has an action button that names what is near, and Jump, in the places Attack and Jump
+  have in a fight. The lantern, flute and lasso fan out beside them as Fae earns them.
+- The flute and lasso glow where they would do something, since elsewhere they do nothing.
+- Fixed: Fae hopped as well as sat or petted when the action key was pressed by a bench or cat.
+- Assumption: tools stay out of fights, because the arena has no use for them yet.
+- Evidence: `tool-reach.test.ts`, `touch-play.spec.ts` on three screen sizes in Chromium and
+  WebKit, and `art/review/thumb-pad-*.jpg`.

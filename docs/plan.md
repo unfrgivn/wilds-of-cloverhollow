@@ -21029,6 +21029,10 @@ Sound follow-ups from Milestone 37:
   yellow flowers sown to suit the screen. The clover clump is gone; the small
   find is a ladybird on a daisy. Stars and flowers hold still under Reduced
   Motion.
+- Owner's last three changes: the menu uses the game's paper labels (the felt
+  patches are deleted), the plum under-shadow is gone, and "Wilds of" is a
+  smooth script (Pacifico, outlines only) in place of the knitted patch; it is
+  still tappable.
 - Assumptions: eggs are not saved; the fight and HUD one-frame settling seen
   while filming is left to the touch and HUD work.
 - Evidence: `title-frame.test.ts`, the title journeys in `render.spec.ts`,

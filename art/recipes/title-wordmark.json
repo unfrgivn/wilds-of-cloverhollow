@@ -1,0 +1,14 @@
+{
+  "asset": "title-wordmark",
+  "date": "2026-12-27",
+  "output": "src/wool/wordmark.js",
+  "text": "Wilds of",
+  "font": "Pacifico Regular",
+  "license": "SIL Open Font License 1.1, Copyright 2018 The Pacifico Project Authors",
+  "source": "https://github.com/google/fonts/tree/main/ofl/pacifico",
+  "sourceSha256": "5b6c0d5334a7bf77dea52b975c5a0c408878c0f7115ed5b6fb151f634b7bf701",
+  "method": "Shaped with HarfBuzz, overlapping contours merged with skia-pathops, exported as one SVG path (font units, y up) with fontTools. Only these outlines are committed; no font file ships.",
+  "review": [
+    "art/review/title-labels.jpg"
+  ]
+}

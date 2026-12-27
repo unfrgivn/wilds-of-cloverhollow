@@ -6,7 +6,10 @@ export type ArenaView = {
   id: string; species: string; calm: number; charge: number; x: number; z: number;
   hitsTaken: number; dodges: number; hearts: number; heartsMax: number; windy: boolean;
   pulse: { phase: "telegraph" | "burst" } | null;
-  pulses: { x: number; z: number; radius: number; phase: "telegraph" | "burst" }[];
+  pulses: {
+    x: number; z: number; radius: number; phase: "telegraph" | "burst";
+    age: number; telegraph: number;
+  }[];
 };
 export type ArenaRules = {
   goal: number; hearts: number; volley: string; gap: number; telegraph: number;

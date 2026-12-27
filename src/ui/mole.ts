@@ -95,6 +95,8 @@ export function createMole(
       const width = Math.max(48, 2 * at.rx), height = Math.max(48, 2.6 * at.ry);
       place(nodes.hit, { x: Math.round(at.cx - width / 2), y: Math.round(at.cy - height / 2),
         width: Math.round(width), height: Math.round(height) });
+      // Once the round is over a tap anywhere reads on, holes included.
+      nodes.hit.hidden = view.phase === "result";
       setStyle(nodes.key, "left", `${at.key.x}px`);
       setStyle(nodes.key, "top", `${at.key.y}px`);
       setText(nodes.key, at.key.label);

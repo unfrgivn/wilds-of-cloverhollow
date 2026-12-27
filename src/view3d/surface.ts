@@ -101,6 +101,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
     step: arena.step, steer: (frame, state) => {
       const next = controls.steer(frame, state); view?.hop(next, state); return next;
     }, listen: arena.listen,
-    defeatTip: (world, id) => arenaTip(id === null ? undefined : world.critters[id]),
+    defeatTip: (world, id) => arenaTip(id === null ? undefined : world.critters[id],
+      document.documentElement.dataset.touch === "on"),
   };
 }

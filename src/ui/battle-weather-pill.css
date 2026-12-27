@@ -1,7 +1,7 @@
 /* Live Battle Sky Resonance Tactical Pill & Peek SKY Row (Milestones 449 & 578). */
 .battle-weather-pill[hidden],
 .battle-peek-row.is-sky[hidden],
-:root:has(.battle-peek-card:not([hidden])) .battle-weather-pill { display: none; }
+:root[data-shown][data-shown~="battle-peek-card"] .battle-weather-pill { display: none; }
 .battle-weather-pill {
   position: absolute;
   top: calc(96px + var(--safe-top));

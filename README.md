@@ -28,8 +28,8 @@ The previous Godot pixel-art build is archived at tag `archive/godot-pixel`.
 - `just build`: production build, plus checks that the dev hook stays out of it
 - `just ios-sim`: build the harness and launch it in the iPhone 17 simulator
   (set `IOS_SIMULATOR_NAME` to use another simulator)
-- `just ios-smoke`: drag the touch stick in the simulator and verify that the
-  player moved, using the app's live console output
+- `just ios-smoke`: play the opening on the simulator with real touches, then
+  relaunch and Continue (`IOS_SIMULATOR_NAME` picks another iPhone or iPad)
 - `just ios-open`: open the iOS project in Xcode
 - `just ios-device-build`: compile the production game for a real iOS device
   (unsigned, no device needed)

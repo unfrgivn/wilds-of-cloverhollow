@@ -56,7 +56,8 @@ export function arenaWarning(volley: string, touch: boolean): string {
 }
 
 /** The rest screen's advice after a lost fight. */
-export function arenaTip(critter: Critter | undefined): string {
-  const pattern = arenaWarning(critter?.burst.check.kind ?? "single", false);
-  return `${pattern} A full star lets K sing a big chorus, and wins back a heart.`;
+export function arenaTip(critter: Critter | undefined, touch: boolean): string {
+  const pattern = arenaWarning(critter?.burst.check.kind ?? "single", touch);
+  const song = touch ? "Special" : "K";
+  return `${pattern} A full star lets ${song} sing a big chorus, and wins back a heart.`;
 }

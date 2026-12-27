@@ -27,7 +27,7 @@ export function promptOnScreen(
   const flat = computePromptScreenView(
     world, state, camera, size, size, size, size, touch, resting,
   );
-  if (area === undefined || !flat.visible) return HIDDEN;
+  if (area === undefined || !flat.visible || state.journalOpen) return HIDDEN;
   const thing = marks?.get(targetInteractable(world, state)?.id ?? "");
   const at = thing !== undefined ? projector.spotToScreen(thing)
     : projector.toScreen(area, flat, flat.label === "PET" ? PET_LIFT : PROMPT_LIFT);

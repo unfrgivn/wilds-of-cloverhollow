@@ -4,10 +4,10 @@
 .battle-encore-coins[hidden],
 .battle-encore-trophy[hidden],
 .battle-peek-row.is-encore[hidden],
-:root:has(.battle-peek-card:not([hidden])) .battle-encore-pill,
+:root[data-shown][data-shown~="battle-peek-card"] .battle-encore-pill,
 .battle-hud:has(.battle-cutin-ribbon:not([hidden])) .battle-encore-pill,
 .battle-hud:has(.battle-phase2-banner:not([hidden])) .battle-encore-pill,
-:root:has(.battle-encore-pill:not([hidden])) .sticker-ui.encore-battle-banner {
+:root[data-shown][data-shown~="battle-encore-pill"] .sticker-ui.encore-battle-banner {
   display: none;
 }
 .battle-encore-pill {

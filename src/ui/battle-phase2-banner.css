@@ -44,7 +44,7 @@
 }
 @media (min-width: 1000px) {
   .battle-phase2-banner.has-portrait,
-  :root:has(.battle-portraits:not([hidden])) .battle-phase2-banner {
+  :root[data-shown][data-shown~="battle-portraits"] .battle-phase2-banner {
     top: calc(98px + var(--safe-top));
     left: 56%;
     padding: 3px 11px 4px 8px;

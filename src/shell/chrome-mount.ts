@@ -19,6 +19,7 @@ import { createHudHints, type HudInputMode } from "../ui/hud-hints";
 import { createSaveToast } from "../ui/save-toast";
 import { createFluteWheel } from "../ui/flute-wheel";
 import { syncOpenFlag } from "./shell-bindings";
+import { watchShownOverlays } from "./shown-overlays";
 import type { GameViewLike } from "./surface";
 
 type ShellAssets = ReturnType<typeof createShellAssets>;
@@ -41,7 +42,7 @@ export function mountGameChrome(
   fluteWheel.onNote((i) => touch.tapChoice(i)); fluteWheel.onClose(() => touch.tapButton("cancel"));
   const battleHud = createBattleHud(uiRoot); const commandMenu = createCommandMenu(uiRoot);
   const battleCheck = createBattleCheck(uiRoot); const rewardSticker = createRewardSticker(uiRoot);
-  const encoreVictory = createEncoreVictoryCard(uiRoot);
+  const encoreVictory = createEncoreVictoryCard(uiRoot); watchShownOverlays();
   encoreVictory.onConfirm(() => touch.tapButton("confirm"));
   const handleConfirmHold = bindBattleCheckTouch(battleCheck, touch);
   const feelingBubble = createFeelingBubble(uiRoot);

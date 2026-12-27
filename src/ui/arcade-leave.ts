@@ -8,13 +8,13 @@ export function createArcadeLeave(
 ): { render: (view: ArcadeView | null) => void } {
   const button = element("button", "arcade-leave", root);
   button.type = "button"; button.hidden = true;
-  setText(button, "Esc · Leave");
   button.setAttribute("aria-label", "Leave the game");
   button.addEventListener("pointerdown", (event) => { event.stopPropagation(); onLeave(); });
   return {
     render: (view) => {
       button.hidden = view === null || view.phase === "result" ||
         ((view.game === "fish" || view.game === "taco") && view.canCancel);
+      setText(button, document.documentElement.dataset.touch === "on" ? "Leave" : "Esc · Leave");
     },
   };
 }

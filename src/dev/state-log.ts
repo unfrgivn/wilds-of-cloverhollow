@@ -67,17 +67,6 @@ export function createStateLogger(world: World): (state: State) => void {
         text: dialogue?.text ?? "",
       })}`);
       previousDialogue = dialogueKey;
-      // After the next paint, log where the box actually landed.
-      if (dialogue !== null) {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          const box = document.querySelector(".sticker-dialogue")?.getBoundingClientRect();
-          if (box === undefined) return;
-          console.log(`[cloverhollow] dialogue-box ${JSON.stringify({
-            x: Math.round(box.x), y: Math.round(box.y),
-            width: Math.round(box.width), height: Math.round(box.height),
-          })}`);
-        }));
-      }
     }
     previous = state;
     previousMoving = state.motion.moving;
@@ -98,16 +87,31 @@ export function logPointers(): void {
   }, { capture: true });
 }
 
-export function logTouchLayout(): void {
-  const names = ["confirm", "cancel", "menu"] as const;
-  const layout = Object.fromEntries(names.map((name) => {
-    const element = document.querySelector(`.touch-${name}`);
-    const rect = element?.getBoundingClientRect();
-    return [name, rect === undefined
-      ? null
-      : { x: rect.x, y: rect.y, width: rect.width, height: rect.height }];
-  }));
-  console.log(`[cloverhollow] layout ${JSON.stringify(layout)}`);
+// What a finger could press right now, by name, for native tests that have no DOM.
+const TOUCH_TARGETS = {
+  prompt: ".sticker-prompt", dialogue: ".sticker-dialogue", choice: ".sticker-choice",
+  journal: ".touch-menu", "journal-close": ".journal-close", stick: ".touch-stick",
+  attack: ".play-pad-button[data-press=attack]", jump: ".play-pad-button[data-press=jump]",
+  reward: ".battle-reward",
+} as const;
+
+/** Logs every visible touch target's rect (CSS px) and the window's size as they change. */
+export function logTouchTargets(): void {
+  let previous = "";
+  window.setInterval(() => {
+    const targets: Record<string, { x: number; y: number; width: number; height: number }> = {};
+    for (const [name, selector] of Object.entries(TOUCH_TARGETS)) {
+      const element = document.querySelector(selector);
+      if (element === null || !element.checkVisibility()) continue;
+      const { x, y, width, height } = element.getBoundingClientRect();
+      targets[name] = { x: Math.round(x), y: Math.round(y),
+        width: Math.round(width), height: Math.round(height) };
+    }
+    const line = JSON.stringify({ width: innerWidth, height: innerHeight, targets });
+    if (line === previous) return;
+    previous = line;
+    console.log(`[cloverhollow] targets ${line}`);
+  }, 200);
 }
 
 // The title's mode and its visible buttons (CSS px), logged after paint
@@ -173,39 +177,19 @@ export function createBattleLogger(): (state: State) => void {
   };
 }
 
-export function createBattleButtonsLogger(
-  uiRoot: HTMLElement,
-): (activeBattle: boolean, state: State) => void {
-  let lastEncoded = "";
-  return (activeBattle, state) => {
-    if (!activeBattle || state.battle?.phase !== "command") return;
-    const rects = [...uiRoot.querySelectorAll<HTMLElement>(".battle-command")].map((item) => {
-      const rect = item.getBoundingClientRect();
-      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-    });
-    const encoded = JSON.stringify(rects);
-    if (encoded !== lastEncoded) {
-      console.log(`[cloverhollow] battle-buttons ${encoded}`);
-      lastEncoded = encoded;
-    }
-  };
-}
-
 export type DevLoggers = {
   afterTick: (state: State) => void;
   logTitle: (mode: string | null) => void;
   logMusic: (soundtrack: SoundtrackState) => void;
   logBattle: (state: State) => void;
-  logBattleButtons: (active: boolean, state: State) => void;
 };
 
-/** Installs all dev/harness console loggers and emits initial layout and state logs. */
+/** Installs all dev/harness console loggers and logs the initial state. */
 export function createDevLoggers(
   world: World,
-  uiRoot: HTMLElement,
   initialState: State,
 ): DevLoggers {
-  logTouchLayout();
+  logTouchTargets();
   logPointers();
   const afterTick = createStateLogger(world);
   afterTick(initialState);
@@ -214,6 +198,5 @@ export function createDevLoggers(
     logTitle: createTitleLogger(),
     logMusic: createMusicLogger(),
     logBattle: createBattleLogger(),
-    logBattleButtons: createBattleButtonsLogger(uiRoot),
   };
 }

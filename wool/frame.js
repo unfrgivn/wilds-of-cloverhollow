@@ -44,11 +44,12 @@ function sunOn({sun, at, indoor, span = indoor ? 11 : 14}) {
 const MOST = 1.6; // drawn pixels to each CSS pixel
 export function createWoolPipeline(renderer, {steady = false} = {}) {
   threadTextures(); renderer.outputColorSpace = T.LinearSRGBColorSpace; const lens = createLens(renderer), size = new T.Vector2(), old = new T.Vector2();
-  let quality = 1, pace = 16, last = 0, checked = 0, good = 0, hairs = 0;
+  let quality = 1, pace = 16, last = 0, checked = 0, good = 0, hairs = 0, late = 0;
   const fit = () => { const pixels = Math.min(devicePixelRatio, MOST) * (quality < .5 ? .72 : quality < .8 ? .86 : 1); if (renderer.getPixelRatio() !== pixels) renderer.setPixelRatio(pixels); };
-  // Fibres go first, then pixels, before the frame rate suffers.
+  // Fibres go first, then pixels, before the frame rate suffers. One long frame is a
+  // hiccup, such as a new area loading; a run of them is a device that needs the help.
   function keepPace() {
-    const t = performance.now(), ms = t - last; last = t; if (steady || document.hidden || ms > 60) return; pace += (ms - pace) * .05; if (t - checked < 1600) return; checked = t;
+    const t = performance.now(), ms = t - last; last = t; late = ms > 60 ? late + 1 : 0; if (steady || document.hidden || late > 0 && late < 8) return; pace += (Math.min(ms, 200) - pace) * .05; if (t - checked < 1600) return; checked = t;
     if (pace > 19.5) { quality = Math.max(.3, quality - .12); good = 0; } else if (pace < 17.2 && quality < 1 && ++good > 5) { quality = Math.min(1, quality + .08); good = 0; } fit();
   }
   return {

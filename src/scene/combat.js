@@ -38,6 +38,15 @@ export const PULSE = Object.freeze({
 
 export const CHARGE = Object.freeze({ passive: 0.085, poseDecay: 5 });
 
+// What moves, songs and snacks can leave behind. `sleepy` and `giddy` last seconds; `bubble`
+// counts rings it will take for Fae; the rest count volleys.
+export const STATUS = Object.freeze({
+  slow: 1.35, giddyNotes: 0.72, giddyStars: 2, softRadius: 0.8, sparkles: 3, hopsPerSparkle: 3,
+});
+const NO_STATUS = Object.freeze({
+  sleepy: 0, giddy: 0, bubble: 0, distracted: 0, tangled: 0, soften: 0,
+});
+
 // How each kind of fizzer throws its pulses. A volley is a list of rings; every
 // ring warns for a full telegraph before it pops. Rings under her are either close
 // enough for one hop or a full hop (.62 s) apart, so all of them can be cleared.
@@ -60,6 +69,10 @@ const PLAIN = Object.freeze({
   secondWind: false, mercy: 0,
   // Hearts a landed Star Chorus gives back.
   comfort: 0,
+  // What the charm pins open a fight with, and what a hop over a ring is worth.
+  bubbled: 0, distracted: 0, hopCalm: 0,
+  // Fae has friends along, so good hops light Together! sparkles.
+  friends: false,
 });
 
 export function createCombat(rules = {}) {
@@ -72,6 +85,12 @@ export function createCombat(rules = {}) {
     pulses: [],
     waiting: [],
     volleys: 0,
+    status: { ...NO_STATUS, bubble: set.bubbled, distracted: set.distracted },
+    sparkle: 0,
+    hops: 0,
+    pending: [],
+    casting: null,
+    rescued: false,
     lastX: null,
     lastZ: null,
     vx: 0,
@@ -105,7 +124,7 @@ export function distanceToRaccoon(x, z) {
 // Flat, JSON-safe view used by the HUD, the FX layer and window.roamStats.
 export function combatView(s) {
   if (!s) {
-    return { attackPose: 0, specialPose: 0, charge: 0, calm: 0, shots: 0, specials: 0, hitsTaken: 0, dodges: 0, pulse: null, pulses: [], hearts: Infinity, heartsMax: Infinity, windy: false };
+    return { attackPose: 0, specialPose: 0, charge: 0, calm: 0, shots: 0, specials: 0, hitsTaken: 0, dodges: 0, pulse: null, pulses: [], hearts: Infinity, heartsMax: Infinity, windy: false, status: { ...NO_STATUS }, sparkle: 0, due: Infinity };
   }
   const pulses = s.pulses.map(p => ({
     id: p.id,
@@ -113,10 +132,10 @@ export function combatView(s) {
     z: p.z,
     radius: p.radius,
     age: p.age,
-    telegraph: s.rules.telegraph,
+    telegraph: warnOf(p, s),
     burst: PULSE.burst,
-    phase: p.age < s.rules.telegraph ? 'telegraph' : 'burst',
-    progress: Math.min(1, p.age / s.rules.telegraph),
+    phase: p.age < warnOf(p, s) ? 'telegraph' : 'burst',
+    progress: Math.min(1, p.age / warnOf(p, s)),
     hit: p.hit,
     resolved: p.resolved,
   }));
@@ -132,6 +151,10 @@ export function combatView(s) {
     hearts: s.hearts,
     heartsMax: s.rules.hearts,
     windy: s.windy,
+    status: { ...s.status },
+    sparkle: s.sparkle,
+    // Seconds until the next volley starts; 0 while rings are on the way.
+    due: s.pulses.length || s.waiting.length ? 0 : s.nextPulse,
     // The ring that will pop next, for anything that only watches one.
     pulse: pulses.find(p => p.phase === 'telegraph') ?? pulses[0] ?? null,
     pulses,
@@ -140,13 +163,18 @@ export function combatView(s) {
 
 // Advance one tick. `player` is {x, y, z}; `input` is {primary, special} where
 // primary is J held and special is K held or edge-pressed (edges are tracked
-// here, so either style works). Returns fresh state, FX events and an outcome.
+// here, so either style works). `song` is what K sings, `together` what it sings
+// when three sparkles are lit, `orders` are effects on their way from a friend,
+// a snack or a helper, and `rescue` is how many hearts a carried tea would give
+// back instead of resting. Returns fresh state, FX events and an outcome.
 export function stepCombat(state, dt, player, input = {}) {
   const s = {
     ...state,
     notes: state.notes.map(n => ({ ...n })),
     pulses: state.pulses.map(p => ({ ...p })),
     waiting: state.waiting.map(w => ({ ...w })),
+    status: { ...state.status },
+    pending: state.pending.map(o => ({ ...o })),
   };
   const events = [];
   if (!s.active) return { state: s, events, outcome: s.outcome };
@@ -158,13 +186,7 @@ export function stepCombat(state, dt, player, input = {}) {
 
   // Drifting past the golden ring ends the song safely; nothing is lost.
   if (distanceToRaccoon(px, pz) > ARENA_RADIUS) {
-    s.active = false;
-    s.outcome = 'withdraw';
-    s.notes = [];
-    s.pulses = []; s.waiting = [];
-    s.castTimer = 0;
-    s.attackPose = 0;
-    s.specialPose = 0;
+    quiet(s, 'withdraw');
     events.push({ type: 'withdraw' });
     return { state: s, events, outcome: 'withdraw' };
   }
@@ -174,7 +196,18 @@ export function stepCombat(state, dt, player, input = {}) {
   // Fae's pace, for rings that land where she is heading.
   if (s.lastX !== null && step > 0) { s.vx = (px - s.lastX) / step; s.vz = (pz - s.lastZ) / step; }
   s.lastX = px; s.lastZ = pz;
-  s.charge = Math.min(MAX_CHARGE, s.charge + CHARGE.passive * step);
+  const giddy = s.status.giddy > 0;
+  s.status.sleepy = Math.max(0, s.status.sleepy - step);
+  s.status.giddy = Math.max(0, s.status.giddy - step);
+  s.charge = Math.min(MAX_CHARGE,
+    s.charge + CHARGE.passive * (giddy ? STATUS.giddyStars : 1) * step);
+  for (const order of input.orders ?? []) s.pending.push({ ...order });
+  for (const order of s.pending) order.delay -= step;
+  for (const order of s.pending.filter(o => o.delay <= 0)) {
+    applyEffect(s, order.effect, events);
+    events.push({ type: 'effect', tag: order.tag, x: px, z: pz });
+  }
+  s.pending = s.pending.filter(o => o.delay > 0);
   s.attackPose = Math.max(0, s.attackPose - CHARGE.poseDecay * step);
   s.fireTimer = Math.max(0, s.fireTimer - step);
 
@@ -194,20 +227,25 @@ export function stepCombat(state, dt, player, input = {}) {
     s.specialPose = Math.max(0, s.specialPose - SPECIAL.poseDecay * step);
   }
   if (castHit) {
-    s.calm = Math.min(s.rules.goal, s.calm + SPECIAL.calm);
+    const { tag, effect } = s.casting;
+    s.casting = null;
     s.charge = Math.min(MAX_CHARGE, s.charge + SPECIAL.charge);
-    s.hearts = Math.min(s.rules.hearts, s.hearts + s.rules.comfort);
-    events.push({ type: 'special-hit', x: RACCOON.x, z: RACCOON.z, amount: SPECIAL.calm, calm: s.calm });
+    applyEffect(s, effect, events);
+    events.push({ type: 'special-hit', tag, x: RACCOON.x, z: RACCOON.z, amount: effect.calm ?? 0, calm: s.calm });
   }
   if (specialPressed && !castHit) {
+    const together = input.together && s.sparkle >= STATUS.sparkles ? input.together : null;
+    const song = input.song ?? { id: 'star-chorus', cost: 1, effect: { calm: SPECIAL.calm, heal: s.rules.comfort } };
     if (s.castTimer > 0) events.push({ type: 'denied', reason: 'busy' });
-    else if (s.charge < 1) events.push({ type: 'denied', reason: 'charge' });
+    else if (!together && s.charge < song.cost) events.push({ type: 'denied', reason: 'charge' });
     else {
-      s.charge -= 1;
+      if (together) s.sparkle = 0; else s.charge -= song.cost;
+      s.casting = together ? { id: 'together', tag: 'together', effect: together }
+        : { id: song.id, tag: song.vfx ?? song.id, effect: song.effect };
       s.specials += 1;
       s.castTimer = SPECIAL.cast;
       s.specialPose = 1;
-      events.push({ type: 'special-start', x: px, z: pz });
+      events.push({ type: 'special-start', id: s.casting.id, tag: s.casting.tag, x: px, z: pz });
     }
   }
 
@@ -223,7 +261,7 @@ export function stepCombat(state, dt, player, input = {}) {
     s.notes.push(note);
     s.shots += 1;
     s.attackPose = 1;
-    s.fireTimer = PRIMARY.interval;
+    s.fireTimer = PRIMARY.interval * (giddy ? STATUS.giddyNotes : 1);
     events.push({ type: 'note', id: note.id, fromX: px, fromZ: pz, x: RACCOON.x, z: RACCOON.z, life: note.life, color: note.color });
   }
 
@@ -240,13 +278,7 @@ export function stepCombat(state, dt, player, input = {}) {
 
   if (s.calm >= s.rules.goal) {
     s.calm = s.rules.goal;
-    s.active = false;
-    s.outcome = 'victory';
-    s.notes = [];
-    s.pulses = []; s.waiting = [];
-    s.castTimer = 0;
-    s.attackPose = 0;
-    s.specialPose = 0;
+    quiet(s, 'victory');
     events.push({
       type: 'victory',
       calm: s.calm,
@@ -265,26 +297,39 @@ export function stepCombat(state, dt, player, input = {}) {
   }
   if (!s.pulses.length && !s.waiting.length) {
     s.nextPulse -= step;
-    if (s.nextPulse <= 0) {
+    if (s.nextPulse <= 0 && s.status.tangled > 0) {
+      s.status.tangled -= 1;
+      s.nextPulse = breath(s);
+      events.push({ type: 'volley-skip', x: RACCOON.x, z: RACCOON.z });
+    } else if (s.nextPulse <= 0) {
       s.volleys += 1;
       const volley = VOLLEYS[s.rules.volley] ?? VOLLEYS.single;
       // The opening volley shows one ring on its own, so the rule is clear before the pattern.
       const rings = s.volleys === 1 ? [VOLLEYS.single[0]] : [...volley];
       if (s.windy) rings.push({ ...VOLLEYS.single[0], wait: rings.at(-1).wait + .75 });
-      s.waiting = rings.map(r => ({ ...r }));
+      // Decided once for the whole volley, so its rings stay a hop apart.
+      const warn = s.rules.telegraph * (s.status.sleepy > 0 ? STATUS.slow : 1);
+      const away = s.status.distracted > 0;
+      if (away) s.status.distracted -= 1;
+      let radius = 1;
+      if (s.status.soften > 0) {
+        s.status.soften -= 1; radius = STATUS.softRadius;
+        if (rings.length > 1) rings.pop();
+      }
+      s.waiting = rings.map(r => ({ ...r, radius: r.radius * radius, warn, away }));
     }
   }
   for (const next of s.waiting) next.wait -= step;
   for (const next of s.waiting.filter(w => w.wait <= 0)) {
-    const at = aimAt(next, px, pz, s);
+    const at = next.away ? elsewhere(next, px, pz, s) : aimAt(next, px, pz, s);
     s.pulseCount += 1;
-    s.pulses.push({ id: s.pulseCount, ...at, radius: next.radius, age: -step, hit: false, resolved: false });
-    events.push({ type: 'pulse-start', id: s.pulseCount, ...at, radius: next.radius, telegraph: s.rules.telegraph });
+    s.pulses.push({ id: s.pulseCount, ...at, radius: next.radius, warn: next.warn, age: -step, hit: false, resolved: false });
+    events.push({ type: 'pulse-start', id: s.pulseCount, ...at, radius: next.radius, telegraph: next.warn });
   }
   s.waiting = s.waiting.filter(w => w.wait > 0);
   for (const pulse of s.pulses) {
     pulse.age += step;
-    if (pulse.resolved || pulse.age + 1e-9 < s.rules.telegraph) continue;
+    if (pulse.resolved || pulse.age + 1e-9 < warnOf(pulse, s)) continue;
     pulse.resolved = true;
     const dx = px - pulse.x, dz = pz - pulse.z;
     const inside = Math.hypot(dx, dz) < pulse.radius, airborne = py > PULSE.jumpClear;
@@ -292,6 +337,15 @@ export function stepCombat(state, dt, player, input = {}) {
       s.dodges += 1;
       s.charge = Math.min(MAX_CHARGE, s.charge + PULSE.dodgeCharge);
       events.push({ type: 'pulse-dodge', id: pulse.id, jump: inside && airborne, x: pulse.x, z: pulse.z });
+      if (inside) {
+        s.calm = Math.min(s.rules.goal, s.calm + s.rules.hopCalm);
+        s.hops += 1;
+        if (s.rules.friends && s.hops % STATUS.hopsPerSparkle === 0) applyEffect(s, { sparkle: 1 }, events);
+      }
+    } else if (s.mercy <= 0 && s.status.bubble > 0) {
+      s.status.bubble -= 1;
+      s.mercy = s.rules.mercy;
+      events.push({ type: 'bubble-pop', x: px, z: pz });
     } else if (s.mercy <= 0) {
       s.hitsTaken += 1;
       s.hearts -= 1;
@@ -304,22 +358,69 @@ export function stepCombat(state, dt, player, input = {}) {
     events.push({ type: 'pulse-burst', id: pulse.id, x: pulse.x, z: pulse.z, radius: pulse.radius, hit: pulse.hit });
   }
   const live = s.pulses.length;
-  s.pulses = s.pulses.filter(p => p.age + 1e-9 < s.rules.telegraph + PULSE.burst);
-  if (live && !s.pulses.length && !s.waiting.length) s.nextPulse = s.rules.gap * (s.windy ? .7 : 1);
+  s.pulses = s.pulses.filter(p => p.age + 1e-9 < warnOf(p, s) + PULSE.burst);
+  if (live && !s.pulses.length && !s.waiting.length) s.nextPulse = breath(s);
 
+  if (s.hearts <= 0 && !s.rescued && input.rescue > 0) {
+    s.rescued = true;
+    s.hearts = Math.min(s.rules.hearts, input.rescue);
+    s.mercy = s.rules.mercy * 2;
+    events.push({ type: 'rescue', x: px, z: pz });
+  }
   if (s.hearts <= 0) {
-    s.active = false;
-    s.outcome = 'defeat';
-    s.notes = [];
-    s.pulses = []; s.waiting = [];
-    s.castTimer = 0;
-    s.attackPose = 0;
-    s.specialPose = 0;
+    quiet(s, 'defeat');
     events.push({ type: 'defeat', calm: s.calm, time: s.time });
     return { state: s, events, outcome: 'defeat' };
   }
 
   return { state: s, events, outcome: null };
+}
+
+const warnOf = (pulse, s) => pulse.warn ?? s.rules.telegraph;
+const breath = s => s.rules.gap * (s.windy ? .7 : 1) * (s.status.sleepy > 0 ? STATUS.slow : 1);
+
+function quiet(s, outcome) {
+  s.active = false;
+  s.outcome = outcome;
+  s.notes = [];
+  s.pulses = []; s.waiting = []; s.pending = [];
+  s.casting = null;
+  s.castTimer = 0;
+  s.attackPose = 0;
+  s.specialPose = 0;
+}
+
+// Everything a friend's move, a song or a snack can do, in one place.
+function applyEffect(s, effect, events) {
+  const before = s.sparkle;
+  s.calm = Math.min(s.rules.goal, s.calm + (effect.calm ?? 0));
+  s.hearts = Math.min(s.rules.hearts, s.hearts + (effect.heal ?? 0));
+  s.charge = Math.min(MAX_CHARGE, s.charge + (effect.stars ?? 0));
+  s.sparkle = Math.min(STATUS.sparkles, s.sparkle + (effect.sparkle ?? 0));
+  if (s.sparkle > before) events.push({ type: 'sparkle', x: RACCOON.x, z: RACCOON.z });
+  for (const key of Object.keys(NO_STATUS)) s.status[key] = Math.max(s.status[key], effect[key] ?? 0);
+  let pop = effect.pop ?? 0;
+  if (!pop) return;
+  // Rings on the ground go first, then ones still in the air.
+  for (const ring of s.pulses.filter(p => !p.resolved)) {
+    if (!pop) break;
+    pop -= 1;
+    s.pulses.splice(s.pulses.indexOf(ring), 1);
+    events.push({ type: 'pulse-pop', x: ring.x, z: ring.z, radius: ring.radius });
+  }
+  s.waiting.splice(0, pop);
+  if (!s.pulses.length && !s.waiting.length) s.nextPulse = breath(s);
+}
+
+// A distracted critter aims as if Fae stood somewhere else, and never at her.
+function elsewhere(next, px, pz, s) {
+  const turn = s.volleys % 2 ? 1.9 : -1.9, dx = px - RACCOON.x, dz = pz - RACCOON.z;
+  const c = Math.cos(turn), n = Math.sin(turn);
+  const at = aimAt(next, RACCOON.x + dx * c - dz * n, RACCOON.z + dx * n + dz * c, { ...s, vx: 0, vz: 0 });
+  const away = Math.hypot(at.x - px, at.z - pz), need = next.radius + 0.4;
+  if (away >= need) return at;
+  const ux = away > 1e-4 ? (at.x - px) / away : 1, uz = away > 1e-4 ? (at.z - pz) / away : 0;
+  return { x: px + ux * need, z: pz + uz * need };
 }
 
 function clampToRing(x, z, limit = ARENA_RADIUS - 0.5) {

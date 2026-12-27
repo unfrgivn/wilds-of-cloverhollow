@@ -43,13 +43,13 @@ export function keyboardFrame(pressed: ReadonlySet<string>): ActionFrame {
 }
 
 /**
- * The keys down for this tick, and the presses left for the next one. A key
+ * The keys or buttons down for this tick, and the presses left for the next one. One
  * pressed again since the last tick still reads as down from before, so it is
  * let up for one tick first; otherwise the second press would be lost.
  */
-export function sampleKeys(
-  held: ReadonlySet<string>, tapped: ReadonlySet<string>, last: ReadonlySet<string>,
-): { down: Set<string>; waiting: Set<string> } {
+export function sampleKeys<K>(
+  held: ReadonlySet<K>, tapped: ReadonlySet<K>, last: ReadonlySet<K>,
+): { down: Set<K>; waiting: Set<K> } {
   const waiting = new Set([...tapped].filter((code) => last.has(code)));
   const down = new Set([...held, ...tapped].filter((code) => !waiting.has(code)));
   return { down, waiting };

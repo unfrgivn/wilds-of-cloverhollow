@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { sampleKeys } from "../../../src/platform/keyboard";
+import { TouchInput } from "../../../src/platform/touch";
 
 const none = new Set<string>();
 
@@ -20,4 +21,14 @@ test("a second press before the next tick is let up first, then counts", () => {
 test("a held key stays down", () => {
   const held = new Set(["ArrowUp"]);
   expect([...sampleKeys(held, none, held).down]).toEqual(["ArrowUp"]);
+});
+
+test("two quick taps of a touch button are two presses", () => {
+  const touch = new TouchInput();
+  touch.tapButton("confirm");
+  expect(touch.sample().confirm).toBe(true);
+  touch.tapButton("confirm");
+  expect(touch.sample().confirm).toBe(false);
+  expect(touch.sample().confirm).toBe(true);
+  expect(touch.sample().confirm).toBe(false);
 });

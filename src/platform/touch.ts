@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { blankInput, type ActionFrame, type Point } from "../core";
+import { sampleKeys } from "./keyboard";
 import { stickVector } from "./stick";
 
 const RADIUS = 56;
@@ -21,7 +22,8 @@ export class TouchInput {
   setTraceElement: (rect: TraceRect | undefined) => void = () => undefined;
   onStickChange: (move: Point) => void = () => undefined;
   private readonly buttons = new Set<Button>();
-  private readonly tapped = new Set<Button>();
+  private tapped = new Set<Button>();
+  private last: ReadonlySet<Button> = new Set();
   private choice: number | undefined;
   private target: number | undefined;
   private stickId: number | undefined;
@@ -43,6 +45,10 @@ export class TouchInput {
   private traceTap: Point | undefined;
 
   frame(): ActionFrame {
+    return this.frameWith(sampleKeys(this.buttons, this.tapped, this.last).down);
+  }
+
+  private frameWith(down: ReadonlySet<Button>): ActionFrame {
     const arrowHeld = this.arrow.x !== 0 || this.arrow.y !== 0;
     const pointerHeld = this.pointerArrow.x !== 0 || this.pointerArrow.y !== 0;
     const arrow = arrowHeld ? this.arrow : pointerHeld ? this.pointerArrow : this.arrowTap;
@@ -50,19 +56,15 @@ export class TouchInput {
       ...blankInput(),
       move: this.stickId === undefined && arrow !== undefined ? arrow : this.move,
       pointer: this.traceId === undefined ? this.traceTap : this.tracePoint,
-      confirm: this.hasButton("confirm"),
-      cancel: this.hasButton("cancel"),
-      menu: this.hasButton("menu"),
-      lantern: this.hasButton("lantern"),
-      flute: this.hasButton("flute"),
-      ...(this.hasButton("lasso") ? { lasso: true } : {}),
+      confirm: down.has("confirm"),
+      cancel: down.has("cancel"),
+      menu: down.has("menu"),
+      lantern: down.has("lantern"),
+      flute: down.has("flute"),
+      ...(down.has("lasso") ? { lasso: true } : {}),
       choose: this.choice,
       ...(this.target === undefined ? {} : { target: this.target }),
     };
-  }
-
-  private hasButton(button: Button): boolean {
-    return this.buttons.has(button) || this.tapped.has(button);
   }
 
   beginStick(event: StickPointer, origin?: Point): Point {
@@ -126,8 +128,10 @@ export class TouchInput {
   }
 
   sample(): ActionFrame {
-    const frame = this.frame();
-    this.tapped.clear();
+    const { down, waiting } = sampleKeys(this.buttons, this.tapped, this.last);
+    const frame = this.frameWith(down);
+    this.tapped = waiting;
+    this.last = down;
     this.arrowTap = undefined;
     this.traceTap = undefined;
     this.choice = undefined;

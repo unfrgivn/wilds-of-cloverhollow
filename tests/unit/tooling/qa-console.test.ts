@@ -141,7 +141,7 @@ describe("QA save library", () => {
       const save = readFileSync(`content/qa/saves/${pack.id}.json`, "utf8");
       expect(parseSave(save, template), `pack ${pack.id} parseable`).not.toBeNull();
     }
-    // Full 24-pack freshness is enforced by `bun run qa:check`; replay one pack here
+    // Full library freshness is enforced by `bun run qa:check`; replay one pack here
     // to verify the parseSave/stableHash contract directly in unit tests.
     const sample = manifest.find((pack) => pack.id === "breakfast");
     if (sample === undefined) throw new Error("breakfast pack missing");

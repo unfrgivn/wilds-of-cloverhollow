@@ -90,6 +90,16 @@
     "hash": "b81f8778"
   },
   {
+    "id": "mill-yard",
+    "label": "The mill yard crate",
+    "note": "Just inside the mill yard with the lasso, the dock crate still off its plate and the bridge gate shut.",
+    "fixture": "new-game",
+    "run": "new-game/east-road.json",
+    "tick": 12389,
+    "interim": false,
+    "hash": "daf33b0d"
+  },
+  {
     "id": "bubblegum-bay",
     "label": "Arriving in Bubblegum Bay",
     "note": "On the road into Bubblegum Bay after Ms. Rowan's clue, ready to explore the coast.",

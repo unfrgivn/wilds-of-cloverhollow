@@ -57,6 +57,10 @@ const specs: PackSpec[] = [
     note: "On the playing field with the squirrel calmed, the stash found, " +
       "and the footbridge down; Ms. Rowan's art room is next.",
     fixture: "new-game", run: "new-game/golden-field.json", kind: "story" },
+  { id: "mill-yard", label: "The mill yard crate",
+    note: "Just inside the mill yard with the lasso, the dock crate still off its plate " +
+      "and the bridge gate shut.",
+    fixture: "new-game", run: "new-game/east-road.json", kind: "story" },
   { id: "bubblegum-bay", label: "Arriving in Bubblegum Bay",
     note: "On the road into Bubblegum Bay after Ms. Rowan's clue, ready to explore the coast.",
     fixture: "new-game", run: "new-game/east-road.json", kind: "story" },
@@ -119,6 +123,7 @@ function beat(id: string, state: State): boolean {
   if (id === "breakfast") return variable("ate_breakfast");
   if (id === "fountain-frog") return state.stickers.includes("fountain-frog");
   if (id === "tree-house") return variable("club_open");
+  if (id === "mill-yard") return state.area === "mill-yard";
   if (id === "bubblegum-bay") return state.area === "bay";
   if (id === "bay-bluebird")
     return variable("sue_joined") && (state.calms.bluebird ?? 0) >= 2;

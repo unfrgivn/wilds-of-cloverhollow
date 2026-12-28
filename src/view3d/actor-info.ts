@@ -1,5 +1,6 @@
 import type { Vector3 } from "three";
 import type { NpcLifeSnapshot, Point, State } from "../core";
+import type { BranchSwing } from "../motion/branch-swing";
 import type { PlaygroundEntityOverrides } from "../motion/playground";
 import type { Ground } from "./step-back";
 
@@ -16,6 +17,8 @@ export type ActorFrame = {
   state: State; previous: State | undefined; alpha: number; player: Point;
   seconds: number; dt: number; reducedMotion: boolean;
   npcLife: NpcLifeSnapshot | null; rides: PlaygroundEntityOverrides | null;
+  /** Everybody on the way over the creek. `player` already follows Fae. */
+  swing: BranchSwing | null;
   hop: { npcId: string; elapsed: number } | null; seated: boolean;
   jump: { y: number; vy: number };
   /** Where the camera hung a moment ago. */

@@ -78,6 +78,7 @@ export function closeDialogue(
       events: [{ type: "open-encore-shrine" }],
     };
   }
+  const { travel } = dialogue;
   const events: Event[] = [];
   if (dialogue.openDecor !== undefined) {
     events.push({ type: "open-decor", room: dialogue.openDecor });
@@ -89,9 +90,10 @@ export function closeDialogue(
     ...opened,
     dialogue: null,
     transition:
-      dialogue.travel === undefined
+      travel === undefined
         ? opened.transition
-        : { target: dialogue.travel, phase: "out", elapsed: 0 },
+        : { target: { area: travel.area, spawn: travel.spawn }, phase: "out", elapsed: 0,
+          ...(travel.by === undefined ? {} : { by: travel.by }) },
   }, events };
 }
 

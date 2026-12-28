@@ -44,6 +44,9 @@ export function overworldCelebrationBurstForTick(
   const prevLasso = previous.puzzleArea?.lasso; const nextLasso = next.puzzleArea?.lasso;
   if (nextLasso !== undefined && nextLasso.tick === 0 &&
       (prevLasso === undefined || prevLasso.tick !== 0)) return "lasso-snap";
+  if (next.dialogue?.rope !== undefined && previous.dialogue?.rope !== next.dialogue.rope) {
+    return "lasso-snap";
+  }
   const sound = next.dialogue?.sound;
   const isFlute = sound === "flute" || (sound !== undefined && sound.startsWith("flute-"));
   const fresh = previous.dialogue === null || previous.ink !== next.ink ||

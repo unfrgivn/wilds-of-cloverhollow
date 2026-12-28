@@ -6,7 +6,7 @@ import { woolOf } from "../wool/frame.js";
 import { scoutScene } from "../wool/sight.js";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import { MILL_SCENES, millWorld, type MillPlace } from "../scene/mill-world.js";
-import type { Area, World } from "../core";
+import type { Area, Point, World } from "../core";
 import type { ActorFrame, ActorLayer } from "./actor-info";
 import { createActorLayer } from "./actors";
 import { createBurstPool, type BurstPool } from "./bursts";
@@ -15,9 +15,15 @@ import { createLanternLight, type LanternLight } from "./lantern-light";
 import { groupAt } from "./parts";
 import { createPuzzleLayer, type PuzzleLayer } from "./puzzle-layer";
 import { buildPlayground } from "./puzzle-parts";
+import { createStoryRope } from "./story-rope";
 import { createStoryProps, type StoryProps } from "./story-props";
 import { wildBuilder } from "./wild-scene";
 import { wildThemeFor } from "./wild-themes";
+
+/** Seconds to keep looking at something once it has stopped. */
+const LINGER = 0.9;
+/** How close, in authored pixels, she comes to something shut before it is shown to her. */
+const NEARBY = 110;
 
 /** One built area with everything that moves in it. */
 export type AreaScene = {
@@ -26,6 +32,8 @@ export type AreaScene = {
   /** A roofed natural space, lit by its own scene rather than by the painted sky. */
   cavern: boolean;
   onStage: (x: number, y: number) => { x: number; z: number };
+  /** What the story has just set moving, while the reader should be looking at it. */
+  watching: () => Point | null;
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
 
@@ -53,8 +61,12 @@ export function createAreaScene(
     return mover === null ? [] : [{ def, mover }];
   });
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
+  const rope = createStoryRope(parent, stage.marks);
+  const turned = new Map<string, boolean>(); const turning = new Set<string>();
+  let watched: Point | null = null; let linger = 0;
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
+    watching: () => watched,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
     update: (frame) => {
       const { state, reducedMotion } = frame;
@@ -62,10 +74,24 @@ export function createAreaScene(
       for (const { gone, held } of stage.loose) {
         held.visible = world.storyVariable(state.ink, gone) !== true;
       }
+      linger = Math.max(0, linger - frame.dt); if (linger === 0) watched = null;
+      for (const { when, turn, watch, near } of stage.turning) {
+        const on = world.storyVariable(state.ink, when) === true;
+        // It moves while somebody is telling of it. A loaded save finds it already there.
+        const news = turned.get(when) === false && state.dialogue !== null;
+        const told = on && (turning.has(when) || news);
+        const moving = turn(on, told && !reducedMotion ? frame.dt : Infinity);
+        if (moving) turning.add(when); else turning.delete(when);
+        turned.set(when, on);
+        const away = Math.hypot(state.player.x - near.x, state.player.y - near.y);
+        const wondering = !on && away < NEARBY;
+        if (moving || wondering) { watched = watch; linger = LINGER; }
+      }
       for (const work of works) {
         work.run(world.storyVariable(state.ink, "mill_wheel_restored") === true);
       }
       puzzles?.update(state, frame.previous, frame.alpha, actors.hand(hand));
+      rope.update(state, actors.hand(hand), frame.dt);
       lantern.update(state, frame.player, reducedMotion);
       for (const { def, mover } of rides) {
         const angle = frame.rides?.moving.get(def.id) ?? 0;

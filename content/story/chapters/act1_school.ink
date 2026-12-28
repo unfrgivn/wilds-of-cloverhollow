@@ -566,11 +566,11 @@ The squirrel hugs an acorn and keeps very, very still. # speaker: Oak Squirrel
 {swung: -> again}
 ~ swung = true
 The old oak's branch reaches right across the creek. # speaker: Fae # cam: 1010, 405 # zoom: 1.07
-Fae twirls Coach Ash's lasso, loops it over the branch, and gives it a good tug. # speaker: Fae # pose: cheer
-Hold on tight... WHEEEE! # speaker: Fae # travel: field.east-bank # pose: cheer
+Fae twirls Coach Ash's lasso, loops it over the branch, and gives it a good tug. # speaker: Fae # pose: cheer # rope: oak-branch
+Hold on tight... WHEEEE! # speaker: Fae # swing: field.east-bank # rope: oak-branch # pose: cheer
 -> DONE
 = again
-Wheee! Fae swings across the creek again. # speaker: Fae # travel: field.east-bank
+Wheee! Fae swings across the creek again. # speaker: Fae # swing: field.east-bank # rope: oak-branch
 -> DONE
 
 === hood_stash ===
@@ -592,9 +592,9 @@ A lever, way up on the old footbridge's post. # speaker: Fae # cam: 1452, 760 # 
 {not has_lasso: It's much too high to reach! # speaker: Fae}
 {not has_lasso: -> DONE}
 Too high to reach... but not for a lasso! # speaker: Fae
-Fae loops the lasso over the lever's handle and pulls with all her might. # speaker: Fae # pose: cheer
+Fae loops the lasso over the lever's handle and pulls with all her might. # speaker: Fae # pose: cheer # rope: lever
 ~ bridge_down = true
-CLUNK! Creeeak... The old footbridge swings down across the creek! # speaker: Fae # pose: cheer
+CLUNK! Creeeak... The old footbridge swings down across the creek! # speaker: Fae # pose: cheer # rope: lever
 Now there's a way back across. Thanks, Coach Ash! # speaker: Fae
 -> DONE
 

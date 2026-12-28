@@ -1710,6 +1710,8 @@ export type State = {
     phase: "out" | "in";
     elapsed: number;
     tone?: "dark";
+    /** Over on the lasso, in plain sight, instead of through a door. */
+    by?: "swing";
   } | null;
   party: PartyMember[];
   xp: number;
@@ -1725,7 +1727,9 @@ export type State = {
     settled?: number;
     ended: boolean;
     sound?: StorySound;
-    travel?: { area: string; spawn: string };
+    travel?: { area: string; spawn: string; by?: "swing" };
+    /** The interactable Fae's lasso is round while this line is up. */
+    rope?: string;
     play?: { game: ArcadeGameId; price: number };
     shrine?: "encore";
     ending?: true;

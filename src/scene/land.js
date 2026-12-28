@@ -15,8 +15,8 @@ export function signedDistance(poly, x, z) { // positive inside
 }
 const roll = (x, z) => 1.15 + .7 * Math.sin(x * .071 + 1.3) * Math.cos(z * .063) + .45 * Math.sin(x * .13 - z * .11 + 2);
 
-// palette: [light, mid, warm, wild]; sea: polygon of {x, z} or null; banks: a stream through grass.
-export function paintedLand(scene, walk, bounds, {palette, sea = null, banks = false, snow = false, hills = true, woods = 'green', tufts = true, seed = 3} = {}) {
+// palette: [light, mid, warm, wild]; sea: polygon of {x, z} or null; banks: a stream through grass; deck: a polygon laid over the water, which no foam pokes through.
+export function paintedLand(scene, walk, bounds, {palette, sea = null, banks = false, deck = null, snow = false, hills = true, woods = 'green', tufts = true, seed = 3} = {}) {
   const pad = 9, box = [bounds.minX ?? bounds.cx - bounds.w / 2, bounds.maxX ?? bounds.cx + bounds.w / 2, bounds.minZ ?? bounds.cz - bounds.d / 2, bounds.maxZ ?? bounds.cz + bounds.d / 2];
   const height = (x, z) => {
     const out = Math.hypot(Math.max(0, Math.abs(x - bounds.cx) - bounds.w / 2), Math.max(0, Math.abs(z - bounds.cz) - bounds.d / 2)); let rise = hills ? smooth(out, 9, 40) : 0;
@@ -43,16 +43,16 @@ export function paintedLand(scene, walk, bounds, {palette, sea = null, banks = f
       const x = between(x0, x1), z = between(z0, z1), tuft = sum(x * 3, z * 3); if (rnd() > .35 + tuft * .9 || bare(x, z)) continue; const y = height(x, z), nx = height(x - e, z) - height(x + e, z), nz = height(x, z - e) - height(x, z + e), m = Math.hypot(nx, 2 * e, nz), k = .85 + .5 * rnd(), warmth = green && rnd() < .05 ? .16 : 0;
       c.copy(shade(x, z)); ground.h.push(x, y, z, nx / m, 2 * e / m, nz / m, c.r * k + warmth * .3, c.g * k + warmth * .2, c.b * k + warmth * .04, rnd(), rnd(), rnd(), rnd(), green ? between(.055, .125) : between(.04, .08), .0085, 1, 1, 1, 1, 0, 0);
     }
-    split(scene, ground, 5); if (sea) water(scene, wet, box, banks);
+    split(scene, ground, 5); if (sea) water(scene, wet, box, banks, deck);
     if (woods) { const spots = []; for (let i = 0; i < 420 && spots.length < 150; i++) { const a = rnd() * Math.PI * 2, d = 13 + rnd() * 40, x = bounds.cx + Math.cos(a) * (bounds.w / 2 + d), z = bounds.cz + Math.sin(a) * (bounds.d / 2 + d); if (z > box[3] + 3 || wet(x, z) > -4 || Math.sin(x * .17 + 2) + Math.cos(z * .15 - x * .06) < -.1) continue; spots.push({x, y: height(x, z) - .1, z, s: 1 + rnd() * .8, yaw: rnd() * 6.3}); } distantWoods(scene, spots, woods); }
   }
   const setPaths = (list, style) => { for (const {pts, width} of list) if (pts.length > 1) routes.push({pts, width}); look = style; };
   return scene.userData.land = {height, setPaths, finish};
 }
 // Water is blue yarn laid side by side, with a cream cord where it meets the shore.
-function water(scene, wet, [x0, x1, z0, z1], banks) {
+function water(scene, wet, [x0, x1, z0, z1], banks, deck) {
   const b = new Batch(), reach = banks ? 12 : 46, cell = banks ? .3 : .7, X0 = x0 - reach, X1 = x1 + reach, Z0 = z0 - reach, Z1 = z1 + reach, cols = Math.ceil((X1 - X0) / cell), rows = Math.ceil((Z1 - Z0) / cell);
   b.add(surface(cols, rows, (a, v, out) => { const x = X0 + (X1 - X0) * a, z = Z1 + (Z0 - Z1) * v, d = wet(x, z); out.set(x, d > -.7 ? -.045 + .035 * Math.sin(z * 2.1 + Math.sin(x * .7)) : -1.6, z); }, (a, v, p) => [p.z / TILE * .7, p.x / TILE * .35]), {kind: 'water', color: (x, _, z) => blend(0x7fcfc8, 0x2f7f9c, smooth(wet(x, z), .2, banks ? 2.5 : 9))});
-  const foam = []; for (let x = X0; x < X1; x += cell) for (let z = Z0; z < Z1; z += cell) if (Math.abs(wet(x, z)) < cell * .55) foam.push([x + between(-.1, .1), z + between(-.1, .1)]);
+  const foam = []; for (let x = X0; x < X1; x += cell) for (let z = Z0; z < Z1; z += cell) if (Math.abs(wet(x, z)) < cell * .55 && !(deck && signedDistance(deck, x, z) > -.3)) foam.push([x + between(-.1, .1), z + between(-.1, .1)]);
   for (const [x, z] of foam) b.add(ball(.24, .055, .13, 8), {color: 0xeaf6f2, kind: 'cotton', at: [x, .005, z], turn: [0, rnd() * 3, 0], hair: 300, len: .06}); b.mesh(scene, {cast: false});
 }

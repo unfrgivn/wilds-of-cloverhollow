@@ -2,6 +2,7 @@
 import type { Object3D, PerspectiveCamera, Scene, Vector3 } from "three";
 import type { Area, Direction } from "../core";
 import type { Marks } from "./marks.js";
+import type { Turning } from "../wool/creek.js";
 import type { Loose } from "../wool/finds.js";
 import type { Solid } from "../wool/sight.js";
 export type Ground = { x: number; z: number };
@@ -16,6 +17,8 @@ export type Stage = {
   marks: Marks;
   /** Finds the story has taken away once their variable is set. */
   loose: readonly Loose[];
+  /** Things that move once the story says so. */
+  turning: readonly Turning[];
   indoor: boolean; school: boolean;
   box: { left: number; right: number; back: number; front: number };
   /** Where the scenery stands, so the camera can look round it. */

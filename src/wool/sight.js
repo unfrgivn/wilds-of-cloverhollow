@@ -18,7 +18,7 @@ const probe = new T.ShaderMaterial({side: T.DoubleSide, blending: T.NoBlending,
 export function scoutScene(renderer, scene, box) {
   const pad = 9, left = box.left - pad, back = box.back - pad, w = Math.min(1024, Math.ceil((box.right + pad - left) / CELL)), h = Math.min(1024, Math.ceil((box.front + pad - back) / CELL)), wide = w * CELL, deep = h * CELL, cx = left + wide / 2, cz = back + deep / 2;
   const target = new T.WebGLRenderTarget(w, h, {minFilter: T.NearestFilter, magFilter: T.NearestFilter}), hidden = [], shadows = renderer.shadowMap.autoUpdate, was = renderer.getRenderTarget(), ink = renderer.getClearColor(new T.Color()), alpha = renderer.getClearAlpha();
-  scene.traverse(o => { if (o.visible && (o.userData.sky || o.userData.hairs || o.isSprite || o.isPoints)) { o.visible = false; hidden.push(o); } });
+  scene.traverse(o => { if (o.visible && (o.userData.sky || o.userData.moves || o.userData.hairs || o.isSprite || o.isPoints)) { o.visible = false; hidden.push(o); } });
   const look = (from, to) => {
     const eye = new T.OrthographicCamera(-wide / 2, wide / 2, deep / 2, -deep / 2, .01, 60), bytes = new Uint8Array(w * h * 4); eye.position.set(cx, from, cz); eye.up.set(0, 0, -1); eye.lookAt(cx, to, cz);
     renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, eye); renderer.readRenderTargetPixels(target, 0, 0, w, h, bytes); return bytes;

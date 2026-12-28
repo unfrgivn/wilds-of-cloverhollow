@@ -75,7 +75,6 @@ const FINDS = {
   playground: {'town-sprout-playground': {make: b => { b.add(ball(.7, .16, .5, 20), {color: 0x8a5a3c, at: [0, .04, 0], ...FUZZ}); b.add(yarn(ringPoints(.72, [0, .06, 0]).map(([x, y, z]) => [x, y, z * .72]), .06, {closed: true}), {color: STONE, kind: 'yarn'}); b.add(yarn([[0, .12, 0], [.02, .5, .02]], .035, {ply: 0}), {color: 0x6f9a4e}); for (const s of [-1, 1]) b.add(leaf(.32, .2), {color: 0x86b552, at: [.02, .48, .02], turn: [-.3, s * 1.57, 0]}); return .85; }}},
   field: {
     stash: {gone: 'stash_found', make: (b, loose) => { tuft(b, -.55, 0, 0x6f9a4e); loose.add(pillow(.72, .82, .42, .2, .07), {color: 0x8a5fc0, at: [0, .42, 0], ...FUZZ}); loose.add(pillow(.5, .34, .16, .08, .03), {color: 0xa98ad8, at: [0, .3, .24], ...FUZZ}); loose.add(yarn([[-.16, .82, 0], [0, 1, 0], [.16, .82, 0]], .04), {color: GOLD, kind: 'yarn'}); return 1.15; }},
-    lever: {make: b => { post(b, 0, 1.35, .13); b.add(pillow(.42, .5, .3, .08), {color: STONE, at: [0, 1.3, .04], ...SHORT}); b.add(yarn([[0, 1.32, .2], [.1, 1.85, .3]], .05), {color: DARK, kind: 'yarn'}); b.add(ball(.15), {color: CORAL, at: [.1, 1.9, .3], ...FUZZ}); return 2.1; }},
   },
   hills: {
     'lookout-cache': {make: b => { b.add(pillow(.8, .46, .52, .08, .02), {color: WOOD, at: [0, .24, 0], ...SHORT}); b.add(pillow(.88, .2, .58, .09, .03), {color: 0xc78a58, at: [0, .52, 0], ...SHORT}); b.add(ball(.08), {color: GOLD, at: [0, .42, .3]}); tuft(b, -.62, .1, 0x7fae58); return .85; }},

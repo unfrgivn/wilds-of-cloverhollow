@@ -212,7 +212,7 @@ export function autosaveNeeded(previous: State, next: State): boolean {
   if (next.cutscene !== undefined) return false;
   return (
     previous.area !== next.area ||
-    previous.transition?.phase === "in" ||
+    previous.transition !== null ||
     (previous.battle !== null && next.battle === null) ||
     (previous.arcade !== null && next.arcade === null) ||
     (previous.dialogue !== null && next.dialogue === null) ||

@@ -110,8 +110,12 @@ export function resolveAct1Objective(
     return goal("bay", [{ kind: "npc", id: "sue" }], "Bubblegum Bay",
       "Meow! Let's follow the east road to Bubblegum Bay and meet Sue!");
   }
-  // 15. Act 1: Art Room / Ms. Rowan
+  // 15. Act 1: The Footbridge Home, then Art Room / Ms. Rowan
   if (isSet("stash_found")) {
+    if (!isSet("bridge_down")) {
+      return goal("field", [{ kind: "interactable", id: "lever" }], "Bridge Lever",
+        "Meow! Let's lasso the footbridge's lever, so we can walk back over the creek!");
+    }
     const anchors: AnchorSpec[] = isSet("art_teacher_out")
       ? [{ kind: "critter", id: "art-teacher" }, { kind: "interactable", id: "art-room" }]
       : [{ kind: "interactable", id: "art-room" }, { kind: "critter", id: "art-teacher" }];
@@ -122,8 +126,16 @@ export function resolveAct1Objective(
   }
   // 16. Act 1: Playing Field Stash
   if (isSet("recess")) {
-    return goal("field", [{ kind: "interactable", id: "stash" }], "Playing Field",
-      "Meow! Let's follow the purple hood onto the school playing field!");
+    if (!calmed("oak-squirrel")) {
+      return goal("field", [{ kind: "critter", id: "oak-squirrel" }], "Fizzy Squirrel",
+        "Meow! Let's calm the fizzy squirrel by the old oak on the playing field!");
+    }
+    if (!isSet("swung")) {
+      return goal("field", [{ kind: "interactable", id: "oak-branch" }], "Swing Over the Creek",
+        "Meow! The bridge is up! Let's swing over the creek from the old oak's branch!");
+    }
+    return goal("field", [{ kind: "interactable", id: "stash" }], "Behind the Stump",
+      "Meow! Let's look behind the old stump for what the purple hood left!");
   }
   // 17. Act 1: Music Room / Flute
   if (isSet("music_time") && !isSet("has_flute")) {

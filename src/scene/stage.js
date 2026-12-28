@@ -12,6 +12,7 @@ import {finishWool, underlay} from '../wool/fleece.js';
 import {findView} from '../wool/sight.js';
 import {collectMarks} from './marks.js';
 import {placeFinds} from '../wool/finds.js';
+import {dressCreek} from '../wool/creek.js';
 import {dressExits} from '../wool/exits.js';
 import {ROOMS} from '../wool/exit-plan.js';
 import {bedroom, kitchen, lie, plaza} from '../wool/sets.js';
@@ -73,10 +74,11 @@ function felted(area, build) {
 export function buildStage(area, build, nameOf = id => id) {
   const {scene, place, marks = collectMarks(scene)} = KNITTED[area.id] ? knit(area) : felted(area, build), plan = planFor(area), box = areaBounds(area);
   const loose = placeFinds(scene, area, stagePoint, marks);
+  const turning = area.id === 'field' ? dressCreek(scene, area, stagePoint, marks) : [];
   dressExits(scene, area, stagePoint, nameOf, marks);
   for (const [id, spot] of collectMarks(scene)) if (id.startsWith('exit:')) marks.set(id, spot);
   gatherLamps(scene);
-  const stage = {scene, place, marks, loose, indoor: INDOOR.has(area.id), school: SCHOOL_SCENES.has(area.id), box: {left: box.minX * plan.x, right: box.maxX * plan.x, back: box.minZ * plan.z, front: box.maxZ * plan.z}, floor: area.id === 'plaza' ? lie : scene.userData.land?.height};
+  const stage = {scene, place, marks, loose, turning, indoor: INDOOR.has(area.id), school: SCHOOL_SCENES.has(area.id), box: {left: box.minX * plan.x, right: box.maxX * plan.x, back: box.minZ * plan.z, front: box.maxZ * plan.z}, floor: area.id === 'plaza' ? lie : scene.userData.land?.height};
   claim(stage); return stage;
 }
 

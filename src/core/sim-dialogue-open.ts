@@ -15,17 +15,22 @@ export const FLUTE_KNOT = "flute";
 
 // A line tagged `travel: <area>.<spawn>` sends Fae there when the
 // conversation closes; the target carries forward through the lines after it.
+// `swing: <area>.<spawn>` does too, but she swings there on the lasso, and
+// `rope: <interactable>` puts her lasso round that thing for its own line.
 export function dialogueState(
   knot: string,
   result: ReturnType<typeof runInk>,
-  carried?: { area: string; spawn: string },
+  carried?: { area: string; spawn: string; by?: "swing" },
   carriedPlay?: { game: ArcadeGameId; price: number },
   carriedPartnerPoint?: Point,
   carriedShrine?: "encore",
   carriedOpenDecor?: "clubhouse" | "bedroom",
   carriedOpenWorkbench?: "garden" | "workbench",
 ): State["dialogue"] {
-  const tag = result.line?.tags.find((item) => item.startsWith("travel:"));
+  const way = result.line?.tags.map((item) => /^(travel|swing):\s*([^.\s]+)\.([^.\s]+)$/
+    .exec(item.trim())).find((item) => item !== null);
+  const rope = result.line?.tags.find((item) => item.startsWith("rope:"))
+    ?.slice("rope:".length).trim();
   const play = result.line?.tags.map((item) =>
     /^play:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(item.trim())).find((item) => item !== null);
   let playValue = carriedPlay;
@@ -52,9 +57,9 @@ export function dialogueState(
   const game = play?.[1];
   if (game !== undefined && isArcadeGameId(game))
     playValue = { game, price: Number(play?.[2]) };
-  const [area, spawn, ...rest] = tag?.slice("travel:".length).trim().split(".") ?? [];
-  const travel = area !== undefined && spawn !== undefined && rest.length === 0
-    ? { area, spawn }
+  const [, manner, area, spawn] = way ?? [];
+  const travel: typeof carried = area !== undefined && spawn !== undefined
+    ? { area, spawn, ...(manner === "swing" ? { by: "swing" } : {}) }
     : carried;
   return {
     knot,
@@ -66,6 +71,7 @@ export function dialogueState(
     ended: result.ended,
     ...(result.line?.sound === undefined ? {} : { sound: result.line.sound }),
     ...(travel === undefined ? {} : { travel }),
+    ...(rope === undefined ? {} : { rope }),
     ...(playValue === undefined ? {} : { play: playValue }),
     ...(shrine === undefined ? {} : { shrine }),
     ...(ending ? { ending: true } : {}),

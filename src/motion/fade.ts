@@ -8,7 +8,7 @@ export function fadeAlpha(
   transition: State["transition"],
   doorFadeTicks: number,
 ): number {
-  if (transition === null) return 0;
+  if (transition === null || transition.by === "swing") return 0;
   if (doorFadeTicks <= 0) return transition.phase === "out" ? 1 : 0;
   if (transition.tone === "dark") {
     const ramp = doorFadeTicks * 0.65;

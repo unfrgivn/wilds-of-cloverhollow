@@ -138,8 +138,11 @@ function resolveStoryGuidance(
     return guide("Act 2", "Follow the east road out of town to Bubblegum Bay and talk to Sue.");
   }
 
-  // 14. Act 1: Art Room / Ms. Rowan
+  // 14. Act 1: The Footbridge Home, then Art Room / Ms. Rowan
   if (isSet("stash_found")) {
+    if (!isSet("bridge_down")) {
+      return guide("Act 1", "Lasso the lever by the raised footbridge to lay it over the creek.");
+    }
     return guide(
       "Act 1",
       isSet("art_teacher_out")
@@ -152,7 +155,11 @@ function resolveStoryGuidance(
   if (isSet("recess")) {
     return guide(
       "Act 1",
-      "Follow the purple hood onto the school playing field and inspect the hidden stash.",
+      !calmed("oak-squirrel")
+        ? "Follow the purple hood onto the playing field and calm the squirrel by the old oak."
+        : !isSet("swung")
+          ? "Look at the old oak's branch to swing over the creek on Coach Ash's lasso."
+          : "Look behind the old stump, across the creek, for what the purple hood left.",
     );
   }
 

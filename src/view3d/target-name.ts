@@ -8,7 +8,7 @@ const NAMES: Readonly<Record<string, string>> = {
   "kite-ribbon-park": "Kite Ribbon", "town-sprout-playground": "Town Sprout",
   pillow_journal: "Journal", cat_bed: "Cat Bed", "milo-hoodie": "Hooded Kid",
   "school-board": "Notice Board", "art-wall": "Art Wall", "song-poster": "Song Poster",
-  "music-window": "Window", "oak-branch": "Oak Branch", stash: "Leafy Nook",
+  "music-window": "Window", "oak-branch": "Oak Branch", stash: "Old Stump",
   lever: "Bridge Lever", "art-room": "Art Room Door", "cafe-pastries": "Pastries",
   "cafe-menu": "Menu", "cafe-window": "Window", "market-produce": "Produce",
   "market-shelves": "Shelves", "market-berries": "Berries", "parlor-gelato": "Gelato",

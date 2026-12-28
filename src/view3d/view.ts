@@ -5,6 +5,7 @@ import type { ArenaView } from "../scene/story-arena.js";
 import type { ActionFrame, Area, NpcLifeSnapshot, Point, State, World } from "../core";
 import { cutsceneView } from "../core";
 import type { RestSpot } from "../core/rest";
+import { branchSwing } from "../motion/branch-swing";
 import { computeCutsceneBurstParticles, computeLetterboxHeight } from "../motion/cutscene";
 import { fadeAlpha } from "../motion/fade";
 import { computeOverworldHealBurst, type HealBurstKind } from "../motion/heal-burst";
@@ -105,13 +106,16 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     scene: AreaScene, state: State, previous: State | undefined, alpha: number, dt: number,
   ): void => {
     const reducedMotion = isReducedMotionActive();
-    const player = previous === undefined
-      ? state.player : interpolatePoint(previous.player, state.player, alpha);
+    const swing = branchSwing(world, state, alpha, reducedMotion);
+    // She lands where the swing left her, not halfway back.
+    const player = swing?.fae ?? (previous === undefined || previous.transition?.by === "swing"
+      ? state.player : interpolatePoint(previous.player, state.player, alpha));
     const resting = activeRest(state);
     npcLife.update(state, reducedMotion);
     const rides = rideMotion.update(scene.area, previous, state, alpha, dt, reducedMotion);
     scene.update({
       state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
+      swing,
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
       seated: resting !== null, jump: jump.height(), lens: camera.position,
@@ -123,14 +127,17 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const vista = resolvePlaygroundVista(state, player, reducedMotion);
     // A roped post is eased halfway into view, so the loop is seen to land.
     const roped = scene.puzzles?.roped() ?? null;
-    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? (roped === null ? player
-      : { x: (player.x + roped.x) / 2, y: (player.y + roped.y) / 2 });
+    const watched = roped ?? scene.watching();
+    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? (watched === null
+      ? player : { x: (player.x + watched.x) / 2, y: (player.y + watched.y) / 2 });
     const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
     pull = {
       x: pull.x + (wanted.x - player.x - pull.x) * blend,
       y: pull.y + (wanted.y - player.y - pull.y) * blend,
     };
-    const wantedZoom = state.cutscene?.camera?.zoom ?? vista?.zoom ?? scenicBenchZoom(
+    const showing = scene.watching() !== null || state.dialogue?.rope !== undefined;
+    const wantedZoom = state.cutscene?.camera?.zoom ?? vista?.zoom ??
+      (swing !== null || showing ? 0.62 : undefined) ?? scenicBenchZoom(
       resting?.spot.id ?? null, resting?.elapsed ?? 0, reducedMotion);
     zoom += (wantedZoom - zoom) * blend; setZoom(zoom);
     const focus = scene.onStage(player.x + pull.x, player.y + pull.y);

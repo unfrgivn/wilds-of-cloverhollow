@@ -53,9 +53,9 @@ export function storyTags(story: Record<string, unknown>): string[] {
   return tags;
 }
 
-// Every tag the story uses, checked (spec 7). `travel: <area>.<spawn>` must
-// name a spawn that exists, `buy:` sells only `snack <price>`, and `prices`
-// are the ticket counter's so a `trade` tag names one of its prizes at price.
+// Every tag the story uses, checked (spec 7). `travel:` and `swing: <area>.<spawn>`
+// must name a spawn that exists, `rope:` an interactable, `buy:` sells only `snack <price>`,
+// and `prices` are the ticket counter's so a `trade` tag names one of its prizes at price.
 export function storyTagErrors(
   tags: string[],
   areas: Record<string, Area>,
@@ -70,12 +70,18 @@ export function storyTagErrors(
     if (tag.startsWith("grade:"))
       return /^(great|good|miss)$/.test(tag.slice("grade:".length).trim())
         ? [] : [`invalid grade tag "${tag}"`];
-    if (tag.startsWith("travel:")) {
-      const [areaId, spawnId, ...extra] = tag.slice("travel:".length).trim().split(".");
+    const [, way] = /^(?:travel|swing):(.*)$/.exec(tag) ?? [];
+    if (way !== undefined) {
+      const [areaId, spawnId, ...extra] = way.trim().split(".");
       const area = areaId === undefined ? undefined : areas[areaId];
       const known = area !== undefined && spawnId !== undefined && extra.length === 0 &&
         area.spawns[spawnId] !== undefined;
       return known ? [] : [`unknown travel target in "${tag}"`];
+    }
+    if (tag.startsWith("rope:")) {
+      const id = tag.slice("rope:".length).trim();
+      return Object.values(areas).some((area) => area.interactables.some((it) => it.id === id))
+        ? [] : [`unknown rope target in "${tag}"`];
     }
     if (tag.startsWith("buy:"))
       return /^buy:\s*snack\s+\d+$/.test(tag) ? [] : [`invalid buy tag "${tag}"`];

@@ -17,6 +17,7 @@ import {paintedBush, paintedPalm, sprigs} from './foliage.js';
 import {part, stand} from './clay.js';
 import {mark} from './marks.js';
 import {exitPlan} from '../wool/exit-plan.js';
+import {CREEK, DECK} from '../wool/creek.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -173,7 +174,7 @@ function groundPaint(scene, model, spec = {}) {
       const count = spec.speckCount ?? 160;
       for (let i = 0; i < count; i++) {
         const x = minX + r() * w, z = minZ + r() * d;
-        if (!insidePoly(model.walkPoly, x, z)) continue;
+        if (!insidePoly(model.walkPoly, x, z) || model.wet && insidePoly(model.wet, x, z)) continue;
         const col = specks[Math.floor(r() * specks.length)];
         const size = spec.speckSize ?? .07;
         if (r() < .45) {
@@ -1004,16 +1005,13 @@ function playgroundWorld(scene, area) {
 
 function fieldWorld(scene, area) {
   const theme = themeFor('field');
-  const base = buildRoom(scene, area, {walls: false, theme});
+  const stream = CREEK.map(([x, y]) => at(x, y)), line = pts => pts.map(([x, y]) => { const p = at(x, y); return [p.x, p.z]; });
+  const base = buildRoom(scene, area, {walls: false, theme, sea: stream, banks: true, deck: DECK.map(([x, y]) => at(x, y))});
   const npc = placeNpcs(scene, area);
   const {bounds} = base;
-  const model = modelFor(area);
+  const model = modelFor(area); model.solid.push(stream); model.wet = stream;
   const seed = 43;
   const cx = bounds.minX + bounds.w * .45, cz = bounds.minZ + bounds.d * .48;
-  const crossing = (area.crossings ?? [])[0];
-  const crossPts = crossing ? crossing.polygon.map(([x, y]) => at(x, y)) : null;
-  const bridgeFp = model.props.find(e => e.pid === 'bridge')?.fp;
-  const bridgeLine = bridgeFp ? axisLine(bridgeFp) : null;
   groundPaint(scene, model, {
     seed, style: 'grass', width: 1.35,
     path: {edge: '#93b267', fill: '#c9dd96', center: '#e0edb2'},
@@ -1022,10 +1020,10 @@ function fieldWorld(scene, area) {
       // Chalk field markings.
       const chalk = '#fff9e6';
       g.save(); g.globalAlpha = .8; g.strokeStyle = chalk; g.lineWidth = .085; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(-19.5, -2.4); g.lineTo(14.6, -2.4); g.stroke();
-      g.beginPath(); g.moveTo(-19.5, 5.2); g.lineTo(14.6, 5.2); g.stroke();
+      g.beginPath(); g.moveTo(-19.5, -2.4); g.lineTo(4.4, -2.4); g.stroke();
+      g.beginPath(); g.moveTo(-19.5, 5.2); g.lineTo(4.4, 5.2); g.stroke();
       g.beginPath(); g.moveTo(-19.5, -2.4); g.lineTo(-19.5, 5.2); g.stroke();
-      g.beginPath(); g.moveTo(14.6, -2.4); g.lineTo(14.6, 5.2); g.stroke();
+      g.beginPath(); g.moveTo(4.4, -2.4); g.lineTo(4.4, 5.2); g.stroke();
       g.beginPath(); g.arc(cx, cz + 1.4, 3.4, 0, tau); g.stroke();
       g.beginPath(); g.moveTo(cx, -1.3); g.lineTo(cx, 4.1); g.stroke();
       g.beginPath(); g.arc(-14.8, 1.8, 3.2, -1.2, 1.2); g.stroke();
@@ -1035,42 +1033,14 @@ function fieldWorld(scene, area) {
       for (let i = 0; i < 6; i++) {
         dab(-16 + (i % 2 ? .28 : -.28), -5.8 + i * .55, .28, .3, 0, i % 2 ? '#f6abc0' : '#f9d98d', .78);
       }
-      // Winding creek painted flat under the bridge, with foam and flat stones.
-      if (crossPts) {
-        const line = bridgeLine || {mx: 11, mz: 7, ux: .5, uz: .85};
-        const wx = line.mx, wz = line.mz;
-        const streamPts = [
-          [wx - line.uz * 8.5, wz - line.ux * 8.5], [wx - line.uz * 4.2 + .8, wz - line.ux * 4.2 + .4],
-          [wx - line.uz * .2, wz - line.ux * .2], [wx + line.uz * .1, wz + line.ux * .1],
-          [wx + line.uz * 4.6 + .6, wz + line.ux * 4.6 - .4], [wx + line.uz * 8.6, wz + line.ux * 8.6],
-        ];
-        stroke(streamPts, 2.2, '#79c3cc', .85);
-        stroke(streamPts, 1.75, '#95d9df', .95);
-        stroke(streamPts, .55, '#d9f7f5', .55);
-        for (let i = 0; i < 26; i++) {
-          const t = r();
-          const seg = Math.min(streamPts.length - 2, Math.floor(t * (streamPts.length - 1)));
-          const u = t * (streamPts.length - 1) - seg;
-          const ax = streamPts[seg][0], az = streamPts[seg][1], bx = streamPts[seg + 1][0], bz = streamPts[seg + 1][1];
-          const x = ax + (bx - ax) * u, z = az + (bz - az) * u;
-          const side = (r() - .5) * 1.8;
-          if (i % 3 === 0) dab(x + side, z + side * .4, .2, .13, r(), '#b8c5c0', .75);
-          else dab(x + side * .5, z, .35, .05, r() * tau, '#e8fbf8', .6);
-        }
-      } else {
-        // A small pond corner so the layout still reads as a playing field.
-        dab(11.2, 7.7, 3.2, 2.4, .3, '#8fd3d8', .85);
-        dab(11.2, 7.7, 2.4, 1.8, .3, '#a7e1e3', .8);
-      }
     },
     routes: [
-      [[-7.1, -6.9], [-5.2, -4.4], [-2.6, -1.8], [1.0, .4], [5.4, -2.0], [10.2, -5.4], [12.0, -7.8]],
-      [[16.2, 8.5], [13.4, 6.2], [10.5, 6.4], [4.8, 3.2], [1.0, .4]],
-      [[12.0, -7.8], [14.2, -8.2], [15.5, -8.3]],
+      line([[615, 365], [687, 460], [786, 559], [923, 642], [1010, 748], [1092, 826]]),
+      line([[687, 460], [824, 399], [985, 410]]),
       [[-5.2, -4.4], [-10.5, -5.2], [-15.4, -6.0]],
-      [[1.0, .4], [-2.4, 4.2], [-6.2, 7.8], [-9.2, 9.8]],
-      [[1.0, .4], [6.2, 4.2], [10.6, 7.0], [11.28, 7.72]],
-      [[-5.2, -4.4], [-1.6, -6.0], [3.3, -5.8]],
+      line([[923, 642], [794, 787], [649, 923], [535, 999]]),
+      line([[1352, 927], [1450, 940], [1590, 955]]),
+      line([[1450, 940], [1476, 840], [1462, 720], [1474, 600], [1500, 500], [1440, 390], [1390, 330], [1475, 318]]),
     ],
   });
   // Field landmarks from the real prop footprints.
@@ -1132,12 +1102,11 @@ function fieldWorld(scene, area) {
         const px = (Math.min(...poly.map(p => p.x)) + Math.max(...poly.map(p => p.x))) / 2;
         const pz = (Math.min(...poly.map(p => p.z)) + Math.max(...poly.map(p => p.z))) / 2;
         soft(scene, 0xc9b8a2, px, .18, pz, .68, .36, .68, .14, 0, false);
-        soft(scene, 0x9e7453, px, 1.34, pz, .2, 2.2, .2, .06);
-        soft(scene, 0xf2e2c2, px, 2.5, pz, .34, .12, .34, .05, 0, false);
-        ball(scene, 0xffe2a2, px, 2.7, pz, .16, .2, .16, false);
+        // Kept low, so they never stand between the camera and the bridge.
+        soft(scene, 0x9e7453, px, .74, pz, .2, 1, .2, .06);
+        soft(scene, 0xf2e2c2, px, 1.28, pz, .34, .12, .34, .05, 0, false);
+        ball(scene, 0xffe2a2, px, 1.46, pz, .16, .2, .16, false);
       }
-    } else if (id === 'bridge') {
-      plankBridge(scene, fp, 0xa87954, 0xc99a6a);
     } else if (id.includes('bush')) {
       bushRun(scene, fp, false, seed + hash(e.pid) % 6, {spacing: 1.0, min: .82, vary: .22, pink: true});
     } else if (id.includes('boulder')) {
@@ -1157,7 +1126,7 @@ function fieldWorld(scene, area) {
   }
   const fs = findOutside(model, cx + 1, bounds.minZ + .4, 0, -1, 1.25, .8);
   if (fs) postedSign(scene, 'Playing Field', fs.x, 1.34, fs.z, 0, {w: 2.2, h: .64, bg: '#6f9b6b', ink: '#35534e'});
-  for (const [lx, lz, dx, dz] of [[-14, -5.2, 0, -1], [-4, 10.2, 0, 1], [8, 10.8, 0, 1], [-18, 3.2, -1, 0]]) {
+  for (const [lx, lz, dx, dz] of [[-14, -5.2, 0, -1], [-4, 10.2, 0, 1], [-18, 3.2, -1, 0]]) {
     const p = findOutside(model, lx, lz, dx, dz, 1.2, .36);
     if (p) lampPost(scene, p.x, p.z, 2.75);
   }
@@ -1169,27 +1138,6 @@ function fieldWorld(scene, area) {
   northBelt(scene, model, {seed: 21, pinkEvery: 4});
   warmLight(scene, 3, 2.4, {intensity: 2.2, distance: 22, y: 3.4});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
-}
-function plankBridge(scene, fp, wood = 0xa87954, light = 0xc99a6a) {
-  const line = axisLine(fp);
-  const len = Math.max(2.2, line.len), w = Math.max(1.5, Math.min(fp.w, fp.d) * .62);
-  soft(scene, 0x8f664a, line.mx, .14, line.mz, w + .25, .2, len + .2, .06, line.ryZ, false);
-  const n = Math.max(4, Math.round(len / .42));
-  for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n - .5;
-    const px = line.mx + line.ux * t * len, pz = line.mz + line.uz * t * len;
-    soft(scene, i % 2 ? wood : light, px, .25, pz, w, .14, len / n - .04, .035, i % 3 ? line.ryZ : line.ryZ + .03, true);
-  }
-  for (const side of [-1, 1]) {
-    for (const end of [-1, 1]) {
-      const px = line.mx + line.ux * end * len * .42 - line.uz * side * (w / 2 - .12);
-      const pz = line.mz + line.uz * end * len * .42 + line.ux * side * (w / 2 - .12);
-      rod(scene, 0x8f664a, px, .78, pz, .075, 1.18, .09);
-      ball(scene, 0xf2e2c2, px, 1.42, pz, .11, .1, .11, false);
-    }
-    soft(scene, 0x9a6f4d, line.mx - line.uz * side * (w / 2 - .12), .95, line.mz + line.ux * side * (w / 2 - .12), .075, .075, len * .84, .03, line.ryZ, false);
-  }
-  flatGlow(scene, line.mx, line.mz, w * .8, len * .45, 0xffe0a0, .08, .27);
 }
 
 function hillsWorld(scene, area) {

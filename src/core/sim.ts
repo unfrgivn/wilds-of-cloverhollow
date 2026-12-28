@@ -37,6 +37,8 @@ export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, ba
   respawnAtSafeSpot, revealCharacters, rollWild, stableHash, startBattle, startDialogue,
   startFormationBattle, stepBattle, stepParty, stepWild, syncParty, targetInteractable,
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
+/** How long a swing on the lasso lasts, from the push off to the landing. */
+export const SWING_TICKS = 54;
 export type StepOptions = { gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
   weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean; settleChoices?: boolean };
 function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: boolean,
@@ -118,7 +120,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     party: restingParty(state.party) }, events: [] };
   if (state.transition !== null) {
     const transition = state.transition, elapsed = transition.elapsed + 1,
-      held = moveDirection(input.move), limit = world.tunables.doorFadeTicks;
+      held = moveDirection(input.move),
+      limit = transition.by === "swing" ? SWING_TICKS : world.tunables.doorFadeTicks;
     if (transition.phase === "out" && elapsed >= limit) {
       const targetArea = world.areas[transition.target.area];
       if (targetArea === undefined) throw new Error("Unknown transition area");
@@ -128,7 +131,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
         ...state, tick: state.tick + 1, area: targetArea.id,
         player: { x: spawn.x, y: spawn.y }, facing: spawn.facing,
         previousInput: { ...input }, motion: { ...state.motion, moving: false },
-        transition: { target: transition.target, phase: "in", elapsed: 0,
+        transition: transition.by === "swing" ? null : {
+          target: transition.target, phase: "in", elapsed: 0,
           ...(transition.tone === undefined ? {} : { tone: transition.tone }) },
         party: spawnParty(
           world, state.ink, targetArea, spawn, state.party.map((m) => m.id), state.party),

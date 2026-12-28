@@ -21232,3 +21232,18 @@ Follow-up pass, after review of the sheets:
   builds for checks. Early critters can be won without dodging; bosses can still be lost.
 - Evidence: `arena-turns.test.ts` (every critter, four ways), `arena.spec.ts`,
   `arena-moves.spec.ts`, `touch-play.spec.ts`, `art/review/turn-fight-touch.jpg`.
+
+## Milestone 689: Over the Creek and Back **Status:** ✅ Completed (2026-12-27)
+- The owner could not cross the playing field's footbridge, which was drawn along the creek and
+  always looked finished. They missed the stash, were teleported by the oak's swing, saw nothing
+  move when they roped the lever, and could not tell the stump's bank from the oak's.
+- The creek is now real water traced from the collision map, the whole height of the field.
+- The bridge spans it from a landing on the near bank. It stands raised until the lever is
+  roped, then the handle throws and the deck falls. The camera looks at it while it does, and
+  when Fae walks up to the raised bridge. The lever is over her head, as the story says.
+- The oak's branch reaches over the water, and Fae swings from it with her friends behind
+  (`swing:` and `rope:` line tags, spec section 7). Reduced motion keeps the swing low and level.
+- The guide and journal go squirrel, swing, stump, lever, then Ms. Rowan.
+- Assumptions: the puzzle's order is unchanged; a loaded save finds the bridge already down.
+- Evidence: `branch-swing.test.ts`, `field.spec.ts`, `golden-field.json` (unchanged),
+  `art/review/creek-crossing.jpg`.

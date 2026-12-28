@@ -17,14 +17,23 @@ import { cheatOut, createChatRoom, type Ground } from "./step-back";
 import { companionOf } from "./companions";
 import type { PlaygroundActorOverride } from "../motion/playground";
 import { poseOf } from "./pose";
+import type { SwingSpot } from "../motion/branch-swing";
 
 type Spot = {
   point: Point; facing: Direction; lift?: number; tilt?: number; jump?: ActorFrame["jump"];
   toss?: { x: number; z: number };
+  /** Carried, not walking: no stride, and no turning the way they go. */
+  carried?: boolean;
 };
 
 /** How far apart friends stand indoors, in metres. */
 const ELBOW_ROOM = 0.95;
+
+/** On the rope she faces the reader, one hand up. */
+const aloft = (at: SwingSpot): Spot => ({
+  point: at, facing: "down", lift: at.lift * PLAZA_SCALE, tilt: at.lean, carried: true,
+  toss: { x: -2.7, z: 1.05 },
+});
 
 /** Fae, her party, townsfolk, field critters and cutscene guests on one stage. */
 export function createActorLayer(
@@ -69,7 +78,7 @@ export function createActorLayer(
   ): void => {
     const { x, z } = settle(onStage(spot.point.x, spot.point.y)); const { pos, root } = who;
     // A door, a ride or a loaded save places people; it does not make them sprint there.
-    const jumped = fresh || Math.hypot(x - pos.x, z - pos.z) > 1.6;
+    const jumped = fresh || spot.carried === true || Math.hypot(x - pos.x, z - pos.z) > 1.6;
     const dx = jumped ? 0 : x - pos.x; const dz = jumped ? 0 : z - pos.z;
     const { y, vy } = spot.jump ?? { y: 0, vy: 0 };
     const lift = (spot.lift ?? 0) / PLAZA_SCALE + y;
@@ -120,6 +129,11 @@ export function createActorLayer(
       }
       const last = previous?.party[index];
       const walked = last?.id === member.id ? interpolatePoint(last, member, alpha) : member;
+      const flying = frame.swing?.party.get(member.id);
+      if (flying !== undefined) {
+        move(who, aloft(flying), frame, fresh); placed.push(who);
+        return { id: member.id, x: who.pos.x, z: who.pos.z };
+      }
       const ride = rides?.party.get(member.id);
       if (ride !== undefined && mount(who, ride, frame, fresh)) {
         return { id: member.id, x: who.pos.x, z: who.pos.z };
@@ -235,8 +249,9 @@ export function createActorLayer(
       const spot = posed("fae", {
         point: ride ?? frame.player, facing: ride?.facing ?? state.facing, lift: ride?.lift ?? 0,
       }, state, reducedMotion);
-      const roping = state.puzzleArea?.lasso !== undefined;
-      if (ride === undefined || !mount(fae, ride, frame, !faeSettled)) move(fae, {
+      const roping = state.puzzleArea?.lasso !== undefined || state.dialogue?.rope !== undefined;
+      if (frame.swing !== null) move(fae, aloft(frame.swing.fae), frame, !faeSettled);
+      else if (ride === undefined || !mount(fae, ride, frame, !faeSettled)) move(fae, {
         ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}),
         ...(roping ? { toss: { x: -1.45, z: 0.5 } } : {}),
       }, frame, !faeSettled, chatRoom(state, frame.dt, !faeSettled));

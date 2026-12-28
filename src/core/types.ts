@@ -1730,6 +1730,8 @@ export type State = {
     travel?: { area: string; spawn: string; by?: "swing" };
     /** The interactable Fae's lasso is round while this line is up. */
     rope?: string;
+    /** The spot the camera turns to while this line is up. */
+    look?: Point;
     play?: { game: ArcadeGameId; price: number };
     shrine?: "encore";
     ending?: true;

@@ -88,6 +88,7 @@ declare module "three" {
   export class InstancedMesh<M extends Material = Material> extends Mesh<M> {
     constructor(geometry: BufferGeometry, material: M, count: number);
     count: number;
+    instanceMatrix: { needsUpdate: boolean };
     setMatrixAt(index: number, matrix: Matrix4): void;
     setColorAt(index: number, color: Color): void;
   }

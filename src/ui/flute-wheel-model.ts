@@ -1,4 +1,6 @@
-import type { Direction, State, World } from "../core";
+import {
+  isPuzzleSolved, type Direction, type ResonanceBellStyle, type State, type World,
+} from "../core";
 import type { PortraitExpression } from "./portraits";
 
 export type FluteWheelView = {
@@ -10,6 +12,9 @@ export type FluteWheelView = {
   status: "listening" | "matched" | "wrong";
   lastNote: Direction | null;
   noteSeq: number;
+  style: ResonanceBellStyle;
+  /** The melody is not known yet, so the clue shows question marks. */
+  hidden: boolean;
 };
 
 export type FluteWheelShortcutAction = { kind: "note"; index: number } | { kind: "close" };
@@ -46,11 +51,16 @@ export function fluteNoteGlyph(note: Direction): string {
 
 /** Formats the polite live VoiceOver & visible status line for the Harmony Flute Wheel. */
 export function fluteWheelStatusText(
-  view: Pick<FluteWheelView, "sequence" | "entered" | "status" | "lastNote">,
+  view: Pick<FluteWheelView, "sequence" | "entered" | "status" | "lastNote"> &
+    Partial<Pick<FluteWheelView, "style" | "hidden">>,
 ): string {
-  if (view.status === "matched") return "♪ Harmony matched! The shrine awakens!";
+  if (view.status === "matched") {
+    return view.style === "shrine"
+      ? "♪ Harmony matched! The shrine awakens!" : "♪ Harmony matched! That's the song!";
+  }
   if (view.status === "wrong") return "Oops — try that melody again!";
   if (view.entered.length === 0) {
+    if (view.hidden === true) return "Find the song first";
     return `Play the ${Math.max(1, view.sequence.length)}-note melody`;
   }
   const lastNote = view.lastNote ?? view.entered[view.entered.length - 1] ?? "up";
@@ -91,6 +101,8 @@ const HIDDEN_VIEW: FluteWheelView = {
   status: "listening",
   lastNote: null,
   noteSeq: 0,
+  style: "bell",
+  hidden: false,
 };
 
 /** Pure projection from world + state into the Harmony Flute Wheel overlay model. */
@@ -106,8 +118,11 @@ export function buildFluteWheelView(world: World, state: State): FluteWheelView 
   if (wheel === undefined || !overworldVisible) return HIDDEN_VIEW;
   const bell = world.areas[state.area]?.puzzles?.bells?.find((item) => item.id === wheel.bellId);
   const sequence = bell?.sequence ?? [];
-  const hintLabel =
-    bell?.hintLabel ?? sequence.map((note) => NOTE_NAMES[note]).join(" · ");
+  // A lucky guess still counts, and shows what was played.
+  const hidden = bell?.clueFrom !== undefined && wheel.status !== "matched" &&
+    !isPuzzleSolved(world, state, bell.clueFrom);
+  const hintLabel = hidden ? "Melody clue not found yet"
+    : bell?.hintLabel ?? sequence.map((note) => NOTE_NAMES[note]).join(" · ");
   return {
     visible: true,
     bellId: wheel.bellId,
@@ -117,5 +132,7 @@ export function buildFluteWheelView(world: World, state: State): FluteWheelView 
     status: wheel.status,
     lastNote: wheel.lastNote ?? null,
     noteSeq: wheel.noteSeq,
+    style: bell?.style ?? "bell",
+    hidden,
   };
 }

@@ -314,6 +314,7 @@ VAR dream_stag_blessing = false
 // Act 1 Expansion: School Craft & Supply Cellar, Old Greenhouse, & Old Cloverhollow Mill.
 VAR basement_valve_closed = false
 VAR greenhouse_sun_solved = false
+VAR greenhouse_honey = false
 VAR mill_gears_solved = false
 VAR mill_wheel_restored = false
 VAR mill_bell_keepsake = false

@@ -111,7 +111,15 @@ export function parsePushables(value: unknown, file: string): PushableDef[] | un
     const radius = optionalPositive(item, "radius", file, `${label}.radius`);
     const slides = optionalBoolean(item, "slides", file, `${label}.slides`);
     const lassoable = optionalBoolean(item, "lassoable", file, `${label}.lassoable`);
+    const rest = item.settled;
+    field(rest === undefined || record(rest), file, `${label}.settled`);
+    const settled = rest === undefined ? undefined : {
+      after: nonEmptyString(rest, "after", file, `${label}.settled.after`),
+      x: number(rest, "x", file, `${label}.settled.x`),
+      y: number(rest, "y", file, `${label}.settled.y`),
+    };
     return {
+      ...(settled === undefined ? {} : { settled }),
       id,
       kind: item.kind,
       x,
@@ -196,7 +204,13 @@ export function parseMirrors(value: unknown, file: string): PrismMirrorDef[] | u
     const x = number(item, "x", file, `${label}.x`);
     const y = number(item, "y", file, `${label}.y`);
     field(isPrismOrientation(item.orientation), file, `${label}.orientation`);
-    return { id, x, y, orientation: item.orientation };
+    const rest = item.settled;
+    if (rest === undefined) return { id, x, y, orientation: item.orientation };
+    field(record(rest), file, `${label}.settled`);
+    const after = nonEmptyString(rest, "after", file, `${label}.settled.after`);
+    field(isPrismOrientation(rest.orientation), file, `${label}.settled.orientation`);
+    const settled = { after, orientation: rest.orientation };
+    return { id, x, y, orientation: item.orientation, settled };
   });
 }
 

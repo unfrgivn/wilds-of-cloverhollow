@@ -1,4 +1,4 @@
-import type { ActionFrame, Event, State, World } from "./types";
+import type { ActionFrame, Area, Event, State, World } from "./types";
 import { badgeModifiers, hasEquippedBadge } from "./badges"; import { findRestSpot } from "./rest";
 import { applyItemTags, purchaseSnack } from "./battle-assists";
 import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
@@ -22,8 +22,8 @@ import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
   cutsceneView, findTriggeredCutscene, isCutsceneSeen, startCutscene, stepCutscene } from
   "./cutscene"; import { clearPlaygroundState, resolvePlaygroundStoryTrigger,
   stepPlaygroundActivity, tryPlaygroundConfirm, trySeesawAutoBoard } from "./playground";
-import { clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
-  tryPuzzleConfirm } from "./puzzles"; import { steerPush } from "./puzzles-push";
+import { clearPuzzleArea, resolveOverworldMove, shutIn, stepPuzzleIntercept, stepPuzzles,
+  triggerLasso, tryPuzzleConfirm } from "./puzzles"; import { steerPush } from "./puzzles-push";
 import { FLUTE_KNOT, afterArrival, dialogueState,
   dialogueStep, openTalk, openTalkForCutscene, respawnAtSafeSpot, startDialogue } from
   "./sim-dialogue"; import { blankInput, createState, levelUpEvents, moveDirection, npcFacing,
@@ -40,6 +40,15 @@ export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, ba
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
 /** How long a swing on the lasso lasts, from the push off to the landing. */
 export const SWING_TICKS = 54;
+/** Puts Fae and her friends back at the door of the area they are in. */
+function respawnInside(world: World, state: State, area: Area, input: ActionFrame): State {
+  const [spawnId, spawn] = Object.entries(area.spawns)[0] ?? [];
+  if (spawnId === undefined || spawn === undefined) return state;
+  return { ...state, tick: state.tick + 1, previousInput: { ...input },
+    player: { x: spawn.x, y: spawn.y }, facing: spawn.facing,
+    motion: { ...state.motion, moving: false },
+    party: spawnParty(world, state.ink, area, spawn, state.party.map((m) => m.id), state.party) };
+}
 export type StepOptions = { gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
   weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean; settleChoices?: boolean };
 function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: boolean,
@@ -85,6 +94,16 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
       return { state: hit === undefined ? stepped : openTalk(world, hit.state, input, hit.knot),
         events: [] };
     }
+  }
+  const pending = state.puzzleArea?.pendingKnot;
+  if (pending !== undefined && state.puzzleArea?.fluteWheel === undefined &&
+      state.transition === null) {
+    const { pendingKnot: _opened, ...puzzleArea } = state.puzzleArea ?? {};
+    return { state: openTalk(world, { ...state, puzzleArea }, input, pending), events: [] };
+  }
+  // Only an old save can be on the wrong side of a gate.
+  if (state.transition === null && shutIn(world, state, area)) {
+    return { state: respawnInside(world, state, area, input), events: [] };
   }
   const activePuzzleLock = state.puzzleArea?.fluteWheel !== undefined ||
     state.puzzleArea?.lasso?.kind === "swing";

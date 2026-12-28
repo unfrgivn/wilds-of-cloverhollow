@@ -3,12 +3,14 @@ import {
   swingJib,
 } from "../scene/contraptions.js";
 import { buildSandbox, buildSeesaw, buildSlide, buildSwing } from "../scene/rides.js";
-import type { Group, Object3D } from "three";
+import {
+  Color, InstancedMesh, MeshLambertMaterial, Object3D, type Group,
+} from "three";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import type {
   GrapplePostDef, PressurePlateDef, PushableDef, ResonanceBellDef, VineBridgeDef,
 } from "../core";
-import { groupAt, paint, part } from "./parts";
+import { groupAt, paint, part, shapeOf } from "./parts";
 
 const WOOD = "#a87c57"; const DARK_WOOD = "#7d5a43"; const STONE = "#b5b0b8";
 /** The colour each friend answers to on a co-op plate. */
@@ -91,24 +93,86 @@ export function buildGrapple(at: Object3D, def: GrapplePostDef): Grapple {
   } };
 }
 
+/** `open` runs from 0, shut, to 1, gone. */
+export type Gate = { set: (open: number) => void };
 /** A closed gate fills its whole solid strip, so what looks shut is shut. */
 export function buildGate(
   at: Object3D, def: VineBridgeDef, wide: number, deep: number,
-): Object3D {
+): Gate {
   const gate = groupAt(at, 0, 0); const across = wide >= deep; const long = across ? wide : deep;
   if (def.style === "barrier") {
-    gate.rotation.y = across ? 0 : Math.PI / 2; barrierClay(gate, long); return gate;
+    gate.rotation.y = across ? 0 : Math.PI / 2; barrierClay(gate, long);
+    return { set: (open) => {
+      gate.visible = open < 1; gate.position.y = -open * 1.2;
+    } };
   }
-  const count = Math.max(2, Math.round(long / 0.5));
+  return buildVines(gate, wide, deep);
+}
+
+type Strand = {
+  at: readonly [number, number, number]; size: readonly [number, number, number];
+  tilt: number; slide: number; color: string;
+};
+const VINE_PAINT = new MeshLambertMaterial();
+
+/** Stems, loops, leaves and blooms in three draws, which part to both ends and sink. */
+function buildVines(gate: Object3D, wide: number, deep: number): Gate {
+  const across = wide >= deep; const long = across ? wide : deep;
+  const count = Math.max(3, Math.round(long / 0.32)); const step = long / count;
+  const rods: Strand[] = []; const tufts: Strand[] = []; const loops: Strand[] = [];
+  const spot = (slide: number, y: number, weave: number): Strand["at"] =>
+    across ? [slide, y, weave] : [weave, y, slide];
   for (let i = 0; i < count; i += 1) {
-    const slide = -long / 2 + (long * (i + 0.5)) / count;
-    const x = across ? slide : Math.sin(i * 2.1) * wide * 0.2;
-    const z = across ? Math.sin(i * 2.1) * deep * 0.2 : slide;
-    const tall = 1.1 + ((i * 5) % 4) * 0.18;
-    part(gate, "rod", "#6f9a5b", [x, tall / 2, z], [0.18, tall, 0.18], { rz: Math.sin(i) * 0.3 });
-    part(gate, "ball", i % 3 === 0 ? "#f2a0b8" : "#8fbf74", [x, tall, z], [0.42, 0.34, 0.42]);
+    const slide = -long / 2 + step * (i + 0.5); const weave = Math.sin(i * 2.1) * 0.08;
+    const tall = 0.72 + ((i * 7) % 5) * 0.11; const sway = Math.sin(i * 1.7) * 0.38;
+    rods.push({ at: spot(slide, tall / 2, weave), size: [0.09, tall, 0.09],
+      tilt: sway, slide, color: "#5f8a4c" });
+    // A leaf at each tip, leaning on, and now and then a bloom.
+    const tip = slide - Math.sin(sway) * tall / 2;
+    tufts.push(i % 4 === 1
+      ? { at: spot(tip, tall, weave), size: [0.2, 0.2, 0.2], tilt: 0, slide, color: "#f2a0b8" }
+      : { at: spot(tip, tall, weave), size: [0.34, 0.13, 0.22], tilt: sway * 2, slide,
+        color: "#9ccb7d" });
+    // Loops of runner catch on one another from stem to stem, so there is no gap to slip through.
+    if (i === count - 1) continue;
+    for (const [n, y] of [0.24, 0.56].entries()) {
+      const mid = slide + step / 2; const wide = 0.42 + ((i + n * 2) % 3) * 0.09;
+      const height = y + Math.sin(i * 3.7 + n) * 0.09; const lean = Math.sin(i * 2.3 + n * 2);
+      loops.push({ at: spot(mid, height, (n - 0.5) * 0.1), size: [wide, wide * 0.8, wide * 1.6],
+        tilt: lean * 0.6, slide: mid, color: (i + n) % 2 === 0 ? "#5f8a4c" : "#74a55c" });
+      tufts.push({ at: spot(mid + lean * 0.1, height + wide * 0.36, 0.08), size: [0.25, 0.12, 0.2],
+        tilt: lean, slide: mid, color: (i + n) % 3 === 0 ? "#6f9a5b" : "#8fbf74" });
+    }
   }
-  return gate;
+  const dummy = new Object3D(); const tint = new Color();
+  type Draw = (eased: number) => void;
+  const weaveOf = (shape: "rod" | "ball" | "ring", strands: Strand[]): Draw => {
+    const mesh = new InstancedMesh(shapeOf(shape), VINE_PAINT, strands.length);
+    mesh.castShadow = true; mesh.receiveShadow = true; gate.add(mesh);
+    strands.forEach((strand, i) => { mesh.setColorAt(i, tint.set(strand.color)); });
+    return (eased) => {
+      strands.forEach(({ at, size, tilt, slide }, i) => {
+        const away = (Math.sign(slide) || 1) * (long / 2 - Math.abs(slide)) * eased;
+        dummy.position.set(at[0] + (across ? away : 0), at[1] * (1 - eased),
+          at[2] + (across ? 0 : away));
+        // Everything leans along the gate. A loop also turns to face out from it.
+        const turn = shape === "ring" && !across ? Math.PI / 2 : 0;
+        dummy.rotation.set(across || shape === "ring" ? 0 : tilt, turn,
+          across || shape === "ring" ? tilt : 0);
+        dummy.scale.set(size[0], size[1] * (1 - 0.7 * eased), size[2]);
+        dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    };
+  };
+  const layers = [weaveOf("rod", rods), weaveOf("ball", tufts), weaveOf("ring", loops)];
+  let drawn = -1;
+  return { set: (open) => {
+    gate.visible = open < 1;
+    if (open === drawn) return;
+    drawn = open; const eased = open * open * (3 - 2 * open);
+    for (const layer of layers) layer(eased);
+  } };
 }
 
 /** Builds a ride where the rules seat Fae, and returns the part that moves with her. */

@@ -5,7 +5,7 @@ import {
 import { restingParty } from "./party-slots";
 import { fluteTierBonuses } from "./workbench";
 import {
-  DEFAULT_PUSHABLE_RADIUS, directionVector,
+  DEFAULT_PUSHABLE_RADIUS, directionVector, pushableRest,
   type AreaPuzzleState, type PuzzleActionTarget, type ResonanceBellDef,
 } from "./puzzles-prism";
 import { evaluatePuzzleGoals, isPuzzleSolved, pruneAreaState } from "./puzzles-goals";
@@ -64,13 +64,22 @@ export function targetPuzzleAction(world: World, state: State): PuzzleActionTarg
     }
   }
 
-  if (world.storyVariable(state.ink, "has_flute") === true) {
+  const hasFlute = world.storyVariable(state.ink, "has_flute") === true;
+  if (hasFlute) {
     const bellConfirmRange = BELL_CONFIRM_RANGE * fluteTierBonuses(state).bellRadiusScale;
     for (const bell of puzzles.bells ?? []) {
       const dist = distance(state.player, bell);
       if (dist > bellConfirmRange) continue;
       candidates.push({ dist, target: {
         kind: "play-bell", id: bell.id, point: { x: bell.x, y: bell.y }, prompt: "Play",
+      } });
+    }
+  } else {
+    for (const bell of puzzles.bells ?? []) {
+      const dist = distance(state.player, bell);
+      if (bell.fluteless === undefined || dist > BELL_CONFIRM_RANGE) continue;
+      candidates.push({ dist, target: {
+        kind: "look-bell", id: bell.id, point: { x: bell.x, y: bell.y }, prompt: "Look",
       } });
     }
   }
@@ -81,7 +90,7 @@ export function targetPuzzleAction(world: World, state: State): PuzzleActionTarg
       for (const def of puzzles.pushables ?? []) {
         const live = state.puzzleArea?.pushables?.[def.id];
         if (live === undefined || live.sliding !== undefined) continue;
-        if (distance(live, def) <= PUSHABLE_RESET_EPSILON) continue;
+        if (distance(live, pushableRest(state, def)) <= PUSHABLE_RESET_EPSILON) continue;
         const dx = live.x - state.player.x, dy = live.y - state.player.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist > PUSHABLE_CONFIRM_RANGE) continue;

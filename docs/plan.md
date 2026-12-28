@@ -21283,3 +21283,19 @@ Follow-up pass, after review of the sheets:
 - Gates, before joining 689 and 690: `just check` and `just build` pass. `just e2e` never passed whole on a busy Mac (load
   near 90): 146 of 148, against 138 of 146 for the commit before. Every test that failed with
   this change passed when rerun with one worker.
+
+## Milestone 692: The Bed Sings, the Bees Answer **Status:** ✅ Completed (2026-12-27)
+- The owner found the greenhouse bell, seed rack and hive all reciting a tune that did nothing,
+  and the sunlight mirrors pointless. The vine gate covered 55 px of an open floor, and Fae
+  walked round it to the hive.
+- One chain now: the sun opens the bed in red, yellow and green; that order is the bell's song;
+  the song sends the bees to the bed and parts the vines; behind them the hive holds honey.
+- The bell shows `?` until the bed has bloomed, the clues point instead of repeating, and each
+  goal is remarked on with the camera on what changed (goal `knot`, `# look:` tag).
+- Solved stays solved: the bell glows, the beam is lit, the vines stay parted. Vine gates in
+  the woods and elsewhere are redrawn as loops of runner that part (three instanced draws).
+- Assumptions: a right guess before the bloom counts; old saves that solved it have the honey
+  still to collect; the 3D view ignores `# cam:`, so a new `# look:` tag turns the camera.
+- Not done: nothing was tried on a phone.
+- Evidence: `greenhouse.test.ts`, `tools/sim/greenhouse.ts`, `greenhouse.spec.ts`,
+  `art/review/greenhouse-bloom.jpg`, `art/review/greenhouse-vines.jpg`.

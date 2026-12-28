@@ -128,14 +128,17 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     // A roped post is eased halfway into view, so the loop is seen to land.
     const roped = scene.puzzles?.roped() ?? null;
     const watched = roped ?? scene.watching();
-    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? (watched === null
-      ? player : { x: (player.x + watched.x) / 2, y: (player.y + watched.y) / 2 });
+    const look = state.dialogue?.look;
+    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? look ??
+      (watched === null
+        ? player : { x: (player.x + watched.x) / 2, y: (player.y + watched.y) / 2 });
     const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
     pull = {
       x: pull.x + (wanted.x - player.x - pull.x) * blend,
       y: pull.y + (wanted.y - player.y - pull.y) * blend,
     };
-    const showing = scene.watching() !== null || state.dialogue?.rope !== undefined;
+    const showing = scene.watching() !== null || state.dialogue?.rope !== undefined ||
+      look !== undefined;
     const wantedZoom = state.cutscene?.camera?.zoom ?? vista?.zoom ??
       (swing !== null || showing ? 0.62 : undefined) ?? scenicBenchZoom(
       resting?.spot.id ?? null, resting?.elapsed ?? 0, reducedMotion);

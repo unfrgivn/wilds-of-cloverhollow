@@ -17,6 +17,14 @@ export function applyPuzzleConfirm(
     return bell === undefined ? state : openFluteWheel(state, input, bell);
   }
 
+  if (action.kind === "look-bell") {
+    const knot = area.puzzles?.bells?.find((item) => item.id === action.id)?.fluteless;
+    return knot === undefined ? state : {
+      ...frozenBase(state, input),
+      puzzleArea: { ...(state.puzzleArea ?? {}), pendingKnot: knot },
+    };
+  }
+
   if (action.kind === "rotate-mirror") {
     const mirror = area.puzzles?.mirrors?.find((item) => item.id === action.id);
     if (mirror === undefined) return state;

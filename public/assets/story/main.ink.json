@@ -17961,20 +17961,67 @@
         null
       ],
       "greenhouse_bee_hive": [
-        "^A cozy woven straw hive hums beside the east conservatory ferns! ",
+        "ev",
+        {
+          "VAR?": "greenhouse_honey"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^The bees hum a happy little hello, and the whole hive smells like honey! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "greenhouse_honey",
+          "re": true
+        },
+        "^The honeybees are wide awake, and they left a little jar by the hive with my name on it in pollen! ",
         "#",
         "^speaker: Fae ",
         "/#",
         "#",
-        "^expr: happy",
+        "^expr: surprised",
         "/#",
         "\n",
-        "^\"Ring Red, Yellow, Green (Up, Right, Down) on the greenhouse bell so the sleepy honeybees can part the tangled vine gate!\" ",
+        "^Honey! And five shiny coins stuck to the bottom. Thank you, bees! ",
         "#",
-        "^speaker: Notice board ",
+        "^speaker: Fae ",
         "/#",
         "#",
-        "^expr: happy",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-yellow ",
+        "/#",
+        "#",
+        "^gift: snack 1 ",
+        "/#",
+        "#",
+        "^gift: coins 5",
         "/#",
         "\n",
         "done",
@@ -18464,7 +18511,7 @@
         ],
         "nop",
         "\n",
-        "^Inside the glass cold-frame, tiny four-leaf clover sprouts wait curled up in the cool shade. ",
+        "^The flower bed is all shut buds, and the tiny clovers in the glass are curled up asleep. They need sun! ",
         "#",
         "^speaker: Fae ",
         "/#",
@@ -18472,7 +18519,7 @@
         "^expr: neutral",
         "/#",
         "\n",
-        "^A warm sunbeam shines down from the west glass pane! If we move that supply crate out of its path and angle both brass mirrors, the sunlight will warm the whole terrarium! ",
+        "^A sunbeam comes in from the west side. If that crate moves out of the way, the two brass mirrors could carry it right here! ",
         "#",
         "^speaker: Fae ",
         "/#",
@@ -18498,7 +18545,7 @@
               {
                 "b": [
                   "\n",
-                  "^Golden sunlight pools right inside the glass terrarium, and every tiny clover leaf gleams warm emerald! ",
+                  "^Red, then yellow, then green, all open in a row. The bed looks so happy! ",
                   "#",
                   "^speaker: Fae ",
                   "/#",
@@ -18516,7 +18563,7 @@
             ],
             "nop",
             "\n",
-            "^Warm sunbeams dance across the glass terrarium, and a whole ring of bright four-leaf clovers unfurls at once! ",
+            "^Red, then yellow, then green! And look, a whole ring of four-leaf clovers opened in the glass! ",
             "#",
             "^speaker: Fae ",
             "/#",
@@ -18527,7 +18574,7 @@
             "^sound: chime-green",
             "/#",
             "\n",
-            "^Tucked beneath the blooming leaves are ten shiny coins and a fresh Sunberry Seed packet! ",
+            "^Tucked beneath the leaves are ten shiny coins and a fresh Sunberry Seed packet! ",
             "#",
             "^speaker: Fae ",
             "/#",
@@ -18547,6 +18594,65 @@
             }
           ]
         }
+      ],
+      "greenhouse_sun_bloom": [
+        "^The flowers opened! Red, then yellow, then green... that's not just pretty, that's a song! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised ",
+        "/#",
+        "#",
+        "^sound: chime-green ",
+        "/#",
+        "#",
+        "^look: 727, 665",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "greenhouse_bees_wake": [
+        "^Bzz! The bees are awake, and off they go to the flower bed! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-yellow ",
+        "/#",
+        "#",
+        "^look: 790, 640",
+        "/#",
+        "\n",
+        "^The vines are letting go of the corner. Now I can get to their hive! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined ",
+        "/#",
+        "#",
+        "^look: 930, 590",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "greenhouse_bell_fluteless": [
+        "^A little bee bell. It looks like it wants a tune, but I don't have anything to play yet. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "done",
+        null
       ],
       "greenhouse_seed_rack": [
         [
@@ -18568,7 +18674,7 @@
           "\n",
           "ev",
           "str",
-          "^Read the honeybee chime card",
+          "^Read the honeybee card",
           "/str",
           "/ev",
           {
@@ -18587,7 +18693,7 @@
           {
             "c-0": [
               "\n",
-              "^\"Play Red, Yellow, then Green (Up, Right, Down) on the conservatory bell to wake the sleepy honeybees and part the tangled vines!\" ",
+              "^\"Sleepy honeybees wake to the colours of their flowers, in the order they bloom. No sun, no blooms!\" ",
               "#",
               "^speaker: Notice board ",
               "/#",
@@ -68583,6 +68689,10 @@
         false,
         {
           "VAR=": "greenhouse_sun_solved"
+        },
+        false,
+        {
+          "VAR=": "greenhouse_honey"
         },
         false,
         {

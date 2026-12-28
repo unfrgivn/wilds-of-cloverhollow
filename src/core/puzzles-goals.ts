@@ -183,7 +183,11 @@ export function evaluatePuzzleGoals(world: World, area: Area, state: State): Sta
         snacks: next.snacks + rewardSnacks,
         ...(garden === undefined ? {} : { garden }),
         puzzles: { ...(next.puzzles ?? {}), [goal.id]: true },
-        puzzleArea: { ...(next.puzzleArea ?? {}), lastSolved: { id: goal.id, tick: next.tick } },
+        puzzleArea: {
+          ...(next.puzzleArea ?? {}),
+          lastSolved: { id: goal.id, tick: next.tick },
+          ...(goal.knot === undefined ? {} : { pendingKnot: goal.knot }),
+        },
       };
       changed = true;
     }

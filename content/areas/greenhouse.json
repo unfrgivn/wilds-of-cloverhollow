@@ -140,7 +140,12 @@
         "x": 455,
         "y": 635,
         "radius": 20,
-        "lassoable": true
+        "lassoable": true,
+        "settled": {
+          "after": "greenhouse-sun",
+          "x": 455,
+          "y": 700
+        }
       }
     ],
     "emitters": [
@@ -157,13 +162,21 @@
         "id": "greenhouse-mirror-1",
         "x": 525,
         "y": 635,
-        "orientation": "ne"
+        "orientation": "ne",
+        "settled": {
+          "after": "greenhouse-sun",
+          "orientation": "sw"
+        }
       },
       {
         "id": "greenhouse-mirror-2",
         "x": 525,
         "y": 785,
-        "orientation": "nw"
+        "orientation": "nw",
+        "settled": {
+          "after": "greenhouse-sun",
+          "orientation": "ne"
+        }
       }
     ],
     "receivers": [
@@ -186,6 +199,8 @@
           "down"
         ],
         "hintLabel": "Red · Yellow · Green",
+        "clueFrom": "greenhouse-sun",
+        "fluteless": "greenhouse_bell_fluteless",
         "radius": 130
       }
     ],
@@ -196,25 +211,70 @@
         "opensOn": "greenhouse-pollinate",
         "polygon": [
           [
-            895,
-            535
+            880,
+            600
           ],
           [
-            950,
-            535
+            1100,
+            600
           ],
           [
-            950,
-            605
+            1100,
+            625
           ],
           [
-            895,
-            605
+            880,
+            625
+          ]
+        ],
+        "encloses": [
+          [
+            880,
+            520
+          ],
+          [
+            1100,
+            520
+          ],
+          [
+            1100,
+            625
+          ],
+          [
+            880,
+            625
           ]
         ],
         "visualPoint": {
-          "x": 922,
-          "y": 568
+          "x": 990,
+          "y": 612
+        }
+      },
+      {
+        "id": "greenhouse-vine-screen",
+        "style": "vine",
+        "opensOn": "greenhouse-pollinate",
+        "polygon": [
+          [
+            880,
+            520
+          ],
+          [
+            910,
+            520
+          ],
+          [
+            910,
+            600
+          ],
+          [
+            880,
+            600
+          ]
+        ],
+        "visualPoint": {
+          "x": 895,
+          "y": 560
         }
       }
     ],
@@ -225,6 +285,7 @@
           "greenhouse-sun-receiver"
         ],
         "inkVariable": "greenhouse_sun_solved",
+        "knot": "greenhouse_sun_bloom",
         "rewardCoins": 12,
         "rewardSnacks": 1
       },
@@ -233,6 +294,7 @@
         "requireBells": [
           "greenhouse-bee-bell"
         ],
+        "knot": "greenhouse_bees_wake",
         "rewardCoins": 10,
         "rewardScraps": 2
       }

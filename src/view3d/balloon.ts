@@ -74,15 +74,16 @@ export function createBalloon(world: World, camera: PerspectiveCamera): Balloon 
         if (fresh) { void box.offsetWidth; box.classList.add("pop-in"); }
       }
       const size = { w: box.offsetWidth, h: box.offsetHeight };
-      // Narration has no mouth to point at, so it rests along the bottom.
-      goal = cast.speaker === null
+      // Narration has no mouth to point at, so it rests along the bottom. So does a line
+      // said while the camera looks at something, to keep off what she is talking about.
+      goal = cast.speaker === null || state.dialogue?.look !== undefined
         ? { x: free.x + (free.w - size.w) / 2, y: free.y + free.h - size.h }
         : placeBalloon(size, cast.speaker, cast.others, free, fresh ? null : goal);
       const ease = fresh || at === null || isReducedMotionActive() ? 1 : 1 - Math.exp(-dt * 9);
       const from = at ?? goal;
       at = { x: from.x + (goal.x - from.x) * ease, y: from.y + (goal.y - from.y) * ease };
       setStyle(box, "left", `${at.x.toFixed(1)}px`); setStyle(box, "top", `${at.y.toFixed(1)}px`);
-      draw({ ...at, ...size }, cast.speaker);
+      draw({ ...at, ...size }, state.dialogue?.look === undefined ? cast.speaker : null);
 
       const list = box.querySelector<HTMLElement>(".sticker-choices");
       const key = view.choices.length === 0 ? "" : `${line}|${innerWidth}x${innerHeight}`;

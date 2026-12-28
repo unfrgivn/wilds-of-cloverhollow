@@ -53,7 +53,7 @@ export function createAreaScene(
   const cavern = !built && wildThemeFor(area.id).ground === "hollow";
   woolOf(scene).dark = cavern;
   const props = built ? null : createStoryProps(world, parent, area, onStage);
-  const puzzles = createPuzzleLayer(world, parent, area, onStage);
+  const puzzles = createPuzzleLayer(world, parent, area, onStage, stage.marks);
   const lantern = createLanternLight(world, parent, area, onStage);
   const rides = (area.playground ?? []).flatMap((def) => {
     const { x, z } = onStage(def.x, def.y);
@@ -90,7 +90,7 @@ export function createAreaScene(
       for (const work of works) {
         work.run(world.storyVariable(state.ink, "mill_wheel_restored") === true);
       }
-      puzzles?.update(state, frame.previous, frame.alpha, actors.hand(hand));
+      puzzles?.update(state, frame.previous, frame.alpha, actors.hand(hand), reducedMotion);
       rope.update(state, actors.hand(hand), frame.dt);
       lantern.update(state, frame.player, reducedMotion);
       for (const { def, mover } of rides) {

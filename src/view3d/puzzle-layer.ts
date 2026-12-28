@@ -14,17 +14,25 @@ import { groupAt, paint, part } from "./parts";
 import {
   buildBell, buildGate, buildGrapple, buildPlate, buildPushable,
 } from "./puzzle-parts";
+import { createMoment } from "./puzzle-moment";
+import { createSongBed } from "./song-bed";
+import type { Stage } from "../scene/stage.js";
 
 type Ground = { x: number; z: number };
 type OnStage = (x: number, y: number) => Ground;
 export type PuzzleLayer = {
-  update: (state: State, previous: State | undefined, alpha: number, hand: Vector3) => void;
+  update: (
+    state: State, previous: State | undefined, alpha: number, hand: Vector3,
+    reducedMotion: boolean,
+  ) => void;
   sparkles: (state: State, reducedMotion: boolean) => SolveBurstParticle[];
   info: () => { beams: number; lasso: boolean; stonesLit: string[]; platesOn: string[] };
   /** What the rope is on, while the reader should be looking at it. */
   roped: () => { x: number; y: number } | null;
 };
 const BEAM_HEIGHT = 0.75; const CHIME_TICKS = 40;
+/** How long the vines take to draw back. */
+const PART_TICKS = 70;
 /** The brass ring on a swing crook, and the height of everything else she ropes. */
 const RING_HEIGHT = 1.27; const ROPE_HEIGHT = 0.8;
 /** A pulled post leans toward the reader, and the loop round it goes too. */
@@ -41,7 +49,7 @@ function mirrorYaw(orientation: PrismOrientation): number {
 
 /** Every pushable, plate, mirror, bell, post, gate and stone, drawn from live puzzle state. */
 export function createPuzzleLayer(
-  world: World, parent: Object3D, area: Area, onStage: OnStage,
+  world: World, parent: Object3D, area: Area, onStage: OnStage, marks: Stage["marks"],
 ): PuzzleLayer | null {
   const puzzles = area.puzzles; if (puzzles === undefined) return null;
   const root = groupAt(parent, 0, 0);
@@ -81,8 +89,9 @@ export function createPuzzleLayer(
     ({ def, grapple: buildGrapple(stand(def), def) }));
   const gates = (puzzles.bridges ?? []).map((def) => {
     const { at, wide, deep } = pit(def.polygon);
-    return { def, gate: buildGate(at, def, wide, deep) };
+    return { def, gate: buildGate(at, def, wide, deep), moment: createMoment(PART_TICKS) };
   });
+  const bed = createSongBed(root, area, onStage, marks);
   const crossings = (puzzles.steppingStones ?? []).map((def) => {
     const { at, wide, deep } = pit(def.gapPolygon);
     part(at, "box", "#4c4a72", [0, 0.012, 0], [wide, 0.02, deep], { cast: false });
@@ -173,7 +182,7 @@ export function createPuzzleLayer(
         goalAnchor(area, state, solved.id), state.tick - solved.tick, SOLVE_SPARKLE_COUNT,
         reducedMotion);
     },
-    update: (state, previous, alpha, hand) => {
+    update: (state, previous, alpha, hand, reducedMotion) => {
       const live = state.puzzleArea; const platesOn: string[] = []; const stonesLit: string[] = [];
       for (const { def, group } of pushables) {
         const now = pushablePosition(area, state, def);
@@ -198,7 +207,10 @@ export function createPuzzleLayer(
       for (const { def, bell } of bells) {
         const rung = live?.fluteWheel?.bellId === def.id || Math.hypot(
           state.player.x - def.x, state.player.y - def.y) < (def.radius ?? 130);
-        bell.set(live?.solvedBells?.includes(def.id) === true, rung && age < CHIME_TICKS
+        const answered = live?.solvedBells?.includes(def.id) === true ||
+          (puzzles.goals ?? []).some((goal) =>
+            goal.requireBells?.includes(def.id) === true && isPuzzleSolved(world, state, goal.id));
+        bell.set(answered, rung && age < CHIME_TICKS
           ? Math.sin(age * 0.5) * 0.35 * (1 - age / CHIME_TICKS) : 0);
       }
       const opened = (id: string): boolean => (puzzles.goals ?? []).some((goal) =>
@@ -206,7 +218,10 @@ export function createPuzzleLayer(
       for (const { def, grapple } of grapples) {
         grapple.set(live?.pulledLevers?.includes(def.id) === true || opened(def.id));
       }
-      for (const { def, gate } of gates) gate.visible = !isPuzzleSolved(world, state, def.opensOn);
+      for (const { def, gate, moment } of gates) {
+        gate.set(moment(state, alpha, isPuzzleSolved(world, state, def.opensOn), reducedMotion));
+      }
+      bed?.update(world, state, alpha, reducedMotion);
       for (const { def, stones } of crossings) {
         const lit = isSteppingStoneGroupLit(world, state, def); if (lit) stonesLit.push(def.id);
         for (const stone of stones) {

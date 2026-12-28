@@ -34,8 +34,13 @@ A clipboard hung by the supply crates lists Caretaker Bramble's Parent Art Show 
 -> DONE
 
 === greenhouse_bee_hive ===
-A cozy woven straw hive hums beside the east conservatory ferns! # speaker: Fae # expr: happy
-"Ring Red, Yellow, Green (Up, Right, Down) on the greenhouse bell so the sleepy honeybees can part the tangled vine gate!" # speaker: Notice board # expr: happy
+{greenhouse_honey:
+    The bees hum a happy little hello, and the whole hive smells like honey! # speaker: Fae # expr: happy
+    -> DONE
+}
+~ greenhouse_honey = true
+The honeybees are wide awake, and they left a little jar by the hive with my name on it in pollen! # speaker: Fae # expr: surprised
+Honey! And five shiny coins stuck to the bottom. Thank you, bees! # speaker: Fae # expr: happy # sound: chime-yellow # gift: snack 1 # gift: coins 5
 -> DONE
 
 === mill_yard_sign ===
@@ -113,24 +118,37 @@ Thank you both for helping me catch my breath, Fae and Maddie. Take these spare 
 
 === greenhouse_terrarium ===
 {greenhouse_sun_solved: -> bloomed}
-Inside the glass cold-frame, tiny four-leaf clover sprouts wait curled up in the cool shade. # speaker: Fae # expr: neutral
-A warm sunbeam shines down from the west glass pane! If we move that supply crate out of its path and angle both brass mirrors, the sunlight will warm the whole terrarium! # speaker: Fae # expr: determined
+The flower bed is all shut buds, and the tiny clovers in the glass are curled up asleep. They need sun! # speaker: Fae # expr: neutral
+A sunbeam comes in from the west side. If that crate moves out of the way, the two brass mirrors could carry it right here! # speaker: Fae # expr: determined
 -> DONE
 
 = bloomed
 {greenhouse_terrarium.bloomed > 1:
-    Golden sunlight pools right inside the glass terrarium, and every tiny clover leaf gleams warm emerald! # speaker: Fae # expr: happy
+    Red, then yellow, then green, all open in a row. The bed looks so happy! # speaker: Fae # expr: happy
     -> DONE
 }
-Warm sunbeams dance across the glass terrarium, and a whole ring of bright four-leaf clovers unfurls at once! # speaker: Fae # expr: happy # sound: chime-green
-Tucked beneath the blooming leaves are ten shiny coins and a fresh Sunberry Seed packet! # speaker: Fae # expr: happy # gift: coins 10 # gift: seed sunberry 1
+Red, then yellow, then green! And look, a whole ring of four-leaf clovers opened in the glass! # speaker: Fae # expr: happy # sound: chime-green
+Tucked beneath the leaves are ten shiny coins and a fresh Sunberry Seed packet! # speaker: Fae # expr: happy # gift: coins 10 # gift: seed sunberry 1
+-> DONE
+
+=== greenhouse_sun_bloom ===
+The flowers opened! Red, then yellow, then green... that's not just pretty, that's a song! # speaker: Fae # expr: surprised # sound: chime-green # look: 727, 665
+-> DONE
+
+=== greenhouse_bees_wake ===
+Bzz! The bees are awake, and off they go to the flower bed! # speaker: Fae # expr: happy # sound: chime-yellow # look: 790, 640
+The vines are letting go of the corner. Now I can get to their hive! # speaker: Fae # expr: determined # look: 930, 590
+-> DONE
+
+=== greenhouse_bell_fluteless ===
+A little bee bell. It looks like it wants a tune, but I don't have anything to play yet. # speaker: Fae # expr: neutral
 -> DONE
 
 === greenhouse_seed_rack ===
 Rosie's cedar seed-drying rack smells like sweet clover, mint, and warm terracotta! # speaker: Fae # expr: happy
 Little paper envelopes line the shelves: "Sunberry Starter", "Meadow Clover", and "Honeybee Bouquet". # speaker: Fae # expr: happy
-+ [Read the honeybee chime card]
-    "Play Red, Yellow, then Green (Up, Right, Down) on the conservatory bell to wake the sleepy honeybees and part the tangled vines!" # speaker: Notice board # expr: happy
++ [Read the honeybee card]
+    "Sleepy honeybees wake to the colours of their flowers, in the order they bloom. No sun, no blooms!" # speaker: Notice board # expr: happy
     -> DONE
 + [Step back]
     The glasshouse feels cozy and bright as a sunny afternoon. # speaker: Fae # expr: happy

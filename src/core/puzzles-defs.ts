@@ -7,6 +7,8 @@ export type PushableKind = "rock" | "crate" | "snowball";
 export type PushableDef = {
   id: string; kind: PushableKind; x: number; y: number;
   radius?: number; slides?: boolean; lassoable?: boolean;
+  /** Where it is found once goal `after` is solved, so a solved room stays solved. */
+  settled?: { after: string; x: number; y: number };
 };
 
 export type PressurePlateDef = {
@@ -19,13 +21,20 @@ export type PrismEmitterDef = {
   id: string; x: number; y: number; direction: Direction;
   requiresLantern?: boolean; lanternRange?: number;
 };
-export type PrismMirrorDef = { id: string; x: number; y: number; orientation: PrismOrientation };
+export type PrismMirrorDef = {
+  id: string; x: number; y: number; orientation: PrismOrientation;
+  settled?: { after: string; orientation: PrismOrientation };
+};
 export type PrismReceiverDef = { id: string; x: number; y: number; radius?: number };
 
 export type ResonanceBellStyle = "bell" | "seashell" | "shrine";
 export type ResonanceBellDef = {
   id: string; x: number; y: number; sequence: Direction[];
   hintLabel?: string; radius?: number; style?: ResonanceBellStyle;
+  /** The wheel hides the melody until this goal is solved. */
+  clueFrom?: string;
+  /** What "Look" opens here before Fae has the flute. */
+  fluteless?: string;
 };
 
 export type GrapplePostKind = "post" | "lever" | "swing";
@@ -38,6 +47,8 @@ export type VineBridgeStyle = "vine" | "barrier";
 export type VineBridgeDef = {
   id: string; style?: VineBridgeStyle; opensOn: string;
   polygon: Polygon; visualPoint?: Point;
+  /** Ground the closed gate shuts in. Anyone found there is put back at the door. */
+  encloses?: Polygon;
 };
 
 export type SteppingStoneGroupDef = {
@@ -52,6 +63,8 @@ export type PuzzleGoalDef = {
   minPartySize?: number;
   inkVariable?: string; rewardCoins?: number;
   rewardSnacks?: number; rewardScraps?: number;
+  /** A conversation opened once, when the goal is solved in play. */
+  knot?: string;
 };
 
 export type AreaPuzzles = {
@@ -85,12 +98,16 @@ export type AreaPuzzleState = {
   fluteWheel?: FluteWheelState;
   recentChime?: { note: Direction; tick: number };
   lastSolved?: { id: string; tick: number };
+  /** Opened as soon as nothing else is on screen. Never saved. */
+  pendingKnot?: string;
 };
 
 export type PrismBeamSegment = { from: Point; to: Point; requiresLantern?: boolean };
 
 export type PuzzleActionTarget = {
-  kind: "rotate-mirror" | "hold-plate" | "release-plate" | "play-bell" | "reset-pushable";
+  kind:
+    | "rotate-mirror" | "hold-plate" | "release-plate" | "play-bell" | "look-bell"
+    | "reset-pushable";
   id: string;
   point: Point;
   prompt: string;
@@ -117,9 +134,15 @@ export function rotateOrientation(orientation: PrismOrientation): PrismOrientati
   return "ne";
 }
 
+export function pushableRest(state: State, def: PushableDef): Point {
+  const { settled } = def;
+  return settled !== undefined && state.puzzles?.[settled.after] === true
+    ? { x: settled.x, y: settled.y } : { x: def.x, y: def.y };
+}
+
 export function pushablePosition(area: Area, state: State, def: PushableDef): Point {
   const live = state.area === area.id ? state.puzzleArea?.pushables?.[def.id] : undefined;
-  return live === undefined ? { x: def.x, y: def.y } : { x: live.x, y: live.y };
+  return live === undefined ? pushableRest(state, def) : { x: live.x, y: live.y };
 }
 
 export function mirrorOrientation(
@@ -128,5 +151,7 @@ export function mirrorOrientation(
   def: PrismMirrorDef,
 ): PrismOrientation {
   const live = state.area === area.id ? state.puzzleArea?.mirrors?.[def.id] : undefined;
-  return live ?? def.orientation;
+  const { settled } = def;
+  return live ?? (settled !== undefined && state.puzzles?.[settled.after] === true
+    ? settled.orientation : def.orientation);
 }

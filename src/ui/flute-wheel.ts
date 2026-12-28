@@ -164,7 +164,7 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
     const wasHidden = panel.hidden;
     syncDataset(true);
     const key =
-      `${view.bellId}|${view.hintLabel}|${view.sequence.join(",")}|` +
+      `${view.bellId}|${view.hintLabel}|${view.hidden}|${view.sequence.join(",")}|` +
       `${view.entered.join(",")}|${view.status}|${view.lastNote ?? ""}|${view.noteSeq}`;
     if (key === lastKey && !wasHidden) return;
     lastKey = key;
@@ -185,9 +185,9 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
     clue.replaceChildren(
       ...view.sequence.map((note, index) => {
         const dot = element("span", "flute-wheel-clue-dot");
-        dot.dataset.note = note;
+        if (!view.hidden) dot.dataset.note = note;
         dot.setAttribute("aria-hidden", "true");
-        dot.textContent = fluteNoteGlyph(note);
+        dot.textContent = view.hidden ? "?" : fluteNoteGlyph(note);
         const isDone =
           view.status === "matched" || (view.status === "listening" && index < view.entered.length);
         const isNext = view.status === "listening" && index === view.entered.length;

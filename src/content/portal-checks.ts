@@ -80,6 +80,16 @@ function collectTravelDestinationAreas(story: Record<string, unknown>): Readonly
   return destinations;
 }
 
+/** Conversations a puzzle opens: on solving a goal, or looking at a bell without a flute. */
+function puzzleKnotErrors(area: Area, knots: ReadonlySet<string>): string[] {
+  const named = [
+    ...(area.puzzles?.goals ?? []).map((goal) => [goal.id, goal.knot] as const),
+    ...(area.puzzles?.bells ?? []).map((bell) => [bell.id, bell.fluteless] as const),
+  ];
+  return named.flatMap(([id, knot]) => knot === undefined || knots.has(knot)
+    ? [] : [`${area.id}: puzzle "${id}" names a missing knot "${knot}"`]);
+}
+
 /**
  * Validates world portal geometry, sign positions, interactables, Ink knot references,
  * and cross-area trigger reciprocity.
@@ -120,6 +130,7 @@ export function portalGraphErrors(
       seenInteractables.add(item.id);
       errors.push(...interactableErrors(area, item, knots));
     }
+    if (knots !== null) errors.push(...puzzleKnotErrors(area, knots));
   }
 
   return errors;

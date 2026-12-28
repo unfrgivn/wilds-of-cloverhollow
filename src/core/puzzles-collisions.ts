@@ -100,6 +100,15 @@ export function availableHoldCompanion(
   return state.party.find((member) => !heldIds.has(member.id));
 }
 
+/** Whether Fae or a friend stands on ground that a still-closed gate shuts in. */
+export function shutIn(world: World, state: State, area: Area): boolean {
+  return (area.puzzles?.bridges ?? []).some((bridge) => {
+    const { encloses } = bridge;
+    return encloses !== undefined && !isPuzzleSolved(world, state, bridge.opensOn) &&
+      [state.player, ...state.party].some((feet) => pointInPolygon(feet, encloses));
+  });
+}
+
 export function areaWithoutOverriddenCrossings(world: World, state: State, area: Area): Area {
   const overridden = overriddenCrossingIds(world, state, area);
   if (overridden.size === 0) return area;

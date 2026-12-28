@@ -34,8 +34,12 @@ export function parseBells(value: unknown, file: string): ResonanceBellDef[] | u
     const radius = optionalPositive(item, "radius", file, `${label}.radius`);
     const rawStyle = item.style;
     field(rawStyle === undefined || isBellStyle(rawStyle), file, `${label}.style`);
+    const clueFrom = optionalNonEmptyString(item, "clueFrom", file, `${label}.clueFrom`);
+    const fluteless = optionalNonEmptyString(item, "fluteless", file, `${label}.fluteless`);
     return {
       id, x, y, sequence: [...rawSeq],
+      ...(clueFrom === undefined ? {} : { clueFrom }),
+      ...(fluteless === undefined ? {} : { fluteless }),
       ...(hintLabel === undefined ? {} : { hintLabel }),
       ...(radius === undefined ? {} : { radius }),
       ...(rawStyle === undefined ? {} : { style: rawStyle }),
@@ -88,11 +92,14 @@ export function parseBridges(value: unknown, file: string): VineBridgeDef[] | un
     field(polygon(item.polygon), file, `${label}.polygon`);
     const rawVisual = item.visualPoint;
     field(rawVisual === undefined || point(rawVisual), file, `${label}.visualPoint`);
+    const encloses = item.encloses;
+    field(encloses === undefined || polygon(encloses), file, `${label}.encloses`);
     return {
       id,
       ...(rawStyle === undefined ? {} : { style: rawStyle }),
       opensOn,
       polygon: item.polygon,
+      ...(encloses === undefined ? {} : { encloses }),
       ...(rawVisual === undefined ? {} : { visualPoint: { x: rawVisual.x, y: rawVisual.y } }),
     };
   });
@@ -181,8 +188,10 @@ export function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | unde
       file,
       `${label}.rewardScraps`,
     );
+    const knot = optionalNonEmptyString(item, "knot", file, `${label}.knot`);
     return {
       id,
+      ...(knot === undefined ? {} : { knot }),
       ...(requirePlates === undefined ? {} : { requirePlates }),
       ...(requireReceivers === undefined ? {} : { requireReceivers }),
       ...(requireBells === undefined ? {} : { requireBells }),

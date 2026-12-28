@@ -58,6 +58,16 @@ export function parseAreaPuzzles(
       );
     }
   }
+  const checkAfter = (after: string | undefined, label: string): void => {
+    field(after === undefined || goalIds.has(after), file, label);
+  };
+  for (const bell of bells ?? []) checkAfter(bell.clueFrom, `puzzles.bells.${bell.id}.clueFrom`);
+  for (const def of pushables ?? []) {
+    checkAfter(def.settled?.after, `puzzles.pushables.${def.id}.settled.after`);
+  }
+  for (const def of mirrors ?? []) {
+    checkAfter(def.settled?.after, `puzzles.mirrors.${def.id}.settled.after`);
+  }
   for (const goal of goals ?? []) {
     const checkRefs = (refs: readonly string[] | undefined, known: Set<string>, key: string) => {
       for (const id of refs ?? []) {

@@ -365,7 +365,7 @@ A sparkling golden star chime hangs high up in the crystal arch! # speaker: Fae
 {not has_lasso: It's way too high to reach without a rope. # speaker: Fae}
 {not has_lasso: -> DONE}
 + [Loop the lasso around the chime]
-    Fae twirls Coach Ash's lasso and loops it neatly around the star chime! # speaker: Fae # cam: 1285, 425 # zoom: 1.08 # pose: cheer
+    Fae twirls Coach Ash's lasso and loops it neatly around the star chime! # speaker: Fae # cam: 1285, 425 # zoom: 1.08 # pose: cheer # rope: star-chime
     ~ cavern_chime_rung = true
     One gentle tug sends a clear, shimmering chime echoing all around the cavern! # speaker: Fae # sound: chime-blue # pose: cheer
     A shimmering star crystal and a shower of sparkling coins tumble gently onto the sand! # speaker: Fae # gift: coins 15 # pose: party cheer

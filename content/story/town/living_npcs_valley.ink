@@ -750,7 +750,7 @@ A bright rose-pink kite ribbon flutters high in the eastern park breeze, trailin
     -> DONE
 }
 + [Lasso-snag the Rose Ribbon!]
-    Fae spins Coach Ash's rainbow lasso overhead and loops the fluttering rose bow cleanly! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-yellow
+    Fae spins Coach Ash's rainbow lasso overhead and loops the fluttering rose bow cleanly! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-yellow # rope: kite-ribbon-park
     ~ kite_tail_park = true
     Got it! Rose Ribbon Tail recovered ({kite_tail_count()}/4)! More pastel sparkles drift east toward Sunberry Lane! # speaker: Fae # expr: happy # pose: cheer
     -> DONE
@@ -768,7 +768,7 @@ A sunny lemon-yellow kite ribbon whips playfully atop a tall meadow sapling besi
     -> DONE
 }
 + [Lasso-snag the Lemon Ribbon!]
-    Whoosh! Fae flicks the rainbow lasso and snags the lemon ribbon right off the branch! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-yellow
+    Whoosh! Fae flicks the rainbow lasso and snags the lemon ribbon right off the branch! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-yellow # rope: kite-ribbon-lane
     ~ kite_tail_lane = true
     Snagged! Lemon Ribbon Tail recovered ({kite_tail_count()}/4)! The breeze points east toward Willowbrook Crossing! # speaker: Fae # expr: happy # pose: cheer
     -> DONE
@@ -786,7 +786,7 @@ A soft mint-green kite ribbon loops around a weeping willow bough dangling over 
     -> DONE
 }
 + [Lasso-snag the Mint Ribbon!]
-    Fae twirls the rainbow lasso with a crisp snap and reels the mint ribbon down into her hand! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-green
+    Fae twirls the rainbow lasso with a crisp snap and reels the mint ribbon down into her hand! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-green # rope: kite-ribbon-crossing
     ~ kite_tail_crossing = true
     Nice catch! Mint Ribbon Tail recovered ({kite_tail_count()}/4)! One more gust leads east to Salt-Marsh Boardwalk! # speaker: Fae # expr: happy # pose: cheer
     -> DONE
@@ -804,7 +804,7 @@ A fluttering sky-blue kite ribbon snaps in the salty breeze from a tall marsh po
     -> DONE
 }
 + [Lasso-snag the Sky-Blue Ribbon!]
-    Fae aims across the marsh reeds, casts the rainbow lasso, and tugs the sky-blue ribbon free! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-blue
+    Fae aims across the marsh reeds, casts the rainbow lasso, and tugs the sky-blue ribbon free! # speaker: Fae # expr: determined # pose: tool_lasso # sound: chime-blue # rope: kite-ribbon-boardwalk
     ~ kite_tail_boardwalk = true
     Got the Sky-Blue Ribbon Tail ({kite_tail_count()}/4)! {kite_tail_count() >= 4: That's all four ribbons! Let's take them back to Rosie at her flower cottage!|Let's grab the rest along the trail!} # speaker: Fae # expr: happy # pose: cheer
     -> DONE

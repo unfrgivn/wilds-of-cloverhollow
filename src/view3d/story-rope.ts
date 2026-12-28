@@ -3,7 +3,9 @@ import type { State } from "../core";
 import type { Marks } from "../scene/marks.js";
 import { lassoRope } from "../wool/rope.js";
 
-const THROW = 0.34; const HOME = 0.3;
+const THROW = 0.34;
+/** Seconds the rope takes home, along with whatever it caught. */
+export const HOME = 0.5;
 export type StoryRope = { update: (state: State, hand: Vector3, dt: number) => void };
 
 /** Fae's lasso while she talks: round whatever the line ropes, and up while she swings from it. */

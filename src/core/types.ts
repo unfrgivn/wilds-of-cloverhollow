@@ -536,6 +536,9 @@ export type CutsceneView = {
   dialogueActive: boolean;
 };
 
+/** Over on the lasso, over stepping stones, or aboard something that pulls away first. */
+export type Passage = "swing" | "hop" | "ride";
+
 export type World = {
   tunables: Tunables;
   areas: Record<string, Area>;
@@ -1736,8 +1739,8 @@ export type State = {
     phase: "out" | "in";
     elapsed: number;
     tone?: "dark";
-    /** Over on the lasso, in plain sight, instead of through a door. */
-    by?: "swing";
+    /** In plain sight, instead of through a door. */
+    by?: Passage;
   } | null;
   party: PartyMember[];
   xp: number;
@@ -1753,7 +1756,7 @@ export type State = {
     settled?: number;
     ended: boolean;
     sound?: StorySound;
-    travel?: { area: string; spawn: string; by?: "swing" };
+    travel?: { area: string; spawn: string; by?: Passage };
     /** The interactable Fae's lasso is round while this line is up. */
     rope?: string;
     /** The spot the camera turns to while this line is up. */

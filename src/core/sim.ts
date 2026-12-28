@@ -1,4 +1,4 @@
-import type { ActionFrame, Area, Event, State, World } from "./types";
+import type { ActionFrame, Area, Event, Passage, State, World } from "./types";
 import { badgeModifiers, hasEquippedBadge } from "./badges"; import { findRestSpot } from "./rest";
 import { applyItemTags, purchaseSnack } from "./battle-assists";
 import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
@@ -40,6 +40,12 @@ export { BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, ba
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
 /** How long a swing on the lasso lasts, from the push off to the landing. */
 export const SWING_TICKS = 54;
+/** How long everybody takes over the stepping stones, and a ride to pull away from its stop. */
+export const HOP_TICKS = 84;
+export const RIDE_TICKS = 84;
+const PASSAGE_TICKS: Readonly<Record<Passage, number>> = {
+  swing: SWING_TICKS, hop: HOP_TICKS, ride: RIDE_TICKS,
+};
 /** Puts Fae and her friends back at the door of the area they are in. */
 function respawnInside(world: World, state: State, area: Area, input: ActionFrame): State {
   const [spawnId, spawn] = Object.entries(area.spawns)[0] ?? [];
@@ -141,7 +147,9 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
   if (state.transition !== null) {
     const transition = state.transition, elapsed = transition.elapsed + 1,
       held = moveDirection(input.move),
-      limit = transition.by === "swing" ? SWING_TICKS : world.tunables.doorFadeTicks;
+      seen = transition.by === "swing" || transition.by === "hop",
+      limit = transition.by === undefined || transition.phase === "in"
+        ? world.tunables.doorFadeTicks : PASSAGE_TICKS[transition.by];
     if (transition.phase === "out" && elapsed >= limit) {
       const targetArea = world.areas[transition.target.area];
       if (targetArea === undefined) throw new Error("Unknown transition area");
@@ -151,8 +159,9 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
         ...state, tick: state.tick + 1, area: targetArea.id,
         player: { x: spawn.x, y: spawn.y }, facing: spawn.facing,
         previousInput: { ...input }, motion: { ...state.motion, moving: false },
-        transition: transition.by === "swing" ? null : {
+        transition: seen ? null : {
           target: transition.target, phase: "in", elapsed: 0,
+          ...(transition.by === undefined ? {} : { by: transition.by }),
           ...(transition.tone === undefined ? {} : { tone: transition.tone }) },
         party: spawnParty(
           world, state.ink, targetArea, spawn, state.party.map((m) => m.id), state.party),

@@ -42,6 +42,9 @@ function driftwood(at: Object3D): void {
   part(at, "rod", "#b89878", [0.35, 0.36, 0.05], [0.16, 0.9, 0.16], { rz: 0.8 });
 }
 
+/** Sewn into the ground they cross, by `wool/gaps.js`. */
+const IN_THE_GAPS = /^(crystal-steps|mist-stones|seal-open|bridge-posts|rope-bridge)$/;
+
 const MAKERS: readonly (readonly [RegExp, Maker])[] = [
   [/scribbles/, (at, name) => {
     const roll = seeded(name);
@@ -57,11 +60,6 @@ const MAKERS: readonly (readonly [RegExp, Maker])[] = [
       const size = 0.12 + roll() * 0.2;
       part(at, "ball", "#c98be8", [(roll() - 0.5) * 3, 0.12 + roll() * 0.5, (roll() - 0.5) * 1.6],
         [size, size, size], { glow: 0.5, cast: false });
-    }
-  }],
-  [/crystal-steps/, (at) => {
-    for (const [x, z] of [[-0.8, 0.5], [0, 0.1], [0.8, -0.3]] as const) {
-      part(at, "rod", "#9fe3da", [x, 0.05, z], [0.9, 0.1, 0.7], { glow: 0.55, cast: false });
     }
   }],
   [/crystal/, (at, name) => {
@@ -89,30 +87,6 @@ const MAKERS: readonly (readonly [RegExp, Maker])[] = [
   [/standing-stone/, (at) => {
     part(at, "box", "#9c98a6", [0, 1.1, 0], [0.9, 2.2, 0.46], { rz: 0.06 });
     part(at, "ring", "#c9b4f0", [0, 1.4, 0.25], [0.5, 0.5, 0.5], { glow: 0.6 });
-  }],
-  [/mist-stones/, (at) => {
-    for (let i = 0; i < 5; i += 1) {
-      part(at, "rod", "#b9b6c4", [-1.6 + i * 0.8, 0.06, Math.sin(i * 1.7) * 0.25],
-        [0.62, 0.12, 0.5], { cast: false });
-    }
-  }],
-  [/seal/, (at) => {
-    for (const side of [-1, 1]) {
-      part(at, "box", "#9c98a6", [side * 1.1, 1.2, 0], [0.5, 2.4, 0.5]);
-    }
-    part(at, "box", "#aaa5b4", [0, 2.55, 0], [2.9, 0.4, 0.6]);
-    part(at, "ring", "#c9b4f0", [0, 1.5, 0], [1.3, 1.3, 1.3], { glow: 0.7, cast: false });
-  }],
-  [/bridge-posts/, (at) => {
-    for (const side of [-1, 1]) part(at, "rod", WOOD, [side * 0.7, 0.6, 0], [0.22, 1.2, 0.22]);
-  }],
-  [/rope-bridge/, (at) => {
-    for (let i = 0; i < 11; i += 1) {
-      part(at, "box", i % 2 === 0 ? WOOD : "#b98d66", [-2.5 + i * 0.5, 0.06, 0], [0.42, 0.09, 1.3]);
-    }
-    for (const side of [-0.7, 0.7]) {
-      part(at, "rod", "#d9c39a", [0, 0.72, side], [0.07, 5.4, 0.07], { rz: Math.PI / 2 });
-    }
   }],
   [/reeds/, (at, name) => {
     const roll = seeded(name);
@@ -163,7 +137,7 @@ export function crate(at: Object3D, size: number): void {
 export function buildProp(
   parent: Object3D, name: string, x: number, z: number, tree: TreeKind,
 ): Object3D {
-  const at = groupAt(parent, x, z);
+  const at = groupAt(parent, x, z); if (IN_THE_GAPS.test(name)) return at;
   const maker = MAKERS.find(([pattern]) => pattern.test(name));
   if (maker === undefined) rock(at, 0, 0, 0.8); else maker[1](at, name, tree);
   return at;

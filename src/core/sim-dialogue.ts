@@ -93,7 +93,9 @@ export function closeDialogue(
       travel === undefined
         ? opened.transition
         : { target: { area: travel.area, spawn: travel.spawn }, phase: "out", elapsed: 0,
-          ...(travel.by === undefined ? {} : { by: travel.by }) },
+          // Nobody leaves town on foot from a chat: something carries them off first.
+          ...(travel.by === undefined && travel.area === state.area ? {}
+            : { by: travel.by ?? "ride" }) },
   }, events };
 }
 

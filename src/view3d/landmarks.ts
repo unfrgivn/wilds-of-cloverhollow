@@ -96,7 +96,7 @@ const LANDMARKS: readonly Landmark[] = [
         { glow: 0.35 });
     });
   } },
-  { match: /spring|stream|mystic-pond/, build: (at) => pool(at, "#8fdcea", 2.4) },
+  { match: /spring|mystic-pond/, build: (at) => pool(at, "#8fdcea", 2.4) },
   { match: /cocoa-bath/, big: true, build: (at) => {
     pool(at, "#a9e0ea", 4.2, "#d8d3d6"); pool(groupAt(at, 2.6, 0.9), "#c99a74", 1.4, "#e9e2dc");
     for (let i = 0; i < 4; i += 1) {
@@ -116,15 +116,6 @@ const LANDMARKS: readonly Landmark[] = [
     crystals(groupAt(at, 1.5, 0.3), "#f3cf6b", "right");
   } },
   { match: /tablet|slate|root-lore|plaque|heartwood/, build: (at) => tablet(at, "#ffe19a") },
-  { match: /lift/, big: true, build: (at) => {
-    for (const side of [-1.5, 1.5]) {
-      part(at, "taper", "#8f9aa5", [side, 1.9, 0], [0.4, 3.8, 0.4]);
-    }
-    part(at, "rod", "#6d7480", [0, 3.6, 0], [0.06, 7, 0.06], { rz: Math.PI / 2 });
-    part(at, "box", "#e2857a", [0, 0.8, 0.2], [1.5, 0.16, 0.6]);
-    part(at, "box", "#e2857a", [0, 1.2, -0.06], [1.5, 0.8, 0.12]);
-    part(at, "rod", "#6d7480", [0, 2.4, 0], [0.08, 2.4, 0.08]);
-  } },
   { match: /telescope/, build: (at) => {
     for (let i = 0; i < 3; i += 1) {
       const angle = (i / 3) * Math.PI * 2;
@@ -154,12 +145,6 @@ const LANDMARKS: readonly Landmark[] = [
     }
   } },
   { match: /bench/, build: (at) => { bench(at, 0, 0); } },
-  { match: /boat/, big: true, build: (at) => {
-    part(at, "ball", "#d98c6e", [0, 0.28, 0], [3, 0.9, 1.3]);
-    part(at, "ball", "#8a5b42", [0, 0.5, 0], [2.6, 0.5, 1]);
-    part(at, "rod", WOOD, [0.2, 1.5, 0], [0.1, 2.2, 0.1]);
-    part(at, "cone", "#fff3dc", [0.62, 1.6, 0], [1.1, 1.7, 0.08]);
-  } },
   { match: /shells/, build: (at) => {
     ["#f7c6d8", "#ffe2b8", "#cfe9f7"].forEach((color, i) => {
       part(at, "ball", color, [-0.45 + i * 0.45, 0.16, (i % 2) * 0.2], [0.46, 0.3, 0.38],
@@ -200,10 +185,6 @@ const LANDMARKS: readonly Landmark[] = [
       part(at, "ball", i % 2 === 0 ? "#eb8f9c" : "#c3a4ee", [x, 0.28, z * 0.7], [0.34, 0.2, 0.34]);
     }
   } },
-  { match: /kite/, build: (at) => {
-    part(at, "box", "#f2a5b6", [0, 1.3, 0], [0.7, 0.7, 0.05], { rz: Math.PI / 4 });
-    part(at, "rod", "#f6cf74", [0.1, 0.6, 0], [0.05, 1.1, 0.05], { rz: 0.2 });
-  } },
   { match: /rocket/, build: (at) => {
     part(at, "cone", "#f3a7a0", [0, 0.95, 0], [0.5, 0.6, 0.5]);
     part(at, "box", "#fff6df", [0, 0.4, 0], [0.42, 0.7, 0.42], { ry: 0.5 });
@@ -219,7 +200,8 @@ const LANDMARKS: readonly Landmark[] = [
 ];
 
 /** Things to look at that already have an authored prop, or are only a spot on the ground. */
-const DRAWN_ELSEWHERE = /^(island-lighthouse|summit-thermos|mist-band|gully-posts|seal)$/;
+const DRAWN_ELSEWHERE =
+  /^(island-lighthouse|summit-thermos|mist-band|gully-posts|seal|cavern-stream)$/;
 
 export function landmarkFor(id: string): Landmark | null {
   if (DRAWN_ELSEWHERE.test(id)) return null;

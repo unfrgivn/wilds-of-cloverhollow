@@ -12,8 +12,9 @@ import {finishWool, underlay} from '../wool/fleece.js';
 import {findView} from '../wool/sight.js';
 import {collectMarks} from './marks.js';
 import {placeFinds} from '../wool/finds.js';
+import {dressGaps} from '../wool/gaps.js';
 import {dressCreek} from '../wool/creek.js';
-import {dressExits} from '../wool/exits.js';
+import {dressExits, exitWays, trailsAcross} from '../wool/exits.js';
 import {ROOMS} from '../wool/exit-plan.js';
 import {bedroom, kitchen, lie, plaza} from '../wool/sets.js';
 
@@ -68,6 +69,7 @@ function felted(area, build) {
     : natureWorld(target, kit, area, areaId);
   const marks = collectMarks(scene); kit.finish(); fuseStatic(scene, t => place.update?.(t, {x: box.cx * plan.x, y: 0, z: box.cz * plan.z + 40}));
   if (indoor) underlay(scene, box.cx * plan.x, box.cz * plan.z);
+  if (scene.userData.deck !== true) { const ways = exitWays(area, stagePoint); scene.traverse(o => o.userData.land?.addWays(ways, () => trailsAcross(area, stagePoint))); }
   finishWool(scene); return {scene, place, marks};
 }
 // `nameOf` gives the signs their destinations.
@@ -75,6 +77,8 @@ export function buildStage(area, build, nameOf = id => id) {
   const {scene, place, marks = collectMarks(scene)} = KNITTED[area.id] ? knit(area) : felted(area, build), plan = planFor(area), box = areaBounds(area);
   const loose = placeFinds(scene, area, stagePoint, marks);
   const turning = area.id === 'field' ? dressCreek(scene, area, stagePoint, marks) : [];
+  if (!KNITTED[area.id]) turning.push(...dressGaps(scene, area, stagePoint, marks));
+  scene.traverse(o => { if (o.userData.waits) turning.push(o.userData.waits); });
   dressExits(scene, area, stagePoint, nameOf, marks);
   for (const [id, spot] of collectMarks(scene)) if (id.startsWith('exit:')) marks.set(id, spot);
   gatherLamps(scene);

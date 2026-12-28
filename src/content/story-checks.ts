@@ -53,7 +53,7 @@ export function storyTags(story: Record<string, unknown>): string[] {
   return tags;
 }
 
-// Every tag the story uses, checked (spec 7). `travel:` and `swing: <area>.<spawn>`
+// Every tag the story uses, checked (spec 7). `travel:`, `hop:` and `swing: <area>.<spawn>`
 // must name a spawn that exists, `rope:` an interactable, `buy:` sells only `snack <price>`,
 // and `prices` are the ticket counter's so a `trade` tag names one of its prizes at price.
 export function storyTagErrors(
@@ -70,7 +70,7 @@ export function storyTagErrors(
     if (tag.startsWith("grade:"))
       return /^(great|good|miss)$/.test(tag.slice("grade:".length).trim())
         ? [] : [`invalid grade tag "${tag}"`];
-    const [, way] = /^(?:travel|swing):(.*)$/.exec(tag) ?? [];
+    const [, way] = /^(?:travel|swing|hop):(.*)$/.exec(tag) ?? [];
     if (way !== undefined) {
       const [areaId, spawnId, ...extra] = way.trim().split(".");
       const area = areaId === undefined ? undefined : areas[areaId];

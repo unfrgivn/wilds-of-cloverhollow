@@ -7,6 +7,7 @@ import { cutsceneView } from "../core";
 import type { RestSpot } from "../core/rest";
 import { branchSwing } from "../motion/branch-swing";
 import { computeCutsceneBurstParticles, computeLetterboxHeight } from "../motion/cutscene";
+import { doorWalk } from "../motion/door-walk";
 import { fadeAlpha } from "../motion/fade";
 import { computeOverworldHealBurst, type HealBurstKind } from "../motion/heal-burst";
 import { NpcLifeController } from "../motion/npc-life";
@@ -108,14 +109,15 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const reducedMotion = isReducedMotionActive();
     const swing = branchSwing(world, state, alpha, reducedMotion);
     // She lands where the swing left her, not halfway back.
-    const player = swing?.fae ?? (previous === undefined || previous.transition?.by === "swing"
+    const player = swing?.fae ?? (previous === undefined || previous.transition?.by === "swing" ||
+      previous.transition?.by === "hop"
       ? state.player : interpolatePoint(previous.player, state.player, alpha));
     const resting = activeRest(state);
     npcLife.update(state, reducedMotion);
     const rides = rideMotion.update(scene.area, previous, state, alpha, dt, reducedMotion);
     scene.update({
       state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
-      swing,
+      swing, step: doorWalk(world, state, alpha, reducedMotion) ?? { x: 0, y: 0 },
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
       seated: resting !== null, jump: jump.height(), lens: camera.position,

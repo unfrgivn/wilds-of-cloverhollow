@@ -10,5 +10,8 @@ export function paintedLand(scene: Object3D, walk: Ground[], bounds: {
   cx: number; cz: number; w: number; d: number;
 }, look: {
   palette: readonly [string, string, string, string]; sea?: Ground[] | null; hills?: boolean;
+  banks?: boolean; hollows?: readonly { poly: Ground[]; deep: number; color: number }[];
   woods?: "green" | "pine" | "snow" | null; tufts?: boolean; seed?: number;
 }): Land;
+/** How far inside an outline a point is; outside it is negative. */
+export function signedDistance(poly: readonly Ground[], x: number, z: number): number;

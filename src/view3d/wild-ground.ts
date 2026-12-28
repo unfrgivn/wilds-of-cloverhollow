@@ -4,6 +4,7 @@ import {
 import {
   pointInArea, triggerWorld, type Bounds, type Doorway, type Ground,
 } from "../scene/scene-kit.js";
+import { signedDistance } from "../scene/land.js";
 import type { Area } from "../core";
 import { groupAt, paint, seeded, shapeOf } from "./parts";
 import type { WildTheme } from "./wild-themes";
@@ -52,13 +53,17 @@ export const nearDoor = (doors: readonly Doorway[], at: Ground, reach = 0.5): bo
     Math.abs(at.z - door.cz) < door.d / 2 + reach);
 
 export function rimHollow(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
-  doors: readonly Doorway[]): void {
+  doors: readonly Doorway[], low: readonly Ground[][]): void {
   const { rim } = theme; if (rim === undefined) return;
   const roll = seeded(area.id); const rocks: Spot[] = []; const roots: Spot[] = []; let step = 0;
   alongEdge(area, bounds.pts, 0.95, (at, out, turn) => {
     step += 1; if (nearDoor(doors, at)) return;
-    // Rock rises behind the party and stays knee high in front of the camera.
-    const back = Math.max(0, -out.z);
+    // The camera looks north, so rock with floor beyond it hides whoever walks there.
+    const hides = [1.6, 3, 4.5, 6].some((north) =>
+      pointInArea(area, at.x + out.x * 1.2, at.z + out.z * 1.2 - north));
+    if (hides && low.some((poly) => signedDistance(poly, at.x, at.z) > -2.6)) return;
+    // Elsewhere it rises behind the party and stays knee high in front of the camera.
+    const back = hides ? 0 : Math.max(0, -out.z);
     for (const [reach, grow] of [[0.55, 1], [1.8, 1.5]] as const) {
       const tall = (0.65 + back * (1.6 + roll() * 1.5)) * grow; const wide = 1.15 + roll() * 0.7;
       rocks.push({ x: at.x + out.x * reach, y: tall * 0.22, z: at.z + out.z * reach,

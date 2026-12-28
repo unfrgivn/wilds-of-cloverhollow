@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Batch, ball, blend, leaf, pillow, reseed, spin, surface, TILE, yarn} from './knit.js';
+import {Batch, ball, blend, leaf, pillow, reseed, spin, yarn} from './knit.js';
 import {FUZZ, SHORT, star} from './dolls.js';
 import {cottage, windowPane} from './sets.js';
 import {exitPlan} from './exit-plan.js';
@@ -72,18 +72,44 @@ function frameOf(area, trigger, onStage) {
 // Beyond the trigger, turned partly to the camera so a side door still shows its face.
 const toCamera = ({nx, nz}) => { const x = -nx, z = -nz + 2; return Math.atan2(x, z); };
 
-function path(b, {c, nx, nz, ax, az, span}, look, height, planks) {
-  const wide = Math.max(1.3, Math.min(2.4, span * .7)), from = -1.8, to = 7, rows = Math.ceil((to - from) / .28), color = PATHS[look];
-  const at = (a, along, lift) => { const x = c.x + nx * along + ax * a, z = c.z + nz * along + az * a; return [x, (planks ? 0 : height(x, z)) + lift, z]; };
-  if (planks) {
-    for (let v = from; v < to; v += .42) b.add(pillow(wide, .07, .36, .03, .01), {color: blend(0xc39363, 0xa9764f, (v * 7 % 1 + 1) % 1), at: at(0, v, .03), turn: [0, Math.atan2(nx, nz), 0], ...SHORT});
-    return;
-  }
-  b.add(surface(8, rows, (u, v, out) => {
-    const along = from + (to - from) * v, k = u * 2 - 1, edge = 1 - Math.abs(k) ** 6, fade = Math.min(1, v * 6, (1 - v) * 3 + .4);
-    out.set(...at(k * wide / 2 * fade * (1 + .08 * Math.sin(along * 3 + k)), along, -.02 + .07 * edge));
-  }, (u, v) => [u * wide / TILE, v * (to - from) / TILE], {flip: true}), {kind: 'rug', color: (x, _, z) => blend(color, CREAM, .18 + .18 * Math.sin(x * 3.1) * Math.sin(z * 2.7)), hair: 190, len: .055, wide: .006, lift: .6});
-  for (let v = from + .3; v < to - .6; v += .55) for (const s of [-1, 1]) stone(b, ...at(s * (wide / 2 + .06), v + s * .12, .05), .11, .08, look === 'snow' ? SNOW : STONE);
+// Boards carry on from where the deck stops.
+function planks(b, {c, nx, nz, span, walk}) {
+  const wide = Math.max(1.3, Math.min(2.4, span * .7)); let from = -1.8;
+  while (from < 3 && inside(walk, c.x + nx * from, c.z + nz * from)) from += .1;
+  for (let v = from + .2; v < 9; v += .42) b.add(pillow(wide, .07, .36, .03, .01), {color: blend(0xc39363, 0xa9764f, (v * 7 % 1 + 1) % 1), at: [c.x + nx * v, .03, c.z + nz * v], turn: [0, Math.atan2(nx, nz), 0], ...SHORT});
+}
+// The legs the ground sews on to its own paths, one for each way out on foot.
+export function exitWays(area, onStage) {
+  return (area.triggers ?? []).flatMap((trigger, i) => {
+    const {draw} = exitPlan(area.id, trigger); if (draw !== 'path' && draw !== 'facade') return [];
+    const {c, nx, nz, span} = frameOf(area, trigger, onStage);
+    return [{x: c.x, z: c.z, nx, nz, width: Math.max(1.3, Math.min(2.4, span * .7)), bend: draw === 'facade' ? 0 : i % 2 ? -1 : 1, stop: draw === 'facade' ? 1.4 : 40}];
+  });
+}
+
+// Country with no paths drawn in it gets worn ones: from every way out to the most
+// open ground, each joining the last where they meet.
+export function trailsAcross(area, onStage) {
+  const walk = area.walkable, cell = 20, half = cell / 2, cols = Math.ceil(area.width / cell), rows = Math.ceil(area.height / cell), solid = (area.blockers ?? []).map(b => (b.polygon ?? b).map(([x, y]) => ({x, z: y})));
+  const outline = walk.map(([x, y]) => ({x, z: y})), open = Array.from({length: cols * rows}, (_, i) => { const x = i % cols * cell + half, y = Math.floor(i / cols) * cell + half; return inside(outline, x, y) && !solid.some(p => inside(p, x, y)); });
+  // Steps from each cell to the nearest thing in the way.
+  const room = open.map(o => o ? Infinity : 0), next = i => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].flatMap(([dx, dy]) => { const x = i % cols + dx, y = Math.floor(i / cols) + dy; return x < 0 || y < 0 || x >= cols || y >= rows ? [] : [[y * cols + x, Math.hypot(dx, dy)]]; });
+  for (let list = room.flatMap((r, i) => r === 0 ? [i] : []); list.length;) { const more = []; for (const i of list) for (const [j] of next(i)) if (room[j] === Infinity) { room[j] = room[i] + 1; more.push(j); } list = more; }
+  const place = i => onStage(area, i % cols * cell + half, Math.floor(i / cols) * cell + half), nearest = (x, y) => open.reduce((best, o, i) => { const far = o ? Math.hypot(i % cols * cell + half - x, Math.floor(i / cols) * cell + half - y) : Infinity; return far < best.far ? {i, far} : best; }, {i: -1, far: Infinity}).i;
+  const hub = room.reduce((best, r, i) => { const k = Math.min(r, 8) - Math.hypot(i % cols / cols - .5, Math.floor(i / cols) / rows - .5) * 4; return r > 0 && k > best.k ? {i, k} : best; }, {i: -1, k: -Infinity}).i;
+  if (hub < 0) return [];
+  const cost = open.map(() => Infinity), back = new Map(), todo = [hub]; cost[hub] = 0;
+  while (todo.length) { let low = 0; todo.forEach((n, k) => { if (cost[n] < cost[todo[low]]) low = k; }); const [i] = todo.splice(low, 1); for (const [j, step] of next(i)) { const c = cost[i] + step * (1 + 5 / Math.min(6, room[j] || 1)); if (open[j] && c < cost[j]) { if (cost[j] === Infinity) todo.push(j); cost[j] = c; back.set(j, i); } } }
+  const worn = new Set();
+  return (area.triggers ?? []).flatMap(trigger => {
+    if (!['path', 'facade'].includes(exitPlan(area.id, trigger).draw)) return [];
+    const mid = k => trigger.polygon.reduce((sum, p) => sum + p[k] / trigger.polygon.length, 0), cells = [];
+    for (let i = nearest(mid(0), mid(1)); i !== undefined && i >= 0; i = back.get(i)) { cells.push(i); if (worn.has(i)) break; worn.add(i); }
+    let pts = cells.filter((_, n) => n % 6 === 0 || n === cells.length - 1).map(i => { const {x, z} = place(i); return [x, z]; });
+    // Corners of the grid are walked off.
+    for (let pass = 0; pass < 2; pass++) pts = pts.map((p, n) => n && n < pts.length - 1 ? [0, 1].map(k => (pts[n - 1][k] + 2 * p[k] + pts[n + 1][k]) / 4) : p);
+    return [pts];
+  });
 }
 
 function signpost(scene, b, x, y, z, name, look, low) {
@@ -115,14 +141,15 @@ function facade(scene, b, area, trigger, {c, nx, nz, depth}, plan, name, height)
   });
   const wide = Math.max(1.7, Math.min(2.8, .5 + name.length * .11));
   sign(scene, name, x + Math.sin(yaw) * .75, y + h - .35, z + Math.cos(yaw) * .75, yaw, {w: wide, h: .46, post: false, cast: false});
-  path(b, {c, nx, nz, ax: -nz, az: nx, span: 2}, plan.look, height, false);
 }
 
 // Names that would otherwise hide behind a neighbour's speech bubble, in area pixels.
 const SIGNS = {'park/hills': {x: 1405, y: 335}, 'plaza/playground-path': {x: 585, y: 365}};
-function pathExit(scene, b, area, frame, plan, name, {height, deck, ground, at}) {
-  const {c, nx, nz, ax, az, span, walk} = frame, south = nz > .5, tall = south ? 1.05 : 2.2;
-  if (ground) path(b, frame, plan.look, height, deck);
+// The ski lift is boarded right behind this one.
+const LOW = new Set(['pass/woods']);
+function pathExit(scene, b, area, frame, plan, name, {id, height, deck, at}) {
+  const {c, nx, nz, ax, az, span, walk} = frame, south = nz > .5 || LOW.has(`${area.id}/${id}`), tall = south ? 1.05 : 2.2;
+  if (deck) planks(b, frame);
   const people = area.npcs.map(n => n.point);
   // The camera looks from the south, so neither side may stand in front of anyone, or of
   // where Fae stands beside them to talk.
@@ -187,9 +214,10 @@ function hatch(scene, b, {c, span, depth}, name) {
   b.add(pillow(w, .05, d, .02, 0), {color: 0x3a2620, at: [c.x, .04, z]});
   b.add(yarn([[c.x - w / 2, .08, z - d / 2], [c.x + w / 2, .08, z - d / 2], [c.x + w / 2, .08, z + d / 2], [c.x - w / 2, .08, z + d / 2]], .09, {closed: true, tension: .1}), {color: WOOD, kind: 'yarn', ...SHORT});
   for (const s of [-1, 1]) b.add(yarn([[c.x + s * .42, .05, z], [c.x + s * .42, 1.25, z + d * .34], [c.x + s * .42, 1.05, z + d * .62]], .075), {color: 0xd8a868, kind: 'yarn'});
-  const x = c.x - w / 2 - 1.2, back = z - 1;
-  post(b, x, back, 1.5, WOOD, .075);
-  sign(scene, name, x, 1.5, back + .1, 0, {w: Math.max(1.3, Math.min(2.2, .4 + name.length * .09)), h: .4, post: false, cast: false});
+  // Low, and to the front, where it hides nobody at the back wall.
+  const x = c.x + w / 2 + .75, back = z + d / 2;
+  post(b, x, back, .8, WOOD, .075);
+  sign(scene, name, x, .8, back + .1, 0, {w: Math.max(1.3, Math.min(2.2, .4 + name.length * .09)), h: .4, post: false, cast: false});
   for (const t of [.2, .5]) b.add(yarn([[c.x - .42, t, z + d * .34 * t], [c.x + .42, t, z + d * .34 * t]], .05), {color: 0xd8a868, kind: 'yarn'});
 }
 
@@ -201,7 +229,7 @@ export function dressExits(scene, area, onStage, nameOf, marks) {
   for (const trigger of area.triggers) {
     const plan = exitPlan(area.id, trigger), frame = frameOf(area, trigger, onStage), place = nameOf(trigger.target.area), name = place.charAt(0).toUpperCase() + place.slice(1);
     const {c, nx, nz, depth} = frame;
-    if (plan.draw === 'path') pathExit(scene, b, area, frame, plan, name, {height, deck, ground: area.id !== 'plaza', at: SIGNS[`${area.id}/${trigger.id}`]});
+    if (plan.draw === 'path') pathExit(scene, b, area, frame, plan, name, {id: trigger.id, height, deck, at: SIGNS[`${area.id}/${trigger.id}`]});
     if (plan.draw === 'facade') facade(scene, b, area, trigger, frame, plan, name, height);
     if (plan.draw === 'wall') { const out = depth / 2 + .35; doorway(scene, b, c.x + nx * out, c.z + nz * out, toCamera(frame), name); }
     if (plan.draw === 'hung') hungSign(scene, b, marks.get(`jamb:${trigger.id}`), frame.middle, name);

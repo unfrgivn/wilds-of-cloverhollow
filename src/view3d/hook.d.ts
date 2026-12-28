@@ -20,5 +20,7 @@ interface Window {
     marks: () => { missing: string[]; at: Record<string, { x: number; y: number; z: number }> }
       | null;
     props: () => Record<string, boolean> | null;
+    /** Buses, boats and chairs, and how many metres each is from its stop. */
+    rides: () => { kind: string; off: number }[];
   };
 }

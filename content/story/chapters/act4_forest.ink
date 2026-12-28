@@ -246,7 +246,7 @@ They are showing hidden stepping stones right through the lavender mist! # speak
 {jordan_joined: Jordan grins. "Grandma's lantern found the secret rune path! One stone at a time!" # speaker: Jordan # expr: happy # pose: jordan cheer}
 Mrrrow! Maddie's whiskers glow soft lavender as she hops onto the first stone. # speaker: Maddie # expr: happy # pose: maddie cheer
 ~ found_mist_way = true
-Fae follows the glowing bluebell runes across the mist, stone by shimmering stone! # speaker: Fae # expr: happy # pose: fae cheer # travel: mist.stones
+Fae follows the glowing bluebell runes across the mist, stone by shimmering stone! # speaker: Fae # expr: happy # pose: fae cheer # hop: mist.stones
 -> DONE
 = not_ready
 Under the lantern's violet beam, the bluebell runes shimmer faintly, then fade back into the mist. # speaker: Fae # expr: worried # cam: 365, 570 # zoom: 1.07
@@ -277,7 +277,7 @@ The gully is deep and misty, with two mossy posts on this side. # speaker: Fae #
 {not has_lasso: -> DONE}
 A thorny mist-veil coils around the far posts, holding the old rope bridge shut! # speaker: Fae # expr: determined
 {sue_joined: Coach Ash's rainbow lasso can reach across! Give it a real smooth twirl, Fae! # speaker: Sue # expr: determined # pose: sue talk}
-Fae whips her rainbow lasso across the gully, hooks the far post, and pulls! # speaker: Fae # expr: determined # sound: chime-yellow # shake: 0.35 # pose: fae talk
+Fae whips her rainbow lasso across the gully, hooks the far post, and pulls! # speaker: Fae # expr: determined # sound: chime-yellow # shake: 0.35 # pose: fae talk # rope: gully-posts
 ~ rope_bridge = true
 The thorny veil parts in pastel sparks as the old rope bridge rolls across with a creak! # speaker: Fae # expr: happy # sound: chime-green # pose: party cheer
 -> DONE

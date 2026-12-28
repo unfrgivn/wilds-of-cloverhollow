@@ -21322,3 +21322,21 @@ Follow-up pass, after review of the sheets:
   button up during talk, cutscenes and fights.
 - Evidence: `minigames.test.ts`, `taco-truck.test.ts`, `minigames.spec.ts`,
   `art/review/taco-truck-*.jpg`, `art/review/taco-belt-*.jpg`.
+
+## Milestone 694: Getting There **Status:** ✅ Completed (2026-12-28)
+- The owner asked for a playtest that finds other scenery and transitions as awkward as the playing
+  field's were, and better animation and layout for them.
+- Exits: paths no longer stop at a mat by the edge. The area's own path runs on through the exit,
+  and wild areas get worn trails between their exits. Fae walks on through a door as it fades.
+- Rides are seen: bus, rowboat, ski-lift chair and fairy-ring fireflies are boarded, pull away,
+  come in at the other end and are hopped off. Old recordings were padded, not re-recorded.
+- Lasso finds are there to be seen (kite, scarf, bottle, clipboard, ribbons), fly in on the rope and
+  are held up. The kite had never been drawn and the bottle could not be seen.
+- Crossings: the flat purple and blue rectangles are gone. Mist thins and parts, stones rise and
+  are hopped, the gully is a real drop whose bridge unrolls, the cavern has a stream and waterfall.
+- The clubhouse follows the story: broken fridge, bare planters, no chest until Fae owns one.
+- Cave rock that stood between the camera and the floor behind it is now knee high.
+- Assumptions: a ride takes 84 ticks each way; a loaded save finds everything already moved.
+- Not done: doors don't swing open (Fae walks through as the picture fades). The waterfall and the
+  greenhouse's wall slabs could be better. Nothing was tried on a phone.
+- Evidence: `passages.test.ts`, `rides.spec.ts`, `art/review/fluid-*.jpg`.

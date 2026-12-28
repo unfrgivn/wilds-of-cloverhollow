@@ -73,7 +73,7 @@ High up on a snow-dusted pine branch, an icy blue crystal catches the mountain s
 {not has_lasso: It's way too high up in the pine needles to reach by hand. # speaker: Fae}
 {not has_lasso: -> DONE}
 + [Loop it down!]
-    Fae twirls Coach Ash's lasso and loops the sparkling branch cleanly! # speaker: Fae
+    Fae twirls Coach Ash's lasso and loops the sparkling branch cleanly! # speaker: Fae # rope: pass-gem
     ~ gem_pass = true
     Down tumbles the Frost Star Gem into the soft snow, along with five glittering coins! # speaker: Fae # sound: chime-blue # gift: coins 5
     Nice catch! # speaker: Fae
@@ -145,9 +145,9 @@ The play tower, with its patched flag flapping on top. # speaker: Fae
 ~ kite_seen = true
 A kite is caught on top of the play tower, hanging down the wall! # speaker: Fae
 + [Lasso it down]
-    Fae twirls the lasso once, twice... and loops it right over the kite's string. # speaker: Fae
+    Fae twirls the lasso once, twice... and loops it right over the kite's string. # speaker: Fae # pose: tool_lasso # rope: tower
     ~ kite_down = true
-    A gentle tug, and the kite flutters down into Fae's arms. # speaker: Fae
+    A gentle tug, and the kite flutters down into Fae's arms. # speaker: Fae # pose: cheer
     There's a name on the crossbar, in green marker: ROSIE. Rosie from my class! # speaker: Fae
     I'll take it back to her at school. # speaker: Fae
     -> DONE
@@ -170,9 +170,9 @@ The end of Sue's dock. Shimmering fish dart beneath the turquoise ripples! # spe
 ~ bottle_seen = true
 A bottle is bobbing in the water past the end of the dock! There's a rolled-up paper inside. # speaker: Fae
 + [Lasso it]
-    Fae loops the lasso around the bottle's neck and reels it in, hand over hand. # speaker: Fae
+    Fae loops the lasso around the bottle's neck and reels it in, hand over hand. # speaker: Fae # pose: tool_lasso # rope: dock-end
     ~ has_map = true
-    She pulls out the cork. The paper is an old treasure map! # speaker: Fae
+    She pulls out the cork. The paper is an old treasure map! # speaker: Fae # pose: cheer
     Two palm trees, a big log, and an X right between them. That's the beach, by the big driftwood log! # speaker: Fae
     -> DONE
 + [Leave it]
@@ -213,9 +213,9 @@ The Pinecone Pass ski lift hums smoothly along its cable, carrying sunny red cha
 ~ scarf_seen = true
 A long red scarf is caught on the pink lift chair, flapping in the wind. # speaker: Fae
 + [Lasso it down]
-    Fae aims, throws... and the lasso loops right over the dangling scarf. # speaker: Fae
+    Fae aims, throws... and the lasso loops right over the dangling scarf. # speaker: Fae # pose: tool_lasso # rope: ski-lift
     ~ scarf_down = true
-    One tug, and the scarf slips free. It's soft and warm, and it smells like cocoa. # speaker: Fae
+    One tug, and the scarf slips free. It's soft and warm, and it smells like cocoa. # speaker: Fae # pose: cheer
     -> DONE
 + [Leave it]
     -> DONE

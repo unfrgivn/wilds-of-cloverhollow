@@ -41,7 +41,7 @@ export function soundCues(
   if (!previous.journalOpen && next.journalOpen) cues.push("journal-open");
   if (previous.journalOpen && !next.journalOpen) cues.push("journal-close");
   if (previous.transition === null && next.transition !== null &&
-      next.transition.by !== "swing") cues.push("door");
+      next.transition.by === undefined) cues.push("door");
   if ((previous.area !== next.area && next.transition === null) ||
       (previous.transition?.phase === "in" && next.transition === null))
     cues.push("area-arrive");

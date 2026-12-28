@@ -20,18 +20,22 @@ function stage(name, indoor = false) {
   };
 }
 // Yarn dashes along a line: the running stitch that holds one felt to another.
-function stitches(b, points, {gap = .3, long = .17, thick = .022, color = CREAM, y = .05, closed = false, kind = 'rug'} = {}) {
+function stitches(b, points, {gap = .3, long = .17, thick = .022, color = CREAM, y = .05, closed = false, kind = 'rug', over = () => false} = {}) {
+  if (points.length < 2) return;
   const curve = new T.CatmullRomCurve3(points.map(([x, z, h = 0]) => new T.Vector3(x, h + y, z)), closed), n = Math.max(2, Math.round(curve.getLength() / gap));
-  for (let i = 0; i < n; i++) { const p = curve.getPointAt((i + .5) / n), d = curve.getTangentAt((i + .5) / n); b.add(ball(thick, thick, long / 2 * between(.75, 1.15), 7), {color, kind, at: [p.x, p.y, p.z], turn: [0, Math.atan2(d.x, d.z) + between(-.16, .16), 0]}); }
+  for (let i = 0; i < n; i++) { const p = curve.getPointAt((i + .5) / n), d = curve.getTangentAt((i + .5) / n); if (!over(p.x, p.z)) b.add(ball(thick, thick, long / 2 * between(.75, 1.15), 7), {color, kind, at: [p.x, p.y, p.z], turn: [0, Math.atan2(d.x, d.z) + between(-.16, .16), 0]}); }
 }
-function runner(b, points, wide, colors, y = .022) {
+// `height` lays it over a hill; `over` says where another runner already lies, so no seam crosses a junction.
+function runner(b, points, wide, colors, y = .022, {height = () => 0, over = () => false, round = false} = {}) {
   const curve = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), long = curve.getLength(), rows = Math.ceil(long / .28), side = new T.Vector3(), cols = 10;
+  // A trail that stops in the open is rounded off, not cut.
+  const half = i => { const end = Math.min(i, rows - i) / rows * long / (wide / 2); return wide / 2 * (round && end < 1 ? Math.max(.04, Math.sqrt(1 - (1 - end) ** 2)) : 1); };
   const at = Array.from({length: rows + 1}, (_, i) => [curve.getPointAt(i / rows), curve.getTangentAt(i / rows)]);
   b.add(surface(cols, rows, (a, v, out) => {
     const i = Math.round(v * rows), [p, d] = at[i], k = a * 2 - 1, edge = 1 - Math.abs(k) ** 8; side.set(-d.z, 0, d.x);
-    out.copy(p).addScaledVector(side, k * wide / 2 * (1 + .05 * Math.sin(i * .6 + k * 3))); out.y = -.03 + (y + .03) * edge;
+    out.copy(p).addScaledVector(side, k * half(i) * (1 + .05 * Math.sin(i * .6 + k * 3))); out.y = height(out.x, out.z) - .03 + (y + .03) * edge;
   }, (a, v) => [a * wide / TILE, v * long / TILE]), {kind: 'rug', color: (x, _, z) => blend(colors[0], colors[1], sum(x * 2, z * 2)), hair: 190, len: .06, wide: .006, lift: .7});
-  for (const s of [-1, 1]) stitches(b, at.filter((_, i) => i % 3 === 0).map(([p, d]) => [p.x - d.z * s * (wide / 2 - .16), p.z + d.x * s * (wide / 2 - .16)]), {y: y + .012});
+  for (const s of [-1, 1]) stitches(b, at.map(([p, d], i) => [p, d, i]).filter(([, , i]) => i % 3 === 0 && half(i) > .3).map(([p, d, i]) => { const x = p.x - d.z * s * (half(i) - .16), z = p.z + d.x * s * (half(i) - .16); return [x, z, height(x, z)]; }), {y: y + .012, over});
   return Array.from({length: Math.ceil(long / .5) + 1}, (_, i) => { const p = curve.getPointAt(Math.min(1, i * .5 / long)); return {x: p.x, z: p.z, r: wide / 2 + .15}; });
 }
 

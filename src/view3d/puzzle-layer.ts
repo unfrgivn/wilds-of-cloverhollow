@@ -1,4 +1,5 @@
 import { Vector3, type Group, type Mesh, type MeshLambertMaterial, type Object3D } from "three";
+import { brokenDeck, HOLLOWS, mistBank, risingStone } from "../wool/gaps.js";
 import { lassoRope } from "../wool/rope.js";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import {
@@ -94,10 +95,16 @@ export function createPuzzleLayer(
   const bed = createSongBed(root, area, onStage, marks);
   const crossings = (puzzles.steppingStones ?? []).map((def) => {
     const { at, wide, deep } = pit(def.gapPolygon);
-    part(at, "box", "#4c4a72", [0, 0.012, 0], [wide, 0.02, deep], { cast: false });
-    const stones = def.stones.map((stone) => part(stand(stone), "rod", "#cbb8f5", [0, 0.07, 0],
-      [0.8, 0.12, 0.66], { cast: false }));
-    return { def, stones };
+    const hollow = HOLLOWS[area.id] !== undefined;
+    if (!hollow) brokenDeck(at, wide, deep);
+    // Each stone fills its own stretch of the way over, since Fae may walk anywhere on it.
+    const xs = def.stones.map(({ x }) => x);
+    const apart = (Math.max(...xs) - Math.min(...xs)) / PLAZA_SCALE / Math.max(1, xs.length - 1);
+    const stones = def.stones.map((stone, i) =>
+      risingStone(stand(stone), Math.min(0.8, apart * 0.88), Math.min(1.3, deep * 0.45), 0xcbb8f5,
+        { glow: true, seed: i }));
+    const mist = mistBank(at, wide, area.id === "mist" ? deep * 1.9 : deep);
+    return { def, stones, mist, moment: createMoment(PART_TICKS * 2) };
   });
   const beams: Mesh<MeshLambertMaterial>[] = [];
   const rope = lassoRope(root); const loop = new Vector3();
@@ -222,11 +229,13 @@ export function createPuzzleLayer(
         gate.set(moment(state, alpha, isPuzzleSolved(world, state, def.opensOn), reducedMotion));
       }
       bed?.update(world, state, alpha, reducedMotion);
-      for (const { def, stones } of crossings) {
+      for (const { def, stones, mist, moment } of crossings) {
         const lit = isSteppingStoneGroupLit(world, state, def); if (lit) stonesLit.push(def.id);
-        for (const stone of stones) {
-          stone.material = paint("#cbb8f5", lit ? 0.8 : 0); stone.position.y = lit ? 0.07 : -0.05;
-        }
+        const u = moment(state, alpha, lit, reducedMotion);
+        mist(Math.min(1, u * 1.6), reducedMotion ? 0 : (state.tick + alpha) / 60);
+        stones.forEach((rise, i) => {
+          rise(u * (1 + 0.4 * (stones.length - 1)) - i * 0.4);
+        });
       }
       const count = drawBeams(state); drawRope(state, hand);
       info = { beams: count, lasso: live?.lasso !== undefined, stonesLit, platesOn };

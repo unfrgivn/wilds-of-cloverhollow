@@ -45,11 +45,6 @@ function bench(b) {
   b.add(pillow(2, .18, .6, .08, .03), {color: 0xe98a6a, kind: 'knit', at: [0, .5, 0], ...FUZZ}); b.add(pillow(2, .46, .16, .07, .03), {color: 0xe98a6a, kind: 'knit', at: [0, .9, -.28], turn: [-.16, 0, 0], ...FUZZ});
   for (const x of [-.82, .82]) for (const z of [-.22, .22]) b.add(yarn([[x, 0, z], [x, .46, z]], .07), {color: WOOD, kind: 'yarn'}); return 1.35;
 }
-function boat(b) {
-  b.add(spin([[.02, 0], [.42, .04], [.6, .3], [.66, .52], [.56, .5], [.4, .2], [.02, .16]], {detail: 26, oval: 1}), {color: 0x64b4b8, at: [0, 0, 0], turn: [0, 0, 0], size: [2, 1, 1], ...SHORT}); for (const x of [-.45, .45]) b.add(pillow(.24, .09, 1, .04), {color: WOOD, at: [x, .42, 0]});
-  b.add(yarn([[-.9, .62, .5], [.9, .7, .62]], .045), {color: CREAM, kind: 'yarn'}); return .95;
-}
-
 // The story calls the bus stop an NPC, for its travel knot. It stands on that
 // NPC's footprint, so the prompt and the thing it names are one.
 function busStop(b) {
@@ -73,6 +68,7 @@ const FINDS = {
   },
   crossing: {'crossing-bench': {side: -1.35, make: bench}, 'crossing-signpost': {make: sign(TEAL, 0xe98a6a)}, 'kite-ribbon-crossing': {gone: 'kite_tail_crossing', make: kite(0x8fd6b4)}},
   playground: {'town-sprout-playground': {make: b => { b.add(ball(.7, .16, .5, 20), {color: 0x8a5a3c, at: [0, .04, 0], ...FUZZ}); b.add(yarn(ringPoints(.72, [0, .06, 0]).map(([x, y, z]) => [x, y, z * .72]), .06, {closed: true}), {color: STONE, kind: 'yarn'}); b.add(yarn([[0, .12, 0], [.02, .5, .02]], .035, {ply: 0}), {color: 0x6f9a4e}); for (const s of [-1, 1]) b.add(leaf(.32, .2), {color: 0x86b552, at: [.02, .48, .02], turn: [-.3, s * 1.57, 0]}); return .85; }}},
+  boardwalk: {'kite-ribbon-boardwalk': {gone: 'kite_tail_boardwalk', make: kite(0x7db8e8)}},
   field: {
     stash: {gone: 'stash_found', make: (b, loose) => { tuft(b, -.55, 0, 0x6f9a4e); loose.add(pillow(.72, .82, .42, .2, .07), {color: 0x8a5fc0, at: [0, .42, 0], ...FUZZ}); loose.add(pillow(.5, .34, .16, .08, .03), {color: 0xa98ad8, at: [0, .3, .24], ...FUZZ}); loose.add(yarn([[-.16, .82, 0], [0, 1, 0], [.16, .82, 0]], .04), {color: GOLD, kind: 'yarn'}); return 1.15; }},
   },
@@ -85,13 +81,11 @@ const FINDS = {
     shells: {make: b => { for (const [x, z, r, color] of [[-.4, 0, .27, 0xf7c6d8], [.05, .15, .32, CREAM], [.48, -.02, .24, 0xf6b49a]]) { for (let i = -2; i <= 2; i++) b.add(ball(r * .24, r * .85, r * .2, 10), {color, at: [x + i * r * .3, r * .62, z], turn: [-.4, 0, -i * .3]}); } return .75; }},
     palms: {make: b => { b.add(ball(.8, .26, .6, 22), {color: 0xf0d29a, at: [0, .06, 0], ...FUZZ}); for (const t of [-.7, .7]) b.add(yarn([[-Math.sin(t) * .3, .33, .28], [Math.sin(t) * .3, .33, .02]], .045), {color: CORAL, kind: 'yarn'}); return .7; }},
     'bay-gem': {make: b => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; rock(b, Math.sin(a) * .85, .13, Math.cos(a) * .6, .24 + (i % 3) * .05); } b.add(ball(.78, .07, .54, 24), {color: 0x5fc4cc, at: [0, .1, 0], ...SHORT}); return .65; }},
-    'bay-boats': {side: 1.9, make: boat},
     'spice-sea-salt': {make: crystals(0xffd9dc)},
     'coral-pier-board': {make: board(0xe98a7a, TEAL, [CREAM, 0xbfe6e2, 0xf8d27a])},
   },
   pass: {
     'pass-gem': {make: pine}, 'pass-sanctuary': {make: sign(0x6e9a72, GOLD)},
-    'ski-lift': {make: b => { b.add(yarn([[.95, 0, -.2], [.97, 1.6, -.2], [.9, 2.75, -.2]], .13), {color: 0x8fa0ac, kind: 'yarn', ...SHORT}); b.add(yarn([[-1.6, 2.6, -.2], [0, 2.52, -.2], [2.4, 2.75, -.2]], .04), {color: DARK, kind: 'yarn'}); b.add(yarn([[-.2, 2.53, -.2], [-.2, 1.75, -.25], [-.2, 1.2, -.25]], .05), {color: 0x8fa0ac, kind: 'yarn'}); b.add(pillow(1.35, .16, .52, .07, .03), {color: CORAL, kind: 'knit', at: [-.2, .72, .05], ...FUZZ}); b.add(pillow(1.35, .6, .16, .07, .03), {color: CORAL, kind: 'knit', at: [-.2, 1.08, -.2], ...FUZZ}); return 2.3; }},
     'spice-pine-sugar': {side: 1.35, make: b => { b.add(yarn([[-.7, .24, 0], [0, .28, .03], [.7, .24, 0]], .22), {color: DARK, kind: 'yarn', ...FUZZ}); for (const [x, h] of [[-.42, .16], [-.1, .22], [.2, .15], [.46, .2]]) b.add(ball(.09, h, .09, 12), {color: 0xf0a63a, at: [x, .45, .12], kind: 'glow'}); return .95; }},
   },
   greenhouse: {'greenhouse-seed-rack': {make: b => { for (const s of [-.72, .72]) post(b, s, 1.75, .06); for (const [y, row] of [[.55, 0], [1.05, 1], [1.55, 2]]) { b.add(pillow(1.6, .08, .5, .03, .01), {color: WOOD, at: [0, y, 0], ...SHORT}); for (let i = 0; i < 4; i++) b.add(pillow(.28, .34, .07, .03), {color: [0xf2a3ac, CREAM, 0xf5d36c, 0xa9cf91][(i + row) % 4], at: [-.54 + i * .36, y + .22, .06], turn: [-.12, 0, i % 2 ? .06 : -.05]}); } return 2.1; }}},
@@ -104,6 +98,23 @@ const FINDS = {
   },
 };
 
+const middle = held => { held.updateWorldMatrix(true, true); const {x, y, z} = new T.Box3().setFromObject(held).getCenter(new T.Vector3()); return {x, y, z}; };
+
+// Things caught up high or out of reach, for the lasso to bring down. `on` names the mark each
+// hangs from, `by` how far off it, and `at` a place in area pixels instead.
+const CAUGHT = {
+  park: [{id: 'tower', gone: 'kite_down', on: 'tower', by: [-.8, .3, .3], make: b => {
+    b.within({turn: [-.1, 0, .22]}, () => {
+      b.add(pillow(.98, .98, .07, .06, .01), {color: (x, y) => x > 0 ? y > 0 ? CORAL : GOLD : y > 0 ? GOLD : TEAL, kind: 'knit', turn: [0, 0, Math.PI / 4], ...SHORT});
+      b.add(yarn([[0, .7, .06], [0, -.7, .06]], .04), {color: WOOD, kind: 'yarn'}); b.add(yarn([[-.7, 0, .06], [.7, 0, .06]], .04), {color: WOOD, kind: 'yarn'});
+      b.add(yarn([[0, -.7, .03], [.2, -.98, .06], [-.12, -1.26, .05], [.12, -1.55, .06]], .04), {color: CREAM, kind: 'yarn'}); for (const [x, y] of [[.16, -.95], [-.08, -1.26]]) for (const s of [-1, 1]) b.add(ball(.14, .07, .05), {color: CORAL, at: [x + s * .12, y, .07], turn: [0, 0, s * .4]});
+    });
+  }}],
+  pass: [{id: 'ski-lift', gone: 'scarf_down', at: [420, 398], by: [0, 1.3, .3], make: b => { for (const s of [0, 1]) b.add(yarn([[-s * .12, .05, -.55], [-s * .16, .16, -.1], [-.05 - s * .22, -.35, .1], [.05 - s * .3, -1.05 + s * .25, .16]], .13), {color: 0xd8322c, kind: 'yarn', ...FUZZ}); for (const [x, y] of [[.05, -1.08], [-.25, -.83]]) for (let i = -1; i < 2; i++) b.add(yarn([[x + i * .07, y, .16], [x + i * .09, y - .2, .17]], .03, {ply: 0}), {color: CREAM}); }}],
+  bay: [{id: 'dock-end', gone: 'has_map', at: [1590, 366], by: [0, .2, 0], bobs: true, make: b => { b.within({turn: [0, .3, .85], size: 1.45}, () => { b.add(spin([[.02, -.42], [.2, -.4], [.23, -.3], [.23, .06], [.1, .26], [.085, .5], [.12, .52], [.12, .58]], {detail: 20}), {color: 0x3f9a78, at: [0, 0, 0], ...SHORT}); b.add(ball(.09, .11, .09, 12), {color: 0xc98a52, at: [0, .64, 0]}); b.add(pillow(.26, .34, .3, .06), {color: CREAM, at: [0, -.1, .1]}); b.add(yarn([[-.13, -.1, .27], [.13, -.1, .27]], .025), {color: CORAL, kind: 'yarn'}); }); }}],
+  gym: [{id: 'hoop', gone: 'found_clipboard', on: 'hoop', by: [.18, .1, .12], make: b => { b.within({turn: [-.25, .1, .35]}, () => { b.add(pillow(.52, .7, .06, .04, .01), {color: 0xb9794a, ...SHORT}); b.add(pillow(.42, .54, .03, .02), {color: CREAM, at: [0, -.05, .05]}); b.add(pillow(.24, .1, .08, .03), {color: 0x8fa0ac, at: [0, .31, .05]}); for (const y of [.08, -.04, -.16]) b.add(yarn([[-.14, y, .08], [.13, y, .08]], .014, {ply: 0}), {color: 0x7a6a8a}); }); }}],
+};
+
 // Sews an area's missing things beside the spot Fae stands on, or a step behind it
 // if they are tall enough to show over her head, and tells `marks` where they are. Returns what changes with the story.
 export function placeFinds(scene, area, onStage, marks) {
@@ -112,8 +123,13 @@ export function placeFinds(scene, area, onStage, marks) {
     const find = FINDS[area.id]?.[id]; if (!find) continue;
     const {x, z: near} = onStage(area, point.x, point.y), fixed = new Batch(), taken = new Batch(), group = new T.Group(), top = find.make(fixed, taken), tall = top > 1.6;
     const px = x + (find.side ?? (tall ? 0 : 1.05)), z = near - (tall ? .75 : .3), y = scene.userData.land?.height?.(px, z) ?? 0; group.position.set(px, y, z); scene.add(group); fixed.mesh(group);
-    if (find.gone) { const held = new T.Group(); group.add(held); taken.mesh(held); loose.push({gone: find.gone, held}); }
+    if (find.gone) { const held = new T.Group(); held.userData.moves = true; group.add(held); taken.mesh(held); loose.push({gone: find.gone, held}); marks.set(`rope:${id}`, middle(held)); }
     marks.set(id, {x: px, y: y + top, z});
+  }
+  for (const {id, gone, on, at, by, bobs, make} of CAUGHT[area.id] ?? []) {
+    const from = at ? {...onStage(area, ...at), y: 0} : marks.get(on); if (!from) throw new Error(`${area.id}/${id}: nothing to hang from`);
+    const held = new T.Group(), b = new Batch(); held.userData.moves = true; make(b); b.mesh(held); scene.add(held);
+    held.position.set(from.x + by[0], from.y + by[1], from.z + by[2]); loose.push({gone, held, bobs}); marks.set(`rope:${id}`, middle(held));
   }
   const stop = area.npcs?.find(npc => npc.id === 'bus-stop');
   if (stop) {

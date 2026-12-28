@@ -2,12 +2,13 @@ import { Box3, type Object3D } from "three";
 import { mark } from "../scene/marks.js";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import { paintedPalm, paintedTree } from "../scene/foliage.js";
-import { paintedLand } from "../scene/land.js";
+import { paintedLand, signedDistance } from "../scene/land.js";
 import {
   areaBounds, flowerPatch, placeNpcs, pointInArea, sign, triggerWorld,
   type Bounds, type Doorway, type Ground,
 } from "../scene/scene-kit.js";
 import { stagePoint, type StageBuilder } from "../scene/stage.js";
+import { HOLLOWS, STREAMS } from "../wool/gaps.js";
 import type { Area, Polygon, World } from "../core";
 import { landmarkFor } from "./landmarks";
 import { groupAt, part, seeded } from "./parts";
@@ -17,7 +18,7 @@ import { wildThemeFor, type WildTheme } from "./wild-themes";
 const UNDER_DECK = -0.02;
 
 function plant(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
-  doors: readonly Doorway[]): void {
+  doors: readonly Doorway[], low: readonly Ground[][]): void {
   const roll = seeded(`${area.id}-trees`); let step = 0;
   alongEdge(area, bounds.pts, 2.3, (at, out) => {
     step += 1;
@@ -27,7 +28,7 @@ function plant(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
     if (veils || nearDoor(doors, at, 1.6)) return;
     const reach = 1.5 + roll() * 2.2; const x = at.x + out.x * reach;
     const z = at.z + out.z * reach;
-    if (pointInArea(area, x, z)) return;
+    if (pointInArea(area, x, z) || low.some((poly) => signedDistance(poly, x, z) > -1)) return;
     // The camera rides south of Fae, so a tree with floor anywhere that far to the north of it
     // would hang in the lens.
     const beforeCamera = [2.5, 4, 5.5, 7, 8.5].some((north) => pointInArea(area, x, z - north));
@@ -67,8 +68,6 @@ function fillBlockers(target: Object3D, area: Area, theme: WildTheme, at: (x: nu
 /** Things to look at that are one of the area's own props: its id, and a height. */
 const OWN_PROPS: Readonly<Record<string, readonly [string, number, number?]>> = {
   "island-lighthouse": ["lighthouse", 1.6, 1.2], "summit-thermos": ["bench-thermos", 1.2],
-  "mist-band": ["mist-stones", 0.4], "gully-posts": ["bridge-posts", 1.4],
-  seal: ["seal-open", 2.7],
 };
 
 function landmarks(target: Object3D, area: Area, at: (x: number, y: number) => Ground): void {
@@ -99,16 +98,24 @@ export function wildBuilder(world: World): StageBuilder {
     const at = (x: number, y: number): Ground => stagePoint(area, x, y);
     const deck = theme.ground === "deck"; const ground = groupAt(target, 0, 0);
     if (deck) ground.position.y = -(theme.drop ?? 0.6);
+    const outline = (points: readonly (readonly [number, number])[]): Ground[] =>
+      points.map(([x, y]) => at(x, y));
+    const stream = STREAMS[area.id]; const river = stream === undefined ? null : outline(stream);
+    const hollows = (HOLLOWS[area.id] ?? []).map((hollow) =>
+      ({ ...hollow, poly: outline(hollow.poly) }));
+    const low = [...(river === null ? [] : [river]), ...hollows.map(({ poly }) => poly)];
     paintedLand(ground, bounds.pts, bounds, {
       palette: deck && theme.sea === undefined
         ? ["#c4d796", "#b3ca86", "#d6dca4", "#8fb06f"] : theme.palette,
-      sea: theme.sea === "around" && !deck ? seaRing(bounds) : seaAround(bounds, theme.sea),
+      hollows, banks: river !== null, sea: river ??
+        (theme.sea === "around" && !deck ? seaRing(bounds) : seaAround(bounds, theme.sea)),
       hills: theme.ground !== "hollow", woods: theme.woods ?? null,
       tufts: theme.tufts === true && !deck,
     });
+    if (deck) target.userData.deck = true;
     if (deck) layDeck(target, area, theme, bounds); else ground.position.y = UNDER_DECK;
-    rimHollow(target, area, theme, bounds, doors);
-    plant(ground, area, theme, bounds, doors);
+    rimHollow(target, area, theme, bounds, doors, low);
+    plant(ground, area, theme, bounds, doors, low);
     fillBlockers(target, area, theme, at); landmarks(target, area, at);
     const people = placeNpcs(target, area, Object.fromEntries(area.npcs
       .filter(({ id }) => id.startsWith("fairy-")).map(({ id }) => [id, { kid: true,

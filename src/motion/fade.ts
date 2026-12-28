@@ -1,4 +1,4 @@
-import type { State } from "../core";
+import { RIDE_TICKS, type State } from "../core";
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -8,7 +8,7 @@ export function fadeAlpha(
   transition: State["transition"],
   doorFadeTicks: number,
 ): number {
-  if (transition === null || transition.by === "swing") return 0;
+  if (transition === null || transition.by === "swing" || transition.by === "hop") return 0;
   if (doorFadeTicks <= 0) return transition.phase === "out" ? 1 : 0;
   if (transition.tone === "dark") {
     const ramp = doorFadeTicks * 0.65;
@@ -17,8 +17,10 @@ export function fadeAlpha(
       : clamp01((doorFadeTicks - transition.elapsed) / ramp);
     return raw * raw * (3 - 2 * raw);
   }
+  // The picture goes once a ride is well under way.
+  const wait = transition.by === "ride" ? RIDE_TICKS - doorFadeTicks : 0;
   const raw = transition.phase === "out"
-    ? clamp01(transition.elapsed / doorFadeTicks)
+    ? clamp01((transition.elapsed - wait) / doorFadeTicks)
     : clamp01(1 - transition.elapsed / doorFadeTicks);
   return raw * raw * (3 - 2 * raw);
 }

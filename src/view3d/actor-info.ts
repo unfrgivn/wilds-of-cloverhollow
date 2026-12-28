@@ -17,8 +17,10 @@ export type ActorFrame = {
   state: State; previous: State | undefined; alpha: number; player: Point;
   seconds: number; dt: number; reducedMotion: boolean;
   npcLife: NpcLifeSnapshot | null; rides: PlaygroundEntityOverrides | null;
-  /** Everybody on the way over the creek. `player` already follows Fae. */
+  /** Everybody carried: over the creek, where `player` already follows Fae, or by a ride. */
   swing: BranchSwing | null;
+  /** How far everybody is drawn through a door that is closing or opening on them. */
+  step: Point;
   hop: { npcId: string; elapsed: number } | null; seated: boolean;
   jump: { y: number; vy: number };
   /** Where the camera hung a moment ago. */

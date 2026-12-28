@@ -143,6 +143,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
               .map(({ id }) => id), at: Object.fromEntries(marks) };
           },
           props: () => current.active()?.props?.shown() ?? null,
+          rides: () => current.active()?.journeys() ?? [],
         };
       }
       return view;

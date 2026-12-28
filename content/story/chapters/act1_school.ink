@@ -201,7 +201,7 @@ Oh, and music's next! Ms. Willow's room is down the east hall. # speaker: Coach 
 - found_clipboard:
     The basketball hoop. Nothing stuck up there now! # speaker: Fae # cam: 483, 430 # zoom: 1.06
 - has_lasso:
-    Fae twirls the lasso once, twice... and loops it right over the clipboard! # speaker: Fae # cam: 483, 430 # zoom: 1.08 # pose: cheer
+    Fae twirls the lasso once, twice... and loops it right over the clipboard! # speaker: Fae # cam: 483, 430 # zoom: 1.08 # pose: cheer # rope: hoop
     ~ found_clipboard = true
     Got it! Coach Ash's clipboard. # speaker: Fae # pose: cheer
 - else:

@@ -311,7 +311,7 @@ export function buildRoom(scene, area, options = {}) {
   scene.userData.snow = theme.snow === true;
   if (!indoor) {
     const [a, b, c] = theme.palette, wild = theme.wild ?? theme.baseColor;
-    paintedLand(scene, pts, bounds, {palette: [a, b, c, wild], sea: options.sea, banks: options.banks, deck: options.deck, snow: theme.snow, woods: options.woods ?? (theme.snow ? 'snow' : 'green'), tufts: theme.floor === 'grass'});
+    paintedLand(scene, pts, bounds, {palette: [a, b, c, wild], sea: options.sea, banks: options.banks, deck: options.deck, hollows: options.hollows, snow: theme.snow, woods: options.woods ?? (theme.snow ? 'snow' : 'green'), tufts: theme.floor === 'grass'});
   } else {
     const own = theme.floor !== 'planks' && theme.floor !== 'checker';
     scene.add(floorArt(pts, {floor: theme.floor, palette: theme.palette, outer: css(theme.outer)}, own ? floorTexture(theme).image : null));

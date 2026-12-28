@@ -73,7 +73,7 @@ export function collectStoryKnots(story: Record<string, unknown>): ReadonlySet<s
 function collectTravelDestinationAreas(story: Record<string, unknown>): ReadonlySet<string> {
   const destinations = new Set<string>();
   for (const tag of storyTags(story)) {
-    const [, raw] = /^(?:travel|swing):(.*)$/.exec(tag) ?? [];
+    const [, raw] = /^(?:travel|swing|hop):(.*)$/.exec(tag) ?? [];
     const [areaId] = raw?.trim().split(".") ?? [];
     if (areaId !== undefined && areaId.length > 0) destinations.add(areaId);
   }

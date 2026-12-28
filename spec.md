@@ -213,9 +213,25 @@ once. `nominal`, `fair` and no answer (web, desktop) change nothing.
 desktop four. Dropping one frees every geometry and texture that only it used, and only
 the scene on screen keeps a shadow map.
 
+**Rides are seen.** `src/view3d/journeys.ts` lists each stop: the bus at the plaza, bay and
+pass, the rowboat between bay and island, the ski-lift chair between pass and summit, and the
+fairy ring's fireflies. Everybody hops aboard, it pulls away, and at the other end it comes in
+and they hop off. Timing is in `src/motion/journey.ts`; the camera follows. Walking off early
+simply lets go. Through a door, Fae keeps walking while the picture fades and is still walking
+as the next room appears (`src/motion/door-walk.ts`, drawing only).
+
+**What opens is seen opening.** Anything on `stage.turning` moves when its Ink variable comes
+true during a talk or as a puzzle is solved, and is found already moved in a loaded save: the
+creek bridge, the gully's rolled bridge, the cavern's stones, the forest veil, and the
+clubhouse's fridge door, seeds and shelves (`waits` in `town-indoor.js`). `src/wool/gaps.js`
+holds the wild areas' gaps: `HOLLOWS` (ground that falls away) and `STREAMS` in authored
+pixels, mist that thins out, and stones that rise. In caves, rock with floor to the north of
+it stays low, so it never hides whoever walks there.
+
 **Every way out stands for where it goes.** `src/wool/exit-plan.js` decides it for each
-trigger from the destination, with no fallback, and `src/wool/exits.js` sews it. Outdoors a
-worn path runs between two landmarks (gate posts, woods, snow, shore and so on) under a
+trigger from the destination, with no fallback, and `src/wool/exits.js` sews it. Outdoors the
+area's own path carries on through the exit and over the hill (an area that draws no path gets
+worn trails from each exit to a shared middle), between two landmarks (gate posts, woods, snow, shore and so on) under a
 named signpost. Where the way leads into a house, the whole house stands behind the
 trigger, built to suit its destination (glasshouse, brick gym, snow cabin, coloured
 cottages), and no tall tree is planted in front of it. Indoors a door, stair or ladder
@@ -3884,7 +3900,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   field trigger returns to `field.mist`. The `mist-band` crossing opens with
   `found_mist_way`, and `gully` opens with `rope_bridge`. Four bluebell glows
   lead to `mist_flowers`; reading the last one sets `found_mist_way` and uses a
-  `travel:` line to move Fae to `mist.stones`. Look points are `mist-band`,
+  `hop:` line to take Fae over the stones to `mist.stones`. Look points are `mist-band`,
   `gully-posts`, and `seal`; the gully point pulls the bridge with `has_lasso`.
 - The seal has red, yellow-green, and blue bell flowers. Its choices are Red,
   Yellow, Green, Blue, and Stop. The class song is red, yellow, blue, red. A
@@ -5259,12 +5275,17 @@ trunks keep its two exits.
   her lasso in plain sight over 54 ticks (`SWING_TICKS`), with no fade. A line may carry
   `# rope: <interactable>`: her lasso is round that thing while the line is up, and
   stays on it through a swing.
+  A thing the story takes that way (`Loose` in `src/wool/finds.js`) flies home on the loop,
+  and Fae holds it up before it is put away. A loaded save simply finds it gone.
+- A line may carry `# hop: <area>.<spawn>`: like `swing:`, but Fae and her friends skip over
+  the area's stepping stones one by one (`HOP_TICKS`, 84), with no fade.
 - A line may carry `# look: <x>, <y>` (area pixels): while it is up the 3D camera
   turns to that spot and the dialogue card rests along the bottom. (The older
   `# cam:` and `# zoom:` tags are not read by the 3D view.)
 - A line may carry `# travel: <area>.<spawn>`. The target remains in the
-  dialogue state through that line and its close, then starts the same 18-tick
-  fade as a door, placing Fae and the party at the named spawn and autosaving
+  dialogue state through that line and its close. To another area it is a ride: 84 ticks
+  each way (`RIDE_TICKS`), of which only the 18 beside the change of area fade. Within an
+  area it is the same 18-tick fade as a door. It ends by placing Fae and the party at the named spawn and autosaving
   on arrival. Load validation rejects travel tags naming an unknown area or
   spawn. The bus line (Milestone 24, updated for open-world discovery) is three
   stops' knots (`bus_stop`, `bay_bus_stop`, `pass_bus_stop`) travelling between

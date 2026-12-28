@@ -1,4 +1,4 @@
-import type { ActionFrame, Point, State, World } from "./types";
+import type { ActionFrame, Passage, Point, State, World } from "./types";
 import { isArcadeGameId, type ArcadeGameId } from "./arcade";
 import { applyItemTags } from "./battle-assists";
 import { effectiveAreaNpcs } from "./decor";
@@ -21,14 +21,14 @@ export const FLUTE_KNOT = "flute";
 export function dialogueState(
   knot: string,
   result: ReturnType<typeof runInk>,
-  carried?: { area: string; spawn: string; by?: "swing" },
+  carried?: { area: string; spawn: string; by?: Passage },
   carriedPlay?: { game: ArcadeGameId; price: number },
   carriedPartnerPoint?: Point,
   carriedShrine?: "encore",
   carriedOpenDecor?: "clubhouse" | "bedroom",
   carriedOpenWorkbench?: "garden" | "workbench",
 ): State["dialogue"] {
-  const way = result.line?.tags.map((item) => /^(travel|swing):\s*([^.\s]+)\.([^.\s]+)$/
+  const way = result.line?.tags.map((item) => /^(travel|swing|hop):\s*([^.\s]+)\.([^.\s]+)$/
     .exec(item.trim())).find((item) => item !== null);
   const rope = result.line?.tags.find((item) => item.startsWith("rope:"))
     ?.slice("rope:".length).trim();
@@ -62,7 +62,7 @@ export function dialogueState(
     playValue = { game, price: Number(play?.[2]) };
   const [, manner, area, spawn] = way ?? [];
   const travel: typeof carried = area !== undefined && spawn !== undefined
-    ? { area, spawn, ...(manner === "swing" ? { by: "swing" } : {}) }
+    ? { area, spawn, ...(manner === "swing" || manner === "hop" ? { by: manner } : {}) }
     : carried;
   return {
     knot,

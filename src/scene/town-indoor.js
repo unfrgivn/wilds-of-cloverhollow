@@ -1564,42 +1564,65 @@ function arcadeRoom(ctx) {
 // ---------------------------------------------------------------------------
 // Clubhouse
 // ---------------------------------------------------------------------------
+// A part of the room that waits for the story variable `when`. `show(group, u)` sets it
+// anywhere from 0 (not yet) to 1 (done) over `long` seconds.
+function waits(scene, when, x, y, z, ry, long, show) {
+  const group = new T.Group(); let u = 0;
+  group.position.set(x, y, z); group.rotation.y = ry; scene.add(group); show(group, 0);
+  Object.assign(group.userData, {live: true, moves: true, waits: {when, turn(on, dt) {
+    u = on ? Math.min(1, u + dt / long) : 0; show(group, u); return on && u < 1;
+  }}});
+  return group;
+}
+const appears = (group, u) => { group.visible = u > 0; };
+/** Springs up out of the ground, a little past its height and back. */
+const sprouts = (group, u) => {
+  group.visible = u > 0; group.scale.set(.6 + .4 * u, Math.max(.01, Math.sin(u * 2.2) / Math.sin(2.2)), .6 + .4 * u);
+};
+
 function cozyFridge(scene, cx, cz, ry, W, D) {
   const f = makeFrame(scene, cx, cz, ry);
   const front = D / 2, H = 2.06;
   f.shadow(0, 0, W * 1.06, D * 1.35, .03);
   f.soft(0x4e5a63, 0, .06, 0, W * .98, .12, D * .98, .04);
   f.soft(0xf4ecd8, 0, .12 + H / 2, 0, W, H, D, .16);
-  // Freezer door (upper) and fridge door (lower), with a thin shadow gap.
+  const chilled = {y: .16 + H * .27, h: H * .5};
+  // The inside, with two bare shelves, for as long as the door hangs open.
+  f.soft(0x6f8790, 0, chilled.y, front - .02, W * .86, chilled.h * .92, .06, .06);
+  for (const y of [-.16, .16]) f.soft(0xdfeaea, 0, chilled.y + y, front + .02, W * .8, .04, .1, .015, 0, false);
+  // Freezer door above, fridge door below. The lower one hangs open until Sue's hip.
+  const hinge = waits(scene, 'fridge_fixed', f.x(W * .47, front + .03), 0, f.z(W * .47, front + .03), ry, .6,
+    (door, u) => { door.rotation.y = ry + 1.95 * (1 - u * u); });
+  const door = makeFrame(hinge, 0, 0, 0);
   f.soft(0xf7f0dd, 0, .12 + H * .78, front - .01, W * .94, H * .38, .08, .1);
-  f.soft(0xf7f0dd, 0, .16 + H * .27, front - .01, W * .94, H * .5, .08, .1);
+  door.soft(0xf7f0dd, -W * .47, chilled.y, .03, W * .94, chilled.h, .08, .1);
   f.soft(0x9cc8b6, 0, .12 + H * .585, front + .03, W * .94, .045, .04, .02, 0, false);
   // Chrome handles
-  for (const [hy, hh] of [[.12 + H * .78, H * .3], [.16 + H * .3, H * .42]]) {
-    f.soft(0xd9dfe2, -W * .32, hy, front + .07, .085, hh, .09, .045);
-    f.soft(0x9aa5ae, -W * .32, hy + hh / 2, front + .04, .065, .06, .06, .03);
-    f.soft(0x9aa5ae, -W * .32, hy - hh / 2, front + .04, .065, .06, .06, .03);
+  for (const [on, dx, dz, hy, hh] of [[f, 0, front, .12 + H * .78, H * .3], [door, -W * .47, .04, .16 + H * .3, H * .42]]) {
+    on.soft(0xd9dfe2, dx - W * .32, hy, dz + .07, .085, hh, .09, .045);
+    for (const end of [-1, 1]) on.soft(0x9aa5ae, dx - W * .32, hy + end * hh / 2, dz + .04, .065, .06, .06, .03);
   }
   // Magnets, flyers and a child's drawing on the doors.
   const notes = [0xf6bd63, 0xe482a8, 0x6fc3d7, 0xb99fd2, 0x8ecb7a, 0xfff7e3];
   for (let i = 0; i < 8; i++) {
-    const lx = -W * .16 + (i % 4) * W * .2, ly = .7 + Math.floor(i / 4) * .9 + (i % 2) * .08;
+    const low = i < 4, on = low ? door : f, lz = low ? .04 : front;
+    const lx = -W * .16 + (i % 4) * W * .2 - (low ? W * .47 : 0), ly = .7 + Math.floor(i / 4) * .9 + (i % 2) * .08;
     if (i === 3 || i === 6) {
-      f.soft(0xfff7e3, lx, ly, front + .035, .28, .34, .025, .015, 0, false);
-      f.soft(0xe482a8, lx - .04, ly + .03, front + .05, .1, .09, .015, .01, .15, false);
-    } else f.soft(notes[i % notes.length], lx, ly, front + .035, .13, .12, .03, .025, 0, false);
+      on.soft(0xfff7e3, lx, ly, lz + .035, .28, .34, .025, .015, 0, false);
+      on.soft(0xe482a8, lx - .04, ly + .03, lz + .05, .1, .09, .015, .01, .15, false);
+    } else on.soft(notes[i % notes.length], lx, ly, lz + .035, .13, .12, .03, .025, 0, false);
   }
-  // Little herb magnet planter on the freezer door.
-  f.soft(0xb9855c, W * .16, .12 + H * .62, front + .06, .52, .16, .16, .05);
-  pottedPlant(scene, f.x(W * .16, front + .16), .12 + H * .62 + .08, f.z(W * .16, front + .16), {s: .48, pot: 0xd3906d, leaf: 0x6fa561, blooms: [0xff9db0], spread: .16, stem: .16, potR: .11, potH: .15, seed: 2, leaves: 4});
   // Microwave on top of the fridge, well inside the footprint width.
   const topY = .12 + H + .04;
-  f.soft(0x2e3942, 0, topY + .055, 0, W * .62, .11, D * .74, .05);
-  f.soft(0xdde5e8, -W * .08, topY + .27, 0, W * .6, .36, D * .74, .08);
-  f.soft(0x313945, -W * .18, topY + .27, D * .37 + .005, W * .3, .25, .03, .025, 0, false);
-  f.soft(0x8fc7d3, -W * .2, topY + .28, D * .37 + .02, W * .22, .17, .02, .015, 0, false);
-  for (const bx of [.17, .26]) f.rod(0x5d6875, W * bx, topY + .31, D * .38, .045, .045, .045, false);
-  f.soft(0x5d6875, W * .19, topY + .18, D * .37 + .02, .34, .05, .025, .015, 0, false);
+  const oven = makeFrame(waits(scene, 'has_microwave', 0, 0, 0, 0, .3, appears), cx, cz, ry);
+  // Its door is nearly all window, with a bar to pull and a column of buttons beside it.
+  const face = D * .37;
+  oven.soft(0xe9eef0, 0, topY + .26, 0, W * .74, .5, D * .74, .07);
+  oven.soft(0x2b333d, -W * .09, topY + .27, face + .01, W * .46, .36, .04, .05, 0, false);
+  oven.soft(0xf2c46a, -W * .09, topY + .26, face + .035, W * .36, .24, .02, .04, 0, false);
+  oven.soft(0x8f9ba5, W * .165, topY + .27, face + .06, .05, .34, .06, .025, 0, false);
+  oven.soft(0x2f8f86, W * .27, topY + .42, face + .02, .26, .09, .03, .015, 0, false);
+  for (let i = 0; i < 6; i++) oven.soft(0x8f9ba5, W * .27 + (i % 2 - .5) * .13, topY + .3 - Math.floor(i / 2) * .09, face + .02, .08, .05, .03, .012, 0, false);
   return f;
 }
 
@@ -1738,7 +1761,8 @@ function clubhouseRoom(ctx) {
   const chr = propRect(area, 'chest', 'there');
   if (chr) {
     const W = Math.min(2.85, chr.w * .96), D = Math.min(1.42, chr.d * .96);
-    const f = makeFrame(scene, chr.cx, chr.cz, chr.ry);
+    const chest = waits(scene, 'has_chest', 0, 0, 0, 0, .3, appears);
+    const f = makeFrame(chest, chr.cx, chr.cz, chr.ry);
     const bodyH = .7, lidH = .38;
     f.shadow(0, 0, W * 1.08, D * 1.5, .029);
     f.soft(0x6f4a33, 0, .07, 0, W * .98, .14, D * .98, .04);
@@ -1756,7 +1780,7 @@ function clubhouseRoom(ctx) {
     f.ball(0xfff0c4, 0, .14 + bodyH + lidH * .42 + .04, D / 2 + .1, .032, .04, .02, false);
     for (const s of [-1, 1]) {
       const ring = new T.Mesh(new T.TorusGeometry(.11, .03, 6, 14), mat(0xd9a441));
-      ring.rotation.y = Math.PI / 2; ring.position.set(f.x(s * (W / 2 + .01), 0), .48, f.z(s * (W / 2 + .01), 0)); ring.castShadow = true; scene.add(ring);
+      ring.rotation.y = Math.PI / 2; ring.position.set(f.x(s * (W / 2 + .01), 0), .48, f.z(s * (W / 2 + .01), 0)); ring.castShadow = true; chest.add(ring);
     }
     // Quilted blanket folded over the lid corner
     f.tex(clothMat('stripesSage'), -W * .22, .14 + bodyH + lidH + .035, .02, .6, .07, D * .7, .05);
@@ -1792,43 +1816,27 @@ function clubhouseRoom(ctx) {
     for (const sx of [-1, 1]) f.tex(woodMat('walnut'), sx * (W / 2 - .04), baseY + .25, 0, .09, .44, D * .96, .03);
     for (const sz of [-1, 1]) f.tex(woodMat('walnut'), 0, baseY + .25, sz * (D / 2 - .04), W * .96, .44, .09, .03);
     const top = baseY + .46;
-    if (index === 0) {
-      for (let i = 0; i < 6; i++) {
-        const lx = -W / 2 + .42 + i * (W - .84) / 5;
-        for (let j = 0; j < 2; j++) {
-          const lz = (j - .5) * D * .46;
-          f.ball(0x77ad5e, lx, top + .08, lz, .14, .11, .12, false);
-          f.rod(0xe9854a, lx, top + .045, lz, .04, .16, .06, false);
-          f.ball(0x9bc97a, lx + .08, top + .16, lz + .04, .08, .08, .06, false);
-        }
+    const stage = (when, long, show = sprouts) => makeFrame(waits(scene, when, r.cx, top, r.cz, r.ry, long, show), 0, 0, 0);
+    // Strawberries: Jordan's row sticks and heaped soil, then leaves, then the fruit.
+    const rows = stage('garden_planted', .8), leaves = stage('garden_sprouted', 1), fruit = stage('garden_ripe', .7);
+    const across = 4, spots = Array.from({length: across * 2}, (_, i) => [((i % across + .5) / across - .5) * (W - .5), (i < across ? -.24 : .24) * D]);
+    for (const [i, [lx, lz]] of spots.entries()) {
+      rows.ball(0x9a7350, lx, .04, lz, .19, .11, .15, false); rows.ball(0x86c25a, lx, .16, lz, .035, .06, .035, false);
+      for (let k = 0; k < 5; k++) {
+        const a = k * 1.257 + i * .7;
+        leaves.ball(k % 2 ? 0x5f9f4e : 0x7cb95e, lx + Math.cos(a) * .15, .13 + (k % 2) * .05, lz + Math.sin(a) * .12, .13, .07, .1, false);
       }
-      f.soft(0xfff3df, -W * .28, top + .16, D * .28, .24, .2, .03, .02, 0, false);
-    } else if (index === 1) {
-      for (let i = 0; i < 5; i++) {
-        const lx = -W / 2 + .42 + i * (W - .84) / 4;
-        f.ball(0x538a54, lx, top + .16, .02, .4, .26, .28, false);
-        for (let k = 0; k < 5; k++) {
-          const a = k * 1.26 + i * .4;
-          f.ball(k % 2 ? 0xe482a8 : 0xcf6a9a, lx + Math.cos(a) * .16, top + .25 + (k % 2) * .06, .02 + Math.sin(a) * .13, .065, .06, .065, false);
-          f.ball(0xfff0c2, lx + Math.cos(a) * .16, top + .3 + (k % 2) * .06, .02 + Math.sin(a) * .13, .018, .018, .018, false);
-        }
+      leaves.ball(0x8cc968, lx, .23, lz, .11, .07, .1, false);
+      for (const [dx, dz, y] of [[-.17, .16, .13], [.14, .19, .16], [.02, .1, .29]]) {
+        fruit.ball(0xe23a3f, lx + dx, y, lz + dz, .085, .105, .08, false);
+        fruit.ball(0x6fb552, lx + dx, y + .1, lz + dz, .06, .025, .055, false);
       }
-    } else {
-      const bloomColors = [0xff9db0, 0xfff3c9, 0xffd164, 0xc7a6f2, 0xffb37d];
-      for (let i = 0; i < 7; i++) {
-        const lx = -W / 2 + .36 + i * (W - .72) / 6;
-        const hgt = .28 + (i % 3) * .12;
-        const lz = ((i % 2) - .5) * D * .3;
-        f.rod(0x6e9f57, lx, top + hgt / 2, lz, .022, hgt, .026, false);
-        f.ball(0x6fa561, lx + .06, top + hgt * .42, lz, .1, .06, .08, false);
-        f.ball(bloomColors[i % bloomColors.length], lx, top + hgt + .03, lz, .095, .08, .095, false);
-        f.ball(0xfff3c7, lx, top + hgt + .055, lz, .035, .03, .035, false);
-      }
-      for (let i = 0; i < 4; i++) {
-        const lx = -W * .32 + i * W * .21;
-        f.rod(0xb9855c, lx, top + .3, -D * .3, .022, .62, .026, false);
-        f.ball(0xf6bd63, lx, top + .63, -D * .3, .06, .05, .05, false);
-      }
+      leaves.ball(0xfff6e8, lx - .1, .27, lz - .08, .06, .03, .06, false); leaves.ball(0xffd164, lx - .1, .3, lz - .08, .025, .02, .025, false);
+    }
+    for (const sz of [-1, 1]) {
+      rows.rod(0xb9855c, -W / 2 + .2, .2, sz * D * .24, .03, .42, .035, false);
+      rows.soft(0xfff3df, -W / 2 + .2, .4, sz * D * .24 + .03, .24, .18, .04, .03, 0, false);
+      rows.ball(0xe23a3f, -W / 2 + .2, .4, sz * D * .24 + .06, .05, .06, .02, false);
     }
   });
 

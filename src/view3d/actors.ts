@@ -30,9 +30,9 @@ type Spot = {
 const ELBOW_ROOM = 0.95;
 
 /** On the rope she faces the reader, one hand up. */
-const aloft = (at: SwingSpot): Spot => ({
-  point: at, facing: "down", lift: at.lift * PLAZA_SCALE, tilt: at.lean, carried: true,
-  toss: { x: -2.7, z: 1.05 },
+const aloft = (at: SwingSpot, seated: Direction | undefined): Spot => ({
+  point: at, facing: seated ?? "down", lift: at.lift * PLAZA_SCALE, tilt: at.lean, carried: true,
+  ...(seated === undefined ? { toss: { x: -2.7, z: 1.05 } } : {}),
 });
 
 /** Fae, her party, townsfolk, field critters and cutscene guests on one stage. */
@@ -128,10 +128,11 @@ export function createActorLayer(
         who = companion(scene, companionOf(world, member.id)); party.set(member.id, who);
       }
       const last = previous?.party[index];
-      const walked = last?.id === member.id ? interpolatePoint(last, member, alpha) : member;
+      const stood = last?.id === member.id ? interpolatePoint(last, member, alpha) : member;
+      const walked = { x: stood.x + frame.step.x, y: stood.y + frame.step.y };
       const flying = frame.swing?.party.get(member.id);
       if (flying !== undefined) {
-        move(who, aloft(flying), frame, fresh); placed.push(who);
+        move(who, aloft(flying, frame.swing?.seated), frame, fresh); placed.push(who);
         return { id: member.id, x: who.pos.x, z: who.pos.z };
       }
       const ride = rides?.party.get(member.id);
@@ -247,10 +248,12 @@ export function createActorLayer(
       const { state, rides, reducedMotion } = frame;
       const ride = rides?.fae ?? undefined;
       const spot = posed("fae", {
-        point: ride ?? frame.player, facing: ride?.facing ?? state.facing, lift: ride?.lift ?? 0,
+        point: ride ?? { x: frame.player.x + frame.step.x, y: frame.player.y + frame.step.y },
+        facing: ride?.facing ?? state.facing, lift: ride?.lift ?? 0,
       }, state, reducedMotion);
       const roping = state.puzzleArea?.lasso !== undefined || state.dialogue?.rope !== undefined;
-      if (frame.swing !== null) move(fae, aloft(frame.swing.fae), frame, !faeSettled);
+      if (frame.swing !== null) move(
+        fae, aloft(frame.swing.fae, frame.swing.seated), frame, !faeSettled);
       else if (ride === undefined || !mount(fae, ride, frame, !faeSettled)) move(fae, {
         ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}),
         ...(roping ? { toss: { x: -1.45, z: 0.5 } } : {}),

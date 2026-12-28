@@ -6,15 +6,18 @@ import { woolOf } from "../wool/frame.js";
 import { scoutScene } from "../wool/sight.js";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import { MILL_SCENES, millWorld, type MillPlace } from "../scene/mill-world.js";
-import type { Area, Point, World } from "../core";
+import type { Area, Point, World, State } from "../core";
 import type { ActorFrame, ActorLayer } from "./actor-info";
 import { createActorLayer } from "./actors";
 import { createBurstPool, type BurstPool } from "./bursts";
 import { createDelights, type Delights } from "./delights";
+import { createJourneys, type Journeys } from "./journeys";
 import { createLanternLight, type LanternLight } from "./lantern-light";
 import { groupAt } from "./parts";
 import { createPuzzleLayer, type PuzzleLayer } from "./puzzle-layer";
 import { buildPlayground } from "./puzzle-parts";
+import type { Turning } from "../wool/creek.js";
+import { createTaking } from "./taking";
 import { createStoryRope } from "./story-rope";
 import { createStoryProps, type StoryProps } from "./story-props";
 import { wildBuilder } from "./wild-scene";
@@ -34,8 +37,13 @@ export type AreaScene = {
   onStage: (x: number, y: number) => { x: number; z: number };
   /** What the story has just set moving, while the reader should be looking at it. */
   watching: () => Point | null;
+  journeys: Journeys["info"];
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
+
+/** A puzzle has just come right, and what it opens is opening. */
+const solving = ({ puzzleArea, tick }: State): boolean =>
+  puzzleArea?.lastSolved !== undefined && tick - puzzleArea.lastSolved.tick < 90;
 
 export function createAreaScene(
   world: World, area: Area, renderer: WebGLRenderer | null,
@@ -61,28 +69,35 @@ export function createAreaScene(
     return mover === null ? [] : [{ def, mover }];
   });
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
+  const journeys = createJourneys(area, stage, onStage);
   const rope = createStoryRope(parent, stage.marks);
-  const turned = new Map<string, boolean>(); const turning = new Set<string>();
+  const finds = stage.loose.map(createTaking);
+  const turned = new Map<Turning, boolean>(); const turning = new Set<Turning>();
   let watched: Point | null = null; let linger = 0;
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
-    watching: () => watched,
+    watching: () => watched ?? journeys.watching(), journeys: journeys.info,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
     update: (frame) => {
       const { state, reducedMotion } = frame;
-      actors.update(frame); props?.update(state);
-      for (const { gone, held } of stage.loose) {
-        held.visible = world.storyVariable(state.ink, gone) !== true;
+      const carried = journeys.update({ ...frame, fresh: frame.previous === undefined });
+      actors.update({ ...frame, swing: frame.swing ?? carried }); props?.update(state);
+      for (const find of finds) {
+        const taken = world.storyVariable(state.ink, find.gone) === true;
+        const feet = onStage(frame.player.x, frame.player.y);
+        find.update(frame, actors.hand(hand), feet, taken);
       }
       linger = Math.max(0, linger - frame.dt); if (linger === 0) watched = null;
-      for (const { when, turn, watch, near } of stage.turning) {
+      for (const part of stage.turning) {
+        const { when, watch, near } = part;
         const on = world.storyVariable(state.ink, when) === true;
         // It moves while somebody is telling of it. A loaded save finds it already there.
-        const news = turned.get(when) === false && state.dialogue !== null;
-        const told = on && (turning.has(when) || news);
-        const moving = turn(on, told && !reducedMotion ? frame.dt : Infinity);
-        if (moving) turning.add(when); else turning.delete(when);
-        turned.set(when, on);
+        const news = turned.get(part) === false && (state.dialogue !== null || solving(state));
+        const told = on && (turning.has(part) || news);
+        const moving = part.turn(on, told && !reducedMotion ? frame.dt : Infinity);
+        if (moving) turning.add(part); else turning.delete(part);
+        turned.set(part, on); if (!reducedMotion) part.idle?.(frame.seconds);
+        if (watch === undefined || near === undefined) continue;
         const away = Math.hypot(state.player.x - near.x, state.player.y - near.y);
         const wondering = !on && away < NEARBY;
         if (moving || wondering) { watched = watch; linger = LINGER; }

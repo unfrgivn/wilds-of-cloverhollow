@@ -18,6 +18,7 @@ import {part, stand} from './clay.js';
 import {mark} from './marks.js';
 import {exitPlan} from '../wool/exit-plan.js';
 import {CREEK, DECK} from '../wool/creek.js';
+import {HOLLOWS} from '../wool/gaps.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -1346,10 +1347,6 @@ function bayWorld(scene, area) {
       ball(scene, 0xf3dcb0, x, .46, z, .23, .13, .23, false);
       const handle = new T.Mesh(new T.TorusGeometry(.23, .025, 5, 14, Math.PI), mat(0xb87a4f));
       handle.position.set(x, .48, z); handle.rotation.z = 0; scene.add(handle);
-    } else if (id === 'bottle') {
-      const hp = at(e.p.x, e.p.y);
-      const bp = findOutside(model, hp.x, hp.z, 0, 1, .6, .25);
-      if (bp) { rod(scene, 0xa5d9c8, bp.x, .2, bp.z, .075, .36, .09); rod(scene, 0xf3e2b0, bp.x, .42, bp.z, .04, .1, .05, false); }
     } else if (id === 'sign') {
       postedSign(scene, 'Bubblegum Bay', x, 1.66, z, 0, {w: 2.45, h: .64, bg: '#d8808e', ink: '#5d3b44', post: false});
       soft(scene, 0x9a6a4f, x, 1.68, z - .11, .14, 2.0, .14, .05);
@@ -1546,10 +1543,6 @@ function passWorld(scene, area) {
       postedSign(scene, label, x, low ? .82 : 1.32, z, 0, {w: low ? 1.35 : 2.15, h: low ? .42 : .6, bg: '#6c8e9c', ink: '#30464f'});
       soft(scene, 0xf7fbff, x, low ? 1.08 : 1.7, z, low ? 1.4 : 2.25, .08, .14, .04, 0, false);
       soft(scene, 0xd9c9b0, x, .08, z, 1.2, .16, .5, .06, 0, false);
-    } else if (id === 'scarf') {
-      // No footprint; keep the scarf flat against the snow if it is off the lanes.
-      const hp = at(e.p.x, e.p.y);
-      soft(scene, 0xdc7d79, hp.x, .035, hp.z, .35, .05, 1.4, .05, .25, false);
     }
   }
   const lodgeFp = model.props.find(e => e.pid === 'lodge')?.fp;
@@ -1756,7 +1749,8 @@ function trailWorld(scene, area) {
   const trace = ([u, v]) => at(u * area.width, v * area.height);
   const stream = [[.8, -3], [.752, .1], [.745, .35], [.738, .375], [.727, .394], [.71, .407], [.697, .418], [.688, .435], [.684, .467], [.692, .51], [.719, .539], [.747, .561], [.766, .582], [.792, .597], [.822, .604], [.856, .608], [.89, .607], [.93, .604], [1.05, .6], [3, .7],
     [3, .5], [1.05, .545], [.95, .54], [.92, .536], [.89, .54], [.86, .546], [.834, .55], [.808, .546], [.787, .534], [.768, .513], [.744, .496], [.716, .47], [.717, .442], [.724, .425], [.737, .412], [.752, .395], [.761, .375], [.768, .35], [.79, .1], [.9, -3]].map(trace);
-  const base = buildRoom(scene, area, {walls: false, theme, sea: stream, banks: true});
+  const hollows = HOLLOWS.trail.map(hollow => ({...hollow, poly: hollow.poly.map(([x, y]) => at(x, y))}));
+  const base = buildRoom(scene, area, {walls: false, theme, sea: stream, banks: true, hollows});
   const npc = placeNpcs(scene, area);
   const {bounds} = base;
   const model = modelFor(area);

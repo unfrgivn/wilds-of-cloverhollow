@@ -4,7 +4,7 @@ import type { ArenaEvent } from "../../../src/scene/story-arena.js";
 import { arenaRules } from "../../../src/view3d/arena-rules";
 import { dealHand, playTurn } from "../../../src/view3d/arena-turn";
 import {
-  createTurns, planTurn, settleTurn, turnChoices, turnGoal, turnKit, pointedAt,
+  createTurns, planTurn, pointedAt, settleTurn, turnChoices,
   type Choice, type TurnPress,
 } from "../../../src/view3d/arena-turns";
 import { fightState, world, type Setup } from "./arena-fixtures";
@@ -25,9 +25,8 @@ function fight(setup: Setup & { critter: string }, pick: Pick, hops: boolean, se
   const critter = world.critters[setup.critter]!;
   let { state, battle } = fightState(setup);
   const rules = arenaRules(world, state, critter, false);
-  let combat = createCombat({ ...rules, goal: turnGoal(rules.goal, critter.windUp != null) });
-  const dealt = dealHand(world, state, battle, critter, null);
-  let hand = { ...dealt, kit: turnKit(dealt.kit) };
+  let combat = createCombat(rules);
+  let hand = dealHand(world, state, battle, critter);
   let turns = createTurns(); let events: ArenaEvent[] = [];
   let y = 0; let vy = 0; let outcome: string | null = null; let time = 0;
   const log: { phase: string; round: number; type: string }[] = []; const chosen: string[] = [];
@@ -48,7 +47,7 @@ function fight(setup: Setup & { critter: string }, pick: Pick, hops: boolean, se
     const tapped = list !== undefined && turns.inner === null ? list.id : want;
     const before = hand; const was = turns.phase;
     const planned = planTurn(
-      turns, DT, { down: 0, across: 0, confirm: false, cancel: false, tapped, shortcut: null },
+      turns, DT, { down: 0, across: 0, confirm: false, cancel: false, tapped },
       sight, hand, y === 0);
     const { plan } = planned;
     if (was === "choose" && planned.turns.phase === "act")
@@ -112,13 +111,13 @@ describe("a fight taken in turns", () => {
   it("walks down the list, opens the songs beside it, and comes back out", () => {
     const { state, battle } = fightState({ level: 9, party: company(9) });
     const critter = world.critters["fountain-frog"]!;
-    const hand = dealHand(world, state, battle, critter, null);
+    const hand = dealHand(world, state, battle, critter);
     const sight = {
       hearts: 5, heartsMax: 5, due: 2, bubble: 0, over: false, events: [], charge: 1,
       sparkle: 0, busy: false, ringing: false,
     };
     const still = {
-      down: 0, across: 0, confirm: false, cancel: false, tapped: null, shortcut: null,
+      down: 0, across: 0, confirm: false, cancel: false, tapped: null,
     };
     let turns = { ...createTurns(), clock: 1 };
     const press = (more: Partial<TurnPress>): void => {
@@ -153,17 +152,23 @@ describe("a fight taken in turns", () => {
     return {
       critter, boss: critter.windUp != null, sing: fight(setup, singOnly, true),
       clever: fight(setup, clever, true), careless: fight(setup, singOnly, false),
+      // Everyone along and a full basket and belt.
+      everything: fight({
+        ...setup, party: company(9), snacks: 3, treats: { "fish-cracker": 2, "orchard-apple": 2 },
+        variables: { has_flute: true, has_lasso: true, pup_friend: true, bunny_friend: true },
+      }, clever, true),
     };
   });
   it("prints how long every fight takes", () => {
-    console.log(all.map(({ critter, boss, sing, clever: smart, careless }) =>
-      `${critter.id.padEnd(18)}${boss ? "B " : "  "}` + [sing, smart, careless].map((run) =>
-        `${run.rounds} rounds ${run.time.toFixed(0)}s ${run.outcome ?? "?"}`.padEnd(28))
-        .join("")).join("\n"));
+    const cell = (run: ReturnType<typeof fight>): string =>
+      `${run.rounds} rounds ${run.time.toFixed(0)}s ${run.outcome ?? "?"}`.padEnd(28);
+    console.log(all.map(({ critter, boss, sing, clever: smart, careless, everything }) =>
+      `${critter.id.padEnd(18)}${boss ? "B " : "  "}` +
+      [sing, smart, careless, everything].map(cell).join("")).join("\n"));
   });
   it.each(all.map((one) => [one.critter.id, one] as const))("%s is won in a few rounds",
-    (_, { boss, sing, clever: smart }) => {
-      for (const run of [sing, smart]) {
+    (_, { boss, sing, clever: smart, everything }) => {
+      for (const run of [sing, smart, everything]) {
         expect(run.outcome).toBe("victory");
         expect(run.rounds).toBeGreaterThanOrEqual(boss ? 4 : 2);
         expect(run.rounds).toBeLessThanOrEqual(boss ? 9 : 5);

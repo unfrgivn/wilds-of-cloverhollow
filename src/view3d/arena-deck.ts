@@ -4,7 +4,7 @@ import type { ArenaEffect, ArenaEvent, ArenaOrder } from "../scene/story-arena.j
 import type { Move, Song } from "./arena-moves";
 
 /**
- * Everything in a fight besides Fae's voice: friends who take their own turns, the snacks and
+ * Everything in a fight besides Fae's voice: friends who choose for themselves, the snacks and
  * helpers she reaches for, and what the critter is feeling. Pure: the same kit, presses and
  * sights always play out the same way.
  */
@@ -29,17 +29,12 @@ export type FriendState = {
   idle: number;
 };
 export type Deck = {
-  friends: FriendState[]; turnWait: number; song: number; snack: string | null; snackWait: number;
-  fluteUses: number; fluteWait: number; lassoUsed: boolean; rescued: boolean;
+  friends: FriendState[]; song: number; snack: string | null;
+  fluteUses: number; lassoUsed: boolean; rescued: boolean;
   feeling: Feeling | null; feelingTimer: number; feelingCount: number;
 };
-export type DeckPresses = {
-  song: boolean; snack: boolean; nextSnack: boolean;
-  flute: boolean; lasso: boolean;
-};
-export const NO_PRESSES: DeckPresses = {
-  song: false, snack: false, nextSnack: false, flute: false, lasso: false,
-};
+export type DeckPresses = { snack: boolean; flute: boolean; lasso: boolean };
+export const NO_PRESSES: DeckPresses = { snack: false, flute: false, lasso: false };
 /** What the deck may look at in the fight itself. `events` are from the last tick. */
 export type Sight = {
   hearts: number; heartsMax: number; due: number; bubble: number; over: boolean;
@@ -50,32 +45,22 @@ export type DeckAct =
   | { type: "snack" | "rescue"; snack: Snack }
   | { type: "flute" }
   | { type: "lasso"; coins: number }
-  | { type: "song" }
   | { type: "answered" };
 
-export const SNACK_WAIT = 6;
 /** The first friend waits this long, so Fae's critter is seen before anyone helps. */
 const FIRST_HELP = 2.4;
 const HELP_STAGGER = 1.2;
-/** One friend at a time: the next holds back until this one is nearly home. */
-export const TURN_GAP = 1.3;
-/** Everyone runs out for Together!, and nobody crosses the lasso: no new turns meanwhile. */
-const TOGETHER_PAUSE = 2;
-const LASSO_PAUSE = 2.2;
-const FLUTE_WAIT = 8;
 const DELAY = { friend: 0.7, flute: 0.6, snack: 0.15, feeling: 0.3 };
 const FIRST_FEELING = 4;
 const FEELING_LASTS = 9;
 
-export function createDeck(kit: DeckKit, song: string | null): Deck {
+export function createDeck(kit: DeckKit): Deck {
   return {
     friends: kit.friends.map((_, index) => {
       const wait = FIRST_HELP + index * HELP_STAGGER;
       return { wait, total: wait, used: {}, offer: null, last: null, idle: 0 };
     }),
-    turnWait: 0,
-    song: Math.max(0, kit.songs.findIndex((item) => item.id === song)),
-    snack: null, snackWait: 0, fluteUses: 0, fluteWait: 0, lassoUsed: false, rescued: false,
+    song: 0, snack: null, fluteUses: 0, lassoUsed: false, rescued: false,
     feeling: null, feelingTimer: FIRST_FEELING, feelingCount: 0,
   };
 }
@@ -141,8 +126,6 @@ export function stepDeck(
 ): { deck: Deck; orders: ArenaOrder[]; acts: DeckAct[] } {
   const deck: Deck = {
     ...before, friends: before.friends.map((friend) => ({ ...friend })),
-    snackWait: Math.max(0, before.snackWait - dt), fluteWait: Math.max(0, before.fluteWait - dt),
-    turnWait: Math.max(0, before.turnWait - dt),
   };
   const orders: ArenaOrder[] = []; const acts: DeckAct[] = [];
   const answer = (command: string | null, delay: number): void => {
@@ -169,9 +152,6 @@ export function stepDeck(
     deck.feelingCount += 1; deck.feelingTimer = FEELING_LASTS;
   }
 
-  if (sight.events.some((event) => event.type === "special-start" && event.id === "together")) {
-    deck.turnWait = TOGETHER_PAUSE;
-  }
   const moves = deck.friends.map((state, index) => {
     const friend = kit.friends[index];
     if (friend === undefined) return null;
@@ -190,29 +170,18 @@ export function stepDeck(
       suits(b) - suits(a) || (deck.friends[b]?.idle ?? 0) - (deck.friends[a]?.idle ?? 0))[0];
   const state = next === undefined ? undefined : deck.friends[next];
   const move = next === undefined ? null : moves[next];
-  if (deck.turnWait === 0 && !sight.over && next !== undefined && state !== undefined &&
+  if (!sight.over && next !== undefined && state !== undefined &&
       move !== null && move !== undefined) {
     state.used = { ...state.used, [move.id]: (state.used[move.id] ?? 0) + 1 };
     state.wait = state.total = move.recharge; state.offer = null; state.last = move.id;
-    state.idle = 0; deck.turnWait = TURN_GAP;
+    state.idle = 0;
     orders.push({ delay: DELAY.friend, tag: move.vfx, effect: move.effect });
     acts.push({ type: "friend", index: next, move });
     answer(move.answers, DELAY.friend);
   }
 
-  if (presses.song && kit.songs.length > 1) {
-    deck.song = (deck.song + 1) % kit.songs.length;
-    acts.push({ type: "song" });
-  }
-
-  const current = pickSnack(snacks, deck.snack);
-  if (presses.nextSnack && current !== null) {
-    const next = snacks[(snacks.indexOf(current) + 1) % snacks.length];
-    deck.snack = next?.id ?? null;
-  }
   const eaten = pickSnack(snacks, deck.snack);
-  if (presses.snack && eaten !== null && deck.snackWait === 0) {
-    deck.snackWait = SNACK_WAIT;
+  if (presses.snack && eaten !== null) {
     orders.push({ delay: DELAY.snack, tag: "snack", effect: eaten.effect });
     acts.push({ type: "snack", snack: eaten });
     if (eaten.revives) for (const friend of deck.friends) friend.wait = 0;
@@ -220,14 +189,13 @@ export function stepDeck(
   }
 
   const { flute, lasso } = kit;
-  if (presses.flute && flute !== null && deck.fluteUses < flute.uses && deck.fluteWait === 0) {
-    deck.fluteUses += 1; deck.fluteWait = FLUTE_WAIT;
+  if (presses.flute && flute !== null && deck.fluteUses < flute.uses) {
+    deck.fluteUses += 1;
     orders.push({ delay: DELAY.flute, tag: "flute", effect: flute.effect });
     acts.push({ type: "flute" });
   }
   if (presses.lasso && lasso !== null && !deck.lassoUsed) {
     deck.lassoUsed = true;
-    deck.turnWait = Math.max(deck.turnWait, LASSO_PAUSE);
     // The ring it is after waits for the loop; everything else lands as the rope pulls tight.
     orders.push({ delay: 0, tag: "snare", effect: { snare: 1 } });
     orders.push({ delay: LASSO.cinch, tag: "lasso", effect: lasso.effect });

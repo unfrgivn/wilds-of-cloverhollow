@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { Box } from "../../src/view3d/title-frame";
 import {
-  hold, loadSave, pageErrors, ready, readState, step, stepUntil, tap, throughDoor,
+  besideGull, hold, loadSave, pageErrors, playFight, ready, readState, step, tap, throughDoor,
 } from "./helpers";
 
 // The only specs that draw: everything else runs with `?no-render`.
@@ -116,14 +116,14 @@ test("the yarn title gives way to the bedroom by keyboard, and comes back @rende
 
   // Losing a fight can lead back to the title, which is sewn again.
   await page.evaluate(() => window.__cloverhollow?.pause());
-  await loadSave(page, "breakfast", { area: "plaza", player: { x: 870, y: 820 } });
+  await besideGull(page);
   await page.keyboard.down("ArrowRight");
   for (let i = 0; i < 40; i += 1) {
     if (await page.evaluate(() => window.__play3d?.fight() !== null)) break;
     await step(page, 6);
   }
   await page.keyboard.up("ArrowRight");
-  await stepUntil(page, "fight-over", 6000, 30);
+  expect(await playFight(page, { hops: false })).toBe("rest");
   await step(page, 240);
   await page.getByRole("option", { name: /Main menu/ }).click();
   await step(page, 4);

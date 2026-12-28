@@ -7,7 +7,7 @@ export const MAX_CHARGE = 2;
 export const ARENA_RADIUS = 9;
 export const NOTE_COLORS = 6;
 
-// Hold J: a steady stream of lullaby notes that arc to Raccoon.
+// Sing: a steady stream of lullaby notes that arc to Raccoon.
 export const PRIMARY = Object.freeze({
   interval: 0.3,
   travel: 0.45,
@@ -15,7 +15,7 @@ export const PRIMARY = Object.freeze({
   charge: 0.04,
 });
 
-// K: spend one full charge segment to sing a Star Chorus.
+// A star song: spend one full charge segment to sing a Star Chorus.
 export const SPECIAL = Object.freeze({
   cast: 0.26,
   calm: 12,
@@ -165,11 +165,11 @@ export function combatView(s) {
 }
 
 // Advance one tick. `player` is {x, y, z}; `input` is {primary, special} where
-// primary is J held and special is K held or edge-pressed (edges are tracked
-// here, so either style works). `song` is what K sings, `together` what it sings
-// when three sparkles are lit, `orders` are effects on their way from a friend,
+// primary is Fae singing and special starts a star song (edges are tracked here,
+// so it may stay on). `song` is what special sings, `together` what it sings when
+// three sparkles are lit, `orders` are effects on their way from a friend,
 // a snack or a helper, and `rescue` is how many hearts a carried tea would give
-// back instead of resting. When a fight is taken in turns, `hush` keeps new rings
+// back instead of resting. Fights are taken in turns, so `hush` keeps new rings
 // and refills waiting and `volleyIn` sets the seconds to the next volley.
 // Returns fresh state, FX events and an outcome.
 export function stepCombat(state, dt, player, input = {}) {

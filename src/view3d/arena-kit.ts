@@ -14,12 +14,14 @@ import type { ArenaEffect } from "../scene/story-arena.js";
 import type { DeckKit, Friend, Snack } from "./arena-deck";
 import { baseMove, faeSong, friendMove, starChorus } from "./arena-moves";
 
-/** Shipped calm numbers are for turns; the arena takes this share of them. */
+/** The core's calm numbers are for its own panel; the arena takes this share of them. */
 const ASSIST_SHARE = 0.3;
-/** The lasso is once a fight and thrown by hand, so it keeps more of its calm than a helper. */
+/** The lasso is once a fight, so it keeps more of its calm than a helper. */
 const LASSO_SHARE = 0.6;
 const SNACK_SHARE = 0.25;
 const CHORUS_CALM = 12;
+/** A song spends a whole turn as well as its stars, so it lands harder than its base numbers. */
+const SONG_POWER = 1.7;
 const TOGETHER_CALM = 22;
 const GIDDY_SECONDS = 8;
 const FULL_HEARTS = 99;
@@ -53,7 +55,10 @@ export function arenaKit(
   const songs = [
     starChorus(CHORUS_CALM, 1),
     ...learnedSkillsForActor(world, "fae", faeLevel).map(faeSong),
-  ].map((song) => ({ ...song, effect: sparkly(song.effect) }));
+  ].map((song) => {
+    const effect = sparkly(song.effect);
+    return { ...song, effect: { ...effect, calm: Math.round((effect.calm ?? 0) * SONG_POWER) } };
+  });
 
   const assist = world.battle.fluteAssist;
   const summoned = fluteAssistFriends(world, state);

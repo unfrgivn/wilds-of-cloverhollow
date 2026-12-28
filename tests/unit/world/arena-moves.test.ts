@@ -5,7 +5,7 @@ import {
 } from "../../../src/scene/combat.js";
 import type { ArenaEffect, ArenaRules } from "../../../src/scene/story-arena.js";
 import {
-  bestMove, createDeck, NO_PRESSES, pickSnack, rescueSnack, stepDeck, TURN_GAP, type Deck,
+  bestMove, createDeck, NO_PRESSES, pickSnack, rescueSnack, stepDeck, type Deck,
   type DeckKit, type DeckPresses, type Sight,
 } from "../../../src/view3d/arena-deck";
 import { arenaKit, arenaSnacks, eatSnack } from "../../../src/view3d/arena-kit";
@@ -123,7 +123,7 @@ describe("friends", () => {
   type Turn = { at: number; friend: number; id: string };
   /** Steps the deck alone and notes who made which move, and when. */
   const turns = (
-    kit: DeckKit, sight: Sight, seconds: number, deck: Deck = createDeck(kit, null),
+    kit: DeckKit, sight: Sight, seconds: number, deck: Deck = createDeck(kit),
   ) => {
     const made: Turn[] = []; let now = deck;
     for (let tick = 0; tick < seconds / DT; tick += 1) {
@@ -140,36 +140,18 @@ describe("friends", () => {
     const { made } = turns(full(), quiet, 40);
     expect(made[0]!.at).toBeGreaterThan(2);
     expect(made.slice(0, 3).map((turn) => turn.friend)).toEqual([0, 1, 2]);
-    for (const [index, turn] of made.slice(1).entries()) {
-      expect(turn.at - made[index]!.at).toBeGreaterThanOrEqual(TURN_GAP - DT);
-    }
     // Every one of them keeps coming back as they refill.
     expect(made.filter((turn) => turn.friend === 0).length).toBeGreaterThan(2);
   });
 
-  it("still take turns when a tea fills everyone at once", () => {
-    const kit = full();
-    const { deck } = turns(kit, quiet, 6);
-    const filled = { ...deck, turnWait: 0,
-      friends: deck.friends.map((friend) => ({ ...friend, wait: 0 })) };
-    const { made } = turns(kit, quiet, 4, filled);
-    expect(made.slice(0, 3).map((turn) => turn.friend).sort()).toEqual([0, 1, 2]);
-    expect(made[2]!.at - made[0]!.at).toBeGreaterThanOrEqual(2 * TURN_GAP - 2 * DT);
-  });
-
-  it("save their moves once the fight is over, and while everyone sings Together!", () => {
+  it("save their moves once the fight is over", () => {
     const kit = full();
     expect(turns(kit, { ...quiet, over: true }, 20).made).toEqual([]);
-    const ready = turns(kit, { ...quiet, over: true }, 6).deck;
-    const sung = stepDeck(kit, ready, DT, NO_PRESSES,
-      { ...quiet, events: [{ type: "special-start", id: "together" }] }, []);
-    expect(sung.acts).toEqual([]);
-    expect(turns(kit, quiet, 1, sung.deck).made).toEqual([]);
   });
 
   it("show the move they are going to make, and make that one", () => {
     const kit = full();
-    let deck = createDeck(kit, null);
+    let deck = createDeck(kit);
     for (let tick = 0; tick < 60; tick += 1) {
       deck = stepDeck(kit, deck, DT, NO_PRESSES, quiet, []).deck;
     }
@@ -190,13 +172,10 @@ describe("Fae's songs", () => {
     return { song, state: result.state };
   };
 
-  it("start with Star Chorus and switch with a press", () => {
+  it("start with Star Chorus", () => {
     const { state, battle } = fightState({ level: 14 });
     const kit = arenaKit(world, state, battle, world.critters[battle.critterId]!);
     expect(kit.songs[0]!.id).toBe("star-chorus");
-    const deck = stepDeck(kit, createDeck(kit, null), DT, press({ song: true }), quiet, []).deck;
-    expect(deck.song).toBe(1);
-    expect(createDeck(kit, kit.songs[1]!.id).song).toBe(1);
   });
 
   it("cost a star, or two for the big ones", () => {
@@ -319,36 +298,30 @@ describe("snacks and treats", () => {
     expect(eatSnack(world, state, battle, critter, "snack").snacks).toBe(1);
   });
 
-  it("the critter's favourite is chosen first, and Tab moves on", () => {
+  it("the critter's favourite is chosen first", () => {
     const { state, battle } = fightState({
       snacks: 1, treats: { "orchard-apple": 1, "fish-cracker": 1 },
     });
     const critter = world.critters[battle.critterId]!;
-    const hand = dealHand(world, state, battle, critter, null);
+    const hand = dealHand(world, state, battle, critter);
     expect(pickSnack(hand.snacks, null)!.id).toBe("fish-cracker");
-    const next = stepDeck(
-      hand.kit, hand.deck, DT, press({ nextSnack: true }), quiet, hand.snacks);
-    expect(pickSnack(hand.snacks, next.deck.snack)!.id).not.toBe("fish-cracker");
   });
 
-  it("are eaten through a turn: count, hearts and a short wait", () => {
+  it("are eaten through a turn: count and hearts", () => {
     const { state, battle } = fightState({ treats: { "fish-cracker": 2 } });
     const critter = world.critters[battle.critterId]!;
-    const hand = dealHand(world, state, battle, critter, null);
+    const hand = dealHand(world, state, battle, critter);
     const turn = playTurn(
       world, state, battle, critter, hand, DT, press({ snack: true }), quiet);
     expect(turn.state.treats?.["fish-cracker"]).toBe(1);
     expect(turn.hand.snacks[0]!.count).toBe(1);
     expect(turn.extra.orders![0]!.effect.heal).toBeGreaterThan(0);
-    const again = playTurn(
-      world, turn.state, turn.battle, critter, turn.hand, DT, press({ snack: true }), quiet);
-    expect(again.state.treats?.["fish-cracker"]).toBe(1);
   });
 
   it("wake-up tea saves her from resting, once", () => {
     const { state, battle } = fightState({ treats: { "wake-up-tea": 2 } });
     const critter = world.critters[battle.critterId]!;
-    const hand = dealHand(world, state, battle, critter, null);
+    const hand = dealHand(world, state, battle, critter);
     const tea = rescueSnack(hand.deck, hand.snacks)!;
     const rules = { goal: 500, hearts: 3 };
     const dying = { ...createCombat(rules), hearts: 0 };
@@ -389,7 +362,7 @@ describe("helpers", () => {
   it("the lasso catches the ring, pops it as it pulls tight, and holds the critter still", () => {
     const { state, battle } = fightState({ variables });
     const critter = world.critters[battle.critterId]!;
-    const hand = dealHand(world, state, battle, critter, null);
+    const hand = dealHand(world, state, battle, critter);
     const turn = playTurn(
       world, state, battle, critter, hand, DT, press({ lasso: true }), quiet);
     let fight = createCombat({ goal: 500, hearts: 6, volley: "chain" });
@@ -414,16 +387,16 @@ describe("helpers", () => {
     expect(fight.pulses.length + fight.hitsTaken).toBeGreaterThan(0);
   });
 
-  it("the lasso is worth most of a star song", () => {
+  it("the lasso is worth a good part of a star song, on top of the extra turn", () => {
     const { state, battle } = fightState({ level: 14, variables });
     const kit = arenaKit(world, state, battle, world.critters[battle.critterId]!);
-    expect(kit.lasso!.effect.calm).toBeGreaterThanOrEqual(kit.songs[0]!.effect.calm! * 0.75);
+    expect(kit.lasso!.effect.calm).toBeGreaterThanOrEqual(kit.songs[0]!.effect.calm! * 0.4);
   });
 
   it("flute once or twice, lasso once, with coins", () => {
     const { state, battle } = fightState({ variables });
     const critter = world.critters[battle.critterId]!;
-    let hand = dealHand(world, state, battle, critter, null);
+    let hand = dealHand(world, state, battle, critter);
     let coins = state.coins; let tunes = 0; let ropes = 0;
     for (let tick = 0; tick < 40 * 60; tick += 1) {
       const turn = playTurn(world, { ...state, coins }, battle, critter, hand, DT,
@@ -464,7 +437,7 @@ describe("Together! and feelings", () => {
   it("answering the bubble gives the bonus and a sparkle", () => {
     const { state, battle } = fightState({ party: ["maddie", "sue", "jordan"], snacks: 1 });
     const critter = world.critters[battle.critterId]!;
-    let hand = dealHand(world, state, battle, critter, null);
+    let hand = dealHand(world, state, battle, critter);
     hand = playTurn(world, state, battle, critter, hand, 8, NO_PRESSES,
       { ...quiet, over: true }).hand;
     const want = hand.deck.feeling!.answer;

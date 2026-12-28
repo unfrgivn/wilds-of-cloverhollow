@@ -10,10 +10,9 @@ import {
 } from "../core";
 import { isReducedMotionActive } from "../platform/reduced-motion";
 import { isOverworldClear } from "../motion/overworld";
-import type { DeckAct, DeckPresses, Sight } from "./arena-deck";
+import type { DeckAct } from "./arena-deck";
 import {
-  createTurns, planTurn, settleTurn, turnChoices, turnGoal, turnKit,
-  type Choice, type ChoiceKind, type Turns, type TurnPlan,
+  createTurns, planTurn, settleTurn, turnChoices, type Choice, type TurnPlan, type Turns,
 } from "./arena-turns";
 import { dealHand, playTurn, type Hand } from "./arena-turn";
 import { restingBattle, soothedBattle } from "./arena-outcome";
@@ -25,16 +24,14 @@ const CHEER_TICKS = 45;
 const JUMP_SPEED = 6.2;
 const GRAVITY = 20;
 
-export type ArenaButtons = { attack: () => boolean; special: () => boolean; jump: () => boolean };
-export type { Hand };
-/** Whose turn it is and what Fae could pick, when a fight is taken in turns. */
-export type TurnShow = { turns: Turns; choices: Choice[] };
-export type Playtest = {
-  /** The row tapped since the last tick. Null plays the live fight. */
-  tapped: (() => string | null) | null;
-  /** A critter to meet as soon as Fae is free to walk. */
-  foe: string | null;
+export type ArenaButtons = {
+  jump: () => boolean;
+  /** The row of the menu tapped since the last tick. */
+  tapped: () => string | null;
 };
+export type { Hand };
+/** Whose turn it is and what Fae could pick. */
+export type TurnShow = { turns: Turns; choices: Choice[] };
 export type ArenaBridge = {
   step: typeof coreStep;
   /** Who hears the notes, hits and dodges. */
@@ -45,7 +42,7 @@ export type ArenaBridge = {
   indoor: () => boolean;
   /** The last drawn moment of the fight, for the HUD and the checks. */
   view: () => ArenaView | null;
-  /** What Fae has to hand in this fight, for the cards and the checks. */
+  /** What Fae has to hand in this fight, for the badges and the checks. */
   hand: () => Hand | null;
   turn: () => TurnShow | null;
   draw: (world: World, state: State, camera: PerspectiveCamera, seconds: number, dt: number) =>
@@ -62,21 +59,20 @@ function friendsOf(world: World, battle: Battle): Critter[] {
 }
 
 /**
- * Plays battles in the real-time arena, then hands the result to the shipped rules. The core
- * still runs its own soothed and reward phases, so stickers, coins, levels, story flags,
+ * Plays battles in the arena, a turn at a time, then hands the result to the shipped rules. The
+ * core still runs its own soothed and reward phases, so stickers, coins, levels, story flags,
  * after-calm cutscenes and autosaves all happen exactly where they do in the 2D game.
  */
 export function createArenaBridge(
-  buttons: ArenaButtons, presses: () => DeckPresses,
-  playtest: Playtest = { tapped: null, foe: null },
+  buttons: ArenaButtons, meet: string | null = null,
 ): ArenaBridge {
   let arena: Arena | null = null;
   let seen: ArenaView | null = null;
   let playing: Battle | null = null; let stagedFor: string | null = null;
   let y = 0; let vy = 0; let cheer = 0;
-  let hand: Hand | null = null; let turns: Turns | null = null; let { foe } = playtest;
-  // The chosen song is remembered until the page closes, not saved.
-  let song: string | null = null;
+  let hand: Hand | null = null; let turns: Turns | null = null;
+  // For checks: a critter to meet as soon as Fae is free to walk.
+  let foe = meet;
   let play: (cue: SoundCue, tick: number) => void = () => {};
 
   const stage = (
@@ -85,15 +81,12 @@ export function createArenaBridge(
     const critter = world.critters[battle.critterId];
     if (critter === undefined) throw new Error(`Unknown critter ${battle.critterId}`);
     arena ??= createArena();
-    const taken = playtest.tapped !== null;
-    const live = arenaRules(world, state, critter, options?.gentleTiming === true);
     arena.start(critter, {
       friends: friendsOf(world, battle), party: companionsOf(world, state), calm, area: state.area,
-      rules: taken ? { ...live, goal: turnGoal(live.goal, critter.windUp != null) } : live,
+      rules: arenaRules(world, state, critter, options?.gentleTiming === true),
     });
-    hand = calm ? null : dealHand(world, state, battle, critter, song, options?.weatherMode);
-    if (taken && hand !== null) hand = { ...hand, kit: turnKit(hand.kit) };
-    turns = taken && !calm ? createTurns() : null;
+    hand = calm ? null : dealHand(world, state, battle, critter, options?.weatherMode);
+    turns = calm ? null : createTurns();
     stagedFor = battle.critterId; y = vy = cheer = 0;
     return arena;
   };
@@ -102,14 +95,13 @@ export function createArenaBridge(
     ...state, previousInput: { ...input, confirm: false },
   });
 
-  /** Runs the cards for one tick, with the sights and sounds of whatever was played. */
+  /** Plays out what was planned for one tick, with the sights and sounds of it. */
   const playHand = (world: World, before: State, battle: Battle, fight: Arena, held: Hand,
-    asked: { dt: number; presses: DeckPresses; sight: Sight }) => {
+    plan: TurnPlan) => {
     const critter = world.critters[battle.critterId];
     if (critter === undefined) throw new Error(`Unknown critter ${battle.critterId}`);
-    const { sight } = asked;
-    const turn = playTurn(world, before, battle, critter, held, asked.dt, asked.presses, sight);
-    hand = turn.hand;
+    const { sight } = plan;
+    const turn = playTurn(world, before, battle, critter, held, plan.deckDt, plan.deck, sight);
     const { tick } = turn.state;
     const show = (act: DeckAct): void => {
       switch (act.type) {
@@ -127,10 +119,6 @@ export function createArenaBridge(
           play("flute", tick);
           break;
         case "lasso": fight.lasso(); play("lasso-twirl", tick); break;
-        case "song":
-          song = held.kit.songs[turn.hand.deck.song]?.id ?? null;
-          play("choice-move", tick);
-          break;
         case "answered": play("chime-green", tick); break;
       }
     };
@@ -144,18 +132,15 @@ export function createArenaBridge(
 
   /** One tick of a fight taken in turns: what Fae's buttons mean depends on whose turn it is. */
   const takeTurn = (now: Turns, held: Hand, fight: Arena, state: State, input: ActionFrame) => {
-    const was = state.previousInput; const cards = presses();
+    const was = state.previousInput;
     const pushed = (now: number, before: number): number =>
       Math.abs(now) > 0.5 && Math.abs(before) <= 0.5 ? Math.sign(now) : 0;
-    const sing = buttons.attack() || (input.menu && !was.menu);
-    const star = buttons.special();
-    const shortcut: ChoiceKind | null = sing ? "sing" : star ? "song" : cards.snack ? "snack"
-      : cards.flute ? "flute" : cards.lasso ? "lasso" : null;
     return planTurn(now, FIXED_STEP, {
       down: pushed(input.move.y, was.move.y), across: pushed(input.move.x, was.move.x),
       confirm: input.confirm && !was.confirm,
       cancel: input.cancel && !was.cancel,
-      tapped: playtest.tapped?.() ?? null, shortcut,
+      // J has always sung.
+      tapped: buttons.tapped() ?? (input.menu && !was.menu ? "sing" : null),
     }, fight.sight(), held, y === 0);
   };
 
@@ -184,11 +169,9 @@ export function createArenaBridge(
     const fight = playing === battle && arena !== null
       ? arena : stage(world, state, battle, false, options);
     playing = battle;
-    let plan: TurnPlan | null = null; const before = hand;
-    const footloose = turns === null || turns.phase === "dodge";
-    if (turns !== null && hand !== null) {
-      ({ turns, hand, plan } = takeTurn(turns, hand, fight, state, input));
-    }
+    if (hand === null || turns === null) throw new Error("A fight began without a turn to take");
+    const footloose = turns.phase === "dodge"; const before = hand;
+    const { turns: next, hand: held, plan } = takeTurn(turns, hand, fight, state, input);
     const hopped = buttons.jump();
     if (footloose && y === 0 && ((input.confirm && !state.previousInput.confirm) || hopped)) {
       vy = JUMP_SPEED;
@@ -197,20 +180,14 @@ export function createArenaBridge(
       vy -= GRAVITY * FIXED_STEP; y += vy * FIXED_STEP;
       if (y <= 0) { y = 0; vy = 0; }
     }
-    const played = hand === null ? null : playHand(world, state, battle, fight, hand,
-      plan === null ? { dt: FIXED_STEP, presses: presses(), sight: fight.sight() }
-        : { dt: plan.deckDt, presses: plan.deck, sight: plan.sight });
-    if (plan !== null && turns !== null && before !== null && played !== null)
-      ({ turns, hand } = settleTurn(turns, plan, before, played.hand, played.acts));
-    const now = played?.state ?? state; const fought = played?.battle ?? battle;
-    const outcome = plan === null
-      ? fight.tick(input.move.x, input.move.y, y, input.menu || buttons.attack(),
-        input.cancel || buttons.special(), played?.extra)
-      : fight.tick(footloose ? input.move.x : 0, footloose ? input.move.y : 0, y, plan.primary,
-        plan.special, {
-          ...played?.extra, hush: plan.hush, volleyIn: plan.volleyIn,
-          together: plan.together ? played?.extra.together ?? null : null,
-        });
+    const { state: now, battle: fought, hand: after, acts, extra } =
+      playHand(world, state, battle, fight, held, plan);
+    ({ turns, hand } = settleTurn(next, plan, before, after, acts));
+    const outcome = fight.tick(
+      footloose ? input.move.x : 0, footloose ? input.move.y : 0, y, plan.primary, plan.special, {
+        ...extra, hush: plan.hush, volleyIn: plan.volleyIn,
+        together: plan.together ? extra.together ?? null : null,
+      });
     // A volley of rings warns once; a jump that clears two rings still makes one sound.
     const cues = new Set(fight.listen().map(arenaCue));
     for (const cue of cues) if (cue !== null) play(cue, state.tick);

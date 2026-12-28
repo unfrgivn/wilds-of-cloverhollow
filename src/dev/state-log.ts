@@ -91,7 +91,7 @@ export function logPointers(): void {
 const TOUCH_TARGETS = {
   prompt: ".sticker-prompt", dialogue: ".sticker-dialogue", choice: ".sticker-choice",
   journal: ".touch-menu", "journal-close": ".journal-close", stick: ".touch-stick",
-  attack: ".play-pad-button[data-press=attack]", jump: ".play-pad-button[data-press=jump]",
+  sing: ".turn-row[data-choice=sing]", jump: ".play-pad-button[data-press=jump]",
   reward: ".battle-reward",
 } as const;
 

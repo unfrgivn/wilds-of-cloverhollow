@@ -1,61 +1,114 @@
 import { expect, test, type Page } from "@playwright/test";
-import { loadSave, readBattle, readState, start, step, stepUntil } from "./helpers";
+import {
+  besideGull, hold, loadSave, playFight, readBattle, readState, readTurn, ready, start, step, tap,
+} from "./helpers";
+
+async function walkInto(page: Page, critter: string): Promise<void> {
+  await page.keyboard.down("ArrowRight");
+  for (let i = 0; i < 40 && (await readBattle(page)) === null; i += 1) await step(page, 6);
+  await page.keyboard.up("ArrowRight");
+  await step(page, 1);
+  expect((await readBattle(page))?.critterId).toBe(critter);
+}
 
 async function meetFrog(page: Page): Promise<void> {
   await start(page, "new-game");
   await loadSave(page, "breakfast", { area: "plaza", player: { x: 870, y: 820 } });
-  await page.keyboard.down("ArrowRight");
-  for (let i = 0; i < 40 && (await readBattle(page)) === null; i += 1) await step(page, 6);
-  await page.keyboard.up("ArrowRight");
-  expect((await readBattle(page))?.critterId).toBe("fountain-frog");
+  await walkInto(page, "fountain-frog");
 }
 
-test("singing and hopping wins a fight and calms the critter @smoke", async ({ page }) => {
-  await meetFrog(page);
-  await page.keyboard.down("j");
-  for (let i = 0; i < 80; i += 1) {
-    await stepUntil(page, "ring", 2400);
-    const phase = (await readBattle(page))?.phase;
-    if (phase === undefined || phase === "reward" || phase === "rest") break;
-    await page.keyboard.down("Space");
-    await step(page, 2);
-    await page.keyboard.up("Space");
-    await step(page, 4);
+const place = (page: Page) => page.evaluate(() => window.__play3d?.fight()?.x);
+
+async function until(page: Page, phase: string): Promise<void> {
+  for (let i = 0; i < 200; i += 1) {
+    if ((await readTurn(page))?.phase === phase) return;
+    await step(page, 6);
   }
-  await page.keyboard.up("j");
-  expect((await readBattle(page))?.phase).toBe("reward");
+  throw new Error(`Never reached ${phase}`);
+}
+
+test("a fight waits for Fae, then picking commands and hopping wins it @smoke", async ({
+  page,
+}) => {
+  await meetFrog(page);
+  await expect(page.locator(".arena-foe")).toBeVisible();
+  await expect(page.locator(".guide")).toBeHidden();
+  await expect(page.locator(".turn-menu")).toBeVisible();
+  const from = await place(page);
+  await step(page, 600);
+  expect((await readTurn(page))?.phase).toBe("choose");
+  // Arrows move down the list here; they do not walk her.
+  await tap(page, "ArrowDown");
+  expect((await readTurn(page))?.selected).toBe(1);
+  await tap(page, "ArrowUp");
+  expect(await place(page)).toBe(from);
+  await tap(page, "Space");
+  expect((await readTurn(page))?.phase).toBe("act");
+  await expect(page.locator(".turn-menu")).toBeHidden();
+  await until(page, "dodge");
+  await hold(page, "ArrowLeft", 12);
+  expect(await place(page)).not.toBe(from);
+
+  expect(await playFight(page)).toBe("reward");
   await step(page, 60);
   await expect(page.locator(".battle-reward")).toBeVisible();
-  for (let i = 0; i < 20 && (await readBattle(page)) !== null; i += 1) {
-    await page.keyboard.down("Space");
-    await step(page, 2);
-    await page.keyboard.up("Space");
-    await step(page, 20);
-  }
+  for (let i = 0; i < 20 && (await readBattle(page)) !== null; i += 1) await tap(page, "Space", 20);
   expect(await readBattle(page)).toBeNull();
+  await expect(page.locator(".turn-menu")).toBeHidden();
   expect((await readState(page)).critters["fountain-frog"]).toBe("calm");
 });
 
 test("standing in every ring loses, and the rest card hands back the game", async ({ page }) => {
-  await meetFrog(page);
-  await stepUntil(page, "fight-over", 6000, 30);
-  expect((await readBattle(page))?.phase).toBe("rest");
+  await start(page, "new-game");
+  await besideGull(page);
+  await walkInto(page, "gull");
+  expect(await playFight(page, { hops: false })).toBe("rest");
   await step(page, 240); // The card waits for the dust to settle.
-  const card = page.locator(".battle-defeat");
-  await expect(card).toContainText("Keep moving");
+  await expect(page.locator(".battle-defeat")).toContainText("Star Chorus costs a full star");
   await page.keyboard.press("Enter");
   await step(page, 4);
   expect((await readState(page)).battle).toBeNull();
-  expect((await readState(page)).critters["fountain-frog"]).not.toBe("calm");
+  expect((await readState(page)).critters.gull).not.toBe("calm");
 });
 
-test("the arena takes over from the overworld and pauses for the journal", async ({ page }) => {
-  await meetFrog(page);
-  await expect(page.locator(".arena-foe")).toBeVisible();
-  await expect(page.locator(".guide")).toBeHidden();
-  const from = await page.evaluate(() => window.__play3d?.fight()?.x);
-  await page.keyboard.down("a");
-  await step(page, 20);
-  await page.keyboard.up("a");
-  expect(await page.evaluate(() => window.__play3d?.fight()?.x)).not.toBe(from);
+test("songs open in a second list, the lasso buys a turn, and a song spends a star", async ({
+  page,
+}) => {
+  await page.goto("./?no-render&touch=0&qa=squirrel&foe=lifeguard");
+  await ready(page);
+  for (let i = 0; i < 40 && (await readTurn(page)) === null; i += 1) await step(page, 6);
+  expect((await readBattle(page))?.critterId).toBe("lifeguard");
+  const lists = page.locator(".turn-list");
+  await step(page, 30);
+  // The second list opens to the right and shuts again without spending the turn.
+  await tap(page, "ArrowDown");
+  await tap(page, "ArrowRight");
+  await expect(lists).toHaveCount(2);
+  const [first, second] = [await lists.first().boundingBox(), await lists.last().boundingBox()];
+  expect(second?.x ?? 0).toBeGreaterThanOrEqual((first?.x ?? 0) + (first?.width ?? 0));
+  // No star yet: it can be read, not sung.
+  await tap(page, "Space");
+  expect((await readTurn(page))?.phase).toBe("choose");
+  await tap(page, "x");
+  await expect(lists).toHaveCount(1);
+  await page.locator('.turn-row[data-choice="songs"]').click();
+  await step(page, 2);
+  await expect(lists).toHaveCount(2);
+  await page.locator('.turn-row[data-choice="lasso"]').click();
+  await step(page, 2);
+  expect((await readTurn(page))?.phase).toBe("act");
+  // It is held fast, so she goes again.
+  await until(page, "choose");
+  expect((await readTurn(page))?.round).toBe(2);
+  expect(await page.evaluate(() => window.__play3d?.fight()?.pulses.length)).toBe(0);
+
+  const stars = () => page.evaluate(() => window.__play3d?.fight()?.charge ?? 0);
+  for (let round = 0; round < 4 && await stars() < 1; round += 1) {
+    await step(page, 30); await tap(page, "j"); await until(page, "choose");
+  }
+  await step(page, 30);
+  const before = await stars();
+  await tap(page, "ArrowDown"); await tap(page, "Space"); await tap(page, "Space", 6);
+  expect((await readTurn(page))?.choice?.id).toBe("star-chorus");
+  expect(await stars()).toBeLessThan(before);
 });

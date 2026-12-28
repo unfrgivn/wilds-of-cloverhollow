@@ -18,7 +18,7 @@ const BASE_RECHARGE = 7;
 const FRIEND_CALM = 6;
 const BASE_CALM_SHARE = 0.28;
 const SONG_CALM = 10;
-/** A turn-based "turn" lasts about this long in the arena. */
+/** A status that lasts a turn in the core lasts about this long in the arena. */
 const SECONDS_PER_TURN = 4;
 
 function riders(skill: CharacterSkill): ArenaEffect {
@@ -66,7 +66,7 @@ export function baseMove(
   };
 }
 
-/** A few words on what an effect does, for the song chip. */
+/** A few words on what an effect does, for the menu. */
 export function effectLine(effect: ArenaEffect): string {
   const calm = effect.calm ?? 0;
   const parts = [

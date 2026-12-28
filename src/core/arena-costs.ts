@@ -1,6 +1,6 @@
 import type { SkillRole } from "./skills-types";
 
-/** What a skill costs in the real-time arena. The menus and the fight both read it here. */
+/** What a skill costs in a fight. The menus and the fight both read it here. */
 type Priced = { mpCost: number; rest: number; role: SkillRole };
 
 /** Stars Fae spends to sing a learned song. */
@@ -13,7 +13,12 @@ export function friendRecharge(skill: Priced): number {
   return Math.min(16, Math.max(6, 6 + skill.mpCost * 1.5 + skill.rest * 2));
 }
 
+/** What one round is worth to a friend catching their breath. */
+const ROUND_REST = 11;
+
 export function arenaCostLabel(actorId: string, skill: Priced): string {
-  if (actorId !== "fae") return `Ready in ${Math.round(friendRecharge(skill))} s`;
+  if (actorId !== "fae") {
+    return friendRecharge(skill) <= ROUND_REST ? "Ready every turn" : "Ready every other turn";
+  }
   return songStars(skill) === 1 ? "1 star" : "2 stars";
 }

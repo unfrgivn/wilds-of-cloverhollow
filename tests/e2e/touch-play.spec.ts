@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { readBattle, readState, step } from "./helpers";
+import { playFight, readBattle, readState, readTurn, step } from "./helpers";
 
 // The 3D game as iPhones and iPads play it: fingers only, on the page the app opens.
 const SCREENS = [
@@ -68,17 +68,25 @@ async function loadSave(
   await page.waitForFunction((area) => window.__play3d?.area() === area, patch.area);
 }
 
-/** A saved game in the plaza, a few steps from the Fountain Frog. */
-async function besideFrog(page: Page): Promise<void> {
-  await openTitle(page);
-  await loadSave(page, "breakfast", { area: "plaza", player: { x: FROG.x - 130, y: FROG.y } });
+/** Walks right with the stick into the critter waiting there. */
+async function walkInto(page: Page, critter: string): Promise<void> {
   const stick = page.locator(".touch-stick");
   await finger(stick, 1, "pointerdown");
   await finger(stick, 1, "pointermove", { x: 56, y: 0 });
   for (let i = 0; i < 40 && (await readBattle(page)) === null; i += 1) await step(page, 6);
   await finger(stick, 1, "pointerup");
-  expect((await readBattle(page))?.critterId).toBe("fountain-frog");
+  expect((await readBattle(page))?.critterId).toBe(critter);
 }
+
+/** A finger on a command, then the thumb on Jump. */
+const byTouch = (page: Page) => ({
+  sing: () => tap(page, page.locator('.turn-row[data-choice="sing"]')).then(() => step(page, 4)),
+  jump: async () => {
+    const jump = page.locator('[data-press="jump"]');
+    await finger(jump, 3, "pointerdown"); await step(page, 2);
+    await finger(jump, 3, "pointerup"); await step(page, 4);
+  },
+});
 
 for (const { name, width, height } of SCREENS) {
   test.describe(`${name} @smoke`, () => {
@@ -250,12 +258,22 @@ for (const { name, width, height } of SCREENS) {
 
     test("a fight can be won by touch, with every control in reach", async ({ page }) => {
       test.setTimeout(120_000);
-      await besideFrog(page);
-      const pad = (press: string): Locator => page.locator(`[data-press="${press}"]`);
+      await openTitle(page);
+      await loadSave(page, "breakfast",
+        { area: "plaza", player: { x: FROG.x - 130, y: FROG.y } });
+      await walkInto(page, "fountain-frog");
+      const jump = page.locator('[data-press="jump"]');
       const stick = page.locator(".touch-stick");
       const help = page.locator(".arena-help");
 
-      const parts = [pad("attack"), pad("special"), pad("jump"), stick, help,
+      // Her feet only matter on its turn, so the stick and Jump come out when she has sung.
+      await expect(stick).toBeHidden(); await expect(jump).toBeHidden();
+      await step(page, 30);
+      await byTouch(page).sing();
+      for (let i = 0; i < 100 && (await readTurn(page))?.phase !== "dodge"; i += 1)
+        await step(page, 6);
+      await expect(page.locator(".turn-menu")).toBeHidden();
+      const parts = [jump, stick, help,
         page.locator(".arena-song"), page.locator(".arena-foe")];
       const boxes = await Promise.all(parts.map(boxOf));
       for (const [index, a] of boxes.entries()) {
@@ -274,31 +292,13 @@ for (const { name, width, height } of SCREENS) {
       if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1")
         await page.screenshot({ path: `art/scratch/touch-fight-${width}.png` });
 
-      // One thumb sings and jumps while the other walks.
-      await finger(pad("attack"), 2, "pointerdown");
       await finger(stick, 1, "pointerdown");
       await finger(stick, 1, "pointermove", { x: 56, y: 0 });
       const from = await page.evaluate(() => window.__play3d?.fight()?.x ?? 0);
       await step(page, 20);
       expect(await page.evaluate(() => window.__play3d?.fight()?.x ?? 0)).not.toBe(from);
       await finger(stick, 1, "pointerup");
-      for (let i = 0; i < 600; i += 1) {
-        const phase = (await readBattle(page))?.phase;
-        if (phase === undefined || phase === "reward" || phase === "rest") break;
-        const ringed = await page.evaluate(() => {
-          const fight = window.__play3d?.fight();
-          return fight?.pulses.some((pulse) => pulse.phase === "telegraph" &&
-            Math.hypot(pulse.x - fight.x, pulse.z - fight.z) < pulse.radius &&
-            pulse.telegraph - pulse.age < 0.24) === true;
-        });
-        if (ringed) {
-          await finger(pad("jump"), 3, "pointerdown");
-          await step(page, 2);
-          await finger(pad("jump"), 3, "pointerup");
-        }
-        await step(page, 4);
-      }
-      expect((await readBattle(page))?.phase).toBe("reward");
+      expect(await playFight(page, byTouch(page))).toBe("reward");
       await step(page, 60);
       const reward = page.locator(".battle-reward");
       if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1")
@@ -320,13 +320,13 @@ test("losing a fight by touch gives advice about the buttons on screen", async (
     hasTouch: true });
   try {
     const page = await context.newPage();
-    await besideFrog(page);
-    for (let i = 0; i < 200 && (await readBattle(page))?.phase !== "rest"; i += 1)
-      await step(page, 30);
-    expect((await readBattle(page))?.phase).toBe("rest");
+    await openTitle(page);
+    await loadSave(page, "breakfast", { area: "trail", player: { x: 1340, y: 480 } });
+    await walkInto(page, "gull");
+    expect(await playFight(page, { ...byTouch(page), hops: false })).toBe("rest");
     await step(page, 240); // The card waits for the dust to settle.
     const card = page.locator(".battle-defeat");
-    await expect(card).toContainText("Special sing a big chorus");
+    await expect(card).toContainText("Star Chorus costs a full star");
     await expect(card).not.toContainText("Space");
     await tap(page, card.locator(".battle-defeat-option").first());
     await page.waitForFunction(() => window.__cloverhollow?.getState().battle === null);

@@ -6,10 +6,10 @@ import { drawRate } from "../wool/pace";
 import { toolsInReach, type World } from "../core";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
-import { mountArenaDeck } from "./arena-deck-hud";
 import { mountArenaHud } from "./arena-hud";
 import { arenaTip } from "./arena-rules";
 import { createCampaignControls } from "./controls";
+import { mountFriendBadges } from "./friend-badges";
 import { mountGuide } from "./guide";
 import { mountReadout } from "./readout";
 import { sightOf } from "./sight";
@@ -57,14 +57,11 @@ export async function mountThreeGame(): Promise<GameSurface> {
   resize(); window.addEventListener("resize", resize);
 
   const skipDraw = query.has("no-render");
-  // Before the shared controls: in a fight the cards hear their keys first.
-  const deck = mountArenaDeck(root);
   const rig = createCameraRig(); const controls = createCampaignControls(rig);
-  // Playtest, never in production: `?fight=turns`, and `?foe=<critter>` to start on a fight.
-  const turnMenu = HOOKED && query.get("fight") === "turns" ? mountTurnMenu(root) : null;
-  const arena = createArenaBridge(controls.arena, deck.take, {
-    tapped: turnMenu?.take ?? null, foe: HOOKED ? query.get("foe") : null,
-  });
+  const turnMenu = mountTurnMenu(root); const badges = mountFriendBadges(root);
+  // For checks, never in production: `?foe=<critter>` starts on a fight.
+  const arena = createArenaBridge(
+    { jump: controls.jump, tapped: turnMenu.take }, HOOKED ? query.get("foe") : null);
   const hud = mountArenaHud(root);
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
@@ -107,9 +104,8 @@ export async function mountThreeGame(): Promise<GameSurface> {
         present: (scene) => { shown = scene; },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null);
-          const lesson = deck.render(arena.hand(), fight);
-          hud.render(world, state, fight,
-            turnMenu === null ? lesson : turnMenu.render(arena.turn()));
+          badges.render(arena.hand(), fight);
+          hud.render(world, state, fight, turnMenu.render(arena.turn()));
         },
       });
       const current = view;

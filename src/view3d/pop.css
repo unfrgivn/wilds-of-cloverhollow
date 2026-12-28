@@ -506,7 +506,7 @@
   color: #fff;
   font: 400 19px/1 var(--pop-title);
 }
-:root[data-view="3d"] .play-pad-button:is([data-press="attack"], [data-press="act"]) { background: #cf3a56f0; font-size: 22px; }
+:root[data-view="3d"] .play-pad-button[data-press="act"] { background: #cf3a56f0; font-size: 22px; }
 :root[data-view="3d"] .play-pad-button.is-long { font-size: 18px; }
 :root[data-view="3d"] .play-pad-button[aria-disabled="true"] { background: #3b2a63a6; color: #ffffffb3; box-shadow: none; }
 /* Nothing in reach: the button sits back as a stitched patch with a paw on it, ready and waiting. */
@@ -550,12 +550,11 @@
   pointer-events: none;
 }
 /* A flute or lasso that would do something here, or a lantern that is lit. */
-:root[data-view="3d"] :is(.touch-button.is-ready, .touch-button.deck-ready) {
+:root[data-view="3d"] .touch-button.is-ready {
   background: #5a477f;
   box-shadow: 0 0 0 5px #ffc93d, 0 0 20px #ffc93d;
 }
 :root[data-view="3d"] .touch-lantern.is-on { background: #7a5cc0; box-shadow: 0 0 0 3px #fffaf0, 0 0 22px #c89bff; }
-:root[data-view="3d"] .touch-button.deck-spent { opacity: 0.45; }
 /* The stick: a cream ring over a quiet well, and a solid paper knob. */
 :root[data-view="3d"] .touch-stick { border: 3px solid #fffaf0d9; background: #2b1b3d59; box-shadow: none; }
 :root[data-view="3d"] .touch-stick-knob { width: 52px; height: 52px; border: 0; background: #fffaf0; box-shadow: 0 4px 0 #2b1b3d80; }
@@ -572,7 +571,7 @@
 .arena-hud .arena-name { background: #0f5a50; color: #fff; text-shadow: 0 2px 0 #06231f; }
 @media (max-height: 400px) {
   :root[data-view="3d"][data-touch="on"] .arena-hud .arena-song { --icon: 19px; }
-  :root[data-view="3d"] .arena-hud .arena-song .deck-sparkles { margin-top: 5px; justify-self: start; width: max-content; }
+  :root[data-view="3d"] .arena-hud .arena-song .fight-sparkles { margin-top: 5px; justify-self: start; width: max-content; }
 }
 
 /* Every round button wears the same light rim. */

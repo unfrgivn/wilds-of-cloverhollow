@@ -1597,12 +1597,13 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
           scope: "single",
           mpCost: 0,
           unlockLevel: 4,
-          arenaCost: "Ready in 6 s", learned: false,
+          arenaCost: "Ready every turn", learned: false,
           summary: "Skips a smooth brook pebble.",
         },
         true,
       ),
-    ).toBe("Pebble Toss (Attack, Ready in 6 s) — Unlocks at Lv 4: Skips a smooth brook pebble.");
+    ).toBe("Pebble Toss (Attack, Ready every turn) — "
+      + "Unlocks at Lv 4: Skips a smooth brook pebble.");
     expect(
       formatSkillCardSummary(
         {

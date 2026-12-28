@@ -3,7 +3,6 @@ import type { CameraRig } from "../scene/stage.js";
 import type { ActionFrame, State } from "../core";
 import type { CameraDrag } from "../ui/camera-fingers";
 import { isOverworldClear } from "../motion/overworld";
-import type { ArenaButtons } from "./arena-bridge";
 import { mountThumbPad, type ThumbPad } from "./thumb-pad";
 
 const ORBIT_SPEED = 1.75;
@@ -18,8 +17,14 @@ const MENUS = [
   "decor", "workbench", "fluteWheel", "playground", "qaConsole", "discovery",
 ] as const;
 
+/** Keys of the core's own battle panel, which has nothing to show in the arena. */
+const CORE_BATTLE_KEYS = new Set([
+  "KeyI", "Tab", "KeyL", "KeyF", "KeyR", "Digit1", "Digit2", "Digit3", "Digit4",
+]);
+
 export type CampaignControls = {
-  arena: ArenaButtons;
+  /** True while Jump is down, and once for a tap between two ticks. */
+  jump: () => boolean;
   pad: ThumbPad;
   steer: (frame: ActionFrame, state: State) => ActionFrame;
   drag: (drag: CameraDrag) => void;
@@ -34,7 +39,7 @@ function menuOpen(): boolean {
 }
 
 /**
- * Camera orbit and the arena buttons the 2D game has no keys for. Q normally opens the QA menu;
+ * Camera orbit, and the buttons the 2D game has no keys for. Q normally opens the QA menu;
  * while Fae is free outdoors it turns the camera instead, and Shift+Q still opens the menu.
  */
 export function createCampaignControls(rig: CameraRig): CampaignControls {
@@ -58,9 +63,7 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
       event.target.closest("input, textarea, select") !== null) return;
     const { code } = event;
     if (battle) {
-      if (code === "KeyK") { held.add(code); if (!event.repeat) taps.add(code); }
-      // The turn-based field guide and target picker have nothing to show in the arena.
-      if (code === "KeyI" || code === "Tab" || code === "KeyK") {
+      if (CORE_BATTLE_KEYS.has(code)) {
         event.preventDefault(); event.stopImmediatePropagation();
       }
       return;
@@ -80,10 +83,7 @@ export function createCampaignControls(rig: CameraRig): CampaignControls {
 
   return {
     pad,
-    arena: {
-      attack: () => take("attack"), jump: () => take("jump"),
-      special: () => take("special") || take("KeyK"),
-    },
+    jump: () => take("jump"),
     steer: (frame, state) => {
       const { x, y } = frame.move; const size = Math.min(1, Math.hypot(x, y));
       if (!isOverworldClear(state) || menuOpen() || state.playground?.active !== undefined) {

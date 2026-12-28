@@ -4,10 +4,10 @@ import { isArenaFight } from "./arena-bridge";
 import { arenaWarning } from "./arena-rules";
 
 export type ArenaHud = {
-  render: (world: World, state: State, fight: ArenaView | null, lesson: string | null) => void;
+  render: (world: World, state: State, fight: ArenaView | null, line: string | null) => void;
 };
 
-/** Calm meter, song charge and controls for a real-time battle. */
+/** Calm meter, hearts, stars and the hint line of a battle. */
 export function mountArenaHud(host: HTMLElement): ArenaHud {
   const card = document.createElement("section");
   card.className = "arena-hud"; card.hidden = true; card.setAttribute("aria-label", "Battle");
@@ -31,7 +31,7 @@ export function mountArenaHud(host: HTMLElement): ArenaHud {
     if (element.textContent !== text) element.textContent = text;
   };
   return {
-    render: (world, state, fight, lesson) => {
+    render: (world, state, fight, line) => {
       const root = document.documentElement; const { battle } = state;
       const fighting = battle !== null && battle.phase !== "reward" && battle.phase !== "rest";
       if (fighting) root.dataset.arena = "on"; else delete root.dataset.arena;
@@ -69,9 +69,7 @@ export function mountArenaHud(host: HTMLElement): ArenaHud {
       const warned = calm < 100 && fight.pulse?.phase === "telegraph";
       help.classList.toggle("arena-warn", warned);
       say(help, calm >= 100 ? "All calm!"
-        : warned ? arenaWarning(volley, touch)
-          : lesson ?? (touch ? "Hold Attack to sing. Special uses a star."
-            : "Hold J to sing · K star song · Space jump"));
+        : warned ? arenaWarning(volley, touch) : line ?? "");
     },
   };
 }

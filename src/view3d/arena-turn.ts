@@ -7,18 +7,18 @@ import {
 } from "./arena-deck";
 import { arenaKit, arenaSnacks, eatSnack } from "./arena-kit";
 
-/** One fight's cards, and what one tick of them does to the save and to the arena. Pure. */
+/** What Fae has to hand in a fight, and what one tick does to the save and the arena. Pure. */
 export type Hand = { kit: DeckKit; deck: Deck; snacks: Snack[] };
 export type Turn = {
   state: State; battle: Battle; hand: Hand; extra: ArenaExtra; acts: DeckAct[];
 };
 
 export function dealHand(
-  world: World, state: State, battle: Battle, critter: Critter, song: string | null,
+  world: World, state: State, battle: Battle, critter: Critter,
   weather?: CozyWeatherMode,
 ): Hand {
   const kit = arenaKit(world, state, battle, critter, weather);
-  return { kit, deck: createDeck(kit, song), snacks: arenaSnacks(world, state, battle, critter) };
+  return { kit, deck: createDeck(kit), snacks: arenaSnacks(world, state, battle, critter) };
 }
 
 export function playTurn(

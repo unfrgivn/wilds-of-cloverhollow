@@ -14,7 +14,7 @@ export type ThumbPad = {
 };
 
 const BUTTONS = [
-  ["attack", "Attack", "arena"], ["special", "Special", "arena"], ["jump", "Jump", "arena"],
+  ["jump", "Jump", "arena"],
   ["act", "Action", "roam"], ["hop", "Jump", "roam"],
 ] as const;
 
@@ -25,8 +25,8 @@ export function actionWord(label: string): string {
 }
 
 /**
- * Thumb buttons for touch screens. Jump keeps one place in and out of battle, and the action
- * button sits where Attack does. CSS picks the set: walking or battle.
+ * Thumb buttons for touch screens. Jump keeps one place in and out of battle. CSS picks the
+ * set: walking or battle.
  */
 export function mountThumbPad(press: (name: string, down: boolean) => void): ThumbPad {
   const root = document.documentElement; const taps = new Set<string>();

@@ -1,14 +1,12 @@
 import type { ArenaEvent } from "../scene/story-arena.js";
-import {
-  NO_PRESSES, type DeckAct, type DeckKit, type DeckPresses, type Sight,
-} from "./arena-deck";
+import { NO_PRESSES, type DeckAct, type DeckPresses, type Sight } from "./arena-deck";
 import { effectLine } from "./arena-moves";
 import type { Hand } from "./arena-turn";
 
 /**
- * Playtest: the arena fight taken in turns. Fae picks one thing with no clock running, a friend
+ * Every fight is taken in turns. Fae picks one thing with no clock running, a friend
  * chips in, then the critter throws one volley and she only has to walk and jump. Pure: this
- * decides what each tick may do, and the live rules in combat.js still do it.
+ * decides what each tick may do, and the rules in combat.js still do it.
  */
 export type ChoiceKind = "sing" | "list" | "song" | "together" | "snack" | "flute" | "lasso";
 export type Choice = {
@@ -37,7 +35,6 @@ export type TurnPress = {
   down: number; across: number; confirm: boolean; cancel: boolean;
   /** The id of a row that was tapped. */
   tapped: string | null;
-  shortcut: ChoiceKind | null;
 };
 export type TurnSight = Sight & {
   charge: number; sparkle: number; busy: boolean; ringing: boolean;
@@ -55,26 +52,9 @@ const AFTER_VOLLEY = 0.4;
 const FRIEND_OUT = 1.6;
 /** What a round is worth to everything that refills by the second. */
 const ROUND_SECONDS = 8;
-/** A song spends a whole turn as well as its stars, so it lands harder than in the live fight. */
-const SONG_POWER = 1.7;
-/** Share of the live fight's calm to ask for: a few rounds for a critter, about seven a boss. */
-const GOAL = { plain: 0.8, boss: 0.48 };
 const FAE_TAKES: Record<ChoiceKind, number> = {
   sing: 1.9, list: 0, song: 1.2, together: 2.2, snack: 0.9, flute: 1.4, lasso: 2.4,
 };
-
-export const turnGoal = (goal: number, boss: boolean): number =>
-  goal * (boss ? GOAL.boss : GOAL.plain);
-
-export function turnKit(kit: DeckKit): DeckKit {
-  return {
-    ...kit,
-    songs: kit.songs.map((song) => ({
-      ...song,
-      effect: { ...song.effect, calm: Math.round((song.effect.calm ?? 0) * SONG_POWER) },
-    })),
-  };
-}
 
 export function createTurns(): Turns {
   return {
@@ -110,7 +90,7 @@ export function turnChoices(
     flute === null ? null : {
       ...plain, id: "flute", kind: "flute", label: "Flute", detail: `call ${flute.label}`,
       count: flute.uses - deck.fluteUses,
-      ready: deck.fluteUses < flute.uses && deck.fluteWait === 0,
+      ready: deck.fluteUses < flute.uses,
     },
     lasso === null ? null : {
       ...plain, id: "lasso", kind: "lasso", label: "Lasso", detail: "hold it still, go again",
@@ -157,10 +137,6 @@ function choose(
 
   let choice = press.confirm ? rows[at] : undefined;
   if (press.across > 0 && rows[at]?.kind === "list") choice = rows[at];
-  if (press.shortcut !== null) {
-    const id = press.shortcut === "song" ? "songs" : press.shortcut === "snack" ? "snacks" : null;
-    choice = choices.find((one) => one.id === id || one.kind === press.shortcut);
-  }
   if (press.tapped !== null) {
     choice = [...choices, ...(opened ?? [])].find((one) => one.id === press.tapped);
   }
@@ -242,7 +218,7 @@ export function planTurn(
   return { turns: next, plan, hand: { ...hand, deck: { ...hand.deck, song: sung, snack } } };
 }
 
-/** What the cards did with the tick: a friend setting off, and a mood that waits its turn. */
+/** What the tick came to: a friend setting off, and a mood that waits its turn. */
 export function settleTurn(
   turns: Turns, plan: TurnPlan, before: Hand, after: Hand, acts: readonly DeckAct[],
 ): { turns: Turns; hand: Hand } {

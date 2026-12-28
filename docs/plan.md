@@ -21220,3 +21220,15 @@ Follow-up pass, after review of the sheets:
 - Not done: the first fight still stalls while its arena is built (about 0.85 s on the
   simulator), and the arena files were in use elsewhere.
 - Evidence: `pace.test.ts`, the "let go" spec in `render.spec.ts`, `art/review/phone-budget.jpg`.
+
+## Milestone 688: Every Fight in Turns **Status:** ✅ Completed (2026-12-27)
+- The owner approved the Milestone 686 playtest for the whole game. Every fight is now taken in
+  turns, on every platform; the live fight, its cards, its Attack and Special buttons, its keys
+  (hold J, K, L, 4, Tab, F, R) and its lessons are gone, along with the `?fight=turns` switch.
+- One set of numbers: the playtest's goal and song scaling moved into `arena-rules.ts` and
+  `arena-kit.ts`, so fights are as long as they were in the playtest.
+- The rest card, the skill book ("Ready every turn") and `tools/play-check.mjs` speak in turns.
+- Assumptions: J still sings, because it always has; `?foe=<critter>` stays in dev and harness
+  builds for checks. Early critters can be won without dodging; bosses can still be lost.
+- Evidence: `arena-turns.test.ts` (every critter, four ways), `arena.spec.ts`,
+  `arena-moves.spec.ts`, `touch-play.spec.ts`, `art/review/turn-fight-touch.jpg`.

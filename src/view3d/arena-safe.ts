@@ -2,7 +2,7 @@ import type { NdcBox, Room } from "../motion/frame-fit";
 
 /** Room left between the fight and anything drawn over it, in pixels. */
 const AIR = 6;
-const IN_THE_CORNERS = ".arena-song, .touch-lantern, .touch-flute, .touch-lasso";
+const IN_THE_CORNERS = ".arena-song";
 
 function boxes(selector: string): DOMRect[] {
   return [...document.querySelectorAll(selector)]
@@ -12,7 +12,7 @@ function boxes(selector: string): DOMRect[] {
 
 /**
  * The part of the screen nothing lies over during a fight: under the banner and its hint and
- * above the cards, with the hearts, song chip and thumb controls marked where they stand in it.
+ * above the badges, with the hearts, menu and thumb controls marked where they stand in it.
  * Null before the fight's own display is up.
  */
 export function clearScreen(): Room | null {
@@ -20,8 +20,8 @@ export function clearScreen(): Room | null {
   const banner = boxes(".arena-foe, .arena-help");
   if (banner.length === 0) return null;
   const top = Math.max(...banner.map((box) => box.bottom)) + AIR;
-  const cards = boxes(".deck-friend .deck-face, .deck-snack .deck-face");
-  const bottom = Math.min(height, ...cards.map((box) => box.top)) - AIR;
+  const badges = boxes(".friend-badge");
+  const bottom = Math.min(height, ...badges.map((box) => box.top)) - AIR;
   // A second list opens over the friends at the back, so the view holds still while she picks.
   const stick = boxes(".touch-stick, .turn-list:first-child");
   const pads = boxes(".play-pad-arena");

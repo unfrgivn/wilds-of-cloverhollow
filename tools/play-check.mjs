@@ -77,23 +77,27 @@ async function talk(max = 40) {
   for (let i = 0; i < max; i++) { const s = await read(); if (!s.dialogue) break; await confirmLine(s); await page.waitForTimeout(60); }
   assert.equal((await read()).dialogue, null, 'the conversation ends');
 }
-// Keep singing and hop whenever a pulse is about to land.
-async function winBattle(timeout = 90000) {
+// Sing on every turn, or Star Chorus with a star to spare, and hop each ring about to land.
+async function winBattle(timeout = 150000) {
   const started = Date.now(), id = (await read()).battle?.id; let last = null, jumps = 0;
-  await page.keyboard.down('KeyJ');
-  try {
-    for (;;) {
-      const s = await read();
-      if (!s.battle || ['reward', 'rest'].includes(s.battle.phase)) break;
-      if (Date.now() - started > timeout) throw new Error(`battle with ${id} did not end: ${JSON.stringify(s.battle)}`);
-      const f = await page.evaluate(() => window.__play3d.fight()); last = f ?? last;
-      // Jump just before a ring under Fae pops.
-      const due = f?.pulses.some(p => p.phase === 'telegraph' && Math.hypot(p.x - f.x, p.z - f.z) < p.radius && p.telegraph - p.age < .24);
-      if (due) { await press('Space', 40); jumps += 1; }
-      else if (f && f.charge >= 1) await press('KeyK', 40);
-      await page.waitForTimeout(16);
+  for (;;) {
+    const s = await read();
+    if (!s.battle || ['reward', 'rest'].includes(s.battle.phase)) break;
+    if (Date.now() - started > timeout) throw new Error(`battle with ${id} did not end: ${JSON.stringify(s.battle)}`);
+    const f = await page.evaluate(() => window.__play3d.fight()); last = f ?? last;
+    // Jump just before a ring under Fae pops.
+    const due = f?.pulses.some(p => p.phase === 'telegraph' && Math.hypot(p.x - f.x, p.z - f.z) < p.radius && p.telegraph - p.age < .24);
+    if (due) { await press('Space', 40); jumps += 1; }
+    const turn = await page.evaluate(() => window.__play3d.turn());
+    if (turn?.turns.phase === 'choose' && turn.turns.clock > .4) {
+      // A lone song sits in the first list; more of them open a second.
+      const at = turn.choices.findIndex(c => (c.kind === 'song' || c.id === 'songs') && c.ready);
+      for (let i = 0; i < at; i++) await press('ArrowDown', 40);
+      await press('Space', 40);
+      if (turn.choices[at]?.id === 'songs') await press('Space', 40);
     }
-  } finally { await page.keyboard.up('KeyJ'); }
+    await page.waitForTimeout(16);
+  }
   if ((await read()).battle?.phase === 'rest') throw new Error(`lost to ${id}: ${JSON.stringify({hits: last.hitsTaken, dodges: last.dodges, jumps, calm: last.calm})}`);
   const cues = await page.evaluate(() => { const n = {}; for (const e of window.__cloverhollow.sound.log()) if (e.played && /^(battle|chime|comet|mole)/.test(e.cue)) n[e.cue] = (n[e.cue] ?? 0) + 1; return n; });
   const reward = (await read()).battle?.phase === 'reward';
@@ -274,20 +278,27 @@ async function walkInto(spot) {
 async function clearTalk() { for (let i = 0; i < 60; i++) { const s = await read(); if (!s.dialogue && !s.cutscene && !s.card) return; if (s.card) await press('Enter'); else await confirmLine(s); } }
 
 const checks = {
-  // Losing: stand in every ring, reach the rest screen, resume, and win the rematch.
+  // Losing: at level 1, stand in every ring the gull throws, reach the rest screen and resume.
   async lose() {
-    await meetFrog(); const at = Date.now();
-    await until(() => window.__cloverhollow.getState().battle?.phase === 'rest', null, 60000);
+    await open(); await visit('trail', {x: 1340, y: 480}, {save: 'breakfast'});
+    await page.keyboard.down('KeyD');
+    try { await until(() => window.__cloverhollow.getState().battle !== null); } finally { await page.keyboard.up('KeyD'); }
+    const at = Date.now();
+    while ((await read()).battle?.phase !== 'rest') {
+      assert.ok(Date.now() - at < 150000, 'the hearts run out');
+      if (await page.evaluate(() => window.__play3d.turn()?.turns.phase === 'choose')) await press('Space', 40);
+      await page.waitForTimeout(30);
+    }
     say('hearts run out when Fae ignores the rings', {seconds: Math.round((Date.now() - at) / 1000)});
     const card = page.locator('section.battle-defeat'); await card.waitFor({state: 'visible', timeout: 15000});
     say('rest screen shows', {text: (await card.innerText()).replace(/\s+/g, ' ').slice(0, 260)});
     await page.waitForTimeout(400); await press('Enter');
     await until(() => window.__cloverhollow.getState().battle === null); await settle();
-    const s = await read(); say('resume hands back control', {area: s.area, frog: s.critters['fountain-frog']});
-    await clear(); await travel('plaza'); await walkInto(await ask('spot', 'fountain-frog'));
-    const fight = await winBattle(); await clear();
-    assert.equal((await read()).critters['fountain-frog'], 'calm'); say('the rematch can be won', fight);
+    const s = await read(); say('resume hands back control', {area: s.area, gull: s.critters.gull ?? null});
+    assert.notEqual(s.critters.gull, 'calm');
     assert.deepEqual(errors, []);
+    // The next check starts a story of its own, not on this trail.
+    await page.goto(`${base}/content/tunables.json`); await page.evaluate(() => localStorage.clear()); errors.length = 0;
   },
   // Mash every game key in the opening rooms and mid-fight; Fae must still walk afterwards.
   async mash() {

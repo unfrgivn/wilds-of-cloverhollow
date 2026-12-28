@@ -1,0 +1,132 @@
+/* What the friends are up to, along the bottom of a fight. The stick owns the left thumb and
+   Jump the right (play.css); without them the hearts own the left corner. */
+.friend-badges {
+  position: fixed;
+  left: 230px;
+  right: 24px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 31;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  font: 700 14px/1.15 var(--pop-body);
+}
+:root[data-touch="on"] .friend-badges {
+  left: calc(144px + env(safe-area-inset-left));
+  right: calc(144px + env(safe-area-inset-right));
+}
+.friend-badges[hidden], .friend-badge[hidden], .fight-sparkles[hidden],
+.fight-feeling[hidden] { display: none; }
+/* Their face in a ring that fills, and the move they will make next. */
+.friend-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 124px;
+  min-height: 50px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 26px 16px 17px 26px;
+  background: var(--pop-paper);
+  color: var(--pop-ink);
+  filter: drop-shadow(0 4px 0 #14122e66);
+}
+.friend-portrait {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: conic-gradient(var(--friend-ring, #1b9a86) calc(var(--ready, 100) * 1%), #c9bfdd 0);
+}
+.friend-portrait .portrait-medallion { --medallion-size: 36px; }
+.friend-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.friend-name { font: 400 1.05em/1.05 var(--pop-title); }
+.friend-move { font-size: max(12px, 0.9em); line-height: 1.1; white-space: nowrap; }
+.friend-badge.is-ready { --friend-ring: #ffc93d; }
+.friend-badge.is-glow { background: #fff1ad; animation: friend-glow 0.9s ease-in-out infinite; }
+.friend-badge.is-acting { background: #fff1ad; translate: 0 -6px; outline: 3px solid #ffc93d; }
+/* Together sparkles: a named row under Fae's stars. */
+.fight-sparkles { display: flex; align-items: center; gap: 4px; padding: 3px 8px 4px; border-radius: 4px; background: var(--pop-plum); box-shadow: 0 3px 0 #14122e66; }
+.fight-together { font: 400 15px/1 var(--pop-title); color: #fff; margin-right: 2px; }
+.fight-sparkle {
+  width: 18px;
+  height: 18px;
+  background: #d9ccf5;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+}
+.fight-sparkle.is-lit { background: #ffd23d; }
+.fight-feeling {
+  position: fixed;
+  z-index: 29;
+  translate: -50% calc(-100% - 8px);
+  white-space: nowrap;
+  padding: 6px 14px 7px;
+  border-radius: 18px 20px 17px 19px;
+  background: var(--pop-paper);
+  color: var(--pop-ink);
+  font: 400 clamp(16px, 2.6vh, 24px) / 1.1 var(--pop-title);
+  pointer-events: none;
+  box-shadow: 0 4px 0 #14122e66;
+}
+/* A little tail down to the head it belongs to. */
+.fight-feeling::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 7px);
+  top: 100%;
+  border: 7px solid transparent;
+  border-top: 10px solid var(--pop-paper);
+  border-bottom: 0;
+}
+/* The menu and badges take the bottom, so the hint hangs under the banner, clear of the rings. */
+:root[data-arena="on"] .arena-hud .arena-help {
+  top: calc(24px + 2.9em + env(safe-area-inset-top));
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  translate: -50% 0;
+}
+@media (max-height: 500px) {
+  .friend-badges { font-size: 13px; gap: 6px; }
+  .fight-sparkle { width: 15px; height: 15px; }
+  .fight-together { font-size: 13px; }
+}
+@media (max-height: 400px) {
+  :root[data-touch="on"] .friend-badges {
+    left: calc(112px + env(safe-area-inset-left));
+    right: calc(112px + env(safe-area-inset-right));
+    bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+}
+/* On a phone a badge is just the face with the move under it. */
+@media (max-height: 500px), (max-width: 760px) {
+  .friend-badge {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    width: 54px;
+    min-width: 0;
+    min-height: 0;
+    padding: 3px 2px 4px;
+    border-radius: 14px 17px 13px 16px;
+  }
+  .friend-portrait { width: 34px; height: 34px; }
+  .friend-portrait .portrait-medallion { --medallion-size: 28px; }
+  .friend-text { align-items: center; max-width: 100%; }
+  .friend-name { display: none; }
+  .friend-move { font-size: 11px; white-space: normal; text-align: center; }
+  .friend-badge.is-acting { translate: 0 -4px; }
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  .friend-move { font-size: max(13px, 0.9em); }
+}
+@keyframes friend-glow { 50% { transform: translateY(-5px) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .friend-badge.is-glow { animation: none; } }
+:root[data-reduced-motion="on"] .friend-badge.is-glow { animation: none; }

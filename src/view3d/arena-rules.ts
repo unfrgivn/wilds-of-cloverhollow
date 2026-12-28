@@ -12,8 +12,8 @@ const GENTLE_TELEGRAPH = 1.4;
 const MERCY = 1;
 /** Calm a fight never asks for less than, so a strong party still has a song to sing. */
 const LEAST = { plain: 105, boss: 340 };
-/** How much of that calm fights really ask for. Raise toward 1 to make them longer. */
-const TOUGHNESS = { plain: 0.5, boss: 0.6 };
+/** Share of that calm fights really ask for: a few rounds for a critter, about seven for a boss. */
+const TOUGHNESS = { plain: 0.4, boss: 0.288 };
 /** Each friend along asks for this much more, and each learned song a little. */
 const PER_FRIEND = 0.2;
 const PER_SONG = 0.04;
@@ -82,6 +82,5 @@ export function arenaWarning(volley: string, touch: boolean): string {
 /** The rest screen's advice after a lost fight. */
 export function arenaTip(critter: Critter | undefined, touch: boolean): string {
   const pattern = arenaWarning(critter?.burst.check.kind ?? "single", touch);
-  const song = touch ? "Special" : "K";
-  return `${pattern} A full star lets ${song} sing a big chorus, and wins back a heart.`;
+  return `${pattern} Star Chorus costs a full star, and wins back a heart.`;
 }

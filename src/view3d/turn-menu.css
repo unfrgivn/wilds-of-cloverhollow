@@ -1,4 +1,4 @@
-/* Playtest: Fae's commands when a fight is taken in turns, over her hearts on the left. Loose
+/* Fae's commands in a fight, over her hearts on the left. Loose
    strips of cut plum paper, like the answers in a talk and the title's menu. */
 .turn-menu {
   position: fixed;
@@ -99,14 +99,10 @@
   .turn-list + .turn-list { width: 210px; }
 }
 @media (forced-colors: active) { .turn-row { outline: 2px solid CanvasText; outline-offset: -2px; } }
-/* The live fight's own cards and song buttons have nothing to do here. */
-:root[data-turn] :is(.deck-card, .deck-swap),
-:root[data-turn] .play-pad-button:is([data-press="attack"], [data-press="special"]),
-:root[data-turn][data-view="3d"][data-battle="open"] .touch-buttons > :is(.touch-flute, .touch-lasso) { display: none; }
 /* The friends wait their turn while she picks. */
-:root[data-turn="choose"] .deck-badge { display: none; }
+:root[data-turn="choose"] .friend-badge { display: none; }
 /* Feet only matter on the critter's turn. */
 :root[data-turn]:not([data-turn="dodge"]) .play-pad-button[data-press="jump"],
 :root[data-turn][data-view="3d"][data-arena="on"]:not([data-turn="dodge"]) :is(.touch-stick, .touch-stick-surface) { display: none; }
-/* The QA label sits on the Calm bar, which a playtest needs to see. */
+/* The QA label sits on the Calm bar, which a fight needs to see. */
 :root[data-turn] .qa-badge { display: none; }

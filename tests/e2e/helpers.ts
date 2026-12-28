@@ -41,7 +41,8 @@ export async function readBattle(page: Page): Promise<State["battle"]> {
   return page.evaluate(() => window.__cloverhollow?.getState().battle ?? null);
 }
 
-export type Until = "fight-over" | "ring" | "arcade-result";
+/** A fight's cues: it is over, it is Fae's turn, or a ring under her is about to pop. */
+export type Until = "fight-cue" | "arcade-result";
 
 /** Steps inside the page until something happens, so a long wait costs one round trip. */
 export async function stepUntil(
@@ -54,14 +55,41 @@ export async function stepUntil(
       const state = hook.getState();
       const over = state.battle === null || ["reward", "rest"].includes(state.battle.phase);
       if (want === "arcade-result" && state.arcade?.phase === "result") return;
-      if (want === "fight-over" && over) return;
-      const fight = window.__play3d?.fight();
-      if (want === "ring" && (over || fight?.pulses.some((pulse) => pulse.phase === "telegraph" &&
-        Math.hypot(pulse.x - fight.x, pulse.z - fight.z) < pulse.radius &&
-        pulse.telegraph - pulse.age < 0.24))) return;
+      const fight = window.__play3d?.fight(); const turns = window.__play3d?.turn()?.turns;
+      if (want === "fight-cue" && (over || (turns?.phase === "choose" && turns.clock > 0.4) ||
+        fight?.pulses.some((pulse) => pulse.phase === "telegraph" &&
+          Math.hypot(pulse.x - fight.x, pulse.z - fight.z) < pulse.radius &&
+          pulse.telegraph - pulse.age < 0.24))) return;
       await hook.step(stride);
     }
   }, { want: until, limit, stride });
+}
+
+export const readTurn = (page: Page) =>
+  page.evaluate(() => window.__play3d?.turn()?.turns ?? null);
+
+/**
+ * Plays a fight to its end: sings on every turn, and hops each ring unless told to stand still.
+ * Returns how it ended.
+ */
+export async function playFight(page: Page, { hops = true, sing, jump }: {
+  hops?: boolean; sing?: () => Promise<void>; jump?: () => Promise<void>;
+} = {}): Promise<string | undefined> {
+  const space = (): Promise<void> => tap(page, "Space", 4);
+  for (let i = 0; i < 400; i += 1) {
+    await stepUntil(page, "fight-cue", 2400);
+    const phase = (await readBattle(page))?.phase;
+    if (phase === undefined || phase === "reward" || phase === "rest") return phase;
+    if ((await readTurn(page))?.phase === "choose") await (sing ?? space)();
+    else if (hops) await (jump ?? space)();
+    else await step(page, 20);
+  }
+  throw new Error("The fight never ended");
+}
+
+/** Beside the Grumpy Gull at level 1, who is far too much for a Fae who never dodges. */
+export async function besideGull(page: Page): Promise<void> {
+  await loadSave(page, "breakfast", { area: "trail", player: { x: 1340, y: 480 } });
 }
 
 /** Holds keys for some ticks with real key events, then lets the game see the release. */

@@ -80,6 +80,16 @@ test("a kicked boulder can be put back where it started", async ({ page }) => {
   expect((await readState(page)).puzzleArea?.pushables?.["resonance-boulder-2"]).toBeUndefined();
 });
 
+test("a crate pushed with an arrow key parks on its plate", async ({ page }) => {
+  await start(page, "cavern");
+  await patch(page, {
+    area: "mill-yard", player: { x: 408, y: 505 }, facing: "down", wild: [], party: [],
+  });
+  await hold(page, "ArrowDown", 120);
+  expect((await readState(page)).puzzleArea?.pushables?.["mill-dock-crate"])
+    .toEqual({ x: 400, y: 735 });
+});
+
 test("H asks Maddie where to go next", async ({ page }) => {
   await start(page, "new-game");
   await page.evaluate(() => window.__cloverhollow?.settings.setKeyHints(true));

@@ -137,7 +137,7 @@
     "run": "new-game/golden-woods.json",
     "tick": 30893,
     "interim": false,
-    "hash": "2a2f3500"
+    "hash": "8f61342a"
   },
   {
     "id": "lodge",
@@ -157,7 +157,7 @@
     "run": "new-game/golden-clubhouse.json",
     "tick": 33203,
     "interim": false,
-    "hash": "d79cfef6"
+    "hash": "62115f9e"
   },
   {
     "id": "flute",
@@ -177,7 +177,7 @@
     "run": "new-game/golden-lasso.json",
     "tick": 40104,
     "interim": false,
-    "hash": "30bbf504"
+    "hash": "5e5941f1"
   },
   {
     "id": "kitchen",
@@ -187,7 +187,7 @@
     "run": "new-game/golden-kitchen.json",
     "tick": 41747,
     "interim": false,
-    "hash": "13751265"
+    "hash": "3a3b99d3"
   },
   {
     "id": "squirrel",
@@ -197,7 +197,7 @@
     "run": "new-game/golden-squirrel.json",
     "tick": 43035,
     "interim": false,
-    "hash": "e09aa48a"
+    "hash": "f3d9b959"
   },
   {
     "id": "mist",
@@ -207,7 +207,7 @@
     "run": "new-game/golden-mist.json",
     "tick": 36937,
     "interim": false,
-    "hash": "10e76efc"
+    "hash": "b92c8052"
   },
   {
     "id": "forest",
@@ -217,7 +217,7 @@
     "run": "new-game/golden-forest.json",
     "tick": 39493,
     "interim": false,
-    "hash": "8fb2bacf"
+    "hash": "1a112122"
   },
   {
     "id": "kid",
@@ -227,7 +227,7 @@
     "run": "new-game/golden-kid.json",
     "tick": 40048,
     "interim": false,
-    "hash": "bc7d8ee9"
+    "hash": "a23169ce"
   },
   {
     "id": "hills-lookout",

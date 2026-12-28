@@ -2215,3 +2215,144 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
 
   });
 });
+
+describe("forgiving pushes on an analog stick", () => {
+  const CRATES = [
+    { areaId: "mill-yard", crateId: "mill-dock-crate", axis: { x: 0, y: 1 } },
+    { areaId: "lane", crateId: "lane-crate", axis: { x: 1, y: 0 } },
+  ] as const;
+  const ANGLES = [-30, -20, -10, 0, 10, 20, 30] as const;
+  const OFFSETS = [-14, -8, 0, 8, 14] as const;
+
+  function puzzleParts(areaId: string, pushableId: string) {
+    const area = areaFor(areaId);
+    const def = area.puzzles?.pushables?.find((item) => item.id === pushableId);
+    if (def === undefined) throw new Error(`missing ${pushableId}`);
+    return { area, def };
+  }
+
+  const turned = (axis: Point, degrees: number): Point => {
+    const a = (degrees * Math.PI) / 180;
+    return {
+      x: axis.x * Math.cos(a) - axis.y * Math.sin(a),
+      y: axis.x * Math.sin(a) + axis.y * Math.cos(a),
+    };
+  };
+
+  /** Fae just behind a pushable, `offset` to one side of its centre line. */
+  function behind(areaId: string, pushableId: string, axis: Point, offset: number): State {
+    const { area, def } = puzzleParts(areaId, pushableId);
+    const spawn = Object.keys(area.spawns)[0] ?? "";
+    const reach = (def.radius ?? DEFAULT_PUSHABLE_RADIUS) + world.tunables.playerRadius + 1;
+    const along = Math.sqrt(reach * reach - Math.min(offset * offset, 400));
+    return { ...makeState(areaId, spawn, { player: {
+      x: def.x - axis.x * along - axis.y * offset,
+      y: def.y - axis.y * along + axis.x * offset,
+    } }), wild: [] };
+  }
+
+  for (const { areaId, crateId, axis } of CRATES) {
+    it(`${areaId}: parks the crate on its plate from any angle up to 30 degrees`, () => {
+      const { area, def } = puzzleParts(areaId, crateId);
+      const plate = area.puzzles?.plates?.[0];
+      if (plate === undefined) throw new Error("missing plate");
+      const misses: string[] = [];
+      for (const angle of ANGLES) {
+        for (const offset of OFFSETS) {
+          const end = walkTicks(behind(areaId, crateId, axis, offset), turned(axis, angle), 130);
+          expect(end.area).toBe(areaId);
+          const at = pushablePosition(area, end, def);
+          if (at.x !== plate.x || at.y !== plate.y)
+            misses.push(`${angle}deg/${offset}px -> ${at.x.toFixed(0)},${at.y.toFixed(0)}`);
+        }
+      }
+      expect(misses).toEqual([]);
+    });
+  }
+
+  for (const { areaId, crateId, axis } of CRATES) {
+    it(`${areaId}: parks the crate after a short run-up on an easing stick`, () => {
+      const { area, def } = puzzleParts(areaId, crateId);
+      const plate = area.puzzles?.plates?.[0];
+      if (plate === undefined) throw new Error("missing plate");
+      const misses: string[] = [];
+      for (const angle of ANGLES) {
+        for (const offset of [-10, 0, 10]) {
+          for (const gap of [3, 8, 14]) {
+            let state = behind(areaId, crateId, axis, offset);
+            state = { ...state, player: {
+              x: state.player.x - axis.x * gap, y: state.player.y - axis.y * gap,
+            } };
+            const stick = turned(axis, angle);
+            // The touch stick closes a third of the gap to full each tick (view3d/controls).
+            for (let tick = 0, pace = 0; tick < 130; tick += 1) {
+              pace += (1 - pace) * 0.34;
+              state = walkTicks(state, { x: stick.x * pace, y: stick.y * pace }, 1);
+            }
+            const at = pushablePosition(area, state, def);
+            if (at.x !== plate.x || at.y !== plate.y) misses.push(
+              `${angle}deg/${offset}px/${gap}gap -> ${at.x.toFixed(0)},${at.y.toFixed(0)}`);
+          }
+        }
+      }
+      expect(misses).toEqual([]);
+    });
+  }
+
+  it("ignores steep and glancing touches on a snowball", () => {
+    const { area, def } = puzzleParts("hot-springs", "springs-snowball-west");
+    const east = { x: 1, y: 0 };
+    for (const [angle, offset] of [[50, 0], [-50, 0], [0, 24], [0, -24]] as const) {
+      const after = walkTicks(behind(area.id, def.id, east, offset), turned(east, angle), 1);
+      expect(pushablePosition(area, after, def), `${angle}deg/${offset}px`)
+        .toEqual({ x: def.x, y: def.y });
+    }
+  });
+
+  it("sends a snowball to its vent from an angled, off-centre push", () => {
+    const { area, def } = puzzleParts("hot-springs", "springs-snowball-west");
+    const east = { x: 1, y: 0 };
+    for (const [angle, offset] of [[30, 0], [-30, 0], [20, 12], [-20, -12]] as const) {
+      const kicked = walkTicks(behind(area.id, def.id, east, offset), turned(east, angle), 1);
+      const after = walkTicks(kicked, { x: 0, y: 0 }, 60);
+      expect(pushablePosition(area, after, def)).toEqual({ x: 760, y: 660 });
+    }
+  });
+
+  it("lets her walk away from and round a crate she was pushing", () => {
+    const { area, def } = puzzleParts("lane", "lane-crate");
+    const east = { x: 1, y: 0 };
+    const pushing = walkTicks(behind("lane", def.id, east, 0), turned(east, 20), 10);
+    const crate = pushablePosition(area, pushing, def);
+    for (const angle of [90, -90, 180]) {
+      const away = walkTicks(pushing, turned(east, angle), 30);
+      expect(distance(away.player, pushing.player), `${angle}deg`).toBeGreaterThan(100);
+      expect(pushablePosition(area, away, def)).toEqual(crate);
+    }
+    for (const angle of [45, -45]) {
+      const round = walkTicks(pushing, turned(east, angle), 40);
+      expect(round.player.x, `${angle}deg`).toBeGreaterThan(crate.x + 40);
+    }
+  });
+
+  it("leaves a parked crate where it is until Reset or the lasso moves it", () => {
+    const { area, def } = puzzleParts("mill-yard", "mill-dock-crate");
+    const home = makeState("mill-yard", Object.keys(area.spawns)[0] ?? "", {
+      variables: { has_lasso: true },
+    });
+    const parked: State = { ...home, wild: [],
+      puzzleArea: { pushables: { [def.id]: { x: 400, y: 735 } } } };
+    for (const move of [{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: -1 }]) {
+      const beside = { ...parked, player: { x: 400 - move.x * 35, y: 735 - move.y * 35 } };
+      expect(pushablePosition(area, walkTicks(beside, move, 20), def))
+        .toEqual({ x: 400, y: 735 });
+    }
+    const roped = step(world, { ...parked, player: { x: 400, y: 850 }, facing: "up" },
+      press({ lasso: true })).state;
+    const pulled = walkTicks(roped, { x: 0, y: 0 }, 60);
+    expect(distance(pushablePosition(area, pulled, def), { x: 400, y: 735 })).toBeGreaterThan(14);
+    const unsolved = { ...parked, puzzles: {}, player: { x: 400, y: 775 }, facing: "up" as const };
+    const reset = step(world, unsolved, press({ confirm: true })).state;
+    expect(pushablePosition(area, reset, def)).toEqual({ x: def.x, y: def.y });
+  });
+});

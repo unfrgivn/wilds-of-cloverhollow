@@ -3343,7 +3343,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   - **Pushables, Sliding Snowballs & Companion Hold-Switches:** pushable crates
     and rocks move cleanly clamped to walkable/solid polygons; `slides: true`
     snowballs glide smoothly until hitting a solid or snapping onto an open
-    pressure plate; standing beside or facing any displaced, non-sliding
+    pressure plate. **Forgiving pushes (Milestone 690, `puzzles-push.ts`):** one
+    contact rule serves both Fae's walk and the pushable. A push counts when the
+    gap along the push axis (the dominant world axis from Fae to the pushable) is
+    at most `playerRadius + radius + 4`, the stick is within 40 degrees of that
+    axis, and her centre is no more than the pushable's radius off its centre
+    line; anything else (45-degree diagonals included) moves and launches
+    nothing, and she walks freely round. While it counts and the stick leans, or
+    she is past the flat face (`radius * 0.414`), she walks straight along the
+    axis at the stick's strength and eases onto the centre line at most 1.2 px a
+    tick; a straight push on the flat face is untouched. A crate or rock within
+    14 px of a free plate (not `companionHold` or `requiredCompanion`, no other
+    pushable or holder on it) slides to its centre and stays parked: pushing no
+    longer moves it, Reset and the lasso do; standing beside or facing any displaced, non-sliding
     pushable in an area with unsolved puzzle goals offers a lower-priority
     `"Reset"` confirm action (`reset-pushable`) returning it cleanly to its
     home position (clearing any overlapping displaced pushables and nudging Fae

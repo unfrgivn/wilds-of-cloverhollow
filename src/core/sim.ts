@@ -23,7 +23,8 @@ import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
   "./cutscene"; import { clearPlaygroundState, resolvePlaygroundStoryTrigger,
   stepPlaygroundActivity, tryPlaygroundConfirm, trySeesawAutoBoard } from "./playground";
 import { clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
-  tryPuzzleConfirm } from "./puzzles"; import { FLUTE_KNOT, afterArrival, dialogueState,
+  tryPuzzleConfirm } from "./puzzles"; import { steerPush } from "./puzzles-push";
+import { FLUTE_KNOT, afterArrival, dialogueState,
   dialogueStep, openTalk, openTalkForCutscene, respawnAtSafeSpot, startDialogue } from
   "./sim-dialogue"; import { blankInput, createState, levelUpEvents, moveDirection, npcFacing,
   solidArea, stableHash, triggerLock } from "./sim-state"; import { gardenDewBonusForWeather } from
@@ -169,7 +170,8 @@ function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: 
     badgeSpeed = hasEquippedBadge(state, "swift-sneakers")
       ? badgeModifiers(world, state).walkSpeedMultiplier : 1,
     walkPerTick = (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60,
-    player = resolveOverworldMove(state.player, input.move, walkPerTick, solid,
+    walk = steerPush(world, area, state, input.move, walkPerTick),
+    player = resolveOverworldMove(state.player, walk, walkPerTick, solid,
       world.tunables.playerRadius), dx = player.x - state.player.x, dy = player.y - state.player.y,
     displacement = Math.sqrt(dx * dx + dy * dy), moved = stepWild(world, state, area, player, true);
   let facing = state.facing;

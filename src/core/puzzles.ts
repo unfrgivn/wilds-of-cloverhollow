@@ -1,28 +1,15 @@
 import type { Area, Point, State, World } from "./types";
 import { distance, pointInPolygon, resolveCollision, validResolved } from "./geometry";
 import {
-  DEFAULT_PLATE_RADIUS, DEFAULT_PUSHABLE_RADIUS, evaluatePuzzleGoals, isPuzzleSolved,
-  isSteppingStoneGroupLit, pruneAreaState, pushablePosition, type AreaPuzzleState,
-  type PressurePlateDef, type PushableLiveState,
+  DEFAULT_PUSHABLE_RADIUS, evaluatePuzzleGoals, isPuzzleSolved, isSteppingStoneGroupLit,
+  pruneAreaState, pushablePosition, type AreaPuzzleState, type PushableLiveState,
 } from "./puzzles-queries";
+import { parkingPlate, PLATE_SNAP, plateOccupiedByOther, pushContact } from "./puzzles-push";
 export * from "./puzzles-queries";
 export { applyPuzzleConfirm, stepPuzzleIntercept, tryPuzzleConfirm } from "./puzzles-confirm";
 export { openFluteWheel, stepFluteWheel } from "./puzzles-flute";
 export { stepLassoSwing, triggerLasso } from "./puzzles-lasso";
-const PUSH_WALK_SPEED = 2.4, SNOWBALL_SLIDE_SPEED = 6.0, SNOWBALL_PLATE_SNAP = 14;
-
-function plateOccupiedByOther(
-  area: Area, state: State, plate: PressurePlateDef, excludePushableId: string,
-): boolean {
-  const holderId = state.puzzleArea?.heldPlates?.[plate.id];
-  if (holderId !== undefined && state.party.some((m) => m.id === holderId)) return true;
-  const radius = plate.radius ?? DEFAULT_PLATE_RADIUS;
-  for (const other of area.puzzles?.pushables ?? []) {
-    if (other.id === excludePushableId) continue;
-    if (distance(pushablePosition(area, state, other), plate) <= radius) return true;
-  }
-  return false;
-}
+const PUSH_WALK_SPEED = 2.4, SNOWBALL_SLIDE_SPEED = 6.0;
 
 export function stepPuzzles(
   world: World, area: Area, solidForPushable: (excludeId?: string) => Area,
@@ -58,54 +45,51 @@ export function stepPuzzles(
   const puzzles = area.puzzles;
   if (puzzles === undefined) return dirtyAreaState ? { ...next, puzzleArea: areaState } : next;
 
-  const moveLen = Math.sqrt(input.move.x * input.move.x + input.move.y * input.move.y);
   const pushables = puzzles.pushables ?? [];
   if (pushables.length > 0) {
     let liveMap = areaState?.pushables;
 
-    if (moveLen > 0.001) {
-      const scale = moveLen > 1 ? 1 / moveLen : 1;
-      const ux = input.move.x * scale;
-      const uy = input.move.y * scale;
+    for (const def of pushables) {
+      const contact = pushContact(world, area, next, def, next.player, input.move);
+      if (contact === undefined) continue;
+      const pos = pushablePosition(area, next, def);
+      const radius = def.radius ?? DEFAULT_PUSHABLE_RADIUS;
+      const { x: ax, y: ay } = contact.axis;
 
-      for (const def of pushables) {
-        const currentLive = liveMap?.[def.id];
-        if (currentLive?.sliding !== undefined) continue;
-        const pos = currentLive === undefined
-          ? { x: def.x, y: def.y }
-          : { x: currentLive.x, y: currentLive.y };
-        const radius = def.radius ?? DEFAULT_PUSHABLE_RADIUS;
-        const dx = pos.x - next.player.x;
-        const dy = pos.y - next.player.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist > world.tunables.playerRadius + radius + 4 || dist < 0.001) continue;
-        if ((dx * ux + dy * uy) / dist < 0.55) continue;
-
-        const ax = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 1 : -1) : 0;
-        const ay = Math.abs(dx) >= Math.abs(dy) ? 0 : dy >= 0 ? 1 : -1;
-
-        if (def.slides === true) {
-          liveMap = {
-            ...(liveMap ?? {}),
-            [def.id]: { x: pos.x, y: pos.y, sliding: { dx: ax, dy: ay } },
-          };
+      if (def.slides === true) {
+        liveMap = {
+          ...(liveMap ?? {}),
+          [def.id]: { x: pos.x, y: pos.y, sliding: { dx: ax, dy: ay } },
+        };
+        areaState = { ...ensureAreaState(), pushables: liveMap };
+        next = { ...next, puzzleArea: areaState };
+      } else {
+        const pushSolid = solidForPushable(def.id);
+        const resolved = resolveCollision(
+          { x: pos.x + ax * PUSH_WALK_SPEED, y: pos.y + ay * PUSH_WALK_SPEED },
+          pushSolid,
+          radius,
+        );
+        const progress = (resolved.x - pos.x) * ax + (resolved.y - pos.y) * ay;
+        if (validResolved(resolved, pushSolid, radius) && progress > 0.01) {
+          liveMap = { ...(liveMap ?? {}), [def.id]: { x: resolved.x, y: resolved.y } };
           areaState = { ...ensureAreaState(), pushables: liveMap };
           next = { ...next, puzzleArea: areaState };
-        } else {
-          const pushSolid = solidForPushable(def.id);
-          const resolved = resolveCollision(
-            { x: pos.x + ax * PUSH_WALK_SPEED, y: pos.y + ay * PUSH_WALK_SPEED },
-            pushSolid,
-            radius,
-          );
-          const progress = (resolved.x - pos.x) * ax + (resolved.y - pos.y) * ay;
-          if (validResolved(resolved, pushSolid, radius) && progress > 0.01) {
-            liveMap = { ...(liveMap ?? {}), [def.id]: { x: resolved.x, y: resolved.y } };
-            areaState = { ...ensureAreaState(), pushables: liveMap };
-            next = { ...next, puzzleArea: areaState };
-          }
         }
       }
+    }
+
+    for (const def of pushables) {
+      const plate = parkingPlate(area, next, def);
+      if (plate === undefined) continue;
+      const pos = pushablePosition(area, next, def);
+      const left = distance(pos, plate);
+      if (left === 0) continue;
+      const t = Math.min(1, PUSH_WALK_SPEED / left);
+      liveMap = { ...(liveMap ?? {}), [def.id]: t === 1 ? { x: plate.x, y: plate.y }
+        : { x: pos.x + (plate.x - pos.x) * t, y: pos.y + (plate.y - pos.y) * t } };
+      areaState = { ...ensureAreaState(), pushables: liveMap };
+      next = { ...next, puzzleArea: areaState };
     }
 
     for (const def of pushables) {
@@ -125,7 +109,7 @@ export function stepPuzzles(
         for (const plate of puzzles.plates ?? []) {
           if (plateOccupiedByOther(area, next, plate, def.id)) continue;
           const distAfter = distance(candidate, plate);
-          if (distAfter <= SNOWBALL_PLATE_SNAP && distAfter < distance(cur, plate)) {
+          if (distAfter <= PLATE_SNAP && distAfter < distance(cur, plate)) {
             cur = { x: plate.x, y: plate.y };
             stillSliding = false;
             snapped = true;

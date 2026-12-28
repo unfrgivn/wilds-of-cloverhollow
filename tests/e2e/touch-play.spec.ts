@@ -315,6 +315,36 @@ for (const { name, width, height } of SCREENS) {
   });
 }
 
+test("a crate is pushed onto its plate by a thumb that wanders @smoke", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 874, height: 402 },
+    hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await openTitle(page);
+    await loadSave(page, "breakfast",
+      { area: "mill-yard", player: { x: 410, y: 505 }, facing: "down", wild: [], party: [] });
+    await page.evaluate(() => window.__cloverhollow?.pause());
+    await step(page, 30);
+    // 25 degrees off straight down the lane, turned into a drag on the screen by the camera's yaw.
+    const yaw = await page.evaluate(() => window.__play3d?.camera().yaw ?? 0);
+    const lean = 25 * Math.PI / 180;
+    const x = Math.sin(lean); const y = Math.cos(lean);
+    const stick = page.locator(".touch-stick");
+    await finger(stick, 1, "pointerdown");
+    await finger(stick, 1, "pointermove", {
+      x: 56 * (x * Math.cos(yaw) - y * Math.sin(yaw)),
+      y: 56 * (x * Math.sin(yaw) + y * Math.cos(yaw)),
+    });
+    await step(page, 110);
+    await finger(stick, 1, "pointerup");
+    await step(page, 30);
+    expect((await readState(page)).puzzleArea?.pushables?.["mill-dock-crate"])
+      .toEqual({ x: 400, y: 735 });
+  } finally {
+    await context.close();
+  }
+});
+
 test("losing a fight by touch gives advice about the buttons on screen", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 874, height: 402 },
     hasTouch: true });

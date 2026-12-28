@@ -21247,3 +21247,18 @@ Follow-up pass, after review of the sheets:
 - Assumptions: the puzzle's order is unchanged; a loaded save finds the bridge already down.
 - Evidence: `branch-swing.test.ts`, `field.spec.ts`, `golden-field.json` (unchanged),
   `art/review/creek-crossing.jpg`.
+
+## Milestone 690: Pushes That Forgive a Thumb **Status:** ✅ Completed (2026-12-27)
+- The owner found every box puzzle touchy on a phone. A stick is never exactly straight, so Fae
+  slid round the box and then shoved it off its lane, a glance sent snowballs flying, and a crate
+  could be pushed clean past its plate.
+- One contact rule now steers her and moves the box (`puzzles-push.ts`, spec): within 40 degrees
+  and in front of a side she walks straight and centres herself. Crates and rocks park on plates.
+  On the mill-yard and lane crates, every lean from 0 to 30 degrees missed before; all land now.
+- Assumptions: 45-degree keyboard diagonals no longer push; a parked crate is meant to stay until
+  Reset or a lasso from a few paces (a yank of under 14 px settles back).
+- The recorded runs leaned on that old shoving (diagonal and sideways nudges). Their shared
+  cavern-mirrors stretch got a few one-tick input edits so it lands where it did; QA saves differ
+  only in walked distance. Root-entry and lane still differ by about a pixel until the next door.
+- Evidence: `puzzles-tools.test.ts` (forgiving pushes), `puzzles.spec.ts`, `touch-play.spec.ts`,
+  `art/review/forgiving-push.jpg`.

@@ -34,8 +34,11 @@ export function isSteppingStoneGroupLit(
     distanceToPolygon(state.player, group.gapPolygon) <= range;
 }
 
+/** Half the width of a pushable's flat face, as a share of its radius: it is an octagon. */
+export const FOOTPRINT_CUT = 0.414;
+
 export function pushableFootprint(center: Point, radius: number): Polygon {
-  const cut = radius * 0.414;
+  const cut = radius * FOOTPRINT_CUT;
   return [
     [center.x - cut, center.y - radius], [center.x + cut, center.y - radius],
     [center.x + radius, center.y - cut], [center.x + radius, center.y + cut],

@@ -288,3 +288,62 @@ test("areas walked through are let go @render", async ({ page }) => {
   expect(first).toBeGreaterThan(0);
   expect(await round()).toBeLessThan(first * 1.2);
 });
+
+const drawing = (page: Page) => page.evaluate(() => window.__play3d?.draw());
+
+/** Frames drawn a second, over at least this long by the page's own clock. */
+async function drawnPerSecond(page: Page, ms: number): Promise<number> {
+  const read = () => page.evaluate(() =>
+    ({ at: performance.now(), drawn: window.__play3d?.tally().drawn ?? 0 }));
+  const from = await read();
+  await page.waitForTimeout(ms);
+  const to = await read();
+  return to.drawn * 1000 / (to.at - from.at);
+}
+
+test("a phone left alone draws less often, until a touch or a key @render", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 640, height: 360 },
+    hasTouch: true });
+  const page = await context.newPage();
+  const errors = pageErrors(page);
+  await page.goto("./?touch=1&steady&budget=phone");
+  await ready(page);
+  await page.getByRole("option", { name: "New game" }).tap();
+  await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
+  // Free to roam: a new game would open on its waking-up scene.
+  await loadSave(page, "breakfast", { area: "bedroom" });
+  await page.evaluate(() => window.__cloverhollow?.resume());
+  await page.touchscreen.tap(320, 120);
+  expect(await drawnPerSecond(page, 1000)).toBeGreaterThan(24);
+  expect((await drawing(page))?.rate).toBe("live");
+
+  await expect.poll(async () => (await drawing(page))?.rate, { timeout: 20_000 }).toBe("idle");
+  const idle = await drawnPerSecond(page, 2000);
+  expect(idle).toBeGreaterThan(10);
+  expect(idle).toBeLessThan(18);
+
+  await page.touchscreen.tap(320, 120);
+  expect(await drawnPerSecond(page, 1000)).toBeGreaterThan(24);
+  expect((await drawing(page))?.rate).toBe("live");
+  await expect.poll(async () => (await drawing(page))?.rate).toBe("calm");
+  await page.keyboard.press("Shift");
+  await expect.poll(async () => (await drawing(page))?.rate).toBe("live");
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+// The iOS app says how warm the phone is with this event.
+test("a hot phone is held to 30, and tries again once it cools @render", async ({ page }) => {
+  await page.goto("./?touch=0&budget=phone");
+  await ready(page);
+  const say = (detail: string): Promise<boolean> => page.evaluate((state) =>
+    window.dispatchEvent(new CustomEvent("thermalstate", { detail: state })), detail);
+  const pace = async () => {
+    const at = await drawing(page);
+    return { thermal: at?.thermal, cap: at?.cap, quality: at?.quality };
+  };
+  await say("critical");
+  await expect.poll(pace).toEqual({ thermal: "critical", cap: 30, quality: 0.7 });
+  await say("nominal");
+  await expect.poll(pace).toEqual({ thermal: "nominal", cap: 60, quality: 1 });
+});

@@ -3,7 +3,7 @@ import {FEET, LAMPS, U, sky, threadTextures} from './felt.js';
 import {DUSK, INSIDE, createLens, setLight} from './lens.js';
 import {thin} from './knit.js';
 import {FULL} from './budget';
-import {STEPS, due, observe, startPace} from './pace';
+import {STEPS, due, enter, feel, observe, startPace} from './pace';
 
 // Everything a finished scene needs to be photographed as wool: its sky, its
 // light, who is standing on the grass, and where the ripples start.
@@ -57,13 +57,15 @@ export function createWoolPipeline(renderer, {steady = false, budget = FULL} = {
     renderer.shadowMap.needsUpdate = light !== sun || age++ % budget.shadowEvery === 0; sun = light;
   }
   return {
-    fit, stats: () => ({quality: STEPS[pace.step].wool, ms, hairs, cap: pace.cap, budget: budget.name}),
+    fit, stats: () => ({quality: STEPS[pace.step].wool, ms, hairs, cap: pace.cap, budget: budget.name, thermal: pace.thermal}),
+    feel: thermal => { if (!steady) pace = feel(pace, thermal); },
     due: (rate, now) => due(pace, rate, drawn, now),
     // `rate` is null for a frame outside the live loop, which says nothing about speed.
     // `now` is the refresh's own timestamp, which does not wobble with what ran before.
     render(scene, camera, rate = null, now = performance.now()) {
       if (drawn > 0 && now - drawn < 250) ms += (now - drawn - ms) * .1; drawn = now;
-      if (!steady && rate !== null) pace = observe(pace, rate, now);
+      // A new scene on screen, an area's or a fight's, is paced from scratch.
+      if (!steady) { pace = enter(pace, scene.uuid); if (rate !== null) pace = observe(pace, rate, now); }
       fit(); renderer.getDrawingBufferSize(size); if (!size.equals(old)) { lens.size(size.x, size.y); old.copy(size); }
       const wool = scene.userData.wool, look = wool.dark ? CAVE : wool.window ? INSIDE.dusk : wool.indoor ? ROOM : DUSK; setLight(look);
       if (wool.window) { const w = wool.window; U.uWindow.value.set(w.x, w.y, w.w, w.h); U.uWindowZ.value = w.z; } else U.uWindow.value.z = wool.indoor && !wool.dark ? -1 : 0;

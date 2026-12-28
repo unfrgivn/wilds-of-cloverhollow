@@ -191,11 +191,23 @@ depth softness, three glow levels (five), and 55% of the fibres, each 1.3 times 
 of frames runs late, then at an even 30 with the picture unchanged; only a device that
 cannot hold 30 loses fibres and pixels, and it tries for more rarely, doubling the wait
 after a failure (`src/wool/pace.ts`). That rule also lands on 30 in iOS Low Power Mode
-without degrading anything. On a phone, 30 is also used while nothing has been steered
-for 2.5 seconds and in talk, the title and shop screens, at a turn's menu (a ride stays at 60), and 5 frames a second behind
-the journal, minigames and credits; the rules still step at 60. A readout of frames a
-second, worst frame, budget, drawing scale and script time is off until three fingers
-are held on the screen for a second, `?readout`, or the QA menu's Settings.
+without degrading anything. All of that is judged afresh in each new area and when a
+fight starts or ends (60, the whole picture, the shortest wait), and the first 1.5 seconds
+of live frames there are not judged; talk and menus do not restart it. On a phone, 30 is
+also used while nothing has been steered for 2.5 seconds (roaming, and at a turn's menu)
+and in talk, on the title, shop and rest screens, and 15 after 12 seconds without a touch,
+key or step in any of those. Cutscenes, rides and the live part of a fight are never
+slowed. A phone draws 5 frames a second behind the journal, minigames and credits; the
+rules still step at 60. A readout of frames a second, worst frame, budget, drawing scale
+and script time is off until three fingers are held on the screen for a second,
+`?readout`, or the QA menu's Settings.
+
+**A hot phone eases off.** The iOS app, in every build, tells the page
+`ProcessInfo.thermalState`: the page asks once it is listening, and each change follows
+(`ThermalReporter` in `GameViewController.swift`, a `thermalstate` window event). While it
+is `serious` or `critical` the game holds 30 and does not try for more, in new scenes
+too; `critical` also draws at least one step less wool. Cooling allows a fresh try at
+once. `nominal`, `fair` and no answer (web, desktop) change nothing.
 
 **An area left behind gives its memory back.** A phone keeps two built areas and a
 desktop four. Dropping one frees every geometry and texture that only it used, and only
@@ -1426,8 +1438,10 @@ ios/            Capacitor iOS project (from Milestone 4).
 - Flight recorder (test builds only, Milestone 679): when iOS kills the web page,
   Capacitor reloads it and no crash report names the game. So the harness page
   (`src/dev/flight-recorder.ts`) sends the native app a note each second (area,
-  fight, open overlays, draw counts, canvas memory) and on taps, errors and WebGL
-  context loss. `FlightRecorder.swift` adds memory warnings and trips to the
+  fight, open overlays, draw counts, canvas memory, thermal state, draw rate
+  (`live`, `calm`, `idle` or `still`), and since the last note the script time per
+  refresh, the worst gap between drawn frames and how many were drawn) and on taps,
+  errors and WebGL context loss. `FlightRecorder.swift` adds memory warnings and trips to the
   background, and writes each line at once to `flight.jsonl` in the app's
   Application Support folder, keeping one previous log past 4 MB. Nothing leaves
   the device until `just ios-flight` copies the log over and prints what led up
@@ -11861,7 +11875,8 @@ trunks keep its two exits.
     `cutscene` and `wayfinder`.
   - `window.__play3d` (same builds) reads the 3D picture: `area()`, `actors()`,
     `camera()`, `draw()`, `puzzles()`, `fight()`, `height()`, `sight()`,
-    `marks()` and `props()`.
+    `marks()`, `props()` and `tally()` (frames drawn, worst gap between them and script
+    time per refresh since it was last asked).
   - `?no-render` draws nothing: rules, menus and sound run as usual, and the
     view also skips its sight maps and shader compiles. `?steady` holds picture
     quality fixed; `?touch=1` or `?touch=0` forces thumb controls on or off.

@@ -6,8 +6,10 @@ interface Window {
     camera: () => { yaw: number; zoom: number };
     draw: () => {
       calls: number; triangles: number; geometries: number; textures: number;
-      quality: number; ms: number; hairs: number;
+      quality: number; ms: number; hairs: number; cap: 30 | 60;
+      rate: import("../wool/pace").Rate; thermal: import("../wool/pace").Thermal | null;
     };
+    tally: () => import("./readout").Tally;
     puzzles: () => ReturnType<import("./puzzle-layer").PuzzleLayer["info"]> | null;
     fight: () => import("../scene/story-arena.js").ArenaView | null;
     hand: () => import("./arena-bridge").Hand | null;

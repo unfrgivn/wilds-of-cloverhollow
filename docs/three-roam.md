@@ -73,14 +73,20 @@ A phone or tablet (a screen with touch and no hover) has its own budget, `PHONE`
 `pace.ts` draws at 60 until a second of frames runs late, then at an even 30 with the
 picture unchanged. Only a device that cannot hold 30 loses fibres and pixels. It tries
 for more after half a minute of keeping up, and waits twice as long after a failed try.
-Low Power Mode holds the screen to 30, so it lands on 30 and stays whole. A resting phone
-draws at 30 while nothing is steered, in talk or at a turn's menu (a ride stays at 60),
-and five times a second behind the journal, a minigame or the credits. `?steady` turns
-the adjusting off.
+Each new area and each fight starts again at 60 with the whole picture, and its first
+1.5 seconds (loading, shaders) are not judged. Low Power Mode holds the screen to 30, so
+it lands on 30 and stays whole. A resting phone draws at 30 while nothing is steered, in
+talk or at a turn's menu, and at 15 after 12 seconds untouched; cutscenes, rides and live
+fight action are not slowed. Behind the journal, a minigame or the credits it draws five
+times a second. A hot phone (iOS `serious` or `critical`) is held at 30, and `critical`
+loses a step of wool; `window.dispatchEvent(new CustomEvent("thermalstate", { detail:
+"serious" }))` tries that in a browser. `?steady` turns the adjusting off.
 
 For a readout on a real phone, hold three fingers on the screen for a second (this works
 in the installed game), add `?readout`, or use the QA menu's Settings. It shows frames a
 second, the worst frame, the budget, the drawing scale and script time per refresh.
+The test build's flight log (`just ios-flight`) records the thermal state, draw rate, script
+time, worst gap and frames drawn each second.
 
 ## Prompts and marks
 A prompt hangs over the thing it names. The builder that makes the thing calls

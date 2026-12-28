@@ -2,7 +2,7 @@ import { PCFShadowMap, PerspectiveCamera, WebGLRenderer, type Scene } from "thre
 import { createCameraRig } from "../scene/stage.js";
 import { budgetFor } from "../wool/budget";
 import { createWoolPipeline } from "../wool/frame.js";
-import { drawRate } from "../wool/pace";
+import { drawRate, isThermal, type Rate } from "../wool/pace";
 import { toolsInReach, type World } from "../core";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
@@ -48,6 +48,11 @@ export async function mountThreeGame(): Promise<GameSurface> {
   const stir = (): void => { active = performance.now(); };
   for (const type of ["keydown", "keyup", "pointerdown", "pointermove", "pointerup"])
     window.addEventListener(type, stir, { capture: true, passive: true });
+  // The iOS app says how warm the phone is, when first asked and again on every change.
+  window.addEventListener("thermalstate", (event) => {
+    if (event instanceof CustomEvent && isThermal(event.detail)) pipeline.feel(event.detail);
+  });
+  window.webkit?.messageHandlers?.thermalState?.postMessage("");
   const resize = (): void => {
     pipeline.fit(); renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -66,6 +71,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
   let refreshed = 0;
+  let pacing: Rate = "live";
   let view: ThreeView | null = null;
   let loaded: World | null = null;
 
@@ -83,6 +89,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
       const now = live === undefined ? performance.now() : refreshed;
       const rate = live === undefined ? null
         : drawRate(document.documentElement.dataset, now - active, budget.rests);
+      pacing = rate ?? pacing;
       if (rate !== null && live?.force !== true && !pipeline.due(rate, now)) return;
       renderer.info.reset();
       pipeline.render(shown, camera, rate, now);
@@ -118,7 +125,10 @@ export async function mountThreeGame(): Promise<GameSurface> {
           area: () => current.active()?.area.id ?? null,
           actors: () => current.active()?.actors.info() ?? null,
           camera: () => ({ yaw: rig.yaw, zoom: rig.zoom }),
-          draw: () => ({ ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats() }),
+          draw: () => ({
+            ...renderer.info.render, ...renderer.info.memory, ...pipeline.stats(), rate: pacing,
+          }),
+          tally: readout.tally,
           puzzles: () => current.active()?.puzzles?.info() ?? null,
           fight: () => arena.view(), height: () => current.height(),
           title: () => current.titleMarks(),

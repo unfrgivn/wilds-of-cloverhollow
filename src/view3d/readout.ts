@@ -5,7 +5,10 @@ const KEY = "cloverhollow.readout";
 const HOLD_MS = 1200;
 
 export type Drawn = { quality: number; scale: number; cap: number; budget: string };
+/** What has happened since last asked, whether or not the readout shows. */
+export type Tally = { cpuMs: number; worstMs: number; drawn: number };
 export type Readout = {
+  tally: () => Tally;
   /** One drawn frame. */
   frame: (now: number, drawn: Drawn) => void;
   /** Script time spent on one screen refresh. */
@@ -13,6 +16,7 @@ export type Readout = {
 };
 
 let box: HTMLDivElement | null = null;
+const nothing = () => ({ script: 0, refreshes: 0, drawn: 0, worst: 0 });
 
 export const readoutOn = (): boolean => box !== null;
 
@@ -40,9 +44,21 @@ export function mountReadout(asked: boolean): Readout {
   for (const type of ["touchstart", "touchend", "touchcancel"] as const)
     window.addEventListener(type, count, { capture: true, passive: true });
   let since = 0; let last = 0; let frames = 0; let worst = 0; let script = 0; let refreshes = 0;
+  let kept = nothing(); let drawnAt = 0;
+  // Time away from the screen is not a hitch.
+  document.addEventListener("visibilitychange", () => { drawnAt = 0; });
   return {
-    spent: (ms) => { script += ms; refreshes += 1; },
+    tally: () => {
+      const { script, refreshes, drawn, worst } = kept;
+      kept = nothing();
+      const cpuMs = Math.round(script / Math.max(1, refreshes) * 10) / 10;
+      return { cpuMs, worstMs: Math.round(worst), drawn };
+    },
+    spent: (ms) => { script += ms; refreshes += 1; kept.script += ms; kept.refreshes += 1; },
     frame: (now, { quality, scale, cap, budget }) => {
+      // Every gap counts here, however long: a hitch is what is being looked for.
+      if (drawnAt > 0) kept.worst = Math.max(kept.worst, now - drawnAt);
+      drawnAt = now; kept.drawn += 1;
       if (box === null) return;
       // A gap longer than this is a rest or a load, not a slow frame.
       if (last > 0 && now - last < 180) worst = Math.max(worst, now - last);

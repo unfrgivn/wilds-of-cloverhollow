@@ -21262,3 +21262,24 @@ Follow-up pass, after review of the sheets:
   only in walked distance. Root-entry and lane still differ by about a pixel until the next door.
 - Evidence: `puzzles-tools.test.ts` (forgiving pushes), `puzzles.spec.ts`, `touch-play.spec.ts`,
   `art/review/forgiving-push.jpg`.
+
+## Milestone 691: A Fresh Start per Scene, a Deeper Rest, and Heat **Status:** ✅ Completed (2026-12-27)
+- A 25 minute iPhone 17 Pro flight log had 947 of 1479 seconds capped at 30: one bad second
+  anywhere held every later scene there, and a light arcade fight stayed at 30 and 70% wool
+  for 41 seconds after a heavy area. The phone ran hot, and the log had no heat or CPU time.
+- Pacing starts afresh when the area changes or a fight starts or ends, and forgives 1.5 s of
+  live frames. A phone untouched for 12 s draws at 15. The iOS app passes its thermal state to
+  the page: `serious` and `critical` hold 30, and `critical` drops a step of wool.
+- The flight log adds thermal state, draw rate, script time per refresh, worst frame gap and
+  frames drawn. Desktop is unchanged, as are triangles, shaders and art.
+- Assumptions: a hot phone gets no wool back either; a step of wool lost to `critical` stays
+  lost at `serious`; `?steady` ignores heat; the rest screen idles like talk. The fight's
+  reward card still draws at full rate. A tap-to-walk (mouse or Apple Pencil only) that
+  lasted past 12 s would finish at 15.
+- Not done: how much cooler the phone runs is unmeasured. Nothing was tried on a real phone.
+- Evidence: `pace.test.ts`, the "left alone" and "hot phone" specs in `render.spec.ts`; on the
+  iPhone 17 simulator, the flight log with iOS's answer faked through `nominal`, `serious`,
+  `critical` and back.
+- Gates, before joining 689 and 690: `just check` and `just build` pass. `just e2e` never passed whole on a busy Mac (load
+  near 90): 146 of 148, against 138 of 146 for the commit before. Every test that failed with
+  this change passed when rerun with one worker.

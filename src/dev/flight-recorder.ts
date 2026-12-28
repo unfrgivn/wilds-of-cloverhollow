@@ -4,11 +4,6 @@
 
 const SAMPLE_MS = 1000;
 type Values = Record<string, unknown>;
-type NoteSink = { postMessage: (note: string) => unknown };
-
-declare global {
-  interface Window { webkit?: { messageHandlers?: { flightRecorder?: NoteSink } } }
-}
 
 /** Adds up the pixels of every canvas made from here on that hasn't been collected yet. */
 function watchCanvases(): () => { canvases: number; canvasMB: number } {
@@ -62,7 +57,7 @@ export function startFlightRecorder(): void {
     note("sample", {
       area: scene?.area() ?? null, title: window.__cloverhollow?.boot.title() ?? null,
       fight: scene !== undefined && scene.fight() !== null, open: openOverlays(),
-      ...scene?.draw(), ...canvases(), images: document.images.length,
+      ...scene?.draw(), ...scene?.tally(), ...canvases(), images: document.images.length,
     });
   };
   note("page-start", { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio });

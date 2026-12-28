@@ -1,7 +1,7 @@
 // Types for the slice of wool/frame.js that src/view3d uses.
 import type { DirectionalLight, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import type { Budget } from "./budget";
-import type { Rate } from "./pace";
+import type { Rate, Thermal } from "./pace";
 export type Wool = {
   indoor: boolean; dark: boolean; sun: DirectionalLight;
   /** Everything that presses the grass down: x, height, z and reach. */
@@ -16,7 +16,12 @@ export type WoolPipeline = {
   render: (scene: Scene, camera: PerspectiveCamera, rate?: Rate | null, now?: number) => void;
   /** Whether a screen refresh at `now` should be drawn at all. */
   due: (rate: Rate, now: number) => boolean;
-  stats: () => { quality: number; ms: number; hairs: number; cap: 30 | 60; budget: Budget["name"] };
+  stats: () => {
+    quality: number; ms: number; hairs: number; cap: 30 | 60; budget: Budget["name"];
+    thermal: Thermal | null;
+  };
+  /** Takes in how warm the device says it is. */
+  feel: (thermal: Thermal) => void;
 };
 export function createWoolPipeline(renderer: WebGLRenderer,
   options?: { steady?: boolean; budget?: Budget }): WoolPipeline;

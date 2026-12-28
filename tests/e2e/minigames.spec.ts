@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import {
-  loadSave, patch, readState, start, step, stepUntil, talkThrough, tap,
+  loadSave, patch, readState, ready, reset, start, step, stepUntil, talkThrough, tap,
 } from "./helpers";
+import type { TacoGame, TacoItem } from "../../src/core";
 
 /** Steps until the arcade game reaches a phase, then returns it. */
 async function until(page: Page, phase: string, stride = 4): Promise<void> {
@@ -178,23 +179,86 @@ test("the clubhouse microwave turns out golden nuggets", async ({ page }) => {
   expect((await readState(page)).snacks).toBe(snacks + 3);
 });
 
-test("the Taco Truck takes an order built by clicking its bowls", async ({ page }) => {
+/** The belt game's state, which must be open. */
+async function shift(page: Page): Promise<TacoGame> {
+  const game = (await readState(page)).arcade;
+  if (game?.game !== "taco") throw new Error("expected the taco truck");
+  return game;
+}
+
+/** Steps until something matching sits in the grab zone, and returns it. */
+async function atMarker(page: Page, wanted: (kind: string) => boolean): Promise<TacoItem> {
+  for (let i = 0; i < 900; i += 1) {
+    const item = (await shift(page)).items.find((entry) =>
+      Math.abs(entry.x - 500) < 45 && wanted(entry.kind));
+    if (item !== undefined) return item;
+    await step(page, 3);
+  }
+  throw new Error("nothing like that reached the marker");
+}
+
+async function atTruck(page: Page): Promise<void> {
   await start(page, "hills");
   await patch(page, {
     critters: { ...(await readState(page)).critters, "taco-chef": "calm" },
     player: { x: 1410, y: 760 }, facing: "right", wild: [],
   }, { taco_chef_out: true });
   await open(page, "taco", /Taco Truck/);
+}
+
+test("wrong food bins a taco, and a right one serves", async ({ page }) => {
+  await atTruck(page);
+  await tap(page, "Space", 2);
+  const need = (await shift(page)).slots[0]?.ticket?.need ?? [];
+  await atMarker(page, (kind) => !need.some((topping) => topping === kind));
+  await tap(page, "Space", 2);
+  expect((await shift(page)).ruined).toBe(1);
+  await expect(page.locator(".taco-bin")).toBeVisible();
+  await expect(page.locator(".taco-front")).toContainText("Into the bin");
+  for (const topping of need) {
+    await atMarker(page, (kind) => kind === topping);
+    await tap(page, "Space", 2);
+  }
+  expect((await shift(page)).served).toBe(1);
+  await expect(page.locator(".taco-ticket").first()).toContainText("ORDER UP!");
+  await tap(page, "KeyX", 4);
+  expect((await readState(page)).arcade).toBeNull();
+});
+
+test("the Taco Truck belt is played by tapping food and tickets", async ({ page }) => {
+  await atTruck(page);
+  // Longer patience, and no early close: two tickets are sure to hang together.
+  await page.evaluate(() => window.__cloverhollow?.settings.setGentleTiming(true));
   await page.locator(".taco-stage").click();
   await step(page, 2);
-  const shift = (await readState(page)).arcade;
-  if (shift?.game !== "taco") throw new Error("expected the taco truck");
-  for (const topping of shift.orders[0]?.recipe ?? []) {
-    await page.locator(`.taco-bowl[data-topping="${topping}"]`).click();
+  const need = (await shift(page)).slots[0]?.ticket?.need ?? [];
+  for (const topping of need) {
+    const item = await atMarker(page, (kind) => kind === topping);
+    await page.locator(`.taco-item[data-id="${item.id}"]`).dispatchEvent("pointerdown");
     await step(page, 2);
   }
-  await expect(page.locator(".taco-order-banner")).toContainText("ORDER UP!");
-  await stepUntil(page, "arcade-result", 6000, 40);
-  await leave(page, ".taco-stage");
-  expect(await talkThrough(page)).toBe("");
+  expect((await shift(page)).served).toBe(1);
+  for (let i = 0; i < 700; i += 1) {
+    const live = (await shift(page)).slots
+      .filter((slot) => slot.ticket !== null && slot.beat === null);
+    if (live.length === 2) break;
+    await step(page, 6);
+  }
+  const before = (await shift(page)).selected;
+  const other = (await shift(page)).slots.findIndex((slot, index) =>
+    index !== before && slot.ticket !== null && slot.beat === null);
+  await page.locator(".taco-ticket").nth(other).click();
+  await step(page, 2);
+  expect((await shift(page)).selected).toBe(other);
+});
+
+test("the journal button steps aside while a minigame is open on touch", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto("./?touch=1");
+  await ready(page);
+  await reset(page, "new-game");
+  await expect(page.locator(".touch-menu")).toBeVisible();
+  await loadSave(page, "arcade-open", { area: "arcade", player: { x: 885, y: 505 }, facing: "up" });
+  await open(page, "claw");
+  await expect(page.locator(".touch-menu")).toBeHidden();
 });

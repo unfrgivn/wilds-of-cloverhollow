@@ -21299,3 +21299,26 @@ Follow-up pass, after review of the sheets:
 - Not done: nothing was tried on a phone.
 - Evidence: `greenhouse.test.ts`, `tools/sim/greenhouse.ts`, `greenhouse.spec.ts`,
   `art/review/greenhouse-bloom.jpg`, `art/review/greenhouse-vines.jpg`.
+
+## Milestone 693: Mateo's Belt **Status:** ✅ Completed (2026-12-28)
+- The owner asked for the taco truck by Chef Mateo, not behind a path, and found the taco game far
+  too easy: it should be a conveyor where a wrong grab costs you, like Overcooked.
+- The truck is now solid and authored (`structures` in `hills.json`), just north of Mateo with its
+  window to the grass. A save standing where it landed comes out in front.
+- The belt game replaces the four bowls: eight tickets, up to three at once, silly food among the
+  toppings, a binned taco for a wrong grab, three lost orders and the kitchen closes.
+- Review found the first tuning too easy (the kid model served 7.8 of 8), so patience and overlap
+  were retuned. `tools/sim/taco.ts` now holds floors and ceilings: the kid model serves 5.9 of 8,
+  is spotless in 3% of shifts and sees the kitchen close in 24% (gentle 7.4, 14%). A weaker kid
+  (45 ticks, 10% wrong) serves 5.1. Perfect is always spotless; mashing and idling serve nothing.
+- The belt marks the exact item Confirm would take, tickets tick off what's on the taco, and a
+  ticket running out turns pink with a warning triangle. The truck got round wheels and an open
+  hatch. The book button now hides in every minigame on touch: the 3D style had overridden the
+  rule that hid it.
+- Assumptions: the kid model is a guess, not a child. A clean shift runs about a minute, under
+  the 75 to 100 s aimed for. A clean shift pays 17 coins (was 16); the kid model averages 12.
+  The Golden Taco Badge adds up to 8, not 4. Stars are 150 / 330 / 510.
+- Not done: nothing was tried on a phone or with a child. The same 3D style still keeps the book
+  button up during talk, cutscenes and fights.
+- Evidence: `minigames.test.ts`, `taco-truck.test.ts`, `minigames.spec.ts`,
+  `art/review/taco-truck-*.jpg`, `art/review/taco-belt-*.jpg`.

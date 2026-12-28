@@ -1,5 +1,5 @@
 import type { ArcadeView, Area, ClawView, CometView, CookView, FishView, MoleHole, MoleView, Point,
-  SkeeView, State, TacoTopping, TacoView, World } from "../core";
+  SkeeView, State, TacoView, World } from "../core";
 import { parseClawCalibration, parseCometCalibration, parseCookCalibration, parseFishCalibration,
   parseMapCentres, parseMoleCalibration, parseSkeeCalibration,
   parseTacoCalibration } from "../content/load";
@@ -15,14 +15,14 @@ import type { HudInputMode } from "../ui/hud-hints";
 import { createMole, type MoleInfo } from "../ui/mole";
 import { PORTRAIT_ATLASES } from "../ui/portraits";
 import { createSkee, type SkeeInfo } from "../ui/skee";
-import { createTaco, type TacoInfo } from "../ui/taco";
+import { createTaco, type TacoInfo, type TacoTaps } from "../ui/taco";
 import { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
   COMET_ATLAS, FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases,
   TACO_ATLAS } from "./asset-touch";
 import { createAtlasPortraitStore, encoreBossAtlases,
   type AtlasPortraitStore } from "./assets-portraits";
 export { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
-  bindBattleCheckTouch, COMET_ATLAS, createMoleHoleHandler, createTacoToppingHandler, FAE_ATLAS,
+  bindBattleCheckTouch, COMET_ATLAS, createMoleHoleHandler, createTacoTapHandlers, FAE_ATLAS,
   FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases, TACO_ATLAS,
   type BattleCheckBindTarget, type BattleCheckTouchSink,
   type MoleHoleTouch } from "./asset-touch";
@@ -41,7 +41,7 @@ type InputModeOverlay<V, I> = {
 export type ShellAssetsOptions = {
   world: World; uiRoot: HTMLElement; invalidate: () => void;
   onHole: (hole: MoleHole, down: boolean) => void; onConfirmHold?: (held: boolean) => void;
-  onLaneStep?: (delta: -1 | 1) => void; onPickTopping?: (topping: TacoTopping) => void;
+  onLaneStep?: (delta: -1 | 1) => void; taco?: TacoTaps;
   onCancel?: () => void;
 };
 export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
@@ -67,7 +67,7 @@ export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
 };
 /** Owns lazy DOM atlas caching, single-decode warming, frame resolvers, and close-up overlays. */
 export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
-  const { world, uiRoot, invalidate, onHole, onConfirmHold, onLaneStep, onPickTopping,
+  const { world, uiRoot, invalidate, onHole, onConfirmHold, onLaneStep, taco,
     onCancel } = options;
   const store = createAtlasPortraitStore({ world, invalidate });
   const { decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
@@ -130,11 +130,12 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       painting("assets/arcade/fishing-dock.json", parseFishCalibration)]).then(([, p]) =>
       createFish(uiRoot, (f) => atlasFrame(FISH_ATLAS, f), p.calibration, p.image,
         onConfirmHold, onCancel)));
+  const TACO_ART = { taco: TACO_ATLAS, food: FOOD_ATLAS, fish: FISH_ATLAS } as const;
   const tacoOverlay = makeLazy<InputModeOverlay<TacoView, TacoInfo>>(() =>
-    Promise.all([domAtlas(TACO_ATLAS),
-      painting("assets/arcade/taco-truck.json", parseTacoCalibration)]).then(([, p]) =>
-      createTaco(uiRoot, (f) => atlasFrame(TACO_ATLAS, f), p.calibration, p.image,
-        onPickTopping, onConfirmHold, onCancel)));
+    Promise.all([painting("assets/arcade/taco-truck.json", parseTacoCalibration),
+      domAtlas(TACO_ATLAS), domAtlas(FOOD_ATLAS), domAtlas(FISH_ATLAS)]).then(([p]) =>
+      createTaco(uiRoot, (atlas, f) => atlasFrame(TACO_ART[atlas], f), p.calibration, p.image,
+        taco, onConfirmHold, onCancel)));
 
   const ensureClawOverlay = clawOverlay.ensure, ensureSkeeOverlay = skeeOverlay.ensure;
   const ensureMoleOverlay = moleOverlay.ensure, ensureCometOverlay = cometOverlay.ensure;

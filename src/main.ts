@@ -10,7 +10,7 @@ createTitleSlotController, type TitleMode } from "./shell/title-flow"; import { 
 from "./shell/title-eggs"; import {
 createDefeatController } from "./shell/defeat-flow"; import { createAreaLoader, warmInitialArea }
 from "./shell/area-loader"; import { buildCommandMenuView, buildCreditsView, buildHudHintsView,
-buildJournalView, createMoleHoleHandler, createShellAssets, createTacoToppingHandler } from
+buildJournalView, createMoleHoleHandler, createShellAssets, createTacoTapHandlers } from
 "./shell/assets"; import { createNpcChatterSync, createRibbonCelebrationSync,
 resolveAreaBannerContext } from "./shell/feedback"; import { createSaveSession } from
 "./shell/save-storage"; import { restoreBootSlot } from "./shell/save-slots"; import {
@@ -100,7 +100,7 @@ playToggleFeedback, invalidate: inv, photoMode: photo.isActive, setPhotoMode: ph
 canPhotoMode: () => canPhotoMode({ ...ctx(), qaConsoleOpen: false }) }) }); if (qa)
 title.onQa(qa.openMenu); const assets = createShellAssets({ world, uiRoot, invalidate: inv,
 onConfirmHold: handleConfirmHold, onHole: createMoleHoleHandler(touch), onLaneStep: (d) =>
-touch.tapArrow({ x: d, y: 0 }), onPickTopping: createTacoToppingHandler(touch), onCancel: () =>
+touch.tapArrow({ x: d, y: 0 }), taco: createTacoTapHandlers(touch), onCancel: () =>
 touch.tapButton("cancel") }), { mapCentres, partyCommands } = await warmInitialArea(
 world, state, view, assets, initMode === null || !view.drawsTitle()), devLog = qaEnabled
 ? (await import("./dev/state-log")).createDevLoggers(world, state) : null,

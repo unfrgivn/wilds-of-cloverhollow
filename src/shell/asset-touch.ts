@@ -6,7 +6,6 @@ import {
   type MoleHole,
   type Point,
   type State,
-  type TacoTopping,
   type World,
 } from "../core";
 
@@ -32,13 +31,6 @@ const HOLE_ARROWS: Readonly<Record<Exclude<MoleHole, "middle">, Point>> = {
   down: { x: 0, y: 1 },
   left: { x: -1, y: 0 },
   right: { x: 1, y: 0 },
-};
-
-const TOPPING_ARROWS: Readonly<Record<TacoTopping, Point>> = {
-  beans: { x: 0, y: -1 },
-  cheese: { x: 1, y: 0 },
-  salsa: { x: 0, y: 1 },
-  avocado: { x: -1, y: 0 },
 };
 
 const ECHO_ARROWS: readonly Point[] = [
@@ -97,11 +89,11 @@ export function bindBattleCheckTouch(
   return handleConfirmHold;
 }
 
-/** Maps Taco Truck bowl taps to 1-tick directional arrow presses. */
-export function createTacoToppingHandler(
-  touch: Pick<MoleHoleTouch, "tapArrow">,
-): (topping: TacoTopping) => void {
-  return (topping) => touch.tapArrow(TOPPING_ARROWS[topping]);
+/** Taps on the Taco Truck: a belt item by its id, a ticket by its place on the rail. */
+export function createTacoTapHandlers(
+  touch: { tapChoice: (index: number) => void; tapTarget: (index: number) => void },
+): { grab: (item: number) => void; select: (slot: number) => void } {
+  return { grab: (item) => touch.tapChoice(item), select: (slot) => touch.tapTarget(slot) };
 }
 
 /** Maps Boop-a-Mole touch holes to directional arrows and confirm presses. */

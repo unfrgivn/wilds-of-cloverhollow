@@ -184,6 +184,4 @@ export const tools = {
   'reel-fish': {w: 256, h: 256, ppm: 320, make: b => fish(b, {body: 0xe8604c, belly: 0xfff0dc, fin: 0xf6a13c, long: 86, tall: 58, tail: 52})},
   // The rod lies straight, grip on the left; fish-art.ts bends it a slice at a time.
   rod: {w: 640, h: 64, ppm: 320, make: b => { b.cord([[4, 32], [320, 32], [636, 32]], 14, 0xa8602c, {taper: .4, ply: 3, twist: 1.6, ...SHORT}); b.cord([[10, 32, .04], [110, 32, .04], [204, 32, .04]], 21, TEAL, {ply: 0, kind: 'knit', uv: .8, ...SHORT}); for (const x of [16, 200]) b.within({at: b.at(x, 32, .04)}, () => cord(b, Array.from({length: 14}, (_, i) => [0, Math.cos(i / 14 * TAU) * .068, Math.sin(i / 14 * TAU) * .068]), .018, CREAM, {closed: true, ply: 3})); for (const x of [330, 470, 600]) b.within({at: b.at(x, 32, .02)}, () => cord(b, Array.from({length: 14}, (_, i) => [0, Math.cos(i / 14 * TAU) * .038, Math.sin(i / 14 * TAU) * .038]), .013, GOLD, {closed: true, ply: 3})); }},
-  // A felt mat with a running stitch, for the taco bowls and other loose cards.
-  bowl: {w: 480, h: 378, ppm: 320, make: b => { b.panel(8, 8, 472, 370, 0, 0xf7ddb0, {deep: .2, round: .1, puff: .03, ...FUZZ}); b.box(19, 18, 461, 360, 6, CORAL, {z: .035, corner: 56}); b.panel(31, 30, 449, 348, .03, 0xfff6e6, {deep: .08, round: .06, kind: 'knit', uv: .8, hair: 300}); }},
 };

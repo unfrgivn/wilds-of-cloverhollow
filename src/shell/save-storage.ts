@@ -1,4 +1,6 @@
-import { parseSave, serializeSave, stableHash, type State, type World } from "../core";
+import {
+  clearOfStructures, parseSave, serializeSave, stableHash, type State, type World,
+} from "../core";
 import { shouldFlushSaveOnHide } from "./lifecycle";
 import type { SaveStore } from "./save-store";
 
@@ -55,7 +57,7 @@ export function buildSpeciesXp(world: Pick<World, "critters" | "levels">): Recor
 
 export type SaveSessionDeps = {
   store: SaveStore;
-  world: Pick<World, "critters" | "levels">;
+  world: Pick<World, "areas" | "critters" | "levels" | "tunables">;
   fresh: State;
   getState: () => State;
   isDocumentHidden: () => boolean;
@@ -87,8 +89,10 @@ export function createSaveSession(deps: SaveSessionDeps): SaveSession {
   let dirty = false;
   let suppressed = false;
 
-  const parse = (raw: string): State | null =>
-    parseSave(raw, deps.fresh, speciesXp, deps.world.levels.thresholds);
+  const parse = (raw: string): State | null => {
+    const saved = parseSave(raw, deps.fresh, speciesXp, deps.world.levels.thresholds);
+    return saved === null ? null : clearOfStructures(deps.world, saved);
+  };
 
   const lastSaved = (): State | null => {
     const raw = deps.store.latestRaw();

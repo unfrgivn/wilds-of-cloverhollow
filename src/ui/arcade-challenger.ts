@@ -27,9 +27,9 @@ function challengerExpression(view: ActiveCabinetView, stars: ValleyGameStars): 
   if (stars >= 3) return "happy";
   if (view.game === "taco") {
     if (view.phase === "ready") return "neutral";
-    const lowTimer = stars === 0 && view.timeLeft <= Math.ceil(view.timeMax * 0.25);
-    if (view.oopsTicks > 0 || lowTimer) return "worried";
-    return view.phase === "order-clear" ? "happy" : "determined";
+    const beats = view.slots.map((slot) => slot.beat);
+    if (beats.includes("lost") || beats.includes("ruined")) return "worried";
+    return beats.includes("served") ? "happy" : "determined";
   }
   if (view.game === "claw" && view.plushes.some((item) => item.held)) return "happy";
   if (view.phase === "ready") return "neutral";

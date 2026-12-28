@@ -35,6 +35,13 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
     file,
     "blockers",
   );
+  const structures = value.structures ?? [];
+  field(
+    Array.isArray(structures) && structures.every((item) => record(item) &&
+      typeof item.id === "string" && point(item.point) && polygon(item.footprint)),
+    file,
+    "structures",
+  );
   field(
     value.crossings === undefined ||
       (Array.isArray(value.crossings) && value.crossings.every(rawCrossing)),
@@ -158,7 +165,12 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
     width: value.width,
     height: value.height,
     walkable: value.walkable,
-    blockers: value.blockers,
+    blockers: [...value.blockers, ...structures.map((item) => item.footprint)],
+    ...(structures.length === 0 ? {} : {
+      structures: structures.map((item) => ({
+        id: item.id, point: { x: item.point.x, y: item.point.y }, footprint: item.footprint,
+      })),
+    }),
     ...(crossings.length === 0
       ? {}
       : {

@@ -783,18 +783,100 @@
     }
   },
   "taco": {
-    "orders": 3,
-    "orderSizes": [
-      3,
-      4,
-      5
+    "orders": [
+      {
+        "toppings": 2,
+        "atTicks": 0,
+        "patienceTicks": 1500,
+        "speed": 2,
+        "decoys": 0.2,
+        "open": 1
+      },
+      {
+        "toppings": 3,
+        "atTicks": 740,
+        "patienceTicks": 520,
+        "speed": 3,
+        "decoys": 0.75,
+        "open": 2
+      },
+      {
+        "toppings": 3,
+        "atTicks": 1300,
+        "patienceTicks": 520,
+        "speed": 3.2,
+        "decoys": 0.75,
+        "open": 2
+      },
+      {
+        "toppings": 3,
+        "atTicks": 1860,
+        "patienceTicks": 520,
+        "speed": 3.4,
+        "decoys": 0.75,
+        "open": 2
+      },
+      {
+        "toppings": 4,
+        "atTicks": 2420,
+        "patienceTicks": 670,
+        "speed": 3.6,
+        "decoys": 0.75,
+        "open": 2
+      },
+      {
+        "toppings": 4,
+        "atTicks": 2980,
+        "patienceTicks": 670,
+        "speed": 3.8,
+        "decoys": 0.75,
+        "open": 3
+      },
+      {
+        "toppings": 4,
+        "atTicks": 3540,
+        "patienceTicks": 670,
+        "speed": 4,
+        "decoys": 0.75,
+        "open": 3
+      },
+      {
+        "toppings": 4,
+        "atTicks": 4100,
+        "patienceTicks": 670,
+        "speed": 4.2,
+        "decoys": 0.75,
+        "open": 3
+      }
     ],
-    "shiftTicks": 1080,
-    "clearTicks": 42,
-    "oopsTicks": 20,
-    "coinsPerOrder": 4,
-    "snacksTwoOrders": 1,
+    "belt": {
+      "length": 1000,
+      "grabAt": 500,
+      "zone": 65,
+      "reach": 300,
+      "gap": 170,
+      "within": 10,
+      "emptyTicks": 40
+    },
+    "lostLimit": 3,
+    "beatTicks": 50,
+    "binTicks": 45,
+    "lullTicks": 200,
+    "gentle": {
+      "speed": 0.85,
+      "patience": 1.35,
+      "decoys": 0.65
+    },
+    "coinsPerOrder": 2,
+    "spotlessBonus": 1,
+    "snacksFrom": 4,
+    "snacks": 1,
     "snacksSpotless": 2,
+    "points": {
+      "topping": 10,
+      "order": 30,
+      "spotless": 100
+    },
     "customers": [
       "Fountain Frog",
       "Sue",
@@ -805,21 +887,31 @@
       "Rosie",
       "Chef Bea"
     ],
-    "toppings": {
+    "items": {
       "beans": "Beans",
       "cheese": "Cheese",
       "salsa": "Salsa",
-      "avocado": "Avocado"
+      "avocado": "Avocado",
+      "lime": "Lime",
+      "burnt": "Burnt shell",
+      "seashell": "Seashell",
+      "fish": "Fish",
+      "jelly": "Jellyfish",
+      "nuggets": "Nuggets",
+      "mac": "Mac bowl"
     },
     "lines": {
-      "ready": "Chef Mateo's Taco Truck! Press Confirm to start the lunch rush!",
-      "serving": "Match the order ticket! Up Beans · Right Cheese · Down Salsa · Left Avocado.",
-      "oops": "Oops! Check the highlighted topping on the order ticket!",
-      "orderUp": "ORDER UP! {customer} grins from ear to ear!",
-      "spotless": "SPOTLESS TACO SHIFT! All 3 orders served! Coins +{coins}, Snacks +{snacks}!",
-      "great": "Tasty shift! {orders} crispy orders served! Coins +{coins}, Snacks +{snacks}!",
-      "good": "Warm crunchy tacos served! {orders} order(s) complete! Coins +{coins}.",
-      "timeUp": "Lunch bell rang! Give the grill another try anytime!"
+      "ready": "Grab only what a ticket shows! Press Confirm to start.",
+      "readyTouch": "Grab only what a ticket shows! Tap to start.",
+      "serving": "Left / Right picks a ticket. Confirm grabs!",
+      "servingTouch": "Tap a ticket, then tap food on the belt!",
+      "oops": "Yuck, {item}! Into the bin. Start that taco again.",
+      "lost": "{customer} couldn't wait any longer!",
+      "orderUp": "ORDER UP! {customer} grins!",
+      "spotless": "SPOTLESS SHIFT! Every taco just right! Coins +{coins}, Snacks +{snacks}!",
+      "great": "Tasty shift! {orders} tacos served! Coins +{coins}, Snacks +{snacks}!",
+      "good": "{orders} crunchy taco(s) served! Coins +{coins}.",
+      "none": "No tacos made it out. Give the belt another go!"
     }
   }
 }

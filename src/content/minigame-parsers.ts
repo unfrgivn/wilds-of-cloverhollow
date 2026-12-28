@@ -2,6 +2,7 @@ import {
   array, boxesApart, calibrationHeader, calibrationRect, field, insideBox, integerIn,
   isFiniteNumber, isPositive, number, pointField, record, strings, type Box,
 } from "./parsers";
+import { tacoToppings } from "../core/taco-view";
 import type {
   CookCalibration, CookContent, CookDish, CookZone, FishCalibration, FishCatchSpec,
   FishContent, FishRarity, TacoCalibration, TacoContent,
@@ -131,62 +132,106 @@ export function parseFish(value: unknown, file: string): FishContent {
 }
 export function parseTaco(value: unknown, file: string): TacoContent {
   field(record(value), file, "taco");
+  const section = (name: string): Record<string, unknown> => {
+    const found = value[name];
+    field(record(found), file, `taco.${name}`);
+    return found;
+  };
   const integer = (source: Record<string, unknown>, name: string, minimum: number,
-    label = `taco.${name}`): number => integerIn(source, name, minimum, file, label);
-  const orders = integer(value, "orders", 1);
-  field(array(value.orderSizes) && value.orderSizes.length >= orders, file, "taco.orderSizes");
-  const orderSizes = value.orderSizes.map((item, index) => {
-    field(typeof item === "number" && Number.isInteger(item) && item >= 1, file,
-      `taco.orderSizes[${index}]`);
-    return item;
+    label: string): number => integerIn(source, name, minimum, file, label);
+  const top = (name: string, minimum: number): number =>
+    integer(value, name, minimum, `taco.${name}`);
+  const above = (source: Record<string, unknown>, name: string, label: string): number => {
+    const found = source[name];
+    field(isPositive(found), file, label);
+    return found;
+  };
+  const share = (source: Record<string, unknown>, name: string, label: string): number => {
+    const found = source[name];
+    field(isFiniteNumber(found) && found >= 0 && found <= 1, file, label);
+    return found;
+  };
+  const word = (name: string): ((key: string) => string) => {
+    const source = section(name);
+    return (key) => {
+      const found = source[key];
+      field(typeof found === "string" && found.length > 0, file, `taco.${name}.${key}`);
+      return found;
+    };
+  };
+  field(array(value.orders) && value.orders.length > 0, file, "taco.orders");
+  const orders = value.orders.map((item, index) => {
+    const at = `taco.orders[${index}]`;
+    field(record(item), file, at);
+    const toppings = integer(item, "toppings", 1, `${at}.toppings`);
+    field(toppings <= tacoToppings.length, file, `${at}.toppings`);
+    return {
+      toppings,
+      atTicks: integer(item, "atTicks", 0, `${at}.atTicks`),
+      patienceTicks: integer(item, "patienceTicks", 1, `${at}.patienceTicks`),
+      speed: above(item, "speed", `${at}.speed`),
+      decoys: share(item, "decoys", `${at}.decoys`),
+      open: integer(item, "open", 1, `${at}.open`),
+    };
   });
-  field(strings(value.customers) && value.customers.length >= orders &&
-    value.customers.every((item) => item.trim().length > 0), file, "taco.customers");
-  const toppings = value.toppings;
-  field(record(toppings) &&
-    typeof toppings.beans === "string" && toppings.beans.length > 0 &&
-    typeof toppings.cheese === "string" && toppings.cheese.length > 0 &&
-    typeof toppings.salsa === "string" && toppings.salsa.length > 0 &&
-    typeof toppings.avocado === "string" && toppings.avocado.length > 0,
-  file, "taco.toppings");
-  const lines = value.lines;
-  field(record(lines) &&
-    typeof lines.ready === "string" && typeof lines.serving === "string" &&
-    typeof lines.oops === "string" && typeof lines.orderUp === "string" &&
-    lines.orderUp.includes("{customer}") &&
-    typeof lines.spotless === "string" && lines.spotless.includes("{coins}") &&
-    lines.spotless.includes("{snacks}") &&
-    typeof lines.great === "string" && lines.great.includes("{orders}") &&
+  const rawBelt = section("belt");
+  const beltNumber = (name: string, minimum = 1): number =>
+    integer(rawBelt, name, minimum, `taco.belt.${name}`);
+  const belt = {
+    length: beltNumber("length"), grabAt: beltNumber("grabAt"), zone: beltNumber("zone"),
+    reach: beltNumber("reach"), gap: beltNumber("gap"), within: beltNumber("within"),
+    emptyTicks: beltNumber("emptyTicks"),
+  };
+  field(belt.grabAt < belt.length && belt.gap <= belt.grabAt && 2 * belt.zone < belt.gap &&
+    belt.reach >= belt.zone && belt.within > tacoToppings.length, file, "taco.belt (shape)");
+  const gentle = section("gentle");
+  const points = section("points");
+  field(strings(value.customers) && value.customers.length >= Math.max(...orders.map((o) =>
+    o.open)) && value.customers.every((item) => item.trim().length > 0), file, "taco.customers");
+  const line = word("lines");
+  const lines = {
+    ready: line("ready"), readyTouch: line("readyTouch"), serving: line("serving"),
+    servingTouch: line("servingTouch"), oops: line("oops"), lost: line("lost"),
+    orderUp: line("orderUp"), spotless: line("spotless"), great: line("great"),
+    good: line("good"), none: line("none"),
+  };
+  const item = word("items");
+  const items = {
+    beans: item("beans"), cheese: item("cheese"), salsa: item("salsa"),
+    avocado: item("avocado"), lime: item("lime"), burnt: item("burnt"),
+    seashell: item("seashell"), fish: item("fish"), jelly: item("jelly"),
+    nuggets: item("nuggets"), mac: item("mac"),
+  };
+  field(lines.oops.includes("{item}") && lines.lost.includes("{customer}") &&
+    lines.orderUp.includes("{customer}") && lines.spotless.includes("{coins}") &&
+    lines.spotless.includes("{snacks}") && lines.great.includes("{orders}") &&
     lines.great.includes("{coins}") && lines.great.includes("{snacks}") &&
-    typeof lines.good === "string" && lines.good.includes("{orders}") &&
-    lines.good.includes("{coins}") && typeof lines.timeUp === "string",
-  file, "taco.lines");
+    lines.good.includes("{orders}") && lines.good.includes("{coins}"), file, "taco.lines");
   return {
     orders,
-    orderSizes,
-    shiftTicks: integer(value, "shiftTicks", 60),
-    clearTicks: integer(value, "clearTicks", 1),
-    oopsTicks: integer(value, "oopsTicks", 1),
-    coinsPerOrder: integer(value, "coinsPerOrder", 1),
-    snacksTwoOrders: integer(value, "snacksTwoOrders", 0),
-    snacksSpotless: integer(value, "snacksSpotless", 0),
+    belt,
+    lostLimit: top("lostLimit", 1),
+    beatTicks: top("beatTicks", 1),
+    binTicks: top("binTicks", 1),
+    lullTicks: top("lullTicks", 1),
+    gentle: {
+      speed: above(gentle, "speed", "taco.gentle.speed"),
+      patience: above(gentle, "patience", "taco.gentle.patience"),
+      decoys: share(gentle, "decoys", "taco.gentle.decoys"),
+    },
+    coinsPerOrder: top("coinsPerOrder", 1),
+    spotlessBonus: top("spotlessBonus", 0),
+    snacksFrom: top("snacksFrom", 1),
+    snacks: top("snacks", 0),
+    snacksSpotless: top("snacksSpotless", 0),
+    points: {
+      topping: integer(points, "topping", 0, "taco.points.topping"),
+      order: integer(points, "order", 0, "taco.points.order"),
+      spotless: integer(points, "spotless", 0, "taco.points.spotless"),
+    },
     customers: [...value.customers],
-    toppings: {
-      beans: toppings.beans,
-      cheese: toppings.cheese,
-      salsa: toppings.salsa,
-      avocado: toppings.avocado,
-    },
-    lines: {
-      ready: lines.ready,
-      serving: lines.serving,
-      oops: lines.oops,
-      orderUp: lines.orderUp,
-      spotless: lines.spotless,
-      great: lines.great,
-      good: lines.good,
-      timeUp: lines.timeUp,
-    },
+    items,
+    lines,
   };
 }
 // The microwave's close-up: every part inside the image; the turntable inside

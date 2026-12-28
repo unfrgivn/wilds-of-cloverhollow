@@ -1,3 +1,4 @@
+import { tacoSpotless } from "./taco-view";
 import type { State, World } from "./types";
 import { levelForXp } from "./levels";
 import { isMysteryCutscene } from "./music";
@@ -177,14 +178,14 @@ export function soundCues(
   }
   if (game?.game === "taco") {
     const was = previous.arcade?.game === "taco" ? previous.arcade : null;
-    if (was !== null && game.stepIndex > was.stepIndex) cues.push("taco-top");
-    if (was !== null && game.mistakes > was.mistakes) cues.push("taco-oops");
-    if (newPhase && game.phase === "order-clear") cues.push("taco-order");
+    if (was !== null && game.placed > was.placed && game.served === was.served)
+      cues.push("taco-top");
+    if (was !== null && (game.ruined > was.ruined || game.lost > was.lost)) cues.push("taco-oops");
+    if (was !== null && game.served > was.served) cues.push("taco-order");
     if (
       newPhase &&
       game.phase === "result" &&
-      game.served >= game.orders.length &&
-      game.mistakes === 0
+      tacoSpotless(game, world.arcade.taco.orders.length)
     ) {
       cues.push("prize-won");
     }

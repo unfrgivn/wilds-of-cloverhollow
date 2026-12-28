@@ -3,241 +3,323 @@ import { element, place, setAttribute, setStyle, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { ExpressionCastId, PortraitExpression } from "./portraits";
 import type { TacoLayout } from "./taco-layout";
-import type { TacoView } from "../core";
+import type { TacoItemKind, TacoSlot, TacoView } from "../core";
 
-export type TacoFrameLookup = (name: string) => AtlasImage | null;
-export type TacoStepNode = {
-  wrap: HTMLDivElement; sprite: HTMLDivElement; check: HTMLSpanElement; frame: string;
-};
-export type TacoLayerNode = { node: HTMLDivElement; frame: string };
-export type TacoTicketRefs = {
-  root: HTMLDivElement; avatar: HTMLSpanElement; avatarKey: string;
-  order: HTMLSpanElement; steps: HTMLDivElement; stepNodes: TacoStepNode[];
-};
-export type TacoHudRefs = {
-  root: HTMLDivElement; labels: readonly [HTMLSpanElement, HTMLSpanElement, HTMLSpanElement];
-  timerValue: HTMLSpanElement; ordersValue: HTMLSpanElement; scoreValue: HTMLSpanElement;
-};
-export type TacoOrderBannerRefs = {
-  root: HTMLDivElement; avatar: HTMLSpanElement; avatarKey: string; text: HTMLSpanElement;
+export type TacoAtlas = "taco" | "food" | "fish";
+export type TacoFrameLookup = (atlas: TacoAtlas, frame: string) => AtlasImage | null;
+/** Touch and pointer actions: grab a belt item by id, pick a ticket by its place. */
+export type TacoTaps = { grab: (item: number) => void; select: (slot: number) => void };
+
+/** Where each thing on the belt is cut from: all art the game already has. */
+export const TACO_FRAMES: Readonly<Record<TacoItemKind, readonly [TacoAtlas, string]>> = {
+  beans: ["taco", "beans"], cheese: ["taco", "cheese"], salsa: ["taco", "salsa"],
+  avocado: ["taco", "avocado"], lime: ["taco", "lime"], burnt: ["taco", "shell"],
+  seashell: ["fish", "shell"], fish: ["fish", "perch"], jelly: ["fish", "jelly"],
+  nuggets: ["food", "nuggets"], mac: ["food", "mac"],
 };
 
-const TACO_CUSTOMER_CASTS: Readonly<Record<string, ExpressionCastId>> = {
-  sue: "sue", jordan: "jordan", buster: "buster", "ranger fern": "fern",
-  fern: "fern", dad: "dad", rosie: "rosie", "chef mateo": "taco-chef",
+const CUSTOMER_CASTS: Readonly<Record<string, ExpressionCastId>> = {
+  sue: "sue", jordan: "jordan", buster: "buster", "ranger fern": "fern", fern: "fern",
+  dad: "dad", rosie: "rosie",
 };
-const TACO_LOW_TIME_SECONDS = 6;
-let tacoPortraitsPreloaded = false;
+/** Share of its patience under which a ticket asks to be hurried. */
+const HURRY = 0.3;
 
-/** Maps a Taco Truck customer name to its watercolor bust cast ID (or null if none). */
 export function tacoCustomerCastId(customer: string | undefined): ExpressionCastId | null {
-  return customer === undefined ? null : (TACO_CUSTOMER_CASTS[customer.trim().toLowerCase()] ??
-    null);
+  return customer === undefined ? null : CUSTOMER_CASTS[customer.trim().toLowerCase()] ?? null;
 }
 
-/** Resolves the live Taco Truck portrait expression from current shift state. */
-export function tacoCustomerExpression(
-  view: Pick<TacoView, "phase" | "oopsTicks" | "timeLeft" | "stepIndex" | "currentOrder">,
-): PortraitExpression {
-  if (view.phase === "order-clear") return "happy";
-  if (view.oopsTicks > 0) return "surprised";
-  if (view.phase === "serving" && Math.ceil(view.timeLeft / 60) <= TACO_LOW_TIME_SECONDS)
+export function tacoCustomerExpression(slot: TacoSlot): PortraitExpression {
+  if (slot.beat === "served") return "happy";
+  if (slot.beat === "ruined") return "surprised";
+  const ticket = slot.ticket;
+  if (slot.beat === "lost" || (ticket !== null && ticket.patience < ticket.patienceMax * HURRY))
     return "worried";
-  const len = view.currentOrder?.recipe.length ?? 0;
-  if (view.phase === "serving" && len > 0 && view.stepIndex >= len - 1) return "determined";
-  return view.phase === "ready" || view.phase === "result" ? "happy" : "neutral";
+  return "neutral";
 }
 
-function syncTacoMedallion(
-  slot: HTMLSpanElement, prevKey: string, castId: ExpressionCastId | null,
-  expression: PortraitExpression, sizePx: number, cssVar: string, className: string,
-): string {
-  if (castId === null) {
-    slot.hidden = true;
-    if (prevKey !== "") slot.replaceChildren();
-    return "";
-  }
-  slot.hidden = false;
-  setStyle(slot, cssVar, `${sizePx}px`);
-  const key = `${castId}:${expression}`;
-  if (prevKey !== key) {
-    if (!tacoPortraitsPreloaded) {
-      tacoPortraitsPreloaded = true;
-      void preloadPortraitMedallions();
-    }
-    const med = createPortraitMedallion(castId, expression, { size: 28, className });
-    setAttribute(med, "aria-hidden", "true");
-    slot.replaceChildren(med);
-  }
-  return key;
-}
-
-export function createTacoFrameCache(art: TacoFrameLookup): TacoFrameLookup {
-  const frames = new Map<string, AtlasImage | null>();
-  return (name: string): AtlasImage | null => {
-    const cached = frames.get(name);
-    if (cached !== undefined && cached !== null) return cached;
-    const loaded = art(name);
-    if (loaded !== null) frames.set(name, loaded);
-    return loaded;
-  };
-}
-
-export function createTacoTicket(stage: HTMLElement): TacoTicketRefs {
-  const root = element("div", "taco-ticket", stage);
-  const head = element("div", "taco-ticket-head", root);
-  const avatar = element("span", "taco-ticket-avatar", head);
-  setAttribute(avatar, "aria-hidden", "true"); avatar.hidden = true;
-  const steps = element("div", "taco-ticket-steps", root);
-  setAttribute(steps, "role", "progressbar"); setAttribute(steps, "aria-valuemin", "0");
-  setAttribute(steps, "aria-label", "Order topping progress");
-  return { root, avatar, avatarKey: "", order: element("span", "taco-ticket-order", head),
-    steps, stepNodes: [] };
-}
-
-export function renderTacoTicket(
-  ticket: TacoTicketRefs, view: TacoView, layout: TacoLayout, frameArt: TacoFrameLookup,
+/** Crops a node to an atlas frame once the art is in; safe to call every frame. */
+export function paintTacoFrame(
+  node: HTMLElement, atlas: TacoAtlas, frame: string, art: TacoFrameLookup,
 ): void {
-  place(ticket.root, layout.ticket);
-  const tPadX = Math.max(8, Math.round(layout.scale * 24));
-  const tPadY = Math.max(5, Math.round(layout.scale * 16));
-  const tGap = Math.max(4, Math.round(layout.scale * 12));
-  setStyle(ticket.root, "padding", `${tPadY}px ${tPadX}px`);
-  setStyle(ticket.root, "gap", `${tGap}px`);
-  setStyle(ticket.root, "border-radius", `${Math.max(10, Math.round(layout.scale * 20))}px`);
-  ticket.root.classList.toggle("is-oops", view.oopsTicks > 0);
-  const orderNum = Math.min(view.orderIndex + 1, view.totalOrders);
-  const customer = view.currentOrder?.customer ?? "Cloverhollow";
-  const castId = view.phase === "ready" || view.phase === "result"
-    ? "taco-chef" : tacoCustomerCastId(view.currentOrder?.customer);
-  const avatarPx = Math.max(18, Math.round(layout.ticket.height * 0.25));
-  ticket.avatarKey = syncTacoMedallion(ticket.avatar, ticket.avatarKey, castId,
-    tacoCustomerExpression(view), avatarPx, "--taco-avatar-size", "taco-customer-medallion");
-  setText(ticket.order, `ORDER ${orderNum}/${view.totalOrders} · ${customer.toUpperCase()}`);
-  const orderFont = Math.max(9, Math.round(layout.ticket.height * 0.165));
-  setStyle(ticket.order, "font-size", `${orderFont}px`);
-  const recipe = view.currentOrder?.recipe ?? [];
-  const stepGap = Math.max(4, Math.round(layout.scale * 16));
-  setStyle(ticket.steps, "gap", `${stepGap}px`);
-  const doneSteps = Math.min(recipe.length, view.stepIndex);
-  setAttribute(ticket.steps, "aria-valuemax", String(Math.max(1, recipe.length)));
-  setAttribute(ticket.steps, "aria-valuenow", String(doneSteps));
-  setAttribute(ticket.steps, "aria-valuetext", `${doneSteps}/${recipe.length} toppings`);
-  const maxSlot = Math.floor((layout.ticket.width - 2 * tPadX -
-    Math.max(0, recipe.length - 1) * stepGap) / Math.max(1, recipe.length));
-  const headPx = (castId === null ? orderFont : Math.max(orderFont, avatarPx)) + 6;
-  const maxStepH = Math.max(22, layout.ticket.height - 2 * tPadY - headPx - tGap - 8);
-  const stepCap = Math.min(maxSlot, maxStepH, Math.round(layout.ticket.height * 0.56));
-  const stepSize = Math.max(22, stepCap);
-  while (ticket.stepNodes.length < recipe.length) {
-    const wrap = element("div", "taco-step", ticket.steps);
-    const sprite = element("div", "taco-step-sprite", wrap);
-    const check = element("span", "taco-step-check", wrap); setText(check, "✓");
-    ticket.stepNodes.push({ wrap, sprite, check, frame: "" });
-  }
-  ticket.stepNodes.forEach((slot, index) => {
-    const topping = recipe[index];
-    if (topping === undefined) { slot.wrap.hidden = true; return; }
-    slot.wrap.hidden = false;
-    setStyle(slot.wrap, "width", `${stepSize}px`); setStyle(slot.wrap, "height", `${stepSize}px`);
-    const done = view.phase === "order-clear" ||
-      (view.phase === "result" && view.served > 0) || index < view.stepIndex;
-    const active = view.phase === "serving" && index === view.stepIndex;
-    slot.wrap.classList.toggle("is-done", done); slot.wrap.classList.toggle("is-active", active);
-    slot.wrap.classList.toggle("is-oops", active && view.oopsTicks > 0);
-    slot.wrap.dataset.topping = topping; slot.check.hidden = !done;
-    setStyle(slot.check, "font-size", `${Math.max(8, Math.round(stepSize * 0.3))}px`);
-    if (slot.frame !== topping) {
-      const crop = frameArt(topping);
-      if (crop !== null) { applyAtlasCrop(slot.sprite, crop); slot.frame = topping; }
-    }
+  const key = `${atlas}/${frame}`;
+  if (node.dataset.art === key) return;
+  const crop = art(atlas, frame);
+  if (crop === null) return;
+  applyAtlasCrop(node, crop);
+  node.dataset.art = key;
+}
+
+function paintKind(node: HTMLElement, kind: TacoItemKind, art: TacoFrameLookup): void {
+  const [atlas, frame] = TACO_FRAMES[kind];
+  node.classList.toggle("is-burnt", kind === "burnt");
+  paintTacoFrame(node, atlas, frame, art);
+}
+
+/** A tap that works for a finger, a mouse, and a screen reader, and never takes focus. */
+export function bindTacoTap(button: HTMLButtonElement, act: () => void): void {
+  button.type = "button";
+  button.tabIndex = -1;
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    act();
+  });
+  button.addEventListener("click", (event) => { if (event.detail === 0) act(); });
+}
+
+type TicketNode = {
+  root: HTMLButtonElement; avatar: HTMLSpanElement; avatarKey: string; name: HTMLSpanElement;
+  flag: HTMLSpanElement; needs: HTMLDivElement; fill: HTMLDivElement;
+  stamp: HTMLSpanElement; key: string;
+};
+
+export function createTacoTickets(
+  stage: HTMLElement, select: (slot: number) => void,
+): TicketNode[] {
+  return [0, 1, 2].map((index) => {
+    const root = element("button", "taco-ticket", stage);
+    bindTacoTap(root, () => select(index));
+    const head = element("span", "taco-ticket-head", root);
+    const avatar = element("span", "taco-ticket-avatar", head);
+    setAttribute(avatar, "aria-hidden", "true");
+    const name = element("span", "taco-ticket-name", head);
+    const flag = element("span", "taco-ticket-flag", root);
+    setAttribute(flag, "aria-hidden", "true");
+    setText(flag, "▼ MAKING");
+    const needs = element("div", "taco-needs", root);
+    const wait = element("div", "taco-wait", root);
+    setAttribute(wait, "aria-hidden", "true");
+    element("span", "taco-clock", wait);
+    const bar = element("div", "taco-patience", wait);
+    const fill = element("div", "taco-patience-fill", bar);
+    const stamp = element("span", "taco-stamp", root);
+    return { root, avatar, avatarKey: "", name, flag, needs, fill, stamp, key: "" };
   });
 }
 
-export function createTacoHud(stage: HTMLElement): TacoHudRefs {
-  const root = element("div", "taco-hud", stage);
-  setAttribute(root, "role", "status"); setAttribute(root, "aria-live", "polite");
-  setAttribute(root, "aria-atomic", "true");
-  const makeCell = (labelText: string, valueClass: string): [HTMLSpanElement, HTMLSpanElement] => {
-    const cell = element("div", "taco-hud-cell", root);
-    const label = element("span", "taco-hud-label", cell); setText(label, labelText);
-    return [label, element("span", valueClass, cell)];
-  };
-  const [timerLabel, timerValue] = makeCell("TIME", "taco-hud-value is-timer");
-  element("div", "taco-hud-divider", root);
-  const [ordersLabel, ordersValue] = makeCell("ORDERS", "taco-hud-value");
-  element("div", "taco-hud-divider", root);
-  const [scoreLabel, scoreValue] = makeCell("SCORE", "taco-hud-value");
-  return { root, labels: [timerLabel, ordersLabel, scoreLabel], timerValue, ordersValue,
-    scoreValue };
-}
+const STAMPS = { served: "ORDER UP! ★", ruined: "✕ BINNED!", lost: "TOO LATE" } as const;
 
-export function renderTacoHud(hud: TacoHudRefs, view: TacoView, layout: TacoLayout): void {
-  place(hud.root, layout.hud);
-  setStyle(hud.root, "padding", `2px ${Math.max(10, Math.round(layout.scale * 30))}px`);
-  const labelFont = `${Math.max(8, Math.round(layout.hud.height * 0.21))}px`;
-  const valueFont = `${Math.max(11, Math.round(layout.hud.height * 0.36))}px`;
-  for (const node of hud.labels) setStyle(node, "font-size", labelFont);
-  for (const node of [hud.timerValue, hud.ordersValue, hud.scoreValue])
-    setStyle(node, "font-size", valueFont);
-  const seconds = Math.ceil(view.timeLeft / 60);
-  setText(hud.timerValue, `${seconds}s`);
-  hud.timerValue.classList.toggle("is-low", view.phase === "serving" && seconds <= 5);
-  setText(hud.ordersValue, `${view.served}/${view.totalOrders}`);
-  setText(hud.scoreValue, `★ ${view.score}`);
-}
-
-export function createTacoOrderBanner(stage: HTMLElement): TacoOrderBannerRefs {
-  const root = element("div", "taco-order-banner", stage);
-  const avatar = element("span", "taco-banner-avatar", root);
-  setAttribute(avatar, "aria-hidden", "true"); avatar.hidden = true;
-  return { root, avatar, avatarKey: "", text: element("span", "taco-order-banner-text", root) };
-}
-
-export function renderTacoOrderBanner(
-  banner: TacoOrderBannerRefs, view: TacoView, layout: TacoLayout,
+export function renderTacoTicket(
+  node: TicketNode, view: TacoView, index: number, layout: TacoLayout, art: TacoFrameLookup,
 ): void {
-  const show = view.phase === "order-clear" || view.phase === "result";
-  banner.root.hidden = !show;
-  if (!show) return;
-  place(banner.root, layout.orderBanner);
-  const castId = view.phase === "order-clear"
-    ? tacoCustomerCastId(view.currentOrder?.customer) : null;
-  const avatarPx = Math.max(18, Math.round(layout.orderBanner.height * 0.66));
-  banner.avatarKey = syncTacoMedallion(banner.avatar, banner.avatarKey, castId, "happy", avatarPx,
-    "--taco-banner-avatar-size", "taco-banner-medallion");
-  const spotless = view.served >= view.totalOrders && view.mistakes === 0;
-  const label = view.phase === "order-clear" ? "ORDER UP! ★"
-    : spotless ? "SPOTLESS SHIFT! ★"
-      : view.served > 0 ? `${view.served}/${view.totalOrders} SERVED! ★` : "LUNCH BELL!";
-  setText(banner.text, label);
-  const px = Math.max(12, Math.round(layout.orderBanner.height * 0.48));
-  setStyle(banner.text, "font-size", `${px}px`);
+  const slot = view.slots[index];
+  const rect = layout.tickets[index];
+  const ticket = slot?.ticket ?? null;
+  node.root.hidden = view.phase !== "serving" || ticket === null;
+  if (node.root.hidden || slot === undefined || ticket === null || rect === undefined) return;
+  place(node.root, rect);
+  const selected = view.selected === index && slot.beat !== "served" && slot.beat !== "lost";
+  node.root.classList.toggle("is-selected", selected);
+  node.root.classList.toggle("is-ruined", slot.beat === "ruined");
+  node.root.classList.toggle("is-done", slot.beat === "served");
+  node.root.classList.toggle("is-lost", slot.beat === "lost");
+  node.flag.hidden = !selected;
+  const left = Math.max(0, ticket.patience / ticket.patienceMax);
+  node.root.classList.toggle("is-hurry", left < HURRY);
+  setStyle(node.fill, "transform", `scaleX(${left.toFixed(3)})`);
+
+  const key = [ticket.order, ticket.got.join(), slot.beat, selected, rect.width,
+    tacoCustomerExpression(slot), ticket.need.every((item) =>
+      art(...TACO_FRAMES[item]) !== null)].join("|");
+  if (key === node.key) return;
+  node.key = key;
+  setStyle(node.root, "font-size", `${Math.max(10, Math.round(rect.height * 0.13))}px`);
+  setText(node.name, ticket.customer);
+  const castId = tacoCustomerCastId(ticket.customer);
+  node.avatar.hidden = castId === null;
+  const expression = tacoCustomerExpression(slot);
+  const face = castId === null ? "" : `${castId}:${expression}`;
+  if (face !== node.avatarKey) {
+    node.avatarKey = face;
+    if (castId === null) node.avatar.replaceChildren();
+    else {
+      void preloadPortraitMedallions();
+      const medal = createPortraitMedallion(castId, expression,
+        { size: 28, className: "taco-medallion" });
+      setAttribute(medal, "aria-hidden", "true");
+      node.avatar.replaceChildren(medal);
+    }
+  }
+  const side = Math.floor(Math.min(rect.height * 0.52, (rect.width - 16) / 4.3));
+  node.needs.replaceChildren(...ticket.need.map((topping) => {
+    const wrap = element("span", "taco-need");
+    wrap.dataset.topping = topping;
+    const done = ticket.got.includes(topping);
+    wrap.classList.toggle("is-done", done);
+    setStyle(wrap, "width", `${side}px`);
+    setStyle(wrap, "height", `${side}px`);
+    paintKind(element("span", "taco-art", wrap), topping, art);
+    if (done) {
+      const tick = element("span", "taco-check", wrap);
+      setStyle(tick, "font-size", `${Math.round(side * 0.42)}px`);
+      setText(tick, "✓");
+    }
+    return wrap;
+  }));
+  node.stamp.hidden = slot.beat === null;
+  setText(node.stamp, slot.beat === null ? "" : STAMPS[slot.beat]);
+  const wanted = ticket.need.map((item) => view.names[item]).join(", ");
+  const has = ticket.got.map((item) => view.names[item]).join(", ");
+  setAttribute(node.root, "aria-label",
+    `${ticket.customer} wants ${wanted}.${has === "" ? "" : ` Has ${has}.`}`);
+  setAttribute(node.root, "aria-pressed", selected ? "true" : "false");
+}
+
+export type TacoBelt = {
+  root: HTMLDivElement; slats: HTMLDivElement; zone: HTMLDivElement; flag: HTMLSpanElement;
+  items: Map<number, { node: HTMLButtonElement; art: HTMLSpanElement; label: HTMLSpanElement }>;
+};
+
+export function createTacoBelt(stage: HTMLElement): TacoBelt {
+  const root = element("div", "taco-belt", stage);
+  const slats = element("div", "taco-slats", root);
+  const zone = element("div", "taco-zone", root);
+  setAttribute(zone, "aria-hidden", "true");
+  const flag = element("span", "taco-zone-flag", zone);
+  return { root, slats, zone, flag, items: new Map() };
+}
+
+// Only transforms change while the belt runs, so a frame costs no layout.
+export function renderTacoBelt(
+  belt: TacoBelt, view: TacoView, layout: TacoLayout, art: TacoFrameLookup,
+  grab: (item: number) => void,
+): void {
+  belt.root.hidden = view.phase === "result";
+  if (belt.root.hidden) return;
+  place(belt.root, layout.belt);
+  const perUnit = layout.belt.width / view.belt.length;
+  const period = Math.max(16, Math.round(layout.belt.height * 0.3));
+  setStyle(belt.slats, "--taco-slat", `${period}px`);
+  setStyle(belt.slats, "transform",
+    `translate3d(${((view.travel * perUnit) % period - period).toFixed(1)}px,0,0)`);
+  // The marker is the zone's middle, which is exactly `grabAt`.
+  setStyle(belt.zone, "left", `${((view.belt.grabAt - view.belt.zone) * perUnit).toFixed(2)}px`);
+  setStyle(belt.zone, "width", `${(2 * view.belt.zone * perUnit).toFixed(2)}px`);
+  belt.zone.classList.toggle("is-locked", view.locked);
+  setText(belt.flag, view.locked ? "✋ WAIT" : "GRAB");
+  // The tag has the belt's top strip to itself; the food rides under it.
+  const inner = layout.belt.height - 14;
+  const tag = Math.max(16, Math.round(inner * 0.24));
+  setStyle(belt.flag, "height", `${tag}px`);
+  setStyle(belt.flag, "font-size", `${Math.round(tag * 0.82)}px`);
+  const side = Math.max(44, Math.round(Math.min(inner - tag - 4,
+    view.belt.gap * perUnit * 0.96)));
+  const top = tag + Math.max(0, Math.round((inner - tag - side) / 2));
+  const shown = new Set<number>();
+  for (const item of view.items) {
+    shown.add(item.id);
+    let entry = belt.items.get(item.id);
+    if (entry === undefined) {
+      const node = element("button", "taco-item", belt.root);
+      bindTacoTap(node, () => grab(item.id));
+      node.dataset.kind = item.kind;
+      node.dataset.id = String(item.id);
+      entry = { node, art: element("span", "taco-art", node),
+        label: element("span", "taco-item-label", node) };
+      setText(entry.label, view.names[item.kind]);
+      setAttribute(node, "aria-label", `Grab ${view.names[item.kind]}`);
+      belt.items.set(item.id, entry);
+    }
+    paintKind(entry.art, item.kind, art);
+    entry.node.classList.toggle("is-target", item.id === view.target);
+    setStyle(entry.node, "width", `${side}px`);
+    setStyle(entry.node, "height", `${side}px`);
+    setStyle(entry.node, "top", `${top}px`);
+    setStyle(entry.node, "font-size", `${Math.max(9, Math.round(side * 0.17))}px`);
+    setStyle(entry.node, "transform",
+      `translate3d(${(item.x * perUnit - side / 2).toFixed(1)}px,0,0)`);
+  }
+  for (const [id, entry] of belt.items) {
+    if (shown.has(id)) continue;
+    entry.node.remove();
+    belt.items.delete(id);
+  }
+}
+
+export type TacoAssembly = {
+  shell: HTMLDivElement; fillings: HTMLDivElement; bin: HTMLDivElement; binArt: HTMLSpanElement;
+  fae: HTMLSpanElement; key: string; face: PortraitExpression | "";
+};
+
+export function createTacoAssembly(stage: HTMLElement): TacoAssembly {
+  const fae = element("span", "taco-fae", stage);
+  setAttribute(fae, "aria-hidden", "true");
+  const shell = element("div", "taco-shell", stage);
+  const fillings = element("div", "taco-fillings", stage);
+  const bin = element("div", "taco-bin", stage);
+  setAttribute(bin, "aria-hidden", "true");
+  element("span", "taco-bin-can", bin);
+  const binArt = element("span", "taco-bin-item", bin);
+  return { shell, fillings, bin, binArt, fae, key: "", face: "" };
 }
 
 export function renderTacoAssembly(
-  stage: HTMLElement, shell: HTMLDivElement, shellLoaded: boolean,
-  layerNodes: TacoLayerNode[], layout: TacoLayout, frameArt: TacoFrameLookup,
-): boolean {
-  let loaded = shellLoaded;
-  place(shell, layout.shell);
-  if (!loaded) {
-    const crop = frameArt("shell");
-    if (crop !== null) { applyAtlasCrop(shell, crop); loaded = true; }
+  nodes: TacoAssembly, view: TacoView, layout: TacoLayout, art: TacoFrameLookup,
+): void {
+  const result = view.phase === "result";
+  place(nodes.shell, layout.shell);
+  place(nodes.fillings, layout.shell);
+  place(nodes.bin, layout.bin);
+  place(nodes.fae, layout.fae);
+  paintTacoFrame(nodes.shell, "taco", "shell", art);
+  const ruined = view.slots.find((slot) => slot.beat === "ruined");
+  nodes.bin.hidden = result || ruined === undefined;
+  if (ruined?.wrong !== null && ruined?.wrong !== undefined)
+    paintKind(nodes.binArt, ruined.wrong, art);
+  nodes.fae.hidden = result;
+  const face: PortraitExpression = ruined !== undefined ? "surprised"
+    : view.slots.some((slot) => slot.beat === "served") ? "happy" : "determined";
+  if (face !== nodes.face) {
+    nodes.face = face;
+    nodes.fae.replaceChildren(createPortraitMedallion("fae", face,
+      { size: 28, className: "taco-medallion" }));
   }
-  while (layerNodes.length < layout.layers.length)
-    layerNodes.push({ node: element("div", "taco-layer", stage), frame: "" });
-  layerNodes.forEach((entry, index) => {
-    const spec = layout.layers[index];
-    if (spec === undefined) { entry.node.hidden = true; return; }
-    entry.node.hidden = false;
-    place(entry.node, spec.box);
-    setStyle(entry.node, "z-index", String(spec.zIndex));
-    entry.node.dataset.frame = spec.frame;
-    if (entry.frame !== spec.frame) {
-      const crop = frameArt(spec.frame);
-      if (crop !== null) { applyAtlasCrop(entry.node, crop); entry.frame = spec.frame; }
-    }
-  });
-  return loaded;
+
+  // The taco on the placemat is the picked ticket's; the result's is a full one.
+  const toppings = result
+    ? view.served > 0 ? ["beans", "cheese", "salsa", "avocado", "lime"] as const : []
+    : view.slots[view.selected]?.ticket?.got ?? [];
+  const key = `${toppings.join()}|${layout.shell.width}|` +
+    String(toppings.every((item) => art(...TACO_FRAMES[item]) !== null));
+  if (key === nodes.key) return;
+  nodes.key = key;
+  nodes.fillings.replaceChildren(...toppings.map((topping, index) => {
+    const node = element("span", "taco-layer");
+    node.dataset.frame = topping;
+    const along = toppings.length <= 1 ? 0.5 : index / (toppings.length - 1);
+    setStyle(node, "left", `${Math.round(10 + along * 40)}%`);
+    setStyle(node, "top", `${Math.round(34 - along * 18 - (index % 2) * 8)}%`);
+    paintKind(node, topping, art);
+    return node;
+  }));
+}
+
+export type TacoHud = {
+  root: HTMLDivElement; orders: HTMLSpanElement; misses: HTMLSpanElement; score: HTMLSpanElement;
+};
+
+export function createTacoHud(stage: HTMLElement): TacoHud {
+  const root = element("div", "taco-hud", stage);
+  setAttribute(root, "role", "status");
+  setAttribute(root, "aria-live", "polite");
+  setAttribute(root, "aria-atomic", "true");
+  return { root, orders: element("span", "taco-hud-orders", root),
+    misses: element("span", "taco-hud-misses", root),
+    score: element("span", "taco-hud-score", root) };
+}
+
+export function renderTacoHud(hud: TacoHud, view: TacoView, layout: TacoLayout): void {
+  place(hud.root, layout.hud);
+  setStyle(hud.root, "font-size", `${Math.max(11, Math.round(layout.hud.height * 0.42))}px`);
+  setText(hud.orders, `Served ${view.served}/${view.totalOrders}`);
+  // Hearts left before the kitchen closes: a shape each, not only a colour.
+  const limit = view.lostLimit;
+  hud.misses.hidden = limit === null;
+  if (limit !== null) {
+    const left = Math.max(0, limit - view.lost);
+    setText(hud.misses, "♥".repeat(left) + "♡".repeat(limit - left));
+    setAttribute(hud.misses, "aria-label", `${left} of ${limit} missed orders left`);
+  }
+  setText(hud.score, `★ ${view.score}`);
 }

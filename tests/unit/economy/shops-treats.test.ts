@@ -72,8 +72,8 @@ import {
   type InkFacts,
   type PartyMember,
   type State,
-  type TacoTopping,
 } from "../../../src/core";
+import { playTaco } from "../../../tools/sim/taco-bots";
 import {
   dreamBlessingBonuses,
   evaluateKeepsakeBlessings,
@@ -1227,38 +1227,16 @@ describe("keepsake dream blessings", () => {
     };
     expect(finishComet(true)).toBe(finishComet(false) + 2);
 
-    const toppingMove: Record<TacoTopping, { x: number; y: number }> = {
-      beans: { x: 0, y: -1 },
-      cheese: { x: 1, y: 0 },
-      salsa: { x: 0, y: 1 },
-      avocado: { x: -1, y: 0 },
-    };
     const runSpotlessTaco = (badge: boolean): number => {
       const hills = createState(world, fixtureOf("hills"), 31);
-      let s = openArcade(
-        world,
-        { ...hills, stickers: badge ? ["taco-chef"] : [] },
-        "taco",
-        0,
-      );
-      const startCoins = s.coins;
-      s = press(s);
-      for (let guard = 0; guard < 400 && s.arcade?.game === "taco"; guard += 1) {
-        if (s.arcade.phase === "serving") {
-          const top = s.arcade.orders[s.arcade.orderIndex]?.recipe[s.arcade.stepIndex];
-          if (top === undefined) break;
-          s = step(world, s, { ...none, move: toppingMove[top] }).state;
-          s = step(world, s, none).state;
-        } else if (s.arcade.phase === "order-clear") {
-          s = step(world, s, none).state;
-        } else {
-          break;
-        }
-      }
-      return s.coins - startCoins;
+      const shift = playTaco(world, "perfect", 31, false,
+        { ...hills, stickers: badge ? ["taco-chef"] : [] });
+      expect(shift.spotless).toBe(true);
+      return shift.coins;
     };
-    expect(runSpotlessTaco(false)).toBe(16);
-    expect(runSpotlessTaco(true)).toBe(20);
+    const orders = world.arcade.taco.orders.length;
+    expect(runSpotlessTaco(false)).toBe(orders * 2 + 1);
+    expect(runSpotlessTaco(true)).toBe(orders * 3 + 1);
   });
 
   it("scales glow visibility and star gem glints with aurora and compass blessings", () => {

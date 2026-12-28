@@ -1204,32 +1204,40 @@ function hillsWorld(scene, area) {
       bushRun(scene, fp, false, seed + hash(e.pid) % 8, {spacing: 1.0, min: .82, vary: .24, pink: true});
     }
   }
-  // Taco truck on the north shoulder, with awning, lights and crates.
-  const tp = findOutside(model, bounds.minX + bounds.w * .72, bounds.minZ - .2, 0, -1, 2.2, 2.6, {rings: 6});
+  // Chef Mateo's truck stands where the area puts it (solid there), serving window to the grass.
+  const truck = area.structures?.find(e => e.id === 'taco-truck');
+  const tp = truck && at(truck.point.x, truck.point.y);
   if (tp) {
     const tx = tp.x, tz = tp.z;
-    soft(scene, 0x4e4c58, tx - 1.55, .36, tz + .98, .66, .66, .3, .2, Math.PI / 2);
-    soft(scene, 0x4e4c58, tx + 1.55, .36, tz + .98, .66, .66, .3, .2, Math.PI / 2);
-    soft(scene, 0xe6c8a8, tx - 1.55, .36, tz + 1.08, .26, .26, .1, .1, Math.PI / 2, false);
-    soft(scene, 0xe6c8a8, tx + 1.55, .36, tz + 1.08, .26, .26, .1, .1, Math.PI / 2, false);
     soft(scene, 0xf4e2bc, tx, 1.25, tz, 5.0, 1.72, 1.96, .26);
     soft(scene, 0xe9cfa6, tx, 2.16, tz, 5.1, .2, 2.05, .12, 0, false);
     soft(scene, 0xdc8666, tx, 2.34, tz, 5.3, .2, 2.2, .1, 0, false);
-    soft(scene, 0x70aeb0, tx - .3, 1.42, tz + .99, 2.15, .82, .09, .06, 0, false);
-    soft(scene, 0x3f6e73, tx - .3, 1.42, tz + 1.0, 1.0, .5, .05, .04, 0, false);
-    soft(scene, 0xffe3a4, tx - .7, 1.34, tz + 1.04, .45, .34, .04, .03, 0, false);
+    // An open serving hatch: dim inside with a shelf of jars, framed, over a deep counter.
+    soft(scene, 0x4a3438, tx - .3, 1.46, tz + .96, 2.0, .86, .08, .03, 0, false);
+    soft(scene, 0x8f664a, tx - .3, 1.56, tz + 1.01, 1.9, .06, .06, .02, 0, false);
+    for (let k = 0; k < 5; k++) ball(scene, [0xdc8666, 0x8db972, 0xffe0a0][k % 3], tx - 1.05 + k * .37, 1.68, tz + 1.02, .09, .11, .05, false);
+    for (const [fx, fy, fw, fh] of [[-.3, 1.93, 2.24, .12], [-1.36, 1.46, .12, .9], [.76, 1.46, .12, .9]]) soft(scene, 0x70aeb0, tx + fx, fy, tz + 1.04, fw, fh, .14, .04, 0, false);
     for (let i = 0; i < 6; i++) {
       const ax = tx - 1.15 + i * .42;
       soft(scene, i % 2 ? 0xf7e3cb : 0xdc8666, ax, 2.26, tz + 1.32, .42, .1, .95, .05, 0, false, .35);
       ball(scene, i % 2 ? 0xf7e3cb : 0xdc8666, ax, 1.98, tz + 1.74, .14, .1, .14, false);
     }
-    soft(scene, 0x8f664a, tx, .96, tz + 1.16, 1.8, .12, .55, .06, 0, false);
-    for (let k = 0; k < 3; k++) { rod(scene, 0xf5d9a8, tx - .5 + k * .45, 1.2, tz + 1.25, .06, .26, .08, false); ball(scene, 0xe78258, tx - .5 + k * .45, 1.36, tz + 1.25, .12, .09, .12, false); }
+    soft(scene, 0xd3a57a, tx - .3, 1.02, tz + 1.24, 2.45, .13, .62, .05);
+    soft(scene, 0x8f664a, tx - .3, .93, tz + 1.5, 2.45, .09, .1, .03, 0, false);
+    // Round tyres with a cream rim and hub.
+    for (const wx of [tx - 1.75, tx + 1.75]) {
+      ball(scene, 0x4e4c58, wx, .4, tz + .98, .42, .42, .2);
+      const rim = new T.Mesh(new T.TorusGeometry(.22, .045, 6, 20), mat(0xe6c8a8));
+      rim.position.set(wx, .4, tz + 1.17); scene.add(rim);
+      ball(scene, 0xf4e2bc, wx, .4, tz + 1.18, .09, .09, .06, false);
+    }
+    for (let k = 0; k < 3; k++) { rod(scene, 0xf5d9a8, tx - .75 + k * .45, 1.22, tz + 1.3, .06, .26, .08, false); ball(scene, 0xe78258, tx - .75 + k * .45, 1.38, tz + 1.3, .12, .09, .12, false); }
     postedSign(scene, 'Taco Truck', tx, 2.82, tz + .84, 0, {w: 2.5, h: .66, bg: '#d27a55', ink: '#5a3935', post: false});
     for (let i = 0; i < 5; i++) ball(scene, i % 2 ? 0xffe0a0 : 0xffb6a3, tx - 1.95 + i * .95, 2.52, tz + 1.02, .075, .09, .075, false);
     crate(scene, tx + 2.75, 0, tz + .55, .55, 0xc79a6c);
     crate(scene, tx + 2.55, .55, tz + .45, .42, 0xb98a60);
     flowerBox(scene, tx - 2.95, tz + .6, 1.1, .5, seed + 8);
+    lampPost(scene, tx - 3.75, tz + .4, 2.72);
     flatGlow(scene, tx, tz + 1.35, 2.8, 1.4, 0xffdc95, .14);
   }
   for (const [bx, bz, dx, dz, ry] of [[bounds.minX + 4, bounds.cz + 4, -1, 0, .4], [bounds.maxX - 4, bounds.cz - 2, 1, 0, -.4]]) {
@@ -1241,8 +1249,7 @@ function hillsWorld(scene, area) {
   }
   const hs = findOutside(model, -7.2, -6, 0, -1, .9, .8);
   if (hs) postedSign(scene, 'Clover Hills', hs.x, 1.26, hs.z, .2, {w: 2.2, h: .64, bg: '#859e6d', ink: '#385143'});
-  const txSpot = tp ? tp.x : bounds.cx;
-  for (const [lx, lz, dx, dz] of [[-9.8, -1.2, 0, -1], [-2.2, 7.8, 0, 1], [7.2, 9.4, 0, 1], [15.8, -7.2, .2, -1], [txSpot - 4.4, tp ? tp.z + .4 : 0, -1, 0]]) {
+  for (const [lx, lz, dx, dz] of [[-9.8, -1.2, 0, -1], [-2.2, 7.8, 0, 1], [7.2, 9.4, 0, 1], [15.8, -7.2, .2, -1]]) {
     const p = findOutside(model, lx, lz, dx, dz, 1.2, .36);
     if (p) lampPost(scene, p.x, p.z, 2.72);
   }

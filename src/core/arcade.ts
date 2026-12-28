@@ -53,7 +53,7 @@ export function openArcade(
     case "fish":
       return { ...paid, arcade: newFish(world.arcade.fish) };
     case "taco": {
-      const [round, drawn] = newTaco(world.arcade.taco, paid, gentleTiming);
+      const [round, drawn] = newTaco(world.arcade.taco, paid);
       return { ...drawn, arcade: round };
     }
   }
@@ -114,6 +114,6 @@ export function arcadeView(
     case "fish":
       return fishView(world, state, game, gentleTiming, weatherMode);
     case "taco":
-      return tacoView(world, game, gentleTiming);
+      return tacoView(world, game);
   }
 }

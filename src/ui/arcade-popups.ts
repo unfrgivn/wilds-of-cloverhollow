@@ -140,11 +140,8 @@ export function classifyTacoPopup(
   if (prevPhase !== "result" && nextPhase === "result" && spotless) {
     return { kind: "rare", text: "★ SPOTLESS!" };
   }
-  if (prevPhase !== "order-clear" && nextPhase === "order-clear") {
-    return { kind: "star", text: "ORDER UP! ★" };
-  }
   if (nextScore > prevScore) {
-    return { kind: "boop", text: `+${nextScore - prevScore}` };
+    return { kind: "star", text: `ORDER UP! +${nextScore - prevScore}` };
   }
   return null;
 }

@@ -115,10 +115,6 @@ export function adaptHintForInputMode(hint: string, inputMode: HudInputMode = "k
   if (inputMode !== "gamepad") return hint;
   return hint
     .replace(
-      "Up Beans · Right Cheese · Down Salsa · Left Avocado.",
-      "D-Pad ↑ Beans · → Cheese · ↓ Salsa · ← Avocado.",
-    )
-    .replace(
       "Catch the stars and slip past the space rocks!",
       "Catch the stars with Stick / D-Pad and dodge space rocks!",
     )

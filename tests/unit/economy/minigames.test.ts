@@ -67,8 +67,9 @@ import {
   startDialogue,
   step,
   stepArcade,
-  tacoDirectionTopping,
-  tacoShiftTicks,
+  tacoBeltSpeed,
+  tacoGrabTarget,
+  tacoNeeded,
   tacoView,
   targetInteractable,
   topPlush,
@@ -87,7 +88,9 @@ import {
   type Point,
   type SkeeGame,
   type State,
-  type TacoTopping,
+  type TacoGame,
+  type TacoItem,
+  type TacoItemKind,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
 import * as fishCore from "../../../src/core/fish";
@@ -98,6 +101,7 @@ import {
   gameHostExpression,
   type ValleyGameId,
 } from "../../../src/platform/minigame-ledger";
+import { playTaco } from "../../../tools/sim/taco-bots";
 import { resolveArcadeOutcome } from "../../../src/shell/feedback";
 import {
   resolveArcadeOutcome as resolveArcadeOutcomeDirect,
@@ -159,7 +163,8 @@ import {
 } from "../../../src/ui/skee-geometry";
 import { layoutTaco } from "../../../src/ui/taco-layout";
 import { fishBookSlotTooltip } from "../../../src/ui/fish-stage";
-import { tacoCustomerCastId, tacoCustomerExpression } from "../../../src/ui/taco-stage";
+import { TACO_FRAMES, tacoCustomerCastId, tacoCustomerExpression,
+} from "../../../src/ui/taco-stage";
 import arcadeJson from "../../../content/arcade.json";
 import prizesJson from "../../../content/prizes.json";
 import cometCalJson from "../../../public/assets/arcade/comet-cabinet.json";
@@ -1019,121 +1024,198 @@ describe("bubblegum bay fishing core and layout", () => {
   });
 });
 
-describe("taco truck kitchen core and layout", () => {
-  const TOPPING_MOVE: Readonly<Record<TacoTopping, { x: number; y: number }>> = {
-    beans: { x: 0, y: -1 },
-    cheese: { x: 1, y: 0 },
-    salsa: { x: 0, y: 1 },
-    avocado: { x: -1, y: 0 },
+describe("taco truck belt core and layout", () => {
+  const openTaco = (seed = 42): State =>
+    openArcade(world, createState(world, hillsFixture, seed), "taco", 0);
+  const shiftOf = (state: State): TacoGame => {
+    if (state.arcade?.game !== "taco") throw new Error("expected the taco truck");
+    return state.arcade;
   };
-  const openTaco = (seed = 42, gentleTiming = false): State =>
-    openArcade(world, createState(world, hillsFixture, seed), "taco", 0, gentleTiming);
+  const press = (state: State, input: ActionFrame): State =>
+    step(world, step(world, state, input).state, none).state;
+  const serving = (seed = 42): State => press(openTaco(seed), confirmFrame);
+  const belt = world.arcade.taco.belt;
+  /** The shift with exactly `kind` waiting on the marker. */
+  const offer = (state: State, kind: TacoItemKind): State => ({
+    ...state,
+    arcade: {
+      ...shiftOf(state), cooldown: 0,
+      items: [{ id: 900, kind, x: belt.grabAt - tacoBeltSpeed(world.arcade.taco, shiftOf(state)) }],
+    },
+  });
 
-  it("generates deterministic orders, widens timer under gentleTiming, and runs a shift", () => {
-    const [roundA] = newTaco(world.arcade.taco, createState(world, hillsFixture, 99));
-    const [roundB] = newTaco(world.arcade.taco, createState(world, hillsFixture, 99));
-    expect(roundA).toEqual(roundB);
-    expect(roundA.orders.map((o) => o.recipe.length)).toEqual([3, 4, 5]);
-    expect(new Set(roundA.orders.map((o) => o.customer)).size).toBe(3);
-
-    const [gentle] = newTaco(world.arcade.taco, createState(world, hillsFixture, 17), true);
-    expect(gentle.timeLeft).toBe(1620);
-    expect(tacoShiftTicks(world.arcade.taco, true)).toBe(1620);
-    expect(gentle.orders.map((o) => o.recipe.length)).toEqual([3, 4, 4]);
-
-    expect(tacoDirectionTopping({ ...none, move: { x: 0, y: -1 } }, none)).toBe("beans");
-    expect(tacoDirectionTopping({ ...none, move: { x: 1, y: 0 } }, none)).toBe("cheese");
-    expect(tacoDirectionTopping({ ...none, move: { x: 0, y: 1 } }, none)).toBe("salsa");
-    expect(tacoDirectionTopping({ ...none, move: { x: -1, y: 0 } }, none)).toBe("avocado");
+  it("opens on a seeded shift, loads the belt and hangs one slow order", () => {
+    expect(shiftOf(openTaco(99))).toEqual(shiftOf(openTaco(99)));
     expect(step(world, openTaco(5), cancelFrame).state.arcade).toBeNull();
+    const shift = shiftOf(serving(7));
+    expect(shift.phase).toBe("serving");
+    expect(shift.slots.filter((slot) => slot.ticket !== null)).toHaveLength(1);
+    expect(shift.slots[0]?.ticket?.need).toHaveLength(2);
+    expect(shift.items.length).toBeGreaterThan(1);
+    // Nothing is past the marker's reach yet: there's time to read the ticket.
+    for (const item of shift.items) expect(item.x).toBeLessThan(belt.grabAt - belt.zone);
+    expect(step(world, serving(7), cancelFrame).state.arcade).toBeNull();
+  });
 
-    let state = openTaco(31);
-    const startCoins = state.coins;
-    const startSnacks = state.snacks;
+  it("places a wanted topping and serves the order when the last one lands", () => {
+    let state = serving(3);
+    const need = shiftOf(state).slots[0]?.ticket?.need ?? [];
     const cues: string[] = [];
-    const advance = (input: ActionFrame) => {
-      const next = step(world, state, input).state;
-      cues.push(...soundCues(state, next, world));
-      state = next;
-    };
-    advance(confirmFrame);
-    advance(none);
-    for (let guard = 0; guard < 400 && state.arcade?.game === "taco"; guard += 1) {
-      if (state.arcade.phase === "serving") {
-        const nextTop = state.arcade.orders[state.arcade.orderIndex]?.recipe[
-          state.arcade.stepIndex
-        ];
-        if (nextTop === undefined) break;
-        advance({ ...none, move: TOPPING_MOVE[nextTop] });
-        advance(none);
-      } else if (state.arcade.phase === "order-clear") {
-        advance(none);
-      } else {
-        break;
+    for (const topping of need) {
+      const before = offer(state, topping);
+      const after = step(world, before, confirmFrame).state;
+      cues.push(...soundCues(before, after, world));
+      state = step(world, after, none).state;
+    }
+    const shift = shiftOf(state);
+    expect(shift).toMatchObject({ served: 1, ruined: 0, placed: need.length });
+    expect(shift.slots[0]?.beat).toBe("served");
+    expect(shift.score).toBe(need.length * 10 + 30);
+    expect(cues).toEqual(expect.arrayContaining(["taco-top", "taco-order"]));
+  });
+
+  it("bins a taco for anything it doesn't need, and patience keeps running", () => {
+    let state = serving(3);
+    const need = shiftOf(state).slots[0]?.ticket?.need ?? [];
+    state = press(offer(state, need[0] ?? "beans"), confirmFrame);
+    const patience = shiftOf(state).slots[0]?.ticket?.patience ?? 0;
+    // A second helping of the same topping is as wrong as a burnt shell.
+    for (const wrong of [need[0] ?? "beans", "burnt"] as const) {
+      const before = offer(state, wrong);
+      const after = step(world, before, confirmFrame).state;
+      expect(soundCues(before, after, world)).toContain("taco-oops");
+      const slot = shiftOf(after).slots[0];
+      expect(slot).toMatchObject({ beat: "ruined", wrong, ticket: { got: [] } });
+      expect(slot?.ticket?.patience).toBeLessThan(patience);
+      state = step(world, after, none).state;
+    }
+    expect(shiftOf(state)).toMatchObject({ ruined: 2, served: 0 });
+    expect(arcadeView(world, state)).toMatchObject({
+      hint: "Yuck, Burnt shell! Into the bin. Start that taco again.",
+    });
+  });
+
+  it("locks her hands after grabbing thin air, longer if she keeps flapping", () => {
+    let state: State = serving(3);
+    state = { ...state, arcade: { ...shiftOf(state), items: [] } };
+    state = press(state, confirmFrame);
+    expect(shiftOf(state).cooldown).toBe(belt.emptyTicks - 1);
+    const need = shiftOf(state).slots[0]?.ticket?.need[0] ?? "beans";
+    state = { ...state, arcade: { ...shiftOf(offer(state, need)), cooldown: 10 } };
+    state = step(world, state, confirmFrame).state;
+    expect(shiftOf(state)).toMatchObject({ placed: 0, cooldown: belt.emptyTicks });
+  });
+
+  it("marks exactly the item Confirm would take, and none while her hands are busy", () => {
+    let state = serving(3);
+    for (let tick = 0; tick < 300; tick += 1) {
+      const view = arcadeView(world, state);
+      if (view?.game !== "taco") throw new Error("expected the truck");
+      const after = step(world, state, confirmFrame).state;
+      const left = new Set(shiftOf(after).items.map((item) => item.id));
+      const taken = shiftOf(state).items.find((item) =>
+        !left.has(item.id) && item.x < belt.grabAt + belt.zone + 20);
+      expect(view.target, `tick ${tick}`).toBe(taken?.id ?? null);
+      state = step(world, state, none).state;
+    }
+    state = { ...state, arcade: { ...shiftOf(state), cooldown: 20 } };
+    expect(arcadeView(world, state)).toMatchObject({ locked: true, target: null });
+  });
+
+  it("switches tickets with left and right or a tap, and grabs a tapped item within reach", () => {
+    let state = serving(11);
+    for (let tick = 0; tick < 1200; tick += 1) {
+      state = step(world, state, none).state;
+      if (shiftOf(state).slots.filter((slot) => slot.ticket !== null).length === 2) break;
+    }
+    expect(shiftOf(state).selected).toBe(0);
+    state = press(state, { ...none, move: { x: 1, y: 0 } });
+    expect(shiftOf(state).selected).toBe(1);
+    state = press(state, { ...none, move: { x: -1, y: 0 } });
+    expect(shiftOf(state).selected).toBe(0);
+    state = press(state, { ...none, target: 1 });
+    expect(shiftOf(state).selected).toBe(1);
+
+    const items: TacoItem[] = [
+      { id: 1, kind: "beans", x: belt.grabAt + belt.zone + 20 },
+      { id: 2, kind: "lime", x: belt.grabAt + belt.reach + 20 },
+    ];
+    expect(tacoGrabTarget(belt, items, undefined)).toBeUndefined();
+    expect(tacoGrabTarget(belt, items, 1)?.id).toBe(1);
+    expect(tacoGrabTarget(belt, items, 2)).toBeUndefined();
+  });
+
+  it("keeps every needed topping coming within the promised number of items", () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      let state = serving(seed);
+      let last = shiftOf(state).nextItemId;
+      const waited = new Map<string, number>();
+      for (let tick = 0; tick < 3000 && shiftOf(state).phase === "serving"; tick += 1) {
+        const needed = tacoNeeded(shiftOf(state));
+        state = step(world, state, none).state;
+        const shift = shiftOf(state);
+        for (const item of shift.items.filter((entry) => entry.id >= last)) {
+          for (const topping of needed) waited.set(topping, (waited.get(topping) ?? 0) + 1);
+          waited.delete(item.kind);
+        }
+        last = shift.nextItemId;
+        for (const topping of waited.keys())
+          if (!tacoNeeded(shift).some((item) => item === topping)) waited.delete(topping);
+        expect(Math.max(0, ...waited.values())).toBeLessThanOrEqual(belt.within);
       }
     }
-    expect(state.coins).toBe(startCoins + 16);
-    expect(state.snacks).toBe(startSnacks + 2);
-    expect(cues).toContain("taco-top");
-    expect(cues).toContain("taco-order");
+  });
 
-    let shop = startDialogue(
-      world,
-      { ...createState(world, hillsFixture, 1), coins: 20 },
-      "taco_chef_calm.mateo_shop",
-    );
+  it("pays each order, and a spotless shift best; Gentle Timing never closes early", () => {
+    const orders = world.arcade.taco.orders.length;
+    const clean = playTaco(world, "perfect", 4);
+    expect(clean).toMatchObject({ served: orders, spotless: true, coins: orders * 2 + 1 });
+    expect(clean.seconds).toBeGreaterThan(55);
+    expect(clean.score).toBeGreaterThanOrEqual(510);
+    expect(playTaco(world, "masher", 4)).toMatchObject({ served: 0, coins: 0 });
+    expect(playTaco(world, "idle", 4)).toMatchObject({
+      served: 0, lost: world.arcade.taco.lostLimit, closed: true,
+    });
+    expect(playTaco(world, "idle", 4, true)).toMatchObject({ lost: orders, closed: false });
+  });
+
+  it("can be opened again from Chef Mateo's snack talk", () => {
+    let shop = startDialogue(world,
+      { ...createState(world, hillsFixture, 1), coins: 20 }, "taco_chef_calm.mateo_shop");
     for (let i = 0; i < 60 && shop.dialogue !== null && shop.dialogue.choices.length === 0; i++) {
-      shop = step(world, step(world, shop, confirmFrame).state, none).state;
+      shop = press(shop, confirmFrame);
     }
     shop = step(world, shop, { ...none, choose: 1 }).state;
-    for (let i = 0; i < 20 && shop.dialogue !== null; i += 1)
-      shop = step(world, step(world, shop, confirmFrame).state, none).state;
+    for (let i = 0; i < 20 && shop.dialogue !== null; i += 1) shop = press(shop, confirmFrame);
     expect(shop.arcade?.game).toBe("taco");
   });
 
-  it("validates taco calibration, atlas, popups, and zero-overlap responsive layout", () => {
+  it("validates calibration and a layout without overlaps, with room for a thumb", () => {
     const calPath = "public/assets/arcade/taco-truck.json";
     const calibration = parseTacoCalibration(readJson(calPath), calPath);
     expect(existsSync(`public/assets/arcade/${calibration.image}`)).toBe(true);
-
-    const atlasPath = "public/assets/arcade/taco-ingredients.json";
-    const atlas = parseAtlasJson(readJson(atlasPath), atlasPath);
-    expect(existsSync(atlasImagePath(atlasPath, atlas))).toBe(true);
-    for (const f of ["shell", "beans", "cheese", "salsa", "avocado", "lime"])
-      expect(atlas.frames[f]).toBeDefined();
-
+    const atlases = { taco: "taco-ingredients", food: "cook-food", fish: "fish-catches" };
+    for (const [atlas, frame] of Object.values(TACO_FRAMES)) {
+      const path = `public/assets/arcade/${atlases[atlas]}.json`;
+      expect(parseAtlasJson(readJson(path), path).frames[frame], frame).toBeDefined();
+    }
     expect(classifyTacoPopup(null, null, 0, "serving", false)).toBeNull();
-    expect(classifyTacoPopup(0, "serving", 10, "serving", false)).toEqual({
-      kind: "boop",
-      text: "+10",
-    });
-    expect(classifyTacoPopup(195, "order-clear", 195, "result", true)).toEqual({
-      kind: "rare",
-      text: "★ SPOTLESS!",
-    });
+    expect(classifyTacoPopup(0, "serving", 50, "serving", false))
+      .toEqual({ kind: "star", text: "ORDER UP! +50" });
+    expect(classifyTacoPopup(440, "serving", 540, "result", true))
+      .toEqual({ kind: "rare", text: "★ SPOTLESS!" });
 
-    const state = step(world, openTaco(15), confirmFrame).state;
-    const view = arcadeView(world, state);
-    if (view === null || view.game !== "taco") throw new Error("expected taco view");
-    for (const vp of [{ width: 667, height: 375 }, { width: 1280, height: 720 }]) {
-      const scale = Math.min((vp.width - 40) / calibration.size.w,
-        (vp.height - 56) / calibration.size.h);
-      const layout = layoutTaco(view, calibration, scale);
-      const parts = [
-        layout.ticket,
-        layout.hud,
-        layout.escape,
-        layout.orderBanner,
-        layout.shell,
-        layout.front,
-        ...layout.bowls.map((b) => b.box),
-      ];
-      for (let i = 0; i < parts.length; i += 1)
-        for (let j = i + 1; j < parts.length; j += 1) {
-          const a = parts[i];
-          const b = parts[j];
-          if (a !== undefined && b !== undefined) expect(overlaps(a, b)).toBe(false);
-        }
+    for (const vp of [{ width: 441, height: 319 }, { width: 1240, height: 664 }]) {
+      const scale = Math.min(vp.width / calibration.size.w, vp.height / calibration.size.h);
+      for (const phase of ["ready", "serving"] as const) {
+        const layout = layoutTaco(phase, calibration, scale);
+        const parts = [layout.hud, ...layout.tickets, layout.belt, layout.fae, layout.shell,
+          layout.bin, layout.front, ...(phase === "ready" ? [layout.escape] : [])];
+        for (const [i, a] of parts.entries())
+          for (const b of parts.slice(i + 1)) expect(overlaps(a, b)).toBe(false);
+        for (const box of [...layout.tickets, layout.escape, layout.belt])
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      }
     }
   });
 });
@@ -1332,7 +1414,7 @@ describe("minigame records, popups, and trophy ledger", () => {
       ["comet", 6],
       ["cook", 1],
       ["fish", 1],
-      ["taco", 120],
+      ["taco", 150],
     ];
     for (const [game, score] of allSeven) {
       const trophy = evaluateMinigameTrophy(game, score);
@@ -1387,7 +1469,6 @@ describe("minigame records, popups, and trophy ledger", () => {
       ["Fern", "fern"],
       ["Dad", "dad"],
       ["Rosie", "rosie"],
-      ["Chef Mateo", "taco-chef"],
       ["Fountain Frog", null],
       ["Chef Bea", null],
       ["Milo", null],
@@ -1408,7 +1489,7 @@ describe("minigame records, popups, and trophy ledger", () => {
       "determined",
       "surprised",
     ];
-    for (const name of [...world.arcade.taco.customers, "Chef Mateo"]) {
+    for (const name of world.arcade.taco.customers) {
       const castId = tacoCustomerCastId(name);
       if (castId === null) continue;
       expect(castSet.has(castId), name).toBe(true);
@@ -1419,48 +1500,17 @@ describe("minigame records, popups, and trophy ledger", () => {
       }
     }
 
-    const recipe: TacoTopping[] = ["beans", "cheese", "salsa"];
-    const order = { customer: "Sue", recipe };
-    expect(
-      tacoCustomerExpression({
-        phase: "ready", oopsTicks: 0, timeLeft: 1080, stepIndex: 0, currentOrder: order,
-      }),
-    ).toBe("happy");
-    expect(
-      tacoCustomerExpression({
-        phase: "result", oopsTicks: 0, timeLeft: 0, stepIndex: 3, currentOrder: order,
-      }),
-    ).toBe("happy");
-    expect(
-      tacoCustomerExpression({
-        phase: "serving", oopsTicks: 0, timeLeft: 900, stepIndex: 0, currentOrder: order,
-      }),
-    ).toBe("neutral");
-    expect(
-      tacoCustomerExpression({
-        phase: "serving", oopsTicks: 0, timeLeft: 900, stepIndex: 2, currentOrder: order,
-      }),
-    ).toBe("determined");
-    expect(
-      tacoCustomerExpression({
-        phase: "serving", oopsTicks: 0, timeLeft: 360, stepIndex: 0, currentOrder: order,
-      }),
-    ).toBe("worried");
-    expect(
-      tacoCustomerExpression({
-        phase: "serving", oopsTicks: 0, timeLeft: 6, stepIndex: 2, currentOrder: order,
-      }),
-    ).toBe("worried");
-    expect(
-      tacoCustomerExpression({
-        phase: "serving", oopsTicks: 12, timeLeft: 240, stepIndex: 2, currentOrder: order,
-      }),
-    ).toBe("surprised");
-    expect(
-      tacoCustomerExpression({
-        phase: "order-clear", oopsTicks: 12, timeLeft: 6, stepIndex: 3, currentOrder: order,
-      }),
-    ).toBe("happy");
+    const ticket = {
+      order: 0, customer: "Sue", need: ["beans" as const], got: [], patience: 900,
+      patienceMax: 900,
+    };
+    const hung = { ticket, beat: null, beatTicks: 0, wrong: null };
+    expect(tacoCustomerExpression(hung)).toBe("neutral");
+    expect(tacoCustomerExpression({ ...hung, ticket: { ...ticket, patience: 200 } }))
+      .toBe("worried");
+    expect(tacoCustomerExpression({ ...hung, beat: "ruined" })).toBe("surprised");
+    expect(tacoCustomerExpression({ ...hung, beat: "served" })).toBe("happy");
+    expect(tacoCustomerExpression({ ...hung, beat: "lost" })).toBe("worried");
 
     expect(
       fishBookSlotTooltip({ name: "Bubblegum Minnow", rarity: "common", caught: false }),
@@ -1642,49 +1692,26 @@ describe("minigame records, popups, and trophy ledger", () => {
     });
     expect(projectArcadeChallenger({ ...clawReady, phase: "result" }, 1, 13)).toBeNull();
 
-    // 6. Chef Mateo's Taco Truck (thresholds 100 / 300 / 500 pts): ready -> serving -> oops/low
-    // timer -> order-clear -> 2★ -> 3★ champion -> null on result.
+    // 6. Chef Mateo's Taco Truck (thresholds 150 / 330 / 510 pts).
     const [tacoGame] = newTaco(world.arcade.taco, baseState);
     const tacoReady = tacoView(world, tacoGame);
     expect(projectArcadeChallenger(tacoReady)).toEqual({
-      game: "taco", title: "Taco Truck", score: 0, targetMax: 500, stars: 0, starPips: "☆☆☆",
-      goalText: "Next ★: 100 pts", percent: 0, expression: "neutral", champion: false,
-      ariaLabel: "Chef Mateo's Taco Truck star pace: 0 of 500 pts (0 of 3 stars)",
+      game: "taco", title: "Taco Truck", score: 0, targetMax: 510, stars: 0, starPips: "☆☆☆",
+      goalText: "Next ★: 150 pts", percent: 0, expression: "neutral", champion: false,
+      ariaLabel: "Chef Mateo's Taco Truck star pace: 0 of 510 pts (0 of 3 stars)",
     });
-    expect(projectArcadeChallenger({ ...tacoReady, phase: "serving" })?.expression)
-      .toBe("determined");
+    const tacoServing = { ...tacoReady, phase: "serving" as const };
+    const hung = { ticket: null, beatTicks: 1, wrong: null };
+    expect(projectArcadeChallenger(tacoServing)?.expression).toBe("determined");
+    for (const beat of ["ruined", "lost"] as const)
+      expect(projectArcadeChallenger({ ...tacoServing, slots: [{ ...hung, beat }] })?.expression)
+        .toBe("worried");
     expect(projectArcadeChallenger({
-      ...tacoReady, phase: "serving", score: 120, oopsTicks: 10,
-    })?.expression).toBe("worried");
-    const lowThreshold = Math.ceil(tacoReady.timeMax * 0.25);
-    expect(projectArcadeChallenger({
-      ...tacoReady, phase: "serving", timeLeft: lowThreshold,
-    })?.expression).toBe("worried");
-    expect(projectArcadeChallenger({
-      ...tacoReady, phase: "serving", timeLeft: lowThreshold + 1,
-    })?.expression).toBe("determined");
-    expect(projectArcadeChallenger({
-      ...tacoReady, phase: "serving", score: 100, timeLeft: lowThreshold,
-    })?.expression).toBe("determined");
-    expect(projectArcadeChallenger({
-      ...tacoReady, phase: "order-clear", score: 120,
-    })).toMatchObject({
-      stars: 1, starPips: "★☆☆", percent: 24, goalText: "Next ★★: 300 pts",
-      expression: "happy", champion: false,
-    });
-    expect(projectArcadeChallenger({
-      ...tacoReady, phase: "serving", score: 350,
-    })).toMatchObject({
-      stars: 2, starPips: "★★☆", percent: 70, goalText: "Next ★★★: 500 pts",
-      expression: "determined", champion: false,
-    });
-    expect(projectArcadeChallenger({
-      ...tacoReady, phase: "serving", score: 500, oopsTicks: 5,
-    })).toMatchObject({
-      stars: 3, starPips: "★★★", percent: 100, goalText: "★ 3-Star Pace!",
-      expression: "happy", champion: true,
-    });
-    expect(projectArcadeChallenger({ ...tacoReady, phase: "result", score: 500 })).toBeNull();
+      ...tacoServing, score: 160, slots: [{ ...hung, beat: "served" }],
+    })).toMatchObject({ stars: 1, goalText: "Next ★★: 330 pts", expression: "happy" });
+    expect(projectArcadeChallenger({ ...tacoServing, score: 510 }))
+      .toMatchObject({ stars: 3, percent: 100, champion: true });
+    expect(projectArcadeChallenger({ ...tacoReady, phase: "result", score: 610 })).toBeNull();
 
   });
 

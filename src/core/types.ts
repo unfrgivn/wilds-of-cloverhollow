@@ -14,7 +14,7 @@ import type { MoleHole } from "./mole";
 import type { AreaPuzzles, AreaPuzzleState } from "./puzzles";
 import type { PlaygroundPropDef, PlaygroundState } from "./playground";
 import type { ActiveSkillView, SkillsCatalogue, SkillTrayView } from "./skills";
-import type { TacoTopping } from "./taco";
+import type { TacoItemKind } from "./taco";
 
 export type Point = { x: number; y: number };
 export type Polygon = [number, number][];
@@ -110,6 +110,7 @@ export type AreaTrigger = {
   cue?: ExitCue;
   oneWay?: boolean;
 };
+export type Structure = { id: string; point: Point; footprint: Polygon };
 export type Area = {
   id: string;
   name: string;
@@ -118,6 +119,8 @@ export type Area = {
   height: number;
   walkable: Polygon;
   blockers: Polygon[];
+  // Things the scene builds at `point` (the taco truck); their footprints are in `blockers` too.
+  structures?: Structure[];
   crossings?: Crossing[];
   // What the lantern shows (spec 6); `flip` mirrors the decal left to right.
   glows: {
@@ -819,28 +822,51 @@ export type FishCalibration = {
   rodTip: { x: number; y: number };
   front: { x: number; y: number; w: number; h: number };
 };
-// Chef Mateo's Taco Truck Kitchen (spec 8.2): match 3 hanging order tickets
-// with directional inputs (up beans, right cheese, down salsa, left avocado).
+// Chef Mateo's Taco Truck Kitchen (spec 8.2): grab each ticket's toppings off a
+// conveyor belt. A stage is one order and the pace it brings.
+export type TacoStage = {
+  toppings: number;
+  /** The tick the order comes in, unless the rail empties first. */
+  atTicks: number;
+  patienceTicks: number;
+  /** Belt units per tick. */
+  speed: number;
+  /** The share of items that aren't wanted. */
+  decoys: number;
+  /** Tickets that may hang at once. */
+  open: number;
+};
 export type TacoContent = {
-  orders: number;
-  orderSizes: number[];
-  shiftTicks: number;
-  clearTicks: number;
-  oopsTicks: number;
+  orders: TacoStage[];
+  belt: {
+    length: number; grabAt: number; zone: number; reach: number; gap: number;
+    within: number; emptyTicks: number;
+  };
+  lostLimit: number;
+  beatTicks: number;
+  binTicks: number;
+  lullTicks: number;
+  gentle: { speed: number; patience: number; decoys: number };
   coinsPerOrder: number;
-  snacksTwoOrders: number;
+  spotlessBonus: number;
+  snacksFrom: number;
+  snacks: number;
   snacksSpotless: number;
+  points: { topping: number; order: number; spotless: number };
   customers: string[];
-  toppings: Record<TacoTopping, string>;
+  items: Record<TacoItemKind, string>;
   lines: {
     ready: string;
+    readyTouch: string;
     serving: string;
+    servingTouch: string;
     oops: string;
+    lost: string;
     orderUp: string;
     spotless: string;
     great: string;
     good: string;
-    timeUp: string;
+    none: string;
   };
 };
 // Painted Taco Truck serving counter (`public/assets/arcade/taco-truck.json`):

@@ -8,7 +8,7 @@ const sim = (name: string, ...args: string[]): string[] => ["tools/sim/" + name 
 const sims: string[][] = [
   ...Array.from({ length: SHARDS }, (_, shard) => sim("run-all", `${shard + 1}/${SHARDS}`)),
   ...["party-chain", "sue-join", "roam", "sneak-ambush", "encore", "balance", "heart-to-hearts",
-    "garden-workbench",
+    "garden-workbench", "taco",
     "weather-synergy", "skills-progression", "greenhouse"].map((name) => sim(name)),
 ];
 const scripts = ["ink:check", "typecheck", "unit", "qa:check", "purity", "lint"]

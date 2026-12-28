@@ -61,9 +61,9 @@ const VALLEY_GAME_SPECS: readonly GameSpec[] = [
     thresholds: [1, 3, 5], unit: "streak", accent: "#7ecce6",
   },
   {
-    id: "taco", title: "Chef Mateo's Taco Truck", location: "Town Plaza",
+    id: "taco", title: "Chef Mateo's Taco Truck", location: "Clover Hills",
     hostName: "Chef Mateo", hostCast: "taco-chef",
-    thresholds: [100, 300, 500], unit: "pts", accent: "#ec8e7c",
+    thresholds: [150, 330, 510], unit: "pts", accent: "#ec8e7c",
   },
 ];
 

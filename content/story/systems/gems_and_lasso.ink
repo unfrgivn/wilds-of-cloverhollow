@@ -186,7 +186,7 @@ A bottle is bobbing in the water past the end of the dock! There's a rolled-up p
 = dig
 X marks the spot: right here, between the two palms! # speaker: Fae
 + [Dig]
-    Fae borrows a spade from the beach toys and digs, and digs... # speaker: Fae
+    Fae borrows a spade from the beach toys and digs, and digs... # speaker: Fae # errand: palms
     ~ treasure_found = true
     {sue_joined and calmed("bluebird") and calmed("lifeguard") and calmed("harbor-master") and island_shells_solved and calmed("glass-sculptor"):
         ~ bay_trail_open = true

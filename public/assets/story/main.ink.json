@@ -7928,7 +7928,10 @@
                   "\n",
                   "^Fae borrows a spade from the beach toys and digs, and digs... ",
                   "#",
-                  "^speaker: Fae",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^errand: palms",
                   "/#",
                   "\n",
                   "ev",
@@ -7995,7 +7998,7 @@
                           "re": true
                         },
                         {
-                          "->": ".^.^.^.36"
+                          "->": ".^.^.^.39"
                         },
                         null
                       ]
@@ -30522,7 +30525,10 @@
               "^speaker: Fae ",
               "/#",
               "#",
-              "^pose: shock",
+              "^pose: shock ",
+              "/#",
+              "#",
+              "^look: 1470, 680",
               "/#",
               "\n",
               "done",

@@ -625,6 +625,8 @@ function animateCritter(model, t, calm, opts = {}) {
     for (const {pivot, s} of wings) {
       pivot.rotation.z = chaos * (s * (.65 * Math.abs(Math.sin(t * 9 + s)) + .3 * windup) + .35 * special * Math.sin(t * 8));
       pivot.rotation.x = calmNow * .04 * Math.sin(t * 1.4 + s);
+      // In the air: straight out, and beating.
+      const fly = opts.fly ?? 0; pivot.rotation.z += (s * (1.5 + .5 * Math.sin(t * 10)) - pivot.rotation.z) * fly; pivot.scale.set(1 + .5 * fly, 1 + 1.9 * fly, 1 + .9 * fly);
     }
   }
   if (tail) {

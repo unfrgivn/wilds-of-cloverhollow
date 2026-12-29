@@ -18,6 +18,7 @@ import { cheatOut, createChatRoom, type Ground } from "./step-back";
 import { companionOf } from "./companions";
 import type { PlaygroundActorOverride } from "../motion/playground";
 import { poseOf } from "./pose";
+import { SWOOP_SECONDS, swoopPose } from "../motion/swoop";
 import type { SwingSpot } from "../motion/branch-swing";
 import type { Holding } from "./errands";
 
@@ -27,6 +28,9 @@ type Spot = {
   /** Carried, not walking: no stride, and no turning the way they go. */
   carried?: boolean;
 };
+
+/** They come down out of the trees. */
+const FLIERS: ReadonlySet<string> = new Set(["moon-owl"]);
 
 /** How far apart friends stand indoors, in metres. */
 const ELBOW_ROOM = 0.95;
@@ -234,6 +238,8 @@ export function createActorLayer(
     return hoodPose(lowered);
   };
 
+  /** Seconds since each critter came. */
+  const landed = new Map<string, number>();
   const drawCritters = (frame: ActorFrame): ActorInfo["critters"] => {
     for (const model of animals.values()) model.root.visible = false;
     const { x: fx, z: fz } = onStage(frame.player.x, frame.player.y);
@@ -245,9 +251,22 @@ export function createActorLayer(
         model = fieldAnimal(piece.species, scene, indoor); animals.set(key, model);
       }
       const { x, z } = onStage(piece.px, piece.py);
-      model.root.visible = true; model.root.position.set(x, 0, z);
-      model.update(frame.seconds, piece.mood === "calm", fx - x, fz - z, frame.dt, hood);
-      return { id: piece.id, species: piece.species, mood: piece.mood, x: piece.px, y: piece.py };
+      // It comes gliding in if it is being told of, and has always been there otherwise.
+      const told = frame.previous !== undefined && frame.state.dialogue !== null;
+      if (!landed.has(key)) {
+        landed.set(key, FLIERS.has(piece.species) && told && !frame.reducedMotion
+          ? 0 : SWOOP_SECONDS);
+      }
+      const since = landed.get(key) ?? SWOOP_SECONDS; landed.set(key, since + frame.dt);
+      const air = swoopPose(since); model.root.visible = true;
+      model.root.position.set(x + air.x, air.y, z + air.z); model.root.rotation.x = air.lean;
+      const down = since >= SWOOP_SECONDS;
+      model.update(frame.seconds, piece.mood === "calm", down ? fx - x : -0.25,
+        down ? fz - z : 1, frame.dt, hood, air.wings);
+      return {
+        id: piece.id, species: piece.species, mood: piece.mood, x: piece.px, y: piece.py,
+        up: air.y,
+      };
     });
   };
 
@@ -298,6 +317,9 @@ export function createActorLayer(
       else if (ride === undefined || !mount(fae, ride, frame, !faeSettled)) move(fae, {
         ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}),
         ...(roping ? { toss: { x: -1.45, z: 0.5 } } : {}),
+        ...(frame.dig === null ? {} : {
+          facing: "right" as const, toss: { x: -0.5 - 1.1 * frame.dig, z: 0.1 },
+        }),
         ...(frame.holding === null ? {} : heldUp(frame.holding)),
       }, frame, !faeSettled, (at) =>
         giveWay("fae", chatRoom(state, frame.dt, !faeSettled)(at), frame));

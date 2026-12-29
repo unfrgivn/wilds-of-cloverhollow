@@ -23,6 +23,8 @@ interface Window {
     /** Buses, boats and chairs, and how many metres each is from its stop. */
     rides: () => { kind: string; off: number }[];
     /** The animal friend that is off fetching something. */
+    /** What is going on at the X on the beach. */
+    dig: () => "digging" | "found" | null;
     errand: () => { id: string; way: "out" | "home" } | null;
   };
 }

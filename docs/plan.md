@@ -21370,3 +21370,15 @@ Follow-up pass, after review of the sheets:
   is allowed: the friend finishes its trip while the next lines play.
 - Not done: nothing was tried on a phone.
 - Evidence: `errand.test.ts`, `errands.spec.ts`, `art/review/fetch-*.jpg`.
+
+## Milestone 697: Down and Up **Status:** ✅ Completed (2026-12-29)
+- Third of the moments the story describes and the screen never showed.
+- The Starey Owl glides down out of the trees with its wings out. It used to appear in one frame.
+- The treasure on the beach is dug up: Fae swings a spade, sand flies, a hole opens, and a tin chest
+  hops out and opens on gold coins. Afterwards the sand is smooth.
+- The X shows only while Fae has the map and hasn't dug. It used to lie there from the start and
+  stay after the treasure was gone.
+- CI: the touch fight that sometimes failed looked for a hidden stick before the fight had been
+  drawn. It now lets the game draw first.
+- Not done: nothing was tried on a phone.
+- Evidence: `arrivals.test.ts`, `arrivals.spec.ts`, `art/review/arrive-*.jpg`.

@@ -11,6 +11,7 @@ import type { ActorFrame, ActorLayer } from "./actor-info";
 import { createActorLayer } from "./actors";
 import { createBurstPool, type BurstPool } from "./bursts";
 import { createDelights, type Delights } from "./delights";
+import { createDig, type Dig } from "./dig";
 import { createErrands, type Errands } from "./errands";
 import { createJourneys, type Journeys } from "./journeys";
 import { createLanternLight, type LanternLight } from "./lantern-light";
@@ -41,7 +42,7 @@ export type AreaScene = {
   watching: () => Point | null;
   /** The crown of a tall tree is worth tipping the head back for. */
   lookUp: () => boolean;
-  journeys: Journeys["info"]; errand: Errands["info"];
+  journeys: Journeys["info"]; errand: Errands["info"]; dig: Dig["info"];
   errandAt: Errands["watching"];
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
@@ -76,6 +77,7 @@ export function createAreaScene(
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   const journeys = createJourneys(area, stage, onStage);
   const errands = createErrands(world, area, stage, onStage);
+  const dig = createDig(world, stage);
   const rope = createStoryRope(parent, stage.marks);
   const waking = createWaking(parent, area, stage.marks.get("ancient-tree"));
   const finds = stage.loose.map(createTaking);
@@ -85,17 +87,21 @@ export function createAreaScene(
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
     watching: () => watched ?? journeys.watching(), errandAt: errands.watching,
     journeys: journeys.info, errand: errands.info,
+    dig: () => dig?.info() ?? null,
     lookUp: () => waking?.watched() === true,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
     update: (frame) => {
       const { state, reducedMotion } = frame;
       const carried = journeys.update({ ...frame, fresh: frame.previous === undefined });
+      dig?.update(frame);
       actors.update({
         ...frame, swing: frame.swing ?? carried,
         errand: errands.update(frame, actors.info().fae), holding: errands.holding(),
+        dig: dig?.swing() ?? null,
         makeRoom: errands.makeRoom,
       });
       errands.carry(frame, (out, left) => actors.hand(out, left));
+      dig?.carry(actors.hand);
       props?.update(state, frame.dt, reducedMotion);
       waking?.update(frame, props?.shown()["tree-scribbles"] === false);
       for (const find of finds) {

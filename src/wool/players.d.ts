@@ -19,7 +19,7 @@ export type Companion = { id: string; species?: string | undefined };
 export type FieldAnimal = {
   root: Object3D;
   update: (seconds: number, calm: boolean, dx: number, dz: number, dt: number,
-    hood?: HoodPose) => void;
+    hood?: HoodPose, fly?: number) => void;
 };
 export function actor(scene: Object3D, id: string): Actor;
 export function companion(scene: Object3D, member: Companion): Actor;

@@ -2,7 +2,7 @@ import type { Object3D } from "three";
 import { groupAt, part } from "./parts";
 
 /** How long a splash lasts, in seconds. */
-const LONG = 0.85; const DROPS = 11;
+const LONG = 0.85; const DROPS = 16;
 
 export type Splash = {
   at: (x: number, y: number, z: number) => void; update: (dt: number) => void;
@@ -25,7 +25,7 @@ export function createSplash(parent: Object3D, color: string, wet: boolean): Spl
         const a = i * 2.4; const out = (0.3 + (i % 3) * 0.2) * (0.3 + u * 1.5);
         drop.position.set(Math.cos(a) * out,
           Math.max(0, (2.1 + (i % 4) * 0.5) * u - 3.6 * u * u), Math.sin(a) * out * 0.7);
-        drop.scale.setScalar((wet ? 0.24 : 0.17) * (1 - u) + 0.001);
+        drop.scale.setScalar((wet ? 0.24 : 0.12) * (1 - u) + 0.001);
       });
       rings.forEach((ring, i) => {
         const wide = Math.max(0.01, (u - i * 0.18) * 1.5);

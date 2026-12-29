@@ -25,7 +25,7 @@ export function companion(scene, {id, species}) {
 }
 export function fieldAnimal(species, scene, indoor) {
   const model = createCritterModel(species, scene), {root} = model; if (model.kind !== 'person') root.scale.multiplyScalar(indoor ? .8 : 1);
-  return {root, kind: model.kind, update(t, calm, x, z, dt, hood) { model.draw(t, calm ? 1 : 0, {x, z, dt, hood}); }};
+  return {root, kind: model.kind, update(t, calm, x, z, dt, hood, fly = 0) { model.draw(t, calm ? 1 : 0, {x, z, dt, hood, fly}); }};
 }
 
 const YAW = {down: 0, up: Math.PI, right: Math.PI / 2, left: -Math.PI / 2};

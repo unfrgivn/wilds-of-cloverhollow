@@ -10,7 +10,8 @@ export type ActorInfo = {
   fae: { x: number; y: number; z: number };
   party: { id: string; x: number; z: number }[];
   npcs: { id: string; x: number; y: number }[];
-  critters: { id: string; species: string; mood: string; x: number; y: number }[];
+  /** `up` is metres off the ground, for one that is still coming down. */
+  critters: { id: string; species: string; mood: string; x: number; y: number; up: number }[];
   temps: string[];
 };
 
@@ -24,6 +25,8 @@ export type ActorFrame = {
   errand: OnErrand | null;
   /** What it brought, in Fae's hand. */
   holding: Holding | null;
+  /** Digging: 0 with the spade down, 1 with it up. */
+  dig: number | null;
   /** Keeps the rest of them out of its way. */
   makeRoom: (id: string, at: Ground) => Ground;
   /** How far everybody is drawn through a door that is closing or opening on them. */

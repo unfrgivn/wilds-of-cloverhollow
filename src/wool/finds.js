@@ -79,7 +79,7 @@ const FINDS = {
   },
   bay: {
     shells: {make: b => { for (const [x, z, r, color] of [[-.4, 0, .27, 0xf7c6d8], [.05, .15, .32, CREAM], [.48, -.02, .24, 0xf6b49a]]) { for (let i = -2; i <= 2; i++) b.add(ball(r * .24, r * .85, r * .2, 10), {color, at: [x + i * r * .3, r * .62, z], turn: [-.4, 0, -i * .3]}); } return .75; }},
-    palms: {make: b => { b.add(ball(.8, .26, .6, 22), {color: 0xf0d29a, at: [0, .06, 0], ...FUZZ}); for (const t of [-.7, .7]) b.add(yarn([[-Math.sin(t) * .3, .33, .28], [Math.sin(t) * .3, .33, .02]], .045), {color: CORAL, kind: 'yarn'}); return .7; }},
+    palms: {make: b => { b.add(ball(.8, .16, .6, 22), {color: 0xf0d29a, at: [0, .02, 0], ...FUZZ}); return .7; }},
     'bay-gem': {make: b => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; rock(b, Math.sin(a) * .85, .13, Math.cos(a) * .6, .24 + (i % 3) * .05); } b.add(ball(.78, .07, .54, 24), {color: 0x5fc4cc, at: [0, .1, 0], ...SHORT}); return .65; }},
     'spice-sea-salt': {make: crystals(0xffd9dc)},
     'coral-pier-board': {make: board(0xe98a7a, TEAL, [CREAM, 0xbfe6e2, 0xf8d27a])},

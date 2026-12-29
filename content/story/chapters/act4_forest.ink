@@ -211,7 +211,7 @@ Our clubhouse decorating sketchbook and paint-swatch board! We can pick rugs, pe
 {not moon_owl_out:
     A crescent of mossy bark dusted with silver-blue feathers! A soft starry chime drifts down from the branches above... # speaker: Fae # sound: chime-blue # cam: 1400, 820 # zoom: 1.08
     ~ moon_owl_out = true
-    \{pop\}WHOO-WHOO!\{/pop\} A huge owl with shimmering starry eyes glides down into the clearing and stares right over its shoulder! # speaker: Fae # pose: shock
+    \{pop\}WHOO-WHOO!\{/pop\} A huge owl with shimmering starry eyes glides down into the clearing and stares right over its shoulder! # speaker: Fae # pose: shock # look: 1470, 680
     -> DONE
 }
 {calmed("moon-owl"):

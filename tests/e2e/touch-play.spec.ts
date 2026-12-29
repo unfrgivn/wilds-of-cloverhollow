@@ -267,8 +267,9 @@ for (const { name, width, height } of SCREENS) {
       const help = page.locator(".arena-help");
 
       // Her feet only matter on its turn, so the stick and Jump come out when she has sung.
-      await expect(stick).toBeHidden(); await expect(jump).toBeHidden();
+      // The fight says whose turn it is only once it has been drawn.
       await step(page, 30);
+      await expect(stick).toBeHidden(); await expect(jump).toBeHidden();
       await byTouch(page).sing();
       for (let i = 0; i < 100 && (await readTurn(page))?.phase !== "dodge"; i += 1)
         await step(page, 6);

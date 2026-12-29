@@ -236,6 +236,11 @@ holds it up. If the talk is already over it hurries, and nobody poses. Meanwhile
 aside, and the camera watches the thing, then Fae. Only the picture moves: the simulation, its
 positions and recordings don't. Reduced motion shows none of it.
 
+**What arrives or is dug up is seen too.** The Starey Owl glides down to its clearing when the story
+says so (`src/motion/swoop.ts`, `FLIERS` in `actors.ts`). At the X on the beach, which shows only
+once Fae owns the map, `# errand: palms` has her dig with a spade until `treasure_found`; then the
+chest comes up and opens, and the sand closes over it after the talk (`src/view3d/dig.ts`).
+
 **The finale is shown before it is told.** `milo-hood-drop` sets `milo_revealed`, Milo lowers his own
 hood (`src/motion/hood.ts`), and only then does `milo_tells` begin. Its `propState` steps hold the
 scribbles until "Look up!", when they come off nearest first (`src/motion/wash.ts`) and the Ancient

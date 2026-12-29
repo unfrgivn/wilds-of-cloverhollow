@@ -228,6 +228,14 @@ holds the wild areas' gaps: `HOLLOWS` (ground that falls away) and `STREAMS` in 
 pixels, mist that thins out, and stones that rise. In caves, rock with floor to the north of
 it stays low, so it never hides whoever walks there.
 
+**The finale is shown before it is told.** `milo-hood-drop` sets `milo_revealed`, Milo lowers his own
+hood (`src/motion/hood.ts`), and only then does `milo_tells` begin. Its `propState` steps hold the
+scribbles until "Look up!", when they come off nearest first (`src/motion/wash.ts`) and the Ancient
+Tree blooms (`src/view3d/waking.ts`, `src/wool/bloom.js`) with the camera tipped back (`up` in
+`rig.follow`). `# ending` gathers gold over the picture (`src/motion/dawn.ts`, `.stage-gold`), which
+hides the change of scene and thins in the bedroom. Talking to Milo without the cutscene plays the
+same lines through `milo_calm`. A loaded save finds the hood down and the tree in bloom.
+
 **Every way out stands for where it goes.** `src/wool/exit-plan.js` decides it for each
 trigger from the destination, with no fallback, and `src/wool/exits.js` sews it. Outdoors the
 area's own path carries on through the exit and over the hill (an area that draws no path gets

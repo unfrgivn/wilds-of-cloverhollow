@@ -33043,32 +33043,38 @@
         ],
         null
       ],
-      "milo_calm": [
-        "ev",
-        {
-          "VAR?": "milo_revealed"
-        },
-        "/ev",
-        [
-          {
-            "->": ".^.b",
-            "c": true
-          },
-          {
-            "b": [
-              "^ ",
-              {
-                "->": ".^.^.^.again"
-              },
-              {
-                "->": ".^.^.^.4"
-              },
-              null
-            ]
-          }
-        ],
-        "nop",
+      "milo_tree_wakes": [
+        "^High above them, the Ancient Tree bursts into {color:gold}{wave}golden-pastel watercolor light{/wave}{/color}! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-blue ",
+        "/#",
+        "#",
+        "^cam: 960, 650 ",
+        "/#",
+        "#",
+        "^zoom: 1.06 ",
+        "/#",
+        "#",
+        "^pose: party cheer",
+        "/#",
         "\n",
+        "done",
+        null
+      ],
+      "milo_tells": [
+        {
+          "->t->": "milo_confesses"
+        },
+        "done",
+        null
+      ],
+      "milo_confesses": [
         "ev",
         true,
         "/ev",
@@ -33174,7 +33180,7 @@
               "#",
               "^expr: happy",
               {
-                "->": ".^.^.^.93"
+                "->": ".^.^.^.87"
               },
               null
             ]
@@ -33216,7 +33222,7 @@
               "#",
               "^pose: sue cheer",
               {
-                "->": ".^.^.^.111"
+                "->": ".^.^.^.105"
               },
               null
             ]
@@ -33247,7 +33253,7 @@
               "#",
               "^pose: jordan cheer",
               {
-                "->": ".^.^.^.118"
+                "->": ".^.^.^.112"
               },
               null
             ]
@@ -33281,27 +33287,44 @@
         "^pose: party cheer",
         "/#",
         "\n",
-        "^High above them, the Ancient Tree bursts into {color:gold}{wave}golden-pastel watercolor light{/wave}{/color}! ",
-        "#",
-        "^speaker: Fae ",
-        "/#",
-        "#",
-        "^expr: happy ",
-        "/#",
-        "#",
-        "^sound: chime-blue ",
-        "/#",
-        "#",
-        "^cam: 960, 650 ",
-        "/#",
-        "#",
-        "^zoom: 1.06 ",
-        "/#",
-        "#",
-        "^pose: party cheer",
-        "/#",
+        "ev",
+        "void",
+        "/ev",
+        "->->",
+        null
+      ],
+      "milo_calm": [
+        "ev",
+        {
+          "VAR?": "milo_revealed"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
         "\n",
-        "done",
+        {
+          "->t->": "milo_confesses"
+        },
+        {
+          "->": "milo_tree_wakes"
+        },
         {
           "again": [
             [
@@ -33376,7 +33399,7 @@
             "^sound: chime-yellow ",
             "/#",
             "#",
-            "^cam: 960, 650 ",
+            "^look: 980, 620 ",
             "/#",
             "#",
             "^zoom: 1.1 ",
@@ -33390,6 +33413,9 @@
             "^speaker: Fae ",
             "/#",
             "#",
+            "^look: 980, 620 ",
+            "/#",
+            "#",
             "^expr: happy ",
             "/#",
             "#",
@@ -33399,6 +33425,9 @@
             "^{whisper}...Fae? Sweetie? Time to wake up...{/whisper} ",
             "#",
             "^speaker: Mom ",
+            "/#",
+            "#",
+            "^look: 980, 620 ",
             "/#",
             "#",
             "^expr: happy ",
@@ -33413,6 +33442,9 @@
             "^The golden light wraps around everything, soft and bright as morning sunshine. ",
             "#",
             "^speaker: Fae ",
+            "/#",
+            "#",
+            "^look: 980, 620 ",
             "/#",
             "#",
             "^expr: happy ",

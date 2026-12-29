@@ -1,3 +1,4 @@
+import { scrawl, scrawlUp } from "../wool/scrawl.js";
 import type { Object3D } from "three";
 import { paintedPalm, paintedTree, type TreeKind } from "../scene/foliage.js";
 import { bench, fence, lamp, rock } from "../scene/scene-kit.js";
@@ -44,21 +45,17 @@ function driftwood(at: Object3D): void {
 
 /** Sewn into the ground they cross, by `wool/gaps.js`. */
 const IN_THE_GAPS = /^(crystal-steps|mist-stones|seal-open|bridge-posts|rope-bridge)$/;
+/** Scribbles on standing stones the painting had and this forest doesn't. */
+const NO_STONE = /^stone-(upper|left)-scribbles$/;
 
 const MAKERS: readonly (readonly [RegExp, Maker])[] = [
-  [/scribbles/, (at, name) => {
-    const roll = seeded(name);
-    for (let i = 0; i < 7; i += 1) {
-      part(at, "ball", i % 2 === 0 ? "#b06be0" : "#e08ad6",
-        [(roll() - 0.5) * 1.4, 0.3 + roll() * 1.4, 0.35 + roll() * 0.3], [0.2, 0.2, 0.2],
-        { glow: 0.6, cast: false });
-    }
-  }],
+  [/tree-scribbles/, (at) => { scrawlUp(at, 4.2); }],
+  [/scribbles/, (at, name) => { scrawl(at, 1.7, name.length * 31); }],
   [/pond-fizz/, (at, name) => {
     const roll = seeded(name);
     for (let i = 0; i < 12; i += 1) {
       const size = 0.12 + roll() * 0.2;
-      part(at, "ball", "#c98be8", [(roll() - 0.5) * 3, 0.12 + roll() * 0.5, (roll() - 0.5) * 1.6],
+      part(at, "ball", "#c98be8", [(roll() - 0.5) * 2, 0.12 + roll() * 0.6, (roll() - 0.5) * 1.3],
         [size, size, size], { glow: 0.5, cast: false });
     }
   }],
@@ -137,7 +134,7 @@ export function crate(at: Object3D, size: number): void {
 export function buildProp(
   parent: Object3D, name: string, x: number, z: number, tree: TreeKind,
 ): Object3D {
-  const at = groupAt(parent, x, z); if (IN_THE_GAPS.test(name)) return at;
+  const at = groupAt(parent, x, z); if (IN_THE_GAPS.test(name) || NO_STONE.test(name)) return at;
   const maker = MAKERS.find(([pattern]) => pattern.test(name));
   if (maker === undefined) rock(at, 0, 0, 0.8); else maker[1](at, name, tree);
   return at;

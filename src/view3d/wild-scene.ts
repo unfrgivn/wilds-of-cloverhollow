@@ -19,13 +19,17 @@ const UNDER_DECK = -0.02;
 
 function plant(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
   doors: readonly Doorway[], low: readonly Ground[][]): void {
+  // Nothing crowds the Ancient Tree, or its crown is never seen.
+  const elder = area.interactables.find(({ id }) => id === "ancient-tree")?.point;
+  const old = elder === undefined ? null : stagePoint(area, elder.x, elder.y);
   const roll = seeded(`${area.id}-trees`); let step = 0;
   alongEdge(area, bounds.pts, 2.3, (at, out) => {
     step += 1;
     // Nothing tall between the camera and a way out either.
     const veils = doors.some((door) => Math.abs(at.x - door.cx) < door.w / 2 + 8 &&
       at.z > door.cz - 1 && at.z < door.cz + door.d / 2 + 13);
-    if (veils || nearDoor(doors, at, 1.6)) return;
+    const crowds = old !== null && Math.abs(at.x - old.x) < 7 && at.z < old.z + 3;
+    if (veils || crowds || nearDoor(doors, at, 1.6)) return;
     const reach = 1.5 + roll() * 2.2; const x = at.x + out.x * reach;
     const z = at.z + out.z * reach;
     if (pointInArea(area, x, z) || low.some((poly) => signedDistance(poly, x, z) > -1)) return;

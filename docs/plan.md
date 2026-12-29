@@ -21340,3 +21340,20 @@ Follow-up pass, after review of the sheets:
 - Not done: doors don't swing open (Fae walks through as the picture fades). The waterfall and the
   greenhouse's wall slabs could be better. Nothing was tried on a phone.
 - Evidence: `passages.test.ts`, `rides.spec.ts`, `art/review/fluid-*.jpg`.
+
+## Milestone 695: Look Up! **Status:** ✅ Completed (2026-12-29)
+- The owner asked for the moments the story describes and the screen never showed. First, the finale.
+- Milo lowers his own hood with both hands, wipes his eyes and puts his glasses on. After it he
+  stays unhooded; he used to keep the hood up for good.
+- The purple scribbles are tangled yarn wound round the Ancient Tree and on the lower stone, and
+  fizz sits on the Mystic Pond. They had been balls floating at the old painting's pins, one lot
+  in front of Milo's face. They unwind, nearest first.
+- The Ancient Tree wakes: gold yarn climbs the bark, blossom opens from the lowest boughs up and
+  petals drift from then on. The camera tips back to fit the crown, which was never in view.
+- The last line gathers gold light that carries Fae into her bedroom, in place of a cut.
+- CI: the touch test that failed on Milestone 694 drew the arcade in software; it now boots with
+  drawing off, as it only checks a button.
+- Assumptions: the scribbles on two standing stones that exist only in the old painting are not
+  drawn. The scene takes about 12 seconds longer and can still be skipped.
+- Not done: nothing was tried on a phone. The petals are small.
+- Evidence: `finale-motion.test.ts`, `finale.spec.ts`, `art/review/finale-*.jpg`.

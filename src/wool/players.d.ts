@@ -1,6 +1,7 @@
 // Types for the slice of wool/players.js that src/view3d uses.
 import type { Object3D, Scene, Vector3 } from "three";
 import type { Area, Direction, RiderPose } from "../core";
+import type { HoodPose } from "../motion/hood";
 export type Actor = {
   root: Object3D; pos: Vector3; reset: () => void;
   draw: (dx: number, dz: number, seconds: number, dt: number, pose?: {
@@ -17,7 +18,8 @@ export type Actor = {
 export type Companion = { id: string; species?: string | undefined };
 export type FieldAnimal = {
   root: Object3D;
-  update: (seconds: number, calm: boolean, dx: number, dz: number, dt: number) => void;
+  update: (seconds: number, calm: boolean, dx: number, dz: number, dt: number,
+    hood?: HoodPose) => void;
 };
 export function actor(scene: Object3D, id: string): Actor;
 export function companion(scene: Object3D, member: Companion): Actor;

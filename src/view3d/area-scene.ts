@@ -20,6 +20,7 @@ import type { Turning } from "../wool/creek.js";
 import { createTaking } from "./taking";
 import { createStoryRope } from "./story-rope";
 import { createStoryProps, type StoryProps } from "./story-props";
+import { createWaking } from "./waking";
 import { wildBuilder } from "./wild-scene";
 import { wildThemeFor } from "./wild-themes";
 
@@ -37,6 +38,8 @@ export type AreaScene = {
   onStage: (x: number, y: number) => { x: number; z: number };
   /** What the story has just set moving, while the reader should be looking at it. */
   watching: () => Point | null;
+  /** The crown of a tall tree is worth tipping the head back for. */
+  lookUp: () => boolean;
   journeys: Journeys["info"];
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
@@ -60,7 +63,7 @@ export function createAreaScene(
   if (renderer !== null) stage.solid = scoutScene(renderer, scene, stage.box);
   const cavern = !built && wildThemeFor(area.id).ground === "hollow";
   woolOf(scene).dark = cavern;
-  const props = built ? null : createStoryProps(world, parent, area, onStage);
+  const props = built ? null : createStoryProps(world, parent, area, onStage, stage.marks);
   const puzzles = createPuzzleLayer(world, parent, area, onStage, stage.marks);
   const lantern = createLanternLight(world, parent, area, onStage);
   const rides = (area.playground ?? []).flatMap((def) => {
@@ -71,17 +74,21 @@ export function createAreaScene(
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   const journeys = createJourneys(area, stage, onStage);
   const rope = createStoryRope(parent, stage.marks);
+  const waking = createWaking(parent, area, stage.marks.get("ancient-tree"));
   const finds = stage.loose.map(createTaking);
   const turned = new Map<Turning, boolean>(); const turning = new Set<Turning>();
   let watched: Point | null = null; let linger = 0;
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
     watching: () => watched ?? journeys.watching(), journeys: journeys.info,
+    lookUp: () => waking?.watched() === true,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
     update: (frame) => {
       const { state, reducedMotion } = frame;
       const carried = journeys.update({ ...frame, fresh: frame.previous === undefined });
-      actors.update({ ...frame, swing: frame.swing ?? carried }); props?.update(state);
+      actors.update({ ...frame, swing: frame.swing ?? carried });
+      props?.update(state, frame.dt, reducedMotion);
+      waking?.update(frame, props?.shown()["tree-scribbles"] === false);
       for (const find of finds) {
         const taken = world.storyVariable(state.ink, find.gone) === true;
         const feet = onStage(frame.player.x, frame.player.y);

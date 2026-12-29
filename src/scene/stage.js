@@ -139,23 +139,23 @@ function chatTurn(across, deep) {
   return Math.max(.3, Math.min(1.02, needed / .7));
 }
 export function createCameraRig() {
-  const rig = {yaw: 0, zoom: 0, reset, pinch, follow}, aim = new T.Vector3(), want = new T.Vector3(); let pitch = 0, far = 0, side = 0, over = 0, seen = null, way = null, grip = EASE;
+  const rig = {yaw: 0, zoom: 0, reset, pinch, follow}, aim = new T.Vector3(), want = new T.Vector3(); let pitch = 0, far = 0, tip = 0, side = 0, over = 0, seen = null, way = null, grip = EASE;
   const viewOf = stage => VIEW[stage?.indoor ? stage.school ? 'school' : 'room' : 'out'];
   // The distance follows the fingers' ratio; `grip` keeps it close under them, then relaxes.
   function pinch(ratio) { const {near, high} = viewOf(seen); rig.zoom = Math.max(CLOSEST, Math.min(1, rig.zoom - Math.log(ratio) / Math.log(high[1] / near[1]))); grip = PINCH_EASE; }
-  function reset() { rig.yaw = 0; rig.zoom = 0; grip = EASE; side = over = 0; seen = way = null; }
-  function follow(camera, stage, {x, z, y = 0, talking = false, crowd = null, dt}) {
+  function reset() { rig.yaw = 0; rig.zoom = 0; tip = 0; grip = EASE; side = over = 0; seen = way = null; }
+  function follow(camera, stage, {x, z, y = 0, talking = false, crowd = null, up = false, dt}) {
     const view = viewOf(stage), fresh = seen !== stage, ease = rate => fresh ? 1 : 1 - Math.exp(-rate * dt), {near, high} = view, tilt = near[0] + (high[0] - near[0]) * Math.max(0, rig.zoom), reach = near[1] * (high[1] / near[1]) ** rig.zoom; seen = stage; grip += (EASE - grip) * ease(1.5);
-    const dx = crowd ? crowd.x - x : 0, dz = crowd ? crowd.z - z : 0, gap = Math.hypot(dx, dz), deep = dx * Math.sin(rig.yaw) + dz * Math.cos(rig.yaw), across = dx * Math.cos(rig.yaw) - dz * Math.sin(rig.yaw), pair = talking && gap > .1 && gap < 2.6;
+    const dx = crowd ? crowd.x - x : 0, dz = crowd ? crowd.z - z : 0, gap = Math.hypot(dx, dz), deep = dx * Math.sin(rig.yaw) + dz * Math.cos(rig.yaw), across = dx * Math.cos(rig.yaw) - dz * Math.sin(rig.yaw), pair = talking && !up && gap > .1 && gap < 2.6;
     const wide = Math.max(1, Math.min(1.75, 1.3 / camera.aspect)), {box} = stage, pad = 3.4 * Math.min(1, camera.aspect), hold = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
-    want.set(pair ? x + dx / 2 : x, (stage.indoor ? 1.4 : 1.55) - (talking ? .45 : 0) + y * .25, pair ? z + dz / 2 : z); if (stage.indoor) { want.x = hold(want.x, box.left + pad, box.right - pad); want.z = hold(want.z, box.back + 2.3, box.front - 2.2); }
-    way = stage.solid && !pair ? findView(stage.solid, {x, z}, want, rig.yaw, tilt, reach * wide, way) : null;
+    want.set(pair ? x + dx / 2 : x, (stage.indoor ? 1.4 : 1.55) - (talking ? .45 : 0) + y * .25 + tip * 3.3, pair ? z + dz / 2 : z); if (stage.indoor) { want.x = hold(want.x, box.left + pad, box.right - pad); want.z = hold(want.z, box.back + 2.3, box.front - 2.2); }
+    tip += (Number(up) - tip) * ease(2); way = stage.solid && !pair && !up ? findView(stage.solid, {x, z}, want, rig.yaw, tilt, reach * wide, way) : null;
     // In conversation, step to the side that slides the two heads apart, never together.
     side += ((pair ? chatTurn(across, deep) * (across * deep > 0 ? -1 : 1) * (stage.indoor ? .7 : 1) : way?.turn ?? 0) - side) * ease(pair ? 3.5 : 2.6);
     over += (Number(!pair && deep > .1 && deep < 3.2 && Math.abs(across) < .75) - over) * ease(4);
-    if (fresh) aim.copy(want); else aim.lerp(want, ease(5.5)); pitch += ((way?.tilt ?? tilt) - pitch) * ease(grip); far += (reach * wide * (talking ? .84 : 1) * (way?.near ?? 1) - far) * ease(grip);
+    if (fresh) aim.copy(want); else aim.lerp(want, ease(5.5)); pitch += ((way?.tilt ?? tilt) - pitch) * ease(grip); far += (reach * wide * (talking ? .84 : 1) * (way?.near ?? 1) * (1 + .95 * tip) - far) * ease(grip);
     if (camera.fov !== view.fov) { camera.fov = view.fov; camera.updateProjectionMatrix(); }
-    const lean = Math.min(1.25, pitch + over * .42), turn = rig.yaw + side, flat = far * Math.cos(lean); camera.position.set(aim.x + Math.sin(turn) * flat, aim.y + far * Math.sin(lean), aim.z + Math.cos(turn) * flat);
+    const lean = Math.min(1.25, pitch + over * .42) * (1 - .8 * tip), turn = rig.yaw + side, flat = far * Math.cos(lean); camera.position.set(aim.x + Math.sin(turn) * flat, aim.y + far * Math.sin(lean), aim.z + Math.cos(turn) * flat);
     if (stage.floor) camera.position.y = Math.max(camera.position.y, stage.floor(camera.position.x, camera.position.z) + .6); camera.lookAt(aim); return far;
   }
   return rig;

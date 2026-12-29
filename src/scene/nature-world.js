@@ -6,6 +6,7 @@
 // Everything solid anchors to a real footprint center. Decorative 3D props are
 // only placed in free ground outside the walkable lanes (or on top of a solid
 // footprint); flat painted detail may sit inside the lanes.
+import {hungDoor} from './waits.js';
 import * as T from 'three';
 import {
   at, soft, ball, rod, shadow, sign, rug, canvas, mat, buildRoom, themeFor,
@@ -1710,27 +1711,35 @@ function mountainLodge(scene, fp, seed = 1) {
     soft(scene, 0x8f664a, wx, wy, wz + face * .1, ww, .07, .05, .03, 0, false);
     for (const s of [-1, 1]) soft(scene, 0x9e4f43, wx + s * (ww / 2 + .19), wy, wz + face * .06, .22, wh + .12, .09, .04, 0, false);
   };
-  win(x - .55, 1.62, front + .9, 1.2, 1.1, 1);
-  win(x - 2.3, 1.62, front + .8, .95, .95, 1);
+  // The door stands between the first two.
+  win(x + .45, 1.62, front + .9, 1.2, 1.1, 1);
+  win(x - 3.6, 1.62, front + .8, .95, .95, 1);
   win(x + 2.7, 1.62, front + .8, .95, .95, 1);
-  flowerBox(scene, x - 2.3, front + 1.05, 1.15, .34, seed + 2);
+  flowerBox(scene, x - 3.6, front + 1.05, 1.15, .34, seed + 2);
   flowerBox(scene, x + 2.7, front + 1.05, 1.15, .34, seed + 3);
   // Door aligned with the south face and the lodge-door interactable x.
   const doorX = 8.4;
   const dx = clamp(doorX, x - w / 2 + 1.0, x + w / 2 - 1.0);
-  mark(scene, 'lodge-door', dx, 2.4, front + .2); soft(scene, 0x8f6a50, dx, 1.32, front + .02, 1.15, 1.9, .16, .07, 0, false);
-  soft(scene, 0x97705a, dx, 1.28, front + .09, .94, 1.72, .12, .06, 0, false);
-  soft(scene, 0xffe6b2, dx, 1.55, front + .155, .35, .45, .05, .04, 0, false);
-  ball(scene, 0xf3c965, dx + .32, 1.22, front + .17, .07, .07, .05, false);
-  soft(scene, 0xbcae9e, dx, .14, front + .45, 1.5, .22, .8, .08, 0, false);
-  soft(scene, 0xfff1d2, dx, 2.42, front + .17, 1.8, .35, .08, .04, 0, false);
+  // Its porch comes out as far as the windows do, or they would hide it.
+  const step = front + .84;
+  mark(scene, 'lodge-door', dx, 2.4, step + .1); soft(scene, 0x8f6a50, dx, 1.32, front + .4, 1.2, 1.94, .84, .07, 0, false);
+  // Behind the door it is all firelight, with the hearth at the back.
+  soft(scene, 0xb06f3c, dx, 1.28, step, .94, 1.72, .06, .05, 0, false);
+  soft(scene, 0xffd08a, dx, 1.5, step + .02, .66, 1.1, .05, .04, 0, false); soft(scene, 0xc9443f, dx, .62, step + .02, .5, .22, .05, .04, 0, false);
+  soft(scene, 0x8a5a3e, dx, 1.24, step + .04, .46, .56, .05, .05, 0, false); soft(scene, 0x4a2c22, dx, 1.18, step + .06, .32, .4, .05, .05, 0, false);
+  ball(scene, 0xf28a3c, dx, 1.1, step + .09, .11, .15, .03, false); ball(scene, 0xffd75e, dx, 1.06, step + .11, .06, .09, .03, false);
+  const leaf = hungDoor(scene, 'lodge_open', dx - .47, step + .18);
+  soft(leaf, 0x97705a, .47, 1.28, 0, .94, 1.72, .1, .05, 0, false);
+  soft(leaf, 0xffe6b2, .47, 1.55, .05, .35, .45, .05, .04, 0, false);
+  for (const z of [-.08, .08]) ball(leaf, 0xf3c965, .79, 1.22, z, .07, .07, .05, false);
+  soft(scene, 0xbcae9e, dx, .14, step + .4, 1.5, .22, .8, .08, 0, false);
+  soft(scene, 0xfff1d2, dx, 2.42, step, 1.8, .35, .08, .04, 0, false);
   postedSign(scene, 'Mountain Lodge', dx, 2.76, front + 2.1, 0, {w: 2.6, h: .58, bg: '#8c6d5a', ink: '#fff1d2', paper: '#fff1d2', post: true, cast: false});
   // Balcony along the upper front with railing and flower tins.
   soft(scene, 0xa17651, x, 2.68, front + .55, w * .84, .14, 1.05, .07, 0, false);
   for (let i = 0; i < 9; i++) rod(scene, 0x8f6a50, x - w * .41 + i * (w * .82 / 8), 2.96, front + 1.02, .04, .62, .05, false);
   soft(scene, 0x8f6a50, x, 3.28, front + 1.02, w * .84, .09, .1, .04, 0, false);
   for (const s of [-1, 1]) rod(scene, 0x8f6a50, x + s * w * .41, 2.8, front + .55, .09, 1.45, .11);
-  flowerBox(scene, x - 1.9, front + .95, 1.5, .36, seed + 6);
   flowerBox(scene, x + 1.9, front + .95, 1.5, .36, seed + 7);
   // Firewood stack, lantern and warm light pool by the door.
   for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) rod(scene, 0x9a7658, x + w / 2 + .55, .22 + k * .24, front - .5 + j * .27, .12, .72, .13, false, {rz: Math.PI / 2});

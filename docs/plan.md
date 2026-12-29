@@ -21382,3 +21382,13 @@ Follow-up pass, after review of the sheets:
   drawn. It now lets the game draw first.
 - Not done: nothing was tried on a phone.
 - Evidence: `arrivals.test.ts`, `arrivals.spec.ts`, `art/review/arrive-*.jpg`.
+
+## Milestone 698: Come In **Status:** ✅ Completed (2026-12-29)
+- Last of the moments the story describes and the screen never showed.
+- The lodge door and the art room door swing open as their owners say to come in, and the camera
+  looks. Behind them are a hearth and an easel with drawings. They used to stay shut for good.
+- The lodge had never shown a door: its windows float before the wall and hid it. The windows
+  moved aside, the door has a small porch, and a flower box left the threshold.
+- `art_open` is now set just before Ms. Rowan's "Come in" line, not just after it.
+- Not done: the rooms behind are shallow pictures. Nothing was tried on a phone.
+- Evidence: `doors-open.spec.ts`, `art/review/doors-*.jpg`.

@@ -35,6 +35,8 @@ export type CameraRig = {
     x: number; z: number; y?: number; talking?: boolean; dt: number; crowd?: Ground | null;
     /** Tips back to take in something tall. */
     up?: boolean;
+    /** Looks at something this many metres off the ground. */
+    rise?: number;
   }) => number;
 };
 export const SUPPORTED: ReadonlySet<string>;

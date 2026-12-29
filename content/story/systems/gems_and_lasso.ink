@@ -39,7 +39,7 @@ Something bright aqua glitters out in the rocky tide pool surf! # speaker: Fae
 {not pup_with_me: The waves are way too deep to wade out there on my own. # speaker: Fae}
 {not pup_with_me: -> DONE}
 + [Fetch it, boy!]
-    Splash! Pond Pup bounds into the sparkling tide pool and paddles straight out! # speaker: Fae
+    Splash! Pond Pup bounds into the sparkling tide pool and paddles straight out! # speaker: Fae # errand: bay-gem
     ~ gem_bay = true
     He trots back onto the sand carrying the Aqua Star Gem, with five sunny coins tucked beside it! # speaker: Fae # sound: chime-blue # gift: coins 5
     Good boy, Pond Pup! # speaker: Fae
@@ -56,7 +56,7 @@ A cozy little burrow tucks under the cliffside rocks, and a sunny yellow sparkle
 {not bunny_with_me: The burrow is way too tiny for my hand, just the right size for a clever bunny! # speaker: Fae}
 {not bunny_with_me: -> DONE}
 + [Hop in, Ribbon Bunny!]
-    Ribbon Bunny twitches her nose, zips straight down the rocky burrow, and pops back out! # speaker: Fae
+    Ribbon Bunny twitches her nose, zips straight down the rocky burrow, and pops back out! # speaker: Fae # errand: trail-gem
     ~ gem_trail = true
     She rolls the gleaming Citrine Star Gem right to Fae's boots, along with five shiny coins! # speaker: Fae # sound: chime-yellow # gift: coins 5
     Way to go, Ribbon Bunny! # speaker: Fae
@@ -100,7 +100,7 @@ High up in a mossy tree hollow on the east edge of the clearing, a warm golden g
 {not squirrel_with_me: That mossy hollow is way up in the branches, too high to climb. # speaker: Fae}
 {not squirrel_with_me: -> DONE}
 + [Climb up, buddy!]
-    Chitter-chitter! Acorn Squirrel zips up the mossy bark and peeks into the hollow! # speaker: Fae
+    Chitter-chitter! Acorn Squirrel zips up the mossy bark and peeks into the hollow! # speaker: Fae # errand: woods-gem
     ~ gem_woods = true
     He scampers back down with the glowing Amber Star Gem and five shiny coins! # speaker: Fae # sound: chime-yellow # gift: coins 5
     Awesome climb, buddy! # speaker: Fae
@@ -117,7 +117,7 @@ Tucked beside the meadow boulders is a clover-fringed burrow with a bright green
 {not bunny_with_me: It's way too narrow for me to reach in, but a nimble little bunny could hop right through! # speaker: Fae}
 {not bunny_with_me: -> DONE}
 + [Hop in, Ribbon Bunny!]
-    Ribbon Bunny gives a cheerful hop and wiggles straight down the clover burrow! # speaker: Fae
+    Ribbon Bunny gives a cheerful hop and wiggles straight down the clover burrow! # speaker: Fae # errand: hills-gem
     ~ gem_hills = true
     She pops right back out with the sparkling Clover Star Gem and five shiny coins! # speaker: Fae # sound: chime-green # gift: coins 5
     Best bunny explorer ever! # speaker: Fae
@@ -132,7 +132,7 @@ Soft four-leaf clovers sway beside the meadow boulder burrow. # speaker: Fae
 {lookout_cache_found: The lookout is quiet and sunny. The Acorn Squirrel has already found the little cache. # speaker: Fae}
 {not squirrel_with_me: The lookout is quiet and sunny. A few wildflowers nod in the breeze. # speaker: Fae}
 {not squirrel_with_me: -> DONE}
-The Acorn Squirrel scampers behind a stone and returns with a tiny tin. # speaker: Fae
+The Acorn Squirrel scampers behind a stone and returns with a tiny tin. # speaker: Fae # errand: lookout-cache
 ~ lookout_cache_found = true
 The lookout cache has two sweet treats! # speaker: Fae # gift: snack 2
 -> DONE

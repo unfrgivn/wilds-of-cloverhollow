@@ -42,7 +42,7 @@ High up the big oak, there's a dark knothole. Something rattles inside it when t
 {not squirrel_with_me and has_lasso: My lasso can't get inside a hole, either. # speaker: Fae}
 {not squirrel_with_me: -> DONE}
 + [Up you go!]
-    Chitter! The Acorn Squirrel zips up the trunk and pops into the knothole. # speaker: Fae
+    Chitter! The Acorn Squirrel zips up the trunk and pops into the knothole. # speaker: Fae # errand: knothole
     ~ acorn_found = true
     He scampers back down with a golden acorn, and a whole pile of hazelnuts! # speaker: Fae # gift: snack 3
     A golden acorn! It shines like a little sun. # speaker: Fae

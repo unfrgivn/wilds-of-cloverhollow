@@ -144,11 +144,11 @@ export function createCameraRig() {
   // The distance follows the fingers' ratio; `grip` keeps it close under them, then relaxes.
   function pinch(ratio) { const {near, high} = viewOf(seen); rig.zoom = Math.max(CLOSEST, Math.min(1, rig.zoom - Math.log(ratio) / Math.log(high[1] / near[1]))); grip = PINCH_EASE; }
   function reset() { rig.yaw = 0; rig.zoom = 0; tip = 0; grip = EASE; side = over = 0; seen = way = null; }
-  function follow(camera, stage, {x, z, y = 0, talking = false, crowd = null, up = false, dt}) {
+  function follow(camera, stage, {x, z, y = 0, talking = false, crowd = null, up = false, rise = 0, dt}) {
     const view = viewOf(stage), fresh = seen !== stage, ease = rate => fresh ? 1 : 1 - Math.exp(-rate * dt), {near, high} = view, tilt = near[0] + (high[0] - near[0]) * Math.max(0, rig.zoom), reach = near[1] * (high[1] / near[1]) ** rig.zoom; seen = stage; grip += (EASE - grip) * ease(1.5);
     const dx = crowd ? crowd.x - x : 0, dz = crowd ? crowd.z - z : 0, gap = Math.hypot(dx, dz), deep = dx * Math.sin(rig.yaw) + dz * Math.cos(rig.yaw), across = dx * Math.cos(rig.yaw) - dz * Math.sin(rig.yaw), pair = talking && !up && gap > .1 && gap < 2.6;
     const wide = Math.max(1, Math.min(1.75, 1.3 / camera.aspect)), {box} = stage, pad = 3.4 * Math.min(1, camera.aspect), hold = (v, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
-    want.set(pair ? x + dx / 2 : x, (stage.indoor ? 1.4 : 1.55) - (talking ? .45 : 0) + y * .25 + tip * 3.3, pair ? z + dz / 2 : z); if (stage.indoor) { want.x = hold(want.x, box.left + pad, box.right - pad); want.z = hold(want.z, box.back + 2.3, box.front - 2.2); }
+    want.set(pair ? x + dx / 2 : x, (stage.indoor ? 1.4 : 1.55) - (talking ? .45 : 0) + y * .25 + tip * 3.3 + rise, pair ? z + dz / 2 : z); if (stage.indoor) { want.x = hold(want.x, box.left + pad, box.right - pad); want.z = hold(want.z, box.back + 2.3, box.front - 2.2); }
     tip += (Number(up) - tip) * ease(2); way = stage.solid && !pair && !up ? findView(stage.solid, {x, z}, want, rig.yaw, tilt, reach * wide, way) : null;
     // In conversation, step to the side that slides the two heads apart, never together.
     side += ((pair ? chatTurn(across, deep) * (across * deep > 0 ? -1 : 1) * (stage.indoor ? .7 : 1) : way?.turn ?? 0) - side) * ease(pair ? 3.5 : 2.6);

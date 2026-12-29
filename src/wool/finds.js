@@ -115,6 +115,11 @@ const CAUGHT = {
   gym: [{id: 'hoop', gone: 'found_clipboard', on: 'hoop', by: [.18, .1, .12], make: b => { b.within({turn: [-.25, .1, .35]}, () => { b.add(pillow(.52, .7, .06, .04, .01), {color: 0xb9794a, ...SHORT}); b.add(pillow(.42, .54, .03, .02), {color: CREAM, at: [0, -.05, .05]}); b.add(pillow(.24, .1, .08, .03), {color: 0x8fa0ac, at: [0, .31, .05]}); for (const y of [.08, -.04, -.16]) b.add(yarn([[-.14, y, .08], [.13, y, .08]], .014, {ply: 0}), {color: 0x7a6a8a}); }); }}],
 };
 
+// Holes in things that were painted without one, by the mark they belong to and how far off it.
+const HOLES = {
+  woods: [{on: 'knothole', by: [.06, -.3, 0], make: b => { b.add(ball(.13, .19, .1, 18), {color: 0x2f1d1a}); b.add(yarn(ringPoints(1, [0, 0, 0]).map(([x, , z]) => [x * .14, z * .2, .05]), .045, {closed: true}), {color: 0xb9794a, kind: 'yarn', ...FUZZ}); }}],
+};
+
 // Sews an area's missing things beside the spot Fae stands on, or a step behind it
 // if they are tall enough to show over her head, and tells `marks` where they are. Returns what changes with the story.
 export function placeFinds(scene, area, onStage, marks) {
@@ -125,6 +130,10 @@ export function placeFinds(scene, area, onStage, marks) {
     const px = x + (find.side ?? (tall ? 0 : 1.05)), z = near - (tall ? .75 : .3), y = scene.userData.land?.height?.(px, z) ?? 0; group.position.set(px, y, z); scene.add(group); fixed.mesh(group);
     if (find.gone) { const held = new T.Group(); held.userData.moves = true; group.add(held); taken.mesh(held); loose.push({gone: find.gone, held}); marks.set(`rope:${id}`, middle(held)); }
     marks.set(id, {x: px, y: y + top, z});
+  }
+  for (const {on, by, make} of HOLES[area.id] ?? []) {
+    const from = marks.get(on); if (!from) throw new Error(`${area.id}/${on}: no mark for its hole`);
+    const b = new Batch(), group = new T.Group(); make(b); group.position.set(from.x + by[0], from.y + by[1], from.z + by[2]); scene.add(group); b.mesh(group);
   }
   for (const {id, gone, on, at, by, bobs, make} of CAUGHT[area.id] ?? []) {
     const from = at ? {...onStage(area, ...at), y: 0} : marks.get(on); if (!from) throw new Error(`${area.id}/${id}: nothing to hang from`);

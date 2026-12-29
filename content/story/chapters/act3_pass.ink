@@ -137,7 +137,7 @@ One sip, and I didn't want ANYONE in my lodge. I'm so sorry about the snowballs,
 Biscuit came home all by himself, calm as can be. Somebody must have been kind to him. # speaker: Mrs. Flurry
 That was us! # speaker: Fae
 ~ lodge_open = true
-Then come in, come in, all of you! Warm up by the fire. # speaker: Mrs. Flurry
+Then come in, come in, all of you! Warm up by the fire. # speaker: Mrs. Flurry # look: 1205, 535
 -> DONE
 = again
 Mrs. Flurry sweeps the snow off her porch. "The fire's lit, dears. Come in and warm up!" # speaker: Mrs. Flurry

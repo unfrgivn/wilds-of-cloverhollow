@@ -346,8 +346,8 @@ Lunch today is tacos. That is all. # speaker: Mr. Bell
 Thank goodness! My head feels clear, and my paintbrush feels like mine again. # speaker: Ms. Rowan
 The kid in the purple hood left me one sip of fizzy purple soda. It made me fizzy too! # speaker: Ms. Rowan
 And they borrowed every purple marker in my box. I hope they bring them back. # speaker: Ms. Rowan
-Come in, Fae. The art room is open! # speaker: Ms. Rowan
 ~ art_open = true
+Come in, Fae. The art room is open! # speaker: Ms. Rowan # look: 850, 415
 {
 - calmed("taco-chef") and calmed("custodian") and calmed("mill-keeper"):
     ~ bay_road_open = true

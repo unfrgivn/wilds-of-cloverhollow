@@ -1,6 +1,7 @@
 // Cozy 3D interiors for the Cloverhollow town buildings. Geometry follows the
 // authored floor polygon and prop footprints from scene-kit; walls and door gaps
 // come from buildRoom so the cutaway never invents side walls.
+import {waits} from './waits.js';
 import * as T from 'three';
 import {part, stand} from './clay.js';
 import {bouquet, gelatoPan, sundae, windowSeat} from './treats.js';
@@ -1564,16 +1565,6 @@ function arcadeRoom(ctx) {
 // ---------------------------------------------------------------------------
 // Clubhouse
 // ---------------------------------------------------------------------------
-// A part of the room that waits for the story variable `when`. `show(group, u)` sets it
-// anywhere from 0 (not yet) to 1 (done) over `long` seconds.
-function waits(scene, when, x, y, z, ry, long, show) {
-  const group = new T.Group(); let u = 0;
-  group.position.set(x, y, z); group.rotation.y = ry; scene.add(group); show(group, 0);
-  Object.assign(group.userData, {live: true, moves: true, waits: {when, turn(on, dt) {
-    u = on ? Math.min(1, u + dt / long) : 0; show(group, u); return on && u < 1;
-  }}});
-  return group;
-}
 const appears = (group, u) => { group.visible = u > 0; };
 /** Springs up out of the ground, a little past its height and back. */
 const sprouts = (group, u) => {

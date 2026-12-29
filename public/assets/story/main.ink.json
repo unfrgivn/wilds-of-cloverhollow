@@ -14977,11 +14977,6 @@
         "^speaker: Ms. Rowan",
         "/#",
         "\n",
-        "^Come in, Fae. The art room is open! ",
-        "#",
-        "^speaker: Ms. Rowan",
-        "/#",
-        "\n",
         "ev",
         true,
         "/ev",
@@ -14989,6 +14984,14 @@
           "VAR=": "art_open",
           "re": true
         },
+        "^Come in, Fae. The art room is open! ",
+        "#",
+        "^speaker: Ms. Rowan ",
+        "/#",
+        "#",
+        "^look: 850, 415",
+        "/#",
+        "\n",
         [
           "ev",
           "str",
@@ -15049,7 +15052,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.36"
+                "->": ".^.^.^.39"
               },
               null
             ]
@@ -15093,7 +15096,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.36"
+                "->": ".^.^.^.39"
               },
               null
             ]
@@ -15137,7 +15140,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.36"
+                "->": ".^.^.^.39"
               },
               null
             ]
@@ -15170,7 +15173,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.36"
+                "->": ".^.^.^.39"
               },
               null
             ]
@@ -24449,7 +24452,10 @@
         },
         "^Then come in, come in, all of you! Warm up by the fire. ",
         "#",
-        "^speaker: Mrs. Flurry",
+        "^speaker: Mrs. Flurry ",
+        "/#",
+        "#",
+        "^look: 1205, 535",
         "/#",
         "\n",
         "done",

@@ -43,6 +43,7 @@ export type AreaScene = {
   /** The crown of a tall tree is worth tipping the head back for. */
   lookUp: () => boolean;
   journeys: Journeys["info"]; errand: Errands["info"]; dig: Dig["info"];
+  turned: () => { when: string; moving: boolean }[];
   errandAt: Errands["watching"];
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
@@ -88,6 +89,8 @@ export function createAreaScene(
     watching: () => watched ?? journeys.watching(), errandAt: errands.watching,
     journeys: journeys.info, errand: errands.info,
     dig: () => dig?.info() ?? null,
+    turned: () => [...turned].filter(([, on]) => on)
+      .map(([part]) => ({ when: part.when, moving: turning.has(part) })),
     lookUp: () => waking?.watched() === true,
     bursts: createBurstPool(parent, onStage), delights: createDelights(parent, area.id, onStage),
     update: (frame) => {

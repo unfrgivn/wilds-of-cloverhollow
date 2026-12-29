@@ -2,6 +2,7 @@
 // east hall, gym, music room and art room. Every floor, wall, door gap, prop
 // footprint and NPC point comes from the shipped area data via scene-kit, so
 // the soft diorama lines up with the real core collision and walkable paths.
+import {hungDoor} from './waits.js';
 import * as T from 'three';
 import {part, stand} from './clay.js';
 import {pouf} from './treats.js';
@@ -1578,15 +1579,20 @@ function buildEastHall(scene, area, ctx) {
   const artCut = cutFor(e4, doors, 'art-door');
   if (artCut) mountSign(scene, e4, artCut.center, 3.07, 'ART ROOM', {w: 2.45, h: .46, bg: '#c97759', paper: '#fff4e4', ink: '#5c3526', inset: .26});
 
-  // The art room door, shut, with its paint palette.
+  // The art room door with its paint palette, and the bright room behind it.
   {
     const look = area.interactables.find(item => item.id === 'art-room').point, spot = at(look.x, look.y);
     const r = wallRig(scene, e4, (spot.x - e4.a.x) * e4.ux + (spot.z - e4.a.z) * e4.uz, .07, 0);
     r.box(C.oakDark, 0, 1.22, .03, 1.62, 2.44, .08, .04, false);
-    r.box(0xc97759, 0, 1.17, .09, 1.36, 2.3, .06, .03, false);
-    r.box(C.paper, 0, 1.55, .13, .66, .66, .03, .03, false);
-    r.panel(iconTex('palette'), 0, 1.55, .155, .6, .6, {cast: false});
-    r.ball(C.brass, .5, 1.02, .15, .07, .07, .06, false);
+    r.box(0xb98a5c, 0, 1.17, .06, 1.36, 2.3, .05, .03, false); r.box(0xffe9bd, 0, 1.42, .08, 1.06, 1.62, .03, .02, false);
+    for (const [x, y, color] of [[-.33, 1.72, 0x6fc3d7], [.02, 1.86, 0xe482a8], [.35, 1.68, 0x8ecb7a]]) { r.box(C.paper, x, y, .1, .28, .34, .02, .01, false); r.ball(color, x, y, .115, .09, .1, .02, false); }
+    r.box(0xa8714a, 0, 1.0, .11, .5, .62, .03, .02, false); r.box(C.paper, 0, 1.03, .125, .4, .46, .02, .01, false); r.ball(0xf6bd63, -.06, 1.08, .14, .08, .08, .02, false); r.ball(0x7fb4b8, .07, .96, .14, .09, .06, .02, false);
+    for (const x of [-.2, .2]) r.box(0xa8714a, x, .52, .11, .06, .4, .03, .02, false);
+    const leaf = rig(hungDoor(r.group, 'art_open', -.68, .18), 0, 0);
+    leaf.box(0xc97759, .68, 1.17, 0, 1.36, 2.3, .06, .03, false);
+    leaf.box(C.paper, .68, 1.55, .04, .66, .66, .03, .03, false);
+    leaf.panel(iconTex('palette'), .68, 1.55, .065, .6, .6, {cast: false});
+    for (const z of [-.06, .06]) leaf.ball(C.brass, 1.18, 1.02, z, .07, .07, .06, false);
     mark(r.group, 'art-room', 0, 1.95, .16);
   }
 
@@ -1744,8 +1750,8 @@ function buildEastHall(scene, area, ctx) {
   // -- Floor: long woven runner, round rug near lockers. --
   runnerRug(scene, -5.2, .15, 18.0, 3.3, -.11, [0x6f9aa0, 0xf5e6c8, 0xe9b0a1, 0xf2d38b, 0xb6c8de], 'diamond', .022);
   ovalRug(scene, 8.3, .7, 3.2, 2.15, [0xe7cfae, 0xaecfc9, 0xf6ead0, 0xeab4a4, 0xf4d991, 0xb6c7de], 'braid', .022);
-  // -- Plants and warm pendants along the corridor. --
-  const pf = edgePoint(e3, 4.9, .38);
+  // -- Plants, clear of the art room door's swing, and warm pendants along the corridor. --
+  const pf = edgePoint(e3, 3.2, .38);
   pottedPlant(scene, pf.x, pf.z, {s: .78, pot: C.mint, blooms: [C.butter, C.coral]});
   const pw = edgePoint(e4, 5.9, .42);
   pottedPlant(scene, pw.x, pw.z, {s: .7, pot: C.coral});

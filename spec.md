@@ -241,6 +241,10 @@ says so (`src/motion/swoop.ts`, `FLIERS` in `actors.ts`). At the X on the beach,
 once Fae owns the map, `# errand: palms` has her dig with a spade until `treasure_found`; then the
 chest comes up and opens, and the sand closes over it after the talk (`src/view3d/dig.ts`).
 
+**Locked doors are seen opening.** The lodge's and the art room's doors hang on `hungDoor`
+(`src/scene/waits.js`) and swing out when `lodge_open` or `art_open` comes true, with the camera
+on them (`# look`). A loaded save finds them open.
+
 **The finale is shown before it is told.** `milo-hood-drop` sets `milo_revealed`, Milo lowers his own
 hood (`src/motion/hood.ts`), and only then does `milo_tells` begin. Its `propState` steps hold the
 scribbles until "Look up!", when they come off nearest first (`src/motion/wash.ts`) and the Ancient

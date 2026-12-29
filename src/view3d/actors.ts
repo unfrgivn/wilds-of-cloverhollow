@@ -19,10 +19,11 @@ import { companionOf } from "./companions";
 import type { PlaygroundActorOverride } from "../motion/playground";
 import { poseOf } from "./pose";
 import type { SwingSpot } from "../motion/branch-swing";
+import type { Holding } from "./errands";
 
 type Spot = {
   point: Point; facing: Direction; lift?: number; tilt?: number; jump?: ActorFrame["jump"];
-  toss?: { x: number; z: number };
+  toss?: { x: number; z: number; left?: boolean };
   /** Carried, not walking: no stride, and no turning the way they go. */
   carried?: boolean;
 };
@@ -30,6 +31,10 @@ type Spot = {
 /** How far apart friends stand indoors, in metres. */
 const ELBOW_ROOM = 0.95;
 
+/** Turned to the reader, with something held up in one hand. */
+const heldUp = ({ up, left }: Holding): Pick<Spot, "facing" | "toss"> => ({
+  facing: "down", ...(up === 0 ? {} : { toss: { x: -2.6 * up, z: 0.28 + 0.62 * up, left } }),
+});
 /** On the rope she faces the reader, one hand up. */
 const aloft = (at: SwingSpot, seated: Direction | undefined): Spot => ({
   point: at, facing: seated ?? "down", lift: at.lift * PLAZA_SCALE, tilt: at.lean, carried: true,
@@ -119,6 +124,18 @@ export function createActorLayer(
     };
   };
 
+  /** Away on an errand a moment ago. */
+  const busy = new Set<string>();
+  // They step aside for an animal friend at work, and back again afterwards.
+  const stood = new Map<string, Ground>();
+  const giveWay = (id: string, at: Ground, frame: ActorFrame): Ground => {
+    const goal = frame.makeRoom(id, at); const was = stood.get(id) ?? { x: 0, z: 0 };
+    const ease = 1 - Math.exp(-frame.dt * 6);
+    const now = { x: was.x + (goal.x - at.x - was.x) * ease,
+      z: was.z + (goal.z - at.z - was.z) * ease };
+    stood.set(id, now); return { x: at.x + now.x, z: at.z + now.z };
+  };
+
   const drawParty = (frame: ActorFrame): ActorInfo["party"] => {
     const { state, previous, alpha, rides, reducedMotion } = frame;
     for (const [id, who] of party) who.root.visible = state.party.some((m) => m.id === id);
@@ -131,6 +148,15 @@ export function createActorLayer(
       const last = previous?.party[index];
       const stood = last?.id === member.id ? interpolatePoint(last, member, alpha) : member;
       const walked = { x: stood.x + frame.step.x, y: stood.y + frame.step.y };
+      const { errand } = frame;
+      if (errand?.id === member.id) {
+        const { root } = who; const { heading } = errand; who.pos.set(errand.x, errand.y, errand.z);
+        who.draw(heading.x * 0.05, heading.z * 0.05, frame.seconds, frame.dt);
+        root.rotation.x = errand.pitch; root.scale.setScalar(errand.size);
+        root.visible = !errand.hidden; busy.add(member.id);
+        return { id: member.id, x: errand.x, z: errand.z };
+      }
+      if (busy.delete(member.id)) { who.root.rotation.x = 0; who.root.scale.setScalar(1); }
       const flying = frame.swing?.party.get(member.id);
       if (flying !== undefined) {
         move(who, aloft(flying, frame.swing?.seated), frame, fresh); placed.push(who);
@@ -146,7 +172,8 @@ export function createActorLayer(
       // Cutscenes and rides place people exactly; otherwise nobody stands inside anybody.
       const directed = !indoor || state.cutscene !== null || ride !== undefined;
       move(who, posed(`party:${index}`, byId, state, reducedMotion), frame, fresh,
-        directed ? undefined : (at) => makeRoom(member.id, at, placed, frame.dt, fresh));
+        directed ? (at) => giveWay(member.id, at, frame)
+          : (at) => makeRoom(member.id, at, placed, frame.dt, fresh));
       placed.push(who);
       return { id: member.id, x: who.pos.x, z: who.pos.z };
     });
@@ -240,7 +267,7 @@ export function createActorLayer(
 
   return {
     info: () => info,
-    hand: (out) => fae.hand?.(out) ?? out.copy(fae.pos),
+    hand: (out, left) => fae.hand?.(out, left) ?? out.copy(fae.pos),
     feet: () => [
       [fae.pos.x, fae.pos.y, fae.pos.z, 0.34],
       ...[...info.party, ...bystanders()].map(({ x, z }): [number, number, number, number] =>
@@ -271,7 +298,9 @@ export function createActorLayer(
       else if (ride === undefined || !mount(fae, ride, frame, !faeSettled)) move(fae, {
         ...spot, jump: frame.jump, ...(frame.seated ? { lift: -9 } : {}),
         ...(roping ? { toss: { x: -1.45, z: 0.5 } } : {}),
-      }, frame, !faeSettled, chatRoom(state, frame.dt, !faeSettled));
+        ...(frame.holding === null ? {} : heldUp(frame.holding)),
+      }, frame, !faeSettled, (at) =>
+        giveWay("fae", chatRoom(state, frame.dt, !faeSettled)(at), frame));
       faeSettled = true;
       const friends = drawParty(frame);
       info = {

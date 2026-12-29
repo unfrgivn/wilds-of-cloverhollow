@@ -1761,6 +1761,8 @@ export type State = {
     rope?: string;
     /** The spot the camera turns to while this line is up. */
     look?: Point;
+    /** The thing an animal friend sets off to while this line is up. */
+    errand?: string;
     play?: { game: ArcadeGameId; price: number };
     shrine?: "encore";
     ending?: true;

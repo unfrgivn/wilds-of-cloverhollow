@@ -22,5 +22,7 @@ interface Window {
     props: () => Record<string, boolean> | null;
     /** Buses, boats and chairs, and how many metres each is from its stop. */
     rides: () => { kind: string; off: number }[];
+    /** The animal friend that is off fetching something. */
+    errand: () => { id: string; way: "out" | "home" } | null;
   };
 }

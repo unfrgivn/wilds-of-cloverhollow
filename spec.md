@@ -228,6 +228,14 @@ holds the wild areas' gaps: `HOLLOWS` (ground that falls away) and `STREAMS` in 
 pixels, mist that thins out, and stones that rise. In caves, rock with floor to the north of
 it stays low, so it never hides whoever walks there.
 
+**Animal friends are seen fetching.** A line tagged `# errand: <interactable>` sends the friend
+named in `src/view3d/errands.ts` off to that thing: Pond Pup dives, Acorn Squirrel climbs or slips
+behind, Ribbon Bunny goes down the burrow (`src/motion/errand.ts`). It waits out of sight until the
+story sets its `gone` variable, then brings the prize (`src/wool/prizes.js`) to Fae, who turns and
+holds it up. If the talk is already over it hurries, and nobody poses. Meanwhile the others step
+aside, and the camera watches the thing, then Fae. Only the picture moves: the simulation, its
+positions and recordings don't. Reduced motion shows none of it.
+
 **The finale is shown before it is told.** `milo-hood-drop` sets `milo_revealed`, Milo lowers his own
 hood (`src/motion/hood.ts`), and only then does `milo_tells` begin. Its `propState` steps hold the
 scribbles until "Look up!", when they come off nearest first (`src/motion/wash.ts`) and the Ancient
@@ -5287,6 +5295,8 @@ trunks keep its two exits.
   and Fae holds it up before it is put away. A loaded save simply finds it gone.
 - A line may carry `# hop: <area>.<spawn>`: like `swing:`, but Fae and her friends skip over
   the area's stepping stones one by one (`HOP_TICKS`, 84), with no fade.
+- A line may carry `# errand: <interactable>`: an animal friend is drawn fetching something from
+  it (`src/view3d/errands.ts`). It changes nothing in the state but `dialogue.errand`.
 - A line may carry `# look: <x>, <y>` (area pixels): while it is up the 3D camera
   turns to that spot and the dialogue card rests along the bottom. (The older
   `# cam:` and `# zoom:` tags are not read by the 3D view.)

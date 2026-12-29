@@ -21357,3 +21357,16 @@ Follow-up pass, after review of the sheets:
   drawn. The scene takes about 12 seconds longer and can still be skipped.
 - Not done: nothing was tried on a phone. The petals are small.
 - Evidence: `finale-motion.test.ts`, `finale.spec.ts`, `art/review/finale-*.jpg`.
+
+## Milestone 696: Fetch! **Status:** ✅ Completed (2026-12-29)
+- Second of the moments the story describes and the screen never showed. Eight times an animal
+  friend dives, climbs or burrows for something, and it used to sit still while the text said so.
+- Pond Pup dives into the park pond, the tide pool and the crystal spring. Ribbon Bunny goes down
+  the trail and hills burrows. Acorn Squirrel climbs the big oak and the mossy stump, and slips
+  behind the lookout's box. Each brings its find to Fae, who turns and holds it up in one hand.
+- The others step aside first, so nobody stands in front of the pool or burrow.
+- The big oak has a knothole now. The story spoke of one, but none was drawn.
+- Assumptions: the coins and snacks that come with a find are told, not drawn. Reading on quickly
+  is allowed: the friend finishes its trip while the next lines play.
+- Not done: nothing was tried on a phone.
+- Evidence: `errand.test.ts`, `errands.spec.ts`, `art/review/fetch-*.jpg`.

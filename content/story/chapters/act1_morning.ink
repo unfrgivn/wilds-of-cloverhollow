@@ -232,7 +232,7 @@ The pond is cool and clear. Something glints at the bottom, out past the middle 
 {not pup_with_me: It's too far to reach, and too cold to wade in. # speaker: Fae}
 {not pup_with_me: -> DONE}
 + [Fetch, boy!]
-    Splash! The Pond Pup paddles out past the rock and dives. # speaker: Fae # cam: 930, 838 # zoom: 1.07
+    Splash! The Pond Pup paddles out past the rock and dives. # speaker: Fae # errand: pond # cam: 930, 838 # zoom: 1.07
     ~ pond_tin = true
     He swims back with an old tin in his mouth. Inside: twelve shiny coins, and a note that says "For whoever finds this!" # speaker: Fae # gift: coins 12
     Good boy! Pond Pups really can swim. # speaker: Fae # pose: cheer

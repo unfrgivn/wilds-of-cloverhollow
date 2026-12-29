@@ -2,6 +2,7 @@ import type { Vector3 } from "three";
 import type { NpcLifeSnapshot, Point, State } from "../core";
 import type { BranchSwing } from "../motion/branch-swing";
 import type { PlaygroundEntityOverrides } from "../motion/playground";
+import type { Holding, OnErrand } from "./errands";
 import type { Ground } from "./step-back";
 
 /** Where everybody was last drawn: people in metres, townsfolk and critters in authored pixels. */
@@ -19,6 +20,12 @@ export type ActorFrame = {
   npcLife: NpcLifeSnapshot | null; rides: PlaygroundEntityOverrides | null;
   /** Everybody carried: over the creek, where `player` already follows Fae, or by a ride. */
   swing: BranchSwing | null;
+  /** An animal friend off fetching something. */
+  errand: OnErrand | null;
+  /** What it brought, in Fae's hand. */
+  holding: Holding | null;
+  /** Keeps the rest of them out of its way. */
+  makeRoom: (id: string, at: Ground) => Ground;
   /** How far everybody is drawn through a door that is closing or opening on them. */
   step: Point;
   hop: { npcId: string; elapsed: number } | null; seated: boolean;
@@ -28,8 +35,8 @@ export type ActorFrame = {
 };
 export type ActorLayer = {
   update: (frame: ActorFrame) => void; info: () => ActorInfo;
-  /** Where Fae's right hand is, for the rope. */
-  hand: (out: Vector3) => Vector3;
+  /** Where one of Fae's hands is: the right one, for the rope, unless `left`. */
+  hand: (out: Vector3, left?: boolean) => Vector3;
   /** Where everybody presses the grass down. */
   feet: () => [number, number, number, number][];
   /** Somebody else's spot stands right between Fae and the lens. */

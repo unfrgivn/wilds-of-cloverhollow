@@ -144,6 +144,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
           },
           props: () => current.active()?.props?.shown() ?? null,
           rides: () => current.active()?.journeys() ?? [],
+          errand: () => current.active()?.errand() ?? null,
         };
       }
       return view;

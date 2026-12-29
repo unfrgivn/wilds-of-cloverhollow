@@ -17,6 +17,7 @@ export const FLUTE_KNOT = "flute";
 // conversation closes; the target carries forward through the lines after it.
 // `swing: <area>.<spawn>` does too, but she swings there on the lasso, and
 // `rope: <interactable>` puts her lasso round that thing for its own line.
+// `errand: <interactable>` sends an animal friend to it.
 // `look: <x>, <y>` turns the camera to that spot for its own line.
 export function dialogueState(
   knot: string,
@@ -32,6 +33,8 @@ export function dialogueState(
     .exec(item.trim())).find((item) => item !== null);
   const rope = result.line?.tags.find((item) => item.startsWith("rope:"))
     ?.slice("rope:".length).trim();
+  const errand = result.line?.tags.find((item) => item.startsWith("errand:"))
+    ?.slice("errand:".length).trim();
   const look = result.line?.tags.map((item) =>
     /^look:\s*(\d+)\s*,\s*(\d+)$/.exec(item.trim())).find((item) => item !== null);
   const play = result.line?.tags.map((item) =>
@@ -75,6 +78,7 @@ export function dialogueState(
     ...(result.line?.sound === undefined ? {} : { sound: result.line.sound }),
     ...(travel === undefined ? {} : { travel }),
     ...(rope === undefined ? {} : { rope }),
+    ...(errand === undefined ? {} : { errand }),
     ...(look === undefined ? {} : { look: { x: Number(look?.[1]), y: Number(look?.[2]) } }),
     ...(playValue === undefined ? {} : { play: playValue }),
     ...(shrine === undefined ? {} : { shrine }),

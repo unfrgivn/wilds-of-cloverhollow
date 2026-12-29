@@ -386,7 +386,7 @@ The crystal spring glows bright turquoise! Something glints way down at the bott
 {not pup_with_me and pup_friend: Bet the Pond Pup would love a splash in here! # speaker: Fae}
 {not pup_with_me: -> DONE}
 + [Splash in, boy!]
-    Splash! The Pond Pup leaps into the sparkling turquoise spring and dives right down! # speaker: Fae
+    Splash! The Pond Pup leaps into the sparkling turquoise spring and dives right down! # speaker: Fae # errand: crystal-spring
     ~ cavern_spring_found = true
     He paddles back grinning with a tucked-away crystal pouch packed with sweet berry snacks! # speaker: Fae # gift: snack 2
     And ten shiny coins clinking inside too! Good boy! # speaker: Fae # gift: coins 10

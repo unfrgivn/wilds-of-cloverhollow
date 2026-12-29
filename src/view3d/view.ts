@@ -118,7 +118,8 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const rides = rideMotion.update(scene.area, previous, state, alpha, dt, reducedMotion);
     scene.update({
       state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
-      swing, step: doorWalk(world, state, alpha, reducedMotion) ?? { x: 0, y: 0 },
+      swing, errand: null, holding: null, makeRoom: (_, at) => at,
+      step: doorWalk(world, state, alpha, reducedMotion) ?? { x: 0, y: 0 },
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
       seated: resting !== null, jump: jump.height(), lens: camera.position,
@@ -131,8 +132,8 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     // A roped post is eased halfway into view, so the loop is seen to land.
     const roped = scene.puzzles?.roped() ?? null;
     const watched = roped ?? scene.watching();
-    const look = state.dialogue?.look;
-    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? look ??
+    const look = state.dialogue?.look; const errand = scene.errandAt();
+    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? look ?? errand?.at ??
       (watched === null
         ? player : { x: (player.x + watched.x) / 2, y: (player.y + watched.y) / 2 });
     const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
@@ -143,6 +144,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const showing = scene.watching() !== null || state.dialogue?.rope !== undefined ||
       look !== undefined;
     const wantedZoom = state.cutscene?.camera?.zoom ?? vista?.zoom ??
+      (errand === null ? undefined : 1.2) ??
       (swing !== null || showing ? 0.62 : undefined) ?? scenicBenchZoom(
       resting?.spot.id ?? null, resting?.elapsed ?? 0, reducedMotion);
     zoom += (wantedZoom - zoom) * blend; setZoom(zoom);
@@ -152,6 +154,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     wool.focus = rig.follow(camera, scene.stage, {
       ...focus, y: jump.height().y, dt, talking: state.dialogue !== null,
       crowd: scene.actors.crowd(), up: scene.lookUp(),
+      rise: errand?.lift ?? 0,
     });
     jump.step(scene.stage.scene, cast.fae, dt, clock);
     host.guide.render(photoMode ? null : state, player, rig.yaw);

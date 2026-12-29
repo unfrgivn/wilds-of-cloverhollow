@@ -1,6 +1,7 @@
 import type { Object3D } from "three";
 import { paintedTree } from "../scene/foliage.js";
 import { bench, lamp, sign } from "../scene/scene-kit.js";
+import { ELDER } from "./waking";
 import { groupAt, part } from "./parts";
 import { crate, crystals } from "./wild-props";
 
@@ -162,7 +163,7 @@ const LANDMARKS: readonly Landmark[] = [
   } },
   { match: /ancient-tree/, big: true, build: (at) => {
     part(at, "taper", "#8a6448", [0, 1.8, 0], [2.4, 3.6, 2.2]);
-    paintedTree(at, 0, 0, 2.2, "pink");
+    paintedTree(at, 0, 0, ELDER, "pink");
     part(at, "ball", "#5c4232", [0, 0.8, 0.95], [0.8, 1.3, 0.4]);
   } },
   { match: /totem/, build: (at, id) => {

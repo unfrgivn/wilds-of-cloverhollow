@@ -254,7 +254,7 @@ test("the Taco Truck belt is played by tapping food and tickets", async ({ page 
 
 test("the journal button steps aside while a minigame is open on touch", async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto("./?touch=1");
+  await page.goto("./?no-render&touch=1");
   await ready(page);
   await reset(page, "new-game");
   await expect(page.locator(".touch-menu")).toBeVisible();

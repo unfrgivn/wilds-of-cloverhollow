@@ -1,7 +1,9 @@
 /* index.html (the 3D game) only: layers between the 3D canvas and the shell's own DOM. */
 .stage-veil,
+.stage-gold,
 .stage-bar { position: fixed; left: 0; right: 0; pointer-events: none; }
 .stage-veil { inset: 0; opacity: 0; background: #3b2a63; }
+.stage-gold { inset: 0; opacity: 0; background: radial-gradient(circle at 50% 40%, #fffbe9, #ffe9ac 55%, #fbcf86); }
 .stage-veil.is-dark { background: #1c1622; }
 /* A sheet of cut paper slides across between places. It is wider than the screen, so its
    slanted red edges only show while it moves. */

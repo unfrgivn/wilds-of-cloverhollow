@@ -72,8 +72,7 @@ function surfaceApron(long, w) {
 }
 
 // Hair is real yarn: strands laid from the crown over a felt cap.
-function hair(b, look) {
-  if (look.hoodUp) { hoodUp(b, look); }
+function hair(b, look, under = false) {
   const {hair: color, cut} = look, light = blend(color ?? 0, 0xffc890, .1), dark = blend(color ?? 0, 0x20101a, .3), R = HEAD;
   if (!color) return;
   const cap = ball(R * 1.045, R * 1.04, R * 1.03, 26), p = cap.attributes.position, long = {bob: -.55, long: -.8, braids: -.1, bun: .05, sidetail: -.1, short: .1, shaggy: -.1, tufts: .05, tousled: .05, curls: -.1, puffs: .05, buns: .05, curltail: -.1}[cut] ?? 0;
@@ -81,7 +80,7 @@ function hair(b, look) {
     const x = p.getX(i) / R, y = p.getY(i) / R, z = p.getZ(i) / R, face = z > .25 && y < .52 - .25 * x * x && Math.abs(x) < .88;
     if (face || y < long - .25) { const k = .8; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
   }
-  b.add(cap, {color: dark});
+  if (!under) b.add(cap, {color: dark});
   const lay = (a, down, flare, thick) => { // one strand, at heading a, reaching `down` head-heights below centre
     const s = Math.sin(a), c = Math.cos(a), k = R * 1.06, pts = [[s * .02, k * .99, c * .02], [s * k * .55, k * .86, c * k * .55], [s * k * .97, k * .28, c * k * .97]];
     if (down < -.1) pts.push([s * k * (1.02 + flare), k * (down * .5), c * k * (1 + flare)], [s * k * (.98 + flare), k * down, c * k * (.94 + flare)], [s * k * (.72 + flare), k * (down - .13), c * k * (.72 + flare)]);
@@ -89,7 +88,7 @@ function hair(b, look) {
     b.add(yarn(pts, thick * between(.88, 1.12), {ply: 3, twist: .55, around: 9, step: .035, taper: .3}), {color: rnd() < .3 ? light : blend(color, light, rnd() * .4), kind: 'yarn', hair: 260, len: .04, wide: .0034});
   };
   if (cut === 'curls') { // loops of boucle, set all over
-    for (let i = 0; i < 64; i++) { const y = 1 - i / 63 * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > .35 && y < .5 || look.hoodUp && z < .3 || look.hat && y > .3) continue; b.add(ball(.075, .07, .075, 9), {color: i % 3 ? color : light, at: [x * R * 1.06, y * R * 1.02, z * R * 1.05], hair: 1100, len: .05, wide: .004}); }
+    for (let i = 0; i < 64; i++) { const y = 1 - i / 63 * 1.2, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4, x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > .35 && y < .5 || look.hoodUp && z < .3 !== under || look.hat && y > .3) continue; b.add(ball(.075, .07, .075, 9), {color: i % 3 ? color : light, at: [x * R * 1.06, y * R * 1.02, z * R * 1.05], hair: 1100, len: .05, wide: .004}); }
     return;
   }
   if (look.hoodUp) { // only the locks that fall out of the hood
@@ -200,6 +199,12 @@ function person(b, look) { // returns the moving parts
   const armR = part(chest, [.21 * w, SHOULDER, 0], b => arm(b, 1, look)), armL = part(chest, [-.21 * w, SHOULDER, 0], b => arm(b, -1, look));
   const neck = part(chest, [0, NECK, 0], b => b.within({at: [0, HEAD * .92, 0]}, () => { head(b, look); hat(b, look); if (look.glasses) glasses(b, look); }));
   const locks = part(neck, [0, HEAD * .92, 0], b => { hair(b, look); if (look.clip) star(b, {at: [HEAD * .74, HEAD * .62, HEAD * .74], turn: [1.15, .75, 0]}, .088); });
+  // A hood that comes down, the curls it hid, and glasses for afterwards.
+  const hood = look.hoodUp ? [
+    part(neck, [0, HEAD * .1, -HEAD * .75], b => b.within({at: [0, HEAD * .82, HEAD * .75]}, () => hoodUp(b, look))),
+    part(neck, [0, HEAD * .92, 0], b => hair(b, look, true)),
+    part(neck, [0, HEAD * .92, 0], b => glasses(b, {...look, glasses: 0x98584a})),
+  ] : null;
   const eyes = part(neck, [0, HEAD * .92 - .01, 0], b => { for (const s of [-1, 1]) { b.add(ball(.042, .055, .024, 12), {color: INK, at: [s * .118, 0, HEAD * .87], kind: 'wood', turn: [0, s * .34, 0]}); b.add(ball(.015, .015, .008, 7), {color: 0xffffff, at: [s * .118 - .008, .018, HEAD * .87 + .017], kind: 'glow'}); } });
   const smile = part(neck, [0, HEAD * .92 - .112, 0], b => b.add(yarn([[-.058, .014, HEAD * .925], [0, -.014, HEAD * .96], [.058, .014, HEAD * .925]], .012, {ply: 0, around: 6}), {color: 0x8a3a38}));
   const mouth = part(neck, [0, HEAD * .92 - .118, HEAD * .925], b => { b.add(ball(.043, .046, .02, 12), {color: 0x7a2a30}); b.add(ball(.026, .016, .02, 8), {color: 0xe97a7a, at: [0, -.02, .006]}); });
@@ -219,7 +224,7 @@ function person(b, look) { // returns the moving parts
   if (look.sit) { legL.rotation.x = legR.rotation.x = -1.45; body.position.y = -.28; }
   root.scale.setScalar(look.tall ?? 1);
     const spell = spellbound(root, neck, [[-.118, HEAD * .92 - .01, HEAD * .97], [.118, HEAD * .92 - .01, HEAD * .97]], 1.5);
-  return {root, body, spell, chest, legL, legR, armL, armR, neck, locks, eyes, smile, mouth, pack, sit: look.sit};
+  return {root, body, spell, chest, legL, legR, armL, armR, neck, locks, eyes, smile, mouth, pack, hood, sit: look.sit};
 }
 // Reaching for places: knees for the legs, aimed and slightly stretchy arms.
 function rider(d, look, size) {
@@ -280,6 +285,13 @@ function rider(d, look, size) {
     },
   };
 }
+// Aims a hand at a spot beside the chest, stretching a little, `much` of the way there.
+const REST = new T.Vector3(), SPOT = new T.Vector3(), AIM = new T.Quaternion();
+function handTo(arm, s, much, x, y, z) {
+  if (much < .001) return;
+  SPOT.set(x, y, z).sub(arm.position); REST.set(s * .018, -.335, .035); const long = clamp(SPOT.length() / REST.length(), .72, 1.65);
+  arm.quaternion.slerp(AIM.setFromUnitVectors(REST.normalize(), SPOT.normalize()), much); arm.scale.y += (long - arm.scale.y) * much;
+}
 export function doll(scene, id, extra) {
   const look = lookOf(id, extra), fae = id === 'fae', d = person(null, look), {root, body} = d; scene.add(root);
   const size = look.tall ?? 1, offset = (id.length * 1.7 + id.charCodeAt(0)) % 6, squash = spring(260, 15), sway = spring(110, 9), nod = spring(90, 8);
@@ -320,8 +332,17 @@ export function doll(scene, id, extra) {
       d.armL.scale.set(1, 1, 1); d.armR.scale.set(1, 1, 1);
       // A throwing arm stretches a little, or a head this size would hide the hand.
       if (pose.toss) { const arm = pose.toss.left ? d.armL : d.armR; arm.scale.set(1.25, 1.55, 1.25); arm.rotation.x = pose.toss.x; arm.rotation.z = pose.toss.left ? -pose.toss.z : pose.toss.z; }
+      const h = pose.hood; if (h && d.hood) {
+        const [cowl, curls, specs] = d.hood, held = h.reach * (1 - h.back * .35);
+        cowl.rotation.x = -1.75 * h.back; cowl.scale.set(1 - .12 * h.back, 1 - .58 * h.back, 1 - .42 * h.back);
+        curls.visible = h.back > .15; curls.scale.setScalar(.82 + .18 * h.back);
+        specs.visible = h.glasses > .02; specs.scale.setScalar(.6 + .4 * h.glasses); specs.position.y = HEAD * .92 - .55 * (1 - h.glasses); specs.position.z = .1 * (1 - h.glasses);
+        const face = h.wipe + h.don; d.armL.rotation.y = d.armR.rotation.y = 0;
+        for (const s of [-1, 1]) handTo(s < 0 ? d.armL : d.armR, s, h.reach, s * (.4 - .04 * h.back), 1.26 - .08 * h.back, .2 - .5 * h.back);
+        handTo(d.armR, 1, face, .08 + .1 * h.don + .07 * Math.sin(t * 11) * h.wipe, 1.22, .4);
+      }
       const trail = nod.to(-.1 * g + vy * .03, dt), swing = sway.to(-turnRate * .035 + .1 * g * s, dt);
-      d.neck.rotation.x = -.1 * g + trail * .5 - .16 * sung + .02 * breath + (pose.look?.[0] ?? 0); d.neck.rotation.y = -.1 * g * s + .14 * Math.sin(t * .43 + offset * 2) * idle + (pose.look?.[1] ?? 0); d.neck.rotation.z = .05 * Math.sin(t * .7 + offset) * idle - swing * .25;
+      d.neck.rotation.x = -.1 * g + trail * .5 - .16 * sung + .02 * breath + (pose.look?.[0] ?? 0) + .22 * (h?.wipe ?? 0); d.neck.rotation.y = -.1 * g * s + .14 * Math.sin(t * .43 + offset * 2) * idle + (pose.look?.[1] ?? 0); d.neck.rotation.z = .05 * Math.sin(t * .7 + offset) * idle - swing * .25;
       d.locks.rotation.z = swing * .4; d.locks.rotation.x = clamp(-trail * .3, -.16, .16); d.locks.scale.y = 1 - q * .4;
       if (d.pack) { d.pack.rotation.x = clamp(trail * .8, -.3, .4) + .05 * g * c; d.pack.rotation.z = swing * .5; d.pack.position.y = .66 - clamp(vy * .01, -.05, .05); }
       const blinkAt = (t * .31 + offset * .37) % 1, shut = blinkAt < .035 || blinkAt > .07 && blinkAt < .085 && fae; d.eyes.scale.y = shut ? .1 : pose.happy ? .45 : 1; d.eyes.position.y = HEAD * .92 - .01;

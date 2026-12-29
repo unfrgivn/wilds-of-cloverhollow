@@ -8,6 +8,7 @@ import type { RestSpot } from "../core/rest";
 import { branchSwing } from "../motion/branch-swing";
 import { computeCutsceneBurstParticles, computeLetterboxHeight } from "../motion/cutscene";
 import { doorWalk } from "../motion/door-walk";
+import { goldLight } from "../motion/dawn";
 import { fadeAlpha } from "../motion/fade";
 import { computeOverworldHealBurst, type HealBurstKind } from "../motion/heal-burst";
 import { NpcLifeController } from "../motion/npc-life";
@@ -72,7 +73,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   let burst: { kind: HealBurstKind; at: Point | null; startTick: number } | null = null;
   let burstCount = 0; let bars = 0; let lastTick = 0; let lastMs = performance.now();
   const butterfly = createButterfly(); let zoom = 1; let clock = 0;
-  let revealAt: number | null = null; let pull = { x: 0, y: 0 };
+  let revealAt: number | null = null; let pull = { x: 0, y: 0 }; let gold = 0;
 
   const jump = createHop(); const rideMotion = createRideMotion();
   const activeRest = (state: State) => {
@@ -150,7 +151,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     wool.feet = scene.actors.feet(); wool.at = focus;
     wool.focus = rig.follow(camera, scene.stage, {
       ...focus, y: jump.height().y, dt, talking: state.dialogue !== null,
-      crowd: scene.actors.crowd(),
+      crowd: scene.actors.crowd(), up: scene.lookUp(),
     });
     jump.step(scene.stage.scene, cast.fae, dt, clock);
     host.guide.render(photoMode ? null : state, player, rig.yaw);
@@ -214,7 +215,8 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       const door = fadeAlpha(state.transition, world.tunables.doorFadeTicks);
       const loading = live?.area.id !== state.area;
       const arriving = titles.paper(now);
-      overlay.cover({ alpha: loading ? 1 : Math.max(door, reveal, arriving), waiting: loading,
+      gold = goldLight(gold, dt, { ending: state.dialogue?.ending === true, away: loading });
+      overlay.cover({ gold, alpha: loading ? 1 : Math.max(door, reveal, arriving), waiting: loading,
         dark: reveal > door || state.transition?.tone === "dark",
         leaving: state.transition?.phase === "in" || arriving > door,
         reducedMotion: isReducedMotionActive() });

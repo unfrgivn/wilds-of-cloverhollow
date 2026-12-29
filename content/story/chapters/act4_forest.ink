@@ -454,8 +454,15 @@ You don't even know who I am! Just leave the \{color:lavender\}BOSS\{/color\} al
     -> DONE
 -> DONE
 
-=== milo_calm ===
-{ milo_revealed: -> again }
+// The forest clears and the tree wakes on screen first.
+=== milo_tree_wakes ===
+High above them, the Ancient Tree bursts into \{color:gold\}\{wave\}golden-pastel watercolor light\{/wave\}\{/color\}! # speaker: Fae # expr: happy # sound: chime-blue # cam: 960, 650 # zoom: 1.06 # pose: party cheer
+-> DONE
+
+=== milo_tells ===
+-> milo_confesses -> DONE
+
+=== milo_confesses ===
 ~ milo_revealed = true
 Milo slowly pulls back the purple hood and wipes his eyes on his sleeve. # speaker: Milo # expr: worried # cam: 1085, 725 # zoom: 1.12 # pose: fae talk
 Fae... it's me. I'm really sorry about all the scribbles and all the fizz. # speaker: Milo # expr: worried
@@ -471,8 +478,11 @@ Mrrrow-purrrr! Maddie trots right over and rubs her soft cheek against Milo's sn
 {jordan_joined: Jordan grins. "You don't have to be the best at everything. Our clubhouse always has room for one more." # speaker: Jordan # expr: happy # pose: jordan cheer}
 \{pause:8\}Milo blinks through a wobbly smile. "Wait... really? Even after all the purple soda?" # speaker: Milo # expr: surprised
 Really. Look up! # speaker: Fae # expr: happy # sound: chime-green # zoom: 1.04 # pose: party cheer
-High above them, the Ancient Tree bursts into \{color:gold\}\{wave\}golden-pastel watercolor light\{/wave\}\{/color\}! # speaker: Fae # expr: happy # sound: chime-blue # cam: 960, 650 # zoom: 1.06 # pose: party cheer
--> DONE
+->->
+
+=== milo_calm ===
+{milo_revealed: -> again}
+-> milo_confesses -> milo_tree_wakes
 = again
 The Ancient Tree is blooming in warm golden light. The whole forest feels like a gentle hug. # speaker: Fae # expr: happy
 // Sticky: the dream save is taken as the ending starts, so Continue comes back
@@ -484,10 +494,10 @@ The Ancient Tree is blooming in warm golden light. The whole forest feels like a
     Not yet. We can stay here a little longer. # speaker: Fae # expr: happy
 -> DONE
 = epilogue_tree_ending
-The Ancient Tree glows brighter and warmer, bathing Cloverhollow in \{color:gold\}\{wave\}golden-pastel light\{/wave\}\{/color\}. # speaker: Fae # expr: surprised # sound: chime-yellow # cam: 960, 650 # zoom: 1.1 # pose: party cheer
-Milo, Sue, Jordan, and Maddie smile through drifting clover petals... # speaker: Fae # expr: happy # pose: party sit
-\{whisper\}...Fae? Sweetie? Time to wake up...\{/whisper\} # speaker: Mom # expr: happy # sound: chime-blue # pose: fae shock
-The golden light wraps around everything, soft and bright as morning sunshine. # speaker: Fae # expr: happy # ending
+The Ancient Tree glows brighter and warmer, bathing Cloverhollow in \{color:gold\}\{wave\}golden-pastel light\{/wave\}\{/color\}. # speaker: Fae # expr: surprised # sound: chime-yellow # look: 980, 620 # zoom: 1.1 # pose: party cheer
+Milo, Sue, Jordan, and Maddie smile through drifting clover petals... # speaker: Fae # look: 980, 620 # expr: happy # pose: party sit
+\{whisper\}...Fae? Sweetie? Time to wake up...\{/whisper\} # speaker: Mom # look: 980, 620 # expr: happy # sound: chime-blue # pose: fae shock
+The golden light wraps around everything, soft and bright as morning sunshine. # speaker: Fae # look: 980, 620 # expr: happy # ending
 -> DONE
 = morning_mom
 {morning_mom > 1: -> morning_mom_again}

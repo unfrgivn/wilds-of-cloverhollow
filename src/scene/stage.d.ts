@@ -33,6 +33,8 @@ export type CameraRig = {
   pinch: (ratio: number) => void;
   follow: (camera: PerspectiveCamera, stage: Stage, focus: {
     x: number; z: number; y?: number; talking?: boolean; dt: number; crowd?: Ground | null;
+    /** Tips back to take in something tall. */
+    up?: boolean;
   }) => number;
 };
 export const SUPPORTED: ReadonlySet<string>;

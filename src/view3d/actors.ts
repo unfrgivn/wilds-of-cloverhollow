@@ -9,6 +9,7 @@ import {
   cutsceneView, effectiveAreaNpcs, type Area, type Direction,
   type Point, type State, type World,
 } from "../core";
+import { HOOD_SECONDS, hoodPose } from "../motion/hood";
 import { interpolatePoint } from "../motion/pose";
 import { sanctuaryCritterHopPose } from "../motion/sanctuary";
 import type { ActorFrame, ActorInfo, ActorLayer } from "./actor-info";
@@ -194,9 +195,22 @@ export function createActorLayer(
     return made;
   };
 
+  // Milo lowers his hood as he says who he is. A loaded save finds it down.
+  let named: boolean | null = null; let lowered = 0;
+  const hoodOf = ({ state, dt, reducedMotion }: ActorFrame) => {
+    const told = world.storyVariable(state.ink, "milo_revealed") === true;
+    if (told && named !== true) {
+      const seen = state.cutscene !== null || state.dialogue !== null;
+      lowered = named === false && seen && !reducedMotion ? 0 : HOOD_SECONDS;
+    }
+    named = told; lowered = told ? Math.min(HOOD_SECONDS, lowered + dt) : 0;
+    return hoodPose(lowered);
+  };
+
   const drawCritters = (frame: ActorFrame): ActorInfo["critters"] => {
     for (const model of animals.values()) model.root.visible = false;
     const { x: fx, z: fz } = onStage(frame.player.x, frame.player.y);
+    const hood = hoodOf(frame);
     return crittersIn(world, frame.state).map((piece) => {
       // A recurring den can host a different species on the next visit.
       const key = `${piece.id}:${piece.species}`; let model = animals.get(key);
@@ -205,7 +219,7 @@ export function createActorLayer(
       }
       const { x, z } = onStage(piece.px, piece.py);
       model.root.visible = true; model.root.position.set(x, 0, z);
-      model.update(frame.seconds, piece.mood === "calm", fx - x, fz - z, frame.dt);
+      model.update(frame.seconds, piece.mood === "calm", fx - x, fz - z, frame.dt, hood);
       return { id: piece.id, species: piece.species, mood: piece.mood, x: piece.px, y: piece.py };
     });
   };
@@ -232,7 +246,7 @@ export function createActorLayer(
       ...[...info.party, ...bystanders()].map(({ x, z }): [number, number, number, number] =>
         [x, 0, z, 0.36]),
     ],
-    crowd: () => nearest(fae.pos) ?? null,
+    crowd: () => (lowered > 0 && lowered < HOOD_SECONDS ? null : nearest(fae.pos) ?? null),
     find: (key) => {
       if (key === "fae") return info.fae;
       const [kind = "", name = kind] = key.split(":");

@@ -13,6 +13,36 @@
       "type": "parallel",
       "steps": [
         {
+          "type": "propState",
+          "propId": "tree-scribbles",
+          "state": "fizzy"
+        },
+        {
+          "type": "propState",
+          "propId": "stone-upper-scribbles",
+          "state": "fizzy"
+        },
+        {
+          "type": "propState",
+          "propId": "stone-left-scribbles",
+          "state": "fizzy"
+        },
+        {
+          "type": "propState",
+          "propId": "stone-lower-right-scribbles",
+          "state": "fizzy"
+        },
+        {
+          "type": "propState",
+          "propId": "pond-fizz",
+          "state": "fizzy"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
           "type": "cameraPan",
           "to": {
             "x": 1085,
@@ -57,8 +87,8 @@
           "type": "moveActor",
           "actor": "fae",
           "to": {
-            "x": 1020,
-            "y": 742
+            "x": 1062,
+            "y": 808
           },
           "speed": 3.6,
           "facing": "right"
@@ -67,8 +97,8 @@
           "type": "moveActor",
           "actor": "party:maddie",
           "to": {
-            "x": 1082,
-            "y": 762
+            "x": 990,
+            "y": 790
           },
           "speed": 3.6,
           "facing": "right"
@@ -77,8 +107,8 @@
           "type": "moveActor",
           "actor": "party:sue",
           "to": {
-            "x": 965,
-            "y": 818
+            "x": 1000,
+            "y": 846
           },
           "speed": 3.6,
           "facing": "right"
@@ -87,8 +117,8 @@
           "type": "moveActor",
           "actor": "party:jordan",
           "to": {
-            "x": 925,
-            "y": 725
+            "x": 935,
+            "y": 770
           },
           "speed": 3.6,
           "facing": "right"
@@ -117,8 +147,27 @@
       ]
     },
     {
+      "type": "cameraPan",
+      "to": {
+        "x": 1112,
+        "y": 748
+      },
+      "ticks": 30,
+      "zoom": 1.5
+    },
+    {
+      "type": "setFlag",
+      "flag": "milo_revealed",
+      "value": true,
+      "scope": "ink"
+    },
+    {
+      "type": "wait",
+      "ticks": 105
+    },
+    {
       "type": "sayKnot",
-      "knot": "milo_calm"
+      "knot": "milo_tells"
     },
     {
       "type": "parallel",
@@ -130,9 +179,46 @@
         },
         {
           "type": "propState",
+          "propId": "stone-upper-scribbles",
+          "state": "calm"
+        },
+        {
+          "type": "propState",
+          "propId": "stone-left-scribbles",
+          "state": "calm"
+        },
+        {
+          "type": "propState",
+          "propId": "stone-lower-right-scribbles",
+          "state": "calm"
+        },
+        {
+          "type": "propState",
           "propId": "pond-fizz",
           "state": "calm"
         },
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 1010,
+            "y": 640
+          },
+          "ticks": 70,
+          "zoom": 0.75
+        }
+      ]
+    },
+    {
+      "type": "wait",
+      "ticks": 235
+    },
+    {
+      "type": "sayKnot",
+      "knot": "milo_tree_wakes"
+    },
+    {
+      "type": "parallel",
+      "steps": [
         {
           "type": "sfx",
           "cue": "chime-yellow"
@@ -140,15 +226,6 @@
         {
           "type": "sfx",
           "cue": "chime-green"
-        },
-        {
-          "type": "cameraPan",
-          "to": {
-            "x": 1060,
-            "y": 700
-          },
-          "ticks": 30,
-          "zoom": 1.04
         },
         {
           "type": "pose",

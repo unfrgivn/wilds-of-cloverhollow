@@ -75,7 +75,7 @@ export function createTitleStage(deps: {
       const reducedMotion = isReducedMotionActive();
       const leaving = leftAt === null ? null : Math.min(1, (now - leftAt) / PAPER_MS);
       const arriving = paper(now);
-      deps.overlay.cover({ alpha: leaving ?? arriving, waiting: leaving === 1, dark: false,
+      deps.overlay.cover({ gold: 0, alpha: leaving ?? arriving, waiting: leaving === 1, dark: false,
         leaving: leaving === null && arriving > 0, reducedMotion });
       deps.overlay.cutscene(0, 0);
       // One frame later the closed paper is on the screen, not just asked for.

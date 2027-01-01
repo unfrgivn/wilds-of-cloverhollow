@@ -19,6 +19,7 @@ export const FLUTE_KNOT = "flute";
 // `rope: <interactable>` puts her lasso round that thing for its own line.
 // `errand: <interactable>` sends an animal friend to it.
 // `sail: <interactable>` takes everybody out on the ride there, until a `travel:` brings them in.
+// `abed` finds Fae asleep in her own bed.
 // `look: <x>, <y>` turns the camera to that spot for its own line.
 export function dialogueState(
   knot: string,
@@ -47,6 +48,7 @@ export function dialogueState(
     /^shrine:\s*encore$/.test(item.trim()))
     ? "encore"
     : carriedShrine;
+  const abed = result.line?.tags.includes("abed") || false;
   const ending = result.line?.tags.includes("ending") || false;
   const credits = result.line?.tags.includes("credits") || false;
   const decorMatch = result.line?.tags
@@ -86,6 +88,7 @@ export function dialogueState(
     ...(look === undefined ? {} : { look: { x: Number(look?.[1]), y: Number(look?.[2]) } }),
     ...(playValue === undefined ? {} : { play: playValue }),
     ...(shrine === undefined ? {} : { shrine }),
+    ...(abed ? { abed: true } : {}),
     ...(ending ? { ending: true } : {}),
     ...(credits ? { credits: true } : {}),
     ...(openDecor === undefined ? {} : { openDecor }),

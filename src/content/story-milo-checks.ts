@@ -175,7 +175,7 @@ export function endingContentErrors(
   const bedroom = areas.bedroom;
   return [
     ...(bedroom === undefined ? ["ending requires area bedroom"] : []),
-    ...(bedroom?.spawns.bed === undefined ? ["ending requires bedroom spawn bed"] : []),
+    ...(bedroom?.spawns.bedside === undefined ? ["ending requires bedroom spawn bedside"] : []),
     ...(storyHasKnot(story, "morning_start") ? [] : ["ending requires morning_start knot"]),
     ...(storyHasKnot(story, "mom") ? [] : ["ending requires mom knot"]),
   ];

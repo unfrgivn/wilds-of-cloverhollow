@@ -22,6 +22,7 @@ import type { Turning } from "../wool/creek.js";
 import { createTaking } from "./taking";
 import { createStoryRope } from "./story-rope";
 import { createStoryProps, type StoryProps } from "./story-props";
+import { createMorning } from "./morning";
 import { createWaking } from "./waking";
 import { wildBuilder } from "./wild-scene";
 import { wildThemeFor } from "./wild-themes";
@@ -45,6 +46,10 @@ export type AreaScene = {
   journeys: Journeys["info"]; errand: Errands["info"]; dig: Dig["info"];
   turned: () => { when: string; moving: boolean }[];
   errandAt: Errands["watching"]; held: Errands["held"];
+  /** Where Fae is waking up. */
+  bedside: () => Point | null;
+  /** How strongly the Ancient Tree calls her awake, 0 to 1. */
+  treeCalls: () => number;
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
 
@@ -78,7 +83,7 @@ export function createAreaScene(
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   const journeys = createJourneys(area, stage, onStage);
   const errands = createErrands(world, area, stage, onStage);
-  const dig = createDig(world, stage);
+  const dig = createDig(world, stage); const morning = createMorning(parent, area, onStage);
   const rope = createStoryRope(parent, stage.marks);
   const waking = createWaking(parent, area, stage.marks.get("ancient-tree"));
   const finds = stage.loose.map(createTaking);
@@ -87,6 +92,8 @@ export function createAreaScene(
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
     watching: () => watched ?? journeys.watching(), errandAt: errands.watching, held: errands.held,
+    treeCalls: () => waking?.calls() ?? 0,
+    bedside: () => morning?.watching() ?? null,
     journeys: journeys.info, errand: errands.info,
     dig: () => dig?.info() ?? null,
     turned: () => [...turned].filter(([, on]) => on)
@@ -96,12 +103,13 @@ export function createAreaScene(
     update: (frame) => {
       const { state, reducedMotion } = frame;
       const carried = journeys.update({ ...frame, fresh: frame.previous === undefined });
-      dig?.update(frame);
+      dig?.update(frame); morning?.update(frame);
       actors.update({
         ...frame, swing: frame.swing ?? carried,
         errand: errands.update(frame, actors.info().fae), holding: errands.holding(),
         dig: dig?.swing() ?? null,
         makeRoom: errands.makeRoom,
+        waking: morning?.now() ?? null, pyjamas: morning?.pyjamas() ?? false,
       });
       errands.carry(frame, (out, left) => actors.hand(out, left));
       dig?.carry(actors.hand);

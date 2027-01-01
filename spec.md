@@ -5309,6 +5309,10 @@ trunks keep its two exits.
 - A line may carry `# sail: <interactable>`: everybody climbs aboard the ride moored there and is
   taken a little way out (`src/view3d/journeys.ts`). They stay out until a later line's `travel:`
   brings them in. It changes nothing in the state but `dialogue.sail`.
+- A line may carry `# abed`: in `bedroom`, Fae is found asleep under her quilt in her pyjamas,
+  Maddie asleep on the bed (`src/view3d/morning.ts`). She sits up at the first line she speaks
+  and hops out when the talk ends. She is dressed again once she has left the room. It changes
+  nothing in the state but `dialogue.abed`.
 - A line may carry `# look: <x>, <y>` (area pixels): while it is up the 3D camera
   turns to that spot and the dialogue card keeps to a corner. (The older
   `# cam:` and `# zoom:` tags are not read by the 3D view.)
@@ -5329,7 +5333,7 @@ trunks keep its two exits.
   one) and act as their line's dialogue closes. `# ending` (the last line of
   `tree_ending`) emits an `ending-save` event carrying the dream as it stands,
   dialogue closed and `finale` null, then wakes Fae: `finale` becomes
-  `morning`, she is in the bedroom at `bed` (her safe spot too) with Maddie
+  `morning`, she is in the bedroom at `bedside` (her safe spot too) with Maddie
   alone, `morning_start` sets `awake` and clears `dreaming`, and Mom's `mom`
   knot opens. `# credits` (the last line of `front_door_morning`) sets
   `finale` to `credits`. A story with `# ending` must have the bedroom, its

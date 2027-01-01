@@ -606,7 +606,7 @@ describe("finale 3-tool seal, wake-up morning, credits, and Sunny Epilogue", () 
     expect(storyTagErrors(["ending now", "credits: later"], world.areas)).toHaveLength(2);
     const emptyBedroom = { bedroom: { ...world.areas.bedroom!, spawns: {} } };
     expect(endingContentErrors(story, emptyBedroom)).toContain(
-      "ending requires bedroom spawn bed",
+      "ending requires bedroom spawn bedside",
     );
 
     const resolver: AtlasFrameResolver = {

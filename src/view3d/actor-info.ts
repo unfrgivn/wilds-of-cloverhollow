@@ -3,6 +3,7 @@ import type { NpcLifeSnapshot, Point, State } from "../core";
 import type { BranchSwing } from "../motion/branch-swing";
 import type { PlaygroundEntityOverrides } from "../motion/playground";
 import type { Holding, OnErrand } from "./errands";
+import type { Waking } from "./morning";
 import type { Ground } from "./step-back";
 
 /** Where everybody was last drawn: people in metres, townsfolk and critters in authored pixels. */
@@ -13,6 +14,8 @@ export type ActorInfo = {
   /** `up` is metres off the ground, for one that is still coming down. */
   critters: { id: string; species: string; mood: string; x: number; y: number; up: number }[];
   temps: string[];
+  /** Fae's morning: still in bed, and not yet dressed. */
+  abed: boolean; pyjamas: boolean;
 };
 
 export type ActorFrame = {
@@ -29,6 +32,8 @@ export type ActorFrame = {
   dig: number | null;
   /** Keeps the rest of them out of its way. */
   makeRoom: (id: string, at: Ground) => Ground;
+  /** Fae waking up in her own bed. */
+  waking: Waking | null; pyjamas: boolean;
   /** How far everybody is drawn through a door that is closing or opening on them. */
   step: Point;
   hop: { npcId: string; elapsed: number } | null; seated: boolean;

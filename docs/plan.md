@@ -21418,3 +21418,18 @@ Follow-up pass, after review of the sheets:
   a gate that opens when the trail does, and Fae says the gate is shut before she says why.
 - The lasso goes to the bottle in the water. It used to catch the pier's sign.
 - Evidence: `bay-ways.spec.ts`, `passages.test.ts`, `art/review/bay-*.jpg`.
+
+## Milestone 701: Five More Minutes **Status:** ✅ Completed (2027-01-01)
+- From the owner's first play on a phone: the Ancient Tree hardly did anything, and then Fae woke
+  up dressed and standing in the middle of her room.
+- The tree was meant to burn brighter while it calls Fae awake (Milestone 695). That was held back
+  during a cutscene, and the whole ending is one, so it never ran. It ran for the owl's line instead.
+  It now runs when the camera is on the tree.
+- It is also a bigger moment: the blossom swells, a gold light with slow rays opens behind it, and
+  knitted flowers fly out and circle everybody on their way down.
+- Mom now finds Fae in bed in her pyjamas, eyes shut, with Maddie asleep on the quilt. Fae sits up
+  on "...Mom?" and hops out when Mom is done. She is dressed once she leaves the room.
+- A new `bedside` spawn puts Fae next to her bed for that morning, so she no longer hides Mom.
+- Her journal floated 10 cm over the mattress. It now lies on it.
+- Assumptions: a save loaded in the bedroom that morning finds her dressed.
+- Evidence: `waking-up.test.ts`, `finale-motion.test.ts`, `finale.spec.ts`, `art/review/waking-*.jpg`.

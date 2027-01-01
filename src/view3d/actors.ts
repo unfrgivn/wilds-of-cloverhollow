@@ -18,6 +18,7 @@ import { cheatOut, createChatRoom, type Ground } from "./step-back";
 import { companionOf } from "./companions";
 import type { PlaygroundActorOverride } from "../motion/playground";
 import { poseOf } from "./pose";
+import { hopOut, MADDIE_AFTER } from "../motion/waking-up";
 import { SWOOP_SECONDS, swoopPose } from "../motion/swoop";
 import type { SwingSpot } from "../motion/branch-swing";
 import type { Holding } from "./errands";
@@ -51,14 +52,18 @@ export function createActorLayer(
   onStage: (x: number, y: number) => { x: number; z: number },
 ): ActorLayer {
   const { scene, place, indoor } = stage;
-  const fae = actor(scene, "fae"); let faeSettled = false;
+  let fae = actor(scene, "fae"); let faeSettled = false; const dressed = fae;
+  let nightwear: Actor | null = null;
   const party = new Map<string, Actor>();
   const temps = new Map<string, Actor>();
   const animals = new Map<string, FieldAnimal>();
   // Friends who drop by are not in the area's own cast, so they get a placer of their own.
   const visitors = new Map<string, NpcPlacer>(); const visitorStage = new Group();
   const plan = planFor(area); visitorStage.scale.set(plan.x, 1, plan.z); scene.add(visitorStage);
-  let info: ActorInfo = { fae: { x: 0, y: 0, z: 0 }, party: [], npcs: [], critters: [], temps: [] };
+  let info: ActorInfo = {
+    fae: { x: 0, y: 0, z: 0 }, party: [], npcs: [], critters: [], temps: [],
+    abed: false, pyjamas: false,
+  };
 
   // Rooms are narrower here than on the 2D map, so friends who stand a step apart
   // there would overlap. Whoever is too close eases aside, on the picture only.
@@ -165,6 +170,17 @@ export function createActorLayer(
       if (flying !== undefined) {
         move(who, aloft(flying, frame.swing?.seated), frame, fresh); placed.push(who);
         return { id: member.id, x: who.pos.x, z: who.pos.z };
+      }
+      const { waking } = frame;
+      if (waking !== null && member.id === "maddie") {
+        // Against her side, and not up until Fae is.
+        const at = onStage(walked.x, walked.y);
+        const hop = hopOut((waking.out ?? 0) - MADDIE_AFTER);
+        const bed = { x: waking.bed.x - 0.2, z: waking.bed.z + 0.56 };
+        who.pos.set(bed.x + (at.x - bed.x) * hop.along, hop.lift + 0.2 * (1 - hop.along),
+          bed.z + (at.z - bed.z) * hop.along);
+        who.draw(0, 0, frame.seconds, frame.dt, { faceYaw: 0.25, nap: waking.out === null });
+        placed.push(who); return { id: member.id, x: who.pos.x, z: who.pos.z };
       }
       const ride = rides?.party.get(member.id);
       if (ride !== undefined && mount(who, ride, frame, fresh)) {
@@ -305,7 +321,11 @@ export function createActorLayer(
       return null;
     },
     update: (frame) => {
-      const { state, rides, reducedMotion } = frame;
+      const { state, rides, reducedMotion, waking } = frame;
+      if (frame.pyjamas) nightwear ??= actor(scene, "fae-pyjamas");
+      const wears = frame.pyjamas && nightwear !== null ? nightwear : dressed;
+      if (wears !== fae) { fae.root.visible = false; fae = wears; faeSettled = false; }
+      fae.root.visible = true;
       const ride = rides?.fae ?? undefined;
       const spot = posed("fae", {
         point: ride ?? { x: frame.player.x + frame.step.x, y: frame.player.y + frame.step.y },
@@ -323,10 +343,23 @@ export function createActorLayer(
         ...(frame.holding === null ? {} : heldUp(frame.holding)),
       }, frame, !faeSettled, (at) =>
         giveWay("fae", chatRoom(state, frame.dt, !faeSettled)(at), frame));
+      if (waking !== null) {
+        const { bed, fae: pose, out } = waking;
+        if (out === null) fae.ride?.(pose, bed.x, bed.z, frame.seconds, frame.dt);
+        else {
+          const { along, lift } = hopOut(out); const { pos } = fae;
+          const z = bed.z + 0.4;
+          pos.set(bed.x + (pos.x - bed.x) * along, lift, z + (pos.z - z) * along);
+        }
+      }
       faeSettled = true;
       const friends = drawParty(frame);
       info = {
-        fae: { x: fae.pos.x, y: fae.pos.y, z: fae.pos.z }, party: friends, npcs: drawNpcs(frame),
+        abed: waking !== null && waking.out === null, pyjamas: frame.pyjamas,
+        // In bed her head is nowhere near straight above her feet.
+        fae: waking !== null && waking.out === null
+          ? { x: waking.bed.x - 1.3, y: 0.1 + 0.75 * waking.up, z: waking.bed.z - 0.12 }
+          : { x: fae.pos.x, y: fae.pos.y, z: fae.pos.z }, party: friends, npcs: drawNpcs(frame),
         critters: drawCritters(frame), temps: drawTemps(frame),
       };
       const other = partner(state, fae.pos); gaze.copy(fae.pos);

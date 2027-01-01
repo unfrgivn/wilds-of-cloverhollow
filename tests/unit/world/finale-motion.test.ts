@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goldLight } from "../../../src/motion/dawn";
+import { calledBy, goldLight } from "../../../src/motion/dawn";
 import { HOOD_SECONDS, hoodPose } from "../../../src/motion/hood";
 import { washDelay, washOver, washSize } from "../../../src/motion/wash";
 
@@ -22,6 +22,11 @@ describe("the finale's motion", () => {
       expect(washOver(3.5, away)).toBe(true);
       expect(washSize(3.5, away, false)).toBe(0); expect(washSize(3.5, away, true)).toBeCloseTo(1);
     }
+  });
+
+  it("lets the tree call Fae when she looks at it, and not when she looks at the owl", () => {
+    expect(calledBy({ x: 980, y: 620 })).toBe(true);
+    expect(calledBy({ x: 1470, y: 680 })).toBe(false); expect(calledBy(undefined)).toBe(false);
   });
 
   it("gathers gold as the last line is read, hides the way home, then thins to nothing", () => {

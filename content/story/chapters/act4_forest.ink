@@ -501,9 +501,9 @@ The golden light wraps around everything, soft and bright as morning sunshine. #
 -> DONE
 = morning_mom
 {morning_mom > 1: -> morning_mom_again}
-Fae! Wake up, sleepyhead! Sunlight's all over your quilt, and you'll be late for school! # speaker: Mom # expr: happy # cam: 615, 535 # zoom: 1.05
+Fae! Wake up, sleepyhead! Sunlight's all over your quilt, and you'll be late for school! # speaker: Mom # expr: happy # abed
 ...Mom? Wait, the Ancient Tree, the lantern, and Milo... it was all a dream? # speaker: Fae # expr: surprised # pose: fae shock
-Must've been a big one! You were smiling in your sleep while Maddie purred by your pillow. # speaker: Mom # expr: happy
+Must've been a big one! You were smiling in your sleep while Maddie purred beside you. # speaker: Mom # expr: happy
 Blueberry pancakes are warm downstairs, and Oliver's already clapping at the kitchen drawings! # speaker: Mom # expr: happy
 Oh, and your classmate Milo just stopped by! He's waiting downstairs by the front door! # speaker: Mom # expr: happy # pose: fae cheer
 Grab your backpack whenever you're ready, sweetie. Take a peek around your room if you like! # speaker: Mom # expr: happy

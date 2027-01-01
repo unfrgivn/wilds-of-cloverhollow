@@ -26,6 +26,8 @@ interface Window {
     turned: () => { when: string; moving: boolean }[];
     /** What is going on at the X on the beach. */
     dig: () => "digging" | "found" | null;
+    /** How strongly the Ancient Tree calls Fae awake, 0 to 1. */
+    treeCalls: () => number;
     /** The animal friend that is off fetching something. */
     errand: () => { id: string; way: "out" | "home" } | null;
   };

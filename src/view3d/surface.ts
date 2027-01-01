@@ -146,6 +146,7 @@ export async function mountThreeGame(): Promise<GameSurface> {
           rides: () => current.active()?.journeys() ?? [],
           turned: () => current.active()?.turned() ?? [],
           dig: () => current.active()?.dig() ?? null,
+          treeCalls: () => current.active()?.treeCalls() ?? 0,
           errand: () => current.active()?.errand() ?? null,
         };
       }

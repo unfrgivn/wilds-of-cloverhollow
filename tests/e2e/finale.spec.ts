@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { loadSave, pageErrors, patch, ready, readState, reset, step, tap } from "./helpers";
+import {
+  loadSave, pageErrors, patch, readState, ready, reset,
+  step, tap, throughDoor, walk,
+} from "./helpers";
 
 const gold = (page: Page): Promise<number> =>
   page.locator(".stage-gold").evaluate((veil) => Number(getComputedStyle(veil).opacity));
@@ -39,11 +42,27 @@ test("Milo's hood, the waking tree, and gold light into the morning @render", as
     await tap(page, "Space", 6);
   }
   await step(page, 200);
+  expect(await page.evaluate(() => window.__play3d?.treeCalls() ?? 0)).toBeGreaterThan(0.9);
   await expect.poll(() => gold(page)).toBeGreaterThan(0.8);
   await tap(page, "Space", 2);
   await page.waitForFunction(() => window.__play3d?.area() === "bedroom");
   expect((await readState(page)).finale).toBe("morning");
   await step(page, 150);
   await expect.poll(() => gold(page)).toBe(0);
+
+  // Mom finds her in bed, and she stays in pyjamas until she is out of the room.
+  const fae = () => page.evaluate(() => {
+    const { abed, pyjamas } = window.__play3d?.actors() ?? {}; return { abed, pyjamas };
+  });
+  expect(await fae()).toEqual({ abed: true, pyjamas: true });
+  for (let i = 0; i < 30 && (await readState(page)).dialogue !== null; i += 1) {
+    await step(page, 40); await tap(page, "Space", 4);
+  }
+  await expect.poll(async () => { await step(page, 30); return fae(); })
+    .toEqual({ abed: false, pyjamas: true });
+  await walk(page, "x", 500); await throughDoor(page, "ArrowUp", "kitchen");
+  await page.waitForFunction(() => window.__play3d?.area() === "kitchen");
+  await step(page, 10);
+  expect(await fae()).toEqual({ abed: false, pyjamas: false });
   expect(errors).toEqual([]);
 });

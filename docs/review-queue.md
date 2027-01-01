@@ -23,6 +23,8 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | Item | Images |
 | --- | --- |
 | Wool app icon, launch, loader, travel cards, ending postcard and paper doors (Milestone 670) | `art/review/wool-app-icon.jpg`, `wool-travel-cards.jpg`, `wool-brand-before-after.jpg`, `wool-door-paper.jpg` |
+| Hand-knit hallway, park, arcade and classroom (Milestone 705) | `art/review/knit-before-<room>-closeups.jpg` beside `knit-after-<room>-closeups.jpg`, for `school`, `park`, `arcade` and `classroom` |
+| Swinging doors, waterfall, greenhouse and the finale's balloon (Milestone 704) | `art/review/leftovers-*.jpg` |
 
 ## To listen to
 

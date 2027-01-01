@@ -24,9 +24,9 @@
 
 1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
    Tests missed everything the first phone session found (Milestones 700 to 702).
-2. **Knit more of Act 1 by hand,** in story order: School Hallway, Meadow Park and its tree
-   house, Arcade, Classroom. Their walls, floors and rugs already read as knitted. The
-   furniture, door frames and signs look like plastic.
+2. **Knit what is left of Act 1 by hand.** The hallway, park, arcade and classroom are done
+   (Milestone 705). Lamp posts, the park's lookout tower and the other school rooms still look
+   like smooth wood or plastic. Wait for phone numbers first: knitted rooms draw more.
 3. **Doors into areas with critters.** Milestone 703 moved the first fight's stall behind the
    door. If that wait is felt on a phone, keep more than one arena built, or build it in parts.
 4. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
@@ -21440,3 +21440,21 @@ Follow-up pass, after review of the sheets:
   door, because of a blocker there. The waterfall is rather narrow.
 - Evidence: `passages.test.ts`, `balloon-layout.test.ts`, `doors-swing.spec.ts`,
   `art/review/leftovers-*.jpg`.
+
+## Milestone 705: Sewn in the Hall **Status:** ✅ Completed (2027-01-01)
+- The school hallway, Meadow Park and its tree house, the Arcade and Ms. Maple's classroom have
+  furniture, door frames and signs sewn by hand, on their old footprints. Their walls, floors and
+  rugs already read as knitted. One commit a room.
+- Shared pieces are in `src/wool/furnish.js`. Every named way out in the game is embroidered in
+  yarn (`src/wool/lettering.js`) in place of a painted card.
+- On the phone budget, before and after: park 2.39 to 2.25 M triangles, plaza 3.74 to 3.29 M,
+  hallway 0.50 to 0.87 M, arcade 0.68 to 1.22 M, classroom 0.52 to 1.41 M. Draw calls fell in
+  all five (classroom 349 to 126).
+- Assumptions: the class rules were shortened to fit in yarn (BE KIND, LISTEN, TRY YOUR BEST,
+  TAKE CARE). The park's far trees carry 15% fewer fibres. Three arcade wall hangings that
+  nobody could see are gone.
+- Not done: nothing was tried on a phone. The hallway, arcade and classroom take about 30 to 45 ms
+  longer to build on a Mac. The chalkboard's face, lamp posts and the lookout tower still look
+  smooth. The East Hall's west door isn't seen shutting as Fae arrives.
+- Evidence: `lettering.test.ts`, `doors-swing.spec.ts`, `art/review/knit-before-*.jpg` and
+  `knit-after-*.jpg`.

@@ -5,12 +5,13 @@
 import {hungDoor} from './waits.js';
 import * as T from 'three';
 import {pouf} from './treats.js';
-import {caseArt, ovalRugArt, rugArt} from './drawn.js';
+import {ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
 import {Batch, reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
 import {boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
+import {bookcase, chalkboard, clothesline, cubbies, pupilDesk, readingPile, rules, starChart, teacherChair, teacherDesk, wallLamp} from '../wool/classroom.js';
 import {letters} from '../wool/lettering.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
@@ -284,15 +285,6 @@ function archShape(width, height, arch, base = 0) {
   s.lineTo(-hw, base); s.closePath();
   return s;
 }
-function roundRectShape(w, h, r) {
-  const s = new T.Shape(), hw = w / 2, hh = h / 2, rr = Math.min(r, hw, hh);
-  s.moveTo(-hw + rr, -hh); s.lineTo(hw - rr, -hh);
-  s.quadraticCurveTo(hw, -hh, hw, -hh + rr); s.lineTo(hw, hh - rr);
-  s.quadraticCurveTo(hw, hh, hw - rr, hh); s.lineTo(-hw + rr, hh);
-  s.quadraticCurveTo(-hw, hh, -hw, hh - rr); s.lineTo(-hw, -hh + rr);
-  s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh); s.closePath();
-  return s;
-}
 function turnedProfile(h, r) {
   const k = h / 1.9;
   return [
@@ -480,40 +472,6 @@ function corkTex() {
     g.strokeStyle = 'rgba(104,68,42,.35)'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
   }));
 }
-function chalkboardTex() {
-  return cached('chalk', () => canvas(1024, 512, (g, W, H) => {
-    g.fillStyle = '#3d594d'; g.fillRect(0, 0, W, H);
-    const r = rng(41);
-    for (let i = 0; i < 110; i++) {
-      g.fillStyle = i % 2 ? 'rgba(255,255,255,.04)' : 'rgba(10,25,20,.055)';
-      g.beginPath(); g.ellipse(r() * W, r() * H, 40 + r() * 110, 12 + r() * 40, r() * PI, 0, TAU); g.fill();
-    }
-    // chalk-wood frame hint along edges
-    g.strokeStyle = 'rgba(255,244,216,.20)'; g.lineWidth = 10; g.strokeRect(18, 18, W - 36, H - 36);
-    g.lineCap = g.lineJoin = 'round';
-    g.fillStyle = '#fff4d8'; g.font = '900 62px Nunito, sans-serif'; g.textAlign = 'left';
-    g.fillText('Our Water Cycle', 64, 104);
-    g.strokeStyle = '#fff4d8'; g.lineWidth = 5; g.beginPath(); g.moveTo(62, 124); g.lineTo(514, 124); g.stroke();
-    g.font = '34px Nunito, sans-serif'; g.fillStyle = '#ffe1a8'; g.fillText('Sun  →  Cloud  →  Rain', 66, 176);
-    g.fillStyle = '#f7d06a'; g.beginPath(); g.arc(790, 118, 48, 0, TAU); g.fill();
-    g.strokeStyle = '#f7d06a'; g.lineWidth = 7;
-    for (let i = 0; i < 10; i++) { const a = i * TAU / 10; g.beginPath(); g.moveTo(790 + Math.cos(a) * 62, 118 + Math.sin(a) * 62); g.lineTo(790 + Math.cos(a) * 84, 118 + Math.sin(a) * 84); g.stroke(); }
-    g.fillStyle = '#e8f3f1';
-    for (const [cx, cy, rr] of [[640, 190, 42], [690, 170, 52], [746, 190, 40], [694, 206, 46]]) { g.beginPath(); g.arc(cx, cy, rr, 0, TAU); g.fill(); }
-    g.strokeStyle = '#9fd4e8'; g.lineWidth = 8;
-    for (const [x0, y0] of [[640, 250], [688, 258], [736, 250], [780, 266]]) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 - 14, y0 + 56); g.stroke(); }
-    g.strokeStyle = '#b7e0d0'; g.lineWidth = 7;
-    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(86, 280 + i * 34); g.quadraticCurveTo(190, 256 + i * 34, 280, 280 + i * 34); g.quadraticCurveTo(360, 304 + i * 34, 440, 280 + i * 34); g.stroke(); }
-    g.strokeStyle = '#f7b18d'; g.lineWidth = 7; g.beginPath(); g.arc(135, 398, 34, 0, TAU); g.stroke();
-    g.beginPath(); g.moveTo(118, 378); g.lineTo(112, 354); g.lineTo(132, 368); g.moveTo(152, 378); g.lineTo(160, 354); g.lineTo(138, 368); g.stroke();
-    g.fillStyle = '#f7e0a0'; starPath(g, 320, 408, 30, 13); g.fill();
-    g.fillStyle = '#f1a6b4'; g.beginPath(); g.arc(470, 404, 20, 0, TAU); g.fill(); g.beginPath(); g.arc(500, 414, 14, 0, TAU); g.fill();
-    // little chalk notes in the corner
-    g.fillStyle = '#fff4d8'; g.font = '28px Nunito, sans-serif';
-    g.fillText('★', 820, 420); g.fillText('★', 870, 440);
-    g.fillStyle = 'rgba(255,244,216,.16)'; g.fillRect(0, H - 16, W, 16);
-  }));
-}
 function songBoardTex() {
   return cached('song', () => canvas(512, 320, (g, W, H) => {
     g.fillStyle = '#fff6e4'; g.fillRect(0, 0, W, H);
@@ -698,26 +656,6 @@ function posterTex(kind) {
     }
   }));
 }
-function grainTex(base, seed = 3) {
-  return cached(`grain-${base}-${seed}`, () => canvas(256, 256, (g, W, H) => {
-    g.fillStyle = css(base); g.fillRect(0, 0, W, H);
-    const r = rng(seed * 7 + 11);
-    for (let i = 0; i < 46; i++) {
-      g.strokeStyle = i % 2 ? 'rgba(255,240,208,.14)' : 'rgba(92,56,30,.12)';
-      g.lineWidth = 1 + r() * 2.2; const y = r() * H;
-      g.beginPath(); g.moveTo(0, y);
-      for (let x = 0; x <= W; x += 24) g.lineTo(x, y + Math.sin(x * .035 + i * 1.7) * 3.5);
-      g.stroke();
-    }
-    for (let i = 0; i < 5; i++) {
-      g.strokeStyle = 'rgba(84,52,28,.10)'; g.lineWidth = 1.5;
-      const x = 30 + r() * (W - 60); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - .5) * 16, H); g.stroke();
-    }
-    const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, 'rgba(255,246,222,.16)'); grad.addColorStop(1, 'rgba(72,44,24,.10)');
-    g.fillStyle = grad; g.fillRect(0, 0, W, H);
-  }));
-}
 function runnerTex(palette, style = 'diamond') {
   return cached('runner-' + style + '-' + palette.join('-'), () => canvas(512, 256, (g, W, H) => {
     const cols = palette.map(css), n = cols.length;
@@ -800,17 +738,6 @@ function scoreboardTex() {
     g.fillStyle = '#ffd8a0'; g.font = 'italic 30px Nunito, sans-serif'; g.fillText('CLOVERHOLLOW WILDCATS', 256, 218);
   }));
 }
-function globeTex() {
-  return cached('globe', () => canvas(256, 128, (g, W, H) => {
-    g.fillStyle = '#8fc2d8'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#9fc47f';
-    for (const [x, y, rx, ry] of [[40, 50, 34, 22], [92, 82, 30, 26], [150, 44, 36, 20], [204, 78, 30, 26], [118, 112, 24, 14]]) {
-      g.beginPath(); g.ellipse(x, y, rx, ry, .2, 0, TAU); g.fill();
-    }
-    g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 2;
-    for (let x = 0; x < W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
-  }));
-}
 
 // ---------------------------------------------------------------------------
 // Shared decor builders.
@@ -843,11 +770,6 @@ function cutawayDoor(scene, nearest, cut, text, o = {}) {
     paper: o.paper ?? SIGN_STYLE.paper, post: false, cast: false,
   });
   return {r, width};
-}
-function frameArt(r, tex, lx, ly, lz, w, h, frameColor = C.oakDark, tilt = 0) {
-  r.box(frameColor, lx, ly, lz + .035, w + .14, h + .14, .07, .03, false);
-  r.box(C.paper, lx, ly, lz + .075, w + .02, h + .02, .02, .015, false);
-  return r.panel(tex, lx, ly, lz + .095, w, h, {rz: tilt, cast: false});
 }
 function pinPaper(r, tex, lx, ly, lz, w, h, tilt = 0, pinColor = C.red) {
   r.panel(tex, lx, ly, lz, w, h, {rz: tilt, cast: false});
@@ -1123,273 +1045,101 @@ function buildSchool(scene, area, ctx) {
 // ---------------------------------------------------------------------------
 // MS. MAPLE'S CLASSROOM
 // ---------------------------------------------------------------------------
-function classDesk(scene, fb, i, o = {}) {
-  const box = fb;
-  const w = box.w, d = box.d;
-  const r = rig(scene, box.cx, box.cz, 0, 0);
-  shadow(scene, box.cx, box.cz, w * .96, d * .92, .025);
-  const deskZ = -d * .14, topW = Math.min(1.56, w * .84), topD = Math.min(.8, d * .46), topY = .79;
-  const legCols = [0x7fb4b8, 0xe68f7c, 0xf2c15e, 0x9d8fd0, 0x7bbf9a];
-  const chairCols = [C.mint, C.coral, C.butter, C.lavender, C.teal];
-  const legCol = legCols[i % legCols.length], chairCol = chairCols[i % chairCols.length];
-  // pastel tubular legs with cross-braces and rubber feet
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    r.rod(legCol, sx * topW * .39, .38, deskZ + sz * topD * .36, .04, .74, .048);
-    r.ball(C.dark, sx * topW * .39, .04, deskZ + sz * topD * .36, .055, .045, .055, false);
-    r.rod(C.metal, sx * topW * .39, .23, deskZ + sz * topD * .36, .048, .05, .048, false);
-  }
-  for (const sx of [-1, 1]) r.rod(legCol, sx * topW * .39, .3, deskZ, .026, topD * .7, .026, false, {rx: PI / 2});
-  // rounded top with wood grain inlay + apron and book cubby
-  r.box(C.oakLight, 0, topY, deskZ, topW, .1, topD, .065);
-  r.panel(grainTex(C.oakLight, 2 + i), 0, topY + .052, deskZ, topW - .13, topD - .13, {rx: -PI / 2, cast: false});
-  r.box(C.oak, 0, topY - .11, deskZ, topW * .9, .13, topD * .84, .04);
-  r.box(0x5f8f91, 0, topY - .15, deskZ + topD * .36, topW * .68, .2, .05, .03, false);
-  r.box(0x375b5d, 0, topY - .15, deskZ + topD * .385, topW * .56, .12, .02, .015, false);
-  r.box(C.brass, 0, topY - .15, deskZ + topD * .4, .16, .04, .03, .018, false);
-  // tucked chair with curved backrest
-  const cz = d * .21;
-  r.box(C.oak, 0, .43, cz, .56, .08, .52, .055);
-  r.box(chairCol, 0, .49, cz, .5, .07, .46, .06);
-  const back = roundRectShape(.54, .38, .12);
-  r.extrude(back, chairCol, .07, 0, .86, cz + .25, {bevel: .02, center: true});
-  for (const side of [-1, 1]) r.ball(C.brass, side * .24, .94, cz + .293, .027, .027, .012, false);
-  r.box(C.oakLight, 0, .86, cz + .285, .36, .26, .03, .04, false);
-  for (const sx of [-1, 1]) {
-    r.rod(legCol, sx * .23, .22, cz - .2, .03, .44, .035);
-    r.rod(legCol, sx * .23, .22, cz + .21, .03, .44, .035);
-    r.rod(legCol, sx * .23, .66, cz + .25, .028, .46, .03);
-    r.ball(C.dark, sx * .23, .035, cz - .2, .042, .035, .042, false);
-    r.ball(C.dark, sx * .23, .035, cz + .21, .042, .035, .042, false);
-  }
-  r.rod(legCol, 0, .18, cz + .21, .024, .44, .024, false, {rz: PI / 2});
-  // desk clutter: notebook, reader, pencil, eraser, name mark
-  const paperX = (i % 2 ? .17 : -.13), rot = ((i % 3) - 1) * .09;
-  r.box(C.paper, paperX, topY + .062, deskZ - .02, .48, .022, .35, .02, false).rotation.y = rot;
-  r.panel(paperTex(i + 1), paperX, topY + .076, deskZ - .02, .4, .27, {rx: -PI / 2, rz: rot, cast: false});
-  const bookCols = [0x7fa9c4, 0xe58d7c, 0x8fbf88, 0xd9a65b, 0xa58dc9];
-  r.box(bookCols[i % bookCols.length], paperX + .04, topY + .105, deskZ - .05, .35, .05, .25, .022, false).rotation.y = rot + .13;
-  r.box(0xfff0d4, paperX + .04, topY + .134, deskZ - .05, .31, .012, .21, .012, false).rotation.y = rot + .13;
-  const pencil = r.rod(C.butter, -topW * .27, topY + .075, deskZ + .12, .018, .3, .018, false, {rx: PI / 2, rz: .32});
-  void pencil;
-  r.ball(C.pink, -topW * .27 - .05, topY + .075, deskZ + .24, .042, .042, .042, false);
-  r.box(C.pink, topW * .28, topY + .065, deskZ + .14, .14, .04, .09, .025, false).rotation.y = .3;
-  r.box(C.paper, 0, topY + .05, deskZ + topD / 2 - .06, .34, .035, .12, .02, false).rotation.x = -.3;
-  if (i === 1 || i === 3) {
-    const pp = r.world(topW * .31, deskZ - .19);
-    pottedPlant(scene, pp.x, pp.z, {s: .3, pot: i === 1 ? C.teal : C.coral, y: topY + .05, leaves: 4, shadow: false});
-  }
-  if (i === 0) {
-    // little lunchbox and apple
-    r.box(C.coral, .36, topY + .13, deskZ + .05, .37, .16, .28, .055).rotation.y = -.18;
-    r.box(C.cream, .36, topY + .215, deskZ + .05, .3, .025, .21, .03, false).rotation.y = -.18;
-    r.torus(C.brass, .26, topY + .24, deskZ + .04, .08, .02, {rx: PI / 2}, false);
-    r.ball(C.red, -.39, topY + .13, deskZ + .1, .11, .105, .11, false);
-    r.rod(C.walnut, -.39, topY + .24, deskZ + .1, .013, .075, .013, false);
-    r.ball(C.leafDark, -.33, topY + .265, deskZ + .1, .06, .022, .04, false);
-  }
-  if (i === 2) {
-    // reading book propped open
-    r.box(C.sky, -.24, topY + .13, deskZ + .12, .42, .1, .3, .03, false).rotation.y = .25;
-    r.box(C.paper, -.24, topY + .185, deskZ + .12, .36, .02, .25, .02, false).rotation.y = .25;
-  }
-  return r;
-}
+// Sewn by hand like the hall, with her own pieces in wool/classroom.js.
+const PUPIL_DESKS = ['desk-rear-left', 'desk-center-left', 'desk-rear-center', 'desk-right-center', 'desk-front-center'];
 function buildClassroom(scene, area, ctx) {
-  const {edges, doors, props} = ctx;
-  const e0 = edgeAt(edges, -22.63, -2.16);
-  const e1 = edgeAt(edges, -7.47, -7.55);
-  const anims = [];
+  const {doors, props, bounds, room} = ctx;
+  const e0 = edgeAt(ctx.edges, -22.63, -2.16);   // door and chalkboard wall
+  const e1 = edgeAt(ctx.edges, -7.47, -7.55);    // window wall
+  reseed(229);
+
+  // One stitched mesh to each end of the room, so what is out of view is not drawn.
+  const west = new Batch(), east = new Batch();
+  const put = (x, y, z, ry, sew) => (x < -8 ? west : east).within({at: [x, y, z], turn: [0, ry, 0]}, sew);
+  const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
+  const markEdge = (edge, t, inset, id, y) => { const p = edgePoint(edge, t, inset); mark(scene, id, p.x, y, p.z); };
+
+  sewOpenings(scene, room, {door: GOLD}, put);
   const doorCut = cutFor(e0, doors, 'door');
-  if (doorCut) {
-    mountSign(scene, e0, doorCut.center, 3.12, 'ROOM 2', {w: 2.45, h: .48, bg: '#b0745a', paper: '#fff4e4', ink: '#5a3326', inset: .14});
-  }
+  if (doorCut) onEdge(e0, doorCut.center, .18, 3.12, b => signBoard(b, 'ROOM 2', {trim: 0xb0745a}));
 
-  // Chalkboard with real chalk tray and a line of wet paintings.
-  const boardR = wallRig(scene, e0, 8.95, .07, 0);
-  const bw = 4.3, bh = 1.72, by = 1.76;
-  boardR.box(C.oakDark, 0, by, .045, bw + .24, bh + .24, .1, .055, false);
-  boardR.box(C.oak, 0, by, .1, bw, bh, .06, .03, false);
-  boardR.box(0x2d4038, 0, by, .135, bw - .14, bh - .14, .03, .02, false);
-  boardR.panel(chalkboardTex(), 0, by, .158, bw - .16, bh - .16, {cast: false});
-  boardR.box(C.oakDark, 0, by - bh / 2 - .13, .16, bw + .34, .09, .28, .04, false);
-  boardR.box(C.oakLight, 0, by - bh / 2 - .08, .2, bw + .28, .04, .2, .02, false);
-  boardR.box(0xfff4de, -.8, by - bh / 2 - .045, .19, .27, .036, .05, .016, false);
-  boardR.box(C.pink, .9, by - bh / 2 - .045, .19, .21, .036, .05, .016, false);
-  boardR.box(C.sky, .2, by - bh / 2 - .045, .21, .2, .036, .05, .016, false);
-  boardR.box(C.slate, .34, by - bh / 2 - .01, .22, .24, .075, .12, .03, false);
-  boardR.box(C.felt ?? 0xd9c9a8, .34, by - bh / 2 + .035, .22, .22, .022, .1, .02, false);
-  boardR.rod(C.oak, -1.95, by - bh / 2 - .02, .19, .022, 1.05, .016, false, {rz: PI / 2, ry: .25});
-  artClothesline(boardR, -2, 2, 3.26, [0, 2, 5, 4, 1], {z: .15, sag: .07, w: .4, h: .3});
-  mark(boardR.group, 'art-wall', 0, 2.7, .2);
-
-  // Little schedule / class rules poster between door and chalkboard.
-  {
-    const pr = wallRig(scene, e0, 5.95, .1, 0);
-    frameArt(pr, posterTex('rules'), 0, 2.08, .08, .88, .7, C.oakLight);
-    wallSconce(pr, 0, 2.78, .02, {s: .8});
-  }
+  // The chalkboard and its line of paintings, the room's landmark.
+  onEdge(e0, 8.95, .07, 0, b => {
+    chalkboard(b, {w: 4.3, h: 1.72, y: 1.76});
+    clothesline(b, {half: 2, y: 3.26, z: .15, sag: .07, w: .4, h: .3, art: ['sun', 'house', 'fish', 'rainbow', 'flower']});
+  });
+  markEdge(e0, 8.95, .27, 'art-wall', 2.7);
+  onEdge(e0, 5.95, .1, 2.08, rules);
+  onEdge(e0, 5.95, .1, 2.78, wallLamp);
 
   // Window and low bookcase on the right wall.
-  const shelf = props.get('bookshelf');
-  let tShelf = 4.78;
-  if (shelf) {
-    tShelf = (shelf.fb.cx - e1.a.x) * e1.ux + (shelf.fb.cz - e1.a.z) * e1.uz;
-    const sw = 2.9, sd = .5, sh = 1.15;
-    const r = wallRig(scene, e1, tShelf, .1, 0);
-    const wp = r.world(0, sd / 2);
-    shadow(scene, wp.x, wp.z, sw + .55, sd + .7, .027);
-    r.box(C.oak, 0, sh / 2, sd * .32, sw, sh, sd, .06);
-    r.box(C.oakDark, 0, sh + .02, sd * .32, sw + .18, .12, sd + .14, .05);
-    r.box(C.oakLight, 0, sh + .09, sd * .32, sw + .06, .05, sd + .04, .03, false);
-    r.box(0x6d4a38, 0, sh / 2, .1, sw - .16, sh - .22, .05, .02, false);
-    for (const sx of [-1, 1]) r.box(C.oakDark, sx * (sw / 2 - .06), sh / 2, sd * .32, .1, sh, sd, .03, false);
-    const books = caseArt(sw - .06, sh - .06, ['books', 'books'], {seed: 14}); books.position.set(0, .03, sd * .82 + .02); r.group.add(books);
-    // plant, little globe and a leaning frame on top
-    const pp = r.world(sw / 2 - .32, sd * .42);
-    pottedPlant(scene, pp.x, pp.z, {s: .48, pot: C.coral, y: sh + .08, leaves: 5, shadow: false});
-    r.lathe(C.brassDark, -sw / 2 + .38, sh + .08, sd * .42, [[0, 0], [.11, 0], [.12, .03], [.05, .07], [.035, .12], [0, .12]], {segments: 12});
-    const gl = new T.Mesh(new T.SphereGeometry(.15, 16, 10), new T.MeshLambertMaterial({map: globeTex()}));
-    gl.position.set(-sw / 2 + .38, sh + .33, sd * .42); gl.castShadow = true; r.group.add(gl);
-    const winP = edgePoint(e1, tShelf, .07);
-    windowArt(scene, winP.x, 2.52, winP.z, e1.ry, 2.3, 1.2, 0xd9b8c8);
-  } else {
-    const winP = edgePoint(e1, tShelf, .07);
-    windowArt(scene, winP.x, 2.52, winP.z, e1.ry, 2.3, 1.2, 0xd9b8c8);
+  const shelved = props.get('bookshelf');
+  const tShelf = shelved ? alongEdge(e1, shelved.fb) : 4.78;
+  onEdge(e1, tShelf, .07, 2.52, b => wallWindow(b, {w: 2.3, h: 1.2, drape: 0xd9829a}));
+  if (shelved) {
+    const front = edgePoint(e1, tShelf, .35);
+    shadow(scene, front.x, front.z, 3.45, 1.2, .027);
+    onEdge(e1, tShelf, .1, 0, b => bookcase(b, {w: 2.9, h: 1.15, d: .5}));
   }
-
-  // Reading-corner chart and a bunting line on the right wall.
-  const cardR = wallRig(scene, e1, 8.4, .08, 0);
-  const cardP = cardR.world(0, .1);
-  board(scene, 'Star Readers', cardP.x, 2.1, cardP.z, e1.ry, 2.05, .98, 0x7f9fba);
-  artClothesline(cardR, -1.55, 1.55, 2.86, [6, 3, 1, 7, 5], {z: .13, sag: .09, w: .34, h: .26});
-  // clock over the teacher's desk corner
-  wallClock(wallRig(scene, e1, 12.55, .1, 0), 0, 2.9, 0, .5);
+  onEdge(e1, 8.4, .08, 0, b => {
+    starChart(b, {w: 2.05, h: .98, y: 2.1});
+    clothesline(b, {half: 1.55, y: 2.96, z: .13, sag: .09, w: .34, h: .26, art: ['words', 'heart', 'house', 'flower', 'fish']});
+  });
+  onEdge(e1, 12.55, .1, 2.9, b => knittedClock(b, {r: .42}));
 
   // Cubbies against the top corner, inside their real footprint.
   const cub = props.get('cubbies');
   if (cub) {
-    const w = 4.1, depth = .84, h = 1.46;
-    const {x, z} = edgePoint(e0, Math.min(alongEdge(e0, cub.fb), e0.len - w / 2 - .45), depth / 2 + .05);
-    const r = rig(scene, x, z, e0.ry, 0);
-    shadow(scene, x, z, w + .66, depth + .55, .027);
-    r.box(C.oak, 0, h / 2, -.02, w, h, depth, .07);
-    r.box(C.oakDark, 0, h - .02, -.02, w + .2, .13, depth + .14, .055);
-    r.box(C.oakLight, 0, h + .08, -.02, w + .06, .07, depth + .08, .04, false);
-    const frontZ = depth / 2 - .1, bins = caseArt(w - .08, h - .1, ['jars', 'books', 'drawers:6'], {seed: 12}); bins.position.set(0, .05, depth / 2 - .02 + .02); r.group.add(bins);
-    // top of cubbies: books, a basket and a trailing plant
-    bookStack(r, -1.5, h + .12, -.02, 3, [C.coral, C.sky, C.butter], {w: .52, d: .36, thick: .06});
-    const bpTop = r.world(1.55, -.05);
-    pottedPlant(scene, bpTop.x, bpTop.z, {s: .62, pot: C.teal, y: h + .12, leaves: 5, shadow: false});
-    r.box(0xd9b07a, .8, h + .22, -.02, .62, .26, .42, .07);
-    r.box(C.paper, .75, h + .36, .2, .34, .14, .03, .02, false);
-    mark(r.group, 'cubbies', 0, h + .35, 0);
+    const w = 4.1, d = .84, h = 1.46, t = Math.min(alongEdge(e0, cub.fb), e0.len - w / 2 - .45);
+    const p = edgePoint(e0, t, d / 2 + .05);
+    shadow(scene, p.x, p.z, w + .66, d + .55, .027);
+    onEdge(e0, t, d / 2 + .05, 0, b => cubbies(b, {w, h, d}));
+    mark(scene, 'cubbies', p.x, h + .35, p.z);
   }
 
-  // Plush beanbags in their real footprints.
+  // Beanbags in their real footprints, with the picture books between them.
   const bean = (info, color, dark, light, slide = 0) => {
     if (!info) return;
-    const {fb} = info, s = Math.min(1.1, fb.w * .4), {x, z} = edgePoint(e1, alongEdge(e1, fb) + slide, s * .5 + .26), hex = c => `#${c.toString(16).padStart(6, '0')}`;
+    const s = Math.min(1.1, info.fb.w * .4), {x, z} = edgePoint(e1, alongEdge(e1, info.fb) + slide, s * .5 + .26);
     shadow(scene, x, z, s * 2.4, s * 1.7, .027);
-    pouf(scene, x, z, hex(color), hex(light), hex(dark), s * .82);
+    pouf(scene, x, z, css(color), css(light), css(dark), s * .82);
     if (info === props.get('beanbag-green')) mark(scene, 'reading-corner', x, s * .82, z);
   };
   bean(props.get('beanbag-green'), 0xf0bd62, 0xb9793f, 0xfff0cf);
   bean(props.get('beanbag-pink'), 0xeda4b0, 0xb96474, 0xfff0e2, .45); // past the end of the bookcase
-  // connecting rug, picture-book stack and a plush bunny between the beanbags.
   ovalRug(scene, -3.35, -6.0, 3.2, 2.35, [0xe8d1b0, 0xc8b3d9, 0xf6e6c9, 0xf0b9bf, 0xa9d3c8, 0xf6d891], 'braid', .022);
-  ovlBooks: {
-    const bx = -3.68, bz = -5.98;
-    for (let i = 0; i < 4; i++) soft(scene, [C.coral, C.sky, C.butter, C.mint][i], bx + i * .03, .1 + i * .055, bz - i * .03, .68, .055, .48, .025, .18 + i * .1, false);
-    ball(scene, C.butter, bx + .78, .14, bz + .28, .17, .13, .17);
-    ball(scene, C.cream, bx + .78, .2, bz + .36, .12, .09, .1);
-    ball(scene, C.pink, bx + .78, .28, bz + .28, .05, .11, .05, false);
-  }
+  put(-3.68, 0, -5.98, 0, readingPile);
 
-  // Five student desks with books, pencils, chairs and little plants.
-  const deskIds = ['desk-rear-left', 'desk-center-left', 'desk-rear-center', 'desk-right-center', 'desk-front-center'];
-  deskIds.forEach((id, i) => { const info = props.get(id); if (info) classDesk(scene, info.fb, i); });
+  PUPIL_DESKS.forEach((id, i) => {
+    const fb = props.get(id)?.fb;
+    if (!fb) return;
+    shadow(scene, fb.cx, fb.cz, fb.w * .96, fb.d * .92, .025);
+    put(fb.cx, 0, fb.cz, 0, b => pupilDesk(b, {w: fb.w, d: fb.d, i}));
+  });
 
-  // Teacher's desk along the right wall with globe, apple, bell and chair.
+  // Teacher's desk along the right wall, her chair tucked behind it.
   const teacher = props.get('teacher-desk');
   if (teacher) {
-    const tT = (teacher.fb.cx - e1.a.x) * e1.ux + (teacher.fb.cz - e1.a.z) * e1.uz;
-    const r = wallRig(scene, e1, tT, .04, 0);
-    const w = 2.92, d = .84, topY = .93, deskZ = .96;
-    const wp = r.world(0, deskZ);
-    shadow(scene, wp.x, wp.z, w + .5, d + 1.25, .028);
-    // pedestals, kneehole, drawers, top
-    for (const s of [-1, 1]) {
-      r.box(C.oak, s * (w / 2 - .34), .5, deskZ, .66, .78, d, .055);
-      for (let j = 0; j < 2; j++) {
-        r.box(C.oakLight, s * (w / 2 - .34), .38 + j * .28, deskZ + d / 2 + .015, .54, .22, .045, .035, false);
-        r.box(C.oak, s * (w / 2 - .34), .38 + j * .28, deskZ + d / 2 + .04, .4, .1, .02, .015, false);
-        r.ball(C.brass, s * (w / 2 - .34), .38 + j * .28, deskZ + d / 2 + .062, .055, .055, .04, false);
-      }
-      r.box(C.oakDark, s * (w / 2 - .34), .11, deskZ, .6, .2, d - .06, .04);
-      r.lathe(C.oakDark, s * (w / 2 - .34), 0, deskZ + d / 2 - .14, [[0, 0], [.08, 0], [.09, .04], [.06, .1], [0, .1]], {segments: 10, cast: false});
-    }
-    r.box(C.oak, 0, .75, deskZ, w - 1.28, .2, d - .1, .04);
-    const front = caseArt(w - .06, .86, ['drawers:3', 'doors:3'], {seed: 6}); front.position.set(0, .03, deskZ + d / 2 + .075); r.group.add(front);
-    r.box(C.oakLight, 0, topY, deskZ, w, .12, d + .1, .065);
-    r.panel(grainTex(C.oakLight, 7), 0, topY + .062, deskZ, w - .16, d - .06, {rx: -PI / 2, cast: false});
-    r.box(C.oakLight, 0, topY - .07, deskZ - d / 2 + .04, w * .92, .1, .08, .04, false);
-    // teacher's chair behind the desk (north/wall side)
-    const chZ = .36;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) r.lathe(C.walnut, sx * .31, 0, chZ + sz * .27, turnedProfile(.48, .05), {segments: 12});
-    r.box(C.oak, 0, .52, chZ, .76, .12, .68, .09);
-    lPillow(r, 0x7fb4b8, 0, .61, chZ, .62, .12, .56, 0, 0, 0);
-    for (const s of [-1, 1]) r.lathe(C.walnut, s * .32, 0, chZ - .29, turnedProfile(1.32, .05), {segments: 12});
-    r.box(C.oak, 0, 1.18, chZ - .29, .68, .44, .09, .07);
-    lPillow(r, 0x9bc9c0, 0, 1.2, chZ - .22, .5, .34, .1, 0, 0, 0);
-    r.box(C.oakLight, 0, 1.4, chZ - .29, .58, .08, .13, .04);
-    // desk clutter
-    // globe
-    const gx = -1.02, gz = deskZ - .02;
-    r.lathe(C.brassDark, gx, topY + .06, gz, [[0, 0], [.15, 0], [.16, .04], [.06, .08], [.035, .13], [0, .13]], {segments: 14});
-    const gl = new T.Mesh(new T.SphereGeometry(.3, 20, 14), new T.MeshLambertMaterial({map: globeTex()}));
-    gl.position.set(gx, topY + .42, gz); gl.rotation.z = .22; gl.rotation.y = .6; gl.castShadow = true; r.group.add(gl);
-    r.torus(C.brassDark, gx, topY + .42, gz, .325, .024, {rz: .22, ry: 0}, false);
-    // books, paper stack, mug, apple, bell
-    for (let b = 0; b < 3; b++) r.box([C.coral, C.butter, C.sky][b], -.18 + b * .03, topY + .1 + b * .06, deskZ + .16, .6, .06, .44, .025, false).rotation.y = -.1 + b * .1;
-    for (let b = 0; b < 3; b++) r.box([C.paper, 0xfff2de][b % 2], .58 + b * .02, topY + .075 + b * .03, deskZ + .08, .76, .03, .55, .02, false).rotation.y = .06 - b * .05;
-    r.lathe(C.teal, .94, topY + .06, deskZ - .22, [[0, 0], [.11, 0], [.12, .06], [.13, .22], [.11, .24], [.1, .2], [0, .2]], {segments: 16});
-    r.torus(C.teal, .94, topY + .19, deskZ - .22, .105, .024, {rx: PI / 2}, false);
-    r.ball(C.red, -.34, topY + .19, deskZ - .22, .135, .125, .135);
-    r.rod(C.walnut, -.34, topY + .33, deskZ - .22, .015, .1, .015, false);
-    r.ball(C.leafDark, -.26, topY + .36, deskZ - .22, .075, .025, .05, false);
-    r.lathe(C.brass, -.62, topY + .06, deskZ - .26, [[0, 0], [.1, 0], [.11, .04], [.09, .12], [.055, .18], [0, .18]], {segments: 14});
-    r.ball(C.brassDark, -.62, topY + .25, deskZ - .26, .035, .05, .035, false);
-    r.box(C.plum, .26, topY + .09, deskZ - .24, .3, .06, .2, .025, false).rotation.y = .3;
-    // nameplate
-    r.box(C.oakDark, .06, topY + .1, deskZ + .3, .72, .05, .2, .03);
-    r.box(C.oakDark, .06, topY + .16, deskZ + .3, .72, .05, .2, .03).rotation.x = .65;
-    r.panel(labelTex('MS. MAPLE', '#8a6a52'), .06, topY + .245, deskZ + .39, .56, .1, {rx: -1.05, cast: false});
-    // pen cup and potted desk plant
-    r.lathe(C.sky, 1.22, topY + .06, deskZ + .24, [[0, 0], [.085, 0], [.09, .18], [.08, .2], [0, .2]], {segments: 12});
-    for (let p = 0; p < 4; p++) r.rod([C.coral, C.butter, C.plum, C.teal][p], 1.19 + p * .03, topY + .32, deskZ + .24, .017, .32, .015, false, {rz: (p - 1.5) * .14});
-    const pp = r.world(-.78, deskZ - .27);
-    pottedPlant(scene, pp.x, pp.z, {s: .34, pot: C.coral, y: topY + .06, leaves: 5, blooms: [C.pink], shadow: false});
-    {
-      const lp = r.world(-1.34, deskZ - .28);
-      deskLamp(scene, lp.x, topY + .06, lp.z, {s: .9, color: C.teal, dir: 1, light: 1.4, distance: 3.4});
-    }
+    const t = alongEdge(e1, teacher.fb), w = 2.92, d = .84, z = .96;
+    const p = edgePoint(e1, t, .04 + z), lampAt = edgePoint(e1, t - 1.12, .04 + z - .18);
+    shadow(scene, p.x, p.z, w + .5, d + 1.25, .028);
+    onEdge(e1, t, .04, 0, b => { teacherDesk(b, {w, d, z}); b.within({at: [0, 0, .36]}, () => teacherChair(b)); });
+    pointLight(scene, 0xffdfa8, lampAt.x, 1.41, lampAt.z, 1.4, 3.4);
   }
 
-  // Morning-meeting rug.
   ovalRug(scene, -12.15, -.15, 3.15, 2.1, [0xf3e2c4, 0x9dc9c0, 0xefc1bc, 0xf5d78f, 0xb9c7e0, 0xf6ead4], 'sun', .022);
-  // small reading tent/canopy? keep a plant in the far corner and by the window.
-  const plantP = edgePoint(e1, 13.85, .72);
-  pottedPlant(scene, plantP.x, plantP.z, {s: .86, pot: C.coral, blooms: [C.butter, C.lavender]});
-  const plant2 = edgePoint(e0, 12.9, .55);
-  pottedPlant(scene, plant2.x, plant2.z, {s: .7, pot: C.teal});
+  for (const [edge, t, inset, s, how] of [[e1, 13.85, .72, .86, {pot: CORAL, blooms: [0xf6d581, 0xb8a5d6]}], [e0, 12.9, .55, .7, {pot: TEAL}]]) {
+    const p = edgePoint(edge, t, inset);
+    shadow(scene, p.x, p.z, s * .9, s * .74, .028);
+    put(p.x, 0, p.z, 0, b => knittedPlant(b, {s, ...how}));
+  }
+  for (const b of [west, east]) b.mesh(scene);
 
-  // Warm paper pendants and classroom light.
-  pendantLamp(scene, -10.85, -2.45, {y: 3.2, color: C.butter, r: .34, light: 4.2, distance: 14});
-  pendantLamp(scene, -3.6, -1.1, {y: 3.32, color: C.coral, r: .3, light: 0});
-  pendantLamp(scene, -14.6, -5.4, {y: 3.18, color: C.mint, r: .26, light: 2.6, distance: 9});
-  const centre = {x: (ctx.bounds.minX + ctx.bounds.maxX) / 2, z: (ctx.bounds.minZ + ctx.bounds.maxZ) / 2};
-  pointLight(scene, 0xffe8c4, centre.x, 4.4, centre.z + .8, 5.5, 22);
-  return anims;
+  // Warm light from overhead.
+  pendantLamp(scene, -10.85, -2.45, {y: 3.2, light: 4.2, distance: 14});
+  pendantLamp(scene, -14.6, -5.4, {y: 3.18, light: 2.6, distance: 9});
+  pointLight(scene, 0xffe8c4, (bounds.minX + bounds.maxX) / 2, 4.4, (bounds.minZ + bounds.maxZ) / 2 + .8, 5.5, 22);
+  return [];
 }
 
 // ---------------------------------------------------------------------------
@@ -2817,7 +2567,7 @@ const SIDE_DOORS = {
 };
 export function schoolWorld(scene, _kit, area, areaId) {
   const theme = areaId === 'east-hall' ? themeFor('school') : themeFor(areaId);
-  const room = buildRoom(scene, area, {theme, doorWidth: DOOR, sides: SIDE_DOORS[areaId], leaves: ['west'], onWall: {west: [150, 529]}, casing: areaId !== 'school'});
+  const room = buildRoom(scene, area, {theme, doorWidth: DOOR, sides: SIDE_DOORS[areaId], leaves: ['west'], onWall: {west: [150, 529]}, casing: areaId !== 'school' && areaId !== 'classroom'});
   const builders = {
     school: buildSchool, classroom: buildClassroom, 'east-hall': buildEastHall,
     gym: buildGym, music: buildMusic, 'art-room': buildArtRoom,

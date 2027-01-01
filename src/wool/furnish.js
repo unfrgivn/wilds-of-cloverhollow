@@ -1,3 +1,4 @@
+import {Vector3} from 'three';
 import {ball, blend, leaf, pillow, spin, yarn} from './knit.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, curtain, windowPane} from './sets.js';
@@ -137,11 +138,21 @@ export function cornerPost(b, h, color) {
 }
 
 // ---------- seats and shelves ----------
+/** A leg from the floor at `foot` up to `top`: wound with a second thread and pulled into a striped sock. */
+export function leg(b, foot, top, {r = .065, color = WOOD, sock = CORAL, high = .5} = {}) {
+  const a = new Vector3(...foot), up = new Vector3(...top).sub(a), long = up.length(), at = u => a.clone().addScaledVector(up, u).toArray();
+  const side = new Vector3(1, 0, 0).cross(up).normalize(), other = up.clone().cross(side).normalize();
+  cord(b, [at(0), at(.5), at(1)], r, color, {twist: 2});
+  const turns = Math.max(2, Math.round(long * (1 - high) / .11));
+  cord(b, Array.from({length: turns * 8 + 1}, (_, i) => { const t = i / 8 * TAU; return new Vector3(...at(high + (1 - high) * .92 * i / (turns * 8))).addScaledVector(side, Math.cos(t) * r * 1.08).addScaledVector(other, Math.sin(t) * r * 1.08).toArray(); }), .024, blend(color, CREAM, .75), {ply: 2, around: 8, step: .045});
+  b.add(yarn([at(0), at(high / 2), at(high)], r * 1.45, {ply: 0, around: 12, step: .035}), {color: (x, y) => Math.floor((y - a.y + 5) / .07) % 2 ? sock : CREAM, kind: 'knit', uv: .6, ...NAP, hair: 600});
+  cord(b, ringPoints(r * 1.4).map(([x, , z]) => new Vector3(...at(high)).addScaledVector(side, x).addScaledVector(other, z).toArray()), .03, sock, {closed: true, ply: 2, around: 8});
+}
 export function stool(b, {h = .68, r = .36, seat = CORAL, legs = WOOD} = {}) {
   b.add(spin([[.02, h - .14], [r * .86, h - .14], [r, h - .07], [r * .9, h], [.02, h + .03]], {detail: 24}), {color: seat, kind: 'knit', uv: .7, ...FLUFF});
   cord(b, ringPoints(r * .99, [0, h - .08, 0], 18), .04, CREAM, {closed: true});
   button(b, [0, h + .035, 0], .05);
-  for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * TAU; cord(b, [[Math.sin(a) * r * 1.02, 0, Math.cos(a) * r * 1.02], [Math.sin(a) * r * .64, h - .12, Math.cos(a) * r * .64]], .065, legs, {twist: 2.2}); }
+  for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * TAU; leg(b, [Math.sin(a) * r * 1.02, 0, Math.cos(a) * r * 1.02], [Math.sin(a) * r * .64, h - .12, Math.cos(a) * r * .64], {color: legs}); }
   cord(b, ringPoints(r * .87, [0, h * .34, 0], 16), .03, legs, {closed: true});
 }
 /** A stuffed plank on two yarn brackets; `y` is its top. */

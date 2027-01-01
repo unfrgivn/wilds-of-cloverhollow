@@ -1042,9 +1042,10 @@ function buildSchool(scene, area, ctx) {
     if (leafed) { const p = along(c, .03); put(p.x, .03, p.z, ry, b => b.within({at: [-(span - .2) / 2, 0, 0]}, () => doorLeaf(b, {w: span - .2, h: doorH - .06, color: leaf}))); }
   }
   // The way out to the square and the way into class are named over their frames.
-  for (const [edge, id, text, trim] of [[e0, 'front-doors', 'FRONT DOORS', 0xb0503a], [e2, 'classroom-door', 'CLASSROOM', 0x7c5aa8]]) {
+  // The classroom's is smaller and lower: its wall runs out of the high view first.
+  for (const [edge, id, text, y, how] of [[e0, 'front-doors', 'FRONT DOORS', 3.32, {trim: 0xb0503a}], [e2, 'classroom-door', 'CLASSROOM', 3.12, {trim: 0x7c5aa8, size: .23, h: .4}]]) {
     const cut = cutFor(edge, doors, id), wall = cut.edge ?? edge;
-    onEdge(wall, cut.center, .18, 3.32, b => signBoard(b, text, {trim}));
+    onEdge(wall, cut.center, .18, y, b => signBoard(b, text, how));
   }
 
   // The trophy cabinet, the landmark of the hall.

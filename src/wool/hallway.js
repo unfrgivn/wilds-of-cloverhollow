@@ -1,7 +1,7 @@
 import {ball, blend, pillow} from './knit.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, icon} from './sets.js';
-import {NAP, button, cord, cushion, edging, lamp, letters, note, pottedPlant, stool} from './furnish.js';
+import {NAP, button, cord, cushion, edging, lamp, leg, letters, note, pottedPlant, stool} from './furnish.js';
 
 // The school hallway's own pieces: the trophy cabinet, the lockers and the
 // morning megaphone. Origins and facing as in furnish.js.
@@ -101,7 +101,7 @@ export function lockerBench(b) {
   cushion(b, 2.7, .16, .52, [0, .45, 0], 0xd9a066);
   cord(b, [[-1.28, .45, .27], [1.28, .45, .27]], .03, CREAM);
   for (const x of [-.98, .98]) {
-    for (const z of [-.16, .16]) cord(b, [[x, 0, z * 1.4], [x, .4, z]], .07, WOOD, {twist: 2});
+    for (const z of [-.16, .16]) leg(b, [x, 0, z * 1.4], [x, .4, z], {r: .07, sock: TEAL});
     cord(b, [[x, .16, -.2], [x, .16, .2]], .035, WOOD);
   }
   cord(b, [[-.98, .18, 0], [.98, .18, 0]], .04, WOOD);
@@ -114,12 +114,13 @@ export function lockerBench(b) {
 /** The morning megaphone, resting on its stool. */
 export function megaphone(b) {
   stool(b, {h: .68, seat: TEAL});
-  b.within({at: [-.22, .84, 0], turn: [0, 0, -Math.PI / 2 + .2]}, () => {
-    const flare = [[.07, .02], [.08, .09], [.095, .16], [.115, .23], [.14, .3], [.17, .36], [.205, .42], [.245, .475], [.285, .53]];
-    flare.forEach(([r, y], i) => cord(b, ringPoints(r, [0, y, 0], 12), .044, i === 2 ? CREAM : CORAL, {closed: true, ply: 2, around: 10, step: .055}));
-    cord(b, ringPoints(.31, [0, .575, 0], 16), .056, CREAM, {closed: true});
-    b.add(ball(.26, .02, .26, 16), {color: 0x7d3a48, at: [0, .53, 0], ...NAP});
-    b.add(ball(.075, .06, .075, 10), {color: DARKWOOD, at: [0, -.03, 0], ...NAP});
-  });
-  cord(b, [[-.14, .8, .02], [-.1, .68, .1], [.06, .7, .12], [.1, .82, .06]], .03, DARKWOOD);
+  // A long slim horn, laid a little round to the room so its mouth and its grip both show.
+  b.within({turn: [0, -.42, 0]}, () => b.within({at: [-.36, .8, 0], turn: [0, 0, -Math.PI / 2 + .22]}, () => {
+    for (let i = 0; i < 10; i++) { const u = i / 9; cord(b, ringPoints(.055 + .17 * u ** 1.7, [0, .1 + u * .6, 0], 12), .042, i === 3 ? CREAM : CORAL, {closed: true, ply: 2, around: 10, step: .055}); }
+    cord(b, ringPoints(.255, [0, .74, 0], 16), .05, CREAM, {closed: true});
+    b.add(ball(.21, .02, .21, 16), {color: 0x7d3a48, at: [0, .7, 0], ...NAP});
+    cord(b, [[0, -.02, 0], [0, .09, 0]], .055, DARKWOOD);
+    cord(b, ringPoints(.07, [0, -.04, 0], 10), .032, CREAM, {closed: true});
+    cord(b, [[-.02, .24, 0], [.2, .2, 0], [.22, .34, 0], [.06, .4, 0]], .036, DARKWOOD);
+  }));
 }

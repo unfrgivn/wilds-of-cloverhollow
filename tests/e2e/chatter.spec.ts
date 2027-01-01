@@ -6,7 +6,7 @@ test.use({ viewport: { width: 874, height: 402 } });
 test("a passing remark keeps its tail on its paper, even at the edge of the screen", async ({
   page,
 }) => {
-  await page.goto("./?touch=0"); await ready(page); await reset(page, "new-game");
+  await page.goto("./?touch=0&no-render"); await ready(page); await reset(page, "new-game");
   // Oliver sits by the right-hand edge of the picture from the foot of the stairs.
   await loadSave(page, "breakfast", { area: "kitchen", player: { x: 600, y: 650 } });
   const bubble = page.locator(".npc-chatter");

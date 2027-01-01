@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  nearest, placeBalloon, placeChoices, tailPoints, type Box, type Head,
+  cornerBalloon, nearest, placeBalloon, placeChoices, tailPoints, type Box, type Head,
 } from "../../../src/view3d/balloon-layout";
 
 const desktop: Box = { x: 26, y: 44, w: 1228, h: 650 };
@@ -58,6 +58,19 @@ describe("speech balloon placement", () => {
     const away = Math.hypot(tip.x - head.x, tip.y - head.y);
     expect(away).toBeGreaterThan(head.r); expect(away).toBeLessThan(head.r * 1.2);
     expect(tailPoints({ x: 560, y: 330, w: 400, h: 150 }, head)).toBeNull();
+  });
+
+  it("keeps to one corner while the camera shows something, unless that hides a face", () => {
+    const paper = { w: 300, h: 102 }; const corner = { x: phone.x, y: phone.y };
+    const middle = { x: 437, y: 200, r: 40 };
+    expect(cornerBalloon(paper, [middle], phone)).toEqual(corner);
+    // Somebody brushing past the edge of it isn't worth moving for mid-sentence.
+    const passing = { x: corner.x + paper.w + 2, y: 90, r: 20 };
+    expect(cornerBalloon(paper, [middle, passing], phone, corner)).toEqual(corner);
+    const behind = { x: corner.x + 150, y: corner.y + 50, r: 20 };
+    const moved = cornerBalloon(paper, [middle, behind], phone, corner);
+    for (const head of [middle, behind]) expect(covers({ ...moved, ...paper }, head)).toBe(false);
+    expect(cornerBalloon(paper, [middle], phone, moved)).toEqual(moved);
   });
 
   it("lists answers clear of the balloon and of faces", () => {

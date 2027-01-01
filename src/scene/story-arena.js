@@ -240,7 +240,7 @@ export function createArena() {
     const need = [...whirl, ...circle(camera, p.x, p.z, PULSE.radius), ...body(camera, x, z, [1.1, crown + .45]), ...rings.flat(), ...bodies[0].points, ...places];
     const goal = safe ? fitAround(need, safe) : WHOLE;
     // Give way quickly, so a new ring is clear well before it pops, and drift back slowly.
-    const ease = rate => dt > 0 ? 1 - Math.exp(-rate * dt) : 1;
+    const ease = rate => 1 - Math.exp(-rate * dt);
     if (!fit) fit = goal;
     else {
       const k = ease(goal.zoom < fit.zoom ? 12 : .6), slide = ease(9);

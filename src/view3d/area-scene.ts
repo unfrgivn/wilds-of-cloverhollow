@@ -44,7 +44,7 @@ export type AreaScene = {
   lookUp: () => boolean;
   journeys: Journeys["info"]; errand: Errands["info"]; dig: Dig["info"];
   turned: () => { when: string; moving: boolean }[];
-  errandAt: Errands["watching"];
+  errandAt: Errands["watching"]; held: Errands["held"];
   update: (frame: ActorFrame) => void; dispose: () => void;
 };
 
@@ -86,7 +86,7 @@ export function createAreaScene(
   let watched: Point | null = null; let linger = 0;
   return {
     area, stage, actors, puzzles, lantern, props, onStage, cavern,
-    watching: () => watched ?? journeys.watching(), errandAt: errands.watching,
+    watching: () => watched ?? journeys.watching(), errandAt: errands.watching, held: errands.held,
     journeys: journeys.info, errand: errands.info,
     dig: () => dig?.info() ?? null,
     turned: () => [...turned].filter(([, on]) => on)

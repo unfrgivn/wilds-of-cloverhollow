@@ -19,6 +19,11 @@ const overlap = (a: Box, b: Box): number =>
 const face = ({ x, y, r }: Head): Box => ({ x: x - r, y: y - r, w: r * 2, h: r * 2 });
 const body = ({ x, y, r }: Head): Box => ({ x: x - r * 0.8, y: y + r, w: r * 1.6, h: r * 2 });
 
+/** How much of somebody the paper hides: a whole face is 1, and a body much less. */
+const covering = (box: Box, head: Head): number =>
+  overlap(box, face(head)) / (4 * head.r * head.r) +
+  0.16 * overlap(box, body(head)) / (3.2 * head.r * head.r);
+
 /** The part of the box closest to a point. */
 export function nearest(box: Box, at: Point): Point {
   return {
@@ -42,9 +47,7 @@ function crossing(from: Point, speaker: Head, other: Head): number {
 export function balloonCost(box: Box, speaker: Head, others: readonly Head[]): number {
   let cost = 0;
   for (const head of [speaker, ...others]) {
-    const weight = head === speaker ? 9 : 6;
-    cost += weight * overlap(box, face(head)) / (4 * head.r * head.r);
-    cost += weight * 0.16 * overlap(box, body(head)) / (3.2 * head.r * head.r);
+    cost += (head === speaker ? 9 : 6) * covering(box, head);
   }
   const edge = nearest(box, speaker);
   const gap = Math.hypot(edge.x - speaker.x, edge.y - speaker.y) / speaker.r;
@@ -77,6 +80,26 @@ export function placeBalloon(
     y: Math.min(Math.max(now.y, room.y), room.y + spanY),
   };
   return balloonCost({ ...kept, ...size }, speaker, others) < least + STAY ? kept : best;
+}
+
+/**
+ * The corner a balloon keeps to while the camera shows something: the top left, or the next
+ * one that is clear. It stays there for as long as it isn't hiding half of somebody's face.
+ */
+export function cornerBalloon(
+  size: Size, heads: readonly Head[], room: Box, now: Point | null = null,
+): Point {
+  const right = room.x + room.w - size.w; const low = room.y + room.h - size.h;
+  const corners = [
+    { x: room.x, y: room.y }, { x: right, y: room.y }, { x: room.x, y: low }, { x: right, y: low },
+  ];
+  const hides = (at: Point): number =>
+    Math.max(0, ...heads.map((head) => covering({ ...at, ...size }, head)));
+  const kept = now === null ? undefined
+    : corners.find(({ x, y }) => Math.hypot(x - now.x, y - now.y) < 1);
+  if (kept !== undefined && hides(kept) < 0.5) return kept;
+  return corners.find((at) => hides(at) < 0.15) ??
+    corners.reduce((a, b) => (hides(b) < hides(a) ? b : a));
 }
 
 /** The corner of the room where a list of answers covers the least. */

@@ -11,6 +11,8 @@ const KID = { up: 1.3, r: 0.4 };
 const ADULT = { up: 1.56, r: 0.42 };
 const ANIMAL = { up: 0.66, r: 0.36 };
 const THING = { up: 0, r: 0.42 };
+/** Whatever a line turns the camera to. */
+const SIGHT = { up: 0.9, r: 0.9 };
 
 const plain = (name: string): string => name.trim().toLowerCase().replace(/^fizzy /, "");
 
@@ -56,6 +58,11 @@ export function findSpeaker(
       Object.values(world.critters).find((item) => item.species === species);
     add(see(scene.onStage(x, y), ANIMAL), [kind?.name, kind?.calmName]);
   }
+
+  // Nobody may cover what Fae holds up, or what the camera is being shown.
+  const held = scene.held(); if (held !== null) add(see(held, THING), []);
+  const look = state.dialogue?.look;
+  if (look !== undefined) add(see(scene.onStage(look.x, look.y), SIGHT), []);
 
   // Whatever Fae is looking at should stay in sight too.
   const sign = scene.area.interactables.find(({ knot }) => knot === state.dialogue?.knot);

@@ -56,6 +56,8 @@ export type Errands = {
   /** Carries what was fetched, once everybody has been drawn. */
   carry: (frame: ActorFrame, hand: (out: Vector3, left: boolean) => Vector3) => void;
   holding: () => Holding | null;
+  /** Where the prize is, once it is hers. */
+  held: () => Vector3 | null;
   /** Where it has gone, and how high up that is. */
   watching: () => { at: Point; lift: number } | null;
   info: () => { id: string; way: "out" | "home" } | null;
@@ -119,6 +121,8 @@ export function createErrands(
     holding: () => trip === null || trip.settling === 0 || trip.late ||
       trip.shown >= HELD_SECONDS ? null
       : { up: smooth(trip.shown / GIVE) * (1 - putAway(trip.shown)), left: trip.side > 0 },
+    held: () => trip === null || trip.settling === 0 || !trip.held.visible
+      ? null : trip.held.position,
     makeRoom: (id, spot) => {
       if (trip === null || trip.side === 0 || trip.late) return spot;
       const { to, side } = trip; const off = spot.x - to.x;

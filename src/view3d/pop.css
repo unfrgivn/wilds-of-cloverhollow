@@ -534,18 +534,12 @@
 
 /* ---- Tools and journal: one set of cut paper on plum ---- */
 :root[data-view="3d"] :is(.touch-menu, .touch-lantern, .touch-flute, .touch-lasso) {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 0;
   background: #3b2a63;
   color: #fffaf0;
   box-shadow: 0 0 0 2px #fffaf0d9, 0 5px 0 #2b1b3d80;
-}
-:root[data-view="3d"] :is(.touch-lantern, .touch-flute, .touch-lasso)[hidden] { display: none; }
-/* The rule above outweighs touch-controls.css, so a minigame hides them again here. */
-:root[data-view="3d"][data-arcade="open"] :is(.touch-menu, .touch-lantern, .touch-flute, .touch-lasso) {
-  display: none;
 }
 :root[data-view="3d"] :is(.touch-menu, .touch-lantern, .touch-flute, .touch-lasso) .pop-icon {
   width: 68%;

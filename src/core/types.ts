@@ -1763,6 +1763,8 @@ export type State = {
     look?: Point;
     /** The thing an animal friend sets off to while this line is up. */
     errand?: string;
+    /** The ride everybody climbs aboard while this line is up, by its interactable. */
+    sail?: string;
     play?: { game: ArcadeGameId; price: number };
     shrine?: "encore";
     ending?: true;

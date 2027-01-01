@@ -1282,7 +1282,7 @@ function bayWorld(scene, area) {
   // Shoreline traced from the painted map, as fractions of its size.
   const sea = [[-9, -9], [-9, -.6], [-3, -.42], [-.3, -.34], [.12, -.22], [.27, -.06], [.30, 0], [.31, .06], [.35, .12], [.38, .19], [.43, .23], [.49, .25], [.53, .29], [.56, .34], [.63, .42], [.70, .49],
     [.74, .53], [.79, .56], [.84, .58], [.87, .61], [1, .61], [3, .7], [9, .9], [9, -9]].map(([u, v]) => at(u * area.width, v * area.height));
-  const base = buildRoom(scene, area, {walls: false, theme, sea});
+  const base = buildRoom(scene, area, {walls: false, theme, sea, deck: PIER.map(([x, y]) => at(x, y))});
   const npc = placeNpcs(scene, area);
   const {bounds} = base;
   const model = modelFor(area);
@@ -1361,18 +1361,11 @@ function bayWorld(scene, area) {
         const minZ = Math.min(...poly.map(p => p.z)), maxZ = Math.max(...poly.map(p => p.z));
         reedsClump(scene, (minX + maxX) / 2, (minZ + maxZ) / 2, Math.max(.6, maxX - minX), Math.max(.3, maxZ - minZ), seed + hash(e.pid) % 9);
       }
-    } else if (id === 'dock-rail-south') {
-      bayPier(scene, fp, seed);
     }
   }
-  const boatSpot = findOutside(model, 7.2, -6.6, .3, -1, .6, .5);
-  if (boatSpot) {
-    // Rowboat moored beside the pier.
-    soft(scene, 0x8fb7c9, boatSpot.x, .22, boatSpot.z, 1.2, .4, 2.6, .28, .35);
-    soft(scene, 0xe6c8a8, boatSpot.x, .36, boatSpot.z, .95, .22, 2.15, .22, .35, false);
-    soft(scene, 0xb98a60, boatSpot.x, .4, boatSpot.z, 1.5, .09, .22, .04, .35, false);
-    soft(scene, 0xc79a6c, boatSpot.x + .12, .43, boatSpot.z - .3, .08, .07, 1.5, .03, .35, false);
-  }
+  bayPier(scene); trailGate(scene);
+  // The lasso goes round the bottle in the water.
+  const bottle = at(1500, 520); mark(scene, 'rope:dock-end', bottle.x, .3, bottle.z);
   // Distant golden sandbars with palms and little umbrellas across the bay.
   for (const [ix, iz, iw, idepth, s] of [[bounds.minX + 2, bounds.minZ - 7, 14, 4.5, 1], [bounds.cx + 2, bounds.minZ - 9.5, 17, 5, 2], [bounds.maxX - 2, bounds.minZ - 5, 12, 4, 3]]) {
     for (const [o, w, d] of [[0, .32, .5], [-.24, .2, .36], [.25, .24, .4]]) ball(scene, 0xf3dfb8, ix + iw * o, -.12, iz + o * 2, iw * w, .42, idepth * d, false);
@@ -1433,47 +1426,57 @@ function umbrellaSetup(scene, fp, seed = 1) {
   ball(scene, 0xffd477, x - .85, .14, z + .15, .13, .11, .13, false);
   flatGlow(scene, x, z, 1.5, 1.4, 0xffe1a8, .1);
 }
-function bayPier(scene, fp, seed = 1) {
-  const line = axisLine(fp);
-  const len = Math.max(6, line.len), w = 2.35, deckY = .3;
-  // Deck planks run out over the water, perpendicular to the rail line.
-  const n = Math.round(len / .46);
-  for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n - .5;
-    const px = line.a.x + (line.b.x - line.a.x) * (i + .5) / n;
-    const pz = line.a.z + (line.b.z - line.a.z) * (i + .5) / n;
-    soft(scene, i % 3 === 0 ? 0xb88a5d : i % 2 ? 0xc59a6a : 0xcfa678, px, deckY, pz, w, .14, len / n - .05, .04, line.ryZ + Math.PI / 2, true);
+// The pier Fae walks on, as its walkable strip lies on the map: from the sand to the far end,
+// with the north side first.
+const PIER = [[815, 520], [1395, 145], [1585, 265], [1000, 640]];
+function bayPier(scene) {
+  const [n0, n1, s1, s0] = PIER.map(([x, y]) => at(x, y)), top = .05, rail = .2;
+  const on = (a, b, t) => ({x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t});
+  const long = Math.hypot(n1.x - n0.x, n1.z - n0.z), wide = Math.hypot(s0.x - n0.x, s0.z - n0.z), shore = .16;
+  const away = {x: (n1.x - n0.x) / long, z: (n1.z - n0.z) / long}, over = {x: (s0.x - n0.x) / wide, z: (s0.z - n0.z) / wide};
+  // Planks lie the way the two ends are cut, so they sit closer together than they are apart along it.
+  const count = Math.round(long * (1 - shore) / .5), step = long * (1 - shore) / count, square = Math.abs(away.x * over.z - away.z * over.x);
+  for (let i = 0; i < count; i++) {
+    const t = shore + (1 - shore) * (i + .5) / count, mid = on(on(n0, n1, t), on(s0, s1, t), .5);
+    soft(scene, i % 3 === 0 ? 0xb88a5d : i % 2 ? 0xc59a6a : 0xcfa678, mid.x, top - .07, mid.z, wide + .5, .14, step * square - .05, .04, -Math.atan2(over.z, over.x), true);
   }
-  const posts = Math.max(4, Math.round(len / 1.8));
-  for (let i = 0; i <= posts; i++) {
-    const t = i / posts;
-    const bx = line.a.x + (line.b.x - line.a.x) * t, bz = line.a.z + (line.b.z - line.a.z) * t;
-    for (const side of [-1, 1]) {
-      const px = bx - line.uz * side * (w / 2 - .15), pz = bz + line.ux * side * (w / 2 - .15);
-      rod(scene, 0x8f664a, px, .72, pz, .1, 1.45, .13);
-      soft(scene, 0xe6c58f, px, 1.46, pz, .22, .12, .22, .05, 0, false);
+  const ry = -Math.atan2(away.z, away.x);
+  for (const [a, b, out] of [[n0, n1, -rail], [s0, s1, rail]]) {
+    const posts = Math.round(long * (1 - shore) / 2);
+    for (let i = 0; i <= posts; i++) {
+      const p = on(a, b, shore + (1 - shore) * i / posts), x = p.x + over.x * out, z = p.z + over.z * out;
+      rod(scene, 0x8f664a, x, .3, z, .1, 1.5, .13); soft(scene, 0xe6c58f, x, 1.07, z, .22, .12, .22, .05, 0, false);
+      if (i % 3 === 0) { rod(scene, 0x8f6a50, x, 1.35, z, .04, .6, .045, false); ball(scene, 0xffe2a2, x, 1.72, z, .13, .17, .13, false); }
     }
-    if (i % 2 === 0) {
-      const lx = bx + line.uz * (w / 2 - .15), lz = bz - line.ux * (w / 2 - .15);
-      rod(scene, 0x8f6a50, lx, 1.8, lz, .04, .7, .045, false);
-      ball(scene, 0xffe2a2, lx, 2.2, lz, .13, .17, .13, false);
-    }
+    const mid = on(a, b, (1 + shore) / 2);
+    for (const [y, color, d] of [[.86, 0xa47a58, .075], [.5, 0xc19a74, .06]]) soft(scene, color, mid.x + over.x * out, y, mid.z + over.z * out, long * (1 - shore), d, d, .03, ry, false);
   }
-  const mx = (line.a.x + line.b.x) / 2, mz = (line.a.z + line.b.z) / 2;
-  for (const side of [-1, 1]) {
-    soft(scene, 0xa47a58, mx - line.uz * side * (w / 2 - .15), .98, mz + line.ux * side * (w / 2 - .15), .075, .075, len, .03, line.ryZ, false);
-    soft(scene, 0xc19a74, mx - line.uz * side * (w / 2 - .15), .56, mz + line.ux * side * (w / 2 - .15), .06, .06, len, .025, line.ryZ, false);
-  }
-  // End-of-pier treasure: crates, rope coil, crab pot and sign.
-  const endX = line.b.x, endZ = line.b.z;
-  crate(scene, endX - .65, deckY + .07, endZ + .25, .52, 0xc79a6c);
-  crate(scene, endX - 1.1, deckY + .07, endZ - .2, .4, 0xb98a60);
+  // A rail across the far end too, with its treasures on a landing beyond it.
+  const end = on(n1, s1, .5), x = end.x + away.x * .25, z = end.z + away.z * .25, turn = -Math.atan2(over.z, over.x);
+  for (const [y, color, d] of [[.86, 0xa47a58, .075], [.5, 0xc19a74, .06]]) soft(scene, color, x, y, z, wide + .4, d, d, .03, turn, false);
+  for (let i = 0; i < 3; i++) soft(scene, [0xb88a5d, 0xc59a6a, 0xcfa678][i], end.x + away.x * (.45 + i * .42), top - .07, end.z + away.z * (.45 + i * .42), wide * .6, .14, .38, .04, turn, true);
+  const shelf = (across, out) => ({x: end.x + over.x * across + away.x * out, z: end.z + over.z * across + away.z * out});
+  const big = shelf(-1, .85), small = shelf(-.35, 1), rope = shelf(.4, .9), post = shelf(1.15, .8);
+  crate(scene, big.x, top, big.z, .52, 0xc79a6c); crate(scene, small.x, top, small.z, .4, 0xb98a60);
   const coil = new T.Mesh(new T.TorusGeometry(.24, .07, 6, 16), mat(0xd9b88e));
-  coil.rotation.x = Math.PI / 2; coil.position.set(endX + .2, deckY + .14, endZ - .35); scene.add(coil);
-  ball(scene, 0xffe2a2, endX - .65, deckY + .62, endZ + .25, .1, .13, .1, false);
-  rod(scene, 0x8f6a50, endX + .7, deckY + .75, endZ + .4, .05, 1.5, .07);
-  mark(scene, 'dock-end', endX + .7, deckY + 1.85, endZ + .4); postedSign(scene, 'Coral Pier', endX + .7, deckY + 1.45, endZ + .4, -.4, {w: 1.55, h: .42, bg: '#6b9995', ink: '#31504e', cast: false});
-  flatGlow(scene, endX, endZ, 1.6, 1.2, 0xffdc95, .12, deckY + .09);
+  coil.rotation.x = Math.PI / 2; coil.position.set(rope.x, top + .07, rope.z); scene.add(coil);
+  rod(scene, 0x8f6a50, post.x, .75, post.z, .05, 1.5, .07);
+  mark(scene, 'dock-end', post.x, 1.85, post.z); postedSign(scene, 'Coral Pier', post.x, 1.45, post.z, -.4, {w: 1.55, h: .42, bg: '#6b9995', ink: '#31504e', cast: false});
+}
+// A driftwood fence along the foot of the beach. Its gate is shut until the trail is open.
+const TRAIL_GATE = {left: 770, right: 930, y: 1098};
+function trailGate(scene) {
+  const a = at(TRAIL_GATE.left, TRAIL_GATE.y), b = at(TRAIL_GATE.right, TRAIL_GATE.y), wood = [0xd9c3a2, 0xcbb08c, 0xe4d2b4];
+  const fence = (from, to) => {
+    const n = Math.max(2, Math.round(Math.abs(to - from) / 1.5));
+    for (let i = 0; i <= n; i++) rod(scene, wood[i % 3], from + (to - from) * i / n, .36, a.z + .04 * Math.sin(i * 5), .08, .8 + .1 * Math.sin(i * 3), .1);
+    for (const y of [.3, .58]) soft(scene, wood[y > .4 ? 0 : 1], (from + to) / 2, y, a.z, Math.abs(to - from), .08, .07, .03, 0, true);
+  };
+  fence(at(480, 0).x, a.x); fence(b.x, at(1270, 0).x);
+  for (const x of [a.x, b.x]) { rod(scene, 0xb98a60, x, .55, a.z, .12, 1.2, .15); ball(scene, 0xf6c1b4, x, 1.22, a.z, .15); }
+  const wide = b.x - a.x - .3, leaf = hungDoor(scene, 'bay_trail_open', a.x + .12, a.z, -1.75);
+  for (let i = 0; i < 6; i++) soft(leaf, wood[i % 3], wide * (i + .5) / 6, .45, 0, wide / 6 - .07, .72 + .07 * Math.sin(i * 2.3), .07, .03, 0, true);
+  for (const y of [.24, .64]) soft(leaf, 0xb98a60, wide / 2, y, .06, wide, .1, .06, .03, 0, false);
 }
 
 function passWorld(scene, area) {

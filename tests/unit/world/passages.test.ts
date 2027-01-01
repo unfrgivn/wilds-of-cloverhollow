@@ -5,7 +5,9 @@ import {
 } from "../../../src/core";
 import { branchSwing } from "../../../src/motion/branch-swing";
 import { doorWalk } from "../../../src/motion/door-walk";
-import { arriving, boarded, FAR, hopAboard, pulledAway } from "../../../src/motion/journey";
+import {
+  arriving, boarded, FAR, hopAboard, pulledAway, rowedOut,
+} from "../../../src/motion/journey";
 
 const { world, fixtures } = loadContent();
 const fixture = fixtures["new-game"];
@@ -76,6 +78,10 @@ describe("a ride's clock", () => {
     expect(hopAboard(boarded(riders), riders - 1)).toEqual({ on: 1, lift: expect.closeTo(0, 5) });
     expect(pulledAway(-1)).toBe(0);
     expect(pulledAway(1)).toBeGreaterThan(pulledAway(0.5));
+  });
+  it("rows out to the cove and stays about there for as long as they look", () => {
+    expect(rowedOut(0)).toBe(0); expect(rowedOut(2)).toBeGreaterThan(rowedOut(1));
+    for (let t = 9; t < 90; t += 1) expect(Math.abs(rowedOut(t) - 13)).toBeLessThan(0.6);
   });
   it("is in before anybody hops off, all inside the time the rules allow", () => {
     expect(arriving(0, 5).off).toBe(FAR);

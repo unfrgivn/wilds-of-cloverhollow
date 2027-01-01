@@ -86,7 +86,7 @@ PINECONE PASS. Trails, sledding, and the best cocoa in the mountains! # speaker:
 -> DONE
 
 === bay_cliff_path ===
-A sandy path climbs the cliffs, way up toward the mountains. # speaker: Fae
+The Cliffside Trail gate is shut. It won't open until everything's calm down here on the beach. # speaker: Fae
 {
 - not sue_joined:
     Before climbing up there, I should meet Sue out on the fishing dock! # speaker: Fae # expr: determined

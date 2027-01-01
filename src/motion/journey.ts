@@ -22,6 +22,11 @@ export function pulledAway(t: number): number {
   return t < ramp ? PULL * t * t / 2 : TOP * ramp / 2 + TOP * (t - ramp);
 }
 
+/** The same for a boat rowed out to the cove, where it drifts. */
+export function rowedOut(t: number): number {
+  return t <= 0 ? 0 : 13 * (1 - Math.exp(-((t / 3.4) ** 1.7))) + 0.35 * Math.sin(t * 0.5);
+}
+
 /** How far off a ride still is `t` seconds after it comes into sight. */
 export const stillOff = (t: number): number => FAR * (1 - clamp01(t / GLIDE)) ** 2;
 

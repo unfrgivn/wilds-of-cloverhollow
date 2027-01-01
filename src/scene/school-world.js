@@ -568,41 +568,7 @@ function posterTex(kind) {
     g.fillStyle = '#fff7e6'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#d8c3a2'; g.lineWidth = 6; g.strokeRect(10, 10, W - 20, H - 20);
     g.textAlign = 'center'; g.lineCap = g.lineJoin = 'round';
-    if (kind === 'wash') {
-      g.fillStyle = '#cfe9f1'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#4a7f8f'; g.font = '900 56px Nunito, sans-serif'; g.fillText('WASH YOUR HANDS', W / 2, 92);
-      for (const [x, y, r] of [[120, 180, 54], [236, 160, 70], [360, 196, 58], [176, 268, 42], [306, 288, 48], [408, 286, 28]]) {
-        g.fillStyle = 'rgba(255,255,255,.82)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-        g.strokeStyle = 'rgba(120,180,200,.7)'; g.lineWidth = 5; g.stroke();
-      }
-      g.fillStyle = '#f2c15e'; g.beginPath(); g.roundRect(178, 262, 156, 66, 26); g.fill();
-      g.fillStyle = '#e6a65c'; g.beginPath(); g.roundRect(200, 240, 112, 44, 28); g.fill();
-    } else if (kind === 'kind') {
-      g.fillStyle = '#fff1e1'; g.fillRect(18, 18, W - 36, H - 36);
-      const cols = ['#e98a83', '#f3b35b', '#f2d36a', '#8fbf82', '#7fb2d8', '#a48ccf'];
-      cols.forEach((col, i) => { g.strokeStyle = col; g.lineWidth = 16; g.beginPath(); g.arc(W / 2, 236, 142 - i * 15, PI, 2 * PI); g.stroke(); });
-      g.fillStyle = '#e87f82'; heartPath(g, 176, 288, 26); g.fill(); heartPath(g, 336, 288, 26); g.fill();
-      g.fillStyle = '#5b4137'; g.font = '900 54px Nunito, sans-serif'; g.fillText('BE KIND', W / 2, 96);
-      g.font = 'italic 28px Nunito, sans-serif'; g.fillText('every day, every way', W / 2, 342);
-    } else if (kind === 'rules') {
-      g.fillStyle = '#f8edd8'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#b06a55'; g.font = '900 52px Nunito, sans-serif'; g.fillText('CLASS RULES', W / 2, 86);
-      g.fillStyle = '#6b5140'; g.font = '26px Nunito, sans-serif'; g.textAlign = 'left';
-      const lines = ['1. Be kind and helpful', '2. Listen when others share', '3. Try your very best', '4. Take care of our room'];
-      lines.forEach((line, i) => {
-        g.fillStyle = ['#e98a83', '#f3b35b', '#8fbf82', '#7fb2d8'][i]; g.beginPath(); g.arc(58, 142 + i * 46, 9, 0, TAU); g.fill();
-        g.fillStyle = '#6b5140'; g.fillText(line, 82, 150 + i * 46);
-      });
-      g.fillStyle = '#f2c15e'; starPath(g, 438, 300, 28, 13); g.fill();
-    } else if (kind === 'read') {
-      g.fillStyle = '#e4f2ea'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#fffdf6'; g.beginPath(); g.moveTo(96, 160); g.quadraticCurveTo(170, 132, 252, 174); g.quadraticCurveTo(334, 132, 412, 160); g.lineTo(412, 312); g.quadraticCurveTo(334, 286, 252, 326); g.quadraticCurveTo(170, 286, 96, 312); g.closePath(); g.fill();
-      g.strokeStyle = '#8a6a52'; g.lineWidth = 8; g.stroke();
-      g.beginPath(); g.moveTo(252, 174); g.lineTo(252, 324); g.stroke();
-      g.strokeStyle = '#b8c6cf'; g.lineWidth = 4;
-      for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(124, 198 + i * 22); g.lineTo(228, 188 + i * 22); g.moveTo(276, 188 + i * 22); g.lineTo(382, 198 + i * 22); g.stroke(); }
-      g.fillStyle = '#4f7f6a'; g.font = '900 50px Nunito, sans-serif'; g.fillText('READ, DREAM, GROW', W / 2, 92);
-    } else if (kind === 'music') {
+    if (kind === 'music') {
       g.fillStyle = '#efe4f6'; g.fillRect(18, 18, W - 36, H - 36);
       g.fillStyle = '#6f588f'; g.font = '900 40px Nunito, sans-serif'; g.fillText('MAKE A JOYFUL SOUND', W / 2, 84, W - 90);
       const cols = ['#e98a83', '#f3b35b', '#f2d36a', '#8fbf82', '#7fb2d8', '#a48ccf'];
@@ -617,15 +583,7 @@ function posterTex(kind) {
         }
       }
       g.fillStyle = '#e98a83'; heartPath(g, 448, 322, 20); g.fill();
-    } else if (kind === 'art') {
-      g.fillStyle = '#fff0e6'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#b9694f'; g.font = '900 50px Nunito, sans-serif'; g.fillText('EVERY ARTIST WAS', W / 2, 78); g.fillText('ONCE A BEGINNER', W / 2, 134);
-      const splats = [[120, 220, 56, '#e87068'], [210, 270, 42, '#f4c655'], [300, 214, 50, '#8bbf7d'], [388, 274, 44, '#7fb0d8'], [262, 326, 34, '#b498d6']];
-      for (const [x, y, r, col] of splats) {
-        g.fillStyle = col; g.beginPath(); g.ellipse(x, y, r, r * .72, -.2, 0, TAU); g.fill();
-        for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + .4; g.beginPath(); g.arc(x + Math.cos(a) * (r + 14), y + Math.sin(a) * (r * .72 + 14), 6, 0, TAU); g.fill(); }
-      }
-    } else if (kind === 'sport') {
+    } else {
       g.fillStyle = '#e5f1ef'; g.fillRect(18, 18, W - 36, H - 36);
       g.fillStyle = '#3f747c'; g.font = '900 54px Nunito, sans-serif'; g.fillText('GOOD SPORT', W / 2, 90);
       g.font = '900 38px Nunito, sans-serif'; g.fillText('Play fair · Cheer loud', W / 2, 348);
@@ -634,25 +592,6 @@ function posterTex(kind) {
       g.beginPath(); g.arc(190, 190, 32, PI * .5, PI * 1.5); g.stroke(); g.beginPath(); g.arc(322, 190, 32, -PI * .5, PI * .5); g.stroke();
       g.fillStyle = '#e98a83'; g.fillRect(240, 270, 32, 48); g.fillStyle = '#b9694f'; g.beginPath(); g.roundRect(212, 314, 88, 22, 8); g.fill();
       g.fillStyle = '#f2c15e'; starPath(g, 118, 200, 26, 12); g.fill(); starPath(g, 396, 216, 22, 10); g.fill();
-    } else if (kind === 'menu') {
-      g.fillStyle = '#fffdf5'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#5f8a8c'; g.font = '900 50px Nunito, sans-serif'; g.fillText('THIS WEEK FOR LUNCH', W / 2, 78);
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-      g.font = '900 24px Nunito, sans-serif';
-      days.forEach((d, i) => {
-        const x = 40 + i * 90;
-        g.fillStyle = ['#e98a83', '#f3b35b', '#8fbf82', '#7fb2d8', '#a48ccf'][i];
-        g.beginPath(); g.roundRect(x, 110, 76, 44, 10); g.fill();
-        g.fillStyle = '#fff'; g.fillText(d, x + 38, 140);
-        g.fillStyle = 'rgba(110,90,70,.5)';
-        for (let l = 0; l < 5; l++) g.fillRect(x + 4, 178 + l * 32, 68 - (l % 2) * 14, 8);
-      });
-    } else {
-      g.fillStyle = '#f4ead8'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#6c5a48'; g.font = '900 54px Nunito, sans-serif'; g.fillText(kind === 'lost' ? 'LOST & FOUND' : 'STAR BOARD', W / 2, 86);
-      g.fillStyle = '#e98a83'; g.beginPath(); g.roundRect(150, 140, 212, 150, 26); g.fill();
-      g.fillStyle = '#f2c15e'; g.beginPath(); g.arc(256, 190, 36, 0, TAU); g.fill();
-      g.fillStyle = '#7fb0d8'; g.font = 'italic 30px Nunito, sans-serif'; g.fillText(kind === 'lost' ? 'Ask the office' : 'Keep shining!', W / 2, 340);
     }
   }));
 }

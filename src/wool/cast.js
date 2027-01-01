@@ -70,7 +70,10 @@ export const CAST = {
 const SKINS = [0xf4c5a3, 0xe9b28f, 0xf7d1b3, 0xc18a69, 0x9b6b52, 0xf1bd9d], HAIRS = [0x6a4432, 0x33211f, 0x8b5e4a, 0xb98348, 0xb5663c, 0xcfcac2, 0xe0a850];
 const CLOTHS = [0x9481bf, 0x64a4b8, 0xe0806a, 0x7fa86a, 0xe0a24a, 0xc85a70, 0x5f7fb8], CUTS = ['bun', 'shaggy', 'curls', 'bob', 'tousled', 'puffs', 'short', 'sidetail'];
 const hash = text => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+/** What Fae sleeps in: no backpack, no clip, and woolly slippers. */
+const PYJAMAS = {...CAST.fae, shirt: 0xf7dfa0, cuff: 0xf2a7a0, hem: 0xf2a7a0, hood: undefined, pants: 0xf7dfa0, shorts: false, socks: undefined, shoes: 0xf2a7a0, sole: 0xe58f8a, toe: 0xfff6e2, clip: false, pack: false};
 export function lookOf(id, extra = {}) {
+  if (id === 'fae-pyjamas') return PYJAMAS;
   if (CAST[id]) return CAST[id];
   const h = hash(id), pick = (list, by) => list[Math.floor(h / by) % list.length], fairy = id.startsWith('fairy-'), shirt = extra.coat ?? pick(CLOTHS, 1), skirt = fairy || h % 3 === 0;
   return {seed: h % 97 + 3, tall: (extra.scale ?? 1) * (extra.kid || fairy ? .86 : 1.04), skin: extra.skin ?? pick(SKINS, 7), hair: extra.hair ?? pick(HAIRS, 11), cut: fairy ? 'buns' : pick(CUTS, 5), shirt, skirt: skirt ? extra.dress ?? pick(CLOTHS, 13) : undefined, pants: pick([0x4a5a86, 0x6a5a48, 0x5f7d86], 17), shorts: h % 4 === 1, socks: [0xfff1cf, shirt], shoes: pick([0x8a5a3e, 0xe9a540, 0x4b9488, 0xc85a4a], 19), scarf: h % 5 === 2 ? pick(CLOTHS, 23) : undefined, hood: h % 5 === 3 ? shirt : undefined, stripes: h % 5 === 4 ? 0xfff1cf : undefined, slim: .94 + h % 13 / 80, wings: fairy ? 0xdff3ff : undefined};

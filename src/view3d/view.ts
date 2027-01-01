@@ -119,6 +119,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     scene.update({
       state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
       swing, errand: null, holding: null, dig: null, makeRoom: (_, at) => at,
+      waking: null, pyjamas: false,
       step: doorWalk(world, state, alpha, reducedMotion) ?? { x: 0, y: 0 },
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },
@@ -133,7 +134,8 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const roped = scene.puzzles?.roped() ?? null;
     const watched = roped ?? scene.watching();
     const look = state.dialogue?.look; const errand = scene.errandAt();
-    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? look ?? errand?.at ??
+    const wanted = state.cutscene?.camera ?? vista?.point ?? rides.focus ?? scene.bedside() ??
+      look ?? errand?.at ??
       (watched === null
         ? player : { x: (player.x + watched.x) / 2, y: (player.y + watched.y) / 2 });
     const blend = reducedMotion ? 1 : 1 - Math.exp(-dt * (roped === null ? 4 : 7));
@@ -144,7 +146,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     const showing = scene.watching() !== null || state.dialogue?.rope !== undefined ||
       look !== undefined;
     const wantedZoom = state.cutscene?.camera?.zoom ?? vista?.zoom ??
-      (errand === null ? undefined : 1.2) ??
+      (scene.bedside() !== null ? 1.15 : errand === null ? undefined : 1.2) ??
       (swing !== null || showing ? 0.62 : undefined) ?? scenicBenchZoom(
       resting?.spot.id ?? null, resting?.elapsed ?? 0, reducedMotion);
     zoom += (wantedZoom - zoom) * blend; setZoom(zoom);

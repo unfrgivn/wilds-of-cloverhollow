@@ -262,7 +262,7 @@ function rider(d, look, size) {
       const q = pose.squash; d.body.scale.set(1 - q * .55, 1 + q, 1 - q * .55); d.body.position.set(0, 0, 0); d.body.rotation.set(0, 0, 0); d.chest.rotation.set(0, 0, 0);
       bendLeg(knees[0], pose.footA, ox, oz); bendLeg(knees[1], pose.footB, ox, oz);
       aim(d.armR, 1, pose.handA, ox, oz); aim(d.armL, -1, pose.handB, ox, oz);
-      d.neck.rotation.set(pose.head, 0, 0);
+      d.neck.rotation.set(pose.head, pose.turn ?? 0, 0);
       // The hair is one cap: more than a nudge and it lifts off her head.
       d.locks.rotation.set(clamp(pose.hair * .2, -.08, .1), 0, 0);
       if (d.pack) {
@@ -302,7 +302,7 @@ export function doll(scene, id, extra) {
     /** Sits, climbs or stands her exactly as a ride asks (see src/core/rider-pose.ts). */
     ride(pose, ox, oz, t) {
       reach.take(pose, ox, oz);
-      const blinkAt = (t * .31 + offset * .37) % 1; d.eyes.scale.y = blinkAt < .035 ? .1 : pose.sat > .5 ? .7 : 1;
+      const blinkAt = (t * .31 + offset * .37) % 1; d.eyes.scale.y = pose.shut || blinkAt < .035 ? .1 : pose.sat > .5 && pose.shut === undefined ? .7 : 1;
       d.mouth.scale.setScalar(.001); d.smile.scale.setScalar(1); d.spell(0, t); walk = air = 0; wasDown = true;
     },
     /** Where a rope leaves the bottom of a fist, in the world. */
@@ -378,7 +378,7 @@ export function pet(scene, kind) {
   const tail = []; let from = part(body, [0, .43, -.27], () => {});
   for (let i = 0; i < 6; i++) { const seg = part(from, i ? [0, 0, -.095] : [0, 0, 0], b => b.add(ball((look.mask ? .092 : .064) - i * .004, (look.mask ? .092 : .064) - i * .004, .1, 12), {color: i === 5 && !look.mask ? cream : i % 2 ? stripe : coat, at: [0, 0, -.05], ...fur})); tail.push(seg); from = seg; }
   const size = look.size ?? 1, spell = spellbound(root, neck, [[-.098, .185, .262], [.098, .185, .262]], 1.1); root.scale.setScalar(size);
-  let phase = 0, walk = 0, turnRate = 0, sit = 0, rest = 0;
+  let phase = 0, walk = 0, turnRate = 0, sit = 0, rest = 0, nap = 0;
   let riding = false;
   const reachTo = new T.Vector3(), PAW = new T.Vector3(0, -.28, .025), rest3 = new T.Vector3();
   // A front paw stretched to a spot in the world, such as a handle.
@@ -386,6 +386,16 @@ export function pet(scene, kind) {
     body.worldToLocal(root.parent.localToWorld(reachTo.set(spot.x + ox, spot.y, spot.z + oz))).sub(paw.position);
     paw.scale.y = clamp(reachTo.length() / PAW.length(), .6, 1.35);
     paw.quaternion.setFromUnitVectors(rest3.copy(PAW).normalize(), reachTo.normalize());
+  };
+  // Asleep they are one round loaf of cat, tail round the front and chin on top.
+  let bun = null, lids = null;
+  const curl = () => {
+    const arc = (from, to, r, y, n = 14) => Array.from({length: n}, (_, i) => { const a = from + (to - from) * i / (n - 1); return [Math.sin(a) * r, y, Math.cos(a) * r]; });
+    lids = part(neck, [0, .185, .05], b => { for (const s of [-1, 1]) b.add(yarn([[s * .055, .005, .212], [s * .098, -.022, .212], [s * .14, .008, .195]], .012, {ply: 0, around: 6}), {color: INK}); });
+    return part(body, [0, 0, 0], b => {
+      b.add(ball(.37, .21, .31, 26), {color: (x, y, z) => Math.sin(x * 26 + Math.sin(z * 9)) > .5 && y > -.04 ? stripe : coat, at: [0, .19, -.06], ...fur});
+      b.add(yarn(arc(-1.9, 1.15, .37, .08), .07, {ply: 0, around: 12, step: .025}), {color: x => x > .2 ? cream : Math.sin(x * 30) > .2 ? stripe : coat, ...fur});
+    });
   };
   const letGo = () => { for (const i of [0, 1]) { paws[i].rotation.set(0, 0, 0); paws[i].scale.y = 1; } };
   const me = {
@@ -405,14 +415,17 @@ export function pet(scene, kind) {
       if (riding && !pose.riding) { riding = false; letGo(); root.rotation.set(0, pose.faceYaw ?? 0, 0, 'XYZ'); }
       const far = Math.hypot(dx, dz), want = far > 1e-4 ? Math.atan2(dx, dz) : pose.faceYaw ?? root.rotation.y, turn = Math.atan2(Math.sin(want - root.rotation.y), Math.cos(want - root.rotation.y)), step = turn * ease(12, dt);
       root.rotation.y += step; turnRate += (step / Math.max(dt, .001) - turnRate) * ease(8, dt); walk += (clamp(far / Math.max(dt, .001) / 4.2, 0, 1.1) - walk) * ease(11, dt); rest = walk < .05 ? rest + dt : 0;
-      sit += (Number(rest > .7 || pose.sit === true) - sit) * ease(6, dt); phase += far / size / 1.15 * TAU;
+      nap += (Number(pose.nap === true) - nap) * (pose.nap && !nap ? 1 : ease(6, dt)); sit += (Number(!pose.nap && (rest > .7 || pose.sit === true)) - sit) * ease(6, dt); phase += far / size / 1.15 * TAU;
       const s = Math.sin(phase), run = walk;
       paws[0].rotation.x = .9 * run * s; paws[1].rotation.x = -.9 * run * s; paws[2].rotation.x = -.9 * run * s - 1.25 * sit; paws[3].rotation.x = .9 * run * s - 1.25 * sit;
       paws[2].position.y = paws[3].position.y = .33 - .2 * sit; body.position.y = .06 * run * Math.abs(Math.cos(phase)); body.rotation.x = .07 * run * Math.sin(phase * 2);
       trunk.rotation.x = -.62 * sit; trunk.position.set(0, .37 - .04 * sit, -.05 * sit); neck.position.set(0, .52 + .1 * sit, .24 - .1 * sit); trunk.scale.y = 1 + .02 * Math.sin(t * 2.2);
       neck.rotation.x = -.05 * run * s + .03 * Math.sin(t * 1.3); neck.rotation.z = .1 * Math.sin(t * .6) * sit; neck.rotation.y = .25 * Math.sin(t * .37) * sit + clamp(turnRate * .05, -.4, .4);
       tail[0].position.y = 0; tail.forEach((seg, i) => { seg.rotation.x = (i ? .24 : .55 - .5 * sit) + .1 * Math.sin(t * 2.3 - i * .7); seg.rotation.y = (.13 + .1 * sit) * Math.sin(t * 1.9 - i * .8) - clamp(turnRate * .03, -.3, .3); });
-      const b = (t * .27 + .3) % 1; eyes.scale.y = b < .04 || pose.happy ? .12 : 1;
+      const b = (t * .27 + .3) % 1; eyes.scale.y = b < .04 || pose.happy || nap > .5 ? .12 : 1;
+      const curled = nap > .5; if (curled) bun ??= curl();
+      if (bun) { bun.visible = curled; trunk.visible = tail[0].visible = eyes.visible = !curled; for (const paw of paws) paw.visible = !curled; lids.visible = curled; }
+      if (curled) { bun.scale.y = 1 + .04 * Math.sin(t * 1.9); neck.position.set(-.1, .15, .2); neck.rotation.set(.12, -.1, .38); }
       const wild = pose.wild ?? 0; spell(wild, t); if (wild > .02) { body.rotation.z = .09 * wild * Math.sin(t * 7); body.position.y += .08 * wild * Math.abs(Math.sin(t * 6)); } else body.rotation.z = 0;
     },
   };

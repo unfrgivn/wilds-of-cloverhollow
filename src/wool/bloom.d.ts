@@ -4,4 +4,4 @@ import type { Object3D } from "three";
  * `crown` is a copy of it, read for where its leaves are.
  */
 export function bloomOn(parent: Object3D, crown: Object3D, tall: number):
-  (woken: number, seconds: number, calls?: number) => void;
+  (woken: number, seconds: number, calls?: number, since?: number) => void;

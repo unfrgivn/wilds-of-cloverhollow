@@ -9,9 +9,12 @@ export type Actor = {
     talk?: boolean;
     /** One arm thrown out, forward (x) and aside (z): the right unless `left`. */
     toss?: { x: number; z: number; left?: boolean } | null;
+    /** Four-legged friends only: curled up asleep. */
+    nap?: boolean;
   }) => void;
   /** Poses them on a playground ride standing at (x, z). Critters have no ride pose. */
-  ride?: (pose: RiderPose, x: number, z: number, seconds: number, dt: number) => void;
+  ride?: (pose: RiderPose & { turn?: number; shut?: boolean },
+    x: number, z: number, seconds: number, dt: number) => void;
   /** Dolls only: where a hand is in the world. */
   hand?: (out: Vector3, left?: boolean) => Vector3;
 };

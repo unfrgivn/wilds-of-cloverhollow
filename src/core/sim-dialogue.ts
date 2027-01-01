@@ -36,9 +36,9 @@ export function closeDialogue(
       finale: null,
     };
     const bedroom = world.areas.bedroom;
-    const spawn = bedroom?.spawns.bed;
+    const spawn = bedroom?.spawns.bedside;
     if (bedroom === undefined || spawn === undefined)
-      throw new Error("Ending content invariant missing bedroom bed spawn");
+      throw new Error("Ending content invariant missing bedroom bedside spawn");
     if (!storyHasKnot(world.story, "morning_start"))
       throw new Error("Ending content invariant missing morning_start knot");
     if (!storyHasKnot(world.story, "mom"))
@@ -55,7 +55,7 @@ export function closeDialogue(
       area: "bedroom",
       player: { x: spawn.x, y: spawn.y },
       facing: spawn.facing,
-      safeSpot: { area: "bedroom", spawn: "bed" },
+      safeSpot: { area: "bedroom", spawn: "bedside" },
       party: spawnParty(world, morningInk, bedroom, spawn, ["maddie"]),
       ink: morningInk,
       finale: morningFinale,

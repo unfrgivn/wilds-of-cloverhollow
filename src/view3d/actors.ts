@@ -2,6 +2,7 @@ import { Group, Vector3 } from "three";
 import { PLAZA_SCALE } from "../scene/campaign-math.js";
 import { placeNpcs, type NpcPlacer } from "../scene/scene-kit.js";
 import { FACING_YAW, planFor, type Stage } from "../scene/stage.js";
+import { doorSwing } from "../motion/door-walk";
 import {
   actor, companion, fieldAnimal, type Actor, type FieldAnimal,
 } from "../wool/players.js";
@@ -353,6 +354,8 @@ export function createActorLayer(
         }
       }
       faeSettled = true;
+      const swung = doorSwing(world, state, frame.alpha, reducedMotion);
+      for (const [id, leaf] of stage.doors) leaf.swing(swung?.id === id ? swung.open : 0);
       const friends = drawParty(frame);
       info = {
         abed: waking !== null && waking.out === null, pyjamas: frame.pyjamas,

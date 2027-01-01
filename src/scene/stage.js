@@ -13,6 +13,7 @@ import {findView} from '../wool/sight.js';
 import {collectMarks} from './marks.js';
 import {placeFinds} from '../wool/finds.js';
 import {dressGaps} from '../wool/gaps.js';
+import {doorsOf} from '../wool/leaf.js';
 import {dressCreek} from '../wool/creek.js';
 import {dressExits, exitWays, trailsAcross} from '../wool/exits.js';
 import {ROOMS} from '../wool/exit-plan.js';
@@ -82,7 +83,7 @@ export function buildStage(area, build, nameOf = id => id) {
   dressExits(scene, area, stagePoint, nameOf, marks);
   for (const [id, spot] of collectMarks(scene)) if (id.startsWith('exit:')) marks.set(id, spot);
   gatherLamps(scene);
-  const stage = {scene, place, marks, loose, turning, indoor: INDOOR.has(area.id), school: SCHOOL_SCENES.has(area.id), box: {left: box.minX * plan.x, right: box.maxX * plan.x, back: box.minZ * plan.z, front: box.maxZ * plan.z}, floor: area.id === 'plaza' ? lie : scene.userData.land?.height};
+  const stage = {scene, place, marks, loose, turning, doors: doorsOf(scene, area, stagePoint), indoor: INDOOR.has(area.id), school: SCHOOL_SCENES.has(area.id), box: {left: box.minX * plan.x, right: box.maxX * plan.x, back: box.minZ * plan.z, front: box.maxZ * plan.z}, floor: area.id === 'plaza' ? lie : scene.userData.land?.height};
   claim(stage); return stage;
 }
 

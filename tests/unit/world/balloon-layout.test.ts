@@ -51,6 +51,25 @@ describe("speech balloon placement", () => {
     }
   });
 
+  it("steps off the landmark a scene is about, and still keeps every face", () => {
+    // The finale on a small touch screen: the Ancient Tree's trunk stands beside Fae.
+    const paper = { w: 283, h: 102 };
+    const fae = { x: 496, y: 344, r: 17 };
+    const friends = [[424, 362, 19], [360, 329, 16], [415, 363, 15], [321, 299, 13], [50, 280, 11],
+      [210, 271, 10], [710, 303, 13], [550, 339, 13]]
+      .map(([x = 0, y = 0, r = 0]) => ({ x, y, r }));
+    const trunk = { x: 375, y: 226, w: 54, h: 91 };
+    const hides = (at: { x: number; y: number }): number =>
+      Math.max(0, Math.min(at.x + paper.w, trunk.x + trunk.w) - Math.max(at.x, trunk.x)) *
+      Math.max(0, Math.min(at.y + paper.h, trunk.y + trunk.h) - Math.max(at.y, trunk.y));
+    const before = placeBalloon(paper, fae, friends, phone);
+    expect(hides(before)).toBeGreaterThan(0);
+    // It moves even if it was already up there.
+    const at = placeBalloon(paper, fae, friends, phone, before, [trunk]);
+    expect(hides(at)).toBe(0);
+    for (const head of [fae, ...friends]) expect(covers({ ...at, ...paper }, head)).toBe(false);
+  });
+
   it("ends the tail just outside the speaker's head", () => {
     const head = { x: 640, y: 400, r: 60 };
     const tail = tailPoints({ x: 200, y: 80, w: 400, h: 150 }, head);

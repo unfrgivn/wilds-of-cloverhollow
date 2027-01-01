@@ -33,6 +33,7 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 | People and critters | `src/wool/cast.js` (who wears what), `src/wool/dolls.js`, `src/wool/players.js`, `src/scene/small-critters.js`, `src/view3d/actors.ts` |
 | Fights | `src/scene/combat.js` (rules), `src/scene/story-arena.js`, `src/scene/arena-stage.js`, `src/wool/song.js`, `src/view3d/arena-*.ts` |
 | Minigame close-ups, prizes | `tools/art/wool-arcade/` (`machines.js`, `sprites.js`, then `bun tools/art/wool-arcade/bake.ts`), drawn by `src/ui/{claw,skee,mole,comet,cook,fish,taco}*` |
+| Doors that swing, the greenhouse | `src/wool/leaf.js` (`doorSwing` in `src/motion/door-walk.ts`), `src/wool/glasshouse.js` |
 | Puzzle pieces | `src/scene/contraptions.js`, `src/scene/rides.js`, `src/view3d/puzzle-*.ts` |
 | Prompts and names | `src/view3d/screen-marks.ts`, `src/view3d/target-name.ts` |
 | Speech balloons | `src/view3d/speaker.ts` (who talks), `src/view3d/balloon-layout.ts` (where it goes), `src/view3d/balloon.ts` |

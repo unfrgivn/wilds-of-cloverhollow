@@ -17,18 +17,19 @@
   Maddie's puzzle help optional and on request.
 - **Keep the compact party.** Large heads, short limbs, Fae's bun and Maddie's
   rounded build. The taller redesign was rejected.
-- **Real-time calming.** A free primary attack, banked charge for specials, and
-  hopping to evade a visible threat.
+- **Every fight is taken in turns** (Milestone 688, replacing real-time calming). Singing is
+  free, songs spend stars, and on the critter's turn Fae walks and hops clear of its rings.
 
 ### Work queue
 
-1. **Owner playtest of the wool opening.** Everything below waits for it.
-2. **Knit more of Act 1 by hand,** in story order: School Hallway, Meadow Park
-   and its tree house, Arcade, Classroom. They are felted now.
-3. **Redraw the paper parts** that still look painted: dialogue portraits,
-   critter stickers, views through doorways and the HUD.
-4. **Measure a real iPhone.** The plaza draws about six million triangles.
-5. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
+1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
+   Tests missed everything the first phone session found (Milestones 700 to 702).
+2. **Knit more of Act 1 by hand,** in story order: School Hallway, Meadow Park and its tree
+   house, Arcade, Classroom. Their walls, floors and rugs already read as knitted. The
+   furniture, door frames and signs look like plastic.
+3. **Doors into areas with critters.** Milestone 703 moved the first fight's stall behind the
+   door. If that wait is felt on a phone, keep more than one arena built, or build it in parts.
+4. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
    of generated originals. The owner is keeping it here for now (2026-12-27). Later:
    drop what only the 2D game used, agree on a home for the rest, copy and verify
    it there, point `art/recipes/` at it, then take it out of git and its history.
@@ -13954,37 +13955,6 @@ more bad guys, and the blacklight lantern, made and built while away.
   - The kid's identity is kept for the very end (owner, 2026-10-07); the
     owner chose Milo for the finale (2026-10-17, Milestones 53 to 56).
 
-## Later (not scheduled)
-More people under the chaos spell (NOTES.md: more mini-bosses), after the
-lodge keeper (Milestone 57): the art teacher is next
-(Milestones 63 and 64). Flute friends (the Pond Pup and the Acorn
-Squirrel), the lasso's places, and the clubhouse's chest and microwave are
-done (Milestones 47, 60, 49, and 52).
-
-Sound follow-ups from Milestone 37:
-- Music and ambience: a title, town, and battle theme, and quiet beds per
-  land (birds, waves, wind). Needs the owner's call on the source: code
-  synthesis like the effects, a generator (paid generation needs the
-  owner), or CC0 clips found through Openverse (`docs/media-sources.md`).
-- Footsteps by surface: done (2026-10-16). Every loaded area uses the closed
-  surface set (grass, sand, wood, snow, stone, tile, and carpet), with maps in
-  `content/surfaces/<area>.json` registered by `src/content/load.ts`. A missing
-  map is a load error naming that path and the registration file, rather than a
-  silent grass default. Footstep cues are synthesized recipes for now; clips
-  are pending the owner's pick from the candidates in `docs/review-queue.md`.
-  The plaza is all stone because it is a paved square.
-- A volume control beside mute: done in the volume follow-up (2026-10-16).
-  Four chunky steps, 25% through 100%, use the existing master gain path and
-  live beside the mute pill. One 44 CSS-pixel sticker control cycles the steps,
-  so every level has a full-size, non-overlapping touch target. On narrow
-  journal pages, the supplies wrap beneath NOTES; larger layouts keep them on
-  the heading row. The preference remains
-  outside the save; the old mute-only boolean loads at 100%. There is
-  deliberately no zero step, keeping mute independent and making unmuting
-  restore the chosen level.
-- iOS on a real device: the simulator check below should hold, but a phone
-  with a pad and the silent switch hasn't been tried.
-
 ## Milestone 289: World-Wide NPC Density & Spatial Dispersion Cleanup Pass (2026-11-28)
 - Decluttered Bon Appetit Café from 5 NPCs to 3 spacious residents (`chef@(652,476)`,
   `dad@(455,628)`, `barnaby@(835,618)`), relocating Bree to Sunberry Lane
@@ -21454,3 +21424,19 @@ Follow-up pass, after review of the sheets:
 - Not done: not timed on a real phone.
 - Evidence: "a fight begins with everything already on the GPU" in `render.spec.ts` (145 new
   geometries at the start of a fight before, 5 after), `art/review/rehearsed-fight.jpg`.
+
+## Milestone 704: Doors That Open **Status:** ✅ Completed (2027-01-01)
+- The four things Milestones 694 and 699 left undone.
+- Fifteen doors swing open as Fae walks in and shut behind her: the square's five, six outdoor
+  houses, the bedroom, the kitchen's front door and two in the school. Reduced motion swings none.
+- Crystal Cavern's waterfall is a knitted sheet out of a cleft in the rock, with froth, streaks
+  and ripples. It was a row of yarn cords.
+- The greenhouse has a brick footing, glazing bars, panes and a glass roof, and low sides. A
+  second name sign that the old wall hid is gone.
+- A balloon keeps off the Ancient Tree's trunk while the whole trunk is on screen.
+- Assumptions: archways, open doors, stairs and hatches stay as they are. The swing is drawn as
+  a narrowing leaf, so it passes through neither the wall nor Fae.
+- Not done: nothing was tried on a phone. Fae walks into the square's house a little beside its
+  door, because of a blocker there. The waterfall is rather narrow.
+- Evidence: `passages.test.ts`, `balloon-layout.test.ts`, `doors-swing.spec.ts`,
+  `art/review/leftovers-*.jpg`.

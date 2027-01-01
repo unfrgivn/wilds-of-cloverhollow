@@ -52,8 +52,22 @@ export const nearDoor = (doors: readonly Doorway[], at: Ground, reach = 0.5): bo
   doors.some((door) => Math.abs(at.x - door.cx) < door.w / 2 + reach &&
     Math.abs(at.z - door.cz) < door.d / 2 + reach);
 
+/** The cave's own rock, opened for a waterfall: none in its mouth, a cleft round its head. */
+function cleft(rocks: readonly Spot[], mouth: Ground & { wide: number }): Spot[] {
+  const clear = rocks.filter(({ x, z }) =>
+    Math.abs(x - mouth.x) > mouth.wide / 2 || z < mouth.z - 0.9 || z > mouth.z + 1.5);
+  const rock = (across: number, y: number, sx: number, sy: number, turn: number): Spot =>
+    ({ x: mouth.x + across, y, z: mouth.z - 1.05, sx, sy, sz: 0.9, turn });
+  const side = mouth.wide * 0.31 + 0.12;
+  return [...clear,
+    rock(-side, 1.1, 0.85, 2.4, 0.4), rock(side, 1.1, 0.9, 2.4, 2.1),
+    rock(-side, 2.7, 0.8, 1.5, 1.7), rock(side, 2.65, 0.85, 1.6, 0.9),
+    rock(-0.72, 3.5, 1.25, 0.95, 2.6), rock(0.08, 3.66, 1.2, 1.05, 0.2),
+    rock(0.8, 3.48, 1.15, 0.9, 1.3)];
+}
+
 export function rimHollow(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds,
-  doors: readonly Doorway[], low: readonly Ground[][]): void {
+  doors: readonly Doorway[], low: readonly Ground[][], mouth?: Ground & { wide: number }): void {
   const { rim } = theme; if (rim === undefined) return;
   const roll = seeded(area.id); const rocks: Spot[] = []; const roots: Spot[] = []; let step = 0;
   alongEdge(area, bounds.pts, 0.95, (at, out, turn) => {
@@ -79,7 +93,8 @@ export function rimHollow(target: Object3D, area: Area, theme: WildTheme, bounds
         `${area.id}${step}`, 0.5 + back * 0.6);
     }
   });
-  scatter(target, "stone", rim.color, rocks); scatter(target, "rod", rim.accent, roots);
+  scatter(target, "stone", rim.color, mouth === undefined ? rocks : cleft(rocks, mouth));
+  scatter(target, "rod", rim.accent, roots);
 }
 
 export function layDeck(target: Object3D, area: Area, theme: WildTheme, bounds: Bounds): void {

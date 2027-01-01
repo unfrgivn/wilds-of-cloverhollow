@@ -8,7 +8,7 @@ import {
   type Bounds, type Doorway, type Ground,
 } from "../scene/scene-kit.js";
 import { stagePoint, type StageBuilder } from "../scene/stage.js";
-import { HOLLOWS, STREAMS } from "../wool/gaps.js";
+import { FALLS, HOLLOWS, STREAMS } from "../wool/gaps.js";
 import type { Area, Polygon, World } from "../core";
 import { landmarkFor } from "./landmarks";
 import { groupAt, part, seeded } from "./parts";
@@ -118,7 +118,9 @@ export function wildBuilder(world: World): StageBuilder {
     });
     if (deck) target.userData.deck = true;
     if (deck) layDeck(target, area, theme, bounds); else ground.position.y = UNDER_DECK;
-    rimHollow(target, area, theme, bounds, doors, low);
+    const falls = FALLS[area.id];
+    rimHollow(target, area, theme, bounds, doors, low,
+      falls === undefined ? undefined : { ...at(...falls.at), wide: falls.wide });
     plant(ground, area, theme, bounds, doors, low);
     fillBlockers(target, area, theme, at); landmarks(target, area, at);
     const people = placeNpcs(target, area, Object.fromEntries(area.npcs

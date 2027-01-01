@@ -20,6 +20,7 @@ import {mark} from './marks.js';
 import {exitPlan} from '../wool/exit-plan.js';
 import {CREEK, DECK} from '../wool/creek.js';
 import {HOLLOWS} from '../wool/gaps.js';
+import {glasshouse} from '../wool/glasshouse.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -2016,9 +2017,11 @@ function greenhouseWorld(scene, area) {
       [[3.8, 3.9], [5.2, 5.2]],
     ],
   });
-  // Envelope frame: back wall and side walls only; the south side stays open so
-  // the camera never looks through a lattice in front of the player.
-  greenhouseFrame(scene, bounds, model, seed);
+  // The back wall and two low sides; the south stays open, so the camera never
+  // looks through glass in front of the player.
+  const back = bounds.minZ - .55;
+  glasshouse(scene, {x0: bounds.minX - .55, x1: bounds.maxX + .55, zN: back, zS: bounds.maxZ + .55, door: [-6.8, -1.6]});
+  postedSign(scene, 'Old Greenhouse', -4.2, 2.86, back + .5, 0, {w: 2.9, h: .62, bg: '#6e9b7c', ink: '#35554a', post: false, cast: false});
   // Raised bed built from the real blocker polygon.
   const blocker = area.blockers?.[0];
   if (blocker) {
@@ -2087,8 +2090,6 @@ function greenhouseWorld(scene, area) {
     }
   }
   // Pots, watering can, flower beds outside the glasshouse walls.
-  const gs = findOutside(model, bounds.minX + 5.4, bounds.minZ + .2, 0, -1, 1.1, .85);
-  if (gs) postedSign(scene, 'Old Greenhouse', gs.x, 1.32, gs.z, 0, {w: 2.5, h: .65, bg: '#6e9b7c', ink: '#35554a'});
   for (const [fx, fz, dx, dz, s] of [[-11.2, 6.4, -.2, 1, 1], [-2.2, 6.8, 0, 1, 2], [5.6, 6.8, .2, 1, 3], [8.2, 2.6, 1, 0, 4], [-14.4, 3.8, -1, 0, 5]]) {
     const p = findOutside(model, fx, fz, dx, dz, 1.15, .75);
     if (p) {
@@ -2110,63 +2111,6 @@ function greenhouseWorld(scene, area) {
   warmLight(scene, bounds.cx, 2.6, {intensity: 2.6, distance: 18, y: 3.2});
   return {...npc, bounds, theme, update(t) { npc.update(t); }};
 }
-function greenhouseFrame(scene, bounds, model, seed = 1) {
-  const x0 = bounds.minX - .55, x1 = bounds.maxX + .55;
-  const zN = bounds.minZ - .55, zS = bounds.maxZ + .55;
-  const frame = 0xf1e3c5, wood = 0xa98a68, eave = 3.15;
-  const inDoor = x => x > -6.8 && x < -1.6;
-  // Back wall of the glasshouse, set behind the north exit. Everything tall
-  // stays behind the play view; the south side stays completely open.
-  const bays = 8;
-  for (let i = 0; i <= bays; i++) {
-    const x = x0 + (i / bays) * (x1 - x0);
-    if (inDoor(x)) continue;
-    rod(scene, frame, x, eave / 2, zN, .075, eave, .11);
-    soft(scene, wood, x, .16, zN, .28, .32, .28, .08, 0, false);
-    ball(scene, 0xc7b9a1, x, eave + .03, zN, .11, .11, .11, false);
-  }
-  for (const [a, b] of [[x0, -6.8], [-1.6, x1]]) soft(scene, frame, (a + b) / 2, eave * .5, zN, b - a, .13, .14, .05, 0, false);
-  soft(scene, frame, (x0 + x1) / 2, eave, zN, x1 - x0 + .3, .16, .18, .06, 0, false);
-  // Pale glass lites along the back wall either side of the door bay.
-  soft(scene, 0xd6ecdf, (x0 - 6.8) / 2 - .25, 1.72, zN + .03, Math.max(.8, -6.8 - x0 - .5), 2.25, .05, .03, 0, false);
-  soft(scene, 0xd6ecdf, (-1.6 + x1) / 2 + .25, 1.72, zN + .03, Math.max(.8, x1 + 1.6 - .5), 2.25, .05, .03, 0, false);
-  for (const x of [-6.8, -1.6]) {
-    rod(scene, frame, x, eave / 2 + .15, zN + .1, .085, eave + .3, .12);
-    soft(scene, wood, x, .16, zN + .1, .32, .34, .3, .08, 0, false);
-    ball(scene, 0xffe2a2, x, eave + .36, zN + .1, .14, .18, .14, false);
-  }
-  // Door arch and a hanging sign above the opening mark the park exit.
-  const arch = new T.Mesh(new T.TorusGeometry(1.95, .095, 6, 24, Math.PI), mat(frame));
-  arch.position.set(-4.2, 2.12, zN + .32); arch.scale.set(1, .55, 1); scene.add(arch);
-  soft(scene, wood, -4.2, 2.2, zN + .32, 4.5, .16, .16, .06, 0, false);
-  postedSign(scene, 'Old Greenhouse', -4.2, 2.86, zN + .5, 0, {w: 2.9, h: .62, bg: '#6e9b7c', ink: '#35554a', post: false, cast: false});
-  // Side walls are slim posts and low glass lites along the wings only.
-  for (const sx of [bounds.minX - .5, bounds.maxX + .5]) {
-    for (let k = 0; k < 4; k++) {
-      const z = zN + .5 + k * ((zS - zN - 1.0) / 3);
-      rod(scene, frame, sx, eave / 2, z, .075, eave, .11);
-      soft(scene, wood, sx, .16, z, .28, .32, .28, .08, 0, false);
-    }
-    soft(scene, frame, sx, eave, (zN + zS) / 2, .16, .16, zS - zN + .2, .05, 0, false);
-    soft(scene, 0xd6ecdf, sx, .92, (zN + zS) / 2, .05, .95, zS - zN - .9, .02, 0, false);
-  }
-  // Hanging baskets fixed high on the back wall posts, not over the player.
-  for (let i = 0; i < 4; i++) {
-    const hx = [-11.6, -8.6, 1.4, 4.6][i], hz = zN + .42;
-    rod(scene, 0x8f6a50, hx, 2.84, hz, .02, .38, .025, false);
-    ball(scene, 0xc09064, hx, 2.52, hz, .24, .22, .24);
-    for (let k = 0; k < 4; k++) {
-      const a = k * 1.57 + .3;
-      ball(scene, [0xf0a2b2, 0xffd56b, 0xb99be0, 0x8fbe7a][k], hx + Math.cos(a) * .15, 2.44 + (k % 2) * .06, hz + .06, .07, .07, .07, false);
-    }
-  }
-  // Warm string lights across the back beam.
-  for (let i = 0; i < 12; i++) {
-    const lx = x0 + 1.0 + i * ((x1 - x0 - 2.0) / 11);
-    ball(scene, i % 2 ? 0xffe2a2 : 0xfff0c8, lx, 2.76 + Math.sin(i * .7) * .1, zN + .28, .065, .08, .065, false);
-  }
-}
-
 function sanctuaryWorld(scene, area) {
   const theme = {...themeFor('park'), pink: false, rock: 0xbfb19e};
   const base = buildRoom(scene, area, {walls: false, theme});

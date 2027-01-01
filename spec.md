@@ -228,13 +228,28 @@ and they hop off. Timing is in `src/motion/journey.ts`; the camera follows. Walk
 simply lets go. Through a door, Fae keeps walking while the picture fades and is still walking
 as the next room appears (`src/motion/door-walk.ts`, drawing only).
 
+**Doors with a leaf swing.** As she steps into a way out that has a door, its leaf swings in
+ahead of her onto a lamplit dark, and on the other side it shuts behind her (`doorSwing` in
+`door-walk.ts`; leaves are hung with `hangLeaf` in `src/wool/leaf.js`). These are the square's
+five front doors, the six outdoor houses (Milo's, Rosie's, Sue's, Jordan's, the greenhouse and
+the gym), the bedroom door, the kitchen's front door, and the two leafed school doors. Archways,
+open doors, stairs and hatches stay as they are, and so do the lodge and art-room doors, which
+are already open by then. Reduced motion swings nothing.
+
 **What opens is seen opening.** Anything on `stage.turning` moves when its Ink variable comes
 true during a talk or as a puzzle is solved, and is found already moved in a loaded save: the
 creek bridge, the gully's rolled bridge, the cavern's stones, the forest veil, and the
 clubhouse's fridge door, seeds and shelves (`waits` in `town-indoor.js`). `src/wool/gaps.js`
 holds the wild areas' gaps: `HOLLOWS` (ground that falls away) and `STREAMS` in authored
 pixels, mist that thins out, and stones that rise. In caves, rock with floor to the north of
-it stays low, so it never hides whoever walks there.
+it stays low, so it never hides whoever walks there. Crystal Cavern's stream is fed by a
+waterfall (`FALLS`): a knitted sheet of water out of a cleft in the rock into a churn of cotton
+froth, with streaks running down it, spray and widening rings. No boulder stands in its mouth.
+Reduced motion holds it still.
+
+**The old greenhouse** (`src/wool/glasshouse.js`) is a knitted-brick footing, white glazing bars
+and thin panes along the back, with a glass roof leaning off it. Its sides step down to a wall
+Fae can see over, and the south stays open.
 
 **Animal friends are seen fetching.** A line tagged `# errand: <interactable>` sends the friend
 named in `src/view3d/errands.ts` off to that thing: Pond Pup dives, Acorn Squirrel climbs or slips
@@ -5580,7 +5595,8 @@ trunks keep its two exits.
   - A line of dialogue is a balloon beside its speaker, with a tail that follows
     their head. `src/view3d/speaker.ts` finds the speaker (a person, companion,
     critter, or the sign being read) and `src/view3d/balloon-layout.ts`, which is
-    pure, picks the spot that covers the fewest faces. A balloon stays put until
+    pure, picks the spot that covers the fewest faces, and keeps off the Ancient Tree's
+    trunk while the whole trunk is on screen. A balloon stays put until
     another spot is clearly better. With no speaker on screen it rests along the
     bottom without a tail. The three-line height limit does not apply here.
   - While the camera shows something (a `# look:` line, or a friend on an errand) the
@@ -12217,19 +12233,7 @@ trunks keep its two exits.
 - Approved 2026-10-18: Comet Cruise (Milestone 59) as built: its name,
   numbers, lines, the teal cabinet's close-up, and the rocket, star, and rock
   (`art/review/m59-comet-cabinet.jpg`, `m59-comet-sprites.jpg`).
-- Waiting for the owner's review (Milestones 17 to 28, and art drawn ahead):
-  Maddie at her true proportions, Sue's atlas and lines, the Bubblegum Bay
-  painting, the bluebird and its lines, Jordan's atlas, the Pinecone Pass
-  painting, the hamster hiker, the bus stop, the Cliffside Trail painting, the
-  bunny and the squirrel, the blacklight lantern and its glows, the gull, the
-  Whispering Woods and its owl, coins and shops, the recurring critters'
-  cat and raccoon battle atlases and wording, and Mr. Pip
-  (`docs/review-queue.md`). Also waiting: the school hallway
-  repainted open (2026-10-16), its low front wall gone and its front doors
-  on the back-left wall (`art/recipes/school.json`). The
-  talking raccoon's atlas (approved 2026-10-06) left the game with the
-  talking raccoon; its recipe and raw sources stay
-  (`art/recipes/raccoon-npc.json`).
+- What still waits for the owner's review is in `docs/review-queue.md`.
 - Approved 2026-11-27 (Elevation Master Roadmap): owner authorized batched
   Gemini image generation Waves A (multi-expression dialogue portraits and
   expressive character pose strips), B (spatial puzzle prop kits, Clubhouse

@@ -19,6 +19,8 @@ export type Stage = {
   loose: readonly Loose[];
   /** Things that move once the story says so. */
   turning: readonly Turning[];
+  /** The door leaves that swing, by way out. `swing` takes 0 for shut to 1 for open. */
+  doors: ReadonlyMap<string, { readonly open: number; swing: (open: number) => void }>;
   indoor: boolean; school: boolean;
   box: { left: number; right: number; back: number; front: number };
   /** Where the scenery stands, so the camera can look round it. */

@@ -64,6 +64,7 @@ import {curtainArt, doorLeaf, floorArt, hallBeyond, letter, lightSpill, viewArt,
 import {mark} from './marks.js';
 import {createCrowd} from '../wool/players.js';
 import {paintedLand} from './land.js';
+import {hangLeaf} from '../wool/leaf.js';
 import {part, stand} from './clay.js';
 
 export const at = (px, py) => mapPoint(px, py);
@@ -357,7 +358,7 @@ export function buildRoom(scene, area, options = {}) {
     for (const q of [lo, hi]) { post(q, -.02, doorH / 2, .22, doorH + .04, .2, theme.trim); post(q, -.12, doorH / 2, .09, doorH - .1, .06, 0xe2bd93); post(q, -.05, .16, .3, .32, .26, theme.trim); }
     post(c, -.02, doorH + .06, span + .34, .24, .24, theme.trim); post(c, -.05, doorH + .2, span + .48, .08, .32, 0xe2bd93);
     for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06), leaf = doorLeaf(span * .46, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry + (s < 0 ? 1.95 : Math.PI - 1.95); scene.add(leaf); }
-    if (leafed) { const p = along(c, .03), leaf = doorLeaf(span - .2, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.geometry.translate(-(span - .2) / 2, 0, 0); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry; scene.add(leaf); }
+    if (leafed) { const p = along(c, .03), wide = span - .2, hinge = new T.Matrix4().makeRotationY(ry).setPosition(p.x - Math.cos(ry) * wide / 2, .03, p.z + Math.sin(ry) * wide / 2); hangLeaf(scene, hinge).add(doorLeaf(wide, doorH - .06, css(theme.wainscot ?? theme.trim))); }
     post(c, .04, .012, span, .03, .3, mixColor(theme.trim, 0xffefcb, .25)); post(c, -.42, .035, span * .76, .045, .72, theme.doorMat ?? 0xbf8e6b);
   };
   for (let i = 0; i < pts.length; i++) {

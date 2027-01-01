@@ -24,6 +24,8 @@ interface Window {
     rides: () => { kind: string; off: number }[];
     /** What the story has opened or put right, and whether it is still moving. */
     turned: () => { when: string; moving: boolean }[];
+    /** How far each swinging door in the area stands open, by way out. */
+    doors: () => Record<string, number>;
     /** What is going on at the X on the beach. */
     dig: () => "digging" | "found" | null;
     /** How strongly the Ancient Tree calls Fae awake, 0 to 1. */

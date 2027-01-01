@@ -9,6 +9,8 @@ export type Size = { w: number; h: number };
 const TAIL = 2.3;
 const COLUMNS = 13;
 const ROWS = 9;
+/** What hiding all of a landmark costs: less than a face, more than a short walk. */
+const LANDMARK = 7;
 /** A new spot has to be this much better before a balloon that is already up moves. */
 const STAY = 0.9;
 
@@ -44,11 +46,14 @@ function crossing(from: Point, speaker: Head, other: Head): number {
 }
 
 /** Higher is worse: covering faces most of all, then bodies, then sitting far from the speaker. */
-export function balloonCost(box: Box, speaker: Head, others: readonly Head[]): number {
+export function balloonCost(
+  box: Box, speaker: Head, others: readonly Head[], keep: readonly Box[] = [],
+): number {
   let cost = 0;
   for (const head of [speaker, ...others]) {
     cost += (head === speaker ? 9 : 6) * covering(box, head);
   }
+  for (const thing of keep) cost += LANDMARK * overlap(box, thing) / (thing.w * thing.h);
   const edge = nearest(box, speaker);
   const gap = Math.hypot(edge.x - speaker.x, edge.y - speaker.y) / speaker.r;
   // A tail across somebody else's face looks like their line.
@@ -60,9 +65,13 @@ export function balloonCost(box: Box, speaker: Head, others: readonly Head[]): n
   return cost;
 }
 
-/** Where a balloon goes inside `room` so its speaker and everybody near stay in view. */
+/**
+ * Where a balloon goes inside `room` so its speaker, everybody near and whatever the scene
+ * is about (`keep`) stay in view.
+ */
 export function placeBalloon(
   size: Size, speaker: Head, others: readonly Head[], room: Box, now: Point | null = null,
+  keep: readonly Box[] = [],
 ): Point {
   const spanX = Math.max(0, room.w - size.w); const spanY = Math.max(0, room.h - size.h);
   let best = { x: room.x, y: room.y }; let least = Infinity;
@@ -70,7 +79,7 @@ export function placeBalloon(
     for (let column = 0; column < COLUMNS; column += 1) {
       const x = room.x + (spanX * column) / (COLUMNS - 1);
       const y = room.y + (spanY * row) / (ROWS - 1);
-      const cost = balloonCost({ x, y, ...size }, speaker, others);
+      const cost = balloonCost({ x, y, ...size }, speaker, others, keep);
       if (cost < least) { least = cost; best = { x, y }; }
     }
   }
@@ -79,7 +88,7 @@ export function placeBalloon(
     x: Math.min(Math.max(now.x, room.x), room.x + spanX),
     y: Math.min(Math.max(now.y, room.y), room.y + spanY),
   };
-  return balloonCost({ ...kept, ...size }, speaker, others) < least + STAY ? kept : best;
+  return balloonCost({ ...kept, ...size }, speaker, others, keep) < least + STAY ? kept : best;
 }
 
 /**

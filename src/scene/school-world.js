@@ -7,6 +7,7 @@ import * as T from 'three';
 import {pouf} from './treats.js';
 import {caseArt, ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
+import {hangLeaf} from '../wool/leaf.js';
 import {Batch, reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
 import {boardStand, cornerPost, cushion, doorFrame, doorLeaf, doorMat, letters, note, noticeBoard, pottedPlant as knittedPlant, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
@@ -1019,6 +1020,24 @@ function wallShelf(scene, edge, t, y, w, o = {}) {
 // Sewn by hand: the walls, floor and rugs come knitted from the room, and
 // everything standing on or hung from them is in wool/furnish.js and hallway.js.
 const DOORWAYS = {'front-doors': CORAL, 'classroom-door': GOLD, 'east-hall': TEAL};
+// The door frames, mats, leaves and wall joins of a room built with `casing: false`.
+// `mats` colours each way's mat, and `put` stands a piece in one of the room's batches.
+function sewOpenings(scene, room, mats, put) {
+  const color = room.theme.wainscot;
+  for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
+  for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
+    const span = hi - lo, c = (lo + hi) / 2, mid = along(c, -.02);
+    put(mid.x, 0, mid.z, ry, b => { doorFrame(b, {w: span, h: doorH}); doorMat(b, {w: span * .76, color: mats[id]}); });
+    // The front doors stand open beyond the wall, where only their edges show.
+    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], color)); }
+    // A shut leaf swings as Fae walks through, so it is its own mesh on a hinge at its left edge.
+    if (leafed) {
+      const p = along(c, .03), wide = span - .2, own = new Batch();
+      doorLeaf(own, {w: wide, h: doorH - .06, color});
+      own.mesh(hangLeaf(scene, new T.Matrix4().makeRotationY(ry).setPosition(p.x - Math.cos(ry) * wide / 2, .03, p.z + Math.sin(ry) * wide / 2)), {cast: false});
+    }
+  }
+}
 function buildSchool(scene, area, ctx) {
   const {doors, props, bounds, room} = ctx;
   const e0 = edgeAt(ctx.edges, -22.11, 0.61);   // low north-west wall: front doors + hall board
@@ -1033,14 +1052,7 @@ function buildSchool(scene, area, ctx) {
   const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < 2 ? north : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
   const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
 
-  for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
-  for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
-    const span = hi - lo, c = (lo + hi) / 2, leaf = room.theme.wainscot, mid = along(c, -.02);
-    put(mid.x, 0, mid.z, ry, b => { doorFrame(b, {w: span, h: doorH}); doorMat(b, {w: span * .76, color: DOORWAYS[id]}); });
-    // The front doors stand open beyond the wall, where only their edges show.
-    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], leaf)); }
-    if (leafed) { const p = along(c, .03); put(p.x, .03, p.z, ry, b => b.within({at: [-(span - .2) / 2, 0, 0]}, () => doorLeaf(b, {w: span - .2, h: doorH - .06, color: leaf}))); }
-  }
+  sewOpenings(scene, room, DOORWAYS, put);
   // The way out to the square and the way into class are named over their frames.
   // The classroom's is smaller and lower: its wall runs out of the high view first.
   for (const [edge, id, text, y, how] of [[e0, 'front-doors', 'FRONT DOORS', 3.32, {trim: 0xb0503a}], [e2, 'classroom-door', 'CLASSROOM', 3.12, {trim: 0x7c5aa8, size: .23, h: .4}]]) {

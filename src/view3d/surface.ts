@@ -151,6 +151,8 @@ export async function mountThreeGame(): Promise<GameSurface> {
           props: () => current.active()?.props?.shown() ?? null,
           rides: () => current.active()?.journeys() ?? [],
           turned: () => current.active()?.turned() ?? [],
+          doors: () => Object.fromEntries([...current.active()?.stage.doors ?? []]
+            .map(([id, { open }]) => [id, open])),
           dig: () => current.active()?.dig() ?? null,
           treeCalls: () => current.active()?.treeCalls() ?? 0,
           errand: () => current.active()?.errand() ?? null,

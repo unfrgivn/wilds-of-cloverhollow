@@ -135,7 +135,7 @@ function facade(scene, b, area, trigger, {c, nx, nz, depth}, plan, name, height)
   // Behind the trigger, turned partly to the camera; the door is where Fae walks in.
   const out = depth / 2 + .15, x = c.x + nx * out, z = c.z + nz * out, yaw = Math.atan2(-nx, -nz + 1.6), y = height(x, z);
   b.within({at: [x, y, z], turn: [0, yaw, 0]}, () => {
-    cottage(b, {x: -doorAt, z: -.1, w, d: 2.4, h, tall: house.tall ?? 2.4, wall: house.wall, roof: house.roof, doorAt, doorColor: house.doorColor, chimney: house.chimney ?? true, windows: glass ? [] : house.windows});
+    cottage(b, {x: -doorAt, z: -.1, w, d: 2.4, h, tall: house.tall ?? 2.4, wall: house.wall, roof: house.roof, doorAt, doorColor: house.doorColor, chimney: house.chimney ?? true, windows: glass ? [] : house.windows, hang: scene});
     if (glass) for (const [px, py, pw, ph] of house.windows) windowPane(b, px, py, .02, pw, ph, CREAM, () => glass);
     b.within({at: [0, 0, 0]}, () => house.extra?.(b, w, h, doorAt));
   });

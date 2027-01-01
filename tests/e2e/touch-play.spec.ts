@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { State } from "../../src/core";
 import { playFight, readBattle, readState, readTurn, step } from "./helpers";
 
 // The 3D game as iPhones and iPads play it: fingers only, on the page the app opens.
@@ -395,4 +396,56 @@ test("a finished Boop-a-Mole round reads on from a tap on any hole", async ({ br
   } finally {
     await context.close();
   }
+});
+
+test.describe("by touch @smoke", () => {
+  test.use({ viewport: { width: 874, height: 402 }, hasTouch: true });
+
+  test("the morning after the dream can be played by touch", async ({ page }) => {
+    await openTitle(page);
+    await loadSave(page, "kid", { area: "enchanted" });
+    await page.evaluate(() => window.__cloverhollow?.pause());
+    await step(page, 60);
+    const dialogue = page.locator(".sticker-dialogue");
+    // Each tap waits for what it lands on to be drawn.
+    const press = async (target: Locator): Promise<void> => {
+      await expect(target).toBeVisible(); await tap(page, target);
+    };
+    const act = page.locator('[data-press="act"]'); const choice = page.locator(".sticker-choice");
+    await press(act); await step(page, 4);
+    for (let i = 0; i < 60; i += 1) {
+      const { area, dialogue: talk } = await readState(page);
+      if (area === "bedroom" && talk === null) break;
+      await expect(dialogue).toBeVisible();
+      await press(await choice.first().isVisible() ? choice.first() : dialogue);
+      await step(page, 40);
+    }
+    const before = await readState(page);
+    expect(before).toMatchObject({ area: "bedroom", finale: "morning", dialogue: null });
+
+    // Fae hops, walks with the stick, and can do whatever the action button offers.
+    await press(page.locator('[data-press="hop"]')); await step(page, 2);
+    await expect.poll(() => page.evaluate(() => window.__play3d?.height() ?? 0),
+      { intervals: [16] }).toBeGreaterThan(0);
+    const stick = page.locator(".touch-stick"); await expect(stick).toBeVisible();
+    const push = async (x: number, y: number, there: (at: State) => boolean): Promise<void> => {
+      await finger(stick, 1, "pointerdown"); await finger(stick, 1, "pointermove", { x, y });
+      for (let i = 0; i < 60 && !there(await readState(page)); i += 1) await step(page, 4);
+      await finger(stick, 1, "pointerup"); await step(page, 30);
+      expect(there(await readState(page))).toBe(true);
+    };
+    await push(56, 0, ({ player }) => player.x > before.player.x + 40);
+    await push(0, -56, ({ area }) => area === "kitchen");
+
+    // Downstairs, Milo waits by the front door, and talking to him ends the story.
+    await push(56, 0, ({ player }) => player.x > 640);
+    await push(0, -56, ({ player }) => player.y < 535);
+    await push(56, 0, ({ player }) => player.x > 935);
+    await push(0, -56, ({ facing }) => facing === "up");
+    await expect(act).toHaveText("Talk"); await tap(page, act); await step(page, 4);
+    for (let i = 0; i < 40 && (await readState(page)).dialogue !== null; i += 1) {
+      await press(dialogue); await step(page, 40);
+    }
+    expect((await readState(page)).finale).toBe("credits");
+  });
 });

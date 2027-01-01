@@ -10,7 +10,7 @@ export function isOverworldClear(
 ): boolean {
   return (
     state.battle === null && state.arcade === null && state.dialogue === null &&
-    state.transition === null && !state.journalOpen && state.finale === null &&
+    state.transition === null && !state.journalOpen && state.finale !== "credits" &&
     state.cutscene === undefined
   );
 }

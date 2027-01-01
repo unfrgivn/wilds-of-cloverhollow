@@ -5307,7 +5307,7 @@ trunks keep its two exits.
 - A line may carry `# errand: <interactable>`: an animal friend is drawn fetching something from
   it (`src/view3d/errands.ts`). It changes nothing in the state but `dialogue.errand`.
 - A line may carry `# look: <x>, <y>` (area pixels): while it is up the 3D camera
-  turns to that spot and the dialogue card rests along the bottom. (The older
+  turns to that spot and the dialogue card keeps to a corner. (The older
   `# cam:` and `# zoom:` tags are not read by the 3D view.)
 - A line may carry `# travel: <area>.<spawn>`. The target remains in the
   dialogue state through that line and its close. To another area it is a ride: 84 ticks
@@ -5564,6 +5564,11 @@ trunks keep its two exits.
     pure, picks the spot that covers the fewest faces. A balloon stays put until
     another spot is clearly better. With no speaker on screen it rests along the
     bottom without a tail. The three-line height limit does not apply here.
+  - While the camera shows something (a `# look:` line, or a friend on an errand) the
+    balloon has no tail. It pops up in the top left corner, or the next one that is clear,
+    and keeps to it until the line is done, unless it hides half a face for 0.8 seconds.
+  - The tools and the journal button are put away while anybody talks, by the rules in
+    `touch-controls.css`. `pop.css` only colours them and never sets their `display`.
   - Answers take whichever edge covers least and never move once shown.
   - No portraits in dialogue. Faces belong to the journal, and stay cartoons.
   - One name-tag colour per `speakerAccent` group. Titles are Lilita One and

@@ -164,6 +164,7 @@
 }
 
 .touch-menu {
+  display: inline-flex;
   position: absolute;
   right: calc(20px + var(--safe-right));
   top: calc(20px + var(--safe-top));

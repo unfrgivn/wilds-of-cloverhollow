@@ -21392,3 +21392,18 @@ Follow-up pass, after review of the sheets:
 - `art_open` is now set just before Ms. Rowan's "Come in" line, not just after it.
 - Not done: the rooms behind are shallow pictures. Nothing was tried on a phone.
 - Evidence: `doors-open.spec.ts`, `art/review/doors-*.jpg`.
+
+## Milestone 699: On a Small Screen **Status:** ✅ Completed (2026-12-31)
+- The new moments of Milestones 695 to 698 were replayed with touch controls at 667x375,
+  874x402 and 1180x820.
+- The tools and the journal button stayed up while people talked, on top of them. `pop.css`
+  set their `display` and so outweighed every rule that hides them. It no longer does.
+- A balloon ran after Fae while a friend was fetching, up to six moves in one line, and a
+  line with `# look:` sat on the friends at the foot of the screen. Both now keep to a corner.
+- A balloon keeps off the prize Fae holds up.
+- CI: the fight camera jumped to its goal on a frame that took no time, which failed
+  `arena-moves.spec.ts` now and then. It eases from the time that passed, and nothing else.
+- Not done: nothing was tried on a real phone. In the blooming scene one balloon still
+  covers part of the trunk. On an iPad Fae may stand at the edge while the art room opens.
+- Evidence: `balloon-layout.test.ts`, `errands.spec.ts`, `touch-play.spec.ts`,
+  `art/review/phone-*.jpg`.

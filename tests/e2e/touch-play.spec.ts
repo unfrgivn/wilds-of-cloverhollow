@@ -118,6 +118,7 @@ for (const { name, width, height } of SCREENS) {
       await step(page, 2);
       const dialogue = page.locator(".sticker-dialogue");
       await expect(dialogue).toBeVisible();
+      await expect(page.locator(".touch-menu")).toBeHidden();
       for (let i = 0; i < 30 && await dialogue.isVisible(); i += 1) {
         const choice = page.locator(".sticker-choice").first();
         await tap(page, await choice.isVisible() ? choice : dialogue);

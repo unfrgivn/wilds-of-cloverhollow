@@ -5,7 +5,7 @@ import { setStyle, svgElement } from "../ui/dom";
 import type { DialogueView } from "../ui/sticker";
 import type { AreaScene } from "./area-scene";
 import {
-  placeBalloon, placeChoices, tailPoints, type Box, type Head,
+  cornerBalloon, placeBalloon, placeChoices, tailPoints, type Box, type Head,
 } from "./balloon-layout";
 import { findSpeaker } from "./speaker";
 
@@ -17,6 +17,9 @@ export type Balloon = {
 const points = (list: readonly Point[]): string =>
   list.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
+/** Seconds a balloon in a corner may hide somebody before it moves. */
+const PATIENCE = 0.8;
+
 /** Cuts the paper behind a line of dialogue. Nothing about it is quite square. */
 export function createBalloon(world: World, camera: PerspectiveCamera): Balloon {
   const paper = svgElement("svg", "pop-paper"); paper.setAttribute("aria-hidden", "true");
@@ -26,7 +29,7 @@ export function createBalloon(world: World, camera: PerspectiveCamera): Balloon 
     card: svgElement("polygon", "", group), tail: svgElement("polygon", "", group),
   }));
   let line = ""; let talker = ""; let at: Point | null = null; let goal: Point | null = null;
-  let answers = ""; let last = performance.now();
+  let shown = false; let hiding = 0; let answers = ""; let last = performance.now();
 
   // CSS keeps this empty box clear of notches and touch buttons.
   const room = document.createElement("div"); room.className = "pop-room";
@@ -64,7 +67,7 @@ export function createBalloon(world: World, camera: PerspectiveCamera): Balloon 
       const who = view.speaker ?? "";
       const fresh = who !== talker || at === null || line === "";
       if (`${who}|${view.text}` !== line) {
-        line = `${who}|${view.text}`; talker = who;
+        line = `${who}|${view.text}`; talker = who; shown = false; hiding = 0;
         // Longer lines get wider paper, so a balloon stays a balloon and never a banner.
         setStyle(box, "--tight", "auto");
         const wide = Math.min(27, Math.max(12, Math.sqrt(view.text.length) * 2));
@@ -74,23 +77,36 @@ export function createBalloon(world: World, camera: PerspectiveCamera): Balloon 
         if (fresh) { void box.offsetWidth; box.classList.add("pop-in"); }
       }
       const size = { w: box.offsetWidth, h: box.offsetHeight };
-      // Narration has no mouth to point at, so it rests along the bottom. So does a line
-      // said while the camera looks at something, to keep off what she is talking about.
-      goal = cast.speaker === null || state.dialogue?.look !== undefined
-        ? { x: free.x + (free.w - size.w) / 2, y: free.y + free.h - size.h }
-        : placeBalloon(size, cast.speaker, cast.others, free, fresh ? null : goal);
-      const ease = fresh || at === null || isReducedMotionActive() ? 1 : 1 - Math.exp(-dt * 9);
+      // While the camera shows something, the words pop up in a corner and keep to it until
+      // the line is done: nobody can read a balloon that runs after Fae.
+      const begins = !shown &&
+        (state.dialogue?.look !== undefined || (scene?.errandAt() ?? null) !== null);
+      shown ||= begins;
+      const heads = cast.speaker === null ? cast.others : [cast.speaker, ...cast.others];
+      if (shown) {
+        const corner = cornerBalloon(size, heads, free, goal);
+        const still = goal !== null && Math.hypot(corner.x - goal.x, corner.y - goal.y) < 1;
+        hiding = still ? 0 : hiding + dt;
+        // Somebody passing behind it is soon gone again.
+        if (begins || goal === null || hiding > PATIENCE) goal = corner;
+      } else {
+        // Narration has no mouth to point at, so it rests along the bottom.
+        goal = cast.speaker === null
+          ? { x: free.x + (free.w - size.w) / 2, y: free.y + free.h - size.h }
+          : placeBalloon(size, cast.speaker, cast.others, free, fresh ? null : goal);
+      }
+      const jumps = fresh || begins || at === null || isReducedMotionActive();
+      const ease = jumps ? 1 : 1 - Math.exp(-dt * 9);
       const from = at ?? goal;
       at = { x: from.x + (goal.x - from.x) * ease, y: from.y + (goal.y - from.y) * ease };
       setStyle(box, "left", `${at.x.toFixed(1)}px`); setStyle(box, "top", `${at.y.toFixed(1)}px`);
-      draw({ ...at, ...size }, state.dialogue?.look === undefined ? cast.speaker : null);
+      draw({ ...at, ...size }, shown ? null : cast.speaker);
 
       const list = box.querySelector<HTMLElement>(".sticker-choices");
       const key = view.choices.length === 0 ? "" : `${line}|${innerWidth}x${innerHeight}`;
       if (list === null || key === answers) return;
       answers = key; if (key === "") return;
       // Answers never move once they are up: somebody may be about to press one.
-      const heads = cast.speaker === null ? cast.others : [cast.speaker, ...cast.others];
       const spot = placeChoices(
         { w: list.offsetWidth, h: list.offsetHeight }, { ...goal, ...size }, heads, free);
       setStyle(list, "left", `${spot.x.toFixed(1)}px`);

@@ -40,6 +40,9 @@ function room(scene, areaId, x, z) {
   const mat = ovalRugArt(8.6, 7.4, ['#5c8a93', '#5c8a93', '#648f98', '#5c8a93']); mat.position.x += x; mat.position.z += z + .6; scene.add(mat); underlay(scene, x, z);
 }
 
+/** Areas that share a name here are fought over on the same ground. */
+export const groundOf = areaId => GRASSY.has(areaId) ? 'meadow' : areaId;
+
 export function arenaStage(areaId, {x, z}) {
   if (GRASSY.has(areaId)) { // the hoop meadow, slid under the fight
     const set = meadow(), {scene} = set, {wool} = scene.userData, ground = new T.Group(); ground.position.set(x, 0, z); ground.add(...scene.children.filter(o => o !== wool.sun && o !== wool.sun.target && !o.userData.sky)); scene.add(ground);

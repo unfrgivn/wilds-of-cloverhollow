@@ -21440,3 +21440,17 @@ Follow-up pass, after review of the sheets:
 - `canOverworldSteer`, `isOverworldClear` and the walk path now stop only for the credits.
 - Evidence: `touch-play.spec.ts` plays from Milo's last talk to the credits with fingers only, in
   Chromium and WebKit; `input-accessibility.test.ts`.
+
+## Milestone 703: Ready Before the Bell **Status:** ✅ Completed (2027-01-01)
+- The first fight in an area froze the game while its clearing, dolls and shaders were made
+  (left over from Milestone 687). On the Cliffside Trail that was 430 to 470 ms on a Mac; now no
+  frame at the start of the fight takes over 60 ms.
+- The fight is staged and drawn once on the area's first frame, while the door's cover still shows.
+  Areas with nobody left to calm skip it.
+- The grassy areas all fight in the same meadow but rebuilt it each time. It is kept now.
+- Assumptions: a door into an area with critters takes longer, about 200 to 320 ms on a Mac on new
+  ground and about 6 ms back on the same ground. A friend or a story critter who joins after the
+  door is still made when the fight starts.
+- Not done: not timed on a real phone.
+- Evidence: "a fight begins with everything already on the GPU" in `render.spec.ts` (145 new
+  geometries at the start of a fight before, 5 after), `art/review/rehearsed-fight.jpg`.

@@ -165,6 +165,11 @@ at half calm. A win enters the core's `soothed` phase and an empty heart row its
 `rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
 running from an arena fight. Prompts name their target.
 
+**A fight is rehearsed behind the door.** The first frame of an area with anybody left to
+calm stages and draws its fight once under the cover (`rehearse` in `arena-bridge.ts`), so
+touching a critter never waits for the clearing, the dolls or their shaders. Grassy areas
+share one meadow, which is kept between them.
+
 **Every fight is taken in turns.** Fae picks from a list with no clock running (Sing, star
 songs, snacks, flute, lasso, Together!), and songs and snacks open a second list to its right.
 One rested friend then helps, and the critter throws one volley that she only walks or jumps

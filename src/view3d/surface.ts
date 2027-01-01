@@ -71,6 +71,8 @@ export async function mountThreeGame(): Promise<GameSurface> {
   const overlay = mountStageOverlay(root);
   let shown: Scene | null = null;
   let refreshed = 0;
+  // The canvas holds a picture nobody should see, so the next frame can't be skipped.
+  let stale = false;
   let pacing: Rate = "live";
   let view: ThreeView | null = null;
   let loaded: World | null = null;
@@ -90,7 +92,8 @@ export async function mountThreeGame(): Promise<GameSurface> {
       const rate = live === undefined ? null
         : drawRate(document.documentElement.dataset, now - active, budget.rests);
       pacing = rate ?? pacing;
-      if (rate !== null && live?.force !== true && !pipeline.due(rate, now)) return;
+      if (rate !== null && live?.force !== true && !stale && !pipeline.due(rate, now)) return;
+      stale = false;
       renderer.info.reset();
       pipeline.render(shown, camera, rate, now);
       const { quality, cap, budget: name } = pipeline.stats();
@@ -109,6 +112,9 @@ export async function mountThreeGame(): Promise<GameSurface> {
         guide: mountGuide(root, world),
         keep: Number(query.get("areas") ?? budget.areas),
         present: (scene) => { shown = scene; },
+        warm: (scene) => {
+          renderer.compile(scene, camera); pipeline.render(scene, camera); stale = true;
+        },
         onArena: (fight, state) => {
           controls.setBattle(fight !== null);
           badges.render(arena.hand(), fight);

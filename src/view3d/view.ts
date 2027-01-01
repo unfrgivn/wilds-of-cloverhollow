@@ -40,6 +40,8 @@ export type ViewHost = {
   /** Null when nothing is drawn (`?no-render`): no sight maps, no shader compiles. */
   renderer: WebGLRenderer | null; camera: PerspectiveCamera; overlay: StageOverlay; rig: CameraRig;
   arena: ArenaBridge; present: (scene: Scene) => void;
+  /** Draws a scene once where nobody sees it, so its shaders and wool are on the GPU. */
+  warm: (scene: Scene) => void;
   /** How many built areas to hold on to. */
   keep: number;
   onArena: (view: ArenaView | null, state: State) => void;
@@ -68,6 +70,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
   const projector = createProjector(camera); const balloon = createBalloon(world, camera);
   const npcLife = new NpcLifeController(world);
   let live: AreaScene | null = null; let photoMode = false;
+  let rehearsed = true;
   let rest: { spot: RestSpot; startTick: number } | null = null;
   let hop: { npcId: string; startTick: number } | null = null;
   let burst: { kind: HealBurstKind; at: Point | null; startTick: number } | null = null;
@@ -186,7 +189,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       await titles.covered();
       const scene = scenes.open(area);
       if (live !== scene) { host.renderer?.compile(scene.stage.scene, camera); live = scene; }
-      view.resetCamera();
+      rehearsed = false; view.resetCamera();
     },
     setResting: (spot, tick) => { rest = spot === null ? null : { spot, startTick: tick }; },
     isResting: () => rest !== null,
@@ -237,6 +240,12 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
         return;
       }
       host.onArena(null, state);
+      // The first frame of a new area is still behind its cover: the place to be slow.
+      if (!rehearsed) {
+        rehearsed = true;
+        const stage = host.renderer === null ? null : arena.rehearse(world, state, camera);
+        if (stage !== null) host.warm(stage);
+      }
       // A fight slides and shrinks the picture to clear its cards; put it back.
       if (camera.view?.enabled === true) camera.clearViewOffset();
       drawOverworld(live, state, before.area === state.area ? before : undefined, alpha, dt);

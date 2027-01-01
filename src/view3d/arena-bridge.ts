@@ -4,7 +4,7 @@ import {
   createArena, type Arena, type ArenaExtra, type ArenaView,
 } from "../scene/story-arena.js";
 import {
-  startBattle, step as coreStep,
+  presentCritters, startBattle, step as coreStep,
   type ActionFrame, type Battle, type Critter, type SoundCue, type State,
   type StepOptions, type World,
 } from "../core";
@@ -47,6 +47,11 @@ export type ArenaBridge = {
   turn: () => TurnShow | null;
   draw: (world: World, state: State, camera: PerspectiveCamera, seconds: number, dt: number) =>
     ArenaView;
+  /**
+   * Stages a fight with everyone still upset in this area, ready to be drawn once out of sight,
+   * so the real one starts without a stall. Null when there is nobody left to calm.
+   */
+  rehearse: (world: World, state: State, camera: PerspectiveCamera) => Scene | null;
 };
 
 /** True while the player is fighting, before the shipped rules take over for the reward. */
@@ -219,6 +224,16 @@ export function createArenaBridge(
       const still = isReducedMotionActive();
       seen = live.draw(camera, seconds, dt, { still, safe: clearScreen() });
       return seen;
+    },
+    rehearse: (world, state, camera) => {
+      const upset = new Set(presentCritters(world, state)
+        .flatMap(({ kind, mood }) => mood === "chaos" ? [kind] : []));
+      if (upset.size === 0) return null;
+      arena ??= createArena();
+      const party = companionsOf(world, state);
+      for (const critter of upset) arena.start(critter, { party, area: state.area });
+      arena.draw(camera, 0, 0); stagedFor = null;
+      return arena.scene;
     },
   };
 }

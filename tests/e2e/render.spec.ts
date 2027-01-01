@@ -248,6 +248,25 @@ test("a fight is drawn in its arena @render @smoke", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// The fight is staged and drawn once behind the area's cover. Left until Fae touches the critter,
+// its clearing, dolls and shaders froze the game for most of a second.
+test("a fight begins with everything already on the GPU @render", async ({ page }) => {
+  await openPlay(page);
+  await loadSave(page, "breakfast", { area: "plaza", player: { x: 870, y: 820 } });
+  await step(page, 2);
+  const before = await drawing(page);
+  await page.keyboard.down("ArrowRight");
+  for (let i = 0; i < 40; i += 1) {
+    if (await page.evaluate(() => window.__play3d?.fight() !== null)) break;
+    await step(page, 6);
+  }
+  await page.keyboard.up("ArrowRight");
+  await step(page, 2);
+  expect(await page.evaluate(() => window.__play3d?.fight() !== null)).toBe(true);
+  const after = await drawing(page);
+  expect((after?.geometries ?? Infinity) - (before?.geometries ?? 0)).toBeLessThan(12);
+});
+
 for (let shard = 0; shard < SHARDS; shard += 1) {
   test(`every area draws, with its ways out marked (${shard + 1}/${SHARDS}) @render`, async ({
     page,

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {arenaStage} from './arena-stage.js';
+import {arenaStage, groundOf} from './arena-stage.js';
 import {disposeStage} from './stage.js';
 import {actor, companion, createCritterModel} from '../wool/players.js';
 import {songFx} from '../wool/song.js';
@@ -40,9 +40,9 @@ export function createArena() {
     return {left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys)};
   };
   function setStage(areaId) {
-    if (place === areaId) return;
+    const ground = groundOf(areaId); if (place === ground) return;
     cast.removeFromParent(); if (stage) disposeStage(stage);
-    place = areaId; stage = arenaStage(areaId, {x, z}); stage.scene.add(cast);
+    place = ground; stage = arenaStage(areaId, {x, z}); stage.scene.add(cast);
   }
   const foes = new Map();
   function foeFor(kind, slot) {

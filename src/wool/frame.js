@@ -63,7 +63,7 @@ export function createWoolPipeline(renderer, {steady = false, budget = FULL} = {
     // `rate` is null for a frame outside the live loop, which says nothing about speed.
     // `now` is the refresh's own timestamp, which does not wobble with what ran before.
     render(scene, camera, rate = null, now = performance.now()) {
-      if (drawn > 0 && now - drawn < 250) ms += (now - drawn - ms) * .1; drawn = now;
+      const gap = now - drawn; if (drawn > 0 && gap > 0 && gap < 250) ms += (gap - ms) * .1; drawn = now;
       // A new scene on screen, an area's or a fight's, is paced from scratch.
       if (!steady) { pace = enter(pace, scene.uuid); if (rate !== null) pace = observe(pace, rate, now); }
       fit(); renderer.getDrawingBufferSize(size); if (!size.equals(old)) { lens.size(size.x, size.y); old.copy(size); }

@@ -46,6 +46,7 @@ import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src
 import { weatherBiomeForArea, type CozyWeatherKind } from "../../../src/core/weather";
 import { ambiencePan } from "../../../src/platform/ambience";
 import {
+  audioClockStalled,
   shouldResumeAudioOnVisible,
   soundCueRecipe as audioSoundCueRecipe,
   type AudioState,
@@ -646,6 +647,16 @@ describe("audio preferences, stereo soundstage, phrasing, and visibility resume"
     for (const [hidden, state, expected] of resumeCases) {
       expect(shouldResumeAudioOnVisible(hidden, state)).toBe(expected);
     }
+  });
+
+  it("spots a context that says it is running while its clock stands still", () => {
+    const before = { wallMs: 5000, audioSec: 12 };
+    const after = (wallMs: number, audioSec: number): boolean =>
+      audioClockStalled(before, { wallMs, audioSec });
+    expect(after(7000, 12)).toBe(true);
+    expect(after(7000, 14)).toBe(false);
+    expect(after(7000, 13.8)).toBe(false);
+    expect(after(5200, 12)).toBe(false); // Too soon to tell.
   });
 
   it("lets the fountain be heard only near it in the plaza", () => {

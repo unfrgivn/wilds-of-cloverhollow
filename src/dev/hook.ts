@@ -30,6 +30,7 @@ export type CloverhollowHook = {
     log: AudioController["log"]; effects: AudioController["effects"];
     muted: AudioController["muted"]; level: AudioController["level"];
     state: AudioController["state"]; music: AudioController["music"];
+    clock: AudioController["clock"];
   };
   settings: {
     gentleTiming: () => boolean; setGentleTiming: (on: boolean) => void;
@@ -159,6 +160,7 @@ export function installShellHook(deps: {
     sound: {
       log: deps.sound.log, effects: deps.sound.effects, muted: deps.sound.muted,
       level: deps.sound.level, state: deps.sound.state, music: deps.sound.music,
+      clock: deps.sound.clock,
     },
     settings: {
       gentleTiming: deps.gameSettings.gentleTiming,

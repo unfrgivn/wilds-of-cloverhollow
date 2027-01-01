@@ -7,9 +7,10 @@ import { createAmbiencePlayer, type AmbiencePlayer } from "./ambience";
 import { createAudioOutputGraph, extractBlipChar, voiceBlipSegments } from "./audio-playback";
 import { effectRecipe, soundCueRecipe, type AudioRecipe, type AudioSegment,
   type CompanionAudioEffect } from "./audio-recipes";
-import { audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
-  shouldResumeAudioOnVisible, type AudioSfxRouter, type AudioSfxRouterDeps, type AudioState,
-  type SoundLogEntry, type SoundPlayContext } from "./audio-sfx-router";
+import { audioClockStalled, audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect,
+  dispatchSoundCue, shouldResumeAudioOnVisible, type AudioSfxRouter, type AudioSfxRouterDeps,
+  type AudioState, type ClockReading, type SoundLogEntry,
+  type SoundPlayContext } from "./audio-sfx-router";
 import { createFootstepClipBank, type FootstepClipBank } from "./footstep-foley";
 import { createMusicPlayer, type MusicPlayer } from "./music";
 import { AMBIENCE_OPEN_FILTER_HZ, DUCK_FILTER_HZ, NORMAL_DUCK_GAIN, OPEN_FILTER_HZ,
@@ -17,7 +18,8 @@ import { AMBIENCE_OPEN_FILTER_HZ, DUCK_FILTER_HZ, NORMAL_DUCK_GAIN, OPEN_FILTER_
 import { createPreferenceStore } from "./preference-store";
 import { applyExpressionProsody, blipFrequency, dialogueProsody } from "./voices";
 import { resolveSoundtrackWeather, type ActiveWeatherKind } from "./weather-ambience";
-export { audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect, dispatchSoundCue,
+export { audioClockStalled, audioContextStateOf, createAudioSfxRouter, dispatchCompanionEffect,
+  dispatchSoundCue,
   effectRecipe, projectMusicMix, resolveSoundtrackWeather, shouldResumeAudioOnVisible,
   soundCueRecipe, type AudioRecipe, type AudioSegment, type AudioSfxRouter,
   type AudioSfxRouterDeps, type AudioState, type CompanionAudioEffect, type MusicAdaptiveState,
@@ -48,7 +50,7 @@ export type AudioController = {
   setMusicLevel: (level: AudioLevel) => void; musicLevel: () => AudioLevel;
   toggleAmbience: () => void; ambienceMuted: () => boolean;
   music: () => MusicDebugInfo; log: () => SoundLogEntry[];
-  state: () => AudioState; dispose: () => void;
+  state: () => AudioState; clock: () => number; dispose: () => void;
 };
 const preferenceKey = "cloverhollow-audio";
 
@@ -150,12 +152,24 @@ export function createAudio(
     return context;
   };
 
+  let reading: ClockReading | null = null;
+  const clockStalled = (audio: AudioContext): boolean => {
+    const now = { wallMs: performance.now(), audioSec: audio.currentTime };
+    if (reading !== null && now.wallMs - reading.wallMs < 1000) return false;
+    const stalled = reading !== null && audioClockStalled(reading, now);
+    reading = stalled ? null : now;
+    return stalled;
+  };
+
   const unlock = (): void => {
     const audio = ensureContext();
     // A refused resume (no gesture yet) rejects in some browsers; the next gesture or cue retries.
     const state = audioContextStateOf(audio);
     if (audio !== null && state !== "running" && state !== "closed") {
       audio.resume().then(() => syncPlayers()).catch(() => undefined);
+    } else if (audio !== null && state === "running" && clockStalled(audio)) {
+      // Resuming a context that says it is running does nothing, so it is suspended first.
+      audio.suspend().then(() => audio.resume()).then(() => syncPlayers()).catch(() => undefined);
     }
   };
 
@@ -176,7 +190,14 @@ export function createAudio(
 
   let hasUserGesture = false;
   const unlockFromGesture = (): void => { hasUserGesture = true; unlock(); };
+  // Left running in the background, iOS can hand the context back silent, so it is put down
+  // on the way out and picked up on the way in.
   const handleVisible = (): void => {
+    reading = null;
+    if (document.hidden && context !== null && context.state === "running") {
+      // Back before the suspend finished: nothing else would pick it up again.
+      context.suspend().then(() => { if (pageVisible()) unlock(); }).catch(() => undefined);
+    }
     const current = audioContextStateOf(context);
     if (shouldResumeAudioOnVisible(document.hidden, current) &&
       (current === "interrupted" || hasUserGesture)) unlock();
@@ -188,6 +209,7 @@ export function createAudio(
   else {
     if (audioContextStateOf(booted) === "running") hasUserGesture = true;
     booted.addEventListener("statechange", () => {
+      reading = null;
       if (audioContextStateOf(booted) === "running") hasUserGesture = true;
       syncPlayers(); onStateChange(audioContextStateOf(booted));
     });
@@ -236,6 +258,7 @@ export function createAudio(
         tensionLayer: adaptiveState.tensionLayer, filterCutoffHz: adaptiveState.filterCutoffHz,
       },
     }),
-    log: sfx.log, state: () => audioContextStateOf(context), dispose: sfx.disposeAuditions,
+    log: sfx.log, state: () => audioContextStateOf(context),
+    clock: () => context?.currentTime ?? 0, dispose: sfx.disposeAuditions,
   };
 }

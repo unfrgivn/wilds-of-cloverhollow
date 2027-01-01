@@ -44,6 +44,30 @@ test("walking out of the house changes the music", async ({ page }) => {
   expect(outdoors).not.toBe(indoors);
 });
 
+test("the sound stops in the background and comes back @smoke", async ({ page }) => {
+  await start(page, "new-game");
+  await hold(page, "ArrowRight", 1);
+  await expect.poll(() => sound(page)).toBe("running");
+  const setHidden = (hidden: boolean): Promise<void> => page.evaluate((value) => {
+    Object.defineProperty(document, "hidden", { configurable: true, value });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  const clock = (): Promise<number> =>
+    page.evaluate(() => window.__cloverhollow?.sound.clock() ?? 0);
+  await setHidden(true);
+  await expect.poll(() => sound(page)).toBe("suspended");
+  const stopped = await clock();
+  await setHidden(false);
+  await expect.poll(() => sound(page)).toBe("running");
+  await expect.poll(clock).toBeGreaterThan(stopped);
+  // There and back before the first suspend has finished.
+  await setHidden(true);
+  await setHidden(false);
+  const returned = await clock();
+  await expect.poll(clock).toBeGreaterThan(returned + 0.5);
+  expect(await sound(page)).toBe("running");
+});
+
 type Pad = { buttons: number[]; axes: [number, number] };
 
 async function gamepad(page: Page): Promise<(pad: Pad) => Promise<void>> {

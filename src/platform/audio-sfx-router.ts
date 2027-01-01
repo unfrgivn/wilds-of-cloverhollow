@@ -49,6 +49,17 @@ export function shouldResumeAudioOnVisible(hidden: boolean, state: AudioState): 
   return !hidden && (state === "interrupted" || state === "suspended");
 }
 
+export type ClockReading = { wallMs: number; audioSec: number };
+
+/**
+ * Whether a context that claims to be running has stopped. iOS can stop the audio unit under it:
+ * the state stays "running" while `currentTime` stands still (WebKit bugs 263627 and 276687).
+ */
+export function audioClockStalled(before: ClockReading, now: ClockReading): boolean {
+  const wallSec = (now.wallMs - before.wallMs) / 1000;
+  return wallSec >= 1 && now.audioSec - before.audioSec < wallSec * 0.1;
+}
+
 /** Synthesizes and schedules one sound cue onto the running WebAudio master bus. */
 export function dispatchSoundCue(
   audio: AudioContext, master: GainNode, noiseBuffer: (ctx: AudioContext) => AudioBuffer,

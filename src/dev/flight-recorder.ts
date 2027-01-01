@@ -44,6 +44,15 @@ const describeError = (error: unknown): string =>
   (error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error))
     .slice(0, 2000);
 
+/** `clock` standing still while `state` says running is iOS having stopped the sound. */
+function describeSound(): Values {
+  const sound = window.__cloverhollow?.sound;
+  if (sound === undefined) return {};
+  const { track, playing } = sound.music();
+  return { sound: { state: sound.state(), clock: Math.round(sound.clock() * 10) / 10,
+    track, playing } };
+}
+
 /** Does nothing outside the iOS app, where there is nobody to send notes to. */
 export function startFlightRecorder(): void {
   const sink = window.webkit?.messageHandlers?.flightRecorder;
@@ -58,6 +67,7 @@ export function startFlightRecorder(): void {
       area: scene?.area() ?? null, title: window.__cloverhollow?.boot.title() ?? null,
       fight: scene !== undefined && scene.fight() !== null, open: openOverlays(),
       ...scene?.draw(), ...scene?.tally(), ...canvases(), images: document.images.length,
+      ...describeSound(),
     });
   };
   note("page-start", { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio });

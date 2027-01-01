@@ -1481,7 +1481,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`src/dev/flight-recorder.ts`) sends the native app a note each second (area,
   fight, open overlays, draw counts, canvas memory, thermal state, draw rate
   (`live`, `calm`, `idle` or `still`), and since the last note the script time per
-  refresh, the worst gap between drawn frames and how many were drawn) and on taps,
+  refresh, the worst gap between drawn frames and how many were drawn, and the sound's
+  state, clock, track and whether music should be heard) and on taps,
   errors and WebGL context loss. `FlightRecorder.swift` adds memory warnings and trips to the
   background, and writes each line at once to `flight.jsonl` in the app's
   Application Support folder, keeping one previous log past 4 MB. Nothing leaves
@@ -1769,6 +1770,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `interrupted` or was previously unlocked by a user gesture (`suspended`),
   so iOS WKWebView and Safari auto-resume music and ambience after lock-screen
   or app-switch interruptions without violating initial browser autoplay gates;
+  a running context is suspended when the page is hidden, and one that says
+  `running` while its clock stands still (`audioClockStalled`, WebKit bugs 263627
+  and 276687) is suspended and resumed on the next touch, key or cue;
   ambience crossfades (~0.7 s), schedules spatialized one-shot biome accents
   (`createAmbienceAccents` extracted into `src/platform/ambience-accents.ts` and
   routed into the `audio-scores` chunk in `vite.config.ts`, Milestone 235 / Track

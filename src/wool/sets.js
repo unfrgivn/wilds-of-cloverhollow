@@ -2,6 +2,7 @@ import * as T from 'three';
 import {Batch, Fleece, TILE, ball, between, blend, leaf, pick, pillow, plant, reseed, rnd, spin, surface, yarn} from './knit.js';
 import {FUZZ, SHORT, clamp, part, ringPoints, star} from './dolls.js';
 import {dress} from './frame.js';
+import {hangLeaf} from './leaf.js';
 import {mark} from '../scene/marks.js';
 
 // Every set is laid out from the game's own area files, so collision, doors and
@@ -9,7 +10,7 @@ import {mark} from '../scene/marks.js';
 const SCALE = {bedroom: .716 / 38, kitchen: .951 / 38};
 export const spot = (area, px, py) => { const k = SCALE[area] ?? 1 / 38; return {x: (px - 885) * k, z: (py - 627) * k}; };
 const TAU = Math.PI * 2, smooth = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-const CREAM = 0xfff1cf, LINEN = 0xf5d7a4, CORAL = 0xc94732, GOLD = 0xf4b81e, TEAL = 0x3f8f98, WOOD = 0xa9683c, DARKWOOD = 0x7a4630;
+const CREAM = 0xfff1cf, LINEN = 0xf5d7a4, CORAL = 0xc94732, GOLD = 0xf4b81e, TEAL = 0x3f8f98, WOOD = 0xa9683c, DARKWOOD = 0x7a4630, DOORWAY = 0x4a2a2c;
 const sum = (x, z) => .5 + .22 * Math.sin(x * .31 + 1.3 * Math.sin(z * .17)) + .18 * Math.sin(z * .43 + 1.1 * Math.sin(x * .23 + 2)) + .1 * Math.sin(x * .91 + z * .77);
 
 function stage(name, indoor = false) {
@@ -73,11 +74,21 @@ function windowPane(b, x, y, z, w, h, frame = CREAM, lit = 0xffb95a) {
     b.add(pillow(w + .3, .13, .26, .06, .01), {color: frame, at: [0, -h / 2 - .1, .1], ...SHORT});
   });
 }
-function door(b, x, z, color, w = 1.35, h = 2.35) {
+// `hang` is where a leaf that swings is hung; without it the door is sewn shut.
+function door(b, x, z, color, w = 1.35, h = 2.35, hang) {
+  const leaf = (into, off) => {
+    into.add(pillow(w, h, .16, .07, .03), {color, at: [off, h / 2, 0], ...FUZZ, hair: 600});
+    into.add(ball(.2, .2, .05, 16), {color: 0xffb95a, kind: 'glow', at: [off, h * .72, .09]}); into.add(yarn(ringPoints(.21).map(([px, , pz]) => [off + px, h * .72 + pz, .12]), .035, {closed: true}), {color: CREAM, kind: 'yarn'});
+    into.add(ball(.065), {color: GOLD, at: [off + w * .34, h * .42, .14]});
+  };
   b.within({at: [x, 0, z]}, () => {
-    b.add(pillow(w, h, .16, .07, .03), {color, at: [0, h / 2, 0], ...FUZZ, hair: 600}); b.add(yarn([[-w / 2 - .05, 0, .06], [-w / 2 - .06, h * .9, .06], [-w * .4, h + .07, .06], [w * .4, h + .07, .06], [w / 2 + .06, h * .9, .06], [w / 2 + .05, 0, .06]], .085, {tension: .4}), {color: CREAM, kind: 'yarn', ...SHORT});
-    b.add(ball(.2, .2, .05, 16), {color: 0xffb95a, kind: 'glow', at: [0, h * .72, .09]}); b.add(yarn(ringPoints(.21).map(([px, , pz]) => [px, h * .72 + pz, .12]), .035, {closed: true}), {color: CREAM, kind: 'yarn'});
-    b.add(ball(.065), {color: GOLD, at: [w * .34, h * .42, .14]}); b.add(pillow(w + .5, .09, .75, .045, .01), {color: 0xe95c64, at: [0, .045, .5], kind: 'knit', ...SHORT});
+    if (hang) {
+      // The lamplit dark behind it.
+      b.add(pillow(w, h, .02, .01, 0), {color: DOORWAY, at: [0, h / 2, .01]});
+      b.within({at: [-w / 2, 0, .04]}, () => { const own = new Batch(); leaf(own, w / 2); own.mesh(hangLeaf(hang, b.stack.at(-1)), {cast: !hang.userData.wool?.indoor}); });
+    } else leaf(b, 0);
+    b.add(yarn([[-w / 2 - .05, 0, .06], [-w / 2 - .06, h * .9, .06], [-w * .4, h + .07, .06], [w * .4, h + .07, .06], [w / 2 + .06, h * .9, .06], [w / 2 + .05, 0, .06]], .085, {tension: .4}), {color: CREAM, kind: 'yarn', ...SHORT});
+    b.add(pillow(w + .5, .09, .75, .045, .01), {color: 0xe95c64, at: [0, .045, .5], kind: 'knit', ...SHORT});
   });
 }
 function icon(b, kind) { // a felt badge, about .9 across
@@ -90,7 +101,7 @@ function icon(b, kind) { // a felt badge, about .9 across
   if (kind === 'clover') for (let i = 0; i < 4; i++) b.add(ball(.13, .13, .05, 10), {color: 0x5f9a48, at: [Math.cos(i * TAU / 4 + .78) * .15, Math.sin(i * TAU / 4 + .78) * .15, z]});
 }
 // A cottage is a stuffed cushion under a hand-knitted tea cosy.
-function cottage(b, {x, z, w, d, h = 3.5, wall, roof, doorAt = 0, doorColor = TEAL, sign, awning, windows = [], tall = 2.6, chimney = true}) {
+function cottage(b, {x, z, w, d, h = 3.5, wall, roof, doorAt = 0, doorColor = TEAL, sign, awning, windows = [], tall = 2.6, chimney = true, hang}) {
   b.within({at: [x, 0, z - d / 2]}, () => {
     b.add(pillow(w, h, d, .34, .1, .7), {color: (px, py) => py < -h / 2 + .55 ? blend(wall, 0x6a4a50, .42) : wall, at: [0, h / 2, 0], ...FUZZ, hair: 210, len: .075, wide: .006, open: (_, py) => clamp(.45 + (py + h / 2) * .5, 0, 1)});
     const W = w + 1, D = d + 1.1;
@@ -100,7 +111,7 @@ function cottage(b, {x, z, w, d, h = 3.5, wall, roof, doorAt = 0, doorColor = TE
     b.add(yarn(eave, .15, {closed: true, ply: 3, step: .13}), {color: CREAM, kind: 'yarn', ...FUZZ, hair: 420});
     if (chimney) { b.add(yarn([[w * .28, h + tall * .55, -.2], [w * .28, h + tall + .55, -.2]], .27, {ply: 0, step: .12}), {color: blend(wall, 0xc94732, .5), kind: 'knit', uv: .6, ...SHORT}); b.add(yarn(ringPoints(.25, [w * .28, h + tall + .52, -.2]), .1, {closed: true}), {color: CREAM, kind: 'yarn'}); for (let i = 0; i < 4; i++) b.add(ball(.17 + i * .07, undefined, undefined, 12), {color: 0xe8ddd2, kind: 'cotton', at: [w * .28 + i * .2, h + tall + .95 + i * .42, -.2], sway: .05 + i * .03, hair: 250, len: .13, wide: .009}); }
     const front = d / 2 + .1;
-    door(b, doorAt, front, doorColor);
+    door(b, doorAt, front, doorColor, undefined, undefined, hang);
     for (const [wx, wy, ww, wh] of windows) windowPane(b, wx, wy, front - .02, ww, wh);
     if (awning) { const [ax, aw, c] = awning, cols = Math.round(aw / .32); b.add(surface(cols * 4, 6, (a, v, out) => { out.set((a - .5) * aw, -.62 * v - (v > .95 ? .16 * Math.abs(Math.sin(a * cols * Math.PI)) : 0) - .1 * v * v, v * 1.15); }, (a, v) => [a * aw / TILE, v * 1.3 / TILE], {flip: true}), {color: px => Math.floor((px + aw / 2) / (aw / cols)) % 2 ? c : CREAM, kind: 'felt', at: [ax, 2.95, front - .05], ...FUZZ, hair: 300}); b.add(yarn([[ax - aw / 2, 2.97, front], [ax + aw / 2, 2.97, front]], .075), {color: CREAM, kind: 'yarn'}); }
     if (sign) b.within({at: [doorAt, h + .3, d / 2 + .72], turn: [-.12, 0, 0], size: 1.25}, () => icon(b, sign));
@@ -166,7 +177,7 @@ export function plaza() {
   const bare = (x, z) => inMat(x, z, .1) || onTrail(x, z);
   const grass = new Batch(); lawn(grass, [-44, 44, -34, 34], .32, lie, bare, {hair: 190, near: (x, z) => x > -27 && x < 27 && z > -17 && z < 17}); split(scene, grass, 4.5);
 
-  const shop = o => { const b = new Batch(); cottage(b, o); b.mesh(scene); };
+  const shop = o => { const b = new Batch(); cottage(b, {...o, hang: scene}); b.mesh(scene); };
   shop({x: -15.3, z: -3.35, w: 6, d: 6, h: 3.9, wall: LINEN, roof: CORAL, doorAt: .6, doorColor: TEAL, sign: 'clover', windows: [[-1.9, 1.75, 1.3, 1.3], [1.9, 1.75, 1.3, 1.3]], tall: 3.1});
   shop({x: -6.2, z: -7.75, w: 6.1, d: 5.2, wall: 0xa9c79a, roof: 0xe0842e, doorAt: 1.33, doorColor: 0xc94732, sign: 'apple', awning: [-1.35, 3, 0x5f9a48], windows: [[-1.35, 1.65, 2, 1.25]]});
   shop({x: .25, z: -7.75, w: 5, d: 5.2, h: 3.7, wall: 0xf0b3b0, roof: 0x8f79bd, doorAt: 1.15, doorColor: 0x5f94c8, sign: 'cone', awning: [-1.1, 2.3, 0xe95c64], windows: [[-1.1, 1.65, 1.6, 1.25]]});
@@ -238,7 +249,7 @@ function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM, doo
     const mid = door ? ((door.z - a.z) / (c.z - a.z) - .5) * long : 0, lo = door ? mid - door.w / 2 : 0, hi = door ? mid + door.w / 2 : 0, end = long / 2 + .15;
     const slab = (x0, x1, y0, y1) => b.add(pillow(x1 - x0, y1 - y0, .36, .16, 0, .35), {color: (x, y) => y + (y0 + y1) / 2 < 1.15 ? dado : typeof wall === 'function' ? wall(x + (x0 + x1) / 2, y) : wall, at: [(x0 + x1) / 2, (y0 + y1) / 2, -.18], ...FUZZ, hair: 220, len: .06, open: (x, y) => clamp(.55 + (y + (y0 + y1) / 2) * .35, 0, 1) * clamp(.5 + (long / 2 - Math.abs(x + (x0 + x1) / 2)) * .5, .5, 1)});
     for (const [x0, x1] of door ? [[-end, lo], [hi, end]] : [[-end, end]]) slab(x0, x1, 0, height);
-    if (door) { slab(lo - .1, hi + .1, door.h, height); doorway(b, mid, door); }
+    if (door) { slab(lo - .1, hi + .1, door.h, height); doorway(b, mid, door, scene); }
     for (const [x0, x1] of door ? [[-long / 2, lo - .1], [hi + .1, long / 2]] : [[-long / 2, long / 2]]) { b.add(yarn([[x0, 1.16, .04], [x1, 1.16, .04]], .06), {color: trim, kind: 'yarn', ...SHORT}); b.add(yarn([[x0, .06, .05], [x1, .06, .05]], .09), {color: trim, kind: 'yarn', ...SHORT}); }
     b.add(yarn([[-long / 2 - .1, height, -.15], [long / 2 + .1, height, -.15]], .13), {color: trim, kind: 'yarn', ...FUZZ, hair: 500});
   }); b.mesh(scene, {cast}); };
@@ -248,16 +259,21 @@ function room(area, corners, {height = 4.3, wall, dado, floor, trim = CREAM, doo
 }
 // A door set in the wall's own plane (z = 0 is its face): frame, then a shut leaf,
 // or a stair climbing away through the opening.
-function doorway(b, x, {w, h, stairs}) {
+function doorway(b, x, {w, h, stairs}, hang) {
   b.add(yarn([[x - w / 2, 0, .03], [x - w / 2 - .01, h * .9, .03], [x - w * .4, h, .03], [x + w * .4, h, .03], [x + w / 2 + .01, h * .9, .03], [x + w / 2, 0, .03]], .11, {tension: .3}), {color: WOOD, kind: 'yarn', ...SHORT});
   if (stairs) {
     b.add(pillow(w + 2.4, h + .1, .1, .03, 0), {color: 0x35262c, at: [x, h / 2, -1.3], ...SHORT});
     for (const s of [-1, 1]) b.add(pillow(.1, h + .1, 1.3, .03, 0), {color: 0x35262c, at: [x + s * (w / 2 + .06), h / 2, -.68], ...SHORT});
     for (let i = 0; i < 5; i++) b.add(pillow(w - .2, .2, .26, .05), {color: blend(0xe0b078, 0x5a3c3c, i / 5), at: [x, .1 + i * .28, -.08 - i * .19], ...SHORT});
   } else {
-    b.add(pillow(w - .06, h - .04, .1, .04, .01), {color: CORAL, at: [x, h / 2, -.07], ...FUZZ, hair: 600});
-    b.add(ball(.24, .24, .05, 16), {color: 0xffb95a, kind: 'glow', at: [x, h * .72, -.02]}); b.add(yarn(ringPoints(.25).map(([px, , pz]) => [x + px, h * .72 + pz, 0]), .04, {closed: true}), {color: CREAM, kind: 'yarn'});
-    b.add(ball(.08), {color: GOLD, at: [x + w * .34, h * .42, .03]});
+    b.add(pillow(w, h, .06, .02, 0), {color: DOORWAY, at: [x, h / 2, -.3]});
+    b.within({at: [x - w / 2 + .03, 0, -.07]}, () => {
+      const own = new Batch(), mid = w / 2 - .03;
+      own.add(pillow(w - .06, h - .04, .1, .04, .01), {color: CORAL, at: [mid, h / 2, 0], ...FUZZ, hair: 600});
+      own.add(ball(.24, .24, .05, 16), {color: 0xffb95a, kind: 'glow', at: [mid, h * .72, .05]}); own.add(yarn(ringPoints(.25).map(([px, , pz]) => [mid + px, h * .72 + pz, .07]), .04, {closed: true}), {color: CREAM, kind: 'yarn'});
+      own.add(ball(.08), {color: GOLD, at: [mid + w * .34, h * .42, .1]});
+      own.mesh(hangLeaf(hang, b.stack.at(-1)), {cast: false});
+    });
   }
   b.add(pillow(w + .2, .05, .4, .02, .01), {color: 0xe95c64, at: [x, .04, .24], kind: 'knit', ...SHORT});
 }
@@ -272,7 +288,7 @@ export function bedroom() {
   const area = 'bedroom', set = room(area, [[210, 290], [768, 280], [943, 622], [102, 622]], {wall: (x, y) => Math.floor((x + 40) / .55) % 2 ? 0x9a86c4 : 0xa794d0, dado: 0xf0dcc0, floor: (x, z) => Math.abs(x / .62 - Math.round(x / .62)) < .06 ? 0x7a5240 : blend(0x9c7052, 0xae8260, (Math.abs(Math.floor(x / .62 + .5)) * 7 % 5) / 5)});
   const {scene, box} = set, b = new Batch(), at = (x, y) => { const p = spot(area, x, y); return [p.x, 0, p.z]; };
   const wall = new Batch(), [wx] = at(676, 0); skyWindow(wall, set, wx, 2.55, 1.7, 1.6); curtain(wall, wx - 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, -1); curtain(wall, wx + 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, 1);
-  door(wall, at(525, 0)[0], box.back + .06, TEAL, 1.3, 2.45); wall.mesh(scene, {cast: false}); // the sun is outside these
+  door(wall, at(525, 0)[0], box.back + .06, TEAL, 1.3, 2.45, scene); wall.mesh(scene, {cast: false}); // the sun is outside these
   b.within({at: at(303, 331), size: [.94, 1, 1]}, () => { // bed, headboard to the left
     b.add(pillow(4.9, .5, 1.75, .14, 0), {color: WOOD, at: [0, .36, 0], ...SHORT}); b.add(pillow(4.75, .34, 1.7, .16, .05), {color: 0x9cc4cc, at: [0, .68, 0], ...FUZZ}); b.add(pillow(.24, 1.8, 1.95, .12, .03), {color: WOOD, at: [-2.4, .9, 0], ...SHORT}); b.add(pillow(.22, 1.1, 1.9, .1, .02), {color: WOOD, at: [2.42, .55, 0], ...SHORT});
     b.add(pillow(.85, .3, 1.25, .15, .06), {color: 0xfff6e2, at: [-1.75, .96, 0], turn: [0, 0, .16], ...FUZZ});

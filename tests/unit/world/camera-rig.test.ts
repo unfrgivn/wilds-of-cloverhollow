@@ -4,7 +4,7 @@ import { createCameraRig, type Stage } from "../../../src/scene/stage.js";
 
 const stage: Stage = {
   scene: new Scene(), place: { setNpc: () => undefined, update: () => undefined },
-  marks: new Map(), loose: [], turning: [], indoor: false, school: false,
+  marks: new Map(), loose: [], turning: [], doors: new Map(), indoor: false, school: false,
   box: { left: -50, right: 50, back: -50, front: 50 },
 };
 

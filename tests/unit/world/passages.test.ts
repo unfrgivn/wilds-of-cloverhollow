@@ -4,7 +4,7 @@ import {
   blankInput, createState, step, HOP_TICKS, RIDE_TICKS, type Point, type State,
 } from "../../../src/core";
 import { branchSwing } from "../../../src/motion/branch-swing";
-import { doorWalk } from "../../../src/motion/door-walk";
+import { doorSwing, doorWalk } from "../../../src/motion/door-walk";
 import {
   arriving, boarded, FAR, hopAboard, pulledAway, rowedOut,
 } from "../../../src/motion/journey";
@@ -69,6 +69,37 @@ describe("getting from one place to another", () => {
     expect(coming).toEqual([...coming].sort((a, b) => b - a));
     expect(coming.at(-1)).toBeLessThan(6);
     expect(doorWalk(world, out, 0, true)).toBeNull();
+  });
+
+  it("swings the door she takes open ahead of her and shuts it behind her", () => {
+    const door = world.areas.plaza?.triggers.find(({ id }) => id === "cafe-door");
+    if (door === undefined) throw new Error("cafe door missing");
+    const out = { ...leaving("plaza", { x: 1068, y: 390 },
+      { target: door.target, phase: "out", elapsed: 0 }), facing: "up" } satisfies State;
+    const seen = through(out).filter(({ transition }) => transition !== null);
+    const swung = seen.map((state) => ({ area: state.area, ...doorSwing(world, state, 0, false) }));
+    const going = swung.filter(({ area }) => area === "plaza");
+    const coming = swung.filter(({ area }) => area === "cafe");
+    expect(new Set(going.map(({ id }) => id))).toEqual(new Set(["cafe-door"]));
+    expect(new Set(coming.map(({ id }) => id))).toEqual(new Set(["door"]));
+    const opening = going.map(({ open }) => open ?? 0);
+    expect(opening[0]).toBe(0);
+    expect(opening).toEqual([...opening].sort((a, b) => a - b));
+    // Wide before the picture is half gone.
+    expect(opening[Math.ceil(world.tunables.doorFadeTicks / 2)]).toBe(1);
+    const shutting = coming.map(({ open }) => open ?? 0);
+    expect(shutting[0]).toBe(1);
+    expect(shutting).toEqual([...shutting].sort((a, b) => b - a));
+    expect(shutting.at(-1)).toBeLessThan(0.05);
+    expect(doorSwing(world, out, 0, true)).toBeNull();
+  });
+
+  it("leaves every door alone on a ride, a hop and an ordinary step", () => {
+    const target = { area: "island", spawn: "pier" };
+    const at = { x: 1470, y: 560 };
+    const ride = leaving("bay", at, { target, phase: "out", elapsed: 3, by: "ride" });
+    expect(doorSwing(world, ride, 0, false)).toBeNull();
+    expect(doorSwing(world, createState(world, fixture), 0, false)).toBeNull();
   });
 });
 

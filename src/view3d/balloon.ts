@@ -62,7 +62,7 @@ export function createBalloon(world: World, camera: PerspectiveCamera): Balloon 
       const { x, y, width: w, height: h } = room.getBoundingClientRect();
       const free = { x, y, w, h };
       const cast = scene === null || state.battle !== null || state.arcade !== null
-        ? { speaker: null, others: [] }
+        ? { speaker: null, others: [], keep: [] }
         : findSpeaker(world, state, scene, camera, view.speaker);
       const who = view.speaker ?? "";
       const fresh = who !== talker || at === null || line === "";
@@ -93,7 +93,7 @@ export function createBalloon(world: World, camera: PerspectiveCamera): Balloon 
         // Narration has no mouth to point at, so it rests along the bottom.
         goal = cast.speaker === null
           ? { x: free.x + (free.w - size.w) / 2, y: free.y + free.h - size.h }
-          : placeBalloon(size, cast.speaker, cast.others, free, fresh ? null : goal);
+          : placeBalloon(size, cast.speaker, cast.others, free, fresh ? null : goal, cast.keep);
       }
       const jumps = fresh || begins || at === null || isReducedMotionActive();
       const ease = jumps ? 1 : 1 - Math.exp(-dt * 9);

@@ -1,11 +1,13 @@
 import * as T from 'three';
-import {Batch, ball, between, blend, pillow, reseed, rnd, yarn} from './knit.js';
+import {Batch, TILE, ball, between, blend, pillow, reseed, rnd, surface, yarn} from './knit.js';
 import {FUZZ, SHORT} from './dolls.js';
 
 // What lies between two banks in the wild places, and what closes it: mist, a gully, a stream.
 // Outlines are in authored pixels and cover the crossings the collision map knows.
 const WOOD = 0xa9683c, DARK = 0x7a4630, CREAM = 0xffe6bf;
 
+/** Where water pours into a stream, in authored pixels, by area. */
+export const FALLS = {cavern: {at: [838, 496], wide: 2.9}};
 /** Yarn water, by area. */
 export const STREAMS = {
   cavern: [[806, 380], [784, 440], [768, 492], [798, 594], [858, 645], [928, 706], [962, 780], [1000, 900], [1010, 1600], [1200, 1600], [1140, 900], [1120, 790], [1078, 700], [1010, 625], [942, 594], [912, 492], [898, 440], [880, 380]],
@@ -112,14 +114,39 @@ function rollingBridge(scene, still, {west, east, z, deep}) {
   };
 }
 
-// Strands of blue yarn over the lip of the rock, with froth where they land.
-function waterfall(b, x, z, wide) {
-  const count = Math.round(wide / .15);
-  for (let i = 0; i < count; i++) {
-    const at = x + ((i + .5) / count - .5) * wide, tall = 3.1 + Math.sin(i * 2.3) * .16, out = Math.sin(i * 1.7) * .1;
-    b.add(yarn([[at, tall - .1, z - 1.2], [at, tall, z - .55], [at, tall - .35, z - .12], [at + out * .4, 1.5, z + .04 + out], [at + out * .7, .5, z + .1 + out], [at + out * .7, -.4, z + .2 + out]], .13), {color: blend(0x9fe0dc, 0x3f93b4, .5 + .5 * Math.sin(i * 2.9)), kind: 'water'});
-  }
-  for (let i = 0; i < count; i++) b.add(ball(between(.2, .38), between(.13, .24), .24, 10), {color: 0xeaf6f2, kind: 'cotton', at: [x + ((i + .5) / count - .5) * (wide + .4), .05, z + .32 + between(-.15, .32)], hair: 260, len: .08});
+// The way the water goes, as [height, reach toward the camera]: over the edge and down.
+const COURSE = [[3, -1.1], [3.12, -.6], [2.92, -.22], [2.2, .02], [1.2, .14], [-.12, .36]];
+
+/** A knitted sheet of water out of the rock, into a churn of cotton. Returns what keeps it pouring. */
+function waterfall(scene, b, x, z, wide) {
+  const course = new T.CatmullRomCurve3(COURSE.map(([y, out]) => new T.Vector3(0, y, out))), long = course.getLength();
+  const half = t => wide * (.31 + .15 * t);
+  const on = (side, t, lift = 0) => { const p = course.getPointAt(t); return [x + side * half(t), p.y, z + p.z + lift]; };
+  // It runs out of the dark of a cleft that the cave's rock leaves for it.
+  b.add(pillow(half(0) * 2, .9, .2, .08), {color: 0x2b2944, at: [x, 3.05, z - 1.25], ...SHORT});
+  b.add(surface(30, 26, (a, c, out) => {
+    const s = a * 2 - 1, p = course.getPointAt(c);
+    out.set(x + s * half(c) + s * .1 * Math.sin(c * 17 + s * 2) * Math.abs(s) ** 3, p.y, z + p.z + .07 * Math.sin(a * 22 + c * 5) - .14 * s * s);
+  }, (a, c) => [a * wide / TILE + .22 * Math.sin(c * 7 + a * 5), c * long / TILE + .3 * Math.sin(a * 11)], {flip: true}), {kind: 'water', color: (_, y, __, ___, u) => blend(blend(0x2f7fa8, 0x9fe2de, clamp(.5 + .34 * Math.sin(u * 4.3) + .24 * Math.sin(u * 10.1 + 1))), 0xdaf4ef, clamp((.7 - y) * .9))});
+  // Where it tips over the edge it curls white.
+  b.add(yarn(Array.from({length: 11}, (_, i) => on(i / 5 - 1, .19 + .02 * Math.sin(i * 2.4), .08)), .05), {color: 0xeaf8f5, kind: 'water'});
+  const froth = (into, count, spread, out, y, size) => { for (let i = 0; i < count; i++) { const r = between(...size); into.add(ball(r * 1.2, r * .55, r, 10), {color: blend(0xbfe6e6, 0xf6fbf8, rnd()), kind: 'cotton', at: [((i + .5) / count - .5) * spread + between(-.08, .08), y + between(0, .05), out + between(-.16, .16)], hair: 220, len: .05}); } };
+  b.within({at: [x, 0, z]}, () => froth(b, 15, wide + .1, .42, -.01, [.09, .2]));
+  const loose = (sew) => { const held = new T.Group(), own = new Batch(); held.userData.moves = true; held.position.set(x, 0, z); sew(own); own.mesh(held, {cast: false}); scene.add(held); return held; };
+  const churn = [0, 1, 2].map(k => loose(own => froth(own, 7, wide - .3 - k * .25, .44 + k * .12, .07, [.06, .13])));
+  const spray = [0, 1, 2].map(() => loose(own => { for (let i = 0; i < 6; i++) own.add(ball(between(.035, .07), undefined, undefined, 8), {color: 0xf4fcfa, kind: 'cotton', at: [between(-.48, .48) * wide, between(.1, .34), between(-.12, .2)], hair: 200, len: .05}); }));
+  const streaks = [0, 1, 2, 3].map(k => loose(own => { for (let i = 0; i < 3; i++) { const at = ((i + .5) / 3 - .5) * 2 * half(0) * .92 + Math.sin(k * 2.4 + i * 5) * .2; own.add(yarn([[at, .28, 0], [at + .02, 0, .02], [at, -.28, 0]], .04, {taper: .2}), {color: 0xf4fcfa, kind: 'yarn'}); } }));
+  const rings = [0, 1, 2].map(() => loose(own => own.add(yarn(Array.from({length: 20}, (_, i) => [Math.sin(i / 20 * 6.283), 0, Math.cos(i / 20 * 6.283) * .55]), .03, {closed: true}), {color: 0xeaf8f5, kind: 'yarn'})));
+  const pour = seconds => {
+    churn.forEach((held, k) => { held.scale.y = 1 + .35 * Math.sin(seconds * 6.5 + k * 2.1); });
+    spray.forEach((held, k) => { const u = (seconds * .9 + k / 3) % 1; held.position.set(x, .55 * Math.sin(u * Math.PI), z + .38 + u * .3); held.scale.setScalar(1.001 - u * .6); });
+    streaks.forEach((held, k) => {
+      const u = (seconds * .6 + k / 4) % 1, t = u * (.5 + .5 * u), p = course.getPointAt(t), way = course.getTangentAt(t);
+      held.position.set(x, p.y, z + p.z + .15); held.rotation.x = Math.atan2(-way.z, -way.y); held.scale.set(half(t) / half(0), .001 + Math.min(1, u * 5, (1 - u) * 5), 1);
+    });
+    rings.forEach((held, k) => { const u = (seconds * .42 + k / 3) % 1, size = .4 + u * wide * .55; held.position.set(x, .06 - .14 * u * u, z + .62); held.scale.set(size, 1, size); });
+  };
+  pour(0); return pour;
 }
 
 /** Dresses an area's gaps. Returns what the story moves. */
@@ -137,8 +164,9 @@ export function dressGaps(scene, area, onStage, marks) {
     marks.set('seal', {x, y: 2.4, z}); marks.set('mist-band', {x: band.west, y: 1.5, z: band.z}); marks.set('gully-posts', {x: gully.west - .3, y: 1.5, z: gully.z - 1.6});
   }
   if (area.id === 'cavern') {
-    const {x, z, deep} = frameOf(area, onStage, 'spring'), north = onStage(area, 838, 496), steps = [-1, 0, 1].map((k, i) => { const at = new T.Group(); at.position.set(x + k * 1.12, 0, z + (k === 0 ? -.1 : .08)); at.rotation.y = k * .25; scene.add(at); return risingStone(at, .92, deep * .72, 0xc3a2f2, {glow: true, seed: i + 2}); });
-    waterfall(still, north.x, north.z - .1, 2.9); parts.push(tells('cavern_bridge_lit', 1.5, u => steps.forEach((step, i) => step(turnOf(u, i, 3)))));
+    const {x, z, deep} = frameOf(area, onStage, 'spring'), fall = FALLS.cavern, mouth = onStage(area, ...fall.at), steps = [-1, 0, 1].map((k, i) => { const at = new T.Group(); at.position.set(x + k * 1.12, 0, z + (k === 0 ? -.1 : .08)); at.rotation.y = k * .25; scene.add(at); return risingStone(at, .92, deep * .72, 0xc3a2f2, {glow: true, seed: i + 2}); });
+    const pour = waterfall(scene, still, mouth.x, mouth.z - .1, fall.wide);
+    parts.push(tells('cavern_bridge_lit', 1.5, u => steps.forEach((step, i) => step(turnOf(u, i, 3))), pour));
     marks.set('cavern-stream', {x: x - 1.6, y: 1.1, z});
   }
   if (still.i.length) still.mesh(scene); return parts;

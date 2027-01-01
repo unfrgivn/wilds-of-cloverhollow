@@ -21424,3 +21424,19 @@ Follow-up pass, after review of the sheets:
 - Not done: not timed on a real phone.
 - Evidence: "a fight begins with everything already on the GPU" in `render.spec.ts` (145 new
   geometries at the start of a fight before, 5 after), `art/review/rehearsed-fight.jpg`.
+
+## Milestone 704: Doors That Open **Status:** ✅ Completed (2027-01-01)
+- The four things Milestones 694 and 699 left undone.
+- Fifteen doors swing open as Fae walks in and shut behind her: the square's five, six outdoor
+  houses, the bedroom, the kitchen's front door and two in the school. Reduced motion swings none.
+- Crystal Cavern's waterfall is a knitted sheet out of a cleft in the rock, with froth, streaks
+  and ripples. It was a row of yarn cords.
+- The greenhouse has a brick footing, glazing bars, panes and a glass roof, and low sides. A
+  second name sign that the old wall hid is gone.
+- A balloon keeps off the Ancient Tree's trunk while the whole trunk is on screen.
+- Assumptions: archways, open doors, stairs and hatches stay as they are. The swing is drawn as
+  a narrowing leaf, so it passes through neither the wall nor Fae.
+- Not done: nothing was tried on a phone. Fae walks into the square's house a little beside its
+  door, because of a blocker there. The waterfall is rather narrow.
+- Evidence: `passages.test.ts`, `balloon-layout.test.ts`, `doors-swing.spec.ts`,
+  `art/review/leftovers-*.jpg`.

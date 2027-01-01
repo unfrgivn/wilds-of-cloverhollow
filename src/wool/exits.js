@@ -1,14 +1,17 @@
 import * as T from 'three';
 import {Batch, ball, blend, leaf, pillow, reseed, spin, yarn} from './knit.js';
-import {FUZZ, SHORT, star} from './dolls.js';
+import {FUZZ as FINE, SHORT as CLOSE, star} from './dolls.js';
 import {cottage, windowPane} from './sets.js';
 import {exitPlan} from './exit-plan.js';
 import {mark} from '../scene/marks.js';
-import {sign} from '../scene/scene-kit.js';
+import {lettersWide, setType} from './lettering.js';
+import {signBoard} from './furnish.js';
 
 // The ways out. A worn path leads off the edge between two things that say where
 // it goes, with a signpost to name it. Ways into a house get the
 // house; rooms draw their own doors.
+// Fewer, wider fibres than a doll wears: every way out of a place adds its own.
+const FUZZ = {...FINE, hair: 1400, wide: .004}, SHORT = {...CLOSE, hair: 720, wide: .0037};
 const WOOD = 0xa9683c, DARK = 0x7a4630, CREAM = 0xfff1cf, GOLD = 0xf4b81e, CORAL = 0xc94732, TEAL = 0x3f8f98,
   STONE = 0xb7ab9c, SNOW = 0xf6f8fa, LEAF = 0x5f8f4e, MOSS = 0x6f9a4e;
 const TAU = Math.PI * 2;
@@ -112,11 +115,18 @@ export function trailsAcross(area, onStage) {
   });
 }
 
-function signpost(scene, b, x, y, z, name, look, low) {
+// Every exit is named in yarn. Each name is a mesh of its own, so that it is only drawn
+// when it is in view; it carries no fibres and casts no shadow. `at` is the middle of
+// the plate and `yaw` the way it faces.
+function named(names, name, at, yaw, most = 2.9) {
+  const b = new Batch();
+  b.within({at, turn: [0, yaw, 0]}, () => signBoard(b, name, {trim: 0xb85c4a, size: .23, h: .46, least: 1.4, most, lean: true}));
+  b.mesh(names, {cast: false});
+}
+function signpost(b, names, x, y, z, name, look, low) {
   const top = low ? 1.05 : 1.7;
-  b.within({at: [x, y, z]}, () => { post(b, 0, 0, top, WOOD, .075); b.add(ball(.13, undefined, undefined, 12), {color: PATHS[look], at: [0, top + .34, 0], ...FUZZ}); });
-  const w = Math.max(1.5, Math.min(2.7, .5 + name.length * .12));
-  sign(scene, name, x, y + top, z + .1, 0, {w, h: .5, post: false, cast: false});
+  b.within({at: [x, y, z]}, () => { post(b, 0, 0, top, WOOD, .075); b.add(ball(.13, undefined, undefined, 12), {color: PATHS[look], at: [0, top + .5, 0], ...FUZZ}); });
+  named(names, name, [x, y + top, z + .1], 0);
 }
 
 // The house each way in belongs to. `w` is its wall width and `door` how far the
@@ -130,7 +140,7 @@ const HOUSES = {
   'bay/sue-cottage': {w: 3.2, door: 0, h: 3, tall: 2.2, wall: 0x8fd0d6, roof: 0xe8b85a, doorColor: 0xc94732, windows: [[-1.1, 1.55, .7, .9], [1.1, 1.55, .7, .9]]},
   'pass/jordan-cabin': {w: 3.8, door: 0, h: 3, tall: 2.2, wall: 0x9a6848, roof: 0xf2f6fa, doorColor: 0xc94732, windows: [[-1.25, 1.75, .8, .8], [1.25, 1.75, .8, .8]], extra: (b, w, h) => { logs(b, w, h, 0, 0x7a4a34); for (const x of [-w / 2, w / 2]) stone(b, x, .2, .4, .55, .35, SNOW); }},
 };
-function facade(scene, b, area, trigger, {c, nx, nz, depth}, plan, name, height) {
+function facade(scene, b, names, area, trigger, {c, nx, nz, depth}, name, height) {
   const house = HOUSES[`${area.id}/${trigger.id}`], {w, door: doorAt, h = 3.3, pane: glass} = house;
   // Behind the trigger, turned partly to the camera; the door is where Fae walks in.
   const out = depth / 2 + .15, x = c.x + nx * out, z = c.z + nz * out, yaw = Math.atan2(-nx, -nz + 1.6), y = height(x, z);
@@ -139,15 +149,14 @@ function facade(scene, b, area, trigger, {c, nx, nz, depth}, plan, name, height)
     if (glass) for (const [px, py, pw, ph] of house.windows) windowPane(b, px, py, .02, pw, ph, CREAM, () => glass);
     b.within({at: [0, 0, 0]}, () => house.extra?.(b, w, h, doorAt));
   });
-  const wide = Math.max(1.7, Math.min(2.8, .5 + name.length * .11));
-  sign(scene, name, x + Math.sin(yaw) * .75, y + h - .35, z + Math.cos(yaw) * .75, yaw, {w: wide, h: .46, post: false, cast: false});
+  named(names, name, [x + Math.sin(yaw) * .75, y + h - .35, z + Math.cos(yaw) * .75], yaw);
 }
 
 // Names that would otherwise hide behind a neighbour's speech bubble, in area pixels.
 const SIGNS = {'park/hills': {x: 1405, y: 335}, 'plaza/playground-path': {x: 585, y: 365}};
 // The ski lift is boarded right behind this one.
 const LOW = new Set(['pass/woods']);
-function pathExit(scene, b, area, frame, plan, name, {id, height, deck, at}) {
+function pathExit(b, names, area, frame, plan, name, {id, height, deck, at}) {
   const {c, nx, nz, ax, az, span, walk} = frame, south = nz > .5 || LOW.has(`${area.id}/${id}`), tall = south ? 1.05 : 2.2;
   if (deck) planks(b, frame);
   const people = area.npcs.map(n => n.point);
@@ -182,11 +191,11 @@ function pathExit(scene, b, area, frame, plan, name, {id, height, deck, at}) {
   const spots = [side, -side].map(s => [c.x + ax * out * s - nx * .6, c.z + az * out * s - nz * .6]);
   const set = at && frame.spot(at);
   const [x, z] = set ? [set.x, set.z] : spots.find(([x, z]) => people.every(p => Math.hypot(x - frame.spot(p).x, z - frame.spot(p).z) > .9)) ?? spots[0];
-  signpost(scene, b, x, deck ? 0 : height(x, z), z, name, plan.look, south);
+  signpost(b, names, x, deck ? 0 : height(x, z), z, name, plan.look, south);
 }
 
 // The loft's way down: a stair door in its own short stretch of wall.
-function doorway(scene, b, x, z, yaw, name) {
+function doorway(b, names, x, z, yaw, name) {
   b.within({at: [x, 0, z], turn: [0, yaw, 0]}, () => {
     for (const s of [-1, 1]) b.add(pillow(.55, 2.9, .34, .13, .03), {color: 0xf5e2bd, kind: 'knit', at: [s * 1.02, 1.45, -.05], ...SHORT});
     b.add(pillow(2.6, .5, .34, .13, .02), {color: 0xf5e2bd, kind: 'knit', at: [0, 2.72, -.05], ...SHORT});
@@ -195,21 +204,20 @@ function doorway(scene, b, x, z, yaw, name) {
     for (let i = 0; i < 5; i++) b.add(pillow(1.4 - i * .14, .14, .14, .05), {color: blend(0xc79a6e, 0x4c3745, i / 6), at: [0, .1 + i * .28, -.02]});
     b.add(pillow(1.8, .07, .6, .03, .01), {color: CORAL, kind: 'knit', at: [0, .04, .42], ...SHORT});
   });
-  const w = Math.max(1.7, Math.min(2.5, .5 + name.length * .12));
-  sign(scene, name, x + Math.sin(yaw) * .2, 2.76, z + Math.cos(yaw) * .2, yaw, {w, h: .46, post: false, cast: false});
+  named(names, name, [x + Math.sin(yaw) * .2, 2.76, z + Math.cos(yaw) * .2], yaw, 2.5);
 }
 
 // A name hung out from a side wall on a bracket, so it faces the camera.
-function hungSign(scene, b, jamb, middle, name) {
-  const into = Math.sign(middle - jamb.x), w = Math.max(1.5, Math.min(2.6, .5 + name.length * .11)), end = jamb.x + into * (w + .14);
+function hungSign(b, names, jamb, middle, name) {
+  const into = Math.sign(middle - jamb.x), set = setType(name, .23, 2.1), w = Math.max(1.5, ...set.lines.map(line => lettersWide(line, set.size) + .66)), end = jamb.x + into * (w + .14);
   b.add(yarn([[jamb.x, jamb.y + .25, jamb.z - .03], [end, jamb.y + .25, jamb.z - .03]], .06), {color: DARK, kind: 'yarn'});
   b.add(yarn([[jamb.x, jamb.y + .75, jamb.z - .03], [jamb.x + into * w * .6, jamb.y + .27, jamb.z - .03]], .04), {color: DARK, kind: 'yarn'});
   b.add(pillow(.12, .9, .3, .04), {color: WOOD, at: [jamb.x, jamb.y + .45, jamb.z - .03], ...SHORT});
-  sign(scene, name, jamb.x + into * (w / 2 + .12), jamb.y, jamb.z, 0, {w, h: .46, post: false, cast: false});
+  named(names, name, [jamb.x + into * (w / 2 + .12), jamb.y, jamb.z], 0, 2.6);
 }
 
 // A hole in the floor with the ladder's two rails standing out of it.
-function hatch(scene, b, {c, span, depth}, name) {
+function hatch(b, names, {c, span, depth}, name) {
   const w = Math.min(1.8, span * .55), d = Math.min(1.4, depth * .5), z = c.z;
   b.add(pillow(w, .05, d, .02, 0), {color: 0x3a2620, at: [c.x, .04, z]});
   b.add(yarn([[c.x - w / 2, .08, z - d / 2], [c.x + w / 2, .08, z - d / 2], [c.x + w / 2, .08, z + d / 2], [c.x - w / 2, .08, z + d / 2]], .09, {closed: true, tension: .1}), {color: WOOD, kind: 'yarn', ...SHORT});
@@ -217,7 +225,7 @@ function hatch(scene, b, {c, span, depth}, name) {
   // Low, and to the front, where it hides nobody at the back wall.
   const x = c.x + w / 2 + .75, back = z + d / 2;
   post(b, x, back, .8, WOOD, .075);
-  sign(scene, name, x, .8, back + .1, 0, {w: Math.max(1.3, Math.min(2.2, .4 + name.length * .09)), h: .4, post: false, cast: false});
+  named(names, name, [x, .8, back + .1], 0, 2.2);
   for (const t of [.2, .5]) b.add(yarn([[c.x - .42, t, z + d * .34 * t], [c.x + .42, t, z + d * .34 * t]], .05), {color: 0xd8a868, kind: 'yarn'});
 }
 
@@ -225,16 +233,16 @@ function hatch(scene, b, {c, span, depth}, name) {
 export function dressExits(scene, area, onStage, nameOf, marks) {
   if (!(area.triggers ?? []).length) return;
   reseed(311);
-  const b = new Batch(), height = scene.userData.land?.height ?? (() => 0), deck = scene.userData.deck === true;
+  const b = new Batch(), names = new T.Group(), height = scene.userData.land?.height ?? (() => 0), deck = scene.userData.deck === true;
   for (const trigger of area.triggers) {
     const plan = exitPlan(area.id, trigger), frame = frameOf(area, trigger, onStage), place = nameOf(trigger.target.area), name = place.charAt(0).toUpperCase() + place.slice(1);
     const {c, nx, nz, depth} = frame;
-    if (plan.draw === 'path') pathExit(scene, b, area, frame, plan, name, {id: trigger.id, height, deck, at: SIGNS[`${area.id}/${trigger.id}`]});
-    if (plan.draw === 'facade') facade(scene, b, area, trigger, frame, plan, name, height);
-    if (plan.draw === 'wall') { const out = depth / 2 + .35; doorway(scene, b, c.x + nx * out, c.z + nz * out, toCamera(frame), name); }
-    if (plan.draw === 'hung') hungSign(scene, b, marks.get(`jamb:${trigger.id}`), frame.middle, name);
-    if (plan.draw === 'hatch') hatch(scene, b, frame, name);
+    if (plan.draw === 'path') pathExit(b, names, area, frame, plan, name, {id: trigger.id, height, deck, at: SIGNS[`${area.id}/${trigger.id}`]});
+    if (plan.draw === 'facade') facade(scene, b, names, area, trigger, frame, name, height);
+    if (plan.draw === 'wall') { const out = depth / 2 + .35; doorway(b, names, c.x + nx * out, c.z + nz * out, toCamera(frame), name); }
+    if (plan.draw === 'hung') hungSign(b, names, marks.get(`jamb:${trigger.id}`), frame.middle, name);
+    if (plan.draw === 'hatch') hatch(b, names, frame, name);
     mark(scene, `exit:${trigger.id}`, c.x, 1, c.z);
   }
-  const group = new T.Group(); scene.add(group); b.mesh(group);
+  const group = new T.Group(); scene.add(group); b.mesh(group); group.add(names);
 }

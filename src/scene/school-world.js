@@ -10,8 +10,9 @@ import {mark} from './marks.js';
 import {hangLeaf} from '../wool/leaf.js';
 import {Batch, reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
-import {boardStand, cornerPost, cushion, doorFrame, doorLeaf, doorMat, letters, note, noticeBoard, pottedPlant as knittedPlant, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
+import {boardStand, cornerPost, cushion, doorFrame, doorLeaf, doorMat, note, noticeBoard, pottedPlant as knittedPlant, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
+import {letters} from '../wool/lettering.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,

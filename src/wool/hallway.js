@@ -1,7 +1,8 @@
 import {ball, blend, pillow} from './knit.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, icon} from './sets.js';
-import {NAP, button, cord, cushion, edging, lamp, leg, letters, note, pottedPlant, stool} from './furnish.js';
+import {NAP, button, cord, cushion, edging, lamp, leg, note, pottedPlant, stool} from './furnish.js';
+import {letters} from './lettering.js';
 
 // The school hallway's own pieces: the trophy cabinet, the lockers and the
 // morning megaphone. Origins and facing as in furnish.js.

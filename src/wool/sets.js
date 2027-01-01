@@ -73,11 +73,16 @@ function windowPane(b, x, y, z, w, h, frame = CREAM, lit = 0xffb95a) {
     b.add(pillow(w + .3, .13, .26, .06, .01), {color: frame, at: [0, -h / 2 - .1, .1], ...SHORT});
   });
 }
-function door(b, x, z, color, w = 1.35, h = 2.35) {
+// `leaf`, if given, is a batch of its own for the part that swings, hung from its left edge.
+function door(b, x, z, color, w = 1.35, h = 2.35, leaf = null) {
+  const swings = draw => leaf ? leaf.within({at: [w / 2, 0, 0]}, () => draw(leaf)) : draw(b);
   b.within({at: [x, 0, z]}, () => {
-    b.add(pillow(w, h, .16, .07, .03), {color, at: [0, h / 2, 0], ...FUZZ, hair: 600}); b.add(yarn([[-w / 2 - .05, 0, .06], [-w / 2 - .06, h * .9, .06], [-w * .4, h + .07, .06], [w * .4, h + .07, .06], [w / 2 + .06, h * .9, .06], [w / 2 + .05, 0, .06]], .085, {tension: .4}), {color: CREAM, kind: 'yarn', ...SHORT});
-    b.add(ball(.2, .2, .05, 16), {color: 0xffb95a, kind: 'glow', at: [0, h * .72, .09]}); b.add(yarn(ringPoints(.21).map(([px, , pz]) => [px, h * .72 + pz, .12]), .035, {closed: true}), {color: CREAM, kind: 'yarn'});
-    b.add(ball(.065), {color: GOLD, at: [w * .34, h * .42, .14]}); b.add(pillow(w + .5, .09, .75, .045, .01), {color: 0xe95c64, at: [0, .045, .5], kind: 'knit', ...SHORT});
+    swings(b => b.add(pillow(w, h, .16, .07, .03), {color, at: [0, h / 2, 0], ...FUZZ, hair: 600})); b.add(yarn([[-w / 2 - .05, 0, .06], [-w / 2 - .06, h * .9, .06], [-w * .4, h + .07, .06], [w * .4, h + .07, .06], [w / 2 + .06, h * .9, .06], [w / 2 + .05, 0, .06]], .085, {tension: .4}), {color: CREAM, kind: 'yarn', ...SHORT});
+    swings(b => {
+      b.add(ball(.2, .2, .05, 16), {color: 0xffb95a, kind: 'glow', at: [0, h * .72, .09]}); b.add(yarn(ringPoints(.21).map(([px, , pz]) => [px, h * .72 + pz, .12]), .035, {closed: true}), {color: CREAM, kind: 'yarn'});
+      b.add(ball(.065), {color: GOLD, at: [w * .34, h * .42, .14]});
+    });
+    b.add(pillow(w + .5, .09, .75, .045, .01), {color: 0xe95c64, at: [0, .045, .5], kind: 'knit', ...SHORT});
   });
 }
 function icon(b, kind) { // a felt badge, about .9 across
@@ -272,7 +277,9 @@ export function bedroom() {
   const area = 'bedroom', set = room(area, [[210, 290], [768, 280], [943, 622], [102, 622]], {wall: (x, y) => Math.floor((x + 40) / .55) % 2 ? 0x9a86c4 : 0xa794d0, dado: 0xf0dcc0, floor: (x, z) => Math.abs(x / .62 - Math.round(x / .62)) < .06 ? 0x7a5240 : blend(0x9c7052, 0xae8260, (Math.abs(Math.floor(x / .62 + .5)) * 7 % 5) / 5)});
   const {scene, box} = set, b = new Batch(), at = (x, y) => { const p = spot(area, x, y); return [p.x, 0, p.z]; };
   const wall = new Batch(), [wx] = at(676, 0); skyWindow(wall, set, wx, 2.55, 1.7, 1.6); curtain(wall, wx - 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, -1); curtain(wall, wx + 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, 1);
-  door(wall, at(525, 0)[0], box.back + .06, TEAL, 1.3, 2.45); wall.mesh(scene, {cast: false}); // the sun is outside these
+  const hall = at(525, 0)[0], leaf = part(scene, [hall - .65, 0, box.back + .12], m => door(wall, hall, box.back + .12, TEAL, 1.3, 2.45, m)); leaf.name = 'bedroom-door';
+  wall.add(pillow(1.24, 2.4, .05, .02, 0), {color: 0x35262c, at: [hall, 1.2, box.back + .11], ...SHORT}); // the dark landing, over the wall's rails
+  wall.mesh(scene, {cast: false}); // the sun is outside these
   b.within({at: at(303, 331), size: [.94, 1, 1]}, () => { // bed, headboard to the left
     b.add(pillow(4.9, .5, 1.75, .14, 0), {color: WOOD, at: [0, .36, 0], ...SHORT}); b.add(pillow(4.75, .34, 1.7, .16, .05), {color: 0x9cc4cc, at: [0, .68, 0], ...FUZZ}); b.add(pillow(.24, 1.8, 1.95, .12, .03), {color: WOOD, at: [-2.4, .9, 0], ...SHORT}); b.add(pillow(.22, 1.1, 1.9, .1, .02), {color: WOOD, at: [2.42, .55, 0], ...SHORT});
     b.add(pillow(.85, .3, 1.25, .15, .06), {color: 0xfff6e2, at: [-1.75, .96, 0], turn: [0, 0, .16], ...FUZZ});

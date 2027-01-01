@@ -506,7 +506,9 @@ Fae! Wake up, sleepyhead! Sunlight's all over your quilt, and you'll be late for
 Must've been a big one! You were smiling in your sleep while Maddie purred beside you. # speaker: Mom # expr: happy
 Blueberry pancakes are warm downstairs, and Oliver's already clapping at the kitchen drawings! # speaker: Mom # expr: happy
 Oh, and your classmate Milo just stopped by! He's waiting downstairs by the front door! # speaker: Mom # expr: happy # pose: fae cheer
-Grab your backpack whenever you're ready, sweetie. Take a peek around your room if you like! # speaker: Mom # expr: happy
+Grab your backpack and come down whenever you're ready, sweetie. I'll be in the kitchen! # speaker: Mom # expr: happy
+~ mom_upstairs = false
+Pancakes! I'll be right down, Mom! # speaker: Fae # expr: happy
 -> DONE
 = morning_mom_again
 Milo's waiting by the front door, sweetie. Have fun at school! # speaker: Mom # expr: happy

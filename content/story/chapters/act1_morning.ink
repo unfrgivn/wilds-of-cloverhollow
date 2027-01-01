@@ -157,6 +157,7 @@ There are dino nuggets and mac n cheese in the freezer. Take a box whenever you 
 === morning_start ===
 ~ dreaming = false
 ~ awake = true
+~ mom_upstairs = true
 -> DONE
 
 === front_door_morning ===

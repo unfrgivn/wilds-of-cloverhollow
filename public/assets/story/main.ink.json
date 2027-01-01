@@ -10993,6 +10993,13 @@
           "VAR=": "awake",
           "re": true
         },
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "mom_upstairs",
+          "re": true
+        },
         "done",
         null
       ],
@@ -33583,9 +33590,24 @@
             "^pose: fae cheer",
             "/#",
             "\n",
-            "^Grab your backpack whenever you're ready, sweetie. Take a peek around your room if you like! ",
+            "^Grab your backpack and come down whenever you're ready, sweetie. I'll be in the kitchen! ",
             "#",
             "^speaker: Mom ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "ev",
+            false,
+            "/ev",
+            {
+              "VAR=": "mom_upstairs",
+              "re": true
+            },
+            "^Pancakes! I'll be right down, Mom! ",
+            "#",
+            "^speaker: Fae ",
             "/#",
             "#",
             "^expr: happy",
@@ -68035,6 +68057,10 @@
         false,
         {
           "VAR=": "awake"
+        },
+        false,
+        {
+          "VAR=": "mom_upstairs"
         },
         false,
         {

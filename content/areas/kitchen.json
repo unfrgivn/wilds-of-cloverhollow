@@ -142,6 +142,7 @@
       "facing": "down",
       "knot": "mom",
       "prompt": "Talk",
+      "hiddenWhile": "mom_upstairs",
       "footprint": [
         [
           600,

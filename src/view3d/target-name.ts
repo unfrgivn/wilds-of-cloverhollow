@@ -6,7 +6,7 @@ const NAMES: Readonly<Record<string, string>> = {
   "ice-cream": "Ice Cream Shop", "lullaby-plaza": "Lullaby Stone",
   "lullaby-park": "Humming Reeds", "park-errand-post": "Errand Post",
   "kite-ribbon-park": "Kite Ribbon", "town-sprout-playground": "Town Sprout",
-  pillow_journal: "Journal", cat_bed: "Cat Bed", "milo-hoodie": "Hooded Kid",
+  pillow_journal: "Journal", cat_bed: "Cat Bed", "milo-hoodie": "Milo",
   "school-board": "Notice Board", "art-wall": "Art Wall", "song-poster": "Song Poster",
   "music-window": "Window", "oak-branch": "Oak Branch", stash: "Old Stump",
   lever: "Bridge Lever", "art-room": "Art Room Door", "cafe-pastries": "Pastries",

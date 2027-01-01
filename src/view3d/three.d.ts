@@ -41,6 +41,7 @@ declare module "three" {
     userData: Record<string, unknown>;
     add(...items: Object3D[]): this; remove(...items: Object3D[]): this;
     traverse(visit: (item: Object3D) => void): void;
+    getObjectByName(name: string): Object3D | undefined;
     traverseVisible(visit: (item: Object3D) => void): void;
     updateMatrix(): void; updateMatrixWorld(force?: boolean): void;
     lookAt(x: number, y: number, z: number): void;

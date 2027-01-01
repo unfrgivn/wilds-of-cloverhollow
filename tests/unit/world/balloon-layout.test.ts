@@ -51,6 +51,18 @@ describe("speech balloon placement", () => {
     }
   });
 
+  it("keeps the foot of the tail on the paper wherever the speaker is", () => {
+    const box = { x: 300, y: 150, w: 260, h: 90 };
+    for (let turn = 0; turn < 360; turn += 5) {
+      const a = turn * Math.PI / 180;
+      const head = { x: 430 + Math.cos(a) * 320, y: 195 + Math.sin(a) * 230, r: 34 };
+      for (const { x, y } of tailPoints(box, head)?.slice(0, 2) ?? []) {
+        expect(x).toBeGreaterThan(box.x); expect(x).toBeLessThan(box.x + box.w);
+        expect(y).toBeGreaterThan(box.y); expect(y).toBeLessThan(box.y + box.h);
+      }
+    }
+  });
+
   it("ends the tail just outside the speaker's head", () => {
     const head = { x: 640, y: 400, r: 60 };
     const tail = tailPoints({ x: 200, y: 80, w: 400, h: 150 }, head);

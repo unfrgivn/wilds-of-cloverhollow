@@ -267,7 +267,7 @@
   text-transform: none;
 }
 :root[data-view="3d"] .npc-chatter-text { max-width: none; color: inherit; font-size: 1em; line-height: inherit; }
-:root[data-view="3d"] .npc-chatter-tail { top: calc(100% - 4px); width: 20px; height: 15px; }
+:root[data-view="3d"] .npc-chatter-tail { top: calc(100% - 7px); width: 20px; height: 15px; }
 :root[data-view="3d"] .npc-chatter[data-side="right"] .npc-chatter-tail,
 :root[data-view="3d"] .npc-chatter[data-side="left"] .npc-chatter-tail { top: 50%; }
 :root[data-view="3d"] .npc-chatter-tail > * { fill: var(--pop-paper); stroke: none; }

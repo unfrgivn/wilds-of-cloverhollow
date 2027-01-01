@@ -339,21 +339,24 @@ export function buildRoom(scene, area, options = {}) {
   };
 
   // Upper corners where the wall just stops get a dry-brush ending.
-  const northEdges = [], drawnWalls = [], ends = new Map();
-  const corner = (p, q, wallH) => { const key = `${p.x.toFixed(2)},${p.z.toFixed(2)}`; if (ends.has(key)) { ends.set(key, null); soft(scene, mixColor(theme.trim, 0xffefcb, .12), p.x, wallH / 2, p.z, .2, wallH, .2, .06, 0, false); } else ends.set(key, {p, q, wallH}); };
+  const northEdges = [], drawnWalls = [], ends = new Map(), openings = [], posts = [];
+  // `casing: false` leaves the openings and wall joins bare, for a builder that sews its own.
+  const join = (p, wallH) => { const color = mixColor(theme.trim, 0xffefcb, .12); if (options.casing === false) posts.push({x: p.x, z: p.z, h: wallH, color}); else soft(scene, color, p.x, wallH / 2, p.z, .2, wallH, .2, .06, 0, false); };
+  const corner = (p, q, wallH) => { const key = `${p.x.toFixed(2)},${p.z.toFixed(2)}`; if (ends.has(key)) { ends.set(key, null); join(p, wallH); } else ends.set(key, {p, q, wallH}); };
   // Past each opening lies a dusky hall; a fused casing frames it, and a shut leaf where asked.
-  const frameOpening = (along, nx, nz, dx, dz, doorH, [lo, hi, street], leafed, stairs) => {
+  const frameOpening = (along, nx, nz, dx, dz, doorH, [lo, hi, street, id], leafed, stairs) => {
     const ry = Math.atan2(-nx, -nz), span = hi - lo, c = (lo + hi) / 2, back = along(c, street ? 3.05 : .42);
     if (stairs) { // a dark stairwell, boxed in so no daylight shows round it
       const dark = (t, out, w, d) => { const p = along(t, out); soft(scene, 0x35262c, p.x, doorH / 2, p.z, w, doorH + .1, d, .03, ry, false); };
       dark(c, 1.75, span + 2.4, .1); dark(lo - .06, .92, .1, 1.7); dark(hi + .06, .92, .1, 1.7);
     } else { const hall = hallBeyond(span + (street ? 0 : 1.1), doorH + .3, street, [css(theme.wall), css(theme.wainscot ?? theme.trim)]); hall.position.set(back.x, 0, back.z); hall.rotation.y = ry; scene.add(hall); }
     if (street) { const spill = lightSpill(span * .8, 3), p = along(c, -.1); spill.position.set(p.x, .045, p.z); spill.rotation.y = ry; scene.add(spill); }
-    if (options.casing === false) return;
+    const hand = Math.sign(nx * dz - nz * dx || 1); // which way along the wall is the reader's right
+    if (options.casing === false) { openings.push({id, along, lo, hi, ry, hand, doorH, street, leafed}); return; }
     const post = (t, out, y, w, h, d, color) => { const p = along(t, out); soft(scene, color, p.x, y, p.z, w, h, d, .05, ry, false); };
     for (const q of [lo, hi]) { post(q, -.02, doorH / 2, .22, doorH + .04, .2, theme.trim); post(q, -.12, doorH / 2, .09, doorH - .1, .06, 0xe2bd93); post(q, -.05, .16, .3, .32, .26, theme.trim); }
     post(c, -.02, doorH + .06, span + .34, .24, .24, theme.trim); post(c, -.05, doorH + .2, span + .48, .08, .32, 0xe2bd93);
-    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * Math.sign(nx * dz - nz * dx || 1), .06), leaf = doorLeaf(span * .46, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry + (s < 0 ? 1.95 : Math.PI - 1.95); scene.add(leaf); }
+    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06), leaf = doorLeaf(span * .46, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry + (s < 0 ? 1.95 : Math.PI - 1.95); scene.add(leaf); }
     if (leafed) { const p = along(c, .03), leaf = doorLeaf(span - .2, doorH - .06, css(theme.wainscot ?? theme.trim)); leaf.geometry.translate(-(span - .2) / 2, 0, 0); leaf.position.set(p.x, .03, p.z); leaf.rotation.y = ry; scene.add(leaf); }
     post(c, .04, .012, span, .03, .3, mixColor(theme.trim, 0xffefcb, .25)); post(c, -.42, .035, span * .76, .045, .72, theme.doorMat ?? 0xbf8e6b);
   };
@@ -406,7 +409,7 @@ export function buildRoom(scene, area, options = {}) {
     ...door,
     threshold: new T.Vector3(door.cx, 0, door.cz),
   }));
-  return {bounds, theme, triggers: doors, northEdges, indoor, update() {}};
+  return {bounds, theme, triggers: doors, northEdges, openings, posts, indoor, update() {}};
 }
 
 function mixColor(hex, target, amount) {

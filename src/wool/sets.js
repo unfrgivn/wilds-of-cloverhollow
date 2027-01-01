@@ -65,9 +65,9 @@ function lantern(b, x, z, tall = 2.7) {
   b.add(ball(.19, .23, .19, 14), {color: 0xffc862, kind: 'glow', at: [x, tall + .2, z]}); b.add(spin([[.24, 0], [.16, .1], [.01, .2]], {detail: 14}), {color: CORAL, at: [x, tall + .36, z], kind: 'knit', ...SHORT}); b.add(yarn(ringPoints(.19, [x, tall + .06, z]), .04, {closed: true}), {color: CORAL, kind: 'yarn'});
   return {x, y: tall + .2, z};
 }
-function windowPane(b, x, y, z, w, h, frame = CREAM, lit = 0xffb95a) {
+function windowPane(b, x, y, z, w, h, frame = CREAM, lit = 0xffb95a, kind = 'glow') {
   b.within({at: [x, y, z]}, () => {
-    b.add(pillow(w, h, .1, .05, .01, .12), {color: typeof lit === 'function' ? lit : (px, py) => blend(lit, 0xff8a4a, clamp(.5 - py / h, 0, 1) * .5), kind: 'glow'});
+    b.add(pillow(w, h, .1, .05, .01, .12), {color: typeof lit === 'function' ? lit : (px, py) => blend(lit, 0xff8a4a, clamp(.5 - py / h, 0, 1) * .5), kind});
     b.add(yarn([[-w / 2, -h / 2, .06], [w / 2, -h / 2, .06], [w / 2, h / 2, .06], [-w / 2, h / 2, .06]], .06, {closed: true, tension: .12}), {color: frame, kind: 'yarn', ...SHORT});
     b.add(yarn([[-w / 2, 0, .07], [w / 2, 0, .07]], .03), {color: frame, kind: 'yarn'}); b.add(yarn([[0, -h / 2, .07], [0, h / 2, .07]], .03), {color: frame, kind: 'yarn'});
     b.add(pillow(w + .3, .13, .26, .06, .01), {color: frame, at: [0, -h / 2 - .1, .1], ...SHORT});

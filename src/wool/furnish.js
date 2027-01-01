@@ -1,0 +1,242 @@
+import {ball, blend, leaf, pillow, spin, yarn} from './knit.js';
+import {FUZZ, ringPoints} from './dolls.js';
+import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, curtain, windowPane} from './sets.js';
+
+// Furniture any room can have. Each piece is sewn round its own origin, facing
+// +z into the room, with y = 0 on the floor unless it hangs on a wall.
+const TAU = Math.PI * 2;
+export const NAP = {hair: 380, len: .042, wide: .0048};
+const FLUFF = {...FUZZ, hair: 900, len: .046, wide: .0046};
+
+// A stuffed body, a length of yarn and a run of it round a rectangle. Big faces
+// are nearly flat, so they are cut coarsely. Thin yarn is spun as one strand, and
+// thick yarn carries the most fuzz: a smooth rope reads as plastic.
+export const cushion = (b, w, h, d, at, color, more = {}) => b.add(pillow(w, h, d, Math.min(w, h, d, .3) * .42, .012, 1.1), {color, kind: 'knit', uv: .8, at, ...NAP, ...more});
+export function cord(b, points, r, color, {ply = r < .03 ? 0 : r < .06 ? 2 : 3, around = !ply ? 6 : ply < 3 ? 11 : 16, step = r * (ply ? 1.4 : 3), hair = r < .06 ? 500 : 800, ...more} = {}) {
+  b.add(yarn(points, r, {ply, around, step, ...more}), {color, kind: 'yarn', hair, len: r < .06 ? .036 : .055, wide: .0046});
+}
+export const edging = (b, w, h, [x, y, z], r, color) => cord(b, [[x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z], [x + w / 2, y + h / 2, z], [x - w / 2, y + h / 2, z]], r, color, {closed: true, tension: .12});
+// A second thread wound up a post of radius `r`, so that it reads as wrapped.
+function wound(b, [x, z], from, to, r, color) {
+  const turns = Math.round((to - from) / .24), points = Array.from({length: turns * 8 + 1}, (_, i) => { const a = i / 8 * TAU; return [x + Math.sin(a) * r, from + (to - from) * i / (turns * 8), z + Math.cos(a) * r]; });
+  cord(b, points, .032, color, {ply: 2, around: 8, step: .06});
+}
+/** A button, sewn on with a cross of thread. */
+export function button(b, at, r = .05, color = GOLD) {
+  b.add(ball(r, r, r * .45, 12), {color, at, kind: 'knit', uv: .5, hair: 1100, len: .022, wide: .004});
+  for (const s of [-1, 1]) b.add(yarn([[at[0] - r * .34, at[1] - s * r * .34, at[2] + r * .46], [at[0] + r * .34, at[1] + s * r * .34, at[2] + r * .46]], r * .11, {ply: 0, around: 5, step: r * .4}), {color: CREAM, kind: 'yarn'});
+}
+
+// ---------- lettering ----------
+// Each letter is its width then the strokes a needle takes, on a line one tall.
+const O = [[.38, 1], [.1, .86], [0, .5], [.1, .14], [.38, 0], [.66, .14], [.76, .5], [.66, .86]];
+const BOWL = [[0, 1], [.38, .98], [.56, .76], [.38, .54], [0, .52]];
+const PEN = {
+  A: [.72, [[0, 0], [.36, 1]], [[.36, 1], [.72, 0]], [[.15, .34], [.57, .34]]],
+  B: [.6, [[0, 0], [0, 1]], [[0, 1], [.36, .98], [.5, .77], [.34, .56], [0, .53]], [[0, .53], [.4, .5], [.6, .27], [.42, .03], [0, 0]]],
+  C: [.68, [[.68, .82], [.44, 1], [.13, .86], [0, .5], [.13, .14], [.44, 0], [.68, .18]]],
+  D: [.66, [[0, 0], [0, 1]], [[0, 1], [.4, .95], [.65, .68], [.65, .32], [.4, .05], [0, 0]]],
+  E: [.54, [[0, 0], [0, 1]], [[0, 1], [.54, 1]], [[0, .52], [.44, .52]], [[0, 0], [.54, 0]]],
+  F: [.52, [[0, 0], [0, 1]], [[0, 1], [.52, 1]], [[0, .52], [.42, .52]]],
+  G: [.72, [[.68, .82], [.44, 1], [.13, .86], [0, .5], [.13, .14], [.42, 0], [.68, .12]], [[.7, .12], [.72, .46]], [[.72, .46], [.42, .46]]],
+  H: [.64, [[0, 0], [0, 1]], [[.64, 0], [.64, 1]], [[0, .52], [.64, .52]]],
+  I: [.06, [[.03, 0], [.03, 1]]],
+  J: [.5, [[.48, 1], [.48, .28], [.34, .04], [.14, .03], [0, .22]]],
+  K: [.6, [[0, 0], [0, 1]], [[.56, 1], [0, .42]], [[.2, .62], [.6, 0]]],
+  L: [.5, [[0, 1], [0, 0]], [[0, 0], [.5, 0]]],
+  M: [.82, [[0, 0], [0, 1]], [[0, 1], [.41, .4]], [[.41, .4], [.82, 1]], [[.82, 1], [.82, 0]]],
+  N: [.66, [[0, 0], [0, 1]], [[0, 1], [.66, 0]], [[.66, 0], [.66, 1]]],
+  O: [.76, {loop: O}],
+  P: [.58, [[0, 0], [0, 1]], BOWL],
+  Q: [.78, {loop: O}, [[.46, .28], [.8, -.04]]],
+  R: [.6, [[0, 0], [0, 1]], BOWL, [[.22, .52], [.6, 0]]],
+  S: [.58, [[.54, .84], [.34, 1], [.08, .9], [.05, .68], [.29, .54], [.52, .42], [.57, .19], [.34, 0], [.02, .14]]],
+  T: [.64, [[0, 1], [.64, 1]], [[.32, 1], [.32, 0]]],
+  U: [.66, [[0, 1], [0, .32], [.13, .06], [.33, 0], [.53, .06], [.66, .32], [.66, 1]]],
+  V: [.7, [[0, 1], [.35, 0]], [[.35, 0], [.7, 1]]],
+  W: [1, [[0, 1], [.25, 0]], [[.25, 0], [.5, .78]], [[.5, .78], [.75, 0]], [[.75, 0], [1, 1]]],
+  X: [.64, [[0, 0], [.64, 1]], [[0, 1], [.64, 0]]],
+  Y: [.66, [[0, 1], [.33, .52]], [[.66, 1], [.33, .52]], [[.33, .52], [.33, 0]]],
+  Z: [.6, [[0, 1], [.6, 1]], [[.6, 1], [0, 0]], [[0, 0], [.6, 0]]],
+  0: [.6, {loop: O.map(([x, y]) => [x * .8, y])}],
+  1: [.3, [[0, .76], [.24, 1]], [[.24, 1], [.24, 0]]],
+  2: [.56, [[.04, .78], [.24, 1], [.5, .9], [.5, .66], [0, 0]], [[0, 0], [.56, 0]]],
+  3: [.56, [[.04, .88], [.28, 1], [.52, .82], [.4, .58], [.18, .53]], [[.18, .53], [.46, .47], [.56, .24], [.34, .01], [.02, .12]]],
+  4: [.62, [[.46, 0], [.46, 1]], [[.46, 1], [0, .32]], [[0, .32], [.62, .32]]],
+  5: [.56, [[.5, 1], [.08, 1]], [[.08, 1], [.05, .55]], [[.05, .55], [.34, .65], [.55, .42], [.48, .1], [.22, 0], [0, .12]]],
+  6: [.58, [[.5, .94], [.22, .86], [.05, .5], [.05, .2], [.28, 0], [.52, .14], [.55, .4], [.34, .56], [.06, .42]]],
+  7: [.56, [[0, 1], [.56, 1]], [[.56, 1], [.18, 0]]],
+  8: [.56, {loop: [[.28, 1], [.05, .82], [.14, .6], [.28, .53], [.52, .36], [.52, .13], [.28, 0], [.04, .13], [.04, .36], [.28, .53], [.42, .6], [.51, .82]]}],
+  9: [.58, [[.52, .6], [.24, .44], [.03, .6], [.06, .86], [.3, 1], [.53, .82], [.53, .5], [.38, .12], [.08, .04]]],
+  '&': [.7, [[.7, 0], [.14, .7], [.16, .93], [.36, 1], [.48, .84], [.36, .64], [.03, .36], [.08, .08], [.32, 0], [.54, .14], [.68, .42]]],
+  '!': [.06, [[.03, 1], [.03, .3]], [[.03, .04], [.031, 0]]],
+  '-': [.34, [[0, .48], [.34, .48]]],
+  "'": [.08, [[.06, 1], [.02, .74]]],
+  ' ': [.3],
+};
+const GAP = .24;
+export const lettersWide = (text, size) => [...text].reduce((sum, ch) => sum + (PEN[ch][0] + GAP) * size, -GAP * size);
+/** Words embroidered in yarn, centred on `at`; `size` is the height of a capital. */
+export function letters(b, text, {at = [0, 0, 0], size = .26, color = INKY, thick = Math.max(.016, size * .105)}) {
+  let x = at[0] - lettersWide(text, size) / 2; const y = at[1] - size / 2;
+  for (const ch of text) {
+    const [wide, ...strokes] = PEN[ch];
+    for (const stroke of strokes) {
+      const closed = !Array.isArray(stroke), line = closed ? stroke.loop : stroke;
+      b.add(yarn(line.map(([u, v]) => [x + u * size, y + v * size, at[2]]), thick, {ply: 2, twist: .6, around: 8, step: thick * 1.8, closed}), {color, kind: 'yarn'});
+    }
+    x += (wide + GAP) * size;
+  }
+}
+/** A felt plate with its name embroidered on it, centred on the origin. Returns its width. */
+export function signBoard(b, text, {trim = TEAL, ink = 0x3d2430, cloth = CREAM, size = .27, h = .48, least = 2} = {}) {
+  const w = Math.max(least, lettersWide(text, size) + .5);
+  cushion(b, w + .16, h + .16, .1, [0, 0, 0], trim);
+  b.add(pillow(w, h, .08, .04, .008, 1.1), {color: cloth, kind: 'knit', uv: .9, at: [0, 0, .045], hair: 320, len: .026, wide: .004});
+  edging(b, w - .02, h - .02, [0, 0, .09], .042, trim);
+  letters(b, text, {at: [0, 0, .112], size, color: ink});
+  for (const s of [-1, 1]) button(b, [s * (w / 2 + .03), 0, .09], .05);
+  return w;
+}
+
+// ---------- doors ----------
+/** Twisted posts and a lintel round an opening `w` wide and `h` high. */
+export function doorFrame(b, {w, h, color = WOOD, trim = CREAM}) {
+  for (const s of [-1, 1]) {
+    cord(b, [[s * (w / 2 + .06), .1, .04], [s * (w / 2 + .07), h * .5, .04], [s * (w / 2 + .06), h + .02, .04]], .13, color, {ply: 4, twist: 1});
+    wound(b, [s * (w / 2 + .065), .04], .36, h - .06, .13, blend(color, trim, .6));
+    cord(b, [[s * (w / 2 - .09), 0, .1], [s * (w / 2 - .09), h - .08, .1]], .035, trim);
+    cushion(b, .4, .36, .36, [s * (w / 2 + .07), .18, .06], blend(color, 0x4c2f2a, .25));
+    b.add(ball(.13, .13, .11, 14), {color: CREAM, at: [s * (w / 2 + .06), h + .1, .16], ...FLUFF});
+  }
+  cord(b, [[-w / 2 - .3, h + .08, .04], [0, h + .12, .04], [w / 2 + .3, h + .08, .04]], .14, color, {ply: 4, twist: 1});
+  cord(b, [[-w / 2 + .07, h - .08, .1], [w / 2 - .07, h - .08, .1]], .035, trim);
+}
+/** A stuffed door leaf, hinged at the origin and reaching along +x. */
+export function doorLeaf(b, {w, h, color}) {
+  cushion(b, w, h, .11, [w / 2, h / 2, 0], color);
+  for (const z of [.06, -.06]) {
+    edging(b, w - .12, h - .12, [w / 2, h / 2, z], .035, blend(color, CREAM, .65));
+    edging(b, w - .36, h * .34, [w / 2, h * .25, z], .025, blend(color, 0x2f4f54, .35));
+    const round = Math.min(.24, w * .26);
+    b.add(ball(round, round, .025, 18), {color: 0xcfeee6, kind: 'glow', at: [w / 2, h * .7, z]});
+    cord(b, ringPoints(round).map(([x, , y]) => [w / 2 + x, h * .7 + y, z * 1.3]), .04, CREAM, {closed: true});
+    for (const across of [[[-round, 0], [round, 0]], [[0, -round], [0, round]]]) cord(b, across.map(([x, y]) => [w / 2 + x, h * .7 + y, z * 1.4]), .018, CREAM);
+    button(b, [w * .84, h * .45, z * 1.4], .07);
+  }
+}
+/** A threshold cord and a knitted mat with a tasselled edge, running out into the room. */
+export function doorMat(b, {w, color = CORAL}) {
+  cord(b, [[-w * .66, .04, .04], [w * .66, .04, .04]], .06, WOOD);
+  cushion(b, w, .07, .7, [0, .035, .48], (x, y, z) => Math.floor((z + 1) / .14) % 2 ? color : blend(color, CREAM, .45), {uv: .65, ...FLUFF, hair: 1100, len: .06});
+  cord(b, [[-w / 2 + .02, .06, .15], [w / 2 - .02, .06, .15], [w / 2 - .02, .06, .81], [-w / 2 + .02, .06, .81]], .05, color, {closed: true, tension: .1});
+}
+/** The rope that finishes a wall which stops in the open. */
+export function cornerPost(b, h, color) {
+  cord(b, [[0, 0, 0], [.02, h / 2, 0], [0, h, 0]], .11, color, {ply: 3, twist: .9, step: .2});
+}
+
+// ---------- seats and shelves ----------
+export function stool(b, {h = .68, r = .36, seat = CORAL, legs = WOOD} = {}) {
+  b.add(spin([[.02, h - .14], [r * .86, h - .14], [r, h - .07], [r * .9, h], [.02, h + .03]], {detail: 24}), {color: seat, kind: 'knit', uv: .7, ...FLUFF});
+  cord(b, ringPoints(r * .99, [0, h - .08, 0], 18), .04, CREAM, {closed: true});
+  button(b, [0, h + .035, 0], .05);
+  for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * TAU; cord(b, [[Math.sin(a) * r * 1.02, 0, Math.cos(a) * r * 1.02], [Math.sin(a) * r * .64, h - .12, Math.cos(a) * r * .64]], .065, legs, {twist: 2.2}); }
+  cord(b, ringPoints(r * .87, [0, h * .34, 0], 16), .03, legs, {closed: true});
+}
+/** A stuffed plank on two yarn brackets; `y` is its top. */
+export function shelf(b, {w, y, d = .36, color = WOOD}) {
+  cushion(b, w, .1, d, [0, y - .05, d / 2], color);
+  cord(b, [[-w / 2 + .04, y - .05, d + .01], [w / 2 - .04, y - .05, d + .01]], .032, CREAM);
+  for (const s of [-1, 1]) cord(b, [[s * (w / 2 - .2), y - .1, d * .8], [s * (w / 2 - .2), y - .3, .06], [s * (w / 2 - .2), y - .1, .06]], .035, DARKWOOD);
+}
+
+// ---------- growing things ----------
+/** A knitted pot of felt leaves. `s` scales the lot. */
+export function pottedPlant(b, {s = 1, pot = TEAL, blooms = [], leaves = 9} = {}) {
+  b.within({size: s}, () => {
+    // a pot coiled from thick yarn, ring on ring
+    for (let k = 0; k < 6; k++) cord(b, ringPoints(.2 + k * .017, [0, .045 + k * .07, 0], 14), .045, k === 5 ? CREAM : k % 2 ? blend(pot, CREAM, .2) : pot, {closed: true, ply: 2, around: 10, step: .055});
+    b.add(ball(.24, .05, .24, 14), {color: 0x5a3c30, at: [0, .42, 0], ...NAP});
+    for (let i = 0; i < leaves; i++) {
+      const a = i * 2.4, reach = .1 + (i % 3) * .085, y = .64 + (i % 4) * .13, x = Math.sin(a) * reach, z = Math.cos(a) * reach;
+      cord(b, [[x * .2, .4, z * .2], [x * .6, y * .86, z * .6], [x, y, z]], .018, 0x4f7a4c, {ply: 0});
+      b.add(leaf(.34, .12, {curl: -.3, cup: .35}), {color: [0x5d8c54, 0x7fa552, 0x477a52][i % 3], at: [x, y, z], turn: [-.35 - (i % 2) * .25, a, 0], hair: 700, len: .028, wide: .0045});
+    }
+    blooms.forEach((color, i) => {
+      const a = i * 2.1 + .7, x = Math.sin(a) * .17, z = Math.cos(a) * .15 + .05, y = .98 + (i % 2) * .16;
+      cord(b, [[0, .42, 0], [x * .6, y * .8, z * .6], [x, y, z]], .016, 0x4f7a4c, {ply: 0});
+      for (let p = 0; p < 5; p++) b.add(ball(.058, .04, .058, 8), {color, at: [x + Math.sin(p / 5 * TAU) * .065, y, z + Math.cos(p / 5 * TAU) * .065], kind: 'petal'});
+      b.add(ball(.045, .045, .045, 8), {color: GOLD, at: [x, y + .03, z]});
+    });
+  });
+}
+
+// ---------- the notice board ----------
+const ART = {
+  sun: [{ring: .3, color: 0xf0a030}, ...Array.from({length: 6}, (_, i) => { const a = i / 6 * TAU; return {line: [[Math.cos(a) * .5, Math.sin(a) * .5], [Math.cos(a) * .82, Math.sin(a) * .82]], color: 0xf0a030}; })],
+  house: [{line: [[-.5, -.6], [-.5, .05]], color: 0x7a4630}, {line: [[.5, -.6], [.5, .05]], color: 0x7a4630}, {line: [[-.5, -.6], [.5, -.6]], color: 0x7a4630}, {line: [[-.72, 0], [0, .65]], color: CORAL}, {line: [[0, .65], [.72, 0]], color: CORAL}, {line: [[-.05, -.6], [-.05, -.2]], color: TEAL}],
+  flower: [{line: [[0, -.75], [.05, -.1]], color: 0x4f7a4c}, {line: [[.02, -.45], [.38, -.28]], color: 0x4f7a4c}, {ring: .27, at: [.04, .25], color: 0xd9607a}, {dot: .14, at: [.04, .25], color: GOLD}],
+  heart: [{line: [[0, -.55], [-.55, .02], [-.5, .42], [-.24, .52], [0, .24], [.24, .52], [.5, .42], [.55, .02], [0, -.55]], color: CORAL}],
+  rainbow: [CORAL, 0xf0a030, 0x5f9a48, TEAL].map((color, i) => ({line: Array.from({length: 7}, (_, k) => { const a = Math.PI * k / 6, r = .8 - i * .17; return [Math.cos(a) * r, Math.sin(a) * r - .35]; }), color})),
+  fish: [{line: [[-.65, 0], [-.2, .38], [.25, .2], [.62, -.25], [.62, .3], [.25, -.16], [-.2, -.34], [-.65, 0]], color: TEAL}, {dot: .08, at: [-.38, .08], color: INKY}],
+  words: [.42, .1, -.22, -.54].map((y, i) => ({line: [[-.65, y], [0, y + .03], [i % 2 ? .35 : .65, y]], color: 0x6a5060})),
+};
+/** A square of felt with a child's stitching on it, pinned with a button. */
+export function note(b, art, {at, w, h, tilt = 0, color = CREAM, pin = CORAL}) {
+  b.within({at, turn: [0, 0, tilt]}, () => {
+    b.add(pillow(w, h, .045, .02, .006), {color, kind: 'knit', uv: 1.1, ...NAP});
+    edging(b, w - .05, h - .05, [0, 0, .03], .012, blend(color, pin, .55));
+    const s = Math.min(w, h) * .44;
+    for (const {line, ring, dot, at: [u, v] = [0, 0], color: ink} of ART[art]) {
+      if (line) cord(b, line.map(([x, y]) => [x * s, y * s - .02, .038]), .021, ink, {ply: 2, around: 8, tension: .2});
+      if (ring) cord(b, ringPoints(ring * s, [0, 0, 0], 10).map(([x, , y]) => [u * s + x, v * s + y - .02, .038]), .021, ink, {closed: true, ply: 2, around: 8});
+      if (dot) b.add(ball(dot * s, dot * s, .02, 8), {color: ink, at: [u * s, v * s - .02, .036]});
+    }
+    button(b, [0, h / 2 - .05, .05], .04, pin);
+  });
+}
+/** A corked board in a yarn-wound frame, `w` by `h` about `y`. Pin `note`s at z = .2. */
+export function noticeBoard(b, {w, h, y, wood = WOOD, cork = 0xc98f5c}) {
+  cushion(b, w + .26, h + .22, .14, [0, y, .06], DARKWOOD);
+  // cork is felt with crumbs of darker and paler wool worked through it
+  const crumb = (x, v) => { const n = Math.sin(x * 37.1 + Math.sin(v * 23.3) * 3) * Math.sin(v * 41.7 + x * 11.9); return n > .45 ? blend(cork, 0x6a4030, .45) : n < -.5 ? blend(cork, CREAM, .35) : cork; };
+  b.add(pillow(w, h, .08, .03, .004, .07), {color: crumb, at: [0, y, .11], ...FLUFF, hair: 500, len: .036});
+  edging(b, w + .08, h + .06, [0, y, .16], .07, wood);
+  for (const x of [-1, 1]) for (const v of [-1, 1]) button(b, [x * (w / 2 + .05), y + v * (h / 2 + .03), .22], .055);
+}
+/** Two posts that stand a board up off the floor, with a knitted roof over it. */
+export function boardStand(b, {w, h = 2.6, roof = CORAL}) {
+  for (const s of [-1, 1]) {
+    cord(b, [[s * (w / 2), 0, .04], [s * (w / 2), h * .5, .04], [s * (w / 2), h + .25, .04]], .1, WOOD, {ply: 4, twist: 1});
+    wound(b, [s * (w / 2), .04], .26, h + .1, .108, blend(WOOD, CREAM, .6));
+    cushion(b, .34, .24, .42, [s * (w / 2), .12, .08], DARKWOOD);
+    b.add(ball(.14, .14, .14, 12), {color: GOLD, at: [s * (w / 2), h + .35, .04], ...FLUFF, hair: 900});
+  }
+  b.add(spin([[.02, .42], [w * .2, .3], [w / 2 + .34, .02], [w / 2 + .16, -.04], [.02, .02]], {detail: 40, oval: .17}), {color: roof, kind: 'knit', uv: .7, at: [0, h + .24, .08], ...FLUFF, hair: 700});
+  cord(b, ringPoints(w / 2 + .32, [0, h + .25, .08], 30, .17), .055, CREAM, {closed: true});
+}
+
+// ---------- on the wall ----------
+/** A clock centred on the origin, its back to the wall. */
+export function wallClock(b, {r = .26} = {}) {
+  b.add(ball(r, r, .07, 24), {color: CREAM, kind: 'knit', uv: .9, at: [0, 0, .03], ...FLUFF});
+  cord(b, ringPoints(r).map(([x, , y]) => [x, y, .07]), .055, WOOD, {closed: true});
+  for (let i = 0; i < 12; i++) b.add(ball(i % 3 ? .012 : .022, undefined, undefined, 6), {color: DARKWOOD, at: [Math.sin(i / 12 * TAU) * r * .74, Math.cos(i / 12 * TAU) * r * .74, .1]});
+  for (const [x, y] of [[-r * .34, r * .3], [r * .14, r * .6]]) cord(b, [[0, 0, .11], [x, y, .11]], .018, INKY, {ply: 0});
+  button(b, [0, 0, .12], .04);
+}
+/** A little knitted lamp on a yarn neck, for lighting a picture or a case from above. */
+export function lamp(b, {at: [x, y, z], reach = .3, shade = CORAL}) {
+  cord(b, [[x, y - .04, z - reach], [x, y + .16, z - reach * .5], [x, y + .08, z]], .022, DARKWOOD);
+  b.add(spin([[.13, -.02], [.11, .07], [.02, .12]], {detail: 16}), {color: shade, kind: 'knit', uv: .6, at: [x, y, z], ...FLUFF});
+  b.add(ball(.065, .055, .065, 10), {color: 0xffe6a8, kind: 'glow', at: [x, y - .03, z]});
+}
+const outlook = w => (x, y) => { const hill = -.12 + .08 * Math.sin(x / w * 7) + .04 * Math.sin(x / w * 17); return y < hill - .2 ? 0x5f9250 : y < hill ? 0x86b56a : blend(0xffe2b0, 0x7cc0dc, Math.max(0, Math.min(1, y * 2.2 + .25))); };
+/** A window on a bright morning, curtained, its middle on the origin. */
+export function wallWindow(b, {w, h, drape = 0xe8a05a}) {
+  windowPane(b, 0, 0, .03, w, h, CREAM, outlook(w), 'knit');
+  edging(b, w + .14, h + .1, [0, .01, .08], .07, WOOD);
+  cord(b, [[-w / 2 - .42, h / 2 + .24, .2], [w / 2 + .42, h / 2 + .24, .2]], .045, DARKWOOD, {ply: 3});
+  for (const s of [-1, 1]) { button(b, [s * (w / 2 + .46), h / 2 + .24, .2], .08); curtain(b, s * (w / 2 + .05), h / 2 + .22, h + .36, .22, drape, s); }
+}

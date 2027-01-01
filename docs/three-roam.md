@@ -24,6 +24,8 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 | Boot, canvas, frame | `src/play.ts`, `src/view3d/surface.ts`, `src/view3d/view.ts`, `src/shell/surface.ts` |
 | Area builder and camera | `src/scene/stage.js`, `src/view3d/area-scene.ts`, `src/wool/sight.js` |
 | Hand-knit sets and props | `src/wool/sets.js` (bedroom, kitchen, plaza, meadow), `src/wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
+| Hand-knit furniture for any room | `src/wool/furnish.js` (embroidered signs, door frames, stool, potted plant, notice board, shelf, clock, lamp, window) |
+| The school hallway's furniture | `src/wool/hallway.js` (trophy cabinet, lockers, megaphone), laid out by `buildSchool` in `src/scene/school-world.js` |
 | Felted areas | `src/scene/scene-kit.js`, `src/scene/school-world.js`, `src/scene/town-indoor.js`, `src/scene/nature-world.js`, `src/scene/mill-world.js`, `src/view3d/wild-*.ts` |
 | Turning older models into wool | `src/wool/fleece.js`, and the Lambert and Basic patch in `src/wool/felt.js` |
 | Light, shadows, lens | `src/wool/frame.js`, `src/wool/lens.js` |

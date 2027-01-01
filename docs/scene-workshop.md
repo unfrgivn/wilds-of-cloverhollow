@@ -75,7 +75,9 @@ objects such as puzzle pieces.
    (`405 + 2.3 * 38`), beyond the dining footprint's y=450. Test that approach.
 3. **Wire the view.** For a hand-knit set, follow `bedroom()` in `src/wool/sets.js`
    and add it to `KNITTED` in `src/scene/stage.js`. `spot()` there matches the game's own
-   coordinates. For a felted one, follow `src/scene/school-world.js`. People come from
+   coordinates. For a felted one, follow `src/scene/school-world.js`; its
+   `buildSchool` shows how to sew the furniture of a felted room by hand with
+   `src/wool/furnish.js`. People come from
    `createCrowd`, which takes the live positions.
 4. **Walk before decorating.** Show exits in the geometry without relying on the
    HUD. Keep tall forms at the back and low trim on camera-facing edges. Check

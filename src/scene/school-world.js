@@ -4,10 +4,13 @@
 // the soft diorama lines up with the real core collision and walkable paths.
 import {hungDoor} from './waits.js';
 import * as T from 'three';
-import {part, stand} from './clay.js';
 import {pouf} from './treats.js';
 import {caseArt, ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
+import {Batch, reseed} from '../wool/knit.js';
+import {CORAL, GOLD, TEAL} from '../wool/sets.js';
+import {boardStand, cornerPost, cushion, doorFrame, doorLeaf, doorMat, letters, note, noticeBoard, pottedPlant as knittedPlant, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
+import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -601,7 +604,6 @@ function clockTex() {
     g.fillStyle = '#f2c15e'; g.beginPath(); g.arc(128, 128, 11, 0, TAU); g.fill();
   }));
 }
-function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function posterTex(kind) {
   return cached('poster-' + kind, () => canvas(512, 384, (g, W, H) => {
     g.fillStyle = '#fff7e6'; g.fillRect(0, 0, W, H);
@@ -693,18 +695,6 @@ function posterTex(kind) {
       g.fillStyle = '#f2c15e'; g.beginPath(); g.arc(256, 190, 36, 0, TAU); g.fill();
       g.fillStyle = '#7fb0d8'; g.font = 'italic 30px Nunito, sans-serif'; g.fillText(kind === 'lost' ? 'Ask the office' : 'Keep shining!', W / 2, 340);
     }
-  }));
-}
-function crestTex() {
-  return cached('crest', () => canvas(256, 256, (g, W, H) => {
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = '#3f6f6a'; g.beginPath();
-    g.moveTo(128, 12); g.quadraticCurveTo(196, 22, 226, 70); g.lineTo(210, 164); g.quadraticCurveTo(186, 214, 128, 246);
-    g.quadraticCurveTo(70, 214, 46, 164); g.lineTo(30, 70); g.quadraticCurveTo(60, 22, 128, 12); g.closePath(); g.fill();
-    g.strokeStyle = '#f2c15e'; g.lineWidth = 10; g.stroke();
-    g.fillStyle = '#8fc08a'; cloverPath(g, 128, 106, 52); g.fill();
-    g.fillStyle = '#9bc9c0'; g.font = '900 26px Nunito, sans-serif'; g.textAlign = 'center';
-    g.fillText('CLOVERHOLLOW', 128, 204);
   }));
 }
 function grainTex(base, seed = 3) {
@@ -1026,221 +1016,111 @@ function wallShelf(scene, edge, t, y, w, o = {}) {
 // ---------------------------------------------------------------------------
 // SCHOOL HALLWAY
 // ---------------------------------------------------------------------------
+// Sewn by hand: the walls, floor and rugs come knitted from the room, and
+// everything standing on or hung from them is in wool/furnish.js and hallway.js.
+const DOORWAYS = {'front-doors': CORAL, 'classroom-door': GOLD, 'east-hall': TEAL};
 function buildSchool(scene, area, ctx) {
-  const {doors, props, bounds} = ctx;
+  const {doors, props, bounds, room} = ctx;
   const e0 = edgeAt(ctx.edges, -22.11, 0.61);   // low north-west wall: front doors + hall board
   const e2 = edgeAt(ctx.edges, -7.50, -7.34);   // classroom doorway wall
   const e3 = edgeAt(ctx.edges, -5.13, -8.71);   // tall north wall behind trophy cabinet
   const e6 = edgeAt(ctx.edges, 3.13, -0.76);    // locker notch
-  const e10 = edgeAt(ctx.edges, 12.37, -0.34);  // east edge to east-hall
   const anims = [];
+  reseed(131);
 
-  // Three clearly different exits from the real trigger gaps.
-  const frontCut = cutFor(e0, doors, 'front-doors');
-  if (frontCut) cutawayDoor(scene, e0, frontCut, 'FRONT DOORS', {
-    street: true, bg: '#b0604a', paper: '#fff6e4', ink: '#5c3127', mat: C.coral,
-  });
-  const classCut = cutFor(e2, doors, 'classroom-door');
-  if (classCut) cutawayDoor(scene, e2, classCut, 'CLASSROOM', {
-    signW: 2.9, bg: '#7c6aa8', paper: '#fff4e4', ink: '#3f3358', mat: C.butter,
-  });
-  // Hero landmark: recessed oak trophy cabinet with turned pilasters, a carved
-  // pediment crest and lathed brass and silver cups.
+  // One stitched mesh to each stretch of the hall, so what is out of view is not drawn.
+  const west = new Batch(), north = new Batch(), east = new Batch();
+  const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < 2 ? north : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
+  const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
+
+  for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
+  for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
+    const span = hi - lo, c = (lo + hi) / 2, leaf = room.theme.wainscot, mid = along(c, -.02);
+    put(mid.x, 0, mid.z, ry, b => { doorFrame(b, {w: span, h: doorH}); doorMat(b, {w: span * .76, color: DOORWAYS[id]}); });
+    // The front doors stand open beyond the wall, where only their edges show.
+    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], leaf)); }
+    if (leafed) { const p = along(c, .03); put(p.x, .03, p.z, ry, b => b.within({at: [-(span - .2) / 2, 0, 0]}, () => doorLeaf(b, {w: span - .2, h: doorH - .06, color: leaf}))); }
+  }
+  // The way out to the square and the way into class are named over their frames.
+  for (const [edge, id, text, trim] of [[e0, 'front-doors', 'FRONT DOORS', 0xb0503a], [e2, 'classroom-door', 'CLASSROOM', 0x7c5aa8]]) {
+    const cut = cutFor(edge, doors, id), wall = cut.edge ?? edge;
+    onEdge(wall, cut.center, .18, 3.32, b => signBoard(b, text, {trim}));
+  }
+
+  // The trophy cabinet, the landmark of the hall.
   const cabinet = props.get('cabinet');
   if (cabinet) {
-    const fit = edgeFit(cabinet.fb, e3);
-    const width = 3.76, depth = 1.52;
+    const fit = edgeFit(cabinet.fb, e3), width = 3.76, depth = 1.52;
     const tCenter = Math.max(fit.tMin + width / 2 + .28, Math.min(fit.tMax - width / 2 - .28, 2.0 + width / 2));
-    const r = wallRig(scene, e3, tCenter, .05, 0);
-    const base = r.world(0, depth / 2);
+    const r = wallRig(scene, e3, tCenter, .05, 0), base = r.world(0, depth / 2), front = r.world(0, depth * .55);
     shadow(scene, base.x, base.z, width + .6, depth + .6, .027);
-    // Back carcass and plinth
-    r.box(0x7d5238, 0, 1.56, .2, width - .16, 2.72, .28, .04);
-    r.box(C.oakDark, 0, .17, depth / 2, width + .1, .34, depth + .06, .07);
-    r.box(C.oak, 0, .36, depth / 2 + .02, width + .16, .1, depth + .14, .05);
-    // Sides and pediment
-    for (const side of [-1, 1]) {
-      r.box(C.oak, side * (width / 2 - .1), 1.7, depth / 2, .18, 2.66, depth, .05);
-      r.box(C.oakDark, side * (width / 2 - .1), .46, depth - .02, .24, .2, .2, .05);
-      // turned front pilasters
-      r.lathe(C.oakLight, side * (width / 2 - .26), .5, depth - .02, turnedProfile(2.42, .075), {segments: 14});
-      r.ball(C.brass, side * (width / 2 - .26), 2.98, depth - .02, .09, .09, .09, false);
-    }
-    r.box(C.oak, 0, 2.96, depth / 2, width, .16, depth + .04, .05);
-    r.box(C.oakDark, 0, 3.08, depth / 2 + .03, width + .22, .15, depth + .2, .055);
-    // arched carved pediment
-    const ped = archShape(width + .2, .52, .42);
-    r.extrude(ped, C.oakDark, .2, 0, 3.08, depth - .32, {bevel: .025});
-    r.extrude(archShape(width - .34, .34, .28), C.oakLight, .08, 0, 3.12, depth - .16, {bevel: .018});
-    // crest image on the pediment
-    const crest = r.panel(crestTex(), 0, 3.27, depth - .12, .5, .5, {transparent: true, cast: false});
-    crest.renderOrder = 1;
-    // glass backing and shelves
-    r.box(0x6b4733, 0, 1.72, .24, width - .32, 2.24, .06, .025, false);
-    r.box(0x5e3c2b, 0, 1.72, .29, width - .5, 2.08, .025, .02, false);
-    // lower cupboard doors with raised panels and brass knobs
-    for (const s of [-1, 1]) {
-      r.box(C.oakLight, s * width / 4, .67, depth - .04, width / 2 - .3, .5, .12, .045);
-      r.box(C.oak, s * width / 4, .67, depth + .022, width / 2 - .44, .34, .04, .025);
-      r.ball(C.brass, s * .12, .67, depth + .07, .08, .08, .05, false);
-    }
-// two shelves of cups, stood well forward so they read from across the hall
-    for (const [row, y] of [1.02, 1.9].entries()) {
-      r.box(C.oakLight, 0, y, depth - .12, width - .34, .08, .3, .02, false);
-      const count = 4, gap = (width - .6) / count;
-      for (let i = 0; i < count; i++) {
-        const x = (i - (count - 1) / 2) * gap, size = (i + row) % 2 ? .8 : 1, metal = (i + row) % 3 === 2 ? 0xcfd4de : C.butter;
-        r.box(0x7a4a3a, x, y + .1, depth - .04, .24 * size, .12, .2, .02, false);
-        r.ball(metal, x, y + .24, depth - .04, .05, .12, .05, false);
-        r.ball(metal, x, y + .24 + .24 * size, depth - .04, .17 * size, .2 * size, .15 * size, false);
-        for (const s of [-1, 1]) r.ball(metal, x + s * .2 * size, y + .28 + .24 * size, depth - .04, .06 * size, .09 * size, .05, false);
-      }
-    }
+    onEdge(e3, tCenter, .05, 0, b => trophyCabinet(b, {width, depth}));
     mark(r.group, 'trophies', 0, 2.7, depth);
-    // warm cabinet picture lights
-    for (const sx of [-.9, .9]) {
-      r.box(C.brassDark, sx, 2.88, depth - .18, .06, .04, .34, .02, false);
-      r.ball(C.brass, sx, 2.88, depth - .32, .075, .075, .085, false);
-      const bulb = r.ball(0xfff2c4, sx, 2.82, depth - .32, .055, .045, .055, false);
-      bulb.material = new T.MeshBasicMaterial({color: 0xfff2c4});
-    }
-    const gp = r.world(0, depth * .55);
-    pointLight(scene, 0xffdfa6, gp.x, 2.4, gp.z, 1.5, 5.5);
+    pointLight(scene, 0xffdfa6, front.x, 2.4, front.z, 1.5, 5.5);
   }
 
-  // North wall dressing around the cabinet.
-  const winP = edgePoint(e3, 7.42, .06);
-  windowArt(scene, winP.x, 2.02, winP.z, e3.ry, 1.62, 1.16, 0xe8bb79);
-  const boardP = edgePoint(e3, 9.6, .09);
-  board(scene, 'Star Students', boardP.x, 2.02, boardP.z, e3.ry, 1.05, .88, 0x7fb4b8);
-  wallClock(wallRig(scene, e3, 9.6, .09, 0), 0, 2.86, 0, .46);
-  // small sill plant under the wall window
-  {
-    const sr = wallRig(scene, e3, 7.42, .3, 0);
-    const wp = sr.world(0, 0);
-    pottedPlant(scene, wp.x, wp.z, {s: .55, pot: C.teal, y: 1.48, leaves: 5, shadow: false});
-  }
+  // The rest of the north wall: a window with a plant on its sill, stars and the time.
+  onEdge(e3, 7.42, .06, 2.02, b => wallWindow(b, {w: 1.62, h: 1.16}));
+  onEdge(e3, 7.42, .2, 1.4, b => knittedPlant(b, {s: .5, leaves: 7}));
+  onEdge(e3, 9.6, .03, 0, b => {
+    noticeBoard(b, {w: 1.05, h: .86, y: 1.98});
+    cushion(b, .94, .38, .04, [0, 2.17, .18], 0xfff1cf);
+    letters(b, 'STAR', {at: [0, 2.26, .22], size: .13});
+    letters(b, 'STUDENTS', {at: [0, 2.08, .22], size: .11});
+    for (const [i, art] of ['heart', 'sun', 'flower'].entries()) note(b, art, {at: [(i - 1) * .34, 1.76, .19], w: .3, h: .34, tilt: (i - 1) * .07, color: [0xfde7ea, 0xfff6e4, 0xe6f3ee][i]});
+  });
+  onEdge(e3, 9.6, .09, 2.88, b => knittedClock(b, {r: .24}));
 
-  // Hall notes bulletin board on the low north-west wall: a freestanding
-  // storybook kiosk with a little roof, turnings and real pinned papers.
-  const postR = wallRig(scene, e0, 13.03, .72, 0);
-  {
-    const bw = 3.1, centreY = 1.72, bh = 1.32;
-    const wp = postR.world(0, 0);
-    shadow(scene, wp.x, wp.z, bw + .7, 1.3, .027);
-    for (const s of [-1, 1]) {
-      postR.box(C.oakDark, s * (bw / 2 + .06), 1.25, .06, .16, 2.5, .18, .05);
-      postR.box(C.oakDark, s * (bw / 2 + .06), .13, .1, .3, .26, .34, .055);
-      postR.lathe(C.oakLight, s * (bw / 2 + .06), 2.5, .06, [[0, 0], [.11, 0], [.09, .06], [.14, .12], [.08, .18], [.13, .22], [0, .24]], {segments: 14});
-      postR.ball(C.brass, s * (bw / 2 + .06), 2.8, .06, .085, .085, .085, false);
-    }
-    postR.box(C.oakDark, 0, centreY, .06, bw + .34, bh + .26, .12, .06);
-    postR.box(C.oakLight, 0, centreY, .12, bw + .1, bh + .1, .05, .04, false);
-    mark(postR.group, 'school-board', 0, 2.7, .2);
-    postR.box(C.cork, 0, centreY, .15, bw, bh, .04, .025, false);
-    postR.panel(corkTex(), 0, centreY, .178, bw - .05, bh - .05, {cast: false});
-    // little pitched roof cap and header
-    postR.box(C.oakDark, 0, 3.0, .06, bw + .6, .14, .42, .055);
-    postR.box(C.oak, 0, 3.1, .06, bw + .36, .1, .3, .045);
-    postR.ball(C.brass, 0, 3.05, .3, .075, .075, .075, false);
-    const papers = [
-      {tex: paperTex(0), x: -1.04, y: .25, w: .5, h: .58, tilt: -.05, pin: C.red},
-      {tex: drawingTex(0), x: -.4, y: .12, w: .62, h: .46, tilt: .04, pin: C.brass},
-      {tex: paperTex(2), x: .26, y: .27, w: .46, h: .54, tilt: -.03, pin: C.plum},
-      {tex: drawingTex(4), x: .94, y: .12, w: .62, h: .46, tilt: .05, pin: C.red},
-      {tex: paperTex(4), x: -.44, y: -.42, w: .5, h: .42, tilt: .02, pin: C.leaf},
-      {tex: drawingTex(7), x: .62, y: -.36, w: .56, h: .42, tilt: -.04, pin: C.brass},
-    ];
-    for (const p of papers) pinPaper(postR, p.tex, p.x, centreY + p.y, .21, p.w, p.h, p.tilt, p.pin);
-    // flyer shelf and a tiny plant at the foot of the kiosk
-    postR.box(C.oak, 0, .72, .2, bw * .7, .08, .34, .03);
-    for (let i = 0; i < 4; i++) postR.box(i % 2 ? C.paper : 0xfff4e4, -.75 + i * .08, .82 + i * .02, .22, .68, .035, .28, .02, false).rotation.y = .1 - i * .05;
-    const sgn = postR.world(0, .12);
-    sign(scene, 'HALL NOTES', sgn.x, 2.66, sgn.z, e0.ry, {w: 2.5, h: .48, bg: '#4f7f86', ink: '#2f4f54', paper: '#fff5e2', post: false, cast: false});
-  }
+  // Hall notes: a roofed board standing on its own against the low wall.
+  const post = wallRig(scene, e0, 13.03, .72, 0), foot = post.world(0, 0);
+  shadow(scene, foot.x, foot.z, 3.8, 1.3, .027);
+  mark(post.group, 'school-board', 0, 2.7, .2);
+  onEdge(e0, 13.03, .72, 0, b => {
+    boardStand(b, {w: 3.34, h: 2.74});
+    noticeBoard(b, {w: 3.05, h: 1.3, y: 1.62});
+    for (const [art, x, y, w, h, tilt, color, pin] of [
+      ['words', -1.08, .24, .5, .58, -.05, 0xfff6e3, CORAL], ['rainbow', -.44, .16, .64, .46, .04, 0xfff9ec, GOLD],
+      ['words', .24, .25, .48, .54, -.03, 0xe6f3ee, 0x8f72a8], ['house', .96, .14, .66, .5, .05, 0xfef4df, CORAL],
+      ['heart', -1.04, -.34, .44, .44, .06, 0xfde7ea, TEAL], ['sun', -.4, -.36, .54, .44, .02, 0xfff1cf, 0x5f9a48],
+      ['flower', .48, -.34, .56, .46, -.04, 0xf2ecfa, GOLD], ['fish', 1.14, -.36, .46, .4, -.03, 0xe9f1fb, CORAL],
+    ]) note(b, art, {at: [x, 1.62 + y, .19], w, h, tilt, color, pin});
+    b.within({at: [0, 2.68, .16]}, () => signBoard(b, 'HALL NOTES', {trim: TEAL, h: .4, size: .25}));
+    // the shelf under it, with flyers to take and a very small plant
+    b.within({at: [0, 0, .08]}, () => shelf(b, {w: 2.2, y: .74}));
+    for (let i = 0; i < 4; i++) b.within({at: [-.55 + i * .03, .765 + i * .045, .28], turn: [0, .1 - i * .07, 0]}, () => cushion(b, .66, .04, .28, [0, 0, 0], i % 2 ? 0xfff6e4 : 0xf6d581));
+    b.within({at: [.66, .74, .27]}, () => knittedPlant(b, {s: .3, pot: CORAL, leaves: 7}));
+  });
 
-  // Pastel locker bank on the real notch footprint, just outside the low trim.
+  // The lockers stand in their notch, with a changing bench before them where nobody can walk.
   const lockers = props.get('block-lockers');
   if (lockers) {
-    const width = 3.74, depth = 1.2, p = edgePoint(e6, alongEdge(e6, lockers.fb), depth / 2 + .05);
-    const r = rig(scene, p.x, p.z, e6.ry, 0);
-    const front = r.world(0, depth / 2);
+    const width = 3.74, depth = 1.2, t = alongEdge(e6, lockers.fb), p = edgePoint(e6, t, depth / 2 + .05);
+    const front = rig(scene, p.x, p.z, e6.ry, 0).world(0, depth / 2);
     shadow(scene, front.x, front.z, 4.15, 1.4, .027);
-    r.box(0x7d6a63, 0, .15, 0, width, .22, depth - .06, .05);
-    r.box(0x8a9da6, 0, 1.36, -.02, width, 2.2, depth - .12, .1);
-    r.box(0x7f8f96, 0, 2.48, 0, width + .1, .14, depth + .04, .055);
-    r.box(C.oakDark, 0, 2.58, 0, width + .2, .1, depth + .1, .045);
-    // A changing bench stands before them, where nobody can walk.
-    stand(r.group, 'locker-bench', () => [part('box', '#d9ab78', [0, .46, 0], [2.7, .1, .5], {round: .045}), ...[-1, 1].flatMap(q => [part('box', '#8d5d3f', [q * .98, .22, 0], [.12, .44, .36], {round: .04, blend: .03}), part('box', '#8d5d3f', [q * .98, .05, 0], [.16, .1, .5], {round: .04, blend: .03})]), part('box', '#a9744d', [0, .2, 0], [1.9, .08, .08], {round: .03, blend: .03})], {z: depth / 2 + 1.0, cell: .022});
-    r.box(C.coral, .75, .66, depth / 2 + 1.0, .46, .3, .3, .1); r.box(C.cream, .75, .7, depth / 2 + 1.16, .2, .12, .03, .02, false);
-    // rounded crown + tiny lockers header plaque
-    r.box(C.oakLight, 0, 2.57, depth / 2 + .02, 1.5, .24, .06, .04, false);
-    const doorCols = [0x9fc3d9, 0x9fd0b8, 0xafbbe4, 0xf0d6a8, 0xe7b1a0, 0x9fc3d9];
-    const n = 6, colW = width / n;
-    for (let i = 0; i < n; i++) {
-      const lx = -width / 2 + colW * (i + .5), col = doorCols[i % doorCols.length], fz = depth / 2 + .02;
-      if (i === 4) {
-        // one open locker with shelf, books and a lunch bag
-        r.box(0x5f5147, lx, 1.4, depth / 2 - .24, colW - .1, 1.84, .08, .035, false);
-        r.box(0x6d5c50, lx, 1.2, depth / 2 - .22, colW - .16, .06, .5, .025, false);
-        r.box(C.butter, lx - .1, 1.36, depth / 2 - .08, .22, .08, .3, .025, false).rotation.y = .1;
-        r.box(C.coral, lx + .13, 1.42, depth / 2 - .06, .2, .12, .28, .025, false).rotation.y = -.12;
-        r.box(C.teal, lx - .04, .9, depth / 2 - .08, .38, .28, .2, .06, false);
-        r.box(C.oakDark, lx, 2.28, depth / 2 + .05, colW - .14, .16, .05, .03, false);
-        // swung open door
-        r.box(col, lx + colW * .36, 1.4, depth / 2 + .36, colW - .2, 1.8, .09, .06).rotation.y = -.7;
-      } else {
-        r.box(col, lx, 1.38, depth / 2 - .01, colW - .08, 1.84, .12, .075);
-        r.box(0xbfd7d9, lx, 2.22, fz + .05, colW - .16, .28, .035, .04);
-        for (let k = 0; k < 3; k++) r.box(0x5d6a70, lx, 2.16 + k * .07, fz + .06, colW * .44, .024, .028, .01, false);
-        r.ball(C.brass, lx + colW * .18, 1.42, fz + .07, .055, .075, .045, false);
-        r.rod(C.brass, lx + colW * .18, 1.34, fz + .09, .025, .12, .025, false, {rx: PI / 2});
-        // number plaque
-        r.box(C.cream, lx, 1.86, fz + .063, .22, .13, .022, .02, false);
-        if (i === 1) r.panel(labelTex(String(2 + i), '#8f6d58'), lx, 1.86, fz + .078, .18, .11, {cast: false});
-        for (const s of [-1, 1]) r.box(0x5d6a70, lx + s * colW * .35, .11, depth * .28, .08, .2, .82, .03);
-      }
-    }
-    // taped note, small magnet photos and padlock
-    r.panel(paperTex(1), -colW * .02 - .1, 1.62, depth / 2 + .075, .27, .32, {rz: -.08, cast: false});
-    r.ball(C.red, -colW * .02 - .1, 1.77, depth / 2 + .095, .04, .035, .025, false);
-    r.panel(drawingTex(2), width / 2 - colW * 1.5 + .02, 1.6, depth / 2 + .07, .26, .2, {rz: .05, cast: false});
-    r.box(C.brassDark, width / 2 - colW * 1.5 + .02, 1.46, depth / 2 + .08, .09, .1, .04, .03, false);
-    // little plant and lost-and-found box on top
-    const topP = r.world(-1.1, -.1);
-    pottedPlant(scene, topP.x, topP.z, {s: .62, pot: C.teal, y: 2.62, leaves: 5, shadow: false});
-    r.box(0xd8b082, 1.0, 2.74, 0, .68, .28, .5, .07);
-    r.box(C.paper, 1.0, 2.9, .16, .34, .14, .03, .02, false);
+    onEdge(e6, t, depth / 2 + .05, 0, b => { lockerBank(b, {width, depth}); b.within({at: [0, 0, depth / 2 + 1]}, () => lockerBench(b)); });
   }
 
-  // Megaphone cart near the real announcement spot.
-  const mega = at(450, 750);
-  const cart = rig(scene, mega.x - .2, Math.min(3.0, mega.z - .2), -.24, 0);
+  // The morning megaphone, near the spot the announcements are made from.
+  const mega = at(450, 750), cart = rig(scene, mega.x - .2, Math.min(3.0, mega.z - .2), -.24, 0);
   shadow(scene, cart.x, cart.z, 1.7, .95, .028);
   mark(cart.group, 'megaphone', .12, 1.3, 0);
-  // The morning megaphone, resting on a painted stool.
-  stand(cart.group, 'megaphone', () => [
-    part('post', '#c98a5c', [0, .66, 0], [.42, .1, .36], {blend: .03}), part('post', '#7fb3a6', [0, .58, 0], [.36, .08, .3], {blend: .02}),
-    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => part('post', '#b97c52', [a * .27, .29, b * .2], [.05, .6, .05], {turn: [b * -.12, 0, a * .14], blend: .03})),
-    part('ring', '#b97c52', [0, .24, 0], [.29, .24, .29], {turn: [Math.PI / 2, 0, 0], tube: .1, blend: .02}),
-    {...part('post', '#ec7f72', [.12, .95, 0], [.3, .56, .3], {turn: [0, 0, -1.35], top: .28, blend: .02})}, part('post', '#fff0cf', [.38, 1.0, 0], [.33, .08, .33], {turn: [0, 0, -1.35], blend: .02}), part('ball', '#7d4a58', [.41, 1.01, 0], [.05, .25, .25], {turn: [0, 0, .2], blend: .005}),
-    part('post', '#fff0cf', [-.22, .87, 0], [.1, .12, .1], {turn: [0, 0, -1.35], blend: .02}), part('ring', '#7fb3a6', [-.02, .79, 0], [.1, .12, .1], {tube: .28, blend: .02}),
-  ], {cell: .02});
+  put(cart.x, 0, cart.z, cart.ry, megaphone);
 
   // A potted plant beside the front doors.
-  const plantP = edgePoint(e0, 7.55, .72);
-  pottedPlant(scene, plantP.x, plantP.z, {s: .86, pot: C.teal, blooms: [C.butter, C.pink]});
+  const plant = edgePoint(e0, 7.55, .72);
+  shadow(scene, plant.x, plant.z, .8, .66, .028);
+  put(plant.x, 0, plant.z, 0, b => knittedPlant(b, {s: .9, blooms: [0xf6d581, 0xf3a0b4]}));
+
+  for (const b of [west, north, east]) b.mesh(scene);
 
   // One woven path from the entrance to the school crest.
   const centre = {x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2};
-  const medX = -3.9, medZ = .55;
-  ovalRug(scene, medX, medZ, 2.3, 1.45, [0x5f938b, 0xf5dfae, 0x86b5a8, 0xfff0d2, 0xe9a996]);
+  ovalRug(scene, -3.9, .55, 2.3, 1.45, [0x5f938b, 0xf5dfae, 0x86b5a8, 0xfff0d2, 0xe9a996]);
   runnerRug(scene, -11, .28, 8.7, 1.55, -.055, [0x7fa9a1, 0xfff0d2, 0xe9b39d, 0xf3d48c, 0x9fc3d9]);
 
-  // Warm hallway pendants.
-  pendantLamp(scene, -11.2, -.6, {y: 3.12, color: C.coral, r: .34, rim: C.brassDark, light: 5.6, distance: 8});
-  pendantLamp(scene, -2.2, 1.05, {y: 3.25, color: C.butter, r: .38, light: 0});
-  pendantLamp(scene, 7.4, 2.35, {y: 3.12, color: C.teal, r: .32, light: 3.2, distance: 11});
+  // Warm light from overhead.
+  pendantLamp(scene, -11.2, -.6, {y: 3.12, light: 5.6, distance: 8});
+  pendantLamp(scene, 7.4, 2.35, {y: 3.12, light: 3.2, distance: 11});
   pointLight(scene, 0xffe7c2, centre.x - 4, 4.2, centre.z + 1.2, 5, 20);
   return anims;
 }
@@ -2942,7 +2822,7 @@ const SIDE_DOORS = {
 };
 export function schoolWorld(scene, _kit, area, areaId) {
   const theme = areaId === 'east-hall' ? themeFor('school') : themeFor(areaId);
-  const room = buildRoom(scene, area, {theme, doorWidth: DOOR, sides: SIDE_DOORS[areaId], leaves: ['west'], onWall: {west: [150, 529]}});
+  const room = buildRoom(scene, area, {theme, doorWidth: DOOR, sides: SIDE_DOORS[areaId], leaves: ['west'], onWall: {west: [150, 529]}, casing: areaId !== 'school'});
   const builders = {
     school: buildSchool, classroom: buildClassroom, 'east-hall': buildEastHall,
     gym: buildGym, music: buildMusic, 'art-room': buildArtRoom,

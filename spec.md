@@ -183,6 +183,9 @@ unchanged. The bedroom, kitchen and Town Plaza are knitted by hand
 (`src/wool/sets.js`); every other area is built by its older scene file and then
 felted: plain materials take the wool light, walls, floors and rugs are knitted
 at a fixed stitch size, and fibres grow on everything solid (`src/wool/fleece.js`).
+The school hallway keeps that file's knitted walls, floor and rugs, but its door
+frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
+`src/wool/hallway.js`), with words embroidered in yarn.
 Townsfolk, human critters, Fae and Maddie are dolls (`src/wool/cast.js`,
 `src/wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
 pompoms, and every species keeps its own model with no fallback. Everyone named in

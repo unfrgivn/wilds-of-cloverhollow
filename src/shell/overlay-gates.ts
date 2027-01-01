@@ -147,7 +147,7 @@ export function canOverworldSteer(ctx: OverlayGateContext): boolean {
     ctx.state.arcade === null &&
     !ctx.state.journalOpen &&
     ctx.state.transition === null &&
-    ctx.state.finale === null &&
+    ctx.state.finale !== "credits" &&
     ctx.state.cutscene === undefined
   );
 }

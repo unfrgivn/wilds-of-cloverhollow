@@ -113,7 +113,7 @@ export function createNavPathFollower(world: World): NavPathFollower {
       state.dialogue !== null ||
       state.battle !== null ||
       state.arcade !== null ||
-      state.finale !== null
+      state.finale === "credits"
     ) {
       clear();
       return { x: 0, y: 0 };

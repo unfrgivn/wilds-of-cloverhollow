@@ -21422,14 +21422,21 @@ Follow-up pass, after review of the sheets:
 ## Milestone 701: Five More Minutes **Status:** ✅ Completed (2027-01-01)
 - From the owner's first play on a phone: the Ancient Tree hardly did anything, and then Fae woke
   up dressed and standing in the middle of her room.
-- The tree was meant to burn brighter while it calls Fae awake (Milestone 695). That was held back
-  during a cutscene, and the whole ending is one, so it never ran. It ran for the owl's line instead.
-  It now runs when the camera is on the tree.
+- The tree was meant to burn brighter while it calls Fae awake (Milestone 695). It waited for
+  `cutscene` to be null, but with no cutscene it is undefined, so it never ran. It now runs when the
+  camera is on the tree.
 - It is also a bigger moment: the blossom swells, a gold light with slow rays opens behind it, and
   knitted flowers fly out and circle everybody on their way down.
 - Mom now finds Fae in bed in her pyjamas, eyes shut, with Maddie asleep on the quilt. Fae sits up
   on "...Mom?" and hops out when Mom is done. She is dressed once she leaves the room.
 - A new `bedside` spawn puts Fae next to her bed for that morning, so she no longer hides Mom.
 - Her journal floated 10 cm over the mattress. It now lies on it.
-- Assumptions: a save loaded in the bedroom that morning finds her dressed.
 - Evidence: `waking-up.test.ts`, `finale-motion.test.ts`, `finale.spec.ts`, `art/review/waking-*.jpg`.
+
+## Milestone 702: Up and About **Status:** ✅ Completed (2027-01-01)
+- From the owner's phone: after Fae hopped out of bed nothing worked. Touch play and tap-to-walk
+  were shut off during any `finale`, and the playable morning is one, so the stick, the jump and the
+  action button never came back. Keys still worked, and every test of the morning used keys.
+- `canOverworldSteer`, `isOverworldClear` and the walk path now stop only for the credits.
+- Evidence: `touch-play.spec.ts` plays from Milo's last talk to the credits with fingers only, in
+  Chromium and WebKit; `input-accessibility.test.ts`.

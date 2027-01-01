@@ -649,6 +649,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const battleCtx = makeOverlayContext({ state: { ...base, battle } });
 
     expect(canOverworldSteer(makeOverlayContext())).toBe(true);
+    // The morning after the dream is played like any other; only the credits take over.
+    const during = (finale: "morning" | "credits"): boolean =>
+      canOverworldSteer(makeOverlayContext({ state: { ...base, finale } }));
+    expect(during("morning")).toBe(true); expect(during("credits")).toBe(false);
     expect(canPhotoMode(makeOverlayContext())).toBe(true);
     expect(isOverworldFree(makeOverlayContext(), false)).toBe(true);
     expect(canBattleDigitPick(battleCtx, false)).toBe(true);

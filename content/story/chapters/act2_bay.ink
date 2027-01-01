@@ -141,7 +141,7 @@ A painted harbor tag says: "Free community boats - just bring the oars back tidy
     Maybe after a little more exploring! # speaker: Fae
     -> DONE
 = cruise
-Splash, splash! The pastel rowboat glides out across Bubblegum Bay's sparkling water. # speaker: Fae
+Splash, splash! The pastel rowboat glides out across Bubblegum Bay's sparkling water. # speaker: Fae # sail: bay-boats # sound: chime-blue
 {sue_joined: Sue dips her fingers into the warm waves and grins. "Best cove on the whole coast, Fae!" # speaker: Sue}
 {jordan_joined: Jordan squints out past the sunlit ripples. "Whoa, you can see the pebbles down there!" # speaker: Jordan}
 {pup_with_me: The Pond Pup leans over the bow with flapping ears, barking at every glittery splash! # speaker: Fae|Maddie curls up on the dry bow bench, blinking lazily in the warm sea breeze. # speaker: Fae}
@@ -152,6 +152,7 @@ Splash, splash! The pastel rowboat glides out across Bubblegum Bay's sparkling w
 - else:
     Golden ripples dance below the oars while tiny silver minnows dart under the boat! # speaker: Fae
 }
+Time to turn around and row back to the pier! # speaker: Fae # travel: bay.boats
 -> DONE
 
 === island_boat ===

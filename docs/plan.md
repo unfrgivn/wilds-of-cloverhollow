@@ -21407,3 +21407,14 @@ Follow-up pass, after review of the sheets:
   covers part of the trunk. On an iPad Fae may stand at the edge while the art room opens.
 - Evidence: `balloon-layout.test.ts`, `errands.spec.ts`, `touch-play.spec.ts`,
   `art/review/phone-*.jpg`.
+
+## Milestone 700: Ways Off the Beach **Status:** ✅ Completed (2027-01-01)
+- From the owner's first play on a phone: Fae walked in the water beside the pier, the rowboat went
+  nowhere, and the beach seemed to have no way out.
+- The pier was drawn narrow, along its south rail, while Fae's walkable strip lies beside it. It is
+  now drawn on that strip, from the sand to the far end, with rails where she really stops.
+- Rowing to the cove was words only. Everybody now climbs in, rows out, looks about and comes back.
+- The Cliffside Trail took up most of the beach's foot and looked open. A fence runs there now, with
+  a gate that opens when the trail does, and Fae says the gate is shut before she says why.
+- The lasso goes to the bottle in the water. It used to catch the pier's sign.
+- Evidence: `bay-ways.spec.ts`, `passages.test.ts`, `art/review/bay-*.jpg`.

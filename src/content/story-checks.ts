@@ -78,10 +78,10 @@ export function storyTagErrors(
         area.spawns[spawnId] !== undefined;
       return known ? [] : [`unknown travel target in "${tag}"`];
     }
-    if (tag.startsWith("rope:")) {
+    if (tag.startsWith("rope:") || tag.startsWith("sail:")) {
       const id = tag.slice("rope:".length).trim();
       return Object.values(areas).some((area) => area.interactables.some((it) => it.id === id))
-        ? [] : [`unknown rope target in "${tag}"`];
+        ? [] : [`unknown target in "${tag}"`];
     }
     if (tag.startsWith("buy:"))
       return /^buy:\s*snack\s+\d+$/.test(tag) ? [] : [`invalid buy tag "${tag}"`];

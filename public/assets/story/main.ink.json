@@ -5888,7 +5888,7 @@
         null
       ],
       "bay_cliff_path": [
-        "^A sandy path climbs the cliffs, way up toward the mountains. ",
+        "^The Cliffside Trail gate is shut. It won't open until everything's calm down here on the beach. ",
         "#",
         "^speaker: Fae",
         "/#",
@@ -20613,7 +20613,13 @@
           "cruise": [
             "^Splash, splash! The pastel rowboat glides out across Bubblegum Bay's sparkling water. ",
             "#",
-            "^speaker: Fae",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^sail: bay-boats ",
+            "/#",
+            "#",
+            "^sound: chime-blue",
             "/#",
             "\n",
             "ev",
@@ -20632,7 +20638,7 @@
                   "#",
                   "^speaker: Sue",
                   {
-                    "->": ".^.^.^.9"
+                    "->": ".^.^.^.15"
                   },
                   null
                 ]
@@ -20657,7 +20663,7 @@
                   "#",
                   "^speaker: Jordan",
                   {
-                    "->": ".^.^.^.16"
+                    "->": ".^.^.^.22"
                   },
                   null
                 ]
@@ -20682,7 +20688,7 @@
                   "#",
                   "^speaker: Fae",
                   {
-                    "->": ".^.^.^.24"
+                    "->": ".^.^.^.30"
                   },
                   null
                 ]
@@ -20699,7 +20705,7 @@
                   "#",
                   "^speaker: Fae",
                   {
-                    "->": ".^.^.^.24"
+                    "->": ".^.^.^.30"
                   },
                   null
                 ]
@@ -20746,7 +20752,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.33"
+                    "->": ".^.^.^.39"
                   },
                   null
                 ]
@@ -20765,13 +20771,21 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.33"
+                    "->": ".^.^.^.39"
                   },
                   null
                 ]
               }
             ],
             "nop",
+            "\n",
+            "^Time to turn around and row back to the pier! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^travel: bay.boats",
+            "/#",
             "\n",
             "done",
             null

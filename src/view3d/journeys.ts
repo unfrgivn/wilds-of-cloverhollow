@@ -2,7 +2,7 @@ import { areaPoint, type Stage } from "../scene/stage.js";
 import { liftLine, vehicle, type Vehicle, type VehicleKind } from "../wool/vehicles.js";
 import type { Area, Direction, Point, State } from "../core";
 import type { BranchSwing, SwingSpot } from "../motion/branch-swing";
-import { arriving, boarded, FAR, hopAboard, pulledAway } from "../motion/journey";
+import { arriving, boarded, FAR, hopAboard, pulledAway, rowedOut } from "../motion/journey";
 
 /** A place to step on or off something. `leave` heads off from `at`, which is in area pixels. */
 type Berth = {
@@ -55,7 +55,11 @@ type Docked = {
   yaw: number; facing: Direction; off: number;
 };
 /** `hold` runs from 1 to 0 once somebody walks off before the ride is in. */
-type Trip = { dock: Docked; way: "out" | "in"; t: number; hold: number; from: Point };
+type Trip = {
+  dock: Docked; way: "out" | "in"; t: number; hold: number; from: Point;
+  /** Only out to look at the water, and then back again. */
+  outing?: true;
+};
 export type JourneyFrame = {
   state: State; seconds: number; dt: number; reducedMotion: boolean;
   /** The first picture of a visit, when everything is found where it belongs. */
@@ -95,7 +99,13 @@ export function createJourneys(
 
   /** Somebody has just said they are off, or has just come in. */
   const begin = ({ dialogue, transition, player }: State): void => {
-    const bound = dialogue?.travel;
+    const bound = dialogue?.travel; const sail = dialogue?.sail;
+    if (sail !== undefined && trip === null) {
+      const dock = docks.find(({ berth }) => berth.mark === sail);
+      if (dock !== undefined) {
+        trip = { dock, way: "out", t: 0, hold: 1, from: player, outing: true };
+      }
+    }
     if (bound !== undefined && trip === null) {
       const dock = docks.find(({ berth }) => berth.bound.includes(bound.area));
       if (dock !== undefined) trip = { dock, way: "out", t: 0, hold: 1, from: player };
@@ -114,7 +124,9 @@ export function createJourneys(
     if (now.way === "out") {
       // It waits for everybody, and everybody waits for it.
       if (dock.off > 0.4 && now.t < boarded(count)) now.t = 0;
-      dock.off = now.t < boarded(count) ? come(dock.off, dt) : pulledAway(now.t - boarded(count));
+      const gone = now.t - boarded(count);
+      const away = now.outing === true ? rowedOut : pulledAway;
+      dock.off = gone < 0 ? come(dock.off, dt) : away(gone);
       return now.t;
     }
     const { off, ashore, done } = arriving(now.t, count); dock.off = off;
@@ -147,12 +159,14 @@ export function createJourneys(
   return {
     info: () => docks.filter(({ ride }) => ride.group.visible)
       .map(({ berth, off }) => ({ kind: berth.kind, off })),
-    watching: () => trip === null ? null : trip.way === "out" ? trip.dock.berth.at : aboard,
+    watching: () => trip === null ? null : trip.way === "out" && trip.outing !== true
+      ? trip.dock.berth.at : aboard,
     update: ({ state, seconds, dt, reducedMotion, fresh }) => {
       if (fresh) for (const dock of docks) dock.off = dock.berth.called === true ? AWAY : 0;
       if (reducedMotion) trip = null; else begin(state);
-      if (trip?.way === "out" && state.dialogue?.travel === undefined &&
-        state.transition === null) trip = null;
+      if (trip?.way === "out" && state.transition === null &&
+        (trip.outing === true ? state.dialogue === null
+          : state.dialogue?.travel === undefined)) trip = null;
       const now = trip; let carried: BranchSwing | null = null;
       for (const dock of docks) {
         const { berth, ride, base } = dock; const was = dock.off; let clock: number | null = null;

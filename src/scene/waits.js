@@ -12,9 +12,9 @@ export function waits(parent, when, x, y, z, ry, long, show) {
 }
 
 // A door leaf hung at (x, z), reaching to the right of there. It swings out towards the
-// reader, a little too far, and settles.
-export function hungDoor(parent, when, x, z) {
+// reader, a little too far, and settles. `turn` is how far, and negative goes the other way.
+export function hungDoor(parent, when, x, z, turn = 2.45) {
   return waits(parent, when, x, 0, z, 0, 1.3, (door, u) => {
-    const eased = u * u * (3 - 2 * u); door.rotation.y = -2.45 * eased - .25 * Math.sin(u * Math.PI) * u;
+    const eased = u * u * (3 - 2 * u); door.rotation.y = -turn * eased - .25 * Math.sign(turn) * Math.sin(u * Math.PI) * u;
   });
 }

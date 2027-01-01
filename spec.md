@@ -5306,6 +5306,9 @@ trunks keep its two exits.
   the area's stepping stones one by one (`HOP_TICKS`, 84), with no fade.
 - A line may carry `# errand: <interactable>`: an animal friend is drawn fetching something from
   it (`src/view3d/errands.ts`). It changes nothing in the state but `dialogue.errand`.
+- A line may carry `# sail: <interactable>`: everybody climbs aboard the ride moored there and is
+  taken a little way out (`src/view3d/journeys.ts`). They stay out until a later line's `travel:`
+  brings them in. It changes nothing in the state but `dialogue.sail`.
 - A line may carry `# look: <x>, <y>` (area pixels): while it is up the 3D camera
   turns to that spot and the dialogue card keeps to a corner. (The older
   `# cam:` and `# zoom:` tags are not read by the 3D view.)

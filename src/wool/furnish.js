@@ -1,5 +1,6 @@
-import {Vector3} from 'three';
-import {ball, blend, leaf, pillow, spin, yarn} from './knit.js';
+import {Matrix4, Vector3} from 'three';
+import {Batch, ball, blend, leaf, pillow, spin, yarn} from './knit.js';
+import {hangLeaf} from './leaf.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, curtain, windowPane} from './sets.js';
 import {letters, lettersWide, setType} from './lettering.js';
@@ -14,6 +15,8 @@ const FLUFF = {...FUZZ, hair: 900, len: .046, wide: .0046};
 // are nearly flat, so they are cut coarsely. Thin yarn is spun as one strand, and
 // thick yarn carries the most fuzz: a smooth rope reads as plastic.
 export const cushion = (b, w, h, d, at, color, more = {}) => b.add(pillow(w, h, d, Math.min(w, h, d, .3) * .42, .012, 1.1), {color, kind: 'knit', uv: .8, at, ...NAP, ...more});
+/** Ridges of knitted rib, sewn into a body's colour. */
+export const rib = color => x => Math.floor((x + 9) / .085) % 2 ? color : blend(color, 0x3a2a44, .14);
 export function cord(b, points, r, color, {ply = r < .03 ? 0 : r < .06 ? 2 : 3, around = !ply ? 6 : ply < 3 ? 11 : 16, step = r * (ply ? 1.4 : 3), hair = r < .06 ? 500 : 800, ...more} = {}) {
   b.add(yarn(points, r, {ply, around, step, ...more}), {color, kind: 'yarn', hair, len: r < .06 ? .036 : .055, wide: .0046});
 }
@@ -93,6 +96,27 @@ export function doorMat(b, {w, color = CORAL}) {
 /** The rope that finishes a wall which stops in the open. */
 export function cornerPost(b, h, color) {
   cord(b, [[0, 0, 0], [.02, h / 2, 0], [0, h, 0]], .11, color, {ply: 3, twist: .9, step: .2});
+}
+
+/**
+ * The frames, mats, leaves and wall joins of a room built with `casing: false`.
+ * `mats` colours each way's mat, and `put` stands a piece in one of the room's batches.
+ */
+export function sewOpenings(scene, room, mats, put) {
+  const color = room.theme.wainscot;
+  for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
+  for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
+    const span = hi - lo, c = (lo + hi) / 2, mid = along(c, -.02);
+    put(mid.x, 0, mid.z, ry, b => { doorFrame(b, {w: span, h: doorH}); doorMat(b, {w: span * .76, color: mats[id]}); });
+    // Doors to the street stand open beyond the wall, where only their edges show.
+    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : Math.PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], color)); }
+    // A shut leaf swings as Fae walks through, so it is its own mesh on a hinge at its left edge.
+    if (leafed) {
+      const p = along(c, .03), wide = span - .2, own = new Batch();
+      doorLeaf(own, {w: wide, h: doorH - .06, color});
+      own.mesh(hangLeaf(scene, new Matrix4().makeRotationY(ry).setPosition(p.x - Math.cos(ry) * wide / 2, .03, p.z + Math.sin(ry) * wide / 2)), {cast: false});
+    }
+  }
 }
 
 // ---------- seats and shelves ----------

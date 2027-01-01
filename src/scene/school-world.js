@@ -7,10 +7,9 @@ import * as T from 'three';
 import {pouf} from './treats.js';
 import {caseArt, ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
-import {hangLeaf} from '../wool/leaf.js';
 import {Batch, reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
-import {boardStand, cornerPost, cushion, doorFrame, doorLeaf, doorMat, note, noticeBoard, pottedPlant as knittedPlant, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
+import {boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
 import {letters} from '../wool/lettering.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -1021,24 +1020,6 @@ function wallShelf(scene, edge, t, y, w, o = {}) {
 // Sewn by hand: the walls, floor and rugs come knitted from the room, and
 // everything standing on or hung from them is in wool/furnish.js and hallway.js.
 const DOORWAYS = {'front-doors': CORAL, 'classroom-door': GOLD, 'east-hall': TEAL};
-// The door frames, mats, leaves and wall joins of a room built with `casing: false`.
-// `mats` colours each way's mat, and `put` stands a piece in one of the room's batches.
-function sewOpenings(scene, room, mats, put) {
-  const color = room.theme.wainscot;
-  for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
-  for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
-    const span = hi - lo, c = (lo + hi) / 2, mid = along(c, -.02);
-    put(mid.x, 0, mid.z, ry, b => { doorFrame(b, {w: span, h: doorH}); doorMat(b, {w: span * .76, color: mats[id]}); });
-    // The front doors stand open beyond the wall, where only their edges show.
-    for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], color)); }
-    // A shut leaf swings as Fae walks through, so it is its own mesh on a hinge at its left edge.
-    if (leafed) {
-      const p = along(c, .03), wide = span - .2, own = new Batch();
-      doorLeaf(own, {w: wide, h: doorH - .06, color});
-      own.mesh(hangLeaf(scene, new T.Matrix4().makeRotationY(ry).setPosition(p.x - Math.cos(ry) * wide / 2, .03, p.z + Math.sin(ry) * wide / 2)), {cast: false});
-    }
-  }
-}
 function buildSchool(scene, area, ctx) {
   const {doors, props, bounds, room} = ctx;
   const e0 = edgeAt(ctx.edges, -22.11, 0.61);   // low north-west wall: front doors + hall board

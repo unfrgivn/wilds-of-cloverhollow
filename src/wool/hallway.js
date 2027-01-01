@@ -1,7 +1,7 @@
 import {ball, blend, pillow} from './knit.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, icon} from './sets.js';
-import {NAP, button, cord, cushion, edging, lamp, leg, note, pottedPlant, stool} from './furnish.js';
+import {NAP, button, cord, cushion, edging, lamp, leg, note, pottedPlant, rib, stool} from './furnish.js';
 import {letters} from './lettering.js';
 
 // The school hallway's own pieces: the trophy cabinet, the lockers and the
@@ -53,8 +53,6 @@ export function trophyCabinet(b, {width, depth}) {
   }
 }
 
-// Ridges of knitted rib, sewn into a body's colour.
-const rib = color => x => Math.floor((x + 9) / .085) % 2 ? color : blend(color, 0x3a2a44, .14);
 const DOORS = [0x7fb6d8, 0x86c9a6, 0x9fa9dc, 0xf0c872, 0xe39a86, 0x7fb6d8];
 /** Six lockers, one left open, with whatever ends up on top of them. */
 export function lockerBank(b, {width, depth}) {

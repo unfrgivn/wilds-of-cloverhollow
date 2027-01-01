@@ -5,8 +5,12 @@ import {waits} from './waits.js';
 import * as T from 'three';
 import {part, stand} from './clay.js';
 import {bouquet, gelatoPan, sundae, windowSeat} from './treats.js';
-import {arcadeArt, caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
+import {caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
 import {mark} from './marks.js';
+import {Batch, reseed} from '../wool/knit.js';
+import {CORAL} from '../wool/sets.js';
+import {cushion, sewOpenings, signBoard} from '../wool/furnish.js';
+import {bulbCord, cabinet, clawMachine, gumballMachine, pictureFrame, skeeBall, ticketCounter, tokenMachine, valance} from '../wool/arcade.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -1257,50 +1261,37 @@ function marqueePlane(scene, f, label, bg, ink, w, h, lx, y, lz) {
   m.position.set(f.x(lx, lz), y, f.z(lx, lz)); m.rotation.y = f.ry; scene.add(m); return m;
 }
 
-function plushToy(scene, f, lx, y, lz, color, s = 1) {
-  f.ball(color, lx, y + .13 * s, lz, .14 * s, .13 * s, .13 * s);
-  for (const sx of [-1, 1]) f.ball(color, lx + sx * .1 * s, y + .24 * s, lz, .055 * s, .06 * s, .05 * s, false);
-  f.ball(0xfff3dc, lx, y + .12 * s, lz + .11 * s, .075 * s, .06 * s, .045 * s, false);
-  for (const sx of [-1, 1]) f.ball(0x33283a, lx + sx * .043 * s, y + .15 * s, lz + .135 * s, .018 * s, .018 * s, .014 * s, false);
-  f.ball(0x4a3340, lx, y + .115 * s, lz + .15 * s, .022 * s, .018 * s, .014 * s, false);
-}
-
 function wallBunting(scene, wall, from, to, y = 3.0, colors = [0xff9db0, 0xfff3c9, 0xffd164, 0x9fd0cf], inset = .16, sag = .2) {
   strung(scene, wall, from, to, y, colors, inset, sag, false);
 }
 
-// Each machine is its own height, with air either side of it.
-function arcadeCabinet(scene, cx, cz, ry, W, D, spec, label) {
-  const {body, light, accent, variant = 0} = spec, f = makeFrame(scene, cx, cz, ry), front = D / 2, w = W * .9, h = 2.2 + [.1, .34, 0, .26, .14][variant];
-  f.shadow(0, 0, W * 1.1, D * 1.7, .029);
-  f.soft(body, 0, h / 2, 0, w + .1, h, D, .16); f.soft(new T.Color(body).multiplyScalar(.7).getHex(), 0, .08, .02, w + .04, .16, D, .05);
-  const face = arcadeArt(w, h - .14, {body, light, accent, variant}, label); face.position.set(f.x(0, front + .025), .07, f.z(0, front + .025)); face.rotation.y = ry; scene.add(face);
-  if (spec.tag) mark(scene, spec.tag, f.x(0, front), Math.min(2.7, h + .12), f.z(0, front));
-  // The control shelf stands proud of the drawing.
-  const y = h - 1.52; f.soft(accent, 0, y, front + .1, w + .04, .15, .4, .07, .14);
-  f.rod(0x57466f, -w * .24, y + .17, front + .12, .026, .2, .03, true, {rz: -.12}); f.ball(0xe8586c, -w * .24 - .02, y + .3, front + .12, .075, .075, .075);
-  for (let i = 0; i < 3; i++) f.ball([light, 0xf2707e, 0x8fd8cc][i], w * (.04 + i * .14), y + .085, front + .15, .06, .035, .06, false);
-  return f;
-}
-
+// Sewn by hand in wool/arcade.js. The pictures and signs hang where they always did.
+const STRINGS = [0xff7ad9, 0x7ce7ff, 0xffd166, 0xb39dff];
 function arcadeRoom(ctx) {
   const {scene, area, room, walls, anim} = ctx;
   const lamps = [];
+  reseed(529);
+  // One stitched mesh to each stretch of the room, so what is out of view is not drawn.
+  const west = new Batch(), middle = new Batch(), east = new Batch();
+  const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < -.5 ? middle : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
+  const onWall = (wall, offset, inset, y, sew) => { const p = wallSpot(wall, offset, inset, 0); put(p.x, y, p.z, wall.ry, sew); };
 
   // Rugs anchored in the walking floor: a wide retro arcade carpet runner and
   // a smaller lane mat in the southern bay.
   patternedRug(scene, -12.2, -1.35, 6.8, 2.2, -.06, 'retro', 0x241d3e, 0xf6bd63);
   patternedRug(scene, -4.2, 0.75, 4.0, 1.3, .16, 'retro', 0x241d3e, 0x6fc3d7);
 
+  sewOpenings(scene, room, {door: CORAL}, put);
   // Entry mat inside the real doorway, kept clear of the floor rim.
   const door = room.triggers[0];
   if (door) {
     const p = projectWall(ctx, door.cx, door.cz);
     const mat = wallSpot(p.wall, p.offset, 1.22);
-    const f = makeFrame(scene, mat.x, mat.z, p.wall.ry);
-    f.soft(0xf6bd63, 0, .03, 0, 2.1, .034, .86, .1, 0, false);
-    f.soft(0x3d3566, 0, .05, 0, 1.88, .022, .66, .08, 0, false);
-    f.soft(0xe482a8, 0, .066, 0, 1.05, .014, .17, .05, 0, false);
+    put(mat.x, 0, mat.z, p.wall.ry, b => {
+      cushion(b, 2.1, .05, .86, [0, .03, 0], 0xf6bd63);
+      cushion(b, 1.8, .05, .62, [0, .05, 0], 0x3d3566);
+      cushion(b, 1.05, .04, .17, [0, .08, 0], 0xe482a8);
+    });
   }
 
   // Five arcade cabinets, each fitted to its authored footprint and wall.
@@ -1317,243 +1308,95 @@ function arcadeRoom(ctx) {
   for (const [wall, row] of rows) {
     row.sort((p, q) => p.m.offset - q.m.offset);
     const lo = Math.max(-wall.len / 2 + .15, row[0].m.offset - row[0].m.width / 2), hi = Math.min(wall.len / 2 - .15, row.at(-1).m.offset + row.at(-1).m.width / 2), each = (hi - lo) / row.length, W = Math.min(1.9, each * .98);
-    row.forEach(({spec, label}, i) => { const c = wallSpot(wall, lo + each * (i + .5), .5, W / 2); arcadeCabinet(scene, c.x, c.z, wall.ry, W, .8, spec, label); });
+    row.forEach(({spec, label}, i) => {
+      const c = wallSpot(wall, lo + each * (i + .5), .5, W / 2), f = makeFrame(scene, c.x, c.z, wall.ry), D = .8, h = 2.2 + [.1, .34, 0, .26, .14][spec.variant];
+      f.shadow(0, 0, W * 1.1, D * 1.7, .029);
+      put(c.x, 0, c.z, wall.ry, b => cabinet(b, {w: W * .9, h, d: D, label, ...spec}));
+      if (spec.tag) mark(scene, spec.tag, f.x(0, D / 2), Math.min(2.7, h + .12), f.z(0, D / 2));
+    });
   }
 
   // Token machine tucked into the wall gap between the door and the cabinets.
   {
     const tp = projectWall(ctx, -17.9, -4.4);
     const spot = wallSpot(tp.wall, tp.offset, .06 + .2);
-    const f = makeFrame(scene, spot.x, spot.z, tp.wall.ry);
-    f.shadow(0, 0, .8, .7, .028);
-    f.soft(0x2c2744, 0, .07, 0, .5, .14, .4, .04);
-    f.soft(0xe8b24c, 0, .64, 0, .52, 1.02, .4, .08);
-    f.soft(0x2a2540, 0, 1.2, .03, .56, .16, .42, .06);
-    f.glowBox(0xffe08a, 0, 1.2, .24, .4, .1, .02);
-    marqueePlane(scene, f, 'TOKENS', 0x2c2744, 0xffe08a, .42, .14, 0, 1.2, .262);
-    f.soft(0x3a3358, 0, .66, .215, .28, .26, .04, .03, 0, false);
-    f.glowBox(0xff7ad9, 0, .72, .24, .13, .035, .02);
-    f.soft(0x9aa5ae, .1, .52, .24, .06, .1, .04, .025);
+    makeFrame(scene, spot.x, spot.z, tp.wall.ry).shadow(0, 0, .8, .7, .028);
+    put(spot.x, 0, spot.z, tp.wall.ry, tokenMachine);
   }
 
-  // Ticket counter along the north-east wall, with a striped valance, prize
-  // crate, register, ticket rolls and warm pendant lamps.
+  // Ticket counter along the north-east wall, with a striped awning, prize
+  // crate, till, ticket rolls and warm pendant lamps.
   const tr = propRect(area, 'ticket-counter');
   if (tr) {
     const m = wallFit(ctx, tr, 1.15);
     const W = Math.min(4.9, m.width * .93), D = m.depth;
     const f = makeFrame(scene, m.cx, m.cz, m.ry);
-    const front = D / 2, topY = 1.19;
     f.shadow(0, 0, W * 1.06, D * 1.5, .03);
     mark(scene, 'ticket-counter', f.x(0, 0), 1.85, f.z(0, 0));
-    f.soft(0x5e3330, 0, .08, 0, W + .04, .16, D + .02, .05, 0, false);
-    f.soft(0xb85c4a, 0, .58, 0, W, 1.0, D, .08);
-    f.soft(0x8c4a40, 0, .2, front - .02, W, .12, .06, .03, 0, false);
-    const panels = Math.max(3, Math.round(W / 1.05));
-    for (let i = 0; i < panels; i++) {
-      const lx = -W / 2 + (i + .5) * W / panels;
-      f.soft(i % 2 ? 0xffe9c9 : 0xf6c96a, lx, .66, front + .02, W / panels - .2, .72, .05, .05, 0, false);
-      f.soft(0x8c4a40, lx, .955, front + .052, W / panels - .36, .055, .03, .02, 0, false);
-      f.soft(0x8c4a40, lx, .365, front + .052, W / panels - .36, .055, .03, .02, 0, false);
-    }
-    f.tex(woodMat('birch'), 0, 1.13, 0, W + .14, .13, D + .12, .06);
-    f.soft(0x8c4a40, 0, 1.065, front + .04, W + .1, .07, .06, .03, 0, false);
-    // Brass foot rail on curved brackets.
-    f.rod(0xd9a441, 0, .24, front + .16, .032, W - .5, .032, true, {rz: Math.PI / 2});
-    for (const sx of [-1, 1]) f.rod(0xd9a441, sx * (W / 2 - .3), .24, front + .08, .025, .17, .025, false, {rx: Math.PI / 2});
-    // Cash register
-    const rx = W / 2 - 1.0;
-    f.soft(0x4b4966, rx, topY + .25, 0, .66, .48, .5, .06);
-    f.soft(0x2f2d45, rx, topY + .52, -.04, .56, .12, .42, .035);
-    f.soft(0x3c3854, rx, topY + .35, .22, .58, .18, .12, .03, -.3);
-    f.glowPlane(0x8fe7f2, rx, topY + .43, .285, .34, .12);
-    for (let i = 0; i < 6; i++) f.ball(i % 2 ? 0xf6c96a : 0xf6a8c0, rx - .2 + (i % 3) * .13, topY + .27, .26 + Math.floor(i / 3) * .07, .04, .035, .04, false);
-    f.soft(0x2a273c, rx, topY + .06, .27, .56, .1, .03, .02, 0, false);
-    // Ticket rolls in a little wooden tray.
-    f.soft(0x7a4b3a, -W / 2 + 1.15, topY + .04, .08, 1.3, .08, .56, .04);
-    for (let i = 0; i < 4; i++) {
-      const lx = -W / 2 + .74 + i * .27;
-      f.lathe(0xfff0dc, [[0, 0], [.1, 0], [.11, .03], [.11, .2], [.1, .23], [0, .23]], lx, topY + .08, .12, 12);
-      f.lathe(i % 2 ? 0xf6a8c0 : 0xf6c96a, [[0, 0], [.112, 0], [.112, .06], [0, .06]], lx, topY + .17, .12, 12, false);
-    }
-    // Prize crate with plush toys
-    f.soft(0x9c6b48, .06, topY + .17, -.06, 1.7, .34, .56, .06);
-    f.soft(0x7c5238, .06, topY + .32, -.06, 1.76, .06, .62, .03, 0, false);
-    const plushCols = [0xf6bd63, 0x6fc3d7, 0xe482a8, 0xf6a8c0, 0x9d8ad8, 0x8ecb7a];
-    for (let i = 0; i < 6; i++) {
-      plushToy(scene, f, -.56 + i * .25, topY + .36 + (i % 2) * .02, -.06 + (i % 2) * .1, plushCols[i], .92);
-    }
-    // Valance on the wall behind the counter.
-    const vp = wallSpot(m.wall, m.offset, .07);
-    const vf = makeFrame(scene, vp.x, vp.z, m.wall.ry);
-    const stripes = Math.max(5, Math.round(W / .5));
-    for (let i = 0; i < stripes; i++) {
-      const lx = -W / 2 + (i + .5) * W / stripes;
-      vf.soft(i % 2 ? 0xf6c96a : 0xe88973, lx, 2.44, .05, W / stripes, .28, .07, .03, 0, false);
-      vf.ball(0xfff0dc, lx, 2.28, .09, .13, .11, .05, false);
-    }
-    addWallSign(scene, m.wall, m.offset, 'TICKETS', {y: 3.02, w: 2.1, h: .52, bg: '#e9b24c', ink: '#4a2e2a', paper: '#fff3d2', frame: 0x8c4a40});
+    put(m.cx, 0, m.cz, m.ry, b => ticketCounter(b, {w: W, d: D}));
+    onWall(m.wall, m.offset, .07, 0, b => valance(b, W));
+    onWall(m.wall, m.offset, .14, 3.04, b => signBoard(b, 'TICKETS', {size: .28, h: .48, least: 2.1, trim: 0x8c4a40, cloth: 0xfff3d2, ink: 0x4a2e2a}));
     for (const lx of [-W * .26, W * .26]) {
-      lamps.push(pendantLamp(scene, f.x(lx, 0.05), f.z(lx, 0.05), {y: 2.58, shade: 0xf6c96a, metal: 0xd9a441, size: .46, light: 0xffdfa8, intensity: 6.6, distance: 7.2}));
+      lamps.push(pendantLamp(scene, f.x(lx, 0.05), f.z(lx, 0.05), {y: 2.58, light: 0xffdfa8, intensity: 6.6, distance: 7.2}));
     }
   }
 
-  // Claw machine: glass prize cabinet, toy pile, hanging three-prong claw.
+  // Claw machine: an open prize cabinet, toy pile, hanging three-prong claw.
   const cr = propRect(area, 'claw-machine');
   if (cr) {
     const m = wallFit(ctx, cr, 1.6);
     const W = Math.min(3.95, m.width * .86), D = Math.min(1.34, Math.max(.95, m.depth));
     const f = makeFrame(scene, m.cx, m.cz, m.ry);
-    const front = D / 2;
     f.shadow(0, 0, W * 1.06, D * 1.4, .031);
-    f.soft(0xfff0dc, 0, .44, 0, W, .8, D, .12);
-    f.soft(0xe86a9a, 0, .1, 0, W + .04, .18, D + .04, .06);
-    f.soft(0xffd1e2, 0, .86, 0, W * .96, .1, D * .96, .05);
-    // Front control panel and prize chute
-    f.soft(0x3b3554, W * .22, .5, front + .02, .8, .34, .06, .05, 0, false);
-    f.glowPlane(0xffd166, W * .22, .57, front + .055, .34, .08);
-    for (let i = 0; i < 2; i++) f.ball(i ? 0xf6a8c0 : 0x9fe3d0, W * .1 + i * .26, .42, front + .07, .075, .06, .07, false);
-    f.soft(0x2b2542, -W * .28, .44, front + .02, .68, .42, .06, .05, 0, false);
-    f.soft(0x171326, -W * .28, .46, front + .05, .52, .26, .04, .03, 0, false);
-    f.soft(0xfff0dc, -W * .28, .34, front + .065, .58, .06, .035, .02, 0, false);
-    // Corner posts and glass cabinet
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      f.soft(0xfff8ec, sx * (W / 2 - .12), 1.46, sz * (D / 2 - .12), .13, 1.26, .13, .04);
-      f.ball(0xffd1e2, sx * (W / 2 - .12), 2.09, sz * (D / 2 - .12), .085, .08, .085, false);
-    }
-    f.soft(0xbde3ec, 0, 1.46, -D / 2 + .13, W * .82, 1.18, .07, .05);
-    f.glowBox(0xfff0c2, 0, 2.02, 0, W * .66, .04, D * .5);
-    // Toy pile inside on the cabinet floor
-    const toys = [0xffb3c6, 0xffe08a, 0x9fe3d0, 0xb8a6ef, 0xffc58f, 0x8fd3f0, 0xf6a0b8, 0xfff0c2, 0xf6bd63, 0xe482a8];
-    for (let i = 0; i < 11; i++) {
-      const lx = -W * .3 + (i % 6) * W * .12 + (i % 2) * .05;
-      const lz = -D * .18 + Math.floor(i / 6) * D * .26 + (i % 3) * .04;
-      const r = .14 + (i % 3) * .025;
-      f.ball(toys[i % toys.length], lx, 1.02 + Math.floor(i / 6) * .08, lz, r, r * .92, r);
-      if (i % 3 === 0) {
-        f.ball(0xfff4df, lx - .04, 1.09, lz + .1, .06, .055, .055, false);
-        f.ball(0x33283a, lx - .07, 1.12, lz + .14, .018, .018, .015, false);
-        f.ball(0x33283a, lx, 1.12, lz + .14, .018, .018, .015, false);
-      }
-    }
-    // Hanging claw
-    f.rod(0x8d92a8, 0, 2.0, 0, .025, D * .9, .025, true, {rx: Math.PI / 2});
-    f.rod(0x8d92a8, .1, 1.86, .02, .022, .28, .022);
-    f.soft(0xd9b35c, .1, 1.7, .02, .16, .12, .16, .04);
-    f.rod(0xd9b35c, -.06, 1.5, .02, .026, .36, .026, true, {rz: .58});
-    f.rod(0xd9b35c, .26, 1.5, .02, .026, .36, .026, true, {rz: -.58});
-    f.rod(0xd9b35c, .1, 1.5, .14, .026, .36, .026, true, {rx: -.58});
-    // Glass panes
-    f.glass(0, 1.46, D / 2 - .05, W * .8, 1.12, .12);
-    for (const sx of [-1, 1]) glassPane(scene, f.x(sx * (W / 2 - .05), 0), 1.46, f.z(sx * (W / 2 - .05), 0), D * .78, 1.12, m.ry + Math.PI / 2, .13, 0xcdeff4);
-    // Top canopy + lit marquee sign
-    f.soft(0xffd1e2, 0, 2.22, 0, W * .99, .26, D * .96, .09);
-    f.soft(0xe86a9a, 0, 2.36, 0, W * .96, .1, D * .9, .05);
-    f.glowBox(0xffb3d6, 0, 2.16, front, W * .84, .16, .04);
-    marqueePlane(scene, f, 'CLAW', 0xe86a9a, 0xfff6ea, W * .52, .3, 0, 2.24, front + .05);
+    put(m.cx, 0, m.cz, m.ry, b => clawMachine(b, {w: W, d: D}));
     mark(scene, 'claw-machine', f.x(0, 0), 2.55, f.z(0, 0));
-    f.soft(0xfff8ec, 0, 2.09, front - .12, W * .88, .13, .2, .05);
   }
 
-  // Skee-ball ramp: three tilted lanes with target rings and a ball rack.
+  // Skee-ball ramp: three tilted lanes with target rings.
   const sr = propRect(area, 'skee-ball');
   if (sr) {
     const W = Math.min(7.7, sr.w * .95), D = Math.min(1.25, sr.d * .94);
     // Drawn forward along its own run so the score board clears the wall behind.
     const f = makeFrame(scene, sr.cx - Math.cos(sr.ry) * .4, sr.cz + Math.sin(sr.ry) * .4, sr.ry);
-    const length = W - .5, rise = .92, ang = Math.atan2(rise, length);
-    const midY = .16 + rise / 2 + .1;
     f.shadow(0, 0, W * .95, D * 1.5, .029);
-    mark(scene, 'skee-ball', f.x(0, 0), midY + .35, f.z(0, 0));
-    // Ramp, side rails, lane dividers
-    f.tex(woodMat('birch'), 0, midY, 0, length, .14, D * .84, .05, 0, true, ang);
-    for (const sz of [-1, 1]) f.soft(0x9c6b48, 0, midY + .15, sz * D * .45, length + .16, .24, .13, .055, 0, true, ang);
-    for (const sz of [-.16, .16]) f.soft(0x8a5a3c, 0, midY + .085, sz * D, length, .08, .055, .025, 0, true, ang);
-    f.soft(0x8a5a3c, -length / 2 + .1, .27, 0, .18, .3, D * .92, .05);
-    // Target board with three lane panels and glowing rings.
-    const hx = length / 2 + .06;
-    f.tex(woodMat('walnut'), hx, 1.58, 0, .16, 1.15, D * .94, .06);
-    f.soft(0x5a3f33, hx - .095, 1.78, 0, .04, .5, D * .8, .03, 0, false);
-    const ringCols = [0x6fc3d7, 0x8fd17c, 0xffd166, 0xe86a6a];
-    for (const lz of [-D * .27, 0, D * .27]) {
-      for (let i = 0; i < 3; i++) {
-        const ring = new T.Mesh(new T.TorusGeometry(.17 - i * .05, .024, 6, 18), mat(ringCols[i]));
-        ring.rotation.y = f.ry + Math.PI / 2;
-        ring.position.set(f.x(hx - .105, lz), 1.8, f.z(hx - .105, lz));
-        ring.castShadow = false; scene.add(ring);
-      }
-      f.soft(0x201820, hx - .115, 1.8, lz, .025, .12, .12, .05, 0, false);
-      // lane number plate
-      f.soft(0xfff3df, hx - .13, 2.14, lz, .03, .15, .2, .025, 0, false);
-    }
-    f.glowBox(0xffd166, hx - .09, 2.25, 0, .04, .06, D * .82);
-    f.soft(0x8a5a3c, hx, 2.22, 0, .22, .1, D * .98, .04);
-    // Balls resting at the low end and in the trough
-    for (const lz of [-D * .27, 0, D * .27]) {
-      const lowY = .16 + .14;
-      ball(scene, 0xe9d5b2, f.x(-length / 2 + .38, lz), lowY + .07, f.z(-length / 2 + .38, lz), .095, .095, .095);
-      for (const ox of [-.06, .05]) ball(scene, 0x8c6b5d, f.x(-length / 2 + .38 + ox, lz), lowY + .13, f.z(-length / 2 + .38 + ox, lz), .017, .017, .017, false);
-    }
-    // Little legs under the low end, middle and high end.
-    for (const sx of [-length / 2 + .25, 0, length / 2 - .16]) {
-      const legH = sx < 0 ? .42 : sx > 0 ? 1.06 : .72;
-      for (const sz of [-1, 1]) f.rod(0x8a5a3c, sx, legH / 2, sz * D * .38, .055, legH, .075);
-    }
-    sign(scene, 'SKEE-BALL', f.x(hx - .13, 0), 2.29, f.z(hx - .13, 0), f.ry - Math.PI / 2,
-      {w: 1.25, h: .28, bg: '#6fc3d7', ink: '#214a5c', paper: '#eaf9fc', post: false, cast: false});
+    let mid = 0;
+    put(f.cx, 0, f.cz, sr.ry, b => {
+      mid = skeeBall(b, {w: W, d: D});
+      b.within({at: [(W - .5) / 2 - .1, 2.44, 0], turn: [0, -Math.PI / 2, 0]}, () => signBoard(b, 'SKEE-BALL', {size: .16, h: .3, least: 1.2, trim: 0x4fa3b7, cloth: 0xeaf9fc, ink: 0x214a5c}));
+    });
+    mark(scene, 'skee-ball', f.x(0, 0), mid + .35, f.z(0, 0));
   }
 
   // Classic globe gumball machine by the south edge, sized to its footprint.
   const gr = propBounds(area, 'gumball-machine');
   if (gr) {
-    const x = gr.cx, z = gr.cz;
-    const f = makeFrame(scene, x, z, 0);
-    f.shadow(0, 0, .95, .8, .03);
-    // Weighted pedestal and red barrel stand
-    lathe(scene, [[0, 0], [.34, 0], [.37, .04], [.33, .1], [.22, .16], [.16, .24], [.18, .44], [.25, .54], [.27, .62]], mat(0x4a5068), x, 0, z, 20);
-    lathe(scene, [[0, 0], [.24, 0], [.28, .04], [.28, .42], [.24, .48], [0, .48]], mat(0xd64b5a), x, .58, z, 20);
-    lathe(scene, [[0, 0], [.3, 0], [.34, .04], [.33, .09], [.27, .12], [0, .12]], mat(0xf3c965), x, 1.02, z, 20);
-    // Coin mechanism + turn knob on the front
-    f.soft(0xf3c965, 0, .82, .27, .19, .17, .07, .036, 0, false);
-    f.soft(0x3a2d33, 0, .83, .308, .08, .11, .025, .015, 0, false);
-    f.ball(0xd64b5a, 0, .72, .29, .06, .065, .055, false);
-    f.soft(0x2b2540, 0, .62, .27, .16, .06, .05, .025, 0, false);
-    f.soft(0xfff0dc, 0, .98, .29, .22, .1, .025, .02, 0, false);
-    // Big glass globe packed with gumballs
-    const globe = new T.Mesh(new T.SphereGeometry(.36, 22, 16), new T.MeshLambertMaterial({color: 0xd8f2fb, transparent: true, opacity: .3, depthWrite: false}));
-    globe.position.set(x, 1.42, z); globe.renderOrder = 3; scene.add(globe);
-    const gumballColors = [0xf26d7a, 0xf6c445, 0x6fc3d7, 0x8ecb7a, 0xb99fd2, 0xff9f6e, 0xf7a8c0, 0x9fe0c0];
-    for (let i = 0; i < 34; i++) {
-      const gy = 1.13 + (i % 7) * .06, ring = Math.floor((i % 21) / 7);
-      const a = i * 2.4, rr = (ring + 1) * .085;
-      ball(scene, gumballColors[i % gumballColors.length], x + Math.sin(a) * rr, gy, z + Math.cos(a) * rr * .85, .062, .06, .062, false);
-    }
-    // Rim rings, shallow lid and coin-slot cap
-    lathe(scene, [[0, 0], [.33, 0], [.36, .04], [.3, .08], [0, .08]], mat(0xf3c965), x, 1.62, z, 20);
-    lathe(scene, [[0, 0], [.3, 0], [.33, .05], [.27, .14], [.15, .2], [0, .22]], mat(0xd64b5a), x, 1.68, z, 20);
-    ball(scene, 0xf3c965, x, 1.94, z, .085, .075, .085, false);
-    // A small callout sign on a wire so the machine reads at a glance.
-    f.rod(0x9aa5ae, .3, 1.55, .1, .015, .7, .015, false);
+    makeFrame(scene, gr.cx, gr.cz, 0).shadow(0, 0, .95, .8, .03);
+    put(gr.cx, 0, gr.cz, 0, gumballMachine);
   }
 
-  // Wall dressing: marquee sign, neon posters, high-score board, lights.
+  // Wall dressing: the name, two pictures and strings of bulbs.
   const leftWall = walls.left[0], rightWall = walls.right[0];
+  const cords = (wall, from, to) => {
+    const lo = Math.max(from, -wall.len / 2 + .2), hi = Math.min(to, wall.len / 2 - .2), half = (hi - lo) / 2;
+    onWall(wall, (lo + hi) / 2, .06, 3.62, b => bulbCord(b, -half, half, 0, STRINGS));
+  };
   if (leftWall) {
-    addWallSign(scene, leftWall, 1.9, 'ARCADE', {y: 3.02, w: 2.5, h: .5, bg: '#e46a9a', ink: '#3b1f4d', paper: '#fff0f7', frame: 0x5a3f72});
-    framedArt(scene, leftWall, 4.6, 2.64, 'arcade', {w: .7, h: .84, frame: 0x5a3f72});
-    framedArt(scene, leftWall, 6.2, 2.6, 'comic', {w: .62, h: .78, frame: 0x6a4d86});
-    wallStringLights(scene, leftWall, 3.4, 7.3, 3.2, [0xff7ad9, 0x7ce7ff, 0xffd166, 0xb39dff], .16, .14);
+    onWall(leftWall, 3.1, .13, 3.02, b => signBoard(b, 'ARCADE', {size: .3, h: .5, least: 2.5, trim: 0x5a3f72, cloth: 0xfff0f7, ink: 0x3b1f4d}));
+    cords(leftWall, 3.4, 7.3);
   }
   if (rightWall) {
-    addBoardAt(scene, ctx, 1.1, -5.6, -1.3, 'High Scores', {y: 2.34, w: 2.2, h: .92, accent: 0x7d5fae});
-    framedArt(scene, rightWall, 5.3, 2.4, 'arcade', {w: .66, h: .82, frame: 0x5a3f72});
-    framedArt(scene, rightWall, -6.1, 2.42, 'comic', {w: .62, h: .78, frame: 0x6a4d86});
-    wallStringLights(scene, rightWall, -5.4, 7.1, 3.2, [0xff7ad9, 0x7ce7ff, 0xffd166, 0xb39dff], .16, .14);
+    for (const [offset, y, w, h, kind, frame] of [[4.6, 2.4, .66, .82, 'arcade', 0x5a3f72], [-6.3, 2.42, .62, .78, 'comic', 0x6a4d86]]) {
+      onWall(rightWall, offset, .07, y, b => pictureFrame(b, w, h, frame));
+      const p = wallSpot(rightWall, offset, .14, 0), art = new T.Mesh(new T.PlaneGeometry(w, h), artMat(kind));
+      art.position.set(p.x, y, p.z); art.rotation.y = rightWall.ry; scene.add(art);
+    }
+    cords(rightWall, -5.4, 7.1);
   }
+  for (const b of [west, middle, east]) b.mesh(scene);
   // Ceiling glow over the cabinet row, claw corner and skee lanes.
-  lamps.push(pendantLamp(scene, -13.6, -4.25, {y: 2.66, shade: 0x9d8ad8, metal: 0x5a3f72, size: .48, light: 0xd9c8ff, intensity: 5.8, distance: 7.4}));
-  lamps.push(pendantLamp(scene, 1.5, -4.1, {y: 2.7, shade: 0xffd1e2, metal: 0x5a3f72, size: .44, light: 0xffc4dd, intensity: 5.2, distance: 6.6}));
-  if (sr) lamps.push(pendantLamp(scene, sr.cx - .4, sr.cz - .9, {y: 2.68, shade: 0x6fc3d7, metal: 0x5a3f72, size: .46, light: 0xa8ecff, intensity: 5.4, distance: 6.8}));
+  lamps.push(pendantLamp(scene, -13.6, -4.25, {y: 2.66, light: 0xd9c8ff, intensity: 5.8, distance: 7.4}));
+  lamps.push(pendantLamp(scene, 1.5, -4.1, {y: 2.7, light: 0xffc4dd, intensity: 5.2, distance: 6.6}));
+  if (sr) lamps.push(pendantLamp(scene, sr.cx - .4, sr.cz - .9, {y: 2.68, light: 0xa8ecff, intensity: 5.4, distance: 6.8}));
   // A soft warm key from the aisle keeps the carpet and characters readable.
   lamps.push(pointLight(scene, 0xffd9b0, -8.0, 2.5, -2.2, 4.2, 8));
   const baseIntensity = lamps.map(l => l.intensity);
@@ -3966,7 +3809,8 @@ export function townIndoorWorld(scene, _kit, area, areaId) {
   if (!build) throw new Error(`No town interior builder for "${id}"`);
   const base = themeFor(THEME_SOURCE[id] ?? id);
   const theme = {...base, ...(THEME_TWEAKS[id] ?? {})};
-  const room = buildRoom(scene, area, {theme});
+  // The arcade sews its own door frames.
+  const room = buildRoom(scene, area, {theme, casing: id !== 'arcade'});
   const ambient = AMBIENT[id] ?? {color: 0xffe7c8, intensity: 8, distance: 24};
   pointLight(scene, ambient.color, room.bounds.cx, 5.3, room.bounds.cz - .5, ambient.intensity, ambient.distance);
   const ctx = {

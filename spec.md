@@ -188,7 +188,9 @@ frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
 `src/wool/hallway.js`), with words embroidered in yarn. Every way out in the game
 that is named is named the same way (`src/wool/lettering.js`, `src/wool/exits.js`):
 capitals, on two lines where the name is long. Meadow Park's tree house, fences,
-planters, picnic, errand board and sign are sewn by hand too (`src/wool/park.js`).
+planters, picnic, errand board and sign are sewn by hand too (`src/wool/park.js`),
+as are the Arcade's cabinets, prize counter, claw machine, skee-ball, gumball
+machine, signs, lights and door (`src/wool/arcade.js`).
 Townsfolk, human critters, Fae and Maddie are dolls (`src/wool/cast.js`,
 `src/wool/dolls.js`). A critter under the spell gets spinning yarn eyes and drifting
 pompoms, and every species keeps its own model with no fallback. Everyone named in

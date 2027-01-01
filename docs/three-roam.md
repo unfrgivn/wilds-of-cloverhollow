@@ -26,6 +26,7 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 | Hand-knit sets and props | `src/wool/sets.js` (bedroom, kitchen, plaza, meadow), `src/wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
 | Hand-knit furniture for any room | `src/wool/furnish.js` (embroidered signs, door frames, stool, potted plant, notice board, shelf, clock, lamp, window) |
 | Embroidered words, and the names at every way out | `src/wool/lettering.js`, `src/wool/exits.js` |
+| Meadow Park's tree house, fences, planters and picnic | `src/wool/park.js`, laid out by `parkWorld` in `src/scene/nature-world.js` |
 | The school hallway's furniture | `src/wool/hallway.js` (trophy cabinet, lockers, megaphone), laid out by `buildSchool` in `src/scene/school-world.js` |
 | Felted areas | `src/scene/scene-kit.js`, `src/scene/school-world.js`, `src/scene/town-indoor.js`, `src/scene/nature-world.js`, `src/scene/mill-world.js`, `src/view3d/wild-*.ts` |
 | Turning older models into wool | `src/wool/fleece.js`, and the Lambert and Basic patch in `src/wool/felt.js` |

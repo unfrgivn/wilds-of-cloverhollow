@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Batch, ball, blend, leaf, pillow, reseed, spin, yarn} from './knit.js';
 import {FUZZ, SHORT, ringPoints} from './dolls.js';
+import {boardStand, note, noticeBoard} from './furnish.js';
 
 // Small things people ask Fae to look at that no area's scenery includes. Each
 // `make` sews its thing round the origin, facing the camera, and returns how
@@ -16,6 +17,14 @@ function board(cloth, trim, notes) {
     notes.forEach((color, i) => { const x = (i - (notes.length - 1) / 2) * .46; b.add(pillow(.36, .44, .04, .02), {color, at: [x, 1.25 + (i % 2 ? .06 : -.05), .1], turn: [0, 0, i % 2 ? .1 : -.08]}); b.add(ball(.045), {color: CORAL, at: [x, 1.42 + (i % 2 ? .06 : -.05), .14]}); });
     return 2.15;
   };
+}
+// The park's errand board: a roofed stand with two stitched notes pinned up.
+function errands(b) {
+  boardStand(b, {w: 1.56, h: 1.5});
+  noticeBoard(b, {w: 1.34, h: .74, y: 1.08});
+  note(b, 'words', {at: [-.3, 1.08, .19], w: .46, h: .52, tilt: -.07});
+  note(b, 'heart', {at: [.3, 1.08, .19], w: .46, h: .52, tilt: .08, color: 0xfde7ea, pin: TEAL});
+  return 2.15;
 }
 function sign(cloth, arrow) {
   return b => { post(b, 0, 1.75, .09); b.add(pillow(1.5, .42, .13, .06, .02), {color: cloth, at: [.12, 1.42, .06], ...SHORT}); b.add(yarn([[-.4, 1.42, .16], [.6, 1.42, .16]], .035), {color: CREAM, kind: 'yarn'}); for (const s of [-1, 1]) b.add(yarn([[.6, 1.42, .16], [.42, 1.42 + s * .12, .16]], .035), {color: CREAM, kind: 'yarn'}); b.add(ball(.13), {color: arrow, at: [0, 1.8, 0], ...FUZZ}); return 2.05; };
@@ -58,8 +67,8 @@ const FINDS = {
   plaza: {'lullaby-plaza': {side: -1.1, make: humming}},
   park: {
     'lullaby-park': {side: -1.2, make: b => { tuft(b, 0, 0, 0x6f9a4e, 13, 1.1); for (const [x, y] of [[-.2, 1.2], [.02, 1.45], [.24, 1.15]]) { b.add(yarn([[x * .4, 0, .04], [x, y - .1, .04]], .03, {ply: 0}), {color: 0x86a552}); b.add(ball(.075, .2, .075), {color: DARK, at: [x, y, .04], ...FUZZ}); } return 1.75; }},
-    'park-errand-post': {make: board(0x8fae7c, CORAL, [CREAM, 0xf2b8b0])},
-    'spice-tin': {gone: 'spice_found', make: (b, loose) => { tuft(b, -.35, 0, 0x6f9a4e, 6, .3); tuft(b, .36, .05, 0x7fae58, 6, .28); loose.add(spin([[.2, 0], [.23, .03], [.23, .58], [.25, .6], [.24, .7], [.02, .73]], {detail: 20}), {color: CORAL, at: [0, 0, 0], ...SHORT}); loose.add(yarn(ringPoints(.24, [0, .3, 0]), .035, {closed: true}), {color: GOLD, kind: 'yarn'}); loose.add(ball(.06), {color: GOLD, at: [0, .77, 0]}); return 1; }},
+    'park-errand-post': {make: errands},
+    'spice-tin': {gone: 'spice_found', make: (b, loose) => { tuft(b, -.35, 0, 0x6f9a4e, 6, .3); tuft(b, .36, .05, 0x7fae58, 6, .28); loose.add(spin([[.2, 0], [.23, .03], [.23, .58], [.25, .6], [.24, .7], [.02, .73]], {detail: 20}), {color: CORAL, kind: 'knit', uv: .7, at: [0, 0, 0], ...FUZZ, hair: 700}); loose.add(yarn(ringPoints(.24, [0, .3, 0]), .05, {closed: true}), {color: GOLD, kind: 'yarn', ...SHORT}); loose.add(ball(.06), {color: GOLD, at: [0, .77, 0]}); return 1; }},
     'kite-ribbon-park': {gone: 'kite_tail_park', make: kite(0xe9809c)},
   },
   lane: {

@@ -47,6 +47,17 @@ export function signBoard(b, text, {trim = TEAL, ink = 0x3d2430, cloth = CREAM, 
   return {w, h: tall};
 }
 
+/** A sign on two posts, its plate's middle `y` up. */
+export function standingSign(b, text, {y = 1, post = WOOD, ...how} = {}) {
+  b.within({at: [0, y, .02]}, () => {
+    const {w, h} = signBoard(b, text, how);
+    for (const s of [-1, 1]) {
+      cord(b, [[s * (w / 2 - .2), -y, -.1], [s * (w / 2 - .2), 0, -.1], [s * (w / 2 - .2), h / 2 + .04, -.1]], .07, post, {twist: 1.8, hair: 200});
+      b.add(ball(.09, .09, .09, 10), {color: GOLD, at: [s * (w / 2 - .2), h / 2 + .13, -.1], ...FLUFF, hair: 600});
+    }
+  });
+}
+
 // ---------- doors ----------
 /** Twisted posts and a lintel round an opening `w` wide and `h` high. */
 export function doorFrame(b, {w, h, color = WOOD, trim = CREAM}) {

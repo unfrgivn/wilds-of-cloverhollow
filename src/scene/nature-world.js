@@ -21,6 +21,9 @@ import {exitPlan} from '../wool/exit-plan.js';
 import {CREEK, DECK} from '../wool/creek.js';
 import {HOLLOWS} from '../wool/gaps.js';
 import {glasshouse} from '../wool/glasshouse.js';
+import {Batch, reseed} from '../wool/knit.js';
+import {standingSign} from '../wool/furnish.js';
+import {fencePost, fenceRun, footing, fruitBasket, picnic, planter, treeHouse} from '../wool/park.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = str => { let h = 9; for (const c of String(str)) h = (h * 37 + c.charCodeAt(0)) >>> 0; return h; };
@@ -597,6 +600,14 @@ function parkWorld(scene, area) {
   const {bounds} = base;
   const model = modelFor(area);
   const seed = 4;
+  reseed(404);
+  // Sewn by hand: one batch to each stretch, so what is out of view is not drawn.
+  const west = new Batch(), middle = new Batch(), east = new Batch(), sewn = x => x < -7 ? west : x < 2 ? middle : east;
+  const planted = (x, z, w, d, n, ry = 0) => {
+    planter(sewn(x), x, z, w, d, ry);
+    const blooms = Math.max(1, Math.round(w / .55));
+    for (let i = 0; i < blooms; i++) { const off = blooms === 1 ? 0 : (i / (blooms - 1) - .5) * (w - .45); flowerPatch(scene, x + Math.cos(ry) * off, z - Math.sin(ry) * off, Math.min(.24, d * .4), 7, n + i * 2, .5); }
+  };
   groundPaint(scene, model, {
     seed, style: 'dirt',
     path: {edge: '#cfb083', fill: '#f2dcb7', center: '#fbeed4', stones: ['#e6c9a1', '#d8b78d', '#f8ead0', '#cbb08a']},
@@ -642,63 +653,12 @@ function parkWorld(scene, area) {
   const th = model.props.find(e => e.pid === 'tree-house')?.fp;
   if (th) {
     const x = th.cx, z = th.cz, front = th.maxZ;
-    const hs = .22;
-    // Big supporting trunk and roots tucked inside the footprint.
-    rod(scene, 0x88634b, x - 1.15, 1.75, z - .1, .42, 3.5, .62);
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.57 + .4;
-      rod(scene, 0x7a5842, x - 1.15 + Math.cos(a) * .45, .16, z - .1 + Math.sin(a) * .35, .18, .8, .25, true, {rz: Math.cos(a) * .85, rx: Math.sin(a) * .7});
-    }
-    // Deck, rail and ladder.
-    soft(scene, 0xb78a60, x, 1.42, front - .82, th.w + .15, .16, 1.72, .08);
-    for (let i = 0; i < 5; i++) soft(scene, 0xa17651, x - th.w / 2 + .55 + i * ((th.w - 1.1) / 4), 1.36, front + .02, .16, .78, .16, .06);
-    for (const s of [-1, 1]) {
-      soft(scene, 0xa17651, x + s * (th.w / 2 - .12), 1.95, front - .1, .11, .86, .11, .05);
-      soft(scene, 0xc79a6e, x + s * (th.w / 2 - .12), 2.34, front - .42, .09, .09, 1.05, .04);
-    }
-    const ladderX = -3.9;
-    for (const s of [-1, 1]) soft(scene, 0x9a6f4f, ladderX + s * .23, .78, front + .12, .075, 1.5, .075, .03, 0, false, .28);
-    for (let k = 0; k < 5; k++) soft(scene, 0xc89b6d, ladderX, .28 + k * .27, front - .14 + k * .16, .56, .065, .09, .03, 0, false);
-    // House body, timber trim, lit window and round attic window.
-    soft(scene, 0xf0d09c, x + .15, 2.55, front - .95, 4.1, 1.85, 1.25, .14);
-    soft(scene, 0xa57652, x + .15, 1.68, front - .95, 4.25, .16, 1.4, .07, 0, false);
-    for (const s of [-1, 0, 1]) soft(scene, 0xa57652, x + .15 + s * 1.86, 2.55, front - .95, .16, 1.85, 1.34, .05);
-    soft(scene, 0x77a8a4, x - .95, 2.62, front - .31, 1.02, .95, .1, .06, 0, false);
-    soft(scene, 0xffe5a8, x - .95, 2.62, front - .24, .76, .7, .07, .05, 0, false);
-    soft(scene, 0xa57652, x - .95, 2.62, front - .22, .07, .76, .07, .03, 0, false);
-    soft(scene, 0xa57652, x - .95, 2.62, front - .22, .76, .07, .07, .03, 0, false);
-    soft(scene, 0x8a5e4a, x + .62, 2.4, front - .3, .95, 1.6, .1, .06, 0, false);
-    soft(scene, 0xffdf9b, x + .62, 2.5, front - .235, .22, .28, .05, .04, 0, false);
-    soft(scene, 0xf6cf6f, x + .95, 2.38, front - .19, .08, .09, .05, .03, 0, false);
-    const attic = new T.Mesh(new T.CircleGeometry(1, 16), mat(0xffe5a8));
-    attic.position.set(x + .15, 3.9, front - .2); attic.scale.set(.32, .32, .06); scene.add(attic);
-    const atticRim = new T.Mesh(new T.TorusGeometry(1, .1, 6, 18), mat(0xa57652));
-    atticRim.position.copy(attic.position); atticRim.scale.set(.34, .34, 1); scene.add(atticRim);
-    flowerBox(scene, x - .95, front - .15, 1.15, .35, seed + 2);
-    // Layered clay shingle roof with scalloped eaves and chimney.
-    const shingle = [0xc26d58, 0xb45f50, 0xd17e63, 0xba6555];
-    const roofBase = 3.48, peak = 4.95, halfW = 2.62, depth = 1.85;
-    for (const side of [-1, 1]) {
-      for (let row = 0; row < 4; row++) {
-        const f = (row + .5) / 4;
-        const y = roofBase + (peak - roofBase) * f;
-        const zz = front - .95 + side * (1 - f) * depth * .62;
-        soft(scene, shingle[(row + (side > 0 ? 1 : 0)) % 4], x + .15, y, zz, halfW * 2 - f * .3, .16, .62, .07, 0, true, side * .58);
-      }
-      soft(scene, 0xa57652, x + .15, roofBase - .02, front - .95 + side * depth * .62, halfW * 2 + .18, .13, .16, .06, 0, false);
-      for (let k = -4; k <= 4; k++) ball(scene, 0xe2bd93, x + .15 + k * .6, roofBase - .08, front - .95 + side * depth * .62, .1, .09, .1, false);
-    }
-    soft(scene, 0x8a5e4a, x + 1.3, 4.72, front - 1.45, .5, 1.25, .5, .08);
-    soft(scene, 0xd9c4a5, x + 1.3, 5.38, front - 1.45, .66, .14, .66, .06, 0, false);
+    treeHouse(sewn(x), {x, z, front, w: th.w});
+    planted(x - .95, front - .15, 1.15, .35, seed + 2);
     // Leafy topiary hugging the roof; small sprigs rather than balloon masses.
     for (let i = 0; i < 11; i++) {
       const a = i * 2.4 + .3, rr = 1.55 + (i % 3) * .38;
       paintedBush(scene, x - 1.15 + Math.cos(a) * rr * .8, z - .95 + Math.sin(a) * rr * .42, .95 + (i % 3) * .22).position.y = 3.95 + (i % 4) * .3;
-    }
-    for (let i = 0; i < 5; i++) {
-      const px = x - 2.6 + i * 1.15;
-      rod(scene, 0x7a8f5e, px, 1.34, front + .05, .03, .85, .04, false, {rx: .25});
-      ball(scene, i % 2 ? 0xff9fb3 : 0xfff0c2, px, .92, front + .1, .075, .08, .075, false);
     }
     flatGlow(scene, x - .95, front + .5, 1.4, .8, 0xffde9d, .12);
   }
@@ -747,38 +707,34 @@ function parkWorld(scene, area) {
   for (const e of model.props) {
     const fp = e.fp; if (!fp) continue;
     const id = e.id;
-    if (id.includes('fence')) fenceFootprint(scene, fp, 0xf3e0b8);
+    if (id.includes('fence')) for (const poly of fp.polygons) {
+      // The near side of the footprint is the run; a post closes each end.
+      const run = poly.slice(0, Math.max(2, Math.floor(poly.length / 2))), color = 0xf3e0b8;
+      for (let i = 1; i < run.length; i++) if (Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z) > .25) fenceRun(sewn(fp.cx), run[i - 1], run[i], color);
+      for (const end of [run[0], run[run.length - 1]]) fencePost(sewn(fp.cx), end, color, .085);
+    }
     else if (id === 'bush-left' || id === 'bush-right') {
       bush(scene, fp.cx, fp.cz, Math.max(.8, Math.min(1.25, fp.w * .55)), id === 'bush-left', true);
       if (id === 'bush-left') flowerPatch(scene, fp.cx + .7, fp.cz + .5, .45, 5, seed + 5);
     } else if (id === 'basket') {
-      soft(scene, 0xd8a66d, fp.cx, .22, fp.cz, 1.25, .38, .72, .16);
-      soft(scene, 0x9f6d52, fp.cx, .42, fp.cz, 1.35, .08, .18, .04);
-      const arc = new T.Mesh(new T.TorusGeometry(.42, .035, 5, 16, Math.PI), mat(0xa87855));
-      arc.position.set(fp.cx, .46, fp.cz); arc.rotation.x = -.25; scene.add(arc);
-      ball(scene, 0xff9d8b, fp.cx - .3, .46, fp.cz, .18);
-      ball(scene, 0xffd26b, fp.cx + .1, .46, fp.cz, .14);
-      ball(scene, 0x9ac7de, fp.cx + .35, .45, fp.cz, .13);
+      shadow(scene, fp.cx, fp.cz, 1.6, 1);
+      fruitBasket(sewn(fp.cx), fp.cx, fp.cz);
     } else if (id === 'park-sign') {
-      postedSign(scene, 'Meadow Park', fp.cx, .92, fp.cz, 0, {w: 2.1, h: .6, bg: '#6d9c73', ink: '#36564f'});
-      soft(scene, 0xcbb9a0, fp.cx, .1, fp.cz, 1.5, .18, .5, .08, 0, false);
-      flowerBox(scene, fp.cx, fp.cz + .28, 1.3, .32, seed + 9);
+      sewn(fp.cx).within({at: [fp.cx, 0, fp.cz]}, b => standingSign(b, 'Meadow Park', {y: 1.16, trim: 0x6d9c73, ink: 0x2f4a3c}));
+      footing(sewn(fp.cx), fp.cx, fp.cz, 1.5, .5);
+      planted(fp.cx, fp.cz + .28, 1.3, .32, seed + 9);
     }
   }
-  const picnic = model.interactPts.find(p => p.id === 'picnic');
-  if (picnic) {
-    mark(scene, 'picnic', picnic.x - .2, .65, picnic.z); rug(scene, picnic.x, picnic.z, 3.0, 2.1, 0xf2c4c4, 0xffecc6, 0xfff6df, .022);
-    soft(scene, 0xd4a56c, picnic.x - .55, .2, picnic.z, 1.15, .3, .68, .14);
-    soft(scene, 0xa87855, picnic.x - .55, .37, picnic.z, 1.2, .06, .15, .035);
-    ball(scene, 0xffb2a0, picnic.x + .35, .14, picnic.z + .2, .16, .13, .16, false);
-    ball(scene, 0xffd477, picnic.x + .7, .14, picnic.z - .13, .14, .12, .14, false);
-    for (let i = 0; i < 2; i++) soft(scene, 0xfff5e0, picnic.x + .1 + i * .58, .36, picnic.z - .24, .025, .02, .38, .01, 0, false, 0, .3);
+  const spread = model.interactPts.find(p => p.id === 'picnic');
+  if (spread) {
+    mark(scene, 'picnic', spread.x - .2, .65, spread.z);
+    picnic(sewn(spread.x), spread.x, spread.z);
   }
   // A few authored perimeter props, lamps and clear gates.
   const signSpot = findOutside(model, -8.2, 7.4, 0, 1, .9, .5);
-  if (signSpot) flowerBox(scene, signSpot.x, signSpot.z, 1.6, .55, seed + 12);
+  if (signSpot) planted(signSpot.x, signSpot.z, 1.6, .55, seed + 12);
   const basketSpot = findOutside(model, 8.2, 2.0, 1, .2, .9, .5);
-  if (basketSpot) flowerBox(scene, basketSpot.x, basketSpot.z, 1.5, .58, seed + 13, Math.PI / 2);
+  if (basketSpot) planted(basketSpot.x, basketSpot.z, 1.5, .58, seed + 13, Math.PI / 2);
   for (const [lx, lz, dx, dz] of [[-16.2, 6.1, -1, .2], [-10.2, 9.0, 0, 1], [9.8, 2.6, 1, .4], [6.0, 7.0, 0, 1], [-6.0, -2.0, 0, 1]]) {
     const p = findOutside(model, lx, lz, dx, dz, 1.15, .34);
     if (p) lampPost(scene, p.x, p.z, 2.75);
@@ -786,10 +742,14 @@ function parkWorld(scene, area) {
   // Low stone-rimmed flower beds outside the paths.
   for (const [fx, fz, dx, dz, s] of [[-15.2, 4.2, -1, 0, 1], [-10.4, -4.4, 0, 1, 2], [9.0, -5.2, 1, 0, 3], [-6.6, 6.8, 0, 1, 4]]) {
     const p = findOutside(model, fx, fz, dx, dz, 1.25, .7);
-    if (p) flowerBox(scene, p.x, p.z, 1.8, .68, seed + 20 + s);
+    if (p) planted(p.x, p.z, 1.8, .68, seed + 20 + s);
   }
+  const already = scene.children.length;
   edgeDecor(scene, model, {seed, density: .68, pinkEvery: 3, rockColor: 0xbcae9e});
   northBelt(scene, model, {seed: 12, pinkEvery: 3});
+  // The trees round the edge wear a little less fibre, to pay for what is sewn here.
+  for (const grown of scene.children.slice(already)) grown.traverse(o => { if (o.userData.hairs) o.userData.hairs = Math.floor(o.userData.hairs * .85); });
+  for (const b of [west, middle, east]) b.mesh(scene);
   warmLight(scene, bounds.cx + 2, bounds.cz - 1, {intensity: 2.4, distance: 20, y: 3.2});
   return {...npc, bounds, theme: themeFor('park'), update(t) { npc.update(t); }};
 }

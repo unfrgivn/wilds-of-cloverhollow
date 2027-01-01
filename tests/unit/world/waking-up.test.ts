@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ALL_OUT, hopOut, inBed, MADDIE_AFTER, risen } from "../../../src/motion/waking-up";
+import {
+  ALL_OUT, hopOut, inBed, MADDIE_AFTER, MOM_LEAVES, momLeaving, risen,
+} from "../../../src/motion/waking-up";
 
 describe("waking up in bed", () => {
   it("has Fae flat on her back with her eyes shut, then sitting with them open", () => {
@@ -7,6 +9,14 @@ describe("waking up in bed", () => {
     const asleep = inBed(0); const up = inBed(1);
     expect(asleep.shut).toBe(true); expect(asleep.pitch).toBeLessThan(-1.2);
     expect(up.shut).toBe(false); expect(up.pitch).toBeGreaterThan(-0.3);
+  });
+
+  it("opens the door before Mom goes through it, and shuts it after her", () => {
+    expect(momLeaving(0)).toEqual({ gone: 0, open: 0 });
+    for (let t = 0; t <= MOM_LEAVES; t += 0.05) {
+      const { gone, open } = momLeaving(t); if (gone > 25 && gone < 85) expect(open).toBe(1);
+    }
+    expect(momLeaving(MOM_LEAVES).open).toBe(0); expect(momLeaving(MOM_LEAVES).gone).toBe(90);
   });
 
   it("goes from the bed to the floor in one hop, Maddie after her", () => {

@@ -16,6 +16,32 @@ function settled(ratio: number): { far: number; zoom: number } {
   return { far: follow(), zoom: rig.zoom };
 }
 
+describe("camera in conversation", () => {
+  const room: Stage = {
+    ...stage, indoor: true, box: { left: -12, right: 5.4, back: -8.2, front: 1.8 },
+  };
+  const talk = (fae: { x: number; z: number }, crowd: { x: number; z: number }) => {
+    const rig = createCameraRig(); const camera = new PerspectiveCamera(40, 2.17, 0.1, 100);
+    for (let i = 0; i < 100; i += 1)
+      rig.follow(camera, room, { ...fae, crowd, talking: true, dt: 0.1 });
+    return camera.position;
+  };
+
+  it("never swings out through a side wall, whoever stands beside it and on whichever side", () => {
+    for (const wall of [-11, 2.4]) for (const dx of [-1.2, -0.6, 0.6, 1.2])
+      for (const dz of [-1.2, -0.6, 0.6, 1.2]) {
+        const at = talk({ x: wall, z: -3.5 }, { x: wall + dx, z: -3.5 + dz });
+        expect(at.x).toBeGreaterThan(room.box.left + 1);
+        expect(at.x).toBeLessThan(room.box.right - 1);
+      }
+  });
+
+  it("still swings round to part two heads in the middle of the room", () => {
+    const fae = { x: -3, z: -3.5 }; const at = talk(fae, { x: -3, z: -4.6 });
+    expect(Math.abs(at.x - fae.x)).toBeGreaterThan(2);
+  });
+});
+
 describe("camera zoom", () => {
   it("rests at the usual distance and follows the ratio of a pinch", () => {
     expect(settled(1).far).toBeCloseTo(8.8);

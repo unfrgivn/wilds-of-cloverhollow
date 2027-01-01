@@ -55,9 +55,18 @@ test("Milo's hood, the waking tree, and gold light into the morning @render", as
     const { abed, pyjamas } = window.__play3d?.actors() ?? {}; return { abed, pyjamas };
   });
   expect(await fae()).toEqual({ abed: true, pyjamas: true });
-  for (let i = 0; i < 30 && (await readState(page)).dialogue !== null; i += 1) {
-    await step(page, 40); await tap(page, "Space", 4);
+  // She goes out by the same door Fae will, and shuts it.
+  const door = () => page.evaluate(() => window.__play3d?.doors()["hall-door"] ?? -1);
+  let widest = await door(); expect(widest).toBe(0);
+  for (let i = 0; i < 60 && (await readState(page)).dialogue !== null; i += 1) {
+    await step(page, 20); widest = Math.max(widest, await door());
+    await tap(page, "Space", 4); widest = Math.max(widest, await door());
   }
+  for (let i = 0; i < 12; i += 1) {
+    await step(page, 12); widest = Math.max(widest, await door());
+  }
+  expect(widest).toBeGreaterThan(0.9);
+  expect(await door()).toBe(0);
   await expect.poll(async () => { await step(page, 30); return fae(); })
     .toEqual({ abed: false, pyjamas: true });
   await walk(page, "x", 500); await throughDoor(page, "ArrowUp", "kitchen");

@@ -1,6 +1,6 @@
 import type { Object3D } from "three";
-import type { Area, Point } from "../core";
-import { ALL_OUT, inBed, risen, type InBed } from "../motion/waking-up";
+import type { Area, Point, World } from "../core";
+import { ALL_OUT, inBed, MOM_LEAVES, momLeaving, risen, type InBed } from "../motion/waking-up";
 import { beddingOn } from "../wool/bedding.js";
 import type { ActorFrame } from "./actor-info";
 import { groupAt } from "./parts";
@@ -17,16 +17,26 @@ export type Morning = {
   /** She stays in her pyjamas until she leaves the room. */
   pyjamas: () => boolean;
   watching: () => Point | null;
+  /** Mom on her way out to the kitchen, in area pixels. */
+  momAt: () => Point | null;
+  /** How far she has the bedroom door open, 0 to 1. */
+  doorOpen: () => number;
 };
 
 /** The morning after the dream finds Fae where she fell asleep, Maddie curled up against her. */
 export function createMorning(
-  parent: Object3D, area: Area, onStage: (x: number, y: number) => { x: number; z: number },
+  world: World, parent: Object3D, area: Area,
+  onStage: (x: number, y: number) => { x: number; z: number },
 ): Morning | null {
   if (area.id !== "bedroom") return null;
   const bed = onStage(BED.x, BED.y); const bedding = beddingOn(groupAt(parent, bed.x, bed.z));
   let pyjamas = false; let asleep = false; let woken = 0; let out: number | null = null;
+  const mom = area.npcs.find(({ id }) => id === "mom");
+  let upstairs = false; let leaving: number | null = null;
   return {
+    momAt: () => leaving === null || mom === undefined
+      ? null : { x: mom.point.x, y: mom.point.y - momLeaving(leaving).gone },
+    doorOpen: () => leaving === null ? 0 : momLeaving(leaving).open,
     pyjamas: () => pyjamas,
     now: () => asleep || out !== null
       ? { bed, fae: inBed(risen(woken)), up: risen(woken), out } : null,
@@ -41,6 +51,11 @@ export function createMorning(
       }
       if (asleep && state.dialogue === null) { asleep = false; out = reducedMotion ? null : 0; }
       else if (out !== null) { out += dt; if (out >= ALL_OUT) out = null; }
+      const here = world.storyVariable(state.ink, "mom_upstairs") === true;
+      if (here || previous === undefined || reducedMotion) leaving = null;
+      else if (upstairs) leaving = 0;
+      else if (leaving !== null) { leaving += dt; if (leaving >= MOM_LEAVES) leaving = null; }
+      upstairs = here;
       bedding(asleep, risen(woken), reducedMotion ? 0 : seconds);
     },
   };

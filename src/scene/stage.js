@@ -134,6 +134,12 @@ const CLOSEST = -.6, EASE = 4, PINCH_EASE = 16;
 const VIEW = {out: {fov: 38, near: [.25, 8.8], high: [.72, 17]}, room: {fov: 40, near: [.29, 7.5], high: [.66, 12.5]}, school: {fov: 40, near: [.32, 8.3], high: [.68, 14.5]}};
 // Somebody facing us keeps their face to us: turn only until the heads are SHOULDER metres apart.
 const SHOULDER = .92;
+// In a room the lens may only swing until a side wall would come between, or fill the frame.
+const OFF_WALL = 1.9;
+function withinWalls(turn, aim, {left, right, front}, flat) {
+  const deep = Math.max(.5, Math.min(front - aim.z, flat));
+  return Math.max(-Math.atan(Math.max(0, aim.x - left - OFF_WALL) / deep), Math.min(Math.atan(Math.max(0, right - OFF_WALL - aim.x) / deep), turn));
+}
 function chatTurn(across, deep) {
   if (deep > 0) return Math.abs(across) < .8 ? 1.02 : .3;
   const gap = Math.hypot(across, deep) || 1, needed = Math.asin(Math.min(1, SHOULDER / gap)) - Math.atan2(Math.abs(across), -deep);
@@ -152,7 +158,13 @@ export function createCameraRig() {
     want.set(pair ? x + dx / 2 : x, (stage.indoor ? 1.4 : 1.55) - (talking ? .45 : 0) + y * .25 + tip * 3.3 + rise, pair ? z + dz / 2 : z); if (stage.indoor) { want.x = hold(want.x, box.left + pad, box.right - pad); want.z = hold(want.z, box.back + 2.3, box.front - 2.2); }
     tip += (Number(up) - tip) * ease(2); way = stage.solid && !pair && !up ? findView(stage.solid, {x, z}, want, rig.yaw, tilt, reach * wide, way) : null;
     // In conversation, step to the side that slides the two heads apart, never together.
-    side += ((pair ? chatTurn(across, deep) * (across * deep > 0 ? -1 : 1) * (stage.indoor ? .7 : 1) : way?.turn ?? 0) - side) * ease(pair ? 3.5 : 2.6);
+    let swing = pair ? chatTurn(across, deep) * (across * deep > 0 ? -1 : 1) * (stage.indoor ? .7 : 1) : way?.turn ?? 0;
+    if (pair && stage.indoor) {
+      // With a wall on that side, whichever way leaves the two heads farther apart.
+      const apart = t => Math.abs(across * Math.cos(t) - deep * Math.sin(t)), flat = reach * wide * .84, [one, other] = [swing, -swing].map(t => withinWalls(t, want, box, flat));
+      swing = one === swing || apart(one) >= apart(other) ? one : other;
+    }
+    side += (swing - side) * ease(pair ? 3.5 : 2.6);
     over += (Number(!pair && deep > .1 && deep < 3.2 && Math.abs(across) < .75) - over) * ease(4);
     if (fresh) aim.copy(want); else aim.lerp(want, ease(5.5)); pitch += ((way?.tilt ?? tilt) - pitch) * ease(grip); far += (reach * wide * (talking ? .84 : 1) * (way?.near ?? 1) * (1 + .95 * tip) - far) * ease(grip);
     if (camera.fov !== view.fov) { camera.fov = view.fov; camera.updateProjectionMatrix(); }

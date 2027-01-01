@@ -122,7 +122,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
     scene.update({
       state, previous, alpha, player, seconds: clock, dt, reducedMotion, npcLife: life(), rides,
       swing, errand: null, holding: null, dig: null, makeRoom: (_, at) => at,
-      waking: null, pyjamas: false,
+      waking: null, pyjamas: false, momAt: null,
       step: doorWalk(world, state, alpha, reducedMotion) ?? { x: 0, y: 0 },
       hop: hop === null || state.tick - hop.startTick >= HOP_TICKS
         ? null : { npcId: hop.npcId, elapsed: state.tick - hop.startTick },

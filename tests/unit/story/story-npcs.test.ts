@@ -21,16 +21,15 @@ describe("townsfolk visibility", () => {
       "oliver",
     ]);
 
-    const awake = {
-      ...newGame,
-      ink: setInkVariables(newGame.ink, { awake: true }),
-    };
-    expect(npcsIn(world, awake).map((npc) => npc.id)).toEqual(["mom"]);
-    expect(npcsIn(world, awake, "kitchen").map((npc) => npc.id)).toEqual([
-      "mom",
-      "milo-hoodie",
-      "oliver",
-    ]);
+    // On the last morning Mom is upstairs until she goes down, and never in both rooms.
+    const morning = (upstairs: boolean) => ({ ...newGame,
+      ink: setInkVariables(newGame.ink, { awake: true, mom_upstairs: upstairs }) });
+    const ids = (upstairs: boolean, area: string) =>
+      npcsIn(world, morning(upstairs), area).map((npc) => npc.id);
+    expect(ids(true, "bedroom")).toEqual(["mom"]);
+    expect(ids(true, "kitchen")).toEqual(["milo-hoodie", "oliver"]);
+    expect(ids(false, "bedroom")).toEqual([]);
+    expect(ids(false, "kitchen")).toEqual(["mom", "milo-hoodie", "oliver"]);
   });
 
   it("starts every knitted townsperson hidden until the core reports them", () => {

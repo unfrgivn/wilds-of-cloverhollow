@@ -27,7 +27,8 @@
   display: inline-flex;
   flex-direction: column;
   gap: 2px;
-  width: fit-content;
+  /* Near the right of the screen, fit-content would squeeze it after it was measured. */
+  width: max-content;
   min-width: 112px;
   max-width: min(218px, calc(100vw - 28px));
   padding: 6px 11px 7px;

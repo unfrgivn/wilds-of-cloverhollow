@@ -223,6 +223,7 @@ export function createActorLayer(
   const drawNpcs = (frame: ActorFrame): ActorInfo["npcs"] => {
     const { state, npcLife } = frame;
     place.hideNpcs?.(); for (const visitor of visitors.values()) visitor.hideNpcs();
+    if (frame.momAt !== null) place.setNpc("mom", frame.momAt.x, frame.momAt.y, "up");
     return npcsIn(world, state).map((npc) => {
       const life = npcLife?.npcs.find((entry) => entry.id === npc.id);
       const spot = posed(`npc:${npc.id}`, {

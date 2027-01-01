@@ -25,9 +25,9 @@
 1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
    Tests missed everything the first phone session found (Milestones 700 to 702).
 2. **Knit what is left of Act 1 by hand.** The hallway, park, arcade and classroom are done
-   (Milestone 705). Lamp posts, the park's lookout tower and the other school rooms still look
+   (Milestone 706). Lamp posts, the park's lookout tower and the other school rooms still look
    like smooth wood or plastic. Wait for phone numbers first: knitted rooms draw more.
-3. **Doors into areas with critters.** Milestone 703 moved the first fight's stall behind the
+3. **Doors into areas with critters.** Milestone 704 moved the first fight's stall behind the
    door. If that wait is felt on a phone, keep more than one arena built, or build it in parts.
 4. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
    of generated originals. The owner is keeping it here for now (2026-12-27). Later:
@@ -21411,7 +21411,20 @@ Follow-up pass, after review of the sheets:
 - Evidence: `touch-play.spec.ts` plays from Milo's last talk to the credits with fingers only, in
   Chromium and WebKit; `input-accessibility.test.ts`.
 
-## Milestone 703: Ready Before the Bell **Status:** ✅ Completed (2027-01-01)
+## Milestone 703: Downstairs **Status:** ✅ Completed (2027-01-01)
+- From the owner's phone, on the morning after the dream. Mom was in Fae's room and then in the
+  kitchen with no trip between. She now says she'll be in the kitchen, and as Fae answers she opens
+  the bedroom door, goes out and shuts it. `mom_upstairs` keeps her in one room at a time.
+- The camera went out through the kitchen's side wall when Fae talked to Milo by the front door. In
+  talk it swings round to part two heads, and nothing stopped it at a wall. In any room it now stops
+  short of the side walls, or swings the other way if that parts them better.
+- The triangle on a passing remark came loose near the right of the screen: the paper was squeezed
+  narrower after the triangle was placed. A talk balloon's tail no longer pokes past a corner.
+- That morning's prompt named Milo "Hooded Kid". It says Milo.
+- Evidence: `camera-rig.test.ts`, `balloon-layout.test.ts`, `waking-up.test.ts`,
+  `story-npcs.test.ts`, `chatter.spec.ts`, `art/review/downstairs-*.jpg`.
+
+## Milestone 704: Ready Before the Bell **Status:** ✅ Completed (2027-01-01)
 - The first fight in an area froze the game while its clearing, dolls and shaders were made
   (left over from Milestone 687). On the Cliffside Trail that was 430 to 470 ms on a Mac; now no
   frame at the start of the fight takes over 60 ms.
@@ -21425,7 +21438,7 @@ Follow-up pass, after review of the sheets:
 - Evidence: "a fight begins with everything already on the GPU" in `render.spec.ts` (145 new
   geometries at the start of a fight before, 5 after), `art/review/rehearsed-fight.jpg`.
 
-## Milestone 704: Doors That Open **Status:** ✅ Completed (2027-01-01)
+## Milestone 705: Doors That Open **Status:** ✅ Completed (2027-01-01)
 - The four things Milestones 694 and 699 left undone.
 - Fifteen doors swing open as Fae walks in and shut behind her: the square's five, six outdoor
   houses, the bedroom, the kitchen's front door and two in the school. Reduced motion swings none.
@@ -21434,6 +21447,7 @@ Follow-up pass, after review of the sheets:
 - The greenhouse has a brick footing, glazing bars, panes and a glass roof, and low sides. A
   second name sign that the old wall hid is gone.
 - A balloon keeps off the Ancient Tree's trunk while the whole trunk is on screen.
+- Mom leaves Fae's room (Milestone 703) by the same hinged door, in place of a second one.
 - Assumptions: archways, open doors, stairs and hatches stay as they are. The swing is drawn as
   a narrowing leaf, so it passes through neither the wall nor Fae.
 - Not done: nothing was tried on a phone. Fae walks into the square's house a little beside its
@@ -21441,7 +21455,7 @@ Follow-up pass, after review of the sheets:
 - Evidence: `passages.test.ts`, `balloon-layout.test.ts`, `doors-swing.spec.ts`,
   `art/review/leftovers-*.jpg`.
 
-## Milestone 705: Sewn in the Hall **Status:** ✅ Completed (2027-01-01)
+## Milestone 706: Sewn in the Hall **Status:** ✅ Completed (2027-01-01)
 - The school hallway, Meadow Park and its tree house, the Arcade and Ms. Maple's classroom have
   furniture, door frames and signs sewn by hand, on their old footprints. Their walls, floors and
   rugs already read as knitted. One commit a room.

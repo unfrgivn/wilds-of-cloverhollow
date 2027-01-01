@@ -15,7 +15,7 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | --- | --- |
 | Sound after the background (`5a0bd73c`) | Lock the phone or switch apps for a minute, then come back. Music and effects should return by the next touch. The simulator doesn't show the bug. |
 | Heat and smoothness (Milestones 687 and 691) | Play for 15 minutes, then run `just ios-flight`. Holding three fingers on the screen for a second shows frames a second. |
-| First fight in an area (Milestone 703) | The fight should start without a freeze. Doors into areas with critters take a little longer instead. |
+| First fight in an area (Milestone 704) | The fight should start without a freeze. Doors into areas with critters take a little longer instead. |
 | New moments (Milestones 692 to 701) | The greenhouse tune, the taco belt, rides, friends fetching, the lodge and art room doors, the beach, the finale and the morning after. |
 
 ## To look at
@@ -23,8 +23,8 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | Item | Images |
 | --- | --- |
 | Wool app icon, launch, loader, travel cards, ending postcard and paper doors (Milestone 670) | `art/review/wool-app-icon.jpg`, `wool-travel-cards.jpg`, `wool-brand-before-after.jpg`, `wool-door-paper.jpg` |
-| Hand-knit hallway, park, arcade and classroom (Milestone 705) | `art/review/knit-before-<room>-closeups.jpg` beside `knit-after-<room>-closeups.jpg`, for `school`, `park`, `arcade` and `classroom` |
-| Swinging doors, waterfall, greenhouse and the finale's balloon (Milestone 704) | `art/review/leftovers-*.jpg` |
+| Hand-knit hallway, park, arcade and classroom (Milestone 706) | `art/review/knit-before-<room>-closeups.jpg` beside `knit-after-<room>-closeups.jpg`, for `school`, `park`, `arcade` and `classroom` |
+| Swinging doors, waterfall, greenhouse and the finale's balloon (Milestone 705) | `art/review/leftovers-*.jpg` |
 
 ## To listen to
 

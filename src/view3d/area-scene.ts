@@ -83,7 +83,7 @@ export function createAreaScene(
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   const journeys = createJourneys(area, stage, onStage);
   const errands = createErrands(world, area, stage, onStage);
-  const dig = createDig(world, stage); const morning = createMorning(parent, area, onStage);
+  const dig = createDig(world, stage); const morning = createMorning(world, parent, area, onStage);
   const rope = createStoryRope(parent, stage.marks);
   const waking = createWaking(parent, area, stage.marks.get("ancient-tree"));
   const finds = stage.loose.map(createTaking);
@@ -110,7 +110,11 @@ export function createAreaScene(
         dig: dig?.swing() ?? null,
         makeRoom: errands.makeRoom,
         waking: morning?.now() ?? null, pyjamas: morning?.pyjamas() ?? false,
+        momAt: morning?.momAt() ?? null,
       });
+      // Mom goes out by the door Fae uses, on the same hinge.
+      const ajar = morning?.doorOpen() ?? 0;
+      if (ajar > 0) stage.doors.get("hall-door")?.swing(ajar);
       errands.carry(frame, (out, left) => actors.hand(out, left));
       dig?.carry(actors.hand);
       props?.update(state, frame.dt, reducedMotion);

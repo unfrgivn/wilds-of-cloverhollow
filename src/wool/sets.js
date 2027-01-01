@@ -288,7 +288,7 @@ export function bedroom() {
   const area = 'bedroom', set = room(area, [[210, 290], [768, 280], [943, 622], [102, 622]], {wall: (x, y) => Math.floor((x + 40) / .55) % 2 ? 0x9a86c4 : 0xa794d0, dado: 0xf0dcc0, floor: (x, z) => Math.abs(x / .62 - Math.round(x / .62)) < .06 ? 0x7a5240 : blend(0x9c7052, 0xae8260, (Math.abs(Math.floor(x / .62 + .5)) * 7 % 5) / 5)});
   const {scene, box} = set, b = new Batch(), at = (x, y) => { const p = spot(area, x, y); return [p.x, 0, p.z]; };
   const wall = new Batch(), [wx] = at(676, 0); skyWindow(wall, set, wx, 2.55, 1.7, 1.6); curtain(wall, wx - 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, -1); curtain(wall, wx + 1.1, 3.7, 2.4, box.back + .34, 0xe98a6a, 1);
-  door(wall, at(525, 0)[0], box.back + .06, TEAL, 1.3, 2.45, scene); wall.mesh(scene, {cast: false}); // the sun is outside these
+  door(wall, at(525, 0)[0], box.back + .12, TEAL, 1.3, 2.45, scene); wall.mesh(scene, {cast: false}); // the sun is outside these
   b.within({at: at(303, 331), size: [.94, 1, 1]}, () => { // bed, headboard to the left
     b.add(pillow(4.9, .5, 1.75, .14, 0), {color: WOOD, at: [0, .36, 0], ...SHORT}); b.add(pillow(4.75, .34, 1.7, .16, .05), {color: 0x9cc4cc, at: [0, .68, 0], ...FUZZ}); b.add(pillow(.24, 1.8, 1.95, .12, .03), {color: WOOD, at: [-2.4, .9, 0], ...SHORT}); b.add(pillow(.22, 1.1, 1.9, .1, .02), {color: WOOD, at: [2.42, .55, 0], ...SHORT});
     b.add(pillow(.85, .3, 1.25, .15, .06), {color: 0xfff6e2, at: [-1.75, .96, 0], turn: [0, 0, .16], ...FUZZ});

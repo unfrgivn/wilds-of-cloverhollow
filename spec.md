@@ -12214,19 +12214,7 @@ trunks keep its two exits.
 - Approved 2026-10-18: Comet Cruise (Milestone 59) as built: its name,
   numbers, lines, the teal cabinet's close-up, and the rocket, star, and rock
   (`art/review/m59-comet-cabinet.jpg`, `m59-comet-sprites.jpg`).
-- Waiting for the owner's review (Milestones 17 to 28, and art drawn ahead):
-  Maddie at her true proportions, Sue's atlas and lines, the Bubblegum Bay
-  painting, the bluebird and its lines, Jordan's atlas, the Pinecone Pass
-  painting, the hamster hiker, the bus stop, the Cliffside Trail painting, the
-  bunny and the squirrel, the blacklight lantern and its glows, the gull, the
-  Whispering Woods and its owl, coins and shops, the recurring critters'
-  cat and raccoon battle atlases and wording, and Mr. Pip
-  (`docs/review-queue.md`). Also waiting: the school hallway
-  repainted open (2026-10-16), its low front wall gone and its front doors
-  on the back-left wall (`art/recipes/school.json`). The
-  talking raccoon's atlas (approved 2026-10-06) left the game with the
-  talking raccoon; its recipe and raw sources stay
-  (`art/recipes/raccoon-npc.json`).
+- What still waits for the owner's review is in `docs/review-queue.md`.
 - Approved 2026-11-27 (Elevation Master Roadmap): owner authorized batched
   Gemini image generation Waves A (multi-expression dialogue portraits and
   expressive character pose strips), B (spatial puzzle prop kits, Clubhouse

@@ -36,3 +36,15 @@ export function hopOut(t: number): { along: number; lift: number } {
   const u = Math.max(0, Math.min(1, t / HOP_OUT));
   return { along: smooth(u), lift: (1 - u) * 0.75 + Math.sin(u * Math.PI) * 0.45 };
 }
+
+/** Seconds for Mom to open the bedroom door, go out and shut it behind her. */
+export const MOM_LEAVES = 2.1;
+/** Her way out, in area pixels, through the door and clear of the wall behind it. */
+const WAY_OUT = 90;
+
+/** How far Mom has gone `t` seconds after the talk, and how wide the door stands, 0 to 1. */
+export function momLeaving(t: number): { gone: number; open: number } {
+  const between = (a: number, b: number): number =>
+    smooth(Math.max(0, Math.min(1, (t - a) / (b - a))));
+  return { gone: WAY_OUT * between(0.3, 1.5), open: between(0, 0.45) - between(1.5, MOM_LEAVES) };
+}

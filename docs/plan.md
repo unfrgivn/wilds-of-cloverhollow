@@ -21440,3 +21440,16 @@ Follow-up pass, after review of the sheets:
 - `canOverworldSteer`, `isOverworldClear` and the walk path now stop only for the credits.
 - Evidence: `touch-play.spec.ts` plays from Milo's last talk to the credits with fingers only, in
   Chromium and WebKit; `input-accessibility.test.ts`.
+
+## Milestone 703: Downstairs **Status:** ✅ Completed (2027-01-01)
+- From the owner's phone, on the morning after the dream. Mom was in Fae's room and then in the
+  kitchen with no trip between. She now says she'll be in the kitchen, and as Fae answers she opens
+  the bedroom door, goes out and shuts it. `mom_upstairs` keeps her in one room at a time.
+- The camera went out through the kitchen's side wall when Fae talked to Milo by the front door. In
+  talk it swings round to part two heads, and nothing stopped it at a wall. In any room it now stops
+  short of the side walls, or swings the other way if that parts them better.
+- The triangle on a passing remark came loose near the right of the screen: the paper was squeezed
+  narrower after the triangle was placed. A talk balloon's tail no longer pokes past a corner.
+- That morning's prompt named Milo "Hooded Kid". It says Milo.
+- Evidence: `camera-rig.test.ts`, `balloon-layout.test.ts`, `waking-up.test.ts`,
+  `story-npcs.test.ts`, `chatter.spec.ts`, `art/review/downstairs-*.jpg`.

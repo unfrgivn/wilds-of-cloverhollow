@@ -31,6 +31,7 @@ VAR found_clipboard = false
 VAR coach_thanked = false
 VAR dreaming = true
 VAR awake = false
+VAR mom_upstairs = false
 EXTERNAL calmed(id)
 EXTERNAL coins()
 EXTERNAL snacks()

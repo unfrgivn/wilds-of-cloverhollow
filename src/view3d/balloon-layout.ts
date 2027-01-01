@@ -7,6 +7,8 @@ export type Size = { w: number; h: number };
 
 /** How far the paper likes to be from the middle of a face, in head radii. */
 const TAIL = 2.3;
+/** The paper is cut askew: this far in, it is there whatever the slant. */
+const HEM = 8;
 const COLUMNS = 13;
 const ROWS = 9;
 /** A new spot has to be this much better before a balloon that is already up moves. */
@@ -135,9 +137,11 @@ export function tailPoints(box: Box, head: Head): [Point, Point, Point] | null {
   if (reach < head.r + inset * 0.8) return null;
   const ux = dx / reach; const uy = dy / reach; const half = Math.min(42, inset * 1.25);
   const tip = reach - head.r * 1.08;
+  // Near a corner the foot of the tail would stick out past the paper's own edge.
+  const paper = { x: box.x + HEM, y: box.y + HEM, w: box.w - HEM * 2, h: box.h - HEM * 2 };
   return [
-    { x: root.x - uy * half, y: root.y + ux * half },
-    { x: root.x + uy * half, y: root.y - ux * half },
+    nearest(paper, { x: root.x - uy * half, y: root.y + ux * half }),
+    nearest(paper, { x: root.x + uy * half, y: root.y - ux * half }),
     { x: root.x + ux * tip, y: root.y + uy * tip },
   ];
 }

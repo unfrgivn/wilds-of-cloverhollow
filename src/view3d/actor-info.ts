@@ -34,6 +34,8 @@ export type ActorFrame = {
   makeRoom: (id: string, at: Ground) => Ground;
   /** Fae waking up in her own bed. */
   waking: Waking | null; pyjamas: boolean;
+  /** Mom leaving Fae's room, once the rules have her downstairs. */
+  momAt: Point | null;
   /** How far everybody is drawn through a door that is closing or opening on them. */
   step: Point;
   hop: { npcId: string; elapsed: number } | null; seated: boolean;

@@ -27,10 +27,10 @@
 
 1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
    Tests missed everything the first phone session found (Milestones 700 to 702).
-2. **Make the knitting deliberate.** The hallway, park, arcade and classroom (Milestone 706) have
-   knitted everyday furniture, so they stand out from the rest. Agree with the owner which
-   objects are special, make the rest of those rooms fuzzy again, and sew the flat painted signs
-   elsewhere. A trial of stitches on everything made was turned down (`feat/one-wool`).
+2. **Signs and special objects.** Sew the flat painted signs that are left ("Fresh Bakes",
+   "Kindness Counts"). Suggested to the owner for knitting, not yet agreed: the bus stop, plaza
+   fountain, Fae's journal, clubhouse chest and Dream Shrine. Rooms still have knitted walls,
+   and Fae's house has fuzzy ones; the owner chose to keep both (2027-01-01).
 3. **Doors into areas with critters.** Milestone 704 moved the first fight's stall behind the
    door. If that wait is felt on a phone, keep more than one arena built, or build it in parts.
 4. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
@@ -21476,3 +21476,19 @@ Follow-up pass, after review of the sheets:
   smooth. The East Hall's west door isn't seen shutting as Fae arrives.
 - Evidence: `lettering.test.ts`, `doors-swing.spec.ts`, `art/review/knit-before-*.jpg` and
   `knit-after-*.jpg`.
+
+## Milestone 707: Soft by Default **Status:** ✅ Completed (2027-01-01)
+- The owner found the world uneven: fuzzy wool nearly everywhere, and four rooms with knitted
+  furniture. Fuzzy wool is the usual look now, and knitting marks signs and special objects.
+- Every indoor floor is soft felt, as in Fae's house. They were all knitted. Floors that were
+  drawn as boards are one piece of tufted felt: fuzzy boards still read as real wood.
+- Everyday things in the school hallway, classroom, arcade and Meadow Park are felt. The trophy
+  cabinet, chalkboard, class charts, game machines, tree house and every sign stay knitted.
+- Felt floors made the red warning ring harder to see off the mat in some rooms (gym brightness
+  contrast 1.23 to 1.09). They were lightened until it read as before (1.21).
+- On the phone budget, measured on a Mac before the boards went, frames took between 1.7% less
+  and 2.7% more time. The gym was 6 to 7% slower on a desktop's full budget.
+- Assumptions: walls and rugs stay knitted.
+- Not done: nothing was tried on a phone. At play distance the change to furniture is slight. The
+  crossing's bench and the bus stop were left alone.
+- Evidence: `art/review/soft-*.jpg`; `render.spec.ts`, `arena.spec.ts`.

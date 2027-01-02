@@ -40,7 +40,7 @@ export function busStop(b) {
   for (const s of [-1, 1]) {
     b.add(ball(.13, .15, .36, 12), {color: TEAL, at: [s * 1.24, .68, 0], ...KNIT});
     for (const z of [-.18, .18]) b.add(yarn([[s * 1.06, 0, z], [s * 1.04, .24, z], [s * 1.04, .46, z]], .075, {ply: 0, around: 9, step: .1}), {color: WOOD, kind: 'yarn'});
-    pompom(b, [s * 1.2, 1.17, -.3], .09, TEAL);
+    pompom(b, [s * 1.12, 1.14, -.3], .09, TEAL);
   }
   busSign(b, 1.9, -.1);
 }

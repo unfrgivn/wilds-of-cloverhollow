@@ -88,3 +88,17 @@ export function fountain(b, wobble) {
   }
   b.within({at: [0, 1.98, 0], size: .74}, () => frog(b));
 }
+
+/** Fae's journal, lying shut: knitted covers round its pages, a clover sewn on the front and a ribbon left in it. */
+export function journal(b) {
+  const cover = {color: TEAL, ...KNIT, uv: 1, hair: 220, len: .03};
+  for (const y of [.022, .148]) b.add(pillow(.6, .044, .48, .02, .004, .12), {...cover, at: [0, y, 0]});
+  b.add(pillow(.56, .09, .45, .02, 0, .3, 2), {color: CREAM, at: [.012, .085, 0]});
+  for (const y of [.06, .085, .11]) b.add(yarn([[-.26, y, .228], [.29, y, .228]], .004, {ply: 0, around: 4, step: .1}), {color: 0xd8c39a, kind: 'yarn'});
+  b.add(pillow(.08, .17, .49, .04, 0, .2), {color: CORAL, ...KNIT, uv: 1, at: [-.29, .085, 0]});
+  for (const [x, z] of [[0, -.065], [.065, 0], [0, .065], [-.065, 0]]) b.add(ball(.058, .024, .058, 10), {color: GOLD, at: [x - .02, .176, z], ...KNIT, uv: 1.4, hair: 500, len: .025});
+  b.add(yarn([[-.02, .18, .06], [.02, .182, .12], [.07, .18, .15]], .012, {ply: 0, around: 5, step: .03}), {color: 0x86b552, kind: 'yarn'});
+  b.add(yarn([[.19, .178, -.245], [.19, .182, 0], [.19, .178, .245], [.19, .02, .252]], .018, {ply: 0, around: 5, step: .05, tension: .2}), {color: RED, kind: 'yarn'});
+  b.add(yarn([[.02, .09, .22], [.04, .06, .31], [.1, .02, .36], [.2, .015, .41]], .022, {ply: 2, around: 6, step: .04}), {color: RED, kind: 'yarn'});
+  pompom(b, [.23, .035, .425], .045, GOLD);
+}

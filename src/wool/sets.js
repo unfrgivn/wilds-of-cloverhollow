@@ -4,7 +4,7 @@ import {FUZZ, SHORT, clamp, part, ringPoints, star} from './dolls.js';
 import {dress} from './frame.js';
 import {hangLeaf} from './leaf.js';
 import {mark} from '../scene/marks.js';
-import {fountain} from './specials.js';
+import {fountain, journal} from './specials.js';
 
 // Every set is laid out from the game's own area files, so collision, doors and
 // prompts land exactly where the wool is.
@@ -288,7 +288,7 @@ export function bedroom() {
     b.add(pillow(4.9, .5, 1.75, .14, 0), {color: WOOD, at: [0, .36, 0], ...SHORT}); b.add(pillow(4.75, .34, 1.7, .16, .05), {color: 0x9cc4cc, at: [0, .68, 0], ...FUZZ}); b.add(pillow(.24, 1.8, 1.95, .12, .03), {color: WOOD, at: [-2.4, .9, 0], ...SHORT}); b.add(pillow(.22, 1.1, 1.9, .1, .02), {color: WOOD, at: [2.42, .55, 0], ...SHORT});
     b.add(pillow(.85, .3, 1.25, .15, .06), {color: 0xfff6e2, at: [-1.75, .96, 0], turn: [0, 0, .16], ...FUZZ});
     b.add(pillow(3.2, .3, 1.86, .15, .05, .16), {color: (x, y, z) => [0xe95c64, 0xf8c23a, 0x64b4b8, 0xb79ade, 0xfff1cf, 0x8fbf7a][Math.abs(Math.floor((x + 5) / .46) * 2 + Math.floor((z + 5) / .46) * 3) % 6], kind: 'knit', at: [.72, .8, 0], ...FUZZ, hair: 700});
-    b.add(pillow(.42, .07, .34, .03), {color: CORAL, at: [-1.05, .94, .45], turn: [0, .4, 0]}); b.add(ball(.05, .02, .05), {color: GOLD, at: [-1.05, .99, .45]});
+    b.within({at: [-1.02, .86, .46], turn: [0, .42, 0]}, () => journal(b));
   });
   b.within({at: at(190, 520)}, () => { b.add(pillow(1.6, .16, 3.3, .07, .01), {color: WOOD, at: [0, 1.05, 0], ...SHORT}); for (const [x, z] of [[-.65, -1.45], [.65, -1.45], [-.65, 1.45], [.65, 1.45]]) b.add(yarn([[x, 0, z], [x, 1, z]], .09), {color: DARKWOOD, kind: 'yarn'}); b.add(pillow(.7, .04, .95, .02), {color: CREAM, at: [.1, 1.15, .2], turn: [0, .2, 0]}); [CORAL, TEAL, GOLD].forEach((c, i) => b.add(yarn([[.1 + i * .11, 1.19, 0], [.25 + i * .11, 1.19, .4]], .022, {ply: 0}), {color: c})); b.add(yarn(ringPoints(.13, [-.3, 1.28, -1], 10), .06, {closed: true}), {color: 0x64b4b8, kind: 'yarn'}); [0xe95c64, 0xf8aa27, 0x8fbf7a].forEach((c, i) => b.add(yarn([[-.3, 1.2, -1], [-.34 + i * .07, 1.7, -1.04 + i * .07]], .02, {ply: 0}), {color: c})); });
   b.within({at: at(283, 556)}, () => { b.add(ball(.42, .13, .4, 16), {color: 0xe98a9a, at: [0, .6, 0], kind: 'knit', ...FUZZ}); for (const [x, z] of [[-.25, -.22], [.25, -.22], [-.25, .22], [.25, .22]]) b.add(yarn([[x * 1.2, 0, z * 1.2], [x, .55, z]], .055), {color: WOOD, kind: 'yarn'}); });

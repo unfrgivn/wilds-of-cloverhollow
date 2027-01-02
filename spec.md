@@ -193,12 +193,12 @@ of felt: matte, without grain, softly seamed, each dyed a little differently, it
 fibres plainly lighter or darker than the board so that they show.
 The school hallway keeps that file's knitted walls and rugs, but its door
 frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
-`src/wool/hallway.js`), with words embroidered in yarn. Its everyday things wear
-the soft fuzzy felt of Fae's kitchen, domed and rounded with a halo of loose fibre
-and no dark piping; only its signs and the trophy cabinet are knitted. The coat is a choice in `furnish.js` (`sewing(FELT)` or `sewing()`, which
-leaves pieces knitted as written). The classroom wears it too, all but its
-chalkboard and the things with words on them; so does the Arcade, all but the
-machines you play. The park still wears the knitted one. Every way out in the game
+`src/wool/hallway.js`), with words embroidered in yarn. In the hallway, the
+classroom, the Arcade and Meadow Park everyday things wear the soft plush felt of
+Fae's kitchen, domed and rounded with a halo of loose fibre and no dark piping.
+What stays knitted is every sign and anything with words on it, the trophy
+cabinet, the chalkboard, the Arcade's game cabinets, claw machine, skee-ball and
+gumball machine, and the park's tree house. Every way out in the game
 that is named is named the same way (`src/wool/lettering.js`, `src/wool/exits.js`):
 capitals, on two lines where the name is long. Meadow Park's tree house, fences,
 planters, picnic, errand board and sign are sewn by hand too (`src/wool/park.js`),

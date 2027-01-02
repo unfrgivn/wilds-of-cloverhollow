@@ -12,21 +12,17 @@ export const NAP = {hair: 380, len: .042, wide: .0048};
 const FLUFF = {...FUZZ, hair: 900, len: .046, wide: .0046};
 
 // ---------- the coat everyday things wear ----------
-// Two to choose from. KNITTED leaves each piece as it is written here, stitches
-// and all. FELT is the coat of Fae's kitchen: whatever was knitted is soft plush
-// felt, ribs and all, its fibres few, long and wide, and corner posts and pots lose
-// their twist. Signs and special things are sewn as written under either
-// (`Batch.asWritten`).
+// Soft plush felt, the coat of Fae's kitchen: whatever is written here as knitted
+// is sewn as felt, ribs and all, its fibres long and loose, and corner posts and
+// pots lose their twist. Signs and special things keep their stitches by sewing
+// inside `Batch.asWritten`.
 const PLUSH = {hair: 430, len: .064, wide: .0054, lift: .95};
-export const KNITTED = null;
-export const FELT = piece => {
+const felted = piece => {
   if (piece.kind !== 'knit') return piece;
   const {hair = 0, len = .05, color} = piece, fuzz = hair > 150 && hair < 420 && len >= .03 ? PLUSH : {};
   return {...piece, ...fuzz, kind: 'plush', color: color?.plain ?? color};
 };
-// The school hallway asks for FELT. Make it the default here and the classroom,
-// the arcade and the park wear it too.
-export const sewing = (coat = KNITTED) => new Batch(coat);
+export const sewing = () => new Batch(felted);
 
 // A stuffed body, a length of yarn and a run of it round a rectangle. Big faces
 // are nearly flat, so they are cut coarsely. Thin yarn is spun as one strand, and
@@ -128,9 +124,8 @@ export function cornerPost(b, h, color) {
 /**
  * The frames, mats, leaves and wall joins of a room built with `casing: false`.
  * `mats` colours each way's mat, and `put` stands a piece in one of the room's batches.
- * `coat` is the one the room's batches wear.
  */
-export function sewOpenings(scene, room, mats, put, coat) {
+export function sewOpenings(scene, room, mats, put) {
   const color = room.theme.wainscot;
   for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
   for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
@@ -140,7 +135,7 @@ export function sewOpenings(scene, room, mats, put, coat) {
     for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : Math.PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], color)); }
     // A shut leaf swings as Fae walks through, so it is its own mesh on a hinge at its left edge.
     if (leafed) {
-      const p = along(c, .03), wide = span - .2, own = sewing(coat);
+      const p = along(c, .03), wide = span - .2, own = sewing();
       doorLeaf(own, {w: wide, h: doorH - .06, color});
       own.mesh(hangLeaf(scene, new Matrix4().makeRotationY(ry).setPosition(p.x - Math.cos(ry) * wide / 2, .03, p.z + Math.sin(ry) * wide / 2)), {cast: false});
     }

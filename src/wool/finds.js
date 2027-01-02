@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Batch, ball, blend, leaf, pillow, reseed, spin, yarn} from './knit.js';
 import {FUZZ, SHORT, ringPoints} from './dolls.js';
-import {boardStand, note, noticeBoard} from './furnish.js';
+import {boardStand, note, noticeBoard, sewing} from './furnish.js';
 
 // Small things people ask Fae to look at that no area's scenery includes. Each
 // `make` sews its thing round the origin, facing the camera, and returns how
@@ -132,10 +132,11 @@ const HOLES = {
 // Sews an area's missing things beside the spot Fae stands on, or a step behind it
 // if they are tall enough to show over her head, and tells `marks` where they are. Returns what changes with the story.
 export function placeFinds(scene, area, onStage, marks) {
-  const loose = []; reseed(77);
+  // The park's things are soft felt, as the rest of it is.
+  const loose = [], batch = area.id === 'park' ? sewing : () => new Batch(); reseed(77);
   for (const {id, point} of area.interactables) {
     const find = FINDS[area.id]?.[id]; if (!find) continue;
-    const {x, z: near} = onStage(area, point.x, point.y), fixed = new Batch(), taken = new Batch(), group = new T.Group(), top = find.make(fixed, taken), tall = top > 1.6;
+    const {x, z: near} = onStage(area, point.x, point.y), fixed = batch(), taken = batch(), group = new T.Group(), top = find.make(fixed, taken), tall = top > 1.6;
     const px = x + (find.side ?? (tall ? 0 : 1.05)), z = near - (tall ? .75 : .3), y = scene.userData.land?.height?.(px, z) ?? 0; group.position.set(px, y, z); scene.add(group); fixed.mesh(group);
     if (find.gone) { const held = new T.Group(); held.userData.moves = true; group.add(held); taken.mesh(held); loose.push({gone: find.gone, held}); marks.set(`rope:${id}`, middle(held)); }
     marks.set(id, {x: px, y: y + top, z});
@@ -146,7 +147,7 @@ export function placeFinds(scene, area, onStage, marks) {
   }
   for (const {id, gone, on, at, by, bobs, make} of CAUGHT[area.id] ?? []) {
     const from = at ? {...onStage(area, ...at), y: 0} : marks.get(on); if (!from) throw new Error(`${area.id}/${id}: nothing to hang from`);
-    const held = new T.Group(), b = new Batch(); held.userData.moves = true; make(b); b.mesh(held); scene.add(held);
+    const held = new T.Group(), b = batch(); held.userData.moves = true; make(b); b.mesh(held); scene.add(held);
     held.position.set(from.x + by[0], from.y + by[1], from.z + by[2]); loose.push({gone, held, bobs}); marks.set(`rope:${id}`, middle(held));
   }
   const stop = area.npcs?.find(npc => npc.id === 'bus-stop');

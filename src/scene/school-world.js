@@ -9,7 +9,7 @@ import {ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
 import {reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
-import {FELT, boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, sewing, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
+import {boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, sewing, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
 import {bookcase, chalkboard, clothesline, cubbies, pupilDesk, readingPile, rules, starChart, teacherChair, teacherDesk, wallLamp} from '../wool/classroom.js';
 import {letters} from '../wool/lettering.js';
@@ -892,11 +892,11 @@ function buildSchool(scene, area, ctx) {
 
   // One stitched mesh to each stretch of the hall, so what is out of view is not drawn.
   // Its everyday things wear soft felt; its signs and the trophy cabinet are knitted.
-  const west = sewing(FELT), north = sewing(FELT), east = sewing(FELT);
+  const west = sewing(), north = sewing(), east = sewing();
   const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < 2 ? north : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
   const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
 
-  sewOpenings(scene, room, DOORWAYS, put, FELT);
+  sewOpenings(scene, room, DOORWAYS, put);
   // The way out to the square and the way into class are named over their frames.
   // The classroom's is smaller and lower: its wall runs out of the high view first.
   for (const [edge, id, text, y, how] of [[e0, 'front-doors', 'FRONT DOORS', 3.32, {trim: 0xb0503a}], [e2, 'classroom-door', 'CLASSROOM', 3.12, {trim: 0x7c5aa8, size: .23, h: .4}]]) {
@@ -996,12 +996,12 @@ function buildClassroom(scene, area, ctx) {
   reseed(229);
 
   // One stitched mesh to each end of the room, so what is out of view is not drawn.
-  const west = sewing(FELT), east = sewing(FELT);
+  const west = sewing(), east = sewing();
   const put = (x, y, z, ry, sew) => (x < -8 ? west : east).within({at: [x, y, z], turn: [0, ry, 0]}, sew);
   const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
   const markEdge = (edge, t, inset, id, y) => { const p = edgePoint(edge, t, inset); mark(scene, id, p.x, y, p.z); };
 
-  sewOpenings(scene, room, {door: GOLD}, put, FELT);
+  sewOpenings(scene, room, {door: GOLD}, put);
   const doorCut = cutFor(e0, doors, 'door');
   if (doorCut) onEdge(e0, doorCut.center, .18, 3.12, b => signBoard(b, 'ROOM 2', {trim: 0xb0745a}));
 

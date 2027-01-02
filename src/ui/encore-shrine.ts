@@ -13,7 +13,7 @@ import { buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPi
   syncEncoreLaunchSummary, type EncoreDetailIcons, type EncoreSpotlightPanel,
   type EncoreStickerArt, type ShelfPipFocusable,
   type ShelfPipStrip } from "./encore-shrine-detail";
-import { bossCrestSvg, encoreFooterHint, makeEncoreSvg, makeTrophyImg, MODIFIER_SHORT_NAMES,
+import { bossCrestSvg, encoreFooterHint, makeEncoreSvg, makeTrophyImg,
   mountEncoreShrineSession, starSvg, type EncoreShrineSession } from "./encore-shrine-session";
 export { buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPill,
   createEncoreRosterToolbar, createEncoreSpotlightPanel, ENCORE_ROSTER_FILTERS,
@@ -29,11 +29,9 @@ export type EncoreShrineRenderParams = { view: EncoreShrineView;
 const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
   ArrowRight: [1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], KeyA: [-1, 0],
   ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1] };
-export type EncoreBattleBannerView = { visible: boolean; modifiers: readonly EncoreModifierId[] };
-export type EncoreShrineOverlay = { root: HTMLDivElement; battleBanner: HTMLDivElement;
+export type EncoreShrineOverlay = { root: HTMLDivElement;
   isOpen: () => boolean; open: (params: EncoreShrineRenderParams) => void;
   sync: (params: EncoreShrineRenderParams) => void; close: () => void;
-  renderBattleBanner: (banner: EncoreBattleBannerView) => void;
   selectedBossId: () => string; selectedModifiers: () => EncoreModifierId[];
   stepNav: (dx: number, dy: number) => void; toggleModifier: (id: EncoreModifierId) => void;
   cycleModifier: (delta: -1 | 1) => void; activateLaunch: () => void;
@@ -80,14 +78,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     rewardStars = el("span", "encore-reward-stars", rewardPreview),
     launchBtn = el("button", "encore-launch", launchBox),
     footHint = el("p", "encore-foot-hint", card),
-    battleBanner = el("div", "sticker-ui encore-battle-banner", parent),
     activeModifiers = new Set<EncoreModifierId>();
   sa(rosterGrid, "role", "listbox"); sa(rosterGrid, "aria-label", "Replayable Boss Memories");
   sa(rewardPreview, "aria-live", "polite"); sa(rewardPreview, "aria-atomic", "true");
   launchBtn.type = "button"; launchBtn.textContent = "Replay Calm-Down!";
   launchBtn.title = "Start Dream Encore rematch (Enter / Z)";
-  footHint.textContent = encoreFooterHint(); battleBanner.hidden = true;
-  sa(battleBanner, "aria-live", "polite"); sa(battleBanner, "aria-atomic", "true");
+  footHint.textContent = encoreFooterHint();
   let openState = false, currentParams: EncoreShrineRenderParams | null = null, selectedId = "",
     lastRenderKey = "", launchHandler: ((bossId: string, mods: EncoreModifierId[]) => void) | null =
       null, closeHandler: (() => void) | null = null, selectHandler: (() => void) | null = null,
@@ -185,10 +181,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       card.focus({ preventScroll: true });
     }, sync = (params: EncoreShrineRenderParams): void => {
       currentParams = params; if (openState) { syncFooterHint(params); renderAll(); }
-    }, renderBattleBanner = (banner: EncoreBattleBannerView): void => {
-      battleBanner.hidden = !banner.visible; if (!banner.visible) return;
-      const tags = banner.modifiers.map((id) => MODIFIER_SHORT_NAMES[id]);
-      setText(battleBanner, tags.length > 0 ? `★ ENCORE · ${tags.join(" · ")}` : "★ DREAM ENCORE");
     };
   closeBtn.addEventListener("click", close); launchBtn.addEventListener("click", activateLaunch);
   root.addEventListener("click", (event) => { if (event.target === root) close(); });
@@ -237,7 +229,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     }
     return false;
   };
-  return { root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
+  return { root, isOpen: () => openState, open, sync, close,
     selectedBossId: () => selectedId, selectedModifiers: orderedModifiers, stepNav, toggleModifier,
     cycleModifier, activateLaunch, handleKeydown, onLaunch: (h) => { launchHandler = h; },
     onClose: (h) => { closeHandler = h; }, onSelect: (h) => { selectHandler = h; },

@@ -12,12 +12,12 @@ export type TravelVignetteDeps = {
   setTimer?: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
   clearTimer?: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
 };
-export type AreaLoaderDeps<TState extends Pick<State, "area" | "battle">> = {
+export type AreaLoaderDeps<TState extends Pick<State, "area">> = {
   getArea: (areaId: string) => Area | undefined; getState: () => TState;
   loadedAreaId: () => string | null; setArea: (area: Area) => Promise<void>;
   prefetchArea: (area: Area) => void; warmAreaOverlays: (areaId: string) => Promise<void>;
   warmAreaMedia: (area: Area) => Promise<void>;
-  warmBattlePortraits: (state: TState) => Promise<void>; onLoaded: (state: TState) => void;
+  onLoaded: (state: TState) => void;
   invalidate: () => void; travelVignette?: TravelVignetteDeps;
 };
 export type AreaLoader = {
@@ -33,7 +33,7 @@ type ActiveVignette = {
   timerHandle: ReturnType<typeof globalThis.setTimeout> | null;
 };
 /** Serializes area loads behind one in-flight promise and deduplicates door-fade prefetches. */
-export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
+export function createAreaLoader<TState extends Pick<State, "area">>(
   deps: AreaLoaderDeps<TState>,
 ): AreaLoader {
   let areaLoad: Promise<void> | undefined, prefetchedTarget: string | undefined,
@@ -87,10 +87,7 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
       const area = deps.getArea(current.area);
       if (area === undefined) throw new Error(`Unknown area ${current.area}`);
       if (!reload && deps.loadedAreaId() === area.id) {
-        await Promise.all([
-          deps.warmAreaMedia(area),
-          current.battle !== null ? deps.warmBattlePortraits(current) : Promise.resolve(),
-        ]);
+        await deps.warmAreaMedia(area);
         return;
       }
       const isFresh = reload;
@@ -136,7 +133,6 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
       const assetsPromise = Promise.all([
         deps.setArea(area),
         deps.warmAreaMedia(area),
-        current.battle !== null ? deps.warmBattlePortraits(current) : Promise.resolve(),
       ]);
       areaLoad = Promise.all([assetsPromise, holdPromise])
         .then(() => {
@@ -224,15 +220,12 @@ export async function warmInitialArea(
   world: World, state: State, view: GameView, assets: ReturnType<typeof createShellAssets>,
   buildRoom: boolean,
 ) {
-  const partyCommands: Record<string, string | null> = Object.fromEntries(
-    Object.entries(world.party).map(([id, member]) => [id, member.command?.id ?? null]),
-  );
   const area = world.areas[state.area];
   if (area === undefined) throw new Error("Missing initial area");
   const [mapCentres] = await Promise.all([
     assets.loadMapCentres(), assets.preloadCoreAtlasMeta(),
     buildRoom ? view.setArea(area.id) : Promise.resolve(),
-    assets.warmAreaMedia(area), assets.warmJournalAssets(state), assets.warmBootBattleAtlases(),
+    assets.warmAreaMedia(area), assets.warmJournalAssets(state),
   ]);
-  return { mapCentres, partyCommands };
+  return { mapCentres };
 }

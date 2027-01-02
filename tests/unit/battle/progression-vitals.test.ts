@@ -8,8 +8,6 @@ import {
 } from "../../../src/content/load";
 import { checkSpec } from "../../../src/content/parsers";
 import {
-  BATTLE_STATUS_ORDER,
-  BATTLE_STATUS_SPECS,
   BOSS_PHASE2_PROFILES,
   BOSS_SET_PIECES,
   CHECK_STYLE_LABELS,
@@ -108,18 +106,12 @@ import {
   countBattleStatuses,
   hapticForTick,
 } from "../../../src/shell/feedback";
-import { canBattlePeek } from "../../../src/shell/overlay-gates";
-import { buildBattleHudView, buildOverworldVitalsView } from "../../../src/shell/view-models";
+import { buildOverworldVitalsView } from "../../../src/shell/view-models";
 import {
   formatRecoverStatus,
   formatSnackStatus,
   formatTreatStatus,
 } from "../../../src/shell/vitals-flow";
-import {
-  classifyBattlePopup,
-  statusIconMarkup,
-  type BattlePopupSnapshot,
-} from "../../../src/ui/battle";
 import { pinEmblemMarkup } from "../../../src/ui/journal-badges";
 import { BESTIARY_FILTERS, stepBestiaryFilter } from "../../../src/ui/journal-bestiary";
 import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
@@ -360,15 +352,6 @@ describe("character progression skills", () => {
     const lv3 = makeBattle({ xp: xpForLevel(3), magic: 4 }, { feelings: ["grumpy", null, null] });
     const skillsIdx = battleCommands(world, lv3).findIndex((c) => c.id === "skills");
     const tray = step(world, step(world, lv3, { ...none, choose: skillsIdx }).state, none).state;
-    expect(
-      canBattlePeek({
-        state: tray,
-        titleMode: null,
-        qaMenuOpen: false,
-        qaConsoleOpen: false,
-        qaBlocked: false,
-      }),
-    ).toBe(false);
     const trayItems = battleView(world, tray)?.skillTray?.items ?? [];
     const lullabyIdx = trayItems.findIndex((i) => i.id === "skill:lullaby-glow");
     const hit = step(
@@ -418,7 +401,7 @@ describe("character progression skills", () => {
 });
 
 describe("Charm Pins, Cozy Battle Statuses, and Overworld Tool First-Strikes", () => {
-  it("manages 14 Charm Pins, PP budget, statuses, First-Strikes, VFX, popups, and haptics", () => {
+  it("manages 14 Charm Pins, PP budget, statuses, First-Strikes, and haptics", () => {
     expect(world.badges.badges).toHaveLength(14);
     expect(maxPinPoints(1)).toBe(4);
     expect(maxPinPoints(13)).toBe(10);
@@ -502,7 +485,7 @@ describe("Charm Pins, Cozy Battle Statuses, and Overworld Tool First-Strikes", (
     expect(opened.lanternPeek).toBe(true);
     expect(attackGradeOdds(world, geared, opened, false).great).toBeGreaterThan(0.2);
 
-    // Overworld First-Strikes (Lasso, Lantern, Flute) & HUD projection
+    // Overworld First-Strikes (Lasso, Lantern, Flute)
     expect(FIRST_STRIKE_RANGE).toEqual({ lasso: 190, lantern: 175, flute: 230 });
     const park = createState(world, {
       ...content.fixtures.park!,
@@ -529,40 +512,7 @@ describe("Charm Pins, Cozy Battle Statuses, and Overworld Tool First-Strikes", (
     const farWild = { ...park, wild: [{ ...pupWild, x: 2600, y: 2600 }] };
     expect(findFirstStrikeTarget(world, farWild, "lasso")).toBeUndefined();
 
-    const hud = buildBattleHudView({
-      world,
-      state: struck,
-      battle: battleView(world, struck),
-      partyCommands: {},
-      paused: false,
-      canPeek: false,
-      peekOpen: false,
-      speakerPortrait: () => null,
-    });
-    expect(hud.firstStrike).toBe("lasso");
-    expect(hud.statuses?.map((s) => s.id)).toEqual(["tangled"]);
-
-    // Status & First-Strike popups, SVG icons, VFX, reducedMotion, and haptics
-    const snap: BattlePopupSnapshot = {
-      battleKey: "pup",
-      calm: 0,
-      energy: 5,
-      poppedCount: 0,
-      message: "",
-      tick: 10,
-      firstStrike: "lasso",
-      statusIds: [],
-    };
-    expect(classifyBattlePopup(null, snap)).toEqual([
-      { kind: "steady", text: "LASSO FIRST-STRIKE! ✦", side: "critter" },
-    ]);
-    expect(classifyBattlePopup(snap, { ...snap, tick: 11, statusIds: ["sleepy"] })).toEqual([
-      { kind: "peek", text: "SLEEPY! ☾", side: "critter" },
-    ]);
-    for (const id of BATTLE_STATUS_ORDER) {
-      expect(statusIconMarkup[id]).not.toContain("<text");
-      const expectedAnchor = BATTLE_STATUS_SPECS[id].target === "critter" ? "critter" : "fae";
-    }
+    expect(activeBattleStatuses(struck.battle?.statuses).map((s) => s.id)).toEqual(["tangled"]);
     expect(pinEmblemMarkup()).not.toContain("<text");
     expect(countBattleStatuses(struck.battle)).toBe(1);
     expect(

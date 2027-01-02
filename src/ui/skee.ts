@@ -1,6 +1,6 @@
 import "./skee.css";
 import { classifySkeePopup, updateArcadeBestBadge, type ArcadeRecordBadge } from "./arcade-popups";
-import { adaptHintForInputMode } from "./battle-checks-helpers";
+import { adaptHintForInputMode } from "./input-hint";
 import {
   measure, measureContentBox, place, setAttribute, setStyle, setText, type Box,
 } from "./dom";

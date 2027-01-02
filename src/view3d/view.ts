@@ -266,8 +266,6 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
         view.promptView(state)),
     placeDialogue: (box, line, state) => balloon.place(box, line, state, live),
     noticeMarks: (state) => noticesOnScreen(world, state, projector),
-    // The arena has no timing checks, so nothing anchors to a battle portrait.
-    battleCheckGeometry: () => null, battleFeelingAnchor: () => null,
     renderInfo: (state) => buildRenderInfo({
       world, state, loadedArea: view.loadedAreaId(), photoMode,
       prompt: view.promptView(state), marks: view.noticeMarks(state), npcLife: life(),

@@ -9,15 +9,15 @@ import * as wayfinderPref from "./platform/wayfinder-pref"; import { mountGameCh
 createTitleSlotController, type TitleMode } from "./shell/title-flow"; import { createTitlePoke }
 from "./shell/title-eggs"; import {
 createDefeatController } from "./shell/defeat-flow"; import { createAreaLoader, warmInitialArea }
-from "./shell/area-loader"; import { buildCommandMenuView, buildCreditsView, buildHudHintsView,
+from "./shell/area-loader"; import { buildCreditsView, buildHudHintsView,
 buildJournalView, createMoleHoleHandler, createShellAssets, createTacoTapHandlers } from
 "./shell/assets"; import { createNpcChatterSync, createRibbonCelebrationSync,
 resolveAreaBannerContext } from "./shell/feedback"; import { createSaveSession } from
 "./shell/save-storage"; import { restoreBootSlot } from "./shell/save-slots"; import {
-createDiscoveryController } from "./shell/discoveries"; import { canBattlePeek, canOverworldSteer,
+createDiscoveryController } from "./shell/discoveries"; import { canOverworldSteer,
 canPhotoFromJournal, canPhotoMode, createInputShortcuts, isBannerEligible, isOverworldFree, type
 OverlayGateContext } from "./shell/input-shortcuts"; import { createPhotoModeController } from
-"./shell/photo-flow"; import { createBattlePeekController, createBootPlatform,
+"./shell/photo-flow"; import { createBootPlatform,
 createShellResetController, fadeBootLoader, mountBootServices, mountOverworldInput,
 startLiveLoop } from "./shell/lifecycle"; import {
 bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings, syncOpenFlag,
@@ -34,15 +34,15 @@ qaEnabled ? import("./shell/qa-session").then(async (qaM) => ({ qaM, qaBoot: awa
 qaM.loadQaBoot(window.location.search) })) : Promise.resolve(null), mount()]), { world, fixtures } =
 content, uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
 let dirty = true, hs = false, jb: JukeboxTrack | null = null, qa: QaSession | null = null, es:
-EncoreShrineSession | null = null, wasJ = false, wasB = false; const inv = () => { dirty = true; },
+EncoreShrineSession | null = null, wasJ = false; const inv = () => { dirty = true; },
 qaBoot = qaL?.qaBoot ?? null, qaM = qaL?.qaM ?? null, { touch, keyboard, gamepad, gameSettings: gs,
 minigameRecords: mr, getRecords, bannerTracker: bt, audioSync, navFollower, notesNow,
 swallowed, swallowButton: swB, swallowFromFrame, clearAllTaps: clrTaps } = mountBootServices({
 world, sound, haptics, qaEnabled, isHarnessStepping: () => hs,
-invalidate: inv }), { dialogueBox, prompt, fluteWheel, battleHud, commandMenu, battleCheck,
-rewardSticker, hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits,
-rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons, renderOverworldPrompts,
-renderBattleAndDialogue } = mountGameChrome(uiRoot, touch, inv, () => state), { lightHaptic,
+invalidate: inv }), { dialogueBox, prompt, fluteWheel, rewardSticker, hudHints, saveToast,
+areaBanner, travelOverlay, journal, title, credits, rideExitButton, handleConfirmHold,
+syncToolButtons, renderOverworldPrompts, renderCardsAndDialogue } =
+mountGameChrome(uiRoot, touch), { lightHaptic,
 celebrateHaptic, playCue, playEffect, playToggleFeedback, bindToggle } = audioSync, view =
 app.createView(world),
 syncNpcChatter = createNpcChatterSync( world, uiRoot, view.npcChatterScreen.bind(view),
@@ -101,7 +101,7 @@ canPhotoMode: () => canPhotoMode({ ...ctx(), qaConsoleOpen: false }) }) }); if (
 title.onQa(qa.openMenu); const assets = createShellAssets({ world, uiRoot, invalidate: inv,
 onConfirmHold: handleConfirmHold, onHole: createMoleHoleHandler(touch), onLaneStep: (d) =>
 touch.tapArrow({ x: d, y: 0 }), taco: createTacoTapHandlers(touch), onCancel: () =>
-touch.tapButton("cancel") }), { mapCentres, partyCommands } = await warmInitialArea(
+touch.tapButton("cancel") }), { mapCentres } = await warmInitialArea(
 world, state, view, assets, initMode === null || !view.drawsTitle()), devLog = qaEnabled
 ? (await import("./dev/state-log")).createDevLoggers(world, state) : null,
 ch = mountClubhouseHub(uiRoot, { world, getState, playEffect, lightHaptic,
@@ -110,30 +110,27 @@ applyState(n); ss.markDirty(); if (!isQaRestricted()) void ss.save(); inv(); } }
 OverlayGateContext => ({ state, titleMode: tc.mode(), photoMode: photo.isActive(), shrineOpen:
 es?.isOpen() ?? false, decorPickerOpen: ch.isAnyOpen(), discoveryOpen: dc.isOpen(), qaMenuOpen:
 qa?.isMenuOpen() ?? false, qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked()
-?? false, loading: al.isLoading() }), bp = createBattlePeekController({ inBattle: () => state.battle
-!== null, invalidate: inv, canPeek: () => canBattlePeek(ctx()), playEffect: sound.playEffect,
-lightHaptic }), { overworldPointer, releasePointer, input } = mountOverworldInput({ canvas:
-app.canvas, world, view, keyboard, touch, gamepad, navFollower, getState, isPhotoMode:
+?? false, loading: al.isLoading() }), { overworldPointer, releasePointer, input } =
+mountOverworldInput({ canvas: app.canvas, world, view, keyboard, touch, gamepad, navFollower,
+getState, isPhotoMode:
 photo.isActive, canSteer: () => canOverworldSteer(ctx()), onPhotoSnap: photo.snapDownload,
 onPhotoExit: () => photo.setMode(false), invalidate: inv,
 steer: app.steer }); touch.onCameraDrag = app.dragCamera; journal.onEnterPhotoMode(
 photo.enterFromJournal); bindShellUiControls({ world, sound, getState,
-gameSettings: gs, ui: { journal, touch, battleCheck, dialogueBox, prompt, commandMenu,
-rewardSticker, battleHud, credits, hudHints, photoToast: photo.toast }, applyBadgeState: (n) => {
+gameSettings: gs, ui: { journal, touch, dialogueBox, prompt, rewardSticker, credits, hudHints,
+photoToast: photo.toast }, applyBadgeState: (n) => {
 applyState(n); ss.markDirty(); }, getJukeboxTrack: () => jb, setJukeboxTrack: (t) => { jb = t; },
 isTitleOrQaOpen: () => isTitleOpen() || (qa?.isMenuOpen() ?? false), lightHaptic, bindToggle,
 canPhotoMode: () => canPhotoMode(ctx()), setPhotoMode: photo.setMode, invalidate: inv,
-canBattlePeek: () => canBattlePeek(ctx()), onAskMaddie: mw.summon, getBattlePeekOpen: bp.isOpen,
-setBattlePeek: bp.set, playToggleFeedback, onToggleWayfinder: bindToggle(mw.togglePref,
-mw.isEnabled), onConfirmHold: handleConfirmHold }); es = mountEncoreShrineSession({ uiRoot, world,
+onAskMaddie: mw.summon, playToggleFeedback, onToggleWayfinder: bindToggle(mw.togglePref,
+mw.isEnabled) }); es = mountEncoreShrineSession({ uiRoot, world,
 getState, setState: applyState, stickerArt: assets.stickerArt, playEffect, warmEncoreArt:
-assets.warmEncoreArt, warmBattlePortraits: assets.warmBattlePortraits, playCue, textSpeed:
+assets.warmEncoreArt, playCue, textSpeed:
 gs.textSpeed,
 ensureCritterAtlas: (id) => assets.domAtlas(world.critters[id]?.atlas ?? "").then(() => {}),
 lightHaptic, swallow: swB,
 clearTaps: clrTaps, releasePointer, invalidate: inv }); const is = createInputShortcuts({
-getContext: ctx, journal, gamepad, getBattlePeekOpen: bp.isOpen, setBattlePeek: bp.set,
-stepBattleTarget, pickBattleMenuByIndex: commandMenu.pickByIndex, setPhotoMode: photo.setMode,
+getContext: ctx, journal, gamepad, setPhotoMode: photo.setMode,
 invalidate: inv, pickDialogueChoiceByIndex: dialogueBox.pickChoiceByIndex, onTogglePhotoGrid:
 photo.toggleGrid, onCyclePhotoWeather: photo.cycleWeather, onAskMaddie: mw.summon, snapPostcard:
 photo.snapDownload, ...(qa !== null ? { qa: qa.shortcuts() } : {}), encoreShrine: es.shortcuts(),
@@ -142,8 +139,7 @@ credits.scrollStep, swallow: swB, playChoiceMove: () => { sound.play("choice-mov
 }), al = createAreaLoader({ getArea: (id) => world.areas[id], getState, invalidate: inv,
 loadedAreaId: () => view.loadedAreaId(), setArea: (a) => view.setArea(a.id), prefetchArea:
 assets.prefetchAreaMedia, warmAreaOverlays: assets.warmAreaOverlays,
-warmAreaMedia: assets.warmAreaMedia, warmBattlePortraits:
-assets.warmBattlePortraits, onLoaded: (s) => { view.resetCamera(); navFollower.clear();
+warmAreaMedia: assets.warmAreaMedia, onLoaded: (s) => { view.resetCamera(); navFollower.clear();
 previousState = s; }, travelVignette: { isPaused, isReducedMotion: isReducedMotionActive, preload:
 travelOverlay.preload, hide: travelOverlay.hide, onStart: (spec) => { sound.playEffect(
 travelEffectForMode(spec.mode)); lightHaptic(); }, render: (v) => travelOverlay.render({ ...v,
@@ -158,7 +154,7 @@ isQaRestricted, openEncoreShrine: () => es?.open(), handleCancelEdge: is.handleC
 stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true, isEncoreShrineOpen: () => es?.isOpen() === true
 }), render = (alpha = 1, drawn = true) => { const gate = ctx(), { qaMenuOpen, titleMode } = gate,
 titleOrQa = titleMode !== null || qaMenuOpen; if (!canOverworldSteer(gate)) releasePointer();
-const photoActive = photo.syncRender(gate, state.area); bp.sync(canBattlePeek(gate)); if (
+const photoActive = photo.syncRender(gate, state.area); if (
 !state.journalOpen ||
 titleOrQa) jb = null; const { soundtrack, jukebox } = audioSync.syncSoundtrack(state, jb,
 titleOrQa), inputMode = is.inputMode(), arcadeState = arcadeView(world, state, gs.gentleTiming(),
@@ -183,9 +179,9 @@ hasFlute, hasLasso, state.lantern); syncNpcChatter(state, overworldFree, photoAc
 vitals.render(freeHud, photoActive); audioSync.syncToolChime(state, overworldFree, paused,
 view.npcLifeInfo()?.activeToolEventId); mw.sync(freeHud, photoActive, state.area); hudHints.render({
 ...buildHudHintsView({ world, state, keyHints: gs.keyHints(), touchActive, overworldFree,
-hasLantern, isResting: view.isResting(), hasFlute, muted: sound.muted(), canBattlePeek:
-canBattlePeek(gate), canPhoto: canPhotoMode(gate) && !photoActive, inputMode, wayfinderEnabled:
-mw.isEnabled(), wayfinderActive: mw.isActive() }), hasLasso }); areaBanner.render(bt.view(world,
+hasLantern, isResting: view.isResting(), hasFlute, muted: sound.muted(), canPhoto:
+canPhotoMode(gate) && !photoActive, inputMode, wayfinderEnabled: mw.isEnabled(),
+wayfinderActive: mw.isActive() }), hasLasso }); areaBanner.render(bt.view(world,
 state, isBannerEligible(gate, hasLevelUp), qa?.isActive() ?? false, resolveAreaBannerContext(state,
 getCozyWeatherMode(), audioSync.homeRecordTrack()))); qa?.render(); devLog?.logTitle(titleMode);
 al.renderTravelVignette(performance.now()); tc.render({ qaMenuOpen, inputMode, touchActive });
@@ -197,12 +193,9 @@ fluteView.visible, pointerActive: overworldPointer.isActive(), bookmarksOpen: tc
 discoveryTitle: dc.activeTitle(), rideExitButton, syncDocumentTitle: syncTitle }); defeat.render();
 syncOpenFlag("workbench", ch.workbench.isOpen()); if ((!canOverworldSteer(ctx()) &&
 !inB) || fluteView.visible || hasLevelUp || state.playground?.active?.kind !==
-undefined || al.isTravelVignetteActive()) touch.resetStick(); if (inB && !wasB) void
-assets.warmBattlePortraits(state).then(inv); const cmdView = buildCommandMenuView(state, battle,
-assets.checkV2Art); commandMenu.render(cmdView); syncOpenFlag("battleCommands", cmdView.visible);
-wasB = inB; renderBattleAndDialogue({ world, state, battle,
-arcadeState, partyCommands, paused, canPeek: canBattlePeek(gate), peekOpen: bp.isOpen(),
-levelUpNotice: te.currentLevelUpNotice(), inputMode, view, assets }); journal.render(
+undefined || al.isTravelVignetteActive()) touch.resetStick(); renderCardsAndDialogue({ world,
+state, battle, arcadeState, levelUpNotice: te.currentLevelUpNotice(), view, assets });
+journal.render(
 buildJournalView({ world, state, mapCentres, art: assets, muted: sound.muted(), notes:
 state.journalOpen ? notesNow(state) : [], level: sound.level(), jukebox, inputMode, musicMuted:
 sound.musicMuted(), musicLevel: sound.musicLevel(), nowPlaying: soundtrack.title, ambienceMuted:
@@ -210,7 +203,7 @@ sound.ambienceMuted(), hasLantern, hasFlute, arcadeRecords: mr.records(), gentle
 gs.gentleTiming(), keyHints: gs.keyHints(), textSpeed: gs.textSpeed(), reducedMotion:
 gs.reducedMotion(), hasLasso, canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: mw.isEnabled()
 })); }, tick = (frame: ActionFrame) => { const logTick = (s: State) => { devLog?.logBattle(s);
-devLog?.afterTick(s); }, input = te.filterFrame(frame, bp.isOpen()); if ( input === null) return;
+devLog?.afterTick(s); }, input = te.filterFrame(frame); if ( input === null) return;
 const baseOpts = { gentleTiming: gs.gentleTiming(), textSpeed: gs.textSpeed(), weatherMode:
 getCozyWeatherMode() }; if (state.battle?.phase === "rest") { defeat.step(input, () => { const p =
 state; state = step(world, state, blankInput(), baseOpts).state; previousState = state.area ===
@@ -224,7 +217,7 @@ state = stepped.state; previousState = state.area === previous.area ? previous :
 te.afterStep({ previous, state, input, events: stepped.events, confirmEdge, dismissedLevelUp,
 paused, harnessStepping: hs }); logTick(state); }, shellReset = createShellResetController({
 getState, applyState, touch, releasePointer, clearJukeboxTrack: () => { jb = null; }, saveSession:
-ss, closeBattlePeek: bp.closeSilent, clearTitleMode: () => tc.setMode(null), clearSwallowed: () =>
+ss, clearTitleMode: () => tc.setMode(null), clearSwallowed: () =>
 swallowed.clear(), clearTaps: clrTaps, bannerTracker: bt, saveToast, areaLoader: al, assets, view,
 tickEffects: te, audioSync, sound, ribbonSync, discoveries: dc, defeat, vitals, clubhouseHub: ch,
 photo, maddieWayfinder: mw, inputShortcuts: is, invalidate: inv, closeEncoreShrine: () =>

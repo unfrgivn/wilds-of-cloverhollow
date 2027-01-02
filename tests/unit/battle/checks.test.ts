@@ -98,38 +98,7 @@ import {
   whackSwingFromInput as whackSwingFromInputDirect,
 } from "../../../src/core/checks-v2-spec";
 import { TouchInput } from "../../../src/platform/touch";
-import {
-  battleCheckKindTag,
-  createMidBattleChecks,
-  isMidCheckView,
-  type BattleCheckView,
-} from "../../../src/ui/battle-checks";
-import {
-  battleCheckKindTag as battleCheckKindTagDirect,
-  createMidBattleChecks as createMidBattleChecksDirect,
-  isMidCheckView as isMidCheckViewDirect,
-} from "../../../src/ui/battle-checks-mid";
-import {
-  chainIcon,
-  peekabooEyesIcon,
-  peekabooStarIcon,
-  starIcon,
-  swooshIcon,
-} from "../../../src/ui/battle-checks-helpers";
-import {
-  chainIcon as chainIconDirect,
-  peekabooEyesIcon as peekabooEyesIconDirect,
-  peekabooStarIcon as peekabooStarIconDirect,
-  starIcon as starIconDirect,
-  swooshIcon as swooshIconDirect,
-} from "../../../src/ui/battle-checks-icons";
-import {
-  isConfirmCheckKind,
-  isDirectionalCheckKind,
-  resolveCatchDirection,
-  resolveCometLaneStep,
-  resolveLeanDirection,
-} from "../../../src/ui/pointer-hold";
+import { resolveCometLaneStep } from "../../../src/ui/pointer-hold";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
@@ -605,22 +574,8 @@ describe("v2 checks, multi-foe formations, Boss Phase-2, and Dual Combos", () =>
   });
 });
 
-describe("pointer-hold check classification and lane resolution", () => {
-  it("classifies confirm vs directional checks and resolves catch, lean, and comet lanes", () => {
-    expect(isConfirmCheckKind("ring")).toBe(true);
-    expect(isConfirmCheckKind("peekaboo")).toBe(true);
-    expect(isConfirmCheckKind("catch")).toBe(false);
-    expect(isConfirmCheckKind(null)).toBe(false);
-
-    expect(isDirectionalCheckKind("catch")).toBe(true);
-    expect(isDirectionalCheckKind("lean")).toBe(true);
-    expect(isDirectionalCheckKind("ring")).toBe(false);
-
-    expect(resolveCatchDirection(200, 200, 500, 3)).toEqual({ x: 0, y: -1 });
-    expect(resolveCatchDirection(350, 200, 500, 3)).toEqual({ x: 0, y: 0 });
-    expect(resolveCatchDirection(500, 200, 500, 3)).toEqual({ x: 0, y: 1 });
-    expect(resolveLeanDirection(100, 400)).toEqual({ x: -1, y: 0 });
-    expect(resolveLeanDirection(450, 400)).toEqual({ x: 1, y: 0 });
+describe("pointer lanes, touch arrows, and split check modules", () => {
+  it("resolves comet lanes, isolates touch arrows, and re-exports one implementation", () => {
     expect(resolveCometLaneStep(150, 100, 300, 1)).toBe(-1);
     expect(resolveCometLaneStep(250, 100, 300, 1)).toBe(0);
     expect(resolveCometLaneStep(350, 100, 300, 1)).toBe(1);
@@ -634,61 +589,6 @@ describe("pointer-hold check classification and lane resolution", () => {
     expect(touch.frame().move).toEqual({ x: -1, y: 0 });
     touch.releaseArrows();
     expect(touch.frame().move).toEqual({ x: 0, y: 0 });
-
-    expect(chainIcon).toBe(chainIconDirect);
-    expect(starIcon).toBe(starIconDirect);
-    expect(swooshIcon).toBe(swooshIconDirect);
-    expect(peekabooEyesIcon).toBe(peekabooEyesIconDirect);
-    expect(peekabooStarIcon).toBe(peekabooStarIconDirect);
-
-    // Milestone 556: 11-of-11 Battle Action-Checks ARIA 1.2 progressbars, badges & mid split
-    expect(battleCheckKindTag).toBe(battleCheckKindTagDirect);
-    expect(createMidBattleChecks).toBe(createMidBattleChecksDirect);
-    expect(isMidCheckView).toBe(isMidCheckViewDirect);
-    const expectedTags: Record<BattleCheckView["kind"], string> = {
-      ring: "✦ RING",
-      charge: "⚡ CHARGE",
-      chain: "★ CHAIN",
-      catch: "🧤 CATCH",
-      lean: "🍃 BALANCE",
-      trace: "🎨 TRACE",
-      peekaboo: "👀 PEEKABOO",
-      echo: "♪ ECHO",
-      "which-one": "🎪 WHICH CUP",
-      whack: "🔨 WHACK",
-      "spin-snag": "➰ SPIN-SNAG",
-    };
-    const allKinds: readonly BattleCheckView["kind"][] = [
-      "ring", "charge", "chain", "catch", "lean", "trace", "peekaboo", "echo",
-      "which-one", "whack", "spin-snag",
-    ];
-    for (const kind of allKinds) {
-      expect(battleCheckKindTag(kind)).toBe(expectedTags[kind]);
-    }
-    const stubMid = {
-      grade: null,
-      hint: null,
-      hintAt: { x: 0, y: 0 },
-    };
-    expect(isMidCheckView({
-      ...stubMid, kind: "trace", rect: { x: 0, y: 0, width: 100, height: 100 },
-      brush: { x: 0, y: 0 }, points: [], checkpoint: 0, dry: 0, results: [],
-    })).toBe(true);
-    expect(isMidCheckView({
-      ...stubMid, kind: "peekaboo", track: { x: 0, y: 0, width: 100, height: 20 },
-      progress: 0, status: "safe", peeks: [],
-    })).toBe(true);
-    expect(isMidCheckView({
-      ...stubMid, kind: "echo", x: 0, y: 0, phase: "demo", sequence: [], results: [],
-      litNote: null, demoIndex: 0, entered: 0, time: 1,
-    })).toBe(true);
-    expect(isMidCheckView({
-      ...stubMid, kind: "ring", x: 0, y: 0, radius: 50, progress: 0, target: 0.5,
-    })).toBe(false);
-    expect(isMidCheckView({
-      ...stubMid, kind: "charge", x: 0, y: 0, width: 20, height: 80, fill: 0,
-      great: [0.6, 0.8], good: [0.4, 0.9],
-    })).toBe(false);
 
     expect(WHACK_SLOTS).toBe(WHACK_SLOTS_DIRECT);
     expect(spinSectorFromInputChecksV2).toBe(spinSectorFromInputDirect);

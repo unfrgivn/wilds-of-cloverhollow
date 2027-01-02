@@ -72,7 +72,6 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.touch-trace { position: fixed; z-index: 2; touch-action: none; pointer-events: auto; }
 
 .touch-buttons {
   position: absolute;
@@ -247,11 +246,7 @@
   display: inline-flex;
 }
 
-/* A check's arrows stand where the stick would, only while it is in play
-   (spec 8.1): a catch's up above down, a lean's back beside forward. Comet
-   Cruise's left and right stand there too while it's open (spec 8.2). */
-.touch-reach,
-.touch-lean,
+/* Comet Cruise's left and right stand where the stick would while it's open (spec 8.2). */
 .touch-comet {
   position: absolute;
   left: calc(20px + var(--safe-left));
@@ -260,13 +255,10 @@
   gap: var(--touch-gap);
   pointer-events: auto;
 }
-.touch-reach { flex-direction: column; }
-:root[data-check="catch"] .touch-reach,
-:root[data-check="lean"] .touch-lean,
 :root[data-arcade-game="comet"] .touch-comet { display: flex; }
 /* Comet Cruise's result line is read with confirm alone. */
 :root[data-dialogue="open"] .touch-comet { display: none; }
-:is(.touch-reach, .touch-lean, .touch-comet) .touch-button {
+.touch-comet .touch-button {
   width: var(--touch-cancel-size);
   height: var(--touch-cancel-size);
   font-size: 22px;

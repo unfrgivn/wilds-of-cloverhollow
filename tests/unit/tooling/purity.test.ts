@@ -79,7 +79,7 @@ describe("repository architecture invariants", () => {
       }
     }
     expect(badTypes).toEqual([]);
-    expect(pointerCaptures).toBeGreaterThanOrEqual(9);
+    expect(pointerCaptures).toBeGreaterThanOrEqual(8);
     expect(storageCalls).toBeGreaterThanOrEqual(4);
     expect(unguarded).toEqual([]);
   });

@@ -95,38 +95,9 @@ export function mountOverworldInput(deps: OverworldInputDeps): {
   return { overworldPointer, releasePointer, input };
 }
 
-export type BattlePeekController = {
-  isOpen: () => boolean; set: (on: boolean) => void;
-  closeSilent: () => void; sync: (allowed: boolean) => void;
-};
-
-/** Tracks the Battle Field Guide Peek toggle state with card audio & haptic feedback. */
-export function createBattlePeekController(deps: {
-  inBattle: () => boolean; canPeek: () => boolean;
-  playEffect: (effect: "card-open" | "card-close") => void;
-  lightHaptic: () => void; invalidate: () => void;
-}): BattlePeekController {
-  let open = false;
-  return {
-    isOpen: () => open,
-    set: (on: boolean) => {
-      const next = on && deps.canPeek();
-      if (next === open) return;
-      open = next;
-      if (deps.inBattle()) {
-        deps.playEffect(next ? "card-open" : "card-close");
-        if (next) deps.lightHaptic();
-      }
-      deps.invalidate();
-    },
-    closeSilent: () => { open = false; },
-    sync: (allowed: boolean) => { if (open && !allowed) open = false; },
-  };
-}
-
 export type ShellResetDeps = {
   getState: () => State; applyState: (next: State) => void;
-  clearJukeboxTrack: () => void; closeBattlePeek: () => void; clearTitleMode: () => void;
+  clearJukeboxTrack: () => void; clearTitleMode: () => void;
   clearSwallowed: () => void; clearTaps: () => void; touch: { resetStick: () => void };
   releasePointer: () => void;
   saveSession: { setSuppressed: (suppressed: boolean) => void; clearDirty: () => void };
@@ -148,7 +119,7 @@ export type ShellResetDeps = {
 /** Centralizes transient chrome clearing, area reloads, harness resets, and save imports. */
 export function createShellResetController(deps: ShellResetDeps) {
   const clearTransientChrome = (keepDarkReveal = false): void => {
-    deps.clearJukeboxTrack(); deps.closeBattlePeek(); deps.tickEffects.resetTransient();
+    deps.clearJukeboxTrack(); deps.tickEffects.resetTransient();
     deps.audioSync.reset(); deps.ribbonSync.reset(); deps.discoveries.syncBaseline(deps.getState());
     deps.defeat.reset(); deps.vitals.hideToast(); deps.clubhouseHub.closeAll(true);
     deps.closeEncoreShrine(); deps.photo.setMode(false, true); deps.maddieWayfinder.clear();

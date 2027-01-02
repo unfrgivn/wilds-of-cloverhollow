@@ -1,8 +1,7 @@
 /* Dream Memory Shrine Encore Victory Trophy Card (Milestone 459). */
 .sticker-ui.encore-victory-card[hidden],
 .encore-victory-trophy-banner[hidden],
-:root[data-photo="on"] .sticker-ui.encore-victory-card,
-:root[data-shown][data-shown~="encore-victory-card"] .encore-battle-banner { display: none; }
+:root[data-photo="on"] .sticker-ui.encore-victory-card { display: none; }
 
 .sticker-ui.encore-victory-card {
   position: fixed;

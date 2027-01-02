@@ -48,7 +48,6 @@ import {
   targetInteractable,
   wildMarks,
   type Battle,
-  type BattleTalk,
   type Critter,
   type Grade,
   type State,
@@ -66,19 +65,7 @@ import {
   defeatFlow,
   defeatInputFromFrames,
 } from "../../../src/shell/defeat-flow";
-import { canBattlePeek } from "../../../src/shell/overlay-gates";
-import { buildBattleHudView, buildDialogueView } from "../../../src/shell/view-models";
-import {
-  battleMeterRemaining,
-  battleTalkDialogueView,
-  talkChoicesShown,
-} from "../../../src/ui/battle";
-import {
-  battlePeekData,
-  checkMechanicLabel,
-  type CheckKind,
-} from "../../../src/ui/battle-peek";
-import { classifyBattlePopup, type BattlePopupSnapshot } from "../../../src/ui/battle-popups";
+import { buildDialogueView } from "../../../src/shell/view-models";
 
 const content = loadContent();
 const world = content.world;
@@ -312,34 +299,6 @@ describe("core calm-down loop, RNG odds, and burst wiring", () => {
     const burstAfter = step(world, burstBefore, { ...none, confirm: true }).state;
     expect(burstAfter.battle?.phase).toBe("burstResult");
     expect(burstAfter.rng).toBe(nextRng(nextRng(burstBefore.rng)));
-
-    // RNG popups
-    const popBase: BattlePopupSnapshot = {
-      battleKey: "fountain-frog",
-      calm: 10,
-      energy: 8,
-      poppedCount: 0,
-      message: "",
-      tick: 100,
-      phase: "burst",
-      lastGrade: null,
-    };
-    expect(
-      classifyBattlePopup(popBase, {
-        ...popBase,
-        phase: "burstResult",
-        lastGrade: "great",
-        tick: 101,
-      }),
-    ).toEqual([{ kind: "assist", text: "DODGED! ★", side: "fae" }]);
-    expect(
-      classifyBattlePopup(popBase, {
-        ...popBase,
-        phase: "burstResult",
-        lastGrade: "miss",
-        tick: 101,
-      }),
-    ).toEqual([{ kind: "pop", text: "BIG HIT!", side: "fae" }]);
   });
 });
 
@@ -583,25 +542,8 @@ describe("encounters, recurring dens, gated spawns, and set pieces", () => {
   });
 });
 
-describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tips", () => {
-  it("projects Talk choices, fizz meter, defeat stages, safe-spot respawn, and dark fades", () => {
-    const q: BattleTalk = {
-      knot: "kid_talk_2",
-      turn: 2,
-      speaker: "Hooded Kid",
-      text: "Nobody ever notices me...",
-      revealed: 100,
-      choices: ["I notice you!", "Everyone saw the scribbles."],
-      selected: 1,
-      ended: false,
-      grade: null,
-    };
-    expect(battleTalkDialogueView({ ...q, revealed: 5 }).choices).toEqual([]);
-    expect(talkChoicesShown(q)).toBe(true);
-    expect(battleMeterRemaining(0)).toBe(1);
-    expect(battleMeterRemaining(0.75)).toBe(0.25);
-    expect(battleMeterRemaining(1.5)).toBe(0);
-
+describe("battle view, defeat flow, bestiary dodge %, and coach tips", () => {
+  it("steps through defeat, safe-spot respawn, and dark fades", () => {
     // Defeat cutscene 5 stages + reducedMotion instant settled
     const from = { x: 240, y: 420 };
     const center = { x: 640, y: 382 };
@@ -621,21 +563,9 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     const darkIn: State["transition"] = { ...darkOut, phase: "in" };
     expect(fadeAlpha(darkOut, 18)).toBe(1);
 
-    // Rest phase hides HUD/dialogue; respawnAtSafeSpot preserves progress; autosave defers
+    // Rest phase hides dialogue; respawnAtSafeSpot preserves progress; autosave defers
     const resting = commandBattle("plaza", "fountain-frog", { phase: "rest", energy: 0 });
     const view = battleView(world, resting);
-    expect(
-      buildBattleHudView({
-        world,
-        state: resting,
-        battle: view,
-        partyCommands: {},
-        paused: false,
-        canPeek: false,
-        peekOpen: false,
-        speakerPortrait: () => null,
-      }).visible,
-    ).toBe(false);
     expect(
       buildDialogueView({
         world,
@@ -655,58 +585,11 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     expect(autosaveNeeded({ ...resting, battle: null, transition: darkIn }, respawned)).toBe(true);
   });
 
-  it("gates canBattlePeek, bestiary dodge %, peek tips, land guide, and coach tips", () => {
+  it("matches bestiary dodge %, style tips, land guide, and coach tips", () => {
     const active = commandBattle("plaza", "fountain-frog");
-    const gateCtx = {
-      titleMode: null,
-      qaMenuOpen: false,
-      qaConsoleOpen: false,
-      qaBlocked: false,
-      shrineOpen: false,
-      decorPickerOpen: false,
-      discoveryOpen: false,
-    };
-    expect(canBattlePeek({ ...gateCtx, state: active })).toBe(true);
-    expect(
-      canBattlePeek({
-        ...gateCtx,
-        state: {
-          ...active,
-          battle: { ...active.battle!, allyTarget: { action: "recover", selected: 0 } },
-        },
-      }),
-    ).toBe(false);
-
-    // Exhaustive checkMechanicLabel & battlePeekData familiarity/tip checks
-    const allKinds: readonly CheckKind[] = [
-      "ring",
-      "charge",
-      "chain",
-      "catch",
-      "lean",
-      "trace",
-      "peekaboo",
-      "echo",
-      "which-one",
-      "whack",
-      "spin-snag",
-    ];
-    for (const kind of allKinds) {
-      expect(checkMechanicLabel(kind).length).toBeGreaterThan(2);
-      expect(CHECK_STYLE_LABELS[kind].tip.length).toBeGreaterThan(20);
+    for (const style of Object.values(CHECK_STYLE_LABELS)) {
+      expect(style.tip.length).toBeGreaterThan(20);
     }
-
-    expect(battlePeekData(world, { ...active, battle: null })).toBeNull();
-    const firstPeek = battlePeekData(world, active);
-    expect(firstPeek?.familiarity).toBe("first-meeting");
-    expect(firstPeek?.knownFeelings).toBeNull();
-    const lanternPeek = battlePeekData(
-      world,
-      commandBattle("plaza", "fountain-frog", {}, { has_lantern: true }),
-    );
-    expect(lanternPeek?.knownFeelings).toEqual(["Bored", "Curious", "Zoomy"]);
-    const padPeek = battlePeekData(world, active, { inputMode: "gamepad" });
-    expect(padPeek?.tip).toContain("press A for big Calm");
 
     // baseCritterDodgePct matches live burstDefenseOdds across all 41 critters
     const cleanBase = createState(world, content.fixtures["plaza-party"]!);

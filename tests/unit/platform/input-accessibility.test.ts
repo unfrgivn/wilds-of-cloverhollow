@@ -46,10 +46,10 @@ import {
 } from "../../../src/platform/haptics";
 import { isReducedMotionActive } from "../../../src/platform/reduced-motion";
 import { stickVector } from "../../../src/platform/stick";
-import { TouchInput, tracePointer } from "../../../src/platform/touch";
+import { TouchInput } from "../../../src/platform/touch";
 import { createGamepadShortcutsPoller } from "../../../src/shell/input-gamepad";
 import {
-  canBattleDigitPick,
+  canDialogueDigitPick,
   canOverworldSteer,
   canPhotoMode,
   createInputShortcuts,
@@ -439,8 +439,8 @@ describe("gamepad input, photo/activity detection, HUD hints, and dual-rumble ha
   });
 });
 
-describe("touch stick, trace pointer, puzzle prompts, and flute wheel bindings", () => {
-  it("handles stickVector dead zone, anchored stick tracking, choice latch, and tracePointer",
+describe("touch stick, puzzle prompts, and flute wheel bindings", () => {
+  it("handles stickVector dead zone, anchored stick tracking, choice latch, and pointer arrows",
     () => {
       expect(stickVector({ x: 0, y: 0 }, { x: 5, y: 0 }, 56)).toEqual({ x: 0, y: 0 });
       expect(stickVector({ x: 0, y: 0 }, { x: 100, y: 0 }, 56)).toEqual({ x: 1, y: 0 });
@@ -467,11 +467,6 @@ describe("touch stick, trace pointer, puzzle prompts, and flute wheel bindings",
       expect(input.frame().move).toEqual({ x: 1, y: -1 });
       input.setPointerArrow(null);
       expect(input.frame().move).toEqual({ x: 0, y: 0 });
-
-      const rect = { x: 40, y: 20, width: 200, height: 100 };
-      expect(tracePointer({ x: 40, y: 20 }, rect)).toEqual({ x: 0, y: 0 });
-      expect(tracePointer({ x: 240, y: 120 }, rect)).toEqual({ x: 1000, y: 1000 });
-      expect(tracePointer({ x: -10, y: 300 }, rect)).toEqual({ x: 0, y: 1000 });
     },
   );
 
@@ -536,7 +531,7 @@ describe("touch stick, trace pointer, puzzle prompts, and flute wheel bindings",
   });
 });
 
-describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map input", () => {
+describe("journal nav, pointer steering, shortcuts, choice digits, mute, and map input", () => {
   it("wraps journal indices, enforces modifier safety on dismiss, and computes scroll/grid nav",
     () => {
       expect(cycleIndex(0, 0, 1)).toBe(-1);
@@ -640,13 +635,14 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     }
   });
 
-  it("gates battle digit picking, universal KeyM mute, defeat digits, and QA hold timer", () => {
+  it("picks choices by digit, mutes with KeyM, reads defeat digits, and times the QA hold", () => {
     const plaza = fixtures.plaza;
-    const frog = world.critters["fountain-frog"];
-    if (plaza === undefined || frog === undefined) throw new Error("Missing plaza or frog");
+    if (plaza === undefined) throw new Error("Missing plaza");
     const base = createState(world, plaza);
-    const battle: Battle = { ...startBattle(world, base, frog), phase: "command" };
-    const battleCtx = makeOverlayContext({ state: { ...base, battle } });
+    const talkCtx = makeOverlayContext({ state: { ...base, dialogue: {
+      speaker: "Maddie", text: "Ready?", revealed: 6, choices: ["Yes", "No"], selected: 0,
+      knot: "maddie", ended: false,
+    } } });
 
     expect(canOverworldSteer(makeOverlayContext())).toBe(true);
     // The morning after the dream is played like any other; only the credits take over.
@@ -655,9 +651,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(during("morning")).toBe(true); expect(during("credits")).toBe(false);
     expect(canPhotoMode(makeOverlayContext())).toBe(true);
     expect(isOverworldFree(makeOverlayContext(), false)).toBe(true);
-    expect(canBattleDigitPick(battleCtx, false)).toBe(true);
-    expect(canBattleDigitPick(battleCtx, true)).toBe(false);
-    expect(canBattleDigitPick({ ...battleCtx, photoMode: true }, false)).toBe(false);
+    expect(canDialogueDigitPick(talkCtx)).toBe(true);
+    expect(canDialogueDigitPick({ ...talkCtx, photoMode: true })).toBe(false);
+    expect(canDialogueDigitPick(makeOverlayContext())).toBe(false);
 
     expect(battleDefeatDigitChoice({ code: "Digit1" }, true)).toBe("resume");
     expect(battleDefeatDigitChoice({ code: "Digit2" }, true)).toBe("title");
@@ -680,12 +676,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     };
 
     const shortcuts = createInputShortcuts({
-      getContext: () => battleCtx,
-      getBattlePeekOpen: () => false,
-      setBattlePeek: () => undefined,
+      getContext: () => talkCtx,
       setPhotoMode: () => undefined,
       snapPostcard: () => undefined,
-      pickBattleMenuByIndex: (index) => {
+      pickDialogueChoiceByIndex: (index) => {
         picked.push(index);
         return true;
       },
@@ -723,26 +717,12 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     shortcuts.handleQaKeyup(makeKeyEvent("KeyQ", { timeStamp: 1000 + QA_HOLD_MS }).event);
     expect(qaConsoleOpen).toBe(true);
 
-    // Multi-foe battle held-Tab focus-escape guard & Journal Shift-safe [/] guard (M550)
-    const steppedTargets: (-1 | 1)[] = [];
+    // Journal [/] ignores Shift+[/Shift+] while unmodified [/] & PageUp/PageDown flip pages
     const steppedPages: (-1 | 1)[] = [];
-    const foeA = {
-      critterId: "fountain-frog", calm: 0, calmMax: 40, soothed: false, feelings: [], windUp: null,
-    };
-    const foeB = {
-      critterId: "frog", calm: 0, calmMax: 40, soothed: false, feelings: [], windUp: null,
-    };
-    const multiBattle: Battle = { ...battle, foes: [foeA, foeB] };
-    let activeCtx: OverlayGateContext = makeOverlayContext({
-      state: { ...base, battle: multiBattle },
-    });
-    const m550Shortcuts = createInputShortcuts({
-      getContext: () => activeCtx,
-      getBattlePeekOpen: () => false,
-      setBattlePeek: () => undefined,
+    const journalShortcuts = createInputShortcuts({
+      getContext: () => makeOverlayContext({ state: { ...base, journalOpen: true } }),
       setPhotoMode: () => undefined,
       snapPostcard: () => undefined,
-      stepBattleTarget: (delta) => { steppedTargets.push(delta); return true; },
       journal: { ...stubJournal(), stepPage: (delta) => { steppedPages.push(delta); } },
       gamepad: stubGamepad(),
       clearKeyboardTaps: () => undefined,
@@ -750,55 +730,25 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       playChoiceMove: () => undefined,
       invalidate: () => undefined,
     });
-    const freshTab = makeKeyEvent("Tab");
-    m550Shortcuts.handleKeydown(freshTab.event);
-    expect(freshTab.prevented()).toBe(true);
-    expect(freshTab.stopped()).toBe(true);
-    expect(steppedTargets).toEqual([1]);
-    const heldTab = makeKeyEvent("Tab", { repeat: true });
-    m550Shortcuts.handleKeydown(heldTab.event);
-    expect(heldTab.prevented()).toBe(true);
-    expect(heldTab.stopped()).toBe(true);
-    const heldShiftTab = makeKeyEvent("Tab", { repeat: true, shiftKey: true });
-    m550Shortcuts.handleKeydown(heldShiftTab.event);
-    expect(heldShiftTab.prevented()).toBe(true);
-    expect(heldShiftTab.stopped()).toBe(true);
-    expect(steppedTargets).toEqual([1]);
-    // Single remaining unsoothed foe does not swallow repeating Tab
-    activeCtx = makeOverlayContext({
-      state: { ...base, battle: { ...multiBattle, foes: [{ ...foeA, soothed: true }, foeB] } },
-    });
-    const singleHeldTab = makeKeyEvent("Tab", { repeat: true });
-    m550Shortcuts.handleKeydown(singleHeldTab.event);
-    expect(singleHeldTab.prevented()).toBe(false);
-    // Journal [/] ignores Shift+[/Shift+] while unmodified [/] & PageUp/PageDown flip pages
-    activeCtx = makeOverlayContext({ state: { ...base, battle: null, journalOpen: true } });
     const shiftLeft = makeKeyEvent("BracketLeft", { shiftKey: true });
     const shiftRight = makeKeyEvent("BracketRight", { shiftKey: true });
-    m550Shortcuts.handleKeydown(shiftLeft.event);
-    m550Shortcuts.handleKeydown(shiftRight.event);
+    journalShortcuts.handleKeydown(shiftLeft.event);
+    journalShortcuts.handleKeydown(shiftRight.event);
     expect(shiftLeft.prevented()).toBe(false);
     expect(shiftRight.prevented()).toBe(false);
     expect(steppedPages).toEqual([]);
     for (const code of ["BracketLeft", "BracketRight", "PageUp", "PageDown"] as const) {
       const ev = makeKeyEvent(code);
-      m550Shortcuts.handleKeydown(ev.event);
+      journalShortcuts.handleKeydown(ev.event);
       expect(ev.prevented(), code).toBe(true);
     }
     expect(steppedPages).toEqual([-1, 1, -1, 1]);
 
-    // Battle Field Guide Peek held-Backspace & Shift-safe [/]/H/B/I guards (M597 / Track E19HO)
-    let peekState = false;
+    // Shift leaves H (Ask Maddie) and B (decorate) alone
     let maddieCalls = 0;
     let decorCalls = 0;
-    const peekSteps: (-1 | 1)[] = [];
-    let m597Ctx: OverlayGateContext = makeOverlayContext({
-      state: { ...base, battle: null, journalOpen: false },
-    });
-    const m597Shortcuts = createInputShortcuts({
-      getContext: () => m597Ctx,
-      getBattlePeekOpen: () => peekState,
-      setBattlePeek: (open) => { peekState = open; },
+    const roamShortcuts = createInputShortcuts({
+      getContext: () => makeOverlayContext({ state: { ...base, journalOpen: false } }),
       setPhotoMode: () => undefined,
       snapPostcard: () => undefined,
       onAskMaddie: () => { maddieCalls += 1; },
@@ -808,7 +758,6 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         close: () => undefined,
         handleKeydown: () => false,
       },
-      stepBattleTarget: (delta) => { peekSteps.push(delta); return true; },
       journal: stubJournal(),
       gamepad: stubGamepad(),
       clearKeyboardTaps: () => undefined,
@@ -816,34 +765,14 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       playChoiceMove: () => undefined,
       invalidate: () => undefined,
     });
-    m597Shortcuts.handleKeydown(makeKeyEvent("KeyH", { shiftKey: true }).event);
-    m597Shortcuts.handleKeydown(makeKeyEvent("KeyB", { shiftKey: true }).event);
+    roamShortcuts.handleKeydown(makeKeyEvent("KeyH", { shiftKey: true }).event);
+    roamShortcuts.handleKeydown(makeKeyEvent("KeyB", { shiftKey: true }).event);
     expect(maddieCalls).toBe(0);
     expect(decorCalls).toBe(0);
-    m597Shortcuts.handleKeydown(makeKeyEvent("KeyH").event);
-    m597Shortcuts.handleKeydown(makeKeyEvent("KeyB").event);
+    roamShortcuts.handleKeydown(makeKeyEvent("KeyH").event);
+    roamShortcuts.handleKeydown(makeKeyEvent("KeyB").event);
     expect(maddieCalls).toBe(1);
     expect(decorCalls).toBe(1);
-    m597Ctx = makeOverlayContext({ state: { ...base, battle: multiBattle } });
-    m597Shortcuts.handleKeydown(makeKeyEvent("KeyI", { shiftKey: true }).event);
-    expect(peekState).toBe(false);
-    m597Shortcuts.handleKeydown(makeKeyEvent("KeyI").event);
-    expect(peekState).toBe(true);
-    const heldPeekBs = makeKeyEvent("Backspace", { repeat: true });
-    m597Shortcuts.handleKeydown(heldPeekBs.event);
-    expect(heldPeekBs.prevented()).toBe(true);
-    expect(heldPeekBs.stopped()).toBe(true);
-    expect(peekState).toBe(true);
-    const shiftPeekL = makeKeyEvent("BracketLeft", { shiftKey: true });
-    const shiftPeekR = makeKeyEvent("BracketRight", { shiftKey: true });
-    m597Shortcuts.handleKeydown(shiftPeekL.event);
-    m597Shortcuts.handleKeydown(shiftPeekR.event);
-    expect(shiftPeekL.prevented()).toBe(false);
-    expect(shiftPeekR.prevented()).toBe(false);
-    expect(peekSteps).toEqual([]);
-    m597Shortcuts.handleKeydown(makeKeyEvent("BracketLeft").event);
-    m597Shortcuts.handleKeydown(makeKeyEvent("BracketRight").event);
-    expect(peekSteps).toEqual([-1, 1]);
   });
 
   it("maps fullscreen map pan/zoom keys and routes overlay gamepad controls", () => {
@@ -871,8 +800,6 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         getContext: () => makeOverlayContext({
           state: { ...makeOverlayContext().state, journalOpen: true },
         }),
-        getBattlePeekOpen: () => false,
-        setBattlePeek: () => undefined,
         setPhotoMode: () => undefined,
         snapPostcard: () => undefined,
         journal: {
@@ -917,8 +844,6 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       const decorPoller = createGamepadShortcutsPoller({
         deps: {
           getContext: () => makeOverlayContext({ decorPickerOpen: true }),
-          getBattlePeekOpen: () => false,
-          setBattlePeek: () => undefined,
           setPhotoMode: () => undefined,
           snapPostcard: () => undefined,
           journal: stubJournal(),
@@ -951,60 +876,6 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(decorScrolls[1]).toBeCloseTo(computeJournalScrollDelta(-0.75), 5);
       expect(decorScrolls[2]).toBeCloseTo(computeJournalScrollDelta(0.9), 5);
       expect(decorInvalidations).toBe(2);
-
-      // Steam Deck / Gamepad LB/RB multi-foe battle target cycling parity (M551)
-      const plaza = fixtures.plaza;
-      const frog = world.critters["fountain-frog"];
-      if (plaza === undefined || frog === undefined) throw new Error("Missing plaza or frog");
-      const baseBattleState = createState(world, plaza);
-      const battle: Battle = { ...startBattle(world, baseBattleState, frog), phase: "command" };
-      let peekOpen = false;
-      let canStepTarget = true;
-      const battleTargetSteps: (-1 | 1)[] = [];
-      let battleInvalidations = 0;
-      const battlePad = new GamepadInput(() => pads);
-      const battlePoller = createGamepadShortcutsPoller({
-        deps: {
-          getContext: () => makeOverlayContext({ state: { ...baseBattleState, battle } }),
-          getBattlePeekOpen: () => peekOpen,
-          setBattlePeek: (open) => { peekOpen = open; },
-          stepBattleTarget: (delta) => { battleTargetSteps.push(delta); return canStepTarget; },
-          setPhotoMode: () => undefined,
-          snapPostcard: () => undefined,
-          journal: stubJournal(),
-          gamepad: battlePad,
-          swallow: () => undefined,
-          playChoiceMove: () => undefined,
-          invalidate: () => { battleInvalidations += 1; },
-        },
-        canAskMaddie: () => false,
-        onGamepadActivity: () => undefined,
-      });
-      const tapBattle = (button: number) => {
-        pads = [makePad({ pressedIndices: [button] })];
-        battlePoller();
-        pads = [makePad()];
-        battlePoller();
-      };
-      // With Field Guide Peek closed, LB/RB cycles targets while D-pad Left/Right does not steal
-      tapBattle(4);
-      tapBattle(5);
-      tapBattle(14);
-      tapBattle(15);
-      expect(battleTargetSteps).toEqual([-1, 1]);
-      expect(battleInvalidations).toBe(2);
-      // Single-foe battle (stepBattleTarget returns false) does not invalidate
-      canStepTarget = false;
-      tapBattle(5);
-      expect(battleTargetSteps).toEqual([-1, 1, 1]);
-      expect(battleInvalidations).toBe(2);
-      // With Field Guide Peek open, D-pad Left/Right also cycles foes
-      canStepTarget = true;
-      peekOpen = true;
-      tapBattle(14);
-      tapBattle(15);
-      expect(battleTargetSteps).toEqual([-1, 1, 1, -1, 1]);
-      expect(battleInvalidations).toBe(4);
     } finally {
       Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
     }

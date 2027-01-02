@@ -1,13 +1,10 @@
 .hud-hints[hidden],
-.hud-battle-hint[hidden],
 .hud-wayfinder-touch[hidden] {
   display: none;
 }
 
 :root[data-touch="on"] .hud-hints,
-:root[data-touch="on"] .hud-battle-hint,
 :root[data-defeat="open"] .hud-hints,
-:root[data-defeat="open"] .hud-battle-hint,
 :root[data-cutscene="open"] .hud-hints,
 :root[data-shrine="open"] .hud-hints,
 :root[data-decor="open"] .hud-hints,
@@ -118,28 +115,6 @@
   color: var(--sticker-ink);
 }
 
-.hud-battle-hint {
-  position: fixed;
-  right: calc(24px + var(--safe-right));
-  bottom: calc(20px + var(--safe-bottom));
-  z-index: var(--z-hud);
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border: 4px solid var(--sticker-rim);
-  outline: 2px solid var(--edge, var(--sticker-ink));
-  border-radius: var(--corner, 999px);
-  background: var(--sticker-paper);
-  box-shadow: var(--sticker-shadow);
-  color: var(--sticker-ink);
-  font-family: var(--sticker-font);
-  pointer-events: auto;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
 .hud-hint-wayfinder .hud-wayfinder-icon {
   flex: 0 0 auto;
   width: 16px;
@@ -194,7 +169,6 @@
 }
 
 .hud-hint:focus-visible,
-.hud-battle-hint:focus-visible,
 .hud-wayfinder-touch:focus-visible {
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
@@ -243,7 +217,7 @@
   transform: none;
 }
 @media (forced-colors: active) {
-  .hud-hints, .hud-hint, .hud-hint-key, .hud-battle-hint, .hud-wayfinder-touch {
+  .hud-hints, .hud-hint, .hud-hint-key, .hud-wayfinder-touch {
     forced-color-adjust: auto; background: Canvas; color: CanvasText;
     border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
   }
@@ -256,6 +230,5 @@
   .hud-hint.is-muted .hud-hint-label, .hud-hint.is-wayfinder-active .hud-hint-label {
     color: HighlightText;
   }
-  .hud-hint:focus-visible, .hud-battle-hint:focus-visible,
-  .hud-wayfinder-touch:focus-visible { outline: 3px solid Highlight; }
+  .hud-hint:focus-visible, .hud-wayfinder-touch:focus-visible { outline: 3px solid Highlight; }
 }

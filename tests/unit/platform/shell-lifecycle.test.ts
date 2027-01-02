@@ -363,7 +363,6 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       prefetchArea: (area) => { prefetched.push(area.id); },
       warmAreaOverlays: async () => undefined,
       warmAreaMedia: async () => undefined,
-      warmBattlePortraits: async () => undefined,
       onLoaded: () => undefined,
       invalidate: () => undefined,
     });

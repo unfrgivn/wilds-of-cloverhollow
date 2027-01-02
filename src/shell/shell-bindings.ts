@@ -1,4 +1,4 @@
-import type { JukeboxTrack, Point, State, World } from "../core";
+import type { JukeboxTrack, State, World } from "../core";
 import type { AudioController } from "../platform/audio";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { TouchInput } from "../platform/touch";
@@ -27,25 +27,12 @@ export {
 export type ShellUiTargets = {
   journal: JournalControl;
   touch: TouchInput;
-  battleCheck: {
-    onConfirmHold: (handler: (held: boolean) => void) => void;
-    onDirectionHold: (handler: (dir: Point) => void) => void;
-    onEchoNote: (handler: (note: number) => void) => void;
-  };
   dialogueBox: {
     onChoose: (handler: (index: number) => void) => void;
     onAdvance: (handler: () => void) => void;
   };
   prompt: { onActivate: (handler: () => void) => void };
-  commandMenu: { onChoose: (handler: (index: number) => void) => void };
   rewardSticker: { onConfirm: (handler: () => void) => void };
-  battleHud: {
-    onTogether: (handler: () => void) => void;
-    onFlute: (handler: () => void) => void;
-    onLasso: (handler: () => void) => void;
-    onPeekToggle: (handler: () => void) => void;
-    onPeekClose: (handler: () => void) => void;
-  };
   credits: {
     onClose: (handler: () => void) => void;
     onSavePostcard: (handler: (payload: CreditsSavePostcardPayload) => void) => void;
@@ -61,29 +48,15 @@ export type ShellUiBindingDeps = {
   getJukeboxTrack: () => JukeboxTrack | null;
   setJukeboxTrack: (track: JukeboxTrack | null) => void; isTitleOrQaOpen: () => boolean;
   canPhotoMode: () => boolean; setPhotoMode: (on: boolean) => void;
-  canBattlePeek: () => boolean; getBattlePeekOpen: () => boolean;
-  setBattlePeek: (on: boolean) => void; lightHaptic: () => void;
+  lightHaptic: () => void;
   playToggleFeedback: (on: boolean) => void; bindToggle: ShellToggleFactory;
-  invalidate: () => void; onConfirmHold: (held: boolean) => void;
+  invalidate: () => void;
   onAskMaddie?: () => void; onToggleWayfinder?: () => void;
 };
 
-const ECHO_ARROWS: readonly Point[] = [
-  { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 },
-];
-
-/** Binds journal audio/settings/atlas callbacks, battle inputs, and touch-tap UI actions. */
+/** Binds journal audio/settings/atlas callbacks and touch-tap UI actions. */
 export function bindShellUiControls(deps: ShellUiBindingDeps): void {
   const { ui, sound, invalidate, lightHaptic } = deps;
-
-  ui.battleCheck.onConfirmHold(deps.onConfirmHold);
-  ui.battleCheck.onDirectionHold((dir) => {
-    ui.touch.setPointerArrow(dir.x === 0 && dir.y === 0 ? null : dir);
-  });
-  ui.battleCheck.onEchoNote((note) => {
-    const direction = ECHO_ARROWS[note];
-    if (direction !== undefined) ui.touch.tapArrow(direction);
-  });
 
   bindJournalCallbacks({
     world: deps.world, journal: ui.journal, sound, gameSettings: deps.gameSettings,
@@ -101,13 +74,7 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
   ui.dialogueBox.onChoose((index) => ui.touch.tapChoice(index));
   ui.dialogueBox.onAdvance(() => ui.touch.tapButton("confirm"));
   ui.prompt.onActivate(() => ui.touch.tapButton("confirm"));
-  ui.commandMenu.onChoose((index) => ui.touch.tapChoice(index));
   ui.rewardSticker.onConfirm(() => ui.touch.tapButton("confirm"));
-  ui.battleHud.onTogether(() => ui.touch.tapButton("cancel"));
-  ui.battleHud.onFlute(() => ui.touch.tapButton("flute"));
-  ui.battleHud.onLasso(() => ui.touch.tapButton("lasso"));
-  ui.battleHud.onPeekToggle(() => deps.setBattlePeek(!deps.getBattlePeekOpen()));
-  ui.battleHud.onPeekClose(() => deps.setBattlePeek(false));
   ui.journal.onClose(() => ui.touch.tapButton("cancel"));
   ui.credits.onClose(() => {
     ui.photoToast.hide();
@@ -154,8 +121,6 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
     else if (action === "mute") {
       sound.toggle();
       invalidate();
-    } else if (action === "battle-guide" && deps.canBattlePeek()) {
-      deps.setBattlePeek(!deps.getBattlePeekOpen());
     }
   });
 }

@@ -3,7 +3,7 @@ import {
   classifyCookPopup, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { adaptHintForInputMode } from "./battle-checks-helpers";
+import { adaptHintForInputMode } from "./input-hint";
 import { cookFront, layoutCook, type CookLayout } from "./cook-layout";
 import {
   buildCookStage, cookFaeExpression, measureCookInfo, syncCookWisps,

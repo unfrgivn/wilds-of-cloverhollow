@@ -1,7 +1,7 @@
 import "./claw.css";
 import { classifyClawPopup, type ArcadeRecordBadge } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { adaptHintForInputMode } from "./battle-checks-helpers";
+import { adaptHintForInputMode } from "./input-hint";
 import { clawLook, layoutClaw, type ClawLayout } from "./claw-layout";
 import { buildClawStage, clawViewOutcome, drawClawGantry } from "./claw-stage";
 import {

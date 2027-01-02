@@ -10,7 +10,7 @@ import { createEncoreShrine } from "./encore-shrine";
 import { previewEncoreRematchOdds } from "./encore-shrine-odds";
 
 export {
-  bossCrestSvg, encoreFooterHint, makeEncoreSvg, makeTrophyImg, MODIFIER_SHORT_NAMES, starSvg,
+  bossCrestSvg, encoreFooterHint, makeEncoreSvg, makeTrophyImg, starSvg,
 } from "./encore-shrine-icons";
 
 export type EncoreShrineSession = {
@@ -29,7 +29,6 @@ export function mountEncoreShrineSession(deps: {
   setState: (next: State) => void;
   stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
   warmEncoreArt: (bossIds: readonly string[]) => Promise<void>;
-  warmBattlePortraits: (state: State) => Promise<void>;
   ensureCritterAtlas: (critterId: string) => Promise<void>;
   textSpeed: () => TextSpeed;
   playEffect: (effect: "card-open" | "card-close" | "toggle-on" | "toggle-off") => void;
@@ -68,10 +67,7 @@ export function mountEncoreShrineSession(deps: {
     launching = true;
     const launch = async (): Promise<void> => {
       try {
-        await Promise.all([
-          deps.ensureCritterAtlas(bossId),
-          deps.warmBattlePortraits(deps.getState()),
-        ]);
+        await deps.ensureCritterAtlas(bossId);
         const started = startEncoreBattle(
           deps.world, deps.getState(), bossId, modifiers, deps.textSpeed(),
         );
@@ -135,11 +131,6 @@ export function mountEncoreShrineSession(deps: {
     lastInputMode = inputMode;
     lastTouchActive = touchActive;
     if (shrine.isOpen()) shrine.sync(shrineParams(state, inputMode, touchActive));
-    const encore = state.battle?.encore;
-    shrine.renderBattleBanner({
-      visible: encore !== undefined && state.battle?.phase !== "rest",
-      modifiers: encore?.modifiers ?? [],
-    });
   };
 
   return {

@@ -1,7 +1,7 @@
 import type { Point } from "../core";
 import { shouldShowTouchControls, TouchInput } from "../platform/touch";
 import { CameraFingers } from "./camera-fingers";
-import { place, setStyle } from "./dom";
+import { setStyle } from "./dom";
 import "./touch-controls.css";
 import { fluteIcon, journalIcon, lanternIcon, lassoIcon } from "./touch-icons";
 
@@ -11,7 +11,7 @@ const STICK_RADIUS = 56;
 const KNOB_TRAVEL = STICK_RADIUS - 22;
 const BUTTONS = ["menu", "lantern", "flute", "lasso"] as const;
 type Button = (typeof BUTTONS)[number];
-// One of a check's arrow stickers: its class suffix, glyph, name, and the
+// One of Comet Cruise's arrow stickers: its class suffix, glyph, name, and the
 // stick direction it holds.
 type Arrow = { side: string; label: string; name: string; direction: Point };
 
@@ -36,11 +36,6 @@ export function mountTouchControls(): TouchInput {
   knob.setAttribute("aria-hidden", "true");
   stick.append(knob);
   root.append(stick);
-  const trace = document.createElement("div");
-  trace.className = "touch-trace";
-  trace.hidden = true;
-  root.append(trace);
-  input.setTraceRect(undefined);
   const buttons = document.createElement("div");
   buttons.className = "touch-buttons";
   root.append(buttons);
@@ -118,12 +113,9 @@ export function mountTouchControls(): TouchInput {
   cutsceneSkip.title = "Hold to skip cutscene (Esc / X)";
   bindPill(cutsceneSkip, "cancel", false);
   root.append(cutsceneSkip);
-  // A check's arrows (spec 8.1), shown only while one is in play: a catch's
-  // hold it high or low, a lean's lean Fae back or forward. Letting go
-  // returns the catch to the middle and stops the lean. Comet Cruise's
-  // (spec 8.2) move the rocket a lane a press, so a tap quicker than a frame
-  // counts too.
-  const arrowGroup = (group: string, arrows: readonly Arrow[], tap = false): void => {
+  // Comet Cruise's arrows (spec 8.2), shown only while it is in play, move the
+  // rocket a lane a press, so a tap quicker than a frame counts too.
+  const arrowGroup = (group: string, arrows: readonly Arrow[]): void => {
     const box = document.createElement("div");
     box.className = group;
     for (const { side, label, name, direction } of arrows) {
@@ -135,7 +127,7 @@ export function mountTouchControls(): TouchInput {
         event.preventDefault();
         try { arrow.setPointerCapture(event.pointerId); } catch { /* ignore */ }
         input.holdArrow(direction);
-        if (tap) input.tapArrow(direction);
+        input.tapArrow(direction);
       });
       const release = (): void => input.releaseArrow(direction);
       arrow.addEventListener("pointerup", release);
@@ -145,19 +137,10 @@ export function mountTouchControls(): TouchInput {
     }
     root.append(box);
   };
-  arrowGroup("touch-reach", [
-    { side: "up", label: "▲", name: "reach up", direction: { x: 0, y: -1 } },
-    { side: "down", label: "▼", name: "reach down", direction: { x: 0, y: 1 } },
-  ]);
-  // U+FE0E keeps the triangles text, not emoji, on iOS.
-  arrowGroup("touch-lean", [
-    { side: "back", label: "◀\uFE0E", name: "lean back", direction: { x: -1, y: 0 } },
-    { side: "forward", label: "▶\uFE0E", name: "lean forward", direction: { x: 1, y: 0 } },
-  ]);
   arrowGroup("touch-comet", [
     { side: "left", label: "◀\uFE0E", name: "move left", direction: { x: -1, y: 0 } },
     { side: "right", label: "▶\uFE0E", name: "move right", direction: { x: 1, y: 0 } },
-  ], true);
+  ]);
   const syncKnob = (move: Point): void => {
     setStyle(knob, "transform", move.x === 0 && move.y === 0
       ? "" : `translate(${move.x * KNOB_TRAVEL}px, ${move.y * KNOB_TRAVEL}px)`);
@@ -214,24 +197,6 @@ export function mountTouchControls(): TouchInput {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) letGo();
   });
-  trace.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    try { trace.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-    input.beginTrace(event);
-  });
-  trace.addEventListener("pointermove", (event) => input.moveTrace(event));
-  const releaseTrace = (event: PointerEvent): void => input.endTrace(event);
-  trace.addEventListener("pointerup", releaseTrace);
-  trace.addEventListener("pointercancel", releaseTrace);
-  trace.addEventListener("lostpointercapture", releaseTrace);
-  input.setTraceElement = (rect: {
-    x: number; y: number; width: number; height: number;
-  } | undefined): void => {
-    trace.hidden = rect === undefined;
-    if (rect === undefined) { input.setTraceRect(undefined); return; }
-    input.setTraceRect(rect);
-    place(trace, rect);
-  };
   document.body.append(root);
   return input;
 }

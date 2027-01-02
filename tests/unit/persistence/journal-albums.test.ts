@@ -102,7 +102,6 @@ import {
 } from "../../../src/shell/journal-view-model";
 import { createInputShortcuts, photoKeyAction } from "../../../src/shell/input-shortcuts";
 import {
-  canBattlePeek,
   canOverworldSteer,
   canPhotoFromJournal,
   canPhotoMode,
@@ -761,14 +760,6 @@ describe("living title animation and discovery cards", () => {
     expect(isBannerEligible(openCtx, false)).toBe(false);
     expect(isJournalShortcutActive({ ...openCtx, state: { ...initial, journalOpen: true } }))
       .toBe(false);
-    const frog = world.critters["fountain-frog"];
-    if (frog === undefined) throw new Error("missing fountain-frog");
-    expect(
-      canBattlePeek({
-        ...openCtx,
-        state: { ...initial, battle: { ...startBattle(world, initial, frog), phase: "command" } },
-      }),
-    ).toBe(false);
   });
 });
 
@@ -951,8 +942,6 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
         qaBlocked: false,
         photoMode,
       }),
-      getBattlePeekOpen: () => false,
-      setBattlePeek: () => undefined,
       setPhotoMode: (open) => { photoMode = open; },
       snapPostcard: () => undefined,
       onCyclePhotoFrame: (d) => { frameDeltas.push(d ?? 1); },

@@ -7,7 +7,7 @@ import {
   cropPortraitFrame, isExpressionPortraitAtlas, PORTRAIT_ATLASES, speakerPortraitSource,
   type PortraitExpression,
 } from "../ui/portraits";
-import { BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, FAE_ATLAS, FISH_ATLAS } from "./asset-touch";
+import { BADGES_ATLAS, FAE_ATLAS, FISH_ATLAS } from "./asset-touch";
 
 export type AtlasPortraitStoreOptions = {
   world: World;
@@ -26,10 +26,7 @@ export type AtlasPortraitStore = {
   speakerPortrait: (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
   fishArt: (frameName: string) => AtlasImage | null;
   badgeArt: (frameName: string) => AtlasImage | null;
-  toyArt: (frameName: string) => AtlasImage | null;
-  checkV2Art: (frameName: string) => AtlasImage | null;
   preloadCoreAtlasMeta: () => Promise<void>;
-  warmBootBattleAtlases: () => Promise<void>;
 };
 
 /** Unique critter atlas paths for a set of Encore boss IDs. */
@@ -47,7 +44,7 @@ export function encoreBossAtlases(
 
 /**
  * Owns lazy DOM atlas JSON metadata caching, single-decode image warming,
- * portrait/critter/prize/fish/badge/toy frame crop resolvers, and boot meta preloads.
+ * portrait/critter/prize/fish/badge frame crop resolvers, and boot meta preloads.
  */
 export function createAtlasPortraitStore(
   options: AtlasPortraitStoreOptions,
@@ -147,39 +144,22 @@ export function createAtlasPortraitStore(
   const fishArt = (frameName: string): AtlasImage | null => atlasFrame(FISH_ATLAS, frameName);
   const badgeArt = (frameName: string): AtlasImage | null => atlasFrame(BADGES_ATLAS, frameName);
 
-  const toyArt = (frameName: string): AtlasImage | null =>
-    atlasFrame(world.battle.toyAtlas, frameName);
-
-  const checkV2Art = (frameName: string): AtlasImage | null =>
-    atlasFrame(BATTLE_CHECKS_V2_ATLAS, frameName);
-
   const preloadCoreAtlasMeta = async (): Promise<void> => {
     const castJsonFiles = new Set([
       FAE_ATLAS,
-      world.battle.toyAtlas,
       ...Object.values(world.party).map((member) => member.atlas),
       ...Object.values(world.critters).map((critter) => critter.atlas),
     ]);
     await Promise.all([
       ...PORTRAIT_ATLASES.map((atlas) => ensureAtlasMeta(atlas)),
       ensureAtlasMeta(world.arcade.atlas),
-      ensureAtlasMeta(BATTLE_CHECKS_V2_ATLAS),
       ensureAtlasMeta(BADGES_ATLAS),
       ...[...castJsonFiles].map((file) => ensureAtlasMeta(file)),
     ]);
   };
 
-  const warmBootBattleAtlases = async (): Promise<void> => {
-    await Promise.all([
-      decodeAtlasImage(FAE_ATLAS),
-      decodeAtlasImage(world.battle.toyAtlas),
-      decodeAtlasImage(BATTLE_CHECKS_V2_ATLAS),
-    ]);
-  };
-
   return {
     decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art,
-    preloadCoreAtlasMeta, warmBootBattleAtlases,
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, preloadCoreAtlasMeta,
   };
 }

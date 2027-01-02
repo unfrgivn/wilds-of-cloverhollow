@@ -3,7 +3,7 @@ import {
   classifyFishPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import type { AtlasImage } from "./atlas";
-import { adaptHintForInputMode } from "./battle-checks-helpers";
+import { adaptHintForInputMode } from "./input-hint";
 import { element, measure, measureContentBox, place, setStyle, setText, type Box } from "./dom";
 import { createFishRigSvg, updateFishRigSvg } from "./fish-art";
 import { layoutFish, type FishLayout } from "./fish-layout";

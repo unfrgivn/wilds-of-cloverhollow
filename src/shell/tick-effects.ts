@@ -58,7 +58,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
       levelUpNotices.length = 0; },
     resetFinale: (): void => { endingSnapshot = null; creditsTicks = 0; lastFinale = null;
       cancelDown = false; },
-    filterFrame: (frame: ActionFrame, battlePeekOpen: boolean): ActionFrame | null => {
+    filterFrame: (frame: ActionFrame): ActionFrame | null => {
       if (deps.stepQaMenu(frame, titlePrevious)) { titlePrevious = frame; cancelDown = frame.cancel;
         return null; }
       if (titleCtrl.mode() !== null) {
@@ -72,8 +72,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
       if (deps.isEncoreShrineOpen()) return null;
       return { ...frame, confirm: frame.confirm && !swallowed.has("confirm"),
         cancel: frame.cancel && !swallowed.has("cancel"),
-        menu: frame.menu && !swallowed.has("menu"),
-        ...(battlePeekOpen ? { flute: false, lasso: false } : {}) }; },
+        menu: frame.menu && !swallowed.has("menu") }; },
     stepCredits: (state: State, confirmEdge: boolean): State | null => {
       if (state.finale !== "credits" || !creditsConfirmAllowed(++creditsTicks, confirmEdge))
         return null;

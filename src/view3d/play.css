@@ -62,9 +62,7 @@
   pointer-events: none;
 }
 
-/* The arena replaces the turn-based panel. Only its reward sticker stays. */
-:root[data-view="3d"][data-battle="open"]
-  [class^="battle-"]:not(.battle-reward, .battle-reward *, .battle-defeat, .battle-defeat *) { display: none !important; }
+/* A fight has its own cards, so the line that reads it out waits for the reward. */
 :root[data-arena="on"] .sticker-dialogue { display: none !important; }
 /* A phone is too short for the full sticker above the line that reads it out. */
 @media (max-height: 500px) {

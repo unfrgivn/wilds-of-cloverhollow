@@ -1,7 +1,7 @@
 import "./taco.css";
 import { classifyTacoPopup, createArcadePopupLayer, updateArcadeBestBadge,
   type ArcadeRecordBadge } from "./arcade-popups";
-import { adaptHintForInputMode } from "./battle-checks-helpers";
+import { adaptHintForInputMode } from "./input-hint";
 import { element, measure, measureContentBox, place, setStyle, setText, type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";

@@ -11,10 +11,8 @@
   /* One stacking scale for every sticker layer, bottom to top. */
   --z-hud: 25;
   --z-dialogue: 30;
-  --z-commands: 40;
   --z-choices: 41;
   --z-prompt: 45;
-  --z-ring: 50;
   --z-reward: 60;
   --z-journal: 70;
   --sticker-font: Nunito, "Trebuchet MS", sans-serif;
@@ -145,22 +143,6 @@ button,
   display: none;
 }
 
-:root[data-battle="open"][data-battle-commands="open"] .sticker-dialogue {
-  right: calc(300px + var(--safe-right));
-  width: min(620px, calc(100vw - 320px - var(--safe-left) - var(--safe-right)));
-}
-:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-subtitle {
-  display: none;
-}
-:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-dialogue.has-subtitle {
-  padding: 26px 26px 14px;
-}
-:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-dialogue.has-subtitle::after {
-  inset: 9px 10px 8px;
-}
-:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-dialogue.has-subtitle .sticker-text {
-  min-height: 3.9em;
-}
 :root[data-arcade="open"] .touch-stick,
 :root[data-arcade="open"] .sticker-prompt {
   display: none;
@@ -433,29 +415,8 @@ button,
 
 .sticker-dialogue[hidden],
 .sticker-prompt[hidden],
-.sticker-portrait[hidden],
-.sticker-subtitle[hidden] {
+.sticker-portrait[hidden] {
   display: none;
-}
-
-.sticker-dialogue.has-subtitle {
-  padding: 15px 22px 14px;
-}
-
-.sticker-dialogue.has-subtitle::after {
-  inset: 10px 9px 7px;
-}
-
-.sticker-dialogue.has-subtitle .sticker-text {
-  min-height: 1.3em;
-}
-
-.sticker-subtitle {
-  margin-top: 4px;
-  color: #5a4330;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
 }
 
 .sticker-portrait {
@@ -892,18 +853,6 @@ button,
   transform: translateY(-3px) rotate(-1deg);
 }
 
-:root[data-touch="on"][data-battle="open"] .sticker-choice[aria-selected="true"] {
-  background: #fdf7e8;
-  box-shadow: 0 3px 0 var(--sticker-border), 0 6px 12px #47321f22;
-  transform: none;
-}
-
-:root[data-touch="on"][data-battle="open"] .sticker-choice:active {
-  background: #eef6e4;
-  box-shadow: 0 2px 0 var(--sticker-ink);
-  transform: translateY(2px);
-}
-
 .sticker-choice:focus-visible,
 .sticker-prompt:focus-visible {
   outline: 3px solid #6b9e56;
@@ -921,14 +870,12 @@ button,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sticker-choice:not([aria-selected="true"]):hover,
-  :root[data-touch="on"][data-battle="open"] .sticker-choice:active {
+  .sticker-choice:not([aria-selected="true"]):hover {
     transform: none;
   }
 }
 
-:root[data-reduced-motion="on"] .sticker-choice:not([aria-selected="true"]):hover,
-:root[data-reduced-motion="on"][data-touch="on"][data-battle="open"] .sticker-choice:active {
+:root[data-reduced-motion="on"] .sticker-choice:not([aria-selected="true"]):hover {
   transform: none;
 }
 

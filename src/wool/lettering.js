@@ -56,17 +56,20 @@ PEN['É'] = [PEN.E[0], ...PEN.E.slice(1), [[.18, 1.14], [.4, 1.34]]];
 const GAP = .24;
 /** Whether every character of `text` has its stitches. */
 export const canSew = text => [...text.toUpperCase()].every(ch => PEN[ch] !== undefined);
-export const lettersWide = (text, size) => [...text].reduce((sum, ch) => sum + (PEN[ch][0] + GAP) * size, -GAP * size);
-/** Words centred on `at`; `size` is the height of a capital. `lean` sews them with fewer stitches. */
-export function letters(b, text, {at = [0, 0, 0], size = .26, color = 0x2b1a1c, thick = Math.max(.016, size * .105), lean = false}) {
-  let x = at[0] - lettersWide(text, size) / 2; const y = at[1] - size / 2;
+export const lettersWide = (text, size, gap = GAP) => [...text].reduce((sum, ch) => sum + (PEN[ch][0] + gap) * size, -gap * size);
+/**
+ * Words centred on `at`; `size` is the height of a capital. `lean` sews them with
+ * fewer stitches: `around` the strand and one every `pace` of its thickness.
+ */
+export function letters(b, text, {at = [0, 0, 0], size = .26, color = 0x2b1a1c, thick = Math.max(.016, size * .105), lean = false, around = lean ? 4 : 8, pace = lean ? 2.8 : 1.8, gap = GAP}) {
+  let x = at[0] - lettersWide(text, size, gap) / 2; const y = at[1] - size / 2;
   for (const ch of text) {
     const [wide, ...strokes] = PEN[ch];
     for (const stroke of strokes) {
       const closed = !Array.isArray(stroke), line = closed ? stroke.loop : stroke;
-      b.add(yarn(line.map(([u, v]) => [x + u * size, y + v * size, at[2]]), thick, {ply: lean ? 0 : 2, twist: .6, around: lean ? 4 : 8, step: thick * (lean ? 2.8 : 1.8), closed}), {color, kind: 'yarn'});
+      b.add(yarn(line.map(([u, v]) => [x + u * size, y + v * size, at[2]]), thick, {ply: lean ? 0 : 2, twist: .6, around, step: thick * pace, closed}), {color, kind: 'yarn'});
     }
-    x += (wide + GAP) * size;
+    x += (wide + gap) * size;
   }
 }
 
@@ -84,6 +87,8 @@ export function setType(text, size, most = Infinity) {
   return {lines, size: Math.min(size, size * most / long(lines))};
 }
 
+/** Signs of a given size are read from far off: heavy strands, with more room between letters. */
+export const SIGNED = {thick: .112, gap: .32};
 /**
  * The biggest way to set `text` in a space `w` by `h`: on one line, or broken at
  * a space onto two where that makes the letters bigger. Lines stand one and a
@@ -93,6 +98,6 @@ export function fitType(text, w, h) {
   const words = text.toUpperCase().split(' ');
   const ways = [[words.join(' ')], ...words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])];
   // The yarn stands a tenth of a capital proud of each end of a line.
-  return ways.map(lines => ({lines, size: Math.min(h * (lines.length === 1 ? .62 : .36), w / Math.max(...lines.map(line => lettersWide(line, 1) + .22)))}))
+  return ways.map(lines => ({lines, size: Math.min(h * (lines.length === 1 ? .62 : .36), w / Math.max(...lines.map(line => lettersWide(line, 1, SIGNED.gap) + SIGNED.thick * 2)))}))
     .reduce((best, way) => way.size > best.size ? way : best);
 }

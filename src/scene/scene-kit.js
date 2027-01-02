@@ -112,7 +112,8 @@ export function sign(scene, text, x, y, z, ry = 0, o = {}) {
   const {w = 2.45, h = .78, bg = '#b85c4a', paper = '#fff3d6', post = true, cast = true} = o;
   // Boards are always pale, so pale lettering would vanish.
   const ink = o.ink && new T.Color(o.ink).getHSL({h: 0, s: 0, l: 0}).l < .5 ? o.ink : '#4a2b28';
-  const sewn = sewOn(scene, [x, y, z], b => plate(b, text, {w, h, trim: bg, cloth: paper, ink}), {ry, cast});
+  // A plate on a post of its own is sewn clear of it, so the post crosses no letter.
+  const ahead = post ? .1 : 0, sewn = sewOn(scene, [x + Math.sin(ry) * ahead, y, z + Math.cos(ry) * ahead], b => plate(b, text, {w, h, trim: bg, cloth: paper, ink}), {ry, cast});
   if (post) {
     rod(scene, 0x9a6a4f, x, y / 2, z, .065, y, .085);
     ball(scene, 0xf3c965, x, y + h / 2 + .04, z, .08);

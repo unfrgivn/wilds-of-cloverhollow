@@ -1423,7 +1423,7 @@ function bayPier(scene) {
   const coil = new T.Mesh(new T.TorusGeometry(.24, .07, 6, 16), mat(0xd9b88e));
   coil.rotation.x = Math.PI / 2; coil.position.set(rope.x, top + .07, rope.z); scene.add(coil);
   rod(scene, 0x8f6a50, post.x, .75, post.z, .05, 1.5, .07);
-  mark(scene, 'dock-end', post.x, 1.85, post.z); postedSign(scene, 'Coral Pier', post.x, 1.45, post.z, -.4, {w: 1.55, h: .42, bg: '#6b9995', ink: '#31504e', cast: false});
+  mark(scene, 'dock-end', post.x, 1.85, post.z); postedSign(scene, 'Coral Pier', post.x - .04, 1.45, post.z + .09, -.4, {w: 1.55, h: .42, bg: '#6b9995', ink: '#31504e', cast: false});
 }
 // A driftwood fence along the foot of the beach. Its gate is shut until the trail is open.
 const TRAIL_GATE = {left: 770, right: 930, y: 1098};

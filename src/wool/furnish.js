@@ -1,9 +1,9 @@
 import {Matrix4, Vector3} from 'three';
-import {Batch, ball, blend, leaf, pillow, spin, yarn} from './knit.js';
+import {Batch, ball, blend, dye, leaf, pillow, spin, yarn} from './knit.js';
 import {hangLeaf} from './leaf.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, curtain, windowPane} from './sets.js';
-import {fitType, letters, lettersWide, setType} from './lettering.js';
+import {SIGNED, fitType, letters, lettersWide, setType} from './lettering.js';
 
 // Furniture any room can have. Each piece is sewn round its own origin, facing
 // +z into the room, with y = 0 on the floor unless it hangs on a wall.
@@ -87,7 +87,8 @@ export function standingSign(b, text, {y = 1, post = WOOD, ...how} = {}) {
 // ---------- signs of a given size ----------
 // An area may have many, so they carry no fibres and are cut coarsely. Each one's
 // face sits where a flat sign's would, so nothing standing in front of it is swallowed.
-const panel = (b, w, h, d, at, color) => b.add(pillow(w, h, d, Math.min(.035, h / 4), .003, 3, 2), {color, kind: 'knit', uv: .9, at});
+// Their stitches are fine, so that they do not fight the words.
+const panel = (b, w, h, d, at, color) => b.add(pillow(w, h, d, Math.min(.035, h / 4), .003, 3, 2), {color, kind: 'knit', uv: 2.2, at});
 
 /** Sews `work` into a mesh of its own at a place under `parent`, so it is only drawn when in view. */
 export function sewOn(parent, [x, y, z], work, {ry = 0, rx = 0, rz = 0, cast = false} = {}) {
@@ -99,14 +100,16 @@ export function sewOn(parent, [x, y, z], work, {ry = 0, rx = 0, rz = 0, cast = f
 /** Words stitched to fill a `w` by `h` space about `at`, its front. */
 export function words(b, text, {at: [x, y, z] = [0, 0, 0], w, h, color}) {
   const {lines, size} = fitType(text, w, h);
-  lines.forEach((line, i) => letters(b, line, {at: [x, y + ((lines.length - 1) / 2 - i) * size * 1.5, z], size, color, thick: size * .09, lean: true}));
+  lines.forEach((line, i) => letters(b, line, {at: [x, y + ((lines.length - 1) / 2 - i) * size * 1.5, z], size, color, lean: true, around: 5, pace: 2, thick: size * SIGNED.thick, gap: SIGNED.gap}));
 }
 /** A sign `w` by `h` about the origin: knitted cloth in a `trim` border, its words (if any) as large as fit. */
 export function plate(b, text, {w, h, trim, cloth, ink}) {
-  const edge = Math.min(.055, h * .1);
+  const edge = Math.min(.055, h * .1), pale = dye(ink).getHSL({h: 0, s: 0, l: 0}).l > .6;
+  // Yarn is shaded where paint was not, so pale words get a deeper cloth behind them.
+  if (pale && text) cloth = blend(cloth, 0x1a1020, .22);
   panel(b, w, h, .07, [0, 0, -.02], trim);
   panel(b, w - edge * 2, h - edge * 2, .05, [0, 0, 0], cloth);
-  if (text) words(b, text, {at: [0, 0, .031], w: w - edge * 2 - h * .32, h: h - edge * 2, color: ink});
+  if (text) words(b, text, {at: [0, 0, .031], w: w - edge * 2 - h * .2, h: h - edge * 2, color: ink});
 }
 /** A slate `w` by `h` about the origin in a wooden frame: a heading, and a line stitched under it for each other. */
 export function slate(b, [head, ...rest], {w, h}) {
@@ -118,10 +121,10 @@ export function slate(b, [head, ...rest], {w, h}) {
 }
 /** A board `w` by `h` about the origin: its title over three pinned cards, each with a little picture. */
 export function pinBoard(b, title, {w, h}) {
-  panel(b, w, h, .05, [0, 0, -.025], 0x6f9179);
-  words(b, title, {at: [0, h * .24, .008], w: w - .14, h: h * .42, color: 0xfff3cf});
-  const wide = w * .22, tall = h * .34;
-  [[0xfff6dc, 0xe2737c], [0xfbe3cf, 0xe8a82c], [0xeef0d4, 0x4f9a72]].forEach(([card, ink], i) => b.within({at: [(i - 1) * w * .29, -h * .21, .008], turn: [0, 0, (i - 1) * -.05]}, () => {
+  panel(b, w, h, .05, [0, 0, -.025], 0x4f6f5a);
+  words(b, title, {at: [0, h * .21, .008], w: w - .14, h: h * .54, color: 0xfff6dc});
+  const wide = w * .21, tall = h * .3;
+  [[0xfff6dc, 0xe2737c], [0xfbe3cf, 0xe8a82c], [0xeef0d4, 0x4f9a72]].forEach(([card, ink], i) => b.within({at: [(i - 1) * w * .29, -h * .28, .008], turn: [0, 0, (i - 1) * -.05]}, () => {
     panel(b, wide, tall, .03, [0, 0, 0], card);
     const r = tall * .2, round = Array.from({length: 11}, (_, k) => { const a = k / 10 * TAU + TAU / 4, far = i === 1 && k % 2 ? r * .45 : r; return [Math.cos(a) * far, tall * .14 + Math.sin(a) * far, .022]; });
     b.add(yarn(round, r * .22, {ply: 0, around: 4, step: r * .6, tension: i === 1 ? 0 : .5}), {color: ink, kind: 'yarn'});

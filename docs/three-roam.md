@@ -51,9 +51,13 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 - **Every scene is dressed.** `dress(scene, {indoor, dark})` adds the sky and sun
   and `scene.userData.wool`. Scene `PointLight`s are gathered as lamps. Finish a
   felted scene with `finishWool(scene)`.
-- **Knit big flat things.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes a wall,
-  floor or rug whose picture is stitched one colour per stitch. Set
-  `material.defines` after construction: three.js ignores it in the options.
+- **Fuzzy wool is the usual look.** Visible stitches are for signs and special objects.
+- **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
+  and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A
+  rug says which spots it hides (`userData.hides`), and nothing is sown there.
+- **Walls and rugs are knitted.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes
+  one whose picture is stitched one colour per stitch. Set `material.defines` after
+  construction: three.js ignores it in the options.
 - **Fibres cast no shadow.**
 - **People are data.** Add a line to `CAST` in `src/wool/cast.js`. Everyone named in
   an area's `npcs` needs one that matches their portrait or 2D art (`cast-wardrobe.test.ts`);

@@ -129,6 +129,9 @@ reference material only.
   credits and the title; Continue returns to the dream, the forest calm.
 
 ### 1.3 Creative frame
+- Fuzzy wool is the usual look, and visible stitches are for signs and special
+  objects. No floor is knitted: Fae's house and everywhere outdoors have fuzzy
+  ground, so every room does.
 - The world is Fae's dream, sewn by hand: felt ground, knitted walls and yarn
   people under low evening sun (section 2). The journal, stickers and portraits
   keep her watercolor drawings.
@@ -181,9 +184,12 @@ The world is drawn as wool (`src/wool/`), after the owner approved a playtest of
 felt, yarn and loose fibre at dusk. The rules, areas, content and save format are
 unchanged. The bedroom, kitchen and Town Plaza are knitted by hand
 (`src/wool/sets.js`); every other area is built by its older scene file and then
-felted: plain materials take the wool light, walls, floors and rugs are knitted
-at a fixed stitch size, and fibres grow on everything solid (`src/wool/fleece.js`).
-The school hallway keeps that file's knitted walls, floor and rugs, but its door
+felted: plain materials take the wool light, walls and rugs are knitted at a
+fixed stitch size, and fibres grow on everything solid (`src/wool/fleece.js`).
+Floors, in rooms and in indoor fights, are soft felt with a low nap in the colours
+painted on them, thick enough to look fuzzy and flat enough to lie under rugs and
+painted lines; nothing is sown where a rug hides the floor.
+The school hallway keeps that file's knitted walls and rugs, but its door
 frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
 `src/wool/hallway.js`), with words embroidered in yarn. Every way out in the game
 that is named is named the same way (`src/wool/lettering.js`, `src/wool/exits.js`):

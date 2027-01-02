@@ -38,7 +38,10 @@ export type ArenaView = {
   }[];
 };
 export type ArenaRules = {
-  goal: number; hearts: number; /** Hearts she walks in with. */ life?: number; volley: string; gap: number; telegraph: number;
+  goal: number; hearts: number;
+  /** Hearts she walks in with. */
+  life?: number;
+  volley: string; gap: number; telegraph: number;
   secondWind: boolean; mercy: number; comfort: number;
   bubbled: number; distracted: number; hopCalm: number; friends: boolean;
 };

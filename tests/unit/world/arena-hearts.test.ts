@@ -11,7 +11,9 @@ import { fightState, world } from "./arena-fixtures";
 const frog = world.critters["fountain-frog"];
 if (frog === undefined) throw new Error("missing frog");
 const meet = (life?: number) => {
-  const state = { ...fightState({ level: 3 }).state, battle: null, ...(life === undefined ? {} : { life }) };
+  const state = {
+    ...fightState({ level: 3 }).state, battle: null, ...(life === undefined ? {} : { life }),
+  };
   return { state, battle: startBattle(world, state, frog) };
 };
 const walkIn = (life?: number) => {

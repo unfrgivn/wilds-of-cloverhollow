@@ -5,12 +5,19 @@ export const FOOTSTEP_SURFACES: readonly Surface[] = [
   "grass", "sand", "wood", "snow", "stone", "tile", "carpet",
 ];
 export type FootstepCue = `footstep-${Surface}`;
-export const FOOTSTEP_CLIP_PATHS: Readonly<Record<Surface, string>> = {
-  grass: "assets/audio/footsteps/grass.mp3", sand: "assets/audio/footsteps/sand.mp3",
-  wood: "assets/audio/footsteps/wood.mp3", snow: "assets/audio/footsteps/snow.mp3",
-  stone: "assets/audio/footsteps/stone.mp3", tile: "assets/audio/footsteps/tile.mp3",
-  carpet: "assets/audio/footsteps/carpet.mp3",
-};
+/** Real steps recorded for each surface, so a walk is not one step over and over. */
+export const FOOTSTEP_TAKES = 4;
+export const footstepClipPaths = (surface: Surface): string[] =>
+  Array.from({ length: FOOTSTEP_TAKES }, (_, i) =>
+    `assets/audio/footsteps/${surface}-${i + 1}.mp3`);
+
+/** The take after `last`: any of the others, never the same one twice running. */
+export function nextFootstepTake(last: number, tick: number): number {
+  const others = FOOTSTEP_TAKES - 1;
+  const skip = Math.min(others - 1, Math.floor(stepUnit(tick, 0x6d2b79f5) * others));
+  return (last + 1 + skip) % FOOTSTEP_TAKES;
+}
+
 const FOOTSTEP_CUE_SURFACE: Readonly<Record<FootstepCue, Surface>> = {
   "footstep-grass": "grass", "footstep-sand": "sand", "footstep-wood": "wood",
   "footstep-snow": "snow", "footstep-stone": "stone", "footstep-tile": "tile",
@@ -185,24 +192,27 @@ export type FootstepClipBank = {
   play: (surface: Surface, destination: AudioNode, tick: number) => boolean;
 };
 
-/** Lazily loads and plays organic CC0 surface footstep MP3 clips with per-step variation. */
+/** Loads a surface's recorded steps the first time it is walked on, and plays them in turn. */
 export function createFootstepClipBank(audio: AudioContext): FootstepClipBank {
-  const buffers = new Map<Surface, AudioBuffer>();
+  const takes = new Map<Surface, AudioBuffer[]>();
   const loading = new Set<Surface>();
+  let last = 0;
+  const load = async (path: string): Promise<AudioBuffer> => {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`${path}: ${res.status}`);
+    return audio.decodeAudioData(await res.arrayBuffer());
+  };
   const loadSurface = (surface: Surface): void => {
-    if (buffers.has(surface) || loading.has(surface) || typeof fetch !== "function") return;
+    if (loading.has(surface) || typeof fetch !== "function") return;
     loading.add(surface);
-    void fetch(FOOTSTEP_CLIP_PATHS[surface])
-      .then((res) => (res.ok ? res.arrayBuffer() : null))
-      .then((bytes) => (bytes === null ? null : audio.decodeAudioData(bytes)))
-      .then((decoded) => {
-        if (decoded !== null) buffers.set(surface, decoded);
-      })
+    void Promise.all(footstepClipPaths(surface).map(load))
+      .then((buffers) => takes.set(surface, buffers))
       .catch(() => undefined);
   };
   return {
     play: (surface, destination, tick) => {
-      const buffer = buffers.get(surface);
+      last = nextFootstepTake(last, tick);
+      const buffer = takes.get(surface)?.[last];
       if (buffer === undefined) {
         loadSurface(surface);
         return false;

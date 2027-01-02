@@ -10,11 +10,28 @@ const cues = (page: Page): Promise<string[]> => page.evaluate(() =>
 
 // No check that it is silent before: Playwright looking at the page counts as a tap.
 test("a key press starts the sound, and footsteps follow the floor @smoke", async ({ page }) => {
+  const steps = new Set<string>();
+  page.on("response", (response) => {
+    const clip = /footsteps\/(.+)\.mp3$/.exec(response.url())?.[1];
+    if (clip !== undefined && response.ok()) steps.add(clip);
+  });
   await start(page, "new-game");
   await hold(page, "ArrowRight", 1);
   await expect.poll(() => sound(page)).toBe("running");
   await hold(page, "ArrowRight", 20);
   expect(await cues(page)).toContain("footstep-carpet");
+  await expect.poll(() => [...steps].sort())
+    .toEqual(["carpet-1", "carpet-2", "carpet-3", "carpet-4"]);
+  // Every recording opens, in this engine too.
+  const lengths = await page.evaluate(async () => {
+    const audio = new OfflineAudioContext(1, 1, 44_100);
+    return Promise.all(["grass", "sand", "wood", "snow", "stone", "tile", "carpet"]
+      .flatMap((surface) => [1, 2, 3, 4].map(async (take) => {
+        const clip = await fetch(`assets/audio/footsteps/${surface}-${take}.mp3`);
+        return (await audio.decodeAudioData(await clip.arrayBuffer())).duration;
+      })));
+  });
+  for (const seconds of lengths) expect(seconds).toBeGreaterThan(0.15);
 });
 
 test("M mutes, and the volume is remembered", async ({ page }) => {

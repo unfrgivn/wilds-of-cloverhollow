@@ -64,12 +64,14 @@ import {
   writeAudioPreferences,
 } from "../../../src/platform/audio-settings";
 import {
-  FOOTSTEP_CLIP_PATHS,
   FOOTSTEP_SURFACES,
+  FOOTSTEP_TAKES,
+  footstepClipPaths,
   footstepCueRecipes,
   footstepStepVariation,
   footstepSurfaceOf,
   isFootstepCue,
+  nextFootstepTake,
   varyFootstepRecipe,
 } from "../../../src/platform/footstep-foley";
 import {
@@ -594,9 +596,11 @@ describe("40-track OST routing, composed scores, stingers, and footstep foley", 
       for (const seg of recipe) expect(seg.wave).not.toBe("square");
       expect(resolveCueRecipe(cue, "home", 42)).toEqual(varyFootstepRecipe(surface, 42));
 
-      const diskPath = resolve(process.cwd(), "public", FOOTSTEP_CLIP_PATHS[surface]);
-      expect(existsSync(diskPath), diskPath).toBe(true);
-      totalBytes += statSync(diskPath).size;
+      for (const path of footstepClipPaths(surface)) {
+        const diskPath = resolve(process.cwd(), "public", path);
+        expect(existsSync(diskPath), diskPath).toBe(true);
+        totalBytes += statSync(diskPath).size;
+      }
     }
     expect(totalBytes).toBeLessThan(150 * 1024);
 
@@ -608,6 +612,20 @@ describe("40-track OST routing, composed scores, stingers, and footstep foley", 
       pitches.add(v.pitchFactor);
     }
     expect(pitches.size).toBeGreaterThan(20);
+  });
+
+  it("walks through every recorded step and never plays one twice running", () => {
+    const heard = new Set<number>();
+    let last = 0;
+    for (let tick = 0; tick < 2000; tick += 17) {
+      const take = nextFootstepTake(last, tick);
+      expect(take).not.toBe(last);
+      expect(take).toBeGreaterThanOrEqual(0);
+      expect(take).toBeLessThan(FOOTSTEP_TAKES);
+      heard.add(take);
+      last = take;
+    }
+    expect(heard.size).toBe(FOOTSTEP_TAKES);
   });
 });
 

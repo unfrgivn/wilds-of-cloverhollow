@@ -33,16 +33,7 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | Item | Notes |
 | --- | --- |
 | The plaza fountain (Milestone 682) | Chosen by measurement, not by ear. |
-| Footsteps | They are synthesized today. These CC0 recordings could replace them. |
-
-| Surface | Clip | Creator | License | Duration | URL | Checked |
-| --- | --- | --- | --- | --- | --- | --- |
-| grass | Grass-Footsteps-2 | keahnpot | CC0 | 10.774s | https://freesound.org/people/keahnpot/sounds/708136 | 2026-10-16 |
-| wood | footstep on wood foley.wav | martian | CC0 | 17.000s | https://freesound.org/people/martian/sounds/19292 | 2026-10-16 |
-| snow | Foley Snow Footsteps .wav | jamesrodavidson | CC0 | 6.844s | https://freesound.org/people/jamesrodavidson/sounds/187381 | 2026-10-16 |
-| stone | Footstep on Stone | sgossner | CC0 | 0.466s | https://freesound.org/people/sgossner/sounds/197778 | 2026-10-16 |
-| tile | Footsteps on Tiles.wav | RutgerMuller | CC0 | 24.188s | https://freesound.org/people/RutgerMuller/sounds/50725 | 2026-10-16 |
-| carpet | footsteps staircase carpet | Yuval | CC0 | 9.003s | https://freesound.org/people/Yuval/sounds/205749 | 2026-10-16 |
+| Footsteps (Milestone 716) | `art/review/footsteps-before-after.mp3`: for grass, sand, wood, snow, stone, tile and carpet in turn, the old walk and then the new one. Chosen and levelled by measurement, not by ear. |
 
 ## To decide
 

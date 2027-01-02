@@ -21578,3 +21578,15 @@ Follow-up pass, after review of the sheets:
 - Not done: nothing was tried on a phone. Simpler distant fibres (up to another 8%) change the
   look slightly and wait for the owner.
 - Evidence: `pace.test.ts`, the "desktop left alone" spec in `render.spec.ts`.
+
+## Milestone 716: More Than One Footstep **Status:** ✅ Completed (2027-01-02)
+- The review queue said footsteps were synthesized. That was out of date: recordings have played
+  since Milestone 258, but only one for each surface, so a walk was the same step over and over.
+- Each of the seven surfaces now has four recorded steps, never the same one twice running.
+- Loudness is matched as the game plays it. Sand was 8 dB louder than any other surface.
+- Grass, sand and stone come from new CC0 recordings, because the old ones held no clean set of
+  four. The 28 clips are about 105 KB together (the seven were 24 KB) and load a surface at a time.
+- Assumption: a surface's first step, or any step offline, is still the synthesized one.
+- Not done: nobody has listened to them yet. Nothing was tried on a phone.
+- Evidence: `audio-soundtrack.test.ts`, `input-audio.spec.ts`, `art/recipes/footsteps.json`,
+  `art/review/footsteps-before-after.mp3`.

@@ -1944,18 +1944,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   file throws an error naming `content/surfaces/<id>.json` and directing registration
   in `src/content/load.ts`. Surface lookup is pure and footstep cues are
   `footstep-<surface>`, emitted on walk half-cycles (`walkCycleUnits / 2`) while
-  moving. The platform shell (`src/platform/audio.ts`,
-  `src/platform/footstep-foley.ts`, Track E25 / Milestone 258) pairs 7
-  level-matched (`-6 dBFS`), trimmed (`0.18–0.26 s`, `23.6 KB` total) CC0
-  Freesound surface clips (`public/assets/audio/footsteps/<surface>.mp3`,
-  provenance & ffmpeg commands recorded in `art/recipes/footsteps.json`, lazily
-  decoded by `createFootstepClipBank`) with deeply organic 4–5 layer procedural
-  acoustic foley recipes (`footstepCueRecipes`, `varyFootstepRecipe`, zero
-  square waves, gentle gains `<= 0.036`) as an instant zero-latency / offline
-  fallback, modulating both clips and procedural layers with deterministic
-  zero-`Math.random()` per-stride variation (`footstepStepVariation(tick)`:
-  pitch `0.94..1.06` via `footstepPitchFactor(tick)`, timbre `0.88..1.12`, gain
-  `0.90..1.08`, and heel-toe spread `0.92..1.08`). The plaza's default is stone,
+  moving. `src/platform/footstep-foley.ts` plays four recorded steps for each surface
+  (`public/assets/audio/footsteps/<surface>-<take>.mp3`, CC0 Freesound, sources and ffmpeg
+  filters in `art/recipes/footsteps.json`), never the same one twice running. Takes are levelled
+  by loudness as played, so no surface is louder than another and carpet is softer. Each step also
+  varies a little by tick: pitch `0.94..1.06`, timbre `0.88..1.12` and gain `0.90..1.08`. A
+  surface's clips load on its first step; until then, or offline, a synthesized step
+  (`footstepCueRecipes`) plays. The plaza's default is stone,
   because it is a paved square.
 - Celebration fanfares & camera shutter audio (Milestone 107, `src/platform/audio.ts`):
   `sticker` plays a warm 6-note storybook harp/celesta sparkle flourish

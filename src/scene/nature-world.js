@@ -22,7 +22,8 @@ import {CREEK, DECK} from '../wool/creek.js';
 import {HOLLOWS} from '../wool/gaps.js';
 import {glasshouse} from '../wool/glasshouse.js';
 import {reseed} from '../wool/knit.js';
-import {sewing, standingSign} from '../wool/furnish.js';
+import {sewOn, sewing, standingSign} from '../wool/furnish.js';
+import {busSign} from '../wool/specials.js';
 import {fencePost, fenceRun, footing, fruitBasket, picnic, planter, treeHouse} from '../wool/park.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -587,7 +588,7 @@ const PROMPTS = {
   park: {'tree-house': ['tree-house', 2.7, 0, 1], tower: ['tower', 2.7, 0, 1], pond: ['pond', .3], 'park-sign': ['park-sign', 1.45]},
   field: {'oak-branch': ['oak', 2.7, .6, .4], tetherball: ['tetherball', 2.7]},
   bay: {bay_sign: ['sign', 2.2], picnic: ['picnic-basket', .8]},
-  pass: {'pass-bus-stop': ['bus-sign', 1.3], 'cocoa-stand': ['cocoa-stand', 2.5, 0, .5], snowman: ['snowman', 2], 'pass-sign': ['trail-sign', 1.9], 'pass-trail-sign': ['signpost', 1.9]},
+  pass: {'pass-bus-stop': ['bus-sign', 2.85], 'cocoa-stand': ['cocoa-stand', 2.5, 0, .5], snowman: ['snowman', 2], 'pass-sign': ['trail-sign', 1.9], 'pass-trail-sign': ['signpost', 1.9]},
   trail: {'trail-signpost': ['signpost', 2.4], 'lookout-bench': ['bench', 1.3]},
   woods: {knothole: ['oak-west', 2.6, 0, .5]},
   sanctuary: {'sanctuary-board': ['bulletin-board', 2.3], 'dream-shrine': ['dream-shrine', 2.05]},
@@ -1502,11 +1503,12 @@ function passWorld(scene, area) {
       snowman(scene, fp, seed);
     } else if (id.includes('lift-tower')) {
       liftTower(scene, fp, seed + hash(e.pid) % 4);
-    } else if (id === 'trail-sign' || id === 'signpost' || id === 'bus-sign') {
-      const label = id === 'bus-sign' ? 'Bus Stop' : id === 'trail-sign' ? 'Pinecone Pass' : 'Cliffside Trail';
-      const low = id === 'bus-sign'; // it stands right before the reader, so it is a small one
-      postedSign(scene, label, x, low ? .82 : 1.32, z, 0, {w: low ? 1.35 : 2.15, h: low ? .42 : .6, bg: '#6c8e9c', ink: '#30464f'});
-      soft(scene, 0xf7fbff, x, low ? 1.08 : 1.7, z, low ? 1.4 : 2.25, .08, .14, .04, 0, false);
+    } else if (id === 'bus-sign') {
+      sewOn(scene, [x, 0, z], b => busSign(b, 0, 0, {words: 'Bus Stop'}), {cast: true});
+      soft(scene, 0xd9c9b0, x, .08, z, 1.2, .16, .5, .06, 0, false);
+    } else if (id === 'trail-sign' || id === 'signpost') {
+      postedSign(scene, id === 'trail-sign' ? 'Pinecone Pass' : 'Cliffside Trail', x, 1.32, z, 0, {w: 2.15, h: .6, bg: '#6c8e9c', ink: '#30464f'});
+      soft(scene, 0xf7fbff, x, 1.7, z, 2.25, .08, .14, .04, 0, false);
       soft(scene, 0xd9c9b0, x, .08, z, 1.2, .16, .5, .06, 0, false);
     }
   }

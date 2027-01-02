@@ -25,6 +25,7 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 | Area builder and camera | `src/scene/stage.js`, `src/view3d/area-scene.ts`, `src/wool/sight.js` |
 | Hand-knit sets and props | `src/wool/sets.js` (bedroom, kitchen, plaza, meadow), `src/wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
 | Hand-knit furniture for any room | `src/wool/furnish.js` (embroidered signs, door frames, stool, potted plant, notice board, shelf, clock, lamp, window) |
+| Special things, knitted with their stitches showing | `src/wool/specials.js` |
 | Embroidered words, and the names at every way out | `src/wool/lettering.js`, `src/wool/exits.js` |
 | Signs, slates and pinned boards in the felted areas | `plate`, `slate`, `pinBoard`, `words` and `sewOn` in `src/wool/furnish.js` |
 | Meadow Park's tree house, fences, planters and picnic | `src/wool/park.js`, laid out by `parkWorld` in `src/scene/nature-world.js` |

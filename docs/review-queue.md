@@ -41,5 +41,6 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | Question | Why it's waiting |
 | --- | --- |
 | Are these names final? | Agents chose them as placeholders: Milo, Rosie, Coach Ash, Ms. Willow, Ms. Rowan, Ms. Coral, Mrs. Flurry and her hamster Biscuit. |
-| Is the wording from Milestone 18 on all right? | The owner last reviewed wording on 2026-10-06, for Milestones 9 to 15. |
+| Is the wording from Milestone 18 on all right? | [`docs/wording/`](wording/README.md) has it to read through, with a • on each line the owner has not seen. |
+| Should critters speak in fights again? | Their introductions and reactions are written but nothing has shown them since fights moved to the arena (Milestone 719). |
 | Should the painted faces stay? | The journal, credits and the friends' badges in fights still show painted portraits and critter stickers. The owner kept cartoon faces for the journal on 2026-12-27. |

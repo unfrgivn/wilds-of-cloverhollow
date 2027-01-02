@@ -1,0 +1,486 @@
+# Names and descriptions of things
+
+A • marks a line the owner has not reviewed. Made by `bun tools/wording/script.ts`; edit the game's files, not this one.
+
+## Critters, fizzy and then calm
+
+- • Fizzy Caretaker Bramble, then Caretaker Bramble
+- • Fizzy Frog, then Fountain Frog
+- • Fizzy Ms. Coral, then Ms. Coral
+- • Snowball Hamster, then Hiker Hamster
+- • Fizzy Kid, then Milo
+- • Fizzy Bubble Otter, then Bubble Otter
+- • Tangled Dream Stag, then Dreamweaver Stag
+- • Slippy Penguin, then Waddle Penguin
+- • Zippy Squirrel, then Acorn Squirrel
+- • Sneaky Raccoon, then Ringtail Raccoon
+- • Fizzy Captain Holt, then Captain Holt
+- • Pouncy Cat, then Cozy Cat
+- • Prickly Hedgehog, then Meadow Hedgehog
+- • Fizzy Mr. Bell, then Mr. Bell
+- • Bouncy Lamb, then Clover Lamb
+- • Fizzy Chef Mateo, then Chef Mateo
+- • Fizzy Echo Fox, then Echo Fox
+- • Fizzy Quartz Stag, then Quartz Guardian Stag
+- • Fizzy Quartz Badger, then Quartz Badger
+- • Fizzy Squirrel, then Oak Squirrel
+- • Fizzy Millkeeper Bram, then Millkeeper Bram
+- • Flappy Bluebird, then Bay Bluebird
+- • Sneaky Raccoon, then Ringtail Raccoon
+- • Fizzy Frog, then Beach Frog
+- • Flappy Bluebird, then Music Bird
+- • Fizzy Mr. Pip, then Mr. Pip
+- • Zoomie Pup, then Pond Pup
+- • Starey Owl, then Starry Owl
+- • Thumpy Bunny, then Ribbon Bunny
+- • Grumpy Gull, then Lookout Gull
+- • Snappy Crab, then Sandy Crab
+- • Screeching Owl, then Whispering Owl
+- • Fizzy Star Moth, then Starlight Moth
+- • Fizzy Mrs. Flurry, then Mrs. Flurry
+- • Fizzy Ms. Rowan, then Ms. Rowan
+- • Fizzy Captain Anchor, then Captain Anchor
+- • Duzzy Bat, then Cozy Bat
+- • Fizzy Sculptor Marina, then Sculptor Marina
+- • Glimmer Mole, then Gem Mole
+- • Flustered Tide Pelican, then Tide Pelican
+- • Zoomie Pup, then Gym Pup
+
+## Fights: commands, feelings and rewards
+
+- **Label:** Soothe
+- • **Label:** Recover
+- **Label:** Snack
+- **Label:** Run
+- • **Label:** Zoomy
+- • **Label:** Curious
+- • **Label:** Bored
+- • **Label:** Grumpy
+- • **Label:** Hungry
+- • **Sticker:** New sticker: <sticker>! +<coins> coins.
+- • **Coins:** +<coins> coins!
+
+## Skills
+
+- • **Label:** Lullaby Glow
+- • **Summary:** Warm lantern hum calms one critter and makes it Sleepy.
+- • **Label:** Brush Flurry
+- • **Summary:** Triple watercolor flick splashes calm to neighboring critters.
+- • **Label:** Clover Shield
+- • **Summary:** Gives a heart back, bubbles Fae and softens the next rings.
+- • **Label:** Starlight Chorus
+- • **Summary:** Starlight song calms all critters and pops a ring.
+- • **Label:** Double Pounce
+- • **Summary:** A playful pounce that leaves the critter Distracted.
+- • **Label:** Cozy Purr
+- • **Summary:** Gives a heart back and makes everyone Giddy.
+- • **Label:** Yarn Whirl
+- • **Summary:** A bouncing yarn ball that leaves the critter Tangled.
+- • **Label:** Moonbeam Nap
+- • **Summary:** Dreamy moonlit stretch calms all critters and makes them Sleepy.
+- • **Label:** Bubble Dome
+- • **Summary:** Wraps Fae in a cozy bubble and gently calms.
+- • **Label:** Skip Stone
+- • **Summary:** Three rippling water skips ricochet calm across critters.
+- • **Label:** Tide Wave
+- • **Summary:** Cool bubblegum tide calms all critters and pops a ring.
+- • **Label:** Rainbow Net
+- • **Summary:** A wide ribbon-net spin that calms all and Tangles.
+- • **Label:** Acorn Lob
+- • **Summary:** An acorn toss that calms a lot and Distracts.
+- • **Label:** Pine Breeze
+- • **Summary:** Fresh pine gust calms all critters and softens the next rings.
+- • **Label:** Campfire Glow
+- • **Summary:** Gives two hearts back, makes everyone Giddy and lights a sparkle.
+- • **Label:** Comet Toss
+- • **Summary:** A pinecone cascade that calms all and pops a ring.
+- • **Label:** Prism Lullaby
+- • **Summary:** Golden-amber prism hum calms all critters and makes them Sleepy.
+- • **Label:** Sunbeam Nap
+- • **Summary:** Sun-warmed nap stretch calms all critters and makes them Sleepy.
+- • **Label:** Bubble Reef Chorus
+- • **Summary:** Coral reef chorus calms all critters and pops a ring.
+- • **Label:** Trailblazer Campfire
+- • **Summary:** Trailblazer ember ring calms all critters and warms the clearing.
+
+## Dream rematches
+
+- • **Name:** Brisk Breeze
+- • **ShortLabel:** Brisk Breeze
+- • **Description:** Tougher Great & dodge odds for lively calm-downs (stays cozy with Gentle Timing).
+- • **Name:** Wind-Up Surge
+- • **ShortLabel:** Wind-Up Surge
+- • **Description:** Bosses puff up with wind-up bubbles earlier and faster each rematch.
+- • **Name:** Pure Heart
+- • **ShortLabel:** Pure Heart
+- • **Description:** No snacks allowed, with +10 bonus calm whenever you match a feeling!
+- • **Title:** Grumpy Gull
+- • **CalmTitle:** Lookout Gull
+- • **Region:** Cliffside Trail
+- • **Blurb:** Lean into brisk coastal gusts on the sunlit lookout bench!
+- • **TrophyName:** Lookout Weathervane Trophy
+- • **Title:** Mr. Pip
+- • **CalmTitle:** Mr. Pip
+- • **Region:** Cloverhollow Arcade
+- • **Blurb:** Catch flying tokens and tickets in a playful high-score flurry!
+- • **TrophyName:** Golden Star Token Trophy
+- • **Title:** Ms. Coral
+- • **CalmTitle:** Ms. Coral
+- • **Region:** Bubblegum Bay
+- • **Blurb:** Catch bouncing beach balls along the breezy harbor shore!
+- • **TrophyName:** Sunlit Shell Whistle Trophy
+- • **Title:** Mrs. Flurry
+- • **CalmTitle:** Mrs. Flurry
+- • **Region:** Pinecone Pass
+- • **Blurb:** Catch shimmering alpine snowballs outside Pinecone Lodge!
+- • **TrophyName:** Hearth Cocoa Cup Trophy
+- • **Title:** Ms. Rowan
+- • **CalmTitle:** Ms. Rowan
+- **Region:** Cloverhollow School
+- • **Blurb:** Trace glowing watercolor shapes across the bright art room!
+- • **TrophyName:** Watercolor Palette Trophy
+- • **Title:** Mr. Bell
+- • **CalmTitle:** Mr. Bell
+- **Region:** Cloverhollow School
+- • **Blurb:** Trace gleaming stars through booming hallway announcements!
+- • **TrophyName:** Morning Chime Bell Trophy
+- • **Title:** Starey Owl
+- • **CalmTitle:** Starry Owl
+- • **Region:** Clover Hills
+- • **Blurb:** Tiptoe through moonlit peekaboo watches in the quiet meadow!
+- • **TrophyName:** Starry Crescent Trophy
+- • **Title:** Chef Mateo
+- • **CalmTitle:** Chef Mateo
+- • **Region:** Clover Hills
+- • **Blurb:** Fan away zesty taco clouds and share Cloverhollow favorites!
+- • **TrophyName:** Fiesta Golden Spoon Trophy
+- • **Title:** Caretaker Bramble
+- • **CalmTitle:** Caretaker Bramble
+- • **Region:** School Basement
+- • **Blurb:** Tame spinning soapy brooms across the School Craft & Supply Cellar!
+- • **TrophyName:** Brass Broom Trophy
+- • **Title:** Millkeeper Bram
+- • **CalmTitle:** Millkeeper Bram
+- • **Region:** Old Mill Bell Loft
+- • **Blurb:** Lasso through a sunlit flour-sack whirl above the Old Mill creek!
+- • **TrophyName:** Brass Mill Bell Trophy
+- • **Title:** Captain Anchor
+- • **CalmTitle:** Captain Anchor
+- • **Region:** Whispering Kelp Cove
+- • **Blurb:** Catch bouncing pastel buoys along the breezy kelp-cove tide pools!
+- • **TrophyName:** Tide Buoy Trophy
+- • **Title:** Sculptor Marina
+- • **CalmTitle:** Sculptor Marina
+- • **Region:** Sunken Sea-Glass Grotto
+- • **Blurb:** Echo shimmering tidal chimes in the Sunken Sea-Glass Grotto!
+- • **TrophyName:** Chorus Pearl Trophy
+- • **Title:** Quartz Guardian Stag
+- • **CalmTitle:** Quartz Guardian Stag
+- • **Region:** Crystal Cavern Geode Heart
+- • **Blurb:** Steady your balance against the Quartz Stag's prismatic antler glow!
+- • **TrophyName:** Quartz Tuning Fork Trophy
+- • **Title:** Captain Holt
+- • **CalmTitle:** Captain Holt
+- • **Region:** Pinecone Hot Springs
+- • **Blurb:** Catch shimmering alpine beacons beside the steaming cedar hot springs!
+- • **TrophyName:** Thermal Beacon Trophy
+- • **Title:** Dreamweaver Stag
+- • **CalmTitle:** Dreamweaver Stag
+- • **Region:** Heartwood Sanctuary Gate
+- • **Blurb:** Echo the Dreamweaver Stag's starlight antler symphony beneath the boughs!
+- • **TrophyName:** Starlight Antler Chime Trophy
+- • **Title:** Ancient Tree Finale
+- • **CalmTitle:** Ancient Tree Finale
+- • **Region:** Enchanted Forest
+- • **Blurb:** Paint the purple scribbles back and reach a friend's heart!
+- • **TrophyName:** Ancient Tree Dream Prism
+
+## Minigames
+
+- • **Slide:** Hold to slide the claw. Let go to stop it!
+- • **Push:** Hold to push it back. Let go to drop it!
+- • **Won:** You won the <prize>!
+- • **Missed:** So close! The claw came up empty.
+- • **Stuck:** It's stuck under the others!
+- • **PrizeTitle:** NEW PRIZE!
+- • **Aim:** Press to aim the ball!
+- • **Power:** Hold to wind up. Let go to roll!
+- • **Result:** You scored <score>! +<tickets> tickets.
+- • **Ready:** Get ready!
+- • **Boop:** Boop the moles before they duck!
+- • **Result:** You booped <booped> of <moles> moles! +<tickets> tickets.
+- • **Ready:** Get ready!
+- • **Play:** Catch the stars and slip past the space rocks!
+- • **Result:** You caught <stars> of <total> stars! +<tickets> tickets.
+- • **Label:** Dino nuggets
+- • **Label:** Mac n cheese
+- • **Start:** The box says <time>. Hold to cook, and let go when it's golden!
+- • **Frozen:** Still frozen in the middle! Hold to cook it some more.
+- • **Under:** A little cold in the middle, but yummy! Snacks +<snacks>.
+- • **Golden:** DING! Golden and perfect! Snacks +<snacks>.
+- • **Over:** A little crispy, but yummy! Snacks +<snacks>.
+- • **Burnt:** DING! Extra crispy... Snacks +<snacks>.
+- • **Name:** Bubblegum Minnow
+- • **Line:** A wiggly Bubblegum Minnow! Sue cheers from the dock. Coins +4.
+- • **Name:** Sunny Perch
+- • **Line:** Ooh, a Sunny Perch! Coins +6, Snacks +1.
+- • **Name:** Starfish Shell
+- • **Line:** A glittering Starfish Shell from the sandy bottom! Coins +8.
+- • **Name:** Rainbow Koi
+- • **Line:** Whoa! A shimmering Rainbow Koi! Coins +11, Snacks +1.
+- • **Name:** Moonlight Jelly
+- • **Line:** A glowing Moonlight Jelly! It winks and floats back into the bay. Coins +14.
+- • **Name:** Golden Starfish Crown
+- • **Line:** JACKPOT! The rare Golden Starfish Crown! Coins +18, Snacks +1!
+- • **Aim:** Press Confirm to cast! Farther casts reach rare lake treasures.
+- • **Wait:** Shh... watch the bobber and wait for the big SPLASH!
+- • **Bite:** BITE! Press Confirm NOW!
+- • **Reel:** Hold or tap Confirm to keep the bobber on the fish!
+- • **Early:** Oops, pulled a little early! The ripples drifted away.
+- • **Missed:** Aww, it nibbled and swam off! Try casting again.
+- • **Ready:** Grab only what a ticket shows! Press Confirm to start.
+- • **ReadyTouch:** Grab only what a ticket shows! Tap to start.
+- • **Serving:** Left / Right picks a ticket. Confirm grabs!
+- • **ServingTouch:** Tap a ticket, then tap food on the belt!
+- • **Oops:** Yuck, <item>! Into the bin. Start that taco again.
+- • **Lost:** <customer> couldn't wait any longer!
+- • **OrderUp:** ORDER UP! <customer> grins!
+- • **Spotless:** SPOTLESS SHIFT! Every taco just right! Coins +<coins>, Snacks +<snacks>!
+- • **Great:** Tasty shift! <orders> tacos served! Coins +<coins>, Snacks +<snacks>!
+- • **Good:** <orders> crunchy taco(s) served! Coins +<coins>.
+- • **None:** No tacos made it out. Give the belt another go!
+
+## Garden and workbench
+
+- • **Name:** Sunberry Seed
+- • **BloomName:** Sunberry
+- • **Description:** Sunny golden meadow seeds. Blooms in 2 calms into sweet Sunberries for Starberry Mac & Cheese and Prism Lantern upgrades.
+- • **Name:** Bubblegum Mint Seed
+- • **BloomName:** Mint Leaf
+- • **Description:** Breezy coastal mint seeds. Blooms in 2 calms into crisp Mint Leaves for Fizzy Mint Cocoa and Star-Weave Lasso upgrades.
+- • **Name:** Snowdrop Clover Seed
+- • **BloomName:** Frost Clover
+- • **Description:** Alpine frost-kissed clover seeds. Blooms in 3 calms into Frost Clover for Snowdrop Shortbread and Harmony Flute upgrades.
+- • **Name:** Starlight Berry Seed
+- • **BloomName:** Starlight Petal
+- • **Description:** Luminous woodland berry seeds. Blooms in 3 calms into Starlight Petals for Golden Dino Nuggets and Tier 3 Tool Upgrades.
+- • **Name:** Starberry Mac & Cheese
+- • **Description:** Creamy clubhouse mac swirled with warm Sunberry drizzle. Restores full leaves and sparks +1 battle Sparkle!
+- • **Name:** Fizzy Mint Cocoa
+- • **Description:** Steaming cocoa topped with sparkling Bubblegum Mint whip. Restores full leaves and sparks +1 battle Sparkle!
+- • **Name:** Snowdrop Shortbread
+- • **Description:** Buttery alpine cookies glazed with Frost Clover sugar. Restores full leaves and charges +2 battle Sparkle!
+- • **Name:** Golden Dino Nuggets
+- • **Description:** Fae's legendary starlight-dusted clubhouse dino nuggets. Restores full leaves, huge Calm, and +2 battle Sparkle!
+- • **Name:** Prism Lantern
+- • **Summary:** Wider golden-lavender beam (+35% secret & stepping-stone reveal range).
+- • **Flavor:** Fae polishes a Sunberry amber prism lens right onto Jordan's blacklight lantern!
+- • **Name:** Starlight Prism Lantern
+- • **Summary:** Long-range secret shimmer pulse (+75% reveal range & bright hidden-clue resonance).
+- • **Flavor:** Starlight petals and frost crystals turn the lantern into a sweeping dreamlight beacon!
+- • **Name:** Star-Weave Lasso
+- • **Summary:** Extended reach (+35% overworld grapple/yank reach & +8 battle lasso calm).
+- • **Flavor:** Braided Mint Leaf fibers make Coach Ash's rainbow lasso extra springy and long!
+- • **Name:** Celestial Star-Weave Lasso
+- • **Summary:** Bonus sparkle on battle & overworld snags (+1 Sparkle, +15 calm, +65% reach, +2 snag coins).
+- • **Flavor:** Woven with gleaming Starlight Petals so every lasso twirl bursts with starry sparkles!
+- • **Name:** Harmony Flute
+- • **Summary:** Dual-note harmony bonus (+12 flute-friend calm, +1 Leaf, +1 Sparkle & +35% bell range).
+- • **Flavor:** A Frost Clover crystal reed lets Fae's flute sing two cozy harmonizing notes at once!
+- • **Name:** Chorus Harmony Flute
+- • **Summary:** Double flute-friend assist charm (2 assists per battle, +20 calm, +2 leaves & +60% bell range).
+- • **Flavor:** Crowned with Sunberry gold and Starlight Petals so flute friends can encore twice in battle!
+
+## Treats
+
+- • **Name:** Orchard Apple
+- • **Description:** Crisp red orchard slices from Cloverhollow Market.
+- • **Name:** Fish Cracker
+- • **Description:** Savoury little fish-shaped crackers from Cloverhollow Market.
+- • **Name:** Berry Swirl Cone
+- • **Description:** Double-scoop bubblegum-berry cone from the Ice Cream Shop.
+- • **Name:** Cozy Cocoa Sundae
+- • **Description:** Warm fudge and marshmallow swirl from the Ice Cream Shop.
+- • **Name:** Sea-Salt Taffy
+- • **Description:** Chewy pastel saltwater taffy from Bubblegum Bay.
+- • **Name:** Maple Pine Brittle
+- • **Description:** Golden maple crunch from Pinecone Pass.
+- • **Name:** Golden Sunberry
+- • **Description:** Homegrown magical golden berry from Fae's clubhouse garden. A hearty one that woodland friends adore!
+- • **Name:** Clover Wake-Up Tea
+- • **Description:** Steaming clover-mint tea that revives a fallen friend right back into the fight.
+- • **Name:** Cloverhollow Market Basket
+- • **Name:** Bon Appetit Trail Basket
+- • **Name:** Sweet Scoop Party Basket
+- • **Name:** Golden Valley Feast Basket
+
+## Charm pins
+
+- • **Name:** Steady Star
+- • **Summary:** Boosts GREAT & dodge odds and lowers miss chance
+- • **Source:** Fae's Journal Starter Pin
+- • **Name:** Lucky Clover
+- • **Summary:** Boosts GREAT-hit & lucky dodge odds
+- • **Source:** Calm the Fountain Frog in Cloverhollow Plaza
+- • **Name:** Swift Sneakers
+- • **Summary:** +18% breezier overworld walking pace
+- • **Source:** Cloverhollow Grocery Market (14 coins)
+- • **Name:** Cozy Apron
+- • **Summary:** Snacks & treats heal and calm a little extra
+- • **Source:** Bon Appetit Cafe (16 coins) or Star Cinnamon errand
+- • **Name:** Bubble Charm
+- • **Summary:** Start each fight in a bubble; Sue's Cast blows a new one
+- • **Source:** Bubblegum Bay Stand (18 coins) or calm Ms. Coral
+- • **Name:** Feelings Glasses
+- • **Summary:** Every fight opens with the critter Distracted
+- • **Source:** Jordan's Blacklight Lantern kit at Pinecone Pass
+- • **Name:** has_lantern
+- • **Name:** Counter Bell
+- • **Summary:** Hopping a ring calms the critter a little
+- • **Source:** Calm the Grumpy Gull on Cliffside Trail
+- • **Name:** Sparkle Magnet
+- • **Summary:** +25% bonus coins (min +1) from every calmed critter
+- • **Source:** Calm Mr. Pip at Cloverhollow Arcade
+- • **Name:** Buddy Beat
+- • **Summary:** Friends' moves calm a little more
+- • **Source:** Calm Mrs. Flurry at Mountain Lodge
+- • **Name:** Treat Saver
+- • **Summary:** 30% lucky chance snacks & treats aren't used up
+- • **Source:** Sweet Scoop Parlor (18 coins) or Sundae Club secret
+- • **Name:** Lasso Loop
+- • **Summary:** The lasso calms more and Tangles
+- • **Source:** Coach Ash's Rainbow Lasso at School Gym
+- • **Name:** has_lasso
+- • **Name:** Lullaby Bell
+- • **Summary:** Soothe makes critters Sleepy (100% GREAT, 50% GOOD)
+- • **Source:** Ms. Willow's Harmony Flute at Music Room
+- • **Name:** has_flute
+- • **Name:** Encore Ribbon
+- • **Summary:** 2 GREAT turns in a row grant +1 Together! sparkle star
+- • **Source:** Calm Ms. Rowan outside the Art Room
+- • **Name:** Friendship Ribbon
+- • **Summary:** Together! calms more; it and feelings answers bring Giddy
+- • **Source:** Mom's Toy Chest inside the Clubhouse
+- • **Name:** has_chest
+
+## Prizes
+
+- • **Name:** Frog Plush
+- • **Name:** Pup Plush
+- • **Name:** Smug Raccoon Plush
+- • **Name:** Cat Plush
+- • **Name:** Bunny Plush
+- • **Name:** Bluebird Plush
+- • **Name:** Hamster Plush
+- • **Name:** Squirrel Plush
+- • **Name:** Owl Plush
+- • **Name:** Rainbow Pinwheel
+- • **Name:** Star Bouncy Ball
+- • **Name:** Toy Rocket
+- • **Name:** Star Racer Keychain
+
+## Stickers
+
+- • **Name:** Milo
+- **Name:** Fountain Frog
+- **Name:** Pond Pup
+- • **Name:** Cozy Cat
+- • **Name:** Ringtail Raccoon
+- • **Name:** Bay Bluebird
+- • **Name:** Sandy Crab
+- • **Name:** Hiker Hamster
+- • **Name:** Waddle Penguin
+- • **Name:** Ribbon Bunny
+- • **Name:** Acorn Squirrel
+- • **Name:** Lookout Gull
+- • **Name:** Whispering Owl
+- • **Name:** Mr. Pip
+- • **Name:** Mrs. Flurry
+- • **Name:** Ms. Coral
+- • **Name:** Clover Lamb
+- • **Name:** Meadow Hedgehog
+- • **Name:** Ms. Rowan
+- • **Name:** Mr. Bell
+- • **Name:** Cozy Bat
+- • **Name:** Gem Mole
+- • **Name:** Starry Owl
+- • **Name:** Chef Mateo
+- • **Name:** Dreamweaver Stag
+- • **Name:** Starlight Moth
+- • **Name:** Caretaker Bramble
+- • **Name:** Millkeeper Bram
+- • **Name:** Quartz Guardian Stag
+- • **Name:** Captain Holt
+- • **Name:** Echo Fox
+- • **Name:** Quartz Badger
+- • **Name:** Captain Anchor
+- • **Name:** Sculptor Marina
+- • **Name:** Bubble Otter
+- • **Name:** Tide Pelican
+
+## Lands
+
+- **Name:** Cloverhollow
+- • **Name:** Bubblegum Bay
+- • **Name:** Pinecone Pass
+- • **Name:** Cliffside Trail
+- • **Name:** The Forest
+- • **Name:** The Enchanted Forest
+- • **Name:** Clover Hills
+
+## Places
+
+- • Ms. Maple's Classroom
+- • Mill Bell Loft
+- • Music Room
+- • Sue's Beach Cottage
+- • Cloverhollow Playground
+- • Bon Appetit Café
+- • Whispering Kelp Cove
+- • Hall of UV Prisms
+- • Heartwood Sanctuary Gate
+- • Old Mill Creek Yard
+- • Playing Field
+- • Cloverhollow Arcade
+- Town plaza
+- • The Whispering Woods
+- • Jordan's Mountain Cabin
+- • Pearl Chorus Sanctuary
+- • Crystal Cavern
+- • Starlight Canopy Walk
+- • Pinecone Hot Springs
+- • Salt-Marsh Boardwalk
+- • Cloverhollow Old Greenhouse
+- • Coral Pier Market
+- • Rosie's Flower Cottage
+- • Sunberry Lane
+- Fae's bedroom
+- Kitchen
+- • Cloverhollow Grocery Market
+- • School Gym
+- • Wildlife Sanctuary
+- • Cliffside Trail
+- • Misty Path
+- • East Hall
+- • Alpine Summit Overlook
+- • Starlight Island
+- • Willowbrook Crossing
+- • Mountain Lodge
+- • Pinecone Pass
+- • Mill Gearhouse
+- • Clubhouse
+- • Milo's Sketch Loft
+- • Clover Hills
+- • Sweet Scoop Ice Cream Parlor
+- • Geode Heart Chamber
+- Meadow Park
+- • Echo Tide Vault
+- • School Craft & Supply Cellar
+- School hallway
+- • Chime Waterfall Vault
+- • The Enchanted Forest
+- • Art Room
+- • Bubblegum Bay
+- • Sea-Glass Descent
+- • The Ancient Hollow
+- • Woven Root Labyrinth

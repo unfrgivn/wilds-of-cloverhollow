@@ -21616,3 +21616,14 @@ Follow-up pass, after review of the sheets:
 - To undo it, set `plainPast` to `Infinity` in `FULL` (`budget.ts`).
 - Evidence: `critter-models.test.ts`, `art/review/far-fibres.jpg` (the spots that changed most,
   enlarged, before on the left).
+
+## Milestone 719: The Wording, in One Place to Read **Status:** ✅ Completed (2027-01-02)
+- The owner last reviewed wording on 2026-10-06 (Milestones 9 to 15). `bun tools/wording/script.ts`
+  now gathers what the game says into `docs/wording/`, a heading per conversation with who is
+  speaking, and a • on every line that is newer than that review.
+- 4,031 lines, 3,963 of them not reviewed. Labels, toasts and journal pages written in code are
+  not in it.
+- Found on the way: a fight hides the line that reads it out until the reward, so what critters,
+  skills and treats say there (about 1,000 lines, every critter's introduction among them) has
+  not been on screen since fights moved to the arena. They are left out until the owner decides.
+- Evidence: every spoken line in the Ink files was looked for in the result.

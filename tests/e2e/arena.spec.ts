@@ -58,6 +58,29 @@ test("a fight waits for Fae, then picking commands and hopping wins it @smoke", 
   expect((await readState(page)).critters["fountain-frog"]).toBe("calm");
 });
 
+test("hearts carry from the world into a fight and back out of it", async ({ page }) => {
+  await start(page, "new-game");
+  await loadSave(page, "breakfast", { area: "plaza", player: { x: 870, y: 820 }, life: 3 });
+  await walkInto(page, "fountain-frog");
+  const hearts = () => page.evaluate(() => window.__play3d?.fight()?.hearts);
+  await expect.poll(hearts).toBe(3);
+  // One ring is taken on purpose, then the rest are hopped.
+  await until(page, "choose");
+  await step(page, 30);
+  await tap(page, "Space");
+  await until(page, "dodge");
+  await until(page, "choose");
+  expect(await hearts()).toBe(2);
+  expect(await playFight(page)).toBe("reward");
+  const kept = (await readBattle(page))?.partyVitals?.["fae"]?.life;
+  expect(kept).toBeLessThanOrEqual(3);
+  for (let i = 0; i < 20 && (await readBattle(page)) !== null; i += 1) await tap(page, "Space", 20);
+  // The frog's calm brings a new level too, which adds a heart at most.
+  const after = (await readState(page)).life;
+  expect(after).toBeGreaterThanOrEqual(kept ?? 0);
+  expect(after).toBeLessThanOrEqual((kept ?? 0) + 1);
+});
+
 test("standing in every ring loses, and the rest card hands back the game", async ({ page }) => {
   await start(page, "new-game");
   await besideGull(page);

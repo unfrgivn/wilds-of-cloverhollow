@@ -21505,3 +21505,16 @@ Follow-up pass, after review of the sheets:
   The journal is small across the room, and friends may stand in front of the chest.
 - Evidence: the painted-word check in `render.spec.ts`, `lettering.test.ts`,
   `art/review/signs-*.jpg`.
+
+## Milestone 709: Hearts You Keep **Status:** ✅ Completed (2027-01-02)
+- The owner found Fae whole again after every fight. The arena had its own hearts: it began each
+  fight with all of them and never told the save how many were lost.
+- Levelling up also filled every heart, and early on she levels up after nearly every fight. It now
+  adds only the heart the level brings. Energy and magic still fill.
+- A fight now starts with the life Fae has, and a win keeps what is left. Snacks, recovering at camp
+  and resting heal her, as they already did. Losing still takes her to a safe spot with full life.
+- The recorded playthroughs press fixed buttons in the old battle panel, so they keep the old
+  healing, by an option the live game sets.
+- Assumptions: a fight always starts with at least one heart. A friend's own life is not touched in
+  the arena. Dream Encore fights still start whole and change nothing afterwards.
+- Evidence: `arena-hearts.test.ts`, "hearts carry from the world" in `arena.spec.ts`.

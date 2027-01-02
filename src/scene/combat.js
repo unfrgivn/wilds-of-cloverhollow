@@ -66,8 +66,9 @@ export const VOLLEYS = Object.freeze({
   'spin-snag': [ring(0, 'around', 1.6, 0), ring(.2, 'around', 1.6, .8), ring(.4, 'around', 1.6, 1.6), ring(.6, 'around', 1.6, -.8)],
 });
 const PLAIN = Object.freeze({
-  // Calm needed to win, hearts to lose (none means Fae cannot tire), and the attack.
-  goal: CALM_MAX, hearts: Infinity, volley: 'single', gap: PULSE.gap, telegraph: PULSE.telegraph,
+  // Calm needed to win, the most hearts she can hold (endless means Fae cannot tire), how
+  // many she walks in with, and the attack.
+  goal: CALM_MAX, hearts: Infinity, life: Infinity, volley: 'single', gap: PULSE.gap, telegraph: PULSE.telegraph,
   // A boss gets a second wind at half calm: shorter breaths and one more ring.
   secondWind: false, mercy: 0,
   // Hearts a landed Star Chorus gives back.
@@ -82,7 +83,7 @@ export function createCombat(rules = {}) {
   const set = { ...PLAIN, ...rules };
   return {
     rules: set,
-    hearts: set.hearts,
+    hearts: Math.min(set.hearts, set.life),
     mercy: 0,
     windy: false,
     pulses: [],

@@ -15,7 +15,7 @@ import {
   createTurns, planTurn, settleTurn, turnChoices, type Choice, type TurnPlan, type Turns,
 } from "./arena-turns";
 import { dealHand, playTurn, type Hand } from "./arena-turn";
-import { restingBattle, soothedBattle } from "./arena-outcome";
+import { heartsLeft, restingBattle, soothed } from "./arena-outcome";
 import { arenaCue, arenaRules } from "./arena-rules";
 import { companionsOf } from "./companions";
 import { clearScreen } from "./arena-safe";
@@ -88,7 +88,10 @@ export function createArenaBridge(
     arena ??= createArena();
     arena.start(critter, {
       friends: friendsOf(world, battle), party: companionsOf(world, state), calm, area: state.area,
-      rules: arenaRules(world, state, critter, options?.gentleTiming === true),
+      rules: {
+        ...arenaRules(world, state, critter, options?.gentleTiming === true),
+        life: heartsLeft(world, state, battle),
+      },
     });
     hand = calm ? null : dealHand(world, state, battle, critter, options?.weatherMode);
     turns = calm ? null : createTurns();
@@ -149,7 +152,8 @@ export function createArenaBridge(
     }, fight.sight(), held, y === 0);
   };
 
-  const step: typeof coreStep = (world, state, input, options) => {
+  const step: typeof coreStep = (world, state, input, asked) => {
+    const options: StepOptions = { ...asked, keepHearts: true };
     const battle = state.battle;
     if (battle === null) {
       playing = null; stagedFor = null; hand = null; turns = null;
@@ -198,11 +202,11 @@ export function createArenaBridge(
     for (const cue of cues) if (cue !== null) play(cue, state.tick);
     playing = fought;
     if (outcome !== null) { playing = null; hand = null; turns = null; y = vy = cheer = 0; }
+    const ended = outcome === "victory" ? soothed(world, now, fought, fight.sight().hearts)
+      : { state: now, battle: outcome === "defeat" ? restingBattle(world, fought) : fought };
     return {
       state: {
-        ...now, tick: state.tick + 1, previousInput: input,
-        battle: outcome === "victory" ? soothedBattle(world, fought)
-          : outcome === "defeat" ? restingBattle(world, fought) : fought,
+        ...ended.state, tick: state.tick + 1, previousInput: input, battle: ended.battle,
       },
       events: [],
     };

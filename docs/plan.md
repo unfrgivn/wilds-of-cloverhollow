@@ -28,7 +28,7 @@
 1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
    Tests missed everything the first phone session found (Milestones 700 to 702).
 2. **Signs and special objects.** Sew the flat painted signs that are left ("Fresh Bakes",
-   "Kindness Counts"). Suggested to the owner for knitting, not yet agreed: the bus stop, plaza
+   "Kindness Counts"), then knit the special objects agreed with the owner: the bus stop, plaza
    fountain, Fae's journal, clubhouse chest and Dream Shrine. Rooms still have knitted walls,
    and Fae's house has fuzzy ones; the owner chose to keep both (2027-01-01).
 3. **Doors into areas with critters.** Milestone 704 moved the first fight's stall behind the

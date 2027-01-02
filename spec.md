@@ -188,7 +188,9 @@ felted: plain materials take the wool light, walls and rugs are knitted at a
 fixed stitch size, and fibres grow on everything solid (`src/wool/fleece.js`).
 Floors, in rooms and in indoor fights, are soft felt with a low nap in the colours
 painted on them, thick enough to look fuzzy and flat enough to lie under rugs and
-painted lines; nothing is sown where a rug hides the floor.
+painted lines; nothing is sown where a rug hides the floor. A plank floor is boards
+of felt: matte, without grain, softly seamed, each dyed a little differently, its
+fibres plainly lighter or darker than the board so that they show.
 The school hallway keeps that file's knitted walls and rugs, but its door
 frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
 `src/wool/hallway.js`), with words embroidered in yarn. Its everyday things wear

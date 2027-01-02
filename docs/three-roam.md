@@ -58,7 +58,8 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   `batch.asWritten` and keep their stitches under either.
 - **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
   and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A
-  rug says which spots it hides (`userData.hides`), and nothing is sown there.
+  rug says which spots it hides (`userData.hides`), and nothing is sown there. Planks are
+  boards of felt, never grained wood, and their fibres are a shade off the board.
 - **Walls and rugs are knitted.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes
   one whose picture is stitched one colour per stitch. Set `material.defines` after
   construction: three.js ignores it in the options.

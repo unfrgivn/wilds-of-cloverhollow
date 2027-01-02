@@ -334,6 +334,9 @@ vec3 cloth(vec3 dye, vec3 glow, float plain) {
 #endif
   feel(P);
   float side = dot(n, uSunDir), phase = clamp(dot(-v, uSunDir) * .5 + .5, 0., 1.), rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.2);
+#ifdef NAPPED
+  rim *= .2; // a floor is matte: no shine where it is seen at a slant
+#endif
   float open = (P.y < .5 ? contact(P) : 1.) * clamp(.62 + P.y * .5, .62, 1.), sun = sunlight(P, .5) * mix(.55, 1., open), diffuse = dot(s, uSunDir), up = .5 + .5 * s.y;
   float wrap = smoothstep(-.19, .98, diffuse) * .51 + .49 * clamp((diffuse + .16) * .868, 0., 1.), card = clamp(dot(n, normalize(vec3(-.35, .4, .85))) * .7 + .3, 0., 1.);
   vec3 light = uSun * (1. + comb * vec3(1.5, .95, .6)), soft = mix(uLowFill, uSkyFill, up) + uCard * card * card;

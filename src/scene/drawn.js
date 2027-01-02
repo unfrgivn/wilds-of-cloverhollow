@@ -53,20 +53,23 @@ export function floorArt(pts, {floor, palette, outer = '#ead7bd'}, pattern = nul
     const wash = (x, y, rx, ry, color, alpha, turn = r() * 3) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(rx, ry); const f = g.createRadialGradient(0, 0, .1, 0, 0, 1); f.addColorStop(0, color); f.addColorStop(.45, color + '80'); f.addColorStop(1, color + '00'); g.globalAlpha = alpha; g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); };
     const PENLINE = '#8a5546', wavy = (x1, y1, x2, y2, width, alpha) => { g.globalAlpha = alpha; g.strokeStyle = PENLINE; g.lineWidth = width; g.beginPath(); g.moveTo(x1, y1); const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / .5)); for (let i = 1; i <= n; i++) g.lineTo(x1 + (x2 - x1) * i / n + (r() - .5) * .018, y1 + (y2 - y1) * i / n + (r() - .5) * .018); g.stroke(); };
     if (pattern) { g.save(); g.scale(1 / P, 1 / P); g.fillStyle = g.createPattern(pattern, 'repeat'); g.globalAlpha = 1; g.fillRect(x0 * P, z0 * P, w * P, d * P); g.restore(); }
-    else if (floor === 'planks') for (let y = z0, row = 0; y < z0 + d; row++) {
-      const tall = .42 + r() * .1; for (let x = x0 - r() * 3; x < x0 + w;) {
-        const long = 2.1 + r() * 1.9; g.globalAlpha = .55 + .45 * r(); g.fillStyle = palette[1 + Math.floor(r() * (palette.length - 2))]; g.fillRect(x + .014, y + .014, long - .02, tall - .02);
-        wash(x + long * r(), y + tall * .5, .5 + r() * .7, tall * .45, r() < .5 ? '#fff4da' : palette[palette.length - 1], .2, 0); // along the grain
-        for (let k = 0; k < 2; k++) if (r() < .7) { const gx = x + .2 + r() * long * .5, gy = y + tall * (.25 + .5 * r()); wavy(gx, gy, gx + .3 + r() * .8, gy + (r() - .5) * .04, .011, .3); }
-        wavy(x, y + .02, x, y + tall - .02, .02, .5); g.globalAlpha = .5; g.fillStyle = PENLINE; for (const u of [.3, .7]) { g.beginPath(); g.arc(x + .07, y + tall * u, .014, 0, tau); g.fill(); } x += long;
+    else if (floor === 'planks') { // boards of felt laid side by side: no grain, soft round ends
+      g.fillStyle = palette[0]; g.fillRect(x0, z0, w, d); g.globalAlpha = .6; g.fillStyle = palette[palette.length - 1]; g.fillRect(x0, z0, w, d); // the shade in the seams
+      for (let y = z0; y < z0 + d;) {
+        const tall = .42 + r() * .1; for (let x = x0 - r() * 3; x < x0 + w;) {
+          const long = 2.1 + r() * 1.9; g.beginPath(); g.roundRect(x + .025, y + .025, long - .05, tall - .05, .15);
+          g.globalAlpha = 1; g.fillStyle = palette[Math.floor(r() * (palette.length - 1))]; g.fill();
+          g.globalAlpha = .16 * r(); g.fillStyle = r() < .5 ? '#fff4da' : palette[palette.length - 1]; g.fill(); // each dyed a little differently
+          x += long;
+        }
+        y += tall;
       }
-      for (let x = x0; x < x0 + w; x += 1.5) if (r() < .93) wavy(x, y, x + 1.44, y, .016 + r() * .012, .42 + r() * .2); y += tall;
     } else { // hand-cut tiles
       const s = .86, at = new Map(), corner = (i, j) => { const k = i * 1000 + j; if (!at.has(k)) at.set(k, [x0 + i * s + (r() - .5) * .05, z0 + j * s + (r() - .5) * .05]); return at.get(k); };
       for (let j = 0; j * s < d + s; j++) for (let i = 0; i * s < w + s; i++) { const a = corner(i, j), b = corner(i + 1, j), c = corner(i + 1, j + 1), e = corner(i, j + 1); g.globalAlpha = .72 + .28 * r(); g.fillStyle = palette[(i + j) % 2]; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.lineTo(...e); g.closePath(); g.fill(); if (r() < .95) wavy(a[0], a[1], b[0], b[1], .016, .4); if (r() < .95) wavy(a[0], a[1], e[0], e[1], .016, .4); }
     }
-    // Wet blooms.
-    for (let i = 0; i < w * d * .1; i++) wash(x0 + r() * w, z0 + r() * d, .7 + r() * 1.5, .5 + r(), ['#f6cdb6', '#d9c3e2', '#fff0cc', '#f3d9a8'][i % 4], .16);
+    // Wet blooms, which on boards would read as a shine.
+    for (let i = 0; floor !== 'planks' && i < w * d * .1; i++) wash(x0 + r() * w, z0 + r() * d, .7 + r() * 1.5, .5 + r(), ['#f6cdb6', '#d9c3e2', '#fff0cc', '#f3d9a8'][i % 4], .16);
     // The drawing is firm where people walk and thins out into the page past it.
     const mask = layer(W, H); mask.scale(P, P); mask.translate(-x0, -z0); mask.fillStyle = '#000'; const drawing = g; g = mask;
     blurred(g, P * 3.4, '#000', () => edge(1.9, .2, 9), P); edge(.12, .03, 9); g.fill();
@@ -75,7 +78,7 @@ export function floorArt(pts, {floor, palette, outer = '#ead7bd'}, pattern = nul
   });
   const mesh = new T.Mesh(new T.PlaneGeometry(w, d, 24, 24), new T.MeshLambertMaterial({map, color: 0xe2d6de})), page = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({color: PAGE}));
   mesh.rotation.x = page.rotation.x = -Math.PI / 2; mesh.position.set(x0 + w / 2, .004, z0 + d / 2); page.position.set(cx, -.05, cz); mesh.receiveShadow = true;
-  mesh.material.defines = {NAPPED: ''}; mesh.userData.nap = {pts}; // felt, fuzzy where the room is (wool/fleece.js)
+  mesh.material.defines = {NAPPED: ''}; mesh.userData.nap = {pts, boards: floor === 'planks'}; // felt, fuzzy where the room is (wool/fleece.js)
   const g = new T.Group(); g.add(mesh, page); return g;
 }
 // A whole wall as one drawing: hung paper, a rail, panelling and a skirting, all

@@ -1,4 +1,5 @@
 import {ball, pillow, spin, surface, yarn} from './knit.js';
+import {star} from './dolls.js';
 
 // The special things: knitted with their stitches showing and striped in bright
 // yarn, so each is seen at once among the felt. Each is sewn round its own
@@ -129,4 +130,37 @@ export function toyChest(b, w, d) {
   // a little quilt folded over one end of the lid
   const checks = (x, y, z) => (Math.floor((x + 9) / .15) + Math.floor((z + 9) / .15)) % 2 ? 0x8fbf7a : CREAM;
   b.add(pillow(.56, .12, d * .74, .06, .035, .07), {color: checks, at: [-w * .11, 1.25, .02], turn: [0, .16, 0], ...KNIT, uv: 1, hair: 260});
+}
+
+const STONE = 0xd9cbb4, DUSK = 0x7a5aa8, LILAC = 0xb59cd8, LEAF = 0x6f9a4e;
+/** The Dream Memory Shrine: a knitted limestone lantern among the clover, a star on its dusk-purple roof. */
+export function dreamShrine(b) {
+  const zigzag = x => Math.abs(((x + 20) / .3) % 1 * 2 - 1);
+  b.add(pillow(1.5, .24, .85, .1, .01, .08), {color: (x, y) => y > (zigzag(x) - .5) * .1 ? STONE : LILAC, at: [0, .12, 0], ...KNIT, uv: .8});
+  b.add(pillow(1.14, .15, .62, .07, .01, .2), {color: 0xb8c7a4, at: [0, .3, 0], ...KNIT, uv: .8});
+  // the lantern stands a little proud of its footing, so it is seen across the meadow
+  b.within({at: [0, -.05, 0], size: 1.15}, () => {
+    b.add(spin([[.28, .34], [.17, .46], [.14, .82], [.18, .92], [.3, 1.0]], {detail: 20, smooth: 6}), {color: (x, y) => y > .56 && y < .68 || y > .76 && y < .84 ? LILAC : STONE, ...KNIT, uv: .7});
+    b.add(pillow(.76, .12, .62, .06, .008, .2), {color: STONE, at: [0, 1.06, 0], ...KNIT, uv: .8});
+    b.add(pillow(.48, .44, .36, .1, .02, .2), {color: (x, y) => Math.hypot(x, y) < .13 ? 0xfff2b0 : 0xffb42e, at: [0, 1.33, 0], kind: 'glow'});
+    for (const x of [-.29, .29]) for (const z of [-.22, .22]) b.add(yarn([[x, 1.1, z], [x, 1.33, z], [x, 1.56, z]], .055, {ply: 2, around: 7, step: .07}), {color: STONE, kind: 'yarn'});
+    // a cross of yarn over the window, as a lantern's panes
+    b.add(yarn([[0, 1.12, .19], [0, 1.54, .19]], .018, {ply: 0, around: 5, step: .1}), {color: DUSK, kind: 'yarn'});
+    b.add(yarn([[-.23, 1.33, .19], [.23, 1.33, .19]], .018, {ply: 0, around: 5, step: .1}), {color: DUSK, kind: 'yarn'});
+    const ribs = (x, y, z) => Math.floor((Math.atan2(x, z) / TAU + 1) * 12) % 2 ? DUSK : LILAC;
+    b.add(spin([[.7, 1.6], [.54, 1.56], [.32, 1.66], [.14, 1.82], [.02, 1.92]], {detail: 48, oval: .86}), {color: ribs, ...KNIT, uv: .8});
+    b.add(yarn(Array.from({length: 20}, (_, i) => round(i / 20, .7, 1.6, .86)), .05, {closed: true, ply: 2, around: 7, step: .1}), {color: GOLD, kind: 'yarn'});
+    star(b, {at: [0, 2.1, 0], turn: [Math.PI / 2, 0, 0]}, .19, GOLD);
+    b.add(yarn(Array.from({length: 10}, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? .1 : .23; return [Math.sin(a) * r, 2.1 + Math.cos(a) * r, .07]; }), .028, {closed: true, ply: 2, around: 6, step: .05, tension: 0}), {color: 0xffe08a, kind: 'yarn'});
+    // three dreams, hung from the eave
+    for (const [x, y, color] of [[-.56, 1.24, LILAC], [.56, 1.1, 0x7fc8bc], [.4, 1.3, 0xf5c66c]]) {
+      const z = Math.sqrt(1 - (x / .7) ** 2) * .6;
+      b.add(yarn([[x, y, z], [x, 1.6, z]], .012, {ply: 0, around: 4, step: .12}), {color: CREAM, kind: 'yarn'});
+      pompom(b, [x, y, z], .09, color);
+    }
+  });
+  for (const [x, z] of [[-.58, .26], [.6, .24], [-.46, -.3], [.5, -.28]]) {
+    for (let i = 0; i < 3; i++) b.add(ball(.11, .075, .11, 10), {color: LEAF, at: [x + Math.cos(i * 2.1) * .09, .28, z + Math.sin(i * 2.1) * .09], ...KNIT, uv: 1.2});
+    pompom(b, [x, .38, z], .06, 0xf0a2b2);
+  }
 }

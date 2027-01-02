@@ -321,7 +321,9 @@ knitted there too: a Fair Isle basin with pompoms round its lip, a banded stem a
 Fountain Frog in gold on top, pouring blue yarn. Fae's journal on her bed is a
 knitted book with its pages showing, a clover on the cover and a ribbon in it.
 The clubhouse's toy chest, once Mom gives it, is a Fair Isle body under a striped
-domed lid, banded in gold.
+domed lid, banded in gold. The Dream Shrine in the sanctuary is a knitted
+limestone lantern: a lit window, a dusk-purple roof with a star on it and three
+dreams hung from the eave.
 
 **Scenery never folds, fades or cuts away near Fae.** When an area opens,
 `src/wool/sight.js` maps where its scenery stands, and the camera steps aside,

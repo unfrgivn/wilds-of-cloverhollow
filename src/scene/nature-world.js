@@ -23,7 +23,7 @@ import {HOLLOWS} from '../wool/gaps.js';
 import {glasshouse} from '../wool/glasshouse.js';
 import {reseed} from '../wool/knit.js';
 import {plate, sewOn, sewing, standingSign} from '../wool/furnish.js';
-import {busSign} from '../wool/specials.js';
+import {busSign, dreamShrine} from '../wool/specials.js';
 import {fencePost, fenceRun, footing, fruitBasket, picnic, planter, treeHouse} from '../wool/park.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -591,7 +591,7 @@ const PROMPTS = {
   pass: {'pass-bus-stop': ['bus-sign', 2.85], 'cocoa-stand': ['cocoa-stand', 2.5, 0, .5], snowman: ['snowman', 2], 'pass-sign': ['trail-sign', 1.9], 'pass-trail-sign': ['signpost', 1.9]},
   trail: {'trail-signpost': ['signpost', 2.4], 'lookout-bench': ['bench', 1.3]},
   woods: {knothole: ['oak-west', 2.6, 0, .5]},
-  sanctuary: {'sanctuary-board': ['bulletin-board', 2.3], 'dream-shrine': ['dream-shrine', 2.05]},
+  sanctuary: {'sanctuary-board': ['bulletin-board', 2.3], 'dream-shrine': ['dream-shrine', 2.55]},
 };
 
 function parkWorld(scene, area) {
@@ -2165,7 +2165,7 @@ function sanctuaryWorld(scene, area) {
       handle.position.set(x, .45, z); handle.rotation.x = .1; scene.add(handle);
       for (let i = 0; i < 2; i++) ball(scene, i ? 0xffd477 : 0xffb2a0, x + .35 + i * .22, .12, z - .15 + i * .22, .12, false);
     } else if (id.includes('shrine')) {
-      dreamShrine(scene, fp, seed);
+      shrine(scene, fp);
     } else if (id.includes('fence')) {
       fenceFootprint(scene, fp, 0xf3e0b8);
     } else if (id.includes('rock')) {
@@ -2267,27 +2267,8 @@ function hayBarn(scene, fp, model, seed = 1) {
   soft(scene, 0xb99b66, hb.x, .95, hb.z, 1.3, .06, .9, .04, ry + .18, false);
   flatGlow(scene, lampP.x, lampP.z, 1.8, 1.2, 0xffdc95, .12);
 }
-function dreamShrine(scene, fp, seed = 1) {
-  const x = fp.cx, z = fp.cz;
-  soft(scene, 0xc9b9a2, x, .11, z, 1.5, .22, .85, .1, 0, false);
-  soft(scene, 0xb8c7a4, x, .22, z, 1.25, .12, .62, .07, 0, false);
-  for (const s of [-1, 1]) {
-    soft(scene, 0xd7c7b0, x + s * .44, .72, z, .19, 1.2, .24, .08);
-    ball(scene, 0xe6d7bf, x + s * .44, 1.34, z, .15, .12, .16, false);
-    ball(scene, 0x8fae7f, x + s * .44, .35, z + .1, .18, .15, .16, false);
-  }
-  const arch = new T.Mesh(new T.TorusGeometry(.44, .09, 6, 18, Math.PI), mat(0xd7c7b0));
-  arch.position.set(x, 1.25, z); arch.rotation.y = 0; arch.scale.set(1, 1.15, 1); scene.add(arch);
-  soft(scene, 0xffe4a0, x, 1.58, z, .66, .24, .66, .08, 0, false);
-  ball(scene, 0xfff2c2, x, 1.78, z, .18, .16, .18, false);
-  for (let i = 0; i < 3; i++) ball(scene, [0xb9a0e0, 0x9ed8cc, 0xf5c66c][i], x + (i - 1) * .22, 1.22 + (i % 2) * .08, z + .2, .075, .075, .075, false);
-  rod(scene, 0xb8c7a4, x - .25, .52, z + .18, .025, .4, .03, false, {rz: .3});
-  rod(scene, 0xb8c7a4, x + .25, .52, z + .18, .025, .4, .03, false, {rz: -.3});
-  ball(scene, 0xf0a2b2, x - .32, .74, z + .18, .07, false);
-  ball(scene, 0xf0a2b2, x + .32, .74, z + .18, .07, false);
-  for (let i = 0; i < 4; i++) {
-    const a = i * 1.57 + .4;
-    ball(scene, 0x9fc79a, x + Math.cos(a) * .58, .2, z + Math.sin(a) * .36, .22, .14, .18, false);
-  }
-  flatGlow(scene, x, z + .2, 1.3, .85, 0xffe4a0, .15);
+function shrine(scene, fp) {
+  sewOn(scene, [fp.cx, 0, fp.cz], dreamShrine, {cast: true});
+  const lamp = new T.PointLight(0xffc457, 3.2, 3.4); lamp.position.set(fp.cx, 1.45, fp.cz + .55); scene.add(lamp); // its window, shining on it
+  flatGlow(scene, fp.cx, fp.cz + .2, 1.3, .85, 0xffe4a0, .15);
 }

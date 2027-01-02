@@ -9,7 +9,7 @@ import {caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt}
 import {mark} from './marks.js';
 import {reseed} from '../wool/knit.js';
 import {CORAL} from '../wool/sets.js';
-import {cushion, sewOpenings, sewing, signBoard} from '../wool/furnish.js';
+import {FELT, cushion, sewOpenings, sewing, signBoard} from '../wool/furnish.js';
 import {bulbCord, cabinet, clawMachine, gumballMachine, pictureFrame, skeeBall, ticketCounter, tokenMachine, valance} from '../wool/arcade.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
@@ -1272,7 +1272,7 @@ function arcadeRoom(ctx) {
   const lamps = [];
   reseed(529);
   // One stitched mesh to each stretch of the room, so what is out of view is not drawn.
-  const west = sewing(), middle = sewing(), east = sewing();
+  const west = sewing(FELT), middle = sewing(FELT), east = sewing(FELT);
   const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < -.5 ? middle : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
   const onWall = (wall, offset, inset, y, sew) => { const p = wallSpot(wall, offset, inset, 0); put(p.x, y, p.z, wall.ry, sew); };
 
@@ -1281,7 +1281,7 @@ function arcadeRoom(ctx) {
   patternedRug(scene, -12.2, -1.35, 6.8, 2.2, -.06, 'retro', 0x241d3e, 0xf6bd63);
   patternedRug(scene, -4.2, 0.75, 4.0, 1.3, .16, 'retro', 0x241d3e, 0x6fc3d7);
 
-  sewOpenings(scene, room, {door: CORAL}, put);
+  sewOpenings(scene, room, {door: CORAL}, put, FELT);
   // Entry mat inside the real doorway, kept clear of the floor rim.
   const door = room.triggers[0];
   if (door) {

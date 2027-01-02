@@ -6,7 +6,8 @@ import {NAP, button, cord, cushion, edging, rib} from './furnish.js';
 import {letters} from './lettering.js';
 
 // The arcade's own pieces. Each is sewn round the middle of its footprint, facing
-// +z into the room; screens and bulbs are yarn that glows.
+// +z into the room; screens and bulbs are yarn that glows. The machines you play are
+// special things, sewn as written under any coat.
 const TAU = Math.PI * 2;
 // The room is full of big soft things, so each wears its fibres thinly.
 const body = (b, w, h, d, at, color, more = {}) => cushion(b, w, h, d, at, color, {hair: 220, len: .036, wide: .0052, ...more});
@@ -55,34 +56,36 @@ const SCREENS = [
 
 /** A cabinet `w` wide and `h` high under its own name. */
 export function cabinet(b, {w, h, d, body: coat, light, accent, variant, label}) {
-  const front = d / 2, ink = 0x3a2038;
-  body(b, w + .1, h, d, [0, h / 2, 0], coat);
-  body(b, w + .14, .18, d + .02, [0, .09, .02], blend(coat, 0x2a1a30, .35));
-  for (const s of [-1, 1]) line(b, [[s * (w / 2 + .02), .2, front], [s * (w / 2 + .03), h / 2, front + .02], [s * (w / 2 + .01), h - .1, front]], .055, accent);
-  line(b, [[-w / 2, h - .03, front - .02], [0, h + .01, front - .02], [w / 2, h - .03, front - .02]], .06, accent);
-  // the marquee: a felt plate ringed with little bulbs
-  felt(b, w - .12, .38, .1, [0, h - .31, front + .02], light);
-  for (let i = 0; i < 9; i++) for (const y of [h - .145, h - .475]) bead(b, [(i - 4) * (w - .24) / 8, y, front + .075], .022, i % 2 ? 0xfff6d8 : accent, {kind: 'glow'});
-  letters(b, label, {at: [0, h - .31, front + .095], size: .19, color: ink});
-  // the screen in its twisted surround
-  const sw = w - .28, sh = .68, sy = h - .93;
-  felt(b, w - .12, .84, .07, [0, sy, front], 0x3a2c50);
-  glow(b, sw, sh, .03, [0, sy, front + .045], SCREENS[variant].back);
-  edging(b, sw + .05, sh + .05, [0, sy, front + .075], .045, CREAM);
-  SCREENS[variant].play(b, sw, sh, sy, front + .07);
-  // the control shelf stands proud of it all
-  const ledge = h - 1.52;
-  b.add(pillow(w + .04, .15, .42, .06, .01), {color: accent, kind: 'knit', uv: .8, at: [0, ledge, front + .1], turn: [.14, 0, 0], ...NAP});
-  line(b, [[-w * .24, ledge + .07, front + .12], [-w * .26, ledge + .29, front + .12]], .03, 0x57466f);
-  bead(b, [-w * .26, ledge + .31, front + .12], .075, 0xd8485c, {kind: 'knit', uv: .4, ...FUZZ, hair: 900});
-  [light, 0xe8606f, 0x66bfb0].forEach((color, i) => button(b, [w * (.04 + i * .14), ledge + .11, front + .17], .055, color));
-  // a sunburst under the shelf, and the coin door
-  const top = ledge - .16, foot = .22;
-  felt(b, w - .16, top - foot + .06, .05, [0, (top + foot) / 2, front + .005], accent);
-  for (let i = 0; i < 7; i++) { const a = Math.PI * (i + .5) / 7, x = -Math.cos(a) * (w / 2 - .14), y = foot + .05 + Math.sin(a) * (top - foot - .1); line(b, [[x * .12, foot + .05, front + .045], [x, Math.min(top, y), front + .045]], .035, i % 2 ? light : coat); }
-  felt(b, .3, .34, .07, [0, foot + .17, front + .05], 0x54406a);
-  for (const s of [-1, 1]) glow(b, .03, .09, .02, [s * .06, foot + .21, front + .095], 0xf0c860);
-  button(b, [0, foot + .07, front + .095], .035, CREAM);
+  b.asWritten(() => {
+    const front = d / 2, ink = 0x3a2038;
+    body(b, w + .1, h, d, [0, h / 2, 0], coat);
+    body(b, w + .14, .18, d + .02, [0, .09, .02], blend(coat, 0x2a1a30, .35));
+    for (const s of [-1, 1]) line(b, [[s * (w / 2 + .02), .2, front], [s * (w / 2 + .03), h / 2, front + .02], [s * (w / 2 + .01), h - .1, front]], .055, accent);
+    line(b, [[-w / 2, h - .03, front - .02], [0, h + .01, front - .02], [w / 2, h - .03, front - .02]], .06, accent);
+    // the marquee: a felt plate ringed with little bulbs
+    felt(b, w - .12, .38, .1, [0, h - .31, front + .02], light);
+    for (let i = 0; i < 9; i++) for (const y of [h - .145, h - .475]) bead(b, [(i - 4) * (w - .24) / 8, y, front + .075], .022, i % 2 ? 0xfff6d8 : accent, {kind: 'glow'});
+    letters(b, label, {at: [0, h - .31, front + .095], size: .19, color: ink});
+    // the screen in its twisted surround
+    const sw = w - .28, sh = .68, sy = h - .93;
+    felt(b, w - .12, .84, .07, [0, sy, front], 0x3a2c50);
+    glow(b, sw, sh, .03, [0, sy, front + .045], SCREENS[variant].back);
+    edging(b, sw + .05, sh + .05, [0, sy, front + .075], .045, CREAM);
+    SCREENS[variant].play(b, sw, sh, sy, front + .07);
+    // the control shelf stands proud of it all
+    const ledge = h - 1.52;
+    b.add(pillow(w + .04, .15, .42, .06, .01), {color: accent, kind: 'knit', uv: .8, at: [0, ledge, front + .1], turn: [.14, 0, 0], ...NAP});
+    line(b, [[-w * .24, ledge + .07, front + .12], [-w * .26, ledge + .29, front + .12]], .03, 0x57466f);
+    bead(b, [-w * .26, ledge + .31, front + .12], .075, 0xd8485c, {kind: 'knit', uv: .4, ...FUZZ, hair: 900});
+    [light, 0xe8606f, 0x66bfb0].forEach((color, i) => button(b, [w * (.04 + i * .14), ledge + .11, front + .17], .055, color));
+    // a sunburst under the shelf, and the coin door
+    const top = ledge - .16, foot = .22;
+    felt(b, w - .16, top - foot + .06, .05, [0, (top + foot) / 2, front + .005], accent);
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (i + .5) / 7, x = -Math.cos(a) * (w / 2 - .14), y = foot + .05 + Math.sin(a) * (top - foot - .1); line(b, [[x * .12, foot + .05, front + .045], [x, Math.min(top, y), front + .045]], .035, i % 2 ? light : coat); }
+    felt(b, .3, .34, .07, [0, foot + .17, front + .05], 0x54406a);
+    for (const s of [-1, 1]) glow(b, .03, .09, .02, [s * .06, foot + .21, front + .095], 0xf0c860);
+    button(b, [0, foot + .07, front + .095], .035, CREAM);
+  });
 }
 
 /** The token machine by the door. */
@@ -154,88 +157,94 @@ export function valance(b, w) {
 
 /** The claw machine, open-sided, its prizes in a heap under the claw. */
 export function clawMachine(b, {w, d}) {
-  const front = d / 2, pink = 0xe86a9a, blush = 0xffd1e2;
-  body(b, w, .8, d, [0, .44, 0], rib(0xfff0dc), {uv: .65, hair: 320});
-  body(b, w + .04, .2, d + .04, [0, .11, 0], pink);
-  body(b, w * .96, .12, d * .96, [0, .86, 0], blush);
-  felt(b, .8, .34, .06, [w * .22, .5, front + .02], 0x4b4566);
-  glow(b, .34, .08, .02, [w * .22, .57, front + .062], 0xe8b850);
-  for (let i = 0; i < 2; i++) button(b, [w * .1 + i * .26, .43, front + .075], .075, i ? 0xf6a8c0 : 0x7fd0bd);
-  felt(b, .68, .42, .06, [-w * .28, .44, front + .02], 0x3b3354);
-  felt(b, .52, .26, .04, [-w * .28, .46, front + .05], 0x171326);
-  line(b, [[-w * .28 - .3, .33, front + .08], [-w * .28 + .3, .33, front + .08]], .032, CREAM);
-  for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    line(b, [[x * (w / 2 - .12), .84, z * (d / 2 - .12)], [x * (w / 2 - .12), 1.5, z * (d / 2 - .12)], [x * (w / 2 - .12), 2.14, z * (d / 2 - .12)]], .075, CREAM);
-    bead(b, [x * (w / 2 - .12), 2.08, z * (d / 2 - .12) + .02], .1, blush, {...FUZZ, hair: 900});
-  }
-  felt(b, w * .84, 1.18, .07, [0, 1.46, -d / 2 + .12], rib(0x9fd0dc), {uv: .65});
-  glow(b, w * .66, .04, d * .5, [0, 2.06, 0], 0xd8c89a);
-  const toys = [0xffb3c6, 0xffe08a, 0x9fe3d0, 0xb8a6ef, 0xffc58f, 0x8fd3f0, 0xf6a0b8, 0xfff0c2, 0xf6bd63, 0xe482a8];
-  for (let i = 0; i < 11; i++) {
-    const x = -w * .3 + (i % 6) * w * .12 + (i % 2) * .05, z = -d * .18 + Math.floor(i / 6) * d * .26 + (i % 3) * .04, r = .14 + (i % 3) * .025;
-    plush(b, x, .9 + Math.floor(i / 6) * .08, z, toys[i % toys.length], r / .14);
-  }
-  // the claw on its rail
-  line(b, [[0, 2, -d * .45], [0, 2, d * .45]], .03, 0x8d92a8);
-  line(b, [[.1, 2, .02], [.1, 1.72, .02]], .024, 0x8d92a8);
-  bead(b, [.1, 1.68, .02], .095, GOLD, {kind: 'knit', uv: .4, ...FUZZ, hair: 900});
-  for (const [x, z] of [[-.2, 0], [.2, 0], [0, .2]]) line(b, [[.1, 1.66, .02], [.1 + x, 1.54, .02 + z], [.1 + x * .75, 1.38, .02 + z * .75]], .028, GOLD);
-  body(b, w * .99, .28, d * .96, [0, 2.24, 0], blush);
-  body(b, w * .96, .1, d * .9, [0, 2.4, 0], pink);
-  for (let i = 0; i < 12; i++) bead(b, [(i - 5.5) * w * .072, 2.14, front + .02], .03, i % 2 ? 0xffd6e8 : 0xf09ac0, {kind: 'glow'});
-  felt(b, w * .52, .34, .08, [0, 2.3, front + .02], pink);
-  edging(b, w * .52 - .04, .3, [0, 2.3, front + .065], .03, CREAM);
-  letters(b, 'CLAW', {at: [0, 2.3, front + .085], size: .19, color: 0xfff6ea});
+  b.asWritten(() => {
+    const front = d / 2, pink = 0xe86a9a, blush = 0xffd1e2;
+    body(b, w, .8, d, [0, .44, 0], rib(0xfff0dc), {uv: .65, hair: 320});
+    body(b, w + .04, .2, d + .04, [0, .11, 0], pink);
+    body(b, w * .96, .12, d * .96, [0, .86, 0], blush);
+    felt(b, .8, .34, .06, [w * .22, .5, front + .02], 0x4b4566);
+    glow(b, .34, .08, .02, [w * .22, .57, front + .062], 0xe8b850);
+    for (let i = 0; i < 2; i++) button(b, [w * .1 + i * .26, .43, front + .075], .075, i ? 0xf6a8c0 : 0x7fd0bd);
+    felt(b, .68, .42, .06, [-w * .28, .44, front + .02], 0x3b3354);
+    felt(b, .52, .26, .04, [-w * .28, .46, front + .05], 0x171326);
+    line(b, [[-w * .28 - .3, .33, front + .08], [-w * .28 + .3, .33, front + .08]], .032, CREAM);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) {
+      line(b, [[x * (w / 2 - .12), .84, z * (d / 2 - .12)], [x * (w / 2 - .12), 1.5, z * (d / 2 - .12)], [x * (w / 2 - .12), 2.14, z * (d / 2 - .12)]], .075, CREAM);
+      bead(b, [x * (w / 2 - .12), 2.08, z * (d / 2 - .12) + .02], .1, blush, {...FUZZ, hair: 900});
+    }
+    felt(b, w * .84, 1.18, .07, [0, 1.46, -d / 2 + .12], rib(0x9fd0dc), {uv: .65});
+    glow(b, w * .66, .04, d * .5, [0, 2.06, 0], 0xd8c89a);
+    const toys = [0xffb3c6, 0xffe08a, 0x9fe3d0, 0xb8a6ef, 0xffc58f, 0x8fd3f0, 0xf6a0b8, 0xfff0c2, 0xf6bd63, 0xe482a8];
+    for (let i = 0; i < 11; i++) {
+      const x = -w * .3 + (i % 6) * w * .12 + (i % 2) * .05, z = -d * .18 + Math.floor(i / 6) * d * .26 + (i % 3) * .04, r = .14 + (i % 3) * .025;
+      plush(b, x, .9 + Math.floor(i / 6) * .08, z, toys[i % toys.length], r / .14);
+    }
+    // the claw on its rail
+    line(b, [[0, 2, -d * .45], [0, 2, d * .45]], .03, 0x8d92a8);
+    line(b, [[.1, 2, .02], [.1, 1.72, .02]], .024, 0x8d92a8);
+    bead(b, [.1, 1.68, .02], .095, GOLD, {kind: 'knit', uv: .4, ...FUZZ, hair: 900});
+    for (const [x, z] of [[-.2, 0], [.2, 0], [0, .2]]) line(b, [[.1, 1.66, .02], [.1 + x, 1.54, .02 + z], [.1 + x * .75, 1.38, .02 + z * .75]], .028, GOLD);
+    body(b, w * .99, .28, d * .96, [0, 2.24, 0], blush);
+    body(b, w * .96, .1, d * .9, [0, 2.4, 0], pink);
+    for (let i = 0; i < 12; i++) bead(b, [(i - 5.5) * w * .072, 2.14, front + .02], .03, i % 2 ? 0xffd6e8 : 0xf09ac0, {kind: 'glow'});
+    felt(b, w * .52, .34, .08, [0, 2.3, front + .02], pink);
+    edging(b, w * .52 - .04, .3, [0, 2.3, front + .065], .03, CREAM);
+    letters(b, 'CLAW', {at: [0, 2.3, front + .085], size: .19, color: 0xfff6ea});
+  });
 }
 
 /** Skee-ball along +x: three lanes up to their rings. Returns the height of the ramp's middle. */
 export function skeeBall(b, {w, d}) {
   const length = w - .5, rise = .92, tilt = Math.atan2(rise, length), mid = .16 + rise / 2 + .1, slope = [0, 0, tilt];
-  const along = (x, up = 0) => [x * Math.cos(tilt) - up * Math.sin(tilt), mid + x * Math.sin(tilt) + up * Math.cos(tilt)];
-  b.add(pillow(length, .15, d * .84, .06, 0, 1.1), {color: 0xe0b077, kind: 'knit', uv: .8, at: [0, mid, 0], turn: slope, ...NAP});
-  for (const s of [-1, 1]) { const [x0, y0] = along(-length / 2 - .06, .16), [x1, y1] = along(length / 2 + .06, .16); line(b, [[x0, y0, s * d * .45], [(x0 + x1) / 2, (y0 + y1) / 2, s * d * .45], [x1, y1, s * d * .45]], .11, 0x9c6b48); }
-  for (const z of [-.16, .16]) { const [x0, y0] = along(-length / 2, .1), [x1, y1] = along(length / 2, .1); line(b, [[x0, y0, z * d], [x1, y1, z * d]], .036, 0x8a5a3c); }
-  body(b, .2, .32, d * .92, [-length / 2 + .1, .27, 0], 0x8a5a3c);
-  // the target board, ringed in coiled yarn
-  const hx = length / 2 + .06;
-  body(b, .18, 1.15, d * .94, [hx, 1.58, 0], 0x7a5240);
-  for (const z of [-d * .27, 0, d * .27]) {
-    for (let i = 0; i < 3; i++) line(b, Array.from({length: 12}, (_, k) => [hx - .115, 1.8 + Math.cos(k / 12 * TAU) * (.17 - i * .05), z + Math.sin(k / 12 * TAU) * (.17 - i * .05)]), .027, [0x6fc3d7, 0x8fd17c, 0xffd166][i], {closed: true, ply: 2, around: 8, step: .04, hair: 700});
-    bead(b, [hx - .12, 1.8, z], .045, 0x201820);
-    felt(b, .04, .15, .2, [hx - .13, 2.14, z], 0xfff3df);
-  }
-  for (let i = 0; i < 9; i++) bead(b, [hx - .1, 2.26, (i - 4) * d * .1], .028, 0xe8b850, {kind: 'glow'});
-  line(b, [[hx, 2.22, -d * .49], [hx, 2.22, d * .49]], .07, 0x8a5a3c);
-  // balls waiting at the low end
-  for (const z of [-d * .27, 0, d * .27]) {
-    const at = [-length / 2 + .38, .37, z];
-    b.add(ball(.1, .1, .1, 14), {color: 0xe9d5b2, at, kind: 'knit', uv: .4, ...FUZZ, hair: 900});
-    line(b, ringPoints(.097, at, 10), .012, 0x8c6b5d, {closed: true, ply: 0});
-  }
-  for (const x of [-length / 2 + .25, 0, length / 2 - .16]) {
-    const tall = x < 0 ? .42 : x > 0 ? 1.06 : .72;
-    for (const s of [-1, 1]) line(b, [[x, 0, s * d * .38], [x, tall / 2, s * d * .38], [x, tall, s * d * .38]], .07, 0x8a5a3c);
-  }
+  b.asWritten(() => {
+    const along = (x, up = 0) => [x * Math.cos(tilt) - up * Math.sin(tilt), mid + x * Math.sin(tilt) + up * Math.cos(tilt)];
+    b.add(pillow(length, .15, d * .84, .06, 0, 1.1), {color: 0xe0b077, kind: 'knit', uv: .8, at: [0, mid, 0], turn: slope, ...NAP});
+    for (const s of [-1, 1]) { const [x0, y0] = along(-length / 2 - .06, .16), [x1, y1] = along(length / 2 + .06, .16); line(b, [[x0, y0, s * d * .45], [(x0 + x1) / 2, (y0 + y1) / 2, s * d * .45], [x1, y1, s * d * .45]], .11, 0x9c6b48); }
+    for (const z of [-.16, .16]) { const [x0, y0] = along(-length / 2, .1), [x1, y1] = along(length / 2, .1); line(b, [[x0, y0, z * d], [x1, y1, z * d]], .036, 0x8a5a3c); }
+    body(b, .2, .32, d * .92, [-length / 2 + .1, .27, 0], 0x8a5a3c);
+    // the target board, ringed in coiled yarn
+    const hx = length / 2 + .06;
+    body(b, .18, 1.15, d * .94, [hx, 1.58, 0], 0x7a5240);
+    for (const z of [-d * .27, 0, d * .27]) {
+      for (let i = 0; i < 3; i++) line(b, Array.from({length: 12}, (_, k) => [hx - .115, 1.8 + Math.cos(k / 12 * TAU) * (.17 - i * .05), z + Math.sin(k / 12 * TAU) * (.17 - i * .05)]), .027, [0x6fc3d7, 0x8fd17c, 0xffd166][i], {closed: true, ply: 2, around: 8, step: .04, hair: 700});
+      bead(b, [hx - .12, 1.8, z], .045, 0x201820);
+      felt(b, .04, .15, .2, [hx - .13, 2.14, z], 0xfff3df);
+    }
+    for (let i = 0; i < 9; i++) bead(b, [hx - .1, 2.26, (i - 4) * d * .1], .028, 0xe8b850, {kind: 'glow'});
+    line(b, [[hx, 2.22, -d * .49], [hx, 2.22, d * .49]], .07, 0x8a5a3c);
+    // balls waiting at the low end
+    for (const z of [-d * .27, 0, d * .27]) {
+      const at = [-length / 2 + .38, .37, z];
+      b.add(ball(.1, .1, .1, 14), {color: 0xe9d5b2, at, kind: 'knit', uv: .4, ...FUZZ, hair: 900});
+      line(b, ringPoints(.097, at, 10), .012, 0x8c6b5d, {closed: true, ply: 0});
+    }
+    for (const x of [-length / 2 + .25, 0, length / 2 - .16]) {
+      const tall = x < 0 ? .42 : x > 0 ? 1.06 : .72;
+      for (const s of [-1, 1]) line(b, [[x, 0, s * d * .38], [x, tall / 2, s * d * .38], [x, tall, s * d * .38]], .07, 0x8a5a3c);
+    }
+  });
   return mid;
 }
 
 /** The gumball machine: pompoms in a globe of wound yarn. */
 export function gumballMachine(b) {
-  const knit = {kind: 'knit', uv: .6, ...NAP};
-  b.add(spin([[.02, 0], [.36, .01], [.34, .09], [.18, .18], [.17, .42], [.27, .62], [.02, .63]], {detail: 20}), {color: 0x4a5068, ...knit});
-  b.add(spin([[.02, .58], [.28, .6], [.29, .86], [.28, 1.02], [.02, 1.04]], {detail: 20}), {color: 0xd64b5a, ...knit});
-  for (const [r, y] of [[.33, 1.05], [.31, 1.66]]) line(b, ringPoints(r, [0, y, 0], 16), .055, 0xf3c965, {closed: true});
-  felt(b, .22, .2, .09, [0, .82, .27], 0xf3c965);
-  felt(b, .09, .12, .03, [0, .83, .32], 0x3a2d33);
-  button(b, [0, .68, .29], .065, 0xd64b5a);
-  const colors = [0xf26d7a, 0xf6c445, 0x6fc3d7, 0x8ecb7a, 0xb99fd2, 0xff9f6e, 0xf7a8c0, 0x9fe0c0];
-  for (let i = 0; i < 34; i++) {
-    const a = i * 2.4, r = (Math.floor((i % 21) / 7) + 1) * .085;
-    b.add(ball(.066, .064, .066, 8), {color: colors[i % colors.length], at: [Math.sin(a) * r, 1.13 + (i % 7) * .06, Math.cos(a) * r * .85], kind: 'knit', uv: .35, ...FUZZ, hair: 500});
-  }
-  for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * TAU; line(b, [[.31, 1.07], [.4, 1.26], [.41, 1.45], [.31, 1.65]].map(([r, y]) => [Math.sin(a) * r, y, Math.cos(a) * r]), .016, CREAM); }
-  b.add(spin([[.02, 1.66], [.33, 1.69], [.27, 1.82], [.15, 1.88], [.02, 1.9]], {detail: 20}), {color: 0xd64b5a, ...knit});
-  bead(b, [0, 1.94, 0], .085, 0xf3c965, {...FUZZ, hair: 900});
+  b.asWritten(() => {
+    const knit = {kind: 'knit', uv: .6, ...NAP};
+    b.add(spin([[.02, 0], [.36, .01], [.34, .09], [.18, .18], [.17, .42], [.27, .62], [.02, .63]], {detail: 20}), {color: 0x4a5068, ...knit});
+    b.add(spin([[.02, .58], [.28, .6], [.29, .86], [.28, 1.02], [.02, 1.04]], {detail: 20}), {color: 0xd64b5a, ...knit});
+    for (const [r, y] of [[.33, 1.05], [.31, 1.66]]) line(b, ringPoints(r, [0, y, 0], 16), .055, 0xf3c965, {closed: true});
+    felt(b, .22, .2, .09, [0, .82, .27], 0xf3c965);
+    felt(b, .09, .12, .03, [0, .83, .32], 0x3a2d33);
+    button(b, [0, .68, .29], .065, 0xd64b5a);
+    const colors = [0xf26d7a, 0xf6c445, 0x6fc3d7, 0x8ecb7a, 0xb99fd2, 0xff9f6e, 0xf7a8c0, 0x9fe0c0];
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.4, r = (Math.floor((i % 21) / 7) + 1) * .085;
+      b.add(ball(.066, .064, .066, 8), {color: colors[i % colors.length], at: [Math.sin(a) * r, 1.13 + (i % 7) * .06, Math.cos(a) * r * .85], kind: 'knit', uv: .35, ...FUZZ, hair: 500});
+    }
+    for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * TAU; line(b, [[.31, 1.07], [.4, 1.26], [.41, 1.45], [.31, 1.65]].map(([r, y]) => [Math.sin(a) * r, y, Math.cos(a) * r]), .016, CREAM); }
+    b.add(spin([[.02, 1.66], [.33, 1.69], [.27, 1.82], [.15, 1.88], [.02, 1.9]], {detail: 20}), {color: 0xd64b5a, ...knit});
+    bead(b, [0, 1.94, 0], .085, 0xf3c965, {...FUZZ, hair: 900});
+  });
 }
 
 /** A sagging cord of pompom bulbs from x = `from` to `to`, on a wall, its top at `y`. */

@@ -196,8 +196,8 @@ frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
 `src/wool/hallway.js`), with words embroidered in yarn. In the hallway, the
 classroom, the Arcade and Meadow Park everyday things wear the soft plush felt of
 Fae's kitchen, domed and rounded with a halo of loose fibre and no dark piping.
-What stays knitted is every sign and anything with words on it, the trophy
-cabinet, the chalkboard, the Arcade's game cabinets, claw machine, skee-ball and
+What stays knitted is every sign, the class rules, the star chart, Ms. Maple's
+nameplate, the trophy cabinet, the chalkboard, the Arcade's game cabinets, claw machine, skee-ball and
 gumball machine, and the park's tree house. Every way out in the game
 that is named is named the same way (`src/wool/lettering.js`, `src/wool/exits.js`):
 capitals, on two lines where the name is long. Meadow Park's tree house, fences,

@@ -29,34 +29,37 @@ export function bookStack(b, [x, y, z], colors, {w = .52, d = .36, thick = .07} 
 // ---------- the front wall ----------
 /** The chalkboard, `w` by `h` about `y`, its lesson stitched on in yarn. */
 export function chalkboard(b, {w, h, y}) {
-  body(b, w + .2, h + .2, .1, [0, y, .05], DARKWOOD);
-  b.add(pillow(w - .04, h - .04, .08, .03, .004, .5), {color: SLATE, kind: 'knit', uv: 1.1, at: [0, y, .1], ...NAP, hair: 160, len: .022});
-  edging(b, w + .05, h + .05, [0, y, .15], .085, WOOD);
-  for (const s of [-1, 1]) for (const v of [-1, 1]) button(b, [s * (w / 2 + .03), y + v * (h / 2 + .03), .22], .06);
-  const z = .165, at = (x, v) => [x, y + v, z];
-  letters(b, 'OUR WATER CYCLE', {at: at(-.62, .58), size: .19, color: CHALK});
-  thread(b, [at(-1.95, .4), at(-.62, .39), at(.7, .41)], CHALK, .016);
-  // sun, cloud, rain, in order, with an arrow between
-  ['SUN', 'CLOUD', 'RAIN'].forEach((word, i) => letters(b, word, {at: at([-1.75, -1.02, -.22][i], .23), size: .1, color: 0xffe1a8}));
-  for (const x of [-1.44, -.62]) { thread(b, [at(x - .1, .23), at(x + .1, .23)], 0xffe1a8, .014); thread(b, [at(x + .04, .28), at(x + .11, .23), at(x + .04, .18)], 0xffe1a8, .014); }
-  thread(b, ringPoints(.18).map(([u, , v]) => at(1.47 + u, .52 + v)), 0xf7d06a, .032, true);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); thread(b, [at(1.47 + c * .25, .52 + s * .25), at(1.47 + c * .34, .52 + s * .34)], 0xf7d06a); }
-  for (const [x, v, r] of [[.9, .2, .15], [1.1, .28, .19], [1.32, .2, .14], [1.11, .14, .16]]) b.add(ball(r, r * .85, .05, 14), {color: 0xe8f3f1, kind: 'knit', uv: .4, at: [x, y + v, z], ...FUZZ, hair: 500});
-  for (const [x, v] of [[.9, -.08], [1.07, -.12], [1.24, -.08], [1.4, -.14]]) thread(b, [at(x, v), at(x - .06, v - .22)], 0x9fd4e8, .026);
-  for (let i = 0; i < 3; i++) thread(b, [at(-1.9, -.04 - i * .14), at(-1.5, .04 - i * .14), at(-1.1, -.04 - i * .14), at(-.7, -.12 - i * .14), at(-.3, -.04 - i * .14)], 0xb7e0d0, .022);
-  // what the margins are for: a cat, a star and two blobs
-  thread(b, ringPoints(.13).map(([u, , v]) => at(-1.65 + u, -.62 + v)), 0xf7b18d, .02, true);
-  for (const s of [-1, 1]) thread(b, [at(-1.65 + s * .11, -.53), at(-1.65 + s * .12, -.42), at(-1.65 + s * .03, -.5)], 0xf7b18d, .018);
-  star(b, {at: at(-.9, -.62), turn: [Math.PI / 2, 0, 0]}, .13, 0xf7e0a0);
-  fluff(b, at(-.2, -.62), .085, 0xf1a6b4);
-  fluff(b, at(-.05, -.66), .06, 0xf1a6b4);
-  // the tray, its stubs of chalk and the rubber
-  const ledge = y - h / 2 - .13;
-  body(b, w + .3, .1, .3, [0, ledge, .16], WOOD);
-  line(b, [[-w / 2 - .12, ledge, .31], [w / 2 + .12, ledge, .31]], .035, OAK_LIGHT);
-  for (const [x, color, long] of [[-.8, CHALK, .27], [.9, 0xf3bcc7, .21], [.2, 0xa6d4e6, .2]]) line(b, [[x - long / 2, ledge + .08, .2], [x + long / 2, ledge + .08, .2]], .03, color);
-  body(b, .26, .09, .13, [.48, ledge + .1, .2], 0x596a73);
-  body(b, .24, .04, .11, [.48, ledge + .16, .2], 0xd9c9a8);
+  // A special thing: knitted, whatever the room wears.
+  b.asWritten(() => {
+    body(b, w + .2, h + .2, .1, [0, y, .05], DARKWOOD);
+    b.add(pillow(w - .04, h - .04, .08, .03, .004, .5), {color: SLATE, kind: 'knit', uv: 1.1, at: [0, y, .1], ...NAP, hair: 160, len: .022});
+    edging(b, w + .05, h + .05, [0, y, .15], .085, WOOD);
+    for (const s of [-1, 1]) for (const v of [-1, 1]) button(b, [s * (w / 2 + .03), y + v * (h / 2 + .03), .22], .06);
+    const z = .165, at = (x, v) => [x, y + v, z];
+    letters(b, 'OUR WATER CYCLE', {at: at(-.62, .58), size: .19, color: CHALK});
+    thread(b, [at(-1.95, .4), at(-.62, .39), at(.7, .41)], CHALK, .016);
+    // sun, cloud, rain, in order, with an arrow between
+    ['SUN', 'CLOUD', 'RAIN'].forEach((word, i) => letters(b, word, {at: at([-1.75, -1.02, -.22][i], .23), size: .1, color: 0xffe1a8}));
+    for (const x of [-1.44, -.62]) { thread(b, [at(x - .1, .23), at(x + .1, .23)], 0xffe1a8, .014); thread(b, [at(x + .04, .28), at(x + .11, .23), at(x + .04, .18)], 0xffe1a8, .014); }
+    thread(b, ringPoints(.18).map(([u, , v]) => at(1.47 + u, .52 + v)), 0xf7d06a, .032, true);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); thread(b, [at(1.47 + c * .25, .52 + s * .25), at(1.47 + c * .34, .52 + s * .34)], 0xf7d06a); }
+    for (const [x, v, r] of [[.9, .2, .15], [1.1, .28, .19], [1.32, .2, .14], [1.11, .14, .16]]) b.add(ball(r, r * .85, .05, 14), {color: 0xe8f3f1, kind: 'knit', uv: .4, at: [x, y + v, z], ...FUZZ, hair: 500});
+    for (const [x, v] of [[.9, -.08], [1.07, -.12], [1.24, -.08], [1.4, -.14]]) thread(b, [at(x, v), at(x - .06, v - .22)], 0x9fd4e8, .026);
+    for (let i = 0; i < 3; i++) thread(b, [at(-1.9, -.04 - i * .14), at(-1.5, .04 - i * .14), at(-1.1, -.04 - i * .14), at(-.7, -.12 - i * .14), at(-.3, -.04 - i * .14)], 0xb7e0d0, .022);
+    // what the margins are for: a cat, a star and two blobs
+    thread(b, ringPoints(.13).map(([u, , v]) => at(-1.65 + u, -.62 + v)), 0xf7b18d, .02, true);
+    for (const s of [-1, 1]) thread(b, [at(-1.65 + s * .11, -.53), at(-1.65 + s * .12, -.42), at(-1.65 + s * .03, -.5)], 0xf7b18d, .018);
+    star(b, {at: at(-.9, -.62), turn: [Math.PI / 2, 0, 0]}, .13, 0xf7e0a0);
+    fluff(b, at(-.2, -.62), .085, 0xf1a6b4);
+    fluff(b, at(-.05, -.66), .06, 0xf1a6b4);
+    // the tray, its stubs of chalk and the rubber
+    const ledge = y - h / 2 - .13;
+    body(b, w + .3, .1, .3, [0, ledge, .16], WOOD);
+    line(b, [[-w / 2 - .12, ledge, .31], [w / 2 + .12, ledge, .31]], .035, OAK_LIGHT);
+    for (const [x, color, long] of [[-.8, CHALK, .27], [.9, 0xf3bcc7, .21], [.2, 0xa6d4e6, .2]]) line(b, [[x - long / 2, ledge + .08, .2], [x + long / 2, ledge + .08, .2]], .03, color);
+    body(b, .26, .09, .13, [.48, ledge + .1, .2], 0x596a73);
+    body(b, .24, .04, .11, [.48, ledge + .16, .2], 0xd9c9a8);
+  });
 }
 /** A line of children's pictures pegged up between `-half` and `half`. */
 export function clothesline(b, {half, y, z, sag, w, h, art}) {
@@ -70,14 +73,17 @@ export function clothesline(b, {half, y, z, sag, w, h, art}) {
 }
 /** The class rules, on a small felt poster. */
 export function rules(b) {
-  body(b, 1.04, .86, .07, [0, 0, .02], OAK_LIGHT);
-  b.add(pillow(.9, .72, .05, .02, .004, 1.1), {color: 0xfff1da, kind: 'knit', uv: .9, at: [0, 0, .065], ...NAP, hair: 200});
-  edging(b, .96, .78, [0, 0, .08], .03, WOOD);
-  letters(b, 'CLASS RULES', {at: [0, .24, .105], size: .095, color: 0x9a4a38});
-  ['BE KIND', 'LISTEN', 'TRY YOUR BEST', 'TAKE CARE'].forEach((rule, i) => {
-    const y = .07 - i * .13;
-    bead(b, [-.36, y, .105], .03, [CORAL, GOLD, 0x8fbf82, 0x7fb2d8][i]);
-    letters(b, rule, {at: [.05, y, .1], size: .065, color: 0x5b4137, lean: true});
+  // A sign, like the chart in the corner and Ms. Maple's name.
+  b.asWritten(() => {
+    body(b, 1.04, .86, .07, [0, 0, .02], OAK_LIGHT);
+    b.add(pillow(.9, .72, .05, .02, .004, 1.1), {color: 0xfff1da, kind: 'knit', uv: .9, at: [0, 0, .065], ...NAP, hair: 200});
+    edging(b, .96, .78, [0, 0, .08], .03, WOOD);
+    letters(b, 'CLASS RULES', {at: [0, .24, .105], size: .095, color: 0x9a4a38});
+    ['BE KIND', 'LISTEN', 'TRY YOUR BEST', 'TAKE CARE'].forEach((rule, i) => {
+      const y = .07 - i * .13;
+      bead(b, [-.36, y, .105], .03, [CORAL, GOLD, 0x8fbf82, 0x7fb2d8][i]);
+      letters(b, rule, {at: [.05, y, .1], size: .065, color: 0x5b4137, lean: true});
+    });
   });
 }
 /** A little lamp on a crooked arm over the poster. */
@@ -201,13 +207,16 @@ export function pupilDesk(b, {w, d, i}) {
 // ---------- Ms. Maple's corner ----------
 /** A reading chart: four children's rows of stars under their heading. */
 export function starChart(b, {w, h, y}) {
-  noticeBoard(b, {w, h, y, cork: 0x7f9fba});
-  cushion(b, w - .3, .24, .04, [0, y + h / 2 - .2, .18], 0xfff1cf);
-  letters(b, 'STAR READERS', {at: [0, y + h / 2 - .2, .22], size: .13});
-  [3, 2, 4, 1].forEach((stars, i) => {
-    const x = (i - 1.5) * w * .22;
-    cushion(b, w * .17, h - .4, .035, [x, y - .15, .17], [0xfde7ea, 0xfff6e4, 0xe6f3ee, 0xe9f1fb][i]);
-    for (let k = 0; k < stars; k++) star(b, {at: [x, y - h / 2 + .14 + k * .14, .215], turn: [Math.PI / 2, 0, 0]}, .066, [GOLD, CORAL, TEAL, 0xb59cff][i]);
+  // A sign: knitted under any coat.
+  b.asWritten(() => {
+    noticeBoard(b, {w, h, y, cork: 0x7f9fba});
+    cushion(b, w - .3, .24, .04, [0, y + h / 2 - .2, .18], 0xfff1cf);
+    letters(b, 'STAR READERS', {at: [0, y + h / 2 - .2, .22], size: .13});
+    [3, 2, 4, 1].forEach((stars, i) => {
+      const x = (i - 1.5) * w * .22;
+      cushion(b, w * .17, h - .4, .035, [x, y - .15, .17], [0xfde7ea, 0xfff6e4, 0xe6f3ee, 0xe9f1fb][i]);
+      for (let k = 0; k < stars; k++) star(b, {at: [x, y - h / 2 + .14 + k * .14, .215], turn: [Math.PI / 2, 0, 0]}, .066, [GOLD, CORAL, TEAL, 0xb59cff][i]);
+    });
   });
 }
 /** The teacher's desk: two drawer pedestals, a ribbed front and everything Ms. Maple keeps on top, at `z`. */
@@ -240,10 +249,10 @@ export function teacherDesk(b, {w, d, z}) {
   b.add(spin([[.02, 0], [.11, .005], [.115, .04], [.085, .13], [.02, .18]], {detail: 14}), {color: 0xe0a844, kind: 'knit', uv: .45, at: [-.66, on, z - .26], ...FUZZ, hair: 500});
   button(b, [-.66, on + .2, z - .26], .035, 0xbc8a3c);
   body(b, .3, .07, .2, [.26, on + .03, z - .24], 0x8f72a8, {turn: [0, .3, 0]});
-  b.within({at: [.06, on + .09, front - .1], turn: [-.4, 0, 0]}, () => {
+  b.asWritten(() => b.within({at: [.06, on + .09, front - .1], turn: [-.4, 0, 0]}, () => {
     body(b, .74, .18, .07, [0, 0, 0], DARKWOOD);
     letters(b, 'MS. MAPLE', {at: [0, 0, .055], size: .085, color: CREAM});
-  });
+  }));
   // pens in a pot
   b.add(spin([[.02, 0], [.085, .005], [.095, .18], [.07, .19], [.02, .16]], {detail: 14}), {color: 0xa6d4e6, kind: 'knit', uv: .45, at: [1.24, on, z + .24], ...FUZZ, hair: 500});
   for (let p = 0; p < 4; p++) line(b, [[1.22 + p * .012, on + .12, z + .24], [1.17 + p * .045, on + .42, z + .24 + (p % 2 - .5) * .05]], .017, [CORAL, 0xf6d581, 0x8f72a8, TEAL][p]);

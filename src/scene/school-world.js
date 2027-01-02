@@ -7,9 +7,9 @@ import * as T from 'three';
 import {pouf} from './treats.js';
 import {ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
-import {Batch, reseed} from '../wool/knit.js';
+import {reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
-import {boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
+import {boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, sewing, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
 import {bookcase, chalkboard, clothesline, cubbies, pupilDesk, readingPile, rules, starChart, teacherChair, teacherDesk, wallLamp} from '../wool/classroom.js';
 import {letters} from '../wool/lettering.js';
@@ -891,7 +891,8 @@ function buildSchool(scene, area, ctx) {
   reseed(131);
 
   // One stitched mesh to each stretch of the hall, so what is out of view is not drawn.
-  const west = new Batch(), north = new Batch(), east = new Batch();
+  // Its everyday things wear soft felt; its signs and the trophy cabinet are knitted.
+  const west = sewing(), north = sewing(), east = sewing();
   const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < 2 ? north : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
   const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
 
@@ -920,9 +921,11 @@ function buildSchool(scene, area, ctx) {
   onEdge(e3, 7.42, .2, 1.4, b => knittedPlant(b, {s: .5, leaves: 7}));
   onEdge(e3, 9.6, .03, 0, b => {
     noticeBoard(b, {w: 1.05, h: .86, y: 1.98});
-    cushion(b, .94, .38, .04, [0, 2.17, .18], 0xfff1cf);
-    letters(b, 'STAR', {at: [0, 2.26, .22], size: .13});
-    letters(b, 'STUDENTS', {at: [0, 2.08, .22], size: .11});
+    b.asWritten(() => { // the STAR STUDENTS sign
+      cushion(b, .94, .38, .04, [0, 2.17, .18], 0xfff1cf);
+      letters(b, 'STAR', {at: [0, 2.26, .22], size: .13});
+      letters(b, 'STUDENTS', {at: [0, 2.08, .22], size: .11});
+    });
     for (const [i, art] of ['heart', 'sun', 'flower'].entries()) note(b, art, {at: [(i - 1) * .34, 1.76, .19], w: .3, h: .34, tilt: (i - 1) * .07, color: [0xfde7ea, 0xfff6e4, 0xe6f3ee][i]});
   });
   onEdge(e3, 9.6, .09, 2.88, b => knittedClock(b, {r: .24}));
@@ -993,7 +996,7 @@ function buildClassroom(scene, area, ctx) {
   reseed(229);
 
   // One stitched mesh to each end of the room, so what is out of view is not drawn.
-  const west = new Batch(), east = new Batch();
+  const west = sewing(), east = sewing();
   const put = (x, y, z, ry, sew) => (x < -8 ? west : east).within({at: [x, y, z], turn: [0, ry, 0]}, sew);
   const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
   const markEdge = (edge, t, inset, id, y) => { const p = edgePoint(edge, t, inset); mark(scene, id, p.x, y, p.z); };

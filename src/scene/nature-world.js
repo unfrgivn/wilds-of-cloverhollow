@@ -21,8 +21,8 @@ import {exitPlan} from '../wool/exit-plan.js';
 import {CREEK, DECK} from '../wool/creek.js';
 import {HOLLOWS} from '../wool/gaps.js';
 import {glasshouse} from '../wool/glasshouse.js';
-import {Batch, reseed} from '../wool/knit.js';
-import {standingSign} from '../wool/furnish.js';
+import {reseed} from '../wool/knit.js';
+import {sewing, standingSign} from '../wool/furnish.js';
 import {fencePost, fenceRun, footing, fruitBasket, picnic, planter, treeHouse} from '../wool/park.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -602,7 +602,7 @@ function parkWorld(scene, area) {
   const seed = 4;
   reseed(404);
   // Sewn by hand: one batch to each stretch, so what is out of view is not drawn.
-  const west = new Batch(), middle = new Batch(), east = new Batch(), sewn = x => x < -7 ? west : x < 2 ? middle : east;
+  const west = sewing(), middle = sewing(), east = sewing(), sewn = x => x < -7 ? west : x < 2 ? middle : east;
   const planted = (x, z, w, d, n, ry = 0) => {
     planter(sewn(x), x, z, w, d, ry);
     const blooms = Math.max(1, Math.round(w / .55));

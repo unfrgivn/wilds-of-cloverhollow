@@ -42,7 +42,7 @@ const once = (key, make) => { if (!made.has(key)) made.set(key, make()); return 
 // Cloth knitted at so many stitches to the metre (see KNITTED in wool/felt.js).
 function knitted(stitches, more) { const m = new T.MeshLambertMaterial(more); m.defines = {KNITTED: stitches.toFixed(1)}; return m; }
 export function floorArt(pts, {floor, palette, outer = '#ead7bd'}, pattern = null) {
-  const PAGE = `#${new T.Color(outer).lerp(new T.Color('#1f4450'), .78).getHexString()}`, margin = 6, xs = pts.map(p => p.x), zs = pts.map(p => p.z), x0 = Math.min(...xs) - margin, z0 = Math.min(...zs) - margin, w = Math.max(...xs) + margin - x0, d = Math.max(...zs) + margin - z0, P = Math.min(96, 3072 / Math.max(w, d));
+  const PAGE = `#${new T.Color(outer).lerp(new T.Color('#1f4450'), .78).getHexString()}`, margin = 6, xs = pts.map(p => p.x), zs = pts.map(p => p.z), x0 = Math.min(...xs) - margin, z0 = Math.min(...zs) - margin, w = Math.max(...xs) + margin - x0, d = Math.max(...zs) + margin - z0, P = Math.min(32, 3072 / Math.max(w, d)); // coarse, so colours meet as softly as dyed wool
   const cx = xs.reduce((a, b) => a + b) / xs.length, cz = zs.reduce((a, b) => a + b) / zs.length, r = random(Math.round(w * 17 + d * 5));
   const map = sheet(Math.round(w * P), Math.round(d * P), (g, W, H) => {
     g.fillStyle = PAGE; g.fillRect(0, 0, W, H); g.scale(P, P); g.translate(-x0, -z0); g.lineJoin = g.lineCap = 'round';
@@ -53,19 +53,14 @@ export function floorArt(pts, {floor, palette, outer = '#ead7bd'}, pattern = nul
     const wash = (x, y, rx, ry, color, alpha, turn = r() * 3) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(rx, ry); const f = g.createRadialGradient(0, 0, .1, 0, 0, 1); f.addColorStop(0, color); f.addColorStop(.45, color + '80'); f.addColorStop(1, color + '00'); g.globalAlpha = alpha; g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); };
     const PENLINE = '#8a5546', wavy = (x1, y1, x2, y2, width, alpha) => { g.globalAlpha = alpha; g.strokeStyle = PENLINE; g.lineWidth = width; g.beginPath(); g.moveTo(x1, y1); const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / .5)); for (let i = 1; i <= n; i++) g.lineTo(x1 + (x2 - x1) * i / n + (r() - .5) * .018, y1 + (y2 - y1) * i / n + (r() - .5) * .018); g.stroke(); };
     if (pattern) { g.save(); g.scale(1 / P, 1 / P); g.fillStyle = g.createPattern(pattern, 'repeat'); g.globalAlpha = 1; g.fillRect(x0 * P, z0 * P, w * P, d * P); g.restore(); }
-    else if (floor === 'planks') for (let y = z0, row = 0; y < z0 + d; row++) {
-      const tall = .42 + r() * .1; for (let x = x0 - r() * 3; x < x0 + w;) {
-        const long = 2.1 + r() * 1.9; g.globalAlpha = .55 + .45 * r(); g.fillStyle = palette[1 + Math.floor(r() * (palette.length - 2))]; g.fillRect(x + .014, y + .014, long - .02, tall - .02);
-        wash(x + long * r(), y + tall * .5, .5 + r() * .7, tall * .45, r() < .5 ? '#fff4da' : palette[palette.length - 1], .2, 0); // along the grain
-        for (let k = 0; k < 2; k++) if (r() < .7) { const gx = x + .2 + r() * long * .5, gy = y + tall * (.25 + .5 * r()); wavy(gx, gy, gx + .3 + r() * .8, gy + (r() - .5) * .04, .011, .3); }
-        wavy(x, y + .02, x, y + tall - .02, .02, .5); g.globalAlpha = .5; g.fillStyle = PENLINE; for (const u of [.3, .7]) { g.beginPath(); g.arc(x + .07, y + tall * u, .014, 0, tau); g.fill(); } x += long;
-      }
-      for (let x = x0; x < x0 + w; x += 1.5) if (r() < .93) wavy(x, y, x + 1.44, y, .016 + r() * .012, .42 + r() * .2); y += tall;
+    else if (floor === 'plain') { // one piece of felt, dyed a little unevenly
+      for (let i = 0; i < w * d * .3; i++) wash(x0 + r() * w, z0 + r() * d, 1 + r() * 2, .7 + r() * 1.3, palette[1 + i % 2], .6);
+      // Tufts a finger or two long, lighter and darker: from the camera they are what says wool.
+      for (let i = 0; i < w * d * 14; i++) { g.globalAlpha = (i % 2 ? .16 : .1) + .16 * r(); g.fillStyle = i % 2 ? '#fff3d8' : palette[palette.length - 1]; g.beginPath(); g.ellipse(x0 + r() * w, z0 + r() * d, .07 + r() * .13, .025 + r() * .04, r() * 3.14, 0, tau); g.fill(); }
     } else { // hand-cut tiles
       const s = .86, at = new Map(), corner = (i, j) => { const k = i * 1000 + j; if (!at.has(k)) at.set(k, [x0 + i * s + (r() - .5) * .05, z0 + j * s + (r() - .5) * .05]); return at.get(k); };
       for (let j = 0; j * s < d + s; j++) for (let i = 0; i * s < w + s; i++) { const a = corner(i, j), b = corner(i + 1, j), c = corner(i + 1, j + 1), e = corner(i, j + 1); g.globalAlpha = .72 + .28 * r(); g.fillStyle = palette[(i + j) % 2]; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.lineTo(...e); g.closePath(); g.fill(); if (r() < .95) wavy(a[0], a[1], b[0], b[1], .016, .4); if (r() < .95) wavy(a[0], a[1], e[0], e[1], .016, .4); }
     }
-    // Wet blooms.
     for (let i = 0; i < w * d * .1; i++) wash(x0 + r() * w, z0 + r() * d, .7 + r() * 1.5, .5 + r(), ['#f6cdb6', '#d9c3e2', '#fff0cc', '#f3d9a8'][i % 4], .16);
     // The drawing is firm where people walk and thins out into the page past it.
     const mask = layer(W, H); mask.scale(P, P); mask.translate(-x0, -z0); mask.fillStyle = '#000'; const drawing = g; g = mask;
@@ -73,8 +68,9 @@ export function floorArt(pts, {floor, palette, outer = '#ead7bd'}, pattern = nul
     drawing.setTransform(1, 0, 0, 1, 0, 0); drawing.globalCompositeOperation = 'destination-in'; drawing.globalAlpha = 1; drawing.drawImage(mask.canvas, 0, 0);
     page.setTransform(1, 0, 0, 1, 0, 0); page.globalAlpha = 1; page.drawImage(drawing.canvas, 0, 0);
   });
-  const mesh = new T.Mesh(new T.PlaneGeometry(w, d, 24, 24), knitted(4.6, {map, color: 0xe2d6de})), page = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({color: PAGE}));
+  const mesh = new T.Mesh(new T.PlaneGeometry(w, d, 24, 24), new T.MeshLambertMaterial({map, color: 0xf4e7ef})), page = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({color: PAGE}));
   mesh.rotation.x = page.rotation.x = -Math.PI / 2; mesh.position.set(x0 + w / 2, .004, z0 + d / 2); page.position.set(cx, -.05, cz); mesh.receiveShadow = true;
+  mesh.material.defines = {NAPPED: ''}; mesh.userData.nap = {pts}; // felt, fuzzy where the room is (wool/fleece.js)
   const g = new T.Group(); g.add(mesh, page); return g;
 }
 // A whole wall as one drawing: hung paper, a rail, panelling and a skirting, all
@@ -309,7 +305,7 @@ export function rugArt(w, d, image, border, frame = 0xfff0da) {
     for (let i = 0; i < 40; i++) { const u = r() * long, v = r() * wide, q = .15 + r() * .4, k = g.createRadialGradient(u, v, .02, u, v, q); k.addColorStop(0, i % 2 ? '#fff4d8' : '#6b4a78'); k.addColorStop(1, '#ffffff00'); g.globalAlpha = .13; g.fillStyle = k; g.fillRect(u - q, v - q, q * 2, q * 2); }
     g.restore(); g.globalAlpha = .4; g.strokeStyle = '#6d4450'; g.lineWidth = .018; g.strokeRect(.24, .06, long - .48, wide - .12);
   });
-  const rug = new T.Mesh(new T.PlaneGeometry(long, wide, 12, 6).rotateX(-Math.PI / 2), knitted(8, {map, alphaTest: .4})); rug.receiveShadow = true; return grounded(rug);
+  const rug = new T.Mesh(new T.PlaneGeometry(long, wide, 12, 6).rotateX(-Math.PI / 2), knitted(8, {map, alphaTest: .4})); rug.receiveShadow = true; rug.userData.hides = (x, z) => Math.abs(x) < w / 2 && Math.abs(z) < d / 2; return grounded(rug);
 }
 // A braided oval rug: rope after rope of short plaits, wound from the middle.
 export function ovalRugArt(rx, rz, colors) {
@@ -323,5 +319,5 @@ export function ovalRugArt(rx, rz, colors) {
       g.globalAlpha = .22; g.strokeStyle = '#7d4a4c'; g.lineWidth = .012; g.beginPath(); for (let i = 0; i <= 90; i++) { const [x, y] = at(Math.min(i / 90 * all, all - .0001), q - wide / 2); g[i ? 'lineTo' : 'moveTo'](x, y); } g.stroke(); }
     g.globalAlpha = 1; for (let i = 0; i < 18; i++) { const x = (r() - .5) * rx * 1.6, y = (r() - .5) * rz * 1.6, q = .3 + r() * .7, f = g.createRadialGradient(x, y, .02, x, y, q); f.addColorStop(0, i % 2 ? '#fff4d8' : '#7a5a90'); f.addColorStop(1, '#ffffff00'); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = .14; g.fillStyle = f; g.fillRect(x - q, y - q, q * 2, q * 2); }
   }); });
-  const rug = new T.Mesh(new T.PlaneGeometry(rx * 2, rz * 2, 10, 8).rotateX(-Math.PI / 2), knitted(8, {map, alphaTest: .5})); rug.position.y = .035; rug.receiveShadow = true; return grounded(rug);
+  const rug = new T.Mesh(new T.PlaneGeometry(rx * 2, rz * 2, 10, 8).rotateX(-Math.PI / 2), knitted(8, {map, alphaTest: .5})); rug.position.y = .035; rug.receiveShadow = true; rug.userData.hides = (x, z) => (x / (rx - .1)) ** 2 + (z / (rz - .1)) ** 2 < 1; return grounded(rug);
 }

@@ -199,15 +199,6 @@ const FLOOR_PAINTERS = {
     for (let y = 0; y <= H; y += 80) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     for (let x = 0; x <= W; x += 80) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   },
-  planks(c, g, W, H, colors) {
-    g.fillStyle = colors[0]; g.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 38) {
-      g.fillStyle = (y / 38) % 2 ? colors[1] : colors[2]; g.fillRect(0, y, W, 34);
-      g.fillStyle = colors[3] + '44'; g.fillRect(0, y + 34, W, 4);
-      for (let x = (y / 38) % 2 ? 90 : 8; x < W; x += 190) g.fillRect(x, y, 3, 34);
-    }
-    for (let i = 0; i < 45; i++) { g.fillStyle = i % 2 ? colors[0] + '20' : colors[3] + '16'; g.beginPath(); g.ellipse((i * 139) % W, (i * 61) % H, 24 + i % 31, 2 + i % 3, 0, 0, tau); g.fill(); }
-  },
   grass(c, g, W, H, colors) {
     g.fillStyle = colors[0]; g.fillRect(0, 0, W, H);
     let s = 43; const r = () => ((s = s * 16807 % 2147483647) / 2147483647);
@@ -255,12 +246,12 @@ const FLOOR_PAINTERS = {
 
 const THEMES = {
   school: {floor: 'checker', palette: ['#f7ead0', '#d6e4de', '#b9a88a'], wall: 0xf6e7c8, trim: 0xa16d4e, wainscot: 0x9bc9c0, base: '#d8c591', baseColor: 0xd8c591, tile: 11, outer: 0xe6d5b3, fog: '#f6e3c2'},
-  classroom: {floor: 'planks', palette: ['#e5c18f', '#dcb480', '#eccb9e', '#b98b5d'], wall: 0xfae5bf, trim: 0xa16d4e, wainscot: 0xc6a0c6, base: '#d9a875', baseColor: 0xd9a875, tile: 12, outer: 0xf0ddba, fog: '#f7e4c3'},
-  gym: {floor: 'planks', palette: ['#efd0a0', '#e8c793', '#f4d7aa', '#c79a63'], wall: 0xf7e6c8, trim: 0x6f9aa0, wainscot: 0x7eb9bc, base: '#dba870', baseColor: 0xdba870, tile: 14, outer: 0xe6d7bb, fog: '#f4e6cb'},
-  music: {floor: 'planks', palette: ['#dab6bf', '#ceabc0', '#e6c3bf', '#a67e91'], wall: 0xf5e1dc, trim: 0x98707f, wainscot: 0xb39ac9, base: '#a787a1', baseColor: 0xa787a1, tile: 10, outer: 0xe7d7d4, fog: '#f3e3e6'},
+  classroom: {floor: 'plain', palette: ['#e5c18f', '#dcb480', '#eccb9e', '#b98b5d'], wall: 0xfae5bf, trim: 0xa16d4e, wainscot: 0xc6a0c6, base: '#d9a875', baseColor: 0xd9a875, tile: 12, outer: 0xf0ddba, fog: '#f7e4c3'},
+  gym: {floor: 'plain', palette: ['#efd0a0', '#e8c793', '#f4d7aa', '#c79a63'], wall: 0xf7e6c8, trim: 0x6f9aa0, wainscot: 0x7eb9bc, base: '#dba870', baseColor: 0xdba870, tile: 14, outer: 0xe6d7bb, fog: '#f4e6cb'},
+  music: {floor: 'plain', palette: ['#dab6bf', '#ceabc0', '#e6c3bf', '#a67e91'], wall: 0xf5e1dc, trim: 0x98707f, wainscot: 0xb39ac9, base: '#a787a1', baseColor: 0xa787a1, tile: 10, outer: 0xe7d7d4, fog: '#f3e3e6'},
   art: {floor: 'checker', palette: ['#f9edd8', '#f0e3ca', '#b4a48c'], wall: 0xf9e7c9, trim: 0xa16d4e, wainscot: 0xf0b9aa, base: '#e0c79e', baseColor: 0xe0c79e, tile: 9, outer: 0xead9be, fog: '#f8e8cf'},
   arcade: {floor: 'carpet', palette: ['#5a5291', '#f8c873', '#86d0dd', '#ee9ab8', '#c0abea'], wall: 0x8274b0, trim: 0x4d3f6b, wainscot: 0x9f8cc9, base: '#57508a', baseColor: 0x57508a, tile: 10, outer: 0x5a5291, fog: '#d9cdea'},
-  clubhouse: {floor: 'planks', palette: ['#c79a6e', '#bd8e60', '#d0a579', '#8d6248'], wall: 0xd8bd94, trim: 0x6f4d3a, wainscot: 0xa17a58, base: '#a47b59', baseColor: 0xa47b59, tile: 10, outer: 0xa7b080, fog: '#d9e0be'},
+  clubhouse: {floor: 'plain', palette: ['#c79a6e', '#bd8e60', '#d0a579', '#8d6248'], wall: 0xd8bd94, trim: 0x6f4d3a, wainscot: 0xa17a58, base: '#a47b59', baseColor: 0xa47b59, tile: 10, outer: 0xa7b080, fog: '#d9e0be'},
   park: {floor: 'grass', palette: ['#bfd383', '#cee093', '#b3cb77', '#d9e5a0'], baseColor: 0x9bb36c, outer: 0xb5c97e, fog: '#f4ecd2'},
   field: {floor: 'grass', palette: ['#b9d37c', '#afcf73', '#c5dc88', '#a6c76c'], baseColor: 0x93af6a, outer: 0xafc77a, fog: '#f4ecd2'},
   lane: {floor: 'grass', palette: ['#c5d58a', '#bccf80', '#d1de97', '#d7d49d'], baseColor: 0xa4bb76, outer: 0xb6ca84, fog: '#f6ecd7'},
@@ -271,12 +262,12 @@ const THEMES = {
   woods: {floor: 'grass', palette: ['#9fbb7a', '#aec78b', '#91af6e', '#b7cc94'], baseColor: 0x7f9b65, outer: 0x8fa974, fog: '#dfe8ca'},
   cave: {floor: 'stone', palette: ['#77758a', '#68677e', '#858197', '#4d4c60', '#353447'], baseColor: 0x4c4a60, outer: 0x252433, fog: '#3e3d50'},
   caveWarm: {floor: 'stone', palette: ['#b9a390', '#aa9380', '#c9b4a1', '#736059', '#4f3f3b'], baseColor: 0x79645d, outer: 0x392f33, fog: '#4b3c3f'},
-  warmHome: {floor: 'planks', palette: ['#e4bf90', '#d9af7d', '#ecce9e', '#ad7d56'], wall: 0xf6e5c9, trim: 0xa16d4e, wainscot: 0xe8cbaa, base: '#c89869', baseColor: 0xc89869, tile: 12, outer: 0xead7bd, fog: '#f5e3ca'},
+  warmHome: {floor: 'plain', palette: ['#e4bf90', '#d9af7d', '#ecce9e', '#ad7d56'], wall: 0xf6e5c9, trim: 0xa16d4e, wainscot: 0xe8cbaa, base: '#c89869', baseColor: 0xc89869, tile: 12, outer: 0xead7bd, fog: '#f5e3ca'},
   cafe: {floor: 'checker', palette: ['#f5dfc0', '#d9a786', '#a87a62'], wall: 0xf0cfa8, trim: 0xa2624c, wainscot: 0xd9927c, base: '#e5c8a5', baseColor: 0xe5c8a5, tile: 9, outer: 0xead6bc, fog: '#f7e4d0'},
   shop: {floor: 'checker', palette: ['#f7e9d1', '#e8d2b1', '#b39c80'], wall: 0xf7e5c8, trim: 0x9b6a50, wainscot: 0xc7d6a9, base: '#d8bc94', baseColor: 0xd8bc94, tile: 9, outer: 0xead5b9, fog: '#f6e7cc'},
-  floral: {floor: 'planks', palette: ['#e6c9ad', '#dcbb9f', '#efd5ba', '#b48772'], wall: 0xfae9d9, trim: 0xb27b69, wainscot: 0xf2b8c3, base: '#d6b39c', baseColor: 0xd6b39c, tile: 10, outer: 0xf0ddcf, fog: '#f7e8dd'},
+  floral: {floor: 'plain', palette: ['#e6c9ad', '#dcbb9f', '#efd5ba', '#b48772'], wall: 0xfae9d9, trim: 0xb27b69, wainscot: 0xf2b8c3, base: '#d6b39c', baseColor: 0xd6b39c, tile: 10, outer: 0xf0ddcf, fog: '#f7e8dd'},
   greenhouse: {floor: 'stone', palette: ['#e7d7bc', '#dbc7a7', '#f0e2c9', '#b8a387', '#8e7963'], baseColor: 0xbfa98a, outer: 0x86b88c, fog: '#e3f1d6'},
-  library: {floor: 'planks', palette: ['#d4ad7f', '#c9a071', '#dfbc8e', '#99704c'], wall: 0xead6b4, trim: 0x7f5c43, wainscot: 0xbd9b76, base: '#b08a62', baseColor: 0xb08a62, tile: 9, outer: 0xe0cfb4, fog: '#e9dcc6'},
+  library: {floor: 'plain', palette: ['#d4ad7f', '#c9a071', '#dfbc8e', '#99704c'], wall: 0xead6b4, trim: 0x7f5c43, wainscot: 0xbd9b76, base: '#b08a62', baseColor: 0xb08a62, tile: 9, outer: 0xe0cfb4, fog: '#e9dcc6'},
 };
 export const FLOOR_THEMES = THEMES;
 export function themeFor(areaId) {
@@ -314,7 +305,7 @@ export function buildRoom(scene, area, options = {}) {
     const [a, b, c] = theme.palette, wild = theme.wild ?? theme.baseColor;
     paintedLand(scene, pts, bounds, {palette: [a, b, c, wild], sea: options.sea, banks: options.banks, deck: options.deck, hollows: options.hollows, snow: theme.snow, woods: options.woods ?? (theme.snow ? 'snow' : 'green'), tufts: theme.floor === 'grass'});
   } else {
-    const own = theme.floor !== 'planks' && theme.floor !== 'checker';
+    const own = theme.floor !== 'plain' && theme.floor !== 'checker';
     scene.add(floorArt(pts, {floor: theme.floor, palette: theme.palette, outer: css(theme.outer)}, own ? floorTexture(theme).image : null));
   }
 

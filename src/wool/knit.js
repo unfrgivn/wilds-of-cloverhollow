@@ -181,13 +181,16 @@ export class Fleece {
 }
 
 export class Batch {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; }
+  // `coat` may rewrite how each piece is finished before it is sewn.
+  constructor(coat = null) { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; this.coat = coat; }
+  // Signs and special things are sewn just as they are written, whatever the coat.
+  asWritten(work) { const coat = this.coat; this.coat = null; work(this); this.coat = coat; return this; }
   // Work inside a turned or moved frame.
   within(place, work) {
     this.stack.push(this.stack.at(-1).clone().multiply(pose(place))); work(this); this.stack.pop(); return this;
   }
   add(geo, o = {}) {
-    const {color = 0xffffff, kind = 'felt', uv = 1, open = 1, sway = 0, weave = 0, hair = 0, len = .05, wide = .0036, lift = 1, tint} = o;
+    const {color = 0xffffff, kind = 'felt', uv = 1, open = 1, sway = 0, weave = 0, hair = 0, len = .05, wide = .0036, lift = 1, tint, allRound = false} = this.coat ? this.coat(o) : o;
     const m = _m.copy(this.stack.at(-1)).multiply(pose(o)), nm = _n.getNormalMatrix(m), k = KIND[kind], base = this.p.length / 3;
     const P = geo.attributes.position, N = geo.attributes.normal, UV = geo.attributes.uv, deep = geo.attributes.groove, flat = typeof color === 'function' ? null : dye(color);
     for (let i = 0; i < P.count; i++) {
@@ -202,14 +205,18 @@ export class Batch {
     }
     const I = geo.index, from = this.i.length;
     for (let i = 0; i < I.count; i++) this.i.push(base + I.getX(i));
-    if (hair) this.sow(from, this.i.length, {hair, len, wide, lift, tint: tint === undefined ? null : dye(tint)});
+    if (hair) this.sow(from, this.i.length, {hair, len, wide, lift, tint: tint === undefined ? null : dye(tint), plush: kind === 'plush', allRound});
     geo.dispose();
     return this;
   }
-  sow(from, to, {hair, len, wide, lift, tint}) {
+  // Plush is for furniture seen at play distance: its fibres are plainly lighter or
+  // darker than the cloth, or a face seen head on shows none, and (unless it is seen
+  // `allRound`) it wastes none underneath or on the side turned from the camera.
+  sow(from, to, {hair, len, wide, lift, tint, plush, allRound}) {
     const {p, n, c, f, i: I, h} = this, A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3();
     for (let t = from; t < to; t += 3) {
       const a = I[t], b = I[t + 1], d = I[t + 2];
+      if (plush && !allRound && (n[a * 3 + 1] + n[b * 3 + 1] + n[d * 3 + 1] < -1.8 || n[a * 3 + 2] + n[b * 3 + 2] + n[d * 3 + 2] < -2.1)) continue;
       A.fromArray(p, a * 3); B.fromArray(p, b * 3).sub(A); C.fromArray(p, d * 3).sub(A);
       const want = _p.crossVectors(B, C).length() / 2 * hair; let count = Math.floor(want) + Number(rnd() < want % 1);
       const a3 = a * 3, b3 = b * 3, d3 = d * 3, a4 = a * 4, b4 = b * 4, d4 = d * 4;
@@ -218,7 +225,7 @@ export class Batch {
         const w = 1 - u - v, at = h.claim(), out = h.data;
         for (let q = 0; q < 3; q++) { out[at + q] = p[a3 + q] * w + p[b3 + q] * u + p[d3 + q] * v; out[at + 3 + q] = n[a3 + q] * w + n[b3 + q] * u + n[d3 + q] * v; }
         _c.setRGB(c[a3] * w + c[b3] * u + c[d3] * v, c[a3 + 1] * w + c[b3 + 1] * u + c[d3 + 1] * v, c[a3 + 2] * w + c[b3 + 2] * u + c[d3 + 2] * v); if (tint) _c.lerp(tint, .4 * rnd());
-        const shade = .82 + .42 * rnd();
+        const shade = plush ? .66 + .7 * rnd() : .82 + .42 * rnd();
         out[at + 6] = _c.r * shade; out[at + 7] = _c.g * shade; out[at + 8] = _c.b * shade; out[at + 9] = rnd(); out[at + 10] = rnd(); out[at + 11] = rnd(); out[at + 12] = rnd();
         out[at + 13] = len; out[at + 14] = wide; out[at + 15] = lift; out[at + 16] = 1; out[at + 17] = f[a4];
         out[at + 18] = f[a4 + 1] * w + f[b4 + 1] * u + f[d4 + 1] * v; out[at + 19] = f[a4 + 2] * w + f[b4 + 2] * u + f[d4 + 2] * v; out[at + 20] = f[a4 + 3];

@@ -6,7 +6,7 @@ import {spinTextures} from './fibre.js';
 // hair never separates from the cloth it grows from.
 //
 //   aFelt = (kind, openness to the sky, sway in the wind, moment it is knitted)
-export const KIND = {felt: 0, lawn: 1, rug: 2, yarn: 3, wood: 4, cotton: 5, skin: 6, glow: 7, water: 8, petal: 9, hill: 10, knit: 11};
+export const KIND = {felt: 0, lawn: 1, rug: 2, yarn: 3, wood: 4, cotton: 5, skin: 6, glow: 7, water: 8, petal: 9, hill: 10, knit: 11, nap: 12, plush: 13};
 export const FEET = 12, LAMPS = 6, PULSES = 4;
 
 const vecs = (n, make) => Array.from({length: n}, make);
@@ -172,9 +172,9 @@ void main() {
   if (k == 8.) uv.y -= uTime * .35;
   vec4 napped = texture2D(uNap, uv, .35), plied = texture2D(uPly, uv, .35), t = k == 3. || k == 8. ? plied : napped, wide = texture2D(uNap, uv * vec2(.234, -.234) + .16);
   // The loose upper layer is coarse enough to read across a whole hill.
-  float loose = k == 1. ? 1. : k == 10. ? .9 : k == 2. ? .75 : k == 5. ? .8 : k == 6. ? .1 : k == 3. ? .3 : k == 4. ? .25 : k == 9. ? .25 : .6;
+  float loose = k == 1. || k == 13. ? 1. : k == 10. ? .9 : k == 2. ? .75 : k == 5. ? .8 : k == 6. ? .1 : k == 3. ? .3 : k == 4. ? .25 : k == 9. ? .25 : .6;
   vec4 cap = texture2D(uPile, uv * (ground ? .5 : .45)), curl = texture2D(uPile, uv * vec2(.177, .196) + vec2(.53, .19));
-  float bumpy = k == 6. ? .42 : k == 3. ? .45 : k == 4. ? .4 : k == 9. ? .85 : .68;
+  float bumpy = k == 13. ? .9 : k == 6. ? .42 : k == 3. ? .45 : k == 4. ? .4 : k == 9. ? .85 : .68;
   float far = length(P - cameraPosition), fade = 1. - .5 * smoothstep(7., 34., far); bumpy *= fade;
   vec2 slope = ((t.xy - .5) * 1.03 + (wide.xy - .5) * .33 + (cap.xy - .5) * loose) * bumpy * 1.5;
   float loops = 0.;
@@ -184,7 +184,7 @@ void main() {
     slope += vec2(h - stitch(q + vec2(e, 0.)), h - stitch(q + vec2(0., e))) * -1.5 * near;
   }
   float fleck = (t.z - .5) * 1.17 + (wide.z - .5) * .39 + (t.w - .5) * .5 + (wide.w - .5) * .42;
-  float locks = (cap.z - .5) * loose, filament = (curl.z - .5) * loose * (ground ? .9 : .35);
+  float locks = (cap.z - .5) * loose, filament = (curl.z - .5) * loose * (ground || k == 13. ? .9 : .35);
   vec3 vx = dFdx(P), vy = dFdy(P); vec2 du = dFdx(uv), dv = dFdy(uv);
   vec3 a = cross(vy, n), b = cross(n, vx), ud = a * du.x + b * dv.x, wd = a * du.y + b * dv.y;
   float inv = inversesqrt(max(max(dot(ud, ud), dot(wd, wd)), 1e-16));
@@ -270,7 +270,7 @@ const FUZZ_FRAG = /* glsl */`
 ${SHARED}${LIGHT}
 varying vec3 vP, vN, vC; varying vec4 vF;
 void main() {
-  vec3 P = vP, n = normalize(vN), v = normalize(cameraPosition - P); bool ground = vF.x == 1. || vF.x == 2.;
+  vec3 P = vP, n = normalize(vN), v = normalize(cameraPosition - P); bool ground = vF.x == 1. || vF.x == 2. || vF.x == 12.; // a nap lies on ground that never ripples
   feel(P);
   float side = dot(n, uSunDir), phase = clamp(dot(-v, uSunDir) * .5 + .5, 0., 1.), silver = sq(clamp(1. - abs(dot(n, v)), 0., 1.));
   float open = vF.y * (ground ? contact(P) : 1.), sun = sunlight(P, ground ? 1. : .4) * mix(.5, 1., open), card = clamp(dot(n, normalize(vec3(-.35, .4, .85))) * .7 + .3, 0., 1.);
@@ -327,8 +327,16 @@ vec3 cloth(vec3 dye, vec3 glow, float plain) {
   vec3 s = normalize(n - (slope.x * ud + slope.y * wd) * inv * sign(dot(vx, a)));
   float fleck = (t.z - .5) * 1.17 + (wide.z - .5) * .39 + (t.w - .5) * .5 + (wide.w - .5) * .42, locks = (cap.z - .5) * .6;
   vec3 pigment = dye * exp2(fleck * bumpy * .8 + locks * .7 * fade) * (1. + (wide.w - .5) * vec3(.14, .03, -.1)) * exp2(loops * 1.5);
+#ifdef NAPPED
+  // A floor is felted as Fae's kitchen floor is: a loose upper layer, and wool that lies in patches.
+  vec4 curl = textureLod(uPile, uv * vec2(.177, .196) + vec2(.53, .19), max(lod - 2., 0.));
+  pigment *= exp2(((cap.z - .5) * .45 + (curl.z - .5) * .7) * fade) * (.86 + .3 * wide.w);
+#endif
   feel(P);
   float side = dot(n, uSunDir), phase = clamp(dot(-v, uSunDir) * .5 + .5, 0., 1.), rim = pow(1. - clamp(dot(n, v), 0., 1.), 3.2);
+#ifdef NAPPED
+  rim *= .2; // a floor is matte: no shine where it is seen at a slant
+#endif
   float open = (P.y < .5 ? contact(P) : 1.) * clamp(.62 + P.y * .5, .62, 1.), sun = sunlight(P, .5) * mix(.55, 1., open), diffuse = dot(s, uSunDir), up = .5 + .5 * s.y;
   float wrap = smoothstep(-.19, .98, diffuse) * .51 + .49 * clamp((diffuse + .16) * .868, 0., 1.), card = clamp(dot(n, normalize(vec3(-.35, .4, .85))) * .7 + .3, 0., 1.);
   vec3 light = uSun * (1. + comb * vec3(1.5, .95, .6)), soft = mix(uLowFill, uSkyFill, up) + uCard * card * card;

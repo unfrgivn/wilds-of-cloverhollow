@@ -51,9 +51,22 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 - **Every scene is dressed.** `dress(scene, {indoor, dark})` adds the sky and sun
   and `scene.userData.wool`. Scene `PointLight`s are gathered as lamps. Finish a
   felted scene with `finishWool(scene)`.
-- **Knit big flat things.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes a wall,
-  floor or rug whose picture is stitched one colour per stitch. Set
-  `material.defines` after construction: three.js ignores it in the options.
+- **Fuzzy wool is the usual look.** Visible stitches are for signs and special objects.
+  Furnished rooms sew with `sewing()` (`src/wool/furnish.js`), which turns whatever is
+  written as knitted into plush felt (kind `plush`: a mottled face, two-tone fibres, none
+  underneath or on the side turned from the camera, and domed `cushion`s whose face centres
+  do not move, so what is sewn in front of one stays in front). Signs and special things sew
+  inside `batch.asWritten` and keep their stitches. The park's finds use `sewing()` too;
+  finds elsewhere are a plain `Batch`, as written.
+- **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
+  and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A
+  rug says which spots it hides (`userData.hides`), and nothing is sown there. A `plain`
+  floor is one piece of felt; don't rule boards on it, they read as wood. A felt
+  floor's colour is lifted so that it shows as light as the knitted one did: a darker
+  floor swallows a fight's red warning ring where it falls off the mat.
+- **Walls and rugs are knitted.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes
+  one whose picture is stitched one colour per stitch. Set `material.defines` after
+  construction: three.js ignores it in the options.
 - **Fibres cast no shadow.**
 - **People are data.** Add a line to `CAST` in `src/wool/cast.js`. Everyone named in
   an area's `npcs` needs one that matches their portrait or 2D art (`cast-wardrobe.test.ts`);

@@ -16,7 +16,7 @@ export type Budget = {
   /** Share of the loose fibres drawn, and how much wider each is to cover the same ground. */
   hair: number;
   plump: number;
-  /** Metres past which scenery's fibres are drawn without their curl. A phone gains nothing by it. */
+  /** Metres past which scenery's fibres lose their curl. A phone gains nothing by it. */
   plainPast: number;
   /** How hard the wool's thread is filtered at a slant. */
   anisotropy: number;

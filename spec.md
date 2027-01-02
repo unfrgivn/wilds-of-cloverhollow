@@ -214,7 +214,9 @@ an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches th
 card: place names, door names, shop boards, menus, drawer labels, the gym's
 scoreboard and the words on posters are all stitched in yarn capitals
 (`src/wool/furnish.js`), on one line or two, whichever reads bigger. A poster keeps
-its painted picture and has its words sewn on top. The exceptions are lettering on
+its painted picture and has its words sewn on top. Words are dark on pale cloth, where
+yarn reads best: a sign lettered pale on a colour wears that colour as its border.
+Slates and green pinned boards stay dark, lettered pale and heavy. The exceptions are lettering on
 a floor (the gym court, the paper dropped in the school basement) and the Arcade's
 screens.
 

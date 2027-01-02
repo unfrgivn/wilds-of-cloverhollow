@@ -62,7 +62,9 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   finds elsewhere are a plain `Batch`, as written.
 - **Never paint words on a flat card.** A canvas with `fillText` in the world is a bug:
   sew a `plate` (or a `slate`, or `words` on a picture) with `sewOn`. `render.spec.ts`
-  fails on a word painted while an area loads, except lettering on a floor. Letters are
+  fails on a word painted while an area loads, except lettering on a floor. `plate` turns
+  pale-on-colour signs round (cream cloth, coloured border, dark ink of the same hue), so
+  pass it the sign's own colours; dark boards letter in `BOLD`. Letters are
   capitals from `src/wool/lettering.js`; add a glyph there if one is missing. A sign's
   face sits where a flat card would, so what stands in front of it is not swallowed,
   and signs carry no fibres: an area may have a dozen.

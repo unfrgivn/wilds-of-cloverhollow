@@ -1956,8 +1956,8 @@ function cafeRoom(ctx) {
     for (const s of [-1, 1]) f.rod(0x8f6146, s * .56, 1.24, -.02, .032, 1.12, .036, true);
     f.rod(0x8f6146, 0, 1.8, -.02, .028, 1.16, .028, false, {rz: Math.PI / 2});
     sign(scene, 'Fresh Bakes', f.x(0, .0), 1.56, f.z(0, .0), 0, {w: 1.2, h: .38, bg: '#c9876b', ink: '#5d3a30', paper: '#fff3d6', post: false, cast: false});
-    // A little chalkboard "fresh today" card leaning at the base
-    sewOn(scene, [f.x(.62, .34), .74, f.z(.62, .34)], b => slate(b, ['BAKED', 'this am'], {w: .44, h: .3}), {rx: -.16, ry: .2});
+    // A little chalkboard "fresh today" card leaning against the front, clear of the counter
+    sewOn(scene, [f.x(.62, .48), .74, f.z(.62, .48)], b => slate(b, ['BAKED', 'this am'], {w: .44, h: .3}), {rx: -.16, ry: .2});
   }
 
 
@@ -3657,7 +3657,7 @@ function lodgeRoom(ctx) {
       for (let i = 0; i < 4; i++) f.ball(0xe8c89a, .38 + (i % 2) * .07, .98, .34 + (i % 2) * .03, .03, .025, .03, false);
       f.soft(0xd7eef2, 1.02, 1.2, .38, .08, .28, .13, .035, 0, false);
       f.rod(0x8fa3b8, 1.02, 1.04, .45, .02, .14, .02, false);
-      marqueePlane(scene, f, 'Nibbles', 0xb56b4b, 0xfff0dc, 1.2, .32, 0, 2.1, front - .18);
+      marqueePlane(scene, f, 'Nibbles', 0xb56b4b, 0xfff0dc, 1.2, .32, 0, 2.17, front - .18); // clear of the roof ledge
       // Glass front
       f.glass(0, 1.36, D / 2 - .05, W - .3, 1.0, .13);
     }

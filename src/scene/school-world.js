@@ -12,7 +12,7 @@ import {CORAL, GOLD, TEAL} from '../wool/sets.js';
 import {boardStand, cushion, note, noticeBoard, plate, pottedPlant as knittedPlant, sewOn, sewOpenings, sewing, shelf, signBoard, wallClock as knittedClock, wallWindow, words} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
 import {bookcase, chalkboard, clothesline, cubbies, pupilDesk, readingPile, rules, starChart, teacherChair, teacherDesk, wallLamp} from '../wool/classroom.js';
-import {letters} from '../wool/lettering.js';
+import {BOLD, letters} from '../wool/lettering.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   buildRoom, themeFor, at, soft, ball, rod, shadow, rug, windowArt, sign, board,
@@ -661,7 +661,7 @@ function scoreboard(b) {
   plate(b, '', {w: 1.82, h: .84, trim: '#c79655', cloth: '#2f3440', ink: gold});
   for (const [text, x, y, w, h, color] of [['HOME', -.44, .23, .56, .17, gold], ['GUEST', .44, .23, .56, .17, gold],
     ['42', -.44, -.04, .56, .36, '#ff9d5c'], [':', 0, -.02, .16, .3, gold], ['38', .44, -.04, .56, .36, '#9fe3fb'],
-    ['CLOVERHOLLOW WILDCATS', 0, -.3, 1.6, .14, '#ffd8a0']]) words(b, text, {at: [x, y, .031], w, h, color});
+    ['CLOVERHOLLOW WILDCATS', 0, -.3, 1.64, .16, '#ffe6b8']]) words(b, text, {at: [x, y, .031], w, h, color, weight: BOLD});
 }
 
 // ---------------------------------------------------------------------------

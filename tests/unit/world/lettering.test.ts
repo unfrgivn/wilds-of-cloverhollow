@@ -25,6 +25,12 @@ describe("embroidered signs", () => {
     expect(long.size * 2.71).toBeLessThanOrEqual(0.6);
   });
 
+  it("keeps an arrow or a stroke on the line with its words", () => {
+    const { lines } = fitType("< Clubhouse / Pass", 2.1, 0.4);
+    for (const line of lines) expect(line).toMatch(/^[<A-Z].*[A-Z/]$/);
+    expect(lines.length === 1 || lines.every((line) => /[A-Z]/.test(line))).toBe(true);
+  });
+
   it("can stitch the arrows and scores that signs carry", () => {
     const signs = ["< Clubhouse / Pass", "Pier >", "42 : 38", "Clay & Color", "Milo's Loft"];
     expect(signs.filter((text) => !canSew(text))).toEqual([]);

@@ -813,7 +813,7 @@ function laneWorld(scene, area) {
     } else {
       mark(scene, 'lane-signpost', bx, 2.6, bz); rod(scene, 0x8f6a50, bx, 1.35, bz, .07, 2.7, .09);
       postedSign(scene, 'Plaza', bx - .55, 2.1, bz, -.35, {w: 1.2, h: .38, bg: '#7c9b6d', ink: '#35544a', post: false, cast: false});
-      postedSign(scene, 'Crossing', bx + .15, 1.62, bz, .35, {w: 1.45, h: .38, bg: '#b85c4a', ink: '#5b3530', post: false, cast: false});
+      postedSign(scene, 'Crossing', bx + .19, 1.62, bz + .11, .35, {w: 1.45, h: .38, bg: '#b85c4a', ink: '#5b3530', post: false, cast: false});
       flowerPatch(scene, bx, bz + .7, .55, 6, seed + 35);
     }
   }
@@ -1311,8 +1311,9 @@ function bayWorld(scene, area) {
       const handle = new T.Mesh(new T.TorusGeometry(.23, .025, 5, 14, Math.PI), mat(0xb87a4f));
       handle.position.set(x, .48, z); handle.rotation.z = 0; scene.add(handle);
     } else if (id === 'sign') {
-      postedSign(scene, 'Bubblegum Bay', x, 1.66, z, 0, {w: 2.45, h: .64, bg: '#d8808e', ink: '#5d3b44', post: false});
-      soft(scene, 0x9a6a4f, x, 1.68, z - .11, .14, 2.0, .14, .05);
+      // the board sits right of its arrows, clear of the veil over the road
+      postedSign(scene, 'Bubblegum Bay', x + .45, 1.66, z, 0, {w: 2.45, h: .64, bg: '#d8808e', ink: '#5d3b44', post: false});
+      soft(scene, 0x9a6a4f, x + .45, 1.68, z - .11, .14, 2.0, .14, .05);
       postedSign(scene, 'Pier >', x + 1.28, 1.02, z + .05, 0, {w: 1.0, h: .34, bg: '#6b9995', ink: '#fff3d6', paper: '#f7ead0'});
       postedSign(scene, '< Trail', x - 1.28, 1.02, z + .05, 0, {w: 1.0, h: .34, bg: '#7c9b6d', ink: '#fff3d6', paper: '#f7ead0'});
       soft(scene, 0xcbb9a0, x, .12, z, 2.4, .2, .55, .08, 0, false);
@@ -1760,8 +1761,8 @@ function trailWorld(scene, area) {
       fernClump(scene, fp, seed + 4);
     } else if (id === 'signpost') {
       rod(scene, 0x8f6a50, x, 1.32, z, .065, 2.64, .09);
-      postedSign(scene, 'Cliffside Trail', x, 1.95, z, 0, {w: 2.15, h: .58, bg: '#9d8266', ink: '#4e3c33', post: false, cast: false});
-      postedSign(scene, 'Lookout', x + .25, 1.42, z, .35, {w: 1.25, h: .38, bg: '#7c9b6d', ink: '#35544a', post: false, cast: false});
+      postedSign(scene, 'Cliffside Trail', x, 2.0, z + .11, 0, {w: 2.15, h: .58, bg: '#9d8266', ink: '#4e3c33', post: false, cast: false});
+      postedSign(scene, 'Lookout', x + .29, 1.42, z + .11, .35, {w: 1.25, h: .38, bg: '#7c9b6d', ink: '#35544a', post: false, cast: false});
       flowerBox(scene, x, z + .55, 1.2, .4, seed + 4);
     } else if (id === 'bench') {
       bench(scene, x, z, Math.PI, 0xbc885e);

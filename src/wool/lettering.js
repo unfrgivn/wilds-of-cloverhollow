@@ -89,15 +89,19 @@ export function setType(text, size, most = Infinity) {
 
 /** Signs of a given size are read from far off: heavy strands, with more room between letters. */
 export const SIGNED = {thick: .112, gap: .32};
+/** Pale words on a dark board (a slate, a pinned board) are as heavy as will still keep their letters apart. */
+export const BOLD = {thick: .136, gap: .38};
 /**
  * The biggest way to set `text` in a space `w` by `h`: on one line, or broken at
  * a space onto two where that makes the letters bigger. Lines stand one and a
  * half capitals apart.
  */
-export function fitType(text, w, h) {
+export function fitType(text, w, h, {thick, gap} = SIGNED) {
   const words = text.toUpperCase().split(' ');
-  const ways = [[words.join(' ')], ...words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])];
+  // An arrow or a stroke is never left on a line of its own, nor a stroke at the head of one.
+  const ways = [[words.join(' ')], ...words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])]
+    .filter(lines => lines.length === 1 || lines.every(line => /[A-Z0-9]/.test(line) && !line.startsWith('/')));
   // The yarn stands a tenth of a capital proud of each end of a line.
-  return ways.map(lines => ({lines, size: Math.min(h * (lines.length === 1 ? .62 : .36), w / Math.max(...lines.map(line => lettersWide(line, 1, SIGNED.gap) + SIGNED.thick * 2)))}))
+  return ways.map(lines => ({lines, size: Math.min(h * (lines.length === 1 ? .62 : .36), w / Math.max(...lines.map(line => lettersWide(line, 1, gap) + thick * 2)))}))
     .reduce((best, way) => way.size > best.size ? way : best);
 }

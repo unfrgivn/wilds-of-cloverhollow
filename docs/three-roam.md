@@ -53,7 +53,9 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   felted scene with `finishWool(scene)`.
 - **Fuzzy wool is the usual look.** Visible stitches are for signs and special objects.
   A furnished room picks its coat in `src/wool/furnish.js`: `sewing(FELT)` turns knitted
-  pieces into soft felt, and `sewing()` leaves them knitted (the default, which the
+  pieces into plush felt (kind `plush`: a mottled face, two-tone fibres, none underneath or
+  on the side turned from the camera, and domed `cushion`s whose face centres do not move,
+  so what is sewn in front of one stays in front), and `sewing()` leaves them knitted (the default, which the
   classroom, arcade and park still use). Signs and special things sew inside
   `batch.asWritten` and keep their stitches under either.
 - **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,

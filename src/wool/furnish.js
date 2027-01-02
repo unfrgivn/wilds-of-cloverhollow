@@ -13,14 +13,16 @@ const FLUFF = {...FUZZ, hair: 900, len: .046, wide: .0046};
 
 // ---------- the coat everyday things wear ----------
 // Two to choose from. KNITTED leaves each piece as it is written here, stitches
-// and all. FELT is the coat of Fae's kitchen: whatever was knitted is soft fuzzy
-// felt, ribs and all, and corner posts and pots lose their twist. Signs and
-// special things are sewn as written under either (`Batch.asWritten`).
+// and all. FELT is the coat of Fae's kitchen: whatever was knitted is soft plush
+// felt, ribs and all, its fibres few, long and wide, and corner posts and pots lose
+// their twist. Signs and special things are sewn as written under either
+// (`Batch.asWritten`).
+const PLUSH = {hair: 430, len: .064, wide: .0054, lift: .95};
 export const KNITTED = null;
 export const FELT = piece => {
   if (piece.kind !== 'knit') return piece;
-  const {hair = 0, len = .05, color} = piece, fuzz = hair > 150 && hair < 420 && len >= .03 ? {hair: 420, len: .052, wide: .0044} : {};
-  return {...piece, ...fuzz, kind: 'felt', color: color?.plain ?? color};
+  const {hair = 0, len = .05, color} = piece, fuzz = hair > 150 && hair < 420 && len >= .03 ? PLUSH : {};
+  return {...piece, ...fuzz, kind: 'plush', color: color?.plain ?? color};
 };
 // The school hallway asks for FELT. Make it the default here and the classroom,
 // the arcade and the park wear it too.
@@ -29,7 +31,15 @@ export const sewing = (coat = KNITTED) => new Batch(coat);
 // A stuffed body, a length of yarn and a run of it round a rectangle. Big faces
 // are nearly flat, so they are cut coarsely. Thin yarn is spun as one strand, and
 // thick yarn carries the most fuzz: a smooth rope reads as plastic.
-export const cushion = (b, w, h, d, at, color, more = {}) => b.add(pillow(w, h, d, Math.min(w, h, d, .3) * .42, .012, 1.1), {color, kind: 'knit', uv: .8, at, ...NAP, ...more});
+// Under a coat it is domed: rounder, with swollen faces whose middles stay where
+// they were, so whatever is sewn just in front of one is not swallowed.
+function stuffed(w, h, d, soft) {
+  const small = Math.min(w, h, d);
+  if (!soft) return pillow(w, h, d, Math.min(small, .3) * .42, .012, 1.1);
+  const puff = Math.min(.03, small * .18);
+  return pillow(w - 2 * puff, h - 2 * puff, d - 2 * puff, Math.min(small, .4) * .5, puff, .3);
+}
+export const cushion = (b, w, h, d, at, color, more = {}) => b.add(stuffed(w, h, d, b.coat), {color, kind: 'knit', uv: .8, at, ...NAP, ...more});
 /** Ridges of knitted rib, sewn into a body's colour. */
 export const rib = color => Object.assign(x => Math.floor((x + 9) / .085) % 2 ? color : blend(color, 0x3a2a44, .14), {plain: color});
 export function cord(b, points, r, color, {ply = r < .03 ? 0 : r < .06 ? 2 : 3, around = !ply ? 6 : ply < 3 ? 11 : 16, step = r * (ply ? 1.4 : 3), hair = r < .06 ? 500 : 800, ...more} = {}) {
@@ -93,8 +103,8 @@ export function doorFrame(b, {w, h, color = WOOD, trim = CREAM}) {
 }
 /** A stuffed door leaf, hinged at the origin and reaching along +x. */
 export function doorLeaf(b, {w, h, color}) {
-  cushion(b, w, h, .11, [w / 2, h / 2, 0], color);
-  for (const z of [.06, -.06]) {
+  cushion(b, w, h, .11, [w / 2, h / 2, 0], color, {allRound: true}); // it swings
+  for (const z of [.075, -.075]) {
     edging(b, w - .12, h - .12, [w / 2, h / 2, z], .035, blend(color, CREAM, .65));
     edging(b, w - .36, h * .34, [w / 2, h * .25, z], .025, blend(color, 0x2f4f54, .35));
     const round = Math.min(.24, w * .26);

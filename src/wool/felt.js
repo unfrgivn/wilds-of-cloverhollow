@@ -6,7 +6,7 @@ import {spinTextures} from './fibre.js';
 // hair never separates from the cloth it grows from.
 //
 //   aFelt = (kind, openness to the sky, sway in the wind, moment it is knitted)
-export const KIND = {felt: 0, lawn: 1, rug: 2, yarn: 3, wood: 4, cotton: 5, skin: 6, glow: 7, water: 8, petal: 9, hill: 10, knit: 11, nap: 12};
+export const KIND = {felt: 0, lawn: 1, rug: 2, yarn: 3, wood: 4, cotton: 5, skin: 6, glow: 7, water: 8, petal: 9, hill: 10, knit: 11, nap: 12, plush: 13};
 export const FEET = 12, LAMPS = 6, PULSES = 4;
 
 const vecs = (n, make) => Array.from({length: n}, make);
@@ -172,9 +172,9 @@ void main() {
   if (k == 8.) uv.y -= uTime * .35;
   vec4 napped = texture2D(uNap, uv, .35), plied = texture2D(uPly, uv, .35), t = k == 3. || k == 8. ? plied : napped, wide = texture2D(uNap, uv * vec2(.234, -.234) + .16);
   // The loose upper layer is coarse enough to read across a whole hill.
-  float loose = k == 1. ? 1. : k == 10. ? .9 : k == 2. ? .75 : k == 5. ? .8 : k == 6. ? .1 : k == 3. ? .3 : k == 4. ? .25 : k == 9. ? .25 : .6;
+  float loose = k == 1. || k == 13. ? 1. : k == 10. ? .9 : k == 2. ? .75 : k == 5. ? .8 : k == 6. ? .1 : k == 3. ? .3 : k == 4. ? .25 : k == 9. ? .25 : .6;
   vec4 cap = texture2D(uPile, uv * (ground ? .5 : .45)), curl = texture2D(uPile, uv * vec2(.177, .196) + vec2(.53, .19));
-  float bumpy = k == 6. ? .42 : k == 3. ? .45 : k == 4. ? .4 : k == 9. ? .85 : .68;
+  float bumpy = k == 13. ? .9 : k == 6. ? .42 : k == 3. ? .45 : k == 4. ? .4 : k == 9. ? .85 : .68;
   float far = length(P - cameraPosition), fade = 1. - .5 * smoothstep(7., 34., far); bumpy *= fade;
   vec2 slope = ((t.xy - .5) * 1.03 + (wide.xy - .5) * .33 + (cap.xy - .5) * loose) * bumpy * 1.5;
   float loops = 0.;
@@ -184,7 +184,7 @@ void main() {
     slope += vec2(h - stitch(q + vec2(e, 0.)), h - stitch(q + vec2(0., e))) * -1.5 * near;
   }
   float fleck = (t.z - .5) * 1.17 + (wide.z - .5) * .39 + (t.w - .5) * .5 + (wide.w - .5) * .42;
-  float locks = (cap.z - .5) * loose, filament = (curl.z - .5) * loose * (ground ? .9 : .35);
+  float locks = (cap.z - .5) * loose, filament = (curl.z - .5) * loose * (ground || k == 13. ? .9 : .35);
   vec3 vx = dFdx(P), vy = dFdy(P); vec2 du = dFdx(uv), dv = dFdy(uv);
   vec3 a = cross(vy, n), b = cross(n, vx), ud = a * du.x + b * dv.x, wd = a * du.y + b * dv.y;
   float inv = inversesqrt(max(max(dot(ud, ud), dot(wd, wd)), 1e-16));

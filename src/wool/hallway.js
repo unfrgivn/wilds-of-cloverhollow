@@ -66,7 +66,7 @@ export function lockerBank(b, {width, depth}) {
   cushion(b, width + .2, .11, depth + .1, [0, 2.6, 0], DARKWOOD);
   cord(b, [[-width / 2 - .06, 2.5, front + .05], [width / 2 + .06, 2.5, front + .05]], .045, CREAM, {ply: 3});
   DOORS.forEach((color, i) => {
-    const x = -width / 2 + wide * (i + .5), rim = blend(color, 0x3a2a44, .38);
+    const x = -width / 2 + wide * (i + .5), rim = blend(color, CREAM, .12); // tonal piping: a dark one reads as a hard edge
     if (i === 4) {
       b.add(pillow(wide - .1, 1.84, .06, .03, 0), {color: 0x4a3840, kind: 'knit', at: [x, 1.38, front - .06], ...NAP});
       edging(b, wide - .08, 1.86, [x, 1.38, front], .03, rim);
@@ -83,15 +83,15 @@ export function lockerBank(b, {width, depth}) {
     }
     cushion(b, wide - .06, 1.86, .14, [x, 1.38, front - .01], rib(color), {uv: .65});
     edging(b, wide - .14, 1.76, [x, 1.38, front + .065], .024, rim);
-    for (let k = 0; k < 3; k++) cord(b, [[x - wide * .2, 2.04 + k * .08, front + .08], [x + wide * .2, 2.04 + k * .08, front + .08]], .018, INKY);
+    for (let k = 0; k < 3; k++) cord(b, [[x - wide * .2, 2.04 + k * .085, front + .075], [x + wide * .2, 2.04 + k * .085, front + .075]], .026, blend(color, INKY, .28), {ply: 0, step: .05, hair: 900});
     b.add(pillow(.28, .22, .05, .025, .006), {color: CREAM, kind: 'knit', uv: .9, at: [x, 1.76, front + .07], hair: 350, len: .022, wide: .004});
     edging(b, .27, .21, [x, 1.76, front + .098], .018, rim);
     letters(b, String(i + 1), {at: [x, 1.76, front + .115], size: .12});
     button(b, [x + wide * .22, 1.34, front + .09], .06);
     cord(b, ringPoints(.045, [0, 0, 0], 8).map(([u, , v]) => [x + wide * .22 + u, 1.23 + v, front + .09]), .014, DARKWOOD, {closed: true, ply: 0});
   });
-  note(b, 'heart', {at: [-width / 2 + wide * .5, .98, front + .08], w: .32, h: .34, tilt: -.08, color: 0xfde7ea, pin: TEAL});
-  note(b, 'fish', {at: [width / 2 - wide * 2.5, 1.04, front + .08], w: .34, h: .28, tilt: .06, color: 0xfff6e4});
+  note(b, 'heart', {at: [-width / 2 + wide * .5, .98, front + .095], w: .32, h: .34, tilt: -.08, color: 0xfde7ea, pin: TEAL});
+  note(b, 'fish', {at: [width / 2 - wide * 2.5, 1.04, front + .095], w: .34, h: .28, tilt: .06, color: 0xfff6e4});
   b.within({at: [-1.1, 2.65, -.05]}, () => pottedPlant(b, {s: .62, leaves: 7}));
   // lost and found: a knitted basket with a scarf trailing out of it
   cushion(b, .72, .3, .52, [1, 2.8, 0], 0xd8a060);

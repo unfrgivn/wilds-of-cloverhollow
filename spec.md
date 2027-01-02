@@ -194,8 +194,8 @@ fibres plainly lighter or darker than the board so that they show.
 The school hallway keeps that file's knitted walls and rugs, but its door
 frames, signs, furniture and props are sewn by hand (`src/wool/furnish.js`,
 `src/wool/hallway.js`), with words embroidered in yarn. Its everyday things wear
-the soft fuzzy felt of Fae's kitchen; only its signs and the trophy cabinet are
-knitted. The coat is a choice in `furnish.js` (`sewing(FELT)` or `sewing()`, which
+the soft fuzzy felt of Fae's kitchen, domed and rounded with a halo of loose fibre
+and no dark piping; only its signs and the trophy cabinet are knitted. The coat is a choice in `furnish.js` (`sewing(FELT)` or `sewing()`, which
 leaves pieces knitted as written); the classroom, arcade and park still wear the
 knitted one. Every way out in the game
 that is named is named the same way (`src/wool/lettering.js`, `src/wool/exits.js`):

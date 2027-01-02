@@ -333,7 +333,6 @@ describe("fast travel, travel vignettes, and exit markers", () => {
       prefetchArea: () => undefined,
       warmAreaOverlays: async () => undefined,
       warmAreaMedia: async () => undefined,
-      warmBattlePortraits: async () => undefined,
       onLoaded: () => undefined,
       invalidate: () => undefined,
       travelVignette: {

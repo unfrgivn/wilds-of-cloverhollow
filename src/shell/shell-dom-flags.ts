@@ -1,13 +1,12 @@
 import type { BattleView, State, World } from "../core";
 import type { TouchInput } from "../platform/touch";
 import type { ClubhouseHubController } from "../ui/clubhouse-hub";
-import { keepsBattleArrows } from "./assets";
 import { formatDocumentTitle } from "./document-title";
 import type { OverlayGateContext } from "./input-shortcuts";
 
 export type OpenFlagName =
-  | "arcade" | "qaConsole" | "qaMenu" | "title" | "credits" | "battle" | "battleCommands" | "defeat"
-  | "dialogue" | "talk" | "journal" | "cutscene" | "shrine" | "decor" | "workbench" | "fluteWheel"
+  | "arcade" | "qaConsole" | "qaMenu" | "title" | "credits" | "battle" | "defeat"
+  | "dialogue" | "journal" | "cutscene" | "shrine" | "decor" | "workbench" | "fluteWheel"
   | "playground" | "vista";
 
 /** Sets or clears a `data-<name>="open"` flag on `document.documentElement`. */
@@ -57,7 +56,7 @@ export type OverlayDomFlagsInput = {
   syncDocumentTitle: (next: string) => void;
 };
 
-/** Syncs root overlay data flags, window title, toast suppression, check kind, and arrows. */
+/** Syncs root overlay data flags, window title, toast suppression, and held arrows. */
 export function syncOverlayDomFlags(input: OverlayDomFlagsInput): void {
   const { world, state, gate, battle, arcadeOpen, photoActive, clubhouseHub } = input;
   const activeBattle = battle !== null; const creditsOpen = state.finale === "credits";
@@ -79,14 +78,9 @@ export function syncOverlayDomFlags(input: OverlayDomFlagsInput): void {
   syncOpenFlag("title", gate.titleMode !== null); syncOpenFlag("credits", creditsOpen);
   syncOpenFlag("battle", activeBattle); syncOpenFlag("defeat", defeatOpen);
   syncOpenFlag("cutscene", state.cutscene !== undefined); syncOpenFlag("shrine", shrineOpen);
-  syncOpenFlag("talk", battle?.talk !== null && battle?.talk !== undefined);
   syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
   syncOpenFlag("fluteWheel", input.fluteWheelVisible); syncOpenFlag("journal", state.journalOpen);
   syncPlaygroundTouchFlags(state.playground?.active?.kind, input.rideExitButton);
-  const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
-  if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
-  else delete document.documentElement.dataset.check;
-  if (!keepsBattleArrows(checkKind) && state.arcade?.game !== "mole" &&
-    state.arcade?.game !== "comet" && state.arcade?.game !== "taco" && !input.pointerActive)
-    input.touch.releaseArrows();
+  if (state.arcade?.game !== "mole" && state.arcade?.game !== "comet" &&
+    state.arcade?.game !== "taco" && !input.pointerActive) input.touch.releaseArrows();
 }

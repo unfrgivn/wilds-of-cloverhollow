@@ -43,4 +43,3 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | Are these names final? | Agents chose them as placeholders: Milo, Rosie, Coach Ash, Ms. Willow, Ms. Rowan, Ms. Coral, Mrs. Flurry and her hamster Biscuit. |
 | Is the wording from Milestone 18 on all right? | The owner last reviewed wording on 2026-10-06, for Milestones 9 to 15. |
 | Should the painted faces stay? | The journal, credits and the friends' badges in fights still show painted portraits and critter stickers. The owner kept cartoon faces for the journal on 2026-12-27. |
-| Can the core's own battle panel, hidden since fights moved to the arena, be removed? | Left open by Milestone 672. Its rules still pay out rewards, so only the hidden panel and its checks would go. |

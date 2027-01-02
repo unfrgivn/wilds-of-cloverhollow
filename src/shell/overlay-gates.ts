@@ -94,41 +94,15 @@ export function canPhotoFromJournal(ctx: Omit<OverlayGateContext, "photoMode">):
   );
 }
 
-/** Returns true when the Battle Field Guide Peek card may toggle during battle command phase. */
-export function canBattlePeek(ctx: Omit<OverlayGateContext, "photoMode">): boolean {
-  return (
-    ctx.titleMode === null &&
-    !ctx.qaMenuOpen &&
-    !ctx.qaConsoleOpen &&
-    !ctx.qaBlocked &&
-    ctx.shrineOpen !== true &&
-    ctx.discoveryOpen !== true &&
-    !ctx.state.journalOpen &&
-    ctx.state.battle !== null &&
-    ctx.state.battle.phase === "command" &&
-    ctx.state.battle.skillMenu !== true &&
-    ctx.state.battle.allyTarget === undefined &&
-    (ctx.state.battle.talk === undefined || ctx.state.battle.talk === null)
-  );
-}
-
-function isModalFree(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
+function isModalFree(ctx: OverlayGateContext): boolean {
   return ctx.titleMode === null && !ctx.qaMenuOpen && !ctx.qaConsoleOpen && !ctx.qaBlocked &&
     !ctx.state.journalOpen && !ctx.photoMode && ctx.shrineOpen !== true &&
-    ctx.decorPickerOpen !== true && ctx.discoveryOpen !== true && !battlePeekOpen;
+    ctx.decorPickerOpen !== true && ctx.discoveryOpen !== true;
 }
 
-/** Returns true when unmodified Digit1-Digit6 may pick directly from an open battle menu. */
-export function canBattleDigitPick(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
-  return ctx.state.battle !== null && ctx.state.battle.phase === "command" &&
-    (ctx.state.battle.talk === undefined || ctx.state.battle.talk === null) &&
-    isModalFree(ctx, battlePeekOpen);
-}
-
-/** True when unmodified Digit1-Digit6 may pick an overworld dialogue or Battle Talk choice. */
-export function canDialogueDigitPick(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
-  return isModalFree(ctx, battlePeekOpen) &&
-    (ctx.state.dialogue !== null || ctx.state.battle?.phase === "talk");
+/** True when unmodified Digit1-Digit6 may pick an overworld dialogue choice. */
+export function canDialogueDigitPick(ctx: OverlayGateContext): boolean {
+  return isModalFree(ctx) && ctx.state.dialogue !== null;
 }
 
 /** Returns true when desktop mouse/pen press-and-hold overworld steering is permitted. */

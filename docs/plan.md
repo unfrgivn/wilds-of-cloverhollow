@@ -21591,6 +21591,18 @@ Follow-up pass, after review of the sheets:
 - Evidence: `audio-soundtrack.test.ts`, `input-audio.spec.ts`, `art/recipes/footsteps.json`,
   `art/review/footsteps-before-after.mp3`.
 
+## Milestone 717: The Hidden Battle Panel Goes **Status:** ✅ Completed (2027-01-02)
+- The panel from before the wool fights was still built and updated every frame, then hidden by one
+  CSS rule. The owner agreed to remove it: about 15,000 lines of code, styles, wiring and tests.
+- The rules, saves and rewards are unchanged. The reward card (`src/ui/reward-sticker.ts`, also used
+  for claw prizes) and the defeat card look the same as before.
+- The game downloads 3% less script and 14% less CSS, compressed.
+- The Dream Shrine's banner naming a rematch's challenges went too: something always covered it, so
+  nobody ever saw it. It would have to be drawn in the arena's style to come back.
+- Left in place: the core's battle view still works out a few things only the panel showed, and
+  `public/assets/battle/battle-checks-v2.*` and `toys/` (212 KB) are no longer drawn.
+- Evidence: `arena.spec.ts`, `touch-play.spec.ts`, `minigames.spec.ts`, `finale.spec.ts`.
+
 ## Milestone 718: Plainer Wool Far Away **Status:** ✅ Completed (2027-01-02)
 - Milestone 715 left simpler distant fibres for the owner, who said yes on 2027-01-02. On a desktop,
   scenery's fibres more than 14 metres off are now one straight piece instead of three.

@@ -83,15 +83,6 @@ export function createHudHints(root: HTMLElement): {
     lassoPill.root, askMaddiePill.root, mutePill.root, photoPill.root,
   );
 
-  const battleHint = document.createElement("aside");
-  battleHint.className = "hud-battle-hint";
-  battleHint.setAttribute("aria-label", "Battle keyboard hint"); battleHint.hidden = true;
-  battleHint.addEventListener("click", (event) => {
-    event.stopPropagation(); if (!battleHint.hidden) fire("battle-guide");
-  });
-  const battleGuidePill = makeHintPill("battle-guide", "I", "Field Guide", fire);
-  battleHint.append(battleGuidePill.root);
-
   const touchWayfinderBtn = document.createElement("button");
   touchWayfinderBtn.type = "button"; touchWayfinderBtn.className = "hud-wayfinder-touch";
   touchWayfinderBtn.setAttribute("data-hint", "ask-maddie-touch");
@@ -101,7 +92,7 @@ export function createHudHints(root: HTMLElement): {
   touchWayfinderBtn.addEventListener("click", (event) => {
     event.stopPropagation(); if (!touchWayfinderBtn.hidden) fire("ask-maddie");
   });
-  root.append(ribbon, battleHint, touchWayfinderBtn);
+  root.append(ribbon, touchWayfinderBtn);
   let lastSignature = "";
   return {
     onAction: (callback) => { actionHandler = callback; },
@@ -113,7 +104,7 @@ export function createHudHints(root: HTMLElement): {
       const wayfinderActive = view.wayfinderActive === true;
       const showTouchWayfinder = view.touchWayfinderVisible === true;
       const signature =
-        `${resolved.showRibbon}|${resolved.showPhoto}|${resolved.showBattleGuide}|` +
+        `${resolved.showRibbon}|${resolved.showPhoto}|` +
         `${view.canInteract}|${view.interactLabel}|${showAskMaddie}|${wayfinderActive}|` +
         `${showTouchWayfinder}|${view.hasLantern}|${view.lanternOn}|${view.hasFlute}|` +
         `${showLasso}|${view.muted}|${mode}`;
@@ -121,12 +112,9 @@ export function createHudHints(root: HTMLElement): {
       lastSignature = signature;
 
       const keys = hudHintKeys(mode);
-      ribbon.hidden = !resolved.showRibbon; battleHint.hidden = !resolved.showBattleGuide;
+      ribbon.hidden = !resolved.showRibbon;
       touchWayfinderBtn.hidden = !showTouchWayfinder;
       touchWayfinderBtn.classList.toggle("is-active", wayfinderActive);
-      if (resolved.showBattleGuide) {
-        syncPillKeyAndTitle(battleGuidePill, keys.guide, "Field Guide");
-      }
       if (!resolved.showRibbon) return;
 
       syncPillKeyAndTitle(journalPill, keys.journal, "Journal");

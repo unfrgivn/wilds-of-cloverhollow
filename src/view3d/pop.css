@@ -77,7 +77,6 @@
 :root[data-view="3d"] .sticker-dialogue .sticker-text-full { text-wrap: balance; }
 :root[data-view="3d"] .sticker-dialogue .sticker-text-full,
 :root[data-view="3d"] .sticker-dialogue .sticker-text-revealed { max-height: none; overflow: visible; }
-:root[data-view="3d"] .sticker-dialogue .sticker-subtitle { color: #54436a; font-size: 0.72em; }
 :root[data-view="3d"] .sticker-dialogue .sticker-speaker {
   top: -1.02em;
   left: 0.35em;

@@ -1386,8 +1386,6 @@ describe("decor economy, visitors, and gift baskets", () => {
         state: { ...baseCtx.state, area: currentArea },
         decorPickerOpen: decorOpen,
       }),
-      getBattlePeekOpen: () => false,
-      setBattlePeek: () => {},
       setPhotoMode: () => {
         photoCalls += 1;
       },

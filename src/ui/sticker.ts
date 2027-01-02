@@ -7,7 +7,7 @@ import {
 } from "./rich-text";
 export type SpeakerSide = "left" | "right" | "center";
 export type DialogueView = {
-  speaker: string | null; text: string; subtitle?: string | null; revealed: number;
+  speaker: string | null; text: string; revealed: number;
   choices: { text: string }[]; selected: number; canAdvance: boolean;
   portrait?: AtlasImage | null; accent?: SpeakerAccent; expression?: PortraitExpression;
   speakerSide?: SpeakerSide | null;
@@ -77,8 +77,6 @@ export function createDialogueBox(root: HTMLElement): {
   const revealed = document.createElement("span"); revealed.className = "sticker-text-revealed";
   text.append(full, revealed);
   const richText = createRichTextRenderer(full, revealed);
-  const subtitle = document.createElement("div");
-  subtitle.className = "sticker-subtitle"; subtitle.hidden = true;
   const live = document.createElement("div"); live.className = "sticker-live";
   live.setAttribute("aria-live", "polite"); live.setAttribute("aria-atomic", "true");
   const choiceLive = document.createElement("div"); choiceLive.className = "sticker-live";
@@ -89,7 +87,7 @@ export function createDialogueBox(root: HTMLElement): {
   const choices = document.createElement("div");
   choices.className = "sticker-choices"; choices.hidden = true;
   choices.setAttribute("role", "listbox"); choices.setAttribute("aria-label", "Choices");
-  box.append(tail, portrait, speaker, text, subtitle, live, choiceLive, advance, choices);
+  box.append(tail, portrait, speaker, text, live, choiceLive, advance, choices);
   root.append(advanceTap, box);
   let choose: ChoiceCallback = () => undefined;
   let advanceHandler: () => void = () => undefined;
@@ -175,12 +173,6 @@ export function createDialogueBox(root: HTMLElement): {
     if (speaker.textContent !== nextSpeaker) speaker.textContent = nextSpeaker;
     speaker.hidden = view.speaker === null;
     richText.render(cachedParsed, progress.visibleChars);
-    const subtitleText = view.subtitle ?? null;
-    const showSubtitle = subtitleText !== null && subtitleText !== "";
-    subtitle.hidden = !showSubtitle;
-    box.classList.toggle("has-subtitle", showSubtitle);
-    const nextSubtitle = subtitleText ?? "";
-    if (subtitle.textContent !== nextSubtitle) subtitle.textContent = nextSubtitle;
     const line =
       view.speaker === null ? cachedParsed.plain : `${view.speaker}: ${cachedParsed.plain}`;
     if (line !== announcedLine) {

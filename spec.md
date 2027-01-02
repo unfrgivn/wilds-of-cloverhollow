@@ -159,7 +159,7 @@ visual baselines or line-count gates, read them as history. The school basement 
 (yard, gearhouse, loft) are built in `mill-world.js`; their wheels turn once
 `mill_wheel_restored` is set. `contraptions.js` holds the crates, plates, levers,
 bells, swing posts and barriers used by every area. Battles in the 3D game run in the
-arena; the core's own battle panel stays hidden. Each critter's authored
+arena; the core's own battle panel is gone (Milestone 717). Each critter's authored
 `burst.check.kind` picks its ring pattern (`VOLLEYS` in `combat.js`), its `calmMax`
 and Fae's Soothe power set the length, and Fae's level sets her hearts. Hearts are
 her life in the save: a fight starts with what she has left (at least one), and a win keeps what
@@ -590,20 +590,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `stepEcho`, `stepTrace`, `stepCharge`, `stepChain`, `stepCatch`, `stepLean`, and `gradeAim`,
   re-exported identically via `src/core/checks.ts` `< 300` lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
   mounting persistent UI overlay singletons, touch tool buttons, overworld prompt/marks, and
-  battle/dialogue chrome rendering), modular zero-cycle `src/shell/lifecycle.ts` (`mountPixiSurface`,
+  reward card and dialogue rendering), modular zero-cycle `src/shell/lifecycle.ts` (`mountPixiSurface`,
   `startLiveLoop`, `createButtonSwallowTracker`, `createSyncedGameSettings`, `reportBootFailure`,
-  `mountOverworldInput`, `createBattlePeekController`, `createShellResetController`,
+  `mountOverworldInput`, `createShellResetController`,
   Milestones 337 & 350 / Tracks E19BU & E19CB), and modular zero-cycle `src/shell/tick-effects.ts`
   (`< 160` lines, extracted in Milestone 332 / Track E19BR for shell tick gating,
   credits return, level-up queue, arcade record/streak tracking, and post-step
   side effects) paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts`
   so `src/main.ts` stays `<= 520` lines, zero-cycle `src/ui/journal-map-inspector.ts` (`< 190`
   lines, extracted in Milestone 346 / Track E19BZ for the Valley Atlas filter bar, inspector card,
-  and footer detail renderer, slimming `src/ui/journal-map.ts` `< 420` lines) and zero-cycle
-  `src/ui/battle-meter-icons.ts` (`< 175` lines, extracted in Milestone 346 / Track E19BZ for
-  inline battle HUD SVG icons, `syncScaledIcons`, `BattleHealthState`, `classifyBattleHealthState`,
-  `isLowBattleLife`, `battlePartyHealthAlert`, and `battleLassoIcon`, re-exported identically via
-  `src/ui/battle-meters.ts` `< 410` lines) bring every `.ts` module in `src/ui/` strictly `< 530`
+  and footer detail renderer, slimming `src/ui/journal-map.ts` `< 420` lines) bring every `.ts` module in `src/ui/` strictly `< 530`
   lines, zero-cycle Pixi-free `src/render/overworld-vfx-glints.ts` (`< 240` lines, extracted in
   Milestone 348 / Track E19CA for `BackdropTransform`, `StarGemGlint`, `computeBackdropTransform`,
   `computeLanternBlend`, `computeGlowTransform`, `evaluateStarGemGlints`, and
@@ -1170,57 +1166,33 @@ ios/            Capacitor iOS project (from Milestone 4).
   painted lighting waves, spotlight, ground ellipse, sunburst rays, contact
   shadows, flute cameo staging, and pooled stage VFX sprites
   (`BATTLE_VFX_POOL_SIZE = 80`) to `BattleStageRenderer`
-  (`src/render/battle-stage-render.ts`, Milestone 155),
-  and the eight active battle timing-check DOM overlays (`ring`, `charge`,
-  `chain`, `catch`, `lean`, `trace`, `peekaboo`, `echo`) live in
-  `src/ui/battle-checks.ts` (re-exported through `src/ui/battle.ts`, Milestone
-  105; with pure hint adaptation `adaptHintForInputMode`, shared view types,
-  constants, SVG icon builders, and pointer/trace helpers extracted into
-  `src/ui/battle-checks-helpers.ts` and re-exported identically through
-  `src/ui/battle-checks.ts`, Milestone 218 / Track E19K; and the 5 classic
-  overlays `ring`, `charge`, `chain`, `catch`, `lean` extracted into zero-cycle
-  `src/ui/battle-checks-modes.ts` (`< 240` lines, `createClassicBattleChecks` &
-  `isClassicCheckView` re-exported identically from `src/ui/battle-checks.ts`,
-  bringing `battle-checks.ts` from `518 -> < 340` lines, Milestone 360 / Track
-  E19CH), while the secondary battle DOM overlays (`createCommandMenu`,
-  `createFeelingBubble`, `createWindUpBubbles`, and
-  `battleCommandPreview`) live in `src/ui/battle-overlays.ts` (re-exported
-  identically through `src/ui/battle.ts`, Milestone 134), with the self-contained
-  Reward Sticker Card & Cozy Battle Status Pills (`RewardStickerView`,
-  `BattleStatusPillView`, `statusIconMarkup`, `createRewardSticker`,
-  `createStatusPills`) extracted into `src/ui/battle-status-reward.ts` and
-  re-exported identically through `src/ui/battle-overlays.ts` (Milestone 259 /
-  Track E19AF).
+  (`src/render/battle-stage-render.ts`, Milestone 155). The
+  Reward Sticker Card lives in `src/ui/reward-sticker.ts`.
 - Lazy DOM atlas metadata caching, single-decode image warming, frame crop
-  resolvers (`stickerArt`, `prizeArt`, `speakerPortrait`, `fishArt`, `toyArt`),
+  resolvers (`stickerArt`, `prizeArt`, `speakerPortrait`, `fishArt`),
   and per-area close-up overlays (`ensureClawOverlay`, `ensureSkeeOverlay`,
   `ensureMoleOverlay`, `ensureCometOverlay`, `ensureArcadeOverlay`,
   `ensureCookOverlay`, `ensureFishOverlay`, `warmAreaOverlays`,
-  `warmAreaMedia`, `warmJournalAssets`, `warmBattlePortraits`) live in
+  `warmAreaMedia`, `warmJournalAssets`) live in
   `src/shell/assets.ts` (`< 430` lines), with lazy DOM atlas metadata caching,
-  single-decode image warming, portrait/critter/prize/fish/badge/toy frame crop
+  single-decode image warming, portrait/critter/prize/fish/badge frame crop
   resolvers, and boot meta preloads (`createAtlasPortraitStore`,
   `encoreBossAtlases`, `AtlasPortraitStore`, `AtlasPortraitStoreOptions`)
   extracted into zero-cycle `src/shell/assets-portraits.ts` (`< 230` lines,
   re-exported identically through `src/shell/assets.ts`, Milestone 334 / Track
   E19BS), and with pure touch-sink adapters and atlas-path planning
   helpers (`MOLE_ATLAS`, `FOOD_ATLAS`, `FISH_ATLAS`, `TACO_ATLAS`,
-  `COMET_ATLAS`, `FAE_ATLAS`, `BATTLE_CHECKS_V2_ATLAS`, `MoleHoleTouch`,
-  `BattleCheckTouchSink`, `BattleCheckBindTarget`, `bindBattleCheckTouch`,
+  `COMET_ATLAS`, `FAE_ATLAS`, `MoleHoleTouch`, `createConfirmHoldHandler`,
   `createTacoToppingHandler`, `createMoleHoleHandler`, `areaMediaAtlases`,
-  `ownedJournalAtlases`, `battlePortraitAtlases`) extracted into Pixi-free
+  `ownedJournalAtlases`) extracted into Pixi-free
   `src/shell/asset-touch.ts` and re-exported identically through
   `src/shell/assets.ts` (Milestone 222 / Track E19M), while the pure shell UI view-model projectors
-  (`battleCheckOverlay`, `buildCommandMenuView`, `buildHudHintsView`, `playgroundActivePrompt`,
+  (`buildHudHintsView`, `playgroundActivePrompt`,
   `buildRewardStickerView`) live in Pixi-free `src/shell/view-models.ts` (`< 360` lines), the
-  self-contained Dialogue & Battle HUD view-model projectors (`DialogueViewParams`,
-  `buildDialogueView`, `localizeBattleActorPrompt`, `BattleHudViewParams`, `buildBattleHudView`,
+  Dialogue view-model projectors (`DialogueViewParams`, `buildDialogueView`,
   `resolveDialogueSpeakerSide`, `levelUpNoticeMember`, `extractInkCurrentTags`,
-  `extractInkExpression`) live in Pixi-free `src/shell/battle-view-model.ts` (Milestone 293 / Track
-  E19AT, Milestone 307 active-actor battle command prompt localization swapping leading
-  `"What should Fae"` / `"How can Fae"` prompts to the active companion's name on `"command"` turns
-  while keeping Fae turns byte-identical, `< 270` lines, re-exported identically through
-  `src/shell/view-models.ts` and `src/shell/assets.ts`), and
+  `extractInkExpression`) live in Pixi-free `src/shell/dialogue-view-model.ts` (re-exported
+  identically through `src/shell/view-models.ts` and `src/shell/assets.ts`), and
   the self-contained Journal & Credits view-model builders (`StickerPrizeArt`, `JournalArt`,
   `AtlasFrameResolver`, `cropCreditFrame`, `JournalViewParams`, `buildJournalView`,
   `buildCreditsView`) live in Pixi-free `src/shell/journal-view-model.ts` (Milestone 250 / Track
@@ -1270,19 +1242,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   pure zero-DOM overlay-gate types and classifiers (`QA_HOLD_MS`,
   `OverlayGateState`, `OverlayGateContext`, `ShortcutKeyTarget`,
   `ShortcutKeyEvent`, `PhotoKeyAction`, `photoKeyAction`, `canPhotoMode`,
-  `canPhotoFromJournal`, `canBattlePeek` (which also guards
-  `state.battle.allyTarget === undefined` so Battle Field Guide Peek closes and
-  cannot toggle over the Ally Target Tray, Milestone 300 / Track E19AX),
-  `canBattleDigitPick` (returns `true` only during `state.battle.phase === "command"`
-  with no battle talk dialogue, title, QA overlay, journal, photo mode, shrine,
-  decor picker, discovery toast, or Battle Field Guide Peek open, gating
-  unmodified `Digit1`–`Digit6` instant picking across all 4 battle menus via
-  `pickBattleMenuByIndex` in Milestone 348 / Track E19CA),
-  `canDialogueDigitPick` (returns `true` only when `state.dialogue !== null` or
-  `state.battle?.phase === "talk"` with all modal blockers closed, gating
-  unmodified `Digit1`–`Digit6` instant dialogue & Battle Talk choice picking via
-  `pickDialogueChoiceByIndex` -> `dialogueBox.pickChoiceByIndex` in Milestone 373
-  / Track E19CQ),
+  `canPhotoFromJournal`,
+  `canDialogueDigitPick` (returns `true` only when `state.dialogue !== null`
+  with all modal blockers closed, gating unmodified `Digit1`–`Digit6` instant
+  dialogue choice picking via `pickDialogueChoiceByIndex` ->
+  `dialogueBox.pickChoiceByIndex` in Milestone 373 / Track E19CQ),
   `canOverworldSteer`,
   `isJournalShortcutActive`, `isOverworldFree`, `isBannerEligible`,
   `matchesClosest`) live in modular `src/shell/overlay-gates.ts` and are
@@ -1462,8 +1426,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   (standard button 8, read via pure `gamepadSelectPressed` and
   `gamepadPhotoButtons` in `src/platform/gamepad.ts` without altering
   `ActionFrame`, Milestones 115 & 117)
-  toggles the Battle Field Guide Peek card during battle `command` phase or
-  Photo Mode in the free overworld; while Photo Mode is active, gamepad A
+  toggles Photo Mode in the free overworld; while Photo Mode is active, gamepad A
   (button 0) snaps a framed Postcard (swallowing overworld confirm), `X`
   (button 2, via `gamepadPhotoButtons().grid` and
   `consumePhotoAction() === "grid"`, clearing taps, Milestone 249 / Track
@@ -1473,12 +1436,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   Track E19AI) cycles the 4 Storybook Postcard Stationery Frames forward (`+1`), `LB`/`RB`
   (buttons 4/5) step outdoor Cozy Weather skies backward/forward via
   `stepPhotoWeatherMode` without stepping Journal tabs (Milestone 220), and B
-  (button 1) exits Photo Mode; while Battle Peek is open, gamepad B dismisses
-  only the peek card (swallowing `cancel`). `gamepadHasActivity` detects active
+  (button 1) exits Photo Mode. `gamepadHasActivity` detects active
   standard-pad stick movement (`> 0.25`, left or right stick Y) or button
-  presses (`0..15`) so the HUD Key Hints ribbon (including `P`/`View` Photo and
-  `I`/`View` Field Guide), Journal `OPTIONS` Controls card, battle action
-  badges, and Boop-a-Mole's middle hole cap (`Z`/`A`) adapt dynamically between
+  presses (`0..15`) so the HUD Key Hints ribbon (including `P`/`View` Photo),
+  Journal `OPTIONS` Controls card, and Boop-a-Mole's middle hole cap (`Z`/`A`) adapt dynamically between
   keyboard and gamepad glyphs. While the Journal
   is open without an overlay, `gamepadRightStickY` (`axes[3]`),
   `gamepadNavDirection` (D-Pad `12..15` or left stick past `0.55`), and
@@ -2044,8 +2005,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   haptic, Milestone 180), Field Note / Field Treasures cards fire
   `onOverlayChange`
   only on real user open/dismiss flips (`"card-open"` / `"card-close"` +
-  `"light"` haptic on open), Battle Field Guide Peek plays `"card-open"` /
-  `"card-close"` during active battle only, Photo Mode plays `"toggle-on"` /
+  `"light"` haptic on open), Photo Mode plays `"toggle-on"` /
   `"toggle-off"` during live overworld transitions (silent on harness reset or
   backup import), and Journal `OPTIONS` toggles (`Sound Effects` when unmuting,
   `Music`, `Ambience`, `Gentle Timing`, `Key Hints`, `Text Speed`, and `Reduced
@@ -5591,7 +5551,7 @@ trunks keep its two exits.
     `title` cleanly whenever choices appear or on `hide()`, Landmark Milestone
     640), and shows a full-screen transparent
     `.dialogue-advance-tap` (`z-index: 8`, above the canvas and below
-    `.battle-check-tap`, `.touch-controls`, HUD, dialogue, choices, prompts,
+    `.touch-controls`, HUD, dialogue, choices, prompts,
     and modals, hidden under modal overlays and `[hidden]`); clicking or tapping
     `.sticker-dialogue` (ignoring clicks inside `.sticker-choice` /
     `.sticker-choices`) or any open non-action-target area on screen emits a
@@ -6255,7 +6215,8 @@ trunks keep its two exits.
 ## 8. Calm-down battles (v0)
 - The 3D game takes its fights in turns in an arena (`src/scene/combat.js`,
   `src/view3d/arena-*.ts`, Milestones 673, 686 and 688). The turn rules after this list
-  describe the core and its own battle panel, which the 3D game hides. In the arena:
+  describe the core. Where they describe its battle panel (removed in Milestone 717),
+  read them as history. In the arena:
   - A round is Fae's pick, one friend's help, then one volley. Nothing moves while she
     picks. Up and down move along the list, confirm takes a row, right opens a second
     list, left or cancel shuts it, a tap does the same, and J sings. She walks and jumps
@@ -6373,13 +6334,7 @@ trunks keep its two exits.
   Talk mode). Each turn's menu shows only the active member's signature move
   (`Soothe` for Fae, or `Cast`/`Juggle`/`Play` for a party member), `Recover`
   (`+N · 2 MP`, switching to zero-MP `Breathe` `+1 MP · +2 EN` when the active
-  actor's MP `< 2`), `Snack`, and `Run` (when `critter.canRun`). The top-left
-  battle meter (`.battle-energy`, `src/ui/battle-meters.ts`) displays the active
-  actor's name and level (`FAE Lv N`, `SUE Lv N`, etc.) over Health leaves,
-  Energy (`EN`) bolts (`data-energy`), and Magic (`MP`) stars (`data-magic`),
-  while each desktop `.battle-portrait` medallion shows ultra-compact per-member
-  `HP`/`EN`/`MP` badges (`data-life`, `data-energy`, `data-magic`,
-  `data-resting`) and gently dims with a `Resting` badge at `0` HP.
+  actor's MP `< 2`), `Snack`, and `Run` (when `critter.canRun`).
 - Content: `content/critters/*.json` (validated by the loader) supplies every
   battle number and line: the touch radius, calm and energy maxima, the
   `coins` it pays when calmed (8 for ordinary critters, 25 for the gull and
@@ -6577,92 +6532,21 @@ trunks keep its two exits.
   confirm or `respawnAtSafeSpot`), resting at any overworld `REST_SPOTS` spot
   (`rest-heal` event), or hitting `# heal: full` in Ink restores full vitals for
   the whole party via `restoreFullVitals`.
-- Specialty Treats, Battle Treat Tray & Ally Target Picker (`content/treats.json`,
-  `src/ui/battle-command-menu.ts`): when Fae carries zero specialty treats,
-  choosing `Snack` opens the Ally Target Picker if `roster.length > 1` (or uses
-  a plain snack immediately when solo). When Fae carries one or more specialty
-  treats (`totalTreatCount > 0`), choosing `Snack` opens the die-cut Battle
-  Treat Tray (`battle.treatMenu`, `battleView.treatTray`, `.battle-treat-tray`)
-  inside the command menu slot, listing Plain Snack (if `snacks > 0`), each
-  carried specialty treat in catalogue order (marking `revives: true` treats
-  with `"Revives"` in detail/count and emerald `.is-revive` left stripe + pill
-  and favourite treats with blush-gold `.is-favourite` left stripe alongside the
-  preserved `"Fav!"` badge), and `Back`. In Milestone 484
-  (`src/ui/battle-treat-polish.{ts,css}`, routed into `ui-overlays`),
-  `.battle-treat-title` mounts the acting friend's smiling circular watercolor
-  medallion (`fae`, `maddie`, `sue`, `jordan`, `aria-hidden="true"`, `22 px`
-  desktop / `18 px` phone) beside `<ACTOR>'S TREATS` (or `TREATS`), and a live
-  Selected-Treat Detail Footer (`.battle-treat-detail`, `role="status"`,
-  `aria-live="polite"`, `aria-atomic="true"`, driven by pure
-  `describeSelectedTreat`) surfaces crisp status tags (`☕ Revives Fallen Friend`
-  in emerald, `♥ Critter Favorite!` in blush-gold, or combined
-  `☕ Revives · ♥ Favorite!`) plus the projected `item.description`, hiding
-  cleanly on `"back"` while preserving desktop hover guards, `#6b9e56`
-  `:focus-visible`, dual Reduced Motion, and `874×402` phone clearance. In
-  **Milestone 586** (175th consecutive craft milestone), `.battle-treat-title`
-  spans `left: 10px; right: 10px` (`display: flex`) to mount a right-aligned
-  zero-churn live stock pill (`.battle-treat-stock-pill`, `role="status"`,
-  driven by pure `summarizeTreatTrayStock`, displaying `🍪 N Treat` /
-  `🍪 N Treats`, warm peach-cream `#fff3e4` / `#c98852` turning mint-emerald
-  `.has-revive` when revive tea is carried, with matching `aria-label` &
-  `title` and `@media (forced-colors: active)` parity). Picking a snack or treat with
+- Specialty Treats, Treat Tray & Ally Target Picker (`content/treats.json`,
+  `src/core/battle.ts`): when Fae carries zero specialty treats, choosing
+  `Snack` opens the Ally Target Picker if `roster.length > 1` (or uses a plain
+  snack immediately when solo). When Fae carries one or more specialty treats
+  (`totalTreatCount > 0`), choosing `Snack` opens the Treat Tray
+  (`battle.treatMenu`), listing Plain Snack (if `snacks > 0`), each carried
+  specialty treat in catalogue order, and `Back`. Picking a snack or treat with
   `roster.length > 1` (or picking `Recover` with MP `>= 2` and
-  `roster.length > 1`) opens the Ally Target Picker (`battle.allyTarget`,
-  `battleView.allyTargetTray`, `.battle-ally-target-tray` with
-  `data-ally-target-tray="open"` and `data-ally-target="<id>"` options,
-  defaulting cursor to the first resting member when `allowRevive` is true or
-  to the standing member with the lowest HP ratio otherwise, and `>= 44 px`
-  touch targets under `data-touch="on"`), listing each battle member (with
-  `HP X/Y` for standing allies, disabled `Resting · Needs Wake-Up Tea` when
-  `!allowRevive`, or enabled `Resting · Revives (+HP, +EN, +MP)` when
-  `allowRevive`), `All Party` (disabled when Recover MP `< 3`), and `Back`. Each
-  individual ally row mounts a cached health-reactive `26 px` (`22 px` on compact
-  phone `max-height: 500px`) hand-painted watercolor bust medallion
-  (`.battle-ally-avatar` / `.battle-ally-portrait` via `createPortraitMedallion`
-  and `allyTargetPortraitExpression`: `"worried"` when resting, `"happy"` when
-  disabled/full, `"neutral"` when healable), `All Party` mounts an overlapping
-  2-friend `20 px` medallion stack (`.battle-ally-portrait-stack`), `Back` keeps
-  its avatar slot hidden, `.battle-ally-target-title` announces changes politely
-  (`aria-live="polite"`, `aria-atomic="true"`), every row carries a non-redundant
-  VoiceOver `aria-label` (`formatAllyTargetLabel`), and `src/ui/battle-ally-polish.css`
-  adds desktop hover lift, `:focus-visible` ring, Safari touch-callout hygiene,
-  and full Reduced Motion parity (Milestone 299). Completing 3-of-3 battle
-  sub-tray visual cohesion (`Skills`, `Treats`, and `Choose Party Target`),
-  Milestone 486 adds zero-cycle `src/ui/battle-ally-polish.ts` (routed cleanly
-  into `ui-overlays`) and extends `src/ui/battle-ally-polish.css`:
-  `.battle-ally-target-title` mounts the acting friend's smiling circular
-  watercolor medallion (`fae`, `maddie`, `sue`, `jordan`, `aria-hidden="true"`,
-  `22 px` desktop / `18 px` phone via `createPortraitMedallion` + lazy
-  `preloadPortraitMedallions()`) beside `<ACTOR> · PICK ALLY` (or `TARGET`),
-  updates `allyTray` `aria-label` cleanly, highlights revivable resting allies
-  with subtle emerald `.is-revive-target`, and mounts a live polite atomic
-  `.battle-ally-detail` footer (`role="status"`, `aria-live="polite"`,
-  `aria-atomic="true"`, driven by pure `describeSelectedAllyTarget`) displaying
-  target readiness pills (`☕ Ready to Revive!` in emerald, `♥ Full Party` in
-  warm gold, `! Low HP` in blush-rose, `♥ Ready` in sage, hiding cleanly on
-  `"back"` / `undefined`) while keeping `874×402` phone clearance against
-  `.battle-calm` and `.sticker-dialogue`. In **Milestone 586**, completing
-  3-of-3 Battle Sub-Tray live header summary pills (`Skill Tray` `✦ N/M MP`,
-  `Treat Tray` `🍪 N Treats`, `Ally-Target Tray` `☕ N Resting` / `♥ N Hurt` /
-  `✓ All Full`), `.battle-ally-target-title` spans `left: 10px; right: 10px`
-  (`display: flex`) to mount a right-aligned zero-churn live party triage pill
-  (`.battle-ally-triage-pill`, `role="status"`, driven by pure
-  `summarizeAllyTriage`, `.is-revive` emerald / `.is-hurt` coral / `.is-full`
-  sage, matching `aria-label` & `title`), and every party member row in
-  `src/ui/battle-command-rows.ts` mounts a sleek `4 px` inline HP progressbar
-  (`.battle-ally-hp-bar` / `.battle-ally-hp-fill`, `role="progressbar"`,
-  `aria-valuemin="0"`, dynamic `aria-valuemax`/`aria-valuenow`/`aria-valuetext`/
-  `aria-label`, driven by pure `parseAllyHpProgress`, emerald healthy / coral
-  `.is-low` / muted `.is-resting`, hidden cleanly on `All Party` & `Back`, with
-  full dual Reduced Motion and `@media (forced-colors: active)` parity). `canBattlePeek`
-  (`src/shell/overlay-gates.ts`, Milestone 300 / Track E19AX) guards
-  `state.battle.allyTarget === undefined` so Battle Field Guide Peek closes and
-  cannot overlap the Ally Target Tray, while Milestone 300 also raises Peekaboo's
-  phone clearance floor (`track.y >= 158`) and syncs all post-PR `#52`
-  per-character HP/EN/MP Chromium and WebKit visual baselines. Up/down
-  skips disabled targets; Cancel (`X`/Escape) or `Back` returns to the Treat Tray
-  (when opened from a treat/snack with treats) or command menu without spending a
-  turn; confirm or click/tap picks. Once Fae owns a critter's sticker in her
+  `roster.length > 1`) opens the Ally Target Picker (`battle.allyTarget`),
+  defaulting the cursor to the first resting member when `allowRevive` is true
+  or to the standing member with the lowest HP ratio otherwise. A resting ally
+  can be picked only when `allowRevive`; `All Party` is disabled when Recover
+  MP `< 3`. Up/down skips disabled targets; Cancel (`X`/Escape) or `Back`
+  returns to the Treat Tray (when opened from a treat/snack with treats) or the
+  command list without spending a turn; confirm picks. Once Fae owns a critter's sticker in her
   album, any carried treat listing that critter's species displays a coral-cream
   heart `Fav!` badge (inline SVG). Using a specialty treat decrements its count
   (dropping the key at zero and omitting `state.treats` when empty), restores
@@ -6711,24 +6595,6 @@ trunks keep its two exits.
     - Clamps: attack Great in `[0.02, 0.85]`, burst dodge (`great`) in
       `[0.05, 0.85]`, and Miss in `[0, min(0.5, 1 - great)]`, with Good taking
       the remainder `max(0, 1 - great - miss)`.
-  - **Paper-Mario die-cut grade & Charm-Pin trigger popups (`src/ui/battle-popups.ts` `classifyBattlePopup`)**:
-    entering `phase: "result"` spawns `GREAT! ★` (`kind: "big"`, over the
-    critter, when `lastGrade === "great"` and `deltaCalm > 0`) or `MISS!`
-    (`kind: "normal"`, over the critter, when `lastGrade === "miss"`), plus
-    `TREAT SAVED! ★` (`kind: "steady"`, over Fae, when `/Treat Saver/i` matches
-    `next.message`, Milestone 434); entering `phase: "burstResult"` spawns
-    `DODGED! ★` (`kind: "assist"`, over Fae, when `lastGrade === "great"`) plus
-    `COUNTER BELL! ♪` (`kind: "fav"`, over the critter, when
-    `lastGrade === "great"` and `/Counter Bell/i` matches `next.message`,
-    Milestone 434), or `BIG HIT!` (`kind: "pop"`, over Fae, when
-    `lastGrade === "miss"`), plus `BUBBLE BLOCK! ○` (`kind: "assist"`, over Fae,
-    when `"bubbled"` is consumed on `burstResult` entry, Milestone 434);
-    tracking `restingCount` on `BattlePopupSnapshot` (projected from
-    `battle.partyVitals.filter((m) => m.resting).length` in
-    `src/shell/battle-view-model.ts`, Milestone 481) spawns `REVIVED! ★`
-    (`kind: "fav"`, over Fae) whenever `restingCount` drops and `TUCKERED OUT!`
-    (`kind: "pop"`, over Fae) whenever `restingCount` rises, with zero spurious
-    popups when unchanged or on battle open.
 - Legacy interactive check primitives (`src/core/checks.ts`, Milestone 40; pure
   zero-cycle view projection, hint, and input/draw helper module
   `src/core/checks-view.ts` extracted in Milestone 318 / Track E19BJ to slim
@@ -7055,8 +6921,7 @@ trunks keep its two exits.
   non-empty `lines.windUp` and `lines.snag`):
   - Once per battle (`battle.lassoUsed`), in the `command` phase (after reveal)
     outside Talk mode (`!talkMode`, `battle.talk === null`) when `has_lasso` is
-    true, a fresh `lasso` press (R, gamepad LB/L1, or clicking/tapping
-    `.battle-lasso-btn`) twirls the lasso without consuming Fae's turn and
+    true, a fresh `lasso` press (R or gamepad LB/L1) twirls the lasso without consuming Fae's turn and
     emits `lasso-twirl`.
   - If an active mini-boss wind-up has any unpopped bubble, the lasso pops the
     first unpopped bubble, adds `lassoAssist.calm` (15, clamped to
@@ -7154,84 +7019,10 @@ trunks keep its two exits.
   displacement and `walkCycleUnits` (126), idle follows her facing, and right
   mirrors left. She never sits. `renderInfo().party` reports each member's id,
   animation, and frame, and the depth labels include `sue` when present.
-- Battle scene (render only), from one pure CSS-px layout
-  (`src/render/battle-layout.ts`) at the overworld scale: the frog's figure is
-  `battleHeight` units tall with its body centre at (0.5 W, 0.42 H); Fae, seen
-  from behind, stands with her baseline at (0.22 W, 0.57 H). The party shares
-  her baseline (`layout.party`, one point per member): member 0 is 42 units
-  toward the critter (where Maddie sits), and member i>0 stands i x 64 units
-  on Fae's far side, away from the critter. A member that `sits` shows its
-  `idle_down` frame; anyone else is seen from behind (`idle_up`). Members are
-  drawn from their own atlas at the overworld scale. This clears the HUD,
-  command menu, message box, and touch buttons on phones and desktops. The aura turns about its own centroid on the
-  frog's body. Checks are drawn from the same layout (`battleCheckGeometry`,
-  with Wind-Gust Lean clamping `track.y = Math.max(130, fae.baseline - 1.45 *
-  fae.height)` in Milestone 256 / Track E19AE so `.battle-lean-puff` dots clear
-  the expanded `ENERGY + MP` meter cleanly on `874×402` phones and Peekaboo
-  clamping `track.y = Math.max(158, fae.baseline - 1.52 * fae.height)` in
-  Milestone 300 / Track E19AX so `.battle-peekaboo-badge` clears the 3-row
-  `HP + EN + MP` meter cleanly on `874×402` phones while leaving desktop
-  unchanged):
-  a ring is centred on the critter's (in a burst, Fae's) body centre with a
-  radius of 0.55 times the figure height. A charge meter (1.1 x Fae's height
-  tall, max(22 px, 0.18 x her height) wide) stands on the acting friend's
-  baseline on the side away from the critter, its right edge 0.3 x Fae's
-  height left of them. A friend's chain drops its beats from 1.6 x Fae's
-  height above their feet into a dashed target 0.6 x her height above them
-  (radius 0.16 x her height); a burst's chain flies from the critter's body
-  centre to a dashed target on Fae's (radius 0.3 x her height). Soothe's
-  checks stand at Fae. A catch's three lanes are 1.05, 0.55, and 0.1 x Fae's
-  height above her feet, its catch 0.7 x her height in front of her (radius
-  0.2 x her height); toys set out from 0.35 x the critter's height in front
-  of the critter and are drawn at the critter's own scale (most were cut from
-  its art) times its kind's `toyScale`: the lifeguard's beach balls, cut from
-  the bay's painting, are drawn at 0.5, about 50 battle units across.
-  A lean's track (1.6 x Fae's height wide, max(12 px,
-  0.12 x her height) tall) is centred over her, 1.45 x her height above her
-  feet: just over her bun, which stands about 1.3 x her height, and under the
-  HUD. Its swooshes are max(56 px, 0.6 x her height) long, in four rows 1.05,
-  0.8, 0.55, and 0.3 x her height above her feet, each setting out centred 1
-  x her height in front of her and drifting its own length toward her. A
-  hint hangs just under the feet line (0.18 x Fae's height below it) under
-  its check, kept 130 px from the screen's sides; a catch's hangs midway
-  between the catch and the critter, and a lean's midway between Fae and the
-  critter, clear of the touch arrows on a notched phone.
-- Backdrop: the area painting itself, scaled so its painted interior (8% in
-  from each side, past the watercolour's paper margins) covers the canvas plus
-  a 32 px margin, centred on the critter where it stands (`battleFoe`) and
-  clamped, softly blurred, with a light cream wash. In battle, a soft centred
-  warm-cream spotlight (`screen`, keeping the four corners untouched) and
-  multiply contact shadows sit behind Fae, her fighting party, and the critter
-  (scaling with wind-up swell); during the `intro` phase, the backdrop zoom,
-  layer fade, and opposing slide-in ease smoothly to their marks. The overworld
-  characters hide during the battle.
 - Shell: `data-battle="open"` is on the root while a battle runs. Battle
-  messages use the dialogue box with no speaker and hide when empty. While
-  `battle.talk` is non-null, that same box is a dialogue with its speaker,
-  typed line, advance arrow when the line has no choices, and the shared choice
-  stickers once the line is revealed. The command menu is hidden while a Talk
-  line is open, and the HUD while a question's answers are on screen
-  (`talkChoicesShown`): on a phone the band above the dialogue box is too short
-  for the answers and the meters, and the calm meter only moves once an answer
-  is picked. Talk choices use the same keyboard, gamepad, and touch
-  selection as ordinary dialogue. Dev builds log
+  messages use the dialogue box with no speaker and hide when empty. Dev builds
+  log `[cloverhollow] battle {phase, message}`, and
   `[cloverhollow] battle-talk {speaker, choices}` when those values change.
-  Dev
-  builds log `[cloverhollow] battle {phase, message}` and the command buttons'
-  rects. `renderInfo().battle` reports, in CSS px, the layout, the drawn
-  backdrop rect, the check (`{ kind, side, x, y, hintAt }` plus a ring's
-  `radius`, a meter's `width` and `height`, a chain's `from`, `to`, and
-  `radius`, a catch's `lanes`, `fromX`, `catcherX`, `radius`, and
-  `toyScale`, or a lean's `track` (`{ x, y, width, height }`, its centre and
-  size) and `wind` (`{ x, rows, length }`); `x, y` is a ring's centre, a
-  meter's top-left, a chain's target, the catch where it is, or a lean's
-  star where it is), the battle's critter (`{ id, frame }`),
-  `foeFlips` (horizontal mirror flags per visible battle foe),
-  the aura alpha, and whether the
-  overworld is visible; `renderInfo().critters` lists each overworld critter
-  as `{ id, kind, frame, x, y }`, `id` its key (section 6.1).
-  `renderInfo().battle.talk` is null outside Talk, otherwise
-  `{ speaker, text, revealed, choices, selected }`.
 - **Dream Memory Shrine / Boss Encore** (Elevation Track E18A, Milestone 191,
   Owner §13 Unlock; `src/core/encore.ts` alongside pure zero-cycle
   `src/core/encore-view.ts` extracted in Milestone 320 / Track E19BK for Encore
@@ -7286,16 +7077,12 @@ trunks keep its two exits.
     `src/ui/encore-shrine.ts`, Milestone 202 / Track E19C: touch tap copy,
     gamepad `D-Pad`/`L/R`/`A`/`B` copy, and keyboard `Arrows/WASD` copy),
     `aria-live="polite"` / `aria-atomic="true"` on `.encore-reward-preview`
-    (Milestone 225 / Track E19O) and `.encore-battle-banner` (Milestone 298 /
-    Track E19AW) so toggling Star Challenges and entering Encore rematches
-    announce updated payouts and banners cleanly to screen readers, universal
+    (Milestone 225 / Track E19O) so toggling Star Challenges announces updated
+    payouts cleanly to screen readers, universal
     `Escape`/`KeyX`/`KeyB` dismissal plus `[`/`]` (`BracketLeft`/`BracketRight`)
     Challenge Modifier cycling via `cycleModifier(-1 | 1)` mirroring Gamepad
     `LB`/`RB` (Milestone 298 / Track E19AW),
-    on-demand boss atlas loading (`GameView.ensureCritterAtlas`), and a floating
-    `.encore-battle-banner` during active Encore rematches (suppressed cleanly
-    via `:root:has(.battle-peek-card:not([hidden]))` whenever Battle Field Guide
-    Peek is open, Milestone 281 / Track E19AN). **Watercolor Boss
+    on-demand boss atlas loading (`GameView.ensureCritterAtlas`). **Watercolor Boss
     Medallions (Milestone 277):** `createEncoreShrine` preloads both watercolor
     portrait atlases (`preloadPortraitMedallions()`) on open and renders each of
     the 9 roster cards with a balanced left-hand `40 px` (`30 px` on phone)
@@ -7392,8 +7179,7 @@ trunks keep its two exits.
     `encoreVictoryEyebrow` in zero-cycle `src/ui/encore-victory.{ts,css}`,
     routed cleanly into `ui-overlays`, mounted and tap-to-confirm wired in
     `src/shell/chrome-mount.ts`): centered above `.sticker-dialogue` (`top: 40%`
-    desktop / `top: 34%` compact phone, suppressing the redundant
-    `.encore-battle-banner` while shown), displaying the star-tier eyebrow pill
+    desktop / `top: 34%` compact phone), displaying the star-tier eyebrow pill
     (`✦ PRACTICE ENCORE CLEAR!` / `★ ENCORE VICTORY!` / `★★ DREAM ENCORE CLEAR!`
     / `★★★ GRAND ENCORE MASTER!`), radiant golden `🏆 NEW TROPHY!` badge when
     `wonTrophy === true`, smiling Party circular watercolor medallion stack
@@ -7543,101 +7329,45 @@ trunks keep its two exits.
     level-up dialogue line (`levelUpLine` in `src/core/levels.ts`,
     `collectLevelUpNotices` in `src/shell/feedback.ts`).
 
-### 8.1 Battle UI layout
-- Battle UI is the sticker DOM layer (`src/ui/battle.ts`): a HUD, a command
-  menu, a check overlay (a ring, a charge meter, a beat chain, a catch, or a
-  lean) with its
-  grade sticker and hint, and a reward card (`.battle-reward`, which exposes
-  `role="status"` and `aria-live="polite"` in Milestone 138 and
-  `onConfirm` in Milestone 126 with `cursor: pointer; pointer-events: auto` so
-  clicking or tapping the reward sticker or arcade prize card emits a `confirm`
-  tap). For confirm-driven checks (`ring`, `charge`, `chain`, `peekaboo`,
-  classified by `isConfirmCheckKind` in `src/ui/pointer-hold.ts`, Milestone
-  127) and directional checks (`catch`, `lean`, classified by
-  `isDirectionalCheckKind`, Milestone 128), `createBattleCheck` pre-mounts a
-  transparent full-stage `.battle-check-tap` (`z-index: 9`, below
-  `.touch-controls` at `10`, `.battle-hud`, and `.battle-echo`, hidden whenever
-  inactive or graded). Confirm checks bind via `bindPointerHold` and wire
-  through `onConfirmHold` to `confirm` press and hold; directional checks bind
-  via `bindPointerMoveHold` (`resolveCatchDirection` across the three lane
-  heights, `resolveLeanDirection` around `track.x`) and wire through
-  `onDirectionHold` to `TouchInput.setPointerArrow` (kept separate from touch
-  arrow stickers so `.touch-reach` and `.touch-lean` stay unobstructed while
-  direct taps/drags reach the stage; with `:root[data-battle="open"]
-  .touch-controls` at `pointer-events: none` and `.touch-button` keeping
-  `pointer-events: auto`). Combined with `trace` (direct pointer drawing) and
-  `echo` (clickable chime stickers), all 8 battle timing checks support direct
-  mouse and touch pointer play. The game passes a full view to
-  each `render` every frame; identical views change no DOM nodes. Battle
-  messages use the dialogue box with no speaker.
-- One stacking scale (`--z-*` in sticker.css), bottom to top: HUD, dialogue,
-  commands, choices, prompt, check and grade, reward.
-- HUD: ENERGY (showing Fae's own level from `levelForXp`; `.battle-energy-row`
-  exposes `role="meter"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
-  and `aria-label="Life <current> of <max>"` — appending
-  `", low life — use Recover or Snack"` when `isLowBattleLife(life.current, life.max)`
-  is true, `energyMax > 0 && energy > 0 && energy <= 1` — while `.battle-energy`
-  preserves `aria-label="Energy <current> of <max>"` and sets
-  `data-low-life="on"|"off"` for a matching warm coral-rose `#e87d7d` outline
-  glow, `#fdf0ea` card tint, and slow remaining-leaf pulse
-  `@keyframes battle-low-life-pulse` suppressed cleanly under both
-  `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`,
-  Milestones 254 / Track E19AD & 259 / Track E19AF; one
-  leaf per point up to 10, compact for 6..10, and capped at 10 proportionally
-  filled leaves plus a `current/max` count above 10; spent leaves outlined;
-  directly below the leaf row sits a slim `.battle-magic-row` with
-  `role="meter"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
-  `data-magic="current/max"`, and `aria-label="Magic <current> of <max>"`
-  showing `MP` and 4-point pastel sky-lavender stars `#7fa4f5` / empty
-  `#e6dcc6` with the same `<= 10` / compact / capped count scaling) at the top
-  left and
-  the critter's fizz/calm countdown meter (its level and name in capitals,
-  a track starting full at `100%` and counting down to `0%` via
-  `battleMeterRemaining(calm) = 1 - clamp01(calm)` as Fae calms the critter,
-  exposing `<name> fizz` and remaining percentage on `.battle-calm-track`,
-  a cozy heart emblem beside the track that warms to soft coral-pink in the
-  final 25% of remaining fizz / `calm >= 0.75`, and subtle 25% / 50% / 75%
-  vertical milestone tick marks inside `.battle-calm-track`) at
-  the top right, left of the menu button, inside the safe area. Directly under
-  ENERGY sits `.battle-actions-left` (a compact wrapping horizontal row on
-  phones and desktops, clear of ENERGY, thought clouds, wind-ups, commands,
-  dialogue, and touch controls): `.battle-sparkle-pill` (W3C ARIA 1.2
-  `role="progressbar"` with `aria-valuemin="0"`, dynamic `aria-valuemax`,
-  `aria-valuenow`, `aria-valuetext`, and `aria-label` over filled gold and
-  outlined stars while sparkle is 1..2), `.battle-together-btn` (sunny gold
-  44 px sticker button with a reduced-motion-guarded diagonal sheen sweep,
-  zero-cycle `src/ui/battle-together-polish.{ts,css}` overlapping smiling
-  circular watercolor medallion stack of the active non-resting party
-  `resolveTogetherPartyCast` between the star icon and `"Together!"` label,
-  radiant butter-gold `.is-synergy-ready` & 4-friend `.is-quad-harmony`
-  non-scaling glow aura, `data-together-cast`, live combo preview
-  `formatTogetherComboTooltip` `title`/`aria-label`, and `X` key badge hidden
-  on touch when sparkle is ready, Milestone 544), `.battle-flute-btn` (soft
-  mint 44 px sticker button naming Pond Pup, Acorn Squirrel, Ribbon Bunny, or
-  Flute Friends with descriptive `Harmony Flute Chime · Bonus Calm & Sparkle`
-  `aria-label`/`title` and `F` key badge hidden on touch while available),
-  `.battle-lasso-btn` (warm peach-cream `#fdecd8` 44 px sticker button with an
-  inline SVG coiled-lasso-with-star icon, `"Lasso"` or `"Pop Bubble!"` during
-  an unpopped wind-up, descriptive `Rainbow Lasso Snag · Bonus Calm & Tangled`
-  / `Pops Wind-Up & Bonus Calm` `aria-label`/`title`, and `R` key badge hidden
-  on touch while available),
-  `.battle-soften-pill` (`Softened` badge while Acorn Squirrel's burst soften
-  is active), `.battle-steady-pill` (`✦ Steady` cream badge while
-  `lassoSteady` is active), and `.battle-status-row.is-party` (party cozy status
-  pills `Bubbled` and `Giddy`, centered cleanly beside the action pills and
-  hidden when empty). Directly beneath the top-right `.battle-calm` meter sits
-  `.battle-status-row.is-critter` (critter cozy status pills `Sleepy`,
-  `Tangled`, and `Distracted`, right-aligned and hidden when empty, each a
-  pastel die-cut `.battle-status-pill` with a zero-`<text>` inline SVG emblem
-  from `statusIconMarkup` in `src/ui/battle-status-reward.ts` (re-exported via
-  `src/ui/battle-overlays.ts`), `>= 7:1` dark-ink
-  contrast, remaining turn count `<n>t`, tooltip `title`, and descriptive
-  `aria-label="<Label>, <n> turn(s): <description>"` for VoiceOver/screen-reader
-  parity, Milestones 247 / E6 & 254 / E19AD).
+### 8.1 Battle cards and core battle rules
+The core's turn-based battle screen is gone (Milestone 717): its HUD, command
+menu, trays, Field Guide Peek, popups, cut-ins and timing-check overlays. Fights
+are seen in the arena (section 8). Milestone notes that describe that screen are
+history. The rules below still run in `src/core`, and their rewards still pay.
+
+- Two cards remain on screen. The defeat card is described with `rest` above.
+  The reward card (`.battle-reward`, `src/ui/reward-sticker.{ts,css}`, also used
+  for claw prizes) is a centred die-cut card with the title, one atlas frame
+  cropped by CSS to 150 px wide, and the name. Stacked drop-shadows give the
+  image a white rim and an ink outline that follow the critter's silhouette.
+  Asset URLs are document-relative so they work on iOS. It exposes
+  `role="status"` and `aria-live="polite"`, and clicking or tapping it, or
+  Enter or Space while it has focus, sends `confirm`.
+- Battle messages use the dialogue box with no speaker. The 3D view hides it
+  while a fight is on, so it is read at the reward.
+- Reward messages include the coin and XP payout. Level-up notices queue in
+  order (one per confirm), name the member and new level with only positive
+  stat gains (`levelUpLine` omits `+0` deltas), and play the level-up cue.
+  `levelUpNoticeMember` in `src/shell/dialogue-view-model.ts` identifies the
+  leveling party member (`Fae`, `Maddie`, `Sue`, `Jordan`, or any named
+  `world.party` companion) so `buildDialogueView` attaches their beaming
+  `"happy"` portrait and speaker accent while keeping `speaker: null`. The
+  journal shows each member's XP bar and stats.
+- The shared full-screen transparent `.dialogue-advance-tap` allows tapping any
+  non-action-target area to reveal or advance text whenever dialogue is
+  advanceable (overworld, cutscenes, arcade results and level-up notices).
+- `data-battle="open"` on the root hides `.touch-stick`, `.touch-buttons`
+  (overworld tools) and `.touch-menu` (the overworld Journal button); the arena
+  brings the stick back for the critter's turn.
+- Marks (Milestone 51): over a chaos recurring critter that has Fae in its
+  sight, a small round sticker (28 px, cream rim, ink outline) hangs 6
+  units over its head: "?" in cream until it notices her, then "!" in
+  butter yellow, popping in, for `alertTicks`. Only while she walks free:
+  none in a battle, a talk, the arcade, the journal, or a door's fade. They
+  sit under every other sticker.
 - **Overworld Tool First-Strikes & Cozy Battle Statuses** (`src/core/encounter.ts`,
-  `src/core/statuses.ts`, `src/core/sim.ts`, `src/core/battle.ts`,
-  `src/ui/battle-overlays.ts`, `src/ui/battle-popups.ts`, Milestone 247 / Track
-  E6):
+  `src/core/statuses.ts`, `src/core/sim.ts`, `src/core/battle.ts`, Milestone 247
+  / Track E6):
   - When free in the overworld and no Track E5 spatial puzzle consumes the tool
     press, swinging the Rainbow Lasso (`R` / `LB`, `FIRST_STRIKE_RANGE.lasso = 190`),
     flashing the Blacklight Lantern ON (`L` / `X`, `FIRST_STRIKE_RANGE.lantern = 175`),
@@ -7645,7 +7375,7 @@ trunks keep its two exits.
     roaming chaos critter (`state.wild`, `mood === "chaos"`, `cooldownTicks === 0`)
     triggers a deterministic **Tool First-Strike** (`battle.firstStrike`),
     emitting the matching tool cue (`lasso-twirl`, `lantern-on`, `flute`) beside
-    `battle-start` and spawning a warm die-cut First-Strike pop-in callout:
+    `battle-start`:
     - *Lasso First-Strike*: opens with `+15` Calm (`+25` for old friends) and
       critter **Tangled** (`2` turns, or `3` turns with *Lasso Loop*).
     - *Lantern First-Strike*: opens with `+10` Calm, feelings immediately
@@ -7667,135 +7397,10 @@ trunks keep its two exits.
       wind-up bubbles for `2` turns.
     - `distracted` (critter): widens GREAT/GOOD timing windows by `+20%`
       (`DISTRACTED_WINDOW_BONUS = 0.2`) across all 11 battle check kinds via
-      pure `widenCheckSpec`. The action keycap badges on `.battle-together-btn`,
-  `.battle-lasso-btn`, and `.battle-flute-btn` (plus the `.battle-calm` field
-  guide tooltip) adapt dynamically between keyboard (`X`, `R`, `F`, `I`) and
-  gamepad (`B`, `LB`, `RB`, `View`) glyphs via `battleActionKeys(mode)` in
-  `src/ui/battle.ts` (Milestone 134, defaulting to `"keyboard"` so existing
-  baselines stay unchanged). Beside ENERGY on desktop viewports (`>= 960 px`,
-  hidden on compact phone screens `< 960 px`) sits `.battle-portraits`, a row
-  of compact RPG Party Status Cards (`src/ui/battle-meters.ts`,
-  `src/ui/battle-party-hud.css`, `src/ui/battle-portraits.ts`) for Fae and
-  each active fighting party member (excluding flute friends). Each
-  `.battle-portrait` card combines a 34 px circular die-cut watercolor bust
-  medallion (mapped through `evaluateBattlePortraits` and
-  `battleMoodToExpression(mood)` across all 6 moods and all 5 hand-painted
-  `PortraitExpression`s — `cozy -> neutral`, `eager -> determined`,
-  `cheering`/`radiant -> happy`, `flustered -> worried`, and
-  `startled -> surprised` — plus zero-text inline SVG corner badges including
-  the coral-magenta `"!"` pip `.battle-portrait-icon-startled` and `"surprised"`
-  ARIA label, Milestone 328), bold character
-  name (`.battle-portrait-name`), compact `EN` pill (`.battle-portrait-stat.is-en`),
-  and W3C ARIA 1.2 `HP` / `MP` progress bars (`.battle-party-bar.is-hp` and
-  `.battle-party-bar.is-mp` with `role="progressbar"`, `aria-valuemin="0"`,
-  live `aria-valuemax`/`aria-valuenow`/`aria-label`/`aria-valuetext`, numeric
-  `HP <cur>/<max>` and `MP <cur>/<max>` readouts inside
-  `.battle-portrait-vitals`, plus zero-churn `title` hover tooltips on each
-  `.battle-portrait` card synced to `cardView.ariaLabel`, Milestone 549). `evaluateBattlePortraits` reacts
-  independently to each character's own `view?.partyVitals` entry (falling back
-  to shared `energy <= 1` when `partyVitals` is omitted): resting (`0 HP`)
-  members stay `"flustered"` (`"worried"`) outside victory (`soothed`/`reward`),
-  standing members gasp `"startled"` (`"surprised"`) on Enemy Ambush intros
-  (`phase === "intro" && ambush === "enemy"`), beam `"radiant"` (`"happy"`) when
-  `Together!` is ready or active, cheer `"cheering"` (`"happy"`) on victory,
-  `GREAT!` attacks, Sneak-Up Surprise Hit intros (`ambush === "player"`), and
-  lucky burst dodges (`burstResult && lastGrade === "great"`), look `"flustered"`
-  (`"worried"`) individually when `life <= 1` or on non-dodged burst hits, and
-  show `"eager"` (`"determined"`) on their own active turn. Pure
-  `classifyBattleHealthState(life, lifeMax)` sets `data-health-state` to
-  `"ok"` (clover green), `"caution"` (`<= 50%`, warm amber), `"danger"`
-  (`life <= 1 || life / lifeMax <= 0.35`, coral-red outline glow, pulsing
-  `"LOW!"` badge `.battle-portrait-alert`), or `"resting"` (`life <= 0`, muted
-  card tint and `"Resting"` pill), with reduced-motion guards under both
-  `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`.
-  To give VoiceOver players parity with those visual trouble and resting cues
-  without altering any pixels, `createBattlePortraitStrip()` mounts a visually
-  hidden offscreen status region `.battle-party-alert-live` (`role="status"`,
-  `aria-live="polite"`, `aria-atomic="true"`, styled offscreen in
-  `src/ui/battle-party-hud.css`) driven by pure `battlePartyHealthAlert`
-  (`src/ui/battle-meter-icons.ts`, re-exported identically through
-  `src/ui/battle-meters.ts`, Milestones 330 / Track E19BQ & 346 / Track E19BZ): silent on initial
-  battle open, announcing `"<Name> is low on health!"` on transitions into
-  `"danger"`, `"<Name> is resting!"` on transitions into `"resting"`, and
-  `"<Name> is back up!"` when a resting member recovers, and clearing cleanly
-  when portraits hide.
-  On the Pixi battle stage, `partyFormationSlots(width, height, scale, total)`
-  in `src/render/battle-layout.ts` spreads the fighting team vertically across
-  the battlefield: solo Fae (`total === 1`) remains at `(0.27*w, 0.59*h)`,
-  `2..4` members stand in a single staggered vertical column filling the
-  vertical band clear of the top HUD and bottom dialogue box, and `5+` members
-  automatically split into two staggered vertical columns (front
-  `ceil(total/2)`, back `floor(total/2)`) with a half-step vertical offset.
-  `BattleViewController` depth-sorts Fae and party sprites by baseline `y`
-  inside `partyLayer` (`sortableChildren = true`), dims resting sprites to
-  `alpha = 0.65`, and renders compact storybook on-stage HP/MP mini plaques
-  right beneath each character's feet via `BattlePartyVitalsBars`
-  (`src/render/battle-vitals-bars.ts`, hidden during `rest` and `reward`). Like
-  the feelings cloud, `.battle-actions-left` steps aside
-  during active checks and burst results (`phase === "check"` or
-  `"burstResult"`) so check overlays such as Lean's balance track stay
-  completely clear on notched phones. The HUD hides during the reward.
-  The dialogue box hides its advance triangle (`▼`) during the command phase,
-  and during live command selection (outside Talk and the treat tray) displays
-  a high-contrast `.sticker-subtitle` preview line (`battleCommandPreview`)
-  describing the highlighted command, any active feeling match, clear low-MP
-  guidance (`Not enough Magic (<detail>) — use Breathe or a Snack!` whenever a
-  disabled non-snack command's `detail` mentions `MP`, Milestone 262 / Track
-  E19AG), or cooldown (`Catching a breath (<detail>).`).
-- Die-cut Paper-Mario battle popups (Milestone 107, extended Milestone 134,
-  `src/ui/battle-popups.ts` & `src/ui/battle.ts`): purely UI-driven by diffing
-  consecutive live battle HUD snapshots (zero `src/core` changes, zero popups on
-  battle open/close/switch or static gallery renders). Ephemeral `.battle-popup`
-  pills mount inside `.battle-popups` (`z-index: 28`, `pointer-events: none`,
-  `aria-live="polite"`, `aria-atomic="false"`, Milestone 138),
-  rising and fading over 850 ms (or a calm 450 ms fade under
-  `prefers-reduced-motion: reduce` and `data-reduced-motion="on"`), clearing
-  immediately on battle end/reset AND upon entering any terminal phase
-  (`isBattlePopupClearPhase(phase)`: `"soothed"`, `"reward"`, or `"rest"`,
-  Milestone 661) so stale earlier-turn combat pills (`DODGED! ★`, `+2 MP ★`,
-  `+3 ⚡`, `+17`, `+31 ★`, `BIG HIT!`, `TUCKERED OUT!`) never clutter cheering
-  victory poses, the Reward Sticker Card, or the Defeat cutscene/dialog: calm gains spawn over the critter (`+N`
-  mint-cream `#dff2cf`, `+N ★` butter-yellow `#ffe896` for `>= 28`, `+N ♥`
-  coral-pink `#ffd7e2` for `>= 45` or favourite-treat text), RNG grade badges
-  spawn on phase transitions (`GREAT! ★` `kind: "big"` over critter on `result`
-  when `lastGrade === "great"` and `deltaCalm > 0`, `MISS!` `kind: "normal"`
-  over critter on `result` when `lastGrade === "miss"`, `DODGED! ★`
-  `kind: "assist"` over Fae on `burstResult` when `lastGrade === "great"`, and
-  `BIG HIT!` `kind: "pop"` over Fae on `burstResult` when `lastGrade === "miss"`),
-  popped wind-up
-  bubbles spawn sky-blue `"POP!"` (`#d6eefc`), energy restores spawn peach-mint
-  `+N ⚡` (`#e6f5d5`) over Fae (and when per-member `Recover` fires at full
-  energy, transitioning `recovered: false -> true` with `next.energy <=
-  prev.energy` and zero magic gain, `classifyBattlePopup` spawns `READY! ✦` with
-  `kind: "energy"` over Fae without double-popping when `+N ⚡` or `+N MP ★`
-  already fired, Milestone 172), magic restores spawn pastel lavender-blue
-  `+N MP ★` (`.battle-popup-magic`, `#e3ecff` / `#5a7be0`) over Fae,
-  and live tactical assist transitions spawn
-  WCAG-AAA `#47321f`-ink pills: Flute Friends (`FLUTE! ♪`, `.battle-popup-assist`,
-  sky-meadow teal `#c7f0e8`, over Fae), Lasso (`STEADY! ✦`, `.battle-popup-steady`,
-  buttercup gold `#ffe484`, over the critter), Lantern Mood Peek (`MOOD PEEK! ✦`,
-  `.battle-popup-peek`, pastel lavender `#ede0ff`, over the critter),
-  `Together!` (`TOGETHER! ★`, `kind: "big"`, butter-yellow `#ffe896`, over Fae),
-  Dual-Friend Synergy Combos (`SYNERGY! ★`, `.battle-popup-assist`, teal
-  `#c7f0e8`, over Fae on `comboActive: false -> true`, Milestone 200 / Track
-  E19B), and Boss Phase-2 shifts (`PHASE 2! ⚡`, `.battle-popup-peek`, pastel
-  lavender `#ede0ff`, over the critter on `bossPhase2: false -> true`,
-  Milestone 200 / Track E19B). **Per-side non-overlapping lane allocator**
-  (Milestone 591, `src/ui/battle-popups.ts`): `allocatePopupLane(usedLanes)`
-  picks the lowest free non-negative lane among active same-side popups (plus
-  the adjacent upper lane of earlier rising bursts when motion is enabled, so
-  cross-tick popups never collide mid-rise), and
-  `computeBattlePopupOffset(lane, compact)` fans lanes `0..3` vertically with
-  deterministic horizontal stagger `[0, 12, -12, 8]` at
-  `BATTLE_POPUP_LANE_STRIDE_DESKTOP = 50` px (`1280×720`) and
-  `BATTLE_POPUP_LANE_STRIDE_COMPACT = 34` px (with compact `14 px` pills when
-  `window.innerHeight <= 500`, `874×402`), wrapping `lane >= 4` cleanly into an
-  inward second column so `dy` remains viewport-safe, while annotating each pill
-  with `data-popup-lane` and setting `--popup-dx`/`--popup-dy`.
-- **Full-World Multi-Foe Formations & Bespoke Mini-Boss Phase-2 Signature
-  Checks** (Milestone 261 / Elevation Track E23, `src/core/battle-formations.ts`,
-  `src/core/boss-ai.ts`, `src/core/battle.ts`, `src/core/battle-view.ts`,
-  `src/core/sim.ts`, `src/main.ts`, `src/ui/battle.css`):
+      pure `widenCheckSpec`.
+- **Full-World Multi-Foe Formations & Mini-Boss Phase-2 Signature Checks**
+  (Milestone 261 / Elevation Track E23, `src/core/battle-formations.ts`,
+  `src/core/boss-ai.ts`, `src/core/battle.ts`, `src/core/sim.ts`):
   - `BIOME_FORMATIONS` expands from 8 to 25 thematic 2-to-3 critter formations
     covering every remaining wild area (`park`, `hills`, `field`, `island`,
     `summit`, `mist`, `enchanted`, and East Road `lane`, `crossing`,
@@ -7822,722 +7427,44 @@ trunks keep its two exits.
     recorded sims and 23 QA save packs bit-identical. All 11 battle check kinds
     (`ring`, `charge`, `chain`, `catch`, `lean`, `trace`, `peekaboo`, `echo`,
     `which-one`, `whack`, `spin-snag`) appear across the campaign and Encore
-    Shrine. In `src/ui/battle.css`, `:root:has(.encore-battle-banner:not([hidden]))
-    .battle-phase2-banner` stacks the Phase-2 callout cleanly beneath the
-    `★ DREAM ENCORE` ribbon with zero overlap.
-- **Battle Field Guide Peek** (Milestone 110, gamepad parity Milestone 114,
-  multi-foe target/intent/Phase-2 & gamepad tip adaptation Milestone 232 /
-  Track E19S, in-peek multi-foe flipper Milestone 234 / Track E19T,
-  status-aware critter status summary Milestone 254 / Track E19AD,
-  `src/ui/battle-peek.ts`, `src/ui/battle-foes.ts`,
-  `src/ui/battle.ts`, `src/shell/view-models.ts`, `src/shell/input-shortcuts.ts`,
-  `src/main.ts`): during live
-  battle `command` phase (outside Talk and QA overlays), pressing `I`, gamepad
-  Select (standard button 8), or clicking/tapping the top-right
-  foe plate (`.battle-calm`, styled identically at rest so existing battle
-  baselines stay unchanged) toggles a compact warm-paper `.battle-peek-card`
-  (`createBattlePeekCard` in `src/ui/battle-foes.ts`, `role="region"`,
-  `aria-label="Critter field guide"`, `tabindex="-1"`, `hidden` by default,
-  `z-index: var(--z-prompt)`, `#fbf6e8` card with `#47321f` dark-ink text and
-  pills; opening moves focus to `.battle-peek-card` without altering its 2 px
-  ink outline and closing restores focus to the prior connected, visible trigger
-  element when battle remains active, Milestone 152). In multi-foe formations
-  (`state.battle.foes`), `battlePeekData(world, state, options?)` resolves the
-  currently targeted un-soothed foe (`state.battle.foes[targetIndex ?? 0]`,
-  falling back to the first un-soothed foe or `state.battle.critterId`) and
-  attaches `formationPager: { index, total }` whenever at least two un-soothed
-  foes remain (strictly `null` and `.battle-peek-pager[hidden]` on single-foe
-  and 1-remaining-foe battles). Pure DOM-free `stepMultiFoeTargetIndex(foes,
-  currentIndex, delta)` wraps forward/backward across active un-soothed foes so
-  clicking/tapping `.battle-peek-step` (`‹` / `›`, `>= 44×44 px` on
-  `:root[data-touch="on"]`), pressing keyboard `ArrowLeft`/`ArrowRight` or
-  unmodified `[`/`]` (`BracketLeft`/`BracketRight`, Milestone 371 / Track E19CP), or
-  pressing gamepad `LB`/`RB`/D-Pad Left/Right flips targets live without
-  closing Peek (playing `"atlas-pin"` foley and blocking leaked `flute`/`lasso`
-  inputs while Peek is open); pressing `Escape` or unmodified
-  `Backspace`/`KeyB`/`KeyX` closes Peek immediately inside
-  `src/shell/input-shortcuts.ts` with `"cancel"` swallow and keyboard-tap
-  clearing (Milestone 371 / Track E19CP & Milestone 392 / Track E19DC). It shows critter name,
-  level, familiarity (`New Friend` / `Befriended ✓` / `Old Friend ★` using
-  `state.calms[species]` and `world.battle.oldFriends.calms`), region name,
-  check mechanic badge (`checkMechanicLabel`, exhaustive over all `CheckSpec["kind"]`
-  values), optional Boss Phase-2 badge (`.battle-peek-phase2`, formatted as
-  `Phase 2 · <title> (<rhythm>)`), optional live `NEXT MOVE` telegraphed intent
-  row (`.battle-peek-intent`, fed from the active targeted multi-foe intent or
-  `bossIntent` during Boss Phase 2 and strictly `hidden` when absent so
-  single-foe Turn 1 Peek cards stay visually identical), optional live `STATUS`
-  row (`.battle-peek-status` / `.battle-peek-status-text`, formatted by pure
-  DOM-free `formatPeekStatusNote(critterStatuses)` as
-  `<Label> (<turns>t): <description>` joined with ` · ` from active
-  critter-targeted Track E6 statuses in `buildBattleHudView`, and strictly
-  `hidden` whenever `statusNote == null` so battles with no active critter
-  statuses stay 100% visually unchanged), live seeded-RNG `ODDS` row
-  (Milestone 310: `.battle-peek-row.is-odds` / `.battle-peek-odds-text`,
-  formatted by pure `formatPeekOddsNote(attack, defense)` from
-  `attackGradeOdds` & `burstDefenseOdds` as
-  `Great <N>% · Miss <N>% · Dodge <N>%`, reflecting equipped Charm Pins,
-  Distracted/Tangled statuses, Dream Encore `brisk-breeze`, and live Gentle
-  Timing via `getGentleTiming()` in `src/platform/game-settings.ts` &
-  `buildBattleHudView`, hidden when `oddsNote == null`, alongside modernized
-  post-PR-#60 copy across `battle-command-menu.ts`, `statuses.ts`,
-  `content/badges.json`, `content/encore.json`, and `discovery-catalog.ts`;
-  completed in Milestone 313 across all 11 `CHECK_STYLE_LABELS`
-  and `BOSS_PHASE2_TIPS` in `src/core/bestiary.ts` plus every `peekTip` branch
-  in `src/ui/battle-peek.ts`, preserving live Keyboard `"confirm"` -> Gamepad
-  `"A"` adaptation and all 11 burst-style badge labels), optional active
-  Backpack Charm Pins row (Milestone 423: `.battle-peek-row.is-pins` /
-  `.battle-peek-pins-text`, warm butter-gold `PINS` tag directly beneath `ODDS`,
-  fed from pure zero-DOM `projectBattlePins` & `formatPeekPinsSummary` in
-  `src/shell/battle-loadout.ts` via `src/shell/battle-view-model.ts`, rendering
-  each pin as an indivisible `white-space: nowrap` `.battle-peek-pin-item` and
-  strictly `hidden` whenever `0` pins are equipped; plus Milestone 463's
-  optional active Keepsake Dream Blessings row (`.battle-peek-row.is-blessings` /
-  `.battle-peek-blessings-text`, soft lavender-gold `BLESSINGS` tag directly
-  beneath `PINS`, fed from pure zero-DOM `projectBattleBlessings` &
-  `formatPeekBlessingsSummary` in `src/shell/battle-loadout.ts` via
-  `src/shell/battle-view-model.ts`, `src/ui/battle-peek.ts`, `src/ui/battle-foes.ts`,
-  and `src/ui/battle-loadout-strip.css`, surfacing Fae's active battle-impacting
-  Dream Blessings — `Chime Resonance`, `Prismatic Calm`, `Quiet Footsteps`,
-  `Pinecone Footing`, `Coastal Harmony` — as indivisible `.battle-peek-blessing-item`
-  `✦ <Title>` tokens and strictly `hidden` whenever `0` battle blessings are owned
-  so all 99/99 `ui-gallery` & legacy battle baselines stay 100.000% pixel-identical;
-  paired with the live top-left
-  `.battle-pins-strip` / `.battle-pin-pill` die-cut HUD strip in
-  `src/ui/battle-loadout-strip.{ts,css}` & `src/ui/battle.ts`, `role="list"` /
-  `role="listitem"`, up to 4 pins with colored left accent stripes plus (Milestone
-  607) a soft lavender `.battle-pin-pill.battle-pin-more` (`+N`,
-  `data-pin-overflow`, `title` & `aria-label` via `formatOverflowPinsTooltip`)
-  whenever `pins.length > 4` (with `extra` pin IDs hashed into `sig`, `@media
-  (forced-colors: active)`, and compact phone sizing while keeping `<= 4`-pin
-  builds 100.000% pixel-identical), signature
-  cached for zero 60fps churn, shifting cleanly below `.battle-actions-left` on
-  desktop and tucking beside `.battle-energy` on `874×402` phone touch, and
-  strictly `hidden` whenever `0` pins are equipped so all empty-build battle
-  baselines remain 100% pixel-identical; plus Milestone 453's live Encore Ribbon
-  `★ Great Streak` badge (`BattleLoadoutPin.badge` from `projectBattlePins(world, state, greatStreak)`
-  in `src/shell/battle-loadout.ts`, wired via `src/shell/battle-view-model.ts`
-  into `.battle-pin-pill.has-streak` + golden `.battle-pin-badge` reading
-  `★ 1/2` in `src/ui/battle-loadout-strip.{ts,css}`, paired with
-  `BattlePopupSnapshot.greatStreak` emitting `ENCORE SPARKLE! ✦` in
-  `src/ui/battle-popups.ts` when a `greatStreak` cashes in for bonus Sparkle on
-  a `great` grade); plus Milestone 449's Live Battle Sky
-  Resonance tactical pill in `src/shell/battle-loadout.ts` (`BattleWeatherPillView`,
-  `projectBattleWeather`), `src/shell/battle-view-model.ts`, `src/ui/battle-weather-pill.{ts,css}`,
-  and `src/ui/battle.ts`, anchored right-aligned beneath `.battle-calm` / `.battle-foes`
-  with `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, matching
-  `aria-label` & hover `title` (both removed cleanly on hide, Milestone 607), zero-`<text>`
-  `minigameWeatherIcon` SVG, sky label, and golden-mint `+2 <Feelings>` bonus pill
-  for all 4 active outdoor skies (`sunshower`, `breeze-petals`, `snow-flurry`,
-  `twilight-fireflies`), strictly `hidden` on `"clear"` skies and all indoor areas
-  so all 99/99 `ui-gallery` and legacy battle baselines remain 100% pixel-identical;
-  plus Milestone 521's Live Dream Encore Star-Challenge Battle HUD Pill in
-  `src/shell/battle-loadout.ts` (`BattleEncoreChipView`, `BattleEncorePillView`,
-  `projectBattleEncorePill`), `src/shell/battle-view-model.ts`,
-  `src/ui/battle-encore-pill.{ts,css}`, and `src/ui/battle.ts`, showing the live
-  Star Challenge Rank (`★☆☆` / `★★☆` / `★★★`, or `✦ Practice` for 0 modifiers,
-  upgraded in Milestone 621 to W3C ARIA 1.2 `role="progressbar"` with `aria-valuemin="0"`,
-  `aria-valuemax="3"`, dynamic `aria-valuenow`, `aria-valuetext="${stars}/3 stars"`, and
-  `aria-label="Dream Encore challenge rank: ${stars} of 3 stars"`),
-  `ENCORE` eyebrow, active Star Challenge chips (`⚡ Brisk`, `✦ Surge`,
-  `♥ Pure Heart` with exact rule descriptions in `title` and `aria-label`), warm
-  gold `+Coins` reward chip (`+${bonusCoins} bonus coins on victory` tooltip), radiant
-  golden `🏆 Trophy` badge (`"Win this Dream Encore rematch to earn the Clubhouse Trophy!"`
-  tooltip) when `>= 1` modifier is active and that boss's Clubhouse Trophy is still unowned,
-  plus zero-churn root `title` (`view.ariaLabel`, removed cleanly on hide), strictly
-  `null` / `hidden` outside active Encore fights and during `phase === "reward"`,
-  suppressing the legacy `.encore-battle-banner` cleanly while shown, yielding via
-  CSS `:has(...)` whenever `.battle-peek-card`, `.battle-cutin-ribbon`, or
-  `.battle-phase2-banner` opens, and docking cleanly clear of `.battle-portraits`,
-  `.battle-windup`, `.battle-calm`, `.battle-energy`, and stage sprites across
-  `1280x720` and `874x402` phone touch; and Milestone 523's Battle Field Guide
-  Peek (`I`) Live `ENCORE` Star-Challenges Row via `formatPeekEncoreSummary`
-  (`src/shell/battle-loadout.ts`), optional `encoreNote` on `BattlePeekData` /
-  `BattlePeekOptions` (`src/ui/battle-peek.ts`), `src/shell/battle-view-model.ts`,
-  `.battle-peek-row.is-encore` (`ENCORE` + dot-joined nowrap `.battle-peek-encore-item`
-  tokens for Star Rank / `✦ Practice`, active full modifier labels, `+N Coins`,
-  and `🏆 New Trophy` in `src/ui/battle-peek-card.ts` & `src/ui/battle-encore-pill.css`),
-  strictly hidden on all normal battles & `ui-gallery`),
-  known feelings
-  (revealed after calming once or carrying the lantern, else a gentle hint),
-  discovered favourite treats (revealed only after calming once so undiscovered
-  favourites are never spoiled), and a concise `<= 72`-char post-PR-#60
-  seeded-RNG tactical tip (Milestone 312) tailored to Talk, wind-ups, or burst
-  style (highlighting Feelings matching, Favourite Treats, Tangled/Distracted/Sleepy
-  statuses, Charm Pins, Flute Friends, and `Together!` sparkle with zero legacy
-  timing-mini-game button prompts) and adapted for Steam Deck / Gamepad via
-  `adaptHintForInputMode` (`"confirm"` -> `"A"` on gamepad while keeping keyboard
-  byte-identical). Pressing `Escape`,
-  `X` (`KeyX`), touch `×`, or gamepad B (button 1)
-  dismisses only the peek card (swallowing `cancel` and returning early from
-  `tick` in `src/main.ts` so `stepBattle` never receives a leaked `cancel` press
-  such as launching `Together!` or backing out of the treat tray, Milestone
-  125), and leaving `command` phase or closing battle auto-hides it. Responsive
-  layout keeps it clear of HUD meters, party medallions, commands, dialogue,
-  sprites, and touch buttons at `1280x720`, `874x402`, and `667x375`. **Boss
-  Portrait Medallion Header (Milestone 281 / Track E19AN):** `.battle-peek-head`
-  prepends a `.battle-peek-avatar` slot (`hidden` by default) resolved via
-  `encoreBossPortraitCast(peek.critterId, peek.critterId !== "hooded-kid" ||
-  peek.calmedCount > 0)` so Wave-D mini-bosses and post-reveal Encore `milo`
-  display a `38 px` (`32 px` compact) `"determined"` watercolor bust medallion
-  (`.battle-peek-portrait`) while the first hooded finale encounter stays
-  strictly §1.2-hidden and all non-human critters leave `.battle-peek-avatar`
-  `hidden` and empty with zero layout shift.
-- Battle staging, facing & proportions: Fae (`scale: 0.72`) and all fighting
-  party members (`((content.scale ?? 0.5) / 0.5) * 0.72`; flute cameos match
-  this `0.72` base scale) face right toward the critter using horizontally
-  mirrored `idle_left` frames (`-scaleX`, positive `scaleY`). `battleLayout`
-  places Fae at the front (`x = width * 0.27`, `baseline = height * 0.59`),
-  all fighting party members lined up behind her (`x = fae.x - (index + 1) *
-  68 * scale`, `y = fae.baseline`, keeping pets like Maddie at the end of the
-  line), and the critter at `x = width * 0.5`, `baseline = height * 0.42 +
-  (critterHeight * scale) / 2`. During `command` phase, the active turn actor
-  steps `+16` logical units forward toward the critter with a floating golden
-  and cream die-cut chevron (`battle:turn-indicator`, static under reduced
-  motion, hidden outside `command` phase) above their head, and party
-  medallions highlight `view.activeActor.id` directly.
-- **Live Dynamic Cozy Weather on the Battle Stage** (Milestone 215,
-  `src/render/battle-weather.ts`, `src/render/battle-stage-render.ts`,
-  `src/render/battle-view.ts`, `src/dev/hook.ts`): carries active outdoor
-  Dynamic Cozy Weather seamlessly onto the Battle Stage via a pure zero-Pixi,
-  zero-DOM evaluator (`evaluateBattleWeather`, reading `weatherForArea` and
-  `getCozyWeatherMode()`) rendered into a dedicated 32-sprite pooled
-  `weatherLayer` (`label = "battle:weather"`) mounted inside `battleLayer`
-  above the blurred backdrop, wash scrim, and lighting underlays and strictly
-  below contact shadows, combatant sprites, indicators, VFX, and HUD. Sheltered
-  indoor battle areas (`gym`, `arcade`, `school`, `cavern`, `lodge`,
-  `art-room`, etc.) and `"clear"` skies always emit `0` particles (preserving
-  0-pixel diffs on all battle baselines). Active outdoor weather renders
-  tastefully behind combatants across the logical stage (`sunshower`: 14
-  upper-sky 5-band pastel watercolor rainbow wash lobes across `x = 0.20..0.80`
-  and `y = 0.14..0.28` + 14 delicate diagonal watercolor rain streaks = 28;
-  `snow-flurry`: 18 drifting frost crystals; `breeze-petals`: 14 floating
-  pastel petals; `twilight-fireflies`: 14 additive warm golden-lime lanterns
-  across `y = 0.22..0.72`). Under Reduced Motion, every particle enforces
-  `rotation: 0` and strict tick-invariant placement and alpha.
-  `renderInfo().battle.weather` exposes read-only `{ kind, count }`.
-- Commands: a two-column grid of sticker buttons on phones (one column from
-  1000 px wide), right-aligned above confirm and cancel, clear of the HUD, the
-  dialogue box, and the touch buttons. A compact `.battle-turn-header` badge at
-  the top of `.battle-commands` (`FAE'S TURN`, `SUE'S TURN`, `MADDIE'S TURN`,
-  `data-actor`, spanning both columns on phones, updating `aria-label` to
-  `<Name>'s battle commands`) announces whose turn it is above that member's
-  four actions (signature move, `Recover`, `Snack`, `Run`; three when
-  `!critter.canRun`). Each button
-  renders a zero-text inline-SVG storybook icon (`.battle-command-icon`,
-  including a leaf-sparkle icon for `recover`), its
-  label/detail column, and a feeling-match badge tucked cleanly inside its
-  right edge (never clipping outside the button border). Commands matching a
-  current feeling receive `.is-match` (warm golden-honey accent border and
-  reduced-motion-guarded pulse). The selected command is lifted, green, and
-  marked with a zero-text CSS leaf/pill accent (`::before`). Disabled commands
-  are dashed and grey in explicit colours (never opacity), carry a detail line
-  such as "resting", and never emit a choice.
-- Timing ring: an SVG centred exactly on the CSS point the game passes (the
-  critter or Fae on screen). The moving ring's radius is
-  `radius * (1 - progress)` and the dashed target's is `radius * (1 - target)`.
-  The grade sticker (GREAT! green, GOOD! teal, MISS cream) sits centred 6 px
-  above the target circle.
-- **Battle-Phase WCAG 4.1.3 / VoiceOver Live-Region Parity
-  (`src/ui/{battle-checks,battle-checks-v2,battle-overlays,battle-foes}.ts`,
-  Milestone 227 / Track E19P):** Dynamic battle check and phase callouts declare
-  polite atomic live regions (`aria-live="polite"`, `aria-atomic="true"`) with
-  zero CSS or layout changes: `.battle-grade`, `.battle-peekaboo-status`,
-  `.battle-echo-phase`, `.battle-which-one-phase`, and `.battle-phase2-banner`
-  pair `role="status"` with `aria-live="polite"` + `aria-atomic="true"`, while
-  `.battle-check-hint` and `.battle-turn-header` declare `aria-live="polite"` +
-  `aria-atomic="true"` so timing grades, check prompts, phase transitions,
-  boss Phase-2 callouts, and per-member turn headers announce cleanly to desktop
-  screen readers and iOS VoiceOver.
-- Charge meter (Milestone 40): a cream sticker capsule with a warm-brown ink
-  outline; the fill rises from the bottom as Sue winds up, over a teal good
-  band and a green great band (the GOOD!/GREAT! colours) with a tick at the
-  great band's foot. The grade sticker sits above the meter.
-- Beat chain (Milestone 40): a dashed target circle with a cream rim and a
-  soft paper fill (so it reads over whoever it sits on) and the beats in
-  flight, small inline-SVG icons drawn in code: a pinecone with ink scale
-  marks, a round pink bubble with a shine (like the frog's own), a butter-gold
-  five-point star with cream sparkle highlights (Together!), or a puff of
-  dust. A hit pops (a quick grow and fade); a miss drops away grey. The grade
-  sticker sits above the target. A chain with another look redraws its
-  icons, and beats past a shorter chain's count are hidden.
-- Catch (Milestone 41): small ink dots mark the three lanes, and the catch
-  is the beat chain's sticker target, sliding between them. Toys are crops of
-  the toy atlas in flight along their lanes; a caught toy pops into the
-  catch (a quick grow and fade), a missed one sails on past Fae and fades.
-  The grade sticker sits above the catch.
-- Lean (Milestone 48): a sticker track, green in its middle half and coral
-  in its outer tenths where Fae tips over, with a butter-yellow star riding
-  on it at her balance (-1 at the left end, 1 at the right). A dot per puff
-  sits over the track: teal and larger while it blows, green once held, grey
-  once lost. While a puff blows, swooshes (ink streaks on a cream rim, curled
-  at the end nearest Fae, at the ring's stroke weight) drift in at her and
-  fade, each three times over a puff: three rows, all four when the puff's
-  force is at least half her lean. The grade sticker hangs over her head,
-  just under the track, since above it would meet the HUD on a phone. All of
-  it is drawn in code; nothing is generated.
-- Trace (Milestone 55): a square authored in 0..1000 coordinates sits in the
-  open ground between Fae and the critter, clear of the HUD, menu, message box,
-  and touch buttons. The purple marker scribble is a thick wobbly path with
-  dotted checkpoints, a pastel painted trail, a brush tip, and a drying ring.
-  The next checkpoint pulses, hits fill teal, and misses remain empty/grey, so
-  colour is never the only cue. A finger maps to the square while held; its
-  pointer is separate from the movement stick. The square is centred and sized
-  by `battleCheckGeometry` for desktop and notched phone safe areas.
-  Ms. Rowan's Trace paths are `flower`, `spiral`, and `rainbow`; her big paths
-  are `big-flower` and `big-rainbow`. They use the kid's tuning:
-  `brushSpeed` 20, `reachRadius` 105, and `dryTicks` 180. The flower reads as
-  a four-petal flower or a star.
-- Echo Chimes (Milestone 85): a handcrafted cream die-cut board on the open
-  right stage (`x = min(width - (width >= 1000 ? 164 : 206), max(critter.x +
-  critter.height * 0.56 + 132, round(width * 0.77)))`, `y = max(width >= 1000 ?
-  214 : 166, round(critterCentre.y))`, keeping Fae and the critter completely
-  unobstructed while commands hide), showing note progress dots (`is-demo`,
-  pulsing `is-current`, teal `✓` hit, grey `×` miss), a phase pill
-  (`LISTEN...` / `YOUR TURN!`), a thin input timer strip, and four
-  clickable/tappable directional pastel chime stickers (`>= 44 px` touch
-  targets, `>= 7:1` ink contrast) in a diamond layout (Up Red `#f4a6a0`, Right
-  Yellow `#f7df85`, Down Green `#a8d99c`, Left Blue `#9ecaf2`). Tapping or
-  clicking any chime fires a directional tap via `touch.tapArrow(...)`,
-  matching keyboard arrows and gamepad directions. Live choreography bounces
-  the critter on each demo note and Fae on each echoed note.
-- Battle stage VFX choreography (Milestones 155 & 198, `src/render/battle-vfx.ts`,
-  `src/render/battle-vfx-stage.ts`, `src/render/battle-vfx-checks-v2.ts`,
-  `src/render/battle-choreography.ts`, `src/render/battle-view.ts` with
-  `BATTLE_VFX_POOL_SIZE = 80` and `"mistWisp"` in `BattleVfxTexture`): nine
-  reduced-motion-aware stage VFX emitters (all holding `rotation: 0` and steady
-  positions across ticks when `reducedMotion` is enabled) join Snack Theater
-  (Milestone 135) and Talk Theater (Milestone 136) to complete 11-of-11 battle
-  check stage choreography with zero `src/core` changes:
-  - Rainbow Lasso Arc (`LASSO_ARC_DURATION = 32`, `RAINBOW_LASSO_COLORS`,
-    `isLassoActionActive`, `emitRainbowLassoVfx`): during live Rainbow Lasso
-    command lines (`phaseTicks < 32`), Fae leans forward while a 7-color pastel
-    rainbow arc (`alpha <= 0.96`) whips across `anchor: "between"` into a double
-    shimmering critter loop with orbiting sparkles, plus 4 golden Steady Snag
-    glints (`lassoSteady === true`) or 4 sky-blue wind-up bubble-pop puffs &
-    sparkles.
-  - Synesthetic Echo Chimes (`EchoColor`, `EchoChimeMotion`,
-    `ECHO_CHIME_COLORS`, `echoNoteColor`, `emitEchoChimeVfx`): maps each
-    `EchoNote` (`0..3`) to `red`/`yellow`/`green`/`blue`, emitting a
-    color-matched glow, ripple ring, and 4 rising sparkles over the critter on
-    demo notes or arcing from Fae on echoed notes, paired with gentle musical
-    sway (held neutral under `reducedMotion`).
-  - Wind-Gust Lean (`LEAN_WIND_TINTS` `[0x7ac7ea, 0x82d8be]`,
-    `emitLeanWindVfx`): strictly while a Lean gust is `blowing`, emits 6 crisp
-    sky-blue/seafoam-mint horizontal `mistWisp` ribbons and 3 wind sparkles
-    streaming right-to-left across `anchor: "between"` (`t = 0.66 -> 0.16`,
-    strictly clear of both sprites; held steady in `0.22..0.66` under
-    `reducedMotion`).
-  - Starry Owl Peekaboo Freeze (`PEEKABOO_WARNING_TINT`,
-    `PEEKABOO_WATCH_TINTS`, `PEEKABOO_DUST_TINT`, `emitPeekabooVfx`): emits an
-    amber-gold alert halo + 3 sparkles above the critter during `"warning"`, a
-    luminous moonbeam watch ring + lavender-blue gaze glow + 4 starlight flecks
-    during `"watching"`, and 2 subtle tiptoe dust `puff`s behind Fae during
-    `"safe"` when `progress > 0` (all held steady under `reducedMotion`).
-  - Shape Trace Watercolor Brush Choreography (`TRACE_BRUSH_COLORS`,
-    `TraceBrushMotion`, `emitTraceBrushVfx`): emits 0 particles and neutral sway
-    before tracing starts (`progress <= 0 && !drawing`); once actively painting,
-    blooms 1 pastel `softGlow` + 2–6 pastel `sparkle` particles (scaling with
-    progress) beside Fae's right hand (`anchor: "fae"`, `offsetX: 24..64`,
-    `offsetY: -56..-10`, strictly clear of Fae's face and the Trace canvas) with
-    gentle painting sway (`faeOffsetX`, `faeOffsetY`, `faeRotation`), holding
-    zero sway and zero particle rotation across ticks under `reducedMotion`.
-  - Soothed Victory Confetti & Perimeter Framing (`SOOTHED_CONFETTI_COLORS`,
-    `emitSoothedConfettiVfx`, `applySoothedAndReward`, Landmark Milestone 660 +
-    Milestone 661): strictly during `phase === "soothed"`, showers BOTH sides of
-    the battle stage in pastel victory confetti (`17` confetti particles total,
-    all held at strict `rotation: 0` and tick-invariant placement under
-    `reducedMotion`): frames the calmed critter (`anchor: "critter"`, `11`
-    particles, `baseSpread = (isSparkle ? 112 : 106) + lane * 20`, guaranteeing
-    `|offsetX| >= 98` at every tick) with a warm golden halo and 10 pastel
-    petals & sparkles (5 petals + 5 sparkles) while also routing `soothed`
-    Relief Bloom petals (`±116/±148` base X) and celebratory radial hearts &
-    sparkles (`dist >= 118`) cleanly outside the calmed critter's smiling eyes
-    and cheeks, AND frames BOTH cheering Fae AND Maddie/companions behind her
-    (`anchor: "fae"`, `6` particles: warm pastel gold-mint `softGlow` behind Fae
-    at `offsetX: 0, offsetY: -18, tint: 0xffe07d` plus 3 falling pastel confetti
-    petals & 2 4-point sparkles spanning Fae's perimeter `|offsetX| >= 50` and
-    leftward over Maddie/companions `min(offsetX) <= -90` while keeping all
-    three faces 100% crisp and unobstructed), leaving `phase === "reward"`
-    (8 Relief Bloom petals) 100.000% untouched.
-  - Battle `Recover` Hit-Stop Guard (Milestone 173): skips the critter result
-    recoil/hit-stop/heart-burst block whenever `isRecoverTheater(battle)` holds
-    (so prior-turn `"great"` / `answered` state never triggers `hitStop`,
-    `stageShake`, critter recoil, or critter heart bursts during `Recover`),
-    paired with bespoke `"battle-recover"` audio & `"light"` haptic feedback.
-  - Cup Shuffle Stage VFX (`WHICH_ONE_VFX_COLORS`, `WhichOneMotion`,
-    `emitWhichOneVfx`, Milestone 198): emits a warm golden carnival `softGlow` +
-    3 pastel wonder `sparkle`s over the critter with mischievous bounce during
-    `"show"`, 3 swirling lilac-and-peach `mistWisp` sleight-of-hand ribbons +
-    4 twinkling carnival `sparkle`s across the open corridor above the cups with
-    focused Fae lean (`faeOffsetX: 6`) during `"shuffle"`, and a crisp
-    mint-gold anticipation `energyRing` + 3 orbiting focus `sparkle`s framing
-    Fae during `"pick"` (strict `rotation: 0`, zero sway/bounce, and
-    tick-invariant placement under `reducedMotion`).
-  - Arcade Ticket Whack Stage VFX (`WHACK_VFX_COLORS`, `WhackMotion`,
-    `emitWhackVfx`, Milestone 198): emits a coral-gold carnival hit `sparkle`
-    starburst (4 sparkles + warm `softGlow` pop on `anchor: "between"`) with
-    joyful Fae swing lean on `lastSwing.hit === true`, a soft lavender `puff`
-    whiff on `lastSwing.hit === false`, and 2–4 pastel arcade ticket `sparkle`
-    motes scaling with hit count flanking the corridor (strict `rotation: 0` and
-    zero bounce under `reducedMotion`).
-  - Spin & Snag Lasso Stage VFX (`SPIN_SNAG_COLORS`, `SpinSnagMotion`,
-    `emitSpinSnagVfx`, Milestone 198): emits an orbiting 7-color pastel Rainbow
-    Lasso loop (`RAINBOW_LASSO_COLORS`, 7 `sparkle` beads) + golden `energyRing`
-    halo spinning above Fae (speed & glow scaling with `turns / spinsNeeded`)
-    with playful twirl sway during `"spin"`, transitioning into a sweeping
-    7-color pastel rainbow rope Bézier arc across `anchor: "between"` beneath
-    the snag dial + crisp golden snag `energyRing` and warm `softGlow` framing
-    the target critter during `"snag"` (strict `rotation: 0`, zero sway, and
-    calm steady lasso halo/arc under `reducedMotion`).
-  - Cozy Battle Statuses & First-Strike Entrance Stage VFX
-    (`src/render/battle-vfx-statuses.ts`, re-exported through
-    `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`,
-    Milestone 249): pure zero-Pixi/zero-DOM palettes (`STATUS_VFX_TINTS`,
-    `FIRST_STRIKE_VFX_TINTS`) and emitters called in
-    `computeBattleChoreography`:
-    - `emitBattleStatusVfx` skips `"soothed"`, `"reward"`, `"rest"`, and `"run"`
-      (and emits 0 particles when `battle.statuses` is empty) while rendering
-      all 5 active statuses on their exact combatant anchor without obstructing
-      faces: `sleepy` (`critter`: periwinkle-lavender `softGlow` + 3 rising
-      dreamy `sparkle`s at `offsetY` `-58..-108`), `tangled` (`critter`: 2
-      criss-crossing coral-peach & mint `mistWisp` ribbons + 2 knot `sparkle`s
-      at `offsetY` `4..22`), `bubbled` (`fae`: soft aqua `softGlow` + 3
-      iridescent soap-bubble `energyRing`s flanking `|offsetX| 26..46`,
-      `offsetY -68..-16`), `giddy` (`fae`: 3 sunlit-gold & rose-pink orbiting
-      `heart`/`sparkle` celebration motes flanking `|offsetX| 32..52`,
-      `offsetY -88..-28`), and `distracted` (`critter`: warm-amber `softGlow` +
-      3 orbiting golden firefly `sparkle`s at `offsetY -72..-96`), all enforcing
-      `rotation: 0` and tick-invariant placement/alphas under `reducedMotion`.
-    - `emitFirstStrikeVfx` fires strictly during `phase === "intro"` when
-      `battle.firstStrike` is set and `phaseTicks < 36`, emitting an expanding
-      tool-tinted (`lantern` amber-gold, `lasso` pastel rainbow, `flute`
-      lavender-mint) starburst `energyRing` + 6 radiating `sparkle`s on
-      `anchor: "critter"` fading smoothly over ticks `26..35` (or a calm static
-      zero-rotation halo + 4 sparkles for `phaseTicks < 28` under
-      `reducedMotion`).
-    - `emitAmbushVfx` (`AMBUSH_VFX_TINTS`, re-exported through
-      `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`) mirrors
-      `emitFirstStrikeVfx` during `phase === "intro"` (`phaseTicks < 36`, or
-      static halo + 4 sparkles for `phaseTicks < 28` under `reducedMotion`) when
-      `battle.ambush` is set: warm gold/mint on `anchor: "critter"` for
-      `"player"` sneak, warm coral/magenta on `anchor: "fae"` for `"enemy"`
-      ambush.
-    - `emitBattleMissVfx` (`MISS_VFX_TINTS`, Milestone 307, re-exported through
-      `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`) fires
-      strictly when `battle.lastGrade === "miss"` and `battle.phaseTicks < 24`
-      during `"result"` (3 curling lilac-cream `mistWisp` whiff puffs drifting
-      past `anchor: "critter"` across `offsetX -24..+32`, `offsetY -68..-22`) or
-      `"burstResult"` (a sunlit aqua-mint expanding `energyRing` + 3 flanking
-      `sparkle` glints around `anchor: "fae"` at `|offsetX| 28..46`,
-      `offsetY -72..-24`), fading smoothly over ticks `16..23`, emitting zero
-      particles on all non-miss frames, and enforcing `rotation: 0` with
-      tick-invariant placement under `reducedMotion`.
-    - **Bespoke 18-Boss Phase-2 Battle Stage Watercolor Aura Choreography**
-      (`src/render/battle-vfx-boss-phase2.ts`, hooked in
-      `src/render/battle-choreography.ts`, Milestone 414): pure zero-Pixi/zero-DOM
-      `bossPhase2AuraStyle(bossId)` classifies all 18 bosses in
-      `BOSS_PHASE2_PROFILES` across 6 signature aura styles (`"starlight"` for
-      `dream-stag`/`quartz-guardian`/`moon-owl`, `"tidal"` for
-      `lifeguard`/`harbor-master`/`glass-sculptor`/`gull`, `"blizzard"` for
-      `lodge-keeper`/`ski-captain`, `"fiesta"` for
-      `arcade-keeper`/`taco-chef`/`gym-pup`/`coach`, `"studio"` for
-      `art-teacher`/`principal`/`custodian`/`mill-keeper`, and `"mystery"` for
-      `hooded-kid`, defaulting to `"starlight"`). Outside active Boss Phase 2,
-      `emitBossPhase2AuraVfx` delegates cleanly to `emitEncoreStageAuraVfx`
-      (Milestone 558, `ENCORE_STAGE_AURA_TINTS = [0xc9a8ff, 0xffe478, 0xa8e0ff]`):
-      emitting `0` particles on non-Encore fights, `0`-modifier Practice, and
-      settled/exit/defeat phases (`"soothed"`/`"reward"`/`"rest"`/`"run"`), and
-      scaling cleanly across `1★` (`3` sprites: soft lavender `softGlow` + 2 flank
-      `sparkle`s), `2★` (`6` sprites: `softGlow` + lavender `energyRing` + 4 flank
-      `sparkle`s), and `3★` Grand Encore (`9` sprites: `softGlow` + dual concentric
-      counter-swaying outer lavender & inner additive starlight-gold `energyRing`s
-      + 6 orbiting starlight `sparkle`s at `rx: 102`, keeping faces unobstructed,
-      with strict `rotation: 0` tick-invariant `reducedMotion` parity and read-only
-      `renderInfo().battle.vfxCount` diagnostic reporting). During active Boss
-      Phase 2, `emitBossPhase2AuraVfx` emits `6–7` bespoke watercolor particles
-      around `anchor: "critter"` tinted from `view.bossPhase2` (`waveATint`,
-      `waveBTint`, `spotlightTint`) — crown `softGlow`, stage-floor `energyRing`
-      halo or twin `mistWisp` ribbons, and outer-perimeter `sparkle` shards keeping
-      the boss's face unobstructed — with strict `rotation: 0` and tick-invariant
-      coordinates under `reducedMotion`.
-    - **Lucky Dodge, Counter-Bell Riposte, Treat-Saver, Revival, Bubble Block &
-      Encore Ribbon Sparkle Battle Stage Watercolor VFX**
-      (`src/render/battle-vfx-defense.ts`, hooked in
-      `src/render/battle-choreography.ts`, Milestones 434, 481 & 558): pure
-      zero-Pixi/zero-DOM `classifyDefenseVfx` & `emitBattleDefenseVfx`
-      (`BattleDefenseVfxKind`, `DEFENSE_VFX_TINTS`) fire strictly during
-      `phaseTicks` in `[0, 28)` and fade cleanly over ticks `20..27` while emitting
-      `0` particles on normal turns and non-trigger states: `"lucky-dodge"` on
-      `burstResult` + `lastGrade === "great"` emits a mint-aqua `softGlow`,
-      expanding shield `energyRing`, and 5 ascending perimeter `sparkle`s on
-      `anchor: "fae"`; `"counter-bell"` when `/Counter Bell/i` matches
-      `battle.message` on `burstResult` + `"great"` adds a golden `softGlow`, dual
-      expanding golden `energyRing`s, and 5 perimeter chime `sparkle`s on
-      `anchor: "critter"`; `"treat-saver"` when `/Treat Saver/i` matches
-      `battle.message` on `result` emits a lucky-clover `softGlow`, 4 floating
-      golden-mint `sparkle`s, and 1 celebratory pastel `heart` cleanly above Fae's
-      crown on `anchor: "fae"`; `"revive"` (Milestone 481) when
-      `/Clover Wake-Up Tea/i` matches `battle.message` on `result` (coexisting
-      cleanly with `"treat-saver"`) emits an emerald `softGlow`, dual rising
-      concentric emerald/gold `energyRing`s, 4 ascending clover-gold `sparkle`s,
-      and 2 celebratory pastel `heart`s tinted from `DEFENSE_VFX_TINTS.revive` on
-      `anchor: "fae"`; `"bubble-block"` (Milestone 558) on `burstResult` when
-      `statuses.bubbled > 0` or `/\bBubble\s+(?:Block|Guard|Shield|Charm)\b/i`
-      matches emits `6` iridescent aqua/lavender/mint particles (`softGlow`,
-      popped-bubble `energyRing`, 4 drifting `sparkle` droplets) on `anchor: "fae"`;
-      `"encore-sparkle"` (Milestone 558) on `result` or `burstResult` when
-      `lastGrade === "great"` + `greatStreak > 0` or
-      `/\bEncore\s+(?:Ribbon|Sparkle)\b/i` matches emits `7` radiant gold/blush
-      particles (`softGlow`, expanding ribbon `energyRing`, 4 ascending `sparkle`s,
-      1 celebratory crown `heart`) on `anchor: "fae"`; and `"shield-up"`
-      (Landmark Milestone 590) on `result` when `command === "skill:clover-shield"`
-      or (`shieldActive === true` and `/\bshield\b/i` matches `battle.message`)
-      emits `6` protective emerald-aqua dome particles (`softGlow`, expanding
-      dome `energyRing`, and 4 perimeter `sparkle`s tinted from
-      `DEFENSE_VFX_TINTS["shield-up"]` `[0x8ee0a8, 0x9fd8ff, 0xffe478, 0xd8fff0]`)
-      on `anchor: "fae"`, all enforcing strict `rotation: 0` and static framing
-      coordinates under `reducedMotion`.
-- The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
-  and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
-  including Milo, Cozy Bat, Gem Mole, Starry Owl, and Chef Mateo. The front-view NPC art is no longer
-  loaded by the runtime. Its raw source and recipe remain in `art/source/` and
-  `art/recipes/` for provenance.
-- Feelings (Milestone 42): a thought cloud (a cream sticker) floats in the
-  open ground between Fae's party and the critter (`battleFeelingAnchor`:
-  centred between 0.45 x Fae's height past her and the critter's aura edge,
-  0.62 x its height before it; its top 0.4 x Fae's height above the
-  critter's head, but never higher than 96 px below the safe top, clear of
-  the HUD). It shows this turn's feeling, big, with its label, and a trail of
-  thought dots down toward the critter: the next turn's feeling in the
-  middle dot and, once the lantern has peeked, the one after in the smallest,
-  glowing lavender like the lantern. It shows in the menu and over the
-  result, where a heart pops if the choice answered it; it steps aside for
-  checks. The command that answers this turn's feeling wears the feeling as
-  a small round badge on its top-right corner. The icons are drawn in code
-  (`src/ui/icons.ts`, shared with the journal's coin and cookie): zoomy a
-  lightning bolt, curious a question mark, bored a flat little face, grumpy
-  a storm cloud, hungry a cookie.
-- Wind-ups (Milestone 50): in the menu and over its result, where the cloud
-  would float (the same anchor, kept below the HUD), a row of round bubbles
-  (64 px; 52 px at 720 px wide and under, so the row keeps to about the
-  cloud's width on an iPhone SE): cream-rimmed stickers tinted sky blue with
-  a shine, every other one a little lower, each with a feeling's icon and
-  label. A popped one bursts (a quick swell and fade) into a faint dashed
-  ring. The critter swells from its feet, 6% a wind-up turn (`puff`),
-  breathing a little as it puffs, aura and all, and is its own size again as
-  it lets go or fizzles.
-- Hint: a cream sticker label with the check's hint (section 8), shown only
-  while the view carries one.
-- Marks (Milestone 51): over a chaos recurring critter that has Fae in its
-  sight, a small round sticker (28 px, cream rim, ink outline) hangs 6
-  units over its head: "?" in cream until it notices her, then "!" in
-  butter yellow, popping in, for `alertTicks`. Only while she walks free:
-  none in a battle, a talk, the arcade, the journal, or a door's fade. They
-  sit under every other sticker.
-- Reward card: a centred die-cut card with the title, one atlas frame cropped
-  by CSS to 150 px wide, and the name. Stacked drop-shadows give the image a
-  white rim and an ink outline that follow the critter's silhouette. Asset
-  URLs are document-relative so they work on iOS.
-- Reward messages include the coin and XP payout. Level-up notices queue in
-  order (one per confirm), name the member and new level with only positive
-  stat gains (`levelUpLine` omits `+0` deltas), and play the level-up cue.
-  `levelUpNoticeMember` in `src/shell/battle-view-model.ts` (Milestone 293 /
-  Track E19AT) identifies the leveling party member (`Fae`, `Maddie`, `Sue`,
-  `Jordan`, or any named `world.party` companion) from `levelUpLine` notices so
-  `buildDialogueView` attaches their beaming `"happy"` watercolor bust portrait
-  medallion (`speakerPortrait(member, "happy")`) and warm speaker accent while
-  keeping `speaker: null` (with `src/ui/sticker.ts` showing `.sticker-portrait`
-  whenever `view.portrait` is non-null and leaving speakerless narration/prompts
-  portrait-free). The
-  critter plate shows `Lv N`, the journal shows each member's XP bar and stats,
-  and the battle leaves cap at 10 with a `current/max` count above ten.
-- `data-battle="open"` on the root hides `.touch-stick`, `.touch-buttons`
-  (`.touch-confirm`, `.touch-cancel`, and overworld tools), and `.touch-menu`
-  (the overworld Journal button), leaving only `.touch-reach`/`.touch-lean`
-  check arrows when a catch or lean check is in play. On touch/iPad
-  (`data-touch="on"`), battle UI is direct-touch: `.battle-command[aria-selected="true"]`,
-  `.battle-treat-item[aria-selected="true"]`, and battle talk
-  `.sticker-choice[aria-selected="true"]` drop the green keyboard-cursor
-  pre-selection highlight (keeping `aria-selected` for accessibility/keyboard
-  parity, preserving `.is-match` golden feeling-match and `.is-combo` highlights,
-  hiding `.sticker-subtitle` while commands are shown, and providing `:active`
-  press feedback); a single tap runs any enabled command immediately.
-  `.battle-commands` and `.battle-treat-tray` anchor at
-  `bottom: calc(20px + var(--safe-bottom))` on touch (reclaiming the space
-  above the hidden touch buttons, and allowing `.battle-treat-list` to use the
-  full compact height on `@media (max-height: 500px)`). The shell syncs
-  `data-battle-commands="open"` from `commandMenuView.visible` so right-side
-  dialogue width (`300px`) is reserved only while commands or treats are shown;
-  during `intro`, `result`, `burst`, `soothed`, `reward`, `run`, and `talk`,
-  `--touch-reserve-right` drops to `0px` on touch and `.sticker-dialogue` uses
-  the full width. The shared full-screen transparent `.dialogue-advance-tap`
-  (`z-index: 8`, beneath `.battle-check-tap`, touch controls, battle HUD,
-  stickers, commands, peek cards, rewards, and modals) allows tapping any
-  non-action-target area on screen to reveal or advance text whenever dialogue
-  is advanceable (in battle as well as overworld, cutscenes, arcade results, and
-  level-up notices), and interactive battle surfaces use
-  `touch-action: manipulation` for instant iOS WKWebView taps.
-  While a catch or a lean is in play the shell sets `data-check` to its
-  kind, and two arrow stickers (the cancel button's size) stand where the
-  stick would: a catch's up above down, held, point the catch high or low;
-  a lean's back beside forward (left and right) lean Fae, as the stick or
-  arrows would. Let go, the catch returns to the middle and the lean stops;
-  lifting one arrow never lets go of the other if a second finger holds it.
-  Outside a catch, a lean, or a round of Boop-a-Mole the shell lets go of
-  them, so one held as the check ends never walks Fae on. A round of
-  Boop-a-Mole takes taps on its holes instead (spec 8.2): the outer four hold
-  their arrow and the middle the confirm button while pressed, and, like a
-  tapped button, a tapped arrow counts for the next frame however quickly it
-  lifts. Every battle text pair measures at least
-  4.5:1 contrast in the gallery tests.
-- `content/fixtures/plaza-party.json` is the two-member visual and battle
-  fixture: plaza fountain spawn, seed 1, party `["maddie", "sue"]`.
-- The Pixi battle scene dims the loaded area painting and presents the critter,
-  Fae (at scale `0.58`), the party (each at `((scale ?? 0.5) / 0.5) * 0.58` so
-  classmates match Fae's crown height), and aura in a fixed logical
-  composition. It is render-only. Inside the central 70% of the viewport (leaving
-  all four painted corners bright and textured), `battleLayer` draws a sunlit
-  butter-cream ground stage oval framing the combatants' shared baseline and two
-  slowly drifting sinusoidal watercolour mood washes (`battleMoodWaveA`,
-  `battleMoodWaveB`) tinted dynamically by `battleStageMood` (`"calm-normal"`,
-  `"windup"`, `"together-ready"`, `"together-active"`, `"soothed"`).
-  `computeBattleChoreography` (`src/render/battle-choreography.ts`, paired with
-  pure theater VFX helpers in `src/render/battle-theater.ts`,
-  `src/render/battle-vfx.ts`, and `src/render/battle-vfx-stage.ts`, Milestones
-  73, 82, 135, 136, 137, 155, 172, and 173) drives deterministic Paper Mario / EarthBound combat poses,
-  `stageMood`, `hitStop`, and pooled `battleVfxLayer` particles (`sparkle`,
-  `heart`, `energyRing`, `puff`, `petal`, `softGlow`, `mistWisp`, pool size 80): staggered breathing,
-  highlighted actor step-forward on command selection, Heart-to-Heart `Talk`
-  climax choreography classified by `isTalkTheater` (Fae's warm empathetic lean
-  forward `offsetX: 6`, Milo/critter's calm lowered listening posture wrapped in
-  a warm amber-cream `softGlow` `0xffebb8` at `alpha: 0.24..0.34`, 4 pastel
-  hearts `0xffb7cf`/`0xffe599`/`0xc5e8d5`/`0xd8c4ff` and 3 warm golden sparkles
-  `0xfff0b2` drifting gently along `"between"` `t: 0.22..0.82`, plus 3 extra
-  soft rising golden sparkles around Milo during graded Talk replies when
-  `battle.talk.grade !== null`, holding steady with `rotation: 0` and zero
-  oscillation under `reducedMotion`), Soothe hops with luminous
-  aqua energy ripples, Maddie pounce arcs, Sue charge lean-back proportional to
-  `fill` and pastel cast arcs, Jordan beat-synced juggle tosses, three-tier
-  Snack & Specialty Treat sharing theater classified by `classifySnackTheater`
-  (`"snack"`: Fae refreshed bob + warm `softGlow` + 5 rising sunlit green-gold
-  restorative sparkles `0x9be38a`/`0xffe58a`; `"treat"`: Fae toss lean +
-  critter happy munch bounce + 4 arcing pastel hearts/sparkles along
-  `"between"`; `"favourite"` / Golden Sunberry: Fae toss lean + bigger critter
-  munch bounce + 7 golden/rainbow arcing hearts & sparkles + golden critter
-  `softGlow` + 6-heart / 6-sparkle `radialBurst`, collapsing to steady non-
-  bouncing glow/hearts when `reducedMotion` is enabled), per-member `Recover`
-  theater classified by `isRecoverTheater` & applied by `applyRecoverTheater`
-  (Milestone 172: cozy inhale-exhale bob `offsetY: -7 * arc` with subtle
-  squash/stretch on the active recovering character only, a warm clover-meadow
-  `softGlow` `0x9be38a`, and 6 rising clover-green & golden-leaf restorative
-  sparkles `0x9be38a`/`0xc5f0b8`/`0xffe58a` anchored on `"fae"` or `"party"`
-  with `actorId`, collapsing to zero bob and steady upright glow/sparkles under
-  `reducedMotion`), live Lean balance
-  tilting, live Catch lane posing with
-  caught-toy sparkles, critter burst crouch-and-lunge, 3-tick render-only
-  impact hit-stop (`phaseTicks < 4` on `great` / `answered` / `together`
-  results: critter squash-stretch, golden starburst flash, and damped `±3.5 px`
-  directional stage shake), `great`/`good`/`miss` reactions and rainbow bursts,
-  on-field `Together!` ready eager bounce and curving golden sparkle tether,
-  synchronized team wave-hop, rotating/breathing 12-ray watercolor
-  `battleSunburst` behind the party over a deepened `0x201042` (`0.54`) twilight
-  stage wash, and a 6-heart pastel rainbow + golden ring/sparkle cascade during
-  `Together!` activation, damped Fae recoil with warm blush flash and gentle 3 px stage
-  shake on spent energy, wind-up micro-tremble and fizzle wide squash-deflate,
-  expanding aura dissolve with celebratory hearts, sparkles, and 8 gently rising
-  pastel watercolour Relief Bloom petals on `soothed`/`reward`, and a ~45-tick
-  on-stage hopping cameo with aqua/gold sparkles from resident flute-friend
-  atlases when Fae plays her flute in battle. Under `reducedMotion` (Milestone
-  606, WCAG 2.3.3 static parity closure across `battle-theater-snack.ts`,
-  `battle-theater.ts`, `battle-choreography.ts`, `battle-choreography-actors.ts`,
-  `battle-check-choreography-skills.ts`, `battle-stage.ts`,
-  `battle-stage-render.ts`, and `battle-view.ts`), `radialBurst` holds steady
-  `u = 0.5`, `fade = 0.85`, and `rotation: 0` on all hearts and sparkles,
-  hit-stop starbursts / Soothe & Cast sparkle arcs / Maddie Play & Sue Cast
-  poses / critter miss wobble hold `rotation: 0` with zero stage shake, and
-  `evaluateFluteCameo` holds `hopY: 0`, actor `rotation: 0`, and tick-invariant
-  `rotation: 0` sparkles while keeping normal non-reduced-motion visuals
-  identical. The shell logs `[cloverhollow]
-  battle` with phase and message changes, and `renderInfo()` exposes the phase,
-  the check's geometry, and critter frame.
-- **Multi-Critter Formations, Multi-Phase Boss AI, Dual-Friend Synergy Combos &
-  v2 Battle Checks (Elevation Track E7, Art Wave B3, Milestone 196; Save `v10`
-  unchanged, single-foe battles 100% hash-identical):**
-  - **Multi-Critter Formations (`src/core/battle-formations.ts`,
-    `src/render/battle-formation-render.ts`, `src/render/battle-layout.ts`,
-    `src/render/battle-stage-render.ts`, `src/ui/battle-foes.ts`):** supports
-    1 to 3 foes on stage via optional `Battle.foes`, `targetIndex`,
-    `formationId`, and `signatureBurst` (all omitted on single-foe battles so
-    existing single-foe state hashes, PRNG draws, and layouts remain
-    bit-identical). Includes 8 authored formations across biomes (`bay-pair`
-    Zoomie Pup + Snappy Crab, `woods-pair` Sneaky Raccoon + Zippy Squirrel with
-    `which-one`, `pass-pair` Slippy Penguin + Snowball Hamster, `cavern-pair`
-    Duzzy Bat + Glimmer Mole, 3-foe trios `bay-trio`, `woods-trio`, `pass-trio`,
-    and `arcade-encore` Fizzy Mr. Pip + Zoomie Pup with `whack`), triggered on
-    repeat biome visits once Fae has `>= 2` battle companions and has calmed
-    each species once, or via configured `Fixture.battleFormation`
-    (`bay-duo`, `woods-duo`, `arcade-encore`) / `startFormationBattle`.
-    `areaEntityAtlases` preloads formation partner atlases for those biomes.
-    During `command` phase with `>= 2` active foes, Left/Right edges, `Tab` /
-    `Shift+Tab` (`src/shell/input-shortcuts.ts`), or clicking a `.battle-foe-plate`
-    (`ActionFrame.target` via `TouchInput.tapTarget`) switches `targetIndex`,
-    moving both the coral-gold `battle:target-indicator` chevron over the
-    targeted foe and the golden `▶` `.battle-foe-target-badge` pill on the
-    active `.battle-foe-plate` alongside a live tabular-nums `.battle-foe-pct`
-    remaining fizz `%` readout, zero-churn `formatFoePlateTooltip` hover
-    tooltips, and W3C ARIA 1.2 `aria-valuetext` (`<N>% fizz`) on `.battle-foe-track`
-    (`src/ui/battle-foes.ts`, `src/ui/battle-foes-polish.css`, Milestones 547 & 598;
-    alongside zero-pixel `aria-label` + `title` closure on `.battle-reward` in
-    `src/ui/battle-status-reward.ts`, removed cleanly when hidden). Skills differentiate cleanly by
-    `commandTargetScope`: `soothe` and `play` are single-target; Sue's `cast`
-    splashes adjacent active foes (`|i - target| === 1`, 50% calm); Jordan's
-    `juggle` ricochets across additional active foes (`65%` / `40%` on `great`,
-    `45%` on `good`); and Fae's Flute Chorus calms all active foes gently.
-    Individually soothed foes switch to `calm_idle_01` with zero aura while
-    remaining foes fight on; clearing all foes pays combined coins, XP,
+    Shrine.
+- Trace checks are authored in 0..1000 coordinates. Ms. Rowan's paths are
+  `flower`, `spiral`, and `rainbow`; her big paths are `big-flower` and
+  `big-rainbow`. They use the kid's tuning: `brushSpeed` 20, `reachRadius` 105,
+  and `dryTicks` 180. The flower reads as a four-petal flower or a star.
+- **Multi-Critter Formations, Boss AI, Dual-Friend Synergy Combos & v2 Battle
+  Checks (Elevation Track E7, Milestone 196; Save `v10` unchanged, single-foe
+  battles 100% hash-identical):**
+  - **Multi-Critter Formations (`src/core/battle-formations.ts`):** supports
+    1 to 3 foes via optional `Battle.foes`, `targetIndex`, `formationId`, and
+    `signatureBurst` (all omitted on single-foe battles so existing single-foe
+    state hashes and PRNG draws remain bit-identical). Includes 8 authored
+    formations across biomes (`bay-pair` Zoomie Pup + Snappy Crab, `woods-pair`
+    Sneaky Raccoon + Zippy Squirrel with `which-one`, `pass-pair` Slippy Penguin
+    + Snowball Hamster, `cavern-pair` Duzzy Bat + Glimmer Mole, 3-foe trios
+    `bay-trio`, `woods-trio`, `pass-trio`, and `arcade-encore` Fizzy Mr. Pip +
+    Zoomie Pup with `whack`), triggered on repeat biome visits once Fae has
+    `>= 2` battle companions and has calmed each species once, or via
+    configured `Fixture.battleFormation` (`bay-duo`, `woods-duo`,
+    `arcade-encore`) / `startFormationBattle`. During `command` phase with
+    `>= 2` active foes, Left/Right edges or `ActionFrame.target` switch
+    `targetIndex`. Skills differ by `commandTargetScope`: `soothe` and `play`
+    are single-target; Sue's `cast` splashes adjacent active foes
+    (`|i - target| === 1`, 50% calm); Jordan's `juggle` ricochets across
+    additional active foes (`65%` / `40%` on `great`, `45%` on `good`); and
+    Fae's Flute Chorus calms all active foes gently. Individually soothed foes
+    drop out while the rest fight on; clearing all foes pays combined coins, XP,
     stickers, and species calms.
-  - **Telegraphed Enemy Intent & 50% Calm Boss Phase-2 AI
-    (`src/core/boss-ai.ts`, `src/ui/battle-foes.ts`,
-    `src/ui/battle-phase2-banner.{ts,css}`,
-    `src/render/battle-stage-render.ts`, `src/render/battle-vfx-boss-phase2.ts`,
-    `src/ui/battle-popups.ts`):**
-    `resolveEnemyIntent` projects die-cut intent stickers (`Puffing Up`,
-    `Calling Cheer`, `Swirling Scribbles`, `Sharing Fizz`) with Art Wave B3
-    emblems (`intent-puffing`, `intent-cheer`, `intent-scribbles`,
-    `intent-fizz`) onto every multi-foe plate and onto single-foe mini-boss
-    plates during Phase 2. Every mini-boss across all 18 entries in
-    `BOSS_PHASE2_PROFILES` (`gull`, `arcade-keeper`, `gym-pup` / `coach`,
-    `art-teacher`, `lodge-keeper`, `lifeguard`, `principal`, `taco-chef`,
-    `hooded-kid`, `moon-owl`, `dream-stag`, `custodian`, `mill-keeper`,
-    `quartz-guardian`, `ski-captain`, `harbor-master`, `glass-sculptor`) shifts
-    into **Phase 2** deterministically at `>= 50%` Calm (outside Talk/end
-    phases), applying per-boss custom watercolor stage mood lighting tints,
-    emitting its bespoke 6-style Phase-2 watercolor aura via
-    `emitBossPhase2AuraVfx` (Milestone 414), rendering the die-cut
-    `.battle-phase2-banner` crest, signature line, and accent-tinted signature
-    rhythm mechanic micro-pill `.battle-phase2-rhythm` (`formatPhase2RhythmBadge`
-    surfacing `✦ <rhythmLabel>` across all 18 Boss Phase-2 profiles, with
-    zero-churn `lastKey` caching, descriptive `aria-label`, `@media (forced-colors: active)`
-    parity, and compact phone positioning in `createPhase2Banner` in
-    `src/ui/battle-phase2-banner.{ts,css}`, re-exported identically `===` from
-    `src/ui/battle-foes.ts`, Milestone 577; framing portrait-backed bosses with
-    a cached `34 px` / `26 px` phone circular `"determined"` watercolor
-    medallion via `encoreBossPortraitCast(view.bossId, false)` while keeping
-    non-portrait critters and pre-reveal `"hooded-kid"` portrait-free for strict
-    §1.2 secrecy), firing a `PHASE 2! ⚡` (`.battle-popup-peek`) popup on
-    transition (Milestone 200 / Track E19B), and tightening burst check rhythm
-    via `upgradeBossPhase2Check` (while keeping PRNG draws and legacy single-foe
-    replay timings intact).
-  - **Dual-Friend Synergy Combos (`src/core/combos.ts`,
-    `src/render/battle-vfx-combos.ts`, `src/render/battle-vfx-stage.ts`,
-    `src/ui/battle-overlays.ts`):** when `sparkle >= 2` (or `3` for full party)
-    outside Talk mode, matching party combos involving the active turn actor
-    unlock inside `.battle-commands` (appended after `run`, spanning full width
-    on `< 1000 px` phone grids — which tighten to `gap: 5 px`, `min-height:
-    40 px`, and `bottom: calc(112px + var(--safe-bottom))` at `<= 500 px` height
-    so the 3-row stack + turn header stays clear of the top-right critter meter
-    — styled with golden ribbon borders, `★2`/`★3`
-    star cost badges, and Art Wave B3 combo emblems):
+  - **Enemy intent and 50% Calm Boss Phase 2 (`src/core/boss-ai.ts`):**
+    `resolveEnemyIntent` names what each foe will do (`Puffing Up`, `Calling
+    Cheer`, `Swirling Scribbles`, `Sharing Fizz`). Every mini-boss across all 18
+    entries in `BOSS_PHASE2_PROFILES` shifts into **Phase 2** deterministically
+    at `>= 50%` Calm (outside Talk/end phases) and tightens its burst check
+    rhythm via `upgradeBossPhase2Check`, keeping PRNG draws and legacy
+    single-foe replay timings intact.
+  - **Dual-Friend Synergy Combos (`src/core/combos.ts`):** when `sparkle >= 2`
+    (or `3` for full party) outside Talk mode, matching party combos involving
+    the active turn actor join the commands after `run`:
     - *Fae + Maddie: Yarn-Ball Lullaby* (`combo:yarn-ball-lullaby`, `2` stars,
       ring check, single-target calm + `+1` leaf + `+1` `burstSoften` + pops 1
       wind-up bubble).
@@ -8548,198 +7475,28 @@ trunks keep its two exits.
       stars, 5-beat star chain, high formation calm + pops 2 wind-up bubbles).
     - *Full Party: Cloverhollow Harmony* (`combo:cloverhollow-harmony`, `3`
       stars, 4-beat grand finale star chain, full-formation burst + `+1` leaf +
-      pops all wind-up bubbles + `together-active` twilight sunburst).
-    Each combo has a Pixi-free partner choreography & VFX emitter in
-    `src/render/battle-vfx-combos.ts` (re-exported through
-    `src/render/battle-vfx-stage.ts`, `src/render/battle-vfx.ts`, and
-    `src/render/battle-choreography.ts`) with full `reducedMotion` parity.
-  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestones 428,
-    453, 481, 613 & 615 — `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
-    `src/shell/battle-view-model.ts`, `src/ui/battle.ts`):** whenever Fae & her
-    friends execute any of the 4 Friendship Synergy Combos (`combo:yarn-ball-lullaby`
-    -> `dual-combo` `★ DUAL COMBO`, `combo:bubblegum-lasso-spin` -> `dual-combo`,
-    `combo:rainbow-splash-juggle` -> `dual-combo`, `combo:cloverhollow-harmony` ->
-    `harmony-combo` `✦ QUAD HARMONY`), the `Together!` 3-Star Friendship Finisher
-    (`command === "together"` -> `buildTogetherCutin(partyIds)` with active canonical
-    `["fae", "maddie", "sue", "jordan"]` smiling medallion stack, `kind: "harmony-combo"`,
-    `★ FRIENDSHIP FINISHER`, Milestone 613), or any of the 4 Lv 9–12 Tier-3 Signature
-    Ultimates (`skill:prism-lullaby`, `skill:sunbeam-nap`, `skill:bubble-reef-chorus`,
-    `skill:trailblazer-campfire` -> `tier3-ultimate` `★ TIER-3 ULTIMATE`) during
-    Fae-side `"check"` or `"result"` phases, whenever Fae triggers a mid-battle
-    Explorer Tool Assist during `phase === "command"` & `phaseTicks` in
-    `0..47` (`TOOL_ASSIST_CUTIN_TICKS = 48`, `projectToolAssistCutin(battle)`,
-    Milestone 615: **Rainbow Lasso Snag (`R`)** -> `assist:lasso:<subtitle>`,
-    `kind: "first-strike"`, `➰ RAINBOW LASSO`, `"Rainbow Lasso Snag!"`, Fae
-    `"determined"` medallion, `accentHex: "#e06da8"`, dynamic subtitle `"Bubble popped!"`
-    / `"Steady Snag · +4 Coins!"` / `"Bonus Calm!"`; **Harmony Flute Chorus (`F`)** ->
-    `assist:flute:<subtitle>`, `kind: "first-strike"`, `♪ HARMONY FLUTE`,
-    `"Harmony Flute Chorus!"`, Fae `"happy"` medallion, `accentHex: "#64b5a6"`,
-    dynamic subtitle `"Chorus calms every foe!"` on multi-foe formations or
-    `"Friends join the melody!"` solo), whenever a party member is revived
-    with Clover Wake-Up Tea during `phase === "result"` (`/Clover Wake-Up Tea/i`
-    -> `revive:wake-up-tea`, `kind: "revive"`, `☕ WAKE-UP REVIVAL!`,
-    `"Clover Wake-Up Tea!"`, `"Back in the fight!"`, Fae's `"happy"` medallion,
-    `accentHex: "#4f9e66"`, emerald-mint `#6ec485` border & mint-cream-to-gold
-    gradient wash, Milestone 481), OR whenever a battle opens in
-    `phase === "intro"` with an Explorer-Tool First-Strike (`firstStrike`:
-    `"lasso"` -> `opening:lasso` `➰ FIRST-STRIKE!` `"Rainbow Lasso Snag!"`,
-    `"lantern"` -> `opening:lantern` `✦ FIRST-STRIKE!` `"Blacklight Flash!"`,
-    `"flute"` -> `opening:flute` `♪ FIRST-STRIKE!` `"Harmony Chime!"`, all
-    `kind: "first-strike"` with emerald-gold rim glow, taking precedence over
-    `ambush`) or a PR `#66` directional encounter (`ambush === "player"` ->
-    `opening:sneak` `★ SNEAK-UP!` `"Surprise Hit!"` `kind: "first-strike"`;
-    `ambush === "enemy"` -> `opening:ambush` `! WATCH OUT` `"Critter Ambush!"`
-    `kind: "ambush"` with Fae's `"surprised"` medallion and coral-rose `#d95b72`
-    / `#fff2f4` alert wash), pure zero-DOM `projectBattleCutin`
-    projects a `BattleCutinView` onto `BattleHudView.cutin` and mounts a
-    die-cut top-center `.battle-cutin-ribbon` (`role="status"`,
-    `aria-live="polite"`, `aria-atomic="true"`, descriptive `aria-label`
-    `${cutin.eyebrow} ${cutin.title}: ${cutin.subtitle}` cleared on hide
-    (Milestone 577), signature-cached for 0-churn 60fps
-    ticks, auto-shifting cleanly beneath `.battle-phase2-banner` when active,
-    rainbow-gold shimmer rim for `harmony-combo`, sunlit gold rim for
-    `tier3-ultimate`, emerald-gold rim for `first-strike`, coral-rose alert rim
-    for `ambush`, high-contrast dark-ink eyebrow pills, circular watercolor
-    medallion stacks via `createPortraitMedallionStack` with
-    `preloadPortraitMedallions()`, dual Reduced-Motion parity, `#6b9e56`
-    `:focus-visible`, zero sticky hover, `@media (forced-colors: active)` parity,
-    and compact `874×402` phone placement).
-    Strictly `null` / `hidden` during normal `"intro"` (without `firstStrike` or
-    `ambush`), normal `"command"` prompts (including `"What should Fae do?"` and
-    after `phaseTicks >= TOOL_ASSIST_CUTIN_TICKS`), `"talk"`, `"burst"`,
-    `"burstResult"`, `"fizzle"`, `"soothed"`, `"reward"`, `"rest"`, `"run"`,
-    critter-side checks, and all normal / Tier-1–2 commands so all resting battle
-    and `ui-gallery` visual baselines remain 100% pixel-identical. Milestone 615
-    also closes Windows High Contrast Mode (`@media (forced-colors: active)` with
-    `forced-color-adjust: auto`, `Canvas`, `CanvasText`, `Highlight`,
-    `HighlightText`, and `box-shadow: none`) across 10 core Overworld & Battle
-    stylesheets (`area-banner.css`, `battle-party-hud.css`, `battle-defeat.css`,
-    `battle-defeat-coach.css`, `arcade-popups.css`, `hud-hints.css`,
-    `discovery-card.css`, `discovery-card-polish.css`, `encore-victory.css`,
-    `encore-shrine-filters.css`) with zero normal-mode visual pixel diffs.
-  - **Three New Battle Checks (`src/core/checks-v2.ts`, `src/core/checks.ts`,
-    `src/ui/battle-checks-v2.ts`, `src/ui/battle-checks.ts`,
-    `content/battle.json`):** all three are pure, zero-trig, validated by
-    `checkSpec` (`spin-snag` also permitted in `faeSideCheck`), softened by
-    `gentleCheckSpec` and `briskCheckSpec`, labeled by `checkMechanicLabel`,
-    and playable via keyboard, gamepad, and direct mouse/touch:
-    - `which-one` (3-Cup Shuffle): reveals `cup-star` under one of three pastel
-      watercolor cups (`cup-mint`, `cup-butter`, `cup-sky`), plays deterministic
-      seeded swaps, then lets the player pick via Left/Right + Confirm or direct
-      cup tap (`great` exact cup, `good` adjacent, `miss` far/timeout).
-    - `whack` (Popping Ticket Slots): pops arcade tickets (`ticket-pop` /
-      `ticket-hit`) from 5 plus-shaped `ticket-slot` bezels; press Up/Right/
-      Down/Left or Confirm (middle), or tap any slot directly (one swing per pop
-      to prevent mashing; `battle-beat` per hit). Adaptive keycap helper
-      `whackKeyCap(slot, inputMode)` renders `"Z"` on keyboard and `"A"` on
-      gamepad for the `"middle"` slot while keeping `"↑"`, `"→"`, `"↓"`, `"←"`
-      on directional slots (Milestone 200 / Track E19B).
-    - `spin-snag` (Lasso Spin & Snag): circle directions (arrow keys, stick,
-      directional petal taps, or finger/mouse circle via `pointer` in `0..1000`
-      using zero-trig dominant-axis quadrants) for `spinsNeeded` quarter-turns
-      (`battle-beat` per turn, rejecting opposite-axis bouncing), then press
-      Confirm or tap `SNAG!` as the golden ring meets the dashed target.
-      Adaptive action label helper `spinSnagButtonLabel(snagReady, inputMode)`
-      renders `"SNAG!"` on keyboard and `"SNAG! [A]"` on gamepad when snag-ready
-      (and `"SPIN!"` while spinning, Milestone 200 / Track E19B). Across all
-      battle checks (including Dual-Friend Synergy Combos), `.battle-check-hint`
-      formats through `adaptHintForInputMode(hint, inputMode)`
-      (`src/ui/battle-checks-helpers.ts`, re-exported from
-      `src/ui/battle-checks.ts`, Milestone 218 / Track E19K), keeping keyboard
-      and touch copy byte-identical while replacing `"Confirm"` / `"confirm"`
-      with `"A"` on gamepad. All five interactive battle-check `<button>`
-      families (`.battle-which-one-cup`, `.battle-whack-slot`,
-      `.battle-spin-snag-petal`, `.battle-spin-snag-btn`, and
-      `.battle-echo-chime`) bind through shared `bindAccessibleActionButton`
-      (`src/ui/battle-checks-v2-meta.ts`, Milestone 386 / Track E19CY) so
-      `pointerdown`, VoiceOver/Switch Control `click` (`event.detail === 0`),
-      and focused `Enter`/`Space` `keydown` activate once without double-fire
-      or firing while disabled/hidden (preserving `stopPropagation: true` on
-      `spin-snag` petals and `SNAG!` so `spinPad` drag is undisturbed).
-  - **Die-cut Battle Skill Tray (`src/ui/battle-skills.ts`, `src/ui/battle.css`,
-    `src/ui/battle-skill-polish.css`):** replaces `.battle-commands` when
-    `battle.skillMenu` is active, showing a `<ACTOR>'S SKILLS` header tab
-    (`role="listbox"`, `.battle-skill-title` with `aria-live="polite"` and
-    `aria-atomic="true"`, Milestone 291 / Track E19AS) paired with a crisp
-    `22 px` circular painted actor portrait medallion
-    (`.battle-skill-actor-medallion`, `"determined"` expression via
-    `createPortraitMedallion` / `preloadPortraitMedallions` for
-    `fae`/`maddie`/`sue`/`jordan`, Milestone 292), one `>= 44 px` option row
-    per learned skill plus `Back` (each carrying a descriptive `aria-label`
-    built by pure `formatSkillOptionLabel(item)` announcing kind — or
-    `Tier-3 Spell` / `Tier-3 Attack` for PR `#69`'s 4 Lv 9–12 Tier-3 Signature
-    skills, Milestone 346 — non-redundant cost/detail, feeling match or
-    unavailable reason, and description, or `"Back to battle commands"` on
-    `Back`), warm-amber `Attack` / periwinkle `Spell` kind pills (`data-kind`)
-    upgraded to warm-gold `★ Spell` / `★ Attack` pills (`#ffe899` fill,
-    `#b7851c` border) on `.is-tier3[data-tier="3"]` Tier-3 Signature rows with
-    a warm storybook gold left-accent bar (`inset 4px 0 0 #e6b83a`) and subtle
-    cream-gold tint (`#fff9e4`) at identical `>= 44 px` dimensions and touch
-    parity, matching critter feeling icon badges, MP
-    cost or `Free` / `Resting Nt` chips, dashed disabled styling when MP is
-    insufficient or resting, `:focus-visible` keyboard focus rings on both
-    `.battle-skill-item` and `.battle-treat-item` (`3px solid #6b9e56`,
-    `outline-offset: 2px`), desktop `@media (hover: hover) and (pointer: fine)`
-    hover lift on unselected enabled items, a polite VoiceOver live-region
-    detail strip (`.battle-skill-detail`, `role="status"`, `aria-live="polite"`,
-    `aria-atomic="true"`, compact visible footer on desktop, sr-only under
-    `max-height: 500px` for zero phone height inflation, Milestone 292, and
-    `display: none` under `:root[data-touch="on"]` so direct-touch battles never
-    render a phantom keyboard-cursor preview of row 0, Milestone 295 / Track
-    E19AU), full Reduced-Motion parity (`prefers-reduced-motion: reduce` and
-    `:root[data-reduced-motion="on"]` disabling transitions and flattening both
-    `[aria-selected="true"]` and direct-touch
-    `:root[data-touch="on"] .battle-skill-item:active:not([aria-disabled="true"])`
-    transforms to `none`, Milestones 292 & 294), and live
-    `.sticker-subtitle` preview text (`skillTrayPreview`, appending
-    `Needs N MP` or `Resting (Nt)` when disabled, or `Matches <Feeling>!` when
-    answering an active feeling). In **Milestone 584**, the Skill Tray header
-    also mounts a right-aligned periwinkle-blue live actor MP meter pill
-    (`.battle-skill-mp-pill`, `role="meter"`, `aria-valuemin="0"`, dynamic
-    `aria-valuemax`/`aria-valuenow`/`aria-valuetext="${safeMp}/${safeMax} MP"`,
-    `aria-label` & `title` `"<Actor> Magic: <N> of <M> MP"`, formatted by pure
-    `formatSkillTrayMpPill`, turning soft coral `.is-low` at `0 MP`, fed from
-    active party vitals via `buildCommandMenuView` in `src/shell/view-models.ts`
-    and `src/ui/battle-command-menu.ts`, with compact visible phone header under
-    `@media (max-height: 500px)` and `@media (forced-colors: active)` parity),
-    while command button SVG icons (`skillsCommandIconMarkup`,
-    `commandIconMarkup`, `commandIcon`), pure `formatBattleOptionTooltip`
-    (Milestone 621: rich hover tooltips pairing `(1)`–`(6)` shortcuts with live
-    tactical detail, feeling match, disabled reason, favourite/revive status,
-    and descriptions across all 4 battle trays in `battle-command-menu.ts`,
-    `battle-command-rows.ts`, and `battle-skills.ts`), and skill tray types live
-    in zero-cycle `src/ui/battle-command-icons.ts` (zero imports from `./battle-skills`,
-    re-exported reference-identically `===` from `src/ui/battle-skills.ts`
-    `<= 220 <= 285` lines; dead duplicate `battleCommandIcon` removed from
-    `src/ui/icons.ts` in Milestone 291 / Track E19AS). Width
-    (`266 px` on `< 1000 px` phone viewports, `268 px` on desktop) stays clear
-    of `.sticker-dialogue` (`right: 300 px`), `.battle-energy`, `.battle-calm`,
-    and `.battle-foes` across both `1280×720` and `874×402`.
-  - **Battle Instant `Digit1`–`Digit6` Keyboard Picking (Milestone 348 / Track E19CA):**
-    on desktop/laptop keyboards, pressing unmodified `Digit1`–`Digit6` during
-    `battle.phase === "command"` (gated by `canBattleDigitPick` in
-    `src/shell/overlay-gates.ts`, blocked whenever Battle Field Guide Peek,
-    Journal, Photo Mode, Title, QA overlays, Shrine, Decor Picker, or Discovery
-    is open) dispatches through `createInputShortcuts` (`src/shell/input-shortcuts.ts`)
-    to `commandMenu.pickByIndex(0..5)` (`src/ui/battle-command-menu.ts`,
-    delegating to `BattleSkillTray.pickByIndex` in `src/ui/battle-skills.ts`),
-    instantly picking visible enabled items across all 4 battle menus in
-    priority order (`Ally Target Tray`, `Skill Tray`, `Treat Tray`, `Battle Commands`)
-    via the same `choose(index)` / `touch.tapChoice(index)` path used by mouse
-    clicks and phone direct-touch (preserving disabled low-MP skill click guards).
-  - **Overworld Dialogue & Battle Talk Instant `Digit1`–`Digit6` Choice Picking (Milestone 373 / Track E19CQ):**
-    on desktop/laptop keyboards, pressing unmodified `Digit1`–`Digit6` while an
-    overworld dialogue (`state.dialogue !== null`) or Battle Talk heart-to-heart
-    (`state.battle?.phase === "talk"`) has revealed its choices (gated by
-    `canDialogueDigitPick` in `src/shell/overlay-gates.ts`, blocked whenever
-    title, QA overlays, journal, photo mode, shrine, decor picker, discovery
-    toast, or Battle Field Guide Peek is open) dispatches through
-    `createInputShortcuts` (`src/shell/input-shortcuts.ts`) to
-    `dialogueBox.pickChoiceByIndex(0..5)` (`src/ui/sticker.ts`), reusing the
-    exact `choose(index)` / `touch.tapChoice(index)` callback used by mouse
-    click and phone direct-tap. While dialogue text is still revealing or no
-    choices are present (`choices.hidden === true`), pressing `1`–`6` safely
-    returns `false` and does not prematurely pick a choice.
+      pops all wind-up bubbles).
+  - **Three v2 checks (`src/core/checks-v2.ts`, `src/core/checks.ts`,
+    `content/battle.json`):** all are pure, zero-trig, validated by `checkSpec`
+    (`spin-snag` also permitted in `faeSideCheck`), and softened by
+    `gentleCheckSpec` and `briskCheckSpec`:
+    - `which-one` (3-Cup Shuffle): a star hides under one of three cups, which
+      swap in a seeded order; Left/Right and Confirm pick (`great` exact cup,
+      `good` adjacent, `miss` far or timeout).
+    - `whack` (Popping Ticket Slots): tickets pop from 5 plus-shaped slots;
+      Up/Right/Down/Left or Confirm (middle) swings, one swing per pop.
+    - `spin-snag` (Lasso Spin & Snag): circle the directions (arrows, stick, or
+      `pointer` in `0..1000` by dominant axis) for `spinsNeeded` quarter turns,
+      then Confirm as the ring meets its target.
+- **Overworld dialogue digit picking (Milestone 373 / Track E19CQ):**
+  unmodified `Digit1`–`Digit6` pick a revealed choice while an overworld
+  dialogue is open (`canDialogueDigitPick` in `src/shell/overlay-gates.ts`,
+  blocked whenever title, QA overlays, journal, photo mode, shrine, decor
+  picker or a discovery toast is open), through
+  `dialogueBox.pickChoiceByIndex(0..5)`, the same callback as a click or tap.
+- `content/fixtures/plaza-party.json` is the two-member visual and battle
+  fixture: plaza fountain spawn, seed 1, party `["maddie", "sue"]`.
+- The shell logs `[cloverhollow] battle` with phase and message changes.
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
 - All seven close-ups (claw machine, skee-ball, Boop-a-Mole, Comet Cruise, the
@@ -9313,7 +8070,7 @@ trunks keep its two exits.
   `render(view, record?, inputMode = "keyboard")` signature, and both
   `createArcade` (`src/ui/arcade.ts`) and `renderOverlays` (`src/shell/assets.ts`)
   forward live `inputMode` to all 7. `adaptHintForInputMode`
-  (`src/ui/battle-checks-helpers.ts`) leaves keyboard copy 100% byte-identical
+  (`src/ui/input-hint.ts`) leaves keyboard copy 100% byte-identical
   while adapting gamepad copy across every minigame (`"Hold to ..."` ->
   `"Hold A to ..."`, `"Press to ..."` -> `"Press A to ..."`, `"Tap to ..."` ->
   `"Tap A to ..."`, `"Confirm"`/`"Space"`/`"Z"` -> `"A"`, `"Esc"` -> `"B"` for
@@ -11290,26 +10047,20 @@ trunks keep its two exits.
   Milestone 278 / Track E28), Mute
   (`M`, syncing WCAG 4.1.2 `aria-pressed`), and Photo (`P` / `View`, `[data-hint="photo"]`,
   shown beside Mute whenever `canPhoto` is true in the free overworld outside
-  Photo Mode). During battle `command` phase (outside the treat tray and touch
-  mode) with Key Hints enabled, a single compact die-cut pill
-  (`.hud-battle-hint`, `[data-hint="battle-guide"]`: `I` / `View` `Field
-  Guide`, resolved via `resolveHudHintVisibility`) docks cleanly at bottom-right
-  clear of commands, dialogue, portraits, and the Field Guide Peek card. Key
-  badges (including `photo` and `guide`, Milestone 135) adapt automatically
-  between `"keyboard"` and `"gamepad"` via
-  `hudHintKeys(mode)` (defaulting to `"keyboard"`, switching to `"gamepad"` on
-  standard-pad activity and back to `"keyboard"` on real keydowns, Milestone
-  117). Every visible `.hud-hint` pill and `.hud-battle-hint` is directly
-  clickable and keyboard-activatable (`HudHintAction`, `onAction`,
-  `role="button"`, `tabindex="0"`, live dynamic `aria-label` on `interact`,
-  live `aria-pressed` on `lantern` and `mute`, click + `Enter`/`Space`
-  with propagation stopped so clicks never trigger canvas steering, Milestones
-  130 & 236 / Track E19V), letting one-handed mouse/trackpad players open Journal, interact
-  (`Talk`/`Pet`/`Rest`/`Stand`/`Skip`), toggle Lantern/Flute/Lasso/Mute, enter Photo
-  Mode, and toggle the Battle Field Guide while keeping identical visual
-  geometry.
-  Both hide automatically when Key Hints is off or during touch mode,
-  title, dialogue, arcade, journal, credits, or QA overlays.
+  Photo Mode). Key badges (including `photo`, Milestone 135) adapt
+  automatically between `"keyboard"` and `"gamepad"` via `hudHintKeys(mode)`
+  (defaulting to `"keyboard"`, switching to `"gamepad"` on standard-pad
+  activity and back to `"keyboard"` on real keydowns, Milestone 117). Every
+  visible `.hud-hint` pill is directly clickable and keyboard-activatable
+  (`HudHintAction`, `onAction`, `role="button"`, `tabindex="0"`, live dynamic
+  `aria-label` on `interact`, live `aria-pressed` on `lantern` and `mute`,
+  click + `Enter`/`Space` with propagation stopped so clicks never trigger
+  canvas steering, Milestones 130 & 236 / Track E19V), letting one-handed
+  mouse/trackpad players open Journal, interact
+  (`Talk`/`Pet`/`Rest`/`Stand`/`Skip`), toggle Lantern/Flute/Lasso/Mute and
+  enter Photo Mode while keeping identical visual geometry. The ribbon hides
+  when Key Hints is off or during touch mode, title, dialogue, arcade, journal,
+  credits, or QA overlays.
 - **"Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder** (`src/core/wayfinder.ts`,
   `src/core/wayfinder-graph.ts`, `src/core/story-hint.ts`,
   `src/render/guiding-butterfly.ts`, `src/platform/wayfinder-pref.ts`,
@@ -12308,7 +11059,8 @@ trunks keep its two exits.
   hood-drop, and 6 optional party Heart-to-Hearts). Every kept generated asset
   still records its recipe in `art/recipes/` and commits JPEG review sheets to
   `art/review/`.
-- Art Wave B3 (Milestone 196, `art/recipes/battle-checks-v2.json`,
+- Art Wave B3 (Milestone 196, unused since Milestone 717,
+  `art/recipes/battle-checks-v2.json`,
   `public/assets/battle/battle-checks-v2.{webp,json}`, `130 KB` 640x640 RGBA
   WebP, 16 frames at 160x160): 3 pastel watercolor shuffle cups (`cup-mint`,
   `cup-butter`, `cup-sky`), golden star charm (`cup-star`), arcade ticket slot

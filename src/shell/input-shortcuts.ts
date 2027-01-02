@@ -1,12 +1,12 @@
 import { POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame,
   type PostcardFrameId } from "../platform/postcard-album";
 import { stepPostcardStamp } from "../platform/postcard-stamps"; import type { HudInputMode } from
-  "../ui/hud-hints"; import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalBracketDelta,
-  modalDigitIndex } from "../ui/journal-nav"; import { createGamepadShortcutsPoller,
+  "../ui/hud-hints"; import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalDigitIndex }
+  from "../ui/journal-nav"; import { createGamepadShortcutsPoller,
   type GamepadShortcutsDeps, type GamepadShortcutsOptions, type ShortcutDecorControl,
   type ShortcutEncoreControl, type ShortcutGamepadSource,
   type ShortcutJournalControl } from "./input-gamepad";
-import { QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canDialogueDigitPick, canPhotoMode,
+import { QA_HOLD_MS, canDialogueDigitPick, canPhotoMode,
   isJournalShortcutActive, isOverworldFree, matchesClosest, photoKeyAction,
   type OverlayGateContext, type ShortcutKeyEvent } from "./overlay-gates";
 export * from "./overlay-gates"; export { createGamepadShortcutsPoller, type GamepadShortcutsDeps,
@@ -19,7 +19,6 @@ export type ShortcutQaControl = { openMenu: () => void; isConsoleOpen: () => boo
   setConsoleOpen: (open: boolean) => void;
   openConsole: (options?: { allowFromMenu?: boolean }) => void; };
 export type InputShortcutsDeps = GamepadShortcutsDeps & {
-  pickBattleMenuByIndex?: (index: number) => boolean;
   pickDialogueChoiceByIndex?: (index: number) => boolean;
   onSelectPhotoFrame?: (frame: PostcardFrameId) => void; clearKeyboardTaps: () => void;
   onToggleMute?: () => void; qa?: ShortcutQaControl; qaTimer?: ShortcutTimer; };
@@ -85,11 +84,6 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         return;
       }
     }
-    if (event.repeat && noMod && event.code === "Tab" && canBattlePeek(ctx) &&
-      (ctx.state.battle?.foes?.filter((f) => !f.soothed).length ?? 0) >= 2)
-      { event.preventDefault(); event.stopPropagation(); return; }
-    if (event.repeat && noMod && event.code === "Backspace" && deps.getBattlePeekOpen())
-      { event.preventDefault(); event.stopPropagation(); return; }
     if (event.repeat || (!noMod && event.code !== "Escape")) return;
     if (journalActive && !deps.journal.hasOpenOverlay()) {
       const pageDelta = (!event.shiftKey && event.code === "BracketLeft") || event.code === "PageUp"
@@ -107,37 +101,9 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       ctx.state.area !== undefined && deps.decorPicker.openForArea(ctx.state.area)) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.invalidate(); return;
     }
-    if (event.code === "Tab" && canBattlePeek(ctx) &&
-        deps.stepBattleTarget?.(event.shiftKey === true ? -1 : 1) === true) {
-      event.preventDefault(); event.stopPropagation(); deps.clearKeyboardTaps();
-      deps.invalidate(); return;
-    }
-    if (!event.shiftKey && event.code === "KeyI" && canBattlePeek(ctx)) {
-      event.preventDefault(); deps.setBattlePeek(!deps.getBattlePeekOpen()); return;
-    }
-    const peekCancel = event.code === "Escape" ||
-      (noMod && (event.code === "Backspace" || event.code === "KeyB" || event.code === "KeyX"));
-    if (deps.getBattlePeekOpen() && peekCancel) {
-      event.preventDefault(); event.stopPropagation();
-      deps.setBattlePeek(false); deps.swallow("cancel"); deps.clearKeyboardTaps(); return;
-    }
-    if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
-      const d: -1 | 0 | 1 = event.code === "ArrowRight" ? 1
-        : event.code === "ArrowLeft" ? -1 : modalBracketDelta(event);
-      if (d !== 0) {
-        event.preventDefault(); event.stopPropagation();
-        if (deps.stepBattleTarget?.(d) === true) { deps.clearKeyboardTaps(); deps.invalidate(); }
-        return;
-      }
-    }
-    const peek = deps.getBattlePeekOpen();
-    const pick = deps.pickBattleMenuByIndex !== undefined && canBattleDigitPick(ctx, peek)
-      ? deps.pickBattleMenuByIndex
-      : deps.pickDialogueChoiceByIndex !== undefined && canDialogueDigitPick(ctx, peek)
-        ? deps.pickDialogueChoiceByIndex : null;
-    if (pick !== null) {
+    if (deps.pickDialogueChoiceByIndex !== undefined && canDialogueDigitPick(ctx)) {
       const idx = modalDigitIndex(event, 6);
-      if (idx !== -1 && pick(idx)) {
+      if (idx !== -1 && deps.pickDialogueChoiceByIndex(idx)) {
         event.preventDefault(); event.stopPropagation(); deps.invalidate(); return;
       }
     }
@@ -227,9 +193,6 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         { deps.decorPicker.close(); return consumeCancel("consume-tick"); }
       if (ctx.state.journalOpen && deps.journal.hasOpenOverlay())
         { deps.journal.dismissOverlay(); return consumeCancel("swallow"); }
-      if (deps.getBattlePeekOpen() && ctx.titleMode === null && !ctx.qaMenuOpen &&
-        !ctx.qaConsoleOpen)
-        { deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick"; }
       return "none";
     }, bind: InputShortcutsController["bind"] = (target) => {
       const host: ShortcutBindTarget | undefined =

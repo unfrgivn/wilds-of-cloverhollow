@@ -9,9 +9,9 @@ export {
   type BootErrorElement, type BootErrorRoot, type BootLoaderDocument,
 } from "./lifecycle-boot-error";
 export {
-  createBattlePeekController, createBootPlatform, createShellResetController,
+  createBootPlatform, createShellResetController,
   mountBootInputs, mountOverworldInput,
-  type BattlePeekController, type OverworldInputDeps, type ShellResetDeps,
+  type OverworldInputDeps, type ShellResetDeps,
 } from "./shell-boot";
 
 export type ButtonSwallowName = "confirm" | "cancel" | "menu";

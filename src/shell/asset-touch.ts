@@ -1,8 +1,6 @@
 import {
-  battleParty,
   CLUBHOUSE_VISITORS,
   type Area,
-  type EchoNote,
   type MoleHole,
   type Point,
   type State,
@@ -15,7 +13,6 @@ export const FISH_ATLAS = "assets/arcade/fish-catches.json";
 export const TACO_ATLAS = "assets/arcade/taco-ingredients.json";
 export const COMET_ATLAS = "assets/arcade/comet.json";
 export const FAE_ATLAS = "assets/characters/fae/fae.json";
-export const BATTLE_CHECKS_V2_ATLAS = "assets/battle/battle-checks-v2.json";
 export const BADGES_ATLAS = "assets/badges/badges.json";
 
 export type MoleHoleTouch = {
@@ -33,60 +30,17 @@ const HOLE_ARROWS: Readonly<Record<Exclude<MoleHole, "middle">, Point>> = {
   right: { x: 1, y: 0 },
 };
 
-const ECHO_ARROWS: readonly Point[] = [
-  { x: 0, y: -1 },
-  { x: 1, y: 0 },
-  { x: 0, y: 1 },
-  { x: -1, y: 0 },
-];
-
-export type BattleCheckTouchSink = {
+export type ConfirmTouchSink = {
   setButton: (button: "confirm", down: boolean) => void;
   tapButton: (button: "confirm") => void;
-  tapChoice: (index: number) => void;
-  tapArrow: (direction: Point) => void;
-  setPointerArrow: (direction: Point | null) => void;
-  beginTrace: (event: PointerEvent) => void;
-  moveTrace: (event: PointerEvent) => void;
-  endTrace: (event: PointerEvent) => void;
 };
 
-export type BattleCheckBindTarget = {
-  onConfirmHold: (callback: (held: boolean) => void) => void;
-  onDirectionHold: (callback: (dir: Point) => void) => void;
-  onEchoNote: (callback: (note: EchoNote) => void) => void;
-  onCheckChoice: (callback: (index: number) => void) => void;
-  onSpinArrow: (callback: (dir: Point) => void) => void;
-  onSnagConfirm: (callback: () => void) => void;
-  onSpinPointer: (callback: (phase: "down" | "move" | "up", event: PointerEvent) => void) => void;
-};
-
-/** Wires all v1 + v2 battle check overlay callbacks onto TouchInput and returns confirm-hold. */
-export function bindBattleCheckTouch(
-  battleCheck: BattleCheckBindTarget,
-  touch: BattleCheckTouchSink,
-): (held: boolean) => void {
-  const handleConfirmHold = (held: boolean): void => {
+/** A press-and-hold on a minigame stage or button, as the confirm button held. */
+export function createConfirmHoldHandler(touch: ConfirmTouchSink): (held: boolean) => void {
+  return (held) => {
     touch.setButton("confirm", held);
     if (held) touch.tapButton("confirm");
   };
-  battleCheck.onConfirmHold(handleConfirmHold);
-  battleCheck.onDirectionHold((dir) => {
-    touch.setPointerArrow(dir.x === 0 && dir.y === 0 ? null : dir);
-  });
-  battleCheck.onEchoNote((note) => {
-    const direction = ECHO_ARROWS[note];
-    if (direction !== undefined) touch.tapArrow(direction);
-  });
-  battleCheck.onCheckChoice((index) => touch.tapChoice(index));
-  battleCheck.onSpinArrow((dir) => touch.tapArrow(dir));
-  battleCheck.onSnagConfirm(() => touch.tapButton("confirm"));
-  battleCheck.onSpinPointer((phase, event) => {
-    if (phase === "down") touch.beginTrace(event);
-    else if (phase === "move") touch.moveTrace(event);
-    else touch.endTrace(event);
-  });
-  return handleConfirmHold;
 }
 
 /** Taps on the Taco Truck: a belt item by its id, a ticket by its place on the rail. */
@@ -155,18 +109,5 @@ export function ownedJournalAtlases(
   }
   if (state.prizes.length > 0) atlases.add(world.arcade.atlas);
   if (Object.values(state.caughtFish ?? {}).some((count) => count > 0)) atlases.add(FISH_ATLAS);
-  return [...atlases];
-}
-
-/** Unique atlas JSON paths needed for Fae and the active battle party's portraits. */
-export function battlePortraitAtlases(
-  world: World,
-  state: Pick<State, "party">,
-): string[] {
-  const atlases = new Set<string>([FAE_ATLAS]);
-  for (const member of battleParty(world, state.party)) {
-    const info = world.party[member.id];
-    if (info !== undefined) atlases.add(info.atlas);
-  }
   return [...atlases];
 }

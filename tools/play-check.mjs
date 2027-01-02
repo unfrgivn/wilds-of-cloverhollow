@@ -500,7 +500,6 @@ const checks = {
     await until(() => window.__cloverhollow.getState().battle !== null);
     await page.waitForTimeout(400);
     assert.equal(await page.locator('.arena-hud').isVisible(), true);
-    assert.equal(await page.locator('.battle-hud').isVisible(), false, 'the turn-based panel stays hidden');
     say('arena', await drawn('arena'));
     say('Fountain Frog', await winBattle()); await talk();
     const calm = await read();

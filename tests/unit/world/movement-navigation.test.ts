@@ -71,7 +71,6 @@ import {
   type OverworldPointerEvent,
   type OverworldPointerTarget,
 } from "../../../src/shell/overworld-pointer";
-import { classifyBattlePopup, type BattlePopupSnapshot } from "../../../src/ui/battle-popups";
 
 const content = loadContent();
 const world = content.world;
@@ -1126,24 +1125,6 @@ describe("roaming critters, sneak attacks, and enemy ambushes", () => {
     const turn1 = confirmPhase(world, afterHit);
     expect(turn1.battle?.phase).toBe("command");
     expect(turn1.battle?.turn).toBe(1);
-
-    // Ambush popups and opening VFX
-    const baseSnap: BattlePopupSnapshot = {
-      battleKey: "pup",
-      calm: 0,
-      energy: 5,
-      poppedCount: 0,
-      message: "",
-      tick: 10,
-    };
-    expect(classifyBattlePopup(null, { ...baseSnap, ambush: "player", calm: 45 })).toEqual([
-      { kind: "fav", text: "SURPRISE HIT! ★", side: "critter" },
-      { kind: "big", text: "+45 ★", side: "critter" },
-    ]);
-    expect(classifyBattlePopup(null, { ...baseSnap, ambush: "enemy", calm: 0 })).toEqual([
-      { kind: "pop", text: "AMBUSHED! !", side: "fae" },
-    ]);
-
   });
 
 });

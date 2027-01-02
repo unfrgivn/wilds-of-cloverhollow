@@ -6,7 +6,6 @@ import type { PebbleSkipSpot } from "../motion/beach";
 import type { GuidingButterflySummonMeta } from "../motion/butterfly";
 import type { HealBurstKind } from "../motion/heal-burst";
 import type { NpcLifeRenderInfo } from "../motion/npc-life-info";
-import type { BattleCheckGeometry } from "../ui/battle-check-geometry";
 import type { CameraDrag } from "../ui/camera-fingers";
 import type { NpcChatterView } from "../ui/npc-chatter";
 import type { DialogueView } from "../ui/sticker";
@@ -52,9 +51,6 @@ export type GameView = {
   ) => void;
   clearGuidingButterfly: () => void;
   isGuidingButterflyActive: () => boolean;
-  /** Where the turn-based battle screen's checks and bubbles hang, if the view draws one. */
-  battleCheckGeometry: (state: State) => BattleCheckGeometry | null;
-  battleFeelingAnchor: (state: State) => Point | null;
   renderInfo: (state: State) => RenderInfo;
 };
 

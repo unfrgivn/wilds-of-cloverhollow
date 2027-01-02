@@ -24,7 +24,7 @@
 :root[data-view="3d"] :is(.journal-book, .title-screen, .title-confirm, .save-bookmarks-overlay,
   .area-banner, .save-toast, .skill-toast, .party-toast, .heart-toast, .gem-toast,
   .blessing-toast, .ribbon-toast, .overworld-heal-toast, .rest-plaque, .playground-plaque,
-  .maddie-hint, .flute-wheel, .encore-shrine, .encore-victory-card, .encore-battle-banner,
+  .maddie-hint, .flute-wheel, .encore-shrine, .encore-victory-card,
   .decor-picker-backdrop, .workbench-backdrop, .discovery-backdrop, .battle-reward,
   .battle-defeat, .photo-toast, .hud-hints) { zoom: var(--menu-scale, 1); }
 

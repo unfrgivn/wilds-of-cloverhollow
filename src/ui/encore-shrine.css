@@ -1,6 +1,4 @@
-.sticker-ui.encore-shrine[hidden],
-.sticker-ui.encore-battle-banner[hidden],
-:root[data-shown][data-shown~="battle-peek-card"] .encore-battle-banner {
+.sticker-ui.encore-shrine[hidden] {
   display: none;
 }
 
@@ -728,31 +726,6 @@ button.encore-shelf-pip:focus-visible {
   color: #765a3e;
   text-align: center;
 }
-
-.sticker-ui.encore-battle-banner {
-  position: fixed;
-  top: calc(30px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 36;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 3px solid var(--sticker-rim);
-  border-radius: var(--corner, 999px);
-  outline: 2px solid var(--edge, var(--sticker-ink));
-  background: linear-gradient(180deg, #fff9de var(--blend, 0%), #f6df8d 100%);
-  box-shadow: 0 3px 0 #47321f26;
-  color: var(--sticker-ink);
-  font: 900 11.5px/1.2 var(--sticker-font);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
 @media (max-height: 520px), (max-width: 900px) {
   .sticker-ui.encore-shrine {
     padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right))

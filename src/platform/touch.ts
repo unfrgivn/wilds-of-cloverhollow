@@ -6,20 +6,9 @@ import { stickVector } from "./stick";
 const RADIUS = 56;
 const BUTTONS = ["confirm", "cancel", "menu", "lantern", "flute", "lasso"] as const;
 type Button = (typeof BUTTONS)[number];
-export type TraceRect = { x: number; y: number; width: number; height: number };
 export type StickPointer = Pick<PointerEvent, "pointerId" | "clientX" | "clientY">;
 
-/** Maps a CSS pointer position into the check's authored 0..1000 square. */
-export function tracePointer(point: Point, rect: TraceRect): Point {
-  const clamp = (value: number): number => Math.max(0, Math.min(1000, value));
-  return {
-    x: Math.round(clamp((point.x - rect.x) / rect.width * 1000)),
-    y: Math.round(clamp((point.y - rect.y) / rect.height * 1000)),
-  };
-}
-
 export class TouchInput {
-  setTraceElement: (rect: TraceRect | undefined) => void = () => undefined;
   onStickChange: (move: Point) => void = () => undefined;
   /** Two fingers on the open screen: moved together (share of its width) and apart (ratio). */
   onCameraDrag: (drag: { across: number; pinch: number }) => void = () => undefined;
@@ -31,20 +20,16 @@ export class TouchInput {
   private stickId: number | undefined;
   private origin: Point | undefined;
   private move: Point = { x: 0, y: 0 };
-  // A check's arrow sticker while one is held (a catch's up or down, a
-  // lean's back or forward, a Boop-a-Mole hole), as a step along one axis;
-  // the stick is hidden in battle and in the arcade, so the two never fight.
+  // A minigame's arrow while one is held (a Comet Cruise lane, a Boop-a-Mole
+  // hole), as a step along one axis; the stick is hidden in the arcade, so the
+  // two never fight.
   private arrow: Point = { x: 0, y: 0 };
-  // A stage-pointer directional hold (direct mouse/touch play on catch/lean),
-  // tracked separately so releasing it never clobbers a held touch arrow sticker.
+  // A direction held with the pointer (walking by mouse), tracked separately so
+  // releasing it never clobbers a held touch arrow.
   private pointerArrow: Point = { x: 0, y: 0 };
   // An arrow tapped since the last sample: like a tapped button, it counts
   // for the next frame even if let go before it.
   private arrowTap: Point | undefined;
-  private traceId: number | undefined;
-  private traceRect: TraceRect | undefined;
-  private tracePoint: Point | undefined;
-  private traceTap: Point | undefined;
 
   frame(): ActionFrame {
     return this.frameWith(sampleKeys(this.buttons, this.tapped, this.last).down);
@@ -57,7 +42,6 @@ export class TouchInput {
     return {
       ...blankInput(),
       move: this.stickId === undefined && arrow !== undefined ? arrow : this.move,
-      pointer: this.traceId === undefined ? this.traceTap : this.tracePoint,
       confirm: down.has("confirm"),
       cancel: down.has("cancel"),
       menu: down.has("menu"),
@@ -106,24 +90,6 @@ export class TouchInput {
     return this.move;
   }
 
-  setTraceRect(rect: TraceRect | undefined): void { this.traceRect = rect; }
-  beginTrace(event: PointerEvent): void {
-    if (this.traceId !== undefined || this.traceRect === undefined) return;
-    this.traceId = event.pointerId;
-    this.traceTap = undefined;
-    this.tracePoint = tracePointer({ x: event.clientX, y: event.clientY }, this.traceRect);
-  }
-  moveTrace(event: PointerEvent): void {
-    if (event.pointerId !== this.traceId || this.traceRect === undefined) return;
-    this.tracePoint = tracePointer({ x: event.clientX, y: event.clientY }, this.traceRect);
-  }
-  endTrace(event: PointerEvent): void {
-    if (event.pointerId !== this.traceId) return;
-    this.traceTap = this.tracePoint;
-    this.traceId = undefined;
-    this.tracePoint = undefined;
-  }
-
   setButton(button: Button, pressed: boolean): void {
     if (pressed) this.buttons.add(button);
     else this.buttons.delete(button);
@@ -135,7 +101,6 @@ export class TouchInput {
     this.tapped = waiting;
     this.last = down;
     this.arrowTap = undefined;
-    this.traceTap = undefined;
     this.choice = undefined;
     this.target = undefined;
     return frame;
@@ -153,7 +118,7 @@ export class TouchInput {
     this.target = index;
   }
 
-  /** Holds a check's arrow: a step along one axis, like the stick's. */
+  /** Holds a minigame's arrow: a step along one axis, like the stick's. */
   holdArrow(direction: Point): void {
     this.arrow = { x: Math.sign(direction.x), y: Math.sign(direction.y) };
   }
@@ -180,8 +145,8 @@ export class TouchInput {
     this.pointerArrow = { x: clamp(direction.x), y: clamp(direction.y) };
   }
 
-  /** Lets go of every arrow, taps included, as the shell does outside a catch, a lean,
-   * or a round of Boop-a-Mole or Comet Cruise. */
+  /** Lets go of every arrow, taps included, as the shell does outside a round of
+   * Boop-a-Mole, Comet Cruise, or the Taco Truck. */
   releaseArrows(): void {
     this.arrow = { x: 0, y: 0 };
     this.pointerArrow = { x: 0, y: 0 };

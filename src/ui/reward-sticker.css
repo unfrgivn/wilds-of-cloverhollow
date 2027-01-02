@@ -1,0 +1,62 @@
+/* The card for a new sticker or a claw prize. Layering comes from the --z-* scale in
+   sticker.css. */
+.battle-reward[hidden] {
+  display: none;
+}
+.battle-reward {
+  position: fixed;
+  top: calc(50% + var(--safe-top) / 2);
+  left: 50%;
+  z-index: var(--z-reward);
+  width: min(300px, calc(100vw - 40px));
+  box-sizing: border-box;
+  padding: 18px 20px 20px;
+  border: 6px solid var(--sticker-rim);
+  outline: 2px solid var(--edge, var(--sticker-ink));
+  border-radius: var(--corner, 22px);
+  background: var(--sticker-paper);
+  box-shadow: var(--sticker-shadow);
+  color: var(--sticker-ink);
+  cursor: pointer;
+  font-family: var(--sticker-font);
+  pointer-events: auto;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%, -50%);
+}
+.battle-reward-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+/* One atlas frame, 150 px wide; its height follows the frame's aspect. */
+.battle-reward-image {
+  width: 150px;
+  margin: 8px auto;
+  background-repeat: no-repeat;
+}
+.battle-reward-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+.battle-reward.is-visible {
+  animation: battle-pop 320ms ease-out;
+}
+@keyframes battle-pop {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-reward.is-visible { animation: none; }
+}
+:root[data-reduced-motion="on"] .battle-reward.is-visible { animation: none; }
+@media (forced-colors: active) {
+  .battle-reward {
+    forced-color-adjust: auto; background: Canvas; color: CanvasText;
+    border-color: CanvasText; outline-color: CanvasText; box-shadow: none;
+  }
+}

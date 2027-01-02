@@ -555,8 +555,8 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
     expect(view?.expression).toBe("happy");
     expect(view?.speakerSide).toBe("right");
     expect(seen).toEqual([{ speaker: "Mom", expression: "happy" }]);
-    expect(resolveDialogueSpeakerSide(world, talkState, "Fae", false)).toBe("left");
-    expect(resolveDialogueSpeakerSide(world, talkState, "Sign", false)).toBeNull();
+    expect(resolveDialogueSpeakerSide(world, talkState, "Fae")).toBe("left");
+    expect(resolveDialogueSpeakerSide(world, talkState, "Sign")).toBeNull();
   });
 
   it("modulates expressive voice prosody and selects Milo sprite poses deterministically", () => {

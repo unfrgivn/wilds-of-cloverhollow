@@ -16,24 +16,21 @@ import { createMole, type MoleInfo } from "../ui/mole";
 import { PORTRAIT_ATLASES } from "../ui/portraits";
 import { createSkee, type SkeeInfo } from "../ui/skee";
 import { createTaco, type TacoInfo, type TacoTaps } from "../ui/taco";
-import { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
-  COMET_ATLAS, FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases,
-  TACO_ATLAS } from "./asset-touch";
+import { areaMediaAtlases, BADGES_ATLAS, COMET_ATLAS, FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS,
+  ownedJournalAtlases, TACO_ATLAS } from "./asset-touch";
 import { createAtlasPortraitStore, encoreBossAtlases,
   type AtlasPortraitStore } from "./assets-portraits";
-export { areaMediaAtlases, BADGES_ATLAS, BATTLE_CHECKS_V2_ATLAS, battlePortraitAtlases,
-  bindBattleCheckTouch, COMET_ATLAS, createMoleHoleHandler, createTacoTapHandlers, FAE_ATLAS,
-  FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS, ownedJournalAtlases, TACO_ATLAS,
-  type BattleCheckBindTarget, type BattleCheckTouchSink,
+export { areaMediaAtlases, BADGES_ATLAS, COMET_ATLAS, createConfirmHoldHandler,
+  createMoleHoleHandler, createTacoTapHandlers, FAE_ATLAS, FISH_ATLAS, FOOD_ATLAS, MOLE_ATLAS,
+  ownedJournalAtlases, TACO_ATLAS, type ConfirmTouchSink,
   type MoleHoleTouch } from "./asset-touch";
 export { createAtlasPortraitStore, encoreBossAtlases, type AtlasPortraitStore,
   type AtlasPortraitStoreOptions } from "./assets-portraits";
-export { battleCheckOverlay, buildBattleHudView, buildCommandMenuView, buildCreditsView,
-  buildDialogueView, buildEncoreVictoryView, buildHudHintsView, buildJournalView,
-  buildRewardStickerView, cropCreditFrame, keepsBattleArrows, resolveCreditPortrait,
-  type AtlasFrameResolver, type BattleHudViewParams, type DialogueViewParams,
-  type EncoreVictoryView, type HudHintsViewParams, type JournalArt, type JournalViewParams,
-  type RewardStickerView, type StickerPrizeArt } from "./view-models";
+export { buildCreditsView, buildDialogueView, buildEncoreVictoryView, buildHudHintsView,
+  buildJournalView, buildRewardStickerView, cropCreditFrame, resolveCreditPortrait,
+  type AtlasFrameResolver, type DialogueViewParams, type EncoreVictoryView,
+  type HudHintsViewParams, type JournalArt, type JournalViewParams, type RewardStickerView,
+  type StickerPrizeArt } from "./view-models";
 type InputModeOverlay<V, I> = {
   render: (view: V | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode) => void;
   info: () => I | null;
@@ -57,7 +54,6 @@ export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
   warmJournalOnRender: (
     snapshot: State, wasJournalOpen: boolean, isStillOpen: () => boolean,
   ) => void;
-  warmBattlePortraits: (snapshot: State) => Promise<void>;
   warmEncoreArt: (bossIds: readonly string[]) => Promise<void>;
   renderOverlays: (
     arcadeState: ArcadeView | null, record?: ArcadeRecordBadge | null,
@@ -71,8 +67,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     onCancel } = options;
   const store = createAtlasPortraitStore({ world, invalidate });
   const { decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art,
-    preloadCoreAtlasMeta, warmBootBattleAtlases } = store;
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, preloadCoreAtlasMeta } = store;
 
   const loadMapCentres = async (): Promise<Record<string, Point>> => {
     const mapFile = "assets/ui/map/world-map.json";
@@ -184,12 +179,6 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       void decodeAtlasImage(FISH_ATLAS).then(() => { if (isStillOpen()) invalidate(); });
     }
   };
-  const warmBattlePortraits = async (snapshot: State): Promise<void> => {
-    await Promise.all([
-      decodeAtlasImage(BATTLE_CHECKS_V2_ATLAS),
-      ...battlePortraitAtlases(world, snapshot).map((atlas) => decodeAtlasImage(atlas)),
-    ]);
-  };
   const warmEncoreArt = async (bossIds: readonly string[]): Promise<void> => {
     await Promise.all(encoreBossAtlases(world, bossIds).map((atlas) => decodeAtlasImage(atlas)));
   };
@@ -237,11 +226,10 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     tacoOverlay.get()?.info() ?? null;
   return {
     loadMapCentres, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art,
-    preloadCoreAtlasMeta, warmBootBattleAtlases,
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, preloadCoreAtlasMeta,
     ensureClawOverlay, ensureSkeeOverlay, ensureMoleOverlay, ensureCometOverlay,
     ensureArcadeOverlay, ensureCookOverlay, ensureFishOverlay, ensureTacoOverlay,
     warmAreaOverlays, warmAreaMedia, prefetchAreaMedia, warmJournalAssets, warmJournalOnRender,
-    warmBattlePortraits, warmEncoreArt, renderOverlays, overlayInfo,
+    warmEncoreArt, renderOverlays, overlayInfo,
   };
 }

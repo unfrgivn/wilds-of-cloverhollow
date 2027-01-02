@@ -5,16 +5,9 @@ import {
   type State,
   type World,
 } from "../core";
-import type { AtlasImage } from "../ui/atlas";
 import type { EncoreVictoryView } from "../ui/encore-victory";
+import type { RewardStickerView } from "../ui/reward-sticker";
 import type { StickerPrizeArt } from "./journal-view-model";
-
-export type RewardStickerView = {
-  visible: boolean;
-  title: string;
-  name: string;
-  image: AtlasImage | null;
-};
 
 /** Projects battle reward sticker or claw prize onto the shared reward card. */
 export function buildRewardStickerView(

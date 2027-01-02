@@ -1,6 +1,5 @@
 import type { ArcadeView, BattleView, State, World } from "../core";
 import type { AtlasImage } from "../ui/atlas";
-import { battleCommandPreview, battleTalkDialogueView, skillTrayPreview } from "../ui/battle";
 import { extractInkCurrentTags as extractRawInkTags } from "./ink-tags";
 import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "../ui/portraits";
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
@@ -46,11 +45,9 @@ export function resolveDialogueSpeakerSide(
   world: Partial<Pick<World, "areas" | "party">>,
   state: Partial<Pick<State, "area" | "player" | "facing" | "party" | "dialogue">>,
   speaker: string | null,
-  inBattle: boolean,
 ): SpeakerSide | null {
   if (speaker === null || speakerAccent(speaker) === "default") return null;
   const key = speaker.trim().toLowerCase();
-  if (inBattle) return key === "fae" || PARTY_SPEAKER_IDS[key] !== undefined ? "left" : "right";
   const { player, dialogue } = state;
   const area = state.area !== undefined ? world.areas?.[state.area] : undefined;
   const npcPartner = area?.npcs.find((npc) => npc.knot === dialogue?.knot)?.point ?? null;
@@ -73,7 +70,7 @@ export function resolveDialogueSpeakerSide(
 }
 
 export type DialogueViewParams = {
-  world: Pick<World, "battle"> & Partial<Pick<World, "areas" | "party">>;
+  world: Partial<Pick<World, "areas" | "party">>;
   state: Pick<State, "battle" | "dialogue"> &
     Partial<Pick<State, "ink" | "area" | "player" | "facing" | "party">>;
   battle: BattleView | null;
@@ -83,14 +80,8 @@ export type DialogueViewParams = {
   tags?: readonly string[];
 };
 
-/** Swaps leading "What should Fae" / "How can Fae" prompts to the active party actor's name. */
-export function localizeBattleActorPrompt(message: string, actorName: string | undefined): string {
-  if (actorName === undefined || actorName === "" || actorName === "Fae") return message;
-  return message.replace(/^What should Fae\b/, `What should ${actorName}`)
-    .replace(/^How can Fae\b/, `How can ${actorName}`);
-}
-
-/** Projects active level-up, battle, arcade result, or overworld talk onto DialogueView. */
+/** Projects the level-up notice, a fight's line, an arcade result, or overworld talk onto
+ * DialogueView. */
 export function buildDialogueView(params: DialogueViewParams): DialogueView | null {
   const { world, state, battle, arcadeState, levelUpNotice, speakerPortrait } = params;
   const activeBattle = battle !== null;
@@ -105,46 +96,13 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
         ? { portrait, accent: speakerAccent(member), expression: "happy" as const } : {}),
     };
   }
-  if (activeBattle && battle.talk !== null) {
-    const talkView = battleTalkDialogueView(battle.talk);
-    const expression = resolveExpressionTag(params.tags ?? extractInkCurrentTags(state.ink));
+  if (activeBattle) {
+    if (battle.message === "") return null;
     return {
-      ...talkView, portrait: speakerPortrait(talkView.speaker, expression),
-      accent: speakerAccent(talkView.speaker), expression,
-      speakerSide: resolveDialogueSpeakerSide(world, state, talkView.speaker, true),
+      speaker: null, text: battle.message, revealed: battle.revealed, choices: [], selected: -1,
+      canAdvance: battle.revealed >= battle.message.length,
     };
   }
-  if (activeBattle && battle.message !== "") {
-    const raw = state.battle;
-    const inCommand = raw?.phase === "command" && battle.talk === null;
-    const displayMessage = inCommand
-      ? localizeBattleActorPrompt(battle.message, battle.activeActor?.name)
-      : battle.message;
-    const displayRevealed = battle.revealed >= battle.message.length
-      ? displayMessage.length : Math.min(battle.revealed, displayMessage.length);
-    const skillTray = inCommand ? (battle.skillTray ?? null) : null;
-    const activeCmd =
-      inCommand && !raw.treatMenu && battle.treatTray === null && !raw.skillMenu &&
-      skillTray === null && !raw.allyTarget && battle.allyTargetTray === null
-        ? (battle.commands[battle.selected] ?? null) : null;
-    const selectedSkill = skillTray === null ? null : (skillTray.items[skillTray.selected] ?? null);
-    const feelingId = selectedSkill?.feeling ?? activeCmd?.feeling ?? null;
-    const feelingLabel = feelingId === null
-      ? null : (world.battle.feelings[feelingId]?.label ?? null);
-    const commandSubtitle = selectedSkill !== null
-      ? skillTrayPreview(selectedSkill, feelingLabel)
-      : activeCmd !== null && !battle.message.startsWith("Fae plays her flute!") &&
-          !battle.message.startsWith("Fae twirls her rainbow lasso")
-        ? battleCommandPreview(
-            activeCmd, battle.critterName, feelingLabel, (battle.foes?.length ?? 1) > 1)
-        : null;
-    return {
-      speaker: null, text: displayMessage, subtitle: commandSubtitle, revealed: displayRevealed,
-      choices: [], selected: -1,
-      canAdvance: raw?.phase !== "command" && battle.revealed >= battle.message.length,
-    };
-  }
-  if (activeBattle) return null;
   if (arcadeState !== null && arcadeState.phase === "result") {
     return {
       speaker: null, text: arcadeState.message, revealed: arcadeState.revealed,
@@ -159,6 +117,6 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
     choices: revealed >= text.length ? choices.map((choice) => ({ text: choice })) : [],
     canAdvance: choices.length === 0, portrait: speakerPortrait(speaker, expression),
     accent: speakerAccent(speaker), expression,
-    speakerSide: resolveDialogueSpeakerSide(world, state, speaker, false),
+    speakerSide: resolveDialogueSpeakerSide(world, state, speaker),
   };
 }

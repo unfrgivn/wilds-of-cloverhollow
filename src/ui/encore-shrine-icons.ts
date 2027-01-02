@@ -1,16 +1,9 @@
 import { element } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { assetUrl } from "../platform/assets";
-import type { EncoreModifierId } from "../core";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const TROPHY_IMG_URL = "assets/props/encore-shrine/star-trophy.webp";
-
-export const MODIFIER_SHORT_NAMES: Readonly<Record<EncoreModifierId, string>> = {
-  "brisk-breeze": "Brisk Breeze",
-  "windup-surge": "Wind-Up Surge",
-  "pure-heart": "Pure Heart",
-};
 
 /** Adapts the Dream Memory Shrine footer hint for touch, gamepad, and keyboard input. */
 export function encoreFooterHint(

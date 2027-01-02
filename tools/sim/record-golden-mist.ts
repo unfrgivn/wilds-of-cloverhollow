@@ -61,7 +61,7 @@ play.navigate({ x: 170, y: 560 });
 play.leave({ x: -1, y: 0 }, "pass");
 play.approach("pass-bus-stop");
 play.talk("pass-bus-stop", [0]);
-play.idle(60);
+play.arrive();
 if (play.state().area !== "plaza") throw new Error("the bus didn't go home");
 
 // Across Cloverhollow Plaza -> school -> east-hall -> gym -> playing field -> mist.
@@ -77,10 +77,13 @@ play.through("mist");
 play.lantern();
 play.approach("glow:mist-flower-4");
 play.talk("glow:mist-flower-4");
-play.idle(60);
+play.idle(10);
+play.arrive();
+play.idle(240); // Hopping over the stones.
 play.lantern();
 play.approach("gully-posts");
 play.talk("gully-posts");
+play.arrive();
 play.navigate({ x: 900, y: 580 });
 play.approach("seal");
  play.approach("seal");

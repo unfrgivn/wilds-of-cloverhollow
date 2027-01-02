@@ -44,10 +44,6 @@ const shooNear = (radius = 450): void => {
     play.battle(["run"]);
   }
 };
-const waitFade = (): void => {
-  for (let count = 0; count < 90 && play.state().transition !== null; count += 1) play.idle(1);
-  if (play.state().transition !== null) throw new Error("transition never finished");
-};
 
 play.approach("npc:sue");
 play.talk("npc:sue", [0]);
@@ -102,7 +98,7 @@ shooNear(1600);
 play.navigate({ x: 1350, y: 690 }, 10);
 play.face("up");
 play.talk("bay-boats", [1]);
-waitFade();
+play.arrive();
 if (play.state().area !== "island") throw new Error("rowboat didn't carry Fae to island");
 play.navigate({ x: 545, y: 520 }, 8);
 play.face("up");
@@ -177,7 +173,7 @@ door("grotto-entry", "island", "island");
 play.navigate({ x: 405, y: 810 }, 8);
 play.face("left");
 play.talk("island-boat", [0]);
-waitFade();
+play.arrive();
 
 const end = play.state();
 if (end.area !== "bay" ||

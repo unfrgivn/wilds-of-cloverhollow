@@ -43,7 +43,7 @@ play.navigate(spawnOf("park", "plaza-path"), 6);
 play.through("plaza");
 play.approach("npc:bus-stop");
 play.talk("npc:bus-stop", [0]);
-play.idle(60);
+play.arrive();
 if (play.state().area !== "pass") throw new Error("bus didn't reach Pinecone Pass");
 
 // Walk up Pinecone Pass's north snow gap into Crystal Cavern.

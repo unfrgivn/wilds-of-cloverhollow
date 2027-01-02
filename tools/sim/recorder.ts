@@ -42,6 +42,8 @@ export function createRecorder(world: World, initial: State): {
   script: Segment[];
   tick: (input: ActionFrame) => void;
   idle: (ticks: number) => void;
+  /** Waits out a door, a bus or a boat. */
+  arrive: () => void;
   hold: (move: Move, ticks: number) => void;
   press: () => void;
   lantern: () => void;
@@ -70,6 +72,10 @@ export function createRecorder(world: World, initial: State): {
   };
   const idle = (ticks: number): void => {
     for (let count = 0; count < ticks; count += 1) tick(frame());
+  };
+  const arrive = (): void => {
+    for (let count = 0; count < 900 && state.transition !== null; count += 1) idle(1);
+    if (state.transition !== null) throw new Error("the journey never ended");
   };
   const hold = (move: Move, ticks: number): void => {
     for (let count = 0; count < ticks; count += 1) tick(frame(move));
@@ -596,7 +602,7 @@ export function createRecorder(world: World, initial: State): {
     state: () => state,
     script,
     tick,
-    idle,
+    idle, arrive,
     hold,
     press,
     lantern,

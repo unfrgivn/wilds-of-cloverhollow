@@ -43,9 +43,7 @@ const door = (area: string, spawn: string, to: string): void => {
 // Home: Mom's gift, and a box from the freezer.
 door("classroom", "door", "school");
 door("school", "front-doors", "plaza");
-// The house door's trigger is left of its spawn: line up level with it first.
-play.navigate({ x: 395, y: 545 }, 6);
-play.through("kitchen");
+door("plaza", "front-door", "kitchen");
 play.approach("npc:mom");
 play.talk("npc:mom");
 must("has_microwave", "Mom didn't give the microwave");
@@ -58,7 +56,7 @@ must("has_nuggets", "no box of dino nuggets");
 door("kitchen", "front-door", "plaza");
 play.approach("npc:bus-stop");
 play.talk("npc:bus-stop", [0]);
-play.idle(60);
+play.arrive();
 if (play.state().area !== "pass") throw new Error("the bus didn't go to the pass");
 door("pass", "woods", "woods");
 for (const foe of [...play.state().wild]) {

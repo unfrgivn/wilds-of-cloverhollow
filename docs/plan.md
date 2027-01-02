@@ -21553,3 +21553,11 @@ Follow-up pass, after review of the sheets:
 - At 667x375 with a save, the tall Continue button hides the lower half of two cottages, as it did
   before; their windows are clear from 874x402 up.
 - Evidence: `title-life.test.ts`, `render.spec.ts`, `art/review/title-713/`.
+
+## Milestone 714: Her Own Front Door **Status:** ✅ Completed (2027-01-02)
+- Fae walked into her house beside the door, because a wall left from the painted plaza stopped her
+  short of it. The wall now ends at the porch and the door's trigger sits under the door as sewn.
+- She also comes out of the door, facing the square, where she used to appear three metres away.
+- Every golden run leaves that house, so all were recorded again. The recorders now wait for a bus,
+  boat or hop to end (`arrive`) instead of guessing, which had quietly broken several.
+- Evidence: `exits.test.ts`, `doors-swing.spec.ts`, `art/review/fae-door/`.

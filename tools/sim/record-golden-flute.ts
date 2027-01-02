@@ -57,7 +57,7 @@ play.navigate({ x: 170, y: 560 });
 play.leave({ x: -1, y: 0 }, "pass");
 play.approach("pass-bus-stop");
 play.talk("pass-bus-stop", [0]);
-play.idle(60);
+play.arrive();
 if (play.state().area !== "plaza") throw new Error("the bus didn't go home");
 door("plaza", "bay-road", "lane");
 for (let tries = 0; tries < 8 && !fizzyPup(); tries += 1) {

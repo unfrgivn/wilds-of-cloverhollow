@@ -4,7 +4,8 @@ import { exitPlan } from "../../../src/wool/exit-plan.js";
 
 type AreaFile = {
   id: string;
-  triggers: { id: string; target: { area: string } }[];
+  triggers: { id: string; target: { area: string }; polygon: [number, number][] }[];
+  spawns: Record<string, { x: number; y: number }>;
   npcs: { id: string; point: { x: number; y: number } }[];
   blockers: [number, number][][];
 };
@@ -44,5 +45,21 @@ describe("exits", () => {
       .filter(({ point }) => area.blockers.some((poly) => inside(poly, point.x, point.y)))
       .map(({ id }) => `${area.id}/${id}`));
     expect(stuck).toEqual([]);
+  });
+
+  it("lets Fae walk straight up to her own front door, and out of it again", () => {
+    const plaza = areas.find(({ id }) => id === "plaza");
+    const door = plaza?.triggers.find(({ id }) => id === "house-front-door");
+    const spawn = plaza?.spawns["front-door"];
+    if (plaza === undefined || door === undefined || spawn === undefined)
+      throw new Error("no door");
+    const x = 885 + (-15.3 + 0.6) * 38; // Where src/wool/sets.js sews it.
+    const across = door.polygon.map(([px]) => px);
+    const middle = (Math.min(...across) + Math.max(...across)) / 2;
+    expect(Math.abs(middle - x)).toBeLessThan(2);
+    expect(Math.abs(spawn.x - x)).toBeLessThan(2);
+    expect(inside(door.polygon, spawn.x, spawn.y)).toBe(false);
+    for (let y = 520; y <= spawn.y; y += 5)
+      expect(plaza.blockers.some((poly) => inside(poly, x, y))).toBe(false);
   });
 });

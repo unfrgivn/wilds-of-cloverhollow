@@ -43,7 +43,7 @@ const door = (area: string, spawn: string, to: string): void => {
 const ride = (stop: string, choice: number, to: string): void => {
   play.approach(stop);
   play.talk(stop, [choice]);
-  play.idle(60);
+  play.arrive();
   if (play.state().area !== to) throw new Error(`the bus didn't go to ${to}`);
 };
 

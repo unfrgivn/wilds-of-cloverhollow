@@ -102,3 +102,31 @@ export function journal(b) {
   b.add(yarn([[.02, .09, .22], [.04, .06, .31], [.1, .02, .36], [.2, .015, .41]], .022, {ply: 2, around: 6, step: .04}), {color: RED, kind: 'yarn'});
   pompom(b, [.23, .035, .425], .045, GOLD);
 }
+
+const DARK = 0x6f4a33;
+/** Mom's old toy chest, `w` wide and `d` deep: a Fair Isle body under a striped lid, strapped in gold. */
+export function toyChest(b, w, d) {
+  const tooth = x => Math.abs(((x + 20) / .56) % 1 * 2 - 1);
+  const isle = (x, y) => Math.abs(y) > .21 ? TEAL : y > (tooth(x) - .5) * .34 ? CREAM : RED;
+  b.add(pillow(w * .98, .14, d * .98, .05, 0, .6), {color: DARK, at: [0, .07, 0], ...KNIT});
+  b.add(pillow(w, .7, d, .09, .012, .07), {color: isle, at: [0, .49, 0], ...KNIT, uv: .7});
+  const lid = {color: stripes(CORAL, RED, .36), ...KNIT, uv: .7};
+  b.add(pillow(w + .06, .4, d + .06, .19, .025, .09), {...lid, at: [0, 1.02, 0]});
+  b.add(yarn([[-w / 2, .84, d / 2 + .02], [w / 2, .84, d / 2 + .02]], .035, {ply: 2, around: 7, step: .09}), {color: CREAM, kind: 'yarn'});
+  for (const x of [-w * .3, w * .3]) { // two bands and a lock between them: a crossed middle one reads as ribbon
+    b.add(pillow(.13, .68, .05, .02, 0, .3, 2), {color: GOLD, at: [x, .49, d / 2 + .015], ...KNIT, uv: 1});
+    b.add(pillow(.14, .44, d + .11, .2, .025, .2), {color: GOLD, at: [x, 1.025, 0], ...KNIT, uv: 1});
+  }
+  b.add(pillow(.3, .34, .09, .08, .01, .3), {color: GOLD, at: [0, .93, d / 2 + .06], ...KNIT, uv: 1.2});
+  b.add(ball(.045, .045, .02, 10), {color: INK, at: [0, .96, d / 2 + .11]});
+  b.add(pillow(.035, .09, .02, .01, 0, .3, 2), {color: INK, at: [0, .9, d / 2 + .11]});
+  for (const s of [-1, 1]) {
+    const x = s * (w / 2 + .04);
+    b.add(yarn(Array.from({length: 12}, (_, i) => [x, .5 + Math.sin(i / 12 * TAU) * .13, Math.cos(i / 12 * TAU) * .13]), .035, {closed: true, ply: 2, around: 7, step: .08}), {color: GOLD, kind: 'yarn'});
+    // gold caps on the front corners, as a chest wears and a parcel never does
+    for (const y of [.22, .76]) b.add(pillow(.2, .17, .2, .07, .01, .3, 2), {color: GOLD, at: [s * (w / 2 - .05), y, d / 2 - .05], ...KNIT, uv: 1});
+  }
+  // a little quilt folded over one end of the lid
+  const checks = (x, y, z) => (Math.floor((x + 9) / .15) + Math.floor((z + 9) / .15)) % 2 ? 0x8fbf7a : CREAM;
+  b.add(pillow(.56, .12, d * .74, .06, .035, .07), {color: checks, at: [-w * .11, 1.25, .02], turn: [0, .16, 0], ...KNIT, uv: 1, hair: 260});
+}

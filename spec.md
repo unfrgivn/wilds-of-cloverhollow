@@ -320,6 +320,8 @@ knitted bus on a barber-striped pole (`src/wool/specials.js`). The plaza fountai
 knitted there too: a Fair Isle basin with pompoms round its lip, a banded stem and the
 Fountain Frog in gold on top, pouring blue yarn. Fae's journal on her bed is a
 knitted book with its pages showing, a clover on the cover and a ribbon in it.
+The clubhouse's toy chest, once Mom gives it, is a Fair Isle body under a striped
+domed lid, banded in gold.
 
 **Scenery never folds, fades or cuts away near Fae.** When an area opens,
 `src/wool/sight.js` maps where its scenery stands, and the camera steps aside,

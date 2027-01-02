@@ -10,6 +10,7 @@ import {mark} from './marks.js';
 import {reseed} from '../wool/knit.js';
 import {CORAL} from '../wool/sets.js';
 import {cushion, plate, sewOn, sewOpenings, sewing, signBoard, slate, words} from '../wool/furnish.js';
+import {toyChest} from '../wool/specials.js';
 import {bulbCord, cabinet, clawMachine, gumballMachine, pictureFrame, skeeBall, ticketCounter, tokenMachine, valance} from '../wool/arcade.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
@@ -1575,27 +1576,9 @@ function clubhouseRoom(ctx) {
     const W = Math.min(2.85, chr.w * .96), D = Math.min(1.42, chr.d * .96);
     const chest = waits(scene, 'has_chest', 0, 0, 0, 0, .3, appears);
     const f = makeFrame(chest, chr.cx, chr.cz, chr.ry);
-    const bodyH = .7, lidH = .38;
     f.shadow(0, 0, W * 1.08, D * 1.5, .029);
-    f.soft(0x6f4a33, 0, .07, 0, W * .98, .14, D * .98, .04);
-    mark(scene, 'chest', f.x(0, 0), .14 + bodyH + lidH + .15, f.z(0, 0));
-    f.tex(woodMat('honey'), 0, .14 + bodyH / 2, 0, W, bodyH, D, .08);
-    f.tex(woodMat('walnut'), 0, .14 + bodyH + lidH / 2, 0, W + .04, lidH, D + .04, .14);
-    f.soft(0x7d5339, 0, .14 + bodyH + .1, 0, W * .96, .06, D * .96, .03, 0, false);
-    for (const ox of [-W * .32, 0, W * .32]) {
-      f.soft(0xd9a441, ox, .14 + bodyH / 2, D / 2 + .008, .12, bodyH, .045, .022, 0, false);
-      f.soft(0xd9a441, ox, .14 + bodyH + lidH * .52, D / 2 + .025, .13, lidH * 1.16, .05, .025, 0, false);
-      f.soft(0xd9a441, ox, .14 + bodyH + lidH * .52, -D / 2 - .02, .13, lidH * 1.16, .05, .025, 0, false);
-    }
-    f.soft(0xf3c965, 0, .14 + bodyH + lidH * .42, D / 2 + .045, .26, .3, .08, .04);
-    f.soft(0x5a3a2a, 0, .14 + bodyH + lidH * .42, D / 2 + .09, .085, .12, .025, .012, 0, false);
-    f.ball(0xfff0c4, 0, .14 + bodyH + lidH * .42 + .04, D / 2 + .1, .032, .04, .02, false);
-    for (const s of [-1, 1]) {
-      const ring = new T.Mesh(new T.TorusGeometry(.11, .03, 6, 14), mat(0xd9a441));
-      ring.rotation.y = Math.PI / 2; ring.position.set(f.x(s * (W / 2 + .01), 0), .48, f.z(s * (W / 2 + .01), 0)); ring.castShadow = true; chest.add(ring);
-    }
-    // Quilted blanket folded over the lid corner
-    f.tex(clothMat('stripesSage'), -W * .22, .14 + bodyH + lidH + .035, .02, .6, .07, D * .7, .05);
+    mark(scene, 'chest', f.x(0, 0), 1.37, f.z(0, 0));
+    sewOn(chest, [chr.cx, 0, chr.cz], b => toyChest(b, W, D), {ry: chr.ry, cast: true});
   }
 
   // Garden shelf between chest and fridge, flush with the wall.

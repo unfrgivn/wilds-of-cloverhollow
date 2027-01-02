@@ -3,7 +3,7 @@ import {Batch, ball, blend, leaf, pillow, spin, yarn} from './knit.js';
 import {hangLeaf} from './leaf.js';
 import {FUZZ, ringPoints} from './dolls.js';
 import {CORAL, CREAM, DARKWOOD, GOLD, INKY, TEAL, WOOD, curtain, windowPane} from './sets.js';
-import {letters, lettersWide, setType} from './lettering.js';
+import {fitType, letters, lettersWide, setType} from './lettering.js';
 
 // Furniture any room can have. Each piece is sewn round its own origin, facing
 // +z into the room, with y = 0 on the floor unless it hangs on a wall.
@@ -82,6 +82,52 @@ export function standingSign(b, text, {y = 1, post = WOOD, ...how} = {}) {
       b.add(ball(.09, .09, .09, 10), {color: GOLD, at: [s * (w / 2 - .2), h / 2 + .13, -.1], ...FLUFF, hair: 600});
     }
   });
+}
+
+// ---------- signs of a given size ----------
+// An area may have many, so they carry no fibres and are cut coarsely. Each one's
+// face sits where a flat sign's would, so nothing standing in front of it is swallowed.
+const panel = (b, w, h, d, at, color) => b.add(pillow(w, h, d, Math.min(.035, h / 4), .003, 3, 2), {color, kind: 'knit', uv: .9, at});
+
+/** Sews `work` into a mesh of its own at a place under `parent`, so it is only drawn when in view. */
+export function sewOn(parent, [x, y, z], work, {ry = 0, rx = 0, rz = 0, cast = false} = {}) {
+  const b = new Batch(); work(b);
+  const sewn = b.mesh(parent, {cast, name: 'sewn'});
+  sewn.position.set(x, y, z); sewn.rotation.set(rx, ry, rz, 'YXZ');
+  return sewn;
+}
+/** Words stitched to fill a `w` by `h` space about `at`, its front. */
+export function words(b, text, {at: [x, y, z] = [0, 0, 0], w, h, color}) {
+  const {lines, size} = fitType(text, w, h);
+  lines.forEach((line, i) => letters(b, line, {at: [x, y + ((lines.length - 1) / 2 - i) * size * 1.5, z], size, color, thick: size * .09, lean: true}));
+}
+/** A sign `w` by `h` about the origin: knitted cloth in a `trim` border, its words (if any) as large as fit. */
+export function plate(b, text, {w, h, trim, cloth, ink}) {
+  const edge = Math.min(.055, h * .1);
+  panel(b, w, h, .07, [0, 0, -.02], trim);
+  panel(b, w - edge * 2, h - edge * 2, .05, [0, 0, 0], cloth);
+  if (text) words(b, text, {at: [0, 0, .031], w: w - edge * 2 - h * .32, h: h - edge * 2, color: ink});
+}
+/** A slate `w` by `h` about the origin in a wooden frame: a heading, and a line stitched under it for each other. */
+export function slate(b, [head, ...rest], {w, h}) {
+  panel(b, w, h, .05, [0, 0, -.025], 0xa8714b);
+  panel(b, w - .07, h - .07, .04, [0, 0, -.01], 0x38443d);
+  const each = (h - .11) / (rest.length + 1.25), top = h / 2 - .055;
+  words(b, head, {at: [0, top - each * .625, .016], w: w - .13, h: each * 1.25, color: 0xfff3da});
+  rest.forEach((line, i) => words(b, line, {at: [0, top - each * (1.75 + i), .016], w: w - .13, h: each, color: 0xf6d9a4}));
+}
+/** A board `w` by `h` about the origin: its title over three pinned cards, each with a little picture. */
+export function pinBoard(b, title, {w, h}) {
+  panel(b, w, h, .05, [0, 0, -.025], 0x6f9179);
+  words(b, title, {at: [0, h * .24, .008], w: w - .14, h: h * .42, color: 0xfff3cf});
+  const wide = w * .22, tall = h * .34;
+  [[0xfff6dc, 0xe2737c], [0xfbe3cf, 0xe8a82c], [0xeef0d4, 0x4f9a72]].forEach(([card, ink], i) => b.within({at: [(i - 1) * w * .29, -h * .21, .008], turn: [0, 0, (i - 1) * -.05]}, () => {
+    panel(b, wide, tall, .03, [0, 0, 0], card);
+    const r = tall * .2, round = Array.from({length: 11}, (_, k) => { const a = k / 10 * TAU + TAU / 4, far = i === 1 && k % 2 ? r * .45 : r; return [Math.cos(a) * far, tall * .14 + Math.sin(a) * far, .022]; });
+    b.add(yarn(round, r * .22, {ply: 0, around: 4, step: r * .6, tension: i === 1 ? 0 : .5}), {color: ink, kind: 'yarn'});
+    for (const y of [-.18, -.33]) b.add(yarn([[-wide * .32, tall * y, .02], [wide * .32, tall * y, .02]], tall * .025, {ply: 0, around: 4, step: wide * .3}), {color: 0x8a6a5c, kind: 'yarn'});
+    button(b, [0, tall * .42, .02], Math.min(.03, tall * .09), ink);
+  }));
 }
 
 // ---------- doors ----------

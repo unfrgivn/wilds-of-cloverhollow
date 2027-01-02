@@ -60,7 +60,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mapPoint} from './campaign-math.js';
 import {shade, tau} from './paint.js';
 import {paintedBush, paintedTree, sprigs} from './foliage.js';
-import {curtainArt, doorLeaf, floorArt, hallBeyond, letter, lightSpill, viewArt, wallArt} from './drawn.js';
+import {curtainArt, doorLeaf, floorArt, hallBeyond, lightSpill, viewArt, wallArt} from './drawn.js';
+import {pinBoard, plate, sewOn} from '../wool/furnish.js';
 import {mark} from './marks.js';
 import {createCrowd} from '../wool/players.js';
 import {paintedLand} from './land.js';
@@ -111,19 +112,12 @@ export function sign(scene, text, x, y, z, ry = 0, o = {}) {
   const {w = 2.45, h = .78, bg = '#b85c4a', paper = '#fff3d6', post = true, cast = true} = o;
   // Boards are always pale, so pale lettering would vanish.
   const ink = o.ink && new T.Color(o.ink).getHSL({h: 0, s: 0, l: 0}).l < .5 ? o.ink : '#4a2b28';
-  const tex = canvas(512, Math.round(512 * h / w), (g, W, H) => {
-    g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, W, H, H * .22); g.fill();
-    g.fillStyle = paper; g.beginPath(); g.roundRect(H * .06, H * .06, W - H * .12, H - H * .12, H * .17); g.fill();
-    g.strokeStyle = bg; g.lineWidth = Math.max(3, H * .03); g.beginPath(); g.roundRect(H * .1, H * .1, W - H * .2, H - H * .2, H * .13); g.stroke();
-    letter(g, text, W / 2, H * .53, W - H * .42, H * .52, ink);
-  });
-  const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: tex, side: T.DoubleSide, alphaTest: .5}));
-  mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.castShadow = cast; scene.add(mesh);
+  const sewn = sewOn(scene, [x, y, z], b => plate(b, text, {w, h, trim: bg, cloth: paper, ink}), {ry, cast});
   if (post) {
     rod(scene, 0x9a6a4f, x, y / 2, z, .065, y, .085);
     ball(scene, 0xf3c965, x, y + h / 2 + .04, z, .08);
   }
-  return mesh;
+  return sewn;
 }
 export function rug(scene, x, z, w, d, base, border, accent, y = .03) {
   soft(scene, border, x, y, z, w + .28, .035, d + .28, .2, 0, false);
@@ -516,10 +510,6 @@ export function board(scene, title, x, y, z, ry, w = 2.8, h = 1.45, accent = 0x6
   };
   add(0x8f6146, 0, 0, 0, w + .18, h + .18, .13, .08);
   add(accent, 0, 0, .075, w - .08, h - .08, .045, .04);
-  const tex = canvas(512, 256, (c2, W, H) => {
-    c2.fillStyle = '#6f9179'; c2.fillRect(0, 0, W, H); letter(c2, title, W / 2, 62, W - 50, 62, '#fff3cf');
-    for (let i = 0; i < 3; i++) { c2.fillStyle = 'rgba(255,247,218,.75)'; c2.save(); c2.translate(119 + i * 142, 165); c2.rotate((i - 1) * .05 + .02); c2.fillStyle = ['#fff6dc', '#fbe3cf', '#eef0d4'][i]; c2.beginPath(); c2.roundRect(-58, -47, 116, 92, 6); c2.fill(); c2.fillStyle = ['#f0a3a8', '#f2c767', '#9ac7a3'][i]; c2.beginPath(); if (i === 1) { for (let q = 0; q < 10; q++) { const a = q * tau / 10 - tau / 4, e = q % 2 ? 9 : 20; c2.lineTo(Math.cos(a) * e, -14 + Math.sin(a) * e); } } else { c2.ellipse(0, -14, 22, 17, 0, 0, tau); } c2.fill(); c2.strokeStyle = '#8a6a5c'; c2.lineWidth = 3; c2.beginPath(); for (const y of [16, 27]) { c2.moveTo(-36, y); c2.quadraticCurveTo(0, y + (i - 1) * 3, y > 20 ? 18 : 36, y); } c2.stroke(); c2.restore(); }
-  });
-  const page = new T.Mesh(new T.PlaneGeometry(w - .25, h - .25), new T.MeshLambertMaterial({map: tex})); page.position.z = .11; g.add(page);
+  sewOn(g, [0, 0, .11], b => pinBoard(b, title, {w: w - .25, h: h - .25}));
   return g;
 }

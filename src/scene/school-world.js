@@ -9,7 +9,7 @@ import {ovalRugArt, rugArt} from './drawn.js';
 import {mark} from './marks.js';
 import {reseed} from '../wool/knit.js';
 import {CORAL, GOLD, TEAL} from '../wool/sets.js';
-import {boardStand, cushion, note, noticeBoard, pottedPlant as knittedPlant, sewOpenings, sewing, shelf, signBoard, wallClock as knittedClock, wallWindow} from '../wool/furnish.js';
+import {boardStand, cushion, note, noticeBoard, plate, pottedPlant as knittedPlant, sewOn, sewOpenings, sewing, shelf, signBoard, wallClock as knittedClock, wallWindow, words} from '../wool/furnish.js';
 import {lockerBank, lockerBench, megaphone, trophyCabinet} from '../wool/hallway.js';
 import {bookcase, chalkboard, clothesline, cubbies, pupilDesk, readingPile, rules, starChart, teacherChair, teacherDesk, wallLamp} from '../wool/classroom.js';
 import {letters} from '../wool/lettering.js';
@@ -476,8 +476,6 @@ function songBoardTex() {
   return cached('song', () => canvas(512, 320, (g, W, H) => {
     g.fillStyle = '#fff6e4'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#e4d2b7'; g.lineWidth = 3; g.strokeRect(8, 8, W - 16, H - 16);
-    g.fillStyle = '#5a4137'; g.font = '900 40px Nunito, sans-serif'; g.textAlign = 'center';
-    g.fillText('Do-Re-Mi Song Map', W / 2, 54);
     const notes = ['#e78d7a', '#f2b25b', '#f3d266', '#93c37c', '#78b1d8', '#a48bcf'];
     for (let row = 0; row < 3; row++) {
       const top = 92 + row * 70;
@@ -497,7 +495,6 @@ function musicSheetTex() {
   return cached('sheet', () => canvas(256, 192, (g, W, H) => {
     g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#d8c9b2'; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10);
-    g.fillStyle = '#5a4137'; g.font = '900 22px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('Twinkle', W / 2, 34);
     for (let row = 0; row < 3; row++) {
       const top = 58 + row * 42; g.strokeStyle = '#b8a692'; g.lineWidth = 1.5;
       for (let l = 0; l < 5; l++) { g.beginPath(); g.moveTo(22, top + l * 6); g.lineTo(W - 22, top + l * 6); g.stroke(); }
@@ -506,16 +503,6 @@ function musicSheetTex() {
         g.fillStyle = '#5a4137'; g.beginPath(); g.ellipse(x, y, 6, 4.5, -.3, 0, TAU); g.fill(); g.fillRect(x + 4.5, y - 18, 2, 18);
       }
     }
-  }));
-}
-function labelTex(text, bg) {
-  return cached(`label-${text}-${bg}`, () => canvas(192, 112, (g, W, H) => {
-    g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, W - 8, H - 8, 18); g.fill();
-    g.strokeStyle = '#fff2d8'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#fff7e6'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let size = 34; g.font = `bold ${size}px Georgia, serif`;
-    while (g.measureText(text).width > W - 28 && size > 14) { size -= 2; g.font = `bold ${size}px Georgia, serif`; }
-    g.fillText(text, W / 2, H / 2 + 2);
   }));
 }
 function iconTex(kind, bg = '#f6e7c8') {
@@ -570,7 +557,6 @@ function posterTex(kind) {
     g.textAlign = 'center'; g.lineCap = g.lineJoin = 'round';
     if (kind === 'music') {
       g.fillStyle = '#efe4f6'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#6f588f'; g.font = '900 40px Nunito, sans-serif'; g.fillText('MAKE A JOYFUL SOUND', W / 2, 84, W - 90);
       const cols = ['#e98a83', '#f3b35b', '#f2d36a', '#8fbf82', '#7fb2d8', '#a48ccf'];
       for (let row = 0; row < 3; row++) {
         g.strokeStyle = '#bcabc9'; g.lineWidth = 3;
@@ -585,13 +571,13 @@ function posterTex(kind) {
       g.fillStyle = '#e98a83'; heartPath(g, 448, 322, 20); g.fill();
     } else {
       g.fillStyle = '#e5f1ef'; g.fillRect(18, 18, W - 36, H - 36);
-      g.fillStyle = '#3f747c'; g.font = '900 54px Nunito, sans-serif'; g.fillText('GOOD SPORT', W / 2, 90);
-      g.font = '900 38px Nunito, sans-serif'; g.fillText('Play fair · Cheer loud', W / 2, 348);
+      g.save(); g.translate(0, -34); // the trophy leaves room for the words under it
       g.fillStyle = '#f2c15e'; g.beginPath(); g.moveTo(190, 172); g.lineTo(322, 172); g.lineTo(306, 256); g.quadraticCurveTo(256, 286, 206, 256); g.closePath(); g.fill();
       g.strokeStyle = '#b58a3b'; g.lineWidth = 8; g.stroke();
       g.beginPath(); g.arc(190, 190, 32, PI * .5, PI * 1.5); g.stroke(); g.beginPath(); g.arc(322, 190, 32, -PI * .5, PI * .5); g.stroke();
       g.fillStyle = '#e98a83'; g.fillRect(240, 270, 32, 48); g.fillStyle = '#b9694f'; g.beginPath(); g.roundRect(212, 314, 88, 22, 8); g.fill();
       g.fillStyle = '#f2c15e'; starPath(g, 118, 200, 26, 12); g.fill(); starPath(g, 396, 216, 22, 10); g.fill();
+      g.restore();
     }
   }));
 }
@@ -660,28 +646,33 @@ function backboardTex() {
     g.fillStyle = '#fff8ea'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#dd866d'; g.lineWidth = 22; g.strokeRect(16, 16, W - 32, H - 32);
     g.strokeStyle = '#e07e5f'; g.lineWidth = 14; g.strokeRect(W / 2 - 82, H - 182, 164, 150);
-    g.fillStyle = '#3f747c'; g.font = '900 56px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('WILDCATS', W / 2, 70);
     g.fillStyle = '#e07e5f'; cloverPath(g, W / 2, 212, 26); g.fill();
     g.fillStyle = 'rgba(255,255,255,.16)'; for (let y = 0; y < H; y += 9) g.fillRect(0, y, W, 2);
   }));
 }
-function scoreboardTex() {
-  return cached('scoreboard', () => canvas(512, 256, (g, W, H) => {
-    g.fillStyle = '#2f3440'; g.beginPath(); g.roundRect(0, 0, W, H, 22); g.fill();
-    g.strokeStyle = '#c79655'; g.lineWidth = 10; g.stroke();
-    g.fillStyle = '#ffe58a'; g.font = '900 34px Nunito, sans-serif'; g.textAlign = 'center';
-    g.fillText('HOME', 132, 56); g.fillText('GUEST', 380, 56);
-    g.fillStyle = '#ff9d5c'; g.font = 'bold 108px "Courier New", monospace';
-    g.fillText('42', 132, 158); g.fillStyle = '#9fe3fb'; g.fillText('38', 380, 158);
-    g.fillStyle = '#ffe58a'; g.font = '900 38px Nunito, sans-serif'; g.fillText(':', 256, 138);
-    g.fillStyle = '#ffd8a0'; g.font = 'italic 30px Nunito, sans-serif'; g.fillText('CLOVERHOLLOW WILDCATS', 256, 218);
-  }));
+// The words a painted picture carries, sewn on its front: `box` is [x, y, w, h]
+// as shares of the picture, from its middle.
+function stitchOn(mesh, ...lines) {
+  const {width, height} = mesh.geometry.parameters;
+  sewOn(mesh, [0, 0, 0], b => { for (const [text, [x, y, w, h], color] of lines) words(b, text, {at: [x * width, y * height, .012], w: w * width, h: h * height, color}); });
+}
+function scoreboard(b) {
+  const gold = '#ffe58a';
+  plate(b, '', {w: 1.82, h: .84, trim: '#c79655', cloth: '#2f3440', ink: gold});
+  for (const [text, x, y, w, h, color] of [['HOME', -.44, .23, .56, .17, gold], ['GUEST', .44, .23, .56, .17, gold],
+    ['42', -.44, -.04, .56, .36, '#ff9d5c'], [':', 0, -.02, .16, .3, gold], ['38', .44, -.04, .56, .36, '#9fe3fb'],
+    ['CLOVERHOLLOW WILDCATS', 0, -.3, 1.6, .14, '#ffd8a0']]) words(b, text, {at: [x, y, .031], w, h, color});
 }
 
 // ---------------------------------------------------------------------------
 // Shared decor builders.
 // ---------------------------------------------------------------------------
 const SIGN_STYLE = {bg: '#3f5a4e', ink: '#4c3b32', paper: '#fff3d6'};
+// A drawer's or a locker's name: light words on a dark cloth, dark ones on a pale one.
+function nameTag(r, text, cloth, [x, y, z], w, h, ry = 0) {
+  const ink = new T.Color(cloth).getHSL({h: 0, s: 0, l: 0}).l > .6 ? '#5a4137' : '#fff7e6';
+  sewOn(r.group, [x, y, z], b => plate(b, text, {w, h, trim: '#fff2d8', cloth, ink}), {ry});
+}
 function mountSign(scene, edge, t, y, text, o = {}) {
   const p = edgePoint(edge, t, o.inset ?? .12);
   return sign(scene, text, p.x, y, p.z, o.ry ?? edge.ry, {
@@ -711,8 +702,9 @@ function cutawayDoor(scene, nearest, cut, text, o = {}) {
   return {r, width};
 }
 function pinPaper(r, tex, lx, ly, lz, w, h, tilt = 0, pinColor = C.red) {
-  r.panel(tex, lx, ly, lz, w, h, {rz: tilt, cast: false});
+  const paper = r.panel(tex, lx, ly, lz, w, h, {rz: tilt, cast: false});
   r.ball(pinColor, lx + Math.sin(tilt) * (h / 2 - .05), ly + h / 2 - .04, lz + .02, .035, .035, .025, false);
+  return paper;
 }
 function corkBoard(scene, edge, t, y, w, h, papers, o = {}) {
   const r = wallRig(scene, edge, t, o.inset ?? .08, 0);
@@ -721,7 +713,7 @@ function corkBoard(scene, edge, t, y, w, h, papers, o = {}) {
   r.box(C.oakLight, 0, y, .08, w + .1, h + .1, .05, .035, false);
   r.box(C.cork, 0, y, .105, w, h, .035, .02, false);
   r.panel(corkTex(), 0, y, .13, w - .04, h - .04, {cast: false});
-  for (const p of papers ?? []) pinPaper(r, p.tex, p.x, y + p.y, .15 + (p.z ?? 0), p.w, p.h, p.tilt ?? 0, p.pin ?? C.red);
+  for (const p of papers ?? []) { const paper = pinPaper(r, p.tex, p.x, y + p.y, .15 + (p.z ?? 0), p.w, p.h, p.tilt ?? 0, p.pin ?? C.red); p.stitch?.(paper); }
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) r.ball(C.brass, sx * (w / 2 - .05), y + sy * (h / 2 - .05), .16, .032, .032, .026, false);
   if (o.title) {
     sign(scene, o.title, ...(() => { const p = r.world(0, .12); return [p.x, y + h / 2 + .34, p.z]; })(), edge.ry, {
@@ -1270,7 +1262,7 @@ function buildEastHall(scene, area, ctx) {
         r.ball(C.brass, lx + colW * .18, 1.26, fz + .06, .055, .075, .045, false);
         r.rod(C.brass, lx + colW * .18, 1.18, fz + .075, .025, .11, .025, false, {rx: PI / 2});
         r.box(C.cream, lx + colW * .04, 1.72, fz + .03, .2, .12, .025, .02, false);
-        if (i === 2 || i === 6) r.panel(labelTex(String(10 + i), '#f6e7c8'), lx + colW * .04, 1.72, fz + .046, .16, .09, {cast: false});
+        if (i === 2 || i === 6) nameTag(r, String(10 + i), '#f6e7c8', [lx + colW * .04, 1.72, fz + .046], .16, .11);
         r.box(0xc4d3d4, lx, .36, fz + .02, colW - .14, .08, .03, .015, false);
         if (i === 2 || i === 6) {
           r.panel(paperTex(i), lx - .05, 1.48, fz + .06, .25, .29, {rz: i === 2 ? -.07 : .06, cast: false});
@@ -1414,7 +1406,7 @@ function buildGym(scene, area, ctx) {
   const doorCut = cutFor(e0, doors, 'door');
   if (doorCut) cutawayDoor(scene, e0, doorCut, 'HALLWAY', {bg: '#4f7f86', ink: '#2f4f54', mat: C.mint, signW: 2.3});
   const fieldCut = cutFor(e2, doors, 'back-door');
-  if (fieldCut) mountSign(scene, e2, fieldCut.center, 2.86, 'PLAY FIELD', {w: 2.55, h: .46, bg: '#5d8f7c', paper: '#f6fff4', ink: '#2f4d3d', inset: .14});
+  if (fieldCut) mountSign(scene, e2, fieldCut.center, 2.98, 'PLAY FIELD', {w: 2.55, h: .46, bg: '#5d8f7c', paper: '#f6fff4', ink: '#2f4d3d', inset: .14});
 
   // -- Painted basketball court aligned with the hoop wall. --
   const hoopSpot = ip('hoop') ?? {x: -10.6, z: -5.2};
@@ -1436,7 +1428,7 @@ function buildGym(scene, area, ctx) {
   // padded backboard frame + textured face
   hoop.box(0xdd866d, 0, 2.7, .3, 1.76, 1.24, .09, .06, false);
   hoop.box(0xfff6e8, 0, 2.7, .352, 1.62, 1.1, .045, .045, false);
-  hoop.panel(backboardTex(), 0, 2.7, .38, 1.54, 1.02, {cast: false});
+  stitchOn(hoop.panel(backboardTex(), 0, 2.7, .38, 1.54, 1.02, {cast: false}), ['WILDCATS', [0, .36, .9, .19], '#3f747c']);
   // rim, bracket and woven net
   hoop.box(0xe07e5f, 0, 2.2, .64, .46, .075, .55, .03, false);
   hoop.torus(0xe07e5f, 0, 2.3, .95, .36, .048, {rx: PI / 2}, true);
@@ -1497,7 +1489,7 @@ function buildGym(scene, area, ctx) {
     const sr = wallRig(scene, e1, tHoop + 2.35, .08, 0);
     sr.box(C.oakDark, 0, 2.62, .05, 2.08, 1.06, .12, .06, false);
     sr.box(0x2f3440, 0, 2.62, .12, 1.9, .9, .06, .04, false);
-    sr.panel(scoreboardTex(), 0, 2.62, .155, 1.82, .84, {cast: false});
+    sewOn(sr.group, [0, 2.62, .185], scoreboard);
     for (const sx of [-1, 0, 1]) {
       sr.rod(C.brassDark, sx * .6, 3.22, .2, .02, .2, .02, false);
       sr.lathe(C.brass, sx * .6 + .08, 3.18, .2, [[0, 0], [.09, 0], [.12, .06], [.08, .14], [0, .16]], {segments: 12, cast: false, material: mat(C.brass, {side: T.DoubleSide})});
@@ -1506,7 +1498,7 @@ function buildGym(scene, area, ctx) {
   const posterR = wallRig(scene, e1, 11.45, .08, 0);
   posterR.box(C.oakDark, 0, 2.04, .06, 1.3, 1.24, .09, .05, false);
   posterR.box(C.paper, 0, 2.04, .11, 1.18, 1.12, .03, .03, false);
-  posterR.panel(posterTex('sport'), 0, 2.04, .135, 1.1, 1.02, {cast: false});
+  stitchOn(posterR.panel(posterTex('sport'), 0, 2.04, .135, 1.1, 1.02, {cast: false}), ['GOOD SPORT', [0, .3, .86, .24], '#3f747c'], ['Play fair', [0, -.34, .84, .11], '#3f747c'], ['Cheer loud', [0, -.44, .84, .11], '#3f747c']);
 
   const cornerSign = wallRig(scene, e2, 2.3, .07, 0);
   const csp = cornerSign.world(0, .1);
@@ -1759,8 +1751,7 @@ function buildMusic(scene, area, ctx) {
     }
     // tilted music desk with sheet music
     r.box(0x6a4943, 0, 1.55, .64, 1.52, .07, .4, .035).rotation.x = -.3;
-    const sheet = r.panel(musicSheetTex(), 0, 1.62, .72, .84, .62, {rx: -.3, cast: false});
-    void sheet;
+    stitchOn(r.panel(musicSheetTex(), 0, 1.62, .72, .84, .62, {rx: -.3, cast: false}), ['Twinkle', [0, .35, .7, .19], '#5a4137']);
     r.box(C.brassDark, 0, 1.37, .8, 1.1, .045, .05, .02, false);
     // brass candle sconces
     for (const s of [-1, 1]) {
@@ -1805,7 +1796,7 @@ function buildMusic(scene, area, ctx) {
   const songR = corkBoard(scene, e0, 6.78, 1.88, 2.95, 1.42, [
     {tex: paperTex(2), x: -1.12, y: .34, w: .36, h: .42, tilt: -.08, pin: C.brass},
     {tex: paperTex(4), x: 1.12, y: .3, w: .34, h: .4, tilt: .07, pin: C.leaf},
-    {tex: songBoardTex(), x: -.02, y: -.04, w: 2.2, h: 1.14, tilt: -.015, pin: C.red},
+    {tex: songBoardTex(), x: -.02, y: -.04, w: 2.2, h: 1.14, tilt: -.015, pin: C.red, stitch: paper => stitchOn(paper, ['Do-Re-Mi Song Map', [0, .36, .86, .2], '#5a4137'])},
     {tex: paperTex(0), x: .8, y: -.42, w: .3, h: .3, tilt: .05, pin: C.plum},
   ], {inset: .08});
   const sp = songR.world(0, .16);
@@ -1816,7 +1807,7 @@ function buildMusic(scene, area, ctx) {
     const pr = wallRig(scene, e0, 9.45, .1, 0);
     pr.box(C.oakDark, 0, 2.08, .06, 1.28, 1.14, .09, .05, false);
     pr.box(C.paper, 0, 2.08, .11, 1.16, 1.02, .03, .03, false);
-    pr.panel(posterTex('music'), 0, 2.08, .135, 1.08, .94, {cast: false});
+    stitchOn(pr.panel(posterTex('music'), 0, 2.08, .135, 1.08, .94, {cast: false}), ['MAKE A JOYFUL SOUND', [0, .31, .86, .26], '#6f588f']);
   }
   const noteR = wallRig(scene, e0, 10.68, .1, 0);
   noteR.box(C.oakDark, 0, 2.2, .06, .68, .68, .09, .045, false);
@@ -2161,7 +2152,7 @@ function buildArtRoom(scene, area, ctx) {
     // cardboard craft box, clay bowl and a little plant centrepiece
     tr.box(0xd5b48d, -3.55, tableTopY + .19, .12, .64, .38, .52, .045).rotation.y = -.16;
     tr.box(0xc39c72, -3.55, tableTopY + .39, .12, .54, .04, .1, .02, false).rotation.y = -.16;
-    tr.panel(labelTex('CRAFT', '#b7863b'), -3.592, tableTopY + .2, .382, .46, .22, {ry: -.16, cast: false});
+    nameTag(tr, 'CRAFT', '#b7863b', [-3.592, tableTopY + .2, .4], .46, .22, -.16);
     tr.lathe(0xc9b6a2, -.28, tableTopY + .04, -.05, [[0, 0], [.16, 0], [.2, .05], [.22, .16], [.16, .2], [0, .16]], {segments: 16});
     for (const [ox, oz, col] of [[-.07, 0, 0xc9b19c], [.07, .04, 0xb9a692], [0, -.06, 0xd8c2aa]]) tr.ball(col, -.28 + ox, tableTopY + .17, -.05 + oz, .11, .08, .11, false);
     tr.box(C.teal, .5, tableTopY + .08, -.5, .34, .05, .5, .02, false).rotation.y = .25;
@@ -2228,7 +2219,7 @@ function buildArtRoom(scene, area, ctx) {
     for (const [lx, ly, col, label, shelfY] of bins) {
       counterR.box(col, lx, shelfY + .23, .58, .92, .38, .64, .06);
       counterR.box(C.cream, lx, shelfY + .38, .91, .66, .1, .03, .02, false);
-      if (label) counterR.panel(labelTex(label, col === C.mint ? '#4f8f86' : '#b7863b'), lx, shelfY + .21, .912, .74, .36, {cast: false});
+      if (label) nameTag(counterR, label, col === C.mint ? '#4f8f86' : '#b7863b', [lx, shelfY + .21, .94], .74, .36);
       else for (let j = 0; j < 2; j++) {
         counterR.lathe(0xfff1dc, lx - .18 + j * .34, shelfY + .12, .68, [[0, 0], [.095, 0], [.1, .05], [.1, .2], [.08, .22], [0, .2]], {segments: 12, cast: false});
         counterR.ball([C.coral, C.teal, C.butter, C.plum][(j + Math.round(Math.abs(lx) * 2)) % 4], lx - .18 + j * .34, shelfY + .34, .68, .085, .04, .085, false);
@@ -2263,7 +2254,7 @@ function buildArtRoom(scene, area, ctx) {
       if (kind === 0) {
         const colBin = [C.mint, 0xf0c36b, C.sky, C.pink][idx % 4];
         r.box(colBin, lx, base + .24, .5, cellW * .78, .44, .64, .06);
-        if (row === 0 || idx === 5) r.panel(labelTex(idx === 5 ? 'CLAY' : idx === 0 ? 'PAINT' : idx === 9 ? 'GLITTER' : 'CRAFT', idx === 5 ? '#b7863b' : '#4f8f86'), lx, base + .24, .83, cellW * .66, .32, {cast: false});
+        if (row === 0 || idx === 5) nameTag(r, idx === 5 ? 'CLAY' : idx === 0 ? 'PAINT' : idx === 9 ? 'GLITTER' : 'CRAFT', idx === 5 ? '#b7863b' : '#4f8f86', [lx, base + .24, .86], cellW * .66, .32);
         else { r.ball(C.cream, lx - .12, base + .5, .46, .12, .09, .12, false); r.ball([C.coral, C.teal, C.butter][idx % 3], lx + .14, base + .46, .5, .1, .08, .1, false); }
       } else if (kind === 1) {
         for (let j = 0; j < 3; j++) {
@@ -2383,8 +2374,8 @@ function buildArtRoom(scene, area, ctx) {
       if ((row + col) % 2 === 0) {
         r.box(colBin, lx, base + .24, .48, .8, .44, .66, .06);
         r.box(C.cream, lx, base + .4, .83, .58, .09, .03, .02, false);
-        if (row === 1 && col === 0) r.panel(labelTex('CLAY', '#b7863b'), lx, base + .23, .838, .66, .34, {cast: false});
-        if (row === 2 && col === 2) r.panel(labelTex('PAPER', '#4f8f86'), lx, base + .23, .838, .66, .34, {cast: false});
+        if (row === 1 && col === 0) nameTag(r, 'CLAY', '#b7863b', [lx, base + .23, .87], .66, .34);
+        if (row === 2 && col === 2) nameTag(r, 'PAPER', '#4f8f86', [lx, base + .23, .87], .66, .34);
       } else {
         for (let i = 0; i < 3; i++) {
           r.lathe(0xfff1dc, lx - .22 + i * .22, base + .06, .5, [[0, 0], [.085, 0], [.095, .05], [.09, .28], [.07, .32], [0, .3]], {segments: 12, cast: false});

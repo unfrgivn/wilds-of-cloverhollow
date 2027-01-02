@@ -42,10 +42,14 @@ const PEN = {
   8: [.56, {loop: [[.28, 1], [.05, .82], [.14, .6], [.28, .53], [.52, .36], [.52, .13], [.28, 0], [.04, .13], [.04, .36], [.28, .53], [.42, .6], [.51, .82]]}],
   9: [.58, [[.52, .6], [.24, .44], [.03, .6], [.06, .86], [.3, 1], [.53, .82], [.53, .5], [.38, .12], [.08, .04]]],
   '&': [.7, [[.7, 0], [.14, .7], [.16, .93], [.36, 1], [.48, .84], [.36, .64], [.03, .36], [.08, .08], [.32, 0], [.54, .14], [.68, .42]]],
-  '!': [.06, [[.03, 1], [.03, .3]], [[.03, .04], [.031, 0]]],
+  '!': [.06, [[.03, 1], [.03, .38]], [[.03, .1], [.031, 0]]],
   '-': [.34, [[0, .48], [.34, .48]]],
   "'": [.08, [[.06, 1], [.02, .74]]],
   ' ': [.3],
+  '<': [.42, [[.42, .86], [0, .5]], [[0, .5], [.42, .14]]],
+  '>': [.42, [[0, .86], [.42, .5]], [[.42, .5], [0, .14]]],
+  '/': [.42, [[0, 0], [.42, 1]]],
+  ':': [.06, [[.03, .72], [.031, .6]], [[.03, .3], [.031, .18]]],
 };
 PEN['.'] = [.06, [[.03, .04], [.031, 0]]];
 PEN['É'] = [PEN.E[0], ...PEN.E.slice(1), [[.18, 1.14], [.4, 1.34]]];
@@ -78,4 +82,17 @@ export function setType(text, size, most = Infinity) {
     lines = splits.reduce((best, next) => long(next) < long(best) ? next : best);
   }
   return {lines, size: Math.min(size, size * most / long(lines))};
+}
+
+/**
+ * The biggest way to set `text` in a space `w` by `h`: on one line, or broken at
+ * a space onto two where that makes the letters bigger. Lines stand one and a
+ * half capitals apart.
+ */
+export function fitType(text, w, h) {
+  const words = text.toUpperCase().split(' ');
+  const ways = [[words.join(' ')], ...words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])];
+  // The yarn stands a tenth of a capital proud of each end of a line.
+  return ways.map(lines => ({lines, size: Math.min(h * (lines.length === 1 ? .62 : .36), w / Math.max(...lines.map(line => lettersWide(line, 1) + .22)))}))
+    .reduce((best, way) => way.size > best.size ? way : best);
 }

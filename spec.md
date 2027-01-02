@@ -210,6 +210,14 @@ Townsfolk, human critters, Fae and Maddie are dolls (`src/wool/cast.js`,
 pompoms, and every species keeps its own model with no fallback. Everyone named in
 an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches their portrait art.
 
+**Every sign is knitted, with its words embroidered.** No word is painted on a flat
+card: place names, door names, shop boards, menus, drawer labels, the gym's
+scoreboard and the words on posters are all stitched in yarn capitals
+(`src/wool/furnish.js`), on one line or two, whichever reads bigger. A poster keeps
+its painted picture and has its words sewn on top. The exceptions are lettering on
+a floor (the gym court, the paper dropped in the school basement) and the Arcade's
+screens.
+
 **Phones draw less, and less often.** A touch screen with no hover is given its own
 budget from the first frame (`src/wool/budget.ts`): drawing scale 1.3 (desktop 1.6),
 2x MSAA (4x), a 1024 shadow map redrawn every second frame (2048, every frame), no

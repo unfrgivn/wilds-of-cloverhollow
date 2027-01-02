@@ -4,3 +4,4 @@ export function setType(
   text: string, size: number, most?: number,
 ): { lines: string[]; size: number };
 export function lettersWide(text: string, size: number): number;
+export function fitType(text: string, w: number, h: number): { lines: string[]; size: number };

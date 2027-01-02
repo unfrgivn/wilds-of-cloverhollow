@@ -5,11 +5,11 @@ import {waits} from './waits.js';
 import * as T from 'three';
 import {part, stand} from './clay.js';
 import {bouquet, gelatoPan, sundae, windowSeat} from './treats.js';
-import {caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
+import {caseArt, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
 import {mark} from './marks.js';
 import {reseed} from '../wool/knit.js';
 import {CORAL} from '../wool/sets.js';
-import {cushion, sewOpenings, sewing, signBoard} from '../wool/furnish.js';
+import {cushion, plate, sewOn, sewOpenings, sewing, signBoard, slate, words} from '../wool/furnish.js';
 import {bulbCord, cabinet, clawMachine, gumballMachine, pictureFrame, skeeBall, ticketCounter, tokenMachine, valance} from '../wool/arcade.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
@@ -28,7 +28,6 @@ const PAL = {
   stone: 0xb9b0a4, stoneDark: 0x8e877f, charcoal: 0x2a2622, ink: 0x3a2b2b,
 };
 
-const css = value => `#${value.toString(16).padStart(6, '0')}`;
 
 const THEME_SOURCE = {
   arcade: 'arcade', clubhouse: 'clubhouse', cafe: 'cafe', market: 'shop', parlor: 'cafe',
@@ -476,7 +475,6 @@ function artMat(kind) {
     } else if (kind === 'comic') {
       g.fillStyle = '#ffe7c4'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#f3c965'; g.fillRect(10, 10, W - 20, 46);
-      g.fillStyle = '#5b3548'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center'; g.fillText('ZAP!', W / 2, 43);
       g.fillStyle = '#6fc3d7'; g.beginPath(); g.moveTo(24, 86); g.lineTo(120, 118); g.lineTo(70, 136); g.lineTo(132, 172); g.lineTo(40, 166); g.closePath(); g.fill();
       g.fillStyle = '#e482a8'; g.beginPath(); g.arc(96, 96, 20, 0, TAU); g.fill();
       g.fillStyle = '#fff7e8'; g.beginPath(); g.arc(96, 96, 8, 0, TAU); g.fill();
@@ -516,19 +514,11 @@ function artMat(kind) {
   return MATC.get(key);
 }
 
-function chalkMat(lines) {
-  const key = 'chalk-' + lines.join('|');
-  if (MATC.has(key)) return MATC.get(key);
-  MATC.set(key, new T.MeshLambertMaterial({map: texCanvas(key, 384, 256, (g, W, H) => {
-    g.fillStyle = '#38443d'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#b98a5c'; g.lineWidth = 18; g.strokeRect(9, 9, W - 18, H - 18);
-    g.strokeStyle = 'rgba(255,244,222,.2)'; g.lineWidth = 3; g.strokeRect(24, 24, W - 48, H - 48);
-    letter(g, lines[0], W / 2, 72, W - 70, 52, '#fff3da');
-    for (let i = 1; i < lines.length; i++) letter(g, lines[i], W / 2, 82 + i * 48, W - 70, 36, '#f6d9a4', {weight: 700});
-    g.strokeStyle = 'rgba(255,243,218,.45)'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(70, 96); g.lineTo(W - 70, 96); g.stroke();
-  })}));
-  return MATC.get(key);
+// A picture for a frame. The comic's one word is stitched over its yellow band.
+function picture(scene, kind, w, h, [x, y, z], ry) {
+  const art = new T.Mesh(new T.PlaneGeometry(w, h), artMat(kind));
+  art.position.set(x, y, z); art.rotation.y = ry; scene.add(art);
+  if (kind === 'comic') sewOn(art, [0, h * .33, 0], b => words(b, 'ZAP!', {at: [0, 0, .012], w: w * .7, h: h * .22, color: 0x5b3548}));
 }
 
 // ---------------------------------------------------------------------------
@@ -899,8 +889,7 @@ function framedArt(scene, wall, offset, y, kind, o = {}) {
   const f = makeFrame(scene, p.x, p.z, wall.ry);
   f.soft(frame, 0, y, .018, w + .16, h + .16, .06, .04, 0, false);
   f.soft(0xfff6e6, 0, y, .055, w + .03, h + .03, .028, .02, 0, false);
-  const art = new T.Mesh(new T.PlaneGeometry(w, h), artMat(kind));
-  art.position.set(f.x(0, .073), y, f.z(0, .073)); art.rotation.y = wall.ry; scene.add(art);
+  picture(scene, kind, w, h, [f.x(0, .073), y, f.z(0, .073)], wall.ry);
   f.ball(PAL.brass, 0, y + h / 2 + .14, .07, .04, .04, .025, false);
 }
 
@@ -1247,18 +1236,7 @@ function patternedRug(scene, x, z, w, d, ry, kind, border, frame = 0xfff0da, y =
 
 
 function marqueePlane(scene, f, label, bg, ink, w, h, lx, y, lz) {
-  const key = `marquee-${label}-${bg}-${ink}`;
-  if (!MATC.has(key)) {
-    MATC.set(key, new T.MeshBasicMaterial({map: texCanvas(key, 256, 64, (g, W, H) => {
-      g.fillStyle = css(bg); g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.28)';
-      for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(18 + i * 44, 11, 3, 0, TAU); g.fill(); }
-      g.strokeStyle = css(ink); g.lineWidth = 4; g.beginPath(); g.roundRect(7, 7, W - 14, H - 14, 12); g.stroke();
-      letter(g, label, W / 2, H / 2 + 2, W - 36, 44, css(ink));
-    })}));
-  }
-  const m = new T.Mesh(new T.PlaneGeometry(w, h), MATC.get(key));
-  m.position.set(f.x(lx, lz), y, f.z(lx, lz)); m.rotation.y = f.ry; scene.add(m); return m;
+  sewOn(scene, [f.x(lx, lz), y, f.z(lx, lz)], b => plate(b, label, {w, h, trim: ink, cloth: bg, ink}), {ry: f.ry});
 }
 
 function wallBunting(scene, wall, from, to, y = 3.0, colors = [0xff9db0, 0xfff3c9, 0xffd164, 0x9fd0cf], inset = .16, sag = .2) {
@@ -1387,8 +1365,8 @@ function arcadeRoom(ctx) {
   if (rightWall) {
     for (const [offset, y, w, h, kind, frame] of [[4.6, 2.4, .66, .82, 'arcade', 0x5a3f72], [-6.3, 2.42, .62, .78, 'comic', 0x6a4d86]]) {
       onWall(rightWall, offset, .07, y, b => pictureFrame(b, w, h, frame));
-      const p = wallSpot(rightWall, offset, .14, 0), art = new T.Mesh(new T.PlaneGeometry(w, h), artMat(kind));
-      art.position.set(p.x, y, p.z); art.rotation.y = rightWall.ry; scene.add(art);
+      const p = wallSpot(rightWall, offset, .14, 0);
+      picture(scene, kind, w, h, [p.x, y, p.z], rightWall.ry);
     }
     cords(rightWall, -5.4, 7.1);
   }
@@ -1766,11 +1744,7 @@ function fabricValance(scene, wall, offset, y, w, colors, {drop = .26, inset = .
 // scaled, so the board undoes that and keeps its true shape.
 function floorMenuBoard(scene, x, z, lines, {w = .74, h = 1.12, lean = .2} = {}) {
   const board = new T.Group(); board.position.set(x, 0, z); board.scale.set(1 / scene.scale.x, 1, 1 / scene.scale.z); scene.add(board);
-  const wood = '#a8714b', slate = texCanvas(`slate-${lines.join('|')}`, 384, 460, (g, W, H) => {
-    g.fillStyle = '#38443d'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,244,222,.28)'; g.lineWidth = 4; g.strokeRect(18, 18, W - 36, H - 36);
-    letter(g, lines[0], W / 2, 96, W - 80, 76, '#fff3da'); g.strokeStyle = 'rgba(255,243,218,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(84, 156); g.lineTo(W - 84, 156); g.stroke();
-    for (let i = 1; i < lines.length; i++) letter(g, lines[i], W / 2, 164 + i * 88, W - 76, 58, '#f6d9a4', {weight: 700});
-  });
+  const wood = '#a8714b';
   for (const side of [0, Math.PI]) {
     const turn = new T.Group(); turn.rotation.y = side; board.add(turn);
     const leaf = new T.Group(); leaf.position.set(0, h, .025); leaf.rotation.x = -lean; turn.add(leaf); // hangs from the hinge
@@ -1779,7 +1753,7 @@ function floorMenuBoard(scene, x, z, lines, {w = .74, h = 1.12, lean = .2} = {})
       ...[-1, 1].map(s => part('box', wood, [s * (w / 2 - .035), -long / 2, 0], [.07, long, .05], {round: .018, blend: .01})),
       ...[-.035, -(long - .2)].map(y => part('box', wood, [0, y, 0], [w, .07, .05], {round: .018, blend: .01})),
     ], {cell: .013});
-    const face = new T.Mesh(new T.PlaneGeometry(w - .12, long - .27), new T.MeshLambertMaterial({map: slate})); face.position.set(0, -(long - .2 + .035) / 2, .008); face.receiveShadow = true; leaf.add(face);
+    sewOn(leaf, [0, -(long - .2 + .035) / 2, .008], b => slate(b, lines, {w: w - .12, h: long - .27}));
   }
   return board;
 }
@@ -1891,8 +1865,7 @@ function cafeCounter(scene, cx, cz, ry, W, D) {
   pottedPlant(scene, f.x(W * .44, .14), topY + .02, f.z(W * .44, .14), {s: .92, pot: 0x9fd0cf, leaf: 0x77ad62, blooms: [0xff9db0, 0xfff3c9], spread: .22, stem: .24, potR: .12, potH: .17, seed: 3, leaves: 5});
   // Chalk menu card propped on the counter
   {
-    const board = new T.Mesh(new T.PlaneGeometry(.52, .36), new T.MeshLambertMaterial({map: chalkMat(['TODAY', 'latte', 'tart']).map}));
-    board.position.set(f.x(-W * .07 - .68, .26), topY + .22, f.z(-W * .07 - .68, .26)); board.rotation.set(-.12, ry, 0, 'YXZ'); scene.add(board);
+    const board = sewOn(scene, [f.x(-W * .07 - .68, .26), topY + .22, f.z(-W * .07 - .68, .26)], b => slate(b, ['TODAY', 'latte', 'tart'], {w: .52, h: .36}), {rx: -.12, ry});
     mark(scene, 'cafe-menu', board.position.x, topY + .52, board.position.z);
   }
   return {f, topY};
@@ -2001,8 +1974,7 @@ function cafeRoom(ctx) {
     f.rod(0x8f6146, 0, 1.8, -.02, .028, 1.16, .028, false, {rz: Math.PI / 2});
     sign(scene, 'Fresh Bakes', f.x(0, .0), 1.56, f.z(0, .0), 0, {w: 1.2, h: .38, bg: '#c9876b', ink: '#5d3a30', paper: '#fff3d6', post: false, cast: false});
     // A little chalkboard "fresh today" card leaning at the base
-    const mini = new T.Mesh(new T.PlaneGeometry(.44, .3), new T.MeshBasicMaterial({map: chalkMat(['BAKED', 'this am']).map}));
-    mini.position.set(f.x(.62, .34), .74, f.z(.62, .34)); mini.rotation.set(-.16, .2, 0, 'YXZ'); scene.add(mini);
+    sewOn(scene, [f.x(.62, .34), .74, f.z(.62, .34)], b => slate(b, ['BAKED', 'this am'], {w: .44, h: .3}), {rx: -.16, ry: .2});
   }
 
 

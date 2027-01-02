@@ -9,6 +9,7 @@ import {
   type StepOptions, type World,
 } from "../core";
 import { isReducedMotionActive } from "../platform/reduced-motion";
+import { faintAt } from "../motion/faint";
 import { isOverworldClear } from "../motion/overworld";
 import type { DeckAct } from "./arena-deck";
 import {
@@ -225,7 +226,10 @@ export function createArenaBridge(
       const live = arena !== null && stagedFor === battle.critterId
         ? arena : stage(world, state, battle, !isArenaFight(battle));
       const still = isReducedMotionActive();
-      seen = live.draw(camera, seconds, dt, { still, safe: clearScreen() });
+      seen = live.draw(camera, seconds, dt, {
+        still, safe: clearScreen(),
+        faint: battle.phase === "rest" ? faintAt(battle.phaseTicks, still) : null,
+      });
       return seen;
     },
     rehearse: (world, state, camera) => {

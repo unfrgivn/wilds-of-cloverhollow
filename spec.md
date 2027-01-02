@@ -172,6 +172,12 @@ at half calm. A win enters the core's `soothed` phase and an empty heart row its
 `rest` phase, so rewards, story, saves and the rest screen stay in the core. There is no
 running from an arena fight. Prompts name their target.
 
+**Out of hearts, Fae faints.** As the `rest` phase begins the dark closes in until only she stands
+in a pool of light. She spins three times with stars round her head, reels, and drops to her side
+asleep, high enough in the picture that the rest card never covers her (`src/motion/faint.ts`,
+`swoon` in `story-arena.js`, `.stage-night`). The card comes up once she is down. With reduced
+motion she is simply lying there. This replaces the sprite cutscene of Milestone 245's time.
+
 **A fight is rehearsed behind the door.** The first frame of an area with anybody left to
 calm stages and draws its fight once under the cover (`rehearse` in `arena-bridge.ts`), so
 touching a critter never waits for the clearing, the dolls or their shaders. Grassy areas

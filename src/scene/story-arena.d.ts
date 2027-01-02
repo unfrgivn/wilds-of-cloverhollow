@@ -2,6 +2,7 @@
 import type { PerspectiveCamera, Scene } from "three";
 import type { Critter } from "../core";
 import type { Companion } from "../wool/players.js";
+import type { Faint } from "../motion/faint";
 import type { Room } from "../motion/frame-fit";
 /** What a move, a song, a snack or a helper does when it lands. Seconds and counts. */
 export type ArenaEffect = {
@@ -28,6 +29,8 @@ export type ArenaView = {
   status: ArenaStatus; sparkle: number; due: number;
   /** Where the fizzer's head is on screen, as shares of the width and height. */
   head: { x: number; y: number };
+  /** The light left on a fainting Fae: shares of the width and height, its radius in heights. */
+  pool: { x: number; y: number; r: number; dark: number } | null;
   hitsTaken: number; dodges: number; hearts: number; heartsMax: number; windy: boolean;
   pulse: { phase: "telegraph" | "burst" } | null;
   /** Where the party and every ring are drawn, as shares of the screen. */
@@ -75,7 +78,7 @@ export type Arena = {
   /** Friends run out, do something in the given style and trot back. */
   dash: (ids: readonly string[], style: string) => void;
   draw: (camera: PerspectiveCamera, seconds: number, dt: number,
-    options?: { still?: boolean; safe?: Room | null }) => ArenaView;
+    options?: { still?: boolean; safe?: Room | null; faint?: Faint | null }) => ArenaView;
   listen: () => ArenaEvent[];
 };
 export function createArena(): Arena;

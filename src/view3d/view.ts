@@ -217,7 +217,7 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       const passed = paused ? (state.tick - lastTick) / 60 : Math.min(0.08, (now - lastMs) / 1000);
       const dt = Math.max(0, passed); // paused, only stepped ticks pass
       lastMs = now; clock += dt; tickWool(clock); lastTick = state.tick;
-      if (titles.draw(state, now, dt, clock, paused)) return;
+      if (titles.draw(state, now, dt, clock, paused)) { overlay.pool(null); return; }
       const reveal = revealAt === null ? 0 : Math.max(0, 1 - (now - revealAt) / REVEAL_MS);
       if (reveal === 0) revealAt = null;
       const door = fadeAlpha(state.transition, world.tunables.doorFadeTicks);
@@ -234,12 +234,13 @@ export function createThreeView(world: World, host: ViewHost): ThreeView {
       if (live === null || loading) return;
       if (arena.isActive(state)) {
         host.guide.render(null, state.player, 0);
-        setZoom(1); host.onArena(arena.draw(world, state, camera, clock, dt), state);
+        setZoom(1); const fight = arena.draw(world, state, camera, clock, dt);
+        host.onArena(fight, state); overlay.pool(fight.pool);
         const field = arena.scene();
         if (field !== null) host.present(field);
         return;
       }
-      host.onArena(null, state);
+      host.onArena(null, state); overlay.pool(null);
       // The first frame of a new area is still behind its cover: the place to be slow.
       if (!rehearsed) {
         rehearsed = true;

@@ -1,10 +1,17 @@
 /* index.html (the 3D game) only: layers between the 3D canvas and the shell's own DOM. */
 .stage-veil,
 .stage-gold,
+.stage-night,
 .stage-bar { position: fixed; left: 0; right: 0; pointer-events: none; }
 .stage-veil { inset: 0; opacity: 0; background: #3b2a63; }
 .stage-gold { inset: 0; opacity: 0; background: radial-gradient(circle at 50% 40%, #fffbe9, #ffe9ac 55%, #fbcf86); }
 .stage-veil.is-dark { background: #1c1622; }
+/* The dark that closes round Fae when she runs out of hearts. */
+.stage-night {
+  inset: 0; opacity: 0; transition: opacity 260ms ease-out;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 40%), transparent calc(var(--r, 50vh) * 0.55),
+    rgb(8 5 14 / calc(var(--dark, 0) * 0.72)) calc(var(--r, 50vh) * 0.85), rgb(8 5 14 / var(--dark, 0)) var(--r, 50vh));
+}
 /* A sheet of cut paper slides across between places. It is wider than the screen, so its
    slanted red edges only show while it moves. */
 .stage-paper {

@@ -21525,3 +21525,12 @@ Follow-up pass, after review of the sheets:
   Shift+Q opens the console, in a fight too. Neither is in the production build.
 - Assumptions: looking at the bed adds one line of Fae's ("Go on, Maddie. Curl up for a bit!").
 - Evidence: `cat-nap.test.ts`, `cat-bed.spec.ts`, `qa-console.spec.ts`, `art/review/cat-bed.jpg`.
+
+## Milestone 711: Out Like a Light **Status:** ✅ Completed (2027-01-02)
+- The owner missed the old defeat scene: in 3D Fae just stood behind the card. The dark now closes
+  round her, she spins with stars round her head, topples, and lies asleep with z's drifting up.
+- The camera comes in close and keeps her in the upper half of the picture, clear of the card.
+- Everyone else is out of the light. Reduced motion shows her already lying down.
+- Assumptions: three turns, and the card comes up just under two seconds after the last heart, as
+  before. Nothing was tried on a phone.
+- Evidence: `faint.test.ts`, `arena.spec.ts`, `art/review/faint.jpg`, `art/review/faint-phone.jpg`.

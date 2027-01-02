@@ -6,6 +6,9 @@ import {songFx} from '../wool/song.js';
 import {moveFx} from '../wool/moves.js';
 import {lassoThrow, WAIST} from '../wool/rope.js';
 import {now, ripple, settle, sweep} from '../wool/frame.js';
+import {snoring} from '../wool/bedding.js';
+import {Batch} from '../wool/knit.js';
+import {star} from '../wool/dolls.js';
 import {RACCOON, PULSE, createCombat, combatView, stepCombat} from './combat.js';
 import {FIXED_STEP, moveInput} from './campaign-math.js';
 import {fitAround, WHOLE} from '../motion/frame-fit';
@@ -23,6 +26,9 @@ export function createArena() {
   let girdle = .7;
   let toss = false, stopped = null, snag = 0, left = false;
   const head = new T.Vector3(), spot = new T.Vector3();
+  // Stars that go round her head, and the z's after them.
+  const dizzy = new T.Group(), snore = snoring(cast, .8); cast.add(dizzy); dizzy.visible = false; snore(false, [0, 0, 0], 0);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2, b = new Batch(), at = new T.Group(); star(b, {turn: [1.4, 0, 0]}, .15, [0xf4b81e, 0xff9ab0, 0x9fe0dc, 0xb79ade][i]); b.mesh(at, {cast: false}); at.position.set(Math.sin(a) * .52, .05 * Math.cos(a * 2), Math.cos(a) * .52); dizzy.add(at); }
   // How the picture is shrunk and slid so the fight stays clear of the buttons and cards.
   let fit = null;
   // Where a world point lands, -1 to 1 with up positive.
@@ -117,7 +123,7 @@ export function createArena() {
     const box = new T.Box3().setFromObject(lead);
     crown = box.max.y; girth = T.MathUtils.clamp(Math.min(box.max.x - box.min.x, box.max.z - box.min.z) * .5 * LEAD, .6, 1.1);
     lasso.clear(); toss = false; stopped = null; snag = 0;
-    p.set(x-3.1,0,z+1.7); oldX=p.x; oldZ=p.z; fae.reset();
+    p.set(x-3.1,0,z+1.7); oldX=p.x; oldZ=p.z; fae.reset(); fae.root.rotation.set(0,0,0,'XYZ'); dizzy.visible=false; snore(false,[0,0,0],0); stood=null;
     for (const friend of friends.values()) friend.root.visible = false;
     party = (options.party ?? [{id: 'maddie'}]).slice(0, HEELS.length).map((member, i) => {
       const friend = friendFor(member);
@@ -164,7 +170,34 @@ export function createArena() {
     const yaw=Math.atan2(x-px,z-pz), turn=Math.atan2(Math.sin(swing-yaw),Math.cos(swing-yaw));
     return yaw+Math.sign(turn)*Math.min(1.1,Math.max(0,Math.abs(turn)-.55));
   }
-  function draw(camera,t,dt,{still=false,safe=null}={}) {
+  // Only she is left in the light: she spins, reels and drops, and the camera comes in close.
+  const aim = new T.Vector3(), lens = new T.Vector3();
+  const MIDDLE = .75, POOL = 1.45, CLOSE = 7.5;
+  let stood = null;
+  function swoon(camera, t, dt, faint) {
+    stood ??= p.clone(); const fell = stood, {dark, spin, sway, down, dizzy: stars, asleep} = faint, rx = Math.cos(swing), rz = -Math.sin(swing);
+    const spare = dark < 1; for (const friend of party) friend.root.visible = spare; for (const {model} of line) model.root.visible = spare;
+    lasso.clear(); fx.clear(); moves.clear();
+    fae.draw(0, 0, t, dt, {faceYaw: swing + spin, shut: faint.shut, arms: .9 * stars * (1 - down)});
+    // She drops to the side with her face to us, and ends up in the middle of the light.
+    fae.root.rotation.set(0, swing + spin, sway - 1.42 * down, 'YXZ');
+    fae.root.position.set(fell.x - rx * down, .3 * down, fell.z - rz * down);
+    dizzy.visible = stars > .02; dizzy.scale.setScalar(Math.max(.001, stars)); dizzy.rotation.y = t * 4.2;
+    dizzy.position.set(fell.x - rx * sway * 1.6 + rx * .6 * down, 1.72 - .9 * down, fell.z - rz * sway * 1.6 + rz * .6 * down);
+    snore(asleep, [fell.x + rx * .55, .85, fell.z + rz * .55], t);
+    const flat = CLOSE * Math.cos(.2);
+    lens.set(fell.x + Math.sin(swing) * flat, MIDDLE + CLOSE * Math.sin(.2), fell.z + Math.cos(swing) * flat);
+    camera.position.lerp(lens, dark); aim.lerp(head.set(fell.x, MIDDLE, fell.z), dark); camera.lookAt(aim);
+    // High in the picture, clear of the card that comes up under her.
+    fit = fit ?? WHOLE; const up = .36 + .3 * down;
+    fit = {zoom: fit.zoom + (1 - fit.zoom) * dark, x: fit.x * (1 - dark), y: fit.y + (up - fit.y) * dark};
+    camera.zoom = fit.zoom; camera.setViewOffset(camera.aspect, 1, -fit.x * camera.aspect / 2, fit.y / 2, camera.aspect, 1);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const {wool} = stage.scene.userData; wool.focus = camera.position.distanceTo(aim); wool.at.x = fell.x; wool.at.z = fell.z; wool.feet = [[fell.x, 0, fell.z, .5]];
+    const mid = MIDDLE - .45 * down, wide = POOL + .35 * down, at = seen(camera, fell.x, mid, fell.z), rim = seen(camera, fell.x, mid + wide, fell.z);
+    return {x: (at.x + 1) / 2, y: (1 - at.y) / 2, r: Math.abs(rim.y - at.y) / 2, dark};
+  }
+  function draw(camera,t,dt,{still=false,safe=null,faint=null}={}) {
     camera.clearViewOffset(); camera.zoom=1;
     flinch=Math.max(0,flinch-dt*3.4); hurt=Math.max(0,hurt-dt*1.5);
     const v={...combatView(combat),phase:'calm',events};
@@ -221,7 +254,7 @@ export function createArena() {
     if (Math.abs(across)>1.2) lean=Math.sign(across);
     const want=still ? 0 : T.MathUtils.clamp(1-Math.asin(Math.min(1,Math.abs(x-p.x)/away)),0,1)*lean*(p.z>z ? 1 : -1);
     swing+=(want-swing)*(1-Math.exp(-2.2*dt)); const flat=reach*Math.cos(PITCH);
-    camera.position.set(mx+Math.sin(swing)*flat,1.15+reach*Math.sin(PITCH),mz+ahead*.3+Math.cos(swing)*flat); camera.lookAt(mx,1.15,mz);
+    camera.position.set(mx+Math.sin(swing)*flat,1.15+reach*Math.sin(PITCH),mz+ahead*.3+Math.cos(swing)*flat); aim.set(mx,1.15,mz); camera.lookAt(aim);
     const {wool}=stage.scene.userData; wool.focus=reach; wool.at.x=mx; wool.at.z=mz; wool.feet=[[p.x,p.y,p.z,.34],...party.map(friend=>[friend.pos.x,0,friend.pos.z,.34]),...line.map(({dx,dz},i)=>[x+dx,0,z+dz,i ? .5 : .75])];
     stage.update(t);
     if (!still && hurt>.55) { camera.position.x+=Math.sin(t*61)*.16*(hurt-.55); camera.position.y+=Math.cos(t*53)*.12*(hurt-.55); }
@@ -248,9 +281,10 @@ export function createArena() {
     }
     camera.zoom = fit.zoom; camera.setViewOffset(camera.aspect, 1, -fit.x * camera.aspect / 2, fit.y / 2, camera.aspect, 1);
     camera.updateProjectionMatrix();
+    const pool = faint && swoon(camera, t, dt, faint);
     head.set(x, crown + .3, z).project(camera);
     const placed = points => points.map(point => ({x: point.x * fit.zoom + fit.x, y: point.y * fit.zoom + fit.y}));
-    return {...view,id,species,x:p.x,z:p.z,visible:line[0].model.root.visible,head:{x:(head.x+1)/2,y:(1-head.y)/2},
+    return {...view,id,species,x:p.x,z:p.z,pool,visible:line[0].model.root.visible,head:{x:(head.x+1)/2,y:(1-head.y)/2},
       marks: {
         zoom: fit.zoom,
         rings: rings.map(points => share(placed(points))),

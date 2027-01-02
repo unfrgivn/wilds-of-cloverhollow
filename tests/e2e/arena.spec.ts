@@ -98,12 +98,18 @@ test("standing in every ring loses, and the rest card hands back the game", asyn
   await besideGull(page);
   await walkInto(page, "gull");
   expect(await playFight(page, { hops: false })).toBe("rest");
-  await step(page, 240); // The card waits for the dust to settle.
+  // The dark closes round her as she spins and drops, and only then is there a card to read.
+  const night = page.locator(".stage-night");
+  await step(page, 60);
+  await expect(night).toHaveCSS("opacity", "1");
+  await expect(page.locator(".battle-defeat")).toBeHidden();
+  await step(page, 180);
   await expect(page.locator(".battle-defeat")).toContainText("Star Chorus costs a full star");
   await page.keyboard.press("Enter");
   await step(page, 4);
   expect((await readState(page)).battle).toBeNull();
   expect((await readState(page)).critters.gull).not.toBe("calm");
+  await expect(night).toHaveCSS("opacity", "0");
 });
 
 test("songs open in a second list, the lasso buys a turn, and a song spends a star", async ({

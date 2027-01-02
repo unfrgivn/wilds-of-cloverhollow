@@ -17,7 +17,13 @@ export type Cover = {
 export type StageOverlay = {
   cover: (cover: Cover) => void;
   cutscene: (barPx: number, skip: number) => void;
+  /** Darkness with a pool of light in it, or null for none. */
+  pool: (pool: Pool | null) => void;
 };
+/** Shares of the screen's width and height; the radius is in heights. */
+export type Pool = { x: number; y: number; r: number; dark: number };
+/** How much wider than the screen the pool is before it starts to close. */
+const OPEN = 3;
 
 /** How far along the paper is, in its own widths: -1 waits on the left, 0 covers, 1 has gone. */
 export const paperShift = ({ alpha, leaving }: Pick<Cover, "alpha" | "leaving">): number =>
@@ -30,7 +36,7 @@ export function mountStageOverlay(host: HTMLElement): StageOverlay {
     return element;
   };
   const veil = layer("stage-veil"); const paper = layer("stage-paper");
-  const gold = layer("stage-gold");
+  const gold = layer("stage-gold"); const night = layer("stage-night");
   const walk = document.createElement("div");
   walk.className = "stage-walk"; paper.append(walk);
   const top = layer("stage-bar stage-bar-top"); const bottom = layer("stage-bar stage-bar-bottom");
@@ -45,6 +51,15 @@ export function mountStageOverlay(host: HTMLElement): StageOverlay {
       paper.style.visibility = slides && alpha > 0 ? "visible" : "hidden";
       paper.style.transform = `translateX(${(paperShift(cover) * 100).toFixed(2)}%)`;
       paper.classList.toggle("is-waiting", waiting);
+    },
+    pool: (pool) => {
+      night.style.opacity = pool === null ? "0" : "1";
+      if (pool === null) return;
+      const { x, y, r, dark } = pool; const radius = r * (1 + OPEN * (1 - dark) ** 2);
+      night.style.setProperty("--x", `${(x * 100).toFixed(2)}%`);
+      night.style.setProperty("--y", `${(y * 100).toFixed(2)}%`);
+      night.style.setProperty("--r", `${(radius * 100).toFixed(2)}vh`);
+      night.style.setProperty("--dark", Math.min(1, dark * 1.6).toFixed(3));
     },
     cutscene: (barPx, progress) => {
       top.style.height = bottom.style.height = `${barPx}px`;

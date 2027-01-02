@@ -326,7 +326,7 @@ export function doll(scene, id, extra) {
         body.rotation.x = .17 * g + .1 * air - .05 * sung; body.rotation.z = .055 * g * s - clamp(turnRate * .016, -.16, .16);
       }
       d.chest.rotation.y = .16 * g * s; d.chest.rotation.z = .02 * Math.sin(t * 1.1 + offset) * idle;
-      const lift = air * 1.25 + (pose.specialPose ?? 0) * 1.5, talk = pose.talk ? .5 + .5 * Math.sin(t * 7 + offset) : 0;
+      const lift = air * 1.25 + (pose.specialPose ?? 0) * 1.5 + (pose.arms ?? 0), talk = pose.talk ? .5 + .5 * Math.sin(t * 7 + offset) : 0;
       d.armL.rotation.x = .85 * g * s - .15 * sung; d.armR.rotation.x = -.85 * g * s - 1.15 * sung - talk * .5;
       d.armL.rotation.z = -.28 - .03 * breath - .22 * g - lift - .35 * sung; d.armR.rotation.z = .28 + .03 * breath + .22 * g + lift + .1 * sung + (pose.wave ? 2 + .35 * Math.sin(t * 9) : 0);
       d.armL.scale.set(1, 1, 1); d.armR.scale.set(1, 1, 1);
@@ -345,7 +345,7 @@ export function doll(scene, id, extra) {
       d.neck.rotation.x = -.1 * g + trail * .5 - .16 * sung + .02 * breath + (pose.look?.[0] ?? 0) + .22 * (h?.wipe ?? 0); d.neck.rotation.y = -.1 * g * s + .14 * Math.sin(t * .43 + offset * 2) * idle + (pose.look?.[1] ?? 0); d.neck.rotation.z = .05 * Math.sin(t * .7 + offset) * idle - swing * .25;
       d.locks.rotation.z = swing * .4; d.locks.rotation.x = clamp(-trail * .3, -.16, .16); d.locks.scale.y = 1 - q * .4;
       if (d.pack) { d.pack.rotation.x = clamp(trail * .8, -.3, .4) + .05 * g * c; d.pack.rotation.z = swing * .5; d.pack.position.y = .66 - clamp(vy * .01, -.05, .05); }
-      const blinkAt = (t * .31 + offset * .37) % 1, shut = blinkAt < .035 || blinkAt > .07 && blinkAt < .085 && fae; d.eyes.scale.y = shut ? .1 : pose.happy ? .45 : 1; d.eyes.position.y = HEAD * .92 - .01;
+      const blinkAt = (t * .31 + offset * .37) % 1, shut = blinkAt < .035 || blinkAt > .07 && blinkAt < .085 && fae; d.eyes.scale.y = shut || pose.shut ? .1 : pose.happy ? .45 : 1; d.eyes.position.y = HEAD * .92 - .01;
       const open = Math.max(sung * (.7 + .3 * Math.sin(t * 13)), talk * .7); d.mouth.scale.setScalar(Math.max(.001, open)); d.smile.scale.setScalar(open > .15 ? .001 : 1);
       const wild = pose.wild ?? 0; d.spell(wild, t); if (wild > .02) { body.rotation.z += .06 * wild * Math.sin(t * 7); d.neck.rotation.z += .08 * wild * Math.sin(t * 5.8); body.position.y += .05 * wild * Math.abs(Math.sin(t * 6.4)); }
       return grounded && Math.floor(before / Math.PI) !== Math.floor(phase / Math.PI) && walk > .15; // a footfall

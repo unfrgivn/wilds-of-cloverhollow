@@ -27,13 +27,9 @@
 
 1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
    Tests missed everything the first phone session found (Milestones 700 to 702).
-2. **Signs and special objects.** Sew the flat painted signs that are left ("Fresh Bakes",
-   "Kindness Counts"), then knit the special objects agreed with the owner: the bus stop, plaza
-   fountain, Fae's journal, clubhouse chest and Dream Shrine. Rooms still have knitted walls,
-   and Fae's house has fuzzy ones; the owner chose to keep both (2027-01-01).
-3. **Doors into areas with critters.** Milestone 704 moved the first fight's stall behind the
+2. **Doors into areas with critters.** Milestone 704 moved the first fight's stall behind the
    door. If that wait is felt on a phone, keep more than one arena built, or build it in parts.
-4. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
+3. **TODO: move the original art out of the repo.** `art/source` is about 900 MB
    of generated originals. The owner is keeping it here for now (2026-12-27). Later:
    drop what only the 2D game used, agree on a home for the rest, copy and verify
    it there, point `art/recipes/` at it, then take it out of git and its history.
@@ -21492,3 +21488,20 @@ Follow-up pass, after review of the sheets:
 - Not done: nothing was tried on a phone. At play distance the change to furniture is slight. The
   crossing's bench and the bus stop were left alone.
 - Evidence: `art/review/soft-*.jpg`; `render.spec.ts`, `arena.spec.ts`.
+
+## Milestone 708: Said in Yarn **Status:** ✅ Completed (2027-01-02)
+- The other half of the owner's rule in Milestone 707: every sign is sewn, and five special objects
+  are knitted so that they stand out from the felt.
+- Signs are made in one place (`src/wool/furnish.js`): dark words on pale cloth, the old colour as
+  the border. No wording was shortened; words are capitals, and long names take two lines.
+- The bus stop (plaza, bay and pass), plaza fountain, Fae's journal, clubhouse chest and Dream
+  Shrine are in `src/wool/specials.js`. What they do is unchanged.
+- Signs that posts or scenery stood in front of were moved a little, and the cafe's card came out
+  from behind a bun.
+- On the phone budget no area gained over 2% in triangles, and the plaza lost 2%.
+- Assumptions: the gym's court lettering and the basement's "SHOW" paper stay painted, as floor
+  markings.
+- Not done: nothing was tried on a phone. The smallest signs are a little less crisp than paint.
+  The journal is small across the room, and friends may stand in front of the chest.
+- Evidence: the painted-word check in `render.spec.ts`, `lettering.test.ts`,
+  `art/review/signs-*.jpg`.

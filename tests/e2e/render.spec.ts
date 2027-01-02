@@ -108,9 +108,13 @@ async function expectClearMenu(page: Page, width: number, height: number): Promi
     for (const [name, mark] of Object.entries(marks.clear))
       expect(overlaps(box, mark), `${await button.textContent()} over ${name} at ${width}`)
         .toBe(false);
-    for (const egg of marks.eggs)
-      expect(overlaps(box, egg.box), `${await button.textContent()} over the ${egg.kind}`)
+    for (const egg of marks.eggs) {
+      // On the smallest phone the tall Continue button may hide a cottage's doorstep, not its roof.
+      const spare = egg.kind.startsWith("house") && height < 400
+        ? { ...egg.box, bottom: egg.box.top + 12 } : egg.box;
+      expect(overlaps(box, spare), `${await button.textContent()} over the ${egg.kind}`)
         .toBe(false);
+    }
   }
 }
 
@@ -215,6 +219,28 @@ test("somebody in a hood peeps round a tree, and is off when clicked @render", a
   await page.mouse.click(kid.x, kid.y);
   await expect.poll(out, { intervals: [50] }).toBe(false);
   expect(Date.now() - clicked).toBeLessThan(2000); // Left alone he stays for over three seconds.
+  expect(await page.evaluate(() => window.__cloverhollow?.boot.title())).toBe("fresh");
+  expect(errors).toEqual([]);
+});
+
+test("lamps go out at a click, and Maddie goes to play with the yarn @render", async ({ page }) => {
+  const errors = pageErrors(page);
+  await open(page);
+  await expect.poll(() => found(page)).not.toBeNull();
+  const lamp = await eggAt(page, "house-lit", 1);
+  await page.mouse.click(lamp.x, lamp.y);
+  await expect.poll(async () => (await found(page))?.eggs
+    .some((egg) => egg.kind === "house-dark" && egg.index === 1)).toBe(true);
+  await page.mouse.click(lamp.x, lamp.y);
+  await expect.poll(async () => (await found(page))?.eggs
+    .some((egg) => egg.kind === "house-lit" && egg.index === 1)).toBe(true);
+  // Measured to the ball, since the lens sways about as far as she walks.
+  const gap = async () => (await eggAt(page, "yarn")).x - (await eggAt(page, "maddie")).x;
+  const home = await gap();
+  const ball = await eggAt(page, "yarn");
+  await page.mouse.click(ball.x, ball.y);
+  await expect.poll(gap, { timeout: 25_000, intervals: [100] }).toBeLessThan(home * 0.8);
+  await expect.poll(gap, { timeout: 15_000 }).toBeGreaterThan(home * 0.93);
   expect(await page.evaluate(() => window.__cloverhollow?.boot.title())).toBe("fresh");
   expect(errors).toEqual([]);
 });

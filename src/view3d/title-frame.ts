@@ -7,9 +7,9 @@ export const EYE_HEIGHT = 2.5;
 /** The sewn name, in metres: both words together, standing at z = 0. */
 export const LETTERS = { left: -6.1, right: 6.1, bottom: 2.55, top: 5.22 } as const;
 /** Where feet go, as fractions of the screen from its left and top. */
-export const FAE_AT = { u: 0.775, v: 0.93 } as const;
-export const MADDIE_AT = { u: 0.65, v: 0.935 } as const;
-/** The ball of yarn lies past Fae, clear of her and of the edge. */
+export const FAE_AT = { u: 0.655, v: 0.93 } as const;
+export const MADDIE_AT = { u: 0.795, v: 0.935 } as const;
+/** The ball of yarn lies beside Maddie, clear of her and of the edge. */
 export const BALL_AT = { u: 0.922, v: 0.915 } as const;
 /**
  * The yarn's way down from the "w": how far right of its end and how far down the
@@ -20,14 +20,14 @@ export const TAIL_DROP = [{ right: 0.009, down: 0.004 }, { right: 0.024, down: 0
   { right: 0.04, down: 0.21 }, { right: 0.022, down: 0.31 }] as const;
 export const TAIL_LAID =
   [{ u: 0.935, v: 0.73 }, { u: 0.89, v: 0.8 }, { u: 0.875, v: 0.89 }] as const;
-/** The frog comes up in the open, between the menu and Maddie. */
+/** The frog comes up in the open, between the menu and Fae. */
 export const FROG_AT = { u: 0.555, v: 0.8 } as const;
 /** Where the two trees stand: how far across the screen, and how far back. */
 export const TREES_AT = { left: 0.11, right: 0.93, depth: -5 } as const;
-/** A ladybird sits on a daisy between the menu and Maddie. */
+/** A ladybird sits on a daisy between the menu and Fae. */
 export const LADYBIRD_AT = { u: 0.505, v: 0.945 } as const;
 /** Friends already met wave from further up the field, by how far across the screen. */
-export const FRIENDS_AT = { sue: 0.565, jordan: 0.64 } as const;
+export const FRIENDS_AT = { sue: 0.745, jordan: 0.82 } as const;
 export const FRIENDS_DEPTH = -4;
 /** Where no flower may stand (left, top, right, bottom), so none covers anybody's feet. */
 export const NO_FLOWERS = [

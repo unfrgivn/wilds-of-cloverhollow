@@ -26,7 +26,8 @@ export type GameView = {
   /** False when nothing is drawn, so there is no title picture to hide a room behind. */
   drawsTitle: () => boolean;
   /** A tap on the title picture: the little surprise it found, if any. */
-  pokeTitle: (x: number, y: number) => { kind: "maddie" | "ladybird" | "frog" | "letter" | "kid";
+  pokeTitle: (x: number, y: number) => { kind: "maddie" | "ladybird" | "frog" | "letter" | "kid"
+    | "yarn" | "house-lit" | "house-dark";
     index: number } | null;
   playerScreenPoint: (state: State) => Point | null;
   screenToWorldPoint: (client: Point) => Point | null;

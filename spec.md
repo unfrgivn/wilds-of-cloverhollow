@@ -5790,17 +5790,20 @@ trunks keep its two exits.
 - Little surprises, never needed and never a way to start the game: tapping or
   clicking the picture (never a button) makes Maddie purr, hop and send up felt
   hearts; flicks a letter or "Wilds of" up with a note; sends the ladybird round
-  its daisy. Left quiet for 16 seconds, the Fountain Frog peeks out until tapped.
+  its daisy; switches a cottage's lamp off and on; rolls the ball of yarn, whose
+  thread tugs the last letter. Left quiet for 16 seconds, the Fountain Frog peeks out until tapped.
   Friends in the active save's party (Sue, Jordan) wave from the field. A thread
   ties the last letter to the ball of yarn. Sounds are existing cues and follow
   the sound settings; nothing is saved or rewarded.
-- Some things happen by themselves (`src/motion/title-life.ts`, Milestone 712),
-  one at a time over 56 seconds and then again: the kid in the purple hood peeps
+- Some things happen by themselves (`src/motion/title-life.ts`, Milestones 712
+  and 713), one at a time over 73 seconds and then again: the kid in the purple hood peeps
   round the left tree, and later the right, and is gone just before Fae turns to
   look (a tap sends him off at once; his hood stays up, so nothing is given
   away); a shooting star; a squirrel running along the tops of the letters, which
-  dip under it; an owl behind the name; a bunny in the meadow. None of it
-  happens with Reduced Motion.
+  dip under it, and making off with the low star over the last "o", which is back
+  next time round; Maddie stepping over to bat the ball of yarn; one
+  cottage going dark while a small shadow crosses the windows of another; an owl
+  behind the name; a bunny in the meadow. None of it happens with Reduced Motion.
 - The title screen (`src/ui/title.ts`, Milestone 97 polish) is the top layer
   (`--z-title`) over a warm radial cream halo (`#fffaf070` -> `#fffaf028` ->
   `#f8edcf18`) above the area painting: the "Wilds of Cloverhollow" wordmark

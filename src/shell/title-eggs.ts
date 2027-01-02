@@ -18,6 +18,8 @@ export function createTitlePoke(deps: {
     if (egg.kind === "maddie") deps.playEffect("pet-cat");
     else if (egg.kind === "ladybird") deps.playEffect("tool-sparkle");
     else if (egg.kind === "frog" || egg.kind === "kid") deps.playEffect("sanctuary-hop");
+    else if (egg.kind === "house-lit") deps.playCue("lantern-off");
+    else if (egg.kind === "house-dark") deps.playCue("lantern-on");
     else deps.playCue(TUNE[egg.index % TUNE.length] ?? "chime-red");
   };
 }

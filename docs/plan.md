@@ -21542,3 +21542,14 @@ Follow-up pass, after review of the sheets:
 - Assumptions: one thing at a time, the whole round in 56 seconds, and the kid's hood stays up so
   the finale keeps its secret. Nothing was tried on a phone.
 - Evidence: `title-life.test.ts`, `render.spec.ts`, `art/review/title-712/`.
+
+## Milestone 713: Tricks on the Title **Status:** ✅ Completed (2027-01-02)
+- The owner chose three more: Maddie batting the ball of yarn so the thread tugs the "w", cottage
+  lamps that go out (and can be tapped), and a squirrel that steals a star.
+- Fae and Maddie changed places at the owner's suggestion, so Maddie sits beside the yarn; Sue and
+  Jordan now wave from behind Maddie, where Fae does not hide them.
+- Assumptions: who casts the shadow in the window is never said; a lamp somebody has tapped stays as
+  they left it until the title is next opened. Nothing was tried on a phone.
+- At 667x375 with a save, the tall Continue button hides the lower half of two cottages, as it did
+  before; their windows are clear from 874x402 up.
+- Evidence: `title-life.test.ts`, `render.spec.ts`, `art/review/title-713/`.

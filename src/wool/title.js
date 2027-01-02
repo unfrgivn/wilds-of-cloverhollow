@@ -5,7 +5,7 @@ import {CORAL, CREAM, bush, cottage, lawn, smooth, split, stage, tree, yarnBall}
 import {U} from './felt.js';
 import {WILDS_OF} from './wordmark.js';
 import {fieldAnimal} from './players.js';
-import {actsAt, glance, peep} from '../motion/title-life';
+import {HOPS, STAR_OVER, actsAt, batting, glance, isDark, lowStar, peep, shadowAt} from '../motion/title-life';
 
 // The title: a field at dusk, the game's name sewing itself across the sky, Fae
 // waving and Maddie beside her. view3d/title-view.ts decides where the lens and
@@ -82,13 +82,34 @@ function ladybird(b) {
   b.add(yarn([[0, .02, .09], [0, .068, 0], [0, .02, -.09]], .007, {ply: 0, around: 5}), {color: 0x241a2c, kind: 'yarn'});
   for (const s of [-1, 1]) { for (const [x, y, z] of [[.045, .056, .025], [.058, .04, -.045]]) b.add(ball(.019, .012, .019, 8), {color: 0x241a2c, at: [s * x, y, z]}); b.add(ball(.012), {color: 0xfff6e4, at: [s * .022, .014, .142]}); }
 }
+function fourPoints(b) {
+  for (const [wide, high] of [[.62, .055], [.055, .62]]) b.add(ball(wide, high, .04, 16), {color: 0xfff0c8, kind: 'glow'});
+  b.add(ball(.13), {color: 0xfff6e0, kind: 'glow'});
+}
+// A cottage's two windows, as one piece lit and another dark, and who is at home.
+const PANES = [-1.35, 1.35], PANE = .44, SOMEBODY = .32;
+function windowsOf(scene, place) {
+  const pane = look => { const group = new T.Group(), b = new Batch(); b.within(place, () => { for (const x of PANES) b.add(pillow(.94, .94, .16, .14, .02), {...look, at: [x, 1.55, .27]}); }); b.mesh(group, {cast: false}); scene.add(group); return group; };
+  return {lit: pane({color: 0xffc56a, kind: 'glow'}), dark: pane({color: 0x353a63})};
+}
+function shadow(scene, {at, turn, size}) {
+  const house = new T.Group(), who = new T.Group(), b = new Batch(); house.position.set(...at); house.rotation.set(...turn); house.scale.setScalar(size); house.add(who); scene.add(house);
+  b.add(ball(.22, .22, .02, 14), {color: 0x3a2440, at: [0, .02, 0]}); b.add(ball(SOMEBODY, .26, .02, 14), {color: 0x3a2440, at: [0, -.2, 0]});
+  for (const s of [-1, 1]) b.add(ball(.08, .1, .02, 8), {color: 0x3a2440, at: [s * .15, .2, 0]});
+  b.mesh(who, {cast: false}); house.visible = false;
+  return seen => {
+    house.visible = seen !== null; if (!seen) return;
+    // Cut off by the window's own edges, not drawn across the wall.
+    const mid = seen.across * (PANE + SOMEBODY), left = Math.max(-PANE, mid - SOMEBODY), right = Math.min(PANE, mid + SOMEBODY);
+    who.position.set(PANES[seen.window] + (left + right) / 2, 1.5, .37); who.scale.x = Math.max(.001, (right - left) / (2 * SOMEBODY));
+  };
+}
 // Stars far behind the hills: many soft ones, and a few with four points.
 function starfield(scene) {
   const soft = new Batch(); for (let i = 0; i < 300; i++) soft.add(ball(i % 9 ? between(.028, .058) : between(.08, .12), undefined, undefined, 8), {color: blend(0xffd99a, 0xfff6e0, rnd()), kind: 'glow', at: [between(-27, 27), between(3.6, 17), -30]}); soft.mesh(scene, {cast: false});
   return [[-21.5, 9.4, 1.5], [-18, 5.4, 1], [-16, 11.6, .8], [-12.5, 12, 1.2], [-8, 10.9, .7], [-5.2, 12.3, .9], [-1, 11.4, .6], [2.4, 12.4, 1.1], [8.6, 11.6, .8], [12, 12.6, .6], [15.5, 11.7, 1.35], [19.4, 6.2, 1], [21.8, 10, 1.2], [23, 4.8, .7]].map(([x, y, size]) => {
     const group = new T.Group(), b = new Batch(); group.position.set(x, y, -29.5);
-    for (const [wide, high] of [[.62, .055], [.055, .62]]) b.add(ball(wide, high, .04, 16), {color: 0xfff0c8, kind: 'glow'});
-    b.add(ball(.13), {color: 0xfff6e0, kind: 'glow'}); b.mesh(group, {cast: false}); scene.add(group); return {group, size, turn: rnd() * 6};
+    fourPoints(b); b.mesh(group, {cast: false}); scene.add(group); return {group, size, turn: rnd() * 6};
   });
 }
 // Blue, purple, white and yellow.
@@ -97,6 +118,8 @@ const BLOOMS = [0x6fa3e6, 0x9481bf, 0xfff4d8, 0xf8c63a, 0x65b9c5, 0xb98bdc, 0xff
 const STITCH_RATE = 3.4, FROG_AFTER = 16, GROWN = 1.2, BALL = .32;
 // Four cottages on their own little hill: across, away, size.
 const HOUSES = [[-2.9, -3.45, .26, 0xf5d7a4, CORAL, .24], [-1.9, -2.85, .31, 0xa9c79a, 0x8f79bd, .08], [-.7, -4.1, .22, 0xf0b3b0, 0x3f8f98, -.06], [.2, -3.1, .27, 0xf3cf86, 0xc94732, -.26]];
+// The cottage that goes dark by itself, and the one where somebody is still up.
+const GOES_DARK = 3, AT_HOME = 1;
 const HILL = {x: -1.35, z: -3.4, wide: 3.4, deep: 1.8, high: 1.02}, FORK = [-1.1, -2.3];
 const WAY = [FORK, [-.25, -1], [-1.35, -.1], [-.7, .9], [.5, 1.8], [.1, 3], [1, 4.4]];
 const hump = (since, long) => since >= 0 && since < long ? Math.sin(Math.PI * since / long) : 0;
@@ -130,9 +153,13 @@ export function title() {
   const town = new Batch(); for (const [x, z, size, wall, roof, turn] of HOUSES) {
     const y = height(x, z) - .08;
     town.within({at: [x, y, z], turn: [0, turn, 0], size}, () => cottage(town, {x: 0, z: 0, w: 4.4, d: 3.8, h: 2.7, tall: 2.3, wall, roof, chimney: false, windows: []}));
-    town.within({at: [x, y, z], turn: [0, turn, 0], size}, () => { for (const wx of [-1.35, 1.35]) { town.add(pillow(1.2, 1.2, .16, .2, .02), {color: CREAM, at: [wx, 1.55, .22]}); town.add(pillow(.94, .94, .16, .14, .02), {color: 0xffc56a, kind: 'glow', at: [wx, 1.55, .27]}); town.add(yarn([[wx, 1.1, .38], [wx, 2, .38]], .06), {color: CREAM, kind: 'yarn'}); } });
+    town.within({at: [x, y, z], turn: [0, turn, 0], size}, () => { for (const wx of [-1.35, 1.35]) { town.add(pillow(1.2, 1.2, .16, .2, .02), {color: CREAM, at: [wx, 1.55, .22]}); town.add(yarn([[wx, 1.1, .38], [wx, 2, .38]], .06), {color: CREAM, kind: 'yarn'}); } });
   }
   town.mesh(scene, {cast: false});
+  const places = HOUSES.map(([x, z, size, , , turn]) => ({at: [x, height(x, z) - .08, z], turn: [0, turn, 0], size}));
+  const homes = places.map(place => windowsOf(scene, place)), passBy = shadow(scene, places[AT_HOME]);
+  // A lamp somebody has tapped stays as they left it, whatever the village was up to.
+  const switched = new Map(), lampOn = (i, gone) => { const own = switched.get(i); return !(gone !== undefined && i === GOES_DARK && isDark(gone) && !(own && seen - own.at <= gone)) && (own?.on ?? true); };
   // Quiet knitted hills under the stars.
   const far = new Batch(); for (const [x, z, r, h, c] of [[-17, -25, 13, 4.6, 0x2f6a66], [4, -34, 19, 4.6, 0x24565e], [23, -26, 13, 4.8, 0x2c625f]]) far.add(ball(r, h, r * .8, 44), {color: (_, py) => blend(c, 0x8aa868, clamp(py / h, 0, 1) * .3), kind: 'hill', uv: .3, at: [x, -h * .3, z], hair: 5, len: .42, wide: .03, open: (_, py) => .5 + .5 * clamp(py / h, 0, 1)}); far.mesh(scene, {cast: false});
   const sparkles = starfield(scene);
@@ -151,7 +178,9 @@ export function title() {
   const squirrel = () => passer('squirrel', () => { const made = fieldAnimal('squirrel', scene, false); made.root.scale.multiplyScalar(.56); return made; });
   const streak = new T.Group(), glint = new Batch(); for (let i = 0; i < 9; i++) glint.add(ball(.16 - i * .016, .05 - i * .004, .04, 8), {color: blend(0xfffbe8, 0xffd99a, i / 9), kind: 'glow', at: [i * .24, 0, 0]}); glint.mesh(streak, {cast: false}); streak.rotation.z = .42; streak.visible = false; scene.add(streak);
   // Along the tops of the letters, and under the script.
-  const tops = () => { const t = word.letters, over = i => [t[i].x, t[i].y + t[i].tall + THICK * .8, i]; return [[t[0].x - 2.2, 3.4, -1], ...t.map((_, i) => over(i)), [t[11].x + 2.2, 3.2, -1]]; };
+  const tops = () => { const t = word.letters, over = i => [t[i].x, perchOf(i), i]; return [[t[0].x - 2.2, 3.4, -1], ...t.map((_, i) => over(i)), [t[11].x + 2.2, 3.2, -1]]; };
+  const low = new T.Group(), lowPoints = new Batch(); fourPoints(lowPoints); lowPoints.mesh(low, {cast: false}); scene.add(low);
+  const perchOf = i => word.letters[i].y + word.letters[i].tall + THICK * .8, HELD = .7;
   let kidSeen = null, kidAt = null; const dipped = new Map();
   // The last stroke of the name runs on: down beside the "w", along the grass,
   // and into the ball it was knitted from. The lens says where on screen it goes.
@@ -168,10 +197,11 @@ export function title() {
   // Purring shows even with the sound off.
   const hearts = [0, 1, 2].map(() => { const group = new T.Group(), b = new Batch(); for (const s of [-1, 1]) b.add(ball(.062, .068, .035, 10), {color: 0xf2808f, kind: 'glow', at: [s * .04, .025, 0], turn: [0, 0, s * .6]}); b.add(ball(.05, .065, .03, 8), {color: 0xf2808f, kind: 'glow', at: [0, -.035, 0]}); b.mesh(group, {cast: false}); group.visible = false; scene.add(group); return group; });
   const baseY = [...word.letters, word.tag].map(({group}) => group.position.y);
-  let woke = false, seen = 0, quietFrom = 0, hopped = -9, flown = -9, found = null, ducked = null, peek = 0;
+  const LAST = word.letters.length - 1;
+  let rolled = -9, tugged = null, woke = false, seen = 0, quietFrom = 0, hopped = -9, flown = -9, found = null, ducked = null, peek = 0;
   const flicked = new Map();
   return {
-    scene, height, end: word.end,
+    scene, height, end: word.end, cat: cat.pos,
     // `at` gives the ground under a place on the screen; `clear` are rectangles
     // of the screen, as fractions, that no flower may stand in.
     sow(key, at, clear) {
@@ -196,6 +226,8 @@ export function title() {
       if (kidAt) list.push({kind: 'kid', index: 0, x: kidAt.x, y: kidAt.y, z: kidAt.z, wide: .8, tall: .75});
       if (peek > .6) list.push({kind: 'frog', index: 0, x: toad.pos.x, y: toad.pos.y + .3, z: toad.pos.z, wide: .9, tall: .8});
       [...word.letters, word.tag].forEach((l, i) => list.push({kind: 'letter', index: i, x: l.x, y: l.y, z: 0, wide: l.wide, tall: l.tall}));
+      list.push({kind: 'yarn', index: 0, x: toy.position.x, y: toy.position.y - BALL, z: toy.position.z, wide: BALL * 2, tall: BALL * 2});
+      places.forEach(({at: [x, y, z], size}, i) => list.push({kind: homes[i].lit.visible ? 'house-lit' : 'house-dark', index: i, x, y, z, wide: 4.4 * size, tall: 4.2 * size}));
       return list;
     },
     poke(kind, index) {
@@ -205,6 +237,8 @@ export function title() {
       else if (kind === 'ladybird') { found ??= seen; flown = seen; }
       else if (kind === 'frog') ducked = seen;
       else if (kind === 'kid') kidSeen = seen;
+      else if (kind === 'yarn') { rolled = seen; flicked.set(LAST, seen); }
+      else if (kind === 'house-lit' || kind === 'house-dark') switched.set(index, {on: kind === 'house-dark', at: seen});
     },
     state: () => ({found: found !== null, peeking: peek > .6, friends: [...friends].filter(([, d]) => d.root.visible).map(([id]) => id)}),
     // `age` is seconds since the title first showed. `still` is Reduced Motion:
@@ -214,17 +248,25 @@ export function title() {
       word.tag.ink.opacity = still ? 1 : smooth(0, .8, age);
       U.uWeave.value = still ? word.strokes + 1 : Math.max(0, age) * STITCH_RATE;
       const hop = still ? 0 : hump(age - hopped, .55);
-      fae.pos.set(faeAt.x, faeAt.y, faeAt.z); cat.pos.set(catAt.x, catAt.y + .42 * hop, catAt.z);
-      toy.position.set(ballAt.x, ballAt.y + BALL * .8, ballAt.z); tie(tailAt);
+      fae.pos.set(faeAt.x, faeAt.y, faeAt.z); tie(tailAt);
       for (const {side, group} of trees) group.position.set(treesAt[side].x, height(treesAt[side].x, treesAt[side].z), treesAt[side].z);
       // Somebody was there. Wasn't there?
       const acts = actsAt(age, still), act = id => acts.find(one => one.name === id), kid = act('kid-left') ?? act('kid-right');
       const late = kid ? glance(kid.since) * (kid.name === 'kid-left' ? -1.5 : 1.35) : 0;
       fae.draw(0, 0, clock, dt, {faceYaw: still ? .1 : .1 + .1 * Math.sin(clock * .4) + late, wave: !still && age > 2.4 && age < 5.4, still: true});
-      cat.draw(0, 0, clock, dt, {faceYaw: .5, sit: true, happy: age - hopped < 1.6});
+      // Maddie steps over to the ball and bats it, and the thread tugs the last letter.
+      const play = act('yarn'), {along, paw, tug} = play ? batting(play.since) : {along: 0, paw: 0, tug: null}, wasX = cat.pos.x, wasZ = cat.pos.z;
+      const catX = catAt.x + (ballAt.x - .6 - catAt.x) * along, catZ = catAt.z + (ballAt.z - .3 - catAt.z) * along, away = along > 0 && along < 1;
+      cat.pos.set(catX, (along > 0 ? height(catX, catZ) : catAt.y) + .42 * hop, catZ);
+      cat.draw(away ? catX - wasX : 0, away ? catZ - wasZ : 0, clock, dt, {faceYaw: along > .5 ? .85 : -.3, sit: !away, happy: age - hopped < 1.6, bat: paw});
+      tugged = tug; const nudge = still ? 0 : Math.max(hump(tug ?? -1, .75), hump(age - rolled, .75));
+      toy.position.set(ballAt.x + .17 * nudge, ballAt.y + BALL * .8 + .03 * nudge, ballAt.z); toy.rotation.z = -1.3 * nudge;
+      const gone = act('windows')?.since;
+      homes.forEach(({lit, dark}, i) => { lit.visible = lampOn(i, gone); dark.visible = !lit.visible; });
+      passBy(gone !== undefined && homes[AT_HOME].lit.visible ? shadowAt(gone) : null);
       hearts.forEach((heart, i) => {
         const since = age - hopped - i * .18; heart.visible = since > 0 && since < 1.4;
-        heart.position.set(catAt.x + (i - 1) * .3 + (still ? 0 : .06 * Math.sin(since * 6)), catAt.y + 1.05 * GROWN + (still ? i % 2 * .15 : since * .45), catAt.z + .2);
+        heart.position.set(cat.pos.x + (i - 1) * .3 + (still ? 0 : .06 * Math.sin(since * 6)), cat.pos.y - .42 * hop + 1.05 * GROWN + (still ? i % 2 * .15 : since * .45), cat.pos.z + .2);
         heart.scale.setScalar(still ? 1 : .6 + .6 * hump(since, 1.4));
       });
       kidAt = null; if (passers.kid) passers.kid.root.visible = false;
@@ -245,10 +287,14 @@ export function title() {
       // yarn while the loader still hides the picture.
       if (!still && age < 0) { const {root} = squirrel(); root.visible = true; root.position.copy(toy.position); }
       if (dash) {
-        const who = squirrel(), stops = tops(), far = Math.min(.9999, dash.since / dash.long) * (stops.length - 1), i = Math.floor(far), u = smooth(.18, .9, far - i), [ax, ay, on] = stops[i], [bx, by, next] = stops[i + 1];
+        const who = squirrel(), stops = tops(), far = Math.min(.9999, dash.since / dash.long) * HOPS, i = Math.floor(far), u = smooth(.18, .9, far - i), [ax, ay, on] = stops[i], [bx, by, next] = stops[i + 1];
         who.root.visible = true; who.root.position.set(ax + (bx - ax) * u, ay + (by - ay) * u + .2 * Math.sin(u * Math.PI), -.06);
         who.update(clock, true, 1, .35, dt); if (u > .97 && next >= 0 || i > 0 && u === 0 && on >= 0) { const spot = u > .97 ? next : on; if (!dipped.has(spot) || age - dipped.get(spot) > 2) dipped.set(spot, age); }
       }
+      // He leaps for the low star and is off with it over his head.
+      const left = lowStar(age, still), thief = dash && left === 0 ? passers.squirrel.root.position : null, over = word.letters[STAR_OVER];
+      low.visible = left > 0 || thief !== null; low.scale.setScalar(.42 * (thief ? .8 : left) * (still ? 1 : .8 + .25 * Math.sin(clock * 2.1) ** 2));
+      low.position.set(thief ? thief.x : over.x, (thief ? thief.y : perchOf(STAR_OVER)) + HELD, .1); low.rotation.z = thief ? .3 * Math.sin(clock * 9) : 0;
       const glide = act('owl'); if (passers.owl) passers.owl.root.visible = false;
       if (glide) {
         const who = passer('owl', () => { const made = fieldAnimal('moon-owl', scene, false); made.root.scale.multiplyScalar(1.5); return made; }), u = glide.since / glide.long;
@@ -263,7 +309,7 @@ export function title() {
       for (const {group, size, turn} of sparkles) group.scale.setScalar(size * (still ? 1 : .7 + .4 * Math.sin(clock * 1.4 + turn) ** 2));
       // A flicked letter swings like it hangs from a pin, and settles.
       [...word.letters, word.tag].forEach(({group}, i) => {
-        const since = age - (flicked.get(i) ?? -9), swing = !still && since < 1.4 ? Math.sin(since * 15) * Math.exp(-since * 3.2) : 0;
+        const pulled = i === LAST && tugged !== null ? tugged : 9, since = Math.min(age - (flicked.get(i) ?? -9), pulled), swing = !still && since < 1.4 ? Math.sin(since * 15) * Math.exp(-since * 3.2) : 0;
         group.rotation.z = swing * (i === word.letters.length ? .12 : .24); group.position.y = baseY[i] - .13 * hump(age - (dipped.get(i) ?? -9), .4) + (!still && since < .45 ? .22 * hump(since, .45) : 0); group.scale.setScalar(1 + (!still && since < .5 ? .09 * hump(since, .5) : 0));
       });
       for (const f of flies) if (!still) f.group.position.set(f.x + .5 * Math.sin(clock * .4 + f.turn), f.y + .25 * Math.sin(clock * .9 + f.turn * 2), f.z), f.group.scale.setScalar(.6 + .5 * Math.sin(clock * 2.2 + f.turn * 3) ** 2);

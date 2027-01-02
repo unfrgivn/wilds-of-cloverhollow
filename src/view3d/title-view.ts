@@ -104,7 +104,7 @@ export function createTitleView(camera: PerspectiveCamera): TitleView {
         faeAt, catAt, ladyAt, frogAt, ballAt, tailAt: tail(ballAt), treesAt, friendsAt,
         clock, dt, age, still,
       });
-      wool.feet = [[faeAt.x, faeAt.y, faeAt.z, 0.36], [catAt.x, catAt.y, catAt.z, 0.36]];
+      wool.feet = [[faeAt.x, faeAt.y, faeAt.z, 0.36], [set.cat.x, set.cat.y, set.cat.z, 0.36]];
       wool.at = { x: 0, z: 2.5 }; wool.focus = distance - 3;
     },
     dispose: () => { set.dispose(); camera.clearViewOffset(); },

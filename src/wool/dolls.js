@@ -418,6 +418,7 @@ export function pet(scene, kind) {
       nap += (Number(pose.nap === true) - nap) * (pose.nap && !nap ? 1 : ease(6, dt)); sit += (Number(!pose.nap && (rest > .7 || pose.sit === true)) - sit) * ease(6, dt); phase += far / size / 1.15 * TAU;
       const s = Math.sin(phase), run = walk;
       paws[0].rotation.x = .9 * run * s; paws[1].rotation.x = -.9 * run * s; paws[2].rotation.x = -.9 * run * s - 1.25 * sit; paws[3].rotation.x = .9 * run * s - 1.25 * sit;
+      const bat = pose.bat ?? 0; paws[0].rotation.x -= 2.4 * bat; if (!riding) { paws[0].rotation.z = .12 * bat; paws[0].scale.y = 1 + .3 * bat; }
       paws[2].position.y = paws[3].position.y = .33 - .2 * sit; body.position.y = .06 * run * Math.abs(Math.cos(phase)); body.rotation.x = .07 * run * Math.sin(phase * 2);
       trunk.rotation.x = -.62 * sit; trunk.position.set(0, .37 - .04 * sit, -.05 * sit); neck.position.set(0, .52 + .1 * sit, .24 - .1 * sit); trunk.scale.y = 1 + .02 * Math.sin(t * 2.2);
       neck.rotation.x = -.05 * run * s + .03 * Math.sin(t * 1.3); neck.rotation.z = .1 * Math.sin(t * .6) * sit; neck.rotation.y = .25 * Math.sin(t * .37) * sit + clamp(turnRate * .05, -.4, .4);

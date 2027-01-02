@@ -11,12 +11,27 @@ const TAU = Math.PI * 2;
 export const NAP = {hair: 380, len: .042, wide: .0048};
 const FLUFF = {...FUZZ, hair: 900, len: .046, wide: .0046};
 
+// ---------- the coat everyday things wear ----------
+// Two to choose from. KNITTED leaves each piece as it is written here, stitches
+// and all. FELT is the coat of Fae's kitchen: whatever was knitted is soft fuzzy
+// felt, ribs and all, and corner posts and pots lose their twist. Signs and
+// special things are sewn as written under either (`Batch.asWritten`).
+export const KNITTED = null;
+export const FELT = piece => {
+  if (piece.kind !== 'knit') return piece;
+  const {hair = 0, len = .05, color} = piece, fuzz = hair > 150 && hair < 420 && len >= .03 ? {hair: 420, len: .052, wide: .0044} : {};
+  return {...piece, ...fuzz, kind: 'felt', color: color?.plain ?? color};
+};
+// The school hallway asks for FELT. Make it the default here and the classroom,
+// the arcade and the park wear it too.
+export const sewing = (coat = KNITTED) => new Batch(coat);
+
 // A stuffed body, a length of yarn and a run of it round a rectangle. Big faces
 // are nearly flat, so they are cut coarsely. Thin yarn is spun as one strand, and
 // thick yarn carries the most fuzz: a smooth rope reads as plastic.
 export const cushion = (b, w, h, d, at, color, more = {}) => b.add(pillow(w, h, d, Math.min(w, h, d, .3) * .42, .012, 1.1), {color, kind: 'knit', uv: .8, at, ...NAP, ...more});
 /** Ridges of knitted rib, sewn into a body's colour. */
-export const rib = color => x => Math.floor((x + 9) / .085) % 2 ? color : blend(color, 0x3a2a44, .14);
+export const rib = color => Object.assign(x => Math.floor((x + 9) / .085) % 2 ? color : blend(color, 0x3a2a44, .14), {plain: color});
 export function cord(b, points, r, color, {ply = r < .03 ? 0 : r < .06 ? 2 : 3, around = !ply ? 6 : ply < 3 ? 11 : 16, step = r * (ply ? 1.4 : 3), hair = r < .06 ? 500 : 800, ...more} = {}) {
   b.add(yarn(points, r, {ply, around, step, ...more}), {color, kind: 'yarn', hair, len: r < .06 ? .036 : .055, wide: .0046});
 }
@@ -42,11 +57,13 @@ export function signBoard(b, text, {trim = TEAL, ink = 0x3d2430, cloth = CREAM, 
   const set = setType(text, size, most - .5), pitch = set.size * 1.5;
   const w = Math.max(least, ...set.lines.map(line => lettersWide(line, set.size) + .5)), tall = h + (set.lines.length - 1) * pitch;
   const fuzz = hair => ({hair: lean ? 0 : hair});
-  cushion(b, w + .16, tall + .16, .1, [0, 0, 0], trim, fuzz(NAP.hair));
-  b.add(pillow(w, tall, .08, .04, .008, 1.1), {color: cloth, kind: 'knit', uv: .9, at: [0, 0, .045], ...NAP, ...fuzz(300)});
-  edging(b, w - .02, tall - .02, [0, 0, .09], .042, trim, lean ? {ply: 2, around: 6, step: .11, hair: 0} : {});
-  set.lines.forEach((line, i) => letters(b, line, {at: [0, ((set.lines.length - 1) / 2 - i) * pitch, .112], size: set.size, color: ink, lean}));
-  if (!lean) for (const s of [-1, 1]) button(b, [s * (w / 2 + .03), 0, .09], .05);
+  b.asWritten(() => {
+    cushion(b, w + .16, tall + .16, .1, [0, 0, 0], trim, fuzz(NAP.hair));
+    b.add(pillow(w, tall, .08, .04, .008, 1.1), {color: cloth, kind: 'knit', uv: .9, at: [0, 0, .045], ...NAP, ...fuzz(300)});
+    edging(b, w - .02, tall - .02, [0, 0, .09], .042, trim, lean ? {ply: 2, around: 6, step: .11, hair: 0} : {});
+    set.lines.forEach((line, i) => letters(b, line, {at: [0, ((set.lines.length - 1) / 2 - i) * pitch, .112], size: set.size, color: ink, lean}));
+    if (!lean) for (const s of [-1, 1]) button(b, [s * (w / 2 + .03), 0, .09], .05);
+  });
   return {w, h: tall};
 }
 
@@ -93,16 +110,17 @@ export function doorMat(b, {w, color = CORAL}) {
   cushion(b, w, .07, .7, [0, .035, .48], (x, y, z) => Math.floor((z + 1) / .14) % 2 ? color : blend(color, CREAM, .45), {uv: .65, ...FLUFF, hair: 1100, len: .06});
   cord(b, [[-w / 2 + .02, .06, .15], [w / 2 - .02, .06, .15], [w / 2 - .02, .06, .81], [-w / 2 + .02, .06, .81]], .05, color, {closed: true, tension: .1});
 }
-/** The rope that finishes a wall which stops in the open. */
+/** The rope that finishes a wall which stops in the open: smooth under a felt coat. */
 export function cornerPost(b, h, color) {
-  cord(b, [[0, 0, 0], [.02, h / 2, 0], [0, h, 0]], .11, color, {ply: 3, twist: .9, step: .2});
+  cord(b, [[0, 0, 0], [.02, h / 2, 0], [0, h, 0]], .11, color, b.coat ? {ply: 0, step: .2, hair: 900} : {ply: 3, twist: .9, step: .2});
 }
 
 /**
  * The frames, mats, leaves and wall joins of a room built with `casing: false`.
  * `mats` colours each way's mat, and `put` stands a piece in one of the room's batches.
+ * `coat` is the one the room's batches wear.
  */
-export function sewOpenings(scene, room, mats, put) {
+export function sewOpenings(scene, room, mats, put, coat) {
   const color = room.theme.wainscot;
   for (const post of room.posts) put(post.x, 0, post.z, 0, b => cornerPost(b, post.h, post.color));
   for (const {id, along, lo, hi, ry, hand, doorH, street, leafed} of room.openings) {
@@ -112,7 +130,7 @@ export function sewOpenings(scene, room, mats, put) {
     for (const s of street ? [-1, 1] : []) { const p = along(c + s * span / 2 * hand, .06); put(p.x, .03, p.z, ry + (s < 0 ? 1.95 : Math.PI - 1.95), b => cushion(b, span * .46, doorH - .06, .11, [span * .23, doorH / 2, 0], color)); }
     // A shut leaf swings as Fae walks through, so it is its own mesh on a hinge at its left edge.
     if (leafed) {
-      const p = along(c, .03), wide = span - .2, own = new Batch();
+      const p = along(c, .03), wide = span - .2, own = sewing(coat);
       doorLeaf(own, {w: wide, h: doorH - .06, color});
       own.mesh(hangLeaf(scene, new Matrix4().makeRotationY(ry).setPosition(p.x - Math.cos(ry) * wide / 2, .03, p.z + Math.sin(ry) * wide / 2)), {cast: false});
     }
@@ -149,7 +167,7 @@ export function shelf(b, {w, y, d = .36, color = WOOD}) {
 export function pottedPlant(b, {s = 1, pot = TEAL, blooms = [], leaves = 9} = {}) {
   b.within({size: s}, () => {
     // a pot coiled from thick yarn, ring on ring
-    for (let k = 0; k < 6; k++) cord(b, ringPoints(.2 + k * .017, [0, .045 + k * .07, 0], 14), .045, k === 5 ? CREAM : k % 2 ? blend(pot, CREAM, .2) : pot, {closed: true, ply: 2, around: 10, step: .055});
+    for (let k = 0; k < 6; k++) cord(b, ringPoints(.2 + k * .017, [0, .045 + k * .07, 0], 14), .045, k === 5 ? CREAM : k % 2 ? blend(pot, CREAM, .2) : pot, {closed: true, ply: b.coat ? 0 : 2, around: 10, step: .055, ...(b.coat && {hair: 900})});
     b.add(ball(.24, .05, .24, 14), {color: 0x5a3c30, at: [0, .42, 0], ...NAP});
     for (let i = 0; i < leaves; i++) {
       const a = i * 2.4, reach = .1 + (i % 3) * .085, y = .64 + (i % 4) * .13, x = Math.sin(a) * reach, z = Math.cos(a) * reach;

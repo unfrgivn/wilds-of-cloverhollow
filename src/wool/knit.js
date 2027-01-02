@@ -181,13 +181,16 @@ export class Fleece {
 }
 
 export class Batch {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; }
+  // `coat` may rewrite how each piece is finished before it is sewn.
+  constructor(coat = null) { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; this.coat = coat; }
+  // Signs and special things are sewn just as they are written, whatever the coat.
+  asWritten(work) { const coat = this.coat; this.coat = null; work(this); this.coat = coat; return this; }
   // Work inside a turned or moved frame.
   within(place, work) {
     this.stack.push(this.stack.at(-1).clone().multiply(pose(place))); work(this); this.stack.pop(); return this;
   }
   add(geo, o = {}) {
-    const {color = 0xffffff, kind = 'felt', uv = 1, open = 1, sway = 0, weave = 0, hair = 0, len = .05, wide = .0036, lift = 1, tint} = o;
+    const {color = 0xffffff, kind = 'felt', uv = 1, open = 1, sway = 0, weave = 0, hair = 0, len = .05, wide = .0036, lift = 1, tint} = this.coat ? this.coat(o) : o;
     const m = _m.copy(this.stack.at(-1)).multiply(pose(o)), nm = _n.getNormalMatrix(m), k = KIND[kind], base = this.p.length / 3;
     const P = geo.attributes.position, N = geo.attributes.normal, UV = geo.attributes.uv, deep = geo.attributes.groove, flat = typeof color === 'function' ? null : dye(color);
     for (let i = 0; i < P.count; i++) {

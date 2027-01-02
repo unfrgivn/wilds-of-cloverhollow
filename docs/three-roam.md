@@ -52,6 +52,10 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   and `scene.userData.wool`. Scene `PointLight`s are gathered as lamps. Finish a
   felted scene with `finishWool(scene)`.
 - **Fuzzy wool is the usual look.** Visible stitches are for signs and special objects.
+  A furnished room picks its coat in `src/wool/furnish.js`: `sewing(FELT)` turns knitted
+  pieces into soft felt, and `sewing()` leaves them knitted (the default, which the
+  classroom, arcade and park still use). Signs and special things sew inside
+  `batch.asWritten` and keep their stitches under either.
 - **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
   and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A
   rug says which spots it hides (`userData.hides`), and nothing is sown there.

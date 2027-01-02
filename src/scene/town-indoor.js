@@ -7,9 +7,9 @@ import {part, stand} from './clay.js';
 import {bouquet, gelatoPan, sundae, windowSeat} from './treats.js';
 import {caseArt, letter, ovalRugArt, random, rugArt, sheet, skirtArt, strungArt} from './drawn.js';
 import {mark} from './marks.js';
-import {Batch, reseed} from '../wool/knit.js';
+import {reseed} from '../wool/knit.js';
 import {CORAL} from '../wool/sets.js';
-import {cushion, sewOpenings, signBoard} from '../wool/furnish.js';
+import {cushion, sewOpenings, sewing, signBoard} from '../wool/furnish.js';
 import {bulbCord, cabinet, clawMachine, gumballMachine, pictureFrame, skeeBall, ticketCounter, tokenMachine, valance} from '../wool/arcade.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
@@ -1272,7 +1272,7 @@ function arcadeRoom(ctx) {
   const lamps = [];
   reseed(529);
   // One stitched mesh to each stretch of the room, so what is out of view is not drawn.
-  const west = new Batch(), middle = new Batch(), east = new Batch();
+  const west = sewing(), middle = sewing(), east = sewing();
   const put = (x, y, z, ry, sew) => { const b = x < -8 ? west : x < -.5 ? middle : east; b.within({at: [x, y, z], turn: [0, ry, 0]}, sew); };
   const onWall = (wall, offset, inset, y, sew) => { const p = wallSpot(wall, offset, inset, 0); put(p.x, y, p.z, wall.ry, sew); };
 

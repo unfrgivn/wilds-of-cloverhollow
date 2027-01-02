@@ -106,12 +106,17 @@ picture unchanged. Only a device that cannot hold 30 loses fibres and pixels. It
 for more after half a minute of keeping up, and waits twice as long after a failed try.
 Each new area and each fight starts again at 60 with the whole picture, and its first
 1.5 seconds (loading, shaders) are not judged. Low Power Mode holds the screen to 30, so
-it lands on 30 and stays whole. A resting phone draws at 30 while nothing is steered, in
+it lands on 30 and stays whole. A resting phone or desktop draws at 30 while nothing is steered, in
 talk or at a turn's menu, and at 15 after 12 seconds untouched; cutscenes, rides and live
 fight action are not slowed. Behind the journal, a minigame or the credits it draws five
 times a second. A hot phone (iOS `serious` or `critical`) is held at 30, and `critical`
 loses a step of wool; `window.dispatchEvent(new CustomEvent("thermalstate", { detail:
 "serious" }))` tries that in a browser. `?steady` turns the adjusting off.
+
+Solid things are drawn nearest first, then fibres, then the sky (`nearest` in `frame.js`), so
+what is hidden is not shaded. Keep `discard` out of the felt shader for the same reason: only a
+`Batch` with a `weave`, such as the title's lettering, gets the version that has it. A refresh
+that will not be drawn skips the whole scene update (`due` in `surface.ts`).
 
 For a readout on a real phone, hold three fingers on the screen for a second (this works
 in the installed game), add `?readout`, or use the QA menu's Settings. It shows frames a

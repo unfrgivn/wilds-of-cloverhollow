@@ -164,7 +164,9 @@ const FELT_FRAG = /* glsl */`
 ${SHARED}${LIGHT}
 varying vec3 vP, vN, vC; varying vec2 vUv; varying vec4 vF;
 void main() {
+#ifdef SEWN
   if (vF.w > uWeave) discard; // not knitted yet
+#endif
   float k = floor(vF.x + .5); vec3 P = vP, n = normalize(vN), v = normalize(cameraPosition - P);
   if (dot(n, v) < (k == 9. ? 0. : -.3)) n = -n;
   bool ground = k == 1. || k == 2. || k == 10.;
@@ -286,7 +288,9 @@ function material(vertexShader, fragmentShader, defines) {
   return new T.ShaderMaterial({vertexShader, fragmentShader, defines, lights: true, side: T.DoubleSide, uniforms: {...T.UniformsUtils.clone(T.UniformsLib.lights), ...U}});
 }
 const made = new Map(), once = (name, make) => { if (!made.has(name)) made.set(name, make()); return made.get(name); };
-export const felt = () => once('felt', () => material(FELT_VERT, FELT_FRAG, {}));
+// Only what is `sewn` before the player's eyes may discard: a shader that can makes the
+// graphics card draw everything hidden behind the cloth as well.
+export const felt = (sewn = false) => once(`felt${sewn}`, () => material(FELT_VERT, FELT_FRAG, sewn ? {SEWN: ''} : {}));
 export const garden = () => once('garden', () => material(FELT_VERT, FELT_FRAG, {GARDEN: ''}));
 // `trueLength` fibres ignore the scale of the part they stand on.
 export const fuzz = (trueLength = false) => once(`fuzz${trueLength}`, () => material(FUZZ_VERT, FUZZ_FRAG, trueLength ? {TRUE_LENGTH: ''} : {}));
@@ -398,5 +402,5 @@ export const SKY = {uTop: {value: new T.Color()}, uLow: {value: new T.Color()}, 
 export function sky(scene) {
   const dome = new T.Mesh(new T.SphereGeometry(1, 32, 20), new T.ShaderMaterial({vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: T.BackSide, depthWrite: false,
     uniforms: {...SKY, uNap: U.uNap, uSunDir: U.uSunDir, uTime: U.uTime}}));
-  dome.frustumCulled = false; dome.renderOrder = -1; dome.userData.sky = true; scene.add(dome);
+  dome.frustumCulled = false; dome.renderOrder = 9; dome.userData.sky = true; scene.add(dome);
 }

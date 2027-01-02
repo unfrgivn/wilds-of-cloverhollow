@@ -21561,3 +21561,20 @@ Follow-up pass, after review of the sheets:
 - Every golden run leaves that house, so all were recorded again. The recorders now wait for a bus,
   boat or hop to end (`arrive`) instead of guessing, which had quietly broken several.
 - Evidence: `exits.test.ts`, `doors-swing.spec.ts`, `art/review/fae-door/`.
+
+## Milestone 715: Rest for Desktops, and Less Drawn Twice **Status:** ✅ Completed (2027-01-02)
+- The owner asked for smoother play on fewer resources. A desktop now rests as a phone does: 30
+  frames a second when nothing is steered, in talk and on the title, 15 after 12 seconds, and 5
+  behind the journal, minigames and credits. The mouse, its wheel and a click-to-walk keep it awake.
+- Solid things are drawn nearest first, then fibres, then the sky, and the felt shader can only
+  `discard` where something is sewn on screen. On an M2, frames took 1 to 17% less time on the
+  desktop budget and up to 18% less on the phone's (most at Canopy Bridges).
+- A refresh that is not drawn no longer updates the scene, adds up the save for a hidden title, or
+  asks the browser whether the QA menu is visible. Script for one went from about 0.6 to 0.3 ms
+  in the test build; production never had a QA menu to ask about, so it gains less.
+- Old and new drawing order were compared on the same frozen moment in all 54 areas: at most 0.013%
+  of colour values differ.
+- Assumption: a desktop title at 30, and talk at 30, are smooth enough.
+- Not done: nothing was tried on a phone. Simpler distant fibres (up to another 8%) change the
+  look slightly and wait for the owner.
+- Evidence: `pace.test.ts`, the "desktop left alone" spec in `render.spec.ts`.

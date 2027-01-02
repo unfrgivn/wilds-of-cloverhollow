@@ -14,7 +14,7 @@ const STOP_GRIP = 0.5;
 /** Root flags the shell raises while a menu, card or minigame owns the keys. */
 const MENUS = [
   "title", "journal", "dialogue", "battle", "arcade", "cutscene", "credits", "defeat", "shrine",
-  "decor", "workbench", "fluteWheel", "playground", "qaConsole", "discovery",
+  "decor", "workbench", "fluteWheel", "playground", "qaConsole", "qaMenu", "discovery",
 ] as const;
 
 /** Keys of the core's own battle panel, which has nothing to show in the arena. */
@@ -34,8 +34,7 @@ export type CampaignControls = {
 
 function menuOpen(): boolean {
   const flags = document.documentElement.dataset;
-  return MENUS.some((name) => flags[name] === "open") || flags.photo === "on" ||
-    document.querySelector(".qa-menu")?.checkVisibility() === true;
+  return MENUS.some((name) => flags[name] === "open") || flags.photo === "on";
 }
 
 /**

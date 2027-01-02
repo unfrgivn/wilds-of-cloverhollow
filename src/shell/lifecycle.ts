@@ -84,10 +84,12 @@ export function bindWebGlRecovery(
 }
 
 export type LiveLoopDeps = {
-  app: Pick<GameSurface, "canvas" | "onFrame" | "render">;
+  app: Pick<GameSurface, "canvas" | "onFrame" | "due" | "render">;
   isPaused: () => boolean; isAreaLoading: () => boolean; isDrawPending: () => boolean;
   clearDrawPending: () => void; invalidate: () => void; onPollFrame: () => void;
-  onTick: () => boolean; onRender: (alpha: number) => void;
+  onTick: () => boolean;
+  /** Brings the menus up to date, and the world too when it is about to be `drawn`. */
+  onRender: (alpha: number, drawn: boolean) => void;
   onSuspend: () => void; onContextRestored: () => void; onPageHide: () => void;
 };
 
@@ -112,8 +114,9 @@ export function startLiveLoop(deps: LiveLoopDeps): void {
       deps.clearDrawPending();
       const alpha = paused || stillLoading
         ? 1 : Math.min(1, Math.max(0, accumulator / (1000 / 60)));
-      deps.onRender(alpha);
-      deps.app.render(paused ? undefined : { force: pending || stillLoading });
+      const drawn = paused || deps.app.due(pending || stillLoading);
+      deps.onRender(alpha, drawn);
+      if (drawn) deps.app.render(!paused);
     }
   });
   const suspend = (): void => { accumulator = 0; deps.onSuspend(); };

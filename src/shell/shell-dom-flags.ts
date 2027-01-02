@@ -6,7 +6,7 @@ import { formatDocumentTitle } from "./document-title";
 import type { OverlayGateContext } from "./input-shortcuts";
 
 export type OpenFlagName =
-  | "arcade" | "qaConsole" | "title" | "credits" | "battle" | "battleCommands" | "defeat"
+  | "arcade" | "qaConsole" | "qaMenu" | "title" | "credits" | "battle" | "battleCommands" | "defeat"
   | "dialogue" | "talk" | "journal" | "cutscene" | "shrine" | "decor" | "workbench" | "fluteWheel"
   | "playground" | "vista";
 
@@ -63,6 +63,7 @@ export function syncOverlayDomFlags(input: OverlayDomFlagsInput): void {
   const activeBattle = battle !== null; const creditsOpen = state.finale === "credits";
   const defeatOpen = state.battle?.phase === "rest"; const shrineOpen = gate.shrineOpen === true;
   syncOpenFlag("arcade", arcadeOpen); syncOpenFlag("qaConsole", gate.qaConsoleOpen);
+  syncOpenFlag("qaMenu", gate.qaMenuOpen);
   if (state.arcade !== null) document.documentElement.dataset.arcadeGame = state.arcade.game;
   else delete document.documentElement.dataset.arcadeGame;
   input.syncDocumentTitle(formatDocumentTitle(world, state, {

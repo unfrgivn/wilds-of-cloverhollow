@@ -62,8 +62,10 @@ export type GameView = {
 export type GameSurface = {
   canvas: HTMLCanvasElement;
   onFrame: (fn: () => void) => void;
-  /** Draws. The live loop passes `frame`, and the surface may then skip it to save power. */
-  render: (frame?: { force: boolean }) => void;
+  /** Whether the live loop should draw this refresh, or leave the last picture up to save power. */
+  due: (force: boolean) => boolean;
+  /** Draws. Only `live` frames are judged for speed. */
+  render: (live?: boolean) => void;
   /** Copies the current picture for a postcard. Call right after `render()`. */
   snapshot: () => HTMLCanvasElement;
   createView: (world: World) => GameView;

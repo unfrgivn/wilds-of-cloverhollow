@@ -43,9 +43,14 @@ function sunOn({sun, at, indoor, span = indoor ? 11 : 14}) {
   if (s.right !== span) { s.left = s.bottom = -span; s.right = s.top = span; s.near = 1; s.far = 85; s.updateProjectionMatrix(); }
 }
 
+// Nearest first, so what it hides is never shaded; then the fibres, which hide little.
+// The sky comes last, by its render order.
+const furry = item => item.object.userData.hairs ? 1 : 0;
+const nearest = (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || furry(a) - furry(b) || a.z - b.z || a.id - b.id;
+
 export function createWoolPipeline(renderer, {steady = false, budget = FULL} = {}) {
   threadTextures(budget.anisotropy); U.uPlump.value = budget.plump;
-  renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.shadowMap.autoUpdate = false;
+  renderer.outputColorSpace = T.LinearSRGBColorSpace; renderer.shadowMap.autoUpdate = false; renderer.setOpaqueSort(nearest);
   const lens = createLens(renderer, budget), size = new T.Vector2(), old = new T.Vector2();
   let pace = startPace(), drawn = -1e9, ms = 16.7, hairs = 0, sun = null, age = 0;
   const fit = () => { const pixels = Math.min(devicePixelRatio, budget.scale) * STEPS[pace.step].pixels; if (renderer.getPixelRatio() !== pixels) renderer.setPixelRatio(pixels); };

@@ -75,18 +75,17 @@ describe("frame pacing", () => {
     expect(pace).toMatchObject({ cap: 60, last: null });
   });
 
-  it("draws less often behind a menu, in talk, and at rest, on a phone only", () => {
-    expect(drawRate({ journal: "open" }, 0, true)).toBe("still");
-    expect(drawRate({ dialogue: "open" }, 0, true)).toBe("calm");
-    expect(drawRate({}, REST_AFTER_MS + 1, true)).toBe("calm");
-    expect(drawRate({ battle: "open", dialogue: "open" }, REST_AFTER_MS + 1, true)).toBe("live");
-    expect(drawRate({ battle: "open", defeat: "open" }, 0, true)).toBe("calm");
-    expect(drawRate({ journal: "open" }, REST_AFTER_MS + 1, false)).toBe("live");
-    expect(drawRate({ playground: "open" }, REST_AFTER_MS + 1, true)).toBe("live");
-    expect(drawRate({ playground: "open", vista: "open" }, REST_AFTER_MS + 1, true)).toBe("calm");
-    expect(drawRate({ battle: "open", turn: "choose" }, 0, true)).toBe("live");
-    expect(drawRate({ battle: "open", turn: "choose" }, REST_AFTER_MS + 1, true)).toBe("calm");
-    expect(drawRate({ battle: "open", turn: "dodge" }, REST_AFTER_MS + 1, true)).toBe("live");
+  it("draws less often behind a menu, in talk, and at rest", () => {
+    expect(drawRate({ journal: "open" }, 0)).toBe("still");
+    expect(drawRate({ dialogue: "open" }, 0)).toBe("calm");
+    expect(drawRate({}, REST_AFTER_MS + 1)).toBe("calm");
+    expect(drawRate({ battle: "open", dialogue: "open" }, REST_AFTER_MS + 1)).toBe("live");
+    expect(drawRate({ battle: "open", defeat: "open" }, 0)).toBe("calm");
+    expect(drawRate({ playground: "open" }, REST_AFTER_MS + 1)).toBe("live");
+    expect(drawRate({ playground: "open", vista: "open" }, REST_AFTER_MS + 1)).toBe("calm");
+    expect(drawRate({ battle: "open", turn: "choose" }, 0)).toBe("live");
+    expect(drawRate({ battle: "open", turn: "choose" }, REST_AFTER_MS + 1)).toBe("calm");
+    expect(drawRate({ battle: "open", turn: "dodge" }, REST_AFTER_MS + 1)).toBe("live");
   });
 });
 
@@ -113,7 +112,7 @@ describe("a fresh try for each scene", () => {
 });
 
 describe("a device left alone", () => {
-  const roaming = (quiet: number): Rate => drawRate({}, quiet, true);
+  const roaming = (quiet: number): Rate => drawRate({}, quiet);
 
   it("eases to 30 and then to 15, and a touch brings it straight back", () => {
     expect(roaming(IDLE_AFTER_MS)).toBe("calm");
@@ -127,17 +126,16 @@ describe("a device left alone", () => {
       { playground: "open", vista: "open" }, { battle: "open", defeat: "open" },
       { battle: "open", dialogue: "open", turn: "choose" },
     ];
-    for (const flags of waiting) expect(drawRate(flags, IDLE_AFTER_MS + 1, true)).toBe("idle");
+    for (const flags of waiting) expect(drawRate(flags, IDLE_AFTER_MS + 1)).toBe("idle");
   });
 
-  it("never slows a cutscene, a ride or a live fight, and leaves a desktop alone", () => {
+  it("never slows a cutscene, a ride or a live fight", () => {
     const moving: Record<string, string>[] = [
       { cutscene: "open", dialogue: "open" }, { playground: "open" },
       { battle: "open", dialogue: "open" }, { battle: "open", turn: "dodge" },
     ];
-    for (const flags of moving) expect(drawRate(flags, IDLE_AFTER_MS + 1, true)).toBe("live");
-    expect(drawRate({ title: "open" }, IDLE_AFTER_MS + 1, false)).toBe("live");
-    expect(drawRate({ journal: "open" }, IDLE_AFTER_MS + 1, true)).toBe("still");
+    for (const flags of moving) expect(drawRate(flags, IDLE_AFTER_MS + 1)).toBe("live");
+    expect(drawRate({ journal: "open" }, IDLE_AFTER_MS + 1)).toBe("still");
   });
 
   it("draws 15 frames a second, and none of them counts against the device", () => {

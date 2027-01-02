@@ -182,7 +182,7 @@ export class Fleece {
 
 export class Batch {
   // `coat` may rewrite how each piece is finished before it is sewn.
-  constructor(coat = null) { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; this.coat = coat; }
+  constructor(coat = null) { this.p = []; this.n = []; this.u = []; this.c = []; this.f = []; this.i = []; this.h = new Fleece(); this.stack = [new T.Matrix4()]; this.coat = coat; this.sewn = false; }
   // Signs and special things are sewn just as they are written, whatever the coat.
   asWritten(work) { const coat = this.coat; this.coat = null; work(this); this.coat = coat; return this; }
   // Work inside a turned or moved frame.
@@ -191,6 +191,7 @@ export class Batch {
   }
   add(geo, o = {}) {
     const {color = 0xffffff, kind = 'felt', uv = 1, open = 1, sway = 0, weave = 0, hair = 0, len = .05, wide = .0036, lift = 1, tint, allRound = false} = this.coat ? this.coat(o) : o;
+    if (weave) this.sewn = true;
     const m = _m.copy(this.stack.at(-1)).multiply(pose(o)), nm = _n.getNormalMatrix(m), k = KIND[kind], base = this.p.length / 3;
     const P = geo.attributes.position, N = geo.attributes.normal, UV = geo.attributes.uv, deep = geo.attributes.groove, flat = typeof color === 'function' ? null : dye(color);
     for (let i = 0; i < P.count; i++) {
@@ -241,7 +242,7 @@ export class Batch {
   mesh(parent, {cast = true, name = ''} = {}) {
     const group = new T.Group(); group.name = name; parent.add(group);
     if (this.i.length) {
-      const mesh = new T.Mesh(this.geometry(), felt()); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh);
+      const mesh = new T.Mesh(this.geometry(), felt(this.sewn)); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh);
       if (this.h.length) this.h.brush(group, mesh.geometry.boundingSphere);
     }
     this.p = this.n = this.u = this.c = this.f = this.i = this.h = null;

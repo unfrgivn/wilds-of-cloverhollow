@@ -230,7 +230,7 @@ Slates and green pinned boards stay dark, lettered pale and heavy. The exception
 a floor (the gym court, the paper dropped in the school basement) and the Arcade's
 screens.
 
-**Phones draw less, and less often.** A touch screen with no hover is given its own
+**Phones draw less, and every device rests.** A touch screen with no hover is given its own
 budget from the first frame (`src/wool/budget.ts`): drawing scale 1.3 (desktop 1.6),
 2x MSAA (4x), a 1024 shadow map redrawn every second frame (2048, every frame), no
 depth softness, three glow levels (five), and 55% of the fibres, each 1.3 times as wide.
@@ -240,12 +240,13 @@ cannot hold 30 loses fibres and pixels, and it tries for more rarely, doubling t
 after a failure (`src/wool/pace.ts`). That rule also lands on 30 in iOS Low Power Mode
 without degrading anything. All of that is judged afresh in each new area and when a
 fight starts or ends (60, the whole picture, the shortest wait), and the first 1.5 seconds
-of live frames there are not judged; talk and menus do not restart it. On a phone, 30 is
-also used while nothing has been steered for 2.5 seconds (roaming, and at a turn's menu)
+of live frames there are not judged; talk and menus do not restart it. On phones
+and desktops alike, 30 is also used while nothing has been steered for 2.5 seconds (roaming, and at a turn's menu)
 and in talk, on the title, shop and rest screens, and 15 after 12 seconds without a touch,
 key or step in any of those. Cutscenes, rides and the live part of a fight are never
-slowed. A phone draws 5 frames a second behind the journal, minigames and credits; the
-rules still step at 60. A readout of frames a second, worst frame, budget, drawing scale
+slowed. Behind the journal, minigames and credits it is 5 frames a second; the rules still
+step at 60, and menus still follow every screen refresh. A walk to a clicked spot counts as
+steering, and the mouse and its wheel wake the picture as a key does. A readout of frames a second, worst frame, budget, drawing scale
 and script time is off until three fingers are held on the screen for a second,
 `?readout`, or the QA menu's Settings.
 

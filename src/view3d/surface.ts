@@ -3,7 +3,7 @@ import { createCameraRig } from "../scene/stage.js";
 import { budgetFor } from "../wool/budget";
 import { createWoolPipeline } from "../wool/frame.js";
 import { drawRate, isThermal, type Rate } from "../wool/pace";
-import { toolsInReach, type World } from "../core";
+import { toolsInReach, type ActionFrame, type World } from "../core";
 import type { GameSurface } from "../shell/surface";
 import { createArenaBridge } from "./arena-bridge";
 import { mountArenaHud } from "./arena-hud";
@@ -46,7 +46,10 @@ export async function mountThreeGame(): Promise<GameSurface> {
   // When anything was last touched or steered, for easing off while nothing is.
   let active = performance.now();
   const stir = (): void => { active = performance.now(); };
-  for (const type of ["keydown", "keyup", "pointerdown", "pointermove", "pointerup"])
+  const stirBy = ({ move, confirm, cancel }: ActionFrame): void => {
+    if (move.x !== 0 || move.y !== 0 || confirm || cancel) stir();
+  };
+  for (const type of ["keydown", "keyup", "pointerdown", "pointermove", "pointerup", "wheel"])
     window.addEventListener(type, stir, { capture: true, passive: true });
   // The iOS app says how warm the phone is, when first asked and again on every change.
   window.addEventListener("thermalstate", (event) => {
@@ -86,16 +89,17 @@ export async function mountThreeGame(): Promise<GameSurface> {
       };
       requestAnimationFrame(loop);
     },
-    render: (live) => {
+    due: (force) => {
+      if (shown === null || skipDraw) return true;
+      pacing = drawRate(document.documentElement.dataset, refreshed - active);
+      return force || stale || pipeline.due(pacing, refreshed);
+    },
+    render: (live = false) => {
       if (shown === null || skipDraw) return;
-      const now = live === undefined ? performance.now() : refreshed;
-      const rate = live === undefined ? null
-        : drawRate(document.documentElement.dataset, now - active, budget.rests);
-      pacing = rate ?? pacing;
-      if (rate !== null && live?.force !== true && !stale && !pipeline.due(rate, now)) return;
+      const now = live ? refreshed : performance.now();
       stale = false;
       renderer.info.reset();
-      pipeline.render(shown, camera, rate, now);
+      pipeline.render(shown, camera, live ? pacing : null, now);
       const { quality, cap, budget: name } = pipeline.stats();
       readout.frame(now, { quality, cap, budget: name, scale: renderer.getPixelRatio() });
     },
@@ -160,9 +164,11 @@ export async function mountThreeGame(): Promise<GameSurface> {
       }
       return view;
     },
-    step: arena.step, steer: (frame, state) => {
+    // A walk to a clicked spot presses nothing, so what the step is given counts too.
+    step: (...given) => { stirBy(given[2]); return arena.step(...given); },
+    steer: (frame, state) => {
       const next = controls.steer(frame, state);
-      if (frame.move.x !== 0 || frame.move.y !== 0 || frame.confirm || frame.cancel) stir();
+      stirBy(frame);
       if (view === null || loaded === null) return next;
       const { pad } = controls; const prompt = view.promptView(state, true);
       const action = view.isResting() ? { label: "Get up" } : prompt.visible ? prompt : null;

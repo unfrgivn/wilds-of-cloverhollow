@@ -20,18 +20,16 @@ export type Budget = {
   anisotropy: number;
   /** Built areas kept, so walking back through a door is instant. */
   areas: number;
-  /** Draw less often when nothing is being done, and hardly at all behind a menu. */
-  rests: boolean;
 };
 
 export const FULL: Budget = {
   name: "full", scale: 1.6, samples: 4, shadow: 2048, shadowEvery: 1, soft: true, bloom: 5,
-  hair: 1, plump: 1, anisotropy: 8, areas: 4, rests: false,
+  hair: 1, plump: 1, anisotropy: 8, areas: 4,
 };
 
 export const PHONE: Budget = {
   name: "phone", scale: 1.3, samples: 2, shadow: 1024, shadowEvery: 2, soft: false, bloom: 3,
-  hair: 0.55, plump: 1.3, anisotropy: 4, areas: 2, rests: true,
+  hair: 0.55, plump: 1.3, anisotropy: 4, areas: 2,
 };
 
 /** `?budget=phone` or `?budget=full` overrides what the device suggests. */

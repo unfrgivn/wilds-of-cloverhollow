@@ -156,9 +156,10 @@ minigameRecords: mr, saveSession: ss, navFollower, bannerTracker: bt, swallowed,
 areaLoader: al, vitals, ribbonSync, discoveries: dc, titleCtrl: tc, clubhouseHub: ch,
 isQaRestricted, openEncoreShrine: () => es?.open(), handleCancelEdge: is.handleCancelEdge,
 stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true, isEncoreShrineOpen: () => es?.isOpen() === true
-}), render = (alpha = 1) => { const gate = ctx(), { qaMenuOpen, titleMode } = gate, titleOrQa =
-titleMode !== null || qaMenuOpen; if (!canOverworldSteer(gate)) releasePointer(); const photoActive
-= photo.syncRender(gate, state.area); bp.sync(canBattlePeek(gate)); if ( !state.journalOpen ||
+}), render = (alpha = 1, drawn = true) => { const gate = ctx(), { qaMenuOpen, titleMode } = gate,
+titleOrQa = titleMode !== null || qaMenuOpen; if (!canOverworldSteer(gate)) releasePointer();
+const photoActive = photo.syncRender(gate, state.area); bp.sync(canBattlePeek(gate)); if (
+!state.journalOpen ||
 titleOrQa) jb = null; const { soundtrack, jukebox } = audioSync.syncSoundtrack(state, jb,
 titleOrQa), inputMode = is.inputMode(), arcadeState = arcadeView(world, state, gs.gentleTiming(),
 getCozyWeatherMode()); devLog?.logMusic(soundtrack); assets.renderOverlays(arcadeState,
@@ -167,7 +168,7 @@ state.journalOpen); wasJ = state.journalOpen;
 view.showTitle(titleMode !== null, tc.friends());
 // Behind the title no room is built: it is made under the paper when play starts.
 if (titleMode === null && view.loadedAreaId() !== state.area && !al.isLoading()) void
-al.ensureArea(); view.render(state, window.innerHeight,
+al.ensureArea(); if (drawn) view.render(state, window.innerHeight,
 { paused, alpha: paused ? 1 : alpha, previousState }); const
 touchActive = isTouchOn(), hasLevelUp = te.hasLevelUpNotice(), overworldFree = isOverworldFree(gate,
 hasLevelUp), freeHud = overworldFree && !al.isTravelVignetteActive(); dc.syncPresentation({ canShow:

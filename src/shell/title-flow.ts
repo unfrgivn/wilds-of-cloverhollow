@@ -194,12 +194,14 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     render: ({ qaMenuOpen, inputMode, touchActive }) => {
       lastInputMode = inputMode; lastTouchActive = touchActive;
       if (qaMenuOpen && bookmarks.isOpen()) closeBookmarksSilent();
+      const visible = mode !== null && !qaMenuOpen;
       const activeSlot = deps.slotManager.activeSlot();
       const saved = deps.slotManager.getState(activeSlot), recs = deps.minigameRecords();
       deps.title.render({
-        visible: mode !== null && !qaMenuOpen, mode: mode ?? "fresh", selected,
-        continueDetail: continueDetail(deps.world, deps.getState(), recs),
-        continueMeta: saved !== null
+        visible, mode: mode ?? "fresh", selected,
+        // Adding up a whole save is too much to do for a title nobody can see.
+        continueDetail: visible ? continueDetail(deps.world, deps.getState(), recs) : "",
+        continueMeta: visible && saved !== null
           ? buildTitleContinueMeta(deps.world, saved, activeSlot, recs) : undefined,
         bookmarks: { activeSlot, inputMode, touchActive },
       });

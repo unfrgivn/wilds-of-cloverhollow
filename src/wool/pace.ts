@@ -19,7 +19,7 @@ export const isThermal = (value: unknown): value is Thermal =>
 /** `live` is played, `calm` is watched, `idle` is left alone, `still` is mostly covered. */
 export type Rate = "live" | "calm" | "idle" | "still";
 
-/** How long without a touch or a step before a resting device eases off. */
+/** How long without a touch or a step before the picture eases off. */
 export const REST_AFTER_MS = 2500;
 /** How long before it is taken to be left alone, and eases off again. */
 export const IDLE_AFTER_MS = 12_000;
@@ -29,11 +29,10 @@ export const GRACE_MS = 1500;
 const COVERS = ["journal", "arcade", "credits", "encoreShrine", "shrine"] as const;
 const WATCHED = ["title", "dialogue", "decor", "workbench", "discovery", "qaConsole"] as const;
 
-/** A resting device draws what nobody is steering less often. A desktop always plays live. */
+/** What nobody is steering is drawn less often, on a desktop as on a phone. */
 export function drawRate(
-  flags: Readonly<Record<string, string | undefined>>, quietMs: number, rests: boolean,
+  flags: Readonly<Record<string, string | undefined>>, quietMs: number,
 ): Rate {
-  if (!rests) return "live";
   const up = (name: string): boolean => flags[name] === "open";
   if (COVERS.some(up)) return "still";
   const watched: Rate = quietMs > IDLE_AFTER_MS ? "idle" : "calm";

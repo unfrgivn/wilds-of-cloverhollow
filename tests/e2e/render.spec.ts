@@ -420,6 +420,31 @@ test("a phone left alone draws less often, until a touch or a key @render", asyn
   await context.close();
 });
 
+test("a desktop left alone rests too, but not on a walk to a click @render", async ({ page }) => {
+  const errors = pageErrors(page);
+  await openPlay(page);
+  await loadSave(page, "breakfast", { area: "plaza", player: { x: 878, y: 985 } });
+  await page.evaluate(() => window.__cloverhollow?.resume());
+  const rate = async () => (await drawing(page))?.rate;
+  await expect.poll(rate, { timeout: 20_000 }).toBe("idle");
+  expect(await drawnPerSecond(page, 2000)).toBeLessThan(18);
+
+  // Longer than it takes to ease off with no key or button touched.
+  await page.mouse.click(320, 120);
+  await page.waitForTimeout(2800);
+  expect((await readState(page)).motion.moving).toBe(true);
+  expect(await rate()).toBe("live");
+  await expect.poll(rate, { timeout: 20_000 }).toBe("calm");
+
+  // The wheel wakes it, and menus keep their own pace while the world behind them rests.
+  await page.mouse.wheel(0, 10);
+  await expect.poll(rate).toBe("live");
+  await page.keyboard.press("j");
+  await expect.poll(rate).toBe("still");
+  expect(await drawnPerSecond(page, 2000)).toBeLessThan(7);
+  expect(errors).toEqual([]);
+});
+
 // The iOS app says how warm the phone is with this event.
 test("a hot phone is held to 30, and tries again once it cools @render", async ({ page }) => {
   await page.goto("./?touch=0&budget=phone");

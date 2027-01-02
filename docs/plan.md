@@ -12,9 +12,9 @@
   for the whole game in that style. The cartoon world is archived at
   `archive/cartoon-3d-final`.
 - **Scenery never vanishes as Fae walks up to it.**
-- **Hand-knit only signs and special objects** (2027-01-01). Everything else gets its stitches
-  from the shared surfaces and basic shapes, so the whole world matches the school hallway
-  instead of a few rooms standing out.
+- **Fuzzy wool is the usual look; knitting is for signs and special objects** (2027-01-01).
+  Visible stitches mark what is worth noticing. Ordinary furniture, buildings and scenery stay
+  soft and fuzzy.
 - **Use the next-step guide by default.** One short objective and an arrow to the
   next reachable waypoint, replaced by a nearby action prompt on arrival. Keep
   Maddie's puzzle help optional and on request.
@@ -27,10 +27,10 @@
 
 1. **Owner plays on a real phone.** What to check is in the [review queue](review-queue.md).
    Tests missed everything the first phone session found (Milestones 700 to 702).
-2. **One wool for the whole world.** Trial first, for the owner to judge: things people made show
-   stitches, growing things are fuzzy. Kitchen and bedroom (mostly plain felt under long fuzz),
-   then the shared basic shapes in the East Hall, café and Whispering Woods. If approved, the
-   plaza and every other area follow. It must not cost a phone more to draw.
+2. **Make the knitting deliberate.** The hallway, park, arcade and classroom (Milestone 706) have
+   knitted everyday furniture, so they stand out from the rest. Agree with the owner which
+   objects are special, make the rest of those rooms fuzzy again, and sew the flat painted signs
+   elsewhere. A trial of stitches on everything made was turned down (`feat/one-wool`).
 3. **Doors into areas with critters.** Milestone 704 moved the first fight's stall behind the
    door. If that wait is felt on a phone, keep more than one arena built, or build it in parts.
 4. **TODO: move the original art out of the repo.** `art/source` is about 900 MB

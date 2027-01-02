@@ -204,7 +204,11 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
     activePack: () => activePack?.pack ?? null, packs: () => boot.packs.map((item) => item.pack),
     openMenu, openConsole,
     shortcuts: () => ({
-      openMenu, isConsoleOpen: () => consoleOpen,
+      // The title lists saves to start from; in play the same key opens the console.
+      openMenu: () => {
+        if (deps.getTitleMode() === null) openConsole({ source: "keyboard" }); else openMenu();
+      },
+      isConsoleOpen: () => consoleOpen,
       setConsoleOpen: (open) => { consoleOpen = open; },
       openConsole: (options) => openConsole({
         source: "keyboard", allowFromMenu: options?.allowFromMenu === true,

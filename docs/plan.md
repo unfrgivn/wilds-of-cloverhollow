@@ -21518,3 +21518,13 @@ Follow-up pass, after review of the sheets:
 - Assumptions: a fight always starts with at least one heart. A friend's own life is not touched in
   the arena. Dream Encore fights still start whole and change nothing afterwards.
 - Evidence: `arena-hearts.test.ts`, "hearts carry from the world" in `arena.spec.ts`.
+
+## Milestone 710: A Bed of Her Own **Status:** ✅ Completed (2027-01-02)
+- The owner asked for Maddie to sleep in her cat bed. When Fae looks at it, Maddie trots over, hops
+  in and curls up with z's drifting off her. She also goes by herself when Fae stands about for six
+  seconds, and gets up when Fae heads for the door.
+- The QA button at the top showed on a computer only after loading a QA save, and Shift+Q did nothing
+  in play: it asked for the title's list of saves. The button shows in play everywhere now, and
+  Shift+Q opens the console, in a fight too. Neither is in the production build.
+- Assumptions: looking at the bed adds one line of Fae's ("Go on, Maddie. Curl up for a bit!").
+- Evidence: `cat-nap.test.ts`, `cat-bed.spec.ts`, `qa-console.spec.ts`, `art/review/cat-bed.jpg`.

@@ -31,6 +31,7 @@ My journal, right under my pillow where it belongs. # speaker: Fae # expr: happy
 === cat_bed ===
 {awake: -> milo_calm.morning_cat_bed}
 Maddie's bed. Still toast-warm, full of orange fur, and shaped like a dramatic cinnamon roll. # speaker: Fae # expr: happy
+Go on, Maddie. Curl up for a bit! # speaker: Fae # expr: happy
 -> DONE
 
 === bedroom_shelf ===

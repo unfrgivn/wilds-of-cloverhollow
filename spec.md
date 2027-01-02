@@ -284,6 +284,11 @@ Reduced motion holds it still.
 and thin panes along the back, with a glass roof leaning off it. Its sides step down to a wall
 Fae can see over, and the south stays open.
 
+**Maddie has her own bed.** In Fae's room she trots to it, hops in and curls up when Fae looks
+at it, or by herself once Fae has stood about for six seconds. She sleeps on while Fae walks
+around the room and comes along as Fae goes to the door. It is drawing only
+(`src/motion/cat-nap.ts`, `src/view3d/cat-bed.ts`); in the rules she never leaves Fae's heels.
+
 **Animal friends are seen fetching.** A line tagged `# errand: <interactable>` sends the friend
 named in `src/view3d/errands.ts` off to that thing: Pond Pup dives, Acorn Squirrel climbs or slips
 behind, Ribbon Bunny goes down the burrow (`src/motion/errand.ts`). It waits out of sight until the
@@ -5986,7 +5991,9 @@ trunks keep its two exits.
   game state.
 - After the credits, the title opens in `continue` mode over the dream
   (section 7.4).
-- In dev and harness builds only, Q on the title opens the QA save library. A
+- In dev and harness builds only, Q on the title opens the QA save library. In play
+  the QA button at the top of the screen and Shift+Q open the QA console, on a
+  computer as well as on touch (Q alone turns the camera outdoors). A
   long press on the logo does the same on touch. `?qa=<id>` boots that named
   pack directly; unknown ids show an error listing the known ids and freeze
   without reading the player's save. The title's production appearance is

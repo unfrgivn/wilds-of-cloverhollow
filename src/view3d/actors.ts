@@ -63,7 +63,7 @@ export function createActorLayer(
   const plan = planFor(area); visitorStage.scale.set(plan.x, 1, plan.z); scene.add(visitorStage);
   let info: ActorInfo = {
     fae: { x: 0, y: 0, z: 0 }, party: [], npcs: [], critters: [], temps: [],
-    abed: false, pyjamas: false,
+    abed: false, pyjamas: false, napping: false,
   };
 
   // Rooms are narrower here than on the 2D map, so friends who stand a step apart
@@ -182,6 +182,13 @@ export function createActorLayer(
           bed.z + (at.z - bed.z) * hop.along);
         who.draw(0, 0, frame.seconds, frame.dt, { faceYaw: 0.25, nap: waking.out === null });
         placed.push(who); return { id: member.id, x: who.pos.x, z: who.pos.z };
+      }
+      const { nap } = frame;
+      if (nap !== null && member.id === "maddie") {
+        who.pos.set(nap.x, nap.y, nap.z);
+        who.draw(nap.step.x, nap.step.z, frame.seconds, frame.dt,
+          nap.asleep ? { faceYaw: 0.25, nap: true } : {});
+        placed.push(who); return { id: member.id, x: nap.x, z: nap.z };
       }
       const ride = rides?.party.get(member.id);
       if (ride !== undefined && mount(who, ride, frame, fresh)) {
@@ -360,6 +367,7 @@ export function createActorLayer(
       const friends = drawParty(frame);
       info = {
         abed: waking !== null && waking.out === null, pyjamas: frame.pyjamas,
+        napping: frame.nap?.asleep === true,
         // In bed her head is nowhere near straight above her feet.
         fae: waking !== null && waking.out === null
           ? { x: waking.bed.x - 1.3, y: 0.1 + 0.75 * waking.up, z: waking.bed.z - 0.12 }

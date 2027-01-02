@@ -2,6 +2,7 @@ import type { Vector3 } from "three";
 import type { NpcLifeSnapshot, Point, State } from "../core";
 import type { BranchSwing } from "../motion/branch-swing";
 import type { PlaygroundEntityOverrides } from "../motion/playground";
+import type { Napping } from "./cat-bed";
 import type { Holding, OnErrand } from "./errands";
 import type { Waking } from "./morning";
 import type { Ground } from "./step-back";
@@ -16,6 +17,8 @@ export type ActorInfo = {
   temps: string[];
   /** Fae's morning: still in bed, and not yet dressed. */
   abed: boolean; pyjamas: boolean;
+  /** Maddie is curled up in her own bed. */
+  napping: boolean;
 };
 
 export type ActorFrame = {
@@ -34,6 +37,8 @@ export type ActorFrame = {
   makeRoom: (id: string, at: Ground) => Ground;
   /** Fae waking up in her own bed. */
   waking: Waking | null; pyjamas: boolean;
+  /** Maddie in her own bed, or on her way there or back. */
+  nap: Napping | null;
   /** Mom leaving Fae's room, once the rules have her downstairs. */
   momAt: Point | null;
   /** How far everybody is drawn through a door that is closing or opening on them. */

@@ -10,6 +10,7 @@ import type { Area, Point, World, State } from "../core";
 import type { ActorFrame, ActorLayer } from "./actor-info";
 import { createActorLayer } from "./actors";
 import { createBurstPool, type BurstPool } from "./bursts";
+import { createCatBed } from "./cat-bed";
 import { createDelights, type Delights } from "./delights";
 import { createDig, type Dig } from "./dig";
 import { createErrands, type Errands } from "./errands";
@@ -82,6 +83,7 @@ export function createAreaScene(
   });
   const actors = createActorLayer(world, area, stage, onStage); const hand = new Vector3();
   const journeys = createJourneys(area, stage, onStage);
+  const catBed = createCatBed(area, stage);
   const errands = createErrands(world, area, stage, onStage);
   const dig = createDig(world, stage); const morning = createMorning(world, parent, area, onStage);
   const rope = createStoryRope(parent, stage.marks);
@@ -104,12 +106,16 @@ export function createAreaScene(
       const { state, reducedMotion } = frame;
       const carried = journeys.update({ ...frame, fresh: frame.previous === undefined });
       dig?.update(frame); morning?.update(frame);
+      const cat = state.party.find(({ id }) => id === "maddie");
+      const rising = morning?.now() ?? null;
+      const nap = catBed?.update({ ...frame, waking: rising },
+        cat === undefined ? null : onStage(cat.x, cat.y)) ?? null;
       actors.update({
         ...frame, swing: frame.swing ?? carried,
         errand: errands.update(frame, actors.info().fae), holding: errands.holding(),
         dig: dig?.swing() ?? null,
         makeRoom: errands.makeRoom,
-        waking: morning?.now() ?? null, pyjamas: morning?.pyjamas() ?? false,
+        nap, waking: rising, pyjamas: morning?.pyjamas() ?? false,
         momAt: morning?.momAt() ?? null,
       });
       // Mom goes out by the door Fae uses, on the same hinge.

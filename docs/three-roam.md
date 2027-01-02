@@ -11,7 +11,8 @@ bun run dev --host 127.0.0.1 --port 5198
 
 Move with WASD or arrows. Space or Enter talks, and hops when there is nothing to
 talk to. Q/E orbit outdoors, C is the high view (on a touch
-screen, two fingers turn the camera and a pinch zooms it), Shift+Q opens the QA menu. In a
+screen, two fingers turn the camera and a pinch zooms it), Shift+Q or the QA button opens the QA console.
+On the title, Q lists saves to start from. In a
 fight, up and down pick a command, Space takes it, right opens a list and left or X shuts
 it (J always sings); on the critter's turn she walks and Space hops a ring. Friends help on
 their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for the thumb buttons

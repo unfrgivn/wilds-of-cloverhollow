@@ -4,6 +4,7 @@ import {FUZZ, SHORT, clamp, part, ringPoints, star} from './dolls.js';
 import {dress} from './frame.js';
 import {hangLeaf} from './leaf.js';
 import {mark} from '../scene/marks.js';
+import {fountain} from './specials.js';
 
 // Every set is laid out from the game's own area files, so collision, doors and
 // prompts land exactly where the wool is.
@@ -184,15 +185,9 @@ export function plaza() {
   shop({x: 7.2, z: -6.55, w: 7, d: 6, h: 3.8, wall: 0xf3cf86, roof: 0x3f8f98, doorAt: -2.4, doorColor: 0x7a4fb0, sign: 'bread', awning: [1.2, 4, 0xf8aa27], windows: [[.3, 1.65, 1.6, 1.3], [2.3, 1.65, 1.6, 1.3]], tall: 2.9});
   shop({x: 14.2, z: -4.35, w: 6.7, d: 6, h: 3.8, wall: 0xb8a4d8, roof: 0xb84a78, doorAt: -.33, doorColor: 0xe0842e, sign: 'game', awning: [2, 2, 0x5fb3b8], windows: [[2.05, 1.65, 1.5, 1.2], [-2.3, 1.75, 1.2, 1.2]]});
 
-  // Fountain: a knitted basin, two bowls and a gold frog, pouring blue yarn.
-  const f = new Batch(), [fx, fz] = P(885, 575), blue = 0x5fb6c4;
-  f.within({at: [fx, 0, fz]}, () => {
-    f.add(yarn(ringPoints(2.1, [0, .3, 0], 28, .62), .3, {closed: true, ply: 0, around: 18, step: .1}), {color: (x, y) => y > .42 ? CREAM : 0xe8c9a8, kind: 'knit', uv: .7, ...FUZZ, hair: 420}); f.add(yarn(ringPoints(2.15, [0, .57, 0], 28, .62), .09, {closed: true}), {color: CORAL, kind: 'yarn', ...SHORT});
-    f.add(surface(48, 10, (a, v, out) => out.set(Math.sin(a * TAU) * 2 * v, .42, Math.cos(a * TAU) * 1.2 * v), (a, v) => [a * 6, v * 3], {flip: true}), {color: blue, kind: 'water'});
-    f.add(spin([[.55, .3], [.34, .5], [.24, .9], [.26, 1.35], [.95, 1.62], [1.05, 1.76], [.95, 1.78], [.7, 1.7]], {detail: 28}), {color: 0xf0dcc0, ...FUZZ, hair: 500}); f.add(yarn(ringPoints(1.03, [0, 1.78, 0], 18), .07, {closed: true}), {color: GOLD, kind: 'yarn', ...SHORT}); f.add(ball(.93, .06, .93, 24), {color: blue, at: [0, 1.74, 0], kind: 'water'});
-    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + between(-.08, .08), s = Math.sin(a), c = Math.cos(a) * .72, w = between(-.09, .09); f.add(yarn([[s * .98, 1.8, c * 1.3], [s * 1.2, 1.7, c * 1.55], [s * 1.36 + w, 1.2, c * 1.62], [s * 1.38 - w, .8, c * 1.62], [s * 1.42, .44, c * 1.6]], .021, {ply: 2, taper: -.5}), {color: blend(blue, 0xffffff, i % 2 * .3), kind: 'water'}); f.add(ball(.14, .05, .14, 9), {color: 0xe6f6f4, kind: 'cotton', at: [s * 1.42, .46, c * 1.6], hair: 900, len: .06}); }
-    f.within({at: [0, 1.95, 0], size: .62}, () => { f.add(ball(.42, .36, .4, 18), {color: GOLD, at: [0, .1, 0], ...FUZZ}); for (const s of [-1, 1]) { f.add(ball(.13), {color: GOLD, at: [s * .18, .45, .12]}); f.add(ball(.045), {color: 0x3a2418, at: [s * .18, .47, .235]}); f.add(ball(.14, .1, .2), {color: GOLD, at: [s * .3, -.12, .16]}); } for (let i = 0; i < 6; i++) f.add(yarn([[Math.sin(i) * .16, .5, Math.cos(i) * .16], [Math.sin(i) * .2, .74, Math.cos(i) * .2]], .035, {taper: .5}), {color: 0xffe08a}); f.add(yarn([[0, .22, .4], [0, .7, .9], [0, .1, 1.35], [0, -.35, 1.45]], .05), {color: blue, kind: 'water'}); });
-  }); f.mesh(scene);
+  const f = new Batch(), [fx, fz] = P(885, 575);
+  f.within({at: [fx, 0, fz]}, () => fountain(f, () => between(-.08, .08)));
+  f.mesh(scene);
 
   const props = new Batch(), COLORS = [0x64b4b8, 0xe98a6a, 0xb79ade, 0xf0b13f, 0x8fbf7a, 0xe98a9a];
   [[885, 439, 0], [885, 711, Math.PI], [765, 507, .85], [1005, 507, -.85], [765, 643, Math.PI - .85], [1005, 643, Math.PI + .85]].forEach(([x, y, turn], i) => { const [a, c] = P(x, y); bench(props, a, c, turn, COLORS[i]); });

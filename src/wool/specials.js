@@ -1,11 +1,10 @@
-import {ball, pillow, yarn} from './knit.js';
-import {plate} from './furnish.js';
+import {ball, pillow, spin, surface, yarn} from './knit.js';
 
 // The special things: knitted with their stitches showing and striped in bright
 // yarn, so each is seen at once among the felt. Each is sewn round its own
 // origin, facing +z, with y = 0 on the ground.
 const TAU = Math.PI * 2;
-const CREAM = 0xfff1cf, RED = 0xd8463c, GOLD = 0xf4b81e, BLUE = 0x3f7fc4, TEAL = 0x2f9a92, WOOD = 0xa9683c, INK = 0x33222a;
+const CREAM = 0xfff1cf, RED = 0xd8463c, CORAL = 0xe8624f, GOLD = 0xf4b81e, BLUE = 0x3f7fc4, TEAL = 0x2f9a92, WOOD = 0xa9683c, INK = 0x33222a, WATER = 0x5fb6c4;
 
 // Stitches about ten centimetres wide, big enough to read from the camera, and
 // only a little loose fibre so that it does not hide them.
@@ -15,8 +14,8 @@ const pompom = (b, at, r, color) => b.add(ball(r, r, r, 10), {color, at, ...KNIT
 // A ring of yarn standing upright, facing +z.
 const hoop = (b, [x, y, z], r, thick, color) => b.add(yarn(Array.from({length: 20}, (_, i) => [x + Math.cos(i / 20 * TAU) * r, y + Math.sin(i / 20 * TAU) * r, z]), thick, {closed: true, ply: 0, around: 5, step: thick * 3.2}), {color, kind: 'yarn'});
 
-/** The bus stop's sign: a barber-striped pole and a round knitted bus, with its name under it where it had one. */
-export function busSign(b, x, z, {words} = {}) {
+/** The bus stop's sign: a barber-striped pole and a round knitted bus. Returns the height of its underside. */
+export function busSign(b, x, z) {
   const r = .5, high = 2.06;
   b.add(yarn([[x, 0, z], [x, (high - r) * .5, z], [x, high - r, z]], .075, {ply: 0, around: 10, step: .12}), {color: CREAM, kind: 'yarn'});
   const turns = 6, climb = high - r - .06;
@@ -29,7 +28,7 @@ export function busSign(b, x, z, {words} = {}) {
   b.add(yarn([[x - .33, high - .09, z + .18], [x + .33, high - .09, z + .18]], .022, {ply: 0, around: 5, step: .11}), {color: GOLD, kind: 'yarn'});
   for (const dx of [-.21, .21]) { b.add(ball(.09, .09, .05, 9), {color: INK, at: [x + dx, high - .21, z + .17]}); b.add(ball(.035, .035, .03, 7), {color: CREAM, at: [x + dx, high - .21, z + .215]}); }
   pompom(b, [x, high + r + .1, z], .13, GOLD);
-  if (words) b.within({at: [x, high - r - .24, z + .14]}, () => plate(b, words, {w: 1.18, h: .34, trim: RED, cloth: CREAM, ink: INK}));
+  return high - r;
 }
 
 /** The bus stop: a striped bench with fat rolled arms, and its sign beside it. */
@@ -43,4 +42,49 @@ export function busStop(b) {
     pompom(b, [s * 1.2, 1.17, -.3], .09, TEAL);
   }
   busSign(b, 1.9, -.1);
+}
+
+const OVAL = .62; // the basin's depth as a share of its width
+// A point `turn` of the way round an oval of radius `r`, `y` up.
+const round = (turn, r, y, oval = OVAL) => [Math.sin(turn * TAU) * r, y, Math.cos(turn * TAU) * r * oval];
+
+// The Fountain Frog, knitted in gold, spouting as he sits.
+function frog(b) {
+  const skin = {color: GOLD, ...KNIT, uv: .9, hair: 200};
+  b.add(ball(.42, .36, .4, 16), {...skin, at: [0, .1, 0]});
+  for (const s of [-1, 1]) {
+    b.add(ball(.13, .13, .13, 10), {color: GOLD, at: [s * .18, .45, .12]});
+    b.add(ball(.075, .075, .05, 9), {color: CREAM, at: [s * .18, .47, .235]});
+    b.add(ball(.04, .04, .03, 8), {color: INK, at: [s * .18, .47, .28]});
+    b.add(ball(.15, .1, .2, 10), {color: GOLD, at: [s * .3, -.12, .16]});
+  }
+  b.add(yarn([[-.2, .16, .37], [0, .08, .41], [.2, .16, .37]], .022, {ply: 0, around: 5, step: .06}), {color: CORAL, kind: 'yarn'});
+  for (let i = 0; i < 6; i++) b.add(yarn([[Math.sin(i) * .16, .5, Math.cos(i) * .16], [Math.sin(i) * .2, .74, Math.cos(i) * .2]], .035, {taper: .5, ply: 2, around: 6, step: .05}), {color: 0xffe08a, kind: 'yarn'});
+  b.add(yarn([[0, .22, .4], [0, .7, .9], [0, .1, 1.35], [0, -.35, 1.45]], .05, {ply: 2, around: 7, step: .07}), {color: WATER, kind: 'water'});
+}
+
+/**
+ * The plaza fountain: a Fair Isle basin with pompoms round its lip, a striped
+ * stem, a bowl, and the frog on top pouring blue yarn. `wobble` scatters the jets.
+ */
+export function fountain(b, wobble) {
+  const zigzag = (x, y, z) => {
+    if (y > .5) return CORAL;
+    const turn = Math.atan2(x, z / OVAL) / TAU + .5, tooth = Math.abs((turn * 16) % 1 * 2 - 1);
+    return y > .18 + tooth * .26 ? TEAL : CREAM;
+  };
+  b.add(spin([[1.98, .02], [2.3, .1], [2.34, .36], [2.24, .58], [2.04, .6], [1.96, .42]], {detail: 128, oval: OVAL}), {color: zigzag, ...KNIT, uv: .45, hair: 40});
+  for (let i = 0; i < 18; i++) pompom(b, round(i / 18, 2.15, .63), .16, [GOLD, CREAM][i % 2]);
+  b.add(surface(40, 6, (a, v, out) => out.set(...round(a, 2 * v, .42)), (a, v) => [a * 6, v * 3], {flip: true}), {color: WATER, kind: 'water'});
+  const band = (x, y) => y > .72 && y < 1.02 ? TEAL : CREAM;
+  b.add(spin([[.55, .3], [.34, .5], [.26, .9], [.28, 1.35]], {detail: 20, smooth: 8}), {color: band, ...KNIT, uv: .5});
+  b.add(spin([[.26, 1.33], [.95, 1.6], [1.07, 1.76], [.96, 1.8], [.7, 1.72]], {detail: 32}), {color: (x, y) => y > 1.7 ? CREAM : CORAL, ...KNIT, uv: .5});
+  b.add(yarn(Array.from({length: 16}, (_, i) => round(i / 16, 1.03, 1.8, 1)), .07, {closed: true, ply: 2, around: 7, step: .14}), {color: GOLD, kind: 'yarn'});
+  b.add(ball(.93, .06, .93, 20), {color: WATER, at: [0, 1.74, 0], kind: 'water'});
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * TAU + wobble(), x = Math.sin(a), z = Math.cos(a) * .72, out = wobble() * 1.1;
+    b.add(yarn([[x * .98, 1.8, z * 1.3], [x * 1.2, 1.7, z * 1.55], [x * 1.36 + out, 1.2, z * 1.62], [x * 1.38 - out, .8, z * 1.62], [x * 1.42, .44, z * 1.6]], .024, {ply: 2, taper: -.5, around: 6, step: .08}), {color: i % 2 ? 0x97d0da : WATER, kind: 'water'});
+    b.add(ball(.14, .05, .14, 8), {color: 0xe6f6f4, kind: 'cotton', at: [x * 1.42, .46, z * 1.6], hair: 500, len: .06});
+  }
+  b.within({at: [0, 1.98, 0], size: .74}, () => frog(b));
 }

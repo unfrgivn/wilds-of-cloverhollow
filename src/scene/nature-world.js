@@ -22,7 +22,7 @@ import {CREEK, DECK} from '../wool/creek.js';
 import {HOLLOWS} from '../wool/gaps.js';
 import {glasshouse} from '../wool/glasshouse.js';
 import {reseed} from '../wool/knit.js';
-import {sewOn, sewing, standingSign} from '../wool/furnish.js';
+import {plate, sewOn, sewing, standingSign} from '../wool/furnish.js';
 import {busSign} from '../wool/specials.js';
 import {fencePost, fenceRun, footing, fruitBasket, picnic, planter, treeHouse} from '../wool/park.js';
 
@@ -1504,7 +1504,11 @@ function passWorld(scene, area) {
     } else if (id.includes('lift-tower')) {
       liftTower(scene, fp, seed + hash(e.pid) % 4);
     } else if (id === 'bus-sign') {
-      sewOn(scene, [x, 0, z], b => busSign(b, 0, 0, {words: 'Bus Stop'}), {cast: true});
+      // The only stop that spells its name out, as it always has.
+      sewOn(scene, [x, 0, z], b => {
+        const under = busSign(b, 0, 0);
+        b.within({at: [0, under - .24, .14]}, () => plate(b, 'Bus Stop', {w: 1.18, h: .34, trim: '#d8463c', cloth: '#fff1cf', ink: '#33222a'}));
+      }, {cast: true});
       soft(scene, 0xd9c9b0, x, .08, z, 1.2, .16, .5, .06, 0, false);
     } else if (id === 'trail-sign' || id === 'signpost') {
       postedSign(scene, id === 'trail-sign' ? 'Pinecone Pass' : 'Cliffside Trail', x, 1.32, z, 0, {w: 2.15, h: .6, bg: '#6c8e9c', ink: '#30464f'});

@@ -316,7 +316,9 @@ loft's stair door, which stands in its own short wall. Each scene tags an exit
 `exit:<trigger>`, and `node tools/play-check.mjs <url> areas` fails on an untagged one. The
 `bus-stop` NPC entry is drawn as a bench and stop sign, never as a person.
 The bus stop on the plaza, the bay and Pinecone Pass wears the same sign: a round
-knitted bus on a barber-striped pole (`src/wool/specials.js`).
+knitted bus on a barber-striped pole (`src/wool/specials.js`). The plaza fountain is
+knitted there too: a Fair Isle basin with pompoms round its lip, a banded stem and the
+Fountain Frog in gold on top, pouring blue yarn.
 
 **Scenery never folds, fades or cuts away near Fae.** When an area opens,
 `src/wool/sight.js` maps where its scenery stands, and the camera steps aside,

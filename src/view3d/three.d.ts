@@ -50,6 +50,7 @@ declare module "three" {
   export class Fog { constructor(color: Shade, near: number, far: number); }
   export class Scene extends Object3D { background: Color | null; fog: Fog | null; }
   export class BufferGeometry { userData: Record<string, unknown>; dispose(): void;
+    drawRange: { start: number; count: number };
     setFromPoints(points: Vector3[]): this;
     translate(x: number, y: number, z: number): this; rotateX(angle: number): this;
     scale(x: number, y: number, z: number): this; }

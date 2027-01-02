@@ -126,7 +126,7 @@ const hump = (since, long) => since >= 0 && since < long ? Math.sin(Math.PI * si
 // One lane past the front doors, and a short step up to the cottage set back.
 const LANES = [[[-2.9, -3.27], [-2.5, -2.75], [-1.9, -2.6], FORK, [-.4, -2.6], [.16, -2.9]], [[-.7, -3.96], [-.95, -3.1], FORK]];
 export function title() {
-  const set = stage('title'), {scene} = set; reseed(909);
+  const set = stage('title'), {scene} = set; reseed(909); scene.userData.wool.curly = true;
   // 1 on the crest of the village's hill, falling away to nothing around it.
   const rise = (x, z) => { const u = (x - HILL.x) / HILL.wide, v = (z - HILL.z) / HILL.deep, r = u * u + v * v; return r > 9 ? 0 : Math.exp(-r * Math.sqrt(r)); };
   const height = (x, z) => .5 * Math.sin(x * .35 + 1) * Math.sin(z * .3) * (1 - rise(x, z)) + (z < -2 ? smooth(-4, -14, z) * 1.5 : 0) - smooth(6, 11, z) * 1.6 + .06 * x * x * .12 + HILL.high * rise(x, z);

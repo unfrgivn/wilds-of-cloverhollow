@@ -11,7 +11,7 @@ export function critterKind(species) { return species === 'frog' ? 'frog' : spec
 export function createCritterModel(species, scene) {
   const kind = critterKind(species), wild = calm => 1 - unit(calm);
   if (kind === 'frog') { const f = frog(scene); f.root.scale.setScalar(1.15); return {root: f.root, kind, draw(t, calm, o = {}) { const p = o.pulse; f.draw(t, unit(calm), {x: o.x ?? 0, z: o.z ?? 1, dt: o.dt, charge: p?.phase === 'telegraph' ? p.progress : 0, pop: p?.phase === 'burst' ? o.gulp ?? 0 : 0, flinch: o.swoon ?? 0}); }}; }
-  if (kind === 'small') { const model = createSmallCritter(species, scene); model.root.traverse(o => { if (o.isMesh) o.castShadow = !o.material.transparent; }); fleece(model.root, 15000, FUR); return model; }
+  if (kind === 'small') { const model = createSmallCritter(species, scene); model.root.traverse(o => { if (o.isMesh) o.castShadow = !o.material.transparent; }); fleece(model.root, 15000, FUR); model.root.traverse(o => { o.userData.groomed = true; }); return model; }
   const model = kind === 'pet' ? pet(scene, species) : doll(scene, species);
   return {root: model.root, kind, draw(t, calm, {x = 0, z = 1, dt = 1 / 60, specialPose = 0, gulp = 0, hood = HOOD_UP} = {}) { model.draw(0, 0, t, dt, {faceYaw: Math.atan2(x, z), wild: wild(calm), sit: kind === 'pet' && unit(calm) > .99, sing: gulp * .8, specialPose: specialPose * .4, hood, happy: unit(calm) > .99 && Math.sin(t * .8) > .6}); }};
 }

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { Group, Mesh } from "three";
+import { Group, Mesh, PerspectiveCamera, Scene, type Object3D } from "three";
 import { beforeAll, describe, expect, it } from "vitest";
+import { Batch, ball, thin } from "../../../src/wool/knit.js";
 import { createCritterModel, critterKind } from "../../../src/wool/players.js";
 
 const HUMAN_SPECIES = [
@@ -86,5 +87,34 @@ describe("critter models", () => {
       else if (HUMAN_SPECIES.includes(kind)) expect(model.kind).toBe("person");
       else expect(model.kind).toBe("small");
     }
+  });
+
+  it("keeps the curl in every character's fibres, however far off, but not in scenery's", () => {
+    const corners = (root: Object3D): Set<number> => {
+      const found = new Set<number>();
+      root.traverse((part) => {
+        if (part instanceof Mesh && part.name === "fibres") {
+          found.add(part.geometry.drawRange.count);
+        }
+      });
+      return found;
+    };
+    const scene = new Scene();
+    const bush = new Batch().add(ball(0.5), { hair: 400 }).mesh(scene);
+    const cast = ["frog", "raccoon", "principal", "bunny"].map((species) =>
+      createCritterModel(species, scene).root);
+    const camera = new PerspectiveCamera(38, 1, 0.1, 100);
+    const from = (metres: number, plainPast?: number): number => {
+      camera.position.set(0, 0, metres);
+      scene.updateMatrixWorld(true);
+      return thin(scene, camera, 1, plainPast);
+    };
+    expect(from(20, 14)).toBeGreaterThan(0);
+    expect(corners(bush)).toEqual(new Set([6]));
+    for (const root of cast) expect(corners(root)).toEqual(new Set([18]));
+    from(8, 14);
+    expect(corners(bush)).toEqual(new Set([18]));
+    from(20);
+    expect(corners(bush)).toEqual(new Set([18]));
   });
 });

@@ -14,7 +14,7 @@ function spring(stiff, damp) {
 }
 function part(parent, at, make) {
   const pivot = new T.Group(); pivot.position.set(...at); parent.add(pivot);
-  const b = new Batch(); make(b); b.mesh(pivot); return pivot;
+  const b = new Batch(); make(b); for (const mesh of b.mesh(pivot).children) mesh.userData.groomed = true; return pivot;
 }
 const dot = (b, at, r, color, o = {}) => b.add(ball(r, r, r * .5, 10), {at, color, ...o});
 function star(b, o, r = .07, color = 0xf4b81e) {

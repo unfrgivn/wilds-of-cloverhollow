@@ -21590,3 +21590,17 @@ Follow-up pass, after review of the sheets:
 - Not done: nobody has listened to them yet. Nothing was tried on a phone.
 - Evidence: `audio-soundtrack.test.ts`, `input-audio.spec.ts`, `art/recipes/footsteps.json`,
   `art/review/footsteps-before-after.mp3`.
+
+## Milestone 718: Plainer Wool Far Away **Status:** ✅ Completed (2027-01-02)
+- Milestone 715 left simpler distant fibres for the owner, who said yes on 2027-01-02. On a desktop,
+  scenery's fibres more than 14 metres off are now one straight piece instead of three.
+- Measured with GPU timers on an M2, frames taken in turn: Canopy Bridges 9% less, other open areas
+  2 to 3%, the bay and indoors nothing. Past 10 metres saved a little more but flattened bushes in
+  the middle distance.
+- A phone keeps its curls: nothing tried there beat the noise, so it is no cooler for this.
+- Characters and critters keep every curl at any distance, and so does the title.
+- Also tried and dropped: a strand with one bend (slower, up to 22% on a phone), and skipping hidden
+  fibres sooner in the shader (no difference).
+- To undo it, set `plainPast` to `Infinity` in `FULL` (`budget.ts`).
+- Evidence: `critter-models.test.ts`, `art/review/far-fibres.jpg` (the spots that changed most,
+  enlarged, before on the left).

@@ -7,7 +7,8 @@ import {STEPS, due, enter, feel, observe, startPace} from './pace';
 
 // Everything a finished scene needs to be photographed as wool: its sky, its
 // light, who is standing on the grass, and where the ripples start.
-//   scene.userData.wool = {indoor, dark, window, lamps, lampTint, feet, focus, at}
+//   scene.userData.wool = {indoor, dark, window, lamps, lampTint, feet, focus, at, curly}
+// `curly` keeps every fibre's curl however far off it is.
 const ROOM = {...INSIDE.dusk, sun: [1.75, 1.06, .62], sunDir: [-.42, .74, .52], sky: [.25, .235, .3], low: [.25, .16, .14], card: [.36, .27, .22]};
 const CAVE = {...DUSK, sun: [.78, .7, 1.15], sunDir: [-.3, .85, -.2], sky: [.3, .3, .52], low: [.17, .14, .27], card: [.3, .26, .38], haze: [.045, .04, .11], glow: [.04, .03, .08], depth: [14, .03], clouds: 0, exposure: .95};
 const P = new T.Vector3(), C = new T.Color();
@@ -76,7 +77,7 @@ export function createWoolPipeline(renderer, {steady = false, budget = FULL} = {
       if (wool.window) { const w = wool.window; U.uWindow.value.set(w.x, w.y, w.w, w.h); U.uWindowZ.value = w.z; } else U.uWindow.value.z = wool.indoor && !wool.dark ? -1 : 0;
       for (let i = 0; i < FEET; i++) { const f = wool.feet[i]; if (f) U.uFeet.value[i].set(...f); else U.uFeet.value[i].set(0, -50, 0, .3); }
       lamps(wool); sunOn(wool); shade(wool.sun); camera.updateMatrixWorld(); U.uPixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (camera.zoom * size.y);
-      hairs = thin(scene, camera, STEPS[pace.step].wool * budget.hair); lens.film.uFade.value = 1; lens.film.uSoft.value = pace.step < 2 ? 1 : 0; lens.draw(scene, camera, wool.focus);
+      hairs = thin(scene, camera, STEPS[pace.step].wool * budget.hair, wool.curly ? Infinity : budget.plainPast); lens.film.uFade.value = 1; lens.film.uSoft.value = pace.step < 2 ? 1 : 0; lens.draw(scene, camera, wool.focus);
     },
   };
 }

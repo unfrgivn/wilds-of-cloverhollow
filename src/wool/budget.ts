@@ -16,6 +16,8 @@ export type Budget = {
   /** Share of the loose fibres drawn, and how much wider each is to cover the same ground. */
   hair: number;
   plump: number;
+  /** Metres past which scenery's fibres are drawn without their curl. A phone gains nothing by it. */
+  plainPast: number;
   /** How hard the wool's thread is filtered at a slant. */
   anisotropy: number;
   /** Built areas kept, so walking back through a door is instant. */
@@ -24,12 +26,12 @@ export type Budget = {
 
 export const FULL: Budget = {
   name: "full", scale: 1.6, samples: 4, shadow: 2048, shadowEvery: 1, soft: true, bloom: 5,
-  hair: 1, plump: 1, anisotropy: 8, areas: 4,
+  hair: 1, plump: 1, plainPast: 14, anisotropy: 8, areas: 4,
 };
 
 export const PHONE: Budget = {
   name: "phone", scale: 1.3, samples: 2, shadow: 1024, shadowEvery: 2, soft: false, bloom: 3,
-  hair: 0.55, plump: 1.3, anisotropy: 4, areas: 2,
+  hair: 0.55, plump: 1.3, plainPast: Infinity, anisotropy: 4, areas: 2,
 };
 
 /** `?budget=phone` or `?budget=full` overrides what the device suggests. */

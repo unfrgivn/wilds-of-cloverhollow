@@ -234,6 +234,8 @@ screens.
 budget from the first frame (`src/wool/budget.ts`): drawing scale 1.3 (desktop 1.6),
 2x MSAA (4x), a 1024 shadow map redrawn every second frame (2048, every frame), no
 depth softness, three glow levels (five), and 55% of the fibres, each 1.3 times as wide.
+A desktop draws scenery's fibres past 14 metres without their curl; characters, the title and
+phones keep it.
 `?budget=phone` and `?budget=full` override it. Every device draws at 60 until a second
 of frames runs late, then at an even 30 with the picture unchanged; only a device that
 cannot hold 30 loses fibres and pixels, and it tries for more rarely, doubling the wait

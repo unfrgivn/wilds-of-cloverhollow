@@ -141,11 +141,14 @@ function pose({at = [0, 0, 0], turn = [0, 0, 0], size = 1}) {
   const s = Array.isArray(size) ? size : [size, size, size];
   return new T.Matrix4().compose(new T.Vector3(...at), new T.Quaternion().setFromEuler(new T.Euler(...turn, 'YXZ')), new T.Vector3(...s));
 }
-const strand = new T.BufferGeometry();
+const strand = new T.BufferGeometry(), CURL = [0, 18], PLAIN = [18, 6];
 {
   const pos = [], idx = [], N = 3;
   for (let i = 0; i <= N; i++) pos.push(-1, i / N, 0, 1, i / N, 0);
   for (let i = 0; i < N; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  // After the curl, a plain one for far off: root to the top of the bend. The tip turns back
+  // down, so a line to that would lie under the cloth.
+  const top = pos.length / 3; pos.push(-1, .6, 0, 1, .6, 0); idx.push(0, 1, top, 1, top + 1, top);
   strand.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); strand.setIndex(idx);
 }
 
@@ -175,7 +178,7 @@ export class Fleece {
       size[o] = byte(d[r + 13] / .5); size[o + 1] = byte(d[r + 14] / .04); size[o + 2] = byte(d[r + 15] / 2); feel[o] = d[r + 17]; feel[o + 1] = byte(d[r + 18]); feel[o + 2] = byte(d[r + 19] / .5); feel[o + 3] = byte(d[r + 20] / 25);
     }
     geo.setAttribute('iP', new T.InstancedBufferAttribute(at, 3)); for (const [key, list] of [['iN', lean], ['iC', tint], ['iR', dice], ['iS', size], ['iF', feel]]) geo.setAttribute(key, new T.InstancedBufferAttribute(list, 4, true));
-    geo.instanceCount = n; geo.boundingSphere = sphere.clone(); geo.boundingSphere.radius += .3;
+    geo.setDrawRange(...CURL); geo.instanceCount = n; geo.boundingSphere = sphere.clone(); geo.boundingSphere.radius += .3;
     const mesh = new T.Mesh(geo, fuzz(trueLength)); mesh.userData.hairs = n; mesh.name = 'fibres'; group.add(mesh); return mesh;
   }
 }
@@ -250,14 +253,16 @@ export class Batch {
   }
 }
 
-// Fibres thin out with distance; they were shuffled, so any count looks even.
+// Fibres thin out with distance; they were shuffled, so any count looks even. Scenery further
+// off than `plainPast` loses its curl as well; `groomed` characters never do.
 const _far = new T.Vector3();
-export function thin(scene, camera, share) {
+export function thin(scene, camera, share, plainPast = Infinity) {
   let drawn = 0;
   scene.traverseVisible(mesh => {
     const all = mesh.userData.hairs; if (!all) return;
     const s = mesh.geometry.boundingSphere, far = Math.max(0, _far.copy(s.center).applyMatrix4(mesh.matrixWorld).distanceTo(camera.position) - s.radius);
     mesh.geometry.instanceCount = Math.floor(all * share * Math.max(.06, Math.min(1, 1.25 - far / 26)));
+    mesh.geometry.setDrawRange(...(far > plainPast && !mesh.userData.groomed ? PLAIN : CURL));
     drawn += mesh.geometry.instanceCount;
   });
   return drawn;

@@ -118,6 +118,11 @@ what is hidden is not shaded. Keep `discard` out of the felt shader for the same
 `Batch` with a `weave`, such as the title's lettering, gets the version that has it. A refresh
 that will not be drawn skips the whole scene update (`due` in `surface.ts`).
 
+On a desktop, scenery's fibres past `plainPast` metres (`budget.ts`) are drawn without their curl.
+Characters (`groomed`) and the title (`curly`) always keep it, and so does a phone, which gains
+nothing by losing it. To compare two ways of drawing, time them in turn on one frozen frame with
+`EXT_disjoint_timer_query_webgl2`: the clock on the wall drifts more than the difference.
+
 For a readout on a real phone, hold three fingers on the screen for a second (this works
 in the installed game), add `?readout`, or use the QA menu's Settings. It shows frames a
 second, the worst frame, the budget, the drawing scale and script time per refresh.

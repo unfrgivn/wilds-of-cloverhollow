@@ -27,6 +27,7 @@ are in git at `3c18ab86:docs/review-queue.md`, and the art they describe is at t
 | Swinging doors, waterfall, greenhouse and the finale's balloon (Milestone 705) | `art/review/leftovers-*.jpg` |
 | Sewn signs and special objects (Milestone 708): approved from pictures on 2027-01-02, still to be seen in play | `art/review/signs-*.jpg` |
 | Felt floors and everyday things (Milestone 707) | `art/review/soft-plain-floors.jpg` and `soft-*.jpg` |
+| Plainer wool far away, desktop only (Milestone 718) | `art/review/far-fibres.jpg` |
 
 ## To listen to
 

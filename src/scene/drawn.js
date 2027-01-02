@@ -76,7 +76,7 @@ export function floorArt(pts, {floor, palette, outer = '#ead7bd'}, pattern = nul
     drawing.setTransform(1, 0, 0, 1, 0, 0); drawing.globalCompositeOperation = 'destination-in'; drawing.globalAlpha = 1; drawing.drawImage(mask.canvas, 0, 0);
     page.setTransform(1, 0, 0, 1, 0, 0); page.globalAlpha = 1; page.drawImage(drawing.canvas, 0, 0);
   });
-  const mesh = new T.Mesh(new T.PlaneGeometry(w, d, 24, 24), new T.MeshLambertMaterial({map, color: 0xe2d6de})), page = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({color: PAGE}));
+  const mesh = new T.Mesh(new T.PlaneGeometry(w, d, 24, 24), new T.MeshLambertMaterial({map, color: 0xf4e7ef})), page = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({color: PAGE}));
   mesh.rotation.x = page.rotation.x = -Math.PI / 2; mesh.position.set(x0 + w / 2, .004, z0 + d / 2); page.position.set(cx, -.05, cz); mesh.receiveShadow = true;
   mesh.material.defines = {NAPPED: ''}; mesh.userData.nap = {pts, boards: floor === 'planks'}; // felt, fuzzy where the room is (wool/fleece.js)
   const g = new T.Group(); g.add(mesh, page); return g;

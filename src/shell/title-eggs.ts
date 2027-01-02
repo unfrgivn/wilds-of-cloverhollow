@@ -17,7 +17,7 @@ export function createTitlePoke(deps: {
     deps.lightHaptic();
     if (egg.kind === "maddie") deps.playEffect("pet-cat");
     else if (egg.kind === "ladybird") deps.playEffect("tool-sparkle");
-    else if (egg.kind === "frog") deps.playEffect("sanctuary-hop");
+    else if (egg.kind === "frog" || egg.kind === "kid") deps.playEffect("sanctuary-hop");
     else deps.playCue(TUNE[egg.index % TUNE.length] ?? "chime-red");
   };
 }

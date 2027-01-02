@@ -21534,3 +21534,11 @@ Follow-up pass, after review of the sheets:
 - Assumptions: three turns, and the card comes up just under two seconds after the last heart, as
   before. Nothing was tried on a phone.
 - Evidence: `faint.test.ts`, `arena.spec.ts`, `art/review/faint.jpg`, `art/review/faint-phone.jpg`.
+
+## Milestone 712: Sunset Yarn **Status:** ✅ Completed (2027-01-02)
+- The owner picked "Sunset" from seven ways to sew the name: one fluffy yarn, coral to lilac.
+- They had only ever noticed the frog, so the title now does things by itself: the hooded kid
+  peeping round the trees, a shooting star, a squirrel on the letters, an owl and a bunny.
+- Assumptions: one thing at a time, the whole round in 56 seconds, and the kid's hood stays up so
+  the finale keeps its secret. Nothing was tried on a phone.
+- Evidence: `title-life.test.ts`, `render.spec.ts`, `art/review/title-712/`.

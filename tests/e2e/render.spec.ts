@@ -205,6 +205,20 @@ test("clicks find the title's surprises, and never start the game @render @smoke
   expect(errors).toEqual([]);
 });
 
+test("somebody in a hood peeps round a tree, and is off when clicked @render", async ({ page }) => {
+  const errors = pageErrors(page);
+  await open(page);
+  const out = async () => (await found(page))?.eggs.some((egg) => egg.kind === "kid") ?? false;
+  await expect.poll(out, { timeout: 20_000, intervals: [100] }).toBe(true);
+  const kid = await eggAt(page, "kid");
+  const clicked = Date.now();
+  await page.mouse.click(kid.x, kid.y);
+  await expect.poll(out, { intervals: [50] }).toBe(false);
+  expect(Date.now() - clicked).toBeLessThan(2000); // Left alone he stays for over three seconds.
+  expect(await page.evaluate(() => window.__cloverhollow?.boot.title())).toBe("fresh");
+  expect(errors).toEqual([]);
+});
+
 test("taps find them too, and a friend already met waves @render @smoke", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 874, height: 402 },
     hasTouch: true });

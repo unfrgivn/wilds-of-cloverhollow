@@ -1,7 +1,7 @@
 // Types for the slice of title.js that src/view3d uses.
 import type { Scene } from "three";
 export type Spot = { x: number; y: number; z: number };
-export type EggKind = "maddie" | "ladybird" | "frog" | "letter";
+export type EggKind = "maddie" | "ladybird" | "frog" | "letter" | "kid";
 /** Something a finger can find: a box `wide` by `tall` standing on (x, y, z). */
 export type Pokable = Spot & { kind: EggKind; index: number; wide: number; tall: number };
 export type TitleSet = {

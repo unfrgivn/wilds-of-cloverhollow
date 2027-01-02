@@ -5777,7 +5777,8 @@ trunks keep its two exits.
   (`src/wool/title.js`, framed by `src/view3d/title-frame.ts`) replaces the area
   painting: a deep blue starry sky with four-point sparkles, flowers sown to suit
   the screen, Fae and Maddie, the little village with lamps lit, "Cloverhollow"
-  sewn in yarn and "Wilds of" above it in a smooth flowing script. The `h1`
+  sewn in one fluffy yarn that turns from coral through gold, teal and blue to
+  lilac, and "Wilds of" above it in a smooth flowing script. The `h1`
   stays in the DOM, unseen, over the lettering. The name sews itself once;
   Reduced Motion shows it finished and holds the picture still. The menu is the
   game's cut-paper answer labels in the bottom-left corner and covers neither the
@@ -5793,6 +5794,13 @@ trunks keep its two exits.
   Friends in the active save's party (Sue, Jordan) wave from the field. A thread
   ties the last letter to the ball of yarn. Sounds are existing cues and follow
   the sound settings; nothing is saved or rewarded.
+- Some things happen by themselves (`src/motion/title-life.ts`, Milestone 712),
+  one at a time over 56 seconds and then again: the kid in the purple hood peeps
+  round the left tree, and later the right, and is gone just before Fae turns to
+  look (a tap sends him off at once; his hood stays up, so nothing is given
+  away); a shooting star; a squirrel running along the tops of the letters, which
+  dip under it; an owl behind the name; a bunny in the meadow. None of it
+  happens with Reduced Motion.
 - The title screen (`src/ui/title.ts`, Milestone 97 polish) is the top layer
   (`--z-title`) over a warm radial cream halo (`#fffaf070` -> `#fffaf028` ->
   `#f8edcf18`) above the area painting: the "Wilds of Cloverhollow" wordmark

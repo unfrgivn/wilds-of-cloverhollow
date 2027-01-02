@@ -1,9 +1,11 @@
 import * as T from 'three';
 import {Batch, ball, between, blend, pillow, plant, reseed, rnd, yarn} from './knit.js';
 import {clamp, doll, frog, pet} from './dolls.js';
-import {CORAL, CREAM, cottage, lawn, smooth, split, stage, tree, yarnBall} from './sets.js';
+import {CORAL, CREAM, bush, cottage, lawn, smooth, split, stage, tree, yarnBall} from './sets.js';
 import {U} from './felt.js';
 import {WILDS_OF} from './wordmark.js';
+import {fieldAnimal} from './players.js';
+import {actsAt, glance, peep} from '../motion/title-life';
 
 // The title: a field at dusk, the game's name sewing itself across the sky, Fae
 // waving and Maddie beside her. view3d/title-view.ts decides where the lens and
@@ -20,15 +22,10 @@ const PEN = {
 };
 // Words are sewn one stroke after another: `n` counts them for the weave. Each
 // letter of the name is its own piece, so that it can be flicked.
-function sew(b, ch, {x, y, size, thick, pace, n, color, z = 0, fuzz = 1}) {
-  const [wide, ...strokes] = PEN[ch];
-  for (const line of strokes) {
-    const start = n; n += pace;
-    b.add(yarn(line.map(([a, c], k) => [x + a * size, y + c * size, z + .07 * size * Math.sin(k * 1.4)]), thick, {ply: 3, twist: .8, around: 21, step: thick * .37}),
-      {color, kind: 'yarn', weave: v => start + v * pace * .32, hair: 360 * size * fuzz, len: .058 * size * fuzz, wide: .004, lift: 1.1});
-  }
-  return {n, wide: wide * size};
-}
+const DUSK = [0xf26a5a, 0xf8a24a, 0xf7cf63, 0x7fc9b0, 0x6fb1e0, 0xb592e6], THICK = .155, PACE = .5;
+// One fluffy yarn that turns from coral to lilac as it crosses the sky.
+function sunset(x) { const at = clamp((x - START) / (2 * -START), 0, .999) * (DUSK.length - 1), i = Math.floor(at); return blend(DUSK[i], DUSK[i + 1], at - i); }
+const strokesOf = (ch, x, y) => PEN[ch].slice(1).map(line => line.map(([a, c], k) => [x + a * SIZE, y + c * SIZE, .07 * SIZE * Math.sin(k * 1.4)]));
 // A group that turns about its own middle, not the world's.
 function hung(scene, x, y, make) {
   const group = new T.Group(), inner = new T.Group(), b = new Batch(); group.position.set(x, y, 0); inner.position.set(-x, -y, 0); group.add(inner); scene.add(group); make(b); b.mesh(inner); return group;
@@ -61,7 +58,10 @@ function name(scene) {
   const tag = script(scene, (spots[1].x + spots[1].wide + spots[6].x) / 2 - .05, 4.29, 3.8);
   for (const {ch, i, x: at, y, wide: across, tall} of spots) {
     const group = hung(scene, at + across / 2, y + tall / 2, b => {
-      n = sew(b, ch, {x: at, y, size: SIZE, thick: .132, pace: .5, n, color: blend(CREAM, 0xf5cf98, i % 3 * .16)}).n;
+      for (const points of strokesOf(ch, at, y)) {
+        const start = n; n += PACE;
+        b.add(yarn(points, THICK, {ply: 3, twist: .8, around: 21, step: THICK * .37}), {color: sunset, kind: 'yarn', weave: v => start + v * PACE * .32, hair: 620, len: .085, wide: .004, lift: 1.1});
+      }
     });
     letters.push({group, x: at + across / 2, y, wide: across, tall});
   }
@@ -123,9 +123,9 @@ export function title() {
   const grass = new Batch(); lawn(grass, [-18, 18, -16, 9], .4, height, onPath, {hair: 170, near: (x, z) => Math.abs(x) < 11.5 && z > -8 && z < 6.5, patch: shade}); split(scene, grass, 4);
   const word = name(scene);
   const path = new Batch(); trod.forEach(({x, z, r}, i) => path.add(ball(r, .035, r * .8, 14), {color: blend(0xc9986f, 0xe4bd8c, (i * 7 % 5) / 5), at: [x, height(x, z) + .012, z], hair: 260, len: .035, wide: .005})); path.mesh(scene, {cast: false});
-  const toy = new T.Group(); scene.add(toy); const skein = new Batch(); yarnBall(skein, 0, 0, 0, BALL, blend(CREAM, 0xf5cf98, .32), .056); skein.mesh(toy);
+  const toy = new T.Group(); scene.add(toy); const skein = new Batch(); yarnBall(skein, 0, 0, 0, BALL, DUSK.at(-1), .056); skein.mesh(toy);
   // Trees stand at the two sides of whatever screen this is, so they are placed later.
-  const trees = [['left', 3.1, [0x4f7a58, 0x6d8f5a, 0x3d6258]], ['right', 2.7, [0xe08a4a, 0xf0b050, 0xb85a3a]]].map(([side, tall, leaves]) => { const group = new T.Group(), b = new Batch(); tree(b, 0, 0, tall, leaves, 0); b.mesh(group, {cast: false}); scene.add(group); return {side, group}; });
+  const trees = [['left', 3.1, [0x4f7a58, 0x6d8f5a, 0x3d6258]], ['right', 2.7, [0xe08a4a, 0xf0b050, 0xb85a3a]]].map(([side, tall, leaves]) => { const group = new T.Group(), b = new Batch(); tree(b, 0, 0, tall, leaves, 0); bush(b, side === 'left' ? .2 : -.2, .35, .8, 0, side === 'left' ? [0x3d6a4c, 0x5d8a52] : [0x8a5a3a, 0xc07a42]); b.mesh(group, {cast: false}); scene.add(group); return {side, group}; });
   // Cloverhollow itself, with its lamps lit.
   const town = new Batch(); for (const [x, z, size, wall, roof, turn] of HOUSES) {
     const y = height(x, z) - .08;
@@ -146,13 +146,20 @@ export function title() {
   daisy(stem); stem.mesh(perch, {cast: false}); ladybird(shell); shell.mesh(bug, {cast: false});
   const toad = frog(scene); toad.root.scale.setScalar(1.05);
   const friends = new Map();
+  // Those who only pass through are made when they are first due.
+  const passers = {}, passer = (id, make) => passers[id] ??= make();
+  const squirrel = () => passer('squirrel', () => { const made = fieldAnimal('squirrel', scene, false); made.root.scale.multiplyScalar(.56); return made; });
+  const streak = new T.Group(), glint = new Batch(); for (let i = 0; i < 9; i++) glint.add(ball(.16 - i * .016, .05 - i * .004, .04, 8), {color: blend(0xfffbe8, 0xffd99a, i / 9), kind: 'glow', at: [i * .24, 0, 0]}); glint.mesh(streak, {cast: false}); streak.rotation.z = .42; streak.visible = false; scene.add(streak);
+  // Along the tops of the letters, and under the script.
+  const tops = () => { const t = word.letters, over = i => [t[i].x, t[i].y + t[i].tall + THICK * .8, i]; return [[t[0].x - 2.2, 3.4, -1], ...t.map((_, i) => over(i)), [t[11].x + 2.2, 3.2, -1]]; };
+  let kidSeen = null, kidAt = null; const dipped = new Map();
   // The last stroke of the name runs on: down beside the "w", along the grass,
   // and into the ball it was knitted from. The lens says where on screen it goes.
   const tail = new T.Group(); scene.add(tail); let tied = '';
   const tie = points => {
     const key = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(); if (key === tied) return; tied = key;
     tail.traverse(o => o.geometry?.dispose()); tail.clear();
-    const b = new Batch(), color = blend(CREAM, 0xf5cf98, .32);
+    const b = new Batch(), color = DUSK.at(-1);
     b.add(yarn([word.end, ...points.map(p => [p.x, p.y, p.z])], .068, {ply: 3, twist: .8, around: 14, step: .06}),
       {color, kind: 'yarn', weave: v => word.strokes - 1 + v * .05, hair: 260, len: .045, wide: .004});
     b.mesh(tail, {cast: false});
@@ -186,6 +193,7 @@ export function title() {
         {kind: 'maddie', index: 0, x: cat.pos.x, y: cat.pos.y, z: cat.pos.z, wide: .8 * GROWN, tall: .95 * GROWN},
         {kind: 'ladybird', index: 0, x: bug.position.x, y: bug.position.y - .1, z: bug.position.z, wide: .34, tall: .3},
       ];
+      if (kidAt) list.push({kind: 'kid', index: 0, x: kidAt.x, y: kidAt.y, z: kidAt.z, wide: .8, tall: .75});
       if (peek > .6) list.push({kind: 'frog', index: 0, x: toad.pos.x, y: toad.pos.y + .3, z: toad.pos.z, wide: .9, tall: .8});
       [...word.letters, word.tag].forEach((l, i) => list.push({kind: 'letter', index: i, x: l.x, y: l.y, z: 0, wide: l.wide, tall: l.tall}));
       return list;
@@ -196,6 +204,7 @@ export function title() {
       else if (kind === 'letter') flicked.set(index, seen);
       else if (kind === 'ladybird') { found ??= seen; flown = seen; }
       else if (kind === 'frog') ducked = seen;
+      else if (kind === 'kid') kidSeen = seen;
     },
     state: () => ({found: found !== null, peeking: peek > .6, friends: [...friends].filter(([, d]) => d.root.visible).map(([id]) => id)}),
     // `age` is seconds since the title first showed. `still` is Reduced Motion:
@@ -208,19 +217,54 @@ export function title() {
       fae.pos.set(faeAt.x, faeAt.y, faeAt.z); cat.pos.set(catAt.x, catAt.y + .42 * hop, catAt.z);
       toy.position.set(ballAt.x, ballAt.y + BALL * .8, ballAt.z); tie(tailAt);
       for (const {side, group} of trees) group.position.set(treesAt[side].x, height(treesAt[side].x, treesAt[side].z), treesAt[side].z);
-      fae.draw(0, 0, clock, dt, {faceYaw: still ? .1 : .1 + .1 * Math.sin(clock * .4), wave: !still && age > 2.4 && age < 5.4, still: true});
+      // Somebody was there. Wasn't there?
+      const acts = actsAt(age, still), act = id => acts.find(one => one.name === id), kid = act('kid-left') ?? act('kid-right');
+      const late = kid ? glance(kid.since) * (kid.name === 'kid-left' ? -1.5 : 1.35) : 0;
+      fae.draw(0, 0, clock, dt, {faceYaw: still ? .1 : .1 + .1 * Math.sin(clock * .4) + late, wave: !still && age > 2.4 && age < 5.4, still: true});
       cat.draw(0, 0, clock, dt, {faceYaw: .5, sit: true, happy: age - hopped < 1.6});
       hearts.forEach((heart, i) => {
         const since = age - hopped - i * .18; heart.visible = since > 0 && since < 1.4;
         heart.position.set(catAt.x + (i - 1) * .3 + (still ? 0 : .06 * Math.sin(since * 6)), catAt.y + 1.05 * GROWN + (still ? i % 2 * .15 : since * .45), catAt.z + .2);
         heart.scale.setScalar(still ? 1 : .6 + .6 * hump(since, 1.4));
       });
+      kidAt = null; if (passers.kid) passers.kid.root.visible = false;
+      if (kid) {
+        const {up, look: about, gasp} = peep(kid.since, kidSeen !== null && age - kidSeen < kid.since ? age - kidSeen : null), side = kid.name === 'kid-left' ? 1 : -1, at = treesAt[side > 0 ? 'left' : 'right'];
+        if (up > .01) {
+          const who = passer('kid', () => { const made = doll(scene, 'hooded-kid'); made.root.scale.multiplyScalar(1.15); return made; }); who.root.visible = true;
+          // His feet stay behind the trunk; only his lean brings his face out.
+          const x = at.x + side * (-.9 + .68 * up), z = at.z - .5, y = height(x, z) - 1.6 + 1.05 * up + .1 * gasp;
+          who.pos.set(x, y, z); who.draw(0, 0, clock, dt, {faceYaw: side * .25 + about, still: true}); who.root.rotation.z = -side * .4 * up;
+          if (up > .5) kidAt = {x, y: y + .8, z};
+        }
+      }
+      const comet = act('star'); streak.visible = comet !== undefined;
+      if (comet) { const u = comet.since / comet.long; streak.position.set(9 - 15 * u, 12.6 - 6.6 * u, -28); streak.scale.setScalar(.2 + 1.5 * hump(comet.since, comet.long)); }
+      const dash = act('squirrel'); if (passers.squirrel) passers.squirrel.root.visible = false;
+      // Fur takes the graphics card half a second to learn: show it a speck inside the ball of
+      // yarn while the loader still hides the picture.
+      if (!still && age < 0) { const {root} = squirrel(); root.visible = true; root.position.copy(toy.position); }
+      if (dash) {
+        const who = squirrel(), stops = tops(), far = Math.min(.9999, dash.since / dash.long) * (stops.length - 1), i = Math.floor(far), u = smooth(.18, .9, far - i), [ax, ay, on] = stops[i], [bx, by, next] = stops[i + 1];
+        who.root.visible = true; who.root.position.set(ax + (bx - ax) * u, ay + (by - ay) * u + .2 * Math.sin(u * Math.PI), -.06);
+        who.update(clock, true, 1, .35, dt); if (u > .97 && next >= 0 || i > 0 && u === 0 && on >= 0) { const spot = u > .97 ? next : on; if (!dipped.has(spot) || age - dipped.get(spot) > 2) dipped.set(spot, age); }
+      }
+      const glide = act('owl'); if (passers.owl) passers.owl.root.visible = false;
+      if (glide) {
+        const who = passer('owl', () => { const made = fieldAnimal('moon-owl', scene, false); made.root.scale.multiplyScalar(1.5); return made; }), u = glide.since / glide.long;
+        who.root.visible = true; who.root.position.set(-15 + 30 * u, 4.1 + .4 * Math.sin(u * 5), -9); who.root.rotation.z = .12 * Math.sin(u * 9); who.update(clock, true, 1, .7, dt, undefined, 1);
+      }
+      const hopper = act('bunny'); if (passers.bunny) passers.bunny.root.visible = false;
+      if (hopper) {
+        const who = passer('bunny', () => { const made = fieldAnimal('bunny', scene, false); made.root.scale.multiplyScalar(1.6); return made; }), u = hopper.since / hopper.long, hops = u * 9, x = 7.5 - 15 * u, z = .2 + .4 * Math.sin(u * 4);
+        who.root.visible = true; who.root.position.set(x, height(x, z) + .42 * Math.abs(Math.sin(hops * Math.PI)), z); who.update(clock, true, -1, .3, dt);
+      }
       if (!woke && flowers && (still || age > .6)) { woke = true; flowers.wake(0, 2, 40, still ? clock - 20 : clock); }
       for (const {group, size, turn} of sparkles) group.scale.setScalar(size * (still ? 1 : .7 + .4 * Math.sin(clock * 1.4 + turn) ** 2));
       // A flicked letter swings like it hangs from a pin, and settles.
       [...word.letters, word.tag].forEach(({group}, i) => {
         const since = age - (flicked.get(i) ?? -9), swing = !still && since < 1.4 ? Math.sin(since * 15) * Math.exp(-since * 3.2) : 0;
-        group.rotation.z = swing * (i === word.letters.length ? .12 : .24); group.position.y = baseY[i] + (!still && since < .45 ? .22 * hump(since, .45) : 0); group.scale.setScalar(1 + (!still && since < .5 ? .09 * hump(since, .5) : 0));
+        group.rotation.z = swing * (i === word.letters.length ? .12 : .24); group.position.y = baseY[i] - .13 * hump(age - (dipped.get(i) ?? -9), .4) + (!still && since < .45 ? .22 * hump(since, .45) : 0); group.scale.setScalar(1 + (!still && since < .5 ? .09 * hump(since, .5) : 0));
       });
       for (const f of flies) if (!still) f.group.position.set(f.x + .5 * Math.sin(clock * .4 + f.turn), f.y + .25 * Math.sin(clock * .9 + f.turn * 2), f.z), f.group.scale.setScalar(.6 + .5 * Math.sin(clock * 2.2 + f.turn * 3) ** 2);
       // Found, the ladybird takes a turn round the daisy and hovers over it.

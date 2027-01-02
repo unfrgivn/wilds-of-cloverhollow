@@ -56,7 +56,7 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   pieces into plush felt (kind `plush`: a mottled face, two-tone fibres, none underneath or
   on the side turned from the camera, and domed `cushion`s whose face centres do not move,
   so what is sewn in front of one stays in front), and `sewing()` leaves them knitted (the default, which the
-  classroom, arcade and park still use). Signs and special things sew inside
+  arcade and park still use). Signs and special things sew inside
   `batch.asWritten` and keep their stitches under either.
 - **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
   and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A

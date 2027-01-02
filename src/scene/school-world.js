@@ -996,12 +996,12 @@ function buildClassroom(scene, area, ctx) {
   reseed(229);
 
   // One stitched mesh to each end of the room, so what is out of view is not drawn.
-  const west = sewing(), east = sewing();
+  const west = sewing(FELT), east = sewing(FELT);
   const put = (x, y, z, ry, sew) => (x < -8 ? west : east).within({at: [x, y, z], turn: [0, ry, 0]}, sew);
   const onEdge = (edge, t, inset, y, sew) => { const p = edgePoint(edge, t, inset); put(p.x, y, p.z, edge.ry, sew); };
   const markEdge = (edge, t, inset, id, y) => { const p = edgePoint(edge, t, inset); mark(scene, id, p.x, y, p.z); };
 
-  sewOpenings(scene, room, {door: GOLD}, put);
+  sewOpenings(scene, room, {door: GOLD}, put, FELT);
   const doorCut = cutFor(e0, doors, 'door');
   if (doorCut) onEdge(e0, doorCut.center, .18, 3.12, b => signBoard(b, 'ROOM 2', {trim: 0xb0745a}));
 

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {Batch, ball, blend, leaf, pillow, reseed, spin, yarn} from './knit.js';
 import {FUZZ, SHORT, ringPoints} from './dolls.js';
 import {boardStand, note, noticeBoard, sewing} from './furnish.js';
+import {busStop} from './specials.js';
 
 // Small things people ask Fae to look at that no area's scenery includes. Each
 // `make` sews its thing round the origin, facing the camera, and returns how
@@ -54,15 +55,6 @@ function bench(b) {
   b.add(pillow(2, .18, .6, .08, .03), {color: 0xe98a6a, kind: 'knit', at: [0, .5, 0], ...FUZZ}); b.add(pillow(2, .46, .16, .07, .03), {color: 0xe98a6a, kind: 'knit', at: [0, .9, -.28], turn: [-.16, 0, 0], ...FUZZ});
   for (const x of [-.82, .82]) for (const z of [-.22, .22]) b.add(yarn([[x, 0, z], [x, .46, z]], .07), {color: WOOD, kind: 'yarn'}); return 1.35;
 }
-// The story calls the bus stop an NPC, for its travel knot. It stands on that
-// NPC's footprint, so the prompt and the thing it names are one.
-function busStop(b) {
-  for (const [at, size] of [[[0, .5, 0], [2.6, .2, .6]], [[0, .88, -.28], [2.6, .42, .16]]]) b.add(pillow(...size, .08, .03, .12), {color: x => Math.floor((x + 3) / .26) % 2 ? 0x5f94c8 : CREAM, kind: 'knit', at, ...FUZZ, hair: 600});
-  for (const s of [-1, 1]) b.add(yarn([[s * 1, 0, 0], [s * 1, .45, 0]], .08), {color: WOOD, kind: 'yarn'});
-  b.add(yarn([[1.9, 0, -.1], [1.9, 1.9, -.1]], .06), {color: DARK, kind: 'yarn'}); b.add(ball(.29, .29, .06, 18), {color: 0x5f94c8, at: [1.9, 2.05, -.05], ...SHORT});
-  b.add(pillow(.42, .24, .07, .05), {color: GOLD, at: [1.9, 2.07, .04]}); for (const s of [-.12, .12]) b.add(ball(.055, .055, .03), {color: 0x2b1a1c, at: [1.9 + s, 1.95, .06]});
-}
-
 const FINDS = {
   plaza: {'lullaby-plaza': {side: -1.1, make: humming}},
   park: {
@@ -150,6 +142,8 @@ export function placeFinds(scene, area, onStage, marks) {
     const held = new T.Group(), b = batch(); held.userData.moves = true; make(b); b.mesh(held); scene.add(held);
     held.position.set(from.x + by[0], from.y + by[1], from.z + by[2]); loose.push({gone, held, bobs}); marks.set(`rope:${id}`, middle(held));
   }
+  // The story calls the bus stop an NPC, for its travel knot. It stands on that
+  // NPC's footprint, so the prompt and the thing it names are one.
   const stop = area.npcs?.find(npc => npc.id === 'bus-stop');
   if (stop) {
     const [a, , c] = stop.footprint, {x, z} = onStage(area, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2), b = new Batch(), group = new T.Group(), y = scene.userData.land?.height?.(x, z) ?? 0;

@@ -8,6 +8,31 @@ import {
 // The only specs that draw: everything else runs with `?no-render`.
 test.use({ viewport: { width: 640, height: 360 } });
 
+declare global {
+  interface Window { __painted?: string[] }
+}
+
+// The gym's court, and the paper dropped on the school basement floor.
+const FLOOR_LETTERING = ["CLOVERHOLLOW GYM", "SHOW"];
+/** Keeps every word the page draws on a canvas from here on. */
+async function watchPaintedWords(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const painted: string[] = [];
+    window.__painted = painted;
+    const note = (text: string) => { if (/[A-Za-z]{2}/.test(text)) painted.push(text); };
+    const { fillText, measureText } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      note(text);
+      fillText.call(this, text, x, y, maxWidth);
+    };
+    // Lettering painted a character at a time measures the whole word first.
+    CanvasRenderingContext2D.prototype.measureText = function (text) {
+      note(text);
+      return measureText.call(this, text);
+    };
+  });
+}
+
 const AREAS = readdirSync("content/areas").map((file) => file.replace(".json", ""))
   .filter((id) => id !== "harness").sort();
 const SHARDS = 4;
@@ -273,6 +298,7 @@ for (let shard = 0; shard < SHARDS; shard += 1) {
   }) => {
     test.setTimeout(240_000);
     const errors = pageErrors(page);
+    await watchPaintedWords(page);
     await openPlay(page);
     for (const id of AREAS.filter((_, index) => index % SHARDS === shard)) {
       const spawn = firstSpawn(id);
@@ -282,6 +308,9 @@ for (let shard = 0; shard < SHARDS; shard += 1) {
       expect.soft(await tones(page), `${id} looks blank`).toBeGreaterThan(24);
       expect.soft(await page.evaluate(() => window.__play3d?.marks()?.missing), id).toEqual([]);
     }
+    // Signs are sewn; only lettering on a floor is painted.
+    const painted = await page.evaluate(() => window.__painted);
+    expect(painted?.filter((text) => !FLOOR_LETTERING.includes(text))).toEqual([]);
     expect(errors).toEqual([]);
   });
 }

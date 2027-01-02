@@ -210,6 +210,16 @@ Townsfolk, human critters, Fae and Maddie are dolls (`src/wool/cast.js`,
 pompoms, and every species keeps its own model with no fallback. Everyone named in
 an area's `npcs`, apart from the fairies, has an entry in `CAST` that matches their portrait art.
 
+**Every sign is knitted, with its words embroidered.** No word is painted on a flat
+card: place names, door names, shop boards, menus, drawer labels, the gym's
+scoreboard and the words on posters are all stitched in yarn capitals
+(`src/wool/furnish.js`), on one line or two, whichever reads bigger. A poster keeps
+its painted picture and has its words sewn on top. Words are dark on pale cloth, where
+yarn reads best: a sign lettered pale on a colour wears that colour as its border.
+Slates and green pinned boards stay dark, lettered pale and heavy. The exceptions are lettering on
+a floor (the gym court, the paper dropped in the school basement) and the Arcade's
+screens.
+
 **Phones draw less, and less often.** A touch screen with no hover is given its own
 budget from the first frame (`src/wool/budget.ts`): drawing scale 1.3 (desktop 1.6),
 2x MSAA (4x), a 1024 shadow map redrawn every second frame (2048, every frame), no
@@ -307,6 +317,15 @@ at the back wall's corner, with its name hung beside it (Fae's own kitchen needs
 loft's stair door, which stands in its own short wall. Each scene tags an exit
 `exit:<trigger>`, and `node tools/play-check.mjs <url> areas` fails on an untagged one. The
 `bus-stop` NPC entry is drawn as a bench and stop sign, never as a person.
+The bus stop on the plaza, the bay and Pinecone Pass wears the same sign: a round
+knitted bus on a barber-striped pole (`src/wool/specials.js`). The plaza fountain is
+knitted there too: a Fair Isle basin with pompoms round its lip, a banded stem and the
+Fountain Frog in gold on top, pouring blue yarn. Fae's journal on her bed is a
+knitted book with its pages showing, a clover on the cover and a band round it.
+The clubhouse's toy chest, once Mom gives it, is a Fair Isle body under a striped
+domed lid, banded in gold. The Dream Shrine in the sanctuary is a knitted
+limestone lantern: a lit window, a dusk-purple roof with a star on it and three
+dreams hung from the eave.
 
 **Scenery never folds, fades or cuts away near Fae.** When an area opens,
 `src/wool/sight.js` maps where its scenery stands, and the camera steps aside,

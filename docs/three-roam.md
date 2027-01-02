@@ -25,7 +25,9 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
 | Area builder and camera | `src/scene/stage.js`, `src/view3d/area-scene.ts`, `src/wool/sight.js` |
 | Hand-knit sets and props | `src/wool/sets.js` (bedroom, kitchen, plaza, meadow), `src/wool/knit.js` (`Batch`, `yarn`, `ball`, `surface`) |
 | Hand-knit furniture for any room | `src/wool/furnish.js` (embroidered signs, door frames, stool, potted plant, notice board, shelf, clock, lamp, window) |
+| Special things, knitted with their stitches showing | `src/wool/specials.js` |
 | Embroidered words, and the names at every way out | `src/wool/lettering.js`, `src/wool/exits.js` |
+| Signs, slates and pinned boards in the felted areas | `plate`, `slate`, `pinBoard`, `words` and `sewOn` in `src/wool/furnish.js` |
 | Meadow Park's tree house, fences, planters and picnic | `src/wool/park.js`, laid out by `parkWorld` in `src/scene/nature-world.js` |
 | The Arcade's machines and counter | `src/wool/arcade.js`, laid out by `arcadeRoom` in `src/scene/town-indoor.js` |
 | Ms. Maple's classroom | `src/wool/classroom.js`, laid out by `buildClassroom` in `src/scene/school-world.js` |
@@ -58,6 +60,14 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   do not move, so what is sewn in front of one stays in front). Signs and special things sew
   inside `batch.asWritten` and keep their stitches. The park's finds use `sewing()` too;
   finds elsewhere are a plain `Batch`, as written.
+- **Never paint words on a flat card.** A canvas with `fillText` in the world is a bug:
+  sew a `plate` (or a `slate`, or `words` on a picture) with `sewOn`. `render.spec.ts`
+  fails on a word painted while an area loads, except lettering on a floor. `plate` turns
+  pale-on-colour signs round (cream cloth, coloured border, dark ink of the same hue), so
+  pass it the sign's own colours; dark boards letter in `BOLD`. Letters are
+  capitals from `src/wool/lettering.js`; add a glyph there if one is missing. A sign's
+  face sits where a flat card would, so what stands in front of it is not swallowed,
+  and signs carry no fibres: an area may have a dozen.
 - **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
   and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A
   rug says which spots it hides (`userData.hides`), and nothing is sown there. A `plain`

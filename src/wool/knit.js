@@ -69,8 +69,8 @@ export function spin(profile, {detail = 24, oval = 1, smooth = 4, lobes = 0, dep
 }
 
 // A stuffed cushion of a box: round corners and swollen faces.
-export function pillow(w, h, d, round = .12, puff = 0, fine = .6) {
-  const half = [w / 2, h / 2, d / 2], r = Math.min(round, ...half), C = 3;
+export function pillow(w, h, d, round = .12, puff = 0, fine = .6, C = 3) {
+  const half = [w / 2, h / 2, d / 2], r = Math.min(round, ...half);
   const mids = [w, h, d].map(s => Math.max(1, Math.min(24, Math.round((s - 2 * r) / fine))));
   const spots = half.map((s, k) => {
     const list = [];

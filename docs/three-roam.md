@@ -60,8 +60,8 @@ their own. `?foe=<critter>` starts a dev build on any fight. Add `?touch=1` for 
   finds elsewhere are a plain `Batch`, as written.
 - **No floor is knitted.** `floorArt` in `src/scene/drawn.js` marks its floor `userData.nap`,
   and `finishWool` sows it in the floor's own colours (`FLOOR` in `src/wool/fleece.js`). A
-  rug says which spots it hides (`userData.hides`), and nothing is sown there. Planks are
-  boards of felt, never grained wood, and their fibres are a shade off the board. A felt
+  rug says which spots it hides (`userData.hides`), and nothing is sown there. A `plain`
+  floor is one piece of felt; don't rule boards on it, they read as wood. A felt
   floor's colour is lifted so that it shows as light as the knitted one did: a darker
   floor swallows a fight's red warning ring where it falls off the mat.
 - **Walls and rugs are knitted.** `knitted(stitches, {...})` in `src/scene/drawn.js` makes

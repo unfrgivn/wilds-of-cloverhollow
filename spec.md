@@ -163,9 +163,9 @@ arena; the core's own battle panel stays hidden. Each critter's authored
 `burst.check.kind` picks its ring pattern (`VOLLEYS` in `combat.js`), its `calmMax`
 and Fae's Soothe power set the length, and Fae's level sets her hearts. Hearts are
 her life in the save: a fight starts with what she has left (at least one), and a win keeps what
-is left of them. A new level adds
-its own heart and no more (`keepHearts` in `StepOptions`, which recordings leave off). Snacks,
-recovering at camp and resting heal her between fights; losing takes her
+is left of them. The one thing
+after a battle that heals is a new level, which restores whoever gained it. Snacks, recovering at
+camp and resting heal the party between fights; losing takes her
 somewhere safe with full life. A ring that catches Fae costs one heart and some calm, a landed
 Star Chorus gives one back, and bosses (critters with a `windUp`) get a second wind
 at half calm. A win enters the core's `soothed` phase and an empty heart row its

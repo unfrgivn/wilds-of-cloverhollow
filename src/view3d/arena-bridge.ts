@@ -152,8 +152,7 @@ export function createArenaBridge(
     }, fight.sight(), held, y === 0);
   };
 
-  const step: typeof coreStep = (world, state, input, asked) => {
-    const options: StepOptions = { ...asked, keepHearts: true };
+  const step: typeof coreStep = (world, state, input, options) => {
     const battle = state.battle;
     if (battle === null) {
       playing = null; stagedFor = null; hand = null; turns = null;

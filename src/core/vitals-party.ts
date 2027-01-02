@@ -180,21 +180,6 @@ export function withPartyVitals(
   return next;
 }
 
-/**
- * A new level brings fresh energy and magic, but only the hearts it adds: lost ones stay lost
- * until somebody rests or eats.
- */
-export function levelUpVitals(
-  world: Pick<World, "levels" | "party">, state: State, memberId: string, from: number, to: number,
-): State {
-  const before = vitalCapsForMember(world.levels, memberId, from);
-  const after = vitalCapsForMember(world.levels, memberId, to);
-  const { life } = currentMemberVitals(world, state, memberId);
-  return withMemberVitals(world, state, memberId, {
-    life: life + after.lifeMax - before.lifeMax, energy: after.energyMax, magic: after.magicMax,
-  });
-}
-
 export function partyVitalsSnapshot(
   world: Pick<World, "levels" | "party">,
   state: Pick<State, "xp" | "life" | "energy" | "magic" | "party">,

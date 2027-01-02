@@ -13,9 +13,7 @@ import { findLullabyFluteSpot } from "./heart-to-hearts"; import type { CozyWeat
   syncParty, visibleFollowerSlot } from "./party"; import { battleFoe, inkFacts, presentCritters,
   rollWild, sendHome, stepWild, touchingCritter } from "./roam";
 import { targetInteractable } from "./roam-reach";
-import {
-  levelUpVitals, partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals,
-} from "./vitals";
+import { partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals } from "./vitals";
 import { CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
   tryToolFirstStrike, totalTreatCount, type TextSpeed } from "./battle";
@@ -57,9 +55,7 @@ function respawnInside(world: World, state: State, area: Area, input: ActionFram
     motion: { ...state.motion, moving: false },
     party: spawnParty(world, state.ink, area, spawn, state.party.map((m) => m.id), state.party) };
 }
-export type StepOptions = {
-  /** A new level adds its heart without filling the rest. Recordings heal as they always did. */
-  keepHearts?: boolean; gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
+export type StepOptions = { gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
   weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean; settleChoices?: boolean };
 function stepTick(world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
@@ -278,7 +274,5 @@ export function step(world: World, state: State, input: ActionFrame,
     levelUps = levelUpEvents(world, state, afterGarden);
   let post = afterGarden;
   for (const ev of levelUps)
-    if (ev.type === "level-up") post = options?.keepHearts === true
-      ? levelUpVitals(world, post, ev.member, ev.from, ev.to)
-      : restoreMemberFullVitals(post, ev.member);
+    if (ev.type === "level-up") post = restoreMemberFullVitals(post, ev.member);
   return { state: post, events: [...result.events, ...levelUps] }; }

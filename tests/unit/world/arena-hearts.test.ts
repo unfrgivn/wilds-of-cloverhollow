@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentMemberVitals, levelUpVitals, maxMemberVitals } from "../../../src/core";
-import { vitalCapsForMember } from "../../../src/core/levels";
+import { currentMemberVitals, maxMemberVitals } from "../../../src/core";
 import { persistBattleVitalsToState } from "../../../src/core/battle-vitals";
 import { startBattle } from "../../../src/core/battle-start";
 import { createCombat } from "../../../src/scene/combat.js";
@@ -33,16 +32,6 @@ describe("hearts from one fight to the next", () => {
 
   it("never starts a fight already lost", () => {
     expect(walkIn(0).hearts).toBe(1);
-  });
-
-  it("gains only the hearts a new level adds", () => {
-    const state = { ...meet(2).state, xp: world.levels.thresholds[98] ?? 0 };
-    const most = (level: number): number => vitalCapsForMember(world.levels, "fae", level).lifeMax;
-    const after = levelUpVitals(world, state, "fae", 3, 99);
-    expect(most(99)).toBeGreaterThan(most(3));
-    expect(currentMemberVitals(world, after, "fae").life).toBe(2 + most(99) - most(3));
-    const same = levelUpVitals(world, meet(2).state, "fae", 3, 3);
-    expect(currentMemberVitals(world, same, "fae").life).toBe(2);
   });
 
   it("keeps what is left after a win, neither healed nor hurt", () => {

@@ -25,7 +25,7 @@ const read = () => page.evaluate(() => {
     transition: s.transition !== null, battle: s.battle && {id: s.battle.critterId, phase: s.battle.phase},
     arcade: s.arcade?.game ?? null, cutscene: s.cutscene?.id ?? null, journal: s.journalOpen,
     critters: s.critters, stickers: s.stickers, party: s.party.map(m => m.id), finale: s.finale,
-    puzzles: s.puzzles ?? {}, puzzleArea: s.puzzleArea ?? null, lantern: s.lantern, xp: s.xp, coins: s.coins,
+    life: s.life ?? null, puzzles: s.puzzles ?? {}, puzzleArea: s.puzzleArea ?? null, lantern: s.lantern, xp: s.xp, coins: s.coins,
     card: document.documentElement.dataset.discovery === 'open', drawn: window.__play3d.area(), camera: window.__play3d.camera(),
   };
 });
@@ -252,8 +252,17 @@ async function visitThing(id, picks, heard = []) {
   await press('Space'); await until(() => window.__cloverhollow.getState().dialogue !== null || window.__cloverhollow.getState().cutscene, null, 4000);
   heard.push((await page.evaluate(() => window.__cloverhollow.getState().dialogue?.text)) ?? ''); await clear(picks);
 }
+const RESTS = [...readFileSync('src/core/rest-spots-catalog.ts', 'utf8').matchAll(/area: "([^"]+)", x: (\d+), y: (\d+)/g)].map(([, area, x, y]) => ({area, x: Number(x), y: Number(y)}));
+// Hearts carry from fight to fight, so a hurt Fae sits down first, as a player would.
+async function restIfHurt() {
+  const s = await read(), spot = RESTS.find(rest => rest.area === s.area); if (s.life === null || s.life > 3 || !spot) return;
+  await go(spot.x, spot.y, at => Math.hypot(at.x - spot.x, at.y - spot.y) < 45); await press('Space'); await page.waitForTimeout(500);
+  rests.push(`${s.area} ${s.life} to ${(await read()).life ?? 'full'}`);
+}
+const rests = [];
 async function calm(id) {
   await clear(); if ((await read()).critters[id] === 'calm') return;
+  await restIfHurt();
   const spot = await ask('spot', id); assert.ok(spot, `${id} is present in ${(await read()).area}`);
   await go(spot.x, spot.y, s => s.critters[id] === 'calm'); await clear();
 }
@@ -426,7 +435,7 @@ const checks = {
       }
     } catch (error) { throw new Error(`step ${done + 1} "${steps[done][0]}": ${error.message.split('\n')[0]}`); }
     finally {
-      console.log('  minutes', ((Date.now() - started) / 60000).toFixed(1), 'level xp', (await read()).xp, 'discovery cards', cards);
+      console.log('  rests', JSON.stringify(rests)); console.log('  minutes', ((Date.now() - started) / 60000).toFixed(1), 'level xp', (await read()).xp, 'discovery cards', cards);
       console.log('  Fae hidden while walking', JSON.stringify([...sight].map(([area, t]) => `${area} ${t.samples}: partly ${Math.round(100 * t.partly / t.samples)}% mostly ${Math.round(100 * t.mostly / t.samples)}%`)));
       console.log('  prompts seen', JSON.stringify(await page.evaluate(() => [...window.__prompts])));
       console.log('  sounds', JSON.stringify(await page.evaluate(() => { const log = window.__cloverhollow.sound.effects(); return Array.isArray(log) ? log.slice(-12) : log; }).catch(e => e.message)));

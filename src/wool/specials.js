@@ -90,18 +90,18 @@ export function fountain(b, wobble) {
   b.within({at: [0, 1.98, 0], size: .74}, () => frog(b));
 }
 
-/** Fae's journal, lying shut: knitted covers round its pages, a clover sewn on the front and a ribbon left in it. */
+/** Fae's journal, lying shut: knitted covers round its pages, a clover sewn on the front and a band round it. */
 export function journal(b) {
-  const cover = {color: TEAL, ...KNIT, uv: 1, hair: 220, len: .03};
+  const cover = {color: 0x236f74, ...KNIT, uv: 1, hair: 0};
   for (const y of [.022, .148]) b.add(pillow(.6, .044, .48, .02, .004, .12), {...cover, at: [0, y, 0]});
-  b.add(pillow(.56, .09, .45, .02, 0, .3, 2), {color: CREAM, at: [.012, .085, 0]});
-  for (const y of [.06, .085, .11]) b.add(yarn([[-.26, y, .228], [.29, y, .228]], .004, {ply: 0, around: 4, step: .1}), {color: 0xd8c39a, kind: 'yarn'});
-  b.add(pillow(.08, .17, .49, .04, 0, .2), {color: CORAL, ...KNIT, uv: 1, at: [-.29, .085, 0]});
-  for (const [x, z] of [[0, -.065], [.065, 0], [0, .065], [-.065, 0]]) b.add(ball(.058, .024, .058, 10), {color: GOLD, at: [x - .02, .176, z], ...KNIT, uv: 1.4, hair: 500, len: .025});
+  b.add(pillow(.56, .09, .45, .02, 0, .3, 2), {color: CREAM, at: [.012, .085, 0], ...KNIT, uv: 2, hair: 0});
+  // the pages' edges, knitted in rows round the three open sides
+  for (const [i, y] of [.061, .086, .111].entries()) b.add(yarn([[-.25, y, .228], [.296, y, .228], [.296, y, -.228], [-.25, y, -.228]], .0135, {ply: 2, around: 6, step: .022, tension: .05}), {color: i % 2 ? 0xe2c88f : CREAM, kind: 'yarn'});
+  b.add(pillow(.08, .17, .49, .04, 0, .2), {color: CORAL, ...KNIT, uv: 1, hair: 0, at: [-.29, .085, 0]});
+  for (const [x, z] of [[0, -.065], [.065, 0], [0, .065], [-.065, 0]]) b.add(ball(.058, .024, .058, 10), {color: GOLD, at: [x - .02, .176, z], ...KNIT, uv: 1.4, hair: 0});
   b.add(yarn([[-.02, .18, .06], [.02, .182, .12], [.07, .18, .15]], .012, {ply: 0, around: 5, step: .03}), {color: 0x86b552, kind: 'yarn'});
-  b.add(yarn([[.19, .178, -.245], [.19, .182, 0], [.19, .178, .245], [.19, .02, .252]], .018, {ply: 0, around: 5, step: .05, tension: .2}), {color: RED, kind: 'yarn'});
-  b.add(yarn([[.02, .09, .22], [.04, .06, .31], [.1, .02, .36], [.2, .015, .41]], .022, {ply: 2, around: 6, step: .04}), {color: RED, kind: 'yarn'});
-  pompom(b, [.23, .035, .425], .045, GOLD);
+  // an elastic band right round it
+  b.add(yarn([[.19, .17, -.236], [.19, .17, .236], [.19, .008, .236], [.19, .008, -.236]], .014, {closed: true, ply: 0, around: 5, step: .03, tension: .03}), {color: RED, kind: 'yarn'});
 }
 
 const DARK = 0x6f4a33;
@@ -109,27 +109,27 @@ const DARK = 0x6f4a33;
 export function toyChest(b, w, d) {
   const tooth = x => Math.abs(((x + 20) / .56) % 1 * 2 - 1);
   const isle = (x, y) => Math.abs(y) > .21 ? TEAL : y > (tooth(x) - .5) * .34 ? CREAM : RED;
-  b.add(pillow(w * .98, .14, d * .98, .05, 0, .6), {color: DARK, at: [0, .07, 0], ...KNIT});
-  b.add(pillow(w, .7, d, .09, .012, .07), {color: isle, at: [0, .49, 0], ...KNIT, uv: .7});
-  const lid = {color: stripes(CORAL, RED, .36), ...KNIT, uv: .7};
-  b.add(pillow(w + .06, .4, d + .06, .19, .025, .09), {...lid, at: [0, 1.02, 0]});
-  b.add(yarn([[-w / 2, .84, d / 2 + .02], [w / 2, .84, d / 2 + .02]], .035, {ply: 2, around: 7, step: .09}), {color: CREAM, kind: 'yarn'});
+  b.add(pillow(w * .98, .14, d * .98, .03, 0, .6), {color: DARK, at: [0, .07, 0], ...KNIT});
+  b.add(pillow(w, .7, d, .022, 0, .07), {color: isle, at: [0, .49, 0], ...KNIT, uv: .7, hair: 40});
+  // a dark gap, and a flat lid that stands proud of the box all round
+  b.add(pillow(w - .02, .07, d - .02, .02, 0, .5, 2), {color: 0x2c1c16, at: [0, .865, 0], ...KNIT, hair: 0});
+  b.add(pillow(w + .14, .2, d + .14, .018, 0, .14), {color: RED, at: [0, .99, 0], ...KNIT, uv: .7, hair: 20});
+  // the seam on the lid's lower edge, where it is seen from above, and a piped lip round its flat top
+  const round = (y, thick, color) => {
+    const x = w / 2 + .062, z = d / 2 + .065;
+    b.add(yarn([[-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z]], thick, {closed: true, ply: 0, around: 7, step: .12, tension: .04}), {color, kind: 'yarn'});
+  };
+  round(.9, .027, 0x3a241c);
+  round(1.085, .02, CREAM);
   for (const x of [-w * .3, w * .3]) { // two bands and a lock between them: a crossed middle one reads as ribbon
-    b.add(pillow(.13, .68, .05, .02, 0, .3, 2), {color: GOLD, at: [x, .49, d / 2 + .015], ...KNIT, uv: 1});
-    b.add(pillow(.14, .44, d + .11, .2, .025, .2), {color: GOLD, at: [x, 1.025, 0], ...KNIT, uv: 1});
+    b.add(pillow(.13, .68, .05, .02, 0, .3, 2), {color: GOLD, at: [x, .49, d / 2 + .015], ...KNIT, uv: 1, hair: 0});
+    b.add(pillow(.14, .23, d + .18, .05, .008, .3, 2), {color: GOLD, at: [x, .995, 0], ...KNIT, uv: 1, hair: 0});
   }
-  b.add(pillow(.3, .34, .09, .08, .01, .3), {color: GOLD, at: [0, .93, d / 2 + .06], ...KNIT, uv: 1.2});
-  b.add(ball(.045, .045, .02, 10), {color: INK, at: [0, .96, d / 2 + .11]});
-  b.add(pillow(.035, .09, .02, .01, 0, .3, 2), {color: INK, at: [0, .9, d / 2 + .11]});
-  for (const s of [-1, 1]) {
-    const x = s * (w / 2 + .04);
-    b.add(yarn(Array.from({length: 12}, (_, i) => [x, .5 + Math.sin(i / 12 * TAU) * .13, Math.cos(i / 12 * TAU) * .13]), .035, {closed: true, ply: 2, around: 7, step: .08}), {color: GOLD, kind: 'yarn'});
-    // gold caps on the front corners, as a chest wears and a parcel never does
-    for (const y of [.22, .76]) b.add(pillow(.2, .17, .2, .07, .01, .3, 2), {color: GOLD, at: [s * (w / 2 - .05), y, d / 2 - .05], ...KNIT, uv: 1});
-  }
-  // a little quilt folded over one end of the lid
-  const checks = (x, y, z) => (Math.floor((x + 9) / .15) + Math.floor((z + 9) / .15)) % 2 ? 0x8fbf7a : CREAM;
-  b.add(pillow(.56, .12, d * .74, .06, .035, .07), {color: checks, at: [-w * .11, 1.25, .02], turn: [0, .16, 0], ...KNIT, uv: 1, hair: 260});
+  b.add(pillow(.3, .34, .08, .05, .008, .3), {color: GOLD, at: [0, .86, d / 2 + .09], ...KNIT, uv: 1.2, hair: 0});
+  b.add(ball(.045, .045, .02, 10), {color: INK, at: [0, .89, d / 2 + .135]});
+  b.add(pillow(.035, .09, .02, .01, 0, .3, 2), {color: INK, at: [0, .83, d / 2 + .135]});
+  // gold caps on the front corners, as a chest wears and a parcel never does
+  for (const s of [-1, 1]) for (const y of [.22, .76]) b.add(pillow(.2, .17, .2, .04, .004, .3, 2), {color: GOLD, at: [s * (w / 2 - .06), y, d / 2 - .06], ...KNIT, uv: 1, hair: 0});
 }
 
 const STONE = 0xd9cbb4, DUSK = 0x7a5aa8, LILAC = 0xb59cd8, LEAF = 0x6f9a4e;
@@ -150,12 +150,17 @@ export function dreamShrine(b) {
     const ribs = (x, y, z) => Math.floor((Math.atan2(x, z) / TAU + 1) * 12) % 2 ? DUSK : LILAC;
     b.add(spin([[.7, 1.6], [.54, 1.56], [.32, 1.66], [.14, 1.82], [.02, 1.92]], {detail: 48, oval: .86}), {color: ribs, ...KNIT, uv: .8});
     b.add(yarn(Array.from({length: 20}, (_, i) => round(i / 20, .7, 1.6, .86)), .05, {closed: true, ply: 2, around: 7, step: .1}), {color: GOLD, kind: 'yarn'});
-    star(b, {at: [0, 2.1, 0], turn: [Math.PI / 2, 0, 0]}, .19, GOLD);
-    b.add(yarn(Array.from({length: 10}, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? .1 : .23; return [Math.sin(a) * r, 2.1 + Math.cos(a) * r, .07]; }), .028, {closed: true, ply: 2, around: 6, step: .05, tension: 0}), {color: 0xffe08a, kind: 'yarn'});
+    // the star stands clear of the roof on its own stem
+    b.add(yarn([[0, 1.86, 0], [0, 2, 0], [0, 2.13, 0]], .036, {ply: 2, around: 7, step: .05}), {color: CREAM, kind: 'yarn'});
+    b.add(ball(.065, .045, .065, 10), {color: GOLD, at: [0, 1.93, 0], ...KNIT, uv: 1.4});
+    star(b, {at: [0, 2.22, 0], turn: [Math.PI / 2, 0, 0]}, .19, GOLD);
+    b.add(yarn(Array.from({length: 10}, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? .1 : .23; return [Math.sin(a) * r, 2.22 + Math.cos(a) * r, .07]; }), .028, {closed: true, ply: 2, around: 6, step: .05, tension: 0}), {color: 0xffe08a, kind: 'yarn'});
     // three dreams, hung from the eave
     for (const [x, y, color] of [[-.56, 1.24, LILAC], [.56, 1.1, 0x7fc8bc], [.4, 1.3, 0xf5c66c]]) {
       const z = Math.sqrt(1 - (x / .7) ** 2) * .6;
-      b.add(yarn([[x, y, z], [x, 1.6, z]], .012, {ply: 0, around: 4, step: .12}), {color: CREAM, kind: 'yarn'});
+      // a dark thread, looped over the eave
+    b.add(yarn([[x, y, z], [x * 1.04, (y + 1.6) / 2, z], [x, 1.6, z]], .0095, {ply: 0, around: 5, step: .06}), {color: 0x4f356f, kind: 'yarn'});
+    b.add(yarn(Array.from({length: 10}, (_, i) => [x, 1.6 + Math.cos(i / 10 * TAU) * .075, z + Math.sin(i / 10 * TAU) * .075]), .012, {closed: true, ply: 0, around: 5, step: .04}), {color: 0x4f356f, kind: 'yarn'});
       pompom(b, [x, y, z], .09, color);
     }
   });

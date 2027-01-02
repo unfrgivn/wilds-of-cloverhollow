@@ -591,7 +591,7 @@ const PROMPTS = {
   pass: {'pass-bus-stop': ['bus-sign', 2.85], 'cocoa-stand': ['cocoa-stand', 2.5, 0, .5], snowman: ['snowman', 2], 'pass-sign': ['trail-sign', 1.9], 'pass-trail-sign': ['signpost', 1.9]},
   trail: {'trail-signpost': ['signpost', 2.4], 'lookout-bench': ['bench', 1.3]},
   woods: {knothole: ['oak-west', 2.6, 0, .5]},
-  sanctuary: {'sanctuary-board': ['bulletin-board', 2.3], 'dream-shrine': ['dream-shrine', 2.55]},
+  sanctuary: {'sanctuary-board': ['bulletin-board', 2.3], 'dream-shrine': ['dream-shrine', 2.75]},
 };
 
 function parkWorld(scene, area) {
